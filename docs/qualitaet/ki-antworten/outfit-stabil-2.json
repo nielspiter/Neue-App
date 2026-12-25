@@ -1,0 +1,40 @@
+{
+ "foto": {
+  "title": "File:American X-ray journal (1902) (14570734968).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:American_X-ray_journal_(1902)_(14570734968).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/American_X-ray_journal_%281902%29_%2814570734968%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": false,
+  "items": [],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit sichtbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es sind keine Kleidungsstücke zu sehen, daher lässt sich keine Farbkombination bewerten.",
+   "coherence_why": "Auf dem Bild ist nur ein Gegenstand zu erkennen, aber keine Kleidung.",
+   "occasion_why": "Ohne sichtbare Kleidung kann ich den Anlass nicht beurteilen.",
+   "confidence": "low",
+   "summary": "Auf dem Foto ist kein Outfit erkennbar. Bitte lade ein Bild hoch, auf dem die Kleidung gut sichtbar ist."
+  },
+  "strengths": [],
+  "improvements": [
+   {
+    "tip": "Bitte ein Foto machen, auf dem dein ganzes Outfit zu sehen ist.",
+    "swap_from": "",
+    "swap_to": ""
+   },
+   {
+    "tip": "Mehr Licht hilft dabei, Details klarer zu erkennen.",
+    "swap_from": "",
+    "swap_to": ""
+   }
+  ],
+  "pairings": [],
+  "care_tip": "",
+  "note": "Es ist nur ein Möbelstück bzw. Gerät zu sehen, keine Kleidung."
+ }
+}

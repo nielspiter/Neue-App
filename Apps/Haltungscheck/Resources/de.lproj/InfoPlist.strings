@@ -1,0 +1,2 @@
+"NSCameraUsageDescription" = "Haltungscheck nutzt die Kamera für Fotos und Videos deiner Übung. Videos werden nur auf deinem iPhone ausgewertet; ein Foto wird zur Auswertung übertragen und von uns nicht gespeichert.";
+"NSMicrophoneUsageDescription" = "Beim Aufnehmen eines Videos zeichnet iOS den Ton mit auf. Haltungscheck wertet den Ton nicht aus, und das Video verlässt dein iPhone nicht.";

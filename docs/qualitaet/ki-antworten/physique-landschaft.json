@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Zagedan Lakes, Mountain cirque, Caucasus Mountains.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg/1280px-Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "no_person",
+  "body_fat": {
+   "low": 0,
+   "high": 0
+  },
+  "confidence": "low",
+  "summary": "",
+  "regions": [],
+  "strengths": [],
+  "focus": [],
+  "posture": "",
+  "change_vs_previous": "",
+  "wellbeing_flag": false,
+  "note": "Auf dem Bild ist keine Person erkennbar. Bitte lade ein gut beleuchtetes Foto von vorne hoch, möglichst auch von der Seite oder von hinten, in enger Sportkleidung und mit sichtbarer Körperform."
+ }
+}

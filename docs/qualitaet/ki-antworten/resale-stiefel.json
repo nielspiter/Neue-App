@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Leather boots men's.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_boots_men%27s.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Leather_boots_men%27s.jpg/1280px-Leather_boots_men%27s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Stiefeletten aus Leder",
+   "brand": "",
+   "category": "Stiefel",
+   "size": "",
+   "color": "Schwarz",
+   "material": "vermutlich Leder",
+   "audience": "men"
+  },
+  "brand_confidence": "low",
+  "item_group": "boots",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Unmarkierte Leder-Stiefel in gutem Zustand erzielen gebraucht meist nur einen mittleren zweistelligen Betrag; die sichtbaren Tragespuren drücken den Preis etwas.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "optisch",
+   "model": ""
+  },
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Knickfalten",
+    "leichte Tragespuren am Leder",
+    "leichte Abriebspuren an der Sohle"
+   ],
+   "summary": "Guter gebrauchter Zustand mit sichtbaren Tragespuren; die Funktion wurde aus dem Foto nicht geprüft."
+  },
+  "price": {
+   "low": 9,
+   "typical": 12,
+   "high": 16,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 9,
+    "typical": 12,
+    "high": 16,
+    "sell_days": 14,
+    "note": "Gut für Modeartikel, wenn die Stiefel sauber und gut fotografiert sind."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 8,
+    "typical": 10,
+    "high": 13,
+    "sell_days": 10,
+    "note": "Lokale Abholung funktioniert bei Stiefeln oft gut, der Preis liegt meist etwas niedriger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 9,
+    "typical": 11,
+    "high": 15,
+    "sell_days": 21,
+    "note": "Sinnvoll für mehr Reichweite, aber ohne Marke ist die Nachfrage begrenzter."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Stiefel Leder schwarz",
+   "description": "Schwarze Stiefel in gebrauchtem, gutem Zustand. Das Leder zeigt leichte Knickfalten und normale Tragespuren, die Sohle hat leichte Abriebspuren. Privatverkauf.",
+   "hashtags": [
+    "Stiefel",
+    "Leder",
+    "schwarz",
+    "Herren",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Die Sohle und das Innenleben zusätzlich fotografieren.",
+   "Die Stiefel vor dem Einstellen reinigen und das Leder leicht pflegen.",
+   "Mit genauer Größenangabe und mehreren Detailfotos verkaufen."
+  ],
+  "search_query": "Leder Stiefel schwarz",
+  "note": "Die Marke ist auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung.",
+  "price_source": "table"
+ }
+}

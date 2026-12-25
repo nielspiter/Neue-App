@@ -1,0 +1,134 @@
+{
+ "foto": {
+  "title": "File:Pocket watch of William S. Haynes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pocket_watch_of_William_S._Haynes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Pocket_watch_of_William_S._Haynes.jpg/1280px-Pocket_watch_of_William_S._Haynes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Schiffsuhr im Glasdom",
+   "category": "clock_watch",
+   "material": "Messing, Glas",
+   "maker": "",
+   "style": "Historismus",
+   "origin": "Europa"
+  },
+  "identification": {
+   "confidence": "medium",
+   "reason": "Die sichtbare Messingtasche mit Aufhängeöse unter einer Glasglocke und der typische Ständer sprechen klar für eine Schiffsuhr beziehungsweise eine Domuhr."
+  },
+  "alternatives": [
+   {
+    "title": "Tischuhr unter Glasglocke",
+    "why": "Die Form wirkt auch wie eine dekorative Tisch- oder Kaminuhr mit Staubschutzglas."
+   },
+   {
+    "title": "Reiseuhr in Schutzgehäuse",
+    "why": "Das kleine, transportable Format und die Glocke könnten auch zu einer Reiseuhr passen."
+   }
+  ],
+  "period": {
+   "label": "um 1900 bis 1930",
+   "year_from": 1900,
+   "year_to": 1930,
+   "confidence": "low"
+  },
+  "period_reason": "Die Kombination aus Messinggehäuse, dekorativer Aufhängung und Glasdom wirkt historisch, aber ohne Zifferblatt und Werk ist die Datierung nur grob möglich.",
+  "reproduction_risk": "medium",
+  "authenticity_signals": [
+   "Messinggehäuse mit alter wirkender Patina",
+   "Glasglocke als typischer Staubschutz",
+   "Marke/Zifferblatt nicht sichtbar, daher Originalität nicht prüfbar",
+   "Gleichmäßige Oberflächen und unklare Details könnten auch für spätere Nachfertigung sprechen"
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "maker_mark",
+    "title": "Hersteller- oder Werkmarke suchen",
+    "where": "Am Zifferblatt, Werk, Rückwand und an der Unterseite des Sockels",
+    "why": "Ein lesbarer Hersteller kann die Uhr deutlich genauer datieren und den Wert stark verändern.",
+    "status": "not_visible"
+   },
+   {
+    "id": "signature",
+    "title": "Signatur oder Modellbezeichnung prüfen",
+    "where": "Auf Zifferblatt, Rückseite des Werks oder innen am Gehäuse",
+    "why": "Hilft, echte Serienware von späteren Nachbauten zu unterscheiden.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Werk und Aufhängung fotografieren",
+    "where": "Unter der Glocke, seitlich am Werk und an der Befestigung",
+    "why": "Die Konstruktion zeigt, ob es eine echte Uhr mit Originalwerk oder nur ein Dekorationsobjekt ist.",
+    "status": "unclear"
+   },
+   {
+    "id": "damage",
+    "title": "Glas auf Chips und Risse prüfen",
+    "where": "Am Rand der Glocke und am Sockelrand",
+    "why": "Schäden am Glas senken den Verkaufspreis deutlich.",
+    "status": "unclear"
+   },
+   {
+    "id": "label",
+    "title": "Etiketten oder alte Papierreste suchen",
+    "where": "Unterseite des Sockels und innen am Boden",
+    "why": "Reste alter Händler- oder Werkzettel können Herkunft und Alter stützen.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Das Foto ist unscharf; eventuelle Schäden an Zifferblatt, Werk und Glas sind nicht beurteilbar."
+   ],
+   "summary": "Insgesamt wirkt das Stück ordentlich erhalten, aber die entscheidenden Teile sind nicht klar sichtbar."
+  },
+  "value": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Die Schätzung basiert nur auf dem sichtbaren Typ einer kleinen Uhr unter Glasdom in unbekanntem Zustand; ohne Marke, Werkfoto und Zifferblatt sind Marktpreise aus Fotovergleich nur grob möglich.",
+  "dealer_price": {
+   "low": 200,
+   "high": 500
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 180,
+    "high": 350
+   },
+   "used": {
+    "low": 80,
+    "high": 180
+   },
+   "damaged": {
+    "low": 40,
+    "high": 80
+   }
+  },
+  "appraisal": {
+   "recommended": true,
+   "reason": "Ein möglicher Original- oder Markenwert lässt sich ohne Blick auf Werk und Zifferblatt nicht sicher einschätzen.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "specialist_dealer",
+   "note": "Für Uhren dieser Art ist ein Fachhändler oder Uhrenspezialist meist sinnvoller als ein Schnellverkauf."
+  },
+  "care_tips": [
+   "Nicht das Messing stark polieren, sonst geht Patina verloren.",
+   "Die Glasglocke nur mit beiden Händen bewegen und nicht auf harten Untergrund stellen.",
+   "Keine Eigenreparatur am Werk; das kann den Wert mindern."
+  ],
+  "search_query": "Schiffsuhr Glasdom Messing",
+  "note": "Die Identifikation und Datierung bleiben unsicher, weil Zifferblatt, Werk und alle Markierungen nicht sichtbar sind."
+ }
+}

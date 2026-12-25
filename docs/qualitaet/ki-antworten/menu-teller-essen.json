@@ -1,0 +1,21 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_menu": false,
+  "restaurant": {
+   "name": "",
+   "cuisine": "",
+   "menu_language": "de"
+  },
+  "currency": "EUR",
+  "top": [],
+  "avoid": [],
+  "allergen_note": "",
+  "tip": "Das ist kein Speiseplan, sondern ein Essensfoto. Lade bitte ein scharfes Foto der ganzen Speisekarte hoch, möglichst gerade von oben, mit allen Gerichten und Preisen gut lesbar."
+ }
+}

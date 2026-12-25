@@ -1,0 +1,53 @@
+{
+ "foto": {
+  "title": "File:Rheintaler Ribel Fertig E.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Rheintaler_Ribel_Fertig_E.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Rheintaler_Ribel_Fertig_E.JPG/1280px-Rheintaler_Ribel_Fertig_E.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.5 ch"
+ },
+ "antwort": {
+  "is_food": true,
+  "kind": "label",
+  "product": {
+   "name": "Rheintaler FertigRibel pasteurisiert",
+   "brand": "Beck Eschenmoser"
+  },
+  "list_readable": "full",
+  "label_language": "de",
+  "ingredients": [
+   {
+    "text": "Rheintaler Ribelmais AOC",
+    "translation": "Rheintaler Ribelmais AOC"
+   },
+   {
+    "text": "Vollmilch pasteurisiert",
+    "translation": "Vollmilch pasteurisiert"
+   },
+   {
+    "text": "Wasser",
+    "translation": "Wasser"
+   },
+   {
+    "text": "Butter",
+    "translation": "Butter"
+   },
+   {
+    "text": "Salz",
+    "translation": "Salz"
+   }
+  ],
+  "findings": [
+   {
+    "allergen": "milk",
+    "status": "contains",
+    "evidence": "Vollmilch pasteurisiert, Butter"
+   }
+  ],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Die Zutatenliste ist gut lesbar und vollständig erkennbar. Es ist ein verpacktes Lebensmittel mit klarer Zutatenangabe.",
+  "tip": "Wenn du auch mögliche Spuren prüfen willst, fotografiere zusätzlich die Rückseite oder eine eventuelle Hinweiszeile zu Spuren."
+ }
+}

@@ -1,0 +1,106 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-aufsatz",
+  "synth": "de-aufsatz",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt. Ohne Klassenstufe (work_type offen)."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 3.5,
+   "tokens": {
+    "input": 3923,
+    "output": 788,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.006,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Grundschule, vermutlich Klasse 2-4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatz",
+      "student_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast einen schönen Text geschrieben und die Sätze passen gut zusammen. Achte noch auf die richtige Schreibweise von schwierigen Wörtern wie „riesig“.",
+      "note_adult": "Der Text ist inhaltlich und grammatisch gut; nur ein Rechtschreibfehler ist sichtbar.",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du erzählst in ganzen, sinnvollen Sätzen.",
+     "Du benutzt passende Zeitformen und gute Satzverbindungen.",
+     "Du beschreibst den Ausflug anschaulich."
+    ],
+    "practice_focus": [
+     "Schwierige Wörter genau abschreiben.",
+     "Groß- und Kleinschreibung sowie Rechtschreibung kontrollieren."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe den Satz richtig: Der Hund ist ___ groß.",
+      "hint": "Achte auf die richtige Schreibweise von „riesig“.",
+      "answer": "Der Hund ist riesig groß."
+     },
+     {
+      "question": "Korrigiere den Satz: Wir haben viele Tiere gesehn.",
+      "hint": "Das Verb im Perfekt braucht die richtige Form.",
+      "answer": "Wir haben viele Tiere gesehen."
+     },
+     {
+      "question": "Schreibe den Satz mit richtiger Rechtschreibung: Das war ein toller Tag.",
+      "hint": "Prüfe jedes Wort noch einmal.",
+      "answer": "Das war ein toller Tag."
+     }
+    ],
+    "summary_child": "Das ist ein schöner Aufsatz mit einer klaren Geschichte. Wenn du schwierige Wörter noch genauer prüfst, wird dein Text noch besser.",
+    "summary_adult": "Der Aufsatz ist sprachlich sicher und gut aufgebaut. Es gibt nur einen Rechtschreibfehler („riesich“ statt „riesig“).",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "de",
+     "original_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "corrected_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "improved_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "corrections": [
+      {
+       "original": "riesich",
+       "corrected": "riesig",
+       "kind": "spelling",
+       "explanation": "Das Wort wird mit g am Ende geschrieben.",
+       "rule": "Wortschreibung"
+      }
+     ],
+     "level_feedback": "Der Text ist klar aufgebaut und gut verständlich. Du kannst noch genauer auf die Schreibweise schwieriger Wörter achten."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

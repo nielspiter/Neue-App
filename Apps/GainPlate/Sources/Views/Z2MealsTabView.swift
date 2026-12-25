@@ -1,0 +1,246 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// GP-0294 (Soll-Video 9.12.2026, Paket 4): Reiter „Mahlzeiten“. Suchen in früheren Mahlzeiten, Gemerktes und zuletzt
+/// Gegessenes mit einem Tipp für heute wieder eintragen, oben ein Knopf „Mahlzeit eintragen“ (öffnet das Eintragen-Blatt).
+/// Zahlen in den Zeilen nur wie auf „Heute“ (`EntryNumbers.inRows`). Farben und Maße aus `SurfaceStyle` (Test D276).
+struct Z2MealsTabView: View {
+    var onAdd: () -> Void
+    @Environment(\.modelContext) private var context
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \Meal.date, order: .reverse) private var meals: [Meal]
+    @Query(sort: \FavoriteMeal.created, order: .reverse) private var favorites: [FavoriteMeal]
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    @State private var query = ""
+    @State private var confirmation: String?
+    @AppStorage(Z2PreviewFlags.mealsKey) private var previewMealsOld = false
+    @AppStorage(Z2PreviewFlags.mealsVariantKey) private var previewMealsVariant = ""
+    /// Balken je Mahlzeit (Platz 1 und 2); die @AppStorage-Werte lösen das Neuzeichnen aus.
+    private var previewMeals: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.meals() }
+    private var mealsRank2: Bool { _ = (previewMealsOld, previewMealsVariant); return Z2PreviewFlags.mealsVariant() == .rank2 }
+    /// GP-0351 (Vorschau „Zuletzt gegessen“): Abschnitt im Verbund; der Wert löst das Neuzeichnen aus.
+    @AppStorage(Z2PreviewFlags.mealsRecentKey) private var previewRecentRaw = false
+    private var previewRecent: Bool { _ = previewRecentRaw; return Z2PreviewFlags.mealsRecent() }
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+    }
+    private var showsNumbers: Bool { EntryNumbers.inRows(gate) }
+    private var shownFavorites: [FavoriteMeal] { favorites.filter { Z2MealsTab.matches($0.name, query: query) } }
+    private var shownRecent: [Meal] { Z2MealsTab.recent(meals, query: query) }
+    @Query(sort: \WeightEntry.date, order: .reverse) private var weights: [WeightEntry]
+    /// GP-0300: heute schon gegessen und was noch frei ist (Rest sinkt sofort nach dem Eintragen, @Query).
+    private var eatenToday: Double { meals.on(.now).totals.kcal }
+    private var room: Double? {
+        guard showsNumbers, let plan = planStore.plan else { return nil }
+        let range: Z2TargetRange.Range? = Z2TargetRange.isOn()
+            ? Z2TargetRange.current(plan: plan, latest: Z2TargetRange.weighing(weights.first), protection: gate.protection)
+            : nil
+        return Z2MealsTab.room(eatenToday: eatenToday,
+                               top: Z2MealsTab.dayTop(range: range, planTarget: plan.kcalTarget(on: .now)))
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Button(action: onAdd) {
+                    Label(T("gp294.add"), systemImage: "plus")
+                }
+                .buttonStyle(SurfacePrimaryButtonStyle())
+                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                if let confirmation {
+                    Label(confirmation, systemImage: "checkmark.circle.fill")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(style.balanceGood.color)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+                if let room {
+                    if mealsRank2 {
+                        // GP-0329 (Vorschau „Mahlzeiten Platz 2“): großes Band „Heute noch offen“.
+                        roomBanner(room)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    } else {
+                        Label(Z2Units.sentence("gp300.meals.room", Z2Balance.energy(room)), systemImage: "gauge.with.needle")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(style.primaryText.color)
+                            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                    }
+                    let fitting: [Meal] = Z2MealsTab.fitting(shownRecent, room: room)
+                    if !fitting.isEmpty {
+                        sectionTitle(T("gp300.meals.fits"))
+                        ForEach(fitting) { meal in
+                            row(name: meal.name, detail: meal.kcalText, count: nil, kcal: meal.kcal) {
+                                let before: Double? = room
+                                EntryService(context: context).repeatMeal(meal)
+                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            }
+                        }
+                    }
+                }
+                // GP-0351 (Vorschau): „Zuletzt gegessen“ zwischen „Passt noch in deinen Tag“ und den Tageszeiten, nur ohne Suche.
+                let lastEaten: [Meal] = shownLastEaten
+                if !lastEaten.isEmpty {
+                    sectionTitle(T("gp294.recent"))
+                    ForEach(lastEaten) { meal in
+                        row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                            count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                            let before: Double? = room
+                            EntryService(context: context).repeatMeal(meal)
+                            confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                        }
+                    }
+                }
+                if !shownFavorites.isEmpty {
+                    sectionTitle(T("gp294.saved"))
+                    ForEach(shownFavorites) { favorite in
+                        row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
+                            let before: Double? = room
+                            EntryService(context: context).logMeal(favorite.booking())
+                            confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
+                        }
+                    }
+                }
+                if !shownRecent.isEmpty {
+                    // GP-0300: frühere Mahlzeiten nach Tageszeit (Verbund mit „Passt noch in deinen Tag“).
+                    ForEach(Z2MealsTab.byTimeOfDay(byTimeSource(lastEaten))) { group in
+                        sectionTitle(T(group.kind.titleKey))
+                        ForEach(group.meals) { meal in
+                            row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
+                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                                let before: Double? = room
+                                EntryService(context: context).repeatMeal(meal)
+                                confirm(meal.name, kcal: meal.kcal, roomBefore: before)
+                            }
+                        }
+                    }
+                }
+                if shownFavorites.isEmpty && shownRecent.isEmpty {
+                    Z2EmptyStateCard(symbol: "fork.knife",
+                                     sentence: query.isEmpty ? T("gp294.empty") : T("gp294.noMatch"),
+                                     buttonTitle: query.isEmpty ? T("gp294.add") : nil, buttonSymbol: "plus",
+                                     action: query.isEmpty ? onAdd : nil)
+                        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                }
+            }
+            .listStyle(.plain)
+            .scrollContentBackground(.hidden)
+            .background(style.background.color)
+            .navigationTitle(T("gp294.tab"))
+            .searchable(text: $query, prompt: T("gp294.search"))
+        }
+    }
+
+    /// GP-0351: „Zuletzt gegessen“ (nur mit Vorschau-Schalter und ohne Suche), ohne die Gerichte unter „Passt noch“.
+    private var shownLastEaten: [Meal] {
+        guard previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
+        let fitting: [Meal] = room.map { Z2MealsTab.fitting(shownRecent, room: $0) } ?? []
+        return Z2MealsRecent.lastEaten(shownRecent, excluding: fitting)
+    }
+
+    /// GP-0351: Die Tageszeiten zeigen die übrigen Gerichte, damit keins zweimal direkt untereinander steht.
+    /// GP-0352 (Bündel 11, Punkt 9): mit dem Vorschau-Schalter (ohne Suche) auch ohne die Gerichte unter „Passt noch in
+    /// deinen Tag“ (vorher standen sie dort und noch einmal in ihrer Tageszeit). Ohne Schalter wie bisher.
+    private func byTimeSource(_ lastEaten: [Meal]) -> [Meal] {
+        if previewRecent, query.trimmingCharacters(in: .whitespaces).isEmpty {
+            let fitting: [Meal] = room.map { Z2MealsTab.fitting(shownRecent, room: $0) } ?? []
+            return Z2MealsRecent.timeOfDaySource(shownRecent, lastEaten: lastEaten, fitting: fitting)
+        }
+        guard !lastEaten.isEmpty else { return shownRecent }
+        let shown: Set<String> = Set(lastEaten.map { Z2MealsTab.key($0.name) })
+        return shownRecent.filter { !shown.contains(Z2MealsTab.key($0.name)) }
+    }
+
+    private var rowInsets: EdgeInsets {
+        EdgeInsets(top: style.spacing.xs, leading: style.spacing.m, bottom: style.spacing.xs, trailing: style.spacing.m)
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.headline)
+            .foregroundColor(style.primaryText.color)
+            .accessibilityAddTraits(.isHeader)
+            .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
+                     log: @escaping () -> Void) -> some View {
+        HStack(alignment: .center, spacing: style.spacing.s) {
+            VStack(alignment: .leading, spacing: style.spacing.xs) {
+                Text(name)
+                    .font(.body.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                let parts: [String] = [detail, count.flatMap { $0 > 1 ? T("gp294.times", $0) : nil }].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · "))
+                        .font(.footnote)
+                        .foregroundColor(style.secondaryText.color)
+                }
+                // GP-0321 (Vorschau „Mahlzeiten Platz 1“): wie viel vom heute noch freien Rest diese Mahlzeit deckt.
+                if previewMeals, let kcal, let share = Z2PreviewFlags.mealShare(kcal: kcal, room: room) {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(style.cardBorder.color)
+                            Capsule().fill(style.balanceGood.color).frame(width: max(geo.size.width * share, 2))
+                        }
+                    }
+                    .frame(height: 6)
+                    .accessibilityElement()
+                    .accessibilityLabel(T("gp321.mealShare", Int((share * 100).rounded())))
+                }
+            }
+            Spacer(minLength: style.spacing.s)
+            Button(action: log) {
+                Label(T("gp294.logAgain"), systemImage: "plus.circle.fill")
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .foregroundColor(style.primaryText.color)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("gp294.logAgain.a11y", name))
+        }
+        .surfaceCard()
+        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+    }
+
+    /// GP-0329: Band „Heute noch offen“ mit großer Zahl und kurzer Erklärung des Balkens.
+    private func roomBanner(_ room: Double) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp329.banner.title"))
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(style.secondaryText.color)
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.xs) {
+                Text(Z2Balance.energy(room))
+                    .font(.system(.largeTitle, design: style.numberDesign).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Text(Z2Units.sentence("gp291.unit"))
+                    .font(.headline)
+                    .foregroundColor(style.secondaryText.color)
+            }
+            Text(T("gp329.banner.note"))
+                .font(.footnote)
+                .foregroundColor(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Bestätigung mit dem neuen Rest (vorher frei minus diese Mahlzeit), unabhängig davon, wann die Liste nachlädt.
+    private func confirm(_ name: String, kcal: Double, roomBefore: Double?) {
+        Haptics.success()
+        let text: String = roomBefore.map { Z2Units.sentence("gp300.meals.logged", name, Z2Balance.energy(max($0 - kcal, 0))) }
+            ?? T("gp294.logged", name)
+        Z2Motion.change { confirmation = text }
+        // GP-0313: VoiceOver sagt die Bestätigung an (sonst nur ein Ruckeln, doppeltes Eintragen möglich).
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+}

@@ -1,0 +1,12 @@
+/* Widget Haarbild */
+"widget.name" = "Nächster Haar-Check";
+"widget.description" = "Zeigt, wann dein nächster Check ansteht und was von der Routine heute erledigt ist.";
+"widget.setup" = "Öffne Haarbild und richte deinen Plan ein.";
+"widget.setup.short" = "Haarbild einrichten";
+"widget.next" = "Nächster Check in";
+"widget.day" = "Tag";
+"widget.days" = "Tagen";
+"widget.due" = "Haar-Check fällig";
+"widget.inOneDay" = "Haar-Check morgen";
+"widget.inDays" = "Haar-Check in %d Tagen";
+"widget.routine" = "Routine heute: %d von %d";

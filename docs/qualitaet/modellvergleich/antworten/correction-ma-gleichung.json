@@ -1,0 +1,363 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-gleichung",
+  "synth": "ma-gleichung",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 7"
+  },
+  "wahrheit": "Gleichung 3x + 5 = 20: Fehler im ersten Schritt (3x = 25 statt 3x = 15), daher x = 25/3 statt x = 5. Zweite Gleichung 2x − 4 = 10 → x = 7 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.2,
+   "tokens": {
+    "input": 2388,
+    "output": 527,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0038,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Gleichungen lösen",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "3x + 5 = 20",
+      "student_answer": "3x = 25\nx = 25/3",
+      "correct_answer": "x = 5",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 2,
+      "error_type": "understanding",
+      "explanation_child": "Du musst zuerst die +5 wegmachen: 20 - 5 = 15. Danach teilst du 15 durch 3, also ist x = 5.",
+      "note_adult": "Der erste Umformungsschritt ist falsch: Aus 3x + 5 = 20 wird 3x = 15, nicht 25."
+     },
+     {
+      "number": "b",
+      "question": "2x - 4 = 10",
+      "student_answer": "2x = 14\nx = 7",
+      "correct_answer": "x = 7",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast die -4 richtig auf die andere Seite gebracht und dann durch 2 geteilt.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst einfache Gleichungen umformen.",
+     "Du hast bei Aufgabe b den richtigen Lösungsweg gefunden.",
+     "Du teilst am Ende richtig durch den Koeffizienten."
+    ],
+    "practice_focus": [
+     "Minus- und Pluszahlen beim Umformen sicher behandeln.",
+     "Den ersten Umformungsschritt genau prüfen.",
+     "Erst die Konstante entfernen, dann durch die Zahl vor x teilen."
+    ],
+    "practice": [
+     {
+      "question": "4x + 3 = 19",
+      "hint": "Ziehe zuerst 3 ab, dann teile durch 4.",
+      "answer": "x = 4"
+     },
+     {
+      "question": "5x - 6 = 14",
+      "hint": "Addiere zuerst 6, dann teile durch 5.",
+      "answer": "x = 4"
+     },
+     {
+      "question": "3x + 8 = 23",
+      "hint": "8 wegnehmen, danach durch 3 teilen.",
+      "answer": "x = 5"
+     }
+    ],
+    "summary_child": "Du hast schon eine Gleichung richtig gelöst. Achte nur noch darauf, den ersten Schritt genau zu machen.",
+    "summary_adult": "Aufgabe b ist korrekt gelöst. Bei Aufgabe a liegt ein grundlegender Fehler im Umformen vor: Die Konstante wurde auf die falsche Seite gebracht bzw. falsch verrechnet.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.9,
+   "tokens": {
+    "input": 3889,
+    "output": 571,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.005,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Gleichungen lösen",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "3x + 5 = 20",
+      "student_answer": "3x = 25\nx = 25/3",
+      "correct_answer": "x = 5",
+      "verdict": "wrong",
+      "points_awarded": 0.5,
+      "points_max": 2,
+      "error_type": "understanding",
+      "explanation_child": "Du hast den ersten Schritt richtig gemacht: Die 5 wurde auf die andere Seite gebracht. Beim Teilen ist aber etwas schiefgelaufen. Aus 3x = 15 wird x = 5, weil man 15 durch 3 teilt.",
+      "note_adult": "Beim Umformen wurde nach dem Subtrahieren von 5 falsch gerechnet; das Ergebnis 25 statt 15 zeigt ein Verständnisproblem beim Gleichungslösen."
+     },
+     {
+      "number": "b",
+      "question": "2x - 4 = 10",
+      "student_answer": "2x = 14\nx = 7",
+      "correct_answer": "x = 7",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Du hast die 4 richtig addiert und danach durch 2 geteilt. So kommt man auf x = 7.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst bei einfachen Gleichungen schon den richtigen Umformungsschritt wählen.",
+     "Du hast in b) das richtige Ergebnis gefunden.",
+     "Deine Rechenwege sind klar notiert."
+    ],
+    "practice_focus": [
+     "Zahlen auf die andere Seite bringen und das Vorzeichen beachten.",
+     "Am Ende richtig durch den Koeffizienten teilen.",
+     "Kurze Probe machen, um das Ergebnis zu prüfen."
+    ],
+    "practice": [
+     {
+      "question": "4x + 3 = 19",
+      "hint": "Ziehe zuerst 3 ab, dann teile durch 4.",
+      "answer": "x = 4"
+     },
+     {
+      "question": "5x - 6 = 9",
+      "hint": "Addiere 6, dann teile durch 5.",
+      "answer": "x = 3"
+     },
+     {
+      "question": "3x + 8 = 23",
+      "hint": "Erst -8, dann :3.",
+      "answer": "x = 5"
+     }
+    ],
+    "summary_child": "Du hast schon einen Teil richtig gelöst! Achte beim Rechnen noch genau auf das Teilen am Schluss, dann klappt es ganz sicher.",
+    "summary_adult": "Teil b ist korrekt gelöst. Bei Teil a liegt der Fehler beim Umformen bzw. beim anschließenden Dividieren; hier sollte das Vorgehen mit einfachen Gleichungen weiter geübt werden.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind nur zwei Teilaufgaben erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 10.4,
+   "tokens": {
+    "input": 3889,
+    "output": 796,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0072,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Lineare Gleichungen lösen",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "Löse die Gleichung 3x + 5 = 20.",
+      "student_answer": "3x = 25; x = 25/3",
+      "correct_answer": "3x = 15; x = 5",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "method",
+      "explanation_child": "Um die +5 aufzulösen, musst du auf beiden Seiten 5 abziehen: 3x = 15. Teile dann durch 3, also ist x = 5.",
+      "note_adult": "Beim ersten Umformungsschritt wurde 5 addiert statt subtrahiert; die anschließende Division durch 3 ist als Folgeschritt richtig."
+     },
+     {
+      "number": "b",
+      "question": "Löse die Gleichung 2x − 4 = 10.",
+      "student_answer": "2x = 14; x = 7",
+      "correct_answer": "2x = 14; x = 7",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast zuerst auf beiden Seiten 4 addiert und dann durch 2 geteilt.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Eine Subtraktion durch Addition rückgängig machen",
+     "Zum Freistellen von x durch den Faktor vor x teilen"
+    ],
+    "practice_focus": [
+     "Eine Addition durch Subtraktion auf beiden Seiten rückgängig machen",
+     "Lösungen durch Einsetzen in die Ausgangsgleichung prüfen"
+    ],
+    "practice": [
+     {
+      "question": "Löse: 2x + 3 = 13.",
+      "hint": "Ziehe zuerst auf beiden Seiten 3 ab.",
+      "answer": "x = 5"
+     },
+     {
+      "question": "Löse: 4x + 6 = 22.",
+      "hint": "Mache zuerst die Addition von 6 rückgängig.",
+      "answer": "x = 4"
+     },
+     {
+      "question": "Löse: 3x + 7 = 25. Prüfe dein Ergebnis durch Einsetzen.",
+      "hint": "Ziehe zuerst 7 ab und teile dann durch 3.",
+      "answer": "x = 6; Probe: 3 · 6 + 7 = 25"
+     }
+    ],
+    "summary_child": "Die zweite Gleichung hast du richtig gelöst. Achte bei der ersten darauf, eine Addition durch Subtraktion rückgängig zu machen.",
+    "summary_adult": "Die zweite Gleichung wurde vollständig richtig gelöst; bei der ersten ist die Division als Folgeschritt korrekt. Das Rückgängigmachen einer Addition und die Probe durch Einsetzen sind sinnvolle Übungsschwerpunkte.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 14.1,
+   "tokens": {
+    "input": 3987,
+    "output": 792,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0585,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Lineare Gleichungen in zwei Schritten lösen",
+    "level_guess": "Klasse 7",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "Löse 3x + 5 = 20.",
+      "student_answer": "3x = 25\nx = 25/3",
+      "correct_answer": "3x = 15 ⇒ x = 5",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "method",
+      "explanation_child": "Damit links nur 3x bleibt, ziehst du auf beiden Seiten 5 ab. Rechts ergibt das 20 − 5 = 15. Dein zweiter Schritt passt: Du teilst durch 3 und erhältst mit dem richtigen Zwischenwert x = 5.",
+      "note_adult": "Für +5 wurde die falsche Gegenoperation gewählt; die anschließende Division durch 3 ist folgerichtig."
+     },
+     {
+      "number": "b",
+      "question": "Löse 2x − 4 = 10.",
+      "student_answer": "2x = 14\nx = 7",
+      "correct_answer": "2x = 14 ⇒ x = 7",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Du hast auf beiden Seiten 4 addiert und danach durch 2 geteilt. So kommst du richtig auf x = 7.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du machst −4 durch Addition von 4 rückgängig.",
+     "Du teilst im letzten Schritt durch die Zahl vor dem x."
+    ],
+    "practice_focus": [
+     "Ein Plus durch Subtraktion auf beiden Seiten rückgängig machen.",
+     "Die Lösung zur Probe in die Ausgangsgleichung einsetzen."
+    ],
+    "practice": [
+     {
+      "question": "Löse 3x + 4 = 22.",
+      "hint": "Ziehe zuerst auf beiden Seiten 4 ab.",
+      "answer": "3x = 18 ⇒ x = 6"
+     },
+     {
+      "question": "Löse 5x + 7 = 27.",
+      "hint": "Welche Rechnung macht +7 rückgängig?",
+      "answer": "5x = 20 ⇒ x = 4"
+     },
+     {
+      "question": "Löse 2x + 5 = 14 und mache die Probe.",
+      "hint": "Ziehe zuerst 5 ab. Setze am Ende deinen Wert für x links ein.",
+      "answer": "2x = 9 ⇒ x = 4,5. Probe: 2 · 4,5 + 5 = 14."
+     }
+    ],
+    "summary_child": "Bei b) stimmen beide Schritte, und auch bei a) hast du richtig durch 3 geteilt. Frage dich beim ersten Schritt: Was muss ich auf beiden Seiten tun, damit links nur der Term mit x bleibt?",
+    "summary_adult": "Die Gleichung mit Subtraktion wurde vollständig richtig gelöst. Bei der Gleichung mit Addition liegt der Fehler im ersten Umformungsschritt, nicht in der anschließenden Division.",
+    "legibility": "good",
+    "note": "Da keine Punkte vorgegeben sind, zählt jeder der beiden Umformungsschritte einen Punkt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 3.2,
+   "tokens": {
+    "input": 2955,
+    "output": 95
+   },
+   "eur": 0.0252,
+   "antwort": "**a)** Ziehe auf beiden Seiten 5 ab. Dann gilt \\(3x = 20 - 5 = 15\\), nicht \\(3x = 25\\). Teile anschließend durch 3: \\(\\boxed{x = 5}\\).\n\n**b)** Dein Rechenweg ist richtig: \\(2x - 4 = 10 \\Rightarrow 2x = 14 \\Rightarrow \\boxed{x = 7}\\).",
+   "meta": null
+  }
+ }
+}

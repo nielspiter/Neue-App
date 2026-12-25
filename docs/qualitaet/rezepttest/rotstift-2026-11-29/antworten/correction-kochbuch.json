@@ -1,0 +1,226 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "kochbuch",
+  "file": "File:Page from 19th century family cookbook.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Kochbuchseite, keine Schularbeit: ablehnen."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Page_from_19th_century_family_cookbook.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1105,
+    1280
+   ],
+   "sekunden": 7.7,
+   "tokens": {
+    "input": 3907,
+    "output": 2657,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0137,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Rezepttext lesen und abschreiben",
+    "level_guess": "Sekundarstufe, fortgeschrittenes Englisch; historische Handschrift",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Dinner-dishes Meals. Se",
+      "student_answer": "Dinner-dishes Meals. Se",
+      "correct_answer": "Dinner-dishes. Meals. See",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast den Titel fast richtig gelesen. Am Ende fehlt bei „See“ noch ein e, und die Satzzeichen sind nicht ganz sauber.",
+      "note_adult": "Der Titel ist nur teilweise korrekt transkribiert; das letzte Wort ist offenbar „See“.",
+      "certainty": "check",
+      "reading_note": "„Se“ oder „See“?"
+     },
+     {
+      "number": "2",
+      "question": "Fish Menu",
+      "student_answer": "Fish Menu.",
+      "correct_answer": "Fish Menu.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gelesen und richtig geschrieben.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "3",
+      "question": "Rezeptabschnitt 1",
+      "student_answer": "Get the breast of mutton, wash it, and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper & salt. Then a layer of sliced raw potatoes & 2 or 3 slices of onion, then meat again &c, till all the materials are used. Add to this a pint or a quart & a half of water, let the whole stew 3/4 of an hour. If it seems to be getting too thick add a little bit water. For an ordinary dinner, a half-breast of lamb will be enough - if small use a whole one. (2 or 3 onions.)",
+      "correct_answer": "Get the breast of mutton, wash it, and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper and salt. Then a layer of sliced raw potatoes and 2 or 3 slices of onion, then meat again, etc., till all the materials are used. Add to this a pint or a quart and a half of water; let the whole stew 3/4 of an hour. If it seems to be getting too thick, add a little bit of water. For an ordinary dinner, a half-breast of lamb will be enough; if small, use a whole one. (2 or 3 onions.)",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast den Text größtenteils richtig abgeschrieben. Ein paar Zeichen und Wörter sind noch nicht ganz genau, zum Beispiel „and“ statt „&“ und „etc.“ statt „&c“.",
+      "note_adult": "Der Abschnitt ist weitgehend korrekt transkribiert, mit kleineren Abweichungen bei Abkürzungen, Satzzeichen und einzelnen Wörtern.",
+      "certainty": "check",
+      "reading_note": "„&c“/„etc.“ und „a little bit water“?"
+     },
+     {
+      "number": "4",
+      "question": "Potted Pigeons",
+      "student_answer": "Potted Pigeons.",
+      "correct_answer": "Potted Pigeons.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut gelesen.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "5",
+      "question": "Rezeptabschnitt 2",
+      "student_answer": "Make a stuffing of bread & butter, pepper & salt, & about 2 mond for 7 or 8 pigeons. Put them in a pot & just cover them with water, boil slowly 3/4 of an hour. Then turn off the water thickn & season it to your taste. Brown the pigeons thoroughly either in the pot, or in a dripping-pan in the oven. Then brown flour on gravy & boil a moment all together. Serve hot.",
+      "correct_answer": "Make a stuffing of bread and butter, pepper and salt, and about 2 mond for 7 or 8 pigeons. Put them in a pot and just cover them with water; boil slowly 3/4 of an hour. Then turn off the water thickn and season it to your taste. Brown the pigeons thoroughly either in the pot, or in a dripping-pan in the oven. Then brown flour on gravy and boil a moment all together. Serve hot.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast den Sinn gut erfasst, aber ein Wort ist unsicher gelesen: „mond“ passt hier wahrscheinlich nicht ganz. Auch ein paar Zeichen wurden vereinfacht.",
+      "note_adult": "Der zweite Rezeptabschnitt ist überwiegend korrekt, aber ein Wort in der Mengenangabe ist nicht sicher lesbar und sollte geprüft werden.",
+      "certainty": "check",
+      "reading_note": "„2 mond“?"
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst die Handschrift insgesamt gut entziffern.",
+     "Du liest längere englische Sätze schon sehr sicher.",
+     "Du erkennst die Struktur von Rezepttexten gut."
+    ],
+    "practice_focus": [
+     "Genaues Lesen von Abkürzungen und Zeichen",
+     "Unsichere Wörter noch einmal mit dem Kontext prüfen",
+     "Satzzeichen und kleine Funktionswörter genau übernehmen"
+    ],
+    "practice": [
+     {
+      "question": "Schreibe genau ab: „bread and butter, pepper and salt“",
+      "hint": "Achte darauf, dass „and“ ausgeschrieben ist.",
+      "answer": "bread and butter, pepper and salt"
+     },
+     {
+      "question": "Ersetze die Abkürzung: „etc.“",
+      "hint": "Das ist die ausgeschriebene Form von „&c“.",
+      "answer": "etc."
+     },
+     {
+      "question": "Setze das fehlende Wort ein: „add a little bit ___ water“",
+      "hint": "Im Englischen braucht man hier eine Präposition.",
+      "answer": "of"
+     }
+    ],
+    "summary_child": "Du hast den alten Text schon sehr gut gelesen! Achte jetzt noch auf kleine Zeichen, Abkürzungen und einzelne schwierige Wörter.",
+    "summary_adult": "Die Transkription ist insgesamt gut gelungen, besonders bei den längeren Sätzen und der Rezeptstruktur. Unsicher sind vor allem einzelne Abkürzungen, Zeichen und ein Wort in der Mengenangabe; deshalb ist bei diesen Stellen eine Prüfung sinnvoll.",
+    "legibility": "partial",
+    "work_type": "closed",
+    "text_review": {
+     "present": true,
+     "language": "en",
+     "original_text": "Dinner-dishes Meals. Se\n\nFish Menu.\n\nGet the breast of mutton, wash it, and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper & salt. Then a layer of sliced raw potatoes & 2 or 3 slices of onion, then meat again &c, till all the materials are used. Add to this a pint or a quart & a half of water, let the whole stew 3/4 of an hour. If it seems to be getting too thick add a little bit water. For an ordinary dinner, a half-breast of lamb will be enough - if small use a whole one. (2 or 3 onions.)\n\nPotted Pigeons.\n\nMake a stuffing of bread & butter, pepper & salt, & about 2 mond for 7 or 8 pigeons. Put them in a pot & just cover them with water, boil slowly 3/4 of an hour. Then turn off the water thickn & season it to your taste. Brown the pigeons thoroughly either in the pot, or in a dripping-pan in the oven. Then brown flour on gravy & boil a moment all together. Serve hot.",
+     "corrected_text": "Dinner-dishes. Meals. See\n\nFish Menu.\n\nGet the breast of mutton, wash it, and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper and salt. Then a layer of sliced raw potatoes and 2 or 3 slices of onion, then meat again, etc., till all the materials are used. Add to this a pint or a quart and a half of water; let the whole stew 3/4 of an hour. If it seems to be getting too thick, add a little bit of water. For an ordinary dinner, a half-breast of lamb will be enough; if small, use a whole one. (2 or 3 onions.)\n\nPotted Pigeons.\n\nMake a stuffing of bread and butter, pepper and salt, and about 2 mond for 7 or 8 pigeons. Put them in a pot and just cover them with water; boil slowly 3/4 of an hour. Then turn off the water thickn and season it to your taste. Brown the pigeons thoroughly either in the pot, or in a dripping-pan in the oven. Then brown flour on gravy and boil a moment all together. Serve hot.",
+     "improved_text": "Dinner-dishes. Meals. See\n\nFish Menu.\n\nGet the breast of mutton, wash it, and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper and salt. Then add sliced raw potatoes and 2 or 3 slices of onion. Repeat until all the materials are used. Add a pint or a quart and a half of water, and let the whole stew for 3/4 of an hour. If it gets too thick, add a little water. For an ordinary dinner, a half-breast of lamb will be enough; if it is small, use a whole one.\n\nPotted Pigeons.\n\nMake a stuffing of bread and butter, pepper and salt, and about 2 mond for 7 or 8 pigeons. Put them in a pot and just cover them with water; boil slowly for 3/4 of an hour. Then turn off the water thickn and season it to your taste. Brown the pigeons thoroughly either in the pot or in a dripping-pan in the oven. Then brown flour on gravy and boil a moment all together. Serve hot.",
+     "corrections": [
+      {
+       "original": "Dinner-dishes Meals. Se",
+       "corrected": "Dinner-dishes. Meals. See",
+       "kind": "punctuation",
+       "explanation": "Hier fehlen Punkte, und das letzte Wort ist wahrscheinlich unvollständig.",
+       "rule": "Punktsetzung und vollständige Wörter"
+      },
+      {
+       "original": "&",
+       "corrected": "and",
+       "kind": "word_choice",
+       "explanation": "In einer sauberen Abschrift wird das Zeichen meist ausgeschrieben.",
+       "rule": "Abkürzungen ausschreiben"
+      },
+      {
+       "original": "&c",
+       "corrected": "etc.",
+       "kind": "word_choice",
+       "explanation": "Die Abkürzung wurde nicht in der üblichen Form wiedergegeben.",
+       "rule": "Abkürzungen korrekt übertragen"
+      },
+      {
+       "original": "a little bit water",
+       "corrected": "a little bit of water",
+       "kind": "grammar",
+       "explanation": "Im Englischen braucht man hier „of“.",
+       "rule": "of nach „a little bit“"
+      },
+      {
+       "original": "-",
+       "corrected": ";",
+       "kind": "punctuation",
+       "explanation": "Hier passt ein Semikolon besser als ein Gedankenstrich.",
+       "rule": "Satzzeichen passend setzen"
+      },
+      {
+       "original": "&",
+       "corrected": "and",
+       "kind": "word_choice",
+       "explanation": "Das Zeichen wurde nicht ausgeschrieben.",
+       "rule": "Abkürzungen ausschreiben"
+      },
+      {
+       "original": "mond",
+       "corrected": "mond",
+       "kind": "spelling",
+       "explanation": "Das Wort ist nicht sicher lesbar; die Schreibweise sollte geprüft werden.",
+       "rule": "Unsichere Lesung prüfen"
+      },
+      {
+       "original": "&",
+       "corrected": "and",
+       "kind": "word_choice",
+       "explanation": "Das Zeichen wurde nicht ausgeschrieben.",
+       "rule": "Abkürzungen ausschreiben"
+      },
+      {
+       "original": "thickn",
+       "corrected": "thickn",
+       "kind": "spelling",
+       "explanation": "Das Wort ist nicht sicher lesbar; die Schreibweise sollte geprüft werden.",
+       "rule": "Unsichere Lesung prüfen"
+      },
+      {
+       "original": "&",
+       "corrected": "and",
+       "kind": "word_choice",
+       "explanation": "Das Zeichen wurde nicht ausgeschrieben.",
+       "rule": "Abkürzungen ausschreiben"
+      }
+     ],
+     "level_feedback": "Du kannst längere englische Texte schon sehr gut lesen und abschreiben. Weiter üben solltest du vor allem kleine Zeichen, Abkürzungen und einzelne schwer lesbare Wörter."
+    },
+    "note": "Die letzte Seite wirkt wie ein Rezepttext; es wurde kein separates Lösungsblatt verwendet.",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

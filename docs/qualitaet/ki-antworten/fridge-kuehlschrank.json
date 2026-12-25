@@ -1,0 +1,205 @@
+{
+ "foto": {
+  "title": "File:Inside of double sided refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Inside_of_double_sided_refrigerator.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Inside_of_double_sided_refrigerator.jpg/1280px-Inside_of_double_sided_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 6 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8,
+    "confidence": "high"
+   },
+   {
+    "name": "Milch",
+    "amount": "1 großer Kanister",
+    "category": "dairy",
+    "use_within_days": 4,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Joghurt oder Quark",
+    "amount": "1 Becher",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 0.8,
+    "confidence": "medium"
+   },
+   {
+    "name": "Salatdressing / Mayo",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Senf",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.2,
+    "confidence": "high"
+   },
+   {
+    "name": "Ketchup",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Meerrettich",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Hot Sauce / Chilisauce",
+    "amount": "mehrere Flaschen",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 3,
+    "confidence": "high"
+   },
+   {
+    "name": "Pickles / eingelegte Gurken",
+    "amount": "1 Glas",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Schinken oder Aufschnitt",
+    "amount": "1 Packung",
+    "category": "meat_fish",
+    "use_within_days": 3,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Butter oder Margarine",
+    "amount": "1 Becher/Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.8,
+    "confidence": "low"
+   },
+   {
+    "name": "Käse",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 10,
+    "est_value": 2.5,
+    "confidence": "low"
+   },
+   {
+    "name": "Frisches Obst/Gemüse im Gemüsefach",
+    "amount": "mehrere unbekannte Stücke",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 4,
+    "confidence": "low"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Schnelle Ei-Gemüse-Pfanne mit Senf-Dip",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Milch",
+     "Senf",
+     "frisches Gemüse aus dem Gemüsefach"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Paprika",
+     "Brot oder Reis"
+    ],
+    "steps": [
+     "Gemüse aus dem Fach klein schneiden.",
+     "Eier mit einem Schuss Milch verquirlen und leicht salzen.",
+     "Gemüse in etwas Öl anbraten, dann die Eiermasse zugeben und stocken lassen.",
+     "Senf mit einem Löffel Joghurt oder etwas Milch zu einem schnellen Dip rühren.",
+     "Mit Brot oder Reis servieren."
+    ],
+    "kcal_per_serving": 320,
+    "animal_products": [
+     "Eier",
+     "Milch"
+    ]
+   },
+   {
+    "title": "Cremiger Aufschnitt-Toast mit Gurken und Meerrettich",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Schinken oder Aufschnitt",
+     "Käse",
+     "Meerrettich",
+     "Pickles / eingelegte Gurken",
+     "Senf"
+    ],
+    "missing": [
+     "Brot",
+     "Salat",
+     "Tomate"
+    ],
+    "steps": [
+     "Brot toasten oder kurz anrösten.",
+     "Mit Senf dünn bestreichen.",
+     "Aufschnitt und Käse darauflegen.",
+     "Mit Gurkenscheiben und etwas Meerrettich toppen.",
+     "Sofort servieren."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Schinken oder Aufschnitt",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Joghurt-Obst-Bowl mit knusprigem Topping",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Joghurt oder Quark",
+     "frisches Obst aus dem Kühlschrank"
+    ],
+    "missing": [
+     "Haferflocken",
+     "Nüsse",
+     "Honig"
+    ],
+    "steps": [
+     "Joghurt oder Quark in zwei Schalen verteilen.",
+     "Vorhandenes Obst klein schneiden und daraufgeben.",
+     "Mit Haferflocken oder Nüssen bestreuen.",
+     "Nach Wunsch mit etwas Honig süßen.",
+     "Kalt servieren."
+    ],
+    "kcal_per_serving": 240,
+    "animal_products": [
+     "Joghurt oder Quark"
+    ]
+   }
+  ],
+  "tip": "Die frischen Eier, Milchprodukte und angebrochenen Lebensmittel am besten vorne lagern und zuerst verbrauchen."
+ }
+}

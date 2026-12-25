@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:A boy wearing dental braces (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_boy_wearing_dental_braces_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/A_boy_wearing_dental_braces_%282%29.jpg/1280px-A_boy_wearing_dental_braces_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "partial",
+  "photo": {
+   "lighting": "mixed",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Für eine genauere Schätzung: frontal bei Tageslicht fotografieren, ohne Blitz und mit einem weißen Blatt neben der Wange."
+  },
+  "shade": {
+   "nearest": "B1",
+   "lighter_bound": "B1",
+   "darker_bound": "A1",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Bei der nächsten Aufnahme die oberen Frontzähne etwas breiter zeigen.",
+   "Für eine bessere Vergleichbarkeit Tageslicht und keinen Blitz verwenden.",
+   "Falls du die Farbe genauer tracken willst, immer aus ähnlicher Entfernung fotografieren."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die oberen Frontzähne sind nur teilweise sichtbar und die Beleuchtung ist nicht ganz neutral."
+ }
+}

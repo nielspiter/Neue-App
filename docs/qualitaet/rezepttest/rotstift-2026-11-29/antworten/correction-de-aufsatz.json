@@ -1,0 +1,106 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "de-aufsatz",
+  "synth": "de-aufsatz",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt. Ohne Klassenstufe (work_type offen)."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 2.9,
+   "tokens": {
+    "input": 3667,
+    "output": 794,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0058,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "german",
+    "topic": "Aufsatz: Mein schönster Ausflug",
+    "level_guess": "Grundschule, etwa Klasse 2–4",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Aufsatztext",
+      "student_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesich groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "correct_answer": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast einen schönen Text geschrieben und die Sätze passen gut zusammen. Achte nur auf die richtige Schreibweise: Es heißt „riesig“ mit g am Ende.",
+      "note_adult": "Ein einzelnes Rechtschreibwort ist falsch geschrieben; der Text ist sonst sprachlich stimmig.",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text ist klar aufgebaut.",
+     "Die Sätze sind inhaltlich passend und verständlich.",
+     "Du verwendest schon gute Verbindungswörter wie „Danach“."
+    ],
+    "practice_focus": [
+     "Wörter genau abschreiben und auf die Endbuchstaben achten.",
+     "Groß- und Kleinschreibung sowie Rechtschreibung von Adjektiven üben."
+    ],
+    "practice": [
+     {
+      "question": "Schreibe das Wort richtig: riesich",
+      "hint": "Am Ende hörst du ein g.",
+      "answer": "riesig"
+     },
+     {
+      "question": "Setze das richtige Wort ein: Der Elefant war ____ groß.",
+      "hint": "Achte auf die richtige Schreibweise des Adjektivs.",
+      "answer": "riesig"
+     },
+     {
+      "question": "Korrigiere den Satz: Dort haben wir viele Tiere gesehen.",
+      "hint": "Der Satz ist schon richtig – schreibe ihn genau ab.",
+      "answer": "Dort haben wir viele Tiere gesehen."
+     }
+    ],
+    "summary_child": "Du hast einen schönen kleinen Aufsatz geschrieben! Nur ein Wort war noch falsch geschrieben.",
+    "summary_adult": "Der Aufsatz ist inhaltlich und sprachlich gut gelungen. Es gibt nur einen Rechtschreibfehler („riesich“ statt „riesig“).",
+    "legibility": "good",
+    "work_type": "open",
+    "text_review": {
+     "present": true,
+     "language": "de",
+     "original_text": "Am Wochenende bin ich mit meiner Familie\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesich groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "corrected_text": "Am Wochenende bin ich mit meiner Familie\nin den Zoo gefahren. Dort haben wir viele\nTiere gesehen. Der Elefant war riesig groß\nund hat mit seinem Rüssel Wasser gespritzt.\nDanach haben wir ein Eis gegessen.\nDas war ein toller Tag.",
+     "improved_text": "Am Wochenende bin ich mit meiner Familie in den Zoo gefahren. Dort haben wir viele Tiere gesehen. Der Elefant war riesig groß und hat mit seinem Rüssel Wasser gespritzt. Danach haben wir ein Eis gegessen. Das war ein toller Tag.",
+     "corrections": [
+      {
+       "original": "riesich",
+       "corrected": "riesig",
+       "kind": "spelling",
+       "explanation": "Das Wort wird mit g am Ende geschrieben.",
+       "rule": "Wortschreibung"
+      }
+     ],
+     "level_feedback": "Du erzählst schon in ganzen, gut verständlichen Sätzen. Übe weiter die genaue Schreibweise einzelner Wörter, besonders am Wortende."
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

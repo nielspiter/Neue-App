@@ -1,0 +1,78 @@
+{
+ "foto": {
+  "title": "File:Closeup detail of Moisture condensation problems. Condensation drops on window.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_detail_of_Moisture_condensation_problems._Condensation_drops_on_window.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Closeup_detail_of_Moisture_condensation_problems._Condensation_drops_on_window.jpg/1280px-Closeup_detail_of_Moisture_condensation_problems._Condensation_drops_on_window.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "mold",
+   "title": "Leichter Schimmelbelag auf Fliesenoberfläche",
+   "summary": "Auf der Fliesenfläche nahe der Fuge ist ein feiner dunkelgrau-grünlicher Belag zu sehen. Das wirkt wie oberflächlicher Schimmel bzw. Schmutzfilm auf feuchter Fläche, nicht wie ein tiefer Bauschaden.",
+   "look": "feine dunkle Punkte/Schleier, weich verteilte Ränder, sitzt oberflächlich auf der glatten Oberfläche"
+  },
+  "mold_likely": true,
+  "area_cm2": 120,
+  "depth": "surface",
+  "surface": "tile_grout",
+  "causes": [
+   {
+    "cause": "ventilation",
+    "likelihood": 55,
+    "reason": "Das Muster passt zu wiederkehrender Feuchte auf einer kühlen, schlecht abtrocknenden Oberfläche, oft durch zu wenig Lüften oder hohe Luftfeuchte."
+   },
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 25,
+    "reason": "An kalten Fliesen- oder Außenwandbereichen kondensiert Feuchtigkeit leichter, wodurch sich solcher Belag bildet."
+   },
+   {
+    "cause": "other",
+    "likelihood": 20,
+    "reason": "Im Bild ist keine aktive Leckage erkennbar; es könnte auch ein allgemeiner Feuchte- oder Reinigungsrückstand sein."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Schimmel kann Allergien und Atembeschwerden auslösen. Babys, kleine Kinder, Schwangere, ältere Menschen sowie Personen mit Asthma, Allergien oder schwachem Immunsystem sollten den Bereich möglichst meiden und nicht selbst reinigen.",
+  "immediate_steps": [
+   "Bereich heute trocken halten und gut lüften: mehrmals täglich 5 bis 10 Minuten Stoßlüften.",
+   "Fläche mit einem sauberen Tuch und etwas 70 bis 80 % Ethanol vorsichtig abwischen, nicht trocken abbürsten.",
+   "Wenn möglich die Luftfeuchte prüfen und unter 60 % halten.",
+   "In 7 Tagen die gleiche Stelle erneut fotografieren, um zu sehen, ob es zurückkommt oder größer wird."
+  ],
+  "removal": {
+   "diy_ok": true,
+   "steps": [
+    "FFP2-Maske, Handschuhe und möglichst Schutzbrille anziehen.",
+    "Die Stelle leicht anfeuchten, damit kein Staub aufwirbelt.",
+    "Mit 70 bis 80 % Ethanol (Spiritus) auf einem Tuch abwischen; bei mineralischen Fugen/Untergründen ein geeignetes Produkt verwenden.",
+    "Tuch/Wischtücher direkt in einen Beutel geben, gut verschließen und entsorgen.",
+    "Bereich danach gut trocknen lassen und weiter beobachten."
+   ],
+   "materials": [
+    "FFP2-Maske",
+    "Einmalhandschuhe",
+    "Schutzbrille",
+    "Tücher oder Einmaltücher",
+    "70 bis 80 % Ethanol (Spiritus)"
+   ],
+   "avoid": [
+    "Nicht trocken abbürsten oder ohne HEPA-Filter absaugen.",
+    "Kein Essig auf mineralischen Untergründen verwenden.",
+    "Nicht einfach überstreichen oder überfugen, solange die Ursache unklar ist."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "Wenn Sie zur Miete wohnen, melden Sie Feuchte und Schimmel am besten schriftlich an den Vermieter, mit Fotos und Datum. Größere Maßnahmen sollten Sie nicht eigenständig starten.",
+  "defect_description": "Auf der Fliesenfläche an bzw. neben der Fuge ist ein dunkelgrau-grünlicher, feiner Belag sichtbar. Der betroffene Bereich wirkt klein und oberflächlich, etwa 120 cm² groß. Es sind keine klaren Hinweise auf einen tieferen Wasserschaden im Bild erkennbar.",
+  "recheck_days": 7,
+  "confidence": "medium",
+  "note": "Das Foto ist nah und etwas unscharf; ein weiteres Bild aus etwas größerer Entfernung würde die Einordnung absichern."
+ }
+}

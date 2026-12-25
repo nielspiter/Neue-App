@@ -1,0 +1,170 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-einmaleins",
+  "synth": "ma-einmaleins",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 3"
+  },
+  "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 3930,
+    "output": 836,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0062,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Rechnen mit Grundrechenarten",
+    "level_guess": "Klasse 3",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "7 · 8",
+      "student_answer": "7 · 8 = 54",
+      "correct_answer": "7 · 8 = 56",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Du hast richtig gerechnet, dass es eine Malaufgabe ist, aber das Ergebnis stimmt nicht. 7 mal 8 ist 56.",
+      "note_adult": "Das Einmaleins-Ergebnis ist falsch berechnet.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "b",
+      "question": "125 + 37",
+      "student_answer": "125 + 37 = 162",
+      "correct_answer": "125 + 37 = 162",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet, das Ergebnis stimmt genau.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "c",
+      "question": "81 : 9",
+      "student_answer": "81 : 9 = 9",
+      "correct_answer": "81 : 9 = 9",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, die Division stimmt.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "d",
+      "question": "300 - 145",
+      "student_answer": "300 - 145 = 155",
+      "correct_answer": "300 - 145 = 155",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut, das Ergebnis ist richtig.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "e",
+      "question": "12 · 12",
+      "student_answer": "12 · 12 = 124",
+      "correct_answer": "12 · 12 = 144",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "calculation",
+      "explanation_child": "Hier ist ein Rechenfehler passiert. 12 mal 12 ist 144.",
+      "note_adult": "Das Produkt wurde falsch berechnet.",
+      "certainty": "sure",
+      "reading_note": ""
+     },
+     {
+      "number": "f",
+      "question": "6 · 9",
+      "student_answer": "6 · 9 = 54",
+      "correct_answer": "6 · 9 = 54",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, das stimmt.",
+      "note_adult": "",
+      "certainty": "sure",
+      "reading_note": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst viele Aufgaben schon richtig lösen.",
+     "Addieren und Subtrahieren klappt sehr sicher.",
+     "Bei einfachen Malaufgaben bist du oft richtig."
+    ],
+    "practice_focus": [
+     "Einmaleins noch einmal üben",
+     "Ergebnisse nach dem Rechnen kurz kontrollieren",
+     "Malaufgaben mit 12 sicherer werden"
+    ],
+    "practice": [
+     {
+      "question": "8 · 7 = ?",
+      "hint": "Denk an die Tauschaufgabe 7 · 8.",
+      "answer": "56"
+     },
+     {
+      "question": "12 · 11 = ?",
+      "hint": "12 · 10 und dann noch 12 dazu.",
+      "answer": "132"
+     },
+     {
+      "question": "90 - 46 = ?",
+      "hint": "Erst die Zehner, dann die Einer.",
+      "answer": "44"
+     }
+    ],
+    "summary_child": "Du hast schon viele Aufgaben richtig gelöst. Übe noch ein bisschen das Einmaleins, dann werden auch die letzten Aufgaben sicherer.",
+    "summary_adult": "Die meisten Aufgaben sind korrekt gelöst, nur zwei Malaufgaben wurden falsch berechnet. Der Schwerpunkt sollte auf dem sicheren Einmaleins und dem kurzen Kontrollieren der Ergebnisse liegen.",
+    "legibility": "good",
+    "work_type": "closed",
+    "text_review": {
+     "present": false,
+     "language": "",
+     "original_text": "",
+     "corrected_text": "",
+     "improved_text": "",
+     "corrections": [],
+     "level_feedback": ""
+    },
+    "note": "",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

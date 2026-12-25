@@ -1,0 +1,99 @@
+{
+ "foto": {
+  "title": "File:Project Deal Playing Cards.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Project_Deal_Playing_Cards.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Project_Deal_Playing_Cards.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "Jack Fraleigh",
+   "name_en": "Jack Fraleigh",
+   "game": "sports",
+   "set_name": "Your Deal 1958",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1958"
+  },
+  "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Jack Fraleigh",
+    "set_name": "Your Deal",
+    "number": "",
+    "variant": "Ace of Hearts"
+   },
+   {
+    "name": "Jack Fraleigh",
+    "set_name": "Your Deal 1958",
+    "number": "",
+    "variant": "Promotional card"
+   }
+  ],
+  "condition": {
+   "grade": "excellent",
+   "centering": 8,
+   "corners": 7,
+   "edges": 7,
+   "surface": 8,
+   "flaws": [
+    "leichte Kantenabnutzung",
+    "minimale Alterung/Verfärbung des Kartonmaterials"
+   ],
+   "summary": "Die Karte wirkt insgesamt gut erhalten, mit leichter Alters- und Kantenabnutzung, aber ohne klar erkennbare starke Schäden."
+  },
+  "price": {
+   "low": 8,
+   "typical": 15,
+   "high": 25,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für diese Nischen-Sport-/Werbekarte kaum relevanter Markt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Hier finden solche Vintage- und Werbekarten am ehesten Sammler."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 5,
+    "typical": 10,
+    "high": 18,
+    "sell_days": 45,
+    "note": "Lokale Sammler zahlen oft etwas weniger als auf eBay."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 6–7",
+   "graded_value": 0,
+   "reason": "Bei einer eher seltenen Werbekarte ist Grading nur sinnvoll, wenn sie deutlich besser erhalten ist; hier wirkt der Mehrwert begrenzt."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine offensichtlichen Auffälligkeiten; für Sicherheit Rückseite, Druckbild und Kartonstärke im Vergleich zu Referenzbildern prüfen."
+  },
+  "care_tips": [
+   "In eine säurefreie Hülle und ein Toploader stecken.",
+   "Vor Licht und Feuchtigkeit schützen, da Karton schnell nachdunkelt.",
+   "Die Rückseite mitfotografieren, um die Zuordnung und Echtheit besser zu prüfen."
+  ],
+  "search_query": "Jack Fraleigh Your Deal 1958",
+  "note": "Die genaue Zuordnung der Reihe ist aus dem Foto nur teilweise sicher, weil nur die Vorderseite zu sehen ist."
+ }
+}

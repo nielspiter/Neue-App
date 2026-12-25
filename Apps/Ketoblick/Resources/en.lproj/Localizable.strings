@@ -1,0 +1,359 @@
+/* General */
+"common.close" = "Close";
+"common.done" = "Done";
+"common.cancel" = "Cancel";
+"common.save" = "Save";
+"common.delete" = "Delete";
+
+/* Tabs */
+"tab.today" = "Today";
+"tab.week" = "Week";
+"tab.journey" = "Journey";
+"tab.profile" = "Profile";
+
+/* Camera and analysis */
+"scan.title" = "Check a meal";
+"scan.tip.1" = "Shoot from slightly above so the whole plate is visible.";
+"scan.tip.2" = "Include sauces, dressing and drinks: carbs often hide there.";
+"scan.tip.3" = "For packaged food, feel free to photograph the nutrition label.";
+"scan.step.1" = "Recognising ingredients …";
+"scan.step.2" = "Estimating portions …";
+"scan.step.3" = "Calculating net carbs …";
+"scan.step.4" = "Looking for low-carb swaps …";
+"scan.describe" = "Optional: what's in it? (e.g. “with cream sauce”)";
+
+/* Paywall */
+"paywall.headline" = "Stay within your carb budget with every photo";
+"paywall.headline.plan" = "Your budget: %@ g a day. Check every meal before you eat";
+"paywall.sub" = "Free forever: logging without a photo, the light, week and milestones. The subscription unlocks unlimited photos and descriptions.";
+"paywall.b.scans" = "Photograph and analyse unlimited meals";
+"paywall.b.describe" = "Describe meals in one sentence, no photo needed";
+"paywall.b.hidden" = "Follow-up on hidden carbs in sauces and breading";
+"paywall.b.swaps" = "Low-carb swap for every photo, applied instantly";
+
+/* Badges */
+"badge.first_scan" = "First look";
+"badge.first_scan.d" = "Photographed your first meal.";
+"badge.first_swap" = "Smart swap";
+"badge.first_swap.d" = "Applied your first low-carb swap.";
+"badge.green_day" = "Green day";
+"badge.green_day.d" = "Stayed within budget for a day.";
+"badge.green_3" = "Three in a row";
+"badge.green_3.d" = "Three green days in a row.";
+"badge.green_7" = "Green week";
+"badge.green_7.d" = "Seven green days in a row.";
+"badge.green_30" = "30 green days";
+"badge.green_30.d" = "30 days within budget in total.";
+"badge.meals_25" = "25 meals";
+"badge.meals_25.d" = "Logged 25 meals.";
+"badge.saved_100" = "100 g saved";
+"badge.saved_100.d" = "Saved 100 g of carbs with swaps.";
+"badge.week_full" = "Full week";
+"badge.week_full.d" = "Logged something seven days in a row.";
+
+/* Questionnaire */
+"q.welcome.title" = "Welcome to Ketoblick";
+"q.welcome.sub" = "One photo is all it takes to see the net carbs on your plate.";
+"q.welcome.b1" = "Net carbs per ingredient, estimated from the photo";
+"q.welcome.b2" = "Daily budget and budget traffic light for today";
+"q.welcome.b3" = "A low-carb swap for every dish. Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
+"q.goal.title" = "What is your goal with keto?";
+"q.goal.lose" = "Lose weight";
+"q.goal.energy" = "More energy and focus";
+"q.goal.bloodSugar" = "Less sugar, steadier days";
+"q.goal.explore" = "Just try low carb";
+"q.style.title" = "How strict do you want to start?";
+"q.style.sub" = "This is your daily net carb budget. You can change it later.";
+"q.style.strict" = "Strict: 20 g";
+"q.style.strict.sub" = "Classic keto, hardly any bread, fruit or sweets";
+"q.style.standard" = "Keto: 30 g";
+"q.style.standard.sub" = "A little more vegetables and berries";
+"q.style.moderate" = "Gentle: 50 g";
+"q.style.moderate.sub" = "Good start, easier to keep up";
+"q.style.lowcarb" = "Low carb: 100 g";
+"q.style.lowcarb.sub" = "Fewer carbs, a bit more freedom";
+"q.avoid.title" = "What don't you eat?";
+"q.avoid.sub" = "So we only suggest swaps that suit you.";
+"q.avoid.none" = "I eat everything";
+"q.avoid.pork" = "Pork";
+"q.avoid.dairy" = "Dairy";
+"q.avoid.nuts" = "Nuts";
+"q.avoid.fish" = "Fish";
+"q.avoid.eggs" = "Eggs";
+"q.sex.title" = "Your body";
+"q.sex.sub" = "To estimate how much protein and fat you need.";
+"q.sex.female" = "Female";
+"q.sex.male" = "Male";
+"q.sex.other" = "Diverse / prefer not to say";
+"q.birth.title" = "What year were you born?";
+"q.birth.sub" = "Ketoblick is for adults aged 18 and over.";
+"q.height.title" = "How tall are you?";
+"q.weight.title" = "Roughly how much do you weigh?";
+"q.weight.sub" = "Stays on your iPhone only.";
+"q.activity.title" = "How active is your day?";
+"q.activity.low" = "Not very";
+"q.activity.low.sub" = "Lots of sitting, little exercise";
+"q.activity.medium" = "Moderate";
+"q.activity.medium.sub" = "Lots of walking or exercise 1–3 × a week";
+"q.activity.high" = "Very active";
+"q.activity.high.sub" = "Physical work or exercise 4 × a week or more";
+"q.meds.title" = "Do you take medication for diabetes or high blood pressure?";
+"q.meds.sub" = "For example insulin or tablets for high blood sugar. Ketoblick gives no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
+"q.meds.no" = "No";
+"q.meds.yes" = "Yes";
+"q.meds.unsure" = "Not sure";
+"q.pregnant.title" = "Are you pregnant or breastfeeding?";
+"q.pregnant.no" = "No";
+"q.pregnant.yes" = "Yes";
+"q.ed.title" = "Have you ever had an eating disorder?";
+"q.ed.sub" = "We ask to protect you. Your answer stays on your iPhone.";
+"q.ed.no" = "No";
+"q.ed.yes" = "Yes, now or in the past";
+"q.ed.skip" = "Prefer not to say";
+"q.ready.title" = "Almost there";
+"q.ready.sub" = "We'll calculate your daily budget and explain the traffic light.";
+"q.ready.b1" = "Photograph every meal before you eat";
+"q.ready.b2" = "Apply swap ideas with one tap";
+"q.ready.b3" = "Keep an eye on your week";
+"q.finish" = "Calculate my budget";
+
+/* Sample data for screenshots */
+"seed.breakfast" = "Scrambled eggs with bacon and spinach";
+"seed.breakfast2" = "Greek yoghurt with walnuts";
+"seed.lunch" = "Salmon with broccoli and herb butter";
+"seed.lunch2" = "Bunless burger with salad";
+"seed.lunch3" = "Grilled chicken thighs";
+"seed.dinner" = "Courgette noodles with bolognese";
+"seed.dinner2" = "Cauliflower crust pizza";
+"seed.dinner3" = "Tofu stir-fry with broccoli and cauliflower";
+
+/* Traffic light */
+"light.green" = "Fits your budget";
+"light.green.d" = "Your day is within the budget you chose.";
+"light.yellow" = "Tight";
+"light.yellow.d" = "A little over budget. A low-carb meal keeps the day on track.";
+"light.red" = "Blows your budget";
+"light.red.d" = "Clearly more carbs than planned today. Tomorrow is a new day.";
+"light.a11y" = "Traffic light: %@";
+"bar.a11y" = "%@ of %@ grams net carbs";
+
+/* Care notes */
+"care.help" = "See where to get help";
+"care.meds.title" = "Talk to your doctor first";
+"care.meds" = "With medication for diabetes or high blood pressure, eating fewer carbs can lead to low blood sugar or low blood pressure. Please discuss keto with your doctor first. Ketoblick gives no advice on medication.";
+"care.pregnant.title" = "No strict keto while pregnant or breastfeeding";
+"care.pregnant" = "That's why we set your budget to low carb with 100 g. Please talk to your midwife or doctor before changing your diet.";
+"care.ed.title" = "Take good care of yourself";
+"care.ed" = "We don't show calories and don't plan a deficit. If counting feels stressful, take a break. Here you'll find people who will listen.";
+"care.lowbmi" = "Your weight is on the low side, so we don't plan a calorie deficit. Please talk to your doctor before starting a diet.";
+
+/* Units and rows */
+"unit.net" = "%@ g net";
+"row.saved" = "−%@ g";
+
+/* Manual entry */
+"manual.title" = "Log without photo";
+"manual.name" = "What did you eat or drink?";
+"manual.footer" = "Handy for coffee with cream or packaged food with a nutrition label.";
+"manual.values" = "Values (estimated)";
+
+/* Nutrients */
+"macro.netCarbs" = "Net carbs";
+"macro.carbsShort" = "Carbs";
+"macro.protein" = "Protein";
+"macro.fat" = "Fat";
+"macro.fiber" = "Fibre";
+"macro.kcal" = "kcal";
+
+/* Plan */
+"plan.title" = "Your keto plan";
+"plan.budget.label" = "Your daily budget";
+"plan.budget.sub" = "Net carbs per day: carbohydrates minus fibre.";
+"plan.style.strict" = "Strict keto";
+"plan.style.standard" = "Keto";
+"plan.style.moderate" = "Gentle keto";
+"plan.style.lowcarb" = "Low carb";
+"plan.light.title" = "How to read the traffic light";
+"plan.light.green" = "Green: up to %@ g, within budget";
+"plan.light.yellow" = "Yellow: up to %@ g, slightly over";
+"plan.light.red" = "Red: over %@ g";
+"plan.first.title" = "Your first days";
+"plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common; if you take blood pressure or water pills, check salt and the switch with your doctor first.";
+"plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
+"plan.first.3" = "From week 2: swap ideas become a habit. Watch out for sauces and drinks.";
+"plan.start" = "Let's go";
+"disclaimer" = "Ketoblick estimates nutrients from photos; values may differ. No medical advice and no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
+
+/* Today */
+"today.measureHint" = "The traffic light only refers to your carb budget and estimated values. It says nothing about your body.";
+"today.left" = "left of %@ g net";
+"today.over" = "over your budget of %@ g";
+"today.scan" = "Photograph a meal";
+"today.meals" = "Eaten today";
+"today.empty.title" = "Nothing logged yet";
+"today.empty.body" = "Photograph your next meal before you eat. That way you know in advance whether it fits your budget.";
+"today.manual" = "Log without photo";
+
+/* Result */
+"result.notFood.title" = "No food recognised";
+"result.notFood.body" = "We couldn't find a meal in the photo. Try again with more light and the whole plate in view.";
+"result.notFood.free" = "This attempt doesn't count as an analysis.";
+"result.retake" = "New photo";
+"result.netCarbs" = "net carbs, estimated";
+"result.share" = "≈ %@ of your daily budget";
+"result.after" = "Budget light after this meal";
+"result.after.sub" = "%@ of %@ g net";
+"result.after.green" = "Fits. You'll still have %@ g left for today.";
+"result.swaps" = "Low-carb swap";
+"result.swaps.hint" = "Tap a swap and we'll factor it in right away.";
+"result.swap.saving" = "%@ g less";
+"result.swap.on" = "applied";
+"result.swap.off" = "not applied";
+"result.hidden" = "Hidden carbs";
+"result.portion" = "How much of it will you eat?";
+"result.items" = "On the plate";
+"result.mainSource" = "Main source of carbs";
+"result.item.detail" = "%@ g · %@ g fibre";
+"result.conf.high" = "Clearly recognised";
+"result.conf.medium" = "Approximate estimate";
+"result.conf.low" = "Rough estimate";
+"result.name" = "Meal name";
+"result.save" = "Add to today";
+"result.saved" = "Logged";
+
+/* Week */
+"week.empty.title" = "Your week is still empty";
+"week.empty.body" = "As soon as you log meals, you'll see every day here in traffic-light colours.";
+"week.average" = "Average per day";
+"week.day" = "Day";
+"week.budget" = "Budget";
+"week.budgetValue" = "Budget %@ g";
+"week.streak" = "green in a row";
+"week.greenDays" = "green days";
+"week.saved" = "swapped";
+"week.diary" = "Diary";
+"week.dayTotal" = "%@ / %@ g net";
+
+/* Journey */
+"journey.road" = "Your milestones";
+"journey.greenCount" = "%d green days";
+"journey.badges" = "Badges";
+"journey.streak" = "Green streak";
+"journey.streak.on" = "%d days in a row within budget. Keep it up!";
+"journey.streak.off" = "One green day starts your streak.";
+"journey.day" = "Day %d with Ketoblick";
+"journey.m1" = "First green day";
+"journey.m1.d" = "Stay within budget for one day.";
+"journey.m3" = "3 green days";
+"journey.m3.d" = "Your body starts adjusting.";
+"journey.m7" = "7 green days";
+"journey.m7.d" = "One week of keto everyday life.";
+"journey.m14" = "14 green days";
+"journey.m14.d" = "Swap ideas become a habit.";
+"journey.m30" = "30 green days";
+"journey.m30.d" = "A month of low-carb routine.";
+"journey.reached" = "Done";
+"journey.toGo" = "%d more green days to get here.";
+"tip.start.title" = "The first days";
+"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass.";
+"tip.adapt.title" = "Adjusting";
+"tip.adapt" = "Eat enough vegetables for fibre and plan protein into every meal. Check sauces and drinks: they often hide carbs.";
+"tip.routine.title" = "Routine";
+"tip.routine" = "You know your favourite swaps by now. Take photos when eating out too, especially restaurant dishes.";
+"tip.long.title" = "Long term";
+"tip.long" = "If you eat keto for longer, have your blood values checked by your GP from time to time.";
+
+/* Profile */
+"profile.goals" = "Budget and goals";
+"profile.budget" = "Net carbs per day";
+"profile.budget.footer" = "The traffic light follows this budget.";
+"profile.budget.pregnant" = "While pregnant or breastfeeding, the budget stays at 100 g or more.";
+"profile.style" = "Style";
+"profile.redo" = "Retake the questionnaire";
+"profile.reminders" = "Reminders";
+"profile.rem.meals" = "Before lunch and dinner";
+"profile.rem.week" = "Weekly review on Sunday";
+"profile.reminders.footer" = "Reminders run only on your iPhone.";
+"profile.help" = "Help with eating disorders";
+"profile.help.footer" = "Free support, anonymous and confidential.";
+"rem.lunch" = "Before you eat: take a quick photo and see whether it fits your budget.";
+"rem.dinner" = "How is your day looking? Photograph your dinner.";
+"rem.week" = "Your week in traffic-light colours is waiting for you.";
+
+/* Runde 1: Spanne, Korrektur, nochmal eintragen */
+"result.hidden.ask" = "Was there sauce, breading or dressing you can't see?";
+"result.hidden.none" = "No";
+"result.swap.plus" = "+%@ g";
+"result.items.hint" = "Tap anything you won't eat. It will be left out.";
+"result.item.in" = "eaten";
+"result.item.out" = "left out";
+"meal.repeat" = "Log again today";
+"today.longpress" = "Long press: log again or delete.";
+"row.saved.a11y" = "%@ g saved by swapping";
+/* Runde 2: Bauvorgabe docs/soll */
+"result.netCarbs.label" = "net carbs, from the label";
+"result.range.a11y" = "About %@ to %@ grams net carbs";
+"result.source.label" = "From the label";
+"result.source.label.d" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
+"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone calculates the budget and traffic light.";
+"result.swap.savingRange" = "%@ to %@ g less";
+"result.hidden.extra" = "Your answer is added to the estimate.";
+"result.item.basis" = "because: %@";
+"step.fits" = "Fits. You'll have about %@ g left for today.";
+"step.swap" = "Swap %@ for %@ and it fits.";
+"step.leaveOut" = "Leave out %@ and it fits.";
+"step.half" = "Eat half the portion and it fits.";
+"step.over" = "Doesn't fit today's budget any more. Choose the smallest portion or save it for tomorrow.";
+"step.apply" = "Apply";
+"export.title" = "Share diary as spreadsheet";
+
+/* Describe instead of photo */
+"today.describe" = "Describe instead of photographing";
+"describe.title" = "Describe a meal";
+"describe.placeholder" = "e.g. schnitzel with fries and salad";
+"describe.footer" = "One sentence is enough. The estimate is less precise than with a photo. Only this text, your keto style, your remaining budget and what you don't eat are sent.";
+"describe.go" = "Estimate";
+"describe.badge" = "Described, no photo";
+
+/* Portion */
+"portion.less" = "Less";
+"portion.normal" = "Normal";
+"portion.more" = "More";
+
+/* Blocks picture */
+"blocks.caption" = "Each square = %@ g net carbs";
+"blocks.a11y" = "%@ of %@ grams of net carbs used";
+
+/* Plan: Herkunft der Zielwerte */
+"plan.targets.title" = "Guide values, not rules";
+"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change everything in your profile.";
+"plan.targets.deficit" = ", minus 400 kcal to lose weight";
+
+/* Template round */
+"result.correct" = "Correct";
+"correct.title" = "Something wrong?";
+"correct.what" = "What is it really?";
+"correct.amount" = "Amount";
+"correct.amount.placeholder" = "e.g. 150 g rice, 2 slices";
+"correct.sauce" = "Sauce, dressing, breading";
+"correct.sauce.placeholder" = "e.g. sweet chili sauce";
+"manual.when" = "When";
+"manual.edit" = "Edit entry";
+"meal.edit" = "Edit";
+"today.again" = "Log again quickly";
+"today.again.a11y" = "Log %@ again";
+"month.title" = "Last five weeks";
+"month.caption" = "Each square is a day, in the colour of the budget light. Grey: nothing logged.";
+"month.day.a11y" = "%@: %@ grams net, %@";
+"month.empty.a11y" = "%@: nothing logged";
+
+
+/* No. 37: estimates stay estimates in every follow-up view */
+"unit.net.approx" = "≈ %@ g net";
+"row.range.a11y" = "estimated %@ to %@ grams net";
+"today.estimate" = "Includes estimates: today you ate between %@ and %@ g net.";
+"week.estimateNote" = "Lighter bars include estimates. For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
+"result.after.subRange" = "%@ to %@ of %@ g net";
+"result.shareRange" = "≈ %@ to %@ of your daily budget";
+"result.after.uncertain" = "Depending on the real amount, anywhere from “%@” to “%@”.";
+"week.lightBars" = "Light bars: the day includes estimates, height is the middle of the range. Solid bars: exact values (label or entered yourself).";

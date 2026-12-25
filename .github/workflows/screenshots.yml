@@ -1,0 +1,332 @@
+# Macht Bildschirmfotos im Simulator (zum Ansehen ohne iPhone und als Bildfolgen für Prüfer und Gegenlesen).
+# Start: per Hand ("Run workflow"), per API, oder von der CI, wenn die Commit-Nachricht „[fotos]“ oder
+# „[fotos:3s,4-]“ (nur Fotos, deren Name so beginnt) enthält. Der normale CI-Lauf macht selbst keine Fotos.
+# Schneller (2.12.2026): Fotos werden auf mehrere Macs gleichzeitig verteilt (Eingabe „teile“), ein neuer Lauf
+# auf demselben Zweig bricht den alten ab. Ergebnis: Download „screenshots-…“ und verkleinert in docs/screenshots/.
+name: Bildschirmfotos
+
+on:
+  workflow_dispatch:
+    inputs:
+      auswahl:
+        description: "Nur Fotos, deren Name so beginnt (durch Komma getrennt, z. B. 3s,4-). Leer = alle"
+        required: false
+        default: ""
+      teile:
+        description: "Auf wie viele Macs gleichzeitig verteilen (1–5). 2 = guter Mittelweg aus Zeit und Mac-Minuten"
+        required: false
+        default: "2"
+      apps:
+        description: "Welche Apps (Name oder JSON-Liste). Leer = aktive Apps"
+        required: false
+        default: ""
+      nur_teile:
+        description: "Nur diese Teile machen (JSON-Liste, z. B. [2]); setzt der automatische zweite Versuch. Leer = alle"
+        required: false
+        default: ""
+      wiederholung:
+        description: "1 = dies ist schon der automatische zweite Versuch (dann kein weiterer)"
+        required: false
+        default: "0"
+      aus_lauf:
+        description: "Nur ablegen: Fotos aus diesem früheren Lauf (Lauf-Nummer) ins Repo legen, ohne Mac. Leer = normal fotografieren"
+        required: false
+        default: ""
+      vorlauf:
+        description: "Setzt der automatische zweite Versuch: Lauf-Nummer des ersten Versuchs, dessen fertige Teile mit abgelegt werden. Leer = keiner"
+        required: false
+        default: ""
+
+concurrency:
+  group: shots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    name: Fotos planen
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.p.outputs.apps }}
+      teile: ${{ steps.p.outputs.teile }}
+      anzahl: ${{ steps.p.outputs.anzahl }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: p
+        env:
+          APPS_IN: ${{ inputs.apps }}
+          TEILE_IN: ${{ inputs.teile }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
+        run: |
+          if [ -z "$APPS_IN" ]; then apps=$(scripts/changed_apps.sh "")
+          elif [[ "$APPS_IN" == \[* ]]; then apps=$(echo "$APPS_IN" | jq -c .)
+          else apps=$(echo "$APPS_IN" | tr ', ' '\n\n' | grep -v '^$' | jq -R . | jq -cs .); fi
+          n=${TEILE_IN:-2}; [[ "$n" =~ ^[1-5]$ ]] || n=2
+          # Wenige ausgewählte Fotos lohnen keinen zweiten Mac (jeder Mac startet erst den Simulator).
+          [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ] && n=1
+          echo "Apps: $apps, Teile: $n, Auswahl: ${AUSWAHL:-alle}"
+          echo "apps=$apps" >> "$GITHUB_OUTPUT"
+          echo "anzahl=$n" >> "$GITHUB_OUTPUT"
+          teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          # Zweiter Versuch: nur die Teile, die beim ersten Mal keinen Mac bekamen (Aufteilung bleibt gleich).
+          if [ -n "$NUR_TEILE" ]; then
+            teile=$(jq -cn --argjson a "$teile" --argjson b "$NUR_TEILE" '[$a[] | select(. as $x | $b | index($x))]')
+            [ "$teile" = "[]" ] && teile=$(seq 1 "$n" | jq -R "tonumber" | jq -cs .)
+          fi
+          echo "teile=$teile" >> "$GITHUB_OUTPUT"
+
+  vorrang:
+    name: Vorrang GainPlate abwarten
+    needs: plan
+    if: inputs.aus_lauf == '' && needs.plan.outputs.apps != '[]' && !contains(needs.plan.outputs.apps, 'GainPlate') && github.ref_name != 'claude/project-thread-rszyxa'
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/warte_auf_vorrang.sh
+
+  bauen:
+    name: App für Fotos bauen
+    needs: [plan, vorrang]
+    if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Für den Simulator bauen
+        working-directory: Apps/${{ matrix.app }}
+        run: |
+          xcodegen generate >/dev/null
+          SIM=$(../../scripts/pick_simulator.sh)
+          set -o pipefail
+          xcodebuild build -project ${{ matrix.app }}.xcodeproj -scheme ${{ matrix.app }} \
+            -destination "id=$SIM" -derivedDataPath "$RUNNER_TEMP/dd" \
+            CODE_SIGNING_ALLOWED=NO -quiet
+          tar -C "$RUNNER_TEMP/dd/Build/Products/Debug-iphonesimulator" -czf "$RUNNER_TEMP/app.tgz" "${{ matrix.app }}.app"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app.tgz
+          retention-days: 1
+
+  shots:
+    name: Fotos
+    needs: [plan, bauen]
+    if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
+    runs-on: macos-26
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.plan.outputs.apps) }}
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-${{ matrix.app }}
+          path: ${{ runner.temp }}/app
+      - name: Bildschirmfotos (Teil ${{ matrix.teil }})
+        # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
+        timeout-minutes: 75
+        env:
+          SHOT_FILTER: ${{ inputs.auswahl }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
+        run: |
+          export SHOT_PART="${{ matrix.teil }}/$ANZAHL"
+          tar -C "$RUNNER_TEMP/app" -xzf "$RUNNER_TEMP/app/app.tgz"
+          export SHOT_APP="$RUNNER_TEMP/app/${{ matrix.app }}.app"
+          echo "Teil $SHOT_PART, Auswahl: ${SHOT_FILTER:-alle}"
+          scripts/screenshots.sh "${{ matrix.app }}" shots
+          # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
+          [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          path: shots/
+          retention-days: 1
+
+  sammeln:
+    name: Fotos ins Repo legen
+    needs: [plan, shots]
+    # Mit „aus_lauf“ ohne Mac: Fotos eines früheren Laufs (Download hält 1 Tag) nur ablegen.
+    if: always() && needs.plan.outputs.apps != '[]' && (needs.shots.result != 'skipped' || inputs.aus_lauf != '')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: screenshots-*
+          path: shots
+          merge-multiple: true
+          run-id: ${{ inputs.aus_lauf || github.run_id }}
+          github-token: ${{ github.token }}
+      # Zweiter Versuch (8.12.: Teil 2 bekam keinen Mac, die Ablage ersetzte den vollen Satz durch Teil 1):
+      # die fertigen Teile des ersten Versuchs dazuholen, damit wieder ein vollständiger Satz entsteht.
+      - uses: actions/download-artifact@v4
+        if: inputs.vorlauf != ''
+        with:
+          pattern: screenshots-*
+          path: shots-vorlauf
+          merge-multiple: true
+          run-id: ${{ inputs.vorlauf }}
+          github-token: ${{ github.token }}
+      - name: Verkleinert ins Repo legen (zum Ansehen im Browser)
+        env:
+          APPS: ${{ needs.plan.outputs.apps }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          TEILE_OK: ${{ inputs.aus_lauf != '' && 'success' || needs.shots.result }}
+          NUR_TEILE: ${{ inputs.nur_teile }}
+          VORLAUF: ${{ inputs.vorlauf }}
+        run: |
+          # Fotos des ersten Versuchs ergänzen; die dieses Laufs gehen vor.
+          if [ -d shots-vorlauf ]; then mkdir -p shots; cp -n shots-vorlauf/* shots/ 2>/dev/null || true; fi
+          # Vollständig = alle Teile durchgelaufen (beim zweiten Versuch zusammen mit dem ersten).
+          voll=0
+          if [ "$TEILE_OK" = "success" ] && { [ -z "$NUR_TEILE" ] || [ -n "$VORLAUF" ]; }; then voll=1; fi
+          ls shots/*.png >/dev/null 2>&1 || { echo "::warning::Keine Fotos entstanden."; exit 0; }
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pillow cryptography
+          mkdir -p docs/screenshots
+          # Fotos mit „privat-“ im Namen (z. B. unveröffentlichte Oberfläche) kommen nie offen ins Repo:
+          # je App als tar verschlüsselt mit dem Leser-Schlüssel (Prüfer/Test-Strang) nach qa/privat/<App>-<n>.enc.
+          # GitHub nimmt keine Datei über 100 MB an (GainPlate kam am 7.12. auf 127 MB, der Push scheiterte):
+          # darum in Teile zu höchstens 75 MB Fotos. Jeder Teil ist ein eigenes tar und einzeln lesbar
+          # (qa_geheim.py decrypt <schlüssel> <teil>.enc <teil>.tgz, dann tar -xzf). Alte Dateien der App werden ersetzt.
+          if ls shots/*-privat-*.png >/dev/null 2>&1; then
+            mkdir -p qa/privat "$RUNNER_TEMP/privat"
+            mv shots/*-privat-*.png "$RUNNER_TEMP/privat/"
+            # Nur ein vollständiger Satz ersetzt die verschlüsselten Fotos; sonst bleiben die alten unverändert.
+            if [ "$voll" != 1 ]; then
+              echo "::warning::Nicht alle Foto-Teile durchgelaufen: verschlüsselte Fotos (qa/privat) bleiben unverändert."
+              rm -rf "$RUNNER_TEMP/privat"; mkdir -p "$RUNNER_TEMP/privat"
+            fi
+            for app in $(ls "$RUNNER_TEMP/privat" | sed 's/-privat-.*//' | sort -u); do
+              # Bei einer Auswahl nur die eigenen Auswahl-Teile ersetzen, der volle Satz bleibt (8.12.: Auswahl löschte 316 Fotos).
+              if [ -n "$AUSWAHL" ] && [ "$AUSWAHL" != "alle" ]; then
+                stamm="$app-auswahl"
+                git rm -q --ignore-unmatch "qa/privat/$stamm-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$stamm-"*.enc
+              else
+                stamm="$app"
+                git rm -q --ignore-unmatch "qa/privat/$app.enc" "qa/privat/$app-"*.enc 2>/dev/null || true
+                rm -f "qa/privat/$app.enc" "qa/privat/$app-"*.enc
+              fi
+              # git rm löscht den Ordner, wenn er leer wird (8.12.: „No such file … GainPlate-1.enc“).
+              mkdir -p qa/privat
+              teil=1; summe=0; liste=()
+              pack() {
+                [ ${#liste[@]} -eq 0 ] && return
+                tar -C "$RUNNER_TEMP/privat" -czf "$RUNNER_TEMP/$app-privat-$teil.tgz" "${liste[@]}"
+                "$RUNNER_TEMP/v/bin/python" scripts/qa_geheim.py encrypt qa/testfotos/freigabe.leser.pub \
+                  "$RUNNER_TEMP/$app-privat-$teil.tgz" "qa/privat/$stamm-$teil.enc"
+                groesse=$(stat -c %s "qa/privat/$stamm-$teil.enc")
+                if [ "$groesse" -gt 95000000 ]; then echo "::error::qa/privat/$stamm-$teil.enc ist $groesse Bytes (über 95 MB)."; exit 1; fi
+                echo "qa/privat/$stamm-$teil.enc: ${#liste[@]} Fotos, $groesse Bytes"
+                teil=$((teil + 1)); summe=0; liste=()
+              }
+              for f in $(cd "$RUNNER_TEMP/privat" && ls "$app"-privat-*.png); do
+                g=$(stat -c %s "$RUNNER_TEMP/privat/$f")
+                if [ $((summe + g)) -gt 75000000 ]; then pack; fi
+                liste+=("$f"); summe=$((summe + g))
+              done
+              pack
+            done
+            git add -A qa/privat
+          fi
+          # Alle Fotos neu: alte Bilder der App entfernen (falls Fotos weggefallen sind). Bei Auswahl nur ersetzen.
+          # Nur wenn alle Teile durchliefen; sonst nur ersetzen, damit keine Bilder verloren gehen.
+          if { [ -z "$AUSWAHL" ] || [ "$AUSWAHL" = "alle" ]; } && [ "$voll" = 1 ]; then
+            for app in $(echo "$APPS" | jq -r '.[]'); do rm -f "docs/screenshots/$app-"*.jpg; done
+          fi
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import glob, os
+          from PIL import Image
+          for f in sorted(glob.glob("shots/*.png")):
+              im = Image.open(f).convert("RGB")
+              im.thumbnail((900, 900))
+              im.save("docs/screenshots/" + os.path.basename(f)[:-4] + ".jpg", "JPEG", quality=60)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A docs/screenshots
+          git diff --cached --quiet && exit 0
+          git commit -m "Bildschirmfotos aktualisiert [skip ci]"
+          for i in 1 2 3 4 5; do
+            { git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || { git rebase --abort 2>/dev/null; false; }; } && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          # Laut scheitern: Ein still grüner Lauf ohne hochgeladene Fotos hat am 7.12. die Bildpaare verschluckt.
+          echo "::error::Bildschirmfotos konnten nicht hochgeladen werden (sie liegen als Download am Lauf)."
+          exit 1
+      - name: Wächter Ergebnis-Fotos
+        run: |
+          # Ein Foto namens „ergebnis" zeigte noch den Analyse-Moment (siehe scripts/screenshots.sh).
+          fehlt=$(cat shots/ergebnis-fehlt*.txt 2>/dev/null | tr '\n' ' ' || true)
+          if [ -n "${fehlt// /}" ]; then echo "::error::Ergebnis-Foto ohne Ergebnis: $fehlt"; exit 1; fi
+          [ -n "${{ inputs.aus_lauf }}" ] || [ "${{ needs.shots.result }}" = "success" ] || { echo "::error::Mindestens ein Foto-Teil ist fehlgeschlagen."; exit 1; }
+
+  # GitHub bricht Mac-Jobs ab, die 15 Min keinen Mac bekommen (seit 2.12.2026 beobachtet, „cancelled“ ohne Mac).
+  # Dann einmal automatisch neu starten, nur mit den betroffenen Teilen. Bei echten Fehlern (failure) nicht,
+  # ebenso nicht, wenn ein neuerer Lauf diesen abgelöst hat (dann ist der ganze Lauf „cancelled“).
+  nochmal:
+    name: Abgebrochene Teile einmal neu versuchen
+    needs: [plan, bauen, shots, sammeln]
+    # always() statt !cancelled(): Ein Mac-Job, der keinen Mac bekam, ließ cancelled() wahr werden (8.12., Lauf 48063147429).
+    # Ohne Bedingung auf needs.*.result: Auch mit always() blieb der Job übersprungen, obwohl ein Teil „cancelled“ war
+    # (8.12., Lauf 48095050814). Der Schritt selbst sucht abgebrochene Jobs und tut sonst nichts.
+    if: ${{ always() && inputs.wiederholung != '1' && needs.plan.outputs.apps != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.run_id }}
+          AUSWAHL: ${{ inputs.auswahl }}
+          ANZAHL: ${{ needs.plan.outputs.anzahl }}
+          BAU_OK: ${{ needs.bauen.result }}
+        run: |
+          # Hat ein neuerer Foto-Lauf auf diesem Zweig diesen abgelöst, nichts tun (sonst bricht der zweite Versuch ihn ab).
+          neuer=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/screenshots.yml/runs?branch=$GITHUB_REF_NAME&per_page=5" --jq "[.workflow_runs[] | select(.id > $RUN)] | length")
+          [ "$neuer" = "0" ] || { echo "Neuerer Foto-Lauf vorhanden, kein zweiter Versuch."; exit 0; }
+          jobs=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN/jobs?per_page=100" --jq '.jobs')
+          vor=""
+          # Nicht nur „cancelled“: Bekam der Bau-Job keinen Mac, meldet needs.bauen.result auch „abandoned“
+          # (Läufe 48313027645 auf e4wcma und 48320142149 auf rszyxa, „BAU_OK: abandoned“ → kein zweiter Versuch).
+          # Ein echter Baufehler löst nichts aus: der jq-Filter nimmt nur Bau-Jobs mit conclusion „cancelled“.
+          if [ "$BAU_OK" != "success" ]; then
+            # Bauen bekam keinen Mac: betroffene Apps komplett neu.
+            apps=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("App für Fotos bauen (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^)]+)\\)").a] | unique')
+            nur=""
+          else
+            # Namen wie „Fotos (GainPlate, 2)“: App und Teil der abgebrochenen Jobs.
+            sel=$(echo "$jobs" | jq -c '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="cancelled") | .name | capture("\\((?<a>[^,]+), (?<t>[0-9]+)\\)")]')
+            apps=$(echo "$sel" | jq -c '[.[].a] | unique')
+            nur=$(echo "$sel" | jq -c '[.[].t | tonumber] | unique')
+            # Fertige Teile dieses Laufs mitnehmen, wenn kein Teil echt fehlschlug (8.12.: Ergebnis-Teil 2 fehlte).
+            kaputt=$(echo "$jobs" | jq '[.[] | select(.name|startswith("Fotos (")) | select(.conclusion=="failure")] | length')
+            [ "$kaputt" = "0" ] && vor="$RUN"
+          fi
+          [ "$apps" = "[]" ] && { echo "Nichts neu zu versuchen."; exit 0; }
+          echo "Zweiter Versuch: Apps $apps, Teile ${nur:-alle}"
+          gh workflow run screenshots.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
+            -f auswahl="$AUSWAHL" -f teile="$ANZAHL" -f apps="$apps" -f nur_teile="$nur" -f wiederholung=1 -f vorlauf="$vor"

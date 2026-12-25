@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Bangladesh football team group photo during the 2005 SAFF Cup.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Bangladesh_football_team_group_photo_during_the_2005_SAFF_Cup.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Bangladesh_football_team_group_photo_during_the_2005_SAFF_Cup.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "several_people",
+  "body_fat": {
+   "low": 0,
+   "high": 0
+  },
+  "confidence": "low",
+  "summary": "",
+  "regions": [],
+  "strengths": [],
+  "focus": [],
+  "posture": "",
+  "change_vs_previous": "",
+  "wellbeing_flag": false,
+  "note": "Ich sehe mehrere Personen auf dem Bild. Bitte lade ein einzelnes Foto von dir allein hoch, am besten frontal in gutem Licht und mit engerer Kleidung, damit ich die Körperform besser einschätzen kann."
+ }
+}

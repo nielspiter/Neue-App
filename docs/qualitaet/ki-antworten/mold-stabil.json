@@ -1,0 +1,45 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number dam-151~01 -object-id-11106.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-151~01_-object-id-11106.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Kein Wandschaden erkennbar",
+   "summary": "Auf dem Bild ist kein typischer Wand-, Decken- oder Fensterbereich in einem Gebäude zu sehen, sondern ein freies Materialstück bzw. Objekt. Daher lässt sich kein typischer Feuchte- oder Schimmelschaden an einer Wand beurteilen.",
+   "look": "Unklarer Objekt-/Materialkörper ohne erkennbare Wandfläche, Raumkante oder typische Schadensmuster an einer Innenfläche."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "Aus diesem Bild ergibt sich kein Hinweis auf ein gesundheitsrelevantes Schimmelproblem an einer Wand. Falls Sie eigentlich eine Wandfläche prüfen wollten, laden Sie bitte ein Foto der betroffenen Stelle im Raum hoch.",
+  "immediate_steps": [
+   "Bitte ein Foto der betroffenen Wand- oder Deckenstelle in Gesamtansicht und Nahaufnahme hochladen.",
+   "Falls vorhanden, den Bereich mit Maßstab (z. B. Lineal) fotografieren.",
+   "Zusätzlich die Umgebung zeigen: Ecke, Fenster, Sockel oder Badbereich."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": []
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "Auf dem vorliegenden Foto ist keine eindeutige Wand-, Decken- oder Fensterfläche im Gebäude erkennbar. Ein möglicher Bauschaden an einer Innenfläche lässt sich daraus nicht bewerten.",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Das Bild zeigt kein typisches Innenbauteil; für eine belastbare Einschätzung bitte die konkrete Stelle am Gebäude fotografieren."
+ }
+}

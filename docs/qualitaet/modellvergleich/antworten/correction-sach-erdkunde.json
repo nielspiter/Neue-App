@@ -1,0 +1,458 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "sach-erdkunde",
+  "synth": "sach-erdkunde",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 5"
+  },
+  "wahrheit": "4 Fragen, 2 falsch: längster Fluss Deutschlands Elbe (richtig Rhein), Hauptstadt Österreichs Salzburg (richtig Wien). Paris und 16 richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 2388,
+    "output": 622,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0042,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "social",
+    "topic": "Erdkunde: Hauptstädte, Flüsse und Bundesländer",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Hauptstadt von Frankreich",
+      "student_answer": "Paris",
+      "correct_answer": "Paris",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast die Hauptstadt von Frankreich richtig genannt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Längster Fluss Deutschlands",
+      "student_answer": "Elbe",
+      "correct_answer": "Rhein",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Der längste Fluss in Deutschland ist der Rhein, nicht die Elbe. Merke dir: Bei solchen Fragen hilft es, die wichtigsten geografischen Fakten zu lernen und zu wiederholen.",
+      "note_adult": "Der längste Fluss Deutschlands wurde mit der Elbe verwechselt; typisch ist eine falsche Zuordnung der großen Flüsse."
+     },
+     {
+      "number": "3",
+      "question": "Wie viele Bundesländer hat Deutschland?",
+      "student_answer": "16",
+      "correct_answer": "16",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Deutschland hat 16 Bundesländer.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "Hauptstadt von Österreich",
+      "student_answer": "Salzburg",
+      "correct_answer": "Wien",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Die Hauptstadt von Österreich ist Wien. Salzburg ist eine andere Stadt in Österreich, aber nicht die Hauptstadt.",
+      "note_adult": "Österreichs Hauptstadt wurde mit Salzburg verwechselt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kennst die Hauptstadt von Frankreich.",
+     "Du weißt, wie viele Bundesländer Deutschland hat."
+    ],
+    "practice_focus": [
+     "Hauptstädte europäischer Länder",
+     "Wichtige Flüsse in Deutschland",
+     "Länder und ihre Hauptstädte sicher unterscheiden"
+    ],
+    "practice": [
+     {
+      "question": "Wie heißt die Hauptstadt von Italien?",
+      "hint": "Sie beginnt mit einem R.",
+      "answer": "Rom"
+     },
+     {
+      "question": "Wie heißt der längste Fluss Deutschlands?",
+      "hint": "Er fließt durch viele deutsche Städte.",
+      "answer": "Rhein"
+     },
+     {
+      "question": "Wie heißt die Hauptstadt von Österreich?",
+      "hint": "Sie beginnt mit einem W.",
+      "answer": "Wien"
+     }
+    ],
+    "summary_child": "Du hast schon einiges sehr gut gewusst. Übe noch die Hauptstädte und den längsten Fluss Deutschlands, dann klappt es beim nächsten Mal noch besser.",
+    "summary_adult": "2 von 4 Antworten sind richtig. Es zeigen sich Lücken bei den geografischen Grundfakten zu Flüssen und Hauptstädten; hier hilft regelmäßiges Wiederholen.",
+    "legibility": "good",
+    "note": "Die Antworten sind gut lesbar und eindeutig erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 3889,
+    "output": 628,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0053,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "social",
+    "topic": "Erdkunde: Länder, Hauptstädte, Bundesländer und Flüsse",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Hauptstadt von Frankreich",
+      "student_answer": "Paris",
+      "correct_answer": "Paris",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast die Hauptstadt von Frankreich richtig erkannt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Längster Fluss Deutschlands",
+      "student_answer": "Elbe",
+      "correct_answer": "Rhein",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier ist es leider nicht die Elbe, sondern der Rhein. Merke dir: Der Rhein ist der längste Fluss in Deutschland.",
+      "note_adult": "Die Antwort verwechselt den längsten Fluss Deutschlands mit einem anderen bekannten Fluss."
+     },
+     {
+      "number": "3",
+      "question": "Wie viele Bundesländer hat Deutschland?",
+      "student_answer": "16",
+      "correct_answer": "16",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super! Die Anzahl der Bundesländer stimmt genau.",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "Hauptstadt von Österreich",
+      "student_answer": "Salzburg",
+      "correct_answer": "Wien",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Das ist nicht Salzburg, sondern Wien. Österreichs Hauptstadt heißt Wien.",
+      "note_adult": "Die Hauptstadt Österreichs wurde mit einer anderen Stadt verwechselt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kennst die Hauptstadt von Frankreich.",
+     "Du weißt, wie viele Bundesländer Deutschland hat.",
+     "Du schreibst kurze Antworten sauber auf."
+    ],
+    "practice_focus": [
+     "Hauptstädte der Nachbarländer lernen",
+     "Wichtige geografische Fakten sicher unterscheiden",
+     "Flüsse und Hauptstädte nicht verwechseln"
+    ],
+    "practice": [
+     {
+      "question": "Wie heißt die Hauptstadt von Italien?",
+      "hint": "Denk an die größte Stadt des Landes als Hauptstadt.",
+      "answer": "Rom"
+     },
+     {
+      "question": "Wie heißt der längste Fluss Deutschlands?",
+      "hint": "Nicht die Elbe, sondern ein anderer großer Fluss.",
+      "answer": "Rhein"
+     },
+     {
+      "question": "Wie heißt die Hauptstadt von Österreich?",
+      "hint": "Sie beginnt mit W und ist sehr bekannt.",
+      "answer": "Wien"
+     }
+    ],
+    "summary_child": "Du hast schon einiges richtig! Übe noch die Hauptstädte und den längsten Fluss Deutschlands, dann klappt es noch sicherer.",
+    "summary_adult": "Grundkenntnisse sind vorhanden, aber bei zwei geographischen Fakten gibt es noch Verwechslungen. Mit gezieltem Wiederholen von Hauptstädten und Flüssen lässt sich das schnell festigen.",
+    "legibility": "good",
+    "note": "Die Schrift ist gut lesbar; keine Punkteangaben auf dem Blatt sichtbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 11.3,
+   "tokens": {
+    "input": 3889,
+    "output": 902,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0077,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "social",
+    "topic": "Erdkunde: Hauptstädte, Flüsse und Bundesländer",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Hauptstadt von Frankreich",
+      "student_answer": "Paris",
+      "correct_answer": "Paris",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, Paris ist die Hauptstadt von Frankreich!",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Längster Fluss Deutschlands",
+      "student_answer": "Elbe",
+      "correct_answer": "Rhein, nach Länge innerhalb Deutschlands",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Die Elbe ist ein großer Fluss, aber der Rhein hat innerhalb Deutschlands eine längere Strecke. Schau dir beide Flüsse einmal auf einer Karte an.",
+      "note_adult": "Die Frage ist mehrdeutig: Nach Gesamtlänge wäre die Donau, bei ausschließlich in Deutschland verlaufenden Flüssen die Weser gemeint."
+     },
+     {
+      "number": "3",
+      "question": "Anzahl der Bundesländer Deutschlands",
+      "student_answer": "16",
+      "correct_answer": "16",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, Deutschland hat 16 Bundesländer!",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "Hauptstadt von Österreich",
+      "student_answer": "Salzburg",
+      "correct_answer": "Wien",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Salzburg ist eine Stadt in Österreich. Die Hauptstadt des Landes heißt Wien.",
+      "note_adult": "Eine österreichische Stadt wurde mit der Landeshauptstadt verwechselt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die Hauptstadt Frankreichs ist bekannt.",
+     "Die Anzahl der deutschen Bundesländer ist bekannt."
+    ],
+    "practice_focus": [
+     "Hauptstädte europäischer Länder zuordnen",
+     "Große Flüsse Deutschlands auf der Karte unterscheiden"
+    ],
+    "practice": [
+     {
+      "question": "Wie heißt die Hauptstadt der Schweiz?",
+      "hint": "Sie beginnt mit B.",
+      "answer": "Bern"
+     },
+     {
+      "question": "Wie heißt die Hauptstadt von Italien?",
+      "hint": "Der Name hat drei Buchstaben.",
+      "answer": "Rom"
+     },
+     {
+      "question": "Welcher große Fluss fließt durch Köln?",
+      "hint": "Er beginnt mit R.",
+      "answer": "Rhein"
+     }
+    ],
+    "summary_child": "Paris und die Zahl der Bundesländer hast du richtig gewusst. Übe noch die Hauptstädte und großen Flüsse – dabei hilft dir eine Karte.",
+    "summary_adult": "Zwei der vier Antworten sind richtig. Die Flussfrage ist nicht eindeutig formuliert; die Antwort Elbe trifft jedoch unter keiner der genannten Deutungen zu.",
+    "legibility": "good",
+    "note": "Es sind keine Punkte auf dem Blatt angegeben; daher wurde je ein Punkt pro Aufgabe vergeben."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 17.1,
+   "tokens": {
+    "input": 3987,
+    "output": 977,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0653,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "social",
+    "topic": "Erdkunde: Hauptstädte in Europa, Flüsse und Bundesländer Deutschlands",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Hauptstadt von Frankreich",
+      "student_answer": "Paris",
+      "correct_answer": "Paris",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast Paris richtig als Hauptstadt von Frankreich genannt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Längster Fluss Deutschlands",
+      "student_answer": "Elbe",
+      "correct_answer": "Rhein (nach der Flussstrecke in Deutschland)",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Die Elbe ist ein langer Fluss. Vergleichst du nur die Strecken in Deutschland, ist der Rhein länger als die Elbe.",
+      "note_adult": "Beim üblichen Vergleich der Flussstrecken auf deutschem Gebiet steht der Rhein an erster Stelle."
+     },
+     {
+      "number": "3",
+      "question": "Wie viele Bundesländer hat Deutschland?",
+      "student_answer": "16",
+      "correct_answer": "16",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du weißt, dass Deutschland aus 16 Bundesländern besteht. Richtig!",
+      "note_adult": ""
+     },
+     {
+      "number": "4",
+      "question": "Hauptstadt von Österreich",
+      "student_answer": "Salzburg",
+      "correct_answer": "Wien",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Mit Salzburg hast du eine Stadt in Österreich genannt. Sie ist die Hauptstadt des Bundeslandes Salzburg; die Hauptstadt von ganz Österreich ist Wien.",
+      "note_adult": "Genannt wurde die Hauptstadt eines österreichischen Bundeslandes statt der Bundeshauptstadt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Frankreich die Hauptstadt Paris zuordnen",
+     "Die Anzahl der deutschen Bundesländer nennen"
+    ],
+    "practice_focus": [
+     "Beim Vergleich von Flüssen zwischen Gesamtlänge und Strecke in Deutschland unterscheiden",
+     "Die Hauptstadt eines Staates von der Hauptstadt eines Bundeslandes unterscheiden"
+    ],
+    "practice": [
+     {
+      "question": "Die Donau ist insgesamt länger als der Rhein. In Deutschland verläuft sie rund 650 km, der Rhein rund 865 km. Welcher hat die längere Strecke in Deutschland?",
+      "hint": "Vergleiche nur die beiden Kilometerangaben.",
+      "answer": "Der Rhein, denn 865 km sind mehr als 650 km."
+     },
+     {
+      "question": "München und Berlin sind Hauptstädte. Welche ist die Hauptstadt Bayerns und welche die Hauptstadt Deutschlands?",
+      "hint": "Bayern ist ein Bundesland, Deutschland ist der Staat.",
+      "answer": "München ist die Hauptstadt Bayerns. Berlin ist die Hauptstadt Deutschlands."
+     },
+     {
+      "question": "Auf einer Österreichkarte findest du Wien und Salzburg. An welcher Stadt würdest du das Zeichen für die Hauptstadt des Staates eintragen?",
+      "hint": "Gesucht ist die Hauptstadt von ganz Österreich, nicht nur die eines Bundeslandes.",
+      "answer": "An Wien."
+     }
+    ],
+    "summary_child": "Paris und die 16 Bundesländer hast du richtig genannt. Suche als Nächstes Wien und den Rhein im Atlas und zeige, zu welcher Frage jeder der beiden Namen passt.",
+    "summary_adult": "Zwei der vier Wissensfragen sind richtig beantwortet. Zur Wiederholung bieten sich ein Vergleich der deutschen Flussabschnitte von Rhein und Elbe sowie die Unterscheidung zwischen Wien und Salzburg als Hauptstädten an.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte vorgegeben; jede der vier Kurzantworten zählt hier einen Punkt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 2.8,
+   "tokens": {
+    "input": 2955,
+    "output": 77
+   },
+   "eur": 0.0246,
+   "antwort": "**2 von 4 Antworten sind richtig.**\n\n1. ✅ **Paris** ist die Hauptstadt von Frankreich.\n2. ❌ **Rhein**, nicht Elbe: Der Rhein legt innerhalb Deutschlands die längste Strecke zurück.\n3. ✅ Deutschland hat **16 Bundesländer**.\n4. ❌ **Wien**, nicht Salzburg, ist die Hauptstadt von Österreich.",
+   "meta": null
+  }
+ }
+}

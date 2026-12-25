@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "usable": false,
+  "issue": "too_dark",
+  "confidence": "low",
+  "scale": "none",
+  "stage_low": 0,
+  "stage_high": 0,
+  "density_index": 0,
+  "zones": [],
+  "pattern": "",
+  "hair_type": "",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Das Foto ist zu dunkel, um Haarlinie, Oberkopf oder Kopfhaut zuverlässig zu beurteilen.",
+  "note": "Bitte ein helles Foto bei Tageslicht machen, ohne Schatten, mit trockenem Haar und frontal bzw. von oben, damit Haaransatz und Scheitel klar sichtbar sind.",
+  "answer": "",
+  "hair_condition": ""
+ }
+}

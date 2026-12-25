@@ -1,0 +1,25 @@
+{
+ "foto": {
+  "title": "File:Whale meat restaurant with plastic food models, Obiyamachi, Kochi, March 2014.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Whale_meat_restaurant_with_plastic_food_models,_Obiyamachi,_Kochi,_March_2014.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Whale_meat_restaurant_with_plastic_food_models%2C_Obiyamachi%2C_Kochi%2C_March_2014.jpg/1280px-Whale_meat_restaurant_with_plastic_food_models%2C_Obiyamachi%2C_Kochi%2C_March_2014.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": false,
+  "meal_name": "Restaurant-Schaufenster mit Speisekarte und Deko",
+  "items": [],
+  "total": {
+   "kcal": 0,
+   "protein_g": 0,
+   "carbs_g": 0,
+   "fat_g": 0
+  },
+  "confidence": "low",
+  "confidence_reason": "Es ist kein einzelnes Gericht zu sehen, sondern nur die Außenansicht eines Restaurants mit Auslage und Schildern.",
+  "mixed_dish": false,
+  "hidden_fat": "unlikely",
+  "gain_tip": "",
+  "note": "Kein essbares Gericht erkennbar."
+ }
+}

@@ -1,0 +1,639 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "handtasche",
+  "file": "File:Kelly Bag.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Kelly_Bag.jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1188,
+    1280
+   ],
+   "sekunden": 5.1,
+   "tokens": {
+    "input": 4084,
+    "output": 590,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0053,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Handtasche aus Straußenleder",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "grün",
+     "material": "vermutlich Straußenleder",
+     "audience": "women"
+    },
+    "brand_confidence": "medium",
+    "brand_clues": [
+     "Dustbag mit Hermès-Logo",
+     "typische Hermès-Lock/Turnlock-Hardware",
+     "sehr hochwertige Verarbeitung und Design"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "Klassische Luxus-Handtasche; Authentizität sollte vor dem Verkauf geprüft werden.",
+    "asking_price_seen": 0,
+    "price_reason": "Eine Hermès-Handtasche in Ostrich-Optik erzielt gebraucht deutlich höhere Preise; sichtbare Gebrauchsspuren drücken den Wert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Abnutzung und Kratzer an den Kanten und am Leder",
+      "Hardware mit leichten Gebrauchsspuren"
+     ],
+     "summary": "In gutem gebrauchten Zustand mit sichtbaren, aber normalen Tragespuren; Dustbag vorhanden."
+    },
+    "price": {
+     "low": 2500,
+     "typical": 3500,
+     "high": 4500,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 2200,
+      "typical": 3200,
+      "high": 4200,
+      "sell_days": 60,
+      "note": "Für Luxusartikel möglich, aber Käuferschaft ist kleiner und Authentizität wird stark hinterfragt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2300,
+      "typical": 3300,
+      "high": 4300,
+      "sell_days": 45,
+      "note": "Lokale Abholung und Verhandlung sind bei teuren Taschen üblich."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 2500,
+      "typical": 3500,
+      "high": 4500,
+      "sell_days": 75,
+      "note": "Gut für teure Designerstücke, wenn gute Fotos und Nachweise vorhanden sind."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Handtasche grün mit Dustbag",
+     "description": "Elegante Handtasche in Grün mit Schulterriemen. Der Zustand ist gebraucht mit sichtbaren Tragespuren an Kanten und Leder sowie leichten Gebrauchsspuren an der Hardware. Der Dustbag ist dabei. Privatverkauf.",
+     "hashtags": [
+      "Hermès",
+      "Handtasche",
+      "Designer",
+      "Ostrich",
+      "Luxus"
+     ]
+    },
+    "tips": [
+     "Detailfotos von Hardware, Ecken und Innenraum ergänzen.",
+     "Authentizität und Herkunft vor dem Inserat prüfen lassen.",
+     "Mit Dustbag und guter Beleuchtung verkaufen, das erhöht die Nachfrage."
+    ],
+    "search_query": "Hermès Handtasche ostrich",
+    "note": "Die Marke und das Material sind aus dem Foto nicht sicher belegbar; Authentizität sollte vor dem Verkauf geprüft werden."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1379
+   ],
+   "sekunden": 15.1,
+   "tokens": {
+    "input": 4372,
+    "output": 1268,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0099,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Kelly Handtasche, vermutlich",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "Olivgrün",
+     "material": "vermutlich Material in Straußenlederoptik",
+     "audience": "women"
+    },
+    "brand_confidence": "medium",
+    "brand_clues": [
+     "Staubbeutel mit sichtbarem H-Emblem",
+     "Form und Verschluss erinnern an eine Hermès Kelly",
+     "Schloss, Schlüsselglocke und Schulterriemen sind sichtbar"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "Die Tasche zeigt eine markante Oberfläche in Straußenlederoptik.",
+    "asking_price_seen": 0,
+    "price_reason": "Eine echte Hermès Kelly in gutem Zustand ist gefragt; der Wert hängt hier besonders von Echtheit, Material und Größe ab.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Farbunregelmäßigkeiten und mögliche Abriebspuren an Oberfläche und Kanten"
+     ],
+     "summary": "Die Vorderseite wirkt insgesamt ordentlich, zeigt aber leichte Gebrauchsspuren; Rückseite, Innenraum und Boden sind nicht beurteilbar."
+    },
+    "price": {
+     "low": 11000,
+     "typical": 15000,
+     "high": 19000,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10500,
+      "typical": 14000,
+      "high": 17500,
+      "sell_days": 90,
+      "note": "Für Mode geeignet, bei diesem hohen Preis ist der Käuferkreis jedoch begrenzt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10000,
+      "typical": 13500,
+      "high": 17000,
+      "sell_days": 120,
+      "note": "Eine persönliche Übergabe ist möglich, allerdings ist mit Verhandlungen zu rechnen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 11000,
+      "typical": 15000,
+      "high": 19000,
+      "sell_days": 90,
+      "note": "Die große Reichweite eignet sich für gesuchte Luxusmodelle."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Kelly Handtasche, vermutlich, Olivgrün",
+     "description": "Olivgrüne Handtasche mit Schulterriemen, Schloss und Staubbeutel. Größe und genaues Material sind nicht belegt; die Oberfläche hat Straußenlederoptik. Leichte Farbunregelmäßigkeiten und mögliche Abriebspuren sind sichtbar; Rückseite, Boden und Innenraum müssen noch geprüft werden. Marke und Echtheit sind bisher nicht unabhängig bestätigt. Privatverkauf.",
+     "hashtags": [
+      "Hermes",
+      "Kelly",
+      "Handtasche",
+      "Olivgrün",
+      "Straußenlederoptik"
+     ]
+    },
+    "tips": [
+     "Prägungen, Beschläge, Innenraum, Boden und alle Ecken ausführlich fotografieren.",
+     "Die Tasche vor dem Verkauf professionell authentifizieren und vorhandene Belege bereithalten.",
+     "Größe und Material fachkundig bestimmen lassen und gegebenenfalls Artenschutznachweise prüfen."
+    ],
+    "search_query": "Hermès Kelly Straußenleder Handtasche",
+    "note": "Die Schätzung gilt nur bei bestätigter Echtheit und passendem Material; vor dem Verkauf durch einen Authentifizierungsservice prüfen lassen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1188,
+    1280
+   ],
+   "sekunden": 5.9,
+   "tokens": {
+    "input": 4084,
+    "output": 626,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0054,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Kelly Tasche",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "Grün",
+     "material": "vermutlich Leder",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "typische Kelly-Form",
+     "Staubbeutel mit H-Logo",
+     "hochwertige Gold-Hardware",
+     "Verarbeitung und Form im Stil einer Luxustasche"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "Klassische Kelly-Silhouette; Echtheit sollte vor dem Verkauf durch einen Service geprüft werden.",
+    "asking_price_seen": 0,
+    "price_reason": "Eine Hermès-Kelly in diesem Zustand erzielt gebraucht hohe Preise, aber die Echtheit ist auf dem Foto nicht sicher belegbar und der sichtbare Abrieb drückt den Wert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "sichtbarer Abrieb/Kratzspuren am Leder",
+      "leichte Verfärbungen bzw. Gebrauchsspuren an Kanten und Oberfläche",
+      "Gurt und Griffe mit Nutzungsspuren"
+     ],
+     "summary": "Insgesamt ordentlich gebraucht mit deutlichen, aber nicht gravierenden Gebrauchsspuren; Staubbeutel ist vorhanden."
+    },
+    "price": {
+     "low": 3500,
+     "typical": 5000,
+     "high": 6250,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3000,
+      "typical": 4500,
+      "high": 5500,
+      "sell_days": 45,
+      "note": "Für Fashion-Käufer interessant, aber bei Luxus nur mit guter Beschreibung und Echtheitsnachweisen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2500,
+      "typical": 4000,
+      "high": 5000,
+      "sell_days": 35,
+      "note": "Lokaler Verkauf kann funktionieren, Käufer verhandeln hier meist stärker."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3500,
+      "typical": 5000,
+      "high": 6500,
+      "sell_days": 60,
+      "note": "Für seltene Designer-Taschen oft die beste Reichweite, Authentizität muss sauber geklärt sein."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Kelly Tasche grün",
+     "description": "Elegante Tasche im Kelly-Stil mit Schulterriemen. Der Zustand ist gebraucht mit sichtbaren Abrieb- und Nutzungsspuren am Leder sowie an den Kanten. Der Staubbeutel ist vorhanden. Privatverkauf.",
+     "hashtags": [
+      "Hermes",
+      "Kelly",
+      "Handtasche",
+      "Luxus",
+      "Grün"
+     ]
+    },
+    "tips": [
+     "Für den Verkauf unbedingt Detailfotos von Hardware, Innenraum und allen Kanten ergänzen.",
+     "Den Staubbeutel und alle verfügbaren Unterlagen mit fotografieren, das erhöht das Vertrauen.",
+     "Vorher vorsichtig reinigen und die Tasche gut ausstopfen, damit sie formstabil wirkt."
+    ],
+    "search_query": "Hermès Kelly Tasche",
+    "note": "Die Marke ist nur anhand der Form und des Zubehörs vermutet; Echtheit lässt sich aus dem Foto nicht bestätigen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1379
+   ],
+   "sekunden": 14.9,
+   "tokens": {
+    "input": 4372,
+    "output": 1261,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0098,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Kelly Handtasche, vermutlich",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "Olivgrün",
+     "material": "vermutlich Leder oder Kunstleder in Straußenoptik",
+     "audience": "women"
+    },
+    "brand_confidence": "medium",
+    "brand_clues": [
+     "Staubbeutel mit sichtbarem H-Emblem",
+     "Form, Drehverschluss und Riemen erinnern an eine Hermès Kelly",
+     "Goldfarbene Beschläge und Schloss"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "Die Tasche hat eine Oberfläche in Straußenoptik und einen passenden Schulterriemen.",
+    "asking_price_seen": 0,
+    "price_reason": "Eine echte Hermès Kelly in Straußenleder erzielt hohe Gebrauchtpreise; sichtbare Farbunregelmäßigkeiten und die ungeklärte Ausführung erschweren die Bewertung.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Farbunregelmäßigkeiten auf der Vorderseite"
+     ],
+     "summary": "Auf der Vorderseite sind leichte Farbunregelmäßigkeiten sichtbar. Ecken, Innenraum und Beschläge lassen sich nicht vollständig beurteilen."
+    },
+    "price": {
+     "low": 8500,
+     "typical": 11500,
+     "high": 14500,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8000,
+      "typical": 11000,
+      "high": 14000,
+      "sell_days": 120,
+      "note": "Für Luxusmode geeignet, aber die hohe Preisklasse begrenzt den Käuferkreis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 7500,
+      "typical": 10000,
+      "high": 12500,
+      "sell_days": 120,
+      "note": "Eine persönliche Übergabe ist möglich, allerdings ist mit Preisverhandlungen zu rechnen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8500,
+      "typical": 11500,
+      "high": 14500,
+      "sell_days": 90,
+      "note": "Die große Reichweite eignet sich für gefragte Luxustaschen."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Kelly Handtasche in Olivgrün, vermutlich",
+     "description": "Handtasche im Kelly-Stil mit Henkel, Schulterriemen und Schloss. Die Größe ist nicht bekannt; das Material ist nicht belegt. Auf der Vorderseite sind leichte Farbunregelmäßigkeiten sichtbar, der übrige Zustand ist nicht vollständig beurteilt. Die Echtheit muss geprüft werden. Privatverkauf.",
+     "hashtags": [
+      "Hermes",
+      "Kelly",
+      "Handtasche",
+      "Olivgrün",
+      "Straußenoptik"
+     ]
+    },
+    "tips": [
+     "Echtheit vor dem Verkauf durch einen spezialisierten Prüfdienst feststellen lassen.",
+     "Innenraum, Ecken, Prägungen, Beschläge und vorhandene Belege detailliert fotografieren.",
+     "Maße aufnehmen und bei bestätigtem exotischem Leder die erforderlichen Herkunfts- und Handelsnachweise prüfen."
+    ],
+    "search_query": "Hermès Kelly Straußenleder Handtasche",
+    "note": "Die Schätzung setzt eine echte Hermès Kelly voraus; Echtheit, Material und Größe müssen vor dem Verkauf fachlich geprüft werden."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1188,
+    1280
+   ],
+   "sekunden": 5.1,
+   "tokens": {
+    "input": 4084,
+    "output": 611,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0053,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Handtasche mit Trageriemen",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "grün",
+     "material": "vermutlich Leder (Ostrich-/Exotenleder-Optik)",
+     "audience": "women"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Staubbeutel mit H-Logo",
+     "typische Hermès-Farb- und Beschlaganmutung",
+     "hochwertige Schloss- und Beschlagoptik"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Eine Hermès-Handtasche in dieser Optik erzielt gebraucht nur mit sicherer Echtheitsprüfung einen hohen Preis; der sichtbare Gebrauch drückt den Wert etwas.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Gebrauchsspuren und Abrieb an Kanten und Ecken",
+      "sichtbare Tragespuren am Riemen",
+      "leichte Oberflächenpatina"
+     ],
+     "summary": "In gutem gebrauchten Zustand mit sichtbaren Tragespuren; der Staubbeutel ist vorhanden."
+    },
+    "price": {
+     "low": 1800,
+     "typical": 2400,
+     "high": 3000,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 1600,
+      "typical": 2200,
+      "high": 2800,
+      "sell_days": 30,
+      "note": "Für Designer-Mode möglich, aber Käufer verlangen meist detaillierte Echtheitsnachweise."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 1500,
+      "typical": 2100,
+      "high": 2600,
+      "sell_days": 45,
+      "note": "Lokale Abholung und Verhandlung drücken hier oft den Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 1800,
+      "typical": 2400,
+      "high": 3000,
+      "sell_days": 60,
+      "note": "Gut für teure Designerstücke mit größerer Reichweite und Sammlerinteresse."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Handtasche grün mit Riemen",
+     "description": "Handtasche mit abnehmbarem Trageriemen in grün. Der Zustand ist gebraucht mit sichtbaren Tragespuren an Kanten und Riemen. Der Staubbeutel ist dabei. Privatverkauf, keine Garantie oder Rücknahme.",
+     "hashtags": [
+      "Hermès",
+      "Handtasche",
+      "Designerbag",
+      "grün",
+      "Staubbeutel"
+     ]
+    },
+    "tips": [
+     "Für eine bessere Nachfrage die Echtheit vor dem Verkauf prüfen lassen und Nachweise fotografieren.",
+     "Nahaufnahmen von Beschlägen, Logos und allen Kanten ergänzen.",
+     "Mit Staubbeutel und sauberem Innenraum fotografieren; das steigert den Eindruck deutlich."
+    ],
+    "search_query": "Hermès Handtasche grün",
+    "note": "Echtheit und genaues Modell sind aus dem Foto nicht sicher bestätigbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1379
+   ],
+   "sekunden": 14.6,
+   "tokens": {
+    "input": 4372,
+    "output": 1219,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0096,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hermès Kelly Handtasche",
+     "brand": "Hermès",
+     "category": "Handtasche",
+     "size": "",
+     "color": "Olivgrün",
+     "material": "vermutlich Leder oder Kunstleder in Straußenoptik",
+     "audience": "women"
+    },
+    "brand_confidence": "medium",
+    "brand_clues": [
+     "Staubbeutel mit sichtbarem H-Emblem",
+     "Kelly-typische Taschenform mit Drehverschluss, Riemen und Schloss",
+     "Goldfarbene Beschläge und Schlüsselglochette"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": true,
+    "new_price": 0,
+    "notable": "Die Tasche zeigt die charakteristische Kelly-Form und eine Oberfläche in Straußenoptik.",
+    "asking_price_seen": 0,
+    "price_reason": "Eine echte Hermès Kelly in gutem Zustand ist gefragt; die unbekannte Größe und das nicht bestätigte Material begrenzen die Genauigkeit der Schätzung.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Leichte Abriebspuren an den Kanten",
+      "Stellenweise ungleichmäßige Färbung der Oberfläche"
+     ],
+     "summary": "Von vorn insgesamt ordentlich mit leichten sichtbaren Gebrauchsspuren; Innenraum und Rückseite sind nicht beurteilbar."
+    },
+    "price": {
+     "low": 9000,
+     "typical": 12000,
+     "high": 15000,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7500,
+      "typical": 10000,
+      "high": 12500,
+      "sell_days": 120,
+      "note": "Modeaffines Publikum, für diese hohe Preisklasse aber eingeschränkter Käuferkreis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8000,
+      "typical": 10500,
+      "high": 13000,
+      "sell_days": 120,
+      "note": "Eine persönliche Besichtigung ist möglich, Käufer handeln hier aber häufig stärker."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 9000,
+      "typical": 12000,
+      "high": 15000,
+      "sell_days": 90,
+      "note": "Die große Reichweite eignet sich für gesuchte Luxusmodelle."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Hermès Kelly Handtasche in Olivgrün",
+     "description": "Olivgrüne Handtasche mit Henkel, Schulterriemen und goldfarbenen Beschlägen. Die Oberfläche hat eine Straußenoptik; das genaue Material ist nicht bestätigt. An den Kanten sind leichte Abriebspuren und stellenweise eine ungleichmäßige Färbung zu sehen. Innenraum und Rückseite sind auf dem vorliegenden Foto nicht beurteilbar. Privatverkauf.",
+     "hashtags": [
+      "Hermes",
+      "Kelly",
+      "Handtasche",
+      "Olivgrün",
+      "Luxustasche"
+     ]
+    },
+    "tips": [
+     "Vor dem Verkauf von einem spezialisierten Service authentifizieren lassen und den Nachweis bereithalten.",
+     "Innenraum, Rückseite, Ecken, Prägungen und Beschläge detailliert fotografieren und die Taschenbreite messen.",
+     "Material und gegebenenfalls erforderliche Herkunfts- oder Handelsnachweise fachkundig prüfen lassen."
+    ],
+    "search_query": "Hermès Kelly Straußenoptik Handtasche",
+    "note": "Die Schätzung setzt eine echte Hermès Kelly voraus; Echtheit und Material müssen vor dem Verkauf durch einen Fachservice geprüft werden."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

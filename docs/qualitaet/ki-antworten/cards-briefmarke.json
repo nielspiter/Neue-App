@@ -1,0 +1,85 @@
+{
+ "foto": {
+  "title": "File:Magnifying glass2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnifying_glass2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Magnifying_glass2.jpg/1280px-Magnifying_glass2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Kein Trading Card sichtbar, sondern eine Briefmarke unter einer Lupe."
+   ],
+   "summary": "Das Bild zeigt keine Sammelkarte, sondern eine Briefmarke; daher ist keine Kartenbestimmung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte gezeigt wird."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Sammelkarte, daher kein sinnvolles Grading."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Karten-Echtheitsprüfung möglich, da keine Trading Card zu sehen ist."
+  },
+  "care_tips": [
+   "Wenn du eine Sammelkarte bewerten willst, lege bitte genau eine Karte flach hin.",
+   "Ohne Hülle fotografieren oder Spiegelungen vermeiden.",
+   "Vorder- und Rückseite sowie die Ecken einzeln aufnehmen."
+  ],
+  "search_query": "",
+  "note": "Das Foto zeigt eine Briefmarke mit Lupe, keine Trading Card."
+ }
+}

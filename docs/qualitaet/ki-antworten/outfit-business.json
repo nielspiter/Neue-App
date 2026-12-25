@@ -1,0 +1,90 @@
+{
+ "foto": {
+  "title": "File:Portrait of College Football Team, The \"Pirates,\" in Partial Uniform, and with Man in Business Suit 1879.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Portrait_of_College_Football_Team,_The_%22Pirates,%22_in_Partial_Uniform,_and_with_Man_in_Business_Suit_1879.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Portrait_of_College_Football_Team%2C_The_%22Pirates%2C%22_in_Partial_Uniform%2C_and_with_Man_in_Business_Suit_1879.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Helles Sporthemd",
+    "category": "top",
+    "color_name": "hellgrau",
+    "color_hex": "#D9D9D9",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "sport",
+     "outdoor"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   },
+   {
+    "name": "Dunkle Hose",
+    "category": "bottom",
+    "color_name": "dunkelgrau",
+    "color_hex": "#4A4A4A",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "medium",
+    "occasions": [
+     "sport",
+     "outdoor"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "sport",
+  "rating": {
+   "verdict": "Sportlich und stimmig",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Die hellen Oberteile und die dunklen Hosen ergeben einen klaren, ruhigen Kontrast.",
+   "coherence_why": "Die einfachen, funktionalen Schnitte passen gut zusammen und wirken als einheitliche Sportgruppe.",
+   "occasion_why": "Die Kleidung ist klar sportlich und eignet sich sehr gut für eine Team- oder Trainingssituation.",
+   "confidence": "medium",
+   "summary": "Das Outfit wirkt schlicht, funktional und passend für Sport. Die Farbkombination ist ruhig und die Teile passen stilistisch gut zusammen."
+  },
+  "strengths": [
+   "Klarer, einheitlicher Sport-Look",
+   "Ruhige Farbgebung mit gutem Kontrast",
+   "Praktische, funktionale Kombination"
+  ],
+  "improvements": [
+   {
+    "tip": "Wenn du den Look etwas markanter machen willst, könnte ein farblich abgestimmtes Oberteil helfen.",
+    "swap_from": "Helles Sporthemd",
+    "swap_to": "Ein Oberteil in einer kräftigeren Teamfarbe"
+   },
+   {
+    "tip": "Für mehr optische Klarheit wären sauberere, gleichmäßig sitzende Hosen eine kleine Aufwertung.",
+    "swap_from": "Dunkle Hose",
+    "swap_to": "Eine gleichmäßig geschnittene Sporthose"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Schlichtes weißes T-Shirt",
+    "idea": "Als lässige Ergänzung unter oder statt des hellen Sporthemds"
+   },
+   {
+    "owned_piece": "Dunkle Jogginghose",
+    "idea": "Für einen noch entspannteren Sport- oder Freizeitlook"
+   },
+   {
+    "owned_piece": "Sneaker",
+    "idea": "Als passende, praktische Schuhe zum sportlichen Stil"
+   }
+  ],
+  "care_tip": "Helle Sportstoffe möglichst zeitnah waschen, damit sie sauber und frisch bleiben.",
+  "note": "Das Bild ist schwarzweiß und etwas weich, daher sind Farbe und Material nur eingeschränkt beurteilbar."
+ }
+}

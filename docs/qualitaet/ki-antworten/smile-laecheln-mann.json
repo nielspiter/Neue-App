@@ -1,0 +1,43 @@
+{
+ "foto": {
+  "title": "File:Grinning Laotian showing teeth.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grinning_Laotian_showing_teeth.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Grinning_Laotian_showing_teeth.jpg/1280px-Grinning_Laotian_showing_teeth.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "assessable": true,
+  "teeth_visible": "full",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": true,
+   "tip": "Für den nächsten Vergleich ein weißes Blatt neben die Wange halten."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "B2",
+   "darker_bound": "A3",
+   "tone": "yellowish",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [
+   "Nach Kaffee oder Tee mit Wasser spülen.",
+   "Regelmäßig gründlich zwischen den Zähnen reinigen.",
+   "Für einen genaueren Vergleich ein Foto bei Tageslicht ohne Blitz machen."
+  ],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "medium",
+  "note": "Die Zähne sind gut sichtbar, aber ohne Weißreferenz."
+ }
+}

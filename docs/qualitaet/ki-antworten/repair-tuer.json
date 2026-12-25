@@ -1,0 +1,84 @@
+{
+ "foto": {
+  "title": "File:Low-end EF3 damage to a home in Virginia Beach, Virginia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Low-end_EF3_damage_to_a_home_in_Virginia_Beach,_Virginia.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Low-end_EF3_damage_to_a_home_in_Virginia_Beach%2C_Virginia.jpg/1280px-Low-end_EF3_damage_to_a_home_in_Virginia_Beach%2C_Virginia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Schwer beschädigtes Haus nach Einsturz/Sturmschaden",
+   "category": "roof_facade",
+   "summary": "Das Haus zeigt massive strukturelle Schäden: Teile von Dach, Fassade, Mauerwerk und vermutlich Decken/Wände sind eingestürzt oder stark verformt. Vor dem Gebäude liegt erheblich Bauschutt, und mehrere Öffnungen sind ungeschützt.",
+   "likely_cause": "Am wahrscheinlichsten ist ein schwerer Sturm-, Einsturz- oder Explosionsschaden; aus dem Foto allein lässt sich die genaue Ursache nicht sicher bestimmen."
+  },
+  "severity": "emergency",
+  "if_you_wait": "Wenn das nicht sofort gesichert wird, besteht akute Gefahr von weiteren Einstürzen, Verletzungen und Wassereintritt mit zusätzlichem Folgeschaden.",
+  "safety": {
+   "hazard": "structural",
+   "pro_only": true,
+   "immediate_actions": [
+    "Nicht betreten und Absperrung um das Gebäude einrichten.",
+    "Falls Personen vermisst werden oder akute Einsturzgefahr besteht: 112 rufen.",
+    "Nur aus sicherer Entfernung Fotos machen und das Gebäude nicht anfassen oder abstützen.",
+    "Bei sichtbaren Leitungen zusätzlich Gas und Strom von außen abschalten lassen, wenn gefahrlos möglich."
+   ],
+   "warning": "Es besteht akute Einsturzgefahr; das Gebäude darf nicht von Laien betreten oder repariert werden."
+  },
+  "trade": "Bauingenieur / Statiker, Schadensanierer, Dachdecker und Maurer über Notdienst",
+  "pro_cost": {
+   "low": 5000,
+   "typical": 25000,
+   "high": 120000,
+   "currency": "EUR"
+  },
+  "pro_hours": 24,
+  "cost_parts": [
+   {
+    "label": "Notabsicherung / Einsatz vor Ort",
+    "low": 500,
+    "high": 2000
+   },
+   {
+    "label": "Statikprüfung und Schadenerfassung",
+    "low": 800,
+    "high": 3500
+   },
+   {
+    "label": "Notabdichtung, Gerüst, Abstützung und Sicherung",
+    "low": 1500,
+    "high": 15000
+   },
+   {
+    "label": "Rückbau, Entsorgung und erste Instandsetzung",
+    "low": 2200,
+    "high": 100000
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": [
+    "Sofort bei jedem Anzeichen von Bewegung, Knacken oder weiteren Einstürzen Abstand halten.",
+    "Nicht in das Gebäude gehen, auch nicht nur kurz.",
+    "Keine provisorischen Reparaturen an Dach oder tragenden Teilen versuchen."
+   ]
+  },
+  "who_pays": "Wenn es sich um Ihr Eigentum handelt, kommen je nach Ursache Gebäudeversicherung und ggf. Elementarschadenversicherung in Betracht; klären Sie den Schaden sofort mit der Versicherung und betreten Sie das Gebäude bis zur Freigabe nicht. ",
+  "questions_for_pro": [
+   "Können Sie das Gebäude sofort sichern und eine Einsturzbewertung durch einen Statiker veranlassen?",
+   "Welche Notmaßnahmen sind heute noch nötig, und sind diese im Angebot enthalten?",
+   "Übernehmen Sie Gerüst, Abstützung, Abdeckung und Bauschuttentsorgung?",
+   "Können Sie den Schaden für die Versicherung dokumentieren und fotografisch festhalten?",
+   "Ist eine Komplettsanierung oder ein teilweiser Rückbau wahrscheinlicher?"
+  ],
+  "confidence": "high",
+  "note": "Das Foto zeigt bereits massive Zerstörung; versteckte Schäden an Tragwerk, Decken und Anschlüssen können den Aufwand noch deutlich erhöhen."
+ }
+}

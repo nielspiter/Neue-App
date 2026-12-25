@@ -1,0 +1,113 @@
+{
+ "foto": {
+  "title": "File:Capri Italian Restaurant - June 2022 - Sarah Stierch 06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Capri_Italian_Restaurant_-_June_2022_-_Sarah_Stierch_06.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Capri_Italian_Restaurant_-_June_2022_-_Sarah_Stierch_06.jpg/1280px-Capri_Italian_Restaurant_-_June_2022_-_Sarah_Stierch_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "",
+   "cuisine": "Italienisch/US-amerikanisch",
+   "menu_language": "en"
+  },
+  "currency": "USD",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Harvest Blend Salad",
+    "original_name": "Harvest Blend Salad",
+    "price": 12,
+    "fit_score": 89,
+    "why": "Die Salatbasis mit Fenchel und Rucola ist die leichteste Option auf der Karte und bringt trotzdem etwas Sättigung. Mit Garnelen wäre er am ausgewogensten.",
+    "tags": [
+     "Leicht",
+     "Salat",
+     "Etwas Eiweiß"
+    ],
+    "kcal_low": 350,
+    "kcal_high": 550,
+    "protein": "medium",
+    "order_tips": [
+     "Dressing möglichst sparsam oder separat",
+     "Wenn möglich Pancetta etwas reduzieren oder weglassen"
+    ],
+    "order_phrase": "Could I please have the Harvest Blend Salad, with the dressing on the side and no pancetta, please?",
+    "order_phrase_translation": "Ich hätte gern den Harvest Blend Salad, bitte mit Dressing separat und ohne Pancetta.",
+    "watch_out": [
+     "Enthält möglicherweise Nüsse (Mandeln)",
+     "Enthält Milchprodukte (Gorgonzola)"
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Lasagna Della Giornata – Chicken",
+    "original_name": "Lasagna Della Giornata Chicken",
+    "price": 19,
+    "fit_score": 66,
+    "why": "Die Hähnchen-Variante liefert mehr Eiweiß als die meisten anderen Gerichte hier. Sie ist aber wahrscheinlich recht reichhaltig und eher schwerer als ein Salat.",
+    "tags": [
+     "Eiweiß",
+     "Sättigend",
+     "Herzhaft"
+    ],
+    "kcal_low": 650,
+    "kcal_high": 900,
+    "protein": "high",
+    "order_tips": [
+     "Falls möglich eine kleinere Portion fragen",
+     "Dazu einen einfachen Salat statt extra Beilagen wählen"
+    ],
+    "order_phrase": "Could I please have the chicken lasagna, and if possible a side salad instead of any extra sides?",
+    "order_phrase_translation": "Ich hätte gern die Lasagne mit Hähnchen, und wenn möglich statt zusätzlicher Beilagen einen einfachen Salat.",
+    "watch_out": [
+     "Enthält wahrscheinlich Gluten",
+     "Enthält Milchprodukte"
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Gamberetto Fritto",
+    "original_name": "Gamberetto Fritto",
+    "price": 17,
+    "fit_score": 58,
+    "why": "Die Garnelen bringen etwas Eiweiß, aber das frittierte Polenta-Finish macht das Gericht deutlich schwerer. Für ein ausgewogenes Essen ist es okay, aber nicht die beste Wahl.",
+    "tags": [
+     "Eiweiß",
+     "Frittiert",
+     "Herzhaft"
+    ],
+    "kcal_low": 500,
+    "kcal_high": 750,
+    "protein": "medium",
+    "order_tips": [
+     "Falls möglich Sauce getrennt servieren lassen",
+     "Keine zusätzliche Beilage, wenn du es leichter halten willst"
+    ],
+    "order_phrase": "Could I please have the Gamberetto Fritto, with the sauce on the side if possible?",
+    "order_phrase_translation": "Ich hätte gern das Gamberetto Fritto, wenn möglich mit Sauce separat.",
+    "watch_out": [
+     "Enthält möglicherweise Gluten durch die Polenta-Beschichtung",
+     "Kann Milchprodukte enthalten"
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Lumache Gratin",
+    "reason": "Sehr schwer durch cremigen Käse, Wurst und Panade; für ausgewogen eher wenig passend."
+   },
+   {
+    "dish": "Lemon Ricotta Cake",
+    "reason": "Dessert, daher eher wenig passend für ein ausgewogenes Hauptgericht."
+   },
+   {
+    "dish": "Risotto",
+    "reason": "Wirkt durch Parmesan, Pesto und die cremige Zubereitung recht schwer und proteinärmer als bessere Optionen hier."
+   }
+  ],
+  "allergen_note": "Auf der Karte sind mehrere mögliche Allergene sichtbar, besonders Milchprodukte, Nüsse, Gluten, Schalenfrüchte und eventuell Fisch/Meeresfrüchte; bei Unklarheiten bitte nachfragen.",
+  "tip": "Für ein ausgewogenes Essen am besten Sauce/Dressing separat bestellen und cremige oder frittierte Optionen eher klein halten."
+ }
+}

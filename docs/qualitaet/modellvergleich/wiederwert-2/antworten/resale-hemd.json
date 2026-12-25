@@ -1,0 +1,629 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "hemd",
+  "file": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Shirt,_dress_(AM_2015.38.9-1).jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    853,
+    1280
+   ],
+   "sekunden": 5.4,
+   "tokens": {
+    "input": 3556,
+    "output": 595,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0049,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Antikes Herrenhemd mit Stehkragen",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Creme",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "historischer Schnitt mit Stehkragen",
+     "lange Knopfleiste mit feiner Ziernaht",
+     "wirkt wie ein altes Herren- oder Trachtenhemd"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Vermutlich ein altes Hemd mit historischem Schnitt, das für Sammler oder Reenactment interessant sein kann.",
+    "asking_price_seen": 0,
+    "price_reason": "Das antike/alte Hemd ist sammel- und kostümgeeignet, aber der Zustand mit sichtbaren Verfärbungen drückt den Preis deutlich.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "sichtbare Flecken und Vergilbungen",
+      "starke Falten und Abnutzungsspuren",
+      "ausgeleierte bzw. beanspruchte Ärmelabschlüsse"
+     ],
+     "summary": "In deutlich getragenem Zustand mit mehreren sichtbaren Verfärbungen; insgesamt eher fair."
+    },
+    "price": {
+     "low": 20,
+     "typical": 30,
+     "high": 40,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 20,
+      "typical": 30,
+      "high": 40,
+      "sell_days": 30,
+      "note": "Für Vintage-Kleidung gut, aber der Zustand limitiert den Preis."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 15,
+      "typical": 25,
+      "high": 35,
+      "sell_days": 21,
+      "note": "Lokale Käufer für Kostüm, Theater oder Vintage können hier schneller zuschlagen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 20,
+      "typical": 30,
+      "high": 45,
+      "sell_days": 45,
+      "note": "Gut für Sammler und Vintage-Suchende, braucht aber eine gute Beschreibung."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Antikes Herrenhemd Stehkragen creme",
+     "description": "Altes Hemd mit historischem Schnitt und Stehkragen. Es zeigt sichtbare Verfärbungen und Abnutzungsspuren, bitte die Fotos genau ansehen. Der Zustand ist gebraucht und nicht aufgearbeitet. Privatverkauf.",
+     "hashtags": [
+      "Vintagehemd",
+      "Stehkragen",
+      "Herrenhemd",
+      "antik",
+      "Kostüm"
+     ]
+    },
+    "tips": [
+     "Alle Flecken und den Stoffkragen in Nahaufnahme zeigen.",
+     "Gut auslüften, vorsichtig reinigen und gebügelt fotografieren.",
+     "Als Vintage-, Theater- oder Trachtenstück beschreiben, nicht nur als normales Hemd."
+    ],
+    "search_query": "antikes Hemd Stehkragen",
+    "note": "Marke, Größe und exaktes Material sind nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 11.0,
+   "tokens": {
+    "input": 5140,
+    "output": 896,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0089,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Hemd mit Biesen und Stehkragen",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Cremeweiß",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Das lange Hemd hat eine aufwendig gestaltete Brustpartie mit Biesen.",
+    "asking_price_seen": 0,
+    "price_reason": "Das lange Hemd mit Biesen ist als historisch wirkendes Kleidungsstück interessant; Flecken und abgenutzte Manschetten mindern den Wert.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "Mehrere kleine bräunliche Flecken",
+      "Abnutzung und ausgefranste Stellen an den Manschetten",
+      "Loser Faden an der Schulter"
+     ],
+     "summary": "Sichtbar getragen und fleckig; die Manschetten zeigen Abnutzung. Der Zustand ist nur anhand der Vorderseite beurteilt."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 35,
+      "note": "Für besondere Hemden geeignet, die sichtbaren Flecken begrenzen aber die Nachfrage."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 6,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 40,
+      "note": "Ein lokaler Verkauf ist möglich, meist mit Verhandlungsspielraum."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 30,
+      "note": "Hier lassen sich Käufer für historisch wirkende Kleidung am ehesten erreichen."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Langes Hemd mit Biesen und Stehkragen",
+     "description": "Langes cremeweißes Hemd mit Biesen an der Brust und Stehkragen. Die Größe ist nicht ablesbar; bitte die Maße beachten. Es hat mehrere kleine bräunliche Flecken, abgenutzte und stellenweise ausgefranste Manschetten sowie einen losen Faden an der Schulter. Privatverkauf.",
+     "hashtags": [
+      "Biesenhemd",
+      "Stehkragenhemd",
+      "Langhemd",
+      "HistorischeKleidung"
+     ]
+    },
+    "tips": [
+     "Brustpartie, Manschetten und Flecken aus der Nähe fotografieren.",
+     "Brustweite, Schulterbreite und Länge messen und im Angebot ergänzen.",
+     "Vor einer Reinigung das empfindlich wirkende Gewebe prüfen und schonend behandeln."
+    ],
+    "search_query": "Biesenhemd Stehkragen lang",
+    "note": "Alter, Marke und genaue Materialzusammensetzung sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    853,
+    1280
+   ],
+   "sekunden": 5.1,
+   "tokens": {
+    "input": 3556,
+    "output": 565,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0048,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Historisches Hemd / Tunikakleid",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Cremeweiß",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Ein schlichtes, vermutlich älteres Hemd/Tunikastück ohne erkennbaren Brand; der sichtbare Verschleiß und die Flecken drücken den Preis deutlich.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "mehrere sichtbare Flecken",
+      "stark zerknittert",
+      "deutliche Gebrauchsspuren an den Ärmeln und Säumen"
+     ],
+     "summary": "Das Stück wirkt gebraucht und hat sichtbare Flecken sowie allgemeine Abnutzung; genaue Einordnung ist wegen fehlender Labelbilder unsicher."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 40,
+      "note": "Für Vintage-/Deko-Käufer geeignet, aber ohne Marke eher langsam."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 20,
+      "note": "Lokale Abholung kann bei historischen oder kostümierten Stücken helfen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 20,
+      "sell_days": 45,
+      "note": "Kann Sammler ansprechen, aber ohne klare Datierung/Marke ist die Nachfrage begrenzt."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Historisches Hemd / Tunikakleid cremeweiß",
+     "description": "Schlichtes altes Hemd bzw. Tunikastück in cremeweiß. Gebrauchter Zustand mit sichtbaren Flecken und normalen Abnutzungsspuren. Bitte die Fotos genau ansehen, weitere Details sind mir nicht bekannt. Privatverkauf.",
+     "hashtags": [
+      "vintage",
+      "hemd",
+      "tunika",
+      "retro",
+      "kostüm"
+     ]
+    },
+    "tips": [
+     "Vor dem Einstellen vorsichtig reinigen oder professionell reinigen lassen, wenn das Material es zulässt.",
+     "Nahaufnahmen von Flecken, Saum und Kragen ergänzen, damit Käufer den Zustand einschätzen können.",
+     "Als Vintage-, Kostüm- oder Deko-Teil einstellen, das erhöht die Zielgruppe."
+    ],
+    "search_query": "vintage hemd tunika",
+    "note": "Ohne Label, Größe und Datierung ist die Einordnung als Mode- oder Kostümstück unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 11.9,
+   "tokens": {
+    "input": 5140,
+    "output": 978,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0092,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Biesenhemd mit Stehkragen",
+     "brand": "",
+     "category": "Biesenhemd",
+     "size": "",
+     "color": "Offwhite",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Kleine Beschriftung auf der Vorderseite, nicht eindeutig lesbar"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Die lange Form und der fein gefältelte Brusteinsatz geben dem Hemd eine historische Anmutung.",
+    "asking_price_seen": 0,
+    "price_reason": "Das markenlose Biesenhemd ist durch seinen besonderen Schnitt interessant, sichtbare Flecken und Abnutzung mindern aber den Wert.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "Mehrere kleine bräunliche Flecken und Verfärbungen",
+      "Abgenutzte Manschettenkanten",
+      "Loser Faden an der Schulter"
+     ],
+     "summary": "Sichtbar getragenes Hemd mit Flecken, abgenutzten Manschetten und einem losen Faden; der Gesamtzustand ist anhand eines Fotos nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 7,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 35,
+      "note": "Der besondere Schnitt kann Vintage-Interessierte ansprechen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 6,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 30,
+      "note": "Für eine lokale Abholung geeignet, jedoch oft mit Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 30,
+      "note": "Hier erreicht das Hemd auch Interessierte an historischer Kleidung."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Biesenhemd mit Stehkragen in Offwhite",
+     "description": "Langes Hemd mit Stehkragen und gefälteltem Brusteinsatz. Die Größe ist nicht ablesbar; Maße können nachgereicht werden. Es hat mehrere kleine bräunliche Flecken und Verfärbungen, abgenutzte Manschettenkanten und einen losen Faden an der Schulter. Privatverkauf.",
+     "hashtags": [
+      "Biesenhemd",
+      "Stehkragenhemd",
+      "VintageStil",
+      "HistorischeKleidung"
+     ]
+    },
+    "tips": [
+     "Brustweite, Schulterbreite und Länge messen und in der Anzeige ergänzen.",
+     "Flecken, Manschetten und die kleine Beschriftung aus der Nähe fotografieren.",
+     "Vor einer Reinigung zunächst prüfen, ob der Stoff empfindlich ist."
+    ],
+    "search_query": "Biesenhemd Stehkragen lang",
+    "note": "Marke, Größe und Alter sind anhand des Fotos nicht sicher bestimmbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    853,
+    1280
+   ],
+   "sekunden": 5.0,
+   "tokens": {
+    "input": 3556,
+    "output": 572,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0048,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Historisches Hemd",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Cremeweiß",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "historischer Schnitt mit Stehkragen",
+     "aufwendige Biesen-/Plastron-Verarbeitung",
+     "keine sichtbaren Markenhinweise"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Das historische Hemd ist ohne erkennbare Marke oder Größe nur als Sammlerstück bzw. Requisite interessant; die sichtbaren Flecken und der starke Gebrauch drücken den Preis deutlich.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "sichtbare Verfärbungen/Flecken",
+      "starke Knitterung",
+      "allgemeine Alterungs- und Gebrauchsspuren"
+     ],
+     "summary": "In insgesamt deutlich gebrauchten Zustand mit sichtbaren Flecken und Alterungsspuren."
+    },
+    "price": {
+     "low": 10,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 60,
+      "note": "Für Vintage-Kleidung geeignet, aber die Flecken machen es schwerer zu verkaufen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 30,
+      "note": "Lokale Abholung und Requisiten-/Vintage-Käufer passen hier gut."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 15,
+      "typical": 20,
+      "high": 25,
+      "sell_days": 45,
+      "note": "Für Sammler und Kostümkäufer sinnvoll, aber ohne Marke nur begrenzte Nachfrage."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Historisches Hemd cremeweiß",
+     "description": "Historisches Hemd in cremeweißem Farbton mit Stehkragen und aufwendiger Vorderverarbeitung. Der Zustand ist gebraucht mit sichtbaren Flecken, Alterungsspuren und starker Knitterung. Keine Marke erkennbar. Privatverkauf.",
+     "hashtags": [
+      "Vintage",
+      "historisch",
+      "Hemd",
+      "Stehkragen",
+      "Kostüm"
+     ]
+    },
+    "tips": [
+     "Die Flecken so gut wie möglich vorsichtig reinigen, falls das Material es zulässt.",
+     "Zusatzfotos von Kragen, Knopfleiste und Etikettennaht einstellen.",
+     "Als Vintage-, Theater- oder Requisitenstück verkaufen und passende Suchbegriffe nutzen."
+    ],
+    "search_query": "Vintage historisches Hemd",
+    "note": "Ohne Etikett, Marke und Größenangabe ist die Einordnung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    1920
+   ],
+   "sekunden": 11.1,
+   "tokens": {
+    "input": 5140,
+    "output": 926,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.009,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Langes Hemd mit Biesenbrust",
+     "brand": "",
+     "category": "Hemd",
+     "size": "",
+     "color": "Weiß",
+     "material": "vermutlich Baumwolle",
+     "audience": "men"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Handschriftliche Markierung vorne, nicht eindeutig lesbar"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "Das lange Hemd hat eine fein gefältelte Biesenbrust und einen historischen Schnitt.",
+    "asking_price_seen": 0,
+    "price_reason": "Der historische Schnitt macht das Hemd interessant; Flecken und abgenutzte Manschetten mindern den Wert.",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "Mehrere kleine bräunliche Flecken und Verfärbungen",
+      "Manschettenkanten sichtbar abgenutzt und teilweise ausgefranst",
+      "Mögliche beschädigte Stelle an der Schulter"
+     ],
+     "summary": "Deutlich gebrachter Zustand mit Flecken und abgenutzten Manschetten; die Schulterstelle sollte aus der Nähe geprüft werden."
+    },
+    "price": {
+     "low": 10,
+     "typical": 18,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 14,
+      "high": 20,
+      "sell_days": 35,
+      "note": "Für Interessierte an Kleidung im historischen Stil geeignet."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 40,
+      "note": "Lokale Käufer können den Zustand vor Ort prüfen."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 18,
+      "high": 30,
+      "sell_days": 30,
+      "note": "Erreicht auch Käufer historischer Kleidung und Kostüme."
+     }
+    ],
+    "best_market": "ebay",
+    "listing": {
+     "title": "Langes weißes Hemd mit Biesenbrust",
+     "description": "Langes weißes Hemd mit Biesenbrust und Stehkragen. Größe und genaue Passform sind nicht bekannt. Das Hemd hat mehrere kleine Flecken und Verfärbungen; die Manschettenkanten sind abgenutzt und teilweise ausgefranst. An der Schulter ist möglicherweise eine beschädigte Stelle vorhanden. Privatverkauf.",
+     "hashtags": [
+      "Hemd",
+      "Biesenhemd",
+      "Stehkragen",
+      "HistorischerSchnitt"
+     ]
+    },
+    "tips": [
+     "Schulterstelle, Manschetten und Flecken aus der Nähe fotografieren.",
+     "Brustweite und Länge messen und in der Anzeige ergänzen.",
+     "Das Hemd nur nach Prüfung des Stoffes vorsichtig reinigen lassen."
+    ],
+    "search_query": "langes Biesenhemd historisch",
+    "note": "Alter, Größe und Material sind anhand des Fotos nicht sicher bestimmbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "foto": {
+  "title": "File:Receding Hairline.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Receding_Hairline.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/3/3a/Receding_Hairline.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "usable": true,
+  "issue": "none",
+  "confidence": "high",
+  "scale": "norwood",
+  "stage_low": 2,
+  "stage_high": 3,
+  "density_index": 7,
+  "zones": [
+   {
+    "zone": "hairline",
+    "density": 5,
+    "comment": "Die Schläfen sind sichtbar zurückgewichen und die Stirn wirkt breiter."
+   },
+   {
+    "zone": "top",
+    "density": 7,
+    "comment": "Am Oberkopf ist noch viel Haar vorhanden, mit etwas sichtbarer Kopfhaut an der Front unter dem Licht."
+   },
+   {
+    "zone": "crown",
+    "density": 9,
+    "comment": "Der Wirbelbereich ist auf diesem Foto nicht klar sichtbar, das Haar wirkt dort dicht."
+   }
+  ],
+  "pattern": "Leichte Geheimratsecken mit beginnender Ausdünnung vorne; am Oberkopf ist kein deutlicher Scheitel- oder Wirbelverlust zu sehen.",
+  "hair_type": "kurz, glatt, hellbraun",
+  "scalp": "not_visible",
+  "scalp_note": "",
+  "care_plan": [
+   {
+    "title": "Schonend trocknen",
+    "detail": "Nach dem Waschen das Haar sanft ausdrücken und nicht stark rubbeln.",
+    "reason": "Weil das Haar vorne kurz ist und auf dem Foto eher glatt liegt, hilft sanftes Trocknen gegen unnötige Reibung.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Milde Reinigung",
+    "detail": "Die Kopfhaut mit einem milden Shampoo reinigen und gründlich, aber sanft ausspülen.",
+    "reason": "Weil die Kopfhaut auf dem Foto nicht gut sichtbar ist, ist eine reizarme Routine sinnvoll, damit die Haare nicht zusätzlich strapaziert werden.",
+    "frequency": "per_wash"
+   },
+   {
+    "title": "Weniger Zug",
+    "detail": "Frisuren und Styling vermeiden, die die Front nach hinten ziehen.",
+    "reason": "Weil die Haarlinie vorne etwas zurückweicht, sollte zusätzlicher Zug an den Schläfen vermieden werden.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Schonend kämmen",
+    "detail": "Mit einem grobzinkigen Kamm oder den Fingern entwirren, besonders im trockenen Zustand.",
+    "reason": "Weil das Haar kurz und glatt wirkt, kann grobes Bürsten unnötige Haarbrüche fördern.",
+    "frequency": "daily"
+   },
+   {
+    "title": "Licht prüfen",
+    "detail": "Für den Vergleich künftig bei ähnlichem Licht und gleicher Kopfhaltung fotografieren.",
+    "reason": "Weil die Front unter hellem Licht etwas Kopfhaut zeigt, sind konstante Bedingungen wichtig, um Veränderungen besser zu erkennen.",
+    "frequency": "weekly"
+   }
+  ],
+  "change_vs_previous": "",
+  "comparable": "first",
+  "comparable_note": "",
+  "see_doctor": false,
+  "doctor_reason": "",
+  "summary": "Das Bild zeigt eine leichte frontale Ausdünnung mit zurückweichenden Schläfen, passend zu einem frühen männlichen Muster. Am Oberkopf ist keine deutliche Ausdünnung erkennbar; am besten die Front in ähnlichem Licht weiter beobachten.",
+  "note": "",
+  "answer": "",
+  "hair_condition": "Das Haar wirkt insgesamt glatt und gepflegt, ohne klar sichtbare Trockenheit oder starke Schäden."
+ }
+}

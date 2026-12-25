@@ -1,0 +1,44 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Keine Wand- oder Gebäudefläche erkennbar",
+   "summary": "Auf dem Foto ist eine Stein-/Betonskulptur im Außenbereich auf einem Sockel zu sehen, keine Wand, Decke oder ein typischer Innenoberflächen-Schaden. Daher ist hier keine typische Schimmel- oder Feuchteschadenbeurteilung möglich.",
+   "look": "Freistehendes Objekt im Park; keine Innenwand, kein Putz, keine Tapete, kein Fensterbereich erkennbar."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "Aus dem Bild ergibt sich kein Hinweis auf ein gesundheitlich relevantes Schimmel- oder Feuchteproblem im Innenraum.",
+  "immediate_steps": [
+   "Falls Sie eine Wandstelle beurteilt haben möchten, laden Sie bitte ein Foto der betroffenen Innenfläche hoch.",
+   "Am besten zusätzlich Nahaufnahme, Gesamtansicht und ein Bild mit Maßstab (z. B. Lineal) machen."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": []
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "Auf dem vorliegenden Foto ist keine Wand- oder Deckenfläche im Innenraum zu sehen. Erkennbar ist eine freistehende Stein-/Betonfigur auf einem Sockel im Außenbereich.",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Für eine echte Schadensbewertung wird ein Foto der betroffenen Innenfläche benötigt."
+ }
+}

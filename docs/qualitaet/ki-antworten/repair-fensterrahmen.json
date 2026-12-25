@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Coal Chute and Rotten Window Frame. - geograph.org.uk - 397177.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coal_Chute_and_Rotten_Window_Frame._-_geograph.org.uk_-_397177.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Coal_Chute_and_Rotten_Window_Frame._-_geograph.org.uk_-_397177.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Beschädigtes und undichtes Fenster mit Verwitterung am Rahmen",
+   "category": "doors_windows",
+   "summary": "Zu sehen ist ein stark verwittertes altes Fenster mit beschädigtem Rahmen und vermutlich undichter Verglasung. Das Mauerwerk rundherum wirkt ebenfalls stark gealtert, aber ein eindeutiger akuter Bruch ist auf dem Foto nicht sichtbar.",
+   "likely_cause": "Witterung, Alterung des Holzrahmens und mögliche Beschädigung oder Fäulnis am Fensterrahmen; eventuell ist das Fenster nicht mehr dicht."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Es kann weiter Feuchtigkeit, Zugluft und Wärmeverlust geben, und ein geschädigter Holzrahmen kann sich weiter verschlechtern.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [
+    "Fenster vor Regen und Wind möglichst schließen oder provisorisch abdichten.",
+    "Bei starkem Zug oder eindringender Nässe die betroffene Stelle innen trocken halten.",
+    "Lose Glas- oder Holzstücke nicht berühren, wenn sie wackeln."
+   ],
+   "warning": "Wenn der Rahmen morsch ist oder Glas lose sitzt, kann es zu Verletzungen oder weiterem Feuchtigkeitsschaden kommen."
+  },
+  "trade": "Fensterbauer",
+  "pro_cost": {
+   "low": 250,
+   "typical": 650,
+   "high": 1800,
+   "currency": "EUR"
+  },
+  "pro_hours": 3.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 60,
+    "high": 120
+   },
+   {
+    "label": "Kleinreparatur / Abdichtung / Nachstellung",
+    "low": 120,
+    "high": 350
+   },
+   {
+    "label": "Materialien wie Dichtungen, Beschläge, Holzreparatur",
+    "low": 40,
+    "high": 250
+   },
+   {
+    "label": "Größere Instandsetzung oder Teilersatz des Rahmens",
+    "low": 30,
+    "high": 1080
+   }
+  ],
+  "diy": {
+   "verdict": "hard",
+   "cost_low": 20,
+   "cost_high": 120,
+   "minutes": 180,
+   "tools": [
+    "Schraubendreher",
+    "Cuttermesser",
+    "Akkuschrauber",
+    "Spachtel",
+    "Pinsel"
+   ],
+   "materials": [
+    "Fensterdichtungsband",
+    "Silikon oder Dichtmasse für außen geeignet",
+    "Holzschutzgrund oder Reparaturspachtel",
+    "Schrauben nach Bedarf"
+   ],
+   "steps": [
+    "Prüfen, ob das Fenster sicher und stabil sitzt; bei losem Glas oder morsch wirkendem Rahmen nicht weiterarbeiten.",
+    "Lose alte Dichtungen, bröselige Farbe und Schmutz vorsichtig entfernen.",
+    "Dichtungen erneuern oder kleinere Fugen mit geeignetem Außen-Dichtstoff schließen.",
+    "Beschädigte Holzstellen nur oberflächlich ausbessern, wenn das Holz noch tragfähig ist.",
+    "Fensterflügel auf leichtes Schließen prüfen und Beschläge bei Bedarf nachstellen.",
+    "Zum Schluss die Abdichtung auf Zugluft und Feuchtigkeit kontrollieren."
+   ],
+   "stop_if": [
+    "Das Holz ist weich, bröselt oder ist sichtbar verfault.",
+    "Das Glas sitzt locker oder ist gerissen.",
+    "Das Fenster lässt sich nicht mehr sicher schließen oder verriegeln."
+   ]
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist so eine Fensterreparatur oft Sache des Vermieters; melden Sie den Schaden am besten schriftlich, bevor Sie etwas reparieren lassen. Bei Eigentum kann je nach Ursache auch eine Gebäudeversicherung bei Sturm- oder Folgeschäden relevant sein.",
+  "questions_for_pro": [
+   "Ist die Anfahrt und Begutachtung im Preis enthalten?",
+   "Reparieren Sie nur die Dichtung, oder muss der Rahmen teilersetzt werden?",
+   "Können Sie vor Ort beurteilen, ob das Fenster noch wirtschaftlich reparierbar ist?",
+   "Sind Material, Mehrwertsteuer und eventuelle Zusatzarbeiten im Angebot enthalten?",
+   "Wie schnell können Sie die Reparatur ausführen?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist nur die Außenseite zu sehen; unklar ist, ob der Rahmen innen ebenfalls beschädigt oder nur stark verwittert ist."
+ }
+}

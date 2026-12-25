@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Pasta e fagioli cannellini.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pasta_e_fagioli_cannellini.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Pasta_e_fagioli_cannellini.jpg/1280px-Pasta_e_fagioli_cannellini.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "weiße Bohnen",
+    "amount": "ca. 1 Tellerportion gekocht",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1.2,
+    "confidence": "high"
+   },
+   {
+    "name": "Pasta-Röhren",
+    "amount": "ca. 1 Tellerportion gekocht",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 1,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Cremige Bohnen-Pasta-Pfanne",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "weiße Bohnen",
+     "Pasta-Röhren"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Knoblauch"
+    ],
+    "steps": [
+     "Pasta und Bohnen bereitstellen, falls nötig etwas Kochwasser aufheben.",
+     "Zwiebel und Knoblauch fein hacken und in Öl anschwitzen.",
+     "Bohnen zugeben und kurz mitbraten.",
+     "Pasta unterheben, etwas Kochwasser dazugeben und cremig rühren.",
+     "Mit Salz und Pfeffer abschmecken und sofort servieren."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": []
+   },
+   {
+    "title": "Schnelle Bohnen-Nudel-Suppe",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "weiße Bohnen",
+     "Pasta-Röhren"
+    ],
+    "missing": [
+     "Gemüsebrühe",
+     "Karotte"
+    ],
+    "steps": [
+     "Karotte klein würfeln und in einem Topf kurz anrösten.",
+     "Mit Wasser und Gemüsebrühe aufgießen und aufkochen.",
+     "Pasta und Bohnen einrühren und 8 bis 10 Minuten sanft kochen.",
+     "Falls nötig noch etwas Wasser zugeben, bis die Suppe passt.",
+     "Abschmecken und heiß servieren."
+    ],
+    "kcal_per_serving": 330,
+    "animal_products": []
+   },
+   {
+    "title": "Bohnensalat mit Pasta",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "weiße Bohnen",
+     "Pasta-Röhren"
+    ],
+    "missing": [
+     "Essig",
+     "rote Zwiebel"
+    ],
+    "steps": [
+     "Pasta abkühlen lassen oder lauwarm verwenden.",
+     "Bohnen und Pasta in eine Schüssel geben.",
+     "Mit Essig, Öl, Salz und Pfeffer mischen.",
+     "Rote Zwiebel fein schneiden und unterheben.",
+     "Kurz ziehen lassen und servieren."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": []
+   }
+  ],
+  "tip": "Gekochte Bohnen und Pasta am besten rasch kühlen und innerhalb von 2 bis 3 Tagen verbrauchen."
+ }
+}

@@ -1,0 +1,46 @@
+# Fotoauswahl für den verdeckten Freigabesatz: holt je Fall bis zu 4 freie Kandidaten aus Wikimedia Commons und legt
+# sie verschlüsselt ab (docs/qualitaet/freigabe/kandidaten-<rezept>.enc). Der Test-Strang wählt dann je Fall das
+# passende Foto fest aus. Keine KI-Aufrufe, keine Kosten. Start: qa/fotoauswahl-anfrage.txt ändern (Rezept-IDs).
+name: Fotoauswahl Freigabesatz
+
+on:
+  push:
+    branches:
+      - claude/project-thread-3eas0q
+    paths:
+      - "qa/fotoauswahl-anfrage.txt"
+
+concurrency:
+  group: fotoauswahl
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  auswahl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kandidaten holen
+        env:
+          QA_FREIGABE_SEED: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          pip install --quiet pillow cryptography
+          plain="$RUNNER_TEMP/freigabe.json"
+          python3 scripts/qa_geheim.py decrypt-ci qa/testfotos/freigabe.enc "$plain"
+          ids=$(grep -v '^#' qa/fotoauswahl-anfrage.txt | tr '\n' ' ')
+          python3 scripts/qa_fotoauswahl.py . "$plain" $ids
+          rm -f "$plain"
+      - name: Ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet/freigabe
+          git diff --cached --quiet && exit 0
+          git commit -m "Fotoauswahl: Kandidaten (verschlüsselt) [skip ci]"
+          for i in 1 2 3 4; do
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done

@@ -1,0 +1,64 @@
+{
+ "foto": {
+  "title": "File:Sunflower sky backdrop.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunflower_sky_backdrop.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Sunflower_sky_backdrop.jpg/1280px-Sunflower_sky_backdrop.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "GFDL 1.2"
+ },
+ "antwort": {
+  "subject_kind": "plant",
+  "name": "Sonnenblume",
+  "display_name": "eine Sonnenblume",
+  "category": "plants",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist eine Sonnenblume.",
+   "Sie wächst hoch und trägt eine große Blüte.",
+   "Ihre gelben Blütenblätter leuchten in der Sonne."
+  ],
+  "fun_fact": "Sonnenblumen drehen ihre Köpfe oft zum Licht.",
+  "traits": [
+   "yellow",
+   "green",
+   "alive",
+   "grows",
+   "outdoors"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Welche Farbe haben die Blütenblätter?",
+    "options": [
+     "Gelb",
+     "Blau",
+     "Rot"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was wächst an der Pflanze?",
+    "options": [
+     "Eine große Blüte",
+     "Ein Rad",
+     "Ein Haus"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wo steht die Sonnenblume hier?",
+    "options": [
+     "Draußen",
+     "Im Wasser",
+     "Im Schnee"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch eine gelbe Blume oder etwas Gelbes draußen.",
+  "parent_tip": "Fragen Sie: Woran erkennst du, dass das eine Blume ist?",
+  "refusal": ""
+ }
+}

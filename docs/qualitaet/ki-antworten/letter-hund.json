@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das Foto zeigt keinen Brief und kein offizielles Schreiben. Es ist eine Statue im Freien, also gibt es nichts zu prüfen oder zu beantworten.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Auf dem Foto ist kein Schriftstück zu sehen, sondern eine Skulptur im Park."
+   },
+   {
+    "title": "Keine Antwort nötig",
+    "detail": "Es gibt keine Frist, keinen Bescheid und keine Zahlung."
+   },
+   {
+    "title": "Bild ablegen",
+    "detail": "Wenn Sie möchten, können Sie das Foto einfach speichern oder löschen."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": ""
+  },
+  "note": "Auf dem Foto ist keine lesbare Seite und kein offizielles Dokument erkennbar."
+ }
+}

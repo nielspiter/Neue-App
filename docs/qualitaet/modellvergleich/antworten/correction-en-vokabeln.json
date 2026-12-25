@@ -1,0 +1,555 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "en-vokabeln",
+  "synth": "en-vokabeln",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 5"
+  },
+  "wahrheit": "6 Vokabeln, 2 falsch: das Fenster – door (richtig window), der Schmetterling – butterflie (richtig butterfly)."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 2388,
+    "output": 734,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Vokabeltest Unit 3",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "der Hund",
+      "student_answer": "dog",
+      "correct_answer": "dog",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht – du hast das Wort richtig übersetzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "die Katze",
+      "student_answer": "cat",
+      "correct_answer": "cat",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du kennst das passende englische Wort.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "das Fenster",
+      "student_answer": "door",
+      "correct_answer": "window",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier musst du das Wort für „Fenster“ nehmen: window. „Door“ heißt Tür. Merk dir: Fenster = window.",
+      "note_adult": "Das deutsche Wort wurde mit dem englischen Wort für „Tür“ verwechselt."
+     },
+     {
+      "number": "4",
+      "question": "schwierig",
+      "student_answer": "difficult",
+      "correct_answer": "difficult",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut, das ist richtig übersetzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "5",
+      "question": "der Schmetterling",
+      "student_answer": "butterflie",
+      "correct_answer": "butterfly",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Fast richtig! Das Wort heißt butterfly. Achte am Ende auf -fly, nicht -flie.",
+      "note_adult": "Das Wort ist fast richtig, aber die Schreibweise am Ende ist falsch."
+     },
+     {
+      "number": "6",
+      "question": "die Schule",
+      "student_answer": "school",
+      "correct_answer": "school",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, das hast du richtig geschrieben.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kannst viele deutsche Wörter richtig ins Englische übersetzen.",
+     "Du kennst wichtige Vokabeln aus dem Unit-3-Thema.",
+     "Du schreibst viele Wörter schon sicher."
+    ],
+    "practice_focus": [
+     "Wörter genau zuordnen (z. B. Fenster = window).",
+     "Englische Wörter richtig schreiben, besonders am Wortende.",
+     "Neue Vokabeln genau lernen und nicht mit ähnlichen Wörtern verwechseln."
+    ],
+    "practice": [
+     {
+      "question": "die Tür",
+      "hint": "Das englische Wort hat 4 Buchstaben und beginnt mit d.",
+      "answer": "door"
+     },
+     {
+      "question": "der Schmetterling",
+      "hint": "Achte auf das Ende: -fly.",
+      "answer": "butterfly"
+     },
+     {
+      "question": "das Fenster",
+      "hint": "Das englische Wort beginnt mit w.",
+      "answer": "window"
+     }
+    ],
+    "summary_child": "Du hast schon viele Vokabeln gut gelernt. Mit ein bisschen Übung bei einzelnen Wörtern wird es noch besser!",
+    "summary_adult": "Die meisten Vokabeln sind sicher beherrscht. Auffällig sind eine Bedeutungsverwechslung und eine kleine Rechtschreibunsicherheit bei einem Wort.",
+    "legibility": "good",
+    "note": "Die Handschrift ist gut lesbar; einzelne Antworten sind eindeutig zu erkennen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 5.0,
+   "tokens": {
+    "input": 3889,
+    "output": 735,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0057,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Vokabeltest: deutsche Wörter ins Englische übersetzen",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "der Hund",
+      "student_answer": "dog",
+      "correct_answer": "dog",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht – du hast das englische Wort richtig zugeordnet.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "die Katze",
+      "student_answer": "cat",
+      "correct_answer": "cat",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du kennst das passende englische Wort.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "das Fenster",
+      "student_answer": "door",
+      "correct_answer": "window",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier ist das englische Wort für „Fenster“ wichtig: Das heißt „window“. „Door“ bedeutet „Tür“.",
+      "note_adult": "Das deutsche Wort wurde mit dem falschen englischen Wort übersetzt."
+     },
+     {
+      "number": "4",
+      "question": "schwierig",
+      "student_answer": "difficult",
+      "correct_answer": "difficult",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut – dieses Wort hast du richtig übersetzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "5",
+      "question": "der Schmetterling",
+      "student_answer": "butterflie",
+      "correct_answer": "butterfly",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du weißt das richtige Wort schon fast! Achte nur auf die richtige Schreibweise: Am Ende heißt es „fly“, nicht „flie“.",
+      "note_adult": "Die Bedeutung ist richtig erkannt, aber die englische Schreibweise ist fehlerhaft."
+     },
+     {
+      "number": "6",
+      "question": "die Schule",
+      "student_answer": "school",
+      "correct_answer": "school",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima – auch dieses Wort ist richtig übersetzt.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Viele einfache Vokabeln sind sicher bekannt.",
+     "Mehrere Wörter wurden richtig ins Englische übersetzt.",
+     "Die Bedeutung der Wörter ist oft schon gut erkannt."
+    ],
+    "practice_focus": [
+     "Wörter genau unterscheiden, zum Beispiel window und door.",
+     "Englische Wörter korrekt schreiben.",
+     "Beim Lernen ähnliche Wörter nebeneinander üben."
+    ],
+    "practice": [
+     {
+      "question": "die Tür",
+      "hint": "Auf Englisch ist das ein ganz kurzes Wort.",
+      "answer": "door"
+     },
+     {
+      "question": "der Apfel",
+      "hint": "Das englische Wort beginnt mit A.",
+      "answer": "apple"
+     },
+     {
+      "question": "die Blume",
+      "hint": "Achte auf die richtige Schreibweise am Wortende.",
+      "answer": "flower"
+     }
+    ],
+    "summary_child": "Du hast schon viele Vokabeln richtig gekonnt! Übe noch ein bisschen die genaue Bedeutung und die Schreibweise, dann wirst du noch sicherer.",
+    "summary_adult": "Die meisten Vokabeln sind korrekt, nur bei einem Wort wurde die Bedeutung verwechselt und bei einem anderen die Schreibweise unsicher. Insgesamt zeigt die Arbeit ein gutes Grundverständnis des Wortschatzes mit wenig Fehlerschwerpunkt.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 14.9,
+   "tokens": {
+    "input": 3889,
+    "output": 1232,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0092,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Englische Vokabeln übersetzen und schreiben",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "„der Hund“ übersetzen",
+      "student_answer": "dog",
+      "correct_answer": "dog",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, du hast „Hund“ passend übersetzt!",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "„die Katze“ übersetzen",
+      "student_answer": "cat",
+      "correct_answer": "cat",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht, „cat“ ist die richtige Übersetzung!",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "„das Fenster“ übersetzen",
+      "student_answer": "door",
+      "correct_answer": "window",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "„Door“ bedeutet „Tür“. Das englische Wort für „Fenster“ ist „window“.",
+      "note_adult": "Die Vokabel für Fenster wurde mit der für Tür verwechselt."
+     },
+     {
+      "number": "4",
+      "question": "„schwierig“ übersetzen",
+      "student_answer": "difficult",
+      "correct_answer": "difficult",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig, du hast auch dieses längere Wort korrekt geschrieben!",
+      "note_adult": ""
+     },
+     {
+      "number": "5",
+      "question": "„der Schmetterling“ übersetzen",
+      "student_answer": "butterflie",
+      "correct_answer": "butterfly",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast das richtige Wort gemeint. Ein einzelner Schmetterling heißt „butterfly“ und endet auf „y“.",
+      "note_adult": "Das Wort ist erkennbar, aber die Endung ist falsch geschrieben."
+     },
+     {
+      "number": "6",
+      "question": "„die Schule“ übersetzen",
+      "student_answer": "school",
+      "correct_answer": "school",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima, „school“ hast du richtig übersetzt und geschrieben!",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Einfache Tier- und Schulvokabeln richtig übersetzen",
+     "Das längere Wort „difficult“ richtig schreiben"
+    ],
+    "practice_focus": [
+     "„window“ und „door“ unterscheiden",
+     "Die Schreibweise von „butterfly“ einprägen"
+    ],
+    "practice": [
+     {
+      "question": "Übersetze: die Tür",
+      "hint": "Das Wort beginnt mit „d“.",
+      "answer": "door"
+     },
+     {
+      "question": "Ergänze das englische Wort für „Fenster“: I look through the ___.",
+      "hint": "Es beginnt mit „w“.",
+      "answer": "window"
+     },
+     {
+      "question": "Ergänze das Wort für einen Schmetterling: butterfl__",
+      "hint": "Am Ende steht ein einzelner Buchstabe.",
+      "answer": "butterfly"
+     }
+    ],
+    "summary_child": "Du hast schon viele Vokabeln richtig übersetzt und geschrieben. Übe noch „window“ und die Endung von „butterfly“, dann bist du gut vorbereitet!",
+    "summary_adult": "Vier Übersetzungen sind vollständig richtig; bei einer weiteren ist das Wort trotz Rechtschreibfehlers erkennbar. Zum Üben eignen sich besonders die Unterscheidung von „window“ und „door“ sowie die Schreibweise von „butterfly“.",
+    "legibility": "good",
+    "note": "Es sind keine Punkte vorgegeben; die Punktevergabe ist ein eigener Vorschlag."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 14.8,
+   "tokens": {
+    "input": 3987,
+    "output": 1142,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0714,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Vokabeltest Unit 3: Wörter vom Deutschen ins Englische übersetzen",
+    "level_guess": "Klasse 5",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Übersetze: der Hund",
+      "student_answer": "dog",
+      "correct_answer": "dog",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast „Hund“ richtig mit „dog“ übersetzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Übersetze: die Katze",
+      "student_answer": "cat",
+      "correct_answer": "cat",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Genau, „cat“ ist das englische Wort für „Katze“. Du hast es richtig geschrieben.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Übersetze: das Fenster",
+      "student_answer": "door",
+      "correct_answer": "window",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "„Door“ heißt „Tür“. Zeig einmal auf ein Fenster und sag „window“, dann auf eine Tür und sag „door“.",
+      "note_adult": "Die englischen Wörter für Fenster und Tür wurden verwechselt."
+     },
+     {
+      "number": "4",
+      "question": "Übersetze: schwierig",
+      "student_answer": "difficult",
+      "correct_answer": "difficult",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast „schwierig“ richtig übersetzt und auch an die beiden f in „difficult“ gedacht.",
+      "note_adult": ""
+     },
+     {
+      "number": "5",
+      "question": "Übersetze: der Schmetterling",
+      "student_answer": "butterflie",
+      "correct_answer": "butterfly",
+      "verdict": "partly",
+      "points_awarded": 0.5,
+      "points_max": 1,
+      "error_type": "spelling",
+      "explanation_child": "Du hast das richtige Wort erkannt. Schreib am Ende ein „y“ statt „ie“: Aus „butter“ und „fly“ wird „butterfly“.",
+      "note_adult": "Die Bedeutung ist erkennbar, aber die Endung der Einzahl ist falsch geschrieben."
+     },
+     {
+      "number": "6",
+      "question": "Übersetze: die Schule",
+      "student_answer": "school",
+      "correct_answer": "school",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast „school“ richtig mit zwei o geschrieben.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Die Tiernamen „dog“ und „cat“ richtig übersetzen.",
+     "„Difficult“ und „school“ mit den richtigen Doppelbuchstaben schreiben."
+    ],
+    "practice_focus": [
+     "„Window“ und „door“ dem richtigen Gegenstand zuordnen.",
+     "„Butterfly“ in der Einzahl mit y am Ende schreiben."
+    ],
+    "practice": [
+     {
+      "question": "Du öffnest die Tür zum Klassenzimmer. Wie heißt „Tür“ auf Englisch?",
+      "hint": "Das Wort beginnt mit d und hat zwei o.",
+      "answer": "door"
+     },
+     {
+      "question": "Du schaust durch das Fenster in den Garten. Wie heißt „Fenster“ auf Englisch?",
+      "hint": "Das Wort beginnt mit „win-“.",
+      "answer": "window"
+     },
+     {
+      "question": "Auf einer Blüte sitzt ein Schmetterling. Ergänze das englische Wort: butterfl__.",
+      "hint": "Am Ende fehlt nur ein Buchstabe. Denk an „fly“.",
+      "answer": "butterfly"
+     }
+    ],
+    "summary_child": "Vier Wörter hast du richtig übersetzt und geschrieben. Beim Schmetterling fehlt dir nur noch die richtige Endung; für „window“ und „door“ kannst du direkt in deinem Zimmer üben.",
+    "summary_adult": "Vier der sechs Vokabeln sind vollständig richtig. Bei „Fenster“ liegt eine Bedeutungsverwechslung vor, bei „Schmetterling“ nur ein Rechtschreibfehler.",
+    "legibility": "good",
+    "note": "Bewertungsvorschlag ohne vorgegebenen Punkteschlüssel: 4,5 von 6 Punkten."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.0,
+   "tokens": {
+    "input": 2955,
+    "output": 80
+   },
+   "eur": 0.0247,
+   "antwort": "Zwei Stellen brauchen eine Korrektur:\n\n- **Nr. 3:** *das Fenster* heißt **window**. *Door* bedeutet „Tür“.\n- **Nr. 5:** Die Bedeutung stimmt, aber man schreibt **butterfly** statt *butterflie*.\n\nNr. 1, 2, 4 und 6 sind richtig.",
+   "meta": null
+  }
+ }
+}

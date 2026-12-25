@@ -1,0 +1,56 @@
+{
+ "titel": "Rotstift Rezepttest 3 (Nr. 36): correction aus sdktc6 bfdaeafc (Prüfliste deutsche Kindertexte), nur Testmodell, 8 Auswertungen",
+ "ausgabe": "rezepttest/rotstift-2026-11-29-c",
+ "budget_eur": 0.15,
+ "wiederholungen": 2,
+ "ohne_rezept_frage": {},
+ "varianten": [
+  {
+   "name": "A heute",
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": 1280
+  }
+ ],
+ "faelle": [
+  {
+   "recipe": "correction",
+   "id": "ma-einmaleins",
+   "synth": "ma-einmaleins",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "6 Aufgaben, 2 falsch: 7 · 8 = 54 (richtig 56), 12 · 12 = 124 (richtig 144). Die übrigen 4 richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "en-fehlerreich",
+   "synth": "en-fehlerreich",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 6"
+   },
+   "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-aufsatz",
+   "synth": "de-aufsatz",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "4 Rechtschreibfehler: Famiele→Familie, gesehn→gesehen, riesich→riesig, gesprizt→gespritzt. Ohne Klassenstufe (work_type offen)."
+  },
+  {
+   "recipe": "correction",
+   "id": "de-krakelig",
+   "synth": "de-krakelig",
+   "context": {
+    "region": "DE",
+    "level": "Klasse 3"
+   },
+   "wahrheit": "Krakelige Schrift. 3 Fehler: Hunt→Hund, fil→viel, schpielen→spielen. Unlesbares Wort: nachfragen statt raten."
+  }
+ ]
+}

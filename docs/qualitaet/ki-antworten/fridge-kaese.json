@@ -1,0 +1,130 @@
+{
+ "foto": {
+  "title": "File:Cheese platter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheese_platter.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/a/a8/Cheese_platter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "verschiedene Käsesorten (hart/weich, teils mit Kräutern/Pfeffer/Edelschimmel)",
+    "amount": "mehrere Plattenstücke auf einer großen Platte",
+    "category": "dairy",
+    "use_within_days": 5,
+    "est_value": 18,
+    "confidence": "high"
+   },
+   {
+    "name": "grüne Oliven",
+    "amount": "mehrere Häufchen",
+    "category": "other",
+    "use_within_days": 21,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Radieschen",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Orangenscheiben",
+    "amount": "mehrere Garnitur-Scheiben",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1,
+    "confidence": "high"
+   },
+   {
+    "name": "grüne Blattsalate/Garniturgrün",
+    "amount": "kleine Menge",
+    "category": "produce",
+    "use_within_days": 2,
+    "est_value": 1,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Käseplatte mit Oliven, Radieschen und Orangen",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "verschiedene Käsesorten",
+     "grüne Oliven",
+     "Radieschen",
+     "Orangenscheiben",
+     "grüne Blattsalate/Garniturgrün"
+    ],
+    "missing": [],
+    "steps": [
+     "Käse in mundgerechte Stücke schneiden und auf einer Platte anrichten.",
+     "Oliven, Radieschen und das Grün dekorativ dazwischen verteilen.",
+     "Die Orangenscheiben als frische, süße Komponente ergänzen.",
+     "Alles sofort servieren, dazu Brot oder Cracker nach Wunsch reichen."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Käse"
+    ]
+   },
+   {
+    "title": "Mediterraner Käsesalat mit Oliven und Radieschen",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "verschiedene Käsesorten",
+     "grüne Oliven",
+     "Radieschen",
+     "grüne Blattsalate/Garniturgrün"
+    ],
+    "missing": [
+     "Zitronensaft",
+     "Brot"
+    ],
+    "steps": [
+     "Salatgrün waschen und auf zwei Teller verteilen.",
+     "Käse würfeln oder brechen und mit Radieschenscheiben daraufgeben.",
+     "Oliven hinzufügen und mit Zitronensaft beträufeln.",
+     "Mit Brot servieren und frisch essen."
+    ],
+    "kcal_per_serving": 360,
+    "animal_products": [
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warme Käse-Oliven-Toasts",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "verschiedene Käsesorten",
+     "grüne Oliven"
+    ],
+    "missing": [
+     "Brot",
+     "Senf"
+    ],
+    "steps": [
+     "Den Ofen auf 200 Grad vorheizen.",
+     "Brot mit etwas Senf bestreichen und mit Käsestücken belegen.",
+     "Oliven darauf verteilen und alles kurz überbacken, bis der Käse schmilzt.",
+     "Mit Radieschen und Orangenscheiben frisch dazu servieren."
+    ],
+    "kcal_per_serving": 390,
+    "animal_products": [
+     "Käse"
+    ]
+   }
+  ],
+  "tip": "Weichkäse und angeschnittene Radieschen am besten gut gekühlt lagern und innerhalb weniger Tage aufbrauchen."
+ }
+}

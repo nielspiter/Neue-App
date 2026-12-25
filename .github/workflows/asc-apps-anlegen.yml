@@ -1,0 +1,19 @@
+# Legt fehlende App-IDs an und versucht, App-Einträge in App Store Connect anzulegen (Inhaber 20.12.: alles selbst).
+name: Apple-App-Einträge anlegen
+
+on:
+  workflow_dispatch:
+
+jobs:
+  anlegen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "pyjwt[crypto]"
+      - run: python3 -u scripts/asc_apps_anlegen.py
+        env:
+          PYTHONPATH: scripts
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}

@@ -1,0 +1,82 @@
+{
+ "foto": {
+  "title": "File:1961 VPE Letter.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:1961_VPE_Letter.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/1961_VPE_Letter.jpg/1280px-1961_VPE_Letter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_letter": true,
+  "sender": {
+   "name": "Vero Precision Engineering Ltd",
+   "kind": "employer"
+  },
+  "subject": "Kündigung des Arbeitsverhältnisses",
+  "letter_date": "1961-01-31",
+  "letter_type": "warning",
+  "summary": "Die Firma schreibt Ihnen und bestätigt eine Kündigung. Das Arbeitsverhältnis soll ab heute mit einer Frist von einem Monat enden. Sie sollen sich auf eine neue Stelle vorbereiten.",
+  "key_points": [
+   "Absender ist Ihr Arbeitgeber.",
+   "Das Arbeitsverhältnis endet nach einer Monatsfrist ab dem 31.01.1961.",
+   "Wenn Sie längere Zeit abwesend sind, sagt die Firma, dass sie dafür Verständnis hat.",
+   "Es geht nicht um Geld, sondern um die Beendigung des Jobs."
+  ],
+  "deadline": {
+   "date": "1961-02-28",
+   "kind": "other",
+   "description": "Das Arbeitsverhältnis soll bis zum 28.02.1961 enden; die Frist wurde aus dem Briefdatum und der genannten Monatsfrist berechnet. Der genaue Zugang des Briefs kann die Frist noch beeinflussen.",
+   "is_estimated": true
+  },
+  "urgency": "high",
+  "amounts": [],
+  "references": [
+   {
+    "label": "Our ref.",
+    "value": "GVR/JP"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Brief aufbewahren",
+    "detail": "Heben Sie den Brief gut auf. Er kann wichtig sein, falls es später Fragen zur Kündigung oder zum Enddatum gibt."
+   },
+   {
+    "title": "Enddatum prüfen",
+    "detail": "Prüfen Sie, wann der Brief tatsächlich angekommen ist. Davon kann die Frist abhängen."
+   },
+   {
+    "title": "Unterlagen sichern",
+    "detail": "Sammeln Sie Arbeitsvertrag, Gehaltsabrechnungen und alle Unterlagen zum Arbeitsverhältnis."
+   },
+   {
+    "title": "Hilfe holen",
+    "detail": "Bei Fragen zu Kündigungsschutz oder Fristen wenden Sie sich an einen Fachanwalt für Arbeitsrecht oder eine Beratungsstelle."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [
+   {
+    "term": "one month's notice",
+    "meaning": "Die Kündigungsfrist beträgt einen Monat."
+   },
+   {
+    "term": "terminating your employment",
+    "meaning": "Das Arbeitsverhältnis soll beendet werden."
+   },
+   {
+    "term": "Managing Director",
+    "meaning": "Die geschäftsführende Person der Firma."
+   }
+  ],
+  "help": {
+   "level": "lawyer",
+   "topic": "labour",
+   "reason": "Es geht um eine Kündigung des Arbeitsverhältnisses, also um ein wichtiges Arbeitsrechtsthema."
+  },
+  "note": "Das Schreiben ist alt und auf Englisch; das Enddatum ist nur aus dem Briefdatum berechnet."
+ }
+}

@@ -1,0 +1,81 @@
+{
+ "foto": {
+  "title": "File:Zagedan Lakes, Mountain cirque, Caucasus Mountains.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Zagedan_Lakes,_Mountain_cirque,_Caucasus_Mountains.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg/1280px-Zagedan_Lakes%2C_Mountain_cirque%2C_Caucasus_Mountains.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 4.0"
+ },
+ "antwort": {
+  "is_antique_or_art": false,
+  "object": {
+   "title": "",
+   "category": "other",
+   "material": "",
+   "maker": "",
+   "style": "",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Auf dem Foto ist keine Antiquität oder Kunstobjekt zu sehen, sondern eine Landschaftsaufnahme mit See und Bergen."
+  },
+  "alternatives": [],
+  "period": {
+   "label": "",
+   "year_from": 0,
+   "year_to": 0,
+   "confidence": "low"
+  },
+  "period_reason": "",
+  "reproduction_risk": "low",
+  "authenticity_signals": [],
+  "marks": [],
+  "checklist": [],
+  "condition": {
+   "grade": "good",
+   "damages": [],
+   "summary": "Keine Objektbeurteilung möglich, da nur eine Landschaftsaufnahme gezeigt wird."
+  },
+  "value": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Nicht anwendbar, da auf dem Foto kein sammelwürdiges Objekt erkennbar ist.",
+  "dealer_price": {
+   "low": 0,
+   "high": 0
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 0,
+    "high": 0
+   },
+   "used": {
+    "low": 0,
+    "high": 0
+   },
+   "damaged": {
+    "low": 0,
+    "high": 0
+   }
+  },
+  "appraisal": {
+   "recommended": false,
+   "reason": "Es ist kein bewertbares Objekt zu sehen.",
+   "expert": "none"
+  },
+  "selling": {
+   "best_channel": "keep",
+   "note": "Für dieses Bild als Motivfoto ist keine Antiquitätenvermarktung sinnvoll."
+  },
+  "care_tips": [
+   "Falls Sie ein Objekt beurteilt haben möchten, laden Sie bitte scharfe Nahaufnahmen des Gegenstands selbst hoch.",
+   "Zeigen Sie bei Bedarf zusätzlich Unterseite, Rückseite und eventuelle Marken oder Signaturen."
+  ],
+  "search_query": "Bergsee Landschaft Foto",
+  "note": "Das Bild zeigt keine Antiquität, sondern eine Landschaft."
+ }
+}

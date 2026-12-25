@@ -1,0 +1,605 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "rock",
+  "file": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg",
+ "varianten": {
+  "A heute #1": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 5.0,
+   "tokens": {
+    "input": 3604,
+    "output": 554,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0048,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Vintage Hose mit Kontraststreifen",
+     "brand": "",
+     "category": "Hose",
+     "size": "",
+     "color": "Dunkelblau / Braun",
+     "material": "vermutlich Wollmischung",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "KODAK Color Control Patches als Farb-/Referenzkarte im Bild, kein Markenhinweis auf das Kleidungsstück selbst"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Eine ungemarkte Hose mit sichtbarem Kontraststreifen und ohne erkennbare Marke erzielt gebraucht meist nur einen moderaten Preis; der Zustand wirkt ordentlich, aber die Einordnung bleibt unsicher.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Falten/Abdrücke",
+      "Material und genaue Passform nicht erkennbar"
+     ],
+     "summary": "Insgesamt gepflegter Eindruck ohne klar erkennbare größere Schäden; nur auf Basis des Fotos beurteilbar."
+    },
+    "price": {
+     "low": 15,
+     "typical": 20,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 15,
+      "typical": 20,
+      "high": 25,
+      "sell_days": 21,
+      "note": "Geeignet, wenn die Hose als Vintage-/Statement-Piece angeboten wird."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 18,
+      "note": "Lokale Abholung und Verhandlung machen hier oft den schnellsten Verkauf möglich."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 15,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 28,
+      "note": "Sinnvoll, wenn das Design vintage wirkt und Käufer gezielt danach suchen."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Vintage Hose mit Kontraststreifen",
+     "description": "Hose in dunkelblauer Optik mit braunem Kontraststreifen. Der Zustand ist insgesamt gut, normale leichte Gebrauchsspuren sind möglich. Privatverkauf.",
+     "hashtags": [
+      "vintage",
+      "hose",
+      "kontraststreifen",
+      "dunkelblau"
+     ]
+    },
+    "tips": [
+     "Ein Foto vom Etikett würde Marke, Größe und Material klären und den Preis verbessern.",
+     "Vor dem Einstellen gut bügeln/abdampfen, damit der Kontraststreifen sauber wirkt.",
+     "Als Vintage-/Statement-Hose mit Nahaufnahmen der Details präsentieren."
+    ],
+    "search_query": "Vintage Hose Kontraststreifen",
+    "note": "Marke, Größe und exaktes Material sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #1": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 11.0,
+   "tokens": {
+    "input": 3604,
+    "output": 906,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0075,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Dunkelblaues Textil mit braunem Streifen",
+     "brand": "",
+     "category": "Textil",
+     "size": "",
+     "color": "Dunkelblau, Braun",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Die Kodak-Farbkarte dient als Farbreferenz und ist kein erkennbarer Markenhinweis auf das Textil."
+    ],
+    "material_basis": "unknown",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Das dunkelblaue Textil mit braunem Streifen ist nur ausschnittweise zu sehen; Artikelart und Marke bleiben unklar.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Keine eindeutigen Schäden im sichtbaren Ausschnitt; der Gesamtzustand ist nicht ausreichend beurteilbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 10,
+     "high": 18,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 35,
+      "note": "Geeignet, falls sich das Textil als Kleidungsstück herausstellt."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 4,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Für einen lokalen Verkauf auch bei unklarer Artikelart geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 45,
+      "note": "Lohnt sich vor allem, wenn sich Marke oder Artikelart noch bestimmen lassen."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Dunkelblaues Textil mit braunem Streifen",
+     "description": "Dunkelblaues Textil mit braunem Streifen. Artikelart und Maße sind noch zu klären. Im gezeigten Ausschnitt sind keine eindeutigen Schäden erkennbar; der Gesamtzustand ist noch zu prüfen. Privatverkauf.",
+     "hashtags": [
+      "Textil",
+      "Dunkelblau",
+      "Braun",
+      "Streifen"
+     ]
+    },
+    "tips": [
+     "Den gesamten Artikel von vorn und hinten fotografieren, damit die Artikelart erkennbar ist.",
+     "Etiketten und gegebenenfalls Maße ergänzen, um Marke, Größe und Material zu klären.",
+     "Das Textil bei gutem Licht auf Flecken und Schäden prüfen und diese fotografieren."
+    ],
+    "search_query": "Textil dunkelblau brauner Streifen",
+    "note": "Da nur ein Ausschnitt sichtbar ist, sind Artikelart und Wert besonders unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #2": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 4.5,
+   "tokens": {
+    "input": 3604,
+    "output": 504,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0046,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekannte Hose mit Gürtelstreifen",
+     "brand": "",
+     "category": "Hose",
+     "size": "",
+     "color": "Dunkelblau mit braunem Streifen",
+     "material": "vermutlich Wollmischung",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Eine schlichte Hose ohne erkennbare Marke oder Etikett erzielt gebraucht meist nur einen niedrigen Preis; der auffällige braune Mittelstreifen ist das einzige optische Merkmal.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Insgesamt ordentlicher Zustand, nur aus dem Foto nicht näher beurteilbar."
+    },
+    "price": {
+     "low": 10,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 21,
+      "note": "Für günstige Kleidung gut geeignet, wenn die Hose sauber und gut fotografiert ist."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Lokal eher nur bei Abholung oder als Bundle interessant."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 35,
+      "note": "Ohne Marke und ohne Sammlerwert eher schwächer als auf Vinted."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Unbekannte Hose mit Mittelstreifen",
+     "description": "Verkauft wird eine dunkelblaue Hose mit braunem Mittelstreifen. Der Zustand wirkt ordentlich, genaue Details sind auf dem Foto nur eingeschränkt beurteilbar. Private sale.\n",
+     "hashtags": [
+      "hose",
+      "dunkelblau",
+      "mittelstreifen",
+      "vintage",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Nahaufnahme von Bund, Nähten und eventuellem Etikett ergänzen.",
+     "Vor dem Einstellen waschen und glatt aufhängen.",
+     "Einzeln und gut ausgeleuchtet fotografieren, damit der Streifen besser wirkt."
+    ],
+    "search_query": "Hose Mittelstreifen",
+    "note": "Ohne Marke, Größe und Etikett ist die Einordnung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #2": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 10.6,
+   "tokens": {
+    "input": 3604,
+    "output": 889,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0074,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Dunkelblaues Kleidungsstück mit Kontraststreifen",
+     "brand": "",
+     "category": "Kleidungsstück",
+     "size": "",
+     "color": "Dunkelblau und Rostbraun",
+     "material": "vermutlich textiles Gewebe",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Die Kodak-Farbkarte gehört zur Bildaufnahme und ist kein erkennbarer Markenhinweis auf das Kleidungsstück."
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Der Wert des dunkelblauen Kleidungsstücks ist niedrig angesetzt, da Art, Marke und Gesamtzustand im Ausschnitt nicht erkennbar sind.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Im sichtbaren Ausschnitt sind keine eindeutigen Schäden zu erkennen; der Gesamtzustand lässt sich nicht sicher beurteilen."
+    },
+    "price": {
+     "low": 3,
+     "typical": 8,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Für Kleidung geeignet, sobald die genaue Art erkennbar ist."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 6,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Für lokale Abholung oder ein Kleidungspaket geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 8,
+      "high": 15,
+      "sell_days": 40,
+      "note": "Lohnt sich eher, falls sich Marke oder besondere Herkunft nachweisen lassen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Dunkelblaues Kleidungsstück mit braunem Streifen",
+     "description": "Dunkelblaues Kleidungsstück mit rostbraunem Kontraststreifen. Größe und genaue Ausführung sind noch zu prüfen. Im gezeigten Ausschnitt sind keine eindeutigen Schäden erkennbar; der Gesamtzustand ist noch zu prüfen. Privatverkauf.",
+     "hashtags": [
+      "Kleidung",
+      "Dunkelblau",
+      "Kontraststreifen"
+     ]
+    },
+    "tips": [
+     "Das Kleidungsstück vollständig und von beiden Seiten fotografieren, damit die Art erkennbar ist.",
+     "Größen-, Marken- und Pflegeetikett suchen und gut lesbar fotografieren.",
+     "Den gesamten Stoff bei Tageslicht auf Flecken und Schäden prüfen."
+    ],
+    "search_query": "Kleidungsstück dunkelblau Kontraststreifen",
+    "note": "Da nur ein Ausschnitt sichtbar ist, sind Kleidungsart und Wert besonders unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "A heute #3": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 4.6,
+   "tokens": {
+    "input": 3604,
+    "output": 529,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0047,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Vintage Hose mit Kordelstreifen",
+     "brand": "",
+     "category": "Hose",
+     "size": "",
+     "color": "Dunkelblau mit braunem Streifen",
+     "material": "vermutlich Baumwolle",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [
+     "Kein erkennbares Markenlogo oder Etikett sichtbar",
+     "Vintage-Anmutung durch Schnitt und Stoff"
+    ],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Eine schlichte Vintage-Hose ohne erkennbare Marke erzielt gebraucht meist nur einen moderaten Preis; der auffällige braune Mittelstreifen kann sie etwas interessanter machen.",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Gebrauchsspuren",
+      "mögliche minimale Aufhellungen durch Licht/Tragebild"
+     ],
+     "summary": "Insgesamt ordentlich, keine klaren größeren Schäden erkennbar."
+    },
+    "price": {
+     "low": 10,
+     "typical": 15,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Gut für günstige Vintage-Mode und schnelle Sichtbarkeit bei jüngeren Käufern."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 12,
+      "high": 18,
+      "sell_days": 21,
+      "note": "Lokal verkäuflich, aber bei No-Name-Hosen oft eher niedrige Preise."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 15,
+      "high": 20,
+      "sell_days": 28,
+      "note": "Eher nur interessant, wenn der Vintage-Look gezielt gesucht wird."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Vintage Hose mit Kordelstreifen",
+     "description": "Verkauft wird eine Hose im dunkelblauen Farbton mit braunem Mittelstreifen. Der Zustand ist insgesamt gut mit normalen Gebrauchsspuren. Keine größeren Schäden sind erkennbar. Privatverkauf.",
+     "hashtags": [
+      "vintage",
+      "hose",
+      "dunkelblau",
+      "streifen",
+      "retro"
+     ]
+    },
+    "tips": [
+     "Ein Foto vom Etikett oder der Innennaht erhöht das Vertrauen.",
+     "Vor dem Einstellen reinigen und glatt bügeln.",
+     "Mit passenden Vintage-Teilen zusammen anbieten, falls vorhanden."
+    ],
+    "search_query": "Vintage Hose Streifen",
+    "note": "Ohne Marke und Größenetikett ist die Einordnung nur visuell möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf #3": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 11.6,
+   "tokens": {
+    "input": 3604,
+    "output": 930,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0076,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Kleidungsstück mit Kontraststreifen",
+     "brand": "",
+     "category": "Kleidungsstück",
+     "size": "",
+     "color": "Dunkelblau, Rostbraun",
+     "material": "vermutlich Textil",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "brand_clues": [],
+    "material_basis": "visual",
+    "tags_attached": false,
+    "luxury_suspected": false,
+    "new_price": 0,
+    "notable": "",
+    "asking_price_seen": 0,
+    "price_reason": "Für das nicht näher erkennbare Kleidungsstück ohne sichtbare Marke ist bei eingeschränkt beurteilbarem Zustand nur ein niedriger Preis zu erwarten.",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Ausschnitt zeigt keine eindeutig erkennbaren Schäden; der Gesamtzustand ist nicht beurteilbar."
+    },
+    "price": {
+     "low": 4,
+     "typical": 8,
+     "high": 14,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 4,
+      "typical": 8,
+      "high": 14,
+      "sell_days": 30,
+      "note": "Für Kleidung geeignet, sofern Art und Größe ergänzt werden."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 3,
+      "typical": 7,
+      "high": 12,
+      "sell_days": 35,
+      "note": "Eher für Abholung oder ein Kleidungspaket geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 4,
+      "typical": 8,
+      "high": 14,
+      "sell_days": 45,
+      "note": "Ohne erkennbare Marke oder Modell ist die Nachfrage schwer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Kleidungsstück dunkelblau mit Kontraststreifen",
+     "description": "Dunkelblaues Kleidungsstück mit rostbraunem Streifen. Schnitt und Größe sind auf dem Foto nicht erkennbar. Der Gesamtzustand lässt sich anhand des Ausschnitts nicht sicher beurteilen. Privatverkauf.",
+     "hashtags": [
+      "Kleidungsstück",
+      "Dunkelblau",
+      "Kontraststreifen"
+     ]
+    },
+    "tips": [
+     "Das Kleidungsstück vollständig und von beiden Seiten fotografieren.",
+     "Größen-, Marken- und Pflegeetikett zeigen und den Zustand insgesamt prüfen.",
+     "Schnitt und Maße ergänzen, sobald die Art des Kleidungsstücks feststeht."
+    ],
+    "search_query": "Kleidung blau Kontraststreifen",
+    "note": "Art, Marke und Gesamtzustand sind auf dem Ausschnitt nicht sicher erkennbar; die Preisspanne ist daher besonders unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  }
+ }
+}

@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Smoke damage and soot on Prothom Alo office walls.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Smoke_damage_and_soot_on_Prothom_Alo_office_walls.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Smoke_damage_and_soot_on_Prothom_Alo_office_walls.jpg/1280px-Smoke_damage_and_soot_on_Prothom_Alo_office_walls.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "water_damage",
+   "title": "Fassadenverfärbung mit Laufspuren",
+   "summary": "Auf der Außenfassade sind großflächige graue Verfärbungen und helle Laufspuren zu sehen. Das wirkt wie eine längere Feuchtebelastung bzw. ablaufendes Wasser an der Oberfläche, nicht wie typischer Schimmel.",
+   "look": "Unregelmäßige graue Verfärbung, vertikale Laufspuren und helle Auswaschungen auf der Fassadenfläche; keine typische flauschige oder punktförmige Schimmelschicht erkennbar."
+  },
+  "mold_likely": false,
+  "area_cm2": 12000,
+  "depth": "surface",
+  "surface": "other",
+  "causes": [
+   {
+    "cause": "leak",
+    "likelihood": 60,
+    "reason": "Die vertikalen Laufspuren sprechen dafür, dass Wasser von oben oder von einer Fuge/Fassade herabläuft."
+   },
+   {
+    "cause": "ventilation",
+    "likelihood": 15,
+    "reason": "Bei Außenflächen kann lang anhaltende Feuchte und Verschmutzung auch durch schlechte Trocknung nach Regen begünstigt werden."
+   },
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 15,
+    "reason": "Kältere Bereiche an der Fassade können zu Feuchteanlagerung und dunkleren Verfärbungen beitragen."
+   },
+   {
+    "cause": "other",
+    "likelihood": 10,
+    "reason": "Auch allgemeine Alterung, Schmutzablagerung oder Materialveränderung können das Bild mitverursachen."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Direkt aus dem Foto ergibt sich kein klarer Schimmelhinweis. Wenn hinter der Fassade oder im Innenbereich Feuchte eindringt, kann das später Schimmel begünstigen; für empfindliche Personen sollte man das beobachten.",
+  "immediate_steps": [
+   "Die Stelle von unten und in naher Ansicht fotografieren und das Datum notieren.",
+   "Prüfen, ob es nach Regen stärker wird oder an bestimmten Fugen/Anschlüssen beginnt.",
+   "Bei Zugang die oberen Anschlussfugen, Abdeckungen und Entwässerung kontrollieren lassen.",
+   "Nicht einfach überstreichen, bevor die Ursache geklärt ist."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht einfach überstreichen, bevor die Ursache geklärt ist.",
+    "Keine scharfen Reiniger ohne vorherige Prüfung der Oberfläche verwenden."
+   ]
+  },
+  "professional": {
+   "needed": true,
+   "trade": "Fassadenbauer / Bauwerksabdichter",
+   "reason": "Die Verfärbungen und Laufspuren deuten auf eine mögliche Feuchteursache an der Gebäudehülle hin, die vor Ort geprüft werden sollte."
+  },
+  "tenant_note": "",
+  "defect_description": "An der äußeren Fassadenfläche sind großflächige graue Verfärbungen und vertikale Laufspuren sichtbar. Die betroffene Fläche liegt unterhalb des Schriftzugs und reicht über einen größeren Bereich der Wandoberfläche.",
+  "recheck_days": 14,
+  "confidence": "medium",
+  "note": "Auf dem Foto ist nur die Außenfassade zu sehen; ob Feuchtigkeit aktiv eindringt, lässt sich daraus nicht sicher erkennen."
+ }
+}

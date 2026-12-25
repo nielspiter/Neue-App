@@ -1,0 +1,117 @@
+{
+ "foto": {
+  "title": "File:French Identity card 1988 - 1994.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:French_Identity_card_1988_-_1994.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/23/French_Identity_card_1988_-_1994.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "defective",
+   "condition_note": "Auf dem Foto ist ein Ausweisdokument zu sehen; solche persönlichen Dokumente sind nicht als Verkaufsartikel geeignet.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich auf dieser Plattform."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich auf dieser Plattform."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht verkäuflich auf dieser Plattform."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nEs handelt sich um ein persönliches Ausweisdokument und darf privat nicht angeboten werden.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nEs handelt sich um ein persönliches Ausweisdokument und darf privat nicht angeboten werden.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Nicht als Verkaufsartikel geeignet.\nZustand: Nicht verkäuflich\nDetails: Es handelt sich um ein persönliches Ausweisdokument.\nLieferumfang: Nur das abgebildete Dokument.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Defekt",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht versenden; persönliche Dokumente sollten nicht als Verkaufsware eingestellt werden."
+  },
+  "photo_check": {
+   "score": 100,
+   "good": [
+    "Dokument ist vollständig erkennbar",
+    "Wichtige Daten sind gut lesbar"
+   ],
+   "missing": []
+  },
+  "buyer_faq": [
+   {
+    "question": "Ist das ein gültiges Verkaufsobjekt?",
+    "answer": "Nein, es handelt sich um ein persönliches Ausweisdokument und es sollte nicht angeboten werden."
+   },
+   {
+    "question": "Wird das Dokument mitgeliefert?",
+    "answer": "Es ist nur das abgebildete Dokument zu sehen, aber es sollte nicht als Artikel eingestellt werden."
+   },
+   {
+    "question": "Kann ich dafür eine Abholung vereinbaren?",
+    "answer": "Das sollte nicht als Verkauf eingestellt werden. Bei Bedarf bitte fachgerecht entsorgen oder unbrauchbar machen."
+   }
+  ],
+  "search_query": "Ausweis Dokument",
+  "missing_info": [],
+  "sale_warning": "Persönliche Ausweisdokumente sollten nicht privat verkauft werden; bitte nicht einstellen und ggf. ungültig machen bzw. sicher vernichten.",
+  "note": "Auf dem Foto ist ein französischer Personalausweis zu sehen, kein regulär verkäuflicher Gegenstand."
+ }
+}

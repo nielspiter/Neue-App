@@ -1,0 +1,53 @@
+{
+ "foto": {
+  "title": "File:A Moldy Loaf of Bread.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_Moldy_Loaf_of_Bread.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_Moldy_Loaf_of_Bread.jpg/1280px-A_Moldy_Loaf_of_Bread.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Kein erkennbares Wand- oder Feuchteproblem",
+   "summary": "Das Foto zeigt einen kleinen Gegenstand/Objekt mit grünlich-weißem Belag, aber keine Wand-, Decken- oder Fensterfläche im üblichen Sinn. Deshalb lässt sich hier kein typischer Wanddefekt beurteilen.",
+   "look": "Unklare Objektoberfläche mit grünem und weißlichem Belag; keine typische Wandstruktur, keine klar erkennbare Gebäudefläche."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [
+   {
+    "cause": "other",
+    "likelihood": 100,
+    "reason": "Das Motiv ist kein klarer Bereich an Wand, Decke, Fenster oder Fuge; daher ist keine bauliche Ursache ableitbar."
+   }
+  ],
+  "urgency": "observe",
+  "health_note": "Aus diesem Bild lässt sich kein Schimmel an einer Innenfläche sicher bewerten. Falls es sich um einen Gegenstand mit Belag handelt, ihn vorsichtig getrennt lagern oder reinigen und bei starkem Befall Schutz tragen.",
+  "immediate_steps": [
+   "Bitte ein Foto direkt von der betroffenen Wand-, Decken- oder Fensterstelle hochladen.",
+   "Wenn es um Schimmel an einem Gegenstand geht, den Gegenstand vorsichtig außerhalb der Wohnräume prüfen.",
+   "Bei Unsicherheit ein Bild mit Umgebung und Maßstab aufnehmen."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht auf eine Wandstörung schließen, solange nur dieses Objekt zu sehen ist."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "Wenn es doch um eine Wohnungsstelle geht, bitte den Schaden mit Fotos und Datum schriftlich an den Vermieter melden.",
+  "defect_description": "Auf dem vorliegenden Foto ist keine Wand-, Decken- oder Fensterfläche zu erkennen. Sichtbar ist nur ein kleiner Gegenstand mit grünlich-weißem Belag; ein baulicher Defekt lässt sich daraus nicht ableiten.",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Für eine belastbare Bewertung bitte eine Aufnahme der betroffenen Stelle an der Wand oder am Fenster senden."
+ }
+}

@@ -1,0 +1,47 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number dam-151~01 -object-id-11106.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_dam-151~01_-object-id-11106.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_dam-151~01_-object-id-11106.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Kein Wand-/Deckenbefund",
+   "summary": "Das Bild zeigt kein typisches Bauteil wie Wand, Decke, Fensterlaibung oder Fuge, sondern ein loses Objekt bzw. Stein/Materialstück. Daher ist keine Beurteilung eines Wandschadens möglich.",
+   "look": "Kein Innenwand- oder Feuchtebild erkennbar; stattdessen ein freistehendes, strukturiertes Objekt ohne typische Schadenszone."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "Aus diesem Foto lässt sich kein Schimmel- oder Feuchterisiko an einer Wand beurteilen. Wenn Sie einen konkreten Wandbereich prüfen möchten, laden Sie bitte eine Aufnahme der betroffenen Stelle im Raumkontext und eine Nahaufnahme hoch.",
+  "immediate_steps": [
+   "Bitte ein Foto der betroffenen Wand, Decke, Fensterlaibung oder Fuge hochladen.",
+   "Am besten zusätzlich eine Nahaufnahme und ein Bild mit Umfeld/Orientierung machen.",
+   "Falls es um Schimmel geht: den Bereich nicht trocken abbürsten, bevor er beurteilt wurde."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht behandeln wie einen Wandbefund, solange der eigentliche Bereich nicht sichtbar ist."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "Auf dem vorliegenden Foto ist kein typischer Wand-, Decken- oder Fensterbereich zu sehen. Ein möglicher baulicher Mangel an einer Innenfläche ist daher nicht beurteilbar.",
+  "recheck_days": 14,
+  "confidence": "high",
+  "note": "Das Foto zeigt kein geeignetes Motiv für eine Wand-/Feuchtebewertung."
+ }
+}

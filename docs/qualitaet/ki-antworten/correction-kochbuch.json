@@ -1,0 +1,60 @@
+{
+ "foto": {
+  "title": "File:Page from 19th century family cookbook.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Page_from_19th_century_family_cookbook.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Page_from_19th_century_family_cookbook.jpg/1280px-Page_from_19th_century_family_cookbook.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_schoolwork": true,
+  "subject": "other",
+  "topic": "Abschrift/Lesen eines englischen Kochtexts",
+  "level_guess": "weiterführende Schule, Sprach- oder Abschreibübung",
+  "tasks": [
+   {
+    "number": "1",
+    "question": "Textabschrift: Dinner dishes – Meat – Irish stew",
+    "student_answer": "Dinner dishes Meats. &c / Irish Stew. / Get the breast of mutton, wash it and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper & salt, then a layer of sliced raw potatoes & 2 or 3 slices of onion, then meat again &c. till all the materials are used. Add to this a pint or a quart & half of water, let the whole stew 3 1/2 of an hour. If it seems to be getting too thick add a little of water. For an ordinary dinner, a half-breast of lamb will be enough - if small use a whole one. (2 oz 3 ounces.)",
+    "correct_answer": "Der Text ist im Wesentlichen richtig abgeschrieben; einzelne Wörter sind schwer lesbar bzw. leicht abweichend geschrieben. Eine mögliche saubere Abschrift lautet: “Dinner dishes. Meats, etc. Irish Stew. Get the breast of mutton, wash it and cut it up into small pieces. Put a layer of it on the bottom of the kettle, dredge or sprinkle it with flour, add pepper & salt, then a layer of sliced raw potatoes & 2 or 3 slices of onion, then meat again &c. till all the materials are used. Add to this a pint or a quart & half of water, let the whole stew 3 1/2 of an hour. If it seems to be getting too thick add a little water. For an ordinary dinner, a half-breast of lamb will be enough - if small use a whole one. (2 oz 3 ounces.)”",
+    "verdict": "partly",
+    "points_awarded": 3,
+    "points_max": 4,
+    "error_type": "careless",
+    "explanation_child": "Du hast den Text schon sehr genau abgeschrieben. Einige Stellen sind aber nicht ganz sauber oder schwer lesbar, deshalb gehen ein paar Punkte verloren. Achte beim Abschreiben besonders auf einzelne Wörter und Satzzeichen.",
+    "note_adult": "Die Abschrift ist insgesamt gut, aber an einigen Stellen ungenau bzw. nicht ganz eindeutig lesbar; deshalb nur teilweise volle Leistung."
+   }
+  ],
+  "points_printed": false,
+  "strengths": [
+   "Du kannst längere englische Texte ordentlich und in Reihenfolge abschreiben.",
+   "Du erkennst viele Wörter korrekt und hältst die Struktur des Textes ein.",
+   "Du arbeitest sorgfältig mit Überschriften und Absätzen."
+  ],
+  "practice_focus": [
+   "genaues Abschreiben einzelner Wörter",
+   "saubere Wiedergabe von Satzzeichen und Abkürzungen",
+   "schwer lesbare Wörter mit dem Original vergleichen"
+  ],
+  "practice": [
+   {
+    "question": "Schreibe genau ab: 'Add pepper & salt.'",
+    "hint": "Achte auf das &-Zeichen und den Punkt.",
+    "answer": "Add pepper & salt."
+   },
+   {
+    "question": "Schreibe genau ab: '3 1/2 of an hour'",
+    "hint": "Die Zahl besteht aus einer ganzen Zahl und einem Bruch.",
+    "answer": "3 1/2 of an hour"
+   },
+   {
+    "question": "Schreibe genau ab: 'a half-breast of lamb'",
+    "hint": "Achte auf den Bindestrich.",
+    "answer": "a half-breast of lamb"
+   }
+  ],
+  "summary_child": "Du hast schon viel richtig und sauber abgeschrieben. Mit noch mehr Genauigkeit bei einzelnen Wörtern wird es noch besser.",
+  "summary_adult": "Die Arbeit zeigt ein gutes Textverständnis und eine insgesamt sorgfältige Abschrift. Kleine Ungenauigkeiten in einzelnen Wörtern und Zeichen verhindern die volle Punktzahl.",
+  "legibility": "good",
+  "note": "Auf dem Blatt ist eine englische Abschrift eines Kochtexts zu sehen; es gibt keine klar abgegrenzten Rechen- oder Antwortaufgaben."
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Caterpillar 330 excavator on a pile of dirt.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Caterpillar_330_excavator_on_a_pile_of_dirt.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Caterpillar_330_excavator_on_a_pile_of_dirt.jpg/1280px-Caterpillar_330_excavator_on_a_pile_of_dirt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "vehicle",
+  "name": "Bagger",
+  "display_name": "ein Bagger",
+  "category": "vehicles",
+  "confidence": "guess",
+  "look_closer": "Hat der Arm vorne eine Schaufel?",
+  "alternative": "ein Bulldozer",
+  "explanation": [
+   "Das ist wahrscheinlich ein Bagger.",
+   "Er hilft, Erde zu bewegen und Löcher zu graben.",
+   "In diesem Foto sieht man den langen Arm und die Kabine."
+  ],
+  "fun_fact": "Ein Bagger kann mit seinem Arm viel Erde auf einmal bewegen.",
+  "traits": [
+   "yellow",
+   "has_wheels",
+   "outdoors",
+   "uses_electricity"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Was ist das wahrscheinlich?",
+    "options": [
+     "Bagger",
+     "Fahrrad",
+     "Boot"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wozu hilft er?",
+    "options": [
+     "Graben",
+     "Fliegen",
+     "Schlafen"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Welche Farbe sieht man?",
+    "options": [
+     "Gelb",
+     "Lila",
+     "Pink"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Finde heute ein anderes großes Fahrzeug.",
+  "parent_tip": "Fragen Sie gemeinsam: Woran erkennt man einen Bagger?",
+  "refusal": ""
+ }
+}

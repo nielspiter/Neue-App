@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Figurine - portrait head of Aphrodite (Venus) (FindID 988924).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Figurine_-_portrait_head_of_Aphrodite_(Venus)_(FindID_988924).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Figurine_-_portrait_head_of_Aphrodite_%28Venus%29_%28FindID_988924%29.jpg/1280px-Figurine_-_portrait_head_of_Aphrodite_%28Venus%29_%28FindID_988924%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "assessable": false,
+  "teeth_visible": "none",
+  "photo": {
+   "lighting": "daylight",
+   "white_reference": "none",
+   "angle_ok": false,
+   "tip": "Bitte ein Foto mit deutlich sichtbaren oberen Frontzähnen machen."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A2",
+   "darker_bound": "A2",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Auf dem Bild sind keine Zähne zu sehen, sondern ein anderes Objekt."
+ }
+}

@@ -1,0 +1,144 @@
+{
+ "foto": {
+  "title": "File:Shopping list after day's errands.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shopping_list_after_day%27s_errands.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Shopping_list_after_day%27s_errands.jpg/1280px-Shopping_list_after_day%27s_errands.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_schoolwork": true,
+  "subject": "other",
+  "topic": "Wortschatz/Begriffe sortieren oder abschreiben",
+  "level_guess": "Grundschule, genaue Klassenstufe nicht sicher erkennbar",
+  "tasks": [
+   {
+    "number": "1",
+    "question": "erstes Wort/Begriff oben",
+    "student_answer": "(unleserlich/überkritzelt)",
+    "correct_answer": "Nicht sicher lesbar",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Ich kann das Wort oben leider nicht sicher lesen. Schau noch einmal sauber auf das Vorbild und schreibe es deutlich in einer Zeile.",
+    "note_adult": "Der erste Eintrag ist durchgestrichen und nicht sicher lesbar."
+   },
+   {
+    "number": "2",
+    "question": "nächster Begriff",
+    "student_answer": "peusl(s)",
+    "correct_answer": "paus(e) / Pause",
+    "verdict": "wrong",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "understanding",
+    "explanation_child": "Hier ist die Schreibweise noch nicht richtig. Sprich das Wort langsam und achte genau auf jeden Buchstaben.",
+    "note_adult": "Das Wort ist nur teilweise lesbar; die Buchstabenfolge passt nicht sicher zum Zielwort."
+   },
+   {
+    "number": "3",
+    "question": "nächster Begriff",
+    "student_answer": "peles(s)",
+    "correct_answer": "Pinsel / ähnlich schwer lesbar",
+    "verdict": "partly",
+    "points_awarded": 0.5,
+    "points_max": 1,
+    "error_type": "spelling",
+    "explanation_child": "Du hast schon viele Buchstaben passend aufgeschrieben. Achte noch genauer auf die Reihenfolge der Laute und schreibe sauberer.",
+    "note_adult": "Die Schreibweise ist unklar und wirkt wie ein Näherungsversuch, nicht wie ein sicher richtiges Wort."
+   },
+   {
+    "number": "4",
+    "question": "weiterer Begriff",
+    "student_answer": "dahse?",
+    "correct_answer": "Das ist nicht sicher lesbar",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Ich kann das Wort hier nicht sicher erkennen. Bitte schreibe es noch einmal langsam und ordentlich.",
+    "note_adult": "Der Eintrag ist durchgestrichen und nicht zuverlässig lesbar."
+   },
+   {
+    "number": "5",
+    "question": "weiterer Begriff",
+    "student_answer": "bolegns",
+    "correct_answer": "Bolognese",
+    "verdict": "partly",
+    "points_awarded": 0.5,
+    "points_max": 1,
+    "error_type": "spelling",
+    "explanation_child": "Du hast das Wort schon ungefähr getroffen. Achte jetzt noch auf die richtige Schreibweise mit allen Buchstaben.",
+    "note_adult": "Das Wort wirkt wie ein Versuch, das Zielwort zu schreiben, ist aber noch nicht korrekt."
+   },
+   {
+    "number": "6",
+    "question": "weiterer Begriff",
+    "student_answer": "salfnes",
+    "correct_answer": "Salzines / nicht sicher lesbar",
+    "verdict": "wrong",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "understanding",
+    "explanation_child": "Hier stimmt die Buchstabenfolge noch nicht. Vergleiche dein Wort noch einmal mit dem Vorbild und kontrolliere jeden Buchstaben.",
+    "note_adult": "Die Schreibweise lässt sich nicht sicher einem korrekten Zielwort zuordnen."
+   },
+   {
+    "number": "7",
+    "question": "weiterer Begriff",
+    "student_answer": "Frizels",
+    "correct_answer": "Frizzes / nicht sicher lesbar",
+    "verdict": "wrong",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "understanding",
+    "explanation_child": "Das Wort ist noch nicht richtig geschrieben. Lies das Vorbild noch einmal genau und schreibe es Buchstabe für Buchstabe ab.",
+    "note_adult": "Der Eintrag ist nur schwer lesbar und vermutlich falsch abgeschrieben."
+   },
+   {
+    "number": "8",
+    "question": "letzter Begriff",
+    "student_answer": "pizza",
+    "correct_answer": "Pizza",
+    "verdict": "correct",
+    "points_awarded": 1,
+    "points_max": 1,
+    "error_type": "none",
+    "explanation_child": "Gut gemacht! Das Wort ist richtig geschrieben.",
+    "note_adult": ""
+   }
+  ],
+  "points_printed": false,
+  "strengths": [
+   "Ein Wort ist korrekt geschrieben.",
+   "Du hast mehrere Wörter versucht aufzuschreiben.",
+   "Du arbeitest die Liste der Reihe nach ab."
+  ],
+  "practice_focus": [
+   "Wörter langsam und genau abschreiben",
+   "Buchstabenreihenfolge kontrollieren",
+   "Sauber und lesbar schreiben"
+  ],
+  "practice": [
+   {
+    "question": "Schreibe das Wort richtig ab: Pizza",
+    "hint": "Achte auf die doppelte Konsonante in der Mitte.",
+    "answer": "Pizza"
+   },
+   {
+    "question": "Schreibe das Wort richtig ab: Pause",
+    "hint": "Am Ende steht ein -e.",
+    "answer": "Pause"
+   },
+   {
+    "question": "Schreibe das Wort richtig ab: Bolognese",
+    "hint": "Lies erst das ganze Wort, dann schreibe es in Ruhe.",
+    "answer": "Bolognese"
+   }
+  ],
+  "summary_child": "Du hast schon bei einigen Wörtern mitgemacht, und ein Wort stimmt sogar ganz genau. Mit noch etwas mehr Ruhe und genauerem Abschreiben wird das sicher besser.",
+  "summary_adult": "Die meisten Einträge sind nur schwer lesbar oder falsch abgeschrieben. Ein einzelnes Wort ist korrekt; der Hauptbedarf liegt beim genauen Lesen und sauberen Abschreiben.",
+  "legibility": "poor",
+  "note": "Das Foto zeigt nur einen kleinen, teils durchgestrichenen Ausschnitt mit schwer lesbarer Schrift; der genaue Aufgabentext ist nicht erkennbar."
+ }
+}

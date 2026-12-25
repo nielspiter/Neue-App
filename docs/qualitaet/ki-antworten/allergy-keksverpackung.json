@@ -1,0 +1,26 @@
+{
+ "foto": {
+  "title": "File:Biscuit tins VA 2488.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Biscuit_tins_VA_2488.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Biscuit_tins_VA_2488.JPG/1280px-Biscuit_tins_VA_2488.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food": false,
+  "kind": "other",
+  "product": {
+   "name": "",
+   "brand": ""
+  },
+  "list_readable": "none",
+  "label_language": "",
+  "ingredients": [],
+  "findings": [],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Auf dem Foto sind nur Blechdosen/Verpackungen ohne lesbare Zutatenliste zu sehen. Es ist kein Lebensmitteltext erkennbar.",
+  "tip": "Bitte ein Foto der Rückseite oder der Zutatenliste machen, möglichst nah und scharf."
+ }
+}

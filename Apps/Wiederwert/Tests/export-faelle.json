@@ -1,0 +1,989 @@
+{
+  "_format": [
+    "Gemeinsame Fälle für den Export-Text der App Wiederwert (Belegregel, Prüfzeile W-11). Dieselbe Datei prüfen der Swift-Test (Apps/Wiederwert/Tests/ExportCasesTests.swift), der Vermittler-Test (proxy/test/resale.test.ts, Nachbau in proxy/test/export_text.ts) und der Prüf-Strang.",
+    "faelle[]: name = Kurzbeschreibung. analysis = Antwort des Vermittlers, genau das JSON, das die App als ResaleAnalysis liest. confirmed = Kennungen der Angaben, die der Verkäufer einzeln bestätigt hat (kind, brand, size, material, condition). platform = vinted | kleinanzeigen | ebay. price = eigener Preis als Zahl oder null (kein Preis im Inserat). shipping = \"\" (nicht gewählt) | ship | pickup | both. Eine Paketzeile (parcelLine) gibt es in diesen Fällen nicht.",
+    "expect.title = genauer Titel von Selling.listing(analysis, for: platform, price: price, shipping: shipping, confirmed: confirmed).title. expect.text = genauer Text (.text) als Vorlage; Zeilenumbrüche sind echte \\n, Blöcke trennt eine Leerzeile, kein Leerzeichen am Zeilenende.",
+    "Platzhalter in expect.text, contains und not_contains: {{schlüssel}} = Text aus Resources/<sprache>.lproj/Localizable.strings; {{schlüssel|wert}} = dieser Text mit wert an der Stelle von %@ (leerer wert = nur das Etikett, z. B. \"Marke: \"); {{schlüssel|@anderer.schlüssel}} = eingesetzt wird der Text des anderen Schlüssels; {{schlüssel|@price}} = eingesetzt wird der Preis wie Money.format(price, currency: analysis.price.currency), auf Deutsch z. B. \"28 €\" mit geschütztem Leerzeichen (U+00A0) vor dem Zeichen.",
+    "expect.text_de = derselbe Text fertig aufgelöst mit den deutschen Texten (zum Nachlesen und für Prüfer ohne Platzhalter-Auflösung; gilt nur bei deutscher Gerätesprache).",
+    "expect.contains[] muss im Text vorkommen, expect.not_contains[] darf nicht vorkommen (Groß- und Kleinschreibung zählt).",
+    "Was hier nicht festgelegt ist: Sätze mit Abkürzungen (die Satztrennung kann sie je System anders schneiden), Ersatzwort \"Teil\", Paketzeile.",
+    "Privatverkauf: Fehlt der Hinweis in der Beschreibung (Wörter: privatverkauf, privater verkauf, von privat, private sale, private seller; Groß- und Kleinschreibung egal), hängt die App den Text des Schlüssels listing.privateSale mit einem Leerzeichen an die Beschreibung an (bei leerer Beschreibung steht er allein). Steht er schon da, bleibt der Text unverändert."
+  ],
+  "faelle": [
+    {
+      "name": "Nur die Ledersohle ist belegt (Vinted)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Braune Lederschuhe",
+          "brand": "",
+          "category": "Lederschuhe",
+          "size": "",
+          "color": "Braun",
+          "material": "Ledersohle",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Leichte Gehspuren an der Sohle"
+          ],
+          "summary": "Gepflegt, Sohle leicht abgelaufen."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Braune Lederschuhe aus echtem Leder",
+          "description": "Braune Lederschuhe mit Ledersohle. Gepflegtes Leder, Absätze kaum abgelaufen. Privatverkauf.",
+          "hashtags": [
+            "leder",
+            "lederschuhe",
+            "schnürschuhe"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Lederschuhe braun",
+        "note": "",
+        "evidence": {
+          "kind": "Form, Schnürung und Ledersohle",
+          "brand": "",
+          "size": "",
+          "material": "Prägung auf der Sohle"
+        },
+        "material_basis": "label"
+      },
+      "confirmed": [],
+      "platform": "vinted",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Braune Schuhe",
+        "text": "Braune Schuhe mit Ledersohle. Privatverkauf.\n\n{{listing.f.kind|Schuhe}}\n{{listing.f.material|Ledersohle}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Gehspuren an der Sohle}}\n\n#schnürschuhe",
+        "text_de": "Braune Schuhe mit Ledersohle. Privatverkauf.\n\nArt: Schuhe\nMaterial: Ledersohle\nZustand: Sehr gut\nMängel: Leichte Gehspuren an der Sohle\n\n#schnürschuhe",
+        "contains": [
+          "Ledersohle",
+          "{{listing.f.flaws|Leichte Gehspuren an der Sohle}}",
+          "#schnürschuhe"
+        ],
+        "not_contains": [
+          "Lederschuhe",
+          "Gepflegtes Leder",
+          "echtem Leder",
+          "#leder",
+          "{{listing.f.brand|}}"
+        ]
+      }
+    },
+    {
+      "name": "Nur die Ledersohle ist belegt (Kleinanzeigen, Versand gewählt)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Braune Lederschuhe",
+          "brand": "",
+          "category": "Lederschuhe",
+          "size": "",
+          "color": "Braun",
+          "material": "Ledersohle",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Leichte Gehspuren an der Sohle"
+          ],
+          "summary": "Gepflegt, Sohle leicht abgelaufen."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Braune Lederschuhe aus echtem Leder",
+          "description": "Braune Lederschuhe mit Ledersohle. Gepflegtes Leder, Absätze kaum abgelaufen. Privatverkauf.",
+          "hashtags": [
+            "leder",
+            "lederschuhe",
+            "schnürschuhe"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Lederschuhe braun",
+        "note": "",
+        "evidence": {
+          "kind": "Form, Schnürung und Ledersohle",
+          "brand": "",
+          "size": "",
+          "material": "Prägung auf der Sohle"
+        },
+        "material_basis": "label"
+      },
+      "confirmed": [],
+      "platform": "kleinanzeigen",
+      "price": null,
+      "shipping": "ship",
+      "expect": {
+        "title": "Braune Schuhe",
+        "text": "Braune Schuhe mit Ledersohle. Privatverkauf.\n\n{{listing.f.kind|Schuhe}}\n{{listing.f.material|Ledersohle}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Gehspuren an der Sohle}}\n{{listing.f.shipping.ship}}",
+        "text_de": "Braune Schuhe mit Ledersohle. Privatverkauf.\n\nArt: Schuhe\nMaterial: Ledersohle\nZustand: Sehr gut\nMängel: Leichte Gehspuren an der Sohle\nVersand möglich",
+        "contains": [
+          "Ledersohle",
+          "{{listing.f.flaws|Leichte Gehspuren an der Sohle}}",
+          "{{listing.f.shipping.ship}}"
+        ],
+        "not_contains": [
+          "Lederschuhe",
+          "Gepflegtes Leder",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Pullover mit Knötchen, Marke belegt (eBay)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Aran-Pullover mit Zopfmuster",
+          "brand": "Lindholm Strick",
+          "category": "Strickpullover",
+          "size": "",
+          "color": "Grün",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "medium",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Leichte Knötchen an den Ärmeln"
+          ],
+          "summary": "Gepflegt, keine Löcher oder Flecken, Zopfmuster klar erhalten."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+          "description": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.",
+          "hashtags": [
+            "aran",
+            "strickpullover",
+            "wolle",
+            "zopfmuster",
+            "winter"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Aran Pullover Wolle",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Zopfmuster",
+          "brand": "Etikett im Nacken",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [],
+      "platform": "ebay",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln",
+        "contains": [
+          "leichte Knötchen an den Ärmeln",
+          "{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}",
+          "{{listing.f.brand|Lindholm Strick}}"
+        ],
+        "not_contains": [
+          "#",
+          "{{listing.f.material|}}",
+          "{{listing.f.size|}}",
+          "{{listing.f.price|}}"
+        ]
+      }
+    },
+    {
+      "name": "Pullover mit Knötchen, eigener Preis (Vinted)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Aran-Pullover mit Zopfmuster",
+          "brand": "Lindholm Strick",
+          "category": "Strickpullover",
+          "size": "",
+          "color": "Grün",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "medium",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Leichte Knötchen an den Ärmeln"
+          ],
+          "summary": "Gepflegt, keine Löcher oder Flecken, Zopfmuster klar erhalten."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+          "description": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.",
+          "hashtags": [
+            "aran",
+            "strickpullover",
+            "wolle",
+            "zopfmuster",
+            "winter"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Aran Pullover Wolle",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Zopfmuster",
+          "brand": "Etikett im Nacken",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [],
+      "platform": "vinted",
+      "price": 28,
+      "shipping": "",
+      "expect": {
+        "title": "Lindholm Strick Aran-Pullover Zopfmuster grün",
+        "text": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\n{{listing.f.kind|Strickpullover}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}\n{{listing.f.price|@price}}\n\n#aran #strickpullover #zopfmuster #winter",
+        "text_de": "Klassischer Aran-Pullover von Lindholm Strick mit Zopfmuster in Grün. Gepflegt, keine Löcher oder Flecken, nur leichte Knötchen an den Ärmeln. Privatverkauf, daher keine Rücknahme.\n\nArt: Strickpullover\nMarke: Lindholm Strick\nZustand: Sehr gut\nMängel: Leichte Knötchen an den Ärmeln\nPreis: 28 €\n\n#aran #strickpullover #zopfmuster #winter",
+        "contains": [
+          "{{listing.f.flaws|Leichte Knötchen an den Ärmeln}}",
+          "{{listing.f.price|@price}}",
+          "#zopfmuster"
+        ],
+        "not_contains": [
+          "#wolle",
+          "{{listing.f.material|}}"
+        ]
+      }
+    },
+    {
+      "name": "Leder nur vom Aussehen, nicht bestätigt (eBay)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Lederjacke schwarz",
+          "brand": "Lindholm Strick",
+          "category": "Lederjacke",
+          "size": "",
+          "color": "Schwarz",
+          "material": "vermutlich Leder",
+          "audience": "unisex"
+        },
+        "brand_confidence": "medium",
+        "condition": {
+          "grade": "good",
+          "flaws": [],
+          "summary": "Gepflegt, keine Mängel zu sehen."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Lindholm Strick Lederjacke schwarz",
+          "description": "Schwarze Lederjacke von Lindholm Strick. Weiches Leder ohne Risse. Privatverkauf.",
+          "hashtags": [
+            "lederjacke",
+            "leder",
+            "schwarz",
+            "bikerjacke"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Lederjacke schwarz",
+        "note": "",
+        "evidence": {
+          "kind": "Form",
+          "brand": "Etikett im Nacken",
+          "size": "",
+          "material": "Glanz der Oberfläche"
+        },
+        "material_basis": "visual"
+      },
+      "confirmed": [],
+      "platform": "ebay",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Lindholm Strick Jacke schwarz",
+        "text": "Schwarze Jacke von Lindholm Strick. Privatverkauf.\n\n{{listing.f.kind|Jacke}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.condition|@condition.good}}",
+        "text_de": "Schwarze Jacke von Lindholm Strick. Privatverkauf.\n\nArt: Jacke\nMarke: Lindholm Strick\nZustand: Gut",
+        "contains": [
+          "{{listing.f.kind|Jacke}}",
+          "{{listing.f.brand|Lindholm Strick}}"
+        ],
+        "not_contains": [
+          "Leder",
+          "{{listing.f.material|}}",
+          "{{listing.f.flaws|}}"
+        ]
+      }
+    },
+    {
+      "name": "Leder nur vom Aussehen, vom Verkäufer bestätigt (eBay)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Lederjacke schwarz",
+          "brand": "Lindholm Strick",
+          "category": "Lederjacke",
+          "size": "",
+          "color": "Schwarz",
+          "material": "vermutlich Leder",
+          "audience": "unisex"
+        },
+        "brand_confidence": "medium",
+        "condition": {
+          "grade": "good",
+          "flaws": [],
+          "summary": "Gepflegt, keine Mängel zu sehen."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Lindholm Strick Lederjacke schwarz",
+          "description": "Schwarze Lederjacke von Lindholm Strick. Weiches Leder ohne Risse. Privatverkauf.",
+          "hashtags": [
+            "lederjacke",
+            "leder",
+            "schwarz",
+            "bikerjacke"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Lederjacke schwarz",
+        "note": "",
+        "evidence": {
+          "kind": "Form",
+          "brand": "Etikett im Nacken",
+          "size": "",
+          "material": "Glanz der Oberfläche"
+        },
+        "material_basis": "visual"
+      },
+      "confirmed": [
+        "material"
+      ],
+      "platform": "ebay",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Lindholm Strick Lederjacke schwarz",
+        "text": "Schwarze Lederjacke von Lindholm Strick. Weiches Leder ohne Risse. Privatverkauf.\n\n{{listing.f.kind|Lederjacke}}\n{{listing.f.brand|Lindholm Strick}}\n{{listing.f.material|vermutlich Leder}}\n{{listing.f.condition|@condition.good}}",
+        "text_de": "Schwarze Lederjacke von Lindholm Strick. Weiches Leder ohne Risse. Privatverkauf.\n\nArt: Lederjacke\nMarke: Lindholm Strick\nMaterial: vermutlich Leder\nZustand: Gut",
+        "contains": [
+          "Lederjacke",
+          "{{listing.f.material|vermutlich Leder}}",
+          "Weiches Leder ohne Risse."
+        ],
+        "not_contains": [
+          "{{listing.f.flaws|}}"
+        ]
+      }
+    },
+    {
+      "name": "Marke unsicher, Größe ohne Fundstelle (Vinted)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Zara Jeans Gr. 38 blau",
+          "brand": "Zara",
+          "category": "Jeans",
+          "size": "38",
+          "color": "Blau",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "good",
+          "flaws": [
+            "Kleiner Fleck am linken Knie"
+          ],
+          "summary": "Getragen, ein kleiner Fleck."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Zara Jeans blau Größe 38",
+          "description": "Blaue Jeans von Zara mit geradem Bein. Kleiner Fleck am linken Knie. Privatverkauf.",
+          "hashtags": [
+            "zara",
+            "jeans",
+            "denim"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Zara Jeans blau",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Nieten",
+          "brand": "Schriftzug am Knopf, schwer lesbar",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [],
+      "platform": "vinted",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Jeans blau",
+        "text": "Kleiner Fleck am linken Knie. Privatverkauf.\n\n{{listing.f.kind|Jeans}}\n{{listing.f.condition|@condition.good}}\n{{listing.f.flaws|Kleiner Fleck am linken Knie}}\n\n#jeans #denim",
+        "text_de": "Kleiner Fleck am linken Knie. Privatverkauf.\n\nArt: Jeans\nZustand: Gut\nMängel: Kleiner Fleck am linken Knie\n\n#jeans #denim",
+        "contains": [
+          "{{listing.f.flaws|Kleiner Fleck am linken Knie}}",
+          "#jeans"
+        ],
+        "not_contains": [
+          "Zara",
+          "zara",
+          "38",
+          "{{listing.f.brand|}}",
+          "{{listing.f.size|}}"
+        ]
+      }
+    },
+    {
+      "name": "Marke und Größe vom Verkäufer bestätigt (Vinted)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Zara Jeans Gr. 38 blau",
+          "brand": "Zara",
+          "category": "Jeans",
+          "size": "38",
+          "color": "Blau",
+          "material": "",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "good",
+          "flaws": [
+            "Kleiner Fleck am linken Knie"
+          ],
+          "summary": "Getragen, ein kleiner Fleck."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Zara Jeans blau Größe 38",
+          "description": "Blaue Jeans von Zara mit geradem Bein. Kleiner Fleck am linken Knie. Privatverkauf.",
+          "hashtags": [
+            "zara",
+            "jeans",
+            "denim"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Zara Jeans blau",
+        "note": "",
+        "evidence": {
+          "kind": "Form und Nieten",
+          "brand": "Schriftzug am Knopf, schwer lesbar",
+          "size": "",
+          "material": ""
+        }
+      },
+      "confirmed": [
+        "brand",
+        "size"
+      ],
+      "platform": "vinted",
+      "price": null,
+      "shipping": "pickup",
+      "expect": {
+        "title": "Zara Jeans blau Größe 38",
+        "text": "Blaue Jeans von Zara mit geradem Bein. Kleiner Fleck am linken Knie. Privatverkauf.\n\n{{listing.f.kind|Jeans}}\n{{listing.f.brand|Zara}}\n{{listing.f.size|38}}\n{{listing.f.condition|@condition.good}}\n{{listing.f.flaws|Kleiner Fleck am linken Knie}}\n{{listing.f.shipping.pickup}}\n\n#zara #jeans #denim",
+        "text_de": "Blaue Jeans von Zara mit geradem Bein. Kleiner Fleck am linken Knie. Privatverkauf.\n\nArt: Jeans\nMarke: Zara\nGröße: 38\nZustand: Gut\nMängel: Kleiner Fleck am linken Knie\nNur Abholung\n\n#zara #jeans #denim",
+        "contains": [
+          "{{listing.f.brand|Zara}}",
+          "{{listing.f.size|38}}",
+          "#zara",
+          "{{listing.f.flaws|Kleiner Fleck am linken Knie}}",
+          "{{listing.f.shipping.pickup}}"
+        ],
+        "not_contains": [
+          "{{listing.f.material|}}"
+        ]
+      }
+    },
+    {
+      "name": "Englisch: Daune nur vom Aussehen, Größe belegt (Kleinanzeigen)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Navy down jacket",
+          "brand": "",
+          "category": "Down jacket",
+          "size": "M",
+          "color": "Navy",
+          "material": "probably down",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "fair",
+          "flaws": [
+            "Small tear at the left cuff"
+          ],
+          "summary": "Worn, one small tear."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Navy down jacket size M",
+          "description": "Warm down jacket in navy. The zip runs smoothly. Private sale.",
+          "hashtags": [
+            "puffer",
+            "navy",
+            "winter jacket"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "down jacket navy",
+        "note": "",
+        "evidence": {
+          "kind": "Quilted shape and zip",
+          "brand": "",
+          "size": "Label in the collar",
+          "material": "Puffy look"
+        },
+        "material_basis": "visual"
+      },
+      "confirmed": [],
+      "platform": "kleinanzeigen",
+      "price": null,
+      "shipping": "",
+      "expect": {
+        "title": "Navy jacket size M",
+        "text": "The zip runs smoothly. Private sale.\n\n{{listing.f.kind|Jacket}}\n{{listing.f.size|M}}\n{{listing.f.condition|@condition.fair}}\n{{listing.f.flaws|Small tear at the left cuff}}",
+        "text_de": "The zip runs smoothly. Private sale.\n\nArt: Jacket\nGröße: M\nZustand: Deutliche Gebrauchsspuren\nMängel: Small tear at the left cuff",
+        "contains": [
+          "{{listing.f.kind|Jacket}}",
+          "{{listing.f.size|M}}",
+          "{{listing.f.flaws|Small tear at the left cuff}}"
+        ],
+        "not_contains": [
+          "down",
+          "Down",
+          "{{listing.f.material|}}",
+          "#"
+        ]
+      }
+    },
+    {
+      "name": "Beschreibung ohne „Privatverkauf“: die App ergänzt den Hinweis (Kleinanzeigen, Versand gewählt)",
+      "analysis": {
+        "is_fashion_item": true,
+        "item": {
+          "title": "Braune Lederschuhe",
+          "brand": "",
+          "category": "Lederschuhe",
+          "size": "",
+          "color": "Braun",
+          "material": "Ledersohle",
+          "audience": "unisex"
+        },
+        "brand_confidence": "low",
+        "condition": {
+          "grade": "very_good",
+          "flaws": [
+            "Leichte Gehspuren an der Sohle"
+          ],
+          "summary": "Gepflegt, Sohle leicht abgelaufen."
+        },
+        "price": {
+          "low": 22,
+          "typical": 30,
+          "high": 40,
+          "currency": "EUR"
+        },
+        "markets": [
+          {
+            "marketplace": "vinted",
+            "low": 22,
+            "typical": 30,
+            "high": 40,
+            "sell_days": 6,
+            "note": "Strick und Wolle sind auf Vinted im Herbst und Winter gefragt."
+          },
+          {
+            "marketplace": "kleinanzeigen",
+            "low": 18,
+            "typical": 25,
+            "high": 32,
+            "sell_days": 12,
+            "note": "Käufer handeln hier meist stärker, dafür ohne Versand bei Abholung."
+          },
+          {
+            "marketplace": "ebay",
+            "low": 20,
+            "typical": 28,
+            "high": 38,
+            "sell_days": 9,
+            "note": "Lohnt sich vor allem bei Pullovern aus reiner Wolle."
+          }
+        ],
+        "best_market": "vinted",
+        "listing": {
+          "title": "Braune Lederschuhe aus echtem Leder",
+          "description": "Braune Lederschuhe mit Ledersohle. Gepflegtes Leder, Absätze kaum abgelaufen.",
+          "hashtags": [
+            "leder",
+            "lederschuhe",
+            "schnürschuhe"
+          ]
+        },
+        "tips": [
+          "Fotografiere Größen- und Pflegeetikett, dann stehen Größe und Material sicher im Inserat.",
+          "Knötchen vorher mit einem Fusselrasierer entfernen, das hebt den Preis."
+        ],
+        "search_query": "Lederschuhe braun",
+        "note": "",
+        "evidence": {
+          "kind": "Form, Schnürung und Ledersohle",
+          "brand": "",
+          "size": "",
+          "material": "Prägung auf der Sohle"
+        },
+        "material_basis": "label"
+      },
+      "confirmed": [],
+      "platform": "kleinanzeigen",
+      "price": null,
+      "shipping": "ship",
+      "expect": {
+        "title": "Braune Schuhe",
+        "text": "Braune Schuhe mit Ledersohle. {{listing.privateSale}}\n\n{{listing.f.kind|Schuhe}}\n{{listing.f.material|Ledersohle}}\n{{listing.f.condition|@condition.very_good}}\n{{listing.f.flaws|Leichte Gehspuren an der Sohle}}\n{{listing.f.shipping.ship}}",
+        "text_de": "Braune Schuhe mit Ledersohle. Privatverkauf.\n\nArt: Schuhe\nMaterial: Ledersohle\nZustand: Sehr gut\nMängel: Leichte Gehspuren an der Sohle\nVersand möglich",
+        "contains": [
+          "Ledersohle",
+          "{{listing.f.flaws|Leichte Gehspuren an der Sohle}}",
+          "{{listing.f.shipping.ship}}",
+          "{{listing.privateSale}}"
+        ],
+        "not_contains": [
+          "Lederschuhe",
+          "Gepflegtes Leder",
+          "#"
+        ]
+      }
+    }
+  ]
+}

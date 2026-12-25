@@ -1,0 +1,56 @@
+# Holt echte Rückmeldungen von Apple (TestFlight-Kommentare, Abstürze, App-Store-Bewertungen)
+# und legt sie je App als Aufgabe „Rückmeldungen: <App>“ ab. Läuft bei jedem Einmischen in den Sammelzweig.
+name: Rückmeldungen
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+
+concurrency:
+  group: feedback
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Schlüssel vorhanden?
+        id: keys
+        run: |
+          if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -n "$ASC_KEY_P8" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"
+          else echo "::notice::App-Store-Connect-Schlüssel fehlen noch, nichts zu holen."; fi
+      - name: Rückmeldungen holen
+        if: steps.keys.outputs.ok == '1'
+        run: |
+          pip install --quiet pyjwt cryptography
+          python3 scripts/qa_feedback.py . fb
+      - name: Aufgaben aktualisieren
+        if: steps.keys.outputs.ok == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create rueckmeldung --color 1D76DB --description "Echte Rückmeldungen von Apple" 2>/dev/null || true
+          for f in fb/*.md; do
+            [ -f "$f" ] || continue
+            app=$(basename "$f" .md); n=$(cat "fb/$app.count")
+            title="Rückmeldungen: $app"
+            num=$(gh issue list --label rueckmeldung --state all --json number,title --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+            if [ -z "$num" ]; then
+              if [ "$n" -gt 0 ]; then gh issue create --title "$title" --label rueckmeldung --body-file "$f"; fi
+            else
+              gh issue edit "$num" --body-file "$f"
+            fi
+          done
+          cat fb/*.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true

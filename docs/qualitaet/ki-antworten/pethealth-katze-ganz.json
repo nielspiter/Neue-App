@@ -1,0 +1,58 @@
+{
+ "foto": {
+  "title": "File:Yellow Tabby Cat Lying on the Floor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Yellow_Tabby_Cat_Lying_on_the_Floor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Yellow_Tabby_Cat_Lying_on_the_Floor.jpg/1280px-Yellow_Tabby_Cat_Lying_on_the_Floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "cat",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe keine klare akute Verletzung oder Notfallzeichen auf dem Foto.",
+  "headline": "Orangefarbene Katze liegt entspannt auf dem Boden",
+  "observations": [
+   "Die Katze liegt seitlich auf dem Boden und wirkt wach.",
+   "Das Fell sieht gleichmäßig und sauber aus.",
+   "Ich sehe keine offene Wunde, keine starke Schwellung und kein sichtbares Hinken in diesem Bild.",
+   "Die Körperform wirkt insgesamt eher schlank bis normal."
+  ],
+  "possible_causes": [
+   {
+    "name": "Normale Ruheposition",
+    "likelihood": "likely",
+    "explanation": "Die Haltung wirkt locker und ohne klare Warnzeichen."
+   },
+   {
+    "name": "Leichte Gewichtsänderung",
+    "likelihood": "possible",
+    "explanation": "Die Figur kann je nach Blickwinkel schlank wirken, das lässt sich aus einem Foto aber nur grob einschätzen."
+   }
+  ],
+  "warning_signs": [
+   "Wenn er plötzlich nicht mehr frisst oder trinkt.",
+   "Wenn er lahmt, sich nicht normal bewegen will oder Schmerzen zeigt.",
+   "Wenn Atemnot, Erbrechen oder starke Müdigkeit dazukommen.",
+   "Wenn du eine neue Schwellung oder eine Wunde bemerkst."
+  ],
+  "until_vet": [
+   "Beobachte, ob er normal frisst, trinkt und sich bewegt.",
+   "Mach in einigen Tagen ein neues Foto im gleichen Licht und aus ähnlichem Winkel.",
+   "Achte auf neue Schwellungen, Wunden oder Hinken.",
+   "Halte ihn ruhig, wenn er heute weniger aktiv wirkt."
+  ],
+  "vet_questions": [
+   "Frage den Tierarzt, ob die Körperform für Alter und Größe passend wirkt.",
+   "Sag, ob er normal frisst, trinkt und auf die Toilette geht.",
+   "Erwähne, falls du in letzter Zeit Gewichtsverlust oder Hinken bemerkt hast."
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 4,
+   "summary": "Die Figur wirkt eher schlank, aber noch im normalen Bereich."
+  },
+  "note": ""
+ }
+}

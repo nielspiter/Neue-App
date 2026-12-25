@@ -1,0 +1,206 @@
+{
+ "foto": {
+  "title": "File:Frans Snijders-Le garde-manger.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frans_Snijders-Le_garde-manger.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Frans_Snijders-Le_garde-manger.jpg/1280px-Frans_Snijders-Le_garde-manger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Austern",
+    "amount": "ein Teller voll",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 12,
+    "confidence": "high"
+   },
+   {
+    "name": "Hummer",
+    "amount": "1 Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 18,
+    "confidence": "high"
+   },
+   {
+    "name": "Kaninchen",
+    "amount": "1 Tier",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 20,
+    "confidence": "high"
+   },
+   {
+    "name": "Wildente",
+    "amount": "1 Tier",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 22,
+    "confidence": "high"
+   },
+   {
+    "name": "Wildvogel",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 15,
+    "confidence": "medium"
+   },
+   {
+    "name": "Fisch",
+    "amount": "mehrere Stück",
+    "category": "meat_fish",
+    "use_within_days": 1,
+    "est_value": 12,
+    "confidence": "medium"
+   },
+   {
+    "name": "Trauben",
+    "amount": "ein Bund",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 3,
+    "confidence": "high"
+   },
+   {
+    "name": "Äpfel",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Birnen",
+    "amount": "mehrere Stück",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Zitronen",
+    "amount": "1-2 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kohlkopf",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Lauch",
+    "amount": "1 Bund",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Kürbis",
+    "amount": "ein Stück",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 4,
+    "confidence": "medium"
+   },
+   {
+    "name": "Nüsse",
+    "amount": "eine kleine Menge",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Austern mit Zitronen-Kohl-Salat",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Austern",
+     "Zitronen",
+     "Kohlkopf"
+    ],
+    "missing": [
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Austern öffnen und auf Eis oder einem kühlen Teller bereitlegen.",
+     "Kohl fein schneiden und mit Zitronensaft, etwas Essig und Salz mischen.",
+     "Den Kohl 5 Minuten ziehen lassen, damit er etwas weicher wird.",
+     "Austern mit dem Zitronen-Kohl-Salat servieren."
+    ],
+    "kcal_per_serving": 160,
+    "animal_products": [
+     "Austern"
+    ]
+   },
+   {
+    "title": "Gebratener Hummer mit Lauch und Kürbis",
+    "minutes": 35,
+    "difficulty": "medium",
+    "servings": 2,
+    "uses": [
+     "Hummer",
+     "Lauch",
+     "Kürbis",
+     "Zitronen"
+    ],
+    "missing": [
+     "Butter",
+     "Knoblauch"
+    ],
+    "steps": [
+     "Kürbis würfeln und in einer Pfanne anbraten, bis er leicht Farbe bekommt.",
+     "Lauch in Ringe schneiden und zum Kürbis geben.",
+     "Hummer in Stücke teilen und kurz mitbraten, bis alles heiß und gar ist.",
+     "Mit Zitronensaft abschmecken und sofort servieren."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Hummer",
+     "Butter"
+    ]
+   },
+   {
+    "title": "Ofenente mit Apfel-Birnen-Füllung und Trauben",
+    "minutes": 90,
+    "difficulty": "hard",
+    "servings": 2,
+    "uses": [
+     "Wildente",
+     "Äpfel",
+     "Birnen",
+     "Trauben"
+    ],
+    "missing": [
+     "Zwiebeln",
+     "Thymian"
+    ],
+    "steps": [
+     "Ofen auf 180 °C vorheizen und die Ente innen und außen würzen.",
+     "Äpfel und Birnen grob schneiden und zusammen mit einigen Trauben in die Ente füllen.",
+     "Die Ente in den Ofen geben und regelmäßig mit austretendem Fett begießen.",
+     "Wenn die Haut knusprig und das Fleisch gar ist, vor dem Anschneiden kurz ruhen lassen."
+    ],
+    "kcal_per_serving": 780,
+    "animal_products": [
+     "Wildente"
+    ]
+   }
+  ],
+  "tip": "Empfindliche Meeresfrüchte und Wild am besten sofort verbrauchen oder sehr kalt lagern."
+ }
+}

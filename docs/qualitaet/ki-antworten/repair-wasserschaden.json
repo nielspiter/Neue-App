@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Ceiling water damage.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceiling_water_damage.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Ceiling_water_damage.jpg/1280px-Ceiling_water_damage.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Wasserschaden an der Deckenplatte",
+   "category": "damp_mold",
+   "summary": "An der Deckenplatte ist eine deutlich verformte, aufgequollene und verfärbte Stelle zu sehen. Das spricht für einen länger bestehenden Wassereintritt über der Decke; die Platte kann bereits beschädigt und instabil sein.",
+   "likely_cause": "Am wahrscheinlichsten dringt Wasser von oben ein, zum Beispiel durch eine undichte Leitung, eine undichte Dusche/Badabdichtung oder ein Leck im darüberliegenden Bereich."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Der Schaden wird sich wahrscheinlich ausbreiten, und es kann zu Schimmel, weiterer Deckenzerstörung und eventuell herabfallenden Teilen kommen.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": true,
+   "immediate_actions": [
+    "Bereich unter der betroffenen Stelle meiden und nichts darauf abstellen.",
+    "Falls darüber Wasserleitungen oder ein Bad liegen: Wasserzufuhr nach Möglichkeit abstellen bzw. Hausverwaltung informieren.",
+    "Bei weiterem Tropfen: Eimer/Schale aufstellen und die Stelle dokumentieren.",
+    "Die Deckenplatte nicht anbohren, eindrücken oder aufreißen."
+   ],
+   "warning": "Die Decke könnte aufgeweicht und teilweise instabil sein."
+  },
+  "trade": "Installateur / Leckorter, ggf. zusätzlich Trockenbauer",
+  "pro_cost": {
+   "low": 250,
+   "typical": 650,
+   "high": 1800,
+   "currency": "EUR"
+  },
+  "pro_hours": 3,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose/Leckortung",
+    "low": 90,
+    "high": 250
+   },
+   {
+    "label": "Kleinreparatur am Leck bzw. Abdichtung",
+    "low": 120,
+    "high": 500
+   },
+   {
+    "label": "Deckenöffnung und Wiederherstellung der Platte",
+    "low": 100,
+    "high": 700
+   },
+   {
+    "label": "Materialien und Entsorgung",
+    "low": 40,
+    "high": 350
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "Falls Sie Mieter sind, ist das meist Vermieter- bzw. Hausverwaltungs-Sache; melden Sie den Schaden sofort schriftlich und reparieren Sie nichts selbst, bevor es abgestimmt ist. Als Eigentümer kann bei Leitungs- oder Wasserschäden ggf. die Wohngebäude- oder Hausratversicherung relevant sein.",
+  "questions_for_pro": [
+   "Können Sie zuerst die Ursache des Wasserschadens orten und beheben, bevor die Decke geöffnet wird?",
+   "Ist die Leckortung, Anfahrt und eventuelle Notabdichtung im Preis enthalten?",
+   "Muss die gesamte Deckenplatte ersetzt werden oder reicht ein Teilbereich?",
+   "Prüfen Sie auch auf Schimmel und verdeckte Feuchtigkeit hinter der Decke?",
+   "Wie hoch sind die Kosten, falls die Ursache in einer Leitung oder Abdichtung oberhalb der Decke liegt?"
+  ],
+  "confidence": "high",
+  "note": "Auf dem Foto ist nur die beschädigte Deckenfläche zu sehen; die genaue Quelle des Wassers ist nicht sichtbar."
+ }
+}

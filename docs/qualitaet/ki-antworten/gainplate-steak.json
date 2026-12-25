@@ -1,0 +1,42 @@
+{
+ "foto": {
+  "title": "File:Roast steak and Rice on the Plate.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Roast_steak_and_Rice_on_the_Plate.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Roast_steak_and_Rice_on_the_Plate.jpg/1280px-Roast_steak_and_Rice_on_the_Plate.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Reis mit Rindfleisch",
+  "items": [
+   {
+    "name": "Gekochter weißer Reis",
+    "grams": 250,
+    "kcal": 315,
+    "protein_g": 6,
+    "carbs_g": 71,
+    "fat_g": 1
+   },
+   {
+    "name": "Gebratenes Rindfleisch",
+    "grams": 180,
+    "kcal": 375,
+    "protein_g": 47,
+    "carbs_g": 0,
+    "fat_g": 21
+   }
+  ],
+  "total": {
+   "kcal": 690,
+   "protein_g": 53,
+   "carbs_g": 71,
+   "fat_g": 22
+  },
+  "confidence": "medium",
+  "confidence_reason": "Reis und Rindfleisch sind klar erkennbar, aber die genaue Menge und der Gargrad sind nur grob schätzbar.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Olivenöl oder eine Avocado hinzu, um die Kalorien und gesunden Fette zu erhöhen.",
+  "note": "Die Portionsgrößen sind anhand des Tellers und der sichtbaren Stapelung geschätzt."
+ }
+}

@@ -1,0 +1,392 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "jeans",
+  "file": "File:Denimjeans2.JPG",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Denimjeans2.JPG",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    791,
+    1280
+   ],
+   "sekunden": 2.8,
+   "tokens": {
+    "input": 2330,
+    "output": 491,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Jeans in Dunkelblau, Bootcut/Flared",
+     "brand": "",
+     "category": "Jeans",
+     "size": "",
+     "color": "Dunkelblau",
+     "material": "Denim",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "sichtbare Waschung/Abnutzung an den Oberschenkeln",
+      "leichte Ausbleichung und Tragespuren an den Säumen"
+     ],
+     "summary": "Insgesamt ordentlicher gebrauchter Zustand. Die genaue Marke und Größe sind auf dem Foto nicht lesbar, daher nur grob beurteilbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 14,
+      "note": "Gute Plattform für Jeans, wenn Fotos und Maße stimmen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 8,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 21,
+      "note": "Eher für Abholung oder günstige lokale Verkäufe geeignet."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 9,
+      "typical": 14,
+      "high": 22,
+      "sell_days": 28,
+      "note": "Kann funktionieren, aber ohne Marke ist die Nachfrage meist geringer."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Jeans dunkelblau Bootcut/Flared",
+     "description": "Dunkelblaue Jeans in Bootcut-/Flared-Schnitt. Die Größe ist auf dem Foto nicht lesbar, bitte anhand des Etiketts prüfen. Material: Denim. Gebraucht mit sichtbarer Waschung/Abnutzung an den Oberschenkeln sowie leichten Tragespuren an den Säumen. Privatverkauf.",
+     "hashtags": [
+      "jeans",
+      "dunkelblau",
+      "bootcut",
+      "flared",
+      "denim"
+     ]
+    },
+    "tips": [
+     "Etikett mit Marke und Größe separat fotografieren.",
+     "Jeans gewaschen und glatt fotografieren, das verbessert den Eindruck deutlich.",
+     "Schnitt in der Beschreibung nennen, da Bootcut/Flared besser gesucht wird als nur 'Jeans'."
+    ],
+    "search_query": "Bootcut Jeans dunkelblau",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher ist die Schätzung vorsichtig."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 3.1,
+   "tokens": {
+    "input": 4078,
+    "output": 431,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0046,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Jeans in Blau, Used Look",
+     "brand": "",
+     "category": "Jeans",
+     "size": "",
+     "color": "blau",
+     "material": "Denim",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Zustand wirkt insgesamt gebraucht, aber ordentlich. Durch das starke Foto/Belichtungsbild sind Details und eventuelle kleine Abnutzungen nicht sicher beurteilbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 14,
+      "note": "Passt gut für gebrauchte Jeans und erreicht private Käufer schnell."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 10,
+      "note": "Lokal gut verkäuflich, aber meist mit etwas mehr Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 14,
+      "high": 22,
+      "sell_days": 21,
+      "note": "Geeignet, wenn die Jeans durch Schnitt oder Marke doch gesucht ist."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Jeans blau Used Look",
+     "description": "Blaue Jeans im Used Look, Größe nicht sicher erkennbar. Material wirkt wie Denim/Jeansstoff. Gebraucht, insgesamt ordentlicher Zustand. Keine klar erkennbaren Flaws auf dem Foto, Details sind wegen der Bildqualität nur eingeschränkt beurteilbar. Privatverkauf.",
+     "hashtags": [
+      "jeans",
+      "blau",
+      "usedlook",
+      "denim",
+      "unisex"
+     ]
+    },
+    "tips": [
+     "Ein Foto vom Innenetikett mit Marke und Größe erhöht den Preis deutlich.",
+     "Die Jeans frisch waschen und glatt fotografieren.",
+     "Länge und Bund separat messen und in die Anzeige schreiben."
+    ],
+    "search_query": "blaue Jeans Used Look",
+    "note": "Marke und Größe sind auf dem Foto nicht lesbar, daher nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 10.0,
+   "tokens": {
+    "input": 4078,
+    "output": 738,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0071,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Blaue Bootcut Jeans",
+     "brand": "",
+     "category": "Jeans",
+     "size": "Nicht erkennbar",
+     "color": "Blau",
+     "material": "Denim, Zusammensetzung unbekannt",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Deutliche Aufhellungen an Oberschenkeln und Knien; Waschung oder Ausbleichung nicht sicher unterscheidbar"
+     ],
+     "summary": "Der Zustand ist anhand des kontrastreichen Fotos nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 3,
+     "typical": 7,
+     "high": 12,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 7,
+      "high": 12,
+      "sell_days": 25,
+      "note": "Jeans mit ausgestelltem Bein passen gut zum Modeangebot."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 5,
+      "high": 9,
+      "sell_days": 30,
+      "note": "Für einzelne Jeans ohne erkennbare Marke wird häufig verhandelt."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 35,
+      "note": "Ohne erkennbare Marke ist die Nachfrage hier eher begrenzt."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Bootcut Jeans blau, Größe unbekannt",
+     "description": "Blaue Jeans mit leicht ausgestelltem Bein. Die Größe ist auf dem Foto nicht erkennbar; die genaue Materialzusammensetzung ist unbekannt. An Oberschenkeln und Knien sind deutliche Aufhellungen sichtbar, die Waschung oder Ausbleichung sein können. Privatverkauf.",
+     "hashtags": [
+      "Jeans",
+      "Bootcut",
+      "Blau",
+      "Denim"
+     ]
+    },
+    "tips": [
+     "Marken-, Größen- und Materialetikett gut lesbar fotografieren.",
+     "Bundweite und Innenbeinlänge messen und im Inserat angeben.",
+     "Bei Tageslicht auch Rückseite und Beinabschlüsse fotografieren."
+    ],
+    "search_query": "Bootcut Jeans blau",
+    "note": "Marke, Größe und Materialzusammensetzung sind nicht erkennbar; das kontrastreiche Foto erschwert die Zustandsbewertung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 18.5,
+   "tokens": {
+    "input": 4206,
+    "output": 740,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0582,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Blaue Bootcut-Jeans mit heller Waschung",
+     "brand": "",
+     "category": "Bootcut-Jeans",
+     "size": "Nicht ablesbar",
+     "color": "Dunkelblau mit hellblauen Partien",
+     "material": "Denim, Faserzusammensetzung nicht ablesbar",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Deutliche Aufhellungen an Oberschenkeln und Knien; wie viel davon Waschung oder Abrieb ist, bleibt unklar.",
+      "Helle, leicht ausgefranst wirkende Saumkanten."
+     ],
+     "summary": "Nach der Vorderansicht guter Zustand, ohne deutlich erkennbare größere Risse. Das kontrastreiche Foto lässt den Verschleiß an den Säumen nur eingeschränkt beurteilen."
+    },
+    "price": {
+     "low": 3,
+     "typical": 6,
+     "high": 10,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 3,
+      "typical": 6,
+      "high": 10,
+      "sell_days": 21,
+      "note": "Auf Vinted lässt sich die Jeans über den Bootcut-Schnitt auch ohne Markenangabe gut finden."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 4,
+      "high": 7,
+      "sell_days": 30,
+      "note": "Bei diesem niedrigen Warenwert ist die Jeans vor allem zur Abholung oder im Kleidungspaket interessant."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 3,
+      "typical": 5,
+      "high": 9,
+      "sell_days": 35,
+      "note": "Ohne lesbare Marke oder Modellnummer fehlt ein gezielter Suchbegriff für Markenjeans."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Blaue Bootcut-Jeans mit heller Waschung",
+     "description": "Blaue Jeans aus Denim mit leicht ausgestelltem Bein. Größe und genaue Materialzusammensetzung sind nicht ablesbar. Oberschenkel und Knie sind deutlich heller; die Saumkanten wirken leicht ausgefranst. Privatverkauf.",
+     "hashtags": [
+      "Bootcut",
+      "Jeans",
+      "Denim",
+      "Waschung"
+     ]
+    },
+    "tips": [
+     "Fotografiere das Bund- und das Pflegeetikett bei Tageslicht, damit Marke, Größe und Material lesbar sind.",
+     "Miss Bundweite, Innenbeinlänge und Saumweite flach liegend und ergänze die Werte in Zentimetern.",
+     "Zeige beide Saumkanten aus der Nähe und die Rückseite bei Tageslicht ohne Filter, damit Käufer Waschung und Abrieb unterscheiden können."
+    ],
+    "search_query": "Bootcut Jeans blaue Waschung",
+    "note": "Marke und Größe sind nicht ablesbar, daher ist die Jeans ohne Markenaufschlag bewertet."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1266,
+    2048
+   ],
+   "sekunden": 8.7,
+   "tokens": {
+    "input": 2981,
+    "output": 327
+   },
+   "eur": 0.034,
+   "antwort": "**Was ist es?** Eine blaue Jeans mit heller Waschung an den Oberschenkeln und Knien. Die Beine werden zum Saum hin etwas weiter; der Schnitt wirkt wie ein Bootcut. Marke und Größe sind auf dem Foto nicht erkennbar.\n\n**Zustand:** Auf dem Foto sind keine größeren Löcher oder Risse zu sehen. Die hellen Stellen wirken überwiegend wie Teil der Waschung. Prüfe vor dem Einstellen besonders die hinteren Saumkanten und den Schritt auf Abrieb. Ist dort alles intakt und funktioniert der Verschluss, passt „guter gebrauchter Zustand“.\n\n**Preis:** Ohne erkennbare Marke würde ich bei gutem Zustand mit **15 € VB** starten. Für einen schnellen Verkauf sind etwa **8–10 €** ein sinnvoller Richtwert. Steht auf dem Etikett eine gefragte Marke, lohnt sich ein Preisvergleich für das konkrete Modell.\n\n**Anzeigenvorschlag** *(wenn der Zustandscheck passt)*\n\n**Blaue Bootcut-Jeans mit heller Waschung – Gr. [Größe] – 15 € VB**\n\nIch verkaufe meine blaue Jeans von [Marke] in Größe [Größe]. Sie hat ein leicht ausgestelltes Bein und eine helle Waschung an Oberschenkeln und Knien. Die Jeans ist getragen, aber in gutem Zustand.\n\nBundweite (flach gemessen): [ ] cm · Innenbeinlänge: [ ] cm  \nAbholung in [Ort]. [Versand möglich / nur Abholung.]",
+   "meta": null
+  }
+ }
+}

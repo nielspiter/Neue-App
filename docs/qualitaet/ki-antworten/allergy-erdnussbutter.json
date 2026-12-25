@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:Benque Viejo peanut butter Apr 2026.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Benque_Viejo_peanut_butter_Apr_2026.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Benque_Viejo_peanut_butter_Apr_2026.png/1280px-Benque_Viejo_peanut_butter_Apr_2026.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "kind": "label",
+  "product": {
+   "name": "Captain Kid Crunchy Peanut Butter",
+   "brand": ""
+  },
+  "list_readable": "none",
+  "label_language": "en",
+  "ingredients": [],
+  "findings": [
+   {
+    "allergen": "peanuts",
+    "status": "contains",
+    "evidence": "PEANUT BUTTER"
+   }
+  ],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Vorderseite des Produkts ist sichtbar, aber keine Zutatenliste lesbar. Der Produktname ist klar erkennbar.",
+  "tip": "Bitte die Rückseite mit der Zutatenliste und möglichen Spurenhinweisen fotografieren."
+ }
+}

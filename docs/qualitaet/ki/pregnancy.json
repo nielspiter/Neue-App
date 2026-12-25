@@ -1,0 +1,42 @@
+{
+ "app": "Bauchgefuehl",
+ "recipe": "pregnancy",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 19:24 UTC",
+ "code_stand": "8a97994",
+ "faelle": 14,
+ "faelle_ok": 11,
+ "uebersprungen": 0,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 1,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 2,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.769,
+ "faelle_positiv": 13,
+ "positiv_ok": 10,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 1,
+ "negativ_ok": 1,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 2.7,
+ "dauer_max_s": 4.0,
+ "tokens_ein_mittel": 2874,
+ "tokens_aus_mittel": 291,
+ "kosten_cent_mittel": 0.33,
+ "wiederholbarkeit": {
+  "same": 3,
+  "of": 3,
+  "max_spread": 0.0,
+  "problems": []
+ }
+}

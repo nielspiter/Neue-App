@@ -1,0 +1,89 @@
+{
+ "foto": {
+  "title": "File:Ingredients of Tic Tac Citrus dragée.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ingredients_of_Tic_Tac_Citrus_drag%C3%A9e.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Ingredients_of_Tic_Tac_Citrus_drag%C3%A9e.jpg/1280px-Ingredients_of_Tic_Tac_Citrus_drag%C3%A9e.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "lauf": 1,
+ "antwort": {
+  "is_food": true,
+  "kind": "label",
+  "product": {
+   "name": "ДРАЖЕ TIC TAC® СО ВКУСОМ ЦИТРУСОВ",
+   "brand": "TIC TAC"
+  },
+  "list_readable": "partial",
+  "label_language": "ru",
+  "ingredients": [
+   {
+    "text": "сахар",
+    "translation": "Zucker"
+   },
+   {
+    "text": "декстроза",
+    "translation": "Dextrose"
+   },
+   {
+    "text": "мальтодекстрин",
+    "translation": "Maltodextrin"
+   },
+   {
+    "text": "загуститель: E414",
+    "translation": "Verdickungsmittel: E414"
+   },
+   {
+    "text": "рисовый крахмал",
+    "translation": "Reisstärke"
+   },
+   {
+    "text": "регуляторы кислотности: E334, E330, E296",
+    "translation": "Säureregulatoren: E334, E330, E296"
+   },
+   {
+    "text": "ароматизаторы",
+    "translation": "Aromen"
+   },
+   {
+    "text": "агент антислеживающий: E470",
+    "translation": "Trennmittel: E470"
+   },
+   {
+    "text": "вода",
+    "translation": "Wasser"
+   },
+   {
+    "text": "сухие соки мандарина, лимона, лайма и юзу",
+    "translation": "getrocknete Säfte von Mandarine, Zitrone, Limette und Yuzu"
+   },
+   {
+    "text": "антиокислитель: E300",
+    "translation": "Antioxidationsmittel: E300"
+   },
+   {
+    "text": "куркумин",
+    "translation": "Curcumin"
+   },
+   {
+    "text": "глазирователь: E903",
+    "translation": "Überzugsmittel: E903"
+   },
+   {
+    "text": "бета-каротин",
+    "translation": "Beta-Carotin"
+   },
+   {
+    "text": "концентрат спирулины",
+    "translation": "Spirulina-Konzentrat"
+   }
+  ],
+  "findings": [],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Die Zutatenliste ist nur teilweise scharf, aber die wesentlichen Zutaten sind lesbar. Es sind keine der 14 EU-Hauptallergene klar als Zutat erkennbar.",
+  "tip": "Wenn du eine vollständige Prüfung möchtest, fotografiere die Rückseite mit der gesamten Zutatenliste scharf und gerade."
+ },
+ "fehler": null
+}

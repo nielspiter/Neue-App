@@ -1,0 +1,151 @@
+# Qualitätsprüfung: automatischer Rundgang durch die angefragten Apps im Simulator
+# (Abstürze, Barrierefreiheit, Texte, Übersetzung, Bezahlseite) plus Bildschirmfotos.
+# Ergebnis: Bericht in docs/qualitaet/, je App eine Aufgabe „Qualitätsbefunde: <App>“, Download „qa-<App>“.
+name: Qualitätsprüfung
+
+on:
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Apps (Leerzeichen getrennt, leer = alle)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - claude/project-thread-hebc7k
+      - claude/project-thread-3eas0q
+    # Startet NICHT bei jeder App-Änderung (die 5 Mac-Server sind knapp), sondern wenn qa/anfrage.txt
+    # geändert wird (eine Zeile mit App-Namen oder „alle“) oder der Rundgang selbst sich ändert.
+    paths:
+      - "qa/anfrage.txt"
+      - "qa/UIRundgang/**"
+      - "scripts/qa_run.sh"
+      - "scripts/qa_report.py"
+      - ".github/workflows/qualitaet.yml"
+
+# Neue Anfragen warten, statt einen laufenden Rundgang abzubrechen (ein Rundgang braucht ~20 Min. Mac-Zeit je App).
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  pick:
+    name: Apps auswählen
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.pick.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: pick
+        env:
+          INPUT_APPS: ${{ github.event.inputs.apps }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          all=$(ls Apps/*/project.yml | cut -d/ -f2)
+          request=$(grep -v '^#' qa/anfrage.txt 2>/dev/null | tr '\n' ' ' | xargs || true)
+          if [ -n "${INPUT_APPS:-}" ]; then
+            list="$INPUT_APPS"
+          elif [ "$request" = "alle" ]; then
+            list="$all"
+          elif [ -n "$request" ]; then
+            list="$request"
+          else
+            list="Verkaufsklar Wiederwert Restlos"
+          fi
+          json=$(for a in $list; do [ -f "Apps/$a/project.yml" ] && echo "$a"; done | jq -R . | jq -cs .)
+          echo "Geprüft werden: $json"
+          echo "apps=$json" >> "$GITHUB_OUTPUT"
+
+  rundgang:
+    name: Rundgang
+    needs: pick
+    if: needs.pick.outputs.apps != '[]'
+    runs-on: macos-26
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        app: ${{ fromJSON(needs.pick.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Rundgang im Simulator
+        run: scripts/qa_run.sh "${{ matrix.app }}" "qa-out/${{ matrix.app }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-${{ matrix.app }}
+          path: |
+            qa-out/${{ matrix.app }}/*.png
+            qa-out/${{ matrix.app }}/attachments/
+            qa-out/${{ matrix.app }}/befunde.jsonl
+            qa-out/${{ matrix.app }}/status
+            qa-out/${{ matrix.app }}/kennzahlen.jsonl
+            qa-out/${{ matrix.app }}/appsize_kb
+            qa-out/${{ matrix.app }}/xcodebuild.log
+          if-no-files-found: warn
+
+  bericht:
+    name: Bericht und Aufgaben
+    needs: [pick, rundgang]
+    if: always() && needs.pick.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-*
+          path: qa-in
+      - name: Bericht erstellen
+        run: |
+          for d in qa-in/qa-*; do [ -d "$d" ] && mv "$d" "qa-in/${d#qa-in/qa-}"; done
+          pip install --quiet pillow
+          python3 scripts/qa_report.py qa-in . qa-issues
+          python3 scripts/qa_kennzahlen.py . || true
+          cat qa-issues/SUMMARY.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Aufgaben je App aktualisieren
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create qualitaet --color FBCA04 --description "Automatische Qualitätsprüfung" 2>/dev/null || true
+          for f in qa-issues/*.md; do
+            app=$(basename "$f" .md); [ "$app" = SUMMARY ] && continue
+            high=$(cat "qa-issues/$app.high" 2>/dev/null || echo 0)
+            title="Qualitätsbefunde: $app"
+            num=$(gh issue list --label qualitaet --state all --search "\"$title\" in:title" --json number,title \
+                  --jq ".[] | select(.title==\"$title\") | .number" | head -1)
+            if [ -z "$num" ]; then
+              [ "$high" -gt 0 ] || continue
+              gh issue create --title "$title" --label qualitaet --body-file "$f"
+            else
+              gh issue edit "$num" --body-file "$f"
+              if [ "$high" -gt 0 ]; then gh issue reopen "$num" 2>/dev/null || true
+              else gh issue close "$num" --comment "Keine Befunde der Stufe „hoch“ mehr. Automatisch geschlossen." 2>/dev/null || true; fi
+            fi
+          done
+      - name: Bericht ins Repo legen
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/qualitaet
+          git diff --cached --quiet && exit 0
+          git commit -m "Qualitätsprüfung: Bericht aktualisiert [skip ci]"
+          # Berichte sind abgeleitete Dateien: bei Konflikten gilt der neue Bericht dieses Laufs (-X theirs beim
+          # Rebase), danach werden die Kennzahlen aus dem zusammengeführten Stand neu berechnet.
+          for i in 1 2 3 4; do
+            git fetch -q origin "${GITHUB_REF_NAME}"
+            if ! git rebase -X theirs "origin/${GITHUB_REF_NAME}"; then git rebase --abort; sleep 5; continue; fi
+            python3 scripts/qa_kennzahlen.py . >/dev/null 2>&1 || true
+            git add docs/qualitaet
+            git diff --cached --quiet || git commit -q --amend --no-edit
+            git push origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep 5
+          done
+          echo "::warning::Bericht konnte nicht ins Repo gelegt werden"

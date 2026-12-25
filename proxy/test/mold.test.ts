@@ -1,0 +1,21 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { recipe, CAUSES, FINDING_KINDS } from "../src/recipes/mold.ts";
+import { cleanContext } from "../src/index.ts";
+
+test("mold: context from the app survives cleaning and reaches the prompt", () => {
+  const ctx = cleanContext({ housing: "rents", sensitive: "small children", room: "bedroom", previous_area: "600", region: "DE" });
+  const text = recipe.userText(ctx, "de");
+  assert.match(text, /rents/);
+  assert.match(text, /small children/);
+  assert.match(text, /bedroom/);
+  assert.match(text, /600 cm²/);
+});
+
+test("mold: schema lists all kinds and causes the app knows", () => {
+  const props = (recipe.schema as any).properties;
+  assert.deepEqual(props.finding.properties.kind.enum, [...FINDING_KINDS]);
+  assert.deepEqual(props.causes.items.properties.cause.enum, [...CAUSES]);
+  assert.match(recipe.system("de"), /0\.5 m²/);
+  assert.match(recipe.system("en"), /English/);
+});

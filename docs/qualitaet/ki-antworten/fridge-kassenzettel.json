@@ -1,0 +1,114 @@
+{
+ "foto": {
+  "title": "File:Kassenbon Kreiller Str, 1.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Kassenbon_Kreiller_Str,_1.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Kassenbon_Kreiller_Str%2C_1.png/1280px-Kassenbon_Kreiller_Str%2C_1.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Obazda",
+    "amount": "1 Packung",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 2.29,
+    "confidence": "high"
+   },
+   {
+    "name": "Aprikose(n)",
+    "amount": "1 Packung",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.99,
+    "confidence": "high"
+   },
+   {
+    "name": "Sonnenblumenöl",
+    "amount": "1 Flasche",
+    "category": "other",
+    "use_within_days": 180,
+    "est_value": 1.49,
+    "confidence": "high"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Aprikosen-Obazda-Brote",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Obazda",
+     "Aprikosen",
+     "Sonnenblumenöl"
+    ],
+    "missing": [
+     "Brot"
+    ],
+    "steps": [
+     "Aprikosen waschen, entkernen und in Scheiben schneiden.",
+     "Obazda mit einem kleinen Spritzer Sonnenblumenöl glatt rühren.",
+     "Brot mit dem Obazda bestreichen.",
+     "Mit Aprikosenscheiben belegen und sofort servieren."
+    ],
+    "kcal_per_serving": 260,
+    "animal_products": [
+     "Milchprodukte"
+    ]
+   },
+   {
+    "title": "Warmer Aprikosen-Salat mit Obazda-Dressing",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Aprikosen",
+     "Obazda",
+     "Sonnenblumenöl"
+    ],
+    "missing": [
+     "Blattsalat",
+     "Zitronensaft"
+    ],
+    "steps": [
+     "Aprikosen halbieren und kurz in einer Pfanne mit etwas Öl anwärmen.",
+     "Obazda mit Zitronensaft und einem kleinen Schluck Wasser verrühren.",
+     "Blattsalat auf Teller verteilen und die warmen Aprikosen daraufgeben.",
+     "Das Obazda-Dressing darübergeben und direkt essen."
+    ],
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Milchprodukte"
+    ]
+   },
+   {
+    "title": "Aprikosen aus der Pfanne mit Obazda-Dip",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Aprikosen",
+     "Obazda",
+     "Sonnenblumenöl"
+    ],
+    "missing": [
+     "Cracker oder Brot",
+     "Pfeffer"
+    ],
+    "steps": [
+     "Aprikosen halbieren und entsteinen.",
+     "Etwas Öl in einer Pfanne erhitzen und die Aprikosen 2 bis 3 Minuten anrösten.",
+     "Obazda in eine Schale geben und nach Wunsch mit Pfeffer würzen.",
+     "Die warmen Aprikosen zusammen mit dem Dip und Crackern oder Brot servieren."
+    ],
+    "kcal_per_serving": 240,
+    "animal_products": [
+     "Milchprodukte"
+    ]
+   }
+  ],
+  "tip": "Die Aprikosen am besten schnell verbrauchen und den Obazda gut gekühlt lagern."
+ }
+}

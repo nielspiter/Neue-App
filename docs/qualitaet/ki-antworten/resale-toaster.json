@@ -1,0 +1,104 @@
+{
+ "foto": {
+  "title": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg/1280px-Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": false,
+  "item": {
+   "title": "Hamilton Beach Toaster-Ofen",
+   "brand": "Hamilton Beach",
+   "category": "other",
+   "size": "",
+   "color": "weiß",
+   "material": "",
+   "audience": "unknown"
+  },
+  "brand_confidence": "medium",
+  "item_group": "other",
+  "price_class": "mid",
+  "brand_clues": [
+   "Logo/Schriftzug unten rechts an der Front",
+   "typische Bedienknöpfe eines Toaster-Ofens"
+  ],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Hamilton Beach ist als Marke erkennbar; der Toaster-Ofen wirkt gebraucht und deutlich verschmutzt, was den Preis drückt.",
+  "evidence": {
+   "kind": "Frontansicht eines Toaster-Ofens",
+   "brand": "Schriftzug unten rechts an der Front",
+   "size": "",
+   "material": "",
+   "model": ""
+  },
+  "condition": {
+   "grade": "fair",
+   "flaws": [
+    "deutliche Verschmutzung innen und außen",
+    "Rost/Korrosion an der Türkante und am Griffbereich",
+    "sichtbare Gebrauchsspuren und Verfärbungen"
+   ],
+   "summary": "Gebrauchter Toaster-Ofen mit sichtbarer Verschmutzung und Rost; die Funktion wurde vom Foto nicht getestet."
+  },
+  "price": {
+   "low": 10,
+   "typical": 20,
+   "high": 30,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 10,
+    "typical": 15,
+    "high": 25,
+    "sell_days": 30,
+    "note": "Für kleine Haushaltsgeräte möglich, aber weniger passend als lokale Abholung."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 10,
+    "typical": 20,
+    "high": 30,
+    "sell_days": 14,
+    "note": "Am besten für Abholung bei einem kleinen Küchengerät."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 12,
+    "typical": 20,
+    "high": 30,
+    "sell_days": 21,
+    "note": "Bundesweite Reichweite hilft, aber Versand ist bei Elektrogeräten unpraktisch."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Hamilton Beach Toaster-Ofen",
+   "description": "Gebrauchter Toaster-Ofen von Hamilton Beach. Der Zustand ist sichtbar gebraucht mit Verschmutzungen und Rost an der Türkante. Die Funktion wurde anhand des Fotos nicht getestet. Privatverkauf.",
+   "hashtags": [
+    "ToasterOfen",
+    "HamiltonBeach",
+    "Toasterofen",
+    "Küchengerät",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Vor dem Verkauf gründlich reinigen, besonders innen und an der Tür.",
+   "Ein Foto vom Typenschild und von der Rückseite erhöht das Vertrauen.",
+   "Als Abholung anbieten, das spart Versandrisiko und erhöht die Chance auf einen schnellen Verkauf."
+  ],
+  "search_query": "Hamilton Beach Toaster Ofen",
+  "note": "Die Funktion ist auf dem Foto nicht prüfbar; der Preis ist wegen des sichtbaren Zustands konservativ angesetzt.",
+  "price_source": "unclear"
+ }
+}

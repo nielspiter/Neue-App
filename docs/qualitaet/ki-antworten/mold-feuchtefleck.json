@@ -1,0 +1,41 @@
+{
+ "foto": {
+  "title": "File:The Architect and engineer of California and the Pacific Coast (1917) (14595316267).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Architect_and_engineer_of_California_and_the_Pacific_Coast_(1917)_(14595316267).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/The_Architect_and_engineer_of_California_and_the_Pacific_Coast_%281917%29_%2814595316267%29.jpg/1280px-The_Architect_and_engineer_of_California_and_the_Pacific_Coast_%281917%29_%2814595316267%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_wall_issue": false,
+  "finding": {
+   "kind": "other",
+   "title": "Keine Wand- oder Feuchteauffälligkeit erkennbar",
+   "summary": "Das Foto zeigt eine gedruckte Magazinseite mit Anzeigen, keine innenliegende Wand-, Decken- oder Fensterfläche. Es ist daher kein Bauschaden an einer Wand beurteilbar.",
+   "look": "Bedrucktes Papier mit Text und Abbildungen, keine sichtbaren Feuchteflecken, kein Schimmel, keine Risse oder abplatzende Beschichtung."
+  },
+  "mold_likely": false,
+  "area_cm2": 0,
+  "depth": "unknown",
+  "surface": "other",
+  "causes": [],
+  "urgency": "observe",
+  "health_note": "",
+  "immediate_steps": [],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": []
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "",
+  "defect_description": "Auf dem Foto ist eine bedruckte Magazinseite zu sehen. Es ist keine Wand-, Decken- oder Fensterfläche mit einem baulichen Defekt erkennbar.",
+  "recheck_days": 0,
+  "confidence": "high",
+  "note": "Falls ein anderer Bereich beurteilt werden soll, bitte ein Foto der betroffenen Wand-, Decken- oder Fensterstelle hochladen."
+ }
+}

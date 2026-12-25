@@ -1,0 +1,10 @@
+{"is_quote": true, "company": "Sanitär Becker", "total": 214.20, "currency": "EUR", "total_includes_vat": "yes",
+ "lines": [
+  {"text": "Anfahrtspauschale", "amount": 39.00, "kind": "callout", "explanation": "Fester Betrag für die Fahrt zu dir. In der Stadt üblich sind 30 bis 50 €.", "flag": "ok", "flag_reason": ""},
+  {"text": "Arbeitszeit Monteur 1,5 Std.", "amount": 97.50, "kind": "labour", "explanation": "Austausch der Kartusche dauert meist 45 bis 90 Minuten.", "flag": "ask", "flag_reason": "Anderthalb Stunden sind eher viel; frag, ob nach Aufwand abgerechnet wird."},
+  {"text": "Kartusche, Kleinmaterial", "amount": 43.50, "kind": "material", "explanation": "Ersatzteil für die Mischbatterie und Dichtungen.", "flag": "ask", "flag_reason": "„Kleinmaterial“ ohne Einzelpreise lässt sich nicht prüfen."},
+  {"text": "MwSt. 19 %", "amount": 34.20, "kind": "vat", "explanation": "Die gesetzliche Umsatzsteuer, im Endbetrag enthalten.", "flag": "ok", "flag_reason": ""}
+ ],
+ "missing": ["Entsorgung des Altteils"],
+ "questions": ["Wird die Arbeitszeit nach tatsächlichem Aufwand abgerechnet?", "Welche Kartusche wird verbaut, und was kostet sie einzeln?", "Ist die Entsorgung des alten Teils im Preis enthalten?"],
+ "note": "Ein übliches Angebot für den Austausch einer Kartusche; zwei Zeilen solltest du nachfragen."}

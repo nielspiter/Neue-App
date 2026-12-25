@@ -1,0 +1,94 @@
+{
+ "foto": {
+  "title": "File:Dishwasher wastewater coming up drain in sink.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Dishwasher_wastewater_coming_up_drain_in_sink.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/2/25/Dishwasher_wastewater_coming_up_drain_in_sink.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Verstopfter Küchenablauf mit Müllzerkleinerer",
+   "category": "plumbing",
+   "summary": "Die Skizze zeigt einen verstopften Abfluss im Bereich der linken Küchenspüle bzw. des Müllzerkleinerers. Das Wasser staut sich im Bereich des Anschlusses und kann nicht ordnungsgemäß ablaufen.",
+   "likely_cause": "Am wahrscheinlichsten ist eine Verstopfung durch Fett-, Essens- oder Ablagerungsreste im Siphon, im Abzweig oder im Anschluss hinter dem Müllzerkleinerer."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Der Abfluss kann zunehmend langsamer werden oder ganz dichtgehen; im schlimmsten Fall läuft Wasser zurück und verursacht einen Wasserschaden unter der Spüle.",
+  "safety": {
+   "hazard": "water",
+   "pro_only": false,
+   "immediate_actions": [
+    "Kein weiteres Wasser in die Spüle laufen lassen, bis die Verstopfung behoben ist.",
+    "Falls vorhanden, den Müllzerkleinerer ausschalten und nicht weiter betreiben.",
+    "Einen Eimer und Lappen unter den Siphon stellen, falls beim Öffnen Wasser austritt."
+   ],
+   "warning": "Bei einem Rückstau kann Wasser plötzlich austreten und Schränke oder Boden beschädigen."
+  },
+  "trade": "Klempner / Sanitärinstallateur",
+  "pro_cost": {
+   "low": 120,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "pro_hours": 1.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Einsatzpauschale",
+    "low": 30,
+    "high": 80
+   },
+   {
+    "label": "Arbeitszeit für Reinigung und Prüfung",
+    "low": 60,
+    "high": 150
+   },
+   {
+    "label": "Kleinteile / Dichtungen / Material",
+    "low": 10,
+    "high": 40
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 10,
+   "cost_high": 35,
+   "minutes": 60,
+   "tools": [
+    "Eimer",
+    "Gummihandschuhe",
+    "Schraubendreher",
+    "Zange",
+    "alte Lappen"
+   ],
+   "materials": [
+    "neue Dichtungen für Siphon falls nötig",
+    "eventuell Rohrreiniger-Saugglocke"
+   ],
+   "steps": [
+    "Wasserzufuhr nicht weiter nutzen und einen Eimer unter den Siphon stellen.",
+    "Falls vorhanden, den Müllzerkleinerer über den Schalter ausschalten und gegen versehentliches Einschalten sichern.",
+    "Siphon und die sichtbaren Verbindungen unter der Spüle lösen und auf Ablagerungen prüfen.",
+    "Teile mit warmem Wasser reinigen und Dichtungen auf Sitz und Zustand prüfen.",
+    "Siphon wieder montieren, auf Dichtheit testen und nur wenig Wasser auf einmal laufen lassen.",
+    "Wenn der Abfluss weiter staut, den Abzweig oder die Leitung hinter der Wand nicht weiter selbst zerlegen."
+   ],
+   "stop_if": [
+    "Wasser tritt aus mehreren Verbindungen gleichzeitig aus.",
+    "Der Müllzerkleinerer sitzt fest oder macht ungewöhnliche Geräusche.",
+    "Die Verstopfung liegt tiefer in der Wandleitung und lässt sich nicht am Siphon lösen."
+   ]
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist das oft Sache des Vermieters; melden Sie den Schaden am besten sofort schriftlich, bevor Sie selbst etwas reparieren. Bei einem daraus entstandenen Wasserschaden kann je nach Ursache auch die Gebäude- oder Hausratversicherung eine Rolle spielen.",
+  "questions_for_pro": [
+   "Ist die Anfahrt und der erste Arbeitsstunde im Preis enthalten?",
+   "Prüfen Sie nur den Siphon oder auch die Leitung hinter dem Müllzerkleinerer und in der Wand?",
+   "Sind Ersatzdichtungen, Kleinteile und die Entsorgung im Angebot enthalten?",
+   "Geben Sie eine Pauschale für eine einfache Verstopfung oder nur nach Zeitaufwand an?",
+   "Wie hoch sind Mehrkosten, falls der Müllzerkleinerer oder der Wandanschluss beschädigt ist?"
+  ],
+  "confidence": "high",
+  "note": "Die Skizze zeigt die Situation schematisch; unklar ist, ob die Verstopfung nur im Siphon oder weiter in der Wandleitung sitzt."
+ }
+}

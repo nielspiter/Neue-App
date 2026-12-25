@@ -1,0 +1,390 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "lederjacke",
+  "file": "File:Black worn leather jacket detail 1.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Black_worn_leather_jacket_detail_1.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    853
+   ],
+   "sekunden": 2.4,
+   "tokens": {
+    "input": 2426,
+    "output": 427,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0034,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Lederjacke mit Reißverschlüssen",
+     "brand": "",
+     "category": "Jacke",
+     "size": "",
+     "color": "Schwarz",
+     "material": "Leder",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind normale Gebrauchsspuren und Falten im Leder zu sehen, aber keine klaren Schäden."
+    },
+    "price": {
+     "low": 25,
+     "typical": 45,
+     "high": 70,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 25,
+      "typical": 45,
+      "high": 70,
+      "sell_days": 14,
+      "note": "Gute Plattform für Modeartikel ohne erkennbaren Markennamen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 20,
+      "typical": 40,
+      "high": 60,
+      "sell_days": 10,
+      "note": "Lokal gut verkäuflich, oft mit etwas Verhandlung beim Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 25,
+      "typical": 45,
+      "high": 70,
+      "sell_days": 21,
+      "note": "Okay für breite Reichweite, aber ohne Marke meist langsamer."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Lederjacke mit Reißverschlüssen",
+     "description": "Schwarze Lederjacke in Größe unbekannt. Material: Leder. Zustand gut mit normalen Gebrauchsspuren und Falten im Leder, keine klar erkennbaren Schäden auf dem Foto. Privatverkauf.",
+     "hashtags": [
+      "lederjacke",
+      "schwarz",
+      "jacke",
+      "reissverschluss",
+      "leder"
+     ]
+    },
+    "tips": [
+     "Fotos vom Etikett und Innenfutter ergänzen, falls vorhanden.",
+     "Die Jacke glatt aufhängen und helle Nahaufnahmen der Details machen.",
+     "Im Herbst/Winter einstellen, dann ist die Nachfrage meist höher."
+    ],
+    "search_query": "Lederjacke schwarz Reißverschluss",
+    "note": "Marke und Größe sind auf dem Foto nicht erkennbar, daher nur eine konservative Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    853
+   ],
+   "sekunden": 2.7,
+   "tokens": {
+    "input": 2426,
+    "output": 458,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Lederjacke",
+     "brand": "",
+     "category": "Jacke",
+     "size": "",
+     "color": "Schwarz",
+     "material": "Leder",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Zustand wirkt insgesamt gut; sichtbare starke Schäden sind auf dem Foto nicht erkennbar, eine genaue Beurteilung von Innenfutter, Nähten und Verschleißstellen ist aber nicht möglich."
+    },
+    "price": {
+     "low": 25,
+     "typical": 45,
+     "high": 70,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 30,
+      "typical": 45,
+      "high": 70,
+      "sell_days": 21,
+      "note": "Gute Plattform für Modeartikel und private Käufer, die eine Lederjacke suchen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 25,
+      "typical": 40,
+      "high": 60,
+      "sell_days": 14,
+      "note": "Lokal gut verkäuflich, aber meist mit mehr Verhandlung und eher etwas niedrigerem Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 28,
+      "typical": 45,
+      "high": 75,
+      "sell_days": 30,
+      "note": "Sinnvoll für eine breitere Reichweite, wenn die Jacke markenlos oder ohne besondere Merkmale ist."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Lederjacke Gr. unbekannt",
+     "description": "Schwarze Lederjacke aus Leder. Die Größe ist nicht erkennbar, bitte den Fotos entnehmen. Der Zustand wirkt gut, sichtbare Flaws sind auf den Fotos nicht erkennbar. Privatverkauf.",
+     "hashtags": [
+      "lederjacke",
+      "schwarz",
+      "jacke",
+      "leder",
+      "vintage"
+     ]
+    },
+    "tips": [
+     "Die Größe und das Pflegeetikett fotografieren, falls vorhanden.",
+     "Die Jacke gut auslüften und glatt aufhängen, damit das Leder besser wirkt.",
+     "Mehrere Detailfotos von Reißverschlüssen, Nähten und Innenfutter ergänzen."
+    ],
+    "search_query": "Lederjacke schwarz",
+    "note": "Ohne erkennbare Marke und ohne Etikett ist die Preisabschätzung nur grob möglich."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    853
+   ],
+   "sekunden": 10.5,
+   "tokens": {
+    "input": 2426,
+    "output": 827,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.006,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Jacke in Lederoptik mit Reißverschlüssen",
+     "brand": "",
+     "category": "Jacke",
+     "size": "Nicht erkennbar",
+     "color": "Schwarz",
+     "material": "Lederoptik; Echt- oder Kunstleder nicht erkennbar",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Sichtbarer Abrieb an Kanten und Nähten",
+      "Oberflächliche Kratzer"
+     ],
+     "summary": "Gebrauchsspuren sind sichtbar; der Gesamtzustand lässt sich anhand des Ausschnitts nicht sicher beurteilen."
+    },
+    "price": {
+     "low": 5,
+     "typical": 15,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 15,
+      "high": 30,
+      "sell_days": 30,
+      "note": "Vinted eignet sich für Jacken in Lederoptik."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 12,
+      "high": 25,
+      "sell_days": 25,
+      "note": "Ein lokaler Verkauf ist möglich, oft mit Preisverhandlung."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 5,
+      "typical": 15,
+      "high": 30,
+      "sell_days": 40,
+      "note": "Ohne erkennbare Marke ist die Nachfrage schwer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Jacke in Lederoptik, Größe unbekannt",
+     "description": "Schwarze Jacke in Lederoptik mit Reißverschlüssen. Größe und Passform sind nicht erkennbar. Ob es sich um Echt- oder Kunstleder handelt, ist nicht bekannt. Sichtbar sind Abrieb an Kanten und Nähten sowie oberflächliche Kratzer; der Gesamtzustand ist schwer zu beurteilen. Privatverkauf.",
+     "hashtags": [
+      "Jacke",
+      "Lederoptik",
+      "Schwarz",
+      "Reißverschluss"
+     ]
+    },
+    "tips": [
+     "Die Jacke ausgebreitet von vorne und hinten fotografieren.",
+     "Größen-, Marken- und Materialetikett fotografieren.",
+     "Abrieb und Kratzer bei gutem Licht aus der Nähe zeigen."
+    ],
+    "search_query": "schwarze Jacke Lederoptik",
+    "note": "Marke, Größe, Material und vollständiger Schnitt sind auf dem Foto nicht erkennbar; die Preisspanne ist daher unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    853
+   ],
+   "sekunden": 14.2,
+   "tokens": {
+    "input": 2554,
+    "output": 735,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0458,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Schwarze Bikerjacke in Lederoptik",
+     "brand": "",
+     "category": "Bikerjacke",
+     "size": "Nicht erkennbar",
+     "color": "Schwarz",
+     "material": "Lederoptik; Echt- oder Kunstleder nicht bestimmbar",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "Gebrauchsfalten in der Oberfläche",
+      "Stellenweise hellere, abgerieben wirkende Kanten an den Reißverschlüssen"
+     ],
+     "summary": "Die sichtbaren Partien wirken getragen, aber ohne offensichtliche Risse. Der Zustand der gesamten Jacke lässt sich anhand der Nahaufnahme nur eingeschränkt beurteilen."
+    },
+    "price": {
+     "low": 10,
+     "typical": 20,
+     "high": 40,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 10,
+      "typical": 20,
+      "high": 40,
+      "sell_days": 21,
+      "note": "Der Bikerstil lässt sich hier auch ohne erkennbaren Markennamen gut über die Modesuche finden."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 15,
+      "high": 30,
+      "sell_days": 28,
+      "note": "Eine Anprobe vor Ort hilft bei unklarer Größe, doch Käufer verhandeln häufig."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 10,
+      "typical": 18,
+      "high": 35,
+      "sell_days": 35,
+      "note": "Ohne erkennbare Marke oder Materialangabe fehlt ein gezielter Suchanreiz."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Schwarze Bikerjacke in Lederoptik mit Metallreißverschlüssen",
+     "description": "Schwarze Jacke im Bikerstil mit mehreren Metallreißverschlüssen. Größe und Passform sind auf dem Foto nicht erkennbar. Die Oberfläche hat eine Ledernarbung; ob es Echtleder ist, ist nicht bestätigt. Sie zeigt Gebrauchsfalten, und die Kanten an den Reißverschlüssen wirken stellenweise heller und abgerieben. Privatverkauf.",
+     "hashtags": [
+      "Bikerjacke",
+      "Lederoptik",
+      "Schwarz",
+      "Metallreißverschluss"
+     ]
+    },
+    "tips": [
+     "Fotografiere das Größen- und Materialetikett: Ein Nachweis für Echtleder kann einen höheren Preis stützen.",
+     "Zeige die Jacke geschlossen von vorn und hinten und gib Brustweite und Rückenlänge an.",
+     "Prüfe alle Reißverschlüsse und fotografiere die helleren Kanten bei Tageslicht."
+    ],
+    "search_query": "Bikerjacke schwarz Lederoptik",
+    "note": "Die Nahaufnahme zeigt weder die ganze Jacke noch ein Etikett für Marke, Größe oder Material."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    853
+   ],
+   "sekunden": 9.3,
+   "tokens": {
+    "input": 1329,
+    "output": 366
+   },
+   "eur": 0.0233,
+   "antwort": "Das sieht nach einer **schwarzen Jacke im Bikerstil mit Metallreißverschlüssen** aus. Auf dem Detailfoto sind Gebrauchsfalten und heller abgeriebene Kanten zu sehen, besonders entlang der Reißverschlüsse. Ich würde den Zustand deshalb als **„gebraucht, mit sichtbaren Tragespuren“** beschreiben. Ob es Echtleder ist, lässt sich am Foto allein nicht sicher erkennen.\n\n**Preisvorschlag:** Wenn das Etikett Echtleder bestätigt, das Futter intakt ist und die Reißverschlüsse funktionieren, würde ich ohne bekannte Premiummarke mit **45 € VB** starten. Bei Kunstleder wären **etwa 20 € VB** ein sinnvoller Ansatz.\n\n**Anzeigentext zum Kopieren:**\n\n**Schwarze Jacke im Bikerstil mit Metallreißverschlüssen – Gr. [Größe]**\n\nIch verkaufe meine schwarze Jacke im Bikerstil. Die markanten Metallreißverschlüsse und die abgesteppten Nähte prägen den Look. Die Jacke ist getragen und hat sichtbare Falten sowie Abrieb an den Kanten, wie auf dem Detailfoto zu sehen.\n\n- Marke: [laut Etikett]\n- Material: [laut Etikett]\n- Brustweite, flach von Achsel zu Achsel gemessen: [cm]\n- Preis: [45 € VB bei Echtleder / 20 € VB bei Kunstleder]\n- Abholung in [Ort], Versand [möglich/nicht möglich].\n\n**Vor dem Einstellen:** Ergänze je ein Foto der ganzen Jacke von vorn und hinten sowie vom Größen- und Materialetikett. Das vorhandene Bild eignet sich gut als Detailaufnahme der Tragespuren.",
+   "meta": null
+  }
+ }
+}

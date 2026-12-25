@@ -1,0 +1,100 @@
+{
+ "foto": {
+  "title": "File:EFTA00001763 - Room with blue ceiling beams wooden cabinet and water-damaged floor featuring a drying machine in foreground and artwork on wall.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:EFTA00001763_-_Room_with_blue_ceiling_beams_wooden_cabinet_and_water-damaged_floor_featuring_a_drying_machine_in_foreground_and_artwork_on_wall.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/1/1e/EFTA00001763_-_Room_with_blue_ceiling_beams_wooden_cabinet_and_water-damaged_floor_featuring_a_drying_machine_in_foreground_and_artwork_on_wall.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Schief stehender Schrank oder Einbauobjekt",
+   "category": "carpentry_furniture",
+   "summary": "Auf dem Foto steht ein großes, selbstgebautes oder massives Möbelstück/Einbauobjekt vor der Wand; es wirkt nicht eindeutig fest installiert und steht auf kleinen Holzstücken abgestützt. Ich sehe keine eindeutigen Bruchstellen, aber die Aufstellung wirkt ungewöhnlich und potenziell instabil.",
+   "likely_cause": "Wahrscheinlich wurde das Möbel/Objekt zum Ausrichten oder als provisorische Abstützung mit Holzklötzen unterlegt; möglich sind ungleichmäßiger Boden oder eine unsaubere Montage."
+  },
+  "severity": "moderate",
+  "if_you_wait": "Wenn es instabil ist, kann es kippen, sich verziehen oder beim Öffnen/Benutzen weiter beschädigt werden.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [
+    "Nicht daran lehnen, ziehen oder die Türen weiter belasten.",
+    "Prüfen, ob das Objekt fest mit Wand/Boden verbunden ist und ob es wackelt.",
+    "Falls Kinder im Haushalt sind, den Bereich davor freihalten."
+   ],
+   "warning": "Ein schweres, provisorisch abgestütztes Möbel kann umkippen oder beschädigt werden."
+  },
+  "trade": "Schreiner",
+  "pro_cost": {
+   "low": 180,
+   "typical": 420,
+   "high": 900,
+   "currency": "EUR"
+  },
+  "pro_hours": 3,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 60,
+    "high": 90
+   },
+   {
+    "label": "Nachjustieren/Ausrichten oder Befestigen",
+    "low": 90,
+    "high": 240
+   },
+   {
+    "label": "Kleinmaterial, Befestiger, Unterlagen",
+    "low": 20,
+    "high": 80
+   },
+   {
+    "label": "Zusatzarbeit bei verdeckter Instabilität oder Nacharbeit",
+    "low": 10,
+    "high": 490
+   }
+  ],
+  "diy": {
+   "verdict": "moderate",
+   "cost_low": 15,
+   "cost_high": 60,
+   "minutes": 90,
+   "tools": [
+    "Wasserwaage",
+    "Akkuschrauber",
+    "Schraubendreher",
+    "Holzkeile oder Filz-/Kunststoffunterlagen",
+    "Maßband"
+   ],
+   "materials": [
+    "Holzkeile oder Möbelunterlagen",
+    "geeignete Schrauben und Dübel, falls Wandbefestigung nötig",
+    "Filzgleiter oder Unterlegplatten"
+   ],
+   "steps": [
+    "Zuerst prüfen, ob das Objekt kippt oder beim Öffnen der Türen bewegt wird; bei Instabilität nicht weiter benutzen.",
+    "Mit Wasserwaage kontrollieren, ob Boden und Möbel schief stehen.",
+    "Wenn möglich, provisorische Unterlegkeile entfernen oder durch passende Unterlagen ersetzen, damit die Last gleichmäßig steht.",
+    "Befestigungen, Scharniere und Verbindungen auf festen Sitz prüfen und lose Schrauben nachziehen.",
+    "Falls eine Wandbefestigung vorgesehen ist, nur in geeignete Wandbereiche mit passenden Dübeln schrauben.",
+    "Zum Schluss Türen mehrfach langsam öffnen und schließen und die Stabilität erneut prüfen."
+   ],
+   "stop_if": [
+    "Das Möbel wackelt trotz Ausrichten weiter.",
+    "Es gibt Risse, gebrochene Beschläge oder ausreißende Schrauben.",
+    "Das Teil ist so schwer, dass es ohne Helfer nicht sicher bewegt werden kann."
+   ]
+  },
+  "who_pays": "Wenn Sie Mieter sind, ist so etwas oft Sache des Vermieters, vor allem wenn die Konstruktion fest eingebaut oder mangelhaft montiert ist; melden Sie den Schaden am besten schriftlich, bevor Sie etwas selbst verändern.",
+  "questions_for_pro": [
+   "Ist das Nachjustieren und sichere Fixieren im Preis enthalten?",
+   "Müssen die Holzkeile/Unterlagen ersetzt werden oder reicht Ausrichten?",
+   "Ist eine zusätzliche Wand- oder Bodenbefestigung nötig?",
+   "Welche Teile würden Sie bei verdeckter Instabilität oder Schäden extra berechnen?",
+   "Kommt eine zweite Anfahrt dazu, falls Spezialmaterial benötigt wird?"
+  ],
+  "confidence": "low",
+  "note": "Auf dem Foto ist nicht eindeutig erkennbar, ob es sich um ein fest eingebautes Möbel, eine Türanlage oder ein dekoratives Objekt handelt; eine Nahaufnahme der Befestigung wäre hilfreich."
+ }
+}

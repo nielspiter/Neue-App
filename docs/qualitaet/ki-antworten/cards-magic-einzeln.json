@@ -1,0 +1,83 @@
+{
+ "foto": {
+  "title": "File:MTG Card Ukr.png",
+  "page": "https://commons.wikimedia.org/wiki/File:MTG_Card_Ukr.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/MTG_Card_Ukr.png/1280px-MTG_Card_Ukr.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Das Bild zeigt keine echte Sammelkarte, sondern eine Vorlagen-/Platzhaltergrafik mit russischen Beschriftungen und Beispiel-Elementen."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Keine identifizierbare Sammelkarte erkennbar."
+   }
+  ],
+  "best_market": "cardmarket",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Nicht sinnvoll, da keine konkrete Sammelkarte identifizierbar ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Es wirkt wie ein Layout-/Beispielbild und nicht wie eine echte Karte; bitte ein Foto der tatsächlichen Karte flach und ohne Hülle senden."
+  },
+  "care_tips": [
+   "Bitte die echte Karte einzeln und frontal fotografieren.",
+   "Ohne Sleevespiegelung und mit gutem Licht aufnehmen.",
+   "Rückseite und Ränder separat zeigen."
+  ],
+  "search_query": "",
+  "note": "Auf dem Bild ist keine sammelbare Karte zu sehen, sondern eine generische Karten-Vorlage."
+ }
+}

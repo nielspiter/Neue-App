@@ -1,0 +1,111 @@
+{
+ "foto": {
+  "title": "File:Hamilton RedChurch Cafe Menu Board (50339443583).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hamilton_RedChurch_Cafe_Menu_Board_(50339443583).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Hamilton_RedChurch_Cafe_Menu_Board_%2850339443583%29.jpg/1280px-Hamilton_RedChurch_Cafe_Menu_Board_%2850339443583%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "",
+   "cuisine": "Sandwiches",
+   "menu_language": "en"
+  },
+  "currency": "USD",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "BBQ Chicken",
+    "original_name": "BBQ Chicken",
+    "price": 9,
+    "fit_score": 86,
+    "why": "Gute Mischung aus Protein und Brot, dabei klarer und unkomplizierter als die schwereren Sandwiches. Mit etwas weniger Sauce wirkt es ausgewogener.",
+    "tags": [
+     "Viel Eiweiß",
+     "Einfach",
+     "Ausgewogen"
+    ],
+    "kcal_low": 520,
+    "kcal_high": 680,
+    "protein": "high",
+    "order_tips": [
+     "Chipotle mayo sparsam oder separat",
+     "Wenn möglich extra Gemüse dazu"
+    ],
+    "order_phrase": "Could I get the BBQ Chicken with the chipotle mayo on the side, please?",
+    "order_phrase_translation": "Könnte ich das BBQ Chicken bitte mit Chipotle-Mayo separat bekommen?",
+    "watch_out": [
+     "Kann Gluten im Ciabatta-Brötchen enthalten",
+     "Kann Milch/Ei in der Mayo enthalten"
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Turkey Sandwich",
+    "original_name": "Turkey Sandwich",
+    "price": 9,
+    "fit_score": 82,
+    "why": "Putenfleisch bringt ordentlich Eiweiß, dazu etwas Frische durch Apfel und Rucola. Das ist insgesamt eine recht ausgewogene Wahl.",
+    "tags": [
+     "Viel Eiweiß",
+     "Frisch",
+     "Ausgewogen"
+    ],
+    "kcal_low": 480,
+    "kcal_high": 640,
+    "protein": "high",
+    "order_tips": [
+     "Dijonnaise sparsam oder separat",
+     "Wenn möglich mehr Rucola oder Gemüse"
+    ],
+    "order_phrase": "Could I get the Turkey Sandwich with the dijonnaise on the side, please?",
+    "order_phrase_translation": "Könnte ich das Turkey Sandwich bitte mit der Dijonnaise separat bekommen?",
+    "watch_out": [
+     "Kann Gluten im Multigrain-Sourdough enthalten",
+     "Kann Milch im Brie enthalten",
+     "Kann Senf in der Dijonnaise enthalten"
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Pickled Veggie Wrap",
+    "original_name": "Pickled Veggie Wrap",
+    "price": 7,
+    "fit_score": 74,
+    "why": "Die Gemüsekombi macht es leichter und abwechslungsreich, aber der Goat Cheese bringt etwas Fett dazu. Als vegetarische Option gut, nur etwas weniger proteinreich.",
+    "tags": [
+     "Vegetarisch",
+     "Leichter",
+     "Gemüse"
+    ],
+    "kcal_low": 430,
+    "kcal_high": 580,
+    "protein": "medium",
+    "order_tips": [
+     "Goat cheese sparsam oder wenn möglich weniger davon",
+     "Tomato aioli separat bestellen"
+    ],
+    "order_phrase": "Could I get the Pickled Veggie Wrap with the tomato aioli on the side, please?",
+    "order_phrase_translation": "Könnte ich bitte den Pickled Veggie Wrap mit dem Tomato Aioli separat bekommen?",
+    "watch_out": [
+     "Kann Gluten im Wrap enthalten",
+     "Kann Milch im Goat Cheese enthalten",
+     "Kann Ei in der Aioli enthalten"
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Muffaletta",
+    "reason": "Mit Ham, Mortadella und Swiss Cheese eher schwer und salzreich für ein ausgewogenes Ziel."
+   },
+   {
+    "dish": "Chicken Caesar Wrap",
+    "reason": "Wahrscheinlich cremiger und schwerer durch Caesar-Dressing und ggf. viel Käse."
+   }
+  ],
+  "allergen_note": "Auf dem Menü sind mehrere mögliche Allergene erkennbar, vor allem Gluten, Milch, Ei und Senf; bitte bei Saucen und Brot nachfragen.",
+  "tip": "Für eine ausgewogene Wahl sind Sandwiches mit Sauce separat meist die beste Option."
+ }
+}

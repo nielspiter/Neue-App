@@ -1,0 +1,70 @@
+{
+ "foto": {
+  "title": "File:Handbag (drawing).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Handbag_(drawing).jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Handbag_%28drawing%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Schwarze Handtasche",
+    "category": "bag",
+    "color_name": "schwarz",
+    "color_hex": "#000000",
+    "pattern": "plain",
+    "material": "",
+    "formality": 4,
+    "warmth": "light",
+    "occasions": [
+     "work",
+     "date",
+     "festive"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "work",
+  "rating": {
+   "verdict": "Klassisch und klar",
+   "colors": "strong",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Die schwarze Tasche wirkt farblich sehr zurückhaltend und vielseitig.",
+   "coherence_why": "Die schlichte Form und die neutrale Farbe passen gut zusammen.",
+   "occasion_why": "Als elegante Handtasche eignet sie sich besonders für Arbeit und etwas schickere Anlässe.",
+   "confidence": "high",
+   "summary": "Die Tasche wirkt schlicht, klassisch und vielseitig. Sie lässt sich gut zu vielen Outfits kombinieren."
+  },
+  "strengths": [
+   "Neutrale schwarze Farbe",
+   "Klassische, elegante Form",
+   "Vielseitig einsetzbar"
+  ],
+  "improvements": [
+   {
+    "tip": "Ein strukturierter Tragegriff oder ein klarerer Verschluss könnte den Look noch definierter machen.",
+    "swap_from": "Schwarze Handtasche",
+    "swap_to": "Schwarze Tasche mit klarer Struktur"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Weiße Bluse",
+    "idea": "als heller Kontrast zur Tasche"
+   },
+   {
+    "owned_piece": "Schwarzer Blazer",
+    "idea": "für einen ruhigen, eleganten Look"
+   },
+   {
+    "owned_piece": "Gerade geschnittene Hose",
+    "idea": "für ein stimmiges Alltags- oder Arbeitsoutfit"
+   }
+  ],
+  "care_tip": "Mit einem weichen Tuch reinigen und vor Kratzern schützen.",
+  "note": "Das Bild zeigt nur eine Tasche, keine komplette Outfit-Kombination."
+ }
+}

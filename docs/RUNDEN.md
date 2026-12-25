@@ -1,0 +1,97 @@
+# Runden der Optimierungs-Schleife
+
+Neueste Runde oben. Ablauf: `docs/SCHLEIFE.md`.
+
+## Runde 4 · 2026-11-28 abends: Gegenlesen und Messlatte 3.0 / 3.1
+
+- **Gegenleser:** stärkstes OpenAI-Modell, drei Läufe (0,65 $ + 2,51 $ + Einreich-Plan). Runde 1: 27 Einwände, 22
+  übernommen, 4 teilweise, 1 abgelehnt (Messlatte 3.0). Runde 2: 7 „nur scheinbar übernommen“, 3 widersprochene
+  Ablehnungen, 4 neue Einwände, alle angenommen (Messlatte 3.1, `vorgaben-antwort-2.md`).
+- **Wichtigste Änderungen:** Punktzahl und Freigabe getrennt, eine Freigaberegel; Freigabetest prüft Enthaltung und
+  Kernnutzen getrennt und vom Foto bis zur Anzeige; Datenregel genauer; schwere Befunde sperren; erst ein Pilot.
+- **Alle App-Konzepte bewertet:** 3 bauen, 13 verkleinern, 3 weitere Zusammenlegungen vorgeschlagen, 8 zurückstellen
+  (`docs/PORTFOLIO.md`). Kein deutscher Kauf ist belegt; fast überall passt Einmalkauf besser als Abo.
+- **Beschlüsse des Inhabers:** 30 werden 27 (Verkaufs-Apps und Wert-Apps zusammengelegt); OpenAI-Grenze 50 € im Monat,
+  nur stärkstes Modell, sparsam; Einreichen eilt nicht.
+- **Dialog bis zum Kompromiss** (Wunsch des Inhabers, zwei Runden, 0,57 $): `docs/KOMPROMISS.md`. Startliste
+  Wiederwert und Habgut, Warteliste 10, Archiv 11, 4 nur als Funktion; Freigabeweg nach Risikoklasse; Kaufart nach
+  Vorgabe des Inhabers 7 Tage gratis, dann Abo. Entscheidung des Inhabers steht aus.
+- **Messlatte 3.2** nach dem Test des Inhabers am iPhone: Direktvergleich mit allgemeiner KI als Sperrpunkt,
+  Foto-Modell prüfen, Rezepte nicht einengen, Funktionsumfang wie der Führende, sichtbar eigener Aufbau.
+- **Alte Punktzahlen** gelten als „nicht nach Fassung 3.x bewertet“.
+- **Offen:** Entscheidungen des Inhabers zu PORTFOLIO; Pilot Wiederwert; Kern: Einmalkauf und Paket, Abschalten je
+  Rezept, Datenweg; dritte Runde mit dem Gegenleser erst am Pilot.
+
+## Runde 3 · 2026-11-28 abends
+
+- **Markt:** Lücken in den Berichten 01 bis 05 nachrecherchiert (86 Seiten geöffnet), neuer Bericht 07 zu Tests mit
+  Menschen. Wichtigste Funde: Kleinanzeigen kündigt eigenen Foto-Scanner an (trifft Wiederwert, Verkaufsklar,
+  Kaufradar); Handfest hat einen deutschen Konkurrenten (BauBudget); Stilfaden hat starke Gratis-Konkurrenz; deutsche
+  Nutzer kritisieren fehlendes Deutsch und Wochen-Abos; Mechanical Turk ist geschlossen. Weiter offen: Reddit (von
+  hier gesperrt), Markenprüfung „Restlos“.
+- **Messlatte 2.0:** Stufen über 85 nur gegen Beleg (Gemessen bis 92, von Menschen bestätigt bis 96). Selbstnoten
+  gelten als vorläufig. A21 ist seit Kern-Runde 1 im Kern vorhanden.
+- **Schleife:** Maßnahmenkatalog (95) im Konzept-Dokument; feste Sofort-Regeln, Kennzahlen mit Schwellen,
+  Varianten-Vergleich und Regeln für mehrere KI-Prüfer in `docs/SCHLEIFE.md`; Register `docs/ERKENNTNISSE.md`.
+  Zweitprüfung auf gpt-6.2-sol (Standard) und gpt-6.2-astra (Fokus-Gruppe) umgestellt.
+- **Neue Stränge und Ergebnisse:** unabhängiger Prüf-Strang „Apps unabhängig gegenprüfen“ gestartet. Kern-Runde 1
+  fertig (A1 bis A4, A6, A9, A17, A21 im Kern). Test-Strang misst Kennzahlen (12 Rezepte mit je 20 bis 22 Testfotos).
+- **Punktzahlen, vom unabhängigen Prüfer bestätigt (Selbstnote in Klammern):** Haarbild 64,5 (83), Stilfaden 60,9
+  (81), Fundwert 58,2 (76), Rasenrat 56,0 (81), Haltungscheck 52,5 vorläufig (80). Die Selbstnoten lagen 18 bis 28
+  Punkte zu hoch. Noch ungeprüft: Farbsaison 85, Habgut 80. Übersicht: `docs/qualitaet/gegenpruefung.md`.
+- **Messlatte 2.1 (aus der Gegenprüfung):** Mustersatz A17 ehrlicher gefasst; Pflicht-Belegfotos je App; Texte gegen
+  das eigene Soll prüfen (drei Apps versprachen eine verbotene Note).
+- **Verteilte Aufträge:** Marktfunde je App in `SOLL.md` bzw. `docs/soll/` unter „Neue Marktfunde (Runde 3)“; Kern:
+  Fotoprüfung auf dem iPhone und „War das richtig?“; Test-Strang: Kennzahlen; Bau-Strang: Selbstnoten als vorläufig.
+- **Offen für Runde 4:** bestätigte Punktzahlen des Prüfers übernehmen; Apps auf Kern-Runde 1 umstellen und neu
+  fotografieren; erste Kennzahlen auswerten und Schwellen eichen; Ersatz-Nischenpunkte für Stilfaden; Zweitprüfung
+  für die umgestellten Apps.
+
+## Runde 2 · 2026-11-28 abends
+
+- **Soll-Konzepte:** Handfest 64, Pfotencheck 71, Menüwahl 57 bewertet. Bauvorgaben für alle 18 Apps der Welle 2
+  unter `docs/soll/<Name>.md` (ohne Punktzahl; der App-Strang übernimmt sie als `Apps/<Name>/SOLL.md`).
+- **Messlatte 1.2:** Sperrpunkt A20 verschärft (Varianz zwischen den Apps erhalten, Vorgabe des Inhabers);
+  Abschnitt „Übertragen, aber nicht gleichmachen“ und „Selbstlauf“ in `docs/SCHLEIFE.md`.
+- **Konzept-Änderungen aus den Bauvorgaben:** Haltungscheck mit Weg „Aus Video“ auf dem Gerät; Farbsaison setzt auf
+  Verlässlichkeit und Tücher-Probe; Lächelcheck braucht einen anderen Vorsprung (Weißabgleich mit weißem Blatt);
+  Ketoblick Budget-Ampel statt „Ketose-Ampel“; Bauchgefühl Gelb mit Entscheidungsfrage statt „im Zweifel Rot“;
+  Spurenfrei markiert im gelesenen Text, nicht im Gericht-Foto; Rasenrat ohne „Rasen-Note“; Fangbuch braucht eine
+  geprüfte Regel-Tabelle; Grünteller muss Tabletten und angereicherte Produkte mitzählen.
+- **Verteilte Aufträge:** vier Umsetzungs-Stränge für die zwölf bewerteten Apps; Kern-Strang mit Varianz-Vorgabe.
+- **Offen, braucht den Inhaber (gebündelt, nicht eilig):** Entdeckerfuchs und Apples Kinder-Kategorie (Foto an
+  fremden KI-Dienst); Abo oder Einmalkauf bei Habgut, Leichtraum, Fangbuch, Haltungscheck, Bauchgefühl; Name Restlos.
+- **Offen für Runde 3:** Lücken der Marktberichte; Neubewertung nach Kern-Runde und Umsetzung.
+
+## Runde 1 · 2026-11-28
+
+- **Markt:** Berichte für alle 30 Nischen in `docs/branche/` (00 bis 06). Lücken: begrenztes Seiten-Kontingent,
+  kaum deutsche Store-Daten und Reddit; dünn belegt sind Stilfaden, Kaufradar, Zutatenklar, Pfotencheck,
+  Entdeckerfuchs, Lächelcheck, Leichtraum, Handfest, Restlos, Menüwahl.
+- **Messlatte:** Fassung 1.1 mit 21 allgemeinen Punkten, Nischen-Punkten und Sperrpunkten. Neu entdeckt: Zustimmung
+  vor der Weitergabe an den KI-Dienst (A21) fehlt im Kern.
+- **Punktzahlen (erste Bewertung, nur Code und Fotos):** Wandklar 72, Formwerk 62, Verkaufsklar 60, Briefklar 58,
+  GainPlate 58, Kartenwert 57, Rotstift 55, Wiederwert 55, Restlos 53.
+- **Tests:** Zweitprüfung durch ein zweites Modell gebaut und für Wiederwert, Verkaufsklar, Restlos gelaufen
+  (0,21 $). Test-Strang: Testfotos für die KI-Qualität, StoreKit-Testdatei für die Bezahlseite im Rundgang.
+- **Verteilte Aufträge:** Kern-Strang gestartet (Zustimmung, Bezahlseite, Preis früh, Kündigen, Datenschutz-Satz,
+  stabile Ergebnisse, Frontkamera). Haltungscheck: Weg „Aus Video“. Farbsaison: Vorsprung Verlässlichkeit und
+  Tücher-Probe.
+- **Offen für Runde 2:** Lücken der Marktberichte füllen; Soll-Konzepte für Handfest, Pfotencheck, Menüwahl;
+  Bauvorgaben für die 18 Apps der Welle 2 (`docs/soll/`); Umsetzung der „Nächste Runde“-Punkte je App; Neubewertung
+  nach der Kern-Runde.
+
+## Runde 5 (28.11.2026, 22:21 UTC): eine App zuerst, Modellvergleich
+
+- **Reihenfolge des Inhabers:** erst Wiederwert ganz fertig, dann Rotstift und GainPlate, dann die übrigen
+  (`docs/SCHLEIFE.md`, „Reihenfolge: erst eine App ganz fertig“). Bau-Schlange dafür freigeräumt; Ursache der langen
+  Wartezeit bei Wiederwert waren eigene Pushes, die den wartenden Lauf jeweils abbrachen.
+- **Vorlagen-Blätter** für alle 27 Apps liegen vor (`docs/branche/funktionen/`); Abstand je App in `docs/PORTFOLIO.md`
+  (Angaben der Stränge, vom Prüfer noch nicht bestätigt).
+- **Modellvergleich** (Test-Strang, 130 Auswertungen, 2,57 €; Belege auf 3eas0q in `docs/qualitaet/modellvergleich/`):
+  Wiederwert richtig von 11: heutiges Modell 5, Terra 8, Astra mit Rezept 9, Astra ohne Rezept 11. Rotstift richtig
+  von 15: 12, 12, 14, 14. Haupthebel ist das Modell, Bildschärfe allein bringt nichts; die Rezepte bremsen (Marke
+  trotz Beiwerk leer, Preisschild nicht erkannt, Rotstift ohne Fehlerliste). Rezeptlücken an die Stränge gegeben.
+  Modellwahl liegt als Geldfrage beim Inhaber (Empfehlung Terra).
+- **Kern:** Text-Modus, Rückfrage zum Ergebnis und durchscheinendes letztes Foto gebaut (vw10q6), Schwärzen folgt.
+

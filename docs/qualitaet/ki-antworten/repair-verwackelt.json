@@ -1,0 +1,94 @@
+{
+ "foto": {
+  "title": "File:Peeling wall paint, Manuel da Maia Avenue, Lisbon, Portugal julesvernex2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peeling_wall_paint,_Manuel_da_Maia_Avenue,_Lisbon,_Portugal_julesvernex2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg/1280px-Peeling_wall_paint%2C_Manuel_da_Maia_Avenue%2C_Lisbon%2C_Portugal_julesvernex2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Kleine Löcher in einer Innenwand",
+   "category": "walls_plaster",
+   "summary": "Auf dem Foto sind mehrere kleine Löcher und Ausbrüche in einer verputzten Innenwand zu sehen. Es wirkt wie ein lokaler Schaden an Putz/Spachtel, ohne sichtbare Hinweise auf Feuchtigkeit oder größere Risse.",
+   "likely_cause": "Am wahrscheinlichsten sind alte Dübel- oder Nagellöcher beziehungsweise kleine Abplatzungen durch entfernte Befestigungen."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "Der Schaden bleibt meist nur optisch, kann aber beim Putzen oder Berühren etwas weiter ausbrechen.",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "Maler / Trockenbauer",
+  "pro_cost": {
+   "low": 120,
+   "typical": 220,
+   "high": 380,
+   "currency": "EUR"
+  },
+  "pro_hours": 1.5,
+  "cost_parts": [
+   {
+    "label": "Anfahrt / Kleinauftrag",
+    "low": 30,
+    "high": 80
+   },
+   {
+    "label": "Ausbessern, Spachteln und Schleifen",
+    "low": 60,
+    "high": 150
+   },
+   {
+    "label": "Material und Kleinteile",
+    "low": 10,
+    "high": 30
+   },
+   {
+    "label": "Ausbesserungsanstrich",
+    "low": 20,
+    "high": 120
+   }
+  ],
+  "diy": {
+   "verdict": "easy",
+   "cost_low": 10,
+   "cost_high": 35,
+   "minutes": 60,
+   "tools": [
+    "Spachtel",
+    "Schleifpapier Körnung 120–180",
+    "kleiner Pinsel oder Farbroller",
+    "Staubtuch"
+   ],
+   "materials": [
+    "Fertigspachtel oder Reparaturspachtel",
+    "Acryl oder Füllspachtel für Innenräume",
+    "ggf. passende Wandfarbe"
+   ],
+   "steps": [
+    "Arbeitsbereich abdecken und die Stelle von losem Material befreien.",
+    "Die Löcher mit Spachtelmasse füllen und leicht überstehen lassen.",
+    "Nach dem Trocknen glatt schleifen.",
+    "Bei Bedarf eine zweite dünne Schicht Spachtel auftragen und erneut schleifen.",
+    "Staub entfernen und die Stelle mit passender Farbe ausbessern."
+   ],
+   "stop_if": [
+    "Der Putz um die Löcher bröckelt großflächig ab.",
+    "Es kommen feuchte, dunkle oder schimmelige Stellen zum Vorschein.",
+    "Die Wand klingt hohl oder zeigt einen längeren Riss."
+   ]
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Spachteln Sie nur die Löcher oder auch den umliegenden Bereich mit aus?",
+   "Ist der Ausbesserungsanstrich im Preis enthalten?",
+   "Müssen vorher alte Dübel entfernt oder Tiefengrund aufgetragen werden?",
+   "Wie hoch ist die Mindestpauschale für einen Kleinauftrag?",
+   "Können Sie die Stelle farblich an die bestehende Wand anpassen?"
+  ],
+  "confidence": "high",
+  "note": "Das Foto ist unscharf, aber die sichtbaren Merkmale passen am ehesten zu kleinen Putz- oder Dübellöchern."
+ }
+}

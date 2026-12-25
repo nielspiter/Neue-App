@@ -1,0 +1,324 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "toaster",
+  "file": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Hamilton_Beach_Toaster_Oven_Model_31300_-_In_corner.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    960
+   ],
+   "sekunden": 2.4,
+   "tokens": {
+    "input": 2570,
+    "output": 441,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": false,
+    "item": {
+     "title": "Hamilton Beach Toaster Oven",
+     "brand": "Hamilton Beach",
+     "category": "Küchengerät",
+     "size": "",
+     "color": "weiß",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "medium",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "sichtbare Gebrauchsspuren",
+      "Verfärbungen und Rost/Anrostung an der unteren Klappe",
+      "allgemeine Verschmutzung"
+     ],
+     "summary": "Funktion ist auf dem Foto nicht prüfbar; äußerlich gebraucht mit sichtbaren Alterungs- und Rostspuren."
+    },
+    "price": {
+     "low": 10,
+     "typical": 20,
+     "high": 30,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 0,
+      "typical": 0,
+      "high": 0,
+      "sell_days": 999,
+      "note": "Nicht passend für diese Art Küchengerät."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 10,
+      "typical": 20,
+      "high": 30,
+      "sell_days": 14,
+      "note": "Gut für lokale Abholung bei sperrigen, älteren Küchenkleingeräten."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 12,
+      "typical": 22,
+      "high": 35,
+      "sell_days": 21,
+      "note": "Kann bundesweit Käufer finden, aber Zustand drückt den Preis."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Hamilton Beach Toaster Oven weiß",
+     "description": "Hamilton Beach Toaster Oven in Weiß. Gebraucht, mit sichtbaren Gebrauchsspuren und Verfärbungen. An der unteren Klappe ist Rost/Anrostung sichtbar. Funktion wurde nicht getestet. Privater Verkauf.",
+     "hashtags": [
+      "HamiltonBeach",
+      "ToasterOven",
+      "Küchengerät",
+      "gebraucht",
+      "weiß"
+     ]
+    },
+    "tips": [
+     "Vor dem Inserat gründlich reinigen und die Roststelle ehrlich fotografieren.",
+     "Ein Foto vom Typenschild und vom eingeschalteten Zustand erhöht das Vertrauen.",
+     "Als Abholung anbieten, da Versand bei dem Gerät unpraktisch ist."
+    ],
+    "search_query": "Hamilton Beach Toaster Oven",
+    "note": "Funktion und exakte Modellbezeichnung sind auf dem Foto nicht sicher erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    960
+   ],
+   "sekunden": 2.3,
+   "tokens": {
+    "input": 2570,
+    "output": 465,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0037,
+   "antwort": {
+    "is_fashion_item": false,
+    "item": {
+     "title": "Hamilton Beach Toaster-Ofen",
+     "brand": "Hamilton Beach",
+     "category": "Küchengerät",
+     "size": "",
+     "color": "weiß",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "medium",
+    "condition": {
+     "grade": "fair",
+     "flaws": [
+      "sichtbare Verfärbungen und Verschmutzungen",
+      "deutliche Rost-/Korrosionsspuren an der Klappe",
+      "allgemeine Gebrauchsspuren"
+     ],
+     "summary": "Der Toaster-Ofen wirkt stark gebraucht, mit deutlichen optischen Mängeln. Die Funktion ist auf dem Foto nicht prüfbar, daher nur als fair eingeschätzt."
+    },
+    "price": {
+     "low": 5,
+     "typical": 12,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 10,
+      "high": 15,
+      "sell_days": 30,
+      "note": "Für Küchengeräte meist weniger passend und nur mit günstigem Preis interessant."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Lokal gut für günstige Haushaltsgeräte, Abholung ist hier sinnvoll."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 22,
+      "sell_days": 21,
+      "note": "Bundesweit etwas bessere Reichweite, aber der Zustand drückt den Preis."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Hamilton Beach Toaster-Ofen weiß gebraucht",
+     "description": "Hamilton Beach Toaster-Ofen in Weiß. Sichtbar gebraucht, mit Verfärbungen und Rost-/Korrosionsspuren an der Klappe. Der Zustand ist fair; die Funktion konnte ich nicht prüfen. Privatverkauf.",
+     "hashtags": [
+      "Toasterofen",
+      "HamiltonBeach",
+      "Küchengerät",
+      "gebraucht",
+      "weiß"
+     ]
+    },
+    "tips": [
+     "Vor dem Fotografieren gründlich reinigen, besonders Klappe und Innenraum.",
+     "Ein Foto vom Typenschild und von innen erhöht Vertrauen.",
+     "Günstig als Abholung anbieten, da der Zustand deutlich gebraucht wirkt."
+    ],
+    "search_query": "Hamilton Beach Toaster Ofen",
+    "note": "Die genaue Funktion und das Modell sind auf dem Foto nicht erkennbar."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    960
+   ],
+   "sekunden": 4.2,
+   "tokens": {
+    "input": 2570,
+    "output": 271,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": false,
+    "item": {
+     "title": "",
+     "brand": "",
+     "category": "",
+     "size": "",
+     "color": "",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": ""
+    },
+    "price": {
+     "low": 0,
+     "typical": 0,
+     "high": 0,
+     "currency": "EUR"
+    },
+    "markets": [],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "",
+     "description": "",
+     "hashtags": []
+    },
+    "tips": [],
+    "search_query": "",
+    "note": "Das Foto zeigt einen Minibackofen und keinen Modeartikel."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    960
+   ],
+   "sekunden": 4.8,
+   "tokens": {
+    "input": 2698,
+    "output": 213,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0277,
+   "antwort": {
+    "is_fashion_item": false,
+    "item": {
+     "title": "",
+     "brand": "",
+     "category": "",
+     "size": "",
+     "color": "",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": ""
+    },
+    "price": {
+     "low": 0,
+     "typical": 0,
+     "high": 0,
+     "currency": "EUR"
+    },
+    "markets": [],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "",
+     "description": "",
+     "hashtags": []
+    },
+    "tips": [],
+    "search_query": "",
+    "note": "Das Foto zeigt einen Mini-Backofen und keinen Modeartikel; dafür gibt diese App keine Preisschätzung ab."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    960
+   ],
+   "sekunden": 7.6,
+   "tokens": {
+    "input": 1473,
+    "output": 278
+   },
+   "eur": 0.0211,
+   "antwort": "Das ist ein **kompakter Mini-Backofen (Toastofen) von Hamilton Beach** mit Grillrost und Reglern für Temperatur und Bräunung.\n\n**Zustand:** Deutlich gebraucht. An der Glastür und den Kanten sind Verfärbungen und Rückstände zu sehen, innen liegen Krümel. Ob das Gerät einwandfrei heizt, lässt sich auf dem Foto nicht beurteilen.\n\n**Preis:** Ungetestet würde ich **5 € VB** ansetzen. Gereinigt und nach einem erfolgreichen Funktionstest kannst du es mit **15 € VB** versuchen. Prüfe vorher das Typenschild: Falls dort **120 V** steht, darfst du den Ofen nicht direkt an eine deutsche 230-V-Steckdose anschließen. Gib die Spannung dann auch in der Anzeige an.\n\n**Anzeigentext für den aktuellen Zustand:**\n\n**Hamilton Beach Mini-Backofen / Toastofen mit Grillrost – 5 € VB**\n\nVerkaufe einen kompakten, cremeweißen Mini-Backofen von Hamilton Beach mit Grillrost und einstellbarer Temperatur. Das Gerät ist deutlich gebraucht und hat sichtbare Rückstände an der Glastür und den Kanten (siehe Foto). Eine Reinigung ist nötig. Die Funktion habe ich nicht geprüft.\n\nPreis: **5 € VB**, nur Abholung.",
+   "meta": null
+  }
+ }
+}

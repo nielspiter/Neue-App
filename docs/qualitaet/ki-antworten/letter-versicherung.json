@@ -1,0 +1,134 @@
+{
+ "foto": {
+  "title": "File:MOJ-AEA Shilin Branch letter sheet 1110200083873.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:MOJ-AEA_Shilin_Branch_letter_sheet_1110200083873.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/MOJ-AEA_Shilin_Branch_letter_sheet_1110200083873.jpg/1280px-MOJ-AEA_Shilin_Branch_letter_sheet_1110200083873.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": true,
+  "sender": {
+   "name": "法務部行政執行署士林分署",
+   "kind": "authority"
+  },
+  "subject": "行政執行分署通知",
+  "letter_date": "2022-03-14",
+  "letter_type": "warning",
+  "summary": "Diese Stelle schreibt dir aus Taiwan. Es geht um eine offene Zahlung für die gesetzliche Krankenversicherung und um Vollstreckungskosten. Du sollst den Gesamtbetrag zahlen, sonst kann weiter vollstreckt werden.",
+  "key_points": [
+   "Es geht um einen Gesamtbetrag von 新台幣 8,994元.",
+   "Der Brief nennt als Grund eine offene Forderung der 全民健康保險法 bzw. eine Vollstreckungssache.",
+   "Als Betrag stehen Versicherungsbeitrag und Vollstreckungskosten im Brief.",
+   "Es wird auf eine Zahlung und weitere Vollstreckungsmaßnahmen hingewiesen."
+  ],
+  "deadline": {
+   "date": "2022-04-12",
+   "kind": "pay",
+   "description": "Zahle den Betrag möglichst bis 2022-04-12. Das ist aus dem Briefdatum plus der genannten Frist berechnet; der tatsächliche Zugang des Briefes oder der Umschlag können wichtig sein.",
+   "is_estimated": true
+  },
+  "urgency": "high",
+  "amounts": [
+   {
+    "label": "應納金額 / Gesamtbetrag",
+    "value": 8994,
+    "currency": "TWD"
+   },
+   {
+    "label": "滯納金 / Versicherungsbeitrag",
+    "value": 8988,
+    "currency": "TWD"
+   },
+   {
+    "label": "執行必要費用 / Vollstreckungskosten",
+    "value": 6,
+    "currency": "TWD"
+   }
+  ],
+  "references": [
+   {
+    "label": "移送案號",
+    "value": "13A2017486731110216109010等"
+   },
+   {
+    "label": "案件案號",
+    "value": "111健執字第00083873至00083884號全民健康保險法執行事件(1110200083873)"
+   },
+   {
+    "label": "行政執行案號",
+    "value": "111年度健執字第00083873號"
+   },
+   {
+    "label": "收據編號",
+    "value": "4323900201007251"
+   },
+   {
+    "label": "收據編號",
+    "value": "09121000008994"
+   },
+   {
+    "label": "電話",
+    "value": "(02)26326939轉119/322"
+   },
+   {
+    "label": "電話",
+    "value": "(02)2912012006"
+   }
+  ],
+  "steps": [
+   {
+    "title": "Betrag prüfen",
+    "detail": "Prüfe den genannten Gesamtbetrag und ob du dazu schon Unterlagen oder alte Bescheide hast. Wenn du in Deutschland bist, ist vor allem wichtig, ob du die Forderung überhaupt zuordnen kannst."
+   },
+   {
+    "title": "Unterlagen sammeln",
+    "detail": "Lege alle Schreiben zur Krankenversicherung, Zahlungsbelege und alte Aktenzeichen zusammen. Notiere die genannten Nummern für den Kontakt mit der Stelle."
+   },
+   {
+    "title": "Kontakt aufnehmen",
+    "detail": "Rufe die Behörde an und frage nach der Forderung, der Zahlungsart und ob eine Zahlungsfrist noch offen ist. Frage auch, ob es eine Möglichkeit für Ratenzahlung oder Klärung gibt."
+   },
+   {
+    "title": "Zahlung klären",
+    "detail": "Wenn die Forderung richtig zugeordnet ist, zahle nur mit der im Brief genannten Referenz. Wenn du die Forderung nicht kennst, kläre sie zuerst schriftlich oder telefonisch."
+   },
+   {
+    "title": "Brief ablegen",
+    "detail": "Bewahre den Brief und alle Antworten gut auf. Falls noch etwas kommt, brauchst du die Nummern und Daten wieder."
+   }
+  ],
+  "reply": {
+   "needed": true,
+   "subject": "Re: 移送案號 13A2017486731110216109010等 / 案件案號 111健執字第00083873至00083884號全民健康保險法執行事件(1110200083873)",
+   "body": "[Vorname Nachname]\n[Adresse]\n[Datum]\n\n法務部行政執行署士林分署\n\nBetreff: Re: 移送案號 13A2017486731110216109010等 / 案件案號 111健執字第00083873至00083884號全民健康保險法執行事件(1110200083873)\n\nSehr geehrte Damen und Herren,\n\nich bitte um eine kurze Mitteilung zur offenen Forderung und zur Zahlungsart. Bitte senden Sie mir außerdem die genaue Aufstellung der Beträge und die Information, ob noch eine Frist besteht.\n\nMit freundlichen Grüßen\n\n[Unterschrift]"
+  },
+  "terms": [
+   {
+    "term": "行政執行署",
+    "meaning": "Die Behörde, die offene Forderungen zwangsweise eintreibt."
+   },
+   {
+    "term": "移送案號",
+    "meaning": "Eine Akten- oder Weiterleitungsnummer für den Fall."
+   },
+   {
+    "term": "應納金額",
+    "meaning": "Der Betrag, der bezahlt werden soll."
+   },
+   {
+    "term": "執行必要費用",
+    "meaning": "Zusätzliche Kosten für die Vollstreckung."
+   },
+   {
+    "term": "健保",
+    "meaning": "Die gesetzliche Krankenversicherung."
+   }
+  ],
+  "help": {
+   "level": "lawyer",
+   "topic": "social",
+   "reason": "Es geht um eine Vollstreckung und eine offene Forderung; bei solchen Sachen ist fachliche Hilfe sinnvoll."
+  },
+  "note": "Der Brief ist auf Chinesisch; die Datumsangaben sind nach dem taiwanischen Kalender angegeben und wurden auf das Kalenderjahr 2022 übertragen."
+ }
+}

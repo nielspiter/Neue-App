@@ -1,0 +1,32 @@
+{
+ "foto": {
+  "title": "File:The Old Bull Dog on the Right Track Cartoon Lincoln Grant Confederates Richmond.png",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Old_Bull_Dog_on_the_Right_Track_Cartoon_Lincoln_Grant_Confederates_Richmond.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/The_Old_Bull_Dog_on_the_Right_Track_Cartoon_Lincoln_Grant_Confederates_Richmond.png/1280px-The_Old_Bull_Dog_on_the_Right_Track_Cartoon_Lincoln_Grant_Confederates_Richmond.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_animal": false,
+  "species_seen": "none",
+  "area_seen": "other",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Bild ist kein echtes Haustier zu sehen, sondern eine Zeichnung.",
+  "headline": "Auf dem Bild ist kein Tier zu sehen",
+  "observations": [
+   "Das Bild zeigt eine historische Zeichnung mit Personen und einem gezeichneten Hund.",
+   "Es ist kein echtes Haustier erkennbar.",
+   "Ich kann daher keine Gesundheitszeichen an Fell, Haut, Augen, Ohren oder Pfoten beurteilen."
+  ],
+  "possible_causes": [],
+  "warning_signs": [],
+  "until_vet": [],
+  "vet_questions": [],
+  "follow_up_days": 0,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Das Bild zeigt keine Tieraufnahme, daher ist keine tierärztliche Einschätzung möglich."
+ }
+}

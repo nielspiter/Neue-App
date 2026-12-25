@@ -1,0 +1,133 @@
+{
+ "foto": {
+  "title": "File:Byzantine - Pair of Lampstands - Walters 57634, 57635.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Byzantine_-_Pair_of_Lampstands_-_Walters_57634,_57635.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Byzantine_-_Pair_of_Lampstands_-_Walters_57634%2C_57635.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_antique_or_art": true,
+  "object": {
+   "title": "Paar Leuchter im Barockstil",
+   "category": "silver_metal",
+   "material": "Silber oder versilbertes Metall",
+   "maker": "",
+   "style": "Barockstil",
+   "origin": ""
+  },
+  "identification": {
+   "confidence": "low",
+   "reason": "Die Form mit hoher Balustersäule, breitem Tüllenrand und dreibeinigem Fuß weist klar auf Leuchter im Barockstil hin; ohne Marke oder Detailaufnahmen bleibt Material und Alter unsicher."
+  },
+  "alternatives": [
+   {
+    "title": "Versilberte Zinn- oder Metallleuchter",
+    "why": "Die Oberfläche wirkt hell und stark reflektierend; ohne Punzen könnte es auch versilbertes Metall statt Silber sein."
+   },
+   {
+    "title": "Spätere dekorative Reproduktionen",
+    "why": "Die sehr saubere, gleichmäßige Form ohne sichtbare Gebrauchsspuren kann auf eine spätere Nachbildung hindeuten."
+   }
+  ],
+  "period": {
+   "label": "19. bis frühes 20. Jahrhundert oder späterer Historismus",
+   "year_from": 1850,
+   "year_to": 1930,
+   "confidence": "low"
+  },
+  "period_reason": "Die historisierende Barockform spricht für eine Herstellung im 19./frühen 20. Jahrhundert oder für eine spätere Reproduktion; ohne Punzen und Detailansicht ist die Datierung nur grob möglich.",
+  "reproduction_risk": "high",
+  "authenticity_signals": [
+   "Barockisierende Form mit gegliedertem Schaft und Dreifuß spricht für ältere Vorbilder.",
+   "Keine lesbaren Punzen oder Marken im Bild erkennbar.",
+   "Die Oberfläche wirkt relativ gleichmäßig, was auch für spätere Stücke typisch sein kann."
+  ],
+  "marks": [],
+  "checklist": [
+   {
+    "id": "hallmark",
+    "title": "Punzen auf dem Fuß oder am Schaft",
+    "where": "Unterseite des Fußes, Rand der Fußplatte und unterhalb des Tüllenrandes",
+    "why": "Punzen können Material, Herkunft und Datierung bestätigen oder ausschließen.",
+    "status": "not_visible"
+   },
+   {
+    "id": "construction",
+    "title": "Nahtstellen und Lötungen",
+    "where": "Übergänge von Fuß, Schaft und Tülle, besonders innen am Fuß",
+    "why": "Handarbeit, Gussnähte oder moderne Lötungen helfen bei der Einordnung und beim Erkennen von Reproduktionen.",
+    "status": "unclear"
+   },
+   {
+    "id": "wear",
+    "title": "Abnutzung an Standflächen und Kanten",
+    "where": "Unterseiten der Füße und an den höchsten Kanten der Tülle",
+    "why": "Echte Alters- und Nutzungsspuren sprechen eher für ein älteres Stück; gleichmäßige Frische eher für neuere Ware.",
+    "status": "unclear"
+   },
+   {
+    "id": "material",
+    "title": "Magnettest und Gewicht",
+    "where": "Unauffällig an der Unterseite",
+    "why": "Hilft zu klären, ob es Silber, versilbertes Metall oder ein anderes Grundmetall ist.",
+    "status": "not_visible"
+   },
+   {
+    "id": "label",
+    "title": "Aufkleber oder Händlerzettel",
+    "where": "Unterseite des Fußes",
+    "why": "Ein alter Etikettenrest kann Herkunft und Verkaufsweg verraten.",
+    "status": "not_visible"
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "damages": [
+    "Möglicherweise leichte altersbedingte Patina; konkrete Schäden sind nicht sicher erkennbar."
+   ],
+   "summary": "In der Frontansicht wirken die Leuchter vollständig und ordentlich erhalten; sicher beurteilen lässt sich der Zustand ohne Unterseitenfoto nicht."
+  },
+  "value": {
+   "low": 80,
+   "typical": 200,
+   "high": 400,
+   "currency": "EUR"
+  },
+  "value_confidence": "low",
+  "value_basis": "Schätzung anhand des sichtbaren Typs, der möglichen Materialvariante und typischer privater Verkaufspreise für barockisierende Leuchter; reine Fotoeinschätzung, keine echten Verkaufsergebnisse.",
+  "dealer_price": {
+   "low": 250,
+   "high": 600
+  },
+  "value_by_condition": {
+   "very_good": {
+    "low": 200,
+    "high": 400
+   },
+   "used": {
+    "low": 80,
+    "high": 200
+   },
+   "damaged": {
+    "low": 40,
+    "high": 100
+   }
+  },
+  "appraisal": {
+   "recommended": true,
+   "reason": "Bei möglichem Silber und unklarer Originalität ist eine Prüfung vor Ort sinnvoll.",
+   "expert": "specialist_dealer"
+  },
+  "selling": {
+   "best_channel": "specialist_dealer",
+   "note": "Für Silber oder hochwertiges Metall ist ein Fachhändler oder eine Auktion meist besser als ein Schnellverkauf."
+  },
+  "care_tips": [
+   "Nicht selbst stark polieren, da Patina und Details verloren gehen können.",
+   "Keine Klebungen oder Metallpolituren mit Schleifwirkung verwenden.",
+   "Trocken lagern und vor Feuchtigkeit schützen."
+  ],
+  "search_query": "Barockleuchter Silber Paar",
+  "note": "Ohne Unterseiten- und Markenfoto bleibt offen, ob es sich um Silber, versilbertes Metall oder eine spätere Reproduktion handelt."
+ }
+}

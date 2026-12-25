@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Menu Chalkboard, Le's Baguette Banh Mi Cafe, New Orleans 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Menu_Chalkboard,_Le%27s_Baguette_Banh_Mi_Cafe,_New_Orleans_02.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Menu_Chalkboard%2C_Le%27s_Baguette_Banh_Mi_Cafe%2C_New_Orleans_02.jpg/1280px-Menu_Chalkboard%2C_Le%27s_Baguette_Banh_Mi_Cafe%2C_New_Orleans_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "",
+   "cuisine": "Vietnamese",
+   "menu_language": "en"
+  },
+  "currency": "EUR",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Pho G Chicken",
+    "original_name": "PHO G CHICKEN",
+    "price": 10,
+    "fit_score": 88,
+    "why": "Gute Balance aus Brühe, Nudeln und Eiweiß. Die Hühner-Option ist meist leichter als die Fleisch- und BBQ-Varianten.",
+    "tags": [
+     "Ausgewogen",
+     "Eiweiß",
+     "Suppe"
+    ],
+    "kcal_low": 500,
+    "kcal_high": 700,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich mit extra Kräutern/Salat bestellen.",
+     "Nicht zu viel Soße dazu nehmen."
+    ],
+    "order_phrase": "I’d like the PHO G CHICKEN, please.",
+    "order_phrase_translation": "Ich hätte gern das Pho G Chicken, bitte.",
+    "watch_out": [
+     "Kann Soja oder Weizen enthalten; bei Unklarheit nachfragen."
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Vermicelli Grilled Lemongrass Chicken",
+    "original_name": "VERMICELLI - GRILLED LEMONGRASS CHICKEN",
+    "price": 10,
+    "fit_score": 86,
+    "why": "Leicht und trotzdem sättigend durch Nudeln und Hähnchen. Gute Wahl, wenn du etwas Frisches mit Eiweiß möchtest.",
+    "tags": [
+     "Frisch",
+     "Eiweiß",
+     "Nudeln"
+    ],
+    "kcal_low": 600,
+    "kcal_high": 800,
+    "protein": "high",
+    "order_tips": [
+     "Dressing/Soße sparsam oder separat.",
+     "Mehr Kräuter/Salat, wenn möglich."
+    ],
+    "order_phrase": "I’d like the vermicelli with grilled lemongrass chicken, please.",
+    "order_phrase_translation": "Ich hätte gern die Vermicelli mit gegrilltem Zitronengras-Hähnchen, bitte.",
+    "watch_out": [
+     "Kann Fischsoße enthalten."
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Banh Mi Grilled Lemongrass Chicken",
+    "original_name": "BANH MI GRILLED LEMONGRASS CHICKEN",
+    "price": 8,
+    "fit_score": 74,
+    "why": "Solide Mischung aus Brot, Gemüse und Hähnchen. Etwas schwerer als die Suppe oder Vermicelli, aber immer noch ausgewogen.",
+    "tags": [
+     "Sandwich",
+     "Eiweiß",
+     "Schnell"
+    ],
+    "kcal_low": 550,
+    "kcal_high": 750,
+    "protein": "medium",
+    "order_tips": [
+     "Wenn möglich mit weniger Mayo/Soße.",
+     "Extra Gemüse, falls bestellbar."
+    ],
+    "order_phrase": "I’d like the banh mi with grilled lemongrass chicken, please.",
+    "order_phrase_translation": "Ich hätte gern das Banh Mi mit gegrilltem Zitronengras-Hähnchen, bitte.",
+    "watch_out": [
+     "Kann Mayo, Fischsoße oder Gluten enthalten."
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Pho Tai Rare Steak",
+    "reason": "Etwas weniger ausgewogen als die Hähnchen-Optionen und oft schwerer durch das Rindfleisch."
+   },
+   {
+    "dish": "Pho Bo Vien Meatball",
+    "reason": "Die Fleischbällchen sind meist fetter und weniger leicht als Hähnchen oder Tofu."
+   },
+   {
+    "dish": "Fried Egg Rolls",
+    "reason": "Frittiert und damit die schlechteste Wahl für ein ausgewogenes Essen."
+   }
+  ],
+  "allergen_note": "Auf dieser Karte können Weizen, Soja, Fisch, Ei und Erdnüsse vorkommen; bitte bei Saucen und Dressings nachfragen.",
+  "tip": "Für ein ausgewogenes Essen sind Pho oder Vermicelli mit Hähnchen die beste Wahl, am besten mit Soße sparsam."
+ }
+}

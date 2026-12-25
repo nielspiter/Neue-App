@@ -1,0 +1,80 @@
+{
+ "foto": {
+  "title": "File:Moldy Shower - Black Mold Growth in Bathroom (46195388355).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_(46195388355).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg/1280px-Moldy_Shower_-_Black_Mold_Growth_in_Bathroom_%2846195388355%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "mold",
+   "title": "Schwarzer Schimmel am Rand einer Wandfläche",
+   "summary": "Am Übergang zwischen der oberen Fläche und dem unteren Bereich sind mehrere dunkle, punktförmige bis fleckige Verfärbungen zu sehen. Das wirkt wie oberflächlicher Schimmelbefall an einer kühlen oder feuchten Stelle.",
+   "look": "Dunkle, unregelmäßige Punkte und Flecken entlang einer Kante; eher punktförmig als gleichmäßig; keine klaren Risse oder ablaufenden Wasserbahnen erkennbar."
+  },
+  "mold_likely": true,
+  "area_cm2": 120,
+  "depth": "surface",
+  "surface": "paint",
+  "causes": [
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 55,
+    "reason": "Der Befall sitzt direkt an einer Kante/Übergangszone, wie sie bei kühlen Stellen und Wärmebrücken häufig ist."
+   },
+   {
+    "cause": "ventilation",
+    "likelihood": 35,
+    "reason": "Solche punktförmigen Schimmelflecken entstehen oft bei zu hoher Raumluftfeuchte oder unzureichendem Lüften."
+   },
+   {
+    "cause": "leak",
+    "likelihood": 10,
+    "reason": "Ein verdeckter Feuchteeintrag ist möglich, aber auf dem Foto fehlen klare Hinweise auf einen aktiven Wasserschaden."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Schimmel kann Allergien und Atemwegsbeschwerden auslösen. Babys, kleine Kinder, Schwangere, ältere Menschen sowie Personen mit Asthma, Allergien oder geschwächtem Immunsystem sollten den Bereich möglichst meiden und nicht selbst reinigen.",
+  "immediate_steps": [
+   "Die Stelle und den Bereich rundherum fotografieren, am besten mit Maßstab.",
+   "Möbel oder Vorhänge, falls nah dran, 10 cm von der Wand abrücken.",
+   "Mehrmals täglich kurz stoßlüften, besonders nach dem Duschen, Kochen oder Trocknen von Wäsche.",
+   "Die Ursache prüfen: Ist die Wand außenkalt, schlecht belüftet oder gibt es Feuchte aus einer angrenzenden Stelle?"
+  ],
+  "removal": {
+   "diy_ok": true,
+   "steps": [
+    "Beim Reinigen FFP2-Maske, Handschuhe und Schutzbrille tragen.",
+    "Die Stelle leicht anfeuchten, damit kein Staub aufwirbelt, nicht trocken abbürsten.",
+    "Mit 70 bis 80 % Alkohol/Spiritus auf einem Tuch abwischen; bei mineralischem Untergrund ein geeignetes Produkt verwenden.",
+    "Tücher und Wischmaterial doppelt verpacken und entsorgen.",
+    "Danach gut lüften und die Fläche vollständig trocknen lassen.",
+    "In den nächsten Tagen kontrollieren, ob die Flecken wiederkommen oder größer werden."
+   ],
+   "materials": [
+    "FFP2-Maske",
+    "Handschuhe",
+    "Schutzbrille",
+    "70 bis 80 % Ethanol oder Spiritus",
+    "Tücher/Einwegpapier",
+    "Müllbeutel"
+   ],
+   "avoid": [
+    "Nicht trocken abbürsten oder ohne HEPA-Filter absaugen.",
+    "Nicht einfach überstreichen, ohne die Ursache zu klären.",
+    "Keinen Essig auf Putz/ mineralischem Untergrund verwenden."
+   ]
+  },
+  "professional": {
+   "needed": false,
+   "trade": "",
+   "reason": ""
+  },
+  "tenant_note": "Wenn Sie mieten, sollten Sie Schimmel und Feuchte in der Regel dem Vermieter schriftlich melden, am besten mit Fotos und Datum. Größere Arbeiten sollten Sie nicht ohne Abstimmung beginnen; eine Mietminderung bitte nicht eigenständig festlegen.",
+  "defect_description": "An der oberen Wandkante/Übergangszone sind dunkle punktförmige bis fleckige Verfärbungen sichtbar. Der betroffene Bereich wirkt oberflächlich und umfasst ungefähr 120 cm².",
+  "recheck_days": 7,
+  "confidence": "medium",
+  "note": "Das Foto ist unscharf; für eine genauere Einordnung wären ein schärferes Gesamtbild und eine Aufnahme mit Maßstab hilfreich."
+ }
+}

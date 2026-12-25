@@ -1,0 +1,75 @@
+{
+ "foto": {
+  "title": "File:Kitchen wall in Bud Fields' house, Hale County, Alabama, 8c52253.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kitchen_wall_in_Bud_Fields%27_house,_Hale_County,_Alabama,_8c52253.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Kitchen_wall_in_Bud_Fields%27_house%2C_Hale_County%2C_Alabama%2C_8c52253.jpg/1280px-Kitchen_wall_in_Bud_Fields%27_house%2C_Hale_County%2C_Alabama%2C_8c52253.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_home_issue": true,
+  "issue": {
+   "title": "Feuchte und beschädigte Holzwand",
+   "category": "damp_mold",
+   "summary": "Auf der Holzverkleidung sind deutliche dunkle Feuchte- bzw. Schimmerspuren sowie Abplatzungen und Verfärbungen zu sehen. Die Wand wirkt an mehreren Stellen langanhaltend durchnässt oder stark beansprucht.",
+   "likely_cause": "Am wahrscheinlichsten dringt seit längerem Wasser von außen ein oder es gibt eine anhaltende Leckage bzw. Kondensation hinter bzw. in der Holzkonstruktion."
+  },
+  "severity": "urgent",
+  "if_you_wait": "Die Feuchtigkeit kann sich weiter ausbreiten, Schimmel fördern und das Holz zusätzlich schädigen, bis hin zu Fäulnis und größeren Sanierungskosten.",
+  "safety": {
+   "hazard": "mold",
+   "pro_only": false,
+   "immediate_actions": [
+    "Bereich möglichst trocken halten und nichts weiter dagegen lehnen oder abdecken.",
+    "Wenn die Stelle aktiv nass ist, die Wasserquelle suchen und bei Bedarf Absperrhahn schließen.",
+    "Für gute Lüftung sorgen, ohne den Bereich unnötig aufzuwirbeln.",
+    "Bei sichtbarem Schimmel größere Reinigung nicht selbst beginnen, bis die Ursache klar ist."
+   ],
+   "warning": "Wenn die Feuchtigkeit aus einer versteckten Leckage oder aus Schimmelbefall stammt, kann sich der Schaden schnell vergrößern."
+  },
+  "trade": "Tischler / Sanierungsfachbetrieb für Feuchte- und Schimmelschäden",
+  "pro_cost": {
+   "low": 250,
+   "typical": 750,
+   "high": 2500,
+   "currency": "EUR"
+  },
+  "pro_hours": 3,
+  "cost_parts": [
+   {
+    "label": "Anfahrt und Diagnose",
+    "low": 80,
+    "high": 150
+   },
+   {
+    "label": "Ursachensuche und kleine Sofortmaßnahmen",
+    "low": 100,
+    "high": 400
+   },
+   {
+    "label": "Teilweise Reparatur oder Austausch beschädigter Holzbereiche",
+    "low": 70,
+    "high": 1200
+   }
+  ],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [
+   "Ist die Feuchtequelle von außen, aus einer Leitung oder nur Kondensat?",
+   "Muss nur die Oberfläche saniert werden oder ist das Holz bereits faul bzw. tragend geschädigt?",
+   "Welche Trocknungs- und Schimmelsanierung ist im Preis enthalten?",
+   "Wie viel wird für Anfahrt, Diagnose und eventuelle Proben berechnet?",
+   "Können Sie vor Ort sagen, ob ein größerer Rückbau nötig ist?"
+  ],
+  "confidence": "medium",
+  "note": "Auf dem Foto ist keine eindeutige Wasserquelle zu sehen; für eine genauere Einschätzung wären Nahaufnahme und eine Ansicht der Außenseite bzw. des betroffenen Bereichs hilfreich."
+ }
+}

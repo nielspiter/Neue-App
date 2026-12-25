@@ -1,0 +1,752 @@
+import SwiftUI
+import SwiftData
+import StoreKit
+import PhotoCore
+
+/// Neue Oberfläche, Paket P13: das schlanke Profil. Eine kurze Liste in Karten; jede Zeile öffnet eine vorhandene Seite
+/// (keine neue Einstellungslogik). Trainingstage, Phase und Sperre, Feineinstellungen, Wochenplan und Rezepte stehen hier
+/// nicht (abgeschaltet, nicht gelöscht: sie bleiben im alten `PlanScreen`). Aussehen nur über `SurfaceStyle.current`.
+
+// MARK: - Zeilen (ohne Oberfläche, testbar)
+
+enum NewProfileRows {
+    /// Wohin eine Zeile führt.
+    enum Destination: Equatable {
+        /// Eine vorhandene Seite aus `SettingsPage` (`SettingsDestination`).
+        case page(SettingsPage)
+        /// Eine kurze Unterliste vorhandener Seiten.
+        case pages([SettingsPage])
+        case subscription
+        case legal
+        /// Eigene Angaben-Seite (`NewPersonalDataView`); der Profilname ist von dort erreichbar.
+        case personalData
+        /// Kein Ziel, sondern der vorhandene Löschweg mit Rückfrage.
+        case deleteAll
+
+        var id: String {
+            switch self {
+            case .page(let page): return "page:" + page.rawValue
+            case .pages(let pages): return "pages:" + pages.map { $0.rawValue }.joined(separator: "+")
+            case .subscription: return "subscription"
+            case .legal: return "legal"
+            case .personalData: return "personalData"
+            case .deleteAll: return "deleteAll"
+            }
+        }
+
+        /// Alle `SettingsPage`, die dahinter liegen.
+        var settingsPages: [SettingsPage] {
+            switch self {
+            case .page(let page): return [page]
+            case .pages(let pages): return pages
+            case .legal: return [.sources]
+            case .personalData: return [.profileName]
+            case .subscription, .deleteAll: return []
+            }
+        }
+    }
+
+    enum Row: String, CaseIterable, Identifiable {
+        case angaben, goals, reminders, health, settings, subscription, data, help, legal, deleteAll
+
+        var id: String { rawValue }
+        var titleKey: String { "np13.row." + rawValue }
+        var purposeKey: String { "np13.row." + rawValue + ".d" }
+
+        var destination: Destination {
+            switch self {
+            case .angaben: return .personalData
+            case .goals: return .pages([.goalEditor, .dailyTargets])
+            case .reminders: return .page(.reminders)
+            case .health: return .page(.health)
+            // Einstellungen wie im Leitbild (D31): Einheiten, Widgets, Aufbau von Heute.
+            case .settings: return .pages([.units, .widgets, .todayLayout])
+            case .subscription: return .subscription
+            case .data: return .pages([.export, .backup])
+            case .help: return .page(.helpCenter)
+            case .legal: return .legal
+            case .deleteAll: return .deleteAll
+            }
+        }
+
+        var destinationID: String { destination.id }
+
+        var symbol: String {
+            switch self {
+            case .angaben: return "person.crop.circle"
+            case .goals: return "scope"
+            case .reminders: return "bell"
+            case .health: return "heart"
+            case .settings: return "gearshape"
+            case .subscription: return "sparkles"
+            case .data: return "tray.and.arrow.up"
+            case .help: return "questionmark.circle"
+            case .legal: return "doc.text"
+            case .deleteAll: return "trash"
+            }
+        }
+
+        /// Stufe 2 (Nr. 21): eine Symbolfamilie, durchgehend Linie (keine gefüllten Symbole), eine Akzentfarbe.
+        var stage2Symbol: String {
+            switch self {
+            case .angaben: return "person"
+            case .goals: return "target"
+            case .reminders: return "bell"
+            case .health: return "heart"
+            case .settings: return "slider.horizontal.3"
+            case .subscription: return "star"
+            case .data: return "externaldrive"
+            case .help: return "lifepreserver"
+            case .legal: return "doc.text"
+            case .deleteAll: return "trash"
+            }
+        }
+
+        /// Sichtbar nach der Schutzprüfung: dieselbe Regel wie die Zeilen von „App und Daten“ und „Mein Ziel“
+        /// (`FunctionRoute.isShown`). Eine Zeile ist sichtbar, wenn mindestens eine ihrer Seiten sichtbar ist.
+        func visibility(gate: GateState) -> Bool {
+            let pages: [SettingsPage] = destination.settingsPages
+            if pages.isEmpty || self == .legal { return true }
+            let audience = SettingsAudience(gate: gate)
+            return pages.contains { NewProfileRows.pageShown($0, for: audience) }
+        }
+    }
+
+    /// Stufe 2 (GP-0026, Nr. 21): Gruppen statt einer langen Liste. Nur Stufe 2 zeigt sie; die Zeilen selbst sind dieselben.
+    enum Group: String, CaseIterable, Identifiable {
+        case me, goals, data, help
+
+        var id: String { rawValue }
+        var titleKey: String { "gp26.group." + rawValue }
+    }
+
+    /// Feste Reihenfolge der Gruppen. Im Schutzfall steht die Gruppe Hilfe zuerst (wie die Zeile Hilfe in `rows(gate:)`).
+    static let groupOrder: [Group] = [.me, .goals, .data, .help]
+
+    /// Reine Zuordnung Zeile → Gruppe. Jede Zeile gehört genau einer Gruppe.
+    static func group(of row: Row) -> Group {
+        switch row {
+        case .angaben, .settings, .subscription: return .me
+        // GP-0132 (Nr. 97): Apple Health steht wie die übrigen Tracking-Zeilen in „Ziele und Tracking“.
+        case .goals, .reminders, .health: return .goals
+        case .data, .deleteAll: return .data
+        case .help, .legal: return .help
+        }
+    }
+
+    /// Zeilen (z. B. aus `rows(gate:)`) in Gruppen. Innerhalb einer Gruppe bleibt die Reihenfolge der Eingabe, leere
+    /// Gruppen entfallen, keine Zeile geht verloren. Im Schutzfall steht die Gruppe Hilfe vorn.
+    static func grouped(_ rows: [Row], protection: Bool, order: [Group] = groupOrder) -> [(group: Group, rows: [Row])] {
+        var groups: [Group] = order
+        if protection, let index = groups.firstIndex(of: .help), index > 0 {
+            groups.remove(at: index)
+            groups.insert(.help, at: 0)
+        }
+        return groups.compactMap { group in
+            let members: [Row] = rows.filter { NewProfileRows.group(of: $0) == group }
+            return members.isEmpty ? nil : (group: group, rows: members)
+        }
+    }
+
+    /// Feste Reihenfolge.
+    static let order: [Row] = [.angaben, .goals, .reminders, .health, .settings, .subscription, .data, .help, .legal, .deleteAll]
+
+    /// Seiten des alten Plan-Reiters, die auf der neuen Oberfläche nicht als Zeile stehen.
+    static let hiddenOldPages: [SettingsPage] = [
+        .training, .goalMode, .goalHistory, .goalFine, .program, .weekPlan, .recipes, .shopping, .fixedMeals,
+        .myFoods, .exclusions, .foodFine
+    ]
+
+    /// Zeilen für diesen Zustand. Im Schutzfall steht die Hilfe zuerst (wie die Hilfekarte oben im alten Plan).
+    static func rows(gate: GateState) -> [Row] {
+        var out: [Row] = order.filter { $0.visibility(gate: gate) }
+        if gate.protection, let index = out.firstIndex(of: .help), index > 0 {
+            out.remove(at: index)
+            out.insert(.help, at: 0)
+        }
+        return out
+    }
+
+    /// Eine Seite ist sichtbar, wenn eine ihrer Funktionen für die Zielgruppe sichtbar ist; ohne Funktion immer.
+    static func pageShown(_ page: SettingsPage, for audience: SettingsAudience) -> Bool {
+        let routes: [FunctionRoute] = FunctionRoute.all.filter { $0.editor == page }
+        if routes.isEmpty { return true }
+        return routes.contains { $0.isShown(for: audience) }
+    }
+}
+
+/// GP-0296 (Soll-Video 9.12.2026, Paket 6): Profil umsortiert und leicht umbenannt (Stufe 2). Alle Zeilen bleiben, nichts
+/// fällt weg; Instagram, TikTok oder eine Gruppe gibt es im Profil nicht. „Meine Angaben“ und „Export und Sicherung“
+/// behalten ihren Namen (Wege in den UI-Tests und in der Hilfe).
+enum Z2ProfileOrder {
+    static func isOn(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+
+    /// Der Plan zuerst, dann Person und App, Daten, Hilfe.
+    static let groupOrder: [NewProfileRows.Group] = [.goals, .me, .data, .help]
+
+    static func groupTitleKey(_ group: NewProfileRows.Group) -> String { "gp296.group." + group.rawValue }
+
+    /// Zeilen mit neuem Namen; die übrigen behalten ihren bisherigen.
+    static let renamed: Set<NewProfileRows.Row> = [.goals, .settings, .help, .legal, .deleteAll]
+
+    static func titleKey(_ row: NewProfileRows.Row, on: Bool = Z2ProfileOrder.isOn()) -> String {
+        on && renamed.contains(row) ? "gp296.row." + row.rawValue : row.titleKey
+    }
+}
+
+/// D232 (GP-0062): „Ringfarben erklärt“ auch im Profil unter Hilfe, nur in der neuen Oberfläche und in Stufe 2.
+/// Stufe 2 kommt aus `SurfaceStyle.current(defaults:)`, nicht aus dem rohen Schalter. Stufe 1 bleibt ohne diese Zeile.
+enum NewProfileRingsLink {
+    static func isShown(defaults: UserDefaults = .standard) -> Bool {
+        NewSurface.isOn(defaults: defaults) && SurfaceStyle.isStage2(defaults: defaults)
+    }
+}
+
+// MARK: - Seite
+
+struct NewProfileView: View {
+    @Environment(\.modelContext) private var context
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+    /// Stufe 2 (GP-0026): Gruppen, einheitliche Symbole, Datenkarte. Ab Werk aus.
+    @AppStorage(SurfaceStyle.stage2DefaultsKey) private var stage2 = SurfaceStyle.stage2Default
+    @AppStorage(Z2PreviewFlags.profileGroupsKey) private var previewGroups = false
+    @AppStorage(Z2PreviewFlags.profileVariantKey) private var previewProfile = ""
+    @State private var opened: NewProfileRows.Row?
+    /// Direktlink auf eine Einstellungsseite (wie im alten Plan).
+    @State private var settingsTarget: SettingsRoute?
+    @State private var confirmDelete = false
+    /// GP-0132: Zusatzseite aus „Ziele und Tracking“ oder „Support und Rechtliches“ (Ringfarben, PDF-Bericht; Stufe 2).
+    @State private var extraPage: Z2ProfileExtras.Extra?
+    /// GP-0132 (Nr. 97): Gewichtsverlauf als Blatt, wie aus dem Fortschritt.
+    @State private var showWeightLog = false
+    /// GP-0099 (D269): Die Sprach-Zeile öffnet die App-Einstellungen von iOS.
+    @Environment(\.openURL) private var openURL
+
+    private var style: SurfaceStyle { SurfaceStyle.current }
+
+    private var gate: GateState {
+        GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers,
+                  planLocked: planStore.plan?.isGoalLocked ?? false)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: style.spacing.s) {
+                    if stage2 {
+                        stage2Content
+                    } else {
+                        ForEach(NewProfileRows.rows(gate: gate)) { row in
+                            rowCard(row)
+                        }
+                    }
+                    // Nur Test-Fassung: zurück zu Fassung 1 (`TestSurfaceSwitch`).
+                    if DepthTestLog.isAvailable && !NewSurface.released {
+                        TestSurfaceSwitch().surfaceCard()
+                    }
+                    // GP-0317: Vorschau der vorbereiteten Schalter, nur Test-Fassungen (nie App Store).
+                    if Z2Preview.isShown {
+                        NavigationLink {
+                            Z2PreviewPage()
+                        } label: {
+                            Label(T("gp317.title"), systemImage: "eye")
+                                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        }
+                        .buttonStyle(.plain)
+                        .surfaceCard()
+                    }
+                    // D99: Fassung unten klein (hilft bei Rückmeldungen aus TestFlight), wie im Leitbild.
+                    Text(T("ns.profile.version", AppName.display, HelpCenter.appVersion,
+                           (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "–"))
+                        .font(.caption)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(maxWidth: .infinity)
+                        .padding(.top, style.spacing.m)
+                }
+                .padding(.horizontal, style.spacing.m)
+                .padding(.vertical, style.spacing.m)
+            }
+            .background(style.background.color.ignoresSafeArea())
+            .navigationTitle(T("np13.title"))
+            .navigationBarTitleDisplayMode(.large)
+            .navigationDestination(item: $opened) { row in
+                destinationView(row)
+            }
+            .navigationDestination(item: $settingsTarget) { route in
+                SettingsDestination(page: route.page, anchor: route.anchor)
+            }
+            .navigationDestination(item: $extraPage) { extra in
+                extraDestination(extra)
+            }
+            .sheet(isPresented: $showWeightLog) {
+                NavigationStack { WeightLogView() }
+            }
+            // Bilder: dieselben Startargumente wie im alten Plan (`-showTargets YES` öffnet die Tagesziele).
+            .onAppear {
+                if settingsTarget == nil, let route = ScreenshotSupport.planRoute { settingsTarget = route }
+                // D130: `-adPage reminders` usw. öffnet eine Einstellungsseite direkt (nur Bildschirmfotos).
+                if settingsTarget == nil, let page = ScreenshotSupport.appDataPageArgument { settingsTarget = SettingsRoute(page: page) }
+                // GP-0199: Belegfoto 5 (`-npRow subscription`), nur im Fotolauf.
+                if opened == nil, let row = Z2BelegShots.profileRow() { opened = row }
+            }
+            .confirmationDialog(T("np13.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
+                Button(T("np13.delete.confirm"), role: .destructive) { deleteEverything() }
+                Button(T("np13.delete.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("np13.delete.message"))
+            }
+            .onChange(of: TabRouter.shared.requestedSettings, initial: true) { _, route in
+                guard let route else { return }
+                TabRouter.shared.requestedSettings = nil
+                settingsTarget = route
+            }
+        }
+    }
+
+    /// Stufe 2: Gruppen Ich, Ziele, Daten, Hilfe; in „Daten“ vorn die ehrliche Datenkarte (Nr. 20).
+    @ViewBuilder
+    private var stage2Content: some View {
+        let groups = NewProfileRows.grouped(NewProfileRows.rows(gate: gate), protection: gate.protection,
+                                            order: Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupOrder : NewProfileRows.groupOrder)
+        if Z2ProfileHeader.isOn(), let head = Z2ProfileHeader.model(plan: planStore.plan, gate: gate) {
+            headerCard(head)
+        }
+        // GP-0305: Profil-Reihenfolge nach der Zweitmeinung (Schalter, ab Werk aus).
+        if Z2ProfileFlat.isOn() {
+            flatContent
+        } else {
+            // GP-0304: Plan-Karte oben (Vorschlag, hinter Schalter).
+            if Z2ProfilePlanCard.isOn(), !gate.numberFree {
+                Z2ProfilePlanCardView(protection: gate.protection)
+            }
+            groupedContent(groups)
+        }
+    }
+
+    @ViewBuilder
+    private var flatContent: some View {
+        let visible: [NewProfileRows.Row] = NewProfileRows.rows(gate: gate)
+        let cardShown: Bool = Z2TargetRange.isOn() && !gate.numberFree
+        // GP-0327: Profil-Fassung der Vorschau (die @AppStorage-Werte oben lösen das Neuzeichnen aus).
+        let variant: Z2PreviewFlags.ProfileVariant = previewProfile.isEmpty && !previewGroups
+            ? .standard : Z2PreviewFlags.profileVariant()
+        let flatRows: [NewProfileRows.Row] = Z2ProfileFlat.rows(visible, cardShown: cardShown, protection: gate.protection,
+                                                                variant: variant)
+        // GP-0352: die Plan-Karte steht direkt vor „Ziel“ (Bisher und „Plan zuerst“: ganz oben).
+        let cardIndex: Int = Z2ProfileFlat.planCardIndex(in: flatRows)
+        if cardShown && flatRows.isEmpty {
+            Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
+        }
+        ForEach(Array(flatRows.enumerated()), id: \.element) { index, row in
+            // Ersetzt die Karte die Zeile „Ziel“, steht sie über dem ersten Titel; sonst unter dem Titel vor „Ziel“.
+            if cardShown && index == cardIndex && row != .goals {
+                Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
+            }
+            // GP-0323 / GP-0352 (Vorschau „Plan zuerst“, „Ich zuerst“, „Alltag zuerst“): Gruppentitel.
+            if let key = Z2ProfileFlat.previewTitleKey(variant: variant, before: row, in: flatRows) {
+                Text(T(key))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if cardShown && index == cardIndex && row == .goals {
+                Z2ProfilePlanCardView(protection: gate.protection, showsRangeLink: true)
+            }
+            if row == .data { dataCard }
+            rowCard(row)
+            // Zusatzkarten bleiben bei ihrer Zeile (nichts fällt weg).
+            if row == .settings && Z2LanguageRow.isShown() { languageCard }
+            if row == .settings && Z2Units.isOn() { Z2UnitsCardView() }
+        }
+        ForEach(NewProfileRows.Group.allCases) { group in
+            ForEach(Z2ProfileExtras.extras(in: group, gate: gate)) { extra in
+                extraCard(extra)
+            }
+        }
+        if Z2ProfileFlat.showsDelete(visible) {
+            Divider().padding(.vertical, style.spacing.s)
+            rowCard(.deleteAll)
+        }
+    }
+
+    @ViewBuilder
+    private func groupedContent(_ groups: [(group: NewProfileRows.Group, rows: [NewProfileRows.Row])]) -> some View {
+        ForEach(groups, id: \.group.id) { entry in
+            VStack(alignment: .leading, spacing: style.spacing.s) {
+                Text(T(Z2ProfileOrder.isOn() ? Z2ProfileOrder.groupTitleKey(entry.group) : entry.group.titleKey))
+                    .font(.footnote.weight(.semibold))
+                    .textCase(.uppercase)
+                    .foregroundStyle(style.secondaryText.color)
+                    .padding(.horizontal, style.spacing.xs)
+                    .padding(.top, style.spacing.s)
+                    .accessibilityAddTraits(.isHeader)
+                if entry.group == .data { dataCard }
+                ForEach(entry.rows) { row in
+                    rowCard(row)
+                }
+                if entry.group == .me && Z2LanguageRow.isShown() { languageCard }
+                if entry.group == .me && Z2Units.isOn() { Z2UnitsCardView() }
+                // GP-0132: Gewichtsverlauf und Ringfarben in „Ziele und Tracking“; Vorschlag, Support und Bericht unter
+                // „Support und Rechtliches“ (D232: Ringfarben vorher unter Hilfe).
+                ForEach(Z2ProfileExtras.extras(in: entry.group, gate: gate)) { extra in
+                    extraCard(extra)
+                }
+            }
+        }
+    }
+
+    /// GP-0092 (D262): Kopf mit Ziel und kurzer Zusammenfassung (ca.-Werte); im Schutzfall nur der ruhige Titel.
+    private func headerCard(_ head: Z2ProfileHeader.Model) -> some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T(head.labelKey))
+                .font(.footnote.weight(.semibold))
+                .textCase(.uppercase)
+                .foregroundStyle(style.secondaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            if let goalKey = head.goalKey {
+                Text(T(goalKey))
+                    .font(.title3.weight(.semibold))
+                    .foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let summary = head.summary {
+                Text(Z2ProfileHeader.summaryText(summary))
+                    .font(.footnote)
+                    .foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel(Z2ProfileHeader.spokenText(summary))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    /// GP-0099 (D269): Zeile „Sprache“ mit der aktuellen App-Sprache; öffnet die App-Einstellungen von iOS (Stufe 2).
+    @ViewBuilder
+    private var languageCard: some View {
+        let name: String = Z2LanguageRow.currentName()
+        Button {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: "globe")
+                    .font(.body.weight(.regular))
+                    .foregroundStyle(style.kcalAccent.color)
+                    .z2IconSlot(28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T("ns.language"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                    Text(name)
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: "arrow.up.forward")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T("gp99.language.spoken", name))
+        .accessibilityHint(T("gp99.language.hint"))
+    }
+
+    /// GP-0132: Zusatzzeile (gleicher Aufbau wie `rowCard`). Mail-Zeilen öffnen nur die Mail-App (Pfeil nach außen).
+    private func extraCard(_ extra: Z2ProfileExtras.Extra) -> some View {
+        Button {
+            openExtra(extra)
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: extra.symbol)
+                    .font(.body.weight(.regular))
+                    .foregroundStyle(style.kcalAccent.color)
+                    .z2IconSlot(28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T(extra.titleKey))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(style.primaryText.color)
+                    Text(T(extra.purposeKey))
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                Image(systemName: extra.opensMail ? "arrow.up.forward" : "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(style.secondaryText.color)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T(extra.titleKey))
+        .accessibilityHint(T(extra.purposeKey))
+    }
+
+    private func openExtra(_ extra: Z2ProfileExtras.Extra) {
+        switch extra {
+        case .weightHistory: showWeightLog = true
+        case .rings, .report: extraPage = extra
+        case .featureRequest: if let url = FeatureSuggestion.mailURL() { openURL(url) }
+        case .supportMail: if let url = SupportMail.mailURL() { openURL(url) }
+        }
+    }
+
+    @ViewBuilder
+    private func extraDestination(_ extra: Z2ProfileExtras.Extra) -> some View {
+        switch extra {
+        case .rings: NewRingsExplainedView()
+        case .report: Z2SummaryReportView()
+        case .weightHistory, .featureRequest, .supportMail: EmptyView()
+        }
+    }
+
+    /// Nr. 20: eigener Datenkarten-Text `gp26.dataCard.body` (alle Datenflüsse laut Datenblatt; `priv9.sentence` bleibt die Begrüßung).
+    private var dataCard: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
+            Text(T("gp26.dataCard.title"))
+                .font(.body.weight(.semibold))
+                .foregroundStyle(style.primaryText.color)
+            Text(T("gp26.dataCard.body"))
+                .font(.footnote)
+                .foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private func rowCard(_ row: NewProfileRows.Row) -> some View {
+        let destructive: Bool = row == .deleteAll
+        return Button {
+            if row == .deleteAll { confirmDelete = true } else { opened = row }
+        } label: {
+            HStack(spacing: style.spacing.m) {
+                Image(systemName: stage2 ? row.stage2Symbol : row.symbol)
+                    .font(stage2 ? .body.weight(.regular) : .body)
+                    .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : (stage2 ? style.kcalAccent.color : style.secondaryText.color))
+                    .z2IconSlot(28)
+                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                    Text(T(Z2ProfileOrder.titleKey(row)))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(destructive ? (stage2 ? style.destructiveText.color : Color.red) : style.primaryText.color)
+                    Text(T(row.purposeKey))
+                        .font(.footnote)
+                        .foregroundStyle(style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: style.spacing.s)
+                if !destructive {
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(style.secondaryText.color)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .surfaceCard()
+        .accessibilityLabel(T(Z2ProfileOrder.titleKey(row)))
+        .accessibilityHint(T(row.purposeKey))
+    }
+
+    private func destinationView(_ row: NewProfileRows.Row) -> some View {
+        // GP-0300: eigener Ziel-Bildschirm mit Sollbereich (nur mit Schalter, bis Niels die Grenzen bestätigt).
+        // GP-0310 (D227): im Schutzfall und bei „wenige Zahlen“ der bisherige ruhige Weg, keine Bedarfs- und Bereichszahlen.
+        if row == .goals, Z2TargetRange.isOn(), !gate.numberFree {
+            return AnyView(Z2GoalRangeView())
+        }
+        return AnyView(destinationBody(row))
+    }
+
+    @ViewBuilder
+    private func destinationBody(_ row: NewProfileRows.Row) -> some View {
+        switch row.destination {
+        case .page(let page):
+            SettingsDestination(page: page, anchor: nil)
+        case .pages(let pages):
+            NewProfileSubpage(title: T(Z2ProfileOrder.titleKey(row)), pages: pages, showsLanguage: row == .settings)
+        case .subscription:
+            NewProfileSubscriptionPage()
+        case .legal:
+            NewProfileLegalPage()
+        case .personalData:
+            NewPersonalDataView()
+        case .deleteAll:
+            EmptyView()
+        }
+    }
+
+    /// Derselbe Löschweg wie in „App und Daten“, danach beginnt der Fragebogen neu (wie `CoreSettingsView`).
+    private func deleteEverything() {
+        AppDataScreen.deleteAllData(context: context, planStore: planStore, badges: badges)
+        core.resetOnboarding()
+    }
+}
+
+// MARK: - Unterseiten (nur Listen vorhandener Seiten)
+
+/// Kurze Liste vorhandener Seiten, z. B. „Ziel und Tempo“ und „Tagesziele“.
+struct NewProfileSubpage: View {
+    let title: String
+    let pages: [SettingsPage]
+    /// D43: Zeile „Sprache“ (Leitbild Nr. 95). Öffnet die iPhone-Einstellungen dieser App, dort gibt es die Sprache je App.
+    var showsLanguage: Bool = false
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        List {
+            ForEach(pages) { page in
+                NavigationLink {
+                    SettingsDestination(page: page, anchor: nil)
+                } label: {
+                    // D107 (GP-0007): Die Export-Zeile sagt vorab, was in der Datei steht.
+                    if page == .export {
+                        ExportPreviewRow(page: page)
+                    } else {
+                        PurposeRow(title: page.title, purpose: page.purpose, systemImage: page.symbol)
+                    }
+                }
+            }
+            // GP-0190: Zustimmung zur KI-Auswertung zurücknehmen (unter Daten), nur Stufe 2.
+            if Z2ConsentLink.shows(pages: pages, on: Z2ConsentLink.isOn()) {
+                Z2ConsentSection()
+            }
+            // GP-0194: alle übrigen Einstellungen der alten Oberfläche, eine Ebene tiefer (nur Stufe 2).
+            if showsLanguage, Z2MoreSettings.isOn() {
+                NavigationLink {
+                    Z2MoreSettingsView()
+                } label: {
+                    PurposeRow(title: T("gp194.title"), purpose: T("gp194.d"), systemImage: "slider.horizontal.3")
+                }
+            }
+            // GP-0174: zahlenarme Ansicht (E-31) als eigene Zeile, nur Stufe 2 (vorher ohne Weg in der neuen Oberfläche).
+            if showsLanguage, Z2FewNumbersLink.isOn() {
+                NavigationLink {
+                    SettingsDestination(page: Z2FewNumbersLink.page, anchor: nil)
+                } label: {
+                    PurposeRow(title: Z2FewNumbersLink.page.title, purpose: Z2FewNumbersLink.page.purpose,
+                               systemImage: Z2FewNumbersLink.page.symbol)
+                }
+            }
+            if showsLanguage, let url = URL(string: UIApplication.openSettingsURLString) {
+                Button {
+                    openURL(url)
+                } label: {
+                    PurposeRow(title: T("ns.language"), purpose: T("ns.language.d"), systemImage: "globe")
+                }
+                .buttonStyle(.plain)
+            }
+            // GP-0132 (Nr. 94): Live-Aktivität; zeigt sich nur in Stufe 2, nie im Schutzfall, nie zahlenarm.
+            if showsLanguage {
+                Z2LiveActivitySection()
+            }
+            // GP-0063 (D233): Erscheinungsbild nur in der neuen Oberfläche mit Stufe 2.
+            if showsLanguage, Z2Appearance.isActive() {
+                Z2AppearancePicker()
+            }
+            // GP-0132 (Nr. 94): Übertrag übriger Kalorien; zeigt sich nur in Stufe 2 und nie im Schutzfall.
+            if showsLanguage {
+                Z2RolloverSection()
+            }
+        }
+        .navigationTitle(title)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// D107 (GP-0007): Zeile „Export“ mit Vorschau, was die Datei enthält (`ExportPreview`, aus der Datei selbst gelesen).
+/// Nur Anzeige: nichts wird gesendet oder gespeichert. Sind Zahlen gerade ausgeblendet (Schutz, zahlenarm), ohne Anzahl.
+private struct ExportPreviewRow: View {
+    let page: SettingsPage
+    @Query(sort: \Meal.date) private var meals: [Meal]
+    @Query(sort: \WeightEntry.date) private var weights: [WeightEntry]
+    @Environment(PlanStore.self) private var planStore
+    @AppStorage(ProtectionDefaults.fewNumbersKey) private var fewNumbers = ProtectionDefaults.fewNumbers
+
+    var body: some View {
+        let gate = GateState(status: CareStatus.current(plan: planStore.plan), fewNumbersChosen: fewNumbers)
+        let preview = ExportPreview.make(meals: meals, weights: weights)
+        PurposeRow(title: page.title,
+                   purpose: preview.text(showCounts: ProtectionGate.showsNumbers(.shareExport, gate)),
+                   systemImage: page.symbol)
+    }
+}
+
+/// Abo: Übersicht und Gutschein aus `PremiumSubscriptionSection`, dazu Kaufen, Wiederherstellen und Verwalten.
+private struct NewProfileSubscriptionPage: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @State private var showManage = false
+
+    var body: some View {
+        let access: Bool = PremiumGate.hasAccess(core)
+        let hints: Bool = PremiumGate.showsPurchaseHints(GateState.current(plan: planStore.plan))
+        List {
+            PremiumSubscriptionSection()
+            Section {
+                if !access && hints {
+                    Button(T("np13.sub.get")) { core.isPaywallPresented = true }
+                }
+                Button(T("np13.sub.restore")) { Task { _ = await core.purchases.restore() } }
+                Button(T("np13.sub.manage")) { showManage = true }
+            } footer: {
+                Text(T("np13.sub.footer"))
+            }
+        }
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .navigationTitle(T("np13.row.subscription"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Rechtliches: Datenschutz, Nutzungsbedingungen und die Quellenliste (mit den Quellen der Zahlen).
+private struct NewProfileLegalPage: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        List {
+            Section {
+                Button(T("np13.legal.privacy")) { openURL(core.config.legal.privacy) }
+                Button(T("np13.legal.terms")) { openURL(core.config.legal.terms) }
+                NavigationLink {
+                    SettingsDestination(page: .sources, anchor: nil)
+                } label: {
+                    Text(T("np13.legal.sources"))
+                }
+                // GP-0134 (Nr. 43): kurze Seite „So rechnet GainPlate“, nur Stufe 2.
+                if Z2Science.isOn() {
+                    NavigationLink {
+                        Z2SciencePage()
+                    } label: {
+                        Text(T("z2.science.row"))
+                    }
+                    .accessibilityHint(T("z2.science.row.hint"))
+                }
+            }
+        }
+        .navigationTitle(T("np13.row.legal"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}

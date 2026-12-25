@@ -1,0 +1,55 @@
+{
+ "foto": {
+  "title": "File:Human–canine friendship - girl hugging her dog tightly at golden hour in Laos.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg/1280px-Human%E2%80%93canine_friendship_-_girl_hugging_her_dog_tightly_at_golden_hour_in_Laos.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Auf dem Foto sehe ich keinen klaren Notfall und der Körper wirkt insgesamt unauffällig.",
+  "headline": "Hund wirkt auf dem Foto ruhig und ohne klare Auffälligkeit",
+  "observations": [
+   "Der Hund sitzt frontal und wirkt entspannt.",
+   "Das Fell sieht gleichmäßig aus.",
+   "Ich sehe keine offene Wunde, keine starke Schwellung und keine deutliche Abmagerung.",
+   "Die Haltung wirkt stabil."
+  ],
+  "possible_causes": [
+   {
+    "name": "unauffälliger Körperzustand",
+    "likelihood": "likely",
+    "explanation": "Auf diesem Foto ist keine klare Krankheit oder Verletzung zu sehen."
+   },
+   {
+    "name": "leichte Abweichung der Körperform",
+    "likelihood": "possible",
+    "explanation": "Die Haltung und die Umarmung machen eine genaue Beurteilung etwas schwierig."
+   }
+  ],
+  "warning_signs": [
+   "Wenn der Hund plötzlich schwach wird oder nicht aufstehen kann.",
+   "Wenn er schwer atmet oder kollabiert.",
+   "Wenn du eine neue Schwellung, Wunde oder starke Schmerzen bemerkst."
+  ],
+  "until_vet": [
+   "Beobachte Fressen, Trinken und Verhalten weiter.",
+   "Mache in einigen Tagen ein neues Foto im gleichen Licht und in gleicher Haltung.",
+   "Achte darauf, ob der Hund normal läuft und spielt."
+  ],
+  "vet_questions": [
+   "Wenn du unsicher bist, frage den Tierarzt, ob Größe und Gewicht passend wirken.",
+   "Berichte, ob es Veränderungen bei Appetit, Energie oder Bewegung gibt."
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 4,
+   "summary": "Der Hund wirkt eher schlank, aber nicht klar untergewichtig."
+  },
+  "note": "Die Umarmung und die Vorderansicht begrenzen die genaue Beurteilung."
+ }
+}

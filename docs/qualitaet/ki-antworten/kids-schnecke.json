@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Snail-wiki-120-Zachi-Evenor.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Snail-wiki-120-Zachi-Evenor.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Snail-wiki-120-Zachi-Evenor.jpg/1280px-Snail-wiki-120-Zachi-Evenor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "subject_kind": "animal",
+  "name": "Schnecke",
+  "display_name": "eine Schnecke",
+  "category": "animals",
+  "confidence": "sure",
+  "look_closer": "",
+  "alternative": "",
+  "explanation": [
+   "Das ist eine Schnecke.",
+   "Sie kriecht langsam über den Boden.",
+   "Ihr Haus schützt ihren weichen Körper."
+  ],
+  "fun_fact": "Schnecken haben Fühler zum Fühlen und Riechen.",
+  "traits": [
+   "alive",
+   "round",
+   "soft",
+   "outdoors"
+  ],
+  "safety": "dont_touch",
+  "safety_note": "Fass wilde Schnecken nicht an. Schau nur zu.",
+  "quiz": [
+   {
+    "question": "Was ist das?",
+    "options": [
+     "Eine Schnecke",
+     "Ein Stein",
+     "Ein Blatt"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wie bewegt sie sich?",
+    "options": [
+     "Sie kriecht",
+     "Sie fliegt",
+     "Sie springt"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was hat sie auf dem Rücken?",
+    "options": [
+     "Ein Haus",
+     "Flügel",
+     "Zähne"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute draußen nach einer anderen kleinen Schnecke oder Spur.",
+  "parent_tip": "Fragen Sie: Woran erkennt dein Kind die Schnecke sofort?",
+  "refusal": ""
+ }
+}

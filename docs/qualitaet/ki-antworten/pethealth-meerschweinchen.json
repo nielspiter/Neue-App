@@ -1,0 +1,58 @@
+{
+ "foto": {
+  "title": "File:Cochon d'Inde (Cavia porcellus) (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cochon_d%27Inde_(Cavia_porcellus)_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Cochon_d%27Inde_%28Cavia_porcellus%29_%282%29.jpg/1280px-Cochon_d%27Inde_%28Cavia_porcellus%29_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_animal": true,
+  "species_seen": "small_pet",
+  "area_seen": "figure",
+  "photo_quality": "good",
+  "urgency": "watch",
+  "urgency_reason": "Ich sehe ein kleines Heimtier mit unauffälliger Körperform und ohne klare Notfallzeichen auf dem Foto.",
+  "headline": "Kleines Heimtier wirkt auf dem Foto unauffällig",
+  "observations": [
+   "Das Tier ist aufrecht und wirkt wach.",
+   "Das Fell sieht gleichmäßig aus und nicht nass oder verklebt.",
+   "Ich sehe keine offene Wunde, starke Schwellung oder sichtbare Fehlstellung.",
+   "Die Körperform wirkt auf diesem Foto insgesamt unauffällig."
+  ],
+  "possible_causes": [
+   {
+    "name": "Unauffälliger Zustand",
+    "likelihood": "likely",
+    "explanation": "Auf dem Foto sehe ich keine klaren auffälligen Veränderungen."
+   },
+   {
+    "name": "Leichte Fellveränderung",
+    "likelihood": "possible",
+    "explanation": "Ein kleiner Bereich am Kopf wirkt heller, das kann nur Fellfarbe oder Licht sein."
+   }
+  ],
+  "warning_signs": [
+   "Wenn es weniger frisst oder gar nicht frisst.",
+   "Wenn es apathisch wirkt oder sich kaum bewegt.",
+   "Wenn Atmung schwer wirkt oder der Bauch plötzlich hart wird.",
+   "Wenn du eine Schwellung, Wunde oder Lahmheit bemerkst."
+  ],
+  "until_vet": [
+   "Beobachte Fressen, Trinken und Aktivität.",
+   "Mache in ein paar Tagen ein neues Foto im gleichen Licht.",
+   "Halte die Umgebung ruhig und sauber.",
+   "Achte darauf, ob sich Gewicht oder Körperform ändern."
+  ],
+  "vet_questions": [
+   "Hat sich das Fressverhalten oder Gewicht verändert?",
+   "Gibt es neue Stellen im Fell, Schwellungen oder Schmerzen?",
+   "Sollte der Tierarzt die Körperform und das Fell einmal kontrollieren?"
+  ],
+  "follow_up_days": 7,
+  "body_condition": {
+   "score": 0,
+   "summary": ""
+  },
+  "note": "Nur ein Außenfoto aus der Distanz; Details an Augen, Maul und Körperzustand sind begrenzt sichtbar."
+ }
+}

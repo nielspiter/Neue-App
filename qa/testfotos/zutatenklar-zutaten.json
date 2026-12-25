@@ -1,0 +1,2637 @@
+{
+  "_hinweis": "Prüfsatz Zutatenlisten für Zutatenklar (Rezept/Proxy-ID „halal“). Quelle der Produktdaten: Open Food Facts (https://world.openfoodfacts.org), Datenbank-Lizenz Open Database License (ODbL) 1.0, Einzelinhalte Database Contents License (DbCL) 1.0; Namensnennung: „Daten von Open Food Facts, ODbL“. Stand/Abruf: 2026-12-05. Ersteller: Zugang 2, Opus 5.5 (Auftrag A-2026-12-05-15). zutaten_text = ingredients_text_de wörtlich und unverändert aus Open Food Facts (kann von der aktuellen Packung abweichen). Stufen genau wie in der App (Rules.swift, CheckStatus/Verdict): „fits“ = „Keine fragliche Zutat gefunden“, „unclear“ = „Fraglich“, „conflicts“ = „Passt nicht“; nie „ist halal“. erwartet.* = Produktstufe je Profil bei vollständig lesbarer Liste, Tabelle Lexicon.json Stand 2026-11, ohne eigene Wahl bei strittigen Punkten; halal_ueblich = Strenge „übliche Auslegung“, halal_streng = „streng“. gruppe = Stufe halal_ueblich. wird_unterschiedlich_gesehen = mindestens eine Zutat, deren Einstufung laut Tabelle von der Strenge abhängt (wie „wird unterschiedlich gesehen“ in der App). herkunft_offen = mindestens eine Zutat, deren Herkunft nicht angegeben ist und die deshalb schon bei üblicher Auslegung „fraglich“ ist (z. B. Gelatine, E471, Lab, Käse, Fleisch ohne Schlachtangabe, Karmin). begruendung_halal nennt je Zutat die Stufe bei üblicher und strenger Auslegung. allergene_off/spuren_off = Tags von Open Food Facts (nur die 14 EU-Hauptallergene, englische Schlüssel), nur zur Information: Zutatenklar bewertet keine Allergene (das macht Spurenfrei), es listet nur „kann Spuren enthalten“. siegel_off = Siegel laut Open Food Facts, nur Hinweis, ändert die Stufe nicht. falle = Fall, an dem die Tabellen-Suche heute vermutlich falsch greift; erwartet ist das richtige Ergebnis, app_heute_vermutlich das, was die App heute wohl zeigt. Fotos sind nicht enthalten; für Foto-Tests die Packung mit passender EAN fotografieren oder die Liste als Bild setzen.",
+  "stand": "2026-12-05",
+  "lexikon_stand": "2026-11",
+  "verteilung": {
+    "passt nicht": 27,
+    "fraglich": 27,
+    "keine fragliche Zutat gefunden": 26
+  },
+  "apps": {
+    "zutatenklar": {
+      "recipe": "halal",
+      "stufen": {
+        "fits": "Keine fragliche Zutat gefunden",
+        "unclear": "Fraglich",
+        "conflicts": "Passt nicht"
+      },
+      "cases": [
+        {
+          "id": "schinken-5290",
+          "ean": "4000582185290",
+          "name": "Schinken",
+          "marke": "Herta",
+          "zutaten_text": "Schweinefleisch, Salz, Dextrose, Gewürzextrakte, Konservierungsstoffe: Kaliumacetat, Natriumacetate und Natriumnitrit, Stabilisator: Triphosphate, Antioxidationsmittel: Natriumascorbat; Aroma.",
+          "quelle": "https://world.openfoodfacts.org/product/4000582185290",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "delikatess-kochschinken-6695",
+          "ean": "4337256426695",
+          "name": "Delikatess Kochschinken",
+          "marke": "REWE",
+          "zutaten_text": "Schweinefleisch, jodiertes Speisesalz (Speisesalz, Kaliumjodat), Konservierungsstoff (Natriumnitrit), Glukosesirup, Stabilisator (Diphosphate), Antioxidationsmittel (Natriumascorbat), Gewürzextrakte.",
+          "quelle": "https://world.openfoodfacts.org/product/4337256426695",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "jam-n-serrano-schinken-2901",
+          "ean": "4061458282901",
+          "name": "Jamón Serrano Schinken",
+          "marke": "ALDI Tesoros del Sur, Tesoros del Sur",
+          "zutaten_text": "Schweinefleisch, Salz, Konservierungsstoffe: Natriumnitrit, Kaliumnitrat; Antioxidationsmittel: Natriumascorbat",
+          "quelle": "https://world.openfoodfacts.org/product/4061458282901",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [
+            "celery",
+            "milk",
+            "mustard"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "salami-milano-6809",
+          "ean": "20096809",
+          "name": "Salami Milano",
+          "marke": "Dulano, Lidl",
+          "zutaten_text": "Schweinefleisch, Speisesalz, Zucker, Dextrose, Gewürze, Knoblauchpulver, Antioxidationsmittel: Ascorbinsäure; Konservierungsstoffe: Natriumnitrit, Kaliumnitrat; Reifungskulturen.",
+          "quelle": "https://world.openfoodfacts.org/product/20096809",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "eggs",
+            "gluten",
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "pfeffersalami-1911",
+          "ean": "4001956211911",
+          "name": "Pfeffersalami",
+          "marke": "Wiltmann",
+          "zutaten_text": "Schweinefleisch, Rindfleisch, Pfefferrand (Pfeffer, Speisegelatine (Schwein)), jodier - tes Speisesalz (Speisesalz, Kaliumiodat), Traubenzucker, Gewürze, Gewürzextrakte, Antioxidationsmittel: Natriumascorbat; Konservierungsstoff: Natriumnitrit; Reifekulturen, Buchenholzrauch.",
+          "quelle": "https://world.openfoodfacts.org/product/4001956211911",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Rindfleisch“ → Tabelle: Rind → Fraglich. Rind ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Speisegelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Schwein“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "salami-sticks-classic-3689",
+          "ean": "4311501473689",
+          "name": "Salami Sticks Classic",
+          "marke": "GUT&GÜNSTIG",
+          "zutaten_text": "Schweinefleisch, jodiertes Speisesalz (Speisesalz, Kaliumjodat), Dextrose, Gewürze, Gewürzextrakte, Antioxidationsmittel: Natriumascorbat, Konservierungsstoff: Natriumnitrit, Reifekulturen, essbare Hülle aus Rinderkollagen,",
+          "quelle": "https://world.openfoodfacts.org/product/4311501473689",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„essbare Hülle aus Rinderkollagen“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "pommersche-leberwurst-2063",
+          "ean": "4000405002063",
+          "name": "Pommersche Leberwurst",
+          "marke": "Rügenwalder Mühle",
+          "zutaten_text": "46% Schweinefleisch, 28% Schweineleber, Speck, Kochsalz, Gewürze, Gewürzextrakte, Emulgator: Lecithine, Zucker, Traubenzucker, Glucosesirup, Antioxidationsmittel: Ascorbinsäure, Konservierungsstoff: Natriumnitrit, Rauch.",
+          "quelle": "https://world.openfoodfacts.org/product/4000405002063",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Schweineleber“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Speck“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "wurst-ferdi-fuchs-mini-w-rstschen-0397",
+          "ean": "4006639070397",
+          "name": "Wurst Ferdi Fuchs Mini Würstschen",
+          "marke": "Ferdi Fuchs, Stockmeyer",
+          "zutaten_text": "Schweinefleisch (80%), Wasser, Speisesalz, Glucosesirup, Maltodextrin, Traubenzucker, Calciumcarbonat, Gewürze, Gewürzextrakte,Vitamine (Vitamin E, Niacin, Calcium-D-Pantothenat, Vitamin B6, Thiamin, Folsäure, Biotin), Stabilisatoren: Natriumcitrate, Diphosphate; Verdickungsmittel: Guarkernmehl, Antioxidationsmittel: Ascorbinsäure, Konservierungsstoff: Natriumnitrit, Kaliumiodat.",
+          "quelle": "https://world.openfoodfacts.org/product/4006639070397",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "b-rchenwurst-5579",
+          "ean": "4006229015579",
+          "name": "Bärchenwurst",
+          "marke": "Reinert, The Family Butchers",
+          "zutaten_text": "75 % Schweinefleisch, Wasser, Speisesalz, Säureregulatoren: Kaliumlactat, Kaliumacetat; Stabilisator: Diphosphate; Gewürzextrakte, Antioxidationsmittel: Ascorbinsäure; Gewürze (enthält Senf), Konservierungsstoff: Natriumnitrit. Kann Spuren von Milch, Pistazien und Sellerie enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/4006229015579",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "mustard"
+          ],
+          "spuren_off": [
+            "celery",
+            "milk",
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "mortadella-bologna-4327",
+          "ean": "8005153004327",
+          "name": "Mortadella Bologna",
+          "marke": "Aia, Montorsi",
+          "zutaten_text": "Schweinefleisch, Schweinekutteln, Salz, natürliche Aromen, Antioxidationsmittel: Natriumascorbat, Gewürze und Kräuter, Konservierungsstoffe: Natriumnitrit.",
+          "quelle": "https://world.openfoodfacts.org/product/8005153004327",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Schweinekutteln“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„natürliche Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "fr-hst-cksfleisch-1438",
+          "ean": "5762385061438",
+          "name": "Frühstücksfleisch",
+          "marke": "Tulip",
+          "zutaten_text": "Schweinefleisch 87%, Trinkwasser, Salz, Stabilisator: Triphosphate, _Molkepulver_, Gewürzextrakte, Antioxidationsmittel: Natriumascorbat, Konservierungsstoff: Natriumnitrit.",
+          "quelle": "https://world.openfoodfacts.org/product/5762385061438",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "4x-maultaschen-traditionell-schw-bisch-5039",
+          "ean": "4075600055039",
+          "name": "4x Maultaschen traditionell schwäbisch",
+          "marke": "Bürger",
+          "zutaten_text": "28% Schweinefleisch, Hartweizengrieß, Wasser, Weißbrot (Weizenmehl, Wasser, Speisesalz, Hefe), Spinat, Speck, Vollei, Zwiebeln, Speisesalz, Petersilie, Dextrose, Gewürze, Stabilisator: Natriumcitrate, Gewürzextrakte (Enthält Sellerie), Rapsöl.",
+          "quelle": "https://world.openfoodfacts.org/product/4075600055039",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Speck“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "celery",
+            "eggs",
+            "gluten"
+          ],
+          "spuren_off": [
+            "milk",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "ristorante-pizza-prosciutto-8962",
+          "ean": "4001724038962",
+          "name": "Ristorante Pizza Prosciutto",
+          "marke": "Dr. Oetker",
+          "zutaten_text": "WEIZENMEHL, 14% gekochter Hinterschinken (Schweinefleisch, Wasser, Salz, Dextrose, Stabilisatoren (Diphosphate, Triphosphate, Natriumnitrit), Antioxidationsmittel (Natriumascorbat), Gewürzextrakt, Raucharoma), 14% KÄSE (schnittfester MOZZARELLA, EDAMER), 13% passierte Tomaten, Wasser, 6,8% Tomatenkonzentrat, Rapsöl, JOGHURT, Backhefe, Salz, Zucker, Olivenöl nativ extra, SOJASAUCE (Wasser, SOJABOHNEN, Salz, WEIZENMEHL), HÜHNEREIGELB, Oregano, Gewürze, modifizierte Stärke, Aroma, Knoblauch, Petersilie, Verdickungsmittel (Xanthan, Guarkernmehl), Säuerungsmittel (Milchsäure, Calciumlactat), Antioxidationsmittel (Extrakt aus Rosmarin). Kann enthalten: SENF. Hergestellt in der EU. Bei - 18 °C (***-Fach oder Tiefkühltruhe)",
+          "quelle": "https://world.openfoodfacts.org/product/4001724038962",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„gekochter Hinterschinken“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Raucharoma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„KÄSE“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„schnittfester MOZZARELLA“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„SOJASAUCE“ → Tabelle: Sojasauce → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Gebraut aus Soja und Weizen; beim Gären entsteht etwas Alkohol, manchmal wird Alkohol zugesetzt. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "eggs",
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "mustard"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "delikatess-fleischsalat-5610",
+          "ean": "4045800125610",
+          "name": "Delikatess Fleischsalat",
+          "marke": "Nadler",
+          "zutaten_text": "34% Fleischsalatgrundlage (Schweinefleisch, Speck, Wasser, Speisesalz, Stärke Gewürze, Stabilisator: Natriumcitrate: Dextrose, Zucker, Antioxidationsmittel Natriumisoascorbat: Farbstoff: Echtes Karmin), Rapsol, 166 Gurken, Wasser, Zucker Branntweinessig, Eigelb, Senfsaaten, Sauerungsmittel Citronensäure, Speisesalz modifizierte Stärke, Verdickungsmittel: Guarkernmehl, Xanthan, Dextrose Würze, Aroma (enthalt Senf, Gewürze, Kann Spuren von Sellerie enthalten. Bei +2°C bis +7°C",
+          "quelle": "https://world.openfoodfacts.org/product/4045800125610",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Fleischsalatgrundlage“ → Tabelle: Fleisch oder tierisches Fett → Fraglich. Tierisch. Tierart oder Schlachtung stehen nicht immer dabei.",
+            "„Schweinefleisch“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Speck“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Echtes Karmin“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)",
+            "„Zucker Branntweinessig“ → Tabelle: Weinessig → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [
+            "eggs",
+            "mustard"
+          ],
+          "spuren_off": [
+            "celery"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "sobrasada-ib-rico-3717",
+          "ean": "8410843003717",
+          "name": "Sobrasada ibérico",
+          "marke": "ElPozo",
+          "zutaten_text": "Schweinespeck und Schweinefleisch vom Iberico-Schwein (18,7%), Paprika (3,5%), Kochsalz, Gewürze, Konservierungsstoff. (E-252), Farbstoff: (E-120).",
+          "quelle": "https://world.openfoodfacts.org/product/8410843003717",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schweinespeck und Schweinefleisch vom Iberico-Schwein“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„E-120“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [],
+          "spuren_off": [
+            "milk",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "schoko-bananen-9845",
+          "ean": "20029845",
+          "name": "Schoko Bananen",
+          "marke": "Mister Choc",
+          "zutaten_text": "Zucker, Glukose-Fruktose-Sirup, Kakaomasse, Kakaobutter, 6% Bananenmark, Feuchthaltemittel: Sorbit, Stärke, Speisegelatine (Schwein), Geliermittel: Agar-Agar, Säuerungsmittel: Citronensäure, Aromen, Emulgator: Lecithine (_Soja_), Farbstoff: Kurkumin",
+          "quelle": "https://world.openfoodfacts.org/product/20029845",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Speisegelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Schwein“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "soybeans"
+          ],
+          "spuren_off": [
+            "milk"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "pfeffern-sse-schokoliert-glasiert-2881",
+          "ean": "20362881",
+          "name": "Pfeffernüsse schokoliert & glasiert",
+          "marke": "Favorina, Aachener Zucker und Backwaren Paul Schaeffer, Lidl",
+          "zutaten_text": "Weizenmehl, Glukose-Fruktose-Sirup, Zucker, Kakaomasse, Gewürze, Zimt, Kakaobutter, Kartoffelstärke, Backtriebmittel: Kaliumcarbonate, Diphosphate, Natriumcarbonate, Ammoniumcarbonate; Karamellzuckersirup,  Speisegelatine (Schwein), Emulgator: Lecithine (Soja); Säuerungsmittel: Milchsäure. Kann Spuren von Schalenfrüchten, Erdnüssen, Ei, Milch, Lupinen und Sesam enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/20362881",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Speisegelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Schwein“ → Tabelle: Schwein → Passt nicht. Vom Schwein."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "eggs",
+            "lupin",
+            "milk",
+            "nuts",
+            "peanuts",
+            "sesame-seeds"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "cola-gummibonbons-mit-colageschmack-4085",
+          "ean": "20724085",
+          "name": "Cola (Gummibonbons mit Colageschmack)",
+          "marke": "SugarLand, Sweet Corner",
+          "zutaten_text": "Glukosesirup, Zucker, Speisegelatine (Schwein), Säuerungsmittel: Citronensäure, Milchsäure; Karamellzucker - sirup, natürliches Aroma, Kokosnussöl, Überzugsmittel: Carnaubawachs, Bienenwachs weiß und gelb. Kann Spuren von Milch enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/20724085",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Speisegelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Schwein“ → Tabelle: Schwein → Passt nicht. Vom Schwein.",
+            "„natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [
+            "milk"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "mon-ch-ri-2528",
+          "ean": "4008400102528",
+          "name": "Mon Chéri",
+          "marke": "Ferrero",
+          "zutaten_text": "Halbbitterschokolade 49 % (Zucker, Kakaomasse, Kakaobutter, Emulgator Lecithine (SOJA), Vanillin), Zucker, Kirsche (18 %), Likör 13 % (Glukosesirup, Wasser, Alkohol, Zucker, Aromen), Kakaobutter,",
+          "quelle": "https://world.openfoodfacts.org/product/4008400102528",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "„Likör“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen.",
+            "„Alkohol“ → Tabelle: Alkohol (Ethanol) (E1510) → Passt nicht. Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen.",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "soybeans"
+          ],
+          "spuren_off": [
+            "milk"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Alkohol (Ethanol) steht als eigene Zutat in der Liste; Menge nicht angegeben. Die Tabelle stuft Alkohol als Zutat für halal als „passt nicht“ ein, auch bei kleinen Mengen. Ob Restmengen zählen, wird unterschiedlich gesehen."
+          ]
+        },
+        {
+          "id": "rum-trauben-nuss-schokolade-1216",
+          "ean": "4000417601216",
+          "name": "Rum Trauben Nuss Schokolade",
+          "marke": "Ritter Sport",
+          "zutaten_text": "Zucker, Kakaobutter, Sultaninen, Kakaomasse', _Vollmilchpulver_, _Haselnüsse_, _Laktose_, _Magermilchpulver, _Butterreinfett_, Rum, Emulgator: Lecithine (_Soja_), Kann Spuren von Erdnüssen, anderen Schalenfrüchten, glutenhaltigem Getreide und Ei enthalten,",
+          "quelle": "https://world.openfoodfacts.org/product/4000417601216",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Rum“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "eggs",
+            "gluten",
+            "nuts",
+            "peanuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "lik-r-kirschen-2859",
+          "ean": "20752859",
+          "name": "Likör Kirschen",
+          "marke": "J.D: Gross, Lidl, Qualité Supérieure",
+          "zutaten_text": "57 % Zartbitterschokolade (Zucker, Kakaomasse, Kakaobutter, Laktose, Vollmilchpulver, Emulgator: Lecithine), Glukose-Fruktose-Sirup, 15 % Kirschen, 11 % Likör (Glukosesirup, Ethylalkohol, Säuerungsmittel: Citronensäure; Aromen)",
+          "quelle": "https://world.openfoodfacts.org/product/20752859",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Likör“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen.",
+            "„Ethylalkohol“ → Tabelle: Alkohol (Ethanol) (E1510) → Passt nicht. Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen.",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [
+            "E1510"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [
+            "gluten",
+            "nuts",
+            "peanuts",
+            "sesame-seeds",
+            "soybeans"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Alkohol (Ethanol) steht als eigene Zutat in der Liste; Menge nicht angegeben. Die Tabelle stuft Alkohol als Zutat für halal als „passt nicht“ ein, auch bei kleinen Mengen. Ob Restmengen zählen, wird unterschiedlich gesehen."
+          ]
+        },
+        {
+          "id": "rum-kokos-3973",
+          "ean": "9000332813973",
+          "name": "Rum-Kokos",
+          "marke": "Casali",
+          "zutaten_text": "Zucker, Kakaobutter, _Vollmilchpulver_, Kakaomasse, _Süßmolkenpulver_, Rum (4%), Kokosraspel (4%), _Hafermark_, Aromen, Emulgator: Lecithine (_Soja_); Überzugsmittel: Gummi arabicum, Schellack; Glukose-Fruktosesirup, Gelatine, Stärke. Kann Spuren von Nüssen enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/9000332813973",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Rum“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen.",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Schellack“ → Tabelle: Schellack (E904) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die meisten Auslegungen erlauben es, strenge nicht. (Wird unterschiedlich gesehen.)",
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E904"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "dresdner-stollen-0010",
+          "ean": "4035637580010",
+          "name": "Dresdner Stollen",
+          "marke": "Emil Reimann",
+          "zutaten_text": "WEIZENMEHL, Sultaninen, BUTTER, VOLLMILCH, Orangeat - und Zitronatmischung (Orangenschalen, Zitronenschalen, Glukose-Fruktosesirup, Zucker, Salz, Säuerungsmittel: Citronensäure), MANDELN, BUTTERFETT mit Aroma Vanillin, Dekorzucker (Traubenzucker, WEIZENSTÄRKE, Sheabutter, natürliches Aroma), Zucker, Marzipan (süße und bittere MANDELN, Zucker, Invertzuckersirup), Hefe, Rum, Wasser, Salz, natürliches Aroma, Gewürze. Kann Spuren von ERDNÜSSEN, anderen SCHALENFRÜCHTEN, SOJA und EIERN enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/4035637580010",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Rum“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "nuts"
+          ],
+          "spuren_off": [
+            "eggs",
+            "nuts",
+            "peanuts",
+            "sesame-seeds",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "burger-buns-6573",
+          "ean": "20836573",
+          "name": "Burger Buns",
+          "marke": "Prime Burger",
+          "zutaten_text": "_Weizenmehl_, Wasser, Hefe, _Weizenmalzmehl_, Zucker, Rapsöl, 3,3% Leinsamen, 2,3% Sonnenblumenkerne, _Haferflocken_, Speisesalz, Dextrose, _Roggenvollkornschrot_, _Weizenbackschrot_, _Gerstenmalzmehl_, _Weizenkleber_, getrockneter Weizensauerteig (_Weizenmehl_, Starterkulturen), Säureregulator: Natriumacetate, Emulgator: Mono - und Diacetylweinsäureester von Mono - und Diglyceriden von Speisefettsäuren, Ethylalkohol.",
+          "quelle": "https://world.openfoodfacts.org/product/20836573",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "unclear",
+            "vegan": "unclear"
+          },
+          "begruendung_halal": [
+            "„Mono- und Diacetylweinsäureester von Mono- und Diglyceriden von Speisefettsäuren“ → Tabelle: Mono- und Diacetylweinsäureester (E472e) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+            "„Ethylalkohol“ → Tabelle: Alkohol (Ethanol) (E1510) → Passt nicht. Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [
+            "eggs",
+            "milk",
+            "sesame-seeds",
+            "soybeans"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Alkohol (Ethanol) steht als eigene Zutat in der Liste; Menge nicht angegeben. Die Tabelle stuft Alkohol als Zutat für halal als „passt nicht“ ein, auch bei kleinen Mengen. Ob Restmengen zählen, wird unterschiedlich gesehen."
+          ]
+        },
+        {
+          "id": "gochujang-korean-chili-paste-1410",
+          "ean": "8801005171410",
+          "name": "GOCHUJANG KOREAN CHILI PASTE",
+          "marke": "Sempio",
+          "zutaten_text": "fermentierter Reis (Reis, Salz, Wasser), Glucose-Sirup, rote Paprika-Gewürzmischung 13% (rotes Paprikapulver, Salz, Knoblauch, Zwiebel, Wasser), scharfes Paprikapulver 6%, fermentierte Sojabohnen-Paste (_Sojabohnen_, Wasser, Salz), Alkohol, Wasser, Salz, _Weizenextrakt_, Sojasauce (_Sojabohnen_, Wasser, Salz, _Weizenextrakt_, Alkohol, Hefeextrakt), Knoblauchextrakt.",
+          "quelle": "https://world.openfoodfacts.org/product/8801005171410",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "„Alkohol“ → Tabelle: Alkohol (Ethanol) (E1510) → Passt nicht. Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen.",
+            "„Sojasauce“ → Tabelle: Sojasauce → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Gebraut aus Soja und Weizen; beim Gären entsteht etwas Alkohol, manchmal wird Alkohol zugesetzt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:halal",
+            "en:vegan"
+          ],
+          "hinweise": [
+            "Halal-Siegel laut Open Food Facts (en:halal). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht.",
+            "Alkohol (Ethanol) steht als eigene Zutat in der Liste; Menge nicht angegeben. Die Tabelle stuft Alkohol als Zutat für halal als „passt nicht“ ein, auch bei kleinen Mengen. Ob Restmengen zählen, wird unterschiedlich gesehen."
+          ]
+        },
+        {
+          "id": "chili-con-carne-1604",
+          "ean": "7616800811604",
+          "name": "Chili con Carne",
+          "marke": "M Classic",
+          "zutaten_text": "Tomaten 27%, rote Bohnen 20%, Wasser, gehacktes Rindfleisch gekocht 11%, Tomatensaft aus Konzentrat, Maiskörner, Peperoni, Zwiebeln, Wein, Gewürze, Streuwürze, modifizierte Maisstärke, Kochsalz, Gewürzextrakte (enthält Sellerie), Weizenmehl.",
+          "quelle": "https://world.openfoodfacts.org/product/7616800811604",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„gehacktes Rindfleisch gekocht“ → Tabelle: Rind → Fraglich. Rind ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Wein“ → Tabelle: Wein und Weinbrand → Passt nicht. Alkohol aus Trauben. Für halal ausgeschlossen; für koscher braucht Wein eine Aufsicht. Wein wird manchmal mit tierischen Stoffen geklärt."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "celery",
+            "gluten"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "edelbitter-mousse-pflaume-rum-9307",
+          "ean": "4000539139307",
+          "name": "Edelbitter Mousse Pflaume-Rum",
+          "marke": "Lindt",
+          "zutaten_text": "Kakaomasse, Zucker, Kakaobutter, Glukosesirup, Pflaumenpüree (4%), Butterreinfett, Rum (4%), Pflaumensaft aus Konzentrat (1%), Invertzuckersirup, natürliche Aromen, Vollmilchpulver, Zitronensaftkonzentrat, Emulgator (Sojalecithin), Säuerungsmittel (Citronensäure), Magermilchpulver, Vanille, Aroma Vanillin, Alkohol,",
+          "quelle": "https://world.openfoodfacts.org/product/4000539139307",
+          "abgerufen": "2026-12-05",
+          "gruppe": "passt nicht",
+          "erwartet": {
+            "halal_ueblich": "conflicts",
+            "halal_streng": "conflicts",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Rum“ → Tabelle: Bier und Spirituosen → Passt nicht. Alkohol als Zutat. Für halal ausgeschlossen.",
+            "„natürliche Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Aroma Vanillin“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Alkohol“ → Tabelle: Alkohol (Ethanol) (E1510) → Passt nicht. Alkohol als Zutat. Für die meisten, die halal essen, ausgeschlossen."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "nuts"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Alkohol (Ethanol) steht als eigene Zutat in der Liste; Menge nicht angegeben. Die Tabelle stuft Alkohol als Zutat für halal als „passt nicht“ ein, auch bei kleinen Mengen. Ob Restmengen zählen, wird unterschiedlich gesehen."
+          ]
+        },
+        {
+          "id": "goldb-ren-1225",
+          "ean": "4001686011225",
+          "name": "Goldbären",
+          "marke": "Haribo",
+          "zutaten_text": "Glukosesirup; Zucker; Gelatine; Dextrose, fruchtsaft aus Fruchtsaftkonzentrat: Apfel, Himbeere, Erdbeere, Orange Zitronen Ananas; Säuerungsmittel: Citronensäure; Sonnenblumenöl; Frucht Pflanzenkonzentrater Saflor, Spirulina, Apfel, Holunderbeere, Orange, Schwa Johannisbeere Kiwi, Zitrone, Aronia, Mango, Traube, Passionsfrucht; Aroma Holunderbeerextrakt; Überzugsmittel: Bienenwachs weiß und gelb.",
+          "quelle": "https://world.openfoodfacts.org/product/4001686011225",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Aroma Holunderbeerextrakt“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "nimm2-lachgummi-4510",
+          "ean": "4014400924510",
+          "name": "nimm2 Lachgummi",
+          "marke": "nimm2",
+          "zutaten_text": "Glukosesirup, Zucker, Gelatine, Traubensaft (5 %) aus Traubensaftkonzentrat, Säuerungsmittel (Citronensäure, Milchsäure), Aromen, färbende Konzentrate (Schwarze Karotte, Spirulina), Niacin, Vitamin E, Pantothensäure, färbender Kurkuma-Auszug, Vitamin B6, Biotin, Vitamin B12, Überzugsmittel Carnaubawachs. Kann auch Milch enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/4014400924510",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "happy-cola-7517",
+          "ean": "4001686327517",
+          "name": "Happy Cola",
+          "marke": "Haribo",
+          "zutaten_text": "Glukosesirup; Zucker; Gelatine; Dextrose; Säuerungsmittel: Citronensäure; Karamellsirup; Aroma; Sonnenblumenöl; Überzugsmittel: Bienenwachs weiß und gelb.",
+          "quelle": "https://world.openfoodfacts.org/product/4001686327517",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "grand-dessert-vanille-3108",
+          "ean": "4002971253108",
+          "name": "Grand Dessert - Vanille",
+          "marke": "Ehrmann",
+          "zutaten_text": "Entrahmte MILCH, SAHNE 20%, MOLKEN - ERZEUGNIS, Glukose-Fruktose-Sirup, Zucker, modifizierte Stärke, Verdickungsmittel (Carrageen, Guarkernmehl), Speisegelatine (Rind), natürliches Bourbon-Vanillearoma, extrahierte Vanille - schoten, Emulgator (E 472b), Salz, Farbstoff (Carotin). Sahnetopping mit Stickstoff aufgeschlagen.",
+          "quelle": "https://world.openfoodfacts.org/product/4002971253108",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Speisegelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Rind“ → Tabelle: Rind → Fraglich. Rind ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„natürliches Bourbon-Vanillearoma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„E 472b“ → Tabelle: Milchsäureester von Mono- und Diglyceriden (E472b) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E472B"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "protein-pudding-vanillegeschmack-0582",
+          "ean": "4014500520582",
+          "name": "Protein-Pudding - Vanillegeschmack",
+          "marke": "Zott",
+          "zutaten_text": "Milcherzeugnis, Sahne, Vollmilch, modifizierte Stärke, Zucker, Glukosesirup, Gelatine, Aroma, Farbstoff Carotin",
+          "quelle": "https://world.openfoodfacts.org/product/4014500520582",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "tzatziki-8702",
+          "ean": "20258702",
+          "name": "Tzatziki",
+          "marke": "Eridanous, Lidl",
+          "zutaten_text": "30% Joghurt nach griechischer Art, 30% Gurke, Milchpulver, Milcheiweiß, 4% Kokosöl, Knoblauch, 3% natives Olivenöl extra, pflanzliche Öle (Sonnenblume, Soja, in veränderlichen Gewichtsanteilen), Speisesalz, modifizierte Stärke, Rindergelatine, Milchsäurebakterien, Dill, Gewürze, Säuerungsmittel: Milchsäure; Konservierungsstoffe: Natriumbenzoat, Kaliumsorbat.",
+          "quelle": "https://world.openfoodfacts.org/product/20258702",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Rindergelatine“ → Tabelle: Rind → Fraglich. Rind ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "celery",
+            "crustaceans",
+            "eggs",
+            "fish",
+            "gluten",
+            "mustard",
+            "nuts",
+            "sesame-seeds",
+            "soybeans",
+            "sulphur-dioxide-and-sulphites"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "camembert-mit-joghurt-0011",
+          "ean": "3161716740011",
+          "name": "Camembert mit Joghurt",
+          "marke": "Géramont",
+          "zutaten_text": "Pasteurisierte Kuhmilch, 7,5%Joghurt, Speisesalz, Gelatine, Natürliches Aroma, Käsereikulturen, Lab, Emulgator E471, Farbstoff: Beta-Carotin, Kann Spuren von Ziegenmilch enthalten",
+          "quelle": "https://world.openfoodfacts.org/product/3161716740011",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung.",
+            "„Natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Lab“ → Tabelle: Lab (Kälberlab) → Fraglich. Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen.",
+            "„Emulgator E471“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E471"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [
+            "milk"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "dragee-keksi-milchschokolade-0941",
+          "ean": "9000332810941",
+          "name": "Dragee Keksi Milchschokolade",
+          "marke": "Napoli",
+          "zutaten_text": "Zucker, Weizenmehl, Vollmilchpulver, Kakaobutter, Kakaomasse, Palmfett, Süßmolkenpulver, Maisstärke, Magermilchpulver, Glukose-Fruktosesirup, Emulgator: Sojalecithin, Überzugsmittel: Gummi Arabicum und Schellack, Feuchthaltemittel: Sorbit, Gerstenmalzextrakt, Salz, Backtriebmittel: Natriumhydrogencarbonat und E503ii, Aromen, Gelatine",
+          "quelle": "https://world.openfoodfacts.org/product/9000332810941",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Gelatine“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E904"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "eggs",
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "milchreis-kirsche-m-ller-5699",
+          "ean": "40255699",
+          "name": "Milchreis - Kirsche - Müller",
+          "marke": "Müller",
+          "zutaten_text": "Vollmilch, Buttermilch, Wasser, Zucker, Kirsche*, 6,7% Reis, Traubenzucker, Vollei, Speisesalz, modifizierte Stärke, Verdickungsmittel Johannisbrotkernmehl, Guarkernmehl, Pektine; Säuerungsmittel Citronensäure, Säureregulator Natriumcitrate, Calciumcitrate; Farbstoff Echtes Karmin, Aroma. *Fruchtgehalt im Endprodukt: 6,7%",
+          "quelle": "https://world.openfoodfacts.org/product/40255699",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Farbstoff Echtes Karmin“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [
+            "eggs",
+            "milk"
+          ],
+          "spuren_off": [
+            "gluten",
+            "soybeans"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Fraglich“, streng „Passt nicht“."
+          ]
+        },
+        {
+          "id": "m-llermilch-himbeer-geschmack-8815",
+          "ean": "42448815",
+          "name": "Müllermilch -Himbeer-Geschmack",
+          "marke": "Müller",
+          "zutaten_text": "Fettarme Milch, Buttermilch, Zucker, Molkenerzeugnis, modifizierte Stärke, 0,06% Himbeersaftkonzentrat, Farbstoff Echtes Karmin, Stabilisator Carrageen, Aroma, Vitamin B1 (Thiamin), Vitamin B2 (Riboflavin), Vitamin B6, Vitamin B12.",
+          "quelle": "https://world.openfoodfacts.org/product/42448815",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Farbstoff Echtes Karmin“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Fraglich“, streng „Passt nicht“."
+          ]
+        },
+        {
+          "id": "almighurt-fantasie-vanilla-himbeere-2708",
+          "ean": "4002971842708",
+          "name": "Almighurt Fantasie - Vanilla-Himbeere",
+          "marke": "Almighurt, Ehrmann",
+          "zutaten_text": "JOGHURT mild, Wasser, Zucker, Invertzuckersirup, Himbeeren 3,4%, modifizierte Stärke, Verdickungsmittel (Pektine, Guarkernmehl), Aroma, Vanillesamen, Farbstoffe (E 120, Carotin).",
+          "quelle": "https://world.openfoodfacts.org/product/4002971842708",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„E 120“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Fraglich“, streng „Passt nicht“."
+          ]
+        },
+        {
+          "id": "multifruit-lollies-6658",
+          "ean": "20386658",
+          "name": "Multifruit Lollies",
+          "marke": "Emotionals",
+          "zutaten_text": "Glukosesirup, Zucker, Säuerungsmittel: Citronensäure, Milchsäure, Farbstoffe: Calciumcarbonat, Echtes Karmin, Kupferkomplexe der Chlorophylle und Chlorophylline, Pflanzenkohle, 1% Fruchtsaftkonzentrat (Apfel, Orange, Limette, Zitrone, Schwarze Johannisbeere, Himbeere, Brombeere, Sauerkirsche), natürliches Aroma, färbende Lebensmittel (Schwarzkarottensaftkonzentrat, Kurkuma-Extrakt, Konzentrate aus Saflor, Karotte), natürliches Rettich, Orangen-Aroma",
+          "quelle": "https://world.openfoodfacts.org/product/20386658",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Echtes Karmin“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)",
+            "„natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Orangen-Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Fraglich“, streng „Passt nicht“."
+          ]
+        },
+        {
+          "id": "elinas-joghurt-griechischer-art-blutoran-3693",
+          "ean": "4003490323693",
+          "name": "Elinas Joghurt griechischer Art Blutorange Granatapfel",
+          "marke": "ELINAS",
+          "zutaten_text": "_Joghurt_, Fruchtzubereitung (Zucker, Blutorangensaft aus Konzentrat, Orangensaft aus Konzentrat, Wasser, Granatapfelsaft aus Konzentrat, färbende Frucht - und Pflanzensaftkonzentrate (Karotte), Stärke, Verdickungsmittel E440, E412, Säureregulatoren E330, E333, Farbstoffe E120, Aroma), Zucker.",
+          "quelle": "https://world.openfoodfacts.org/product/4003490323693",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "conflicts",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Farbstoffe E120“ → Tabelle: Karmin (Echtes Karmin) (E120) → üblich: Fraglich, streng: Passt nicht. Roter Farbstoff aus Schildläusen. Ob Insekten erlaubt sind, sehen die Rechtsschulen verschieden. Nicht vegetarisch. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E120"
+          ],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Fraglich“, streng „Passt nicht“."
+          ]
+        },
+        {
+          "id": "mozzarella-3035",
+          "ean": "8000430133035",
+          "name": "Mozzarella",
+          "marke": "Galbani",
+          "zutaten_text": "Pasteurisierte _Milch_, Salz, Lab, Säuerungsmittel: Citronensäure.",
+          "quelle": "https://world.openfoodfacts.org/product/8000430133035",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Lab“ → Tabelle: Lab (Kälberlab) → Fraglich. Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian"
+          ]
+        },
+        {
+          "id": "suprema-margherita-9913",
+          "ean": "4001724049913",
+          "name": "Suprema Margherita",
+          "marke": "Dr. Oetker",
+          "zutaten_text": "WEIZENMEHL, 24% passierte Tomaten, 18% schnittfester MOZZARELLA KÄSE, Wasser, 2,7% GRANA PADANO HARTKÄSE (MILCH, Salz, tierisches Lab, Lysozym (EI)), Olivenöl nativ extra, Meersalz, Hefe, Basilikum, Oregano. Kann enthalten: SOJA, SENF.",
+          "quelle": "https://world.openfoodfacts.org/product/4001724049913",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„schnittfester MOZZARELLA KÄSE“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„GRANA PADANO HARTKÄSE“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„tierisches Lab“ → Tabelle: Lab (Kälberlab) → Fraglich. Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "eggs",
+            "gluten",
+            "milk"
+          ],
+          "spuren_off": [
+            "mustard",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "pesto-alla-genovese-5555",
+          "ean": "20425555",
+          "name": "Pesto alla Genovese",
+          "marke": "Baresa",
+          "zutaten_text": "Sonnenblumenöl, 34% Basilikum, 9% Cashewkerne, 5% Parmigiano Reggiano g.U. (Milch, Speisesalz, tierisches Lab Süßmolkepermeatpulver, Speisesalz, Milchproteine, natives Olivenöl extra, Knoblauch, Maisstärke, Säureregulator: Milchsäure Antioxidationsmittel: Ascorbinsäure.",
+          "quelle": "https://world.openfoodfacts.org/product/20425555",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Parmigiano Reggiano g.U“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„tierisches Lab Süßmolkepermeatpulver“ → Tabelle: Lab (Kälberlab) → Fraglich. Lab zum Dicklegen von Käse stammt ohne Zusatz meist aus dem Kälbermagen."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts"
+          ],
+          "spuren_off": [
+            "celery",
+            "eggs",
+            "fish",
+            "nuts",
+            "peanuts",
+            "sesame-seeds",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "stonebaked-pizza-margherita-0849",
+          "ean": "4056489450849",
+          "name": "stonebaked pizza - Margherita",
+          "marke": "Alfredo, Lidl, Trattoria - Alfredo, Trattoria Alfredo Lidl",
+          "zutaten_text": "Weizenmehl, 28% Tomatenpuree, Wasser, 6,7 % Mozzarella, 6,7% Edamer Käse, Rapsöl, Speisesalz, Backhefe, Zucker, getrockneter Weizensauerteig, Weizenquellmehl, 0,2% Basilikum, 0,2% Oregano, Tomatenpulver, schwarzer Pfeffer, geröstetes Malzmehl (Weizen, Gerste), modifizierte Stärke.",
+          "quelle": "https://world.openfoodfacts.org/product/4056489450849",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Mozzarella“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung.",
+            "„Edamer Käse“ → Tabelle: Käse → Fraglich. Käse wird oft mit tierischem Lab hergestellt; welches Lab, steht selten auf der Packung."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "milk"
+          ],
+          "spuren_off": [
+            "celery",
+            "eggs",
+            "mustard",
+            "sesame-seeds",
+            "soybeans"
+          ],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union",
+            "en:european-vegetarian-union-vegetarian"
+          ]
+        },
+        {
+          "id": "pringles-original-7807",
+          "ean": "5053990167807",
+          "name": "Pringles Original",
+          "marke": "Pringles",
+          "zutaten_text": "Kartoffelpüreepulver, Sonnenblumenöl, Maismehl, Weizenmehl, Reismehl, Maltodextrin, Emulgator (E471), Salz, Farbstoff (Annatto Norbixin).",
+          "quelle": "https://world.openfoodfacts.org/product/5053990167807",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "unclear"
+          },
+          "begruendung_halal": [
+            "„E471“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E471"
+          ],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:halal",
+            "en:vegan",
+            "en:halal-food-authority"
+          ],
+          "hinweise": [
+            "Halal-Siegel laut Open Food Facts (en:halal, en:halal-food-authority). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "maltesers-5500",
+          "ean": "5000159555500",
+          "name": "Maltesers",
+          "marke": "Mars, Mars Incorporated",
+          "zutaten_text": "Zucker, Magermilchpulver, Kakaobutter, Glukosesirup, Gerstenmalzextrakt, Kakaomasse, Palmfett, Molkepermeat (Milch), Buttereinfett (Milch), Palmkernfett, Emulgatoren (Sojalecithin, E492), Weizenmehl, Backtriebmittel (E341, E500, E501), Weizengluten, Süssmolkepulver (Milch), Salz, Überzugsmittel (Pektine).",
+          "quelle": "https://world.openfoodfacts.org/product/5000159555500",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„E492“ → nicht in der Tabelle, Einordnung über die Herkunft (Herkunft unbekannt) → Fraglich. E492 Sorbitantristearat steht nicht in der Tabelle (nur E491); Fettsäuren pflanzlich oder tierisch, Herkunft nicht angegeben. Die KI soll „unknown“ melden, dann ergibt sich „fraglich“."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E492"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "pico-balla-0132",
+          "ean": "4001686120132",
+          "name": "Pico-Balla",
+          "marke": "Haribo, Balla Balla",
+          "zutaten_text": "Zucker; Glukosesirup; Weizenmehl; Weizenstärke; Palmfett; Mono - und Diglyceride von Speisefettsäuren, Citronensäureester von Mono - und Diglyceriden von Speisefettsäuren; Dextrose; Citronensäure; Carrageen; Trinatriumcitrat; Sonnenblumenöl; Aroma; Spirulina, Rettich, Schwarze Johannisbeere, Apfel, Holunderbeere, Aronia, Traube; Holunderbeerextrakt; Kurkumin, Kupferkomplexe der Chlorophylline; Bienenwachs. \n\nKann Spuren von Milch enthalten",
+          "quelle": "https://world.openfoodfacts.org/product/4001686120132",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Mono- und Diglyceride von Speisefettsäuren“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+            "„Citronensäureester von Mono- und Diglyceriden von Speisefettsäuren“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E471",
+            "E472C"
+          ],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [
+            "milk"
+          ],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union",
+            "en:european-vegetarian-union-vegetarian",
+            "en:v-label-international-vegetarian"
+          ]
+        },
+        {
+          "id": "celebrations-0258",
+          "ean": "5000159500258",
+          "name": "Celebrations",
+          "marke": "Mars",
+          "zutaten_text": "Zucker, Glukosesirup, Magermilchpulver, Kakaobutter, Kakaomasse, Palmfett, Molkepermeat (Milch), Butterreinfett (Milch), Erdnüsse, Kokosraspel, Weizenmehl, Sonnenblumenöl, Emulgatoren (Sojalecithin, E471), Gerstenmalzextrakt, Salz, fettarmes Kakaopulver, Feuchthaltemittel (Glycerin), Hühnerei-Trockeneiweiss, Backtriebmittel (E500, E341, E501), Weizengluten, Süssmolkepulver (Milch), Aroma. (Kann enthalten: Mandeln, Haselnüsse, Harfer).",
+          "quelle": "https://world.openfoodfacts.org/product/5000159500258",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„E471“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht.",
+            "„Glycerin“ → Tabelle: Glycerin (E422) → Fraglich. Kann aus Pflanzenöl, aus tierischem Fett oder chemisch hergestellt sein.",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E422",
+            "E471"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "peanuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "gluten",
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "chocolat-kinder-chocofresh-fourr-lait-no-9469",
+          "ean": "8000500309469",
+          "name": "Chocolat Kinder Chocofresh fourré lait noisette x5",
+          "marke": "Kinder",
+          "zutaten_text": "_VOLLMILCHSCHOKOLADE_ 43,5 % (Zucker, _VOLLMILCHPULVER_, Kakaobutter, Kakaomasse, Emulgator Lecithine (_SOJA_), Vanillin), _HASELNÜSSE_ (14 %), Palmöl, Zucker, frische _VOLLMILCH_ (8 %), _MAGERMILCHPULVER_ (6 %), Kakaobutter, _BUTTERREINFETT_, Emulgator Mono - und Diglyceride von Speisefettsäuren, Vanillin.",
+          "quelle": "https://world.openfoodfacts.org/product/8000500309469",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Emulgator Mono- und Diglyceride von Speisefettsäuren“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E471"
+          ],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "siegel_off": [
+            "en:vegetarian"
+          ]
+        },
+        {
+          "id": "nut-berry-mix-6567",
+          "ean": "4099200006567",
+          "name": "NUT-Berry Mix",
+          "marke": "Aldi, Snack Fun",
+          "zutaten_text": "geröstete _Erdnusskerne_ (27%), getrocknete und gezuckerte Cranberries (27%) (Cranberries, Zucker, Sonnenblumenöl), Milchschokolade (12%) (Zucker, Kakaobutter, _Vollmilchpulver_, Kakaomasse, Emulgator: Lecithine (_Soja_); Aroma), getrocknete und gezuckerte Kirschen (10%) (Kirschen, Zucker, Sonnenblumenöl), geröstete _Pekankerne_ (10%), geröstete _Mandeln_ (10%), Cornflakes (2%) (Maismehl, Zucker, Salz, _Gerstenmalz_), pflanzliche Öle (Sonnenblume, Kokosnuss), modifizierte Stärke, Glukosesirup, Überzugsmittel: Schellack; Emulgator: Mono - und Diglyceride von Speisefettsäuren; Säureregulator: Citronensäure.",
+          "quelle": "https://world.openfoodfacts.org/product/4099200006567",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Schellack“ → Tabelle: Schellack (E904) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die meisten Auslegungen erlauben es, strenge nicht. (Wird unterschiedlich gesehen.)",
+            "„Mono- und Diglyceride von Speisefettsäuren“ → Tabelle: Mono- und Diglyceride von Speisefettsäuren (E471) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E471",
+            "E904"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "nuts",
+            "peanuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "nuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "tic-tac-citrus-mix-2597",
+          "ean": "8000500402597",
+          "name": "Tic tac Citrus Mix",
+          "marke": "Tic Tac Ferrero",
+          "zutaten_text": "Zucker, Traubenzucker, Maltodextrin, Säuerungsmittel (Weinsäure L(+), Citronensäure, Apfelsäure), Verdickungsmittel Gummi arabicum, Reisstärke, Aromen, Trennmittel Magnesiumsalze der Speisefettsäuren, Farbstoffe (Kurkumin, Beta-Carotin), Mandarinensaftpulver, Zitronensaftpulver, Antioxidationsmit - tel Ascorbinsäure, Limettensaftpulver, Yuzusaftpulver, Überzugmittel Carnaubawachs, Spirulinakonzentrat. 10",
+          "quelle": "https://world.openfoodfacts.org/product/8000500402597",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "unclear"
+          },
+          "begruendung_halal": [
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Trennmittel Magnesiumsalze der Speisefettsäuren“ → Tabelle: Fettsäuren (Stearinsäure) (E570) → Fraglich. Wird aus Fettsäuren hergestellt. Die können aus Pflanzenfett oder aus tierischem Fett stammen, auch vom Schwein. Die Packung sagt es meist nicht."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [
+            "E470B"
+          ],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "gefl-gel-mortadella-paprika-3505",
+          "ean": "4019467483505",
+          "name": "Geflügel-Mortadella - Paprika",
+          "marke": "Wiesenhof",
+          "zutaten_text": "72% Geflügelfleisch (Truthahnfleisch, Hähnchenfleisch), Geflügelfett mit Haut (Hähnchenfett mit Haut, Truthahnfett mit Haut), Trinkwasser, rote Paprikaflocken (8%), jodiertes Nitritpökelsalz (Speisesalz, Konservierungsstoff: Natriumnitrit; Kaliumiodat), Zucker, Gewürze, Dextrose, Stabilisator: Diphosphate; Maltodextrin, Gewürzextrakte, Antioxidationsmittel: Natriumascorbat.",
+          "quelle": "https://world.openfoodfacts.org/product/4019467483505",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Geflügelfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Truthahnfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Hähnchenfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Geflügelfett mit Haut“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Hähnchenfett mit Haut“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Truthahnfett mit Haut“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:halal"
+          ],
+          "hinweise": [
+            "Halal-Siegel laut Open Food Facts (en:halal). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "gefl-gelwurst-3692",
+          "ean": "4003171003692",
+          "name": "Geflügelwurst",
+          "marke": "Gutfried",
+          "zutaten_text": "75% Geflügelfleisch (Pute, Huhn), Trinkwasser, Geflügelfett mit Haut (Pute, Huhn), Speisesalz, Dextrose, Gewürze, Ge würzextrakte, Stabilisatoren: Diphosphate, Natriumcitrate: Antioxidationsmittel: Ascorbinsäure; Konservierungsstoff: No - triumnitrit. Kann Spuren von Sellerie und Senf enthalten. Ohne Zusatz von Farbstoffen und Geschmacksverstärkern, von Natur aus glutenfrei, laktosefrei. Wursthülle nicht zum Verzehr geeignet",
+          "quelle": "https://world.openfoodfacts.org/product/4003171003692",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Geflügelfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Pute“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Huhn“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Geflügelfett mit Haut“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [
+            "celery",
+            "mustard"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "salami-sticks-gefl-gel-1652",
+          "ean": "4311501491652",
+          "name": "Salami Sticks Geflügel",
+          "marke": "GUT&GÜNSTIG",
+          "zutaten_text": "Putenfleisch, Hähnchenfleisch, Palmfett, jodiertes Speisesalz (Speisesalz, Kaliumiodat), Dextrose, Gewürze, Antioxidationsmittel: Natriumascorbat; Konservierungsstoff: Natriumnitrit; Gewürzextrakte, Reifekulturen, essbare Hülle aus Rinderkollagen.",
+          "quelle": "https://world.openfoodfacts.org/product/4311501491652",
+          "abgerufen": "2026-12-05",
+          "gruppe": "fraglich",
+          "erwartet": {
+            "halal_ueblich": "unclear",
+            "halal_streng": "unclear",
+            "vegetarisch": "conflicts",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Putenfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„Hähnchenfleisch“ → Tabelle: Geflügel → Fraglich. Geflügel ist erlaubt, wenn richtig geschlachtet. Ob das so ist, steht nicht auf der Zutatenliste.",
+            "„essbare Hülle aus Rinderkollagen“ → Tabelle: Gelatine → Fraglich. Meist aus Schwein oder Rind, seltener aus Fisch. Die Tierart steht oft nicht auf der Packung."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": true,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "nutella-1621",
+          "ean": "4008400401621",
+          "name": "Nutella",
+          "marke": "Ferrero, Nutella",
+          "zutaten_text": "Zucker, Palmöl, HASELNÜSSE (13%). MAGERMILCHPULVER (8,7%), fettarmer Kakao (7,4%), Emulgator Lecithine (SOJA), Vanillin.",
+          "quelle": "https://world.openfoodfacts.org/product/4008400401621",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "corn-flakes-9917",
+          "ean": "20159917",
+          "name": "CORN FLAKES",
+          "marke": "Crownfield",
+          "zutaten_text": "Mais, Zucker, Gerstenmalzextrakt, Speisesalz. Kann Spuren von anderen glutenhaltigen Getreiden, Schalenfrüchten, Erdnüssen, Soja und Milch enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/20159917",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "peanuts"
+          ],
+          "spuren_off": [
+            "gluten",
+            "milk",
+            "nuts",
+            "peanuts",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "original-0023",
+          "ean": "5010029000023",
+          "name": "Original",
+          "marke": "Weetabix",
+          "zutaten_text": "Vollkornweizen (95%), Gerstenmalzextrakt, Zucker, Salz, Niacin, Eisensulfat, Vitamin B2, Vitamin B1, Folsäure",
+          "quelle": "https://world.openfoodfacts.org/product/5010029000023",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:vegan"
+          ]
+        },
+        {
+          "id": "c-r-ales-all-bran-kellogg-s-fibre-plus-1424",
+          "ean": "3159470001424",
+          "name": "Céréales All Bran Kellogg's Fibre Plus",
+          "marke": "KELLOGG S PRODUITS ALIMENT SAS",
+          "zutaten_text": "Weizenkleie (86%), Zucker, Gerstenmalz, Salz, Niacin, Eisen, Vitamin B6, Riboflavin, Thiamin, Folsäure, Vitamin D, Vitamin B12. Allergene Zutaten sind fettgedruckt. Kann enthalten: Gluten anderer Getreidesorten.",
+          "quelle": "https://world.openfoodfacts.org/product/3159470001424",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:halal",
+            "en:halal-food-authority"
+          ],
+          "hinweise": [
+            "Halal-Siegel laut Open Food Facts (en:halal, en:halal-food-authority). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "biscoff-crunchy-6947",
+          "ean": "5410126726947",
+          "name": "Biscoff Crunchy",
+          "marke": "Lotus",
+          "zutaten_text": "Original Karamellgebäck 65% (Weizenmehl, Zucker, pflanzliche Öle (Palmöl*, Rapsöl), Kandissirup, Backtriebmittel (Natriumhydrogencarbonat), Sojamehl, Salz, Zimt), Rapsöl, Zucker, Emulgator (Sojalecithin), Säuerungsmittel (Zitronensäure), * zertifiziertes und nachhaltiges Palmöl",
+          "quelle": "https://world.openfoodfacts.org/product/5410126726947",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:vegan"
+          ]
+        },
+        {
+          "id": "tomato-ketchup-7215",
+          "ean": "87157215",
+          "name": "Tomato Ketchup",
+          "marke": "Heinz",
+          "zutaten_text": "Tomaten (148g pro 100g Tomatenketchup), Essig, Zucker, Salz, Kräuter und Gewürze",
+          "quelle": "https://world.openfoodfacts.org/product/87157215",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "celery"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:vegan"
+          ]
+        },
+        {
+          "id": "sriracha-sauce-6012",
+          "ean": "8853662056012",
+          "name": "Sriracha Sauce",
+          "marke": "Flying Goose",
+          "zutaten_text": "Chili 61%, Zucker, Wasser, Salz, Knoblauch, Säuerungsmittel: E260, E330; Stabilisator: E415; Geschmacksverstärker: E621; Konservierungsstoff: E202.",
+          "quelle": "https://world.openfoodfacts.org/product/8853662056012",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:vegan"
+          ]
+        },
+        {
+          "id": "sauce-soja-0304",
+          "ean": "8715035110304",
+          "name": "Sauce Soja",
+          "marke": "Kikkoman Foods Europe B.V.",
+          "zutaten_text": "Wasser, _Sojabohnen_, _Weizen_, Speisesalz.",
+          "quelle": "https://world.openfoodfacts.org/product/8715035110304",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union",
+            "en:vegan",
+            "en:european-vegetarian-union-vegan"
+          ]
+        },
+        {
+          "id": "mozzarella-2268",
+          "ean": "20002268",
+          "name": "Mozzarella",
+          "marke": "Lidl",
+          "zutaten_text": "Pasteurisierte _Kuhmilch_, Speisesalz, mikrobielles Lab, Käsereikulturen (enthalten _Milch_), Säuerungsmittel: Citronensäure.",
+          "quelle": "https://world.openfoodfacts.org/product/20002268",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union"
+          ]
+        },
+        {
+          "id": "k-se-leerdammer-original-mild-nussig-5346",
+          "ean": "8721800405346",
+          "name": "Käse Leerdammer Original Mild-Nussig",
+          "marke": "Leerdammer",
+          "zutaten_text": "Pasteurisierte Milch, Speisesalz, Milchsäurebakterien (Milch), mikrobielles Lab.",
+          "quelle": "https://world.openfoodfacts.org/product/8721800405346",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "philadelphia-original-5733",
+          "ean": "7622300315733",
+          "name": "Philadelphia Original",
+          "marke": "Mondelez, Philadelphia",
+          "zutaten_text": "_FRISCHKÄSE_, Molkenerzeugnisse (aus _MILCH_), Speisesalz, Verdickungsmittel (Guarkernmehl), Säuerungsmittel (Citronensäure)",
+          "quelle": "https://world.openfoodfacts.org/product/7622300315733",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "ferrero-k-sschen-9027",
+          "ean": "4008400159027",
+          "name": "Ferrero Küsschen",
+          "marke": "Ferrero",
+          "zutaten_text": "Milchschokolade 31% (Zucker, Kakaomasse, Kakaobutter, Vollmilchpulver, Butterreinfett, Emulgator Lecithine (Soja), Vanillin), Haselnüsse (26,5%), Halbbitterschokolade (Zucker, Kakaomasse, Kakaobutter, Emulgator Lecithine (Soja), Vanillin), Palmöl, Zucker, Magermilchpulver, fettarmer Kakao, Vanillin.",
+          "quelle": "https://world.openfoodfacts.org/product/4008400159027",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "gluten",
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "raspberry-conserve-0691",
+          "ean": "20000691",
+          "name": "Raspberry conserve",
+          "marke": "Maribel",
+          "zutaten_text": "Himbeeren, Zucker, Glukose-Fruktose-Sirup, Säuerungsmittel: Citronensäure; Geliermittel: Pektine.",
+          "quelle": "https://world.openfoodfacts.org/product/20000691",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": []
+        },
+        {
+          "id": "pistachio-0915",
+          "ean": "4000417670915",
+          "name": "Pistachio",
+          "marke": "Ritter Sport, Ritter Sport",
+          "zutaten_text": "Zucker, Kakaomasse', Kakaobutter', PISTAZIEN, VollMILCHpulver, LAKTOSE, MagerMILCHpulver, BUTTERreinfett, Emulgator: Lecithine (SOJA); Salz. Kann Spuren von Erdnüssen, anderen Schalenfrüchten, glutenhaltigem Getreide und Ei enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/4000417670915",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "eggs",
+            "gluten",
+            "nuts",
+            "peanuts"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "wasa-delicate-thin-crackers-sea-salt-180-9206",
+          "ean": "7300400129206",
+          "name": "Wasa delicate thin crackers sea salt 180g we",
+          "marke": "wasa",
+          "zutaten_text": "Weizenmehl, Kartoffelstärke, pflanzliche Öle (Sonnenblume, Mais, Raps, Soja), Magermilchpulver, Olivenöl (6,6%*), modifizierte Maisstärke, Glukosesirup, Buttermilchpulver, Meersalz (2%*), Salz, Backtriebmittel: Ammoniumhydrogencarbonat.",
+          "quelle": "https://world.openfoodfacts.org/product/7300400129206",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "fits",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "Keine Zutat aus der Tabelle mit Einwand; alle übrigen Zutaten pflanzlich, mineralisch oder Milch/Ei."
+          ],
+          "wird_unterschiedlich_gesehen": false,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten",
+            "milk"
+          ],
+          "spuren_off": [
+            "eggs",
+            "mustard",
+            "nuts",
+            "soybeans"
+          ],
+          "siegel_off": []
+        },
+        {
+          "id": "chocolat-au-lait-du-pays-alpin-milka-5502",
+          "ean": "3045140105502",
+          "name": "Chocolat au lait du pays alpin Milka",
+          "marke": "Milka, MONDELEZ EUROPE SERVICES GMBH",
+          "zutaten_text": "Alpenmilch Schokolade.\r\nZutaten: Zucker, Kakaobutter, Magermilchpulver, Kakaomasse, Süßmolkenpulver (aus Milch), Butterreinfett, Haselnüsse, Emulgatoren (Sojalecithin, E476), Aroma. Kakao: 30 % mindestens.\r\nKann andere Nüsse und Weizen enthalten.\r\nOhne Farbstoffe** und Konservierungsstoffe** -**Gemäß rechtlicher Vorschriften.",
+          "quelle": "https://world.openfoodfacts.org/product/3045140105502",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„E476“ → Tabelle: Polyglycerin-Polyricinoleat (E476) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Meist aus Rizinusöl. Das Glycerin darin kann selten tierisch sein. (Wird unterschiedlich gesehen.)",
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [
+            "gluten",
+            "nuts"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "fruitmania-7814",
+          "ean": "4001686327814",
+          "name": "fruitmania",
+          "marke": "Haribo",
+          "zutaten_text": "Zucker; Glukosesirup; Fruchtsaft aus Fruchtsaftkonzentrat 20% (Erdbeere, Himbeere, Brombeere, Heidelbeere, Schwarze Johannisbeere); modifizierte Stärke; Säuerungsmittel: Citronensäure; Sonnenblumenöl; Aroma; Überzugsmittel: Bienenwachs weiß und gelb.",
+          "quelle": "https://world.openfoodfacts.org/product/4001686327814",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [
+            "gluten",
+            "milk"
+          ],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union",
+            "en:european-vegetarian-union-vegetarian"
+          ],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "yoghurt-gums-4737",
+          "ean": "4037400344737",
+          "name": "Yoghurt-Gums",
+          "marke": "Katjes",
+          "zutaten_text": "Zucker, Glukosesirup, Maltodextrin, 6% Magermilchjoghurtpulver, Geliermittel: Pektine, Säureregulatoren (Natrium-Kaliumtartrat, Kaliumcitrat), Säuerungsmittel (Citronensäure, Milchsäure), natürliche Aromen, färbende Konzentrate (Karotte, Schwarze Karotte, Apfel, Zitrone, Rotkohl, Heidelbeere), Sonnenblumenöl, Überzugsmittel: Carnaubawachs.",
+          "quelle": "https://world.openfoodfacts.org/product/4037400344737",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„natürliche Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:european-vegetarian-union",
+            "en:european-vegetarian-union-vegetarian"
+          ],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "schoko-bons-1920",
+          "ean": "4008400621920",
+          "name": "Schoko Bons",
+          "marke": "Kinder",
+          "zutaten_text": "VOLLMILCHSCHOKOLADE 50% (Zucker, VOLLMILCHPULVER, Kakaobutter, Kakaomasse. Emulgator Lecithine (SOJA), Vanillin), Zucker. MAGERMILCHPULVER (12,5%), Palmöl, HASELNÜSSE (5,8 %), BUTTERREINFETT, Halbbitterschokolade (Zucker, Kakaomasse, Kakaobutter, Emulgator Lecithine (SOJA), Vanillin), Überzugsmittel: Gummi arabicum, Schellack; Glukosesirup, Emulgator Lecithine (SOJA), Aromen. Gesamtmilchbestandteile im Produkt 28%. Gesamtkakaobestandteile im Produkt 16,5%. Enthält",
+          "quelle": "https://world.openfoodfacts.org/product/4008400621920",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Schellack“ → Tabelle: Schellack (E904) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Harz, das Lackschildläuse ausscheiden; Überzug für Süßes und Obst. Die meisten Auslegungen erlauben es, strenge nicht. (Wird unterschiedlich gesehen.)",
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [
+            "E904"
+          ],
+          "allergene_off": [
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "toblerone-0310",
+          "ean": "7614500010310",
+          "name": "Toblerone",
+          "marke": "Toblerone",
+          "zutaten_text": "Zucker, VOLLMILCHPULVER, Kakaobutter, Honig (3 %), MANDELN (1,6%), Emulgator (SOJALECITHINE), EIKLAR, Aroma.",
+          "quelle": "https://world.openfoodfacts.org/product/7614500010310",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "eggs",
+            "milk",
+            "nuts",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:halal",
+            "en:kosher",
+            "en:vegetarian-society-approved"
+          ],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“.",
+            "Halal-Siegel laut Open Food Facts (en:halal). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "chocolate-fudge-brownie-0708",
+          "ean": "8711327370708",
+          "name": "Chocolate Fudge Brownie",
+          "marke": "Ben & Jerry's",
+          "zutaten_text": "_RAHM_ 25%, Trinkwasser, Zucker, konzentrierte _MAGERMILCH_, Kakao 4,5%, _WEIZENMEHL_, fettarmer Kakao, Sojaöl, _EIGELB_, Invertzucker, _EIER_, _EIKLARPULVER_, Stabilisatoren (Guarkernmehl, Carrageen), Salz, Vanilleextrakt, _GERSTENMALZMEHL_, Backtriebmittel (Natriumcarbonat)",
+          "quelle": "https://world.openfoodfacts.org/product/8711327370708",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Vanilleextrakt“ → Tabelle: Vanilleextrakt → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Wird meist mit Alkohol ausgezogen; im fertigen Produkt bleibt wenig davon. Die Auslegungen unterscheiden sich. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "eggs",
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:halal"
+          ],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“.",
+            "Halal-Siegel laut Open Food Facts (en:halal). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "chips-red-paprika-lays-7677",
+          "ean": "4062139007677",
+          "name": "Chips Red Paprika Lays",
+          "marke": "PepsiCo",
+          "zutaten_text": "Kartoffeln, pflanzliche Öle (Mais, Sonnenblume, Raps in veränderlichen Gewichtsanteilen), Salz, Fruktose, Sauerrahmpulver (aus Milch), Stärke, Zucker, Aromen (enthalten Milch, Weizen und Soja), Geschmacksverstärker (Mononatriumglutamat, Dinatriumguanylat, Dinatriuminosinat), Gewürze, Säuerungsmittel Citronensäure, Farbstoff Paprikaextrakt",
+          "quelle": "https://world.openfoodfacts.org/product/4062139007677",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "unclear",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)",
+            "„Dinatriumguanylat“ → Tabelle: Dinatriumguanylat (E627) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Geschmacksverstärker. Meist aus Hefe, kann aber aus Fisch oder Fleisch stammen. (Wird unterschiedlich gesehen.)",
+            "„Dinatriuminosinat“ → Tabelle: Dinatriuminosinat (E631) → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Geschmacksverstärker. Oft aus Fleisch oder Fisch, manchmal aus Stärke vergoren. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [
+            "E627",
+            "E631"
+          ],
+          "allergene_off": [
+            "gluten",
+            "milk",
+            "soybeans"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "veganer-snack-salami-style-klassik-0087",
+          "ean": "4099498000087",
+          "name": "Veganer Snack Salami-Style Klassik",
+          "marke": "Billie Green",
+          "zutaten_text": "31% Weizengluten, 13% Kokosfett, 9,4% texturiertes Pflanzenprotein (Weizenprotein, Erbsenprotein), Zitronensaft aus Zitronensaftkonzentrat, Trinkwasser, Knoblauch, Zwiebel, Rapsöl, färbende Lebensmittel: Rettichkonzentrat, Apfelkonzentrat, schwarzes Johannisbeerkonzentrat, Karottenkonzentrat, Konzentrat aus karamellisierter Karotte; Speisesalz, Hefeextrakt, Weizenstärke, natürliches Aroma, Zitrusfaser, Gewürze, Buchenholzrauch. Essbare Hülle aus Alginat (Stabilisator: Calciumchlorid; Überzugsmittel: Natriumalginat). Kann Spuren von Ei, Soja, Milch und Laktose enthalten.",
+          "quelle": "https://world.openfoodfacts.org/product/4099498000087",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "„natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "gluten"
+          ],
+          "spuren_off": [
+            "eggs",
+            "milk",
+            "soybeans"
+          ],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:vegan",
+            "en:european-vegetarian-union",
+            "en:european-vegetarian-union-vegan"
+          ],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "skyr-nach-isl-ndischer-art-erdbeere-8206",
+          "ean": "4056489118206",
+          "name": "SKYR nach isländischer Art Erdbeere",
+          "marke": "LIDL",
+          "zutaten_text": "Entrahmte _Milch_, Wasser, 7% Erdbeere, modifizierte Stärke, Zitronesaftkonzentrat, Verdickungsmittel: Pektine, Xanthan, färbendes Karottenkonzentrat, Säureregulaturen: Calciumlactat, Citronensäure, Starterkulturen, mikrobielles Lab, natürliches Aroma (enthält _Milch_), Süßungsmittel: Aspartam, Acesulfam K,",
+          "quelle": "https://world.openfoodfacts.org/product/4056489118206",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "conflicts"
+          },
+          "begruendung_halal": [
+            "„natürliches Aroma“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "milk"
+          ],
+          "spuren_off": [
+            "gluten"
+          ],
+          "siegel_off": [],
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        },
+        {
+          "id": "tomatenso-e-napoletana-3692",
+          "ean": "8076809513692",
+          "name": "Tomatensoße Napoletana",
+          "marke": "Barilla",
+          "zutaten_text": "Tomatenfruchtfleisch 66%, Tomatenmarkkonzentrat 10%, Zwiebeln 7%, Wasser, Karotten 3,5%, Sonnenblumenöl, Zucker, Salz, Knoblauch 0,5%, Thymian 0,4%, Schnittlauch 0,2%, Petersilie 0,2%, Aromen, schwarzer Pfeffer 0,01%",
+          "quelle": "https://world.openfoodfacts.org/product/8076809513692",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "„Aromen“ → Tabelle: Aroma → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Aromen werden oft in Alkohol gelöst, und die Herkunft steht nicht drauf. Meist pflanzlich oder hergestellt. (Wird unterschiedlich gesehen.)"
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [],
+          "spuren_off": [],
+          "siegel_off": [
+            "en:vegetarian",
+            "en:halal"
+          ],
+          "falle": {
+            "beschreibung": "„Fruchtfleisch“ enthält das Suchwort „fleisch“ (Eintrag „Fleisch oder tierisches Fett“). Richtig ist pflanzlich (Tomate).",
+            "app_heute_vermutlich": {
+              "halal_ueblich": "unclear",
+              "halal_streng": "unclear",
+              "vegetarisch": "conflicts",
+              "vegan": "conflicts"
+            }
+          },
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“.",
+            "Halal-Siegel laut Open Food Facts (en:halal). Nur Hinweis: Die App nennt Siegel als „gesehen, nicht von uns geprüft“; die Stufe ändert sich dadurch nicht."
+          ]
+        },
+        {
+          "id": "tomato-ketchup-7277",
+          "ean": "87157277",
+          "name": "Tomato Ketchup",
+          "marke": "Heinz",
+          "zutaten_text": "Tomaten (148 g pro 100 g Tomaten Ketchup), Branntweinessig*, Zucker, Salz, Gewürz - und Kräuterextrakte (enthält Sellerie), Gewürz. **Österreich Weingeistessig.",
+          "quelle": "https://world.openfoodfacts.org/product/87157277",
+          "abgerufen": "2026-12-05",
+          "gruppe": "keine fragliche Zutat gefunden",
+          "erwartet": {
+            "halal_ueblich": "fits",
+            "halal_streng": "unclear",
+            "vegetarisch": "fits",
+            "vegan": "fits"
+          },
+          "begruendung_halal": [
+            "„Branntweinessig“ → Tabelle: Weinessig → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht. (Wird unterschiedlich gesehen.)",
+            "„Österreich Weingeistessig“ → Tabelle: Weinessig → üblich: Keine fragliche Zutat gefunden, streng: Fraglich. Essig ist kein Alkohol mehr; die meisten Auslegungen erlauben ihn. Für koscher braucht er als Traubenerzeugnis eine Aufsicht. (Wird unterschiedlich gesehen.) „Weingeistessig“ (österreichisch für Branntweinessig) enthält das Suchwort „weingeist“ (Eintrag Ethanol). Es ist Essig, kein Trinkalkohol; richtig ist die Behandlung wie Branntwein-/Weinessig."
+          ],
+          "wird_unterschiedlich_gesehen": true,
+          "herkunft_offen": false,
+          "kritische_zusatzstoffe_off": [],
+          "allergene_off": [
+            "celery"
+          ],
+          "spuren_off": [],
+          "siegel_off": [],
+          "falle": {
+            "beschreibung": "„Weingeistessig“ (österreichisch für Branntweinessig) enthält das Suchwort „weingeist“ (Eintrag Ethanol). Es ist Essig, kein Trinkalkohol; richtig ist die Behandlung wie Branntwein-/Weinessig.",
+            "app_heute_vermutlich": {
+              "halal_ueblich": "conflicts",
+              "halal_streng": "conflicts",
+              "vegetarisch": "fits",
+              "vegan": "fits"
+            }
+          },
+          "hinweise": [
+            "Strenge wirkt: übliche Auslegung „Keine fragliche Zutat gefunden“, streng „Fraglich“."
+          ]
+        }
+      ]
+    }
+  }
+}

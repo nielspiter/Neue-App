@@ -1,0 +1,72 @@
+{
+ "demo-pasta": [
+  {
+   "datei": "demo-pasta-1.jpg",
+   "title": "File:Romantic dinner for one (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Romantic_dinner_for_one_%28Unsplash%29.jpg/1920px-Romantic_dinner_for_one_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Janko Ferlič <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@thepootphotographer\">thepootphotographer</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Romantic_dinner_for_one_(Unsplash).jpg"
+  }
+ ],
+ "demo-salat": [
+  {
+   "datei": "demo-salat-1.jpg",
+   "title": "File:Salad Bowl (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Salad_Bowl_%28Unsplash%29.jpg/1920px-Salad_Bowl_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Henrique Félix <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@henriquefelix\">henriquefelix</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Salad_Bowl_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-salat-3.jpg",
+   "title": "File:Healthy Lentil Salad (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Healthy_Lentil_Salad_%28Unsplash%29.jpg/1920px-Healthy_Lentil_Salad_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "James Sutton <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@jamessutton_photography\">jamessutton_photography</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Healthy_Lentil_Salad_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-salat-4.jpg",
+   "title": "File:Fresh Salad (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Fresh_Salad_%28Unsplash%29.jpg/1920px-Fresh_Salad_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "fireskystudios.com <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@asthetik\">asthetik</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fresh_Salad_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-salat-5.jpg",
+   "title": "File:Budapest, Hungary (Unsplash oNsoDBAxybs).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Budapest%2C_Hungary_%28Unsplash_oNsoDBAxybs%29.jpg/1920px-Budapest%2C_Hungary_%28Unsplash_oNsoDBAxybs%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Eszter Biró <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sztuu\">sztuu</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Budapest,_Hungary_(Unsplash_oNsoDBAxybs).jpg"
+  },
+  {
+   "datei": "demo-salat-6.jpg",
+   "title": "File:New Years Resolutions (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/New_Years_Resolutions_%28Unsplash%29.jpg/1920px-New_Years_Resolutions_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Brooke Lark <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@brookelark\">brookelark</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:New_Years_Resolutions_(Unsplash).jpg"
+  }
+ ],
+ "demo-fruehstueck": [
+  {
+   "datei": "demo-fruehstueck-1.jpg",
+   "title": "File:Fancy Toast (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Fancy_Toast_%28Unsplash%29.jpg/1920px-Fancy_Toast_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Joseph Gonzalez <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@miracletwentyone\">miracletwentyone</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Fancy_Toast_(Unsplash).jpg"
+  },
+  {
+   "datei": "demo-fruehstueck-2.jpg",
+   "title": "File:Breakfast (Unsplash).jpg",
+   "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Breakfast_%28Unsplash%29.jpg/1920px-Breakfast_%28Unsplash%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+   "license": "CC0",
+   "author": "Sofiya Levchenko <a rel=\"nofollow\" class=\"external text\" href=\"https://unsplash.com/@sofelini\">sofelini</a>",
+   "page": "https://commons.wikimedia.org/wiki/File:Breakfast_(Unsplash).jpg"
+  }
+ ]
+}

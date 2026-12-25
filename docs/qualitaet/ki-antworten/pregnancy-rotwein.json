@@ -1,0 +1,42 @@
+{
+ "foto": {
+  "title": "File:Red Wine Glass.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Red_Wine_Glass.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Red_Wine_Glass.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "drink",
+  "photo_quality": "good",
+  "dish_name": "Rotwein",
+  "verdict": "avoid",
+  "verdict_reason": "Das ist Wein und enthält Alkohol. Alkohol sollst du in der Schwangerschaft meiden.",
+  "confidence": "high",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Alkohol",
+    "status": "avoid",
+    "risk": "alcohol",
+    "reason": "Enthält Alkohol, das soll in der Schwangerschaft nicht getrunken werden.",
+    "safer_option": "Nimm Wasser, Saftschorle oder alkoholfreien Wein.",
+    "question": "",
+    "if_yes": "avoid",
+    "if_no": "avoid"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": true,
+  "make_it_safe": [
+   "Wähle eine alkoholfreie Alternative.",
+   "Wenn du etwas Feierliches möchtest, nimm alkoholfreien Wein oder Traubensaft."
+  ],
+  "check_yourself": [
+   "Steht auf der Flasche wirklich 0,0 %?",
+   "Wenn du unsicher bist, frag nach einer alkoholfreien Alternative."
+  ],
+  "good_for_you": [],
+  "note": ""
+ }
+}

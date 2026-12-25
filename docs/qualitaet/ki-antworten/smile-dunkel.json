@@ -1,0 +1,39 @@
+{
+ "foto": {
+  "title": "File:Closeup of woman smiling (48546099182).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Closeup_of_woman_smiling_(48546099182).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Closeup_of_woman_smiling_%2848546099182%29.jpg/1280px-Closeup_of_woman_smiling_%2848546099182%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "assessable": false,
+  "teeth_visible": "none",
+  "photo": {
+   "lighting": "too_dark",
+   "white_reference": "none",
+   "angle_ok": false,
+   "tip": "Bitte ein helleres Foto bei Tageslicht machen, damit die oberen Frontzähne sichtbar sind."
+  },
+  "shade": {
+   "nearest": "A2",
+   "lighter_bound": "A2",
+   "darker_bound": "A2",
+   "tone": "neutral",
+   "even": true,
+   "even_note": ""
+  },
+  "stains": [
+   {
+    "kind": "none_visible",
+    "where": ""
+   }
+  ],
+  "care_tips": [],
+  "check_with_dentist": {
+   "suggested": false,
+   "reason": ""
+  },
+  "confidence": "low",
+  "note": "Die Aufnahme ist zu dunkel; die Zähne sind nicht erkennbar."
+ }
+}

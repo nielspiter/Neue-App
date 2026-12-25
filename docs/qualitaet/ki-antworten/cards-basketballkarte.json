@@ -1,0 +1,107 @@
+{
+ "foto": {
+  "title": "File:Bill russell fleer card 1961.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bill_russell_fleer_card_1961.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Bill_russell_fleer_card_1961.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "BILL RUSSELL",
+   "name_en": "Bill Russell",
+   "game": "sports",
+   "set_name": "Boston Celtics",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": ""
+  },
+  "identification_confidence": "medium",
+  "alternatives": [
+   {
+    "name": "Bill Russell",
+    "set_name": "Bazooka Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Topps Basketball",
+    "number": "",
+    "variant": ""
+   },
+   {
+    "name": "Bill Russell",
+    "set_name": "Philadelphia Gum Basketball",
+    "number": "",
+    "variant": ""
+   }
+  ],
+  "condition": {
+   "grade": "good",
+   "centering": 7,
+   "corners": 3,
+   "edges": 3,
+   "surface": 4,
+   "flaws": [
+    "starke Rand- und Eckabnutzung",
+    "Vergilbung/Alterung am Rand",
+    "mehrere Kratzer und Abrieb auf der Vorderseite",
+    "sichtbare Knick-/Falzspuren links unten"
+   ],
+   "summary": "Die Karte ist deutlich gebraucht, aber noch vollständig und gut als Vintage-Karte erkennbar."
+  },
+  "price": {
+   "low": 80,
+   "typical": 180,
+   "high": 350,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für alte Sportkarten in Europa oft weniger passend als eBay."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 80,
+    "typical": 180,
+    "high": 350,
+    "sell_days": 45,
+    "note": "Für Vintage-Sportkarten und internationale Sammler meist der beste Markt."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 60,
+    "typical": 140,
+    "high": 250,
+    "sell_days": 60,
+    "note": "Lokal oft günstiger, aber für Direktverkauf praktisch."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 2–3",
+   "graded_value": 0,
+   "reason": "Bei diesem sichtbaren Zustand ist eine hohe Grading-Stufe unwahrscheinlich; der Mehrwert gegenüber raw ist hier voraussichtlich gering."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine offensichtlichen Auffälligkeiten erkennbar; für eine sichere Echtheitsprüfung wären Rückseite, Kanten und Papierstock wichtig."
+  },
+  "care_tips": [
+   "Nur in Penny Sleeve und Toploader lagern.",
+   "Nicht weiter reinigen oder biegen, um zusätzliche Schäden zu vermeiden.",
+   "Vor dem Verkauf Rückseite und Kanten separat fotografieren."
+  ],
+  "search_query": "Bill Russell Boston Celtics vintage",
+  "note": "Die exakte Karte und das Set sind aus dem Foto nicht sicher genug bestimmbar."
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "foto": {
+  "title": "File:Field, corn, Liechtenstein, Mountains, Alps, Vaduz, sky, clouds, landscape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Field,_corn,_Liechtenstein,_Mountains,_Alps,_Vaduz,_sky,_clouds,_landscape.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg/1280px-Field%2C_corn%2C_Liechtenstein%2C_Mountains%2C_Alps%2C_Vaduz%2C_sky%2C_clouds%2C_landscape.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist kein verkäuflicher Gegenstand zu erkennen, sondern nur eine Landschaftsaufnahme mit Straße, Feld und Bergen.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Artikel erkennbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Artikel erkennbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein verkäuflicher Artikel erkennbar."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf diesem Foto ist kein verkäuflicher Gegenstand erkennbar.\nZu sehen ist nur eine Landschaftsaufnahme mit Feld, Straße und Bergen.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "In Ordnung",
+    "keywords": []
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf dem Foto ist kein verkäuflicher Artikel zu erkennen, sondern nur eine Landschaftsaufnahme.\nEs ist daher nichts zu verkaufen.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "In Ordnung",
+    "keywords": []
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "",
+    "description": "Auf diesem Bild ist kein verkäuflicher Artikel erkennbar.\nZustand:\nNicht beurteilbar.\nDetails:\nNur Landschaftsaufnahme mit Straße, Feld und Bergen.\nLieferumfang:\nKein Artikel erkennbar.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Gebraucht",
+    "keywords": []
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Nicht zutreffend."
+  },
+  "photo_check": {
+   "score": 0,
+   "good": [
+    "Helles Tageslicht",
+    "Schöne, klare Landschaft"
+   ],
+   "missing": [
+    "Verkäuflichen Gegenstand fotografieren",
+    "Detailfoto von Marke oder Typenschild",
+    "Flächen/Flaws des Artikels zeigen"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Welcher Artikel wird hier verkauft?",
+    "answer": "Auf dem Foto ist kein verkäuflicher Artikel erkennbar."
+   },
+   {
+    "question": "Gibt es Zubehör oder eine Verpackung?",
+    "answer": "Das ist auf dem Bild nicht zu sehen; aktuell ist kein Artikel erkennbar."
+   },
+   {
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Nicht beurteilbar, weil kein Verkaufsgegenstand zu sehen ist."
+   }
+  ],
+  "search_query": "kein artikel",
+  "missing_info": [
+   "Welcher Gegenstand soll verkauft werden?",
+   "Fotos des Artikels von vorne und hinten",
+   "Marke/Modell oder Typenschild"
+  ],
+  "sale_warning": "",
+  "note": "Die Aufnahme zeigt nur eine Landschaft, daher ist keine sinnvolle Preis- oder Marktbeurteilung möglich."
+ }
+}

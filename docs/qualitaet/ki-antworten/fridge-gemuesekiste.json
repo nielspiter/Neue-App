@@ -1,0 +1,186 @@
+{
+ "foto": {
+  "title": "File:Outdoor market fruit and vegetable stall Market Place Romford London 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg/1280px-Outdoor_market_fruit_and_vegetable_stall_Market_Place_Romford_London_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Weißkohl",
+    "amount": "3 Köpfe",
+    "category": "produce",
+    "use_within_days": 7,
+    "est_value": 6,
+    "confidence": "high"
+   },
+   {
+    "name": "Blumenkohl",
+    "amount": "1 Kiste mit mehreren Köpfen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 5,
+    "confidence": "high"
+   },
+   {
+    "name": "Auberginen",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 8,
+    "confidence": "high"
+   },
+   {
+    "name": "Trauben (grün)",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 12,
+    "confidence": "high"
+   },
+   {
+    "name": "Trauben (dunkel)",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 10,
+    "confidence": "high"
+   },
+   {
+    "name": "Bananen",
+    "amount": "2 Kisten",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 12,
+    "confidence": "high"
+   },
+   {
+    "name": "Kokosnüsse",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 14,
+    "est_value": 8,
+    "confidence": "high"
+   },
+   {
+    "name": "Zucchini",
+    "amount": "1 Kiste",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 5,
+    "confidence": "high"
+   },
+   {
+    "name": "Lauch",
+    "amount": "1 Bund",
+    "category": "produce",
+    "use_within_days": 5,
+    "est_value": 2.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Dill",
+    "amount": "1 Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Petersilie/Koriander (grüne Kräuter)",
+    "amount": "1 Bund",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Tomaten",
+    "amount": "mehrere Schalen",
+    "category": "produce",
+    "use_within_days": 4,
+    "est_value": 6,
+    "confidence": "high"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Gebratene Zucchini-Auberginen-Pfanne mit Kräutern",
+    "minutes": 25,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Zucchini",
+     "Auberginen",
+     "Lauch",
+     "Dill",
+     "Petersilie/Koriander (grüne Kräuter)"
+    ],
+    "missing": [
+     "Zwiebel",
+     "Zitronensaft"
+    ],
+    "steps": [
+     "Zucchini und Auberginen in Scheiben schneiden, Lauch in Ringe schneiden.",
+     "Etwas Öl in einer Pfanne erhitzen und zuerst den Lauch 2 Minuten anschwitzen.",
+     "Zucchini und Auberginen zugeben und 10–12 Minuten braten, bis alles weich und gebräunt ist.",
+     "Mit Salz, Pfeffer, Zitronensaft und den gehackten Kräutern abschmecken."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": []
+   },
+   {
+    "title": "Blumenkohl-Kohl-Pfanne mit Dill",
+    "minutes": 30,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Blumenkohl",
+     "Weißkohl",
+     "Lauch",
+     "Dill"
+    ],
+    "missing": [
+     "Knoblauch",
+     "Gemüsebrühe"
+    ],
+    "steps": [
+     "Blumenkohl in kleine Röschen teilen, Weißkohl fein schneiden und den Lauch in Ringe schneiden.",
+     "In einem großen Topf etwas Öl erhitzen und den Lauch kurz anbraten.",
+     "Blumenkohl und Weißkohl zugeben, mit etwas Wasser und Brühe aufgießen und 15–18 Minuten garen.",
+     "Zum Schluss Dill unterrühren und mit Salz und Pfeffer abschmecken."
+    ],
+    "kcal_per_serving": 160,
+    "animal_products": []
+   },
+   {
+    "title": "Frischer Trauben-Kohl-Salat mit Kräutern",
+    "minutes": 15,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Weißkohl",
+     "Trauben (grün)",
+     "Trauben (dunkel)",
+     "Petersilie/Koriander (grüne Kräuter)",
+     "Dill"
+    ],
+    "missing": [
+     "Essig",
+     "Senf"
+    ],
+    "steps": [
+     "Weißkohl sehr fein schneiden und in eine große Schüssel geben.",
+     "Trauben halbieren und mit dem Kohl mischen.",
+     "Kräuter fein hacken und untermengen.",
+     "Mit einer einfachen Vinaigrette aus Öl, Essig, Senf, Salz und Pfeffer abschmecken."
+    ],
+    "kcal_per_serving": 140,
+    "animal_products": []
+   }
+  ],
+  "tip": "Blumenkohl, Kräuter und Lauch am besten zuerst verbrauchen, Kohl und Trauben halten im Kühlschrank etwas länger."
+ }
+}

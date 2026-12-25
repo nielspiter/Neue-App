@@ -1,0 +1,310 @@
+import SwiftUI
+import SwiftData
+import PhotosUI
+import PhotoCore
+
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(PlanStore.self) private var planStore
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
+
+    @State private var tab = "train"
+    @State private var exercise: Exercise = .squat
+    @State private var showPicker = false
+    @State private var scanAfterPicker = false
+    @State private var showScan = false
+    @State private var pickedVideo: PickedMovie?
+    @State private var videoAfterPicker: PickedMovie?
+    @State private var reopenPicker = false
+    /// Standbild aus dem Video für die KI-Fehlerliste (statt Kamera).
+    @State private var stillImages: [UIImage] = []
+
+    var body: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "train", title: T("tab.train"), systemImage: "figure.strengthtraining.functional") {
+                    TrainView(onCheck: startCheck, onShowFaults: { tab = "faults" })
+                },
+                ShellTab(id: "faults", title: T("tab.faults"), systemImage: "list.bullet.clipboard") {
+                    FaultsView(onCheck: startCheck)
+                },
+                ShellTab(id: "progress", title: T("tab.progress"), systemImage: "chart.line.uptrend.xyaxis") {
+                    ProgressScreen(onCheck: startCheck)
+                },
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                    ProfileScreen()
+                }
+            ],
+            selection: $tab,
+            scanLabel: T("scan.button"),
+            // Kein schwebender Knopf: aufgenommen wird über den einen großen Knopf auf „Training“
+            // und die Knöpfe in den Bereichen (Urteil Runde 1, Nr. 5).
+            hidesScanButtonOn: ["train", "faults", "progress", "profile"],
+            onScan: { startCheck(nil) }
+        )
+        .badgeCelebration(store: badges)
+        // Vor der Kamera: Übung wählen und Handy richtig aufstellen.
+        .sheet(isPresented: $showPicker, onDismiss: {
+            if scanAfterPicker {
+                scanAfterPicker = false
+                showScan = true
+            } else if let video = videoAfterPicker {
+                videoAfterPicker = nil
+                pickedVideo = video
+            }
+        }) {
+            ExercisePickerSheet(initial: exercise, onStart: { picked in
+                exercise = picked
+                scanAfterPicker = true
+                showPicker = false
+            }, onVideo: { picked, movie in
+                exercise = picked
+                videoAfterPicker = movie
+                showPicker = false
+            }, onTimerPhoto: { picked, image in
+                // Foto vom Selbstauslöser: geht wie ein Standbild in den Analyse-Ablauf (Zustimmung, Senden).
+                exercise = picked
+                stillImages = [image]
+                scanAfterPicker = true
+                showPicker = false
+            })
+            .presentationDetents([.large])
+        }
+        // Video: wird nur auf dem iPhone ausgewertet.
+        .fullScreenCover(item: $pickedVideo, onDismiss: {
+            if scanAfterPicker {
+                scanAfterPicker = false
+                showScan = true
+            }
+        }) { movie in
+            VideoReportView(movie: movie.url, exercise: exercise, onClose: { pickedVideo = nil }, onPhoto: { picked in
+                exercise = picked
+                stillImages = []
+                scanAfterPicker = true
+                pickedVideo = nil
+            }, onAnalyzeStill: { picked, still in
+                exercise = picked
+                stillImages = [still]
+                scanAfterPicker = true
+                pickedVideo = nil
+            })
+        }
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            stillImages = []
+            if reopenPicker {
+                reopenPicker = false
+                showPicker = true
+            }
+        }) {
+            ScanFlowView<TechniqueAnalysis, TechniqueResultView>(
+                config: AppRecipe.scanConfig(exercise: exercise, plan: planStore.plan,
+                                             previous: checks.first { $0.exercise == exercise.rawValue && $0.source == "photo" }),
+                presetImages: stillImages,
+                countsAsScan: { $0.countsAsCheck },
+                onClose: { showScan = false }
+            ) { scan in
+                TechniqueResultView(images: scan.images, analysis: scan.output, chosen: exercise, isDemo: scan.isDemo,
+                                    onDone: scan.close, onRetake: scan.retake,
+                                    question: scan.question, onAsk: scan.ask,
+                                    onOtherExercise: {
+                                        scan.close()
+                                        reopenPicker = true
+                                    })
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .overlay {
+            if let kind = ScreenshotSupport.shotView {
+                ScreenshotPreview(kind: kind)
+            }
+        }
+        // Öffnet den Analyse-Ablauf für Bildschirmfotos (`-shotScan YES`).
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            exercise = planStore.plan?.exercises.first ?? .squat
+            showScan = true
+        }
+        .onAppear {
+            ScreenshotSupport.seedIfRequested(context: context, planStore: planStore, badges: badges)
+            if let start = ScreenshotSupport.startTab { tab = start }
+            if UserDefaults.standard.bool(forKey: "showPicker") { showPicker = true }
+            if FirstCheck.pending {
+                FirstCheck.pending = false
+                startCheck(nil)
+            }
+        }
+    }
+
+    /// Mit bekannter Übung direkt zur Kamera, sonst erst die Auswahl.
+    private func startCheck(_ chosen: Exercise?) {
+        if let chosen {
+            exercise = chosen
+            showScan = true
+        } else {
+            showPicker = true
+        }
+    }
+}
+
+/// Auswahl der Übung und Aufbau-Hilfe, bevor die Kamera aufgeht.
+struct ExercisePickerSheet: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.dismiss) private var dismiss
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \TechniqueCheck.date, order: .reverse) private var checks: [TechniqueCheck]
+
+    let initial: Exercise
+    let onStart: (Exercise) -> Void
+    let onVideo: (Exercise, PickedMovie) -> Void
+    let onTimerPhoto: (Exercise, UIImage) -> Void
+    @State private var selected: Exercise?
+    @State private var videoItem: PhotosPickerItem?
+    @State private var loadingVideo = false
+    @State private var videoFailed = false
+    @State private var showVideoLibrary = false
+    @State private var timerMode: TimerCamera.Mode?
+
+    private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+
+    private var ordered: [Exercise] {
+        let mine = planStore.plan?.exercises ?? []
+        return mine + Exercise.allCases.filter { !mine.contains($0) }
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(T("picker.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                    LazyVGrid(columns: columns, spacing: 12) {
+                        ForEach(ordered) { exercise in
+                            tile(exercise)
+                        }
+                    }
+                    SectionHeader(T("picker.setup"))
+                    Card { SetupGuide(exercise: selected) }
+                    Label(T("privacy.photo"), systemImage: "lock.shield")
+                        .font(theme.font(.footnote))
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
+            }
+            .screenBackground()
+            .navigationTitle(T("picker.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(T("common.cancel")) { dismiss() }
+                }
+            }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 8) {
+                    Button {
+                        if let selected { onStart(selected) }
+                    } label: {
+                        Label(T("picker.start"), systemImage: "camera.fill")
+                    }
+                    .buttonStyle(.primary)
+                    HStack(spacing: 10) {
+                        if TimerCamera.isAvailable {
+                            Button {
+                                timerMode = .photo
+                            } label: {
+                                Label(T("picker.timer"), systemImage: "timer")
+                            }
+                            .buttonStyle(.secondary)
+                        }
+                        Menu {
+                            if TimerCamera.isAvailable {
+                                Button {
+                                    timerMode = .video
+                                } label: {
+                                    Label(T("picker.record"), systemImage: "record.circle")
+                                }
+                            }
+                            Button {
+                                showVideoLibrary = true
+                            } label: {
+                                Label(T("picker.video.library"), systemImage: "photo.on.rectangle")
+                            }
+                        } label: {
+                            Label(loadingVideo ? T("picker.video.loading") : T("picker.video"), systemImage: "video.fill")
+                        }
+                        .menuStyle(.button)
+                        .buttonStyle(.secondary)
+                        .disabled(loadingVideo)
+                    }
+                    Text(T("picker.video.d")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                }
+                .disabled(selected == nil)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                .background(.bar)
+            }
+            .photosPicker(isPresented: $showVideoLibrary, selection: $videoItem, matching: .videos)
+            .fullScreenCover(item: $timerMode) { mode in
+                let exercise = selected ?? initial
+                TimerCamera(mode: mode, exercise: exercise) { output in
+                    timerMode = nil
+                    switch output {
+                    case .photo(let image)?: onTimerPhoto(exercise, image)
+                    case .video(let movie)?: onVideo(exercise, movie)
+                    case nil: break
+                    }
+                }
+                .ignoresSafeArea()
+            }
+            .alert(T("video.fail.read"), isPresented: $videoFailed) {
+                Button(T("common.close"), role: .cancel) {}
+            }
+            .onChange(of: videoItem) { _, item in
+                guard let item, let exercise = selected else { return }
+                loadingVideo = true
+                Task {
+                    let movie = try? await item.loadTransferable(type: PickedMovie.self)
+                    loadingVideo = false
+                    videoItem = nil
+                    if let movie { onVideo(exercise, movie) } else { videoFailed = true }
+                }
+            }
+        }
+        .onAppear { if selected == nil { selected = initial } }
+    }
+
+    private func tile(_ exercise: Exercise) -> some View {
+        let last = checks.first { $0.exercise == exercise.rawValue }
+        let isSelected = selected == exercise
+        return Button {
+            Haptics.tick()
+            selected = exercise
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: exercise.symbol)
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(isSelected ? theme.onAccent : theme.accent)
+                        .frame(width: 44, height: 44)
+                        .background(isSelected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
+                    Spacer()
+                    if let last {
+                        FaultCountBadge(count: last.faultCount, size: 30)
+                    }
+                }
+                Text(exercise.title).font(theme.font(.headline)).foregroundStyle(.primary)
+                Text(last.map { T("picker.last", $0.date.formatted(.relative(presentation: .named))) } ?? T("picker.new"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardSurface(selected: isSelected)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+}

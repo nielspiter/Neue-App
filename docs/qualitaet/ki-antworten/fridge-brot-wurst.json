@@ -1,0 +1,161 @@
+{
+ "foto": {
+  "title": "File:Pizza Bread - Sausage and Red Wine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_Bread_-_Sausage_and_Red_Wine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Pizza_Bread_-_Sausage_and_Red_Wine.jpg/1280px-Pizza_Bread_-_Sausage_and_Red_Wine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Tomate",
+    "amount": "1 Stück",
+    "category": "produce",
+    "use_within_days": 3,
+    "est_value": 0.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Knoblauch",
+    "amount": "1 Knolle",
+    "category": "produce",
+    "use_within_days": 10,
+    "est_value": 0.8,
+    "confidence": "high"
+   },
+   {
+    "name": "Brot/Toast",
+    "amount": "1 Packung bzw. mehrere Scheiben",
+    "category": "grains",
+    "use_within_days": 3,
+    "est_value": 2,
+    "confidence": "medium"
+   },
+   {
+    "name": "Wurstaufschnitt/Salami",
+    "amount": "mehrere Scheiben",
+    "category": "meat_fish",
+    "use_within_days": 3,
+    "est_value": 3.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Käse",
+    "amount": "mehrere Scheiben/Stücke",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 4,
+    "confidence": "high"
+   },
+   {
+    "name": "Butter/Margarine",
+    "amount": "1 Schale",
+    "category": "dairy",
+    "use_within_days": 7,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Baguette/Crackerstangen",
+    "amount": "1 Schale",
+    "category": "grains",
+    "use_within_days": 5,
+    "est_value": 1.5,
+    "confidence": "medium"
+   },
+   {
+    "name": "Rotwein",
+    "amount": "mehrere Gläser / 1 Flasche",
+    "category": "other",
+    "use_within_days": 365,
+    "est_value": 6,
+    "confidence": "high"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Knoblauch-Tomaten-Toast mit Salami und Käse",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot/Toast",
+     "Tomate",
+     "Knoblauch",
+     "Wurstaufschnitt/Salami",
+     "Käse",
+     "Butter/Margarine"
+    ],
+    "missing": [],
+    "steps": [
+     "Toast oder Brot leicht rösten.",
+     "Tomate fein würfeln und mit etwas gehacktem Knoblauch mischen.",
+     "Brot dünn mit Butter oder Margarine bestreichen.",
+     "Tomate darauf verteilen, dann Salami und Käse darauflegen.",
+     "Kurz in der Pfanne oder im Ofen erwärmen, bis der Käse leicht schmilzt."
+    ],
+    "kcal_per_serving": 380,
+    "animal_products": [
+     "Wurstaufschnitt/Salami",
+     "Käse",
+     "Butter/Margarine"
+    ]
+   },
+   {
+    "title": "Käse-Salami-Platte mit Brot und Tomaten",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Wurstaufschnitt/Salami",
+     "Käse",
+     "Tomate",
+     "Brot/Toast",
+     "Baguette/Crackerstangen"
+    ],
+    "missing": [],
+    "steps": [
+     "Käse und Salami in Stücke oder Scheiben schneiden.",
+     "Tomate in Spalten schneiden.",
+     "Brot, Cracker oder Baguette auf einem Teller anrichten.",
+     "Alles zusammen servieren und nach Wunsch mit etwas Knoblauchbutter essen.",
+     "Optional das Brot kurz anrösten für mehr Geschmack."
+    ],
+    "kcal_per_serving": 420,
+    "animal_products": [
+     "Wurstaufschnitt/Salami",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Warme Käse-Toastbrote mit Tomate",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Brot/Toast",
+     "Tomate",
+     "Käse",
+     "Butter/Margarine"
+    ],
+    "missing": [
+     "Zwiebel"
+    ],
+    "steps": [
+     "Ofen auf mittlere Hitze vorheizen oder eine Pfanne vorbereiten.",
+     "Brot mit Butter oder Margarine bestreichen.",
+     "Tomatenscheiben und Käse auf das Brot legen.",
+     "Nach Wunsch etwas Zwiebel in dünnen Scheiben ergänzen und alles goldbraun backen.",
+     "Warm servieren, sobald der Käse geschmolzen ist."
+    ],
+    "kcal_per_serving": 340,
+    "animal_products": [
+     "Käse",
+     "Butter/Margarine"
+    ]
+   }
+  ],
+  "tip": "Verderbliche Sachen wie Käse, Aufschnitt und die Tomate zuerst verbrauchen und gut gekühlt lagern."
+ }
+}

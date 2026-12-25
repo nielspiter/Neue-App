@@ -1,0 +1,69 @@
+{
+ "foto": {
+  "title": "File:T-shirt2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:T-shirt2.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/T-shirt2.jpg/1280px-T-shirt2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Weißes T-Shirt",
+    "category": "top",
+    "color_name": "weiß",
+    "color_hex": "#F5F5F0",
+    "pattern": "plain",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "sport"
+    ],
+    "confidence": "sure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Schlicht und sauber",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "strong",
+   "colors_why": "Das einfarbige Weiß wirkt ruhig und lässt sich leicht kombinieren.",
+   "coherence_why": "Der lockere T-Shirt-Schnitt ist stimmig und unkompliziert.",
+   "occasion_why": "Als schlichtes weißes T-Shirt passt es sehr gut in einen entspannten Freizeitkontext.",
+   "confidence": "high",
+   "summary": "Ein sehr schlichtes, sauberes Basic-Teil. Es wirkt vielseitig und alltagstauglich."
+  },
+  "strengths": [
+   "Klares, unkompliziertes Basic",
+   "Neutrale Farbe mit vielen Kombinationsmöglichkeiten",
+   "Passt gut zu legeren Anlässen"
+  ],
+  "improvements": [
+   {
+    "tip": "Für mehr Spannung mit einer farbigen Hose oder einem Hemd layern.",
+    "swap_from": "Weißes T-Shirt",
+    "swap_to": "farbige Hose oder Jacke"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Jeans",
+    "idea": "Mit einer Jeans für einen klassischen Casual-Look."
+   },
+   {
+    "owned_piece": "Sneakers",
+    "idea": "Mit Sneakers für einen entspannten Alltagsstil."
+   },
+   {
+    "owned_piece": "Leichte Jacke",
+    "idea": "Mit einer leichten Jacke als schlichtes Layering."
+   }
+  ],
+  "care_tip": "Weißes Baumwollshirt möglichst mit ähnlichen Farben waschen, damit es hell bleibt.",
+  "note": ""
+ }
+}

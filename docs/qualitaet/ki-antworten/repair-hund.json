@@ -1,0 +1,48 @@
+{
+ "foto": {
+  "title": "File:Spelende hond van Engelsen (2).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spelende_hond_van_Engelsen_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Spelende_hond_van_Engelsen_%282%29.jpg/1280px-Spelende_hond_van_Engelsen_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_home_issue": false,
+  "issue": {
+   "title": "",
+   "category": "other",
+   "summary": "Das Foto zeigt eine Stein-/Betonfigur auf einem Sockel im Freien, aber keinen erkennbaren Schaden an einem Wohngebäude oder einer typischen Hausinstallation.",
+   "likely_cause": "Kein klarer Hausmangel erkennbar; falls es um die Skulptur selbst geht, ist aus dem Bild kein Defekt sicher ableitbar."
+  },
+  "severity": "cosmetic",
+  "if_you_wait": "",
+  "safety": {
+   "hazard": "none",
+   "pro_only": false,
+   "immediate_actions": [],
+   "warning": ""
+  },
+  "trade": "",
+  "pro_cost": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "pro_hours": 0,
+  "cost_parts": [],
+  "diy": {
+   "verdict": "not_recommended",
+   "cost_low": 0,
+   "cost_high": 0,
+   "minutes": 0,
+   "tools": [],
+   "materials": [],
+   "steps": [],
+   "stop_if": []
+  },
+  "who_pays": "",
+  "questions_for_pro": [],
+  "confidence": "high",
+  "note": "Auf dem Foto ist kein Problem an einem privaten Haushalt erkennbar; wenn Sie einen Riss, Kippstand oder Abplatzung meinen, bitte eine Nahaufnahme davon schicken."
+ }
+}

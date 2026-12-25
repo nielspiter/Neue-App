@@ -1,0 +1,436 @@
+{
+ "_hinweis": "G-15 Fassung d, Wertungssatz (2.12.2026): 20 frische öffentliche Teller aus Nutrition5k (CC BY 4.0), gezogen mit festem Zufallswert 5023 aus cafe1 (mind. 200 kcal, mind. 2 Zutaten), ohne die 40 Einstell-Teller, deren 7 verworfene, die verdeckten und früher verworfenen. Gesichtet Foto gegen Zutatenliste OHNE Kenntnis von KI-Zahlen: in Ziehreihenfolge die ersten 20 passenden behalten, kleine Portionen bleiben drin. Nur dieser Satz zählt für G-15 Fassung d (danach einmal verdeckt). Nach Bekanntwerden von KI-Zahlen wird kein Teller mehr entfernt. Nie zum Einstellen des Rezepts verwenden.",
+ "recipe": "gainplate",
+ "wertung": "wertung",
+ "faelle": [
+  {
+   "id": "n5k-1563295400",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563295400/rgb.png",
+   "kcal": 403,
+   "protein_g": 18.6,
+   "gramm": 269,
+   "fett_kcal": 62,
+   "zutaten": [
+    "broccoli",
+    "yam",
+    "sweet potato",
+    "scrambled eggs",
+    "olive oil",
+    "bacon"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1566331828",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566331828/rgb.png",
+   "kcal": 350,
+   "protein_g": 41.2,
+   "gramm": 306,
+   "fett_kcal": 60,
+   "zutaten": [
+    "chicken",
+    "millet",
+    "pepper",
+    "spinach (raw)",
+    "jalapenos",
+    "brussels sprouts",
+    "olive oil",
+    "onions",
+    "garlic",
+    "salt",
+    "tomatoes",
+    "bell peppers"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1559849097",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559849097/rgb.png",
+   "kcal": 496,
+   "protein_g": 14.3,
+   "gramm": 325,
+   "fett_kcal": 0,
+   "zutaten": [
+    "almonds",
+    "pears",
+    "grapes"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1565809120",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565809120/rgb.png",
+   "kcal": 366,
+   "protein_g": 63.2,
+   "gramm": 502,
+   "fett_kcal": 0,
+   "zutaten": [
+    "bell peppers",
+    "onions",
+    "cherry tomatoes",
+    "tuna",
+    "lemon juice",
+    "carrot"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1568060746",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1568060746/rgb.png",
+   "kcal": 779,
+   "protein_g": 64.4,
+   "gramm": 395,
+   "fett_kcal": 318,
+   "zutaten": [
+    "olive oil",
+    "mixed greens",
+    "avocado",
+    "onions",
+    "chicken"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1563812570",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563812570/rgb.png",
+   "kcal": 369,
+   "protein_g": 37.7,
+   "gramm": 320,
+   "fett_kcal": 16,
+   "zutaten": [
+    "egg whites",
+    "mixed greens",
+    "turkey bacon",
+    "granola",
+    "blackberries",
+    "raspberries",
+    "vinaigrette"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1564518488",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564518488/rgb.png",
+   "kcal": 248,
+   "protein_g": 17.4,
+   "gramm": 117,
+   "fett_kcal": 1,
+   "zutaten": [
+    "garlic",
+    "spinach (cooked)",
+    "cheese pizza",
+    "shallots",
+    "lemon juice",
+    "wine",
+    "chicken thighs",
+    "squash",
+    "eggplant",
+    "mushroom",
+    "olive oil",
+    "quinoa",
+    "salt"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1564588567",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564588567/rgb.png",
+   "kcal": 451,
+   "protein_g": 35.9,
+   "gramm": 312,
+   "fett_kcal": 0,
+   "zutaten": [
+    "sausage",
+    "scrambled eggs",
+    "egg whites"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1565123845",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565123845/rgb.png",
+   "kcal": 269,
+   "protein_g": 20.0,
+   "gramm": 201,
+   "fett_kcal": 3,
+   "zutaten": [
+    "olive oil",
+    "zucchini",
+    "onions",
+    "cheese pizza",
+    "spinach (cooked)",
+    "shallots",
+    "millet",
+    "bok choy",
+    "salt",
+    "beef",
+    "chayote squash",
+    "vinegar"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1565725244",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565725244/rgb.png",
+   "kcal": 574,
+   "protein_g": 72.0,
+   "gramm": 590,
+   "fett_kcal": 30,
+   "zutaten": [
+    "parmesan cheese",
+    "cherry tomatoes",
+    "chicken",
+    "bell peppers",
+    "carrot",
+    "olives",
+    "onions",
+    "caesar dressing"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1564590288",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564590288/rgb.png",
+   "kcal": 465,
+   "protein_g": 44.8,
+   "gramm": 848,
+   "fett_kcal": 26,
+   "zutaten": [
+    "pineapple",
+    "watermelon",
+    "egg whites",
+    "berries",
+    "cantaloupe",
+    "sweet potato",
+    "olive oil"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1563468362",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563468362/rgb.png",
+   "kcal": 412,
+   "protein_g": 23.6,
+   "gramm": 598,
+   "fett_kcal": 49,
+   "zutaten": [
+    "cottage cheese",
+    "pineapple",
+    "watermelon",
+    "olive oil",
+    "sweet potato",
+    "berries",
+    "yam",
+    "egg whites"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1564773876",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564773876/rgb.png",
+   "kcal": 258,
+   "protein_g": 19.0,
+   "gramm": 219,
+   "fett_kcal": 93,
+   "zutaten": [
+    "cherry tomatoes",
+    "pepper",
+    "salmon",
+    "lentils",
+    "lemon juice",
+    "parsley",
+    "chive",
+    "broccoli",
+    "pickles",
+    "mayonnaise",
+    "kale",
+    "arugula",
+    "olive oil",
+    "salt",
+    "garlic",
+    "shallots"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1560368506",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1560368506/rgb.png",
+   "kcal": 463,
+   "protein_g": 44.6,
+   "gramm": 378,
+   "fett_kcal": 39,
+   "zutaten": [
+    "brown rice",
+    "fish",
+    "shallots",
+    "honeydew melons",
+    "broccoli",
+    "lemon juice",
+    "parsley",
+    "pork",
+    "vinegar",
+    "cherry tomatoes",
+    "pepper",
+    "garlic",
+    "salt",
+    "country rice",
+    "basil",
+    "olive oil",
+    "onions",
+    "green onions"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1559667994",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1559667994/rgb.png",
+   "kcal": 445,
+   "protein_g": 18.4,
+   "gramm": 213,
+   "fett_kcal": 0,
+   "zutaten": [
+    "scrambled eggs",
+    "hash browns",
+    "bagels",
+    "cream cheese"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1565107092",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565107092/rgb.png",
+   "kcal": 313,
+   "protein_g": 44.4,
+   "gramm": 444,
+   "fett_kcal": 0,
+   "zutaten": [
+    "scrambled eggs",
+    "egg whites"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1558382263",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1558382263/rgb.png",
+   "kcal": 357,
+   "protein_g": 27.5,
+   "gramm": 425,
+   "fett_kcal": 0,
+   "zutaten": [
+    "olives",
+    "chicken",
+    "avocado",
+    "spinach (raw)",
+    "tomatoes",
+    "broccoli",
+    "green beans"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1564171970",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1564171970/rgb.png",
+   "kcal": 499,
+   "protein_g": 42.5,
+   "gramm": 396,
+   "fett_kcal": 79,
+   "zutaten": [
+    "garlic",
+    "salt",
+    "lemon juice",
+    "cucumbers",
+    "tatsoi",
+    "olive oil",
+    "wheat berry",
+    "thyme",
+    "kale",
+    "parsley",
+    "brown rice",
+    "arugula",
+    "salmon",
+    "pepper"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1562700568",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562700568/rgb.png",
+   "kcal": 247,
+   "protein_g": 23.6,
+   "gramm": 318,
+   "fett_kcal": 74,
+   "zutaten": [
+    "fish",
+    "pepper",
+    "arugula",
+    "lemon juice",
+    "parsley",
+    "snow peas",
+    "mixed greens",
+    "chive",
+    "salt",
+    "corn",
+    "cauliflower",
+    "apple",
+    "millet",
+    "lentils",
+    "vinegar",
+    "olive oil",
+    "onions",
+    "artichokes",
+    "garlic"
+   ],
+   "satz": "wertung"
+  },
+  {
+   "id": "n5k-1562184705",
+   "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1562184705/rgb.png",
+   "kcal": 635,
+   "protein_g": 58.2,
+   "gramm": 376,
+   "fett_kcal": 37,
+   "zutaten": [
+    "wheat berry",
+    "chard",
+    "steak",
+    "cherry tomatoes",
+    "bacon",
+    "shallots",
+    "salt",
+    "chive",
+    "lemon juice",
+    "olive oil",
+    "green beans",
+    "fish",
+    "garlic",
+    "broccoli",
+    "parsley",
+    "kale"
+   ],
+   "satz": "wertung"
+  }
+ ],
+ "verworfen": [
+  {
+   "id": "n5k-1562959190",
+   "grund": "Pizza und Hähnchen sichtbar, Pizza fehlt in der Zutatenliste"
+  },
+  {
+   "id": "n5k-1565810237",
+   "grund": "Großer Getreide-/Nudelsalat sichtbar, fehlt in der Liste"
+  },
+  {
+   "id": "n5k-1566414342",
+   "grund": "Bratkartoffeln sichtbar, fehlen in der Liste"
+  }
+ ],
+ "nicht_benutzt": [
+  "n5k-1562096907",
+  "n5k-1558028194",
+  "n5k-1564588719",
+  "n5k-1559581236",
+  "n5k-1566332268",
+  "n5k-1566328805",
+  "n5k-1561577219"
+ ]
+}

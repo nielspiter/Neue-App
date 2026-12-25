@@ -1,0 +1,20 @@
+{
+  "is_space": true,
+  "photo_problem": "none",
+  "space": {
+    "name": "Kleiderschrank",
+    "kind": "wardrobe",
+    "summary": "Der Schrankboden ist frei, die Fächer sind luftig gefaltet.",
+    "hidden_note": ""
+  },
+  "zones": [],
+  "tasks": [],
+  "items": [],
+  "changes": [
+    "Der Schrankboden ist frei, zwei Kisten stehen ordentlich nebeneinander.",
+    "Im oberen Fach liegen die Shirts hochkant, jedes ist sichtbar.",
+    "Auf der Kleiderstange ist zwischen den Bügeln wieder Luft."
+  ],
+  "storage_tip": "Einmal im Monat fünf Minuten: ein Teil rein, ein Teil raus.",
+  "encouragement": "Geschafft. Genieß den Platz!"
+}

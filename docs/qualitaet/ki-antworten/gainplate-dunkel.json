@@ -1,0 +1,50 @@
+{
+ "foto": {
+  "title": "File:Spaghetti-prepared.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti-prepared.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Spaghetti-prepared.jpg/1280px-Spaghetti-prepared.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Spaghetti mit Tomatensauce und Käse",
+  "items": [
+   {
+    "name": "Spaghetti gekocht",
+    "grams": 250,
+    "kcal": 380,
+    "protein_g": 14,
+    "carbs_g": 77,
+    "fat_g": 2
+   },
+   {
+    "name": "Tomatensauce",
+    "grams": 150,
+    "kcal": 90,
+    "protein_g": 2,
+    "carbs_g": 14,
+    "fat_g": 3
+   },
+   {
+    "name": "Geriebener Käse",
+    "grams": 20,
+    "kcal": 80,
+    "protein_g": 5,
+    "carbs_g": 1,
+    "fat_g": 6
+   }
+  ],
+  "total": {
+   "kcal": 550,
+   "protein_g": 21,
+   "carbs_g": 92,
+   "fat_g": 11
+  },
+  "confidence": "medium",
+  "confidence_reason": "Die Nudeln, die rote Sauce und der Käse sind klar erkennbar, aber die genaue Menge ist nur grob schätzbar.",
+  "mixed_dish": true,
+  "hidden_fat": "possible",
+  "gain_tip": "Füge etwas Hackfleisch oder ein Glas Milch hinzu, um mehr Protein und Kalorien zu bekommen.",
+  "note": "Die Portion ist wegen der dunklen Aufnahme und fehlender Größenreferenz nur grob geschätzt."
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "foto": {
+  "title": "File:Corn flakes boxes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Corn_flakes_boxes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Corn_flakes_boxes.jpg/1280px-Corn_flakes_boxes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 2.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "kind": "label",
+  "product": {
+   "name": "Corn Flakes",
+   "brand": "Kellogg's"
+  },
+  "list_readable": "none",
+  "label_language": "de",
+  "ingredients": [],
+  "findings": [],
+  "traces_original": "",
+  "traces_statement": "",
+  "dishes": [],
+  "claims": [],
+  "note": "Auf dem Foto ist nur die Vorderseite der Packungen zu sehen; eine Zutatenliste ist nicht lesbar.",
+  "tip": "Bitte die Rückseite der Packung mit der Zutatenliste fotografieren."
+ }
+}

@@ -1,0 +1,581 @@
+import Foundation
+import CoreLocation
+import SwiftData
+import PhotoCore
+
+// MARK: - Antwort der KI (Format im Proxy unter recipes/fishing.ts)
+// Die KI liefert nur Art, Verwechslungsarten und Länge. Schonmaß und Schonzeit kommen aus `RulesTables`.
+
+struct CatchAnalysis: Codable, Equatable {
+    var isFish: Bool
+    var species: SpeciesInfo
+    var alternatives: [AlternativeSpecies]
+    var features: [String]
+    var hasReference: Bool
+    var lengthCm: Double
+    var lengthLowCm: Double
+    var lengthHighCm: Double
+    var weightG: Double
+    var sizeBasis: String
+    var handling: String
+    var funFact: String
+    var tip: String
+
+    enum CodingKeys: String, CodingKey {
+        case isFish = "is_fish", species, alternatives, features, hasReference = "has_reference"
+        case lengthCm = "length_cm", lengthLowCm = "length_low_cm", lengthHighCm = "length_high_cm"
+        case weightG = "weight_g", sizeBasis = "size_basis", handling, funFact = "fun_fact", tip
+    }
+
+    /// Brauchbar = ein Fisch mit erkannter Art. Sonst kostet das Foto keine Gratis-Analyse.
+    var isUsable: Bool { isFish && !species.commonName.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var fishSpecies: FishSpecies { FishSpecies(rawValue: species.speciesID) ?? .other }
+    var alternativeSpecies: [FishSpecies] { alternatives.compactMap { FishSpecies(rawValue: $0.speciesID) } }
+
+    /// Länge, wie sie die Einordnung verwenden darf: ohne Bezugsgegenstand keine Länge.
+    var lengthInfo: LengthInfo {
+        guard hasReference, lengthCm > 0 else { return .unknown }
+        return .estimated(low: lengthLowCm, mid: lengthCm, high: lengthHighCm)
+    }
+
+    /// Aufgeräumt: Längen in sinnvoller Reihenfolge und Grenzen, Listen gekürzt.
+    var cleaned: CatchAnalysis {
+        var copy = self
+        let mid = min(max(lengthCm, 0), 300)
+        var low = min(max(lengthLowCm, 0), 300)
+        var high = min(max(lengthHighCm, 0), 300)
+        if low == 0 || low > mid { low = mid }
+        if high == 0 || high < mid { high = mid }
+        copy.lengthCm = mid
+        copy.lengthLowCm = low
+        copy.lengthHighCm = high
+        if mid == 0 { copy.hasReference = false }
+        copy.weightG = max(weightG, 0)
+        copy.features = Array(features.filter { !$0.isEmpty }.prefix(4))
+        copy.alternatives = Array(alternatives.filter { !$0.name.isEmpty && $0.speciesID != species.speciesID }.prefix(2))
+        return copy
+    }
+
+    /// Eintrag ohne Foto: keine KI-Auswertung.
+    static func manual(species: FishSpecies, name: String, lengthCm: Double) -> CatchAnalysis {
+        CatchAnalysis(
+            isFish: true,
+            species: SpeciesInfo(speciesID: species.rawValue, commonName: name, latinName: "", confidence: "confirmed"),
+            alternatives: [], features: [], hasReference: true, lengthCm: lengthCm, lengthLowCm: lengthCm,
+            lengthHighCm: lengthCm, weightG: 0, sizeBasis: "", handling: "", funFact: "", tip: ""
+        )
+    }
+}
+
+struct SpeciesInfo: Codable, Equatable {
+    var speciesID: String
+    var commonName: String
+    var latinName: String
+    var confidence: String
+
+    enum CodingKeys: String, CodingKey {
+        case speciesID = "species_id", commonName = "common_name", latinName = "latin_name", confidence
+    }
+}
+
+struct AlternativeSpecies: Codable, Equatable, Hashable {
+    var speciesID: String
+    var name: String
+    /// Woran man die beiden unterscheidet.
+    var difference: String
+
+    enum CodingKeys: String, CodingKey {
+        case speciesID = "species_id", name, difference
+    }
+}
+
+// MARK: - Profil aus dem Fragebogen
+
+enum FishingRegion: String, CaseIterable, Identifiable {
+    case bw, by, be, bb, hb, hh, he, mv, ni, nw, rp, sl, sn, st, sh, th, at, ch, other
+    var id: String { rawValue }
+    var title: String { T("region.\(rawValue)") }
+    var symbol: String { RulesTables.table(for: self) == nil ? "mappin.circle" : "checkmark.seal.fill" }
+    var isVerified: Bool { RulesTables.table(for: self) != nil }
+    /// Für Sätze wie „Für … haben wir die Regeln noch nicht geprüft“ („dein Land“ statt „Anderes Land“).
+    var phrase: String { self == .other ? T("region.other.phrase") : title }
+}
+
+enum Bait: String, CaseIterable, Identifiable {
+    case worm, maggot, corn, boilie, dough, deadbait, softbait, wobbler, spinner, spoon, fly, other
+    var id: String { rawValue }
+    var title: String { T("bait.\(rawValue)") }
+    var symbol: String {
+        switch self {
+        case .worm: return "scribble"
+        case .maggot: return "ellipsis"
+        case .corn: return "circle.grid.2x2.fill"
+        case .boilie: return "circle.fill"
+        case .dough: return "seal.fill"
+        case .deadbait: return "fish"
+        case .softbait: return "lizard.fill"
+        case .wobbler: return "capsule.fill"
+        case .spinner: return "fanblades.fill"
+        case .spoon: return "leaf.fill"
+        case .fly: return "ant.fill"
+        case .other: return "ellipsis.circle"
+        }
+    }
+    static let storageKey = "fangbuch.bait"
+}
+
+struct AnglerProfile: Equatable {
+    var region: FishingRegion
+    var targets: [FishSpecies]
+    var baits: [Bait]
+
+    init(region: FishingRegion, targets: [FishSpecies] = [], baits: [Bait] = []) {
+        self.region = region
+        self.targets = targets
+        self.baits = baits
+    }
+
+    init(answers: OnboardingAnswers) {
+        region = FishingRegion(rawValue: answers["state"] ?? "") ?? .other
+        targets = answers.list("targets").compactMap(FishSpecies.init(rawValue:))
+        baits = answers.list("baits").compactMap(Bait.init(rawValue:))
+    }
+
+    /// Köder in sinnvoller Reihenfolge: Lieblingsköder zuerst, dann alle anderen.
+    var orderedBaits: [Bait] {
+        baits + Bait.allCases.filter { !baits.contains($0) }
+    }
+
+    /// Angaben für die KI: nur Region (für die Wahrscheinlichkeit der Arten) und Zielfische. Keine Regeln.
+    func context() -> [String: String] {
+        var context: [String: String] = ["state": region.promptValue]
+        if !targets.isEmpty { context["targets"] = targets.map(\.rawValue).joined(separator: ", ") }
+        return context
+    }
+
+    /// Zurück in die Antworten schreiben (Änderung im Profil).
+    func apply(to answers: inout OnboardingAnswers) {
+        answers["state"] = region.rawValue
+        answers["targets"] = targets.map(\.rawValue).joined(separator: ",")
+        answers["baits"] = baits.map(\.rawValue).joined(separator: ",")
+    }
+}
+
+extension FishingRegion {
+    /// Name für die KI (eindeutig, mit Land).
+    var promptValue: String {
+        switch self {
+        case .at: return "Austria"
+        case .ch: return "Switzerland"
+        case .other: return "unknown"
+        default: return "\(T("region.\(rawValue)")), Germany"
+        }
+    }
+}
+
+// MARK: - Gespeicherter Fang (nur auf dem iPhone)
+
+@Model
+final class Catch {
+    var date: Date = Date()
+    var species: String = ""
+    var speciesID: String = FishSpecies.other.rawValue
+    var latinName: String = ""
+    var confidence: String = "high"
+    /// Verwechslungsarten als Komma-Liste der Kennungen.
+    var alternativesRaw: String = ""
+    var regionRaw: String = FishingRegion.other.rawValue
+    /// Länge in cm: selbst gemessen oder geschätzt (0 = unbekannt).
+    var lengthCm: Double = 0
+    var measured: Bool = false
+    var weightG: Double = 0
+    var baitRaw: String = Bait.other.rawValue
+    /// Name des Gewässers (frei eingegeben), z. B. "Ammersee".
+    var water: String = ""
+    var released: Bool = false
+    var note: String = ""
+    /// Köder und Montage als freier Text, z. B. "Gummifisch 12 cm, Jigkopf 10 g".
+    var rig: String = ""
+    var minSizeCm: Double = 0
+    /// Wetter zum Fang (automatisch beim Speichern oder selbst eingetragen).
+    var weatherTempC: Double?
+    var pressureHPa: Double?
+    var skyRaw: String = ""
+    var pressureTrendRaw: String = ""
+    var weatherAuto: Bool = false
+    /// Ungefährer Ort (auf etwa 1 km gerundet), nur auf dem iPhone.
+    var latitude: Double?
+    var longitude: Double?
+    var verdictRaw: String = Verdict.notVerified.rawValue
+    var analysisData: Data?
+    @Attribute(.externalStorage) var photo: Data?
+
+    init(analysis: CatchAnalysis, species: FishSpecies? = nil, name: String? = nil, region: FishingRegion,
+         lengthCm: Double, measured: Bool, bait: Bait, water: String, released: Bool, photo: Data?, date: Date = .now) {
+        let corrected = species != nil
+        self.date = date
+        self.speciesID = (species ?? analysis.fishSpecies).rawValue
+        self.species = (name ?? species?.title ?? analysis.species.commonName).trimmingCharacters(in: .whitespacesAndNewlines)
+        self.latinName = corrected ? "" : analysis.species.latinName
+        self.confidence = corrected ? "confirmed" : analysis.species.confidence
+        self.alternativesRaw = corrected ? "" : analysis.alternativeSpecies.map(\.rawValue).joined(separator: ",")
+        self.regionRaw = region.rawValue
+        self.lengthCm = lengthCm
+        self.measured = measured
+        self.weightG = analysis.weightG
+        self.baitRaw = bait.rawValue
+        self.water = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        self.released = released
+        self.analysisData = try? JSONEncoder().encode(analysis)
+        self.photo = photo
+        refreshVerdict()
+    }
+
+    /// Text zum Teilen eines Fangs (ohne Ort und Koordinaten).
+    var shareText: String {
+        var parts = [displaySpecies]
+        if lengthCm > 0 { parts.append(displayLength) }
+        let place = water.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !place.isEmpty { parts.append(place) }
+        parts.append(date.formatted(date: .abbreviated, time: .omitted))
+        return parts.joined(separator: " · ") + "\n" + T("share.footer")
+    }
+
+    /// Länge im Detail ändern. Ist sie geschätzt, braucht es erst eine Bestätigung (Rückgabe `false`):
+    /// Aus einer Schätzung wird nie still ein Messwert, der dann für Ampel und Rekorde zählt.
+    @discardableResult
+    func changeLength(to value: Double) -> Bool {
+        guard measured else { return false }
+        lengthCm = value
+        refreshVerdict()
+        return true
+    }
+
+    /// Nach der Bestätigung „selbst gemessen“.
+    func confirmMeasured(_ value: Double) {
+        lengthCm = value
+        measured = true
+        refreshVerdict()
+    }
+
+    var hasWeather: Bool { weatherTempC != nil || pressureHPa != nil || !skyRaw.isEmpty }
+    var sky: CatchWeather.Sky? { CatchWeather.Sky(rawValue: skyRaw) }
+    var pressureTrend: CatchWeather.Trend? { CatchWeather.Trend(rawValue: pressureTrendRaw) }
+
+    func apply(_ snapshot: CatchWeather.Snapshot, coordinate: CLLocationCoordinate2D?) {
+        weatherTempC = (snapshot.temperatureC * 10).rounded() / 10
+        pressureHPa = snapshot.pressureHPa.rounded()
+        skyRaw = snapshot.sky.rawValue
+        pressureTrendRaw = snapshot.trend?.rawValue ?? ""
+        weatherAuto = true
+        latitude = coordinate?.latitude
+        longitude = coordinate?.longitude
+    }
+
+    var analysis: CatchAnalysis? {
+        analysisData.flatMap { try? JSONDecoder().decode(CatchAnalysis.self, from: $0) }
+    }
+
+    var bait: Bait {
+        get { Bait(rawValue: baitRaw) ?? .other }
+        set { baitRaw = newValue.rawValue }
+    }
+
+    var fishSpecies: FishSpecies {
+        get { FishSpecies(rawValue: speciesID) ?? .other }
+        set {
+            speciesID = newValue.rawValue
+            species = newValue.title
+            latinName = ""
+            confidence = "confirmed"
+            alternativesRaw = ""
+        }
+    }
+
+    var region: FishingRegion { FishingRegion(rawValue: regionRaw) ?? .other }
+    var verdict: Verdict { Verdict(rawValue: verdictRaw) ?? .notVerified }
+
+    var lengthInfo: LengthInfo {
+        guard lengthCm > 0 else { return .unknown }
+        if measured { return .measured(lengthCm) }
+        guard let analysis, analysis.hasReference else { return .unknown }
+        return .estimated(low: analysis.lengthLowCm, mid: lengthCm, high: analysis.lengthHighCm)
+    }
+
+    var outcome: RuleOutcome {
+        RuleCheck.evaluate(species: fishSpecies, confidence: confidence,
+                           alternatives: alternativesRaw.split(separator: ",").compactMap { FishSpecies(rawValue: String($0)) },
+                           region: region, date: date, length: lengthInfo, club: ClubRules.rule(for: fishSpecies))
+    }
+
+    /// Nach einer Änderung (Länge, Art) die Einordnung neu berechnen und merken.
+    func refreshVerdict() {
+        let result = outcome
+        verdictRaw = result.verdict.rawValue
+        minSizeCm = result.rule?.minSizeCm ?? 0
+    }
+
+    var displayWater: String { water.isEmpty ? T("water.unknown") : water }
+
+    // MARK: Ein Zustand für alle Folgeansichten (Messlatte Nr. 37)
+
+    /// Art vom Nutzer bestätigt (berichtigt, bestätigt oder von Hand eingetragen).
+    var speciesConfirmed: Bool { confidence == "confirmed" }
+    /// Länge selbst gemessen (nicht aus dem Foto geschätzt).
+    var lengthMeasured: Bool { measured && lengthCm > 0 }
+    /// Zählt als Rekord: Art bestätigt und Länge gemessen.
+    var countsAsRecord: Bool { speciesConfirmed && lengthMeasured }
+
+    /// Art für Liste, Teilen, Export: unbestätigt immer sichtbar markiert.
+    var displaySpecies: String { speciesConfirmed ? species : T("species.unconfirmed", species) }
+    /// Länge für Liste, Teilen, Export: geschätzt immer mit „ca.“.
+    var displayLength: String {
+        guard lengthCm > 0 else { return T("length.unknown") }
+        return measured ? CatchInsights.cm(lengthCm) : T("length.approx", CatchInsights.cm(lengthCm))
+    }
+}
+
+// MARK: - Auswertungen (reine Rechenlogik, getestet)
+
+struct SpeciesRecord: Identifiable, Equatable {
+    var id: String { key }
+    let key: String
+    let name: String
+    let count: Int
+    let longestCm: Double
+    let longestDate: Date
+    let longestMeasured: Bool
+    let averageCm: Double
+    /// Längster geschätzter Fang (nur „etwa“, kein Rekord), 0 = keiner.
+    var estimatedCm: Double = 0
+    /// Foto des Rekordfangs.
+    var photo: Data? = nil
+}
+
+struct BaitStat: Identifiable, Equatable {
+    var id: String { bait.rawValue }
+    let bait: Bait
+    let count: Int
+    /// Art, die mit diesem Köder am häufigsten gefangen wurde.
+    let topSpecies: String?
+    let averageCm: Double
+}
+
+enum CatchInsights {
+    static func speciesKey(_ name: String) -> String {
+        name.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .components(separatedBy: CharacterSet.alphanumerics.inverted)
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+    }
+
+    /// Sammelgruppe für Fänge mit unbestätigter Art (in allen Auswertungen gleich).
+    static let unconfirmedKey = "~unconfirmed"
+
+    /// Gruppe eines Fangs für alle Auswertungen: bestätigte Art oder "Art nicht bestätigt".
+    static func groupKey(_ item: Catch) -> String {
+        item.speciesConfirmed ? speciesKey(item.species) : unconfirmedKey
+    }
+
+    static func groupName(_ item: Catch) -> String {
+        item.speciesConfirmed ? item.species : T("species.unconfirmed.group")
+    }
+
+    /// Persönliche Rekorde je Art, häufigste Art zuerst. Rekordlänge nur aus gemessenen Fängen
+    /// bestätigter Arten; ohne solche bleibt die Länge 0 (Anzeige „–“). Unbestätigte Arten bilden eine eigene Gruppe.
+    static func records(_ catches: [Catch]) -> [SpeciesRecord] {
+        let named = catches.filter { !speciesKey($0.species).isEmpty }
+        let groups = Dictionary(grouping: named) { groupKey($0) }
+        return groups.map { key, group in
+            let counted = group.filter(\.countsAsRecord)
+            let best = counted.max { $0.lengthCm == $1.lengthCm ? $0.date > $1.date : $0.lengthCm < $1.lengthCm }
+            let lengths = counted.map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
+            let estimated = group.filter { !$0.countsAsRecord && $0.lengthCm > 0 }.map(\.lengthCm).max() ?? 0
+            return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
+                                 longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
+                                 estimatedCm: estimated, photo: best?.photo)
+        }
+        .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }
+    }
+
+    /// Ist diese Länge ein neuer persönlicher Rekord für die Art? (Erster Fang einer Art zählt nicht als Rekord.)
+    /// Nur für bestätigte Art und gemessene Länge aufrufen (sonst ist es kein Rekord).
+    static func isNewRecord(species: String, lengthCm: Double, among catches: [Catch]) -> Bool {
+        let key = speciesKey(species)
+        let previous = catches.filter { $0.countsAsRecord && speciesKey($0.species) == key }.map(\.lengthCm)
+        guard let best = previous.max() else { return false }
+        return lengthCm > best
+    }
+
+    /// Köder-Statistik: Fänge je Köder, erfolgreichster zuerst.
+    static func baitStats(_ catches: [Catch]) -> [BaitStat] {
+        Dictionary(grouping: catches, by: \.bait).map { bait, group in
+            let counts = Dictionary(group.filter(\.speciesConfirmed).map { ($0.species, 1) }, uniquingKeysWith: +)
+            let top = counts.max { $0.value == $1.value ? $0.key > $1.key : $0.value < $1.value }?.key
+            let lengths = group.filter(\.countsAsRecord).map(\.lengthCm)
+            let average = lengths.isEmpty ? 0 : lengths.reduce(0, +) / Double(lengths.count)
+            return BaitStat(bait: bait, count: group.count, topSpecies: top, averageCm: average)
+        }
+        .sorted { $0.count == $1.count ? $0.bait.rawValue < $1.bait.rawValue : $0.count > $1.count }
+    }
+
+    /// Bester Köder für eine Art (für Tipps), `nil` bei weniger als zwei Fängen.
+    static func bestBait(for species: String, in catches: [Catch]) -> Bait? {
+        let key = speciesKey(species)
+        let group = catches.filter { $0.speciesConfirmed && speciesKey($0.species) == key }
+        guard group.count >= 2 else { return nil }
+        let counts = Dictionary(group.map { ($0.bait, 1) }, uniquingKeysWith: +)
+        return counts.max { $0.value == $1.value ? $0.key.rawValue > $1.key.rawValue : $0.value < $1.value }?.key
+    }
+
+    static func fishingDays(_ catches: [Catch], calendar: Calendar = .current) -> Int {
+        Set(catches.map { calendar.startOfDay(for: $0.date) }).count
+    }
+
+    static func waters(_ catches: [Catch]) -> [String] {
+        let names = catches.map { $0.water.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        var seen = Set<String>()
+        return names.filter { seen.insert(speciesKey($0)).inserted }
+    }
+
+    /// Tageszeit des Fangs, für die Auswertung "Wann es bei dir beißt" (nur aus den eigenen Fängen).
+    enum DayPart: String, CaseIterable, Identifiable {
+        case morning, midday, evening, night
+        var id: String { rawValue }
+        var title: String { T("bite.\(rawValue)") }
+        static func of(_ date: Date, calendar: Calendar = .current) -> DayPart {
+            switch calendar.component(.hour, from: date) {
+            case 5..<10: return .morning
+            case 10..<15: return .midday
+            case 15..<21: return .evening
+            default: return .night
+            }
+        }
+    }
+
+    struct BiteCount: Identifiable, Equatable {
+        let part: DayPart
+        let count: Int
+        var id: String { part.rawValue }
+    }
+
+    static func biteTimes(_ catches: [Catch], calendar: Calendar = .current) -> [BiteCount] {
+        DayPart.allCases.map { part in BiteCount(part: part, count: catches.filter { DayPart.of($0.date, calendar: calendar) == part }.count) }
+    }
+
+    /// Mondphase, rein aus dem Datum berechnet (kein Netz, kein Standort).
+    enum MoonPhase: String, CaseIterable, Identifiable {
+        case new, waxing, full, waning
+        var id: String { rawValue }
+        var title: String { T("moon.\(rawValue)") }
+        var symbol: String {
+            switch self {
+            case .new: return "moonphase.new.moon"
+            case .waxing: return "moonphase.first.quarter"
+            case .full: return "moonphase.full.moon"
+            case .waning: return "moonphase.last.quarter"
+            }
+        }
+        /// Bezug: Neumond am 06.01.2000, 18:14 UTC; mittlere Länge eines Mondmonats.
+        static func of(_ date: Date) -> MoonPhase {
+            let synodic = 29.530588853
+            let reference = Date(timeIntervalSince1970: 947_182_440)
+            var age = date.timeIntervalSince(reference) / 86_400
+            age = age.truncatingRemainder(dividingBy: synodic)
+            if age < 0 { age += synodic }
+            switch Int((age / synodic * 8).rounded()) % 8 {
+            case 0: return .new
+            case 4: return .full
+            case 1, 2, 3: return .waxing
+            default: return .waning
+            }
+        }
+    }
+
+    struct MoonCount: Identifiable, Equatable {
+        let phase: MoonPhase
+        let count: Int
+        var id: String { phase.rawValue }
+    }
+
+    static func biteMoons(_ catches: [Catch]) -> [MoonCount] {
+        MoonPhase.allCases.map { phase in MoonCount(phase: phase, count: catches.filter { MoonPhase.of($0.date) == phase }.count) }
+    }
+
+    struct PressureCount: Identifiable, Equatable {
+        let band: CatchWeather.PressureBand
+        let count: Int
+        var id: String { band.rawValue }
+    }
+
+    /// Fänge je Luftdruck-Stufe (nur Fänge mit Luftdruck).
+    static func bitePressure(_ catches: [Catch]) -> [PressureCount] {
+        let values = catches.compactMap(\.pressureHPa)
+        return CatchWeather.PressureBand.allCases.map { band in
+            PressureCount(band: band, count: values.filter { CatchWeather.PressureBand.of($0) == band }.count)
+        }
+    }
+
+    /// Fänge je Monat (1 bis 12).
+    static func biteMonths(_ catches: [Catch], calendar: Calendar = .current) -> [Int] {
+        var counts = Array(repeating: 0, count: 12)
+        for item in catches { counts[calendar.component(.month, from: item.date) - 1] += 1 }
+        return counts
+    }
+
+    static func releaseShare(_ catches: [Catch]) -> Double {
+        guard !catches.isEmpty else { return 0 }
+        return Double(catches.filter(\.released).count) / Double(catches.count)
+    }
+
+    static func thisYear(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> [Catch] {
+        let year = calendar.component(.year, from: now)
+        return catches.filter { calendar.component(.year, from: $0.date) == year }
+    }
+
+    static func today(_ catches: [Catch], now: Date = .now, calendar: Calendar = .current) -> [Catch] {
+        catches.filter { calendar.isDate($0.date, inSameDayAs: now) }
+    }
+
+    /// Fangliste eines Jahres als Text zum Teilen, z. B. für die Fangmeldung beim Verein.
+    /// Je Gewässer und Art: Anzahl, davon entnommen, Längen.
+    static func seasonList(_ catches: [Catch], year: Int, calendar: Calendar = .current) -> String {
+        let inYear = catches.filter { calendar.component(.year, from: $0.date) == year }
+        var lines = [T("export.title", String(year))]
+        guard !inYear.isEmpty else {
+            lines.append(T("export.empty"))
+            return lines.joined(separator: "\n")
+        }
+        let byWater = Dictionary(grouping: inYear) { $0.water.isEmpty ? T("water.unknown") : $0.water }
+        for water in byWater.keys.sorted() {
+            lines.append("")
+            lines.append(water)
+            let bySpecies = Dictionary(grouping: byWater[water] ?? []) { groupName($0) }
+            for species in bySpecies.keys.sorted() {
+                let group = (bySpecies[species] ?? []).sorted { $0.date < $1.date }
+                let kept = group.filter { !$0.released }.count
+                let lengths = group.map { $0.displayLength }.joined(separator: ", ")
+                lines.append(T("export.line", species, group.count, kept, lengths))
+            }
+        }
+        lines.append("")
+        lines.append(T("export.footer"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Länge als Text, z. B. "64 cm" oder "31,5 cm".
+    static func cm(_ value: Double) -> String {
+        let rounded = (value * 2).rounded() / 2
+        let text = rounded.truncatingRemainder(dividingBy: 1) == 0 ? rounded.whole : rounded.oneDecimal
+        return T("unit.cm", text)
+    }
+
+    /// Gewicht als Text, z. B. "1,8 kg" oder "350 g".
+    static func weight(_ grams: Double) -> String? {
+        guard grams > 0 else { return nil }
+        if grams >= 1000 { return T("unit.kg", (grams / 1000).oneDecimal) }
+        return T("unit.g", grams.whole)
+    }
+}

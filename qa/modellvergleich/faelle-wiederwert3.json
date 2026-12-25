@@ -1,0 +1,125 @@
+{
+ "titel": "Wiederwert Runde 3: Rezept mit b47da28 und 44564b3, Auswertung ohne Zufall (Sammelzweig e2278ac), heute gegen Terra, je Foto dreimal",
+ "ausgabe": "modellvergleich/wiederwert-3",
+ "budget_eur": 1.0,
+ "wiederholungen": 3,
+ "ohne_rezept_frage": {
+  "correction": "Korrigiere das bitte.",
+  "resale": "Ich möchte das gebraucht verkaufen. Was ist es, in welchem Zustand, was kann ich verlangen und schreib mir bitte eine Anzeige."
+ },
+ "varianten": [
+  {
+   "name": "A heute",
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": 1280
+  },
+  {
+   "name": "C terra scharf",
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": 2048
+  }
+ ],
+ "faelle": [
+  {
+   "recipe": "resale",
+   "id": "jeans",
+   "file": "File:Denimjeans2.JPG",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "sneaker",
+   "file": "File:A pair of white shoes.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "lederjacke",
+   "file": "File:Black worn leather jacket detail 1.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "kleid",
+   "file": "File:Tent dress.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "handtasche",
+   "file": "File:Kelly Bag.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "hemd",
+   "file": "File:Shirt, dress (AM 2015.38.9-1).jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "stiefel",
+   "file": "File:Leather boots men's.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "muetze",
+   "file": "File:Beanie hat by Polo Ralph Lauren.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "rock",
+   "file": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "kinderkleid",
+   "file": "File:Dress, girls (AM 1999.107.126-5).jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  },
+  {
+   "recipe": "resale",
+   "id": "toaster",
+   "file": "File:Hamilton Beach Toaster Oven Model 31300 - In corner.jpg",
+   "context": {
+    "region": "DE"
+   },
+   "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+  }
+ ]
+}

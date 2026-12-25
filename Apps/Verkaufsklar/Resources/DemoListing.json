@@ -1,0 +1,68 @@
+{
+  "is_sellable": true,
+  "item": {
+    "title": "Demo: Sony WH-1000XM4 Kopfhörer",
+    "brand": "Sony",
+    "model": "WH-1000XM4",
+    "kind": "electronics",
+    "condition": "very_good",
+    "condition_note": "Kaum Gebrauchsspuren, Ohrpolster ohne Risse, nur eine feine Schramme am rechten Bügel.",
+    "details": [
+      {"label": "Marke", "value": "Sony"},
+      {"label": "Modell", "value": "WH-1000XM4"},
+      {"label": "Farbe", "value": "Schwarz"},
+      {"label": "Bauart", "value": "Over-Ear, kabellos"},
+      {"label": "Geräuschunterdrückung", "value": "Ja"}
+    ],
+    "flaws": ["Feine Schramme am rechten Bügel"],
+    "included": ["Transport-Etui", "USB-C-Kabel", "Klinkenkabel"]
+  },
+  "price": {"low": 120, "typical": 135, "high": 155, "currency": "EUR"},
+  "asking_price": 150,
+  "min_price": 120,
+  "markets": [
+    {"marketplace": "vinted", "low": 110, "typical": 125, "high": 140, "sell_days": 9, "note": "Elektronik geht auf Vinted, Käufer suchen aber eher günstig."},
+    {"marketplace": "kleinanzeigen", "low": 115, "typical": 130, "high": 150, "sell_days": 6, "note": "Viele Käufer in der Nähe, rechne mit Preisverhandlung."},
+    {"marketplace": "ebay", "low": 125, "typical": 140, "high": 160, "sell_days": 5, "note": "Bekanntes Modell, wird deutschlandweit oft gesucht."}
+  ],
+  "best_market": "ebay",
+  "listings": [
+    {
+      "marketplace": "vinted",
+      "fit": "ok",
+      "title": "Sony WH-1000XM4 Kopfhörer schwarz, Noise Cancelling",
+      "description": "Kabellose Over-Ear-Kopfhörer von Sony mit Geräuschunterdrückung. Sie wurden wenig genutzt, die Ohrpolster sind ohne Risse.\nEine feine Schramme am rechten Bügel, sonst sehr guter Zustand.\nMit Etui, USB-C-Kabel und Klinkenkabel.",
+      "category": "Elektronik > Audio > Kopfhörer",
+      "condition_label": "Sehr gut",
+      "keywords": ["sony", "kopfhörer", "noisecancelling", "bluetooth"]
+    },
+    {
+      "marketplace": "kleinanzeigen",
+      "fit": "great",
+      "title": "Sony WH-1000XM4 Noise-Cancelling-Kopfhörer mit Etui",
+      "description": "Ich verkaufe meine Sony WH-1000XM4 in Schwarz, kabellos mit aktiver Geräuschunterdrückung.\n\nZustand: sehr gut, wenig benutzt. Ohrpolster ohne Risse, eine feine Schramme am rechten Bügel (siehe Foto).\n\nDabei: Transport-Etui, USB-C-Kabel, Klinkenkabel.\n\nAbholung oder Versand gegen Aufpreis möglich.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
+      "category": "Elektronik > Audio & Hifi > Kopfhörer",
+      "condition_label": "Sehr gut",
+      "keywords": ["sony", "wh-1000xm4", "kopfhörer", "bluetooth", "anc"]
+    },
+    {
+      "marketplace": "ebay",
+      "fit": "great",
+      "title": "Sony WH-1000XM4 Bluetooth Over-Ear Kopfhörer Noise Cancelling Schwarz mit Etui",
+      "description": "Kabellose Sony WH-1000XM4 mit aktiver Geräuschunterdrückung aus privatem Haushalt.\n\nZustand: Sehr gut, wenig benutzt. Feine Schramme am rechten Bügel, Ohrpolster ohne Risse.\nDetails: Over-Ear, Bluetooth, Farbe Schwarz.\nLieferumfang: Kopfhörer, Transport-Etui, USB-C-Kabel, Klinkenkabel.\n\nPrivatverkauf, keine Garantie oder Rücknahme.",
+      "category": "TV, Video & Audio > Kopfhörer",
+      "condition_label": "Gebraucht",
+      "keywords": ["Sony", "WH-1000XM4", "Kopfhörer", "Noise Cancelling", "Bluetooth"]
+    }
+  ],
+  "shipping": {"method": "small_parcel", "weight_kg": 0.6, "packing_tip": "Im Etui verschicken und mit Zeitungspapier polstern, damit nichts klappert."},
+  "photo_check": {"score": 78, "good": ["Helles Licht und ruhiger Hintergrund", "Zubehör ist gut zu sehen"], "missing": ["Schramme am Bügel aus der Nähe", "Innenseite der Ohrpolster"]},
+  "buyer_faq": [
+    {"question": "Funktioniert die Geräuschunterdrückung noch?", "answer": "Ja, die Geräuschunterdrückung funktioniert. Ich kann dir gern ein kurzes Video schicken."},
+    {"question": "Wie lange hält der Akku?", "answer": "Der Akku hält bei mir noch gut durch. Ich schaue gern genauer nach und melde mich."},
+    {"question": "Ist die Originalverpackung dabei?", "answer": "Die Originalverpackung habe ich leider nicht mehr, dafür ist das Transport-Etui dabei."},
+    {"question": "Würdest du auch verschicken?", "answer": "Ja, gern. Versichert als Paket, die Kosten trägt der Käufer."}
+  ],
+  "search_query": "Sony WH-1000XM4",
+  "note": ""
+}

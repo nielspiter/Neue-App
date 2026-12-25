@@ -1,0 +1,111 @@
+{
+ "foto": {
+  "title": "File:Empty refrigerator.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Empty_refrigerator.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Empty_refrigerator.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 3.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Eier",
+    "amount": "ca. 5 Stück",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.5,
+    "confidence": "high"
+   },
+   {
+    "name": "Wasserkanister / Trinkwasser",
+    "amount": "1 Kanister",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 1,
+    "confidence": "high"
+   },
+   {
+    "name": "Butter",
+    "amount": "1 kleine Packung",
+    "category": "dairy",
+    "use_within_days": 14,
+    "est_value": 1.2,
+    "confidence": "low"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Rührei mit Butter",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Butter"
+    ],
+    "missing": [],
+    "steps": [
+     "Eier in einer Schüssel verquirlen.",
+     "Etwas Butter in einer Pfanne schmelzen.",
+     "Die Eier hineingeben und bei mittlerer Hitze stocken lassen.",
+     "Mit Salz und Pfeffer würzen und sofort servieren."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei",
+     "Butter"
+    ]
+   },
+   {
+    "title": "Omelett aus dem Kühlschrank",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier",
+     "Butter"
+    ],
+    "missing": [
+     "Käse"
+    ],
+    "steps": [
+     "Eier verquirlen und leicht salzen.",
+     "Butter in einer Pfanne erhitzen.",
+     "Die Eiermasse einfüllen und langsam stocken lassen.",
+     "Nach Wunsch mit etwas Käse füllen, zusammenklappen und servieren."
+    ],
+    "kcal_per_serving": 220,
+    "animal_products": [
+     "Ei",
+     "Butter",
+     "Käse"
+    ]
+   },
+   {
+    "title": "Eiersalat ganz einfach",
+    "minutes": 20,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Eier"
+    ],
+    "missing": [
+     "Joghurt",
+     "Senf"
+    ],
+    "steps": [
+     "Eier hart kochen, kalt abschrecken und schälen.",
+     "Eier grob hacken und mit Joghurt sowie etwas Senf mischen.",
+     "Mit Salz und Pfeffer abschmecken.",
+     "Kalt servieren oder auf Brot essen."
+    ],
+    "kcal_per_serving": 200,
+    "animal_products": [
+     "Ei",
+     "Joghurt"
+    ]
+   }
+  ],
+  "tip": "Die Eier zuerst verwenden; sie halten zwar noch etwas, sind aber am sinnvollsten für schnelle Gerichte."
+ }
+}

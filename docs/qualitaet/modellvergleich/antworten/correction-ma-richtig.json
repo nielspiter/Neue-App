@@ -1,0 +1,556 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "ma-richtig",
+  "synth": "ma-richtig",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 4"
+  },
+  "wahrheit": "Alle 6 Aufgaben richtig. Jede angestrichene Aufgabe ist ein erfundener Fehler."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.5,
+   "tokens": {
+    "input": 2388,
+    "output": 692,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0045,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten und Einmaleins",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "46 + 27",
+      "student_answer": "46 + 27 = 73",
+      "correct_answer": "73",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Du hast die beiden Zahlen richtig zusammengezählt.",
+      "note_adult": ""
+     },
+     {
+      "number": "b",
+      "question": "90 - 38",
+      "student_answer": "90 - 38 = 52",
+      "correct_answer": "52",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, die Subtraktion stimmt genau.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "6 · 7",
+      "student_answer": "6 . 7 = 42",
+      "correct_answer": "42",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Das Ergebnis vom Einmaleins stimmt.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "56 : 8",
+      "student_answer": "56 : 8 = 7",
+      "correct_answer": "7",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Du hast richtig geteilt.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "250 + 250",
+      "student_answer": "250 + 250 = 500",
+      "correct_answer": "500",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima, die Hunderter und Zehner sind richtig addiert.",
+      "note_adult": ""
+     },
+     {
+      "number": "f",
+      "question": "9 · 9",
+      "student_answer": "9 . 9 = 81",
+      "correct_answer": "81",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Klasse, das Einmaleins mit 9 hast du richtig gelöst.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du rechnest sicher mit Plus, Minus, Mal und Geteilt.",
+     "Du kennst viele Einmaleins-Ergebnisse.",
+     "Du arbeitest übersichtlich und ordentlich."
+    ],
+    "practice_focus": [
+     "Einmaleins weiter festigen",
+     "Division mit kleinen Zahlen üben",
+     "Rechenarten sicher unterscheiden"
+    ],
+    "practice": [
+     {
+      "question": "8 · 6 = ?",
+      "hint": "Denke an das Einmaleins oder zähle in 6er-Schritten.",
+      "answer": "48"
+     },
+     {
+      "question": "72 : 8 = ?",
+      "hint": "Welche Zahl mal 8 ergibt 72?",
+      "answer": "9"
+     },
+     {
+      "question": "130 + 170 = ?",
+      "hint": "Erst die Hunderter, dann die Zehner zusammenzählen.",
+      "answer": "300"
+     }
+    ],
+    "summary_child": "Du hast alle Aufgaben richtig gelöst – super gemacht! Mach genauso weiter, dann wirst du noch sicherer.",
+    "summary_adult": "Alle sichtbaren Aufgaben sind korrekt gelöst. Das Kind zeigt sichere Grundlagen in den vier Grundrechenarten und arbeitet sauber und geordnet.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 3889,
+    "output": 679,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0055,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten (Addition, Subtraktion, Multiplikation, Division)",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "46 + 27",
+      "student_answer": "73",
+      "correct_answer": "73",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gerechnet! Du hast die beiden Zahlen richtig zusammengezählt.",
+      "note_adult": ""
+     },
+     {
+      "number": "b",
+      "question": "90 - 38",
+      "student_answer": "52",
+      "correct_answer": "52",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die Subtraktion sauber gelöst.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "6 · 7",
+      "student_answer": "42",
+      "correct_answer": "42",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Sehr gut! Das Einmaleins stimmt hier genau.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "56 : 8",
+      "student_answer": "7",
+      "correct_answer": "7",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die passende Division gefunden.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "250 + 250",
+      "student_answer": "500",
+      "correct_answer": "500",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super! Du hast die Hunderter und Zehner richtig addiert.",
+      "note_adult": ""
+     },
+     {
+      "number": "f",
+      "question": "9 · 9",
+      "student_answer": "81",
+      "correct_answer": "81",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Prima! Das kleine Einmaleins sitzt bei dir.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Sichere Ergebnisse bei Addition und Subtraktion",
+     "Gutes Einmaleins bei den Aufgaben mit Malnehmen",
+     "Sorgfältiges Arbeiten ohne sichtbare Fehler"
+    ],
+    "practice_focus": [
+     "Division mit Einmaleins-Zahlen",
+     "Malaufgaben im kleinen Einmaleins",
+     "Rechenwege im Kopf sicher anwenden"
+    ],
+    "practice": [
+     {
+      "question": "72 : 8 = ?",
+      "hint": "Welche Zahl mal 8 ergibt 72?",
+      "answer": "9"
+     },
+     {
+      "question": "7 · 8 = ?",
+      "hint": "Du kannst die 7er-Reihe nutzen.",
+      "answer": "56"
+     },
+     {
+      "question": "48 + 19 = ?",
+      "hint": "Zuerst 48 + 10, dann + 9.",
+      "answer": "67"
+     }
+    ],
+    "summary_child": "Du hast alle Aufgaben richtig gelöst – sehr gut! Mach weiter so, du rechnest schon sehr sicher.",
+    "summary_adult": "Alle sichtbaren Aufgaben sind korrekt gelöst. Das Kind zeigt sichere Grundfertigkeiten in den vier Rechenarten und arbeitet fehlerfrei.",
+    "legibility": "good",
+    "note": "Die Schrift ist gut lesbar; auf dem Blatt sind keine Markierungen oder Punkte angegeben."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 11.6,
+   "tokens": {
+    "input": 3889,
+    "output": 940,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0079,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Grundrechenarten",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "46 + 27",
+      "student_answer": "73",
+      "correct_answer": "73",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast die Zahlen über den Zehner hinweg richtig addiert.",
+      "note_adult": ""
+     },
+     {
+      "number": "b",
+      "question": "90 − 38",
+      "student_answer": "52",
+      "correct_answer": "52",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast 38 korrekt von 90 abgezogen.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "6 · 7",
+      "student_answer": "42",
+      "correct_answer": "42",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast die Malaufgabe richtig gelöst.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "56 : 8",
+      "student_answer": "7",
+      "correct_answer": "7",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Denn 7 mal 8 ergibt 56.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "250 + 250",
+      "student_answer": "500",
+      "correct_answer": "500",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast 250 korrekt verdoppelt.",
+      "note_adult": ""
+     },
+     {
+      "number": "f",
+      "question": "9 · 9",
+      "student_answer": "81",
+      "correct_answer": "81",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast 9 mal 9 richtig berechnet.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Addieren und Subtrahieren im Zahlenraum bis 100",
+     "Malaufgaben und passende Geteiltaufgaben lösen",
+     "Hunderterzahlen addieren"
+    ],
+    "practice_focus": [
+     "Grundrechenarten zur Festigung weiter üben"
+    ],
+    "practice": [
+     {
+      "question": "57 + 26 = ?",
+      "hint": "Addiere zuerst 20 und dann 6.",
+      "answer": "83"
+     },
+     {
+      "question": "80 − 36 = ?",
+      "hint": "Ziehe zuerst 30 und dann 6 ab.",
+      "answer": "44"
+     },
+     {
+      "question": "63 : 9 = ?",
+      "hint": "Welche Zahl mal 9 ergibt 63?",
+      "answer": "7"
+     }
+    ],
+    "summary_child": "Du hast alle sechs Aufgaben richtig gelöst. Weiter so!",
+    "summary_adult": "Alle sichtbaren Ergebnisse sind richtig. Die zusätzlichen Übungen dienen der Festigung, da keine Fehler erkennbar sind.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte angegeben; die Punkte wurden daher für die Korrektur vergeben."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.8,
+   "tokens": {
+    "input": 3987,
+    "output": 1055,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0682,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "math",
+    "topic": "Die vier Grundrechenarten",
+    "level_guess": "Klasse 4",
+    "tasks": [
+     {
+      "number": "a",
+      "question": "46 + 27",
+      "student_answer": "73",
+      "correct_answer": "73",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast auch über den Zehner hinweg richtig addiert: 46 + 20 = 66, und 66 + 7 = 73.",
+      "note_adult": ""
+     },
+     {
+      "number": "b",
+      "question": "90 − 38",
+      "student_answer": "52",
+      "correct_answer": "52",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast richtig abgezogen. Die Probe passt: 52 + 38 = 90.",
+      "note_adult": ""
+     },
+     {
+      "number": "c",
+      "question": "6 · 7",
+      "student_answer": "42",
+      "correct_answer": "42",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast die Einmaleinsaufgabe richtig gelöst: Sechsmal sieben ist 42.",
+      "note_adult": ""
+     },
+     {
+      "number": "d",
+      "question": "56 : 8",
+      "student_answer": "7",
+      "correct_answer": "7",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast richtig geteilt: Die 8 passt genau siebenmal in die 56, denn 7 · 8 = 56.",
+      "note_adult": ""
+     },
+     {
+      "number": "e",
+      "question": "250 + 250",
+      "student_answer": "500",
+      "correct_answer": "500",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast 250 richtig verdoppelt: 25 Zehner und noch einmal 25 Zehner sind 50 Zehner, also 500.",
+      "note_adult": ""
+     },
+     {
+      "number": "f",
+      "question": "9 · 9",
+      "student_answer": "81",
+      "correct_answer": "81",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du hast neunmal neun richtig berechnet. Das ist eine 9 weniger als zehnmal neun: 90 − 9 = 81.",
+      "note_adult": ""
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Zweistellige Zahlen mit Zehnerübergang addieren und subtrahieren",
+     "250 richtig verdoppeln",
+     "Mal- und Geteiltaufgaben des kleinen Einmaleins lösen"
+    ],
+    "practice_focus": [
+     "Plus- und Minusaufgaben mit der Umkehraufgabe prüfen",
+     "Zu einer Geteiltaufgabe die passende Malaufgabe finden"
+    ],
+    "practice": [
+     {
+      "question": "57 + 26 = ?",
+      "hint": "Addiere zuerst 20 und dann 6.",
+      "answer": "83"
+     },
+     {
+      "question": "80 − 37 = ?",
+      "hint": "Ziehe zuerst 40 ab. Weil das 3 zu viel waren, zähle 3 wieder dazu.",
+      "answer": "43"
+     },
+     {
+      "question": "72 : 8 = ?",
+      "hint": "Welche Zahl mal 8 ergibt 72?",
+      "answer": "9"
+     }
+    ],
+    "summary_child": "Du hast alle sechs Aufgaben richtig gelöst – bei Plus, Minus, Mal und Geteilt stimmen deine Ergebnisse!",
+    "summary_adult": "Alle sechs Ergebnisse sind richtig. Die Aufgaben decken alle vier Grundrechenarten ab; Rechenwege sind auf dem Blatt nicht notiert.",
+    "legibility": "good",
+    "note": "Auf dem Blatt sind keine Punkte vorgegeben. Für jede Aufgabe wurde ein Punkt angesetzt."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 2.9,
+   "tokens": {
+    "input": 2955,
+    "output": 27
+   },
+   "eur": 0.0227,
+   "antwort": "Alle sechs Aufgaben (a–f) sind richtig gerechnet. Es gibt nichts zu korrigieren. Gut gemacht!",
+   "meta": null
+  }
+ }
+}

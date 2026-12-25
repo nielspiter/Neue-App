@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:Dura-Europos archival photograph, YUAG negative number 1933'510c-a~01 -object-id-3285.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dura-Europos_archival_photograph,_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg/1280px-Dura-Europos_archival_photograph%2C_YUAG_negative_number_1933%27510c-a~01_-object-id-3285.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Oberteil Textilfragment",
+   "brand": "",
+   "category": "Oberteil",
+   "size": "",
+   "color": "beige/schwarz",
+   "material": "vermutlich Textil",
+   "audience": "unknown"
+  },
+  "brand_confidence": "low",
+  "item_group": "tshirt_top",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": true,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Das Fragment ist stark beschädigt und ohne erkennbare Marke oder vollständige Form; als Sammlungs- oder Dekostück hat es nur einen sehr kleinen Marktwert.",
+  "evidence": {
+   "kind": "Textilfragment im Bild",
+   "brand": "",
+   "size": "",
+   "material": "Faserstruktur sichtbar",
+   "model": ""
+  },
+  "condition": {
+   "grade": "poor",
+   "flaws": [
+    "stark beschädigt",
+    "große Fehlstellen",
+    "ausgefranste Kanten",
+    "nur Fragment erhalten"
+   ],
+   "summary": "Nur ein stark beschädigtes Textilfragment ist sichtbar; der Zustand ist deutlich schlecht."
+  },
+  "price": {
+   "low": 1,
+   "typical": 2,
+   "high": 2,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 1,
+    "typical": 2,
+    "high": 2,
+    "sell_days": 90,
+    "note": "Eher ungeeignet, da es kein normales Kleidungsstück ist."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 1,
+    "typical": 1,
+    "high": 2,
+    "sell_days": 60,
+    "note": "Am ehesten lokal als Sammler- oder Bastelstück."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 1,
+    "typical": 1,
+    "high": 2,
+    "sell_days": 120,
+    "note": "Für Sammler möglich, aber die Nachfrage ist sehr klein."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Textilfragment Oberteil beige/schwarz",
+   "description": "Stark beschädigtes Textilfragment, vermutlich aus einem Oberteil oder Stoffstück. Nur das abgebildete Fragment ist vorhanden. Deutliche Fehlstellen und ausgefranste Kanten, Zustand siehe Fotos. Privatverkauf.",
+   "hashtags": [
+    "Textilfragment",
+    "Stoffrest",
+    "Sammler",
+    "Bastelmaterial"
+   ]
+  },
+  "tips": [
+   "Das Fragment sauber und flach fotografieren, damit Struktur und Farben besser erkennbar sind.",
+   "Falls bekannt, Herkunft oder Alter in die Anzeige schreiben.",
+   "Eher als Sammler- oder Bastelstück anbieten statt als Kleidung."
+  ],
+  "search_query": "Textilfragment Stoffrest",
+  "note": "Der genaue Gegenstand ist nicht sicher bestimmbar; daher nur ein sehr kleiner Sammlerwert.",
+  "price_source": "table"
+ }
+}

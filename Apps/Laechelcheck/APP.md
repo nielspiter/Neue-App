@@ -1,0 +1,93 @@
+# Lächelcheck
+
+**Zweck:** Ein Foto vom Lächeln zeigt die geschätzte Zahnfarbe auf einer eigenen Leiste von Stufe 1 (hell) bis 16
+(dunkel), mit Spanne und ehrlicher Angabe, wie vergleichbar das Foto ist. Über Wochen sieht man, ob sich die Farbe
+wirklich verändert hat oder ob nur das Licht anders war.
+
+**Zielgruppe:** Erwachsene ab 16, die aufhellen (Zahnpasta, Streifen, Schiene vom Zahnarzt, Bleaching in der Praxis)
+oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wollen.
+
+| Was | Wert |
+|---|---|
+| Ordner / Anzeigename | `Apps/Laechelcheck` / „Lächelcheck“ |
+| Bundle-ID | `com.nielspiter.laechelcheck` |
+| Proxy-ID | `smile` (`proxy/src/recipes/smile.ts`) |
+| Abos | `laechelcheck.premium.yearly` (Vorschlag 19,99 €, 7 Tage gratis), `laechelcheck.premium.monthly` (3,99 €). Bewusst **kein Wochenabo** (Bauvorgabe F6). |
+| Gratis | 3 Farb-Einschätzungen; Verlauf, Vergleich, Tagebuch, Putz-Serie, Zahnarzt-Erinnerung und Export immer gratis |
+| Alter | ab 16 (Geburtsjahr im Fragebogen) |
+| Aufbau | Zeile „Lächelcheck“ in `docs/VARIANTEN.md`: klassische Leiste mit Kamera-Knopf rechts, Fragebogen mit Segmenten und Kacheln, mittig, Fragen → Plan → App (`planThenMain`), Bezahlseite „Zeitleiste“, Scan-Strahl, Ecken-Rahmen, Fahrplan als Zeitstrahl, Karten mit Schatten, kantige einfarbige Knöpfe, getönter Hintergrund, runde sehr fette Schrift. Zustimmungs-Seite `panel`, Datenschutz-Satz unter dem Titel. Frontkamera zuerst. |
+| Farben | Himbeer-Koralle `#D9466F`, Minze `#2BB3A3` |
+| Bereiche | Heute · Verlauf · Tagebuch · Profil (Kamera-Knopf „Lächeln“) |
+
+## Eigener Nutzen
+- **Eigene Farbleiste 1–16** mit Spanne und Markierung; intern nutzt die KI die klassische 16er-Zahnfarbskala, in der
+  App erscheint kein Markenname und kein Farbcode (Bauvorgabe Abschnitt 9).
+- **Weißes Blatt als Licht-Vergleich:** Die KI beurteilt die Zähne relativ zum Blatt; das iPhone misst zusätzlich die
+  Lichtfarbe am hellsten Bereich (Blatt) nach und stuft Fotos mit Farbstich herunter (`LightCheck.swift`).
+- **Vergleichbarkeit in drei Stufen** (gut / mittel / kaum) aus Tageslicht, Blatt, Blickwinkel und Lichtfarbe.
+  Sicherheitsstufe wird auf dem iPhone gedeckelt: ohne Blatt höchstens „mittel“, mit Blitz „unsicher“.
+- **Ehrliche Veränderung:** gemeldet erst ab 2 Stufen (beide Fotos gut vergleichbar) bzw. 3 Stufen, sonst
+  „unverändert“; mit kaum vergleichbaren Fotos „nicht vergleichbar“ (`ShadeTrend`).
+- **Verlauf:** Kurve mit Spanne je Foto, Vergleich nebeneinander (erstes Foto oder letztes Mal), Bilanz seit Beginn
+  der Aufhellung.
+- **Färbe-Tagebuch:** ein Tipp pro Tasse; Wochen-Last und Tipps mit Anlass („Weil du Kaffee trinkst: …“).
+- **Aufhellung ehrlich:** Erwartung je Methode ohne Stufen-Versprechen, Hinweis Füllungen/Kronen, EU-Regel
+  (Richtlinie 2011/84/EU: frei bis 0,1 % Wasserstoffperoxid, bis 6 % nur über Zahnarzt, nicht unter 18).
+- **Putz-Serie** morgens/abends mit Erinnerung, **Zahnarzt-Erinnerung** (6 oder 12 Monate), **Export** als Tabelle.
+
+## Sicherheit
+- Keine Diagnose: Das Rezept hat kein Feld für Karies, Zahnfleisch oder Fehlstellung. Nur „lieber anschauen lassen“
+  mit neutraler Beschreibung, wenn etwas Auffälliges zu sehen ist.
+- Hinweis „ersetzt keine Zahnärztin und keinen Zahnarzt; bei Schmerz, Schwellung, Blutung, abgebrochenem Zahn zum
+  Zahnarzt“ an jedem Ergebnis und auf der Startseite.
+- Keine Note für das Lächeln oder den Menschen, keine geschönte Vorschau, keine Produktnamen, keine Werbung.
+- Fotos ohne sichtbare Zähne werden abgelehnt und kosten keine Gratis-Auswertung.
+- Beispielbilder für Bildschirmfotos sind gezeichnet, keine echten Gesichter.
+
+## Offene Punkte für Niels
+- Preis: WhiteSmile ist mit Werbung gratis (werbefrei 4,99 $/Monat, 49,99 $/Jahr). Vorschlag hier 19,99 €/Jahr,
+  3,99 €/Monat. Bitte bei der Einrichtung bestätigen.
+- Name/Anschrift und Support-Adresse in `docs/laechelcheck/privacy.html` und `support.html`.
+- Markenprüfung „Lächelcheck“.
+
+## Datenblatt (was das iPhone verlässt)
+
+Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und die hier genannten Angaben übertragen.
+
+| Feld | Wann | An wen | Warum |
+| --- | --- | --- | --- |
+| Foto(s): Hauptfoto, optional Nahaufnahme, verkleinert, ohne Standort und Kameradaten | Nur nach Zustimmung, bei jeder Auswertung | Vermittler (Cloudflare Worker) → KI-Dienst (OpenAI) | Farbschätzung |
+| Sprache, Land (`region`) | mit jeder Auswertung (Kern) | wie oben | Antwort in der richtigen Sprache |
+| Ergänzung des Nutzers (`user_correction`: Licht, Blatt, Kronen vorn) | nur wenn der Nutzer „Ergänzen“ nutzt | wie oben | Neu-Einschätzung |
+| Zufällige Gerätekennung | mit jeder Auswertung (Kern) | nur Vermittler, nicht gespeichert | Missbrauchsgrenze |
+
+**Bewusst nicht gesendet** (würde das Urteil färben): Gewohnheiten aus dem Fragebogen, Tagebuch, laufende Aufhellung,
+frühere Farbstufe, Zahnarzt-Termin, Geburtsjahr. Prüfung am gebauten Stand (kein Aufruf vor Zustimmung, keiner nach
+Ablehnung) steht aus; bis dahin A17 höchstens „teilweise“.
+
+## Bedarfsblatt
+
+| Frage | Antwort (Annahme, wo nicht belegt) |
+| --- | --- |
+| Wer zahlt? | Erwachsene während einer Aufhellung (Schiene vom Zahnarzt, Streifen, Bleaching), 2–8 Wochen lang; dazu Kaffee-/Tee-Trinker mit Sorge um Verfärbung (seltener Anlass). |
+| Wie oft? | Während einer Aufhellung wöchentlich, sonst alle 4 Wochen. Also kurze, heftige Nutzung, danach selten. |
+| Heutige Alternative und Kosten | Fotos-App + Kalender (0 €); WhiteSmile (gratis mit Werbung, werbefrei 4,99 $/Monat, 49,99 $/Jahr); Farbbestimmung in der Praxis (meist bei Reinigung/Bleaching dabei). |
+| Bezahlform | Wegen des kurzen Anlasses eher **Monat (3,99 €) oder Einmalkauf** statt Jahresabo. Vorschlag zur Entscheidung durch Niels: Monat 3,99 €, Jahr 19,99 €, Einmalkauf „Aufhellungs-Begleitung 8 Wochen“ prüfen (Messlatte B2.4 sinngemäß). Kein Wochenabo. |
+| Zurückstellen, wenn … | der Freigabetest den Zielwert nicht erreicht (dann nur Dokumentieren) oder echte Nutzer den Vorteil gegenüber Fotos-App + Erinnerung nicht sehen. „Mit Farbsaison/Haarbild zusammenlegen“ ist keine Option (anderer Anlass). |
+
+## Tabellen und Quellen
+
+| Tabelle | Quelle | Stand | Gilt für | Ablauf / nächste Prüfung |
+| --- | --- | --- | --- | --- |
+| EU-Grenzen Aufhellung (0,1 % / bis 6 % H₂O₂ nur über Zahnarzt, nicht unter 18) | Richtlinie 2011/84/EU zur Kosmetik-Richtlinie, übernommen in VO (EG) 1223/2009 Anhang III | 2011, unverändert laut Stand 11/2026 (nicht neu geprüft) | EU/EWR; nur bei Methode „Streifen/Gel“ und „Schiene“ gezeigt | 2027-11-28; außerhalb der EU nicht anzeigen (offen) |
+| Reihenfolge der 16 Farbtöne (hell → dunkel) | übliche Helligkeits-Reihenfolge der klassischen 16er-Zahnfarbskala; nur intern | 11/2026 | KI-Antwort → Stufe | 2027-11-28 |
+| Färbe-Gewichte (Kaffee 2, Tee 2, Rotwein 3, Cola 1, Rauchen 4, Beeren 1) und Grenzen 10/25 | eigene grobe Einordnung, **keine Quelle**; in der App als „Grobe Gewichtung, keine Messung“ gekennzeichnet | 11/2026 | Tagebuch | vor Einreichen Quelle suchen oder auf Reihenfolge ohne Zahlen reduzieren |
+| Schwelle für Veränderung (2 bzw. 3 Stufen) | eigene Festlegung aus der Unsicherheit von Handyfotos (Studie: ~58 % Treffer bei Helligkeit, Marktfunde Runde 3) | 11/2026 | Verlauf | nach Freigabetest anpassen |
+| Erwartung je Aufhellungs-Methode | allgemeine Einordnung ohne Zahlen | 11/2026 | Tagebuch, Ergebnis | vor Einreichen von Fachquelle gegenlesen |
+
+## Wünsche an den Kern
+- **Mund-Schablone** als wählbare Überlagerung in der Kamera (Lippenumriss + Feld fürs Blatt). Zugesagt für Kern-Runde 2.
+- **Weißabgleich vor dem Senden:** Foto auf dem iPhone am weißen Blatt neutralisieren, bevor es an die KI geht
+  (heute misst die App den Farbstich nur nach). Zugesagt für Kern-Runde 2.
+- **Halb durchsichtiges Vorher-Foto** in der Kamera (gleicher Wunsch wie Wandklar, Haarbild).
+- **Blitz fest aus** als Einstellung je App (`ScanFlowConfig`).

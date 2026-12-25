@@ -1,0 +1,168 @@
+{
+ "foto": {
+  "title": "File:Giving Directions Worksheet.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Giving_Directions_Worksheet.png",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Giving_Directions_Worksheet.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_schoolwork": true,
+  "subject": "english",
+  "topic": "Directions / prepositions of place and movement",
+  "level_guess": "Grundschule, Englisch als Fremdsprache, einfache Wegbeschreibung",
+  "tasks": [
+   {
+    "number": "1",
+    "question": "Scenario 1: from the town hall to the police station – turn ___",
+    "student_answer": "",
+    "correct_answer": "left",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Hier fehlt das Wort. Von der Town Hall aus geht man zuerst nach links. Achte auf die Richtung auf dem Stadtplan.",
+    "note_adult": "Die Lücke ist leer; die richtige Richtungsangabe ist \"left\"."
+   },
+   {
+    "number": "2",
+    "question": "Scenario 1: go along Kermit Street until you see the library, then turn ___",
+    "student_answer": "",
+    "correct_answer": "right",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Auch hier fehlt das Wort. Wenn du an der Library bist, biegst du nach rechts ab.",
+    "note_adult": "Die zweite Richtungsangabe fehlt; korrekt ist \"right\"."
+   },
+   {
+    "number": "3",
+    "question": "Scenario 1: walk for 3 minutes and ___ left onto the Meydan Street",
+    "student_answer": "",
+    "correct_answer": "go",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "In die Lücke gehört das Verb: \"go left\". So klingt der Satz im Englischen richtig.",
+    "note_adult": "Die Lücke vor \"left\" verlangt das Verb \"go\"."
+   },
+   {
+    "number": "4",
+    "question": "Scenario 1: Go ___ ahead",
+    "student_answer": "",
+    "correct_answer": "straight",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Hier sagt man auf Englisch \"go straight ahead\". Das Wort in der Lücke ist also \"straight\".",
+    "note_adult": "Die feste Wendung lautet \"go straight ahead\"."
+   },
+   {
+    "number": "5",
+    "question": "Scenario 1: it’s on your right, ___ of the pharmacy",
+    "student_answer": "",
+    "correct_answer": "opposite",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Gemeint ist: Es liegt gegenüber der Pharmacy. Das passende Wort ist \"opposite\".",
+    "note_adult": "Die Lagebeschreibung meint \"opposite of the pharmacy\"."
+   },
+   {
+    "number": "6",
+    "question": "Scenario 2: from the hospital to the hotel – turn ___",
+    "student_answer": "",
+    "correct_answer": "right",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Von der Hospital geht es zuerst nach rechts. Schau dir den Plan Schritt für Schritt an.",
+    "note_adult": "Die erste Richtungsangabe im zweiten Szenario fehlt; korrekt ist \"right\"."
+   },
+   {
+    "number": "7",
+    "question": "Scenario 2: Go ___ ahead the Atatürk Street until you pass the library",
+    "student_answer": "",
+    "correct_answer": "straight",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Hier brauchst du wieder \"straight ahead\". Das Wort ist also \"straight\".",
+    "note_adult": "Die feste Wortverbindung ist \"go straight ahead\"."
+   },
+   {
+    "number": "8",
+    "question": "Scenario 2: Then, turn right. Go ___",
+    "student_answer": "",
+    "correct_answer": "ahead",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Nach \"Go\" passt hier \"ahead\". Dann klingt der Satz vollständig: \"Go ahead.\"",
+    "note_adult": "Die Lücke verlangt \"ahead\"."
+   },
+   {
+    "number": "9",
+    "question": "Scenario 2: It is ___ of you",
+    "student_answer": "",
+    "correct_answer": "in front",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Wenn etwas vor dir liegt, sagt man auf Englisch \"in front of you\". Hier fehlen also zwei Wörter: \"in front\".",
+    "note_adult": "Die Formulierung ist \"in front of you\"."
+   },
+   {
+    "number": "10",
+    "question": "Scenario 2: It’s ___ the stadium and the bank",
+    "student_answer": "",
+    "correct_answer": "between",
+    "verdict": "unanswered",
+    "points_awarded": 0,
+    "points_max": 1,
+    "error_type": "incomplete",
+    "explanation_child": "Zwischen zwei Gebäuden heißt auf Englisch \"between\". Das ist das richtige Wort für die Lücke.",
+    "note_adult": "Die Lage ist \"between the stadium and the bank\"."
+   }
+  ],
+  "points_printed": false,
+  "strengths": [
+   "Die Aufgabe ist ein klares Stadtplan-Thema mit Orten und Richtungen.",
+   "Die Sätze zeigen, welche Art von Wort in die Lücken gehört.",
+   "Der Stadtplan ist übersichtlich aufgebaut."
+  ],
+  "practice_focus": [
+   "Richtungswörter wie left/right/straight/ahead",
+   "Lagewörter wie opposite, between, in front of",
+   "Sätze mit Wegbeschreibungen im Englischen vollständig lesen"
+  ],
+  "practice": [
+   {
+    "question": "Fill in the blank: Turn ____ at the traffic lights.",
+    "hint": "Which direction?",
+    "answer": "left"
+   },
+   {
+    "question": "Fill in the blank: The library is ____ the supermarket and the museum.",
+    "hint": "It is in the middle of two places.",
+    "answer": "between"
+   },
+   {
+    "question": "Fill in the blank: Go ____ ahead and then cross the street.",
+    "hint": "This is the common phrase \"go ___ ahead\".",
+    "answer": "straight"
+   }
+  ],
+  "summary_child": "Du kannst mit Stadtplänen und Wegbeschreibungen gut üben. Lies die Sätze langsam und achte besonders auf die Richtungswörter.",
+  "summary_adult": "Auf dem Blatt sind keine Antworten eingetragen; die Aufgaben zu Wegbeschreibungen wurden daher nicht gelöst. Das Thema ist klar erkennbar und eignet sich gut zum Üben von Richtungs- und Lagewörtern im Englischen.",
+  "legibility": "good",
+  "note": ""
+ }
+}

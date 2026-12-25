@@ -1,0 +1,62 @@
+{
+ "foto": {
+  "title": "File:False Parasol mushroom in Kings Forest, Suffolk.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:False_Parasol_mushroom_in_Kings_Forest,_Suffolk.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/False_Parasol_mushroom_in_Kings_Forest%2C_Suffolk.jpg/1280px-False_Parasol_mushroom_in_Kings_Forest%2C_Suffolk.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "subject_kind": "fungus",
+  "name": "Pilz",
+  "display_name": "ein Pilz",
+  "category": "nature",
+  "confidence": "fairly_sure",
+  "look_closer": "Hat der Hut einen dunkleren Buckel in der Mitte?",
+  "alternative": "ein Schirmling",
+  "explanation": [
+   "Das ist ein Pilz mit großem Hut.",
+   "Pilze wachsen oft im Gras oder im Wald.",
+   "Hier siehst du einen hohen Stiel und einen hellen Hut."
+  ],
+  "fun_fact": "Pilze sind weder Pflanzen noch Tiere.",
+  "traits": [
+   "round",
+   "grows",
+   "outdoors"
+  ],
+  "safety": "dont_eat",
+  "safety_note": "Nicht essen und nicht anfassen. Frag eine erwachsene Person.",
+  "quiz": [
+   {
+    "question": "Was ist das?",
+    "options": [
+     "Pilz",
+     "Blume",
+     "Stein"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Wo wächst er?",
+    "options": [
+     "Im Gras",
+     "Im Wasser",
+     "Im Schrank"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was sieht man oben?",
+    "options": [
+     "Einen Hut",
+     "Räder",
+     "Flügel"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche heute noch einen anderen Pilz von Weitem.",
+  "parent_tip": "Fragen Sie: Welche Form hat der Hut, und welche Farbe hat der Stiel?",
+  "refusal": ""
+ }
+}

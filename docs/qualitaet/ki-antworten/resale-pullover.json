@@ -1,0 +1,96 @@
+{
+ "foto": {
+  "title": "File:Sweater (PSF).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Sweater_(PSF).png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Sweater_%28PSF%29.png/1280px-Sweater_%28PSF%29.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Strickjacke",
+   "brand": "",
+   "category": "Strickjacke",
+   "size": "",
+   "color": "Schwarz/Weiß",
+   "material": "",
+   "audience": "women"
+  },
+  "brand_confidence": "low",
+  "item_group": "knitwear",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "unknown",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Eine schlichte Strickjacke ohne erkennbare Marke oder Materialangabe erzielt gebraucht meist nur einen niedrigen Preis; der grafische Schwarz-Weiß-Look hilft etwas, aber die Marke ist unklar.",
+  "evidence": {
+   "kind": "Zeichnung des Cardigans",
+   "brand": "",
+   "size": "",
+   "material": "",
+   "model": ""
+  },
+  "condition": {
+   "grade": "good",
+   "flaws": [],
+   "summary": "Kein konkreter Zustand erkennbar; auf der Zeichnung sind keine sichtbaren Schäden zu sehen."
+  },
+  "price": {
+   "low": 8,
+   "typical": 11,
+   "high": 14,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 8,
+    "typical": 11,
+    "high": 14,
+    "sell_days": 14,
+    "note": "Passt gut zu Modeartikeln, aber ohne Marke bleibt der Preis eher niedrig."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 7,
+    "typical": 9,
+    "high": 12,
+    "sell_days": 21,
+    "note": "Lokale Käufer zahlen für unmarkierte Strickjacken meist weniger."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 8,
+    "typical": 10,
+    "high": 14,
+    "sell_days": 28,
+    "note": "Eher schwächer, weil keine Marke oder Besonderheit erkennbar ist."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Strickjacke schwarz/weiß",
+   "description": "Schlichte Strickjacke im schwarz-weißen Muster. Der Zustand ist auf dem Bild nicht eindeutig beurteilbar, sichtbare Schäden sind nicht erkennbar. Privatverkauf.",
+   "hashtags": [
+    "Strickjacke",
+    "Cardigan",
+    "schwarzweiss",
+    "Damenmode"
+   ]
+  },
+  "tips": [
+   "Ein Foto vom Etikett würde die Einordnung und den Preis verbessern.",
+   "Die Strickjacke sauber und glatt fotografieren, damit das Muster besser wirkt.",
+   "Auf Vinted mit guter Beschreibung und mehreren Fotos einstellen."
+  ],
+  "search_query": "Strickjacke schwarz weiß",
+  "note": "Nur eine Zeichnung ohne Marken- oder Materialhinweis, daher ist die Schätzung unsicher.",
+  "price_source": "table"
+ }
+}

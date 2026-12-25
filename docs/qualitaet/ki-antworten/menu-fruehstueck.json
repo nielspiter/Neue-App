@@ -1,0 +1,110 @@
+{
+ "foto": {
+  "title": "File:Breakfast menu - Café Belchers.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Breakfast_menu_-_Caf%C3%A9_Belchers.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Breakfast_menu_-_Caf%C3%A9_Belchers.jpg/1280px-Breakfast_menu_-_Caf%C3%A9_Belchers.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_menu": true,
+  "restaurant": {
+   "name": "BELCHERS",
+   "cuisine": "Britisches Frühstück / Snacks",
+   "menu_language": "en"
+  },
+  "currency": "GBP",
+  "top": [
+   {
+    "rank": 1,
+    "dish": "Veggie, Sausage & Egg",
+    "original_name": "Veggie, Sausage & Egg",
+    "price": 4.4,
+    "fit_score": 88,
+    "why": "Gute Balance aus Eiweiß, etwas Gemüse und Sättigung. Für ein Frühstück ist das eine solide, nicht zu schwere Wahl.",
+    "tags": [
+     "Ausgewogen",
+     "Viel Eiweiß",
+     "Frühstück"
+    ],
+    "kcal_low": 350,
+    "kcal_high": 500,
+    "protein": "high",
+    "order_tips": [
+     "Wenn möglich ohne Butter/extra Fett bestellen",
+     "Falls angeboten: mehr Tomaten oder Gemüse dazu"
+    ],
+    "order_phrase": "Please could I have the Veggie, Sausage & Egg, if possible with less butter and extra tomatoes?",
+    "order_phrase_translation": "Bitte ich hätte gern das Veggie, Sausage & Egg, wenn möglich mit weniger Butter und extra Tomaten.",
+    "watch_out": [
+     "Kann Milchprodukte/Ei enthalten; bei Unklarheit nachfragen"
+    ]
+   },
+   {
+    "rank": 2,
+    "dish": "Bacon & Egg",
+    "original_name": "Bacon & Egg",
+    "price": 4,
+    "fit_score": 82,
+    "why": "Einfach, eiweißreich und weniger üppig als die großen Set-Frühstücke. Passt gut, wenn du etwas Solides willst.",
+    "tags": [
+     "Eiweißreich",
+     "Einfach",
+     "Frühstück"
+    ],
+    "kcal_low": 300,
+    "kcal_high": 450,
+    "protein": "high",
+    "order_tips": [
+     "Wenn möglich mit Tomaten statt extra Brot/Fries bestellen",
+     "Butter sparsam oder weglassen"
+    ],
+    "order_phrase": "Please could I have the Bacon & Egg, with tomatoes instead of extra bread if possible?",
+    "order_phrase_translation": "Bitte ich hätte gern das Bacon & Egg, wenn möglich mit Tomaten statt extra Brot.",
+    "watch_out": [
+     "Kann Gluten im Brot enthalten; bei Unklarheit nachfragen"
+    ]
+   },
+   {
+    "rank": 3,
+    "dish": "Bubble & Squeak",
+    "original_name": "Bubble & Squeak",
+    "price": 7,
+    "fit_score": 76,
+    "why": "Etwas gemüsiger und meist weniger schwer als die großen Frühstückssets. Mit Ei und Bohnen ist es ordentlich ausgewogen.",
+    "tags": [
+     "Ausgewogen",
+     "Gemüsig",
+     "Sättigend"
+    ],
+    "kcal_low": 400,
+    "kcal_high": 600,
+    "protein": "medium",
+    "order_tips": [
+     "Falls möglich ohne extra Brot oder Spread",
+     "Wenn angeboten: mehr Gemüse statt zusätzlicher Beilagen"
+    ],
+    "order_phrase": "Please could I have the Bubble & Squeak, with no extra spread if possible?",
+    "order_phrase_translation": "Bitte ich hätte gern das Bubble & Squeak, wenn möglich ohne extra Aufstrich.",
+    "watch_out": [
+     "Kann Ei, Milchprodukte und Gluten enthalten; bei Unklarheit nachfragen"
+    ]
+   }
+  ],
+  "avoid": [
+   {
+    "dish": "Big Breakfast",
+    "reason": "Sehr groß und mit Chips, fried slice, Bacon, Sausage und Bread & Spread deutlich schwerer als nötig."
+   },
+   {
+    "dish": "Set Breakfast",
+    "reason": "Auch relativ üppig und mit fried slice sowie Bread & Spread weniger passend für ein ausgewogenes Ziel."
+   },
+   {
+    "dish": "Toast & Sandwiches",
+    "reason": "Die Toast- und Sandwich-Optionen wirken meist brotlastiger und weniger ausgewogen als die warmen Ei-Gerichte."
+   }
+  ],
+  "allergen_note": "Auf der Karte stehen mehrere Gerichte mit Ei, Milchprodukten, Gluten und vermutlich auch Soja; bitte bei Unklarheiten direkt nachfragen.",
+  "tip": "Für ein ausgewogenes Frühstück am besten die kleineren Ei-Gerichte wählen und Chips/Fried Slice eher weglassen, wenn es geht."
+ }
+}

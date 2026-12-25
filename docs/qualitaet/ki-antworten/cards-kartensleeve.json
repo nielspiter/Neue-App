@@ -1,0 +1,83 @@
+{
+ "foto": {
+  "title": "File:Sleeves up for national defense - NARA - 535387.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sleeves_up_for_national_defense_-_NARA_-_535387.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Sleeves_up_for_national_defense_-_NARA_-_535387.jpg/1280px-Sleeves_up_for_national_defense_-_NARA_-_535387.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "near_mint",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [],
+   "summary": "Kein Trading Card erkennbar, sondern ein Vintage-Poster/Plakat mit politischer Werbegrafik."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend für Trading-Card-Singles."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Eher als Poster/Kunstprint zu bewerten, nicht als Karte."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Für Trading Cards nicht geeignet."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine Sammelkarte, daher keine Kartengradings sinnvoll."
+  },
+  "authenticity": {
+   "concerns": false,
+   "note": "Keine Hinweise auf eine Trading Card, daher keine Karten-Autentizität zu prüfen."
+  },
+  "care_tips": [
+   "Als Poster flach und trocken lagern.",
+   "Vor Licht und Feuchtigkeit schützen.",
+   "Wenn Sie den Sammlerwert wissen wollen, bitte als Poster/Kunstobjekt separat fotografieren."
+  ],
+  "search_query": "",
+  "note": "Das Bild zeigt kein einzelnes Sammelkärtchen, sondern ein Poster."
+ }
+}

@@ -1,0 +1,142 @@
+{
+ "foto": {
+  "title": "File:Santorin (GR), Fira -- 2017 -- 2598.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Santorin_(GR),_Fira_--_2017_--_2598.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg/1280px-Santorin_%28GR%29%2C_Fira_--_2017_--_2598.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_sellable": false,
+  "item": {
+   "title": "",
+   "brand": "",
+   "model": "",
+   "kind": "other",
+   "condition": "good",
+   "condition_note": "Auf dem Foto ist nur eine stark unscharfe Szene mit Möbeln im Hintergrund zu sehen; kein einzelner verkaufbarer Artikel ist eindeutig erkennbar.",
+   "details": [],
+   "flaws": [],
+   "included": []
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "asking_price": 0,
+  "min_price": 0,
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Kein klar erkennbarer Verkaufsartikel, daher nicht sinnvoll bepreisbar."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listings": [
+   {
+    "marketplace": "vinted",
+    "fit": "poor",
+    "title": "Unklare Aufnahme",
+    "description": "Auf dem Foto ist kein einzelner Artikel klar erkennbar.\nBitte eine scharfe Nahaufnahme des verkaufbaren Gegenstands hochladen.\nZustand: nicht beurteilbar.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
+    "keywords": [
+     "unklar",
+     "foto",
+     "ohne artikel"
+    ]
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "fit": "poor",
+    "title": "Unklare Aufnahme – bitte neue Fotos",
+    "description": "Auf dem Foto ist kein eindeutig verkaufbarer Gegenstand erkennbar, daher kann ich dafür keine seriöse Anzeige erstellen.\nBitte lade scharfe Fotos des Artikels aus mehreren Blickwinkeln hoch.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
+    "keywords": [
+     "unklar",
+     "foto",
+     "ohne artikel"
+    ]
+   },
+   {
+    "marketplace": "ebay",
+    "fit": "poor",
+    "title": "Unklare Aufnahme kein erkennbarer Artikel",
+    "description": "Auf dem Foto ist kein klar erkennbarer Verkaufsartikel zu sehen.\nZustand: nicht beurteilbar.\nDetails: Bitte neue, scharfe Fotos vom eigentlichen Gegenstand hochladen.\nLieferumfang: nur der auf dem Bild erkennbare, nicht eindeutig identifizierbare Inhalt.\nPrivatverkauf, keine Garantie oder Rücknahme.",
+    "category": "Sonstiges",
+    "condition_label": "Nicht beurteilbar",
+    "keywords": [
+     "unklar",
+     "foto",
+     "ohne artikel"
+    ]
+   }
+  ],
+  "shipping": {
+   "method": "pickup_only",
+   "weight_kg": 0,
+   "packing_tip": "Bitte zuerst den eigentlichen Artikel klar fotografieren; erst dann lässt sich Verpackung und Versand sinnvoll einschätzen."
+  },
+  "photo_check": {
+   "score": 5,
+   "good": [
+    "Der Hintergrund ist hell und sauber.",
+    "Das Bild ist insgesamt gut beleuchtet."
+   ],
+   "missing": [
+    "Scharfes Hauptfoto des Artikels",
+    "Nahaufnahme von Details oder Typenschild",
+    "Fotos aus mehreren Winkeln"
+   ]
+  },
+  "buyer_faq": [
+   {
+    "question": "Was genau wird verkauft?",
+    "answer": "Auf dem Foto ist kein einzelner Artikel eindeutig erkennbar. Bitte den Gegenstand nochmal scharf fotografieren."
+   },
+   {
+    "question": "In welchem Zustand ist der Artikel?",
+    "answer": "Das lässt sich anhand dieses Bildes nicht seriös beurteilen. Ich schaue gern nach, sobald schärfere Fotos da sind."
+   },
+   {
+    "question": "Gibt es weiteres Zubehör?",
+    "answer": "Auf dem Foto ist kein Zubehör klar erkennbar. Ich prüfe das gern, wenn du den Artikel nochmal deutlich zeigst."
+   },
+   {
+    "question": "Kann ich den Artikel abholen oder wird verschickt?",
+    "answer": "Das lässt sich erst nach eindeutiger Identifikation des Artikels sinnvoll festlegen."
+   }
+  ],
+  "search_query": "unklares foto artikel",
+  "missing_info": [
+   "Was ist der genaue Artikel?",
+   "Gibt es Marke/Modell?",
+   "Welche Maße oder Menge hat der Artikel?",
+   "Ist der Gegenstand funktionsfähig?"
+  ],
+  "sale_warning": "",
+  "note": "Das Bild ist zu unscharf, um einen konkreten Artikel sicher zu identifizieren oder zu bepreisen."
+ }
+}

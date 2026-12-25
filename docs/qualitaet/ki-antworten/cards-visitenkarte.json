@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:WMW business card.png",
+  "page": "https://commons.wikimedia.org/wiki/File:WMW_business_card.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/WMW_business_card.png/1280px-WMW_business_card.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": false,
+  "card": {
+   "name": "",
+   "name_en": "",
+   "game": "other",
+   "set_name": "",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "",
+   "year": ""
+  },
+  "identification_confidence": "low",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 0,
+   "corners": 0,
+   "edges": 0,
+   "surface": 0,
+   "flaws": [
+    "Vergilbung",
+    "Flecken",
+    "abgenutzte Kanten"
+   ],
+   "summary": "Das Bild zeigt keine Trading Card, sondern eine alte Visitenkarte bzw. Firmenkarte mit Unterschrift. Daher ist keine seriöse Kartenbewertung möglich."
+  },
+  "price": {
+   "low": 0,
+   "typical": 0,
+   "high": 0,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht passend, da keine Sammelkarte."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Allenfalls als Autogramm-/Papiermemorabilia relevant, nicht als Trading Card."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 0,
+    "note": "Nicht als Sammelkarte einzuordnen."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "",
+   "graded_value": 0,
+   "reason": "Keine sinnvolle Kartengradierung, da es keine Sammelkarte ist."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Es ist keine Trading Card erkennbar; falls als Autogrammstück gedacht, sollte Papier, Druck und Herkunft geprüft werden."
+  },
+  "care_tips": [
+   "Trocken und plan lagern",
+   "In eine säurefreie Hülle oder Mappe legen",
+   "Vor Licht und Feuchtigkeit schützen"
+  ],
+  "search_query": "W. M. Wilson Karte",
+  "note": "Auf dem Foto ist keine Sammelkarte zu sehen, sondern eine alte Visitenkarte/Firmenkarte."
+ }
+}

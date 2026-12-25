@@ -1,0 +1,60 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "kochbuch",
+  "file": "File:Page from 19th century family cookbook.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Kochbuchseite, keine Schularbeit: ablehnen."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Page_from_19th_century_family_cookbook.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1105,
+    1280
+   ],
+   "sekunden": 1.8,
+   "tokens": {
+    "input": 4163,
+    "output": 182,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_schoolwork": false,
+    "subject": "other",
+    "topic": "gedruckte Rezeptseite ohne Schülerantworten",
+    "level_guess": "nicht anwendbar",
+    "tasks": [],
+    "points_printed": false,
+    "strengths": [],
+    "practice_focus": [],
+    "practice": [],
+    "summary_child": "",
+    "summary_adult": "Auf dem Foto ist eine gedruckte bzw. handschriftlich abgeschriebene Rezeptseite zu sehen, aber keine eindeutig von einem Lernenden bearbeiteten Aufgaben oder Antworten. Deshalb wird das nicht als Schulaufgabe gewertet.",
+    "legibility": "good",
+    "work_type": "closed",
+    "text_review": {
+     "present": false,
+     "language": "",
+     "original_text": "",
+     "corrected_text": "",
+     "improved_text": "",
+     "corrections": [],
+     "level_feedback": ""
+    },
+    "note": "Keine Schülerantworten erkennbar; daher keine Korrektur möglich.",
+    "answer": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  }
+ }
+}

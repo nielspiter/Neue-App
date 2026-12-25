@@ -1,0 +1,23 @@
+{
+  "is_ingredient_list": true,
+  "readable": "full",
+  "product": { "name": "Waldbeer-Fruchtgummi", "brand": "Beispielmarke", "label_language": "de" },
+  "raw_text": "Zutaten: Glukosesirup, Zucker, Gelatine, Dextrose, Säuerungsmittel: Citronensäure, Traubensaftkonzentrat, Aroma, Pflanzenöl (Kokos), Überzugsmittel: Bienenwachs, Carnaubawachs, Farbstoff: Echtes Karmin, Emulgator: Mono- und Diglyceride von Speisefettsäuren. Kann Spuren von Milch enthalten.",
+  "ingredients": [
+    { "printed": "Glukosesirup", "name": "Glukosesirup", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Zucker", "name": "Zucker", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Gelatine", "name": "Gelatine", "e_number": "", "source": "animal_unspecified", "source_stated": false, "alcohol": false, "note": "Tierart auf der Packung nicht angegeben." },
+    { "printed": "Dextrose", "name": "Traubenzucker", "e_number": "", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Citronensäure", "name": "Citronensäure", "e_number": "E330", "source": "microbial", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Traubensaftkonzentrat", "name": "Traubensaftkonzentrat", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Aroma", "name": "Aroma", "e_number": "", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Herkunft und Trägerstoff nicht angegeben." },
+    { "printed": "Pflanzenöl (Kokos)", "name": "Kokosöl", "e_number": "", "source": "plant", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Bienenwachs", "name": "Bienenwachs", "e_number": "E901", "source": "bee", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Carnaubawachs", "name": "Carnaubawachs", "e_number": "E903", "source": "plant", "source_stated": false, "alcohol": false, "note": "" },
+    { "printed": "Echtes Karmin", "name": "Karmin", "e_number": "E120", "source": "insect", "source_stated": true, "alcohol": false, "note": "" },
+    { "printed": "Mono- und Diglyceride von Speisefettsäuren", "name": "Mono- und Diglyceride", "e_number": "E471", "source": "unknown", "source_stated": false, "alcohol": false, "note": "Pflanzlich oder tierisch ist nicht angegeben." }
+  ],
+  "seals": [],
+  "may_contain": ["Milch"],
+  "photo_tip": ""
+}

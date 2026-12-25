@@ -1,0 +1,51 @@
+{
+ "foto": {
+  "title": "File:C. Bechstein Poster, about 1920 edit.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:C._Bechstein_Poster,_about_1920_edit.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/C._Bechstein_Poster%2C_about_1920_edit.jpg/1280px-C._Bechstein_Poster%2C_about_1920_edit.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_letter": false,
+  "sender": {
+   "name": "",
+   "kind": "other"
+  },
+  "subject": "",
+  "letter_date": "",
+  "letter_type": "other",
+  "summary": "Das ist kein Brief. Das Bild zeigt ein Kunstwerk mit dem Namen C. Bechstein, nicht ein offizielles Schreiben oder eine Rechnung.",
+  "key_points": [],
+  "deadline": {
+   "date": "",
+   "kind": "none",
+   "description": "",
+   "is_estimated": false
+  },
+  "urgency": "low",
+  "amounts": [],
+  "references": [],
+  "steps": [
+   {
+    "title": "Bild prüfen",
+    "detail": "Auf dem Foto ist kein amtliches Schreiben zu sehen, sondern ein Plakat oder eine Kunstabbildung."
+   },
+   {
+    "title": "Nichts tun",
+    "detail": "Es gibt hier keine Frist, keine Zahlung und keine Antwortpflicht."
+   }
+  ],
+  "reply": {
+   "needed": false,
+   "subject": "",
+   "body": ""
+  },
+  "terms": [],
+  "help": {
+   "level": "none",
+   "topic": "general",
+   "reason": ""
+  },
+  "note": "Auf dem Foto ist kein Brief erkennbar."
+ }
+}

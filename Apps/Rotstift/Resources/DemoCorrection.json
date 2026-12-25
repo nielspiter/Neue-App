@@ -1,0 +1,27 @@
+{
+  "is_schoolwork": true,
+  "subject": "math",
+  "topic": "Schriftliche Subtraktion und Sachaufgaben",
+  "level_guess": "Klasse 4",
+  "tasks": [
+    {"number": "1a", "question": "Rechne schriftlich: 743 − 258", "student_answer": "485", "correct_answer": "485", "verdict": "correct", "points_awarded": 2, "points_max": 2, "error_type": "none", "explanation_child": "Super! Du hast beim Übertrag an alles gedacht.", "note_adult": ""},
+    {"number": "1b", "question": "Rechne schriftlich: 902 − 367", "student_answer": "645", "correct_answer": "535", "verdict": "wrong", "points_awarded": 0, "points_max": 2, "error_type": "calculation", "explanation_child": "Bei der Null ist es knifflig: Du musst dir dort eine Eins borgen. Schreib den Übertrag ganz klein unter die nächste Stelle, dann vergisst du ihn nicht.", "note_adult": "Übertrag über die Null vergessen, typischer Fehler bei Zahlen mit Null in der Mitte."},
+    {"number": "1c", "question": "Rechne schriftlich: 1000 − 476", "student_answer": "524", "correct_answer": "524", "verdict": "correct", "points_awarded": 2, "points_max": 2, "error_type": "none", "explanation_child": "Toll, sogar mit drei Nullen hast du richtig gerechnet!", "note_adult": ""},
+    {"number": "2", "question": "Überschlage zuerst, dann rechne: 615 − 189", "student_answer": "Ü: 600 − 200 = 400, Ergebnis 426", "correct_answer": "Ü: 600 − 200 = 400; 426", "verdict": "correct", "points_awarded": 3, "points_max": 3, "error_type": "none", "explanation_child": "Prima! Dein Überschlag passt gut zum Ergebnis. So kannst du dich selbst kontrollieren.", "note_adult": ""},
+    {"number": "3", "question": "Sachaufgabe: Ein Zug hat 524 Plätze, 289 sind besetzt. Wie viele Plätze sind frei?", "student_answer": "524 − 289 = 235, Antwort: 235 Plätze", "correct_answer": "524 − 289 = 235. Antwort: Es sind 235 Plätze frei.", "verdict": "partly", "points_awarded": 3, "points_max": 4, "error_type": "incomplete", "explanation_child": "Deine Rechnung stimmt! Bei einer Sachaufgabe gehört noch ein ganzer Antwortsatz dazu: „Es sind 235 Plätze frei.“", "note_adult": "Rechnung richtig, Antwortsatz unvollständig."},
+    {"number": "4", "question": "Finde den Fehler: 832 − 415 = 427", "student_answer": "Bei den Einern falsch", "correct_answer": "417; Fehler bei den Zehnern (Übertrag nicht beachtet)", "verdict": "wrong", "points_awarded": 0, "points_max": 3, "error_type": "understanding", "explanation_child": "Schau mal genau auf die Zehner: Weil bei den Einern 2 − 5 nicht geht, wird geborgt. Dann sind bei den Zehnern nur noch 2 da. 2 − 1 = 1, also 417.", "note_adult": "Das Prinzip des Entbündelns ist noch nicht sicher; mit Rechengeld oder Stellenwerttafel üben."},
+    {"number": "5", "question": "Ergänze die fehlende Zahl: 700 − ___ = 356", "student_answer": "344", "correct_answer": "344", "verdict": "correct", "points_awarded": 4, "points_max": 4, "error_type": "none", "explanation_child": "Klasse, du hast die Umkehraufgabe benutzt. Das ist ein richtig guter Trick!", "note_adult": ""}
+  ],
+  "points_printed": true,
+  "strengths": ["Rechnet Aufgaben ohne Null meist sicher", "Überschlägt sinnvoll", "Nutzt die Umkehraufgabe"],
+  "practice_focus": ["Übertrag über die Null", "Entbündeln verstehen (Zehner tauschen)", "Antwortsätze bei Sachaufgaben"],
+  "practice": [
+    {"question": "Rechne schriftlich: 804 − 259", "hint": "Bei der Null musst du dir zuerst bei den Hundertern eine Eins borgen.", "answer": "545"},
+    {"question": "Rechne schriftlich: 600 − 248", "hint": "Zwei Nullen: borge zweimal und schreibe die Überträge klein auf.", "answer": "352"},
+    {"question": "In der Schule sind 412 Kinder, 175 sind auf einem Ausflug. Wie viele sind noch in der Schule? Schreibe einen Antwortsatz.", "hint": "Rechnung: 412 − 175. Dann ein ganzer Satz.", "answer": "412 − 175 = 237. Es sind noch 237 Kinder in der Schule."}
+  ],
+  "summary_child": "Du hast schon ganz viel richtig! Nur bei der Null in der Mitte stolperst du noch, das üben wir jetzt zusammen.",
+  "summary_adult": "Solide Grundlage bei der schriftlichen Subtraktion, Überschlag und Umkehraufgabe sitzen. Unsicher ist noch das Entbündeln über die Null; dazu passen die drei Übungsaufgaben.",
+  "legibility": "good",
+  "note": ""
+}

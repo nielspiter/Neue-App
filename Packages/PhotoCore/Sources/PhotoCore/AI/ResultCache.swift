@@ -1,0 +1,72 @@
+import CryptoKit
+import Foundation
+
+/// Speichert Ergebnisse je Foto auf dem iPhone. Gleiches Foto mit gleichen Angaben liefert so
+/// dasselbe Ergebnis, statt jedes Mal neu geschätzt zu werden. Nichts davon verlässt das Gerät.
+enum ResultCache {
+    /// So viele Ergebnisse bleiben höchstens gespeichert.
+    static let limit = 80
+    /// Danach wird neu ausgewertet (Preise und Empfehlungen ändern sich mit der Zeit).
+    static let maxAge: TimeInterval = 14 * 24 * 3600
+
+    static var directory: URL? {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("PhotoCoreResults", isDirectory: true)
+    }
+
+    /// Fingerabdruck aus App, Sprache, Land, Angaben und den Fotos selbst.
+    static func key(appID: String, locale: String, region: String, context: [String: String], images: [Data]) -> String {
+        var hasher = SHA256()
+        let separator = Data([0])
+        for part in ["v1", appID, locale, region] {
+            hasher.update(data: Data(part.utf8))
+            hasher.update(data: separator)
+        }
+        for name in context.keys.sorted() {
+            hasher.update(data: Data(name.utf8))
+            hasher.update(data: separator)
+            hasher.update(data: Data((context[name] ?? "").utf8))
+            hasher.update(data: separator)
+        }
+        for image in images {
+            hasher.update(data: image)
+            hasher.update(data: separator)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func load(_ key: String, now: Date = .now, in folder: URL? = directory) -> Data? {
+        guard let url = folder?.appendingPathComponent(key + ".json") else { return nil }
+        guard let attributes = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let modified = attributes[.modificationDate] as? Date,
+              now.timeIntervalSince(modified) < maxAge else { return nil }
+        return try? Data(contentsOf: url)
+    }
+
+    static func store(_ data: Data, for key: String, in folder: URL? = directory) {
+        guard let folder else { return }
+        let manager = FileManager.default
+        try? manager.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? data.write(to: folder.appendingPathComponent(key + ".json"), options: .atomic)
+        prune(in: folder)
+    }
+
+    static func clear(in folder: URL? = directory) {
+        guard let folder else { return }
+        try? FileManager.default.removeItem(at: folder)
+    }
+
+    /// Älteste Einträge löschen, wenn es zu viele werden.
+    private static func prune(in folder: URL) {
+        let manager = FileManager.default
+        guard let files = try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.contentModificationDateKey]),
+              files.count > limit else { return }
+        let dated = files.map { url -> (URL, Date) in
+            let date = (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+            return (url, date)
+        }
+        for (url, _) in dated.sorted(by: { $0.1 > $1.1 }).dropFirst(limit) {
+            try? manager.removeItem(at: url)
+        }
+    }
+}

@@ -1,0 +1,116 @@
+{
+ "foto": {
+  "title": "File:Peanuts, Egg, and Milk (33000737773).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peanuts,_Egg,_and_Milk_(33000737773).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg/1280px-Peanuts%2C_Egg%2C_and_Milk_%2833000737773%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_food_scene": true,
+  "ingredients": [
+   {
+    "name": "Milch",
+    "amount": "ca. 250 ml im Glas",
+    "category": "dairy",
+    "use_within_days": 3,
+    "est_value": 0.3,
+    "confidence": "high"
+   },
+   {
+    "name": "Ei",
+    "amount": "1 Stück",
+    "category": "other",
+    "use_within_days": 14,
+    "est_value": 0.3,
+    "confidence": "high"
+   },
+   {
+    "name": "Nüsse/Backnüsse (hell, ungeschält bzw. geschält gemischt)",
+    "amount": "ca. 1 kleine Schale",
+    "category": "other",
+    "use_within_days": 60,
+    "est_value": 2,
+    "confidence": "medium"
+   }
+  ],
+  "recipes": [
+   {
+    "title": "Nuss-Omelett mit Milch",
+    "minutes": 10,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Milch",
+     "Nüsse/Backnüsse"
+    ],
+    "missing": [
+     "2 weitere Eier"
+    ],
+    "steps": [
+     "Die Nüsse grob hacken.",
+     "Ei mit Milch verquirlen und leicht salzen.",
+     "Nüsse in einer Pfanne kurz anrösten.",
+     "Eimischung dazugeben und bei mittlerer Hitze stocken lassen.",
+     "Zusammenklappen und sofort servieren."
+    ],
+    "kcal_per_serving": 180,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
+   },
+   {
+    "title": "Warmer Milch-Nuss-Drink",
+    "minutes": 8,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Milch",
+     "Nüsse/Backnüsse"
+    ],
+    "missing": [
+     "Honig oder Zucker"
+    ],
+    "steps": [
+     "Milch in einem kleinen Topf erwärmen, nicht kochen.",
+     "Nüsse grob hacken.",
+     "Die Nüsse in zwei Gläser verteilen.",
+     "Warme Milch darüber gießen.",
+     "Nach Wunsch mit Honig oder Zucker süßen und umrühren."
+    ],
+    "kcal_per_serving": 150,
+    "animal_products": [
+     "Milch"
+    ]
+   },
+   {
+    "title": "Nuss-Ei-Aufstrich",
+    "minutes": 12,
+    "difficulty": "easy",
+    "servings": 2,
+    "uses": [
+     "Ei",
+     "Nüsse/Backnüsse"
+    ],
+    "missing": [
+     "Frischkäse oder Joghurt",
+     "1 TL Zitronensaft"
+    ],
+    "steps": [
+     "Ei hart kochen, abkühlen lassen und fein hacken.",
+     "Nüsse klein hacken oder zerstoßen.",
+     "Ei und Nüsse mit Frischkäse oder Joghurt mischen.",
+     "Mit Zitronensaft verrühren und abschmecken.",
+     "Als Aufstrich auf Brot oder Crackern servieren."
+    ],
+    "kcal_per_serving": 170,
+    "animal_products": [
+     "Ei",
+     "Milch"
+    ]
+   }
+  ],
+  "tip": "Milch und Eier zuerst verbrauchen; Nüsse trocken und luftdicht lagern."
+ }
+}

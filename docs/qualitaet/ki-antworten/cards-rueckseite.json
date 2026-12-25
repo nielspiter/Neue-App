@@ -1,0 +1,87 @@
+{
+ "foto": {
+  "title": "File:Allegheny's The Baseball Card Game.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Allegheny%27s_The_Baseball_Card_Game.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/9/99/Allegheny%27s_The_Baseball_Card_Game.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_trading_card": true,
+  "card": {
+   "name": "The Allegheny Card Co. Base Ball Card Game",
+   "name_en": "The Allegheny Card Co. Base Ball Card Game",
+   "game": "sports",
+   "set_name": "The Allegheny Card Co. Base Ball Card Game",
+   "set_code": "",
+   "number": "",
+   "rarity": "",
+   "variant": "",
+   "language": "English",
+   "year": "1904"
+  },
+  "identification_confidence": "medium",
+  "alternatives": [],
+  "condition": {
+   "grade": "good",
+   "centering": 6,
+   "corners": 4,
+   "edges": 4,
+   "surface": 5,
+   "flaws": [
+    "deutliche Kantenabnutzung",
+    "leichte Rundungen/Abnutzung an den Ecken",
+    "sichtbare allgemeine Alterung"
+   ],
+   "summary": "Die Karte ist klar als frühe historische Baseball-Sammelkarte erkennbar, aber ohne Rückseite ist die genaue Katalogisierung unsicher."
+  },
+  "price": {
+   "low": 180,
+   "typical": 320,
+   "high": 550,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "cardmarket",
+    "low": 0,
+    "typical": 0,
+    "high": 0,
+    "sell_days": 999,
+    "note": "Für so frühe Sports- bzw. Antiquitätenkarten kaum relevanter Standardmarkt."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 180,
+    "typical": 320,
+    "high": 550,
+    "sell_days": 45,
+    "note": "Ebay ist für seltene Vintage-Sportskarten am passendsten, weil dort die Vergleichsverkäufe stattfinden."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 140,
+    "typical": 260,
+    "high": 450,
+    "sell_days": 60,
+    "note": "Privater Lokalverkauf liegt meist unter eBay, kann aber bei Sammlern funktionieren."
+   }
+  ],
+  "best_market": "ebay",
+  "grading": {
+   "expected_grade": "PSA 3–4",
+   "graded_value": 0,
+   "reason": "Die Karte wirkt gebraucht und hat sichtbare Abnutzung; ein Grading könnte zwar für Authentizität sinnvoll sein, ist preislich aber nur bei einem deutlich selteneren, sicher identifizierten Exemplar interessant."
+  },
+  "authenticity": {
+   "concerns": true,
+   "note": "Bitte Dicke, Druckbild, Papieralter und Rückseite prüfen; bei solchen frühen Karten sind Reprints und spätere Nachdrucke möglich."
+  },
+  "care_tips": [
+   "Sofort in eine passende Soft Sleeve und Card Saver/Toploader legen.",
+   "Vor Feuchtigkeit, Licht und starkem Druck schützen.",
+   "Die Rückseite separat fotografieren, um Echtheit und genaue Zuordnung zu prüfen."
+  ],
+  "search_query": "Allegheny Base Ball Card Game 1904",
+  "note": "Ohne Rückseite und exakte Katalognummer bleibt die Bestimmung nur als frühe Allegheny-Baseballkarte abgesichert."
+ }
+}

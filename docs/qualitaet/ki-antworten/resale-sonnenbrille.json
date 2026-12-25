@@ -1,0 +1,99 @@
+{
+ "foto": {
+  "title": "File:2 الحداد.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg/1280px-2_%D8%A7%D9%84%D8%AD%D8%AF%D8%A7%D8%AF.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Jacke Arbeitsanzug",
+   "brand": "",
+   "category": "Jacke",
+   "size": "",
+   "color": "dunkelblau",
+   "material": "vermutlich Baumwolle/Polyester",
+   "audience": "men"
+  },
+  "brand_confidence": "low",
+  "item_group": "jacket_coat",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "Ein gebrauchter Arbeitsanzug ohne erkennbare Marke hat nur einen kleinen Wiederverkaufswert; sichtbare Gebrauchsspuren und der Einsatz als Arbeitskleidung drücken den Preis.",
+  "evidence": {
+   "kind": "Form und Einsatz als Arbeitskleidung",
+   "brand": "",
+   "size": "",
+   "material": "Optik des Stoffes",
+   "model": ""
+  },
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "sichtbare Gebrauchsspuren",
+    "verschmutzt/abgenutzt"
+   ],
+   "summary": "Gebraucht mit deutlichen Arbeitsspuren; die Funktion wurde aus dem Foto nicht geprüft."
+  },
+  "price": {
+   "low": 26,
+   "typical": 35,
+   "high": 45,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 26,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 30,
+    "note": "Für Arbeitskleidung möglich, aber eher langsamer Verkauf."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 22,
+    "typical": 30,
+    "high": 40,
+    "sell_days": 14,
+    "note": "Passt gut für lokale Abholung und günstige Arbeitskleidung."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 25,
+    "typical": 35,
+    "high": 45,
+    "sell_days": 35,
+    "note": "Weniger passend als Kleinanzeigen, außer bei spezieller Nachfrage."
+   }
+  ],
+  "best_market": "kleinanzeigen",
+  "listing": {
+   "title": "Arbeitsanzug Jacke dunkelblau",
+   "description": "Gebrauchter Arbeitsanzug in dunkler Farbe. Der Zustand ist gebraucht mit sichtbaren Arbeitsspuren und Abnutzung. Privatverkauf.",
+   "hashtags": [
+    "Arbeitsanzug",
+    "Arbeitskleidung",
+    "Jacke",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Vor dem Einstellen reinigen und lose Verschmutzungen entfernen.",
+   "Die Marke oder ein Etikett fotografieren, falls vorhanden.",
+   "Als günstige Arbeitskleidung oder im Bundle anbieten."
+  ],
+  "search_query": "Arbeitsanzug Jacke",
+  "note": "Nur die Arbeitskleidung ist erkennbar; Marke und genaue Größe sind nicht sichtbar.",
+  "price_source": "table"
+ }
+}

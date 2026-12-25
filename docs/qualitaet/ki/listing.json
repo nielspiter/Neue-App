@@ -1,0 +1,46 @@
+{
+ "app": "Verkaufsklar",
+ "recipe": "listing",
+ "satz": "entwicklung",
+ "stand": "2026-11-28 21:00 UTC",
+ "code_stand": "34879a2",
+ "faelle": 21,
+ "faelle_ok": 16,
+ "uebersprungen": 1,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 5,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 2,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.688,
+ "faelle_positiv": 16,
+ "positiv_ok": 11,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 5,
+ "negativ_ok": 5,
+ "zwei_fotos_gleich": [
+  0,
+  0
+ ],
+ "dauer_mittel_s": 4.0,
+ "dauer_max_s": 5.5,
+ "tokens_ein_mittel": 3036,
+ "tokens_aus_mittel": 900,
+ "kosten_cent_mittel": 0.6,
+ "wiederholbarkeit": {
+  "same": 3,
+  "of": 5,
+  "max_spread": 3.385,
+  "problems": [
+   "Wiederholung is_sellable: nur 3 von 5 gleich",
+   "Wiederholung: Zahlen streuen bis 338%"
+  ]
+ },
+ "pruef_stand": "69859a82c8789a79"
+}

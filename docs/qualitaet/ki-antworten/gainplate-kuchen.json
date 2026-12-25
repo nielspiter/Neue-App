@@ -1,0 +1,50 @@
+{
+ "foto": {
+  "title": "File:Piece of chocolate cake on a white plate decorated with chocolate sauce.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg/1280px-Piece_of_chocolate_cake_on_a_white_plate_decorated_with_chocolate_sauce.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Tiramisu-Stück",
+  "items": [
+   {
+    "name": "Tiramisu",
+    "grams": 180,
+    "kcal": 540,
+    "protein_g": 9,
+    "carbs_g": 45,
+    "fat_g": 36
+   },
+   {
+    "name": "Schokoladensauce",
+    "grams": 20,
+    "kcal": 65,
+    "protein_g": 0,
+    "carbs_g": 12,
+    "fat_g": 2
+   },
+   {
+    "name": "Kakaopulver",
+    "grams": 10,
+    "kcal": 25,
+    "protein_g": 1,
+    "carbs_g": 3,
+    "fat_g": 1
+   }
+  ],
+  "total": {
+   "kcal": 630,
+   "protein_g": 10,
+   "carbs_g": 60,
+   "fat_g": 39
+  },
+  "confidence": "high",
+  "confidence_reason": "Das Stück Tiramisu ist klar sichtbar und die Portionsgröße lässt sich am Teller gut abschätzen; die Dekoration ist ebenfalls erkennbar.",
+  "mixed_dish": true,
+  "hidden_fat": "likely",
+  "gain_tip": "Dazu passt ein Glas Vollmilch oder ein kleiner Joghurt für extra Kalorien und Protein.",
+  "note": "Die genaue Rezeptur und die Menge der Creme sind nicht sichtbar."
+ }
+}

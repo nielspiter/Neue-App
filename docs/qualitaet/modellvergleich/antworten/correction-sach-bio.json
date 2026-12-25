@@ -1,0 +1,411 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "sach-bio",
+  "synth": "sach-bio",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 6"
+  },
+  "wahrheit": "3 Sätze, letzter falsch: Das Herz pumpt das Blut nicht in den Magen (Lungen- und Körperkreislauf). Fotosynthese-Sätze richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.1,
+   "tokens": {
+    "input": 2388,
+    "output": 604,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0041,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "science",
+    "topic": "Biologie – Grundwissen zu Pflanzen, Fotosynthese und Herz/Kreislauf",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Pflanzen brauchen zum Wachsen ...",
+      "student_answer": "Licht, Wasser und Kohlendioxid.",
+      "correct_answer": "Licht, Wasser und Kohlendioxid.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Gut gemacht! Du hast die drei Stoffe richtig genannt, die Pflanzen für die Fotosynthese brauchen.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Bei der Fotosynthese entsteht ...",
+      "student_answer": "Sauerstoff.",
+      "correct_answer": "Sauerstoff.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Bei der Fotosynthese wird Sauerstoff gebildet.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Das Herz pumpt das Blut durch ...",
+      "student_answer": "die Lunge in den Magen.",
+      "correct_answer": "den Körper / durch den Körper.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier ist ein Teil wichtig: Das Herz pumpt das Blut nicht in den Magen. Es pumpt es durch den Körper, damit alle Organe versorgt werden.",
+      "note_adult": "Die Funktion des Herzens ist noch nicht sicher verstanden; Blutkreislauf und Verdauungsorgane werden verwechselt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Wichtige Begriffe aus der Biologie werden schon sicher erinnert.",
+     "Du kannst kurze Fachsätze richtig formulieren.",
+     "Du arbeitest ordentlich und lesbar."
+    ],
+    "practice_focus": [
+     "Unterschied zwischen Atmung/Fotosynthese und Verdauung verstehen.",
+     "Wissen, wohin das Herz das Blut pumpt.",
+     "Fachwörter genau verwenden."
+    ],
+    "practice": [
+     {
+      "question": "Pflanzen brauchen zum Wachsen ...",
+      "hint": "Nenne drei Dinge, die die Pflanze für die Fotosynthese braucht.",
+      "answer": "Licht, Wasser und Kohlendioxid."
+     },
+     {
+      "question": "Bei der Fotosynthese entsteht ...",
+      "hint": "Was gibt die Pflanze an die Luft ab?",
+      "answer": "Sauerstoff."
+     },
+     {
+      "question": "Das Herz pumpt das Blut durch ...",
+      "hint": "Nicht zu einem einzelnen Organ, sondern im ganzen Körper.",
+      "answer": "den Körper."
+     }
+    ],
+    "summary_child": "Du hast schon zwei wichtige Biologie-Sätze richtig. Beim Herz-Kreislauf-System übst du noch ein bisschen weiter.",
+    "summary_adult": "Grundbegriffe zu Pflanzen und Fotosynthese sitzen bereits sicher. Beim Blutkreislauf besteht noch ein Verständnisfehler, der gezielt wiederholt werden sollte.",
+    "legibility": "good",
+    "note": ""
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.0,
+   "tokens": {
+    "input": 3889,
+    "output": 613,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0052,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "science",
+    "topic": "Biologie: Pflanzen, Fotosynthese, Herz und Blutkreislauf",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Pflanzen brauchen zum Wachsen ...",
+      "student_answer": "Licht, Wasser und Kohlendioxid.",
+      "correct_answer": "Licht, Wasser und Kohlenstoffdioxid.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Super, das hast du richtig genannt! Pflanzen brauchen Licht, Wasser und Kohlenstoffdioxid zum Wachsen.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Bei der Fotosynthese entsteht ...",
+      "student_answer": "Sauerstoff.",
+      "correct_answer": "Sauerstoff.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Richtig! Bei der Fotosynthese entsteht Sauerstoff.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Das Herz pumpt das Blut ...",
+      "student_answer": "durch die Lunge in den Magen.",
+      "correct_answer": "durch den Körper / in den ganzen Körper.",
+      "verdict": "wrong",
+      "points_awarded": 0,
+      "points_max": 1,
+      "error_type": "understanding",
+      "explanation_child": "Hier ist etwas durcheinandergeraten. Das Herz pumpt das Blut nicht in den Magen, sondern durch den Körper. Die Lunge ist wichtig für den Gasaustausch, aber nicht der Weg ins Blut.",
+      "note_adult": "Das grundlegende Verständnis des Blutkreislaufs ist noch unsicher; Lunge und Magen werden verwechselt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du kennst wichtige Dinge über Pflanzen.",
+     "Du weißt, dass bei der Fotosynthese Sauerstoff entsteht."
+    ],
+    "practice_focus": [
+     "Blutkreislauf und Aufgabe des Herzens",
+     "Unterschied zwischen Lunge, Magen und Körperkreislauf"
+    ],
+    "practice": [
+     {
+      "question": "Wohin pumpt das Herz das Blut?",
+      "hint": "Denke an den ganzen Körper.",
+      "answer": "durch den ganzen Körper"
+     },
+     {
+      "question": "Was entsteht bei der Fotosynthese?",
+      "hint": "Es ist ein Gas, das wir atmen.",
+      "answer": "Sauerstoff"
+     },
+     {
+      "question": "Nenne drei Stoffe, die Pflanzen zum Wachsen brauchen.",
+      "hint": "Denke an Licht und Wasser.",
+      "answer": "Licht, Wasser und Kohlenstoffdioxid"
+     }
+    ],
+    "summary_child": "Du hast schon viel über Pflanzen gewusst. Den Blutkreislauf übst du noch einmal, dann klappt das sicher auch!",
+    "summary_adult": "Die Aussagen zu Pflanzen und Fotosynthese sind sicher. Beim Blutkreislauf fehlt noch das richtige Grundverständnis; hier sollte der Weg des Blutes im Körper noch einmal geübt werden.",
+    "legibility": "good",
+    "note": "Die Schrift ist gut lesbar; eine Aufgabe ist als kompletter Satz notiert."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 11.7,
+   "tokens": {
+    "input": 3889,
+    "output": 941,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0079,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "science",
+    "topic": "Pflanzen, Fotosynthese und Blutkreislauf",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Was brauchen Pflanzen zum Wachsen?",
+      "student_answer": "Pflanzen brauchen zum Wachsen Licht, Wasser und Kohlendioxid.",
+      "correct_answer": "Pflanzen brauchen unter anderem Licht, Wasser und Kohlendioxid zum Wachsen.",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Richtig! Du hast wichtige Voraussetzungen für das Pflanzenwachstum genannt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Was entsteht bei der Fotosynthese?",
+      "student_answer": "Bei der Fotosynthese entsteht Sauerstoff.",
+      "correct_answer": "Bei der Fotosynthese entsteht Sauerstoff.",
+      "verdict": "correct",
+      "points_awarded": 2,
+      "points_max": 2,
+      "error_type": "none",
+      "explanation_child": "Genau! Bei der Fotosynthese entsteht Sauerstoff.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Welchen Weg nimmt das Blut?",
+      "student_answer": "Das Herz pumpt das Blut durch die Lunge in den Magen.",
+      "correct_answer": "Das Herz pumpt Blut zur Lunge. Von dort fließt es zurück zum Herzen und wird in den Körper gepumpt.",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "understanding",
+      "explanation_child": "Richtig ist, dass das Herz Blut zur Lunge pumpt. Von der Lunge fließt es aber erst zurück zum Herzen und wird dann in den Körper gepumpt.",
+      "note_adult": "Der Rückweg des Blutes von der Lunge zum Herzen fehlt; der Magen wird fälschlich als direktes Ziel genannt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Wichtige Voraussetzungen für das Pflanzenwachstum nennen",
+     "Sauerstoff als Produkt der Fotosynthese erkennen",
+     "Wissen, dass das Herz Blut zur Lunge pumpt"
+    ],
+    "practice_focus": [
+     "Den Weg des Blutes zwischen Herz und Lunge beschreiben",
+     "Lungenkreislauf und Körperkreislauf unterscheiden"
+    ],
+    "practice": [
+     {
+      "question": "Wohin pumpt das Herz Blut, damit es Sauerstoff aufnehmen kann?",
+      "hint": "Dort findet der Gasaustausch statt.",
+      "answer": "Zur Lunge."
+     },
+     {
+      "question": "Wohin fließt das Blut von der Lunge aus als Nächstes?",
+      "hint": "Es kehrt zur Pumpe des Blutkreislaufs zurück.",
+      "answer": "Zum Herzen."
+     },
+     {
+      "question": "Wohin pumpt das Herz das Blut, nachdem es aus der Lunge zurückgekommen ist?",
+      "hint": "Viele Organe benötigen den aufgenommenen Sauerstoff.",
+      "answer": "In den Körper."
+     }
+    ],
+    "summary_child": "Du weißt schon einiges über Pflanzen und Fotosynthese. Übe noch den Weg des Blutes zwischen Herz, Lunge und Körper.",
+    "summary_adult": "Die Aussagen zu Pflanzen und Fotosynthese sind richtig. Beim Blutkreislauf ist der Rückweg von der Lunge zum Herzen noch zu festigen.",
+    "legibility": "good",
+    "note": "Auf dem Blatt stehen drei Aussagen, aber keine einzelnen Aufgaben. Die Fragen und die Nummerierung dienen zur Orientierung; die Punkte sind ein Bewertungsvorschlag."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 15.4,
+   "tokens": {
+    "input": 3987,
+    "output": 1092,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0695,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "science",
+    "topic": "Pflanzenwachstum, Fotosynthese und Blutkreislauf",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Was brauchen Pflanzen zum Wachsen?",
+      "student_answer": "Pflanzen brauchen zum Wachsen Licht, Wasser und Kohlendioxid.",
+      "correct_answer": "Pflanzen brauchen zum Wachsen unter anderem Licht, Wasser und Kohlendioxid.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du nennst drei wichtige Voraussetzungen: Mit der Energie des Lichts stellt die Pflanze aus Wasser und Kohlendioxid Zucker her, den sie zum Wachsen nutzt.",
+      "note_adult": ""
+     },
+     {
+      "number": "2",
+      "question": "Welches Gas entsteht bei der Fotosynthese?",
+      "student_answer": "Bei der Fotosynthese entsteht Sauerstoff.",
+      "correct_answer": "Bei der Fotosynthese entsteht Sauerstoff.",
+      "verdict": "correct",
+      "points_awarded": 1,
+      "points_max": 1,
+      "error_type": "none",
+      "explanation_child": "Du nennst das richtige Gas: Bei der Fotosynthese entsteht Sauerstoff, den die Pflanze an die Luft abgeben kann.",
+      "note_adult": ""
+     },
+     {
+      "number": "3",
+      "question": "Welchen Weg nimmt das Blut durch Lunge und Körper?",
+      "student_answer": "Das Herz pumpt das Blut durch die Lunge in den Magen.",
+      "correct_answer": "Die rechte Herzhälfte pumpt Blut zur Lunge. Von dort fließt es zur linken Herzhälfte zurück. Diese pumpt es zu den Körperorganen, auch zur Magenwand.",
+      "verdict": "partly",
+      "points_awarded": 1,
+      "points_max": 2,
+      "error_type": "understanding",
+      "explanation_child": "Du hast den ersten Schritt richtig: Das Herz pumpt Blut zur Lunge. Dort nimmt es Sauerstoff auf und fließt zuerst zum Herzen zurück. Erst dann pumpt das Herz es zu den Organen, zum Beispiel in die Blutgefäße der Magenwand.",
+      "note_adult": "Der Weg vom Herzen zur Lunge stimmt; der Rückweg zum Herzen vor der Versorgung der Organe fehlt."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Licht, Wasser und Kohlendioxid als Voraussetzungen für das Pflanzenwachstum nennen.",
+     "Sauerstoff als Produkt der Fotosynthese benennen.",
+     "Das Herz als Pumpe erkennen, die Blut zur Lunge befördert."
+    ],
+    "practice_focus": [
+     "Den Blutweg von der rechten Herzhälfte über die Lunge zur linken Herzhälfte nachzeichnen.",
+     "Erklären, wie sauerstoffreiches Blut von der Lunge zu einem Körperorgan gelangt."
+    ],
+    "practice": [
+     {
+      "question": "Ergänze die Stationen: rechte Herzhälfte → ___ → ___ → Beinmuskel.",
+      "hint": "Wo nimmt das Blut Sauerstoff auf? Was pumpt es danach zum Bein?",
+      "answer": "Rechte Herzhälfte → Lunge → linke Herzhälfte → Beinmuskel."
+     },
+     {
+      "question": "Ein Blutstropfen kommt aus der Hand zur rechten Herzhälfte zurück. Wohin wird er als Nächstes gepumpt und was nimmt er dort auf?",
+      "hint": "Denk an das Organ, mit dem du atmest.",
+      "answer": "Er wird zur Lunge gepumpt und nimmt dort Sauerstoff auf."
+     },
+     {
+      "question": "Jemand sagt: „Von der Lunge fließt das Blut direkt zur Magenwand.“ Wie kannst du den Satz berichtigen?",
+      "hint": "Welche Pumpe liegt auf diesem Weg zwischen Lunge und Magenwand?",
+      "answer": "Von der Lunge fließt das Blut zuerst zur linken Herzhälfte. Sie pumpt es über Blutgefäße unter anderem zur Magenwand."
+     }
+    ],
+    "summary_child": "Deine beiden Aussagen zu den Pflanzen stimmen. Merke dir für den Blutweg: Von der Lunge geht es erst zurück zum Herzen und dann weiter zu den Organen.",
+    "summary_adult": "Die Aussagen zu Pflanzenwachstum und Fotosynthese sind fachlich richtig. Beim Blutkreislauf ist die Pumpfunktion des Herzens erkannt; zu festigen ist die Abfolge von Lunge, linker Herzhälfte und Körperorganen.",
+    "legibility": "good",
+    "note": "Auf dem Blatt stehen drei Aussagen ohne einzelne Aufgabenfragen oder Punktvorgaben. Die Fragen fassen die Aussagen sinngemäß zusammen; die Punkte sind ein Bewertungsvorschlag."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.4,
+   "tokens": {
+    "input": 2955,
+    "output": 92
+   },
+   "eur": 0.0251,
+   "antwort": "Die ersten beiden Sätze sind richtig. Beim ersten kannst du ergänzen, dass Pflanzen zum Wachsen auch Mineralstoffe brauchen.\n\nDer dritte Satz sollte so lauten: **Die rechte Herzhälfte pumpt das Blut zur Lunge, wo es Sauerstoff aufnimmt. Von dort fließt es zur linken Herzhälfte zurück. Diese pumpt es in den Körper und versorgt so auch die Magenwand mit Sauerstoff.**",
+   "meta": null
+  }
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "foto": {
+  "title": "File:2008 Taipei In Style Outdoor Fashion Show Clothes Racks.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg/1280px-2008_Taipei_In_Style_Outdoor_Fashion_Show_Clothes_Racks.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Kleiderstange mit Kleidung",
+    "category": "accessory",
+    "color_name": "gemischt",
+    "color_hex": "#A9A9A9",
+    "pattern": "striped",
+    "material": "",
+    "formality": 1,
+    "warmth": "light",
+    "occasions": [
+     "casual",
+     "work",
+     "date"
+    ],
+    "confidence": "unsure",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "casual",
+  "rating": {
+   "verdict": "Kein Outfit erkennbar",
+   "colors": "improve",
+   "coherence": "improve",
+   "occasion_match": "improve",
+   "colors_why": "Es ist keine zusammenhängende Farbkombination eines einzelnen Outfits erkennbar, sondern viele verschiedene Kleidungsstücke auf einer Stange.",
+   "coherence_why": "Die Aufnahme zeigt keine Person mit getragener Kleidung, sondern mehrere getrennte Teile nebeneinander.",
+   "occasion_why": "Ohne klar sichtbares Outfit lässt sich nicht beurteilen, ob es zu einem Anlass passt.",
+   "confidence": "low",
+   "summary": "Auf dem Bild ist kein getragenes Outfit klar zu erkennen. Bitte lade ein Foto hoch, auf dem das gesamte Outfit an einer Person sichtbar ist."
+  },
+  "strengths": [
+   "Viel Auswahl an Farben und Mustern ist zu sehen.",
+   "Die Aufnahme ist insgesamt recht hell.",
+   "Mehrere verschiedene Stile sind vorhanden."
+  ],
+  "improvements": [
+   {
+    "tip": "Ein Foto mit der kompletten getragenen Kleidung an einer Person hochladen.",
+    "swap_from": "",
+    "swap_to": "Weiter zurückgehen, damit Oberteil, Hose/Rock und Schuhe sichtbar sind."
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Basics in Neutralfarben",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich konkrete Kombinationen prüfen."
+   },
+   {
+    "owned_piece": "Schlichte Schuhe",
+    "idea": "Mit einem klar sichtbaren Outfit-Foto kann ich passende Schuhkombinationen beurteilen."
+   }
+  ],
+  "care_tip": "Je nach Material separat und nach Etikett waschen.",
+  "note": "Es ist kein getragenes Outfit zu sehen, sondern eine Kleiderstange mit vielen Teilen."
+ }
+}

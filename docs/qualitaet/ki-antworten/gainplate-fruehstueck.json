@@ -1,0 +1,42 @@
+{
+ "foto": {
+  "title": "File:Milano's Café egg on toast Russell Street Stroud Gloucestershire England.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg/1280px-Milano%27s_Caf%C3%A9_egg_on_toast_Russell_Street_Stroud_Gloucestershire_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "meal_name": "Toast mit Spiegeleiern",
+  "items": [
+   {
+    "name": "Toastbrot",
+    "grams": 120,
+    "kcal": 315,
+    "protein_g": 10,
+    "carbs_g": 60,
+    "fat_g": 4
+   },
+   {
+    "name": "Spiegeleier",
+    "grams": 110,
+    "kcal": 160,
+    "protein_g": 14,
+    "carbs_g": 1,
+    "fat_g": 11
+   }
+  ],
+  "total": {
+   "kcal": 475,
+   "protein_g": 24,
+   "carbs_g": 61,
+   "fat_g": 15
+  },
+  "confidence": "high",
+  "confidence_reason": "Die Toastscheiben und zwei Spiegeleier sind klar sichtbar und die Portionsgröße lässt sich gut am Teller abschätzen.",
+  "mixed_dish": false,
+  "hidden_fat": "possible",
+  "gain_tip": "Mit etwas Käse oder einem Glas Milch bekommst du mehr Kalorien und Protein dazu.",
+  "note": "Die Menge an Bratfett ist nicht genau erkennbar."
+ }
+}

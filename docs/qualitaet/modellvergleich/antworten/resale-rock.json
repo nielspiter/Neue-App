@@ -1,0 +1,385 @@
+{
+ "fall": {
+  "recipe": "resale",
+  "id": "rock",
+  "file": "File:Damage to textile from clips on pants-skirt hanger.jpg",
+  "context": {
+   "region": "DE"
+  },
+  "wahrheit": "Sichtprüfung des Fotos durch den Test-Strang nach dem Lauf (Foto liegt im Bericht)."
+ },
+ "foto": "https://commons.wikimedia.org/wiki/File:Damage_to_textile_from_clips_on_pants-skirt_hanger.jpg",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 2.6,
+   "tokens": {
+    "input": 2474,
+    "output": 464,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekannte Hose dunkelblau mit braunem Streifen",
+     "brand": "",
+     "category": "Hose",
+     "size": "",
+     "color": "dunkelblau, braun",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Der Zustand wirkt insgesamt gut; auf dem Foto sind keine klaren Schäden erkennbar, Details wie Etikett, Material und mögliche Abnutzung sind aber nicht sichtbar."
+    },
+    "price": {
+     "low": 8,
+     "typical": 15,
+     "high": 25,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 14,
+      "note": "Geeignet für günstige Fashion-Teile, wenn die Hose gut sitzt und sauber präsentiert wird."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 5,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 10,
+      "note": "Lokal gut verkäuflich, aber meist mit etwas Verhandlung und niedrigerem Preis."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 8,
+      "typical": 15,
+      "high": 25,
+      "sell_days": 20,
+      "note": "Kann funktionieren, falls die Hose als besonderes oder vintage Teil gesucht wird."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Dunkelblaue Hose mit braunem Streifen",
+     "description": "Verkaufe eine dunkelblaue Hose mit braunem Streifen vorne. Die Größe und das Material sind auf dem Foto nicht erkennbar. Der Zustand wirkt gut, sichtbare Mängel sind auf dem Foto nicht zu erkennen. Privatverkauf.",
+     "hashtags": [
+      "hose",
+      "dunkelblau",
+      "streifen",
+      "vintage",
+      "mode"
+     ]
+    },
+    "tips": [
+     "Etikett und Innenlabel fotografieren, damit Größe und Material klar sind.",
+     "Die Hose gebügelt und bei gutem Licht fotografieren.",
+     "Wenn sie eine besondere Passform oder ein Vintage-Stil ist, in der Beschreibung betonen."
+    ],
+    "search_query": "dunkelblaue Hose Streifen",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur eine vorsichtige Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 2.4,
+   "tokens": {
+    "input": 2474,
+    "output": 452,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0036,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Unbekannte Hose mit orangefarbenem Einsatz",
+     "brand": "",
+     "category": "Hose",
+     "size": "",
+     "color": "Dunkelblau mit Orange",
+     "material": "",
+     "audience": "unisex"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [
+      "leichte Knitterfalten",
+      "mögliche minimale Abnutzung an den Nähten"
+     ],
+     "summary": "Der Zustand wirkt insgesamt gut, aber der genaue Artikel und eventuelle Details sind nur eingeschränkt erkennbar."
+    },
+    "price": {
+     "low": 5,
+     "typical": 12,
+     "high": 20,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 5,
+      "typical": 12,
+      "high": 20,
+      "sell_days": 14,
+      "note": "Geeignet für günstige Alltagskleidung, wenn Fotos und Beschreibung ehrlich sind."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 4,
+      "typical": 10,
+      "high": 18,
+      "sell_days": 21,
+      "note": "Lokal kann es als einfache Hose oder für Abholung/Bündel interessant sein."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 6,
+      "typical": 13,
+      "high": 22,
+      "sell_days": 30,
+      "note": "Funktioniert nur mit guter Suche, da Marke und Modell nicht erkennbar sind."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Unbekannte Hose dunkelblau/orange Gr. unbekannt",
+     "description": "Hose in Dunkelblau mit orangefarbenem Einsatz. Die Größe ist nicht erkennbar. Material und Marke sind auf dem Foto nicht sicher lesbar. Zustand insgesamt gut, mit leichten Knitterfalten. Privatverkauf.",
+     "hashtags": [
+      "hose",
+      "dunkelblau",
+      "orange",
+      "unisex",
+      "vintage"
+     ]
+    },
+    "tips": [
+     "Ein Foto vom Etikett würde die Preisfindung deutlich verbessern.",
+     "Die Hose gebügelt und glatt fotografieren erhöht die Nachfrage.",
+     "Als günstiges Bundle mit weiterer Kleidung einstellen, falls passende Teile da sind."
+    ],
+    "search_query": "Hose dunkelblau orange",
+    "note": "Marke, Größe und Material sind auf dem Foto nicht erkennbar, daher nur grobe Schätzung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "resale@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 11.2,
+   "tokens": {
+    "input": 2474,
+    "output": 899,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0064,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Kleidungsstück dunkelblau mit braunem Streifen",
+     "brand": "",
+     "category": "Kleidungsstück, Art unklar",
+     "size": "",
+     "color": "Dunkelblau und Braun",
+     "material": "",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Keine eindeutigen Schäden erkennbar; der Zustand ist anhand des Ausschnitts nur eingeschränkt beurteilbar."
+    },
+    "price": {
+     "low": 2,
+     "typical": 5,
+     "high": 10,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 2,
+      "typical": 5,
+      "high": 10,
+      "sell_days": 30,
+      "note": "Für Kleidung geeignet, aber ohne erkennbare Marke schwerer zu verkaufen."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 1,
+      "typical": 4,
+      "high": 8,
+      "sell_days": 30,
+      "note": "Eignet sich für einen günstigen lokalen Verkauf oder ein Kleidungspaket."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 2,
+      "typical": 5,
+      "high": 10,
+      "sell_days": 45,
+      "note": "Ohne erkennbare Marke oder genaue Artikelart ist die Nachfrage schwer einzuschätzen."
+     }
+    ],
+    "best_market": "vinted",
+    "listing": {
+     "title": "Dunkelblaues Kleidungsstück mit braunem Streifen",
+     "description": "Dunkelblaues Kleidungsstück mit braunem Streifen. Art, Größe, Passform und Material sind auf dem Foto nicht erkennbar. Eindeutige Schäden sind auf dem Ausschnitt nicht zu sehen; der Gesamtzustand ist schwer zu beurteilen. Privatverkauf.",
+     "hashtags": [
+      "dunkelblau",
+      "braun",
+      "Streifen",
+      "Kleidung"
+     ]
+    },
+    "tips": [
+     "Das gesamte Kleidungsstück von vorn und hinten fotografieren, damit die Artikelart erkennbar ist.",
+     "Größen-, Marken- und Materialetikett fotografieren und die Angaben ergänzen.",
+     "Den Stoff bei gutem Licht auf Flecken oder Abnutzung prüfen und mögliche Schäden zeigen."
+    ],
+    "search_query": "Kleidungsstück blau brauner Streifen",
+    "note": "Artikelart, Marke, Größe und Material sind auf dem Foto nicht sicher erkennbar; daher ist die Preisspanne unsicher."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "resale@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 11.7,
+   "tokens": {
+    "input": 2602,
+    "output": 664,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.0436,
+   "antwort": {
+    "is_fashion_item": true,
+    "item": {
+     "title": "Dunkelblaues Textilteil mit rostbraunem Streifen",
+     "brand": "",
+     "category": "Textilteil, Art nicht eindeutig erkennbar",
+     "size": "Nicht erkennbar",
+     "color": "Dunkelblau und Rostbraun",
+     "material": "Faserzusammensetzung unbekannt",
+     "audience": "unknown"
+    },
+    "brand_confidence": "low",
+    "condition": {
+     "grade": "good",
+     "flaws": [],
+     "summary": "Im sichtbaren Stoffausschnitt sind keine eindeutigen Schäden erkennbar. Der Gesamtzustand lässt sich nicht beurteilen."
+    },
+    "price": {
+     "low": 2,
+     "typical": 5,
+     "high": 15,
+     "currency": "EUR"
+    },
+    "markets": [
+     {
+      "marketplace": "vinted",
+      "low": 2,
+      "typical": 5,
+      "high": 12,
+      "sell_days": 40,
+      "note": "Ohne erkennbare Form und Größe ist das Stück über die Modefilter schwer zu finden."
+     },
+     {
+      "marketplace": "kleinanzeigen",
+      "low": 2,
+      "typical": 5,
+      "high": 10,
+      "sell_days": 30,
+      "note": "Bei Abholung können Interessierte das ganze Stück ansehen und sparen den Versand."
+     },
+     {
+      "marketplace": "ebay",
+      "low": 2,
+      "typical": 5,
+      "high": 15,
+      "sell_days": 60,
+      "note": "Ein Marken- oder Sammlermerkmal, nach dem Käufer gezielt suchen könnten, ist nicht erkennbar."
+     }
+    ],
+    "best_market": "kleinanzeigen",
+    "listing": {
+     "title": "Dunkelblaues Textilteil mit rostbraunem Streifen",
+     "description": "Das dunkelblaue Stück hat einen breiten rostbraunen Streifen. Größe, Passform und Material sind auf dem Foto nicht erkennbar. Im gezeigten Ausschnitt sind keine eindeutigen Schäden zu sehen. Privatverkauf.",
+     "hashtags": [
+      "Dunkelblau",
+      "Rostbraun",
+      "Kontraststreifen"
+     ]
+    },
+    "tips": [
+     "Das ganze Stück von beiden Seiten ohne Farbkarte fotografieren, damit Form und Verwendungszweck erkennbar sind.",
+     "Ein vorhandenes Etikett mit Marke, Größe und Faserangaben lesbar aufnehmen; fehlt es, Länge und Breite messen."
+    ],
+    "search_query": "dunkelblau rostbrauner Kontraststreifen",
+    "note": "Der enge Bildausschnitt zeigt weder die Artikelart noch ein Produktetikett; die Preisspanne ist daher nur eine grobe Orientierung."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "resale@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1280,
+    873
+   ],
+   "sekunden": 13.4,
+   "tokens": {
+    "input": 1377,
+    "output": 467
+   },
+   "eur": 0.0273,
+   "antwort": "Das sieht am ehesten nach einer **dunkelblauen Uniformhose mit breitem, rostrotem Seitenstreifen** aus. Solche Streifen nennt man auch *Lampassen*. Der Ausschnitt zeigt allerdings weder Bund noch Hosenbeine vollständig. Eine bestimmte Organisation, ein Land oder ein Alter würde ich deshalb nicht angeben. Die Kodak-Farbkarte ist ein Hilfsmittel für die Aufnahme; die Jahreszahl darauf datiert nicht das Kleidungsstück.\n\n**Zustand:** Der sichtbare Stoff wirkt weitgehend intakt, und der Streifen ist leicht geknittert. Links und rechts sind rechteckige Stellen mit abweichender Stoffoptik zu sehen. Ob das Druckstellen oder dauerhafte Spuren sind, lässt sich auf dem Foto nicht erkennen. Bund, Verschluss, Futter und Säume solltest du vor dem Verkauf prüfen.\n\n**Preis:** Falls es eine vollständige, tragbare Hose ohne belegte Herkunft ist, würde ich **30 € VB** als Einstieg versuchen. Das ist ein Vorschlag für den Angebotspreis, keine gesicherte Sammlerbewertung. Falls du innen einen Hersteller- oder Uniformstempel findest, lohnt sich die genauere Bestimmung vor dem Einstellen.\n\n**Anzeigenvorschlag** *(wenn die Gesamtansicht bestätigt, dass es eine Hose ist)*\n\n**Dunkelblaue Hose im Uniformstil mit rostrotem Seitenstreifen – 30 € VB**\n\nVerkaufe eine gebrauchte dunkelblaue Hose im Uniformstil mit breitem, rostrotem Seitenstreifen. Auf dem blauen Stoff sind stellenweise rechteckige Abdrücke zu sehen, der Streifen ist leicht geknittert. Herkunft und Alter sind mir nicht bekannt.\n\nBundweite flach gemessen: **[ ] cm** · Innenbeinlänge: **[ ] cm**  \nAbholung in **[Ort]**, Versand **[möglich/nicht möglich]**.\n\nFür die Anzeige wäre **ein Foto der ganzen Hose bei Tageslicht** als Titelbild aussagekräftiger. Das vorhandene Bild eignet sich als Detailaufnahme des Streifens.",
+   "meta": null
+  }
+ }
+}

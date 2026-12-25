@@ -1,0 +1,318 @@
+{
+ "fall": {
+  "recipe": "correction",
+  "id": "en-fehlerreich",
+  "synth": "en-fehlerreich",
+  "context": {
+   "region": "DE",
+   "level": "Klasse 6"
+  },
+  "wahrheit": "6 Fehler: go→went, freinds→friends, We was→We were, eated→ate, The film were→was, to long→too long. Rest richtig."
+ },
+ "foto": "",
+ "varianten": {
+  "A heute": {
+   "model": "gpt-5.4-mini",
+   "detail": "auto",
+   "px": [
+    960,
+    1280
+   ],
+   "sekunden": 4.0,
+   "tokens": {
+    "input": 2388,
+    "output": 509,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0038,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "My weekend – short text in past tense",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Schreibe einen kurzen Text über dein Wochenende im Englischen.",
+      "student_answer": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+      "verdict": "partly",
+      "points_awarded": 2,
+      "points_max": 4,
+      "error_type": "understanding",
+      "explanation_child": "Du hast schon einen passenden Text geschrieben und viele Wörter sind gut verständlich. Achte noch auf die Vergangenheitsform: z. B. went, were, ate, was und too long.",
+      "note_adult": "Mehrere Verben und das Hilfsverb sind noch nicht sicher in der Simple Past-Form; der Inhalt ist aber gut nachvollziehbar."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text passt zum Thema „My weekend“.",
+     "Die Sätze sind in einer sinnvollen Reihenfolge.",
+     "Der Inhalt ist verständlich und zusammenhängend."
+    ],
+    "practice_focus": [
+     "Simple Past von regelmäßigen und unregelmäßigen Verben",
+     "was/were richtig verwenden",
+     "too statt to und friends richtig schreiben"
+    ],
+    "practice": [
+     {
+      "question": "Setze das Verb in die richtige Past-Form: Yesterday I ___ (go) to school.",
+      "hint": "go ist unregelmäßig.",
+      "answer": "went"
+     },
+     {
+      "question": "Setze was oder were ein: We ___ very tired.",
+      "hint": "Mit we benutzt man were.",
+      "answer": "were"
+     },
+     {
+      "question": "Verbessere den Satz: The pizza is to big.",
+      "hint": "Achte auf die richtige Form von too.",
+      "answer": "The pizza is too big."
+     }
+    ],
+    "summary_child": "Du hast schon einen guten kleinen Text geschrieben. Mit den Past-Forms wird er noch viel besser!",
+    "summary_adult": "Der Text ist inhaltlich stimmig und gut verständlich. Die größten Fehler liegen bei den Zeitformen und einzelnen häufigen Wörtern; daran sollte gezielt geübt werden.",
+    "legibility": "good",
+    "note": "Es ist keine Lehrerbewertung oder Punkteangabe auf dem Blatt zu sehen."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "B mini scharf": {
+   "model": "gpt-5.4-mini",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.0,
+   "tokens": {
+    "input": 3889,
+    "output": 518,
+    "model": "gpt-5.4-mini-2026-03-17"
+   },
+   "eur": 0.0048,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Short text: My weekend / past tense",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Write a short text about your weekend.",
+      "student_answer": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+      "verdict": "partly",
+      "points_awarded": 2,
+      "points_max": 4,
+      "error_type": "understanding",
+      "explanation_child": "Du hast schon gute Ideen für einen kurzen Text und die Sätze sind klar aufgebaut. Achte noch auf die Vergangenheit: zum Beispiel heißt es „went“, „were“, „ate“ und „too long“.",
+      "note_adult": "Mehrere Verben und ein Adjektiv wurden nicht in die einfache Vergangenheit bzw. korrekt geschrieben; der Text ist insgesamt verständlich."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Text hat einen klaren Inhalt zum Thema Wochenende.",
+     "Die Sätze sind sinnvoll verbunden und in richtiger Reihenfolge.",
+     "Du hast schon viele wichtige Wörter zum Thema Freizeit benutzt."
+    ],
+    "practice_focus": [
+     "Verben in der einfachen Vergangenheit (went, were, ate)",
+     "Rechtschreibung häufiger Wörter wie friends und too",
+     "Satzbildung mit korrekter Grammatik im Past Simple"
+    ],
+    "practice": [
+     {
+      "question": "Fill in the past tense: Yesterday I ___ to the park.",
+      "hint": "Use the past form of „go“.",
+      "answer": "went"
+     },
+     {
+      "question": "Choose the correct word: We ___ happy.",
+      "hint": "For „we“ use the past form of „to be“.",
+      "answer": "were"
+     },
+     {
+      "question": "Correct the sentence: The movie was very good but ___ long.",
+      "hint": "Use the word for „zu“ before an adjective.",
+      "answer": "too"
+     }
+    ],
+    "summary_child": "Du hast schon einen guten kleinen Text geschrieben. Mit ein bisschen Übung bei der Vergangenheit wird dein Englisch noch genauer.",
+    "summary_adult": "Der Text ist inhaltlich gut verständlich und passend zum Thema. Die wichtigsten Fehler liegen in der Verwendung der Past Forms und bei einzelnen Rechtschreibungen.",
+    "legibility": "good",
+    "note": "Es ist kein Aufgabenblatt mit einzelnen Teilaufgaben sichtbar, sondern ein zusammenhängender Schreibtext."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-5.4-mini",
+    "recipe": "correction@1"
+   }
+  },
+  "C terra scharf": {
+   "model": "gpt-6.1-terra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 13.2,
+   "tokens": {
+    "input": 3889,
+    "output": 1017,
+    "model": "gpt-6.1-terra"
+   },
+   "eur": 0.0083,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Über das Wochenende im Simple Past schreiben",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Einen Text über das Wochenende schreiben",
+      "student_answer": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+      "verdict": "partly",
+      "points_awarded": 5,
+      "points_max": 8,
+      "error_type": "grammar",
+      "explanation_child": "Deine Geschichte ist gut verständlich, und „walked“ hast du schon richtig gebildet. Für Vergangenes heißen die Formen hier „went“, „were“, „ate“ und „was“. Achte auch auf die Schreibweisen „friends“ und „too long“.",
+      "note_adult": "Der Text ist verständlich; Schwierigkeiten zeigen sich bei unregelmäßigen Vergangenheitsformen und zwei Schreibweisen."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Der Ablauf des Kinobesuchs wird verständlich geschildert.",
+     "Die regelmäßige Vergangenheitsform „walked“ wird richtig verwendet."
+    ],
+    "practice_focus": [
+     "Unregelmäßige Verben im Simple Past bilden",
+     "„Was“ und „were“ passend zum Subjekt verwenden",
+     "„Friends“ und „too“ richtig schreiben"
+    ],
+    "practice": [
+     {
+      "question": "Setze die Verben in die Vergangenheit: Yesterday I (go) to the park and (eat) an apple.",
+      "hint": "Beide Verben sind unregelmäßig.",
+      "answer": "Yesterday I went to the park and ate an apple."
+     },
+     {
+      "question": "Ergänze „was“ oder „were“: My friends ___ happy. The film ___ funny.",
+      "hint": "„Friends“ ist Mehrzahl, „the film“ ist Einzahl.",
+      "answer": "My friends were happy. The film was funny."
+     },
+     {
+      "question": "Korrigiere die Schreibweise: My freinds said the film was to long.",
+      "hint": "Prüfe „friends“ und das Wort für „zu“ vor „long“.",
+      "answer": "My friends said the film was too long."
+     }
+    ],
+    "summary_child": "Du hast deinen Kinobesuch verständlich erzählt. Übe noch die besonderen Vergangenheitsformen und die Schreibweisen – du bist auf einem guten Weg!",
+    "summary_adult": "Der kurze Text ist inhaltlich nachvollziehbar und enthält bereits eine korrekt gebildete regelmäßige Vergangenheitsform. Förderbedarf besteht vor allem bei unregelmäßigen Formen, „was/were“ und einzelnen Schreibweisen.",
+    "legibility": "good",
+    "note": "Eine ausführliche Aufgabenstellung und eine Punkteverteilung sind nicht sichtbar; die Punkte sind daher eine Orientierung für den vorliegenden Text."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.1-terra",
+    "recipe": "correction@1"
+   }
+  },
+  "D astra scharf": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 18.1,
+   "tokens": {
+    "input": 3987,
+    "output": 887,
+    "model": "gpt-6.2-astra"
+   },
+   "eur": 0.062,
+   "antwort": {
+    "is_schoolwork": true,
+    "subject": "english",
+    "topic": "Einen Wochenendbericht im Simple Past schreiben",
+    "level_guess": "Klasse 6",
+    "tasks": [
+     {
+      "number": "1",
+      "question": "Bericht über das eigene Wochenende",
+      "student_answer": "Yesterday I go to the cinema with my freinds.\nWe was very happy and eated popcorn.\nThe film were very good but to long.\nAfter the film we walked home together.",
+      "correct_answer": "Yesterday I went to the cinema with my friends.\nWe were very happy and ate popcorn.\nThe film was very good but too long.\nAfter the film we walked home together.",
+      "verdict": "partly",
+      "points_awarded": 5,
+      "points_max": 8,
+      "error_type": "grammar",
+      "explanation_child": "Mit „yesterday“ zeigst du, dass der Kinobesuch vorbei ist: Aus „go“ wird „went“ und aus „eat“ wird „ate“; „walked“ hast du schon richtig benutzt. Für eure Gruppe sagst du „we were“, für den einzelnen Film „the film was“. Schau auch auf die Schreibweise: „friends“ hat ein i vor dem e, und „zu lang“ heißt „too long“ mit zwei o.",
+      "note_adult": "Der Bericht ist vollständig verständlich; zu korrigieren sind vier Verbformen sowie die Schreibweisen „freinds“ und „to long“."
+     }
+    ],
+    "points_printed": false,
+    "strengths": [
+     "Du erzählst den Kinobesuch in einer nachvollziehbaren Reihenfolge.",
+     "Mit „good but too long“ drückst du inhaltlich eine eigene Meinung aus und schränkst sie mit „but“ ein.",
+     "Im Schlusssatz verwendest du „walked“ richtig als regelmäßige Vergangenheitsform."
+    ],
+    "practice_focus": [
+     "Die unregelmäßigen Vergangenheitsformen „went“ und „ate“ verwenden.",
+     "„Was“ und „were“ passend zum Subjekt wählen.",
+     "„Friends“ richtig schreiben und „to“ für ein Ziel von „too“ für „zu sehr“ unterscheiden."
+    ],
+    "practice": [
+     {
+      "question": "Übersetze: Gestern gingen wir in den Park und aßen dort.",
+      "hint": "Beide Handlungen sind vorbei. Weder „go“ noch „eat“ bekommt hier ein -ed.",
+      "answer": "Yesterday we went to the park and ate there."
+     },
+     {
+      "question": "Setze „was“ oder „were“ ein: The tickets ___ expensive, but the film ___ great.",
+      "hint": "Schau vor jede Lücke: Geht es um mehrere Karten oder um einen einzelnen Film?",
+      "answer": "The tickets were expensive, but the film was great."
+     },
+     {
+      "question": "Übersetze: Meine Freunde gingen zum Bus, aber es war zu spät.",
+      "hint": "Bei „friends“ kommt das i vor dem e. Für das Ziel brauchst du „to“, für „zu spät“ brauchst du „too“.",
+      "answer": "My friends went to the bus, but it was too late."
+     }
+    ],
+    "summary_child": "Du erzählst so, dass man sich euren Kinobesuch gut vorstellen kann. Lies deinen Text zum Schluss noch einmal mit der Frage: Welche Wörter zeigen, dass das alles gestern passiert ist?",
+    "summary_adult": "Der kurze Bericht verbindet den Ablauf des Kinobesuchs mit einer persönlichen Einschätzung und einem passenden Schluss. Beim Überarbeiten sollte der Schwerpunkt auf den unregelmäßigen Vergangenheitsformen und der Zuordnung von „was“ und „were“ liegen.",
+    "legibility": "good",
+    "note": "Bewertungsvorschlag ohne gedruckte Punktvorgabe: je Satz ein Punkt für die verständliche Aussage und ein Punkt für die sprachlich korrekte Form; der Schlusssatz erfüllt beide Kriterien."
+   },
+   "meta": {
+    "provider": "openai",
+    "model": "gpt-6.2-astra",
+    "recipe": "correction@1"
+   }
+  },
+  "E astra ohne Rezept": {
+   "model": "gpt-6.2-astra",
+   "detail": "high",
+   "px": [
+    1536,
+    2048
+   ],
+   "sekunden": 4.0,
+   "tokens": {
+    "input": 2955,
+    "output": 133
+   },
+   "eur": 0.0266,
+   "antwort": "**English homework – My weekend**\n\nYesterday I **went** to the cinema with my **friends**.  \nWe **were** very happy and **ate** popcorn.  \nThe film **was** very good but **too** long.  \nAfter the film we walked home together.\n\n„Yesterday“ zeigt, dass die Geschichte in der Vergangenheit spielt. Die Vergangenheitsformen von *go* und *eat* sind *went* und *ate*. Bei *be* kommt es auf das Subjekt an: *we were*, aber *the film was*. *Too long* heißt „zu lang“. Der letzte Satz war schon richtig.",
+   "meta": null
+  }
+ }
+}

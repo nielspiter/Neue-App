@@ -1,0 +1,159 @@
+import Foundation
+import UIKit
+
+/// Feste Antwort-Bausteine. Der Text steht in der App und ändert sich nicht von Brief zu Brief;
+/// eingesetzt werden nur Briefdatum, Zeichen und Betrag aus dem Brief. Platzhalter in [eckigen Klammern]
+/// füllt der Nutzer selbst. Die Briefe sind auf Deutsch, weil Behörden in DE, AT und CH Deutsch erwarten.
+enum ReplyTemplates {
+    enum Kind: String, CaseIterable, Identifiable {
+        /// Entwurf der KI, passend zum Brief.
+        case ai
+        case objection
+        case extensionRequest
+        case instalments
+        case documents
+
+        var id: String { rawValue }
+        var title: String { T("template.\(rawValue)") }
+    }
+
+    struct Draft: Equatable {
+        var subject: String
+        var body: String
+    }
+
+    /// Welche Bausteine zu diesem Brief passen (der KI-Entwurf zuerst, wenn es ihn gibt).
+    static func kinds(for analysis: LetterAnalysis) -> [Kind] {
+        var kinds: [Kind] = []
+        if analysis.reply.needed && !analysis.reply.body.isEmpty { kinds.append(.ai) }
+        if analysis.letterType == "decision" || analysis.deadline.kind == "objection" { kinds.append(.objection) }
+        if analysis.deadline.kind != "none" { kinds.append(.extensionRequest) }
+        if !analysis.amounts.isEmpty || ["bill", "reminder", "warning"].contains(analysis.letterType) { kinds.append(.instalments) }
+        kinds.append(.documents)
+        for kind in Kind.allCases where kind != .ai && !kinds.contains(kind) { kinds.append(kind) }
+        return kinds
+    }
+
+    static func draft(_ kind: Kind, analysis: LetterAnalysis) -> Draft {
+        let dated = analysis.dateOfLetter.map { $0.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE"))) } ?? "[Datum des Briefs]"
+        let refs = analysis.references.filter { !$0.label.localizedCaseInsensitiveContains("IBAN") }.prefix(2)
+            .map { "\($0.label): \($0.value)" }.joined(separator: ", ")
+        let refLine = refs.isEmpty ? "" : ", \(refs)"
+        let amount = analysis.amounts.first.map(Letters.money) ?? "[Betrag]"
+        let greeting = "Sehr geehrte Damen und Herren,"
+        let closing = "Mit freundlichen Grüßen"
+        switch kind {
+        case .ai:
+            return Draft(subject: analysis.reply.subject, body: analysis.reply.body)
+        case .objection:
+            return Draft(
+                subject: "Widerspruch gegen Ihr Schreiben vom \(dated)\(refLine)",
+                body: """
+                \(greeting)
+
+                gegen Ihr Schreiben (Bescheid) vom \(dated) lege ich hiermit fristgerecht Widerspruch ein. \
+                Falls in der Rechtsbehelfsbelehrung ein anderes Wort steht (zum Beispiel Einspruch oder Beschwerde), \
+                gilt dieses Schreiben als solches.
+
+                Die Begründung reiche ich bis zum [Datum] nach. Bitte bestätigen Sie mir den Eingang dieses Schreibens.
+
+                \(closing)
+                """
+            )
+        case .extensionRequest:
+            return Draft(
+                subject: "Bitte um Verlängerung der Frist, Ihr Schreiben vom \(dated)\(refLine)",
+                body: """
+                \(greeting)
+
+                vielen Dank für Ihr Schreiben vom \(dated). Die darin gesetzte Frist kann ich leider nicht einhalten, \
+                weil [kurzer Grund, zum Beispiel: mir noch Unterlagen fehlen].
+
+                Ich bitte Sie daher, die Frist bis zum [neues Datum] zu verlängern. Bitte bestätigen Sie mir die Verlängerung kurz.
+
+                \(closing)
+                """
+            )
+        case .instalments:
+            return Draft(
+                subject: "Antrag auf Ratenzahlung, Ihr Schreiben vom \(dated)\(refLine)",
+                body: """
+                \(greeting)
+
+                den in Ihrem Schreiben vom \(dated) genannten Betrag von \(amount) kann ich derzeit nicht auf einmal bezahlen.
+
+                Ich beantrage deshalb eine Ratenzahlung in Höhe von [Betrag] monatlich, beginnend am [Datum]. \
+                Bitte bestätigen Sie mir diese Vereinbarung schriftlich.
+
+                \(closing)
+                """
+            )
+        case .documents:
+            return Draft(
+                subject: "Nachreichung von Unterlagen, Ihr Schreiben vom \(dated)\(refLine)",
+                body: """
+                \(greeting)
+
+                bezugnehmend auf Ihr Schreiben vom \(dated) sende ich Ihnen anbei die angeforderten Unterlagen:
+
+                - [Unterlage 1]
+                - [Unterlage 2]
+
+                Bitte bestätigen Sie mir den Eingang.
+
+                \(closing)
+                """
+            )
+        }
+    }
+}
+
+/// Absender (Name und Anschrift). Wird einmal eingetragen und nur auf dem iPhone gespeichert.
+enum SenderProfile {
+    static let nameKey = "briefklar.sender.name"
+    static let addressKey = "briefklar.sender.address"
+}
+
+/// Der Antwortbrief als PDF in Briefform (Absender, Empfänger, Ort und Datum, Betreff, Text, Unterschrift).
+enum ReplyPDF {
+    static func make(senderName: String, senderAddress: String, recipient: String, subject: String, body: String,
+                     place: String, date: Date) -> URL? {
+        func esc(_ text: String) -> String {
+            text.replacingOccurrences(of: "&", with: "&amp;").replacingOccurrences(of: "<", with: "&lt;")
+                .replacingOccurrences(of: ">", with: "&gt;").replacingOccurrences(of: "\n", with: "<br>")
+        }
+        let dateText = date.formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(Locale(identifier: "de_DE")))
+        let name = senderName.isEmpty ? "[Vorname Nachname]" : senderName
+        let address = senderAddress.isEmpty ? "[Straße Hausnummer]\n[PLZ Ort]" : senderAddress
+        let html = """
+        <html><body style="font-family: -apple-system, Helvetica; font-size: 11pt; line-height: 1.4; color: #000;">
+        <div style="font-size: 9pt;">\(esc(name))<br>\(esc(address))</div>
+        <div style="margin-top: 36pt;">\(esc(recipient.isEmpty ? "[Empfänger]\n[Anschrift]" : recipient))</div>
+        <div style="margin-top: 30pt; text-align: right;">\(esc(place.isEmpty ? "[Ort]" : place)), \(dateText)</div>
+        <div style="margin-top: 20pt; font-weight: bold;">\(esc(subject))</div>
+        <div style="margin-top: 16pt;">\(esc(body))</div>
+        <div style="margin-top: 40pt;">______________________________<br>\(esc(name))</div>
+        </body></html>
+        """
+        let formatter = UIMarkupTextPrintFormatter(markupText: html)
+        let renderer = UIPrintPageRenderer()
+        renderer.addPrintFormatter(formatter, startingAtPageAt: 0)
+        let page = CGRect(x: 0, y: 0, width: 595.2, height: 841.8)
+        renderer.setValue(page, forKey: "paperRect")
+        renderer.setValue(page.insetBy(dx: 64, dy: 56), forKey: "printableRect")
+        let data = NSMutableData()
+        UIGraphicsBeginPDFContextToData(data, page, nil)
+        for index in 0..<max(renderer.numberOfPages, 1) {
+            UIGraphicsBeginPDFPage()
+            renderer.drawPage(at: index, in: UIGraphicsGetPDFContextBounds())
+        }
+        UIGraphicsEndPDFContext()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("\(T("writer.filename")).pdf")
+        do {
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            return nil
+        }
+    }
+}

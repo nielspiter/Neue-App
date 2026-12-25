@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:(Korean outdoor market scene and Young girls' outfit on Lunar New Year) (4096117222).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:(Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year)_(4096117222).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg/1280px-%28Korean_outdoor_market_scene_and_Young_girls%27_outfit_on_Lunar_New_Year%29_%284096117222%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "No restrictions"
+ },
+ "antwort": {
+  "is_clothing": true,
+  "items": [
+   {
+    "name": "Helles langes Kleid",
+    "category": "dress",
+    "color_name": "Creme",
+    "color_hex": "#E8E0CF",
+    "pattern": "plain",
+    "material": "",
+    "formality": 3,
+    "warmth": "medium",
+    "occasions": [
+     "casual",
+     "work",
+     "outdoor"
+    ],
+    "confidence": "medium",
+    "owned_match": ""
+   }
+  ],
+  "detected_occasion": "outdoor",
+  "rating": {
+   "verdict": "Schlicht und passend",
+   "colors": "good",
+   "coherence": "good",
+   "occasion_match": "good",
+   "colors_why": "Die hellen, neutralen Töne des Kleids wirken ruhig und einheitlich.",
+   "coherence_why": "Das einfache, lange Kleid passt als einzelnes Kleidungsstück gut zusammen und wirkt stimmig.",
+   "occasion_why": "Für die sichtbare Outdoor-Situation wirkt das Kleid praktisch und angemessen, auch wenn es eher schlicht ist.",
+   "confidence": "medium",
+   "summary": "Das Outfit wirkt schlicht, ruhig und passend zur Umgebung. Durch die klare, helle Farbigkeit bleibt es unkompliziert und stimmig."
+  },
+  "strengths": [
+   "Die helle, neutrale Farbe wirkt ruhig.",
+   "Das lange, schlichte Kleid ist als Gesamtlook stimmig.",
+   "Der Look passt gut zur Outdoor-Situation."
+  ],
+  "improvements": [
+   {
+    "tip": "Ein Gürtel oder eine leichte Jacke könnte dem Look mehr Struktur geben.",
+    "swap_from": "Helles langes Kleid",
+    "swap_to": "Gürtel oder leichte Jacke"
+   },
+   {
+    "tip": "Etwas mehr Kontrast in den Accessoires würde den Look lebendiger machen.",
+    "swap_from": "Helles langes Kleid",
+    "swap_to": "Farbiges Tuch"
+   }
+  ],
+  "pairings": [
+   {
+    "owned_piece": "Einfarbige Strickjacke",
+    "idea": "Für kühlere Tage darüber tragen."
+   },
+   {
+    "owned_piece": "Schlichte Sandalen",
+    "idea": "Für einen lässigeren, luftigen Look dazu kombinieren."
+   }
+  ],
+  "care_tip": "Helle Stoffe am besten schonend waschen, damit sie sauber und gleichmäßig bleiben.",
+  "note": "Das Bild ist alt und etwas blass, daher sind Details nur eingeschränkt erkennbar."
+ }
+}

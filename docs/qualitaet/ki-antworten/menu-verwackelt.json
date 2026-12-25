@@ -1,0 +1,21 @@
+{
+ "foto": {
+  "title": "File:Scandia Restaurant Menu - DPLA - f9cbf97231a8e69e70dfd445eb14e390 (page 1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_(page_1).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_%28page_1%29.jpg/1280px-Scandia_Restaurant_Menu_-_DPLA_-_f9cbf97231a8e69e70dfd445eb14e390_%28page_1%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "Public domain"
+ },
+ "antwort": {
+  "is_menu": false,
+  "restaurant": {
+   "name": "",
+   "cuisine": "",
+   "menu_language": "de"
+  },
+  "currency": "EUR",
+  "top": [],
+  "avoid": [],
+  "allergen_note": "",
+  "tip": "Das Foto ist zu unscharf, um Gerichte sicher zu lesen. Bitte ein schärferes Bild direkt von oben, näher dran und ohne Bewegungsunschärfe schicken – idealerweise eine ganze Seite pro Foto."
+ }
+}

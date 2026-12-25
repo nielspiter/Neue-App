@@ -1,0 +1,71 @@
+{
+ "foto": {
+  "title": "File:Water stains mark the outside of a house with a window.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_stains_mark_the_outside_of_a_house_with_a_window.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Water_stains_mark_the_outside_of_a_house_with_a_window.jpg/1280px-Water_stains_mark_the_outside_of_a_house_with_a_window.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "is_wall_issue": true,
+  "finding": {
+   "kind": "damp_stain",
+   "title": "Feuchte- und Schmutzstreifen an der Außenfassade",
+   "summary": "Auf der Fassadenfläche unterhalb des oberen Bauteils und rund um das Fenster sind vertikale graubraune Laufspuren zu sehen. Das wirkt wie wiederholt ablaufendes Wasser mit Schmutzablagerungen, nicht wie typischer Innenraum-Schimmel.",
+   "look": "Vertikale, unregelmäßige graubraune Streifen; keine klaren flauschigen oder punktförmig wachsenden Beläge erkennbar."
+  },
+  "mold_likely": false,
+  "area_cm2": 12000,
+  "depth": "surface",
+  "surface": "paint",
+  "causes": [
+   {
+    "cause": "leak",
+    "likelihood": 50,
+    "reason": "Die Streifen verlaufen von oben nach unten, was zu ablaufendem Regen- oder Kondenswasser von einem Bauteil über dem Fenster passt."
+   },
+   {
+    "cause": "thermal_bridge",
+    "likelihood": 20,
+    "reason": "Der Bereich um Fensterlaibung und Vorsprünge trocknet oft schlechter und bleibt kühler, sodass sich Feuchte und Schmutz leichter abzeichnen."
+   },
+   {
+    "cause": "ventilation",
+    "likelihood": 15,
+    "reason": "Wenn die Fassade innen oder an geschützten Stellen länger feucht bleibt, können sich Beläge durch schlechte Abtrocknung verstärken."
+   },
+   {
+    "cause": "other",
+    "likelihood": 15,
+    "reason": "Es kann auch eine allgemeine Verschmutzung der Putzoberfläche durch Niederschlag und Ablagerungen sein."
+   }
+  ],
+  "urgency": "act_soon",
+  "health_note": "Von außen wirkt das nicht wie akuter Schimmelbefall im Wohnraum. Falls die Ursache ein aktiver Wassereintritt ist, sollte sie trotzdem zeitnah geprüft werden, damit keine Durchfeuchtung im Bauteil entsteht.",
+  "immediate_steps": [
+   "Bei nächster Gelegenheit prüfen, ob die Streifen nach Regen stärker werden.",
+   "Fensteranschluss, obere Bauteilkanten und mögliche Ablaufstellen auf Risse, lose Fugen oder defekte Abdichtungen kontrollieren lassen.",
+   "Ein Foto bei trockenem Wetter und eines direkt nach Regen zum Vergleich machen.",
+   "Falls innen an derselben Stelle Feuchte oder Geruch auftritt, den Bereich zusätzlich innen kontrollieren."
+  ],
+  "removal": {
+   "diy_ok": false,
+   "steps": [],
+   "materials": [],
+   "avoid": [
+    "Nicht einfach überstreichen, ohne die Ursache zu klären.",
+    "Keine aggressiven Reiniger mischen.",
+    "Keine Trockenreinigung auf einer eventuell noch feuchten Oberfläche."
+   ]
+  },
+  "professional": {
+   "needed": true,
+   "trade": "Fassadenbauer oder Gebäudehülle-/Bausachverständiger",
+   "reason": "Die Laufspuren sprechen eher für Feuchtigkeit von außen; die Ursache an Fassade, Anschluss oder Abdeckung sollte fachlich geprüft werden."
+  },
+  "tenant_note": "",
+  "defect_description": "An der Außenfassade unterhalb des oberen Bauteils und im Bereich des Fensters sind vertikale grau-braune Laufspuren sichtbar. Die betroffene Fläche ist grob etwa 120 x 100 cm groß. Die Verfärbungen wirken wie wiederholte Feuchte- und Schmutzablagerungen auf der Putzoberfläche.",
+  "recheck_days": 14,
+  "confidence": "medium",
+  "note": "Auf dem Foto ist nur die Außenfassade zu sehen; innen lässt sich nicht beurteilen, ob die Feuchte auch in den Wandaufbau geht."
+ }
+}

@@ -1,0 +1,63 @@
+{
+ "foto": {
+  "title": "File:Squirrel posing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Squirrel_posing.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Squirrel_posing.jpg/1280px-Squirrel_posing.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY 2.0"
+ },
+ "antwort": {
+  "subject_kind": "animal",
+  "name": "Eichhörnchen",
+  "display_name": "ein Eichhörnchen",
+  "category": "animals",
+  "confidence": "fairly_sure",
+  "look_closer": "Hat es einen sehr buschigen Schwanz?",
+  "alternative": "ein Mauswiesel",
+  "explanation": [
+   "Das ist wahrscheinlich ein Eichhörnchen.",
+   "Es sammelt und knabbert gerade Futter.",
+   "Du siehst den buschigen Schwanz und die kleinen Pfoten."
+  ],
+  "fun_fact": "Eichhörnchen können sehr flink von Ast zu Ast springen.",
+  "traits": [
+   "alive",
+   "has_legs",
+   "outdoors",
+   "tiny"
+  ],
+  "safety": "none",
+  "safety_note": "",
+  "quiz": [
+   {
+    "question": "Welches Tier ist das?",
+    "options": [
+     "Eichhörnchen",
+     "Hase",
+     "Igel"
+    ],
+    "correct": 0
+   },
+   {
+    "question": "Was macht es gerade?",
+    "options": [
+     "Es schläft",
+     "Es frisst",
+     "Es fliegt"
+    ],
+    "correct": 1
+   },
+   {
+    "question": "Was fällt dir besonders auf?",
+    "options": [
+     "Ein buschiger Schwanz",
+     "Große Flossen",
+     "Lange Hörner"
+    ],
+    "correct": 0
+   }
+  ],
+  "mission": "Suche draußen etwas mit einem buschigen Rand.",
+  "parent_tip": "Fragen Sie: Woran erkennt man das Eichhörnchen im Bild?",
+  "refusal": ""
+ }
+}

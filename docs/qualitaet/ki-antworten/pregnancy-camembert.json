@@ -1,0 +1,61 @@
+{
+ "foto": {
+  "title": "File:(20251230) Camembert cheese 03.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:(20251230)_Camembert_cheese_03.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/%2820251230%29_Camembert_cheese_03.jpg/1280px-%2820251230%29_Camembert_cheese_03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "packaged",
+  "photo_quality": "good",
+  "dish_name": "Weichkäse",
+  "verdict": "caution",
+  "verdict_reason": "Auf dem Foto sehe ich einen Weichkäse, aber nicht, ob er aus pasteurisierter Milch ist und ob der Rand essbar ist.",
+  "confidence": "medium",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Weichkäse",
+    "status": "caution",
+    "risk": "listeria",
+    "reason": "Weichkäse kann aus Rohmilch sein; das ist auf dem Foto nicht erkennbar.",
+    "safer_option": "Nur essen, wenn auf der Packung pasteurisierte Milch steht.",
+    "question": "Steht auf der Packung ‚pasteurisierte Milch‘?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   },
+   {
+    "name": "Rinde",
+    "status": "caution",
+    "risk": "listeria",
+    "reason": "Bei Weichkäse ist der Rand oft nicht zum Mitessen gedacht; hier sehe ich keine Packungsangaben.",
+    "safer_option": "Die Rinde wegschneiden und nur den Inneren Teil essen.",
+    "question": "Ist die Rinde ausdrücklich zum Mitessen gedacht?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn die Milch pasteurisiert ist.",
+   "Rinde wegschneiden, falls sie nicht ausdrücklich zum Mitessen gedacht ist."
+  ],
+  "check_yourself": [
+   "Steht auf der Packung ‚pasteurisierte Milch‘?",
+   "Ist die Rinde zum Mitessen gedacht?"
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "calcium",
+    "note": "Käse liefert oft viel Calcium."
+   },
+   {
+    "nutrient": "protein",
+    "note": "Er gibt dir Eiweiß."
+   }
+  ],
+  "note": "Die Packungsangaben sind auf dem Foto nicht lesbar."
+ }
+}

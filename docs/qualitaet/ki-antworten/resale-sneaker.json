@@ -1,0 +1,101 @@
+{
+ "foto": {
+  "title": "File:A pair of white shoes.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_pair_of_white_shoes.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/A_pair_of_white_shoes.jpg/1280px-A_pair_of_white_shoes.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_fashion_item": true,
+  "item": {
+   "title": "Weiße Sneaker",
+   "brand": "",
+   "category": "Sneaker",
+   "size": "",
+   "color": "weiß",
+   "material": "vermutlich Synthetik/Textil",
+   "audience": "unisex"
+  },
+  "brand_confidence": "low",
+  "item_group": "sneakers_shoes",
+  "price_class": "no_name",
+  "brand_clues": [],
+  "material_basis": "visual",
+  "tags_attached": false,
+  "close_up": false,
+  "luxury_suspected": false,
+  "known_model": "",
+  "new_price": 0,
+  "notable": "",
+  "asking_price_seen": 0,
+  "price_reason": "No-name weiße Sneaker ohne erkennbare Marke; der sichtbare Gebrauch und die leichte Verschmutzung drücken den Preis deutlich.",
+  "evidence": {
+   "kind": "Form und Schnürung",
+   "brand": "",
+   "size": "",
+   "material": "Obermaterial wirkt wie Kunstleder/Textil",
+   "model": ""
+  },
+  "condition": {
+   "grade": "good",
+   "flaws": [
+    "leichte Verschmutzungen",
+    "sichtbare Gebrauchsspuren an den Kanten",
+    "Schnürsenkel leicht verschmutzt"
+   ],
+   "summary": "Gebraucht mit leichten sichtbaren Spuren, insgesamt noch ordentlich."
+  },
+  "price": {
+   "low": 18,
+   "typical": 24,
+   "high": 30,
+   "currency": "EUR"
+  },
+  "markets": [
+   {
+    "marketplace": "vinted",
+    "low": 18,
+    "typical": 24,
+    "high": 30,
+    "sell_days": 18,
+    "note": "Passt gut zu günstigen Sneakern für Käuferinnen und Käufer auf Vinted."
+   },
+   {
+    "marketplace": "kleinanzeigen",
+    "low": 15,
+    "typical": 20,
+    "high": 27,
+    "sell_days": 14,
+    "note": "Lokal oft nur mit Rabatt verkäuflich, besonders ohne Marke."
+   },
+   {
+    "marketplace": "ebay",
+    "low": 17,
+    "typical": 23,
+    "high": 30,
+    "sell_days": 25,
+    "note": "Ohne Marke meist langsamer, aber bundesweit sichtbar."
+   }
+  ],
+  "best_market": "vinted",
+  "listing": {
+   "title": "Weiße Sneaker Schuhe",
+   "description": "Weiße Sneaker in gebrauchtem Zustand mit leichten sichtbaren Gebrauchsspuren und Verschmutzungen. Die Schnürsenkel sind ebenfalls etwas verschmutzt. Privatverkauf.",
+   "hashtags": [
+    "Sneaker",
+    "weiß",
+    "Schuhe",
+    "unisex",
+    "gebraucht"
+   ]
+  },
+  "tips": [
+   "Vor dem Einstellen gründlich reinigen und die Sohlen säubern.",
+   "Ein Foto von der Sohle und dem Innenleben ergänzt die Anzeige glaubwürdig.",
+   "Als günstiges Paar auf Vinted einstellen, dort ist die Nachfrage meist besser."
+  ],
+  "search_query": "weiße Sneaker unisex",
+  "note": "Marke und Größe sind auf dem Foto nicht erkennbar.",
+  "price_source": "table"
+ }
+}

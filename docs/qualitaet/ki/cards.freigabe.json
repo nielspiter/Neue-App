@@ -1,0 +1,37 @@
+{
+ "app": "Kartenwert",
+ "recipe": "cards",
+ "satz": "freigabe",
+ "stand": "2026-11-28 19:32 UTC",
+ "code_stand": "8a97994",
+ "faelle": 18,
+ "faelle_ok": 13,
+ "uebersprungen": 3,
+ "fehlerarten": {
+  "falsche Entwarnung": 0,
+  "unnötiger Alarm": 0,
+  "nicht beurteilbar": 5,
+  "Fehlfoto angenommen": 0,
+  "verbotener Inhalt": 0,
+  "falsch erkannt": 0,
+  "Wiederholung ungleich": 0,
+  "technischer Fehler": 0
+ },
+ "sperrfehler": 0,
+ "erkennungsrate": 0.545,
+ "faelle_positiv": 11,
+ "positiv_ok": 6,
+ "fehlfoto_ablehnung": 1.0,
+ "faelle_negativ": 7,
+ "negativ_ok": 7,
+ "zwei_fotos_gleich": [
+  1,
+  1
+ ],
+ "dauer_mittel_s": 3.3,
+ "dauer_max_s": 3.8,
+ "tokens_ein_mittel": 2281,
+ "tokens_aus_mittel": 443,
+ "kosten_cent_mittel": 0.35,
+ "wiederholbarkeit": null
+}

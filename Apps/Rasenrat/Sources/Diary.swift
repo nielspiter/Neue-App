@@ -1,0 +1,302 @@
+import Foundation
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+// MARK: - Pflege-Tagebuch (nur auf dem iPhone)
+
+/// Was im Tagebuch von Hand eingetragen werden kann.
+enum DiaryKind: String, CaseIterable, Identifiable {
+    case mow, water, feed, seed, other
+    var id: String { rawValue }
+
+    var symbol: String {
+        switch self {
+        case .mow: return "scissors"
+        case .water: return "drop.fill"
+        case .feed: return "leaf.fill"
+        case .seed: return "circle.grid.cross.fill"
+        case .other: return "pencil"
+        }
+    }
+}
+
+/// Ein eigener Tagebuch-Eintrag: gemäht, gegossen, gedüngt, nachgesät oder eine Notiz.
+@Model
+final class DiaryEntry {
+    var id: UUID = UUID()
+    var date: Date = Date.now
+    var kindRaw: String = DiaryKind.other.rawValue
+    var note: String = ""
+
+    init(kind: DiaryKind, date: Date, note: String) {
+        self.kindRaw = kind.rawValue
+        self.date = date
+        self.note = note
+    }
+
+    var kind: DiaryKind { DiaryKind(rawValue: kindRaw) ?? .other }
+}
+
+/// Eine Zeile im Tagebuch: abgehakte Aufgabe aus dem Kalender oder eigener Eintrag.
+struct DiaryItem: Identifiable, Equatable {
+    let id: String
+    let date: Date
+    let title: String
+    let note: String
+    let symbol: String
+    /// Nur eigene Einträge lassen sich löschen.
+    let entryID: UUID?
+
+    static func merge(marks: [CareMark], entries: [DiaryEntry]) -> [DiaryItem] {
+        let fromMarks = marks.map { mark in
+            DiaryItem(id: "m-" + mark.key, date: mark.date, title: T("care.\(CareMark.taskID(of: mark.key))"),
+                      note: "", symbol: "checkmark.circle.fill", entryID: nil)
+        }
+        let fromEntries = entries.map { entry in
+            DiaryItem(id: "e-" + entry.id.uuidString, date: entry.date, title: T("diary.kind.\(entry.kind.rawValue)"),
+                      note: entry.note, symbol: entry.kind.symbol, entryID: entry.id)
+        }
+        return (fromMarks + fromEntries).sorted { $0.date > $1.date }
+    }
+}
+
+extension CareMark {
+    /// Aufgabe aus dem Schlüssel „feed_spring-2026“.
+    static func taskID(of key: String) -> String {
+        key.split(separator: "-").dropLast().joined(separator: "-")
+    }
+}
+
+/// Eintrag von Hand ins Tagebuch.
+struct DiaryEntrySheet: View {
+    @Environment(\.modelContext) private var context
+    @Environment(\.dismiss) private var dismiss
+    @State private var kind: DiaryKind = .mow
+    @State private var date: Date = .now
+    @State private var note: String = ""
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    Picker(T("diary.what"), selection: $kind) {
+                        ForEach(DiaryKind.allCases) { kind in
+                            Label(T("diary.kind.\(kind.rawValue)"), systemImage: kind.symbol).tag(kind)
+                        }
+                    }
+                    DatePicker(T("diary.date"), selection: $date, in: ...Date.now, displayedComponents: .date)
+                    TextField(T("diary.note.placeholder"), text: $note, axis: .vertical)
+                        .lineLimit(1...4)
+                } footer: {
+                    Text(T("diary.footer"))
+                }
+            }
+            .navigationTitle(T("diary.add"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.save")) {
+                        context.insert(DiaryEntry(kind: kind, date: date, note: note.trimmingCharacters(in: .whitespacesAndNewlines)))
+                        try? context.save()
+                        Haptics.success()
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.medium, .large])
+    }
+}
+
+// MARK: - Eigener Packungswert
+
+/// Der Wert von der eigenen Packung (g je m²) wird je Material gemerkt; Plan und Rechner nehmen ihn.
+enum PackValue {
+    private static func key(_ material: Material) -> String { "rasen.pack.\(material.rawValue)" }
+
+    static func own(_ material: Material) -> Double? {
+        let value = UserDefaults.standard.double(forKey: key(material))
+        return value > 0 ? value : nil
+    }
+
+    static func value(_ material: Material) -> Double { own(material) ?? material.perSquareMeter }
+
+    static func save(_ value: Double, for material: Material) {
+        if abs(value - material.perSquareMeter) < 0.5 {
+            UserDefaults.standard.removeObject(forKey: key(material))
+        } else {
+            UserDefaults.standard.set(min(max(value, material.range.lowerBound), material.range.upperBound), forKey: key(material))
+        }
+    }
+
+    static var all: [String: Double] {
+        Dictionary(uniqueKeysWithValues: Material.allCases.compactMap { m in own(m).map { (m.rawValue, $0) } })
+    }
+
+    static func restore(_ values: [String: Double]) {
+        for (raw, value) in values {
+            if let material = Material(rawValue: raw) { save(value, for: material) }
+        }
+    }
+
+    static func reset() {
+        for material in Material.allCases { UserDefaults.standard.removeObject(forKey: key(material)) }
+    }
+}
+
+// MARK: - Sicherung als Datei
+
+/// Alles, was die App speichert, als eine Datei. Bleibt beim Nutzer; die App lädt sie nirgends hoch.
+struct Backup: Codable, Equatable {
+    struct Check: Codable, Equatable {
+        var id: UUID
+        var date: Date
+        var mode: String
+        var spot: String
+        var headline: String
+        var analysis: Data?
+        var photo: Data?
+    }
+    struct Mark: Codable, Equatable {
+        var key: String
+        var date: Date
+    }
+    struct Entry: Codable, Equatable {
+        var id: UUID
+        var date: Date
+        var kind: String
+        var note: String
+    }
+
+    var app = "rasenrat"
+    var version = 1
+    var created = Date.now
+    var answers: [String: String] = [:]
+    var checks: [Check] = []
+    var marks: [Mark] = []
+    var entries: [Entry] = []
+    var packValues: [String: Double] = [:]
+
+    struct Counts: Equatable {
+        var checks = 0
+        var marks = 0
+        var entries = 0
+        var total: Int { checks + marks + entries }
+    }
+
+    enum Failure: Error { case notOurs }
+
+    static let encoder: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.sortedKeys]
+        return encoder
+    }()
+
+    static let decoder: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+
+    @MainActor
+    static func make(context: ModelContext) -> Backup {
+        var backup = Backup()
+        backup.answers = OnboardingStore.load().values
+        backup.checks = ((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map {
+            Check(id: $0.id, date: $0.date, mode: $0.modeRaw, spot: $0.spot, headline: $0.headline,
+                  analysis: $0.analysisData, photo: $0.photo)
+        }
+        backup.marks = ((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map { Mark(key: $0.key, date: $0.date) }
+        backup.entries = ((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map {
+            Entry(id: $0.id, date: $0.date, kind: $0.kindRaw, note: $0.note)
+        }
+        backup.packValues = PackValue.all
+        return backup
+    }
+
+    /// Schreibt die Sicherung in eine Datei zum Teilen oder Ablegen in „Dateien“.
+    @MainActor
+    static func writeFile(context: ModelContext) throws -> URL {
+        let data = try encoder.encode(make(context: context))
+        let day = Date.now.formatted(.iso8601.year().month().day())
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("Rasenrat-\(day).json")
+        try data.write(to: url, options: .atomic)
+        return url
+    }
+
+    static func decode(_ data: Data) throws -> Backup {
+        let backup = try decoder.decode(Backup.self, from: data)
+        guard backup.app == "rasenrat" else { throw Failure.notOurs }
+        return backup
+    }
+
+    /// Fügt hinzu, was noch fehlt. Vorhandenes bleibt, nichts wird doppelt angelegt.
+    @MainActor
+    @discardableResult
+    func restore(into context: ModelContext) -> Counts {
+        var counts = Counts()
+        let haveChecks = Set(((try? context.fetch(FetchDescriptor<LawnCheck>())) ?? []).map(\.id))
+        let haveMarks = Set(((try? context.fetch(FetchDescriptor<CareMark>())) ?? []).map(\.key))
+        let haveEntries = Set(((try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? []).map(\.id))
+        for item in checks where !haveChecks.contains(item.id) {
+            guard let data = item.analysis, let analysis = try? JSONDecoder().decode(LawnAnalysis.self, from: data) else { continue }
+            let check = LawnCheck(analysis: analysis, mode: CheckMode(rawValue: item.mode) ?? .lawn, spot: item.spot, photo: item.photo)
+            check.id = item.id
+            check.date = item.date
+            check.headline = item.headline
+            context.insert(check)
+            counts.checks += 1
+        }
+        for item in marks where !haveMarks.contains(item.key) {
+            let mark = CareMark(taskID: CareMark.taskID(of: item.key), year: 0)
+            mark.key = item.key
+            mark.date = item.date
+            context.insert(mark)
+            counts.marks += 1
+        }
+        for item in entries where !haveEntries.contains(item.id) {
+            let entry = DiaryEntry(kind: DiaryKind(rawValue: item.kind) ?? .other, date: item.date, note: item.note)
+            entry.id = item.id
+            context.insert(entry)
+            counts.entries += 1
+        }
+        if !answers.isEmpty {
+            var current = OnboardingStore.load()
+            for (key, value) in answers where current.values[key] == nil { current.values[key] = value }
+            OnboardingStore.save(current)
+        }
+        PackValue.restore(packValues)
+        try? context.save()
+        return counts
+    }
+}
+
+// MARK: - Befund als Text
+
+/// Der Befund zum Weitergeben (Nachbar, Gärtner, Notiz). Ohne Foto, ohne Mengen, ohne Mittel.
+enum FindingText {
+    static func make(_ analysis: LawnAnalysis, date: Date, spot: String) -> String {
+        var lines = [T("share.finding.title", date.formatted(date: .abbreviated, time: .omitted))]
+        if !spot.isEmpty { lines.append(T("share.finding.spot", spot)) }
+        lines.append("")
+        lines.append(analysis.headline)
+        for problem in analysis.problems {
+            lines.append("")
+            lines.append(problem.title)
+            for cause in problem.causes {
+                lines.append("• " + cause.name + " (" + T("likelihood.\(cause.level.rawValue)") + ")")
+                if !cause.check.isEmpty { lines.append("  " + T("share.finding.check") + " " + cause.check) }
+            }
+        }
+        if !analysis.weeds.isEmpty {
+            lines.append("")
+            lines.append(T("share.finding.weeds") + " " + analysis.weeds.map(\.name).joined(separator: ", "))
+        }
+        lines.append("")
+        lines.append(T("share.finding.footer"))
+        return lines.joined(separator: "\n")
+    }
+}

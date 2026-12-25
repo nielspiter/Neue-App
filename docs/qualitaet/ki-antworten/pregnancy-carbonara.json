@@ -1,0 +1,73 @@
+{
+ "foto": {
+  "title": "File:Espaguetis carbonara.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Espaguetis_carbonara.jpg/1280px-Espaguetis_carbonara.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "license": "CC BY-SA 4.0"
+ },
+ "antwort": {
+  "is_food": true,
+  "photo_kind": "dish",
+  "photo_quality": "good",
+  "dish_name": "Spaghetti Carbonara",
+  "verdict": "caution",
+  "verdict_reason": "Die Nudeln wirken gut erhitzt, aber ich sehe nicht, ob Ei und Speck vollständig durchgegart sind und ob der Käse pasteurisiert ist.",
+  "confidence": "medium",
+  "label_text": "",
+  "items": [
+   {
+    "name": "Ei in der Soße",
+    "status": "caution",
+    "risk": "raw_egg",
+    "reason": "Ob das Ei in der Soße ganz durch ist, sehe ich auf dem Foto nicht.",
+    "safer_option": "Nur essen, wenn die Soße heiß genug war und das Ei gestockt ist.",
+    "question": "Ist das Ei in der Soße ganz durchgegart?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   },
+   {
+    "name": "Speck",
+    "status": "caution",
+    "risk": "other",
+    "reason": "Ich kann nicht sicher sehen, ob der Speck vollständig erhitzt wurde.",
+    "safer_option": "Nur essen, wenn der Speck gut durcherhitzt ist.",
+    "question": "Ist der Speck vollständig heiß und durchgegart?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   },
+   {
+    "name": "Käse",
+    "status": "caution",
+    "risk": "listeria",
+    "reason": "Ich kann nicht erkennen, ob der Käse aus pasteurisierter Milch ist.",
+    "safer_option": "Frag nach pasteurisiertem Käse oder nimm eine Version ohne unklaren Käse.",
+    "question": "Ist der Käse aus pasteurisierter Milch?",
+    "if_yes": "ok",
+    "if_no": "avoid"
+   }
+  ],
+  "caffeine_mg": 0,
+  "contains_alcohol": false,
+  "make_it_safe": [
+   "Nur essen, wenn die Soße mit Ei richtig heiß und gestockt ist.",
+   "Speck und Käse sollten klar erhitzt bzw. pasteurisiert sein.",
+   "Wenn du unsicher bist, nimm lieber eine Variante ohne rohes Ei."
+  ],
+  "check_yourself": [
+   "Ist das Ei in der Soße ganz durch?",
+   "Ist der Käse pasteurisiert?",
+   "Ist der Speck heiß und durchgegart?"
+  ],
+  "good_for_you": [
+   {
+    "nutrient": "protein",
+    "note": "Eier, Speck und Käse liefern Eiweiß."
+   },
+   {
+    "nutrient": "fibre",
+    "note": "Mit Vollkornnudeln wäre es noch ballaststoffreicher."
+   }
+  ],
+  "note": "Die genaue Zubereitung ist auf dem Foto nicht erkennbar."
+ }
+}

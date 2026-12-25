@@ -1,0 +1,116 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+struct RootView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(BadgeStore.self) private var badges
+    @Environment(\.modelContext) private var context
+    @State private var tab = "home"
+    @State private var showScan = false
+    /// Profil liegt hinter dem Knopf oben rechts auf dem Start: vier Reiter plus Kamera passen in die schwebende Leiste.
+    @State private var showProfile = false
+    /// Beispieldaten nur einmal pro Start anlegen (onAppear kann mehrfach kommen).
+    @MainActor private static var didSeed = false
+
+    var body: some View {
+        TabShell(
+            tabs: [
+                ShellTab(id: "home", title: T("tab.home"), systemImage: "house") {
+                    HomeView(onScan: { showScan = true }, onOpenPantry: { tab = "pantry" }, onOpenProfile: { showProfile = true })
+                },
+                ShellTab(id: "pantry", title: T("tab.pantry"), systemImage: "refrigerator") {
+                    PantryView(onScan: { showScan = true })
+                },
+                ShellTab(id: "recipes", title: T("tab.recipes"), systemImage: "book") {
+                    SavedRecipesView(onScan: { showScan = true })
+                },
+                ShellTab(id: "progress", title: T("tab.progress"), systemImage: "leaf") {
+                    ProgressScreen(onScan: { showScan = true })
+                },
+            ],
+            selection: $tab,
+            scanLabel: T("scan.title"),
+            onScan: { showScan = true }
+        )
+        .badgeCelebration(store: badges)
+        .sheet(isPresented: $showProfile) { ProfileScreen() }
+        .onAppear { seedForScreenshots() }
+        .fullScreenCover(isPresented: $showScan) {
+            ScanFlowView<FridgeAnalysis, FridgeResultView>(
+                config: AppRecipe.scanConfig(answers: OnboardingStore.load(), useFirst: urgentNames()),
+                countsAsScan: { $0.isFoodScene && !$0.recipes.isEmpty },
+                rejection: { output in
+                    output.isFoodScene && !output.recipes.isEmpty
+                        ? nil
+                        : ScanRejection(title: T("result.none.title"), tip: output.tip.isEmpty ? T("result.none.body") : output.tip)
+                },
+                onClose: { showScan = false }
+            ) { scan in
+                FridgeResultView(scan: scan, onDone: { tabAfter in
+                    if let tabAfter { tab = tabAfter }
+                    scan.close()
+                })
+            }
+        }
+        .reviewPrompt(core: core, isBusy: showScan)
+        .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
+            guard wants else { return }
+            core.wantsImmediateScan = false
+            showScan = true
+        }
+    }
+
+    /// Was im Vorrat in den nächsten zwei Tagen weg muss: geht als Hinweis an die KI.
+    private func urgentNames() -> [String] {
+        let open = ((try? context.fetch(FetchDescriptor<PantryItem>(sortBy: [SortDescriptor(\.useBy)]))) ?? []).filter(\.isOpen)
+        return open.filter { $0.daysLeft() <= 2 }.prefix(6).map(\.name)
+    }
+
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab progress`).
+    private func seedForScreenshots() {
+        let defaults = UserDefaults.standard
+        if let start = defaults.string(forKey: "startTab") {
+            if start == "profile" { showProfile = true } else { tab = start }
+        }
+        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed,
+              ((try? context.fetchCount(FetchDescriptor<SavedRecipe>())) ?? 0) == 0,
+              let url = Bundle.main.url(forResource: "DemoFridge", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let demo = try? JSONDecoder().decode(FridgeAnalysis.self, from: data) else { return }
+        Self.didSeed = true
+        seedPantry(demo)
+        for (index, idea) in demo.recipes.enumerated() {
+            let recipe = SavedRecipe(idea: idea, photo: nil)
+            recipe.savedAt = Calendar.current.date(byAdding: .day, value: -index, to: .now) ?? .now
+            if index > 0 { recipe.cookedAt = recipe.savedAt }
+            context.insert(recipe)
+        }
+        try? context.save()
+        Achievements.evaluate(context: context, badges: badges)
+        badges.justUnlocked = nil
+    }
+
+    private func seedPantry(_ demo: FridgeAnalysis) {
+        let calendar = Calendar.current
+        func day(_ n: Int) -> Date { calendar.date(byAdding: .day, value: n, to: .now) ?? .now }
+        for item in Pantry.merge(demo.ingredients, into: [], now: day(-1)).new { context.insert(item) }
+        let extra: [(String, String, String, Int, Double)] = T("demo.pantry").split(separator: "|").enumerated().map { index, name in
+            let days = [0, 6, 21][index % 3]
+            let category = ["produce", "dairy", "grains"][index % 3]
+            return (String(name), "", category, days, [1.2, 1.9, 0.9][index % 3])
+        }
+        for (name, amount, category, days, value) in extra {
+            context.insert(PantryItem(name: name, amount: amount, category: category, useBy: day(days), estValue: value, addedAt: day(-2)))
+        }
+        for (index, name) in T("demo.used").split(separator: "|").enumerated() {
+            let item = PantryItem(name: String(name), amount: "", category: "produce", useBy: day(-index), estValue: 1.5, addedAt: day(-6))
+            item.usedAt = day(-index - 1)
+            context.insert(item)
+        }
+        let wasted = PantryItem(name: T("demo.wasted"), amount: "", category: "dairy", useBy: day(-3), estValue: 0.8, addedAt: day(-9))
+        wasted.discardedAt = day(-2)
+        context.insert(wasted)
+        for name in T("demo.shopping").split(separator: "|") { context.insert(ShoppingItem(name: String(name), fromRecipe: demo.recipes.last?.title)) }
+    }
+}
