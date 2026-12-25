@@ -166,9 +166,8 @@ Ansichten lesen nur daraus. So lassen sie sich ohne Umbau herauslösen. Ernähru
 
 ## Beispiel-Einträge mit echten Fotos (Muster aus der Wiederwert-Prüfung)
 
-`ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Fotos aus dem Paket (`demo-oats.jpg`, `demo-chicken.jpg`, `demo-skyr.jpg`), sobald sie
-in `Resources/DemoPhotos/` liegen. Stand 29.11.: demo-oats.jpg und demo-chicken.jpg liegen da (gemeinfrei, Quellen in `Resources/DemoPhotos/LIZENZEN.md`, geholt vom Test-Strang nach
-`qa/beispielfotos/GainPlate/`); Skyr wird noch gesucht und bleibt bis dahin ohne Foto.
+`ScreenshotSupport` hängt an die Beispiel-Mahlzeiten Aufnahmen aus dem Paket (`demo-oats.jpg`, `demo-tofu.jpg`); Skyr bleibt ohne Foto.
+Quellen in `Resources/DemoPhotos/LIZENZEN.md`. Die Beispieltage mit `-shotPlateDay` nutzen die Tellerbilder `essen-…` (GP-0384).
 
 ## Strichcode und Lebensmittel-Suche (29.11.)
 
@@ -583,3 +582,17 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Festlegungen des Inhaber
 - **Profil:** Auf dem Teller in „Mein Ziel“ liegen die Mahlzeiten von heute, mit dem Zielbogen am Rand; sonst wie vom Inhaber gewählt.
 - **Fotoknopf:** Der Auslauf über der Leiste ist unten deckend (`z2BottomFade`), der Knopf liegt nie auf einer Zeile.
 - **Bezahlseite:** Das Freie steht in normaler Größe unter der Überschrift, klein bleiben nur Tagesgrenzen und Pflichtangaben.
+
+## GP-0384 (25.12.2026): Beispielgerichte von oben auf dem runden Teller (gültiger Stand)
+
+- **Zwei Arten Beispielbilder:** `essen-*.jpg` (mit KI erzeugt, von oben, runder Teller) für alles, was auf dem Tagesteller liegt oder als
+  Teller in einer Zeile steht: Willkommen, Zustimmung, Bezahlseite, Heute, Kalender, Mahlzeiten, Fortschritt. `demo-*.jpg` (echte
+  Aufnahmen) nur, wo ein Kamerafoto gemeint ist: Kamera, Foto im Ergebnis und auf der Bezahlseite, Fehlerseiten, `-qaPhoto`, und der
+  übliche Beispielbestand ohne `-shotPlateDay`.
+- **Ausschnitt:** Der Tellerrand liegt genau auf dem Kreis im Quadrat. Rund beschnitten steht der ganze Teller da, als Stück
+  (`Z2PlateDay.fit`) füllt das Gericht das Stück. Darum keine Durchsichtigkeit und kein eigener Code; Fotos der Nutzer laufen gleich.
+- **Ergebnis:** Das neue Stück trägt weiter das eben gemachte Foto, wie bei jedem Nutzer; die früheren Mahlzeiten sind Tellerbilder.
+- **Beispielwerte:** nur, was zu sehen ist: Toast 250, Kichererbsen-Curry 360, Falafel-Bowl 905, Salat 560, Hähnchen ohne Beilage;
+  heute zusammen weiter 1.850 kcal und 91 g Eiweiß. Rezepte im Wochenplan behalten den gezeichneten Teller.
+- **Offen vor den Store-Bildern:** `docs/store-bilder-plan.md` erlaubt dort nur gemeinfreie Essensfotos (E16). Die Regel ist unverändert;
+  Bilder mit `essen-…` gehen erst nach einem Ja des Inhabers in den Store.

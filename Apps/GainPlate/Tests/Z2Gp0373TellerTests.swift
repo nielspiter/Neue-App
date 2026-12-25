@@ -8,9 +8,9 @@ import PhotoCore
 /// liegen echte Fotos als Stücke auf dem Teller; die gezeichneten Speisen sind weg.
 @MainActor
 final class Z2Gp0373TellerTests: XCTestCase {
-    // MARK: Echte Fotos statt gezeichneter Speisen (GP-0374)
+    // MARK: Beispielbilder statt gezeichneter Speisen (GP-0374, GP-0384)
 
-    /// Die App erfindet kein Essen: Jedes mitgelieferte Foto gehört zum Beispiel, hat eine Lizenzzeile und ist klein genug.
+    /// Jedes mitgelieferte Foto gehört zum Beispiel, hat eine Lizenzzeile und ist klein genug.
     func testDemoPhotosExistWithLicenceLines() throws {
         let folder = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Resources/DemoPhotos")
@@ -28,6 +28,29 @@ final class Z2Gp0373TellerTests: XCTestCase {
         }
         XCTAssertFalse(FileManager.default.fileExists(atPath: folder.deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Design/FoodArt.swift").path))
+    }
+
+    /// GP-0384: Auf dem Teller liegen nur Bilder derselben Art (von oben, quadratisch, als KI-Beispielbild ausgewiesen), und die
+    /// Nährwerte passen zur Kalorienzahl. Das Foto der Kamera bleibt eine echte Aufnahme.
+    func testPlateDishesShareOneKindOfPictureAndAddUp() throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/DemoPhotos/LIZENZEN.md")
+        let lines = try String(contentsOf: url, encoding: .utf8).components(separatedBy: "\n")
+        let names: [String] = ScreenshotSupport.plateDishes.values.map(\.photo) + Z2PaywallHero.meals.map(\.photo)
+        for name in Set(names) {
+            XCTAssertTrue(name.hasPrefix("essen-"), name)
+            let line = try XCTUnwrap(lines.first { $0.hasPrefix("| \(name).jpg") }, name)
+            XCTAssertTrue(line.contains("mit KI erzeugt"), line)
+            let path = try XCTUnwrap(Bundle.main.path(forResource: name, ofType: "jpg"), name)
+            let size = try XCTUnwrap(UIImage(contentsOfFile: path)).size
+            XCTAssertEqual(size.width, size.height, accuracy: 0.5, name)
+        }
+        for (key, dish) in ScreenshotSupport.plateDishes {
+            let sum: Double = dish.protein * 4 + dish.carbs * 4 + dish.fat * 9
+            XCTAssertEqual(sum, dish.kcal, accuracy: 15, key)
+        }
+        XCTAssertNotNil(Bundle.main.path(forResource: "demo-scan", ofType: "jpg"))
+        XCTAssertNotNil(Bundle.main.path(forResource: "demo-oats", ofType: "jpg"))
     }
 
     /// Ohne Foto zeigt die Zeile den Anfangsbuchstaben des Gerichts; ohne Namen bleibt der Teller leer.

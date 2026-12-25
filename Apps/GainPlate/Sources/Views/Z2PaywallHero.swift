@@ -20,9 +20,10 @@ struct Z2PaywallHero: View {
         main.path(forResource: "demo-scan", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
     }
 
-    /// Mahlzeiten des Beispieltags: kcal und Foto. Die letzte ist die fotografierte.
-    static let meals: [(kcal: Double, photo: String)] = [(760, "demo-oats"), (500, "demo-toast"), (1_140, "demo-bowl"),
-                                                         (600, "demo-tofu")]
+    /// Mahlzeiten des Beispieltags: kcal und Beispielbild von oben auf dem Teller (GP-0384). Die letzte ist die fotografierte
+    /// (`examplePhoto` ist ihre Aufnahme mit der Kamera).
+    static let meals: [(kcal: Double, photo: String)] = [(640, "essen-oats"), (855, "essen-pasta"), (905, "essen-bowl"),
+                                                         (600, "essen-tofu")]
 
     /// Ein ganzer Tag, der genau am Ende des Zielbereichs endet: Der Teller ist voll, der Rand grün.
     static func examplePlate() -> Z2PlateDay? {

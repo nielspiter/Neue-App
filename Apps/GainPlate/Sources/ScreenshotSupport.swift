@@ -148,8 +148,8 @@ enum ScreenshotSupport {
         guard existing == 0 else { return }
         // Mittags eine Foto-Schätzung mit mittlerer Sicherheit: zeigt auf allen Bildern, dass sie als Spanne mitläuft.
         let samples: [(Int, Int, String, Double, Double, String, String, Meal.Origin)] = [
-            (0, 8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
-            (0, 13, "Tofu-Pfanne mit Gemüse", 620, 38, "demo-tofu", "medium", .photo),
+            (0, 8, T("gp374.shot.oats"), 640, 25, "demo-oats", "high", .photo),
+            (0, 13, T("gp374.shot.tofu"), 600, 38, "demo-tofu", "medium", .photo),
             (0, 16, "Skyr mit Beeren", 260, 24, "", "high", .package)
         ]
         for dayOffset in 0..<6 {
@@ -336,8 +336,8 @@ enum ScreenshotSupport {
         let today: Int = (try? context.fetchCount(descriptor)) ?? 0
         guard today == 0 else { return }
         let samples: [(Int, String, Double, Double, String, String, Meal.Origin)] = [
-            (8, "Haferflocken mit Banane und Erdnussbutter", 640, 22, "demo-oats", "high", .photo),
-            (13, "Tofu-Pfanne mit Gemüse", 620, 38, "demo-tofu", "medium", .photo),
+            (8, T("gp374.shot.oats"), 640, 25, "demo-oats", "high", .photo),
+            (13, T("gp374.shot.tofu"), 600, 38, "demo-tofu", "medium", .photo),
             (16, "Skyr mit Beeren", 260, 24, "", "high", .package)
         ]
         for sample in samples {

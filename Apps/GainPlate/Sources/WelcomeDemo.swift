@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// D234 (Inventar Nr. 1 Willkommen): ruhige Vorführung aus eigenen Formen und eigenen Beispielfotos: ein Tag füllt den Teller.
+/// D234 (Inventar Nr. 1 Willkommen): ruhige Vorführung aus eigenen Formen und eigenen Beispielbildern: ein Tag füllt den Teller.
 /// Farben und Maße aus `SurfaceStyle`, Bewegung über `Z2Motion`.
 /// Nur neue Oberfläche und Stufe 2; die Stufe-1-Seite bleibt unverändert. Läuft einmal ab (keine Schleife, kein Blinken).
 /// Mit „Bewegung reduzieren“ steht gleich das fertige Bild da, ohne Bewegung.
@@ -32,7 +32,7 @@ enum WelcomeDemo {
 }
 
 /// GP-0374: die Vorführung ist der Teller selbst: erst eine Mahlzeit, dann drei, dann der ganze Tag mit grünem Rand. Genau so
-/// sieht es später auf „Heute“ aus. Beispielfotos, keine Zahlen und keine Daten der Person.
+/// sieht es später auf „Heute“ aus. Beispielbilder, keine Zahlen und keine Daten der Person.
 struct WelcomeDemoView: View {
     /// Größe, die neben den Texten noch Platz hat (`Z2WelcomeFit`); `nil` = nur nach dem Bildschirm.
     var fittedSide: CGFloat? = nil
