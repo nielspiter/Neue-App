@@ -1,3 +1,11 @@
+# Nachtrag: Ursachen behoben (gilt vor allem, was darunter steht)
+- **07, 07b, 06:** Geschlossene Bibel neu gerechnet: Buch und Schatten getrennt, Schatten laeuft mit dem Abstand zum Buch aus; Dunkel eigens gerechnet (`bibel.py`, `legen.py`).
+- **03c Rueckstand:** so viele blaue Blaetter wie offene Tage, „2 Tage offen“, eine Hauptaktion „Nachholen“, dann Heute, dann „Plan ab heute fortsetzen“ mit seiner Folge.
+- **06, 06b:** Verse in ihrer Farbe statt „1 Eintrag“; „Zuletzt gelesen“ als goldene Blaetterreihen statt zweier Listenzeilen.
+- **09:** Vers, Plan, Knopf und Buch auf einem Schirm (Schrift begrenzt), 09b entfaellt.
+- **10:** Strichskala gestrichen, dafuer der Anfang des ersten Verses. **11:** eine Empfehlung fuer den Anfang.
+- Bibelverse ueberall in Literata.
+
 # Lucevia: Entwurf „Bis 9“, Runde 2
 Quelle `quelle/`: `mappe.py` rechnet das Planbuch, `bibel.py` die geschlossene Bibel, `szenen.py satz` die Blätter von „Heute“, `packen.py` macht App-Dateien, `bau.sh` baut Seiten und Tafel. Fertige App-Bilder: `quelle/buch/`.
 Kern: Eine Farbe für Gelesenes. Heute und Pläne zeigen das aufgeschlagene Buch (Kapitel des Tages, Tage des Plans), „Ich“ die ganze geschlossene Bibel: Ihr Schnitt wird golden, wo du gelesen hast.
