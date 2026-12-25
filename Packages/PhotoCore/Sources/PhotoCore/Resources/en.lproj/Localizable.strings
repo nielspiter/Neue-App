@@ -290,3 +290,4 @@
 "report.chain.ok" = "Checksum chain verified: unchanged. Head checksum %@";
 "report.chain.broken" = "Checksum chain verified: changed or damaged from line %d.";
 "due.many" = "%d deadlines";
+"paywall.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
