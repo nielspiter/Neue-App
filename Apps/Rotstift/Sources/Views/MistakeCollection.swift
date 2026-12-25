@@ -94,15 +94,15 @@ struct MistakeCollectionView: View {
             .padding(.top, 14)
             // Freier Text: das eigene Blatt mit den gelben Stellen, darunter die Verbesserungen.
             if let review = analysis.shownTextReview {
-                SheetPhotoStrip(source: source, review: review) {}
+                SheetPhotoStrip(source: source, solved: Solved.shown(analysis, understood: correction.understoodAt != nil), review: review) {}
                     .allowsHitTesting(false)
                     .accessibilityHidden(true)
             }
             ForEach(wrong, id: \.self) { index in
-                MistakeRow(task: analysis.tasks[index], source: source, index: index)
+                MistakeRow(task: analysis.tasks[index], source: source, index: index, isSolved: correction.understoodAt != nil)
             }
             ForEach(Array(texts.enumerated()), id: \.offset) { _, item in
-                MarginRow(.again, vertical: 10) {
+                MarginRow(vertical: 10) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(item.original + " → " + item.corrected).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
                         if !item.rule.isEmpty { Text(item.rule).sized(15).foregroundStyle(Color.subtleText).wraps() }
@@ -118,12 +118,14 @@ struct MistakeRow: View {
     let task: TaskResult
     let source: SheetSource
     let index: Int
+    /// Schon besprochen: durchgestrichen statt gelb.
+    var isSolved = false
     @State private var open = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let mark = source.mark(for: index) {
-                SheetLine(source: source, mark: mark)
+                SheetLine(source: source, mark: mark, solved: isSolved)
                 MarginRow(vertical: 10) { answer }
             } else {
                 MarginRow(MarginSign.of(task), vertical: 10) {

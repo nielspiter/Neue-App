@@ -284,7 +284,7 @@ struct CorrectionSheetPage {
             Image(systemName: "checkmark").font(.system(size: 11, weight: .medium)).foregroundStyle(ink)
         case .again:
             Circle().fill(Color.marker)
-                .overlay { Image(systemName: "eye").font(.system(size: 8, weight: .semibold)).foregroundStyle(ink) }
+                .overlay { Image(systemName: "questionmark").font(.system(size: 10, weight: .bold)).foregroundStyle(ink) }
         case .partly:
             Circle().fill(Color.white)
                 .overlay(alignment: .leading) { Rectangle().fill(Color.marker).frame(width: 9) }
@@ -293,7 +293,7 @@ struct CorrectionSheetPage {
                 .overlay { Image(systemName: "checkmark").font(.system(size: 8, weight: .semibold)).foregroundStyle(ink) }
         case .open:
             Circle().strokeBorder(ink, style: StrokeStyle(lineWidth: 1, dash: [2.4, 2.2]))
-                .overlay { Image(systemName: "questionmark").font(.system(size: 9, weight: .medium)).foregroundStyle(ink) }
+                .overlay { Image(systemName: "pencil.line").font(.system(size: 8, weight: .medium)).foregroundStyle(ink) }
         default:
             Image(systemName: "minus").font(.system(size: 10, weight: .medium)).foregroundStyle(gray)
         }

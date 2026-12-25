@@ -46,28 +46,46 @@ struct ThinkState: Equatable {
 }
 
 /// Kinderansicht: eine Fehleraufgabe je Seite. Eigene Heftzeile, Denkfrage, bei Rechenaufgaben ein Feld für die Antwort.
+/// Die Lösung steht erst da, wenn das Kind sie gefunden oder selbst nach dem Weg gefragt hat.
 struct ThinkPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let task: TaskResult
     let index: Int
     let source: SheetSource
-    /// Satz ganz oben („4 Aufgaben stimmen schon“); leer = keiner.
-    let headline: String
-    let isLast: Bool
+    /// Die nächste Frage: Ihre Heftzeile steht unter dem Erfolg, ihr Buchstabe auf dem Knopf. `nil` = das war die letzte.
+    let next: Next?
     let onNext: () -> Void
     @State private var state: ThinkState
+    /// Wie weit Gelb und Strich auf der Heftzeile gezeichnet sind; läuft einmal, wenn die Antwort stimmt.
+    @State private var solveStep = SolveStep.checked
+    @State private var panelVisible = true
     @State private var input = ""
     @FocusState private var focused: Bool
 
     private let hint: String
 
-    init(task: TaskResult, index: Int, source: SheetSource, headline: String, isLast: Bool, onNext: @escaping () -> Void) {
+    struct Next: Equatable {
+        let index: Int
+        let number: String
+    }
+
+    /// Die Frage nach `position` in der Reihenfolge des Blatts.
+    static func next(after position: Int, in order: [Int], tasks: [TaskResult]) -> Next? {
+        guard let index = order[safe: position + 1], let task = tasks[safe: index] else { return nil }
+        return Next(index: index, number: task.number.trimmingCharacters(in: .whitespaces))
+    }
+
+    /// „Prüfen“ ist erst aktiv, wenn etwas im Feld steht.
+    static func canCheck(_ input: String) -> Bool {
+        !input.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    init(task: TaskResult, index: Int, source: SheetSource, next: Next?, onNext: @escaping () -> Void) {
         self.task = task
         self.index = index
         self.source = source
-        self.headline = headline
-        self.isLast = isLast
+        self.next = next
         self.onNext = onNext
         let hint = PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer)
         self.hint = hint
@@ -83,15 +101,15 @@ struct ThinkPage: View {
             MarginPage {
                 EmptyView()
             } lined: {
-                if !headline.isEmpty { topRow }
-                sheet.padding(.top, headline.isEmpty ? Raster.sheetTop : 0)
+                sheet.padding(.top, Raster.sheetTop)
                 if state.isFinished { solution } else { question }
             } foot: {
                 buttons
             }
             .onChange(of: focused) { _, on in
                 guard on else { return }
-                // Das Blatt rollt weg, Aufgabe und Feld bleiben über der Tastatur sichtbar.
+                // Auf hohen iPhones passen Heftzeile, Frage, Feld und Knöpfe über die Tastatur. Sonst rollt die Heftzeile weg.
+                guard typeSize.isLarge || ThinkPage.isShortScreen else { return }
                 Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(300))
                     withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
@@ -99,6 +117,7 @@ struct ThinkPage: View {
                     }
                 }
             }
+            .task { await openKeyboard() }
             .task {
                 guard typeSize.isLarge, UserDefaults.standard.bool(forKey: "shotHint") else { return }
                 try? await Task.sleep(for: .milliseconds(700))
@@ -107,14 +126,22 @@ struct ThinkPage: View {
         }
     }
 
-    private var topRow: some View {
-        MarginRow(.right, vertical: 12) { Text(headline).sized(17, .semibold).wraps() }
-            .accessibilityElement(children: .combine)
+    /// Tastatur und Seite haben nur auf hohen iPhones zugleich Platz.
+    private static var isShortScreen: Bool { UIScreen.main.bounds.height < 800 }
+
+    /// Bei einer Rechnung steht die Schreibmarke gleich im Feld. Nicht bei großer Schrift, auf kleinen iPhones und mit
+    /// VoiceOver: Dort käme die Tastatur der Frage in die Quere.
+    @MainActor private func openKeyboard() async {
+        guard state.hasField, !state.isFinished, !state.hintShown, !typeSize.isLarge, !ThinkPage.isShortScreen,
+              !UIAccessibility.isVoiceOverRunning else { return }
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled, !state.isFinished else { return }
+        focused = true
     }
 
     @ViewBuilder private var sheet: some View {
         if let mark = source.mark(for: index) {
-            SheetLine(source: source, mark: mark)
+            SheetLine(source: source, mark: mark, solved: state.solved, solveStep: solveStep)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("think.sheet.a11y", task.label, task.question, task.studentAnswer))
         } else {
@@ -137,7 +164,7 @@ struct ThinkPage: View {
     private var question: some View {
         MarginRow(vertical: 20) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(thinkText.keepingSums).lineSpacing(2).sized(27, .semibold).wraps().id("question")
+                Text(thinkText.keepingSums).lineSpacing(2).sized(26, .semibold).wraps().id("question")
                     .accessibilityAddTraits(.isHeader)
                 if state.hasField { field.padding(.top, 20).id("field") }
                 if state.attempts > 0 {
@@ -152,23 +179,26 @@ struct ThinkPage: View {
     private var field: some View {
         let layout = typeSize.isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: 20, style: .continuous)
         return layout {
-            Text(task.question.keepingSums).sized(26).wraps()
+            Text(task.question.keepingSums).sized(sumSize, .light).lineLimit(1).minimumScaleFactor(0.5)
             TextField("", text: $input)
                 .keyboardType(keyboard)
                 .focused($focused)
                 .submitLabel(.done)
                 .onSubmit(check)
-                .sized(26)
+                .sized(sumSize)
                 .padding(.horizontal, 16)
-                .frame(minWidth: 124, maxWidth: typeSize.isLarge ? 200 : 124, minHeight: 56)
-                .overlay { shape.strokeBorder(Color.ink, lineWidth: 1.5) }
+                .frame(minWidth: 120, maxWidth: typeSize.isLarge ? 220 : 134, minHeight: 72)
+                .overlay { shape.strokeBorder(Color.ink, lineWidth: 2) }
                 .contentShape(Rectangle())
                 .onTapGesture { focused = true }
                 .accessibilityLabel(T("think.field.a11y", task.question))
         }
     }
+
+    /// Kurze Rechnungen groß wie auf dem Blatt; lange kleiner, damit das Feld daneben passt.
+    private var sumSize: CGFloat { task.question.count <= 10 ? 44 : 30 }
 
     private var keyboard: UIKeyboardType {
         guard let expected = AnswerCheck.expected(for: task) else { return .default }
@@ -186,47 +216,87 @@ struct ThinkPage: View {
 
     // MARK: Weg
 
-    private var solution: some View {
+    @ViewBuilder private var solution: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MarginRow(vertical: 18) {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(thinkText.keepingSums).sized(20, .semibold).wraps()
-                    if state.hintShown { note(T("practice.hint"), hint) }
-                }
-            }
             if state.solved {
-                MarginRow(.right, vertical: 10, signOffset: 4) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text((task.question + " " + task.correctAnswer).keepingSums).sized(26).wraps()
-                        Text(T("think.found")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                SuccessPanel(title: T("think.found"), sums: [SolvedSum(task: task, index: index)], visible: panelVisible)
+                    .padding(.top, 24)
+                MarginRow(vertical: 20) { Text(wayText.keepingSums).sized(17).wraps() }
+            } else {
+                MarginRow(vertical: 20) {
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text(thinkText.keepingSums).sized(20, .semibold).wraps()
+                        if state.hintShown { note(T("practice.hint"), hint) }
+                        VStack(alignment: .leading, spacing: 6) {
+                            BlockTitle(T("child.way"))
+                            Text(wayText.keepingSums).sized(17).wraps()
+                        }
+                        .accessibilityElement(children: .combine)
                     }
                 }
-                .accessibilityElement(children: .combine)
             }
-            MarginRow(vertical: 16) {
-                note(T("child.way"), task.explanationChild.isEmpty ? T("task.right.is", task.correctAnswer) : task.explanationChild)
+            if let next, let mark = source.mark(for: next.index) {
+                VStack(alignment: .leading, spacing: 4) {
+                    MarginRow(vertical: 0) { Text(T("think.upnext")).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                    SheetLine(source: source, mark: mark)
+                }
+                .padding(.vertical, 12)
+                .accessibilityHidden(true)
             }
         }
         .transition(.opacity)
     }
 
+    private var wayText: String {
+        task.explanationChild.isEmpty ? T("task.right.is", task.correctAnswer) : task.explanationChild
+    }
+
     // MARK: Knöpfe
 
-    private var buttons: some View {
-        VStack(spacing: typeSize.isLarge ? 16 : 4) {
-            Button(title(state.main)) { act(state.main) }.buttonStyle(InkButtonStyle())
-            if let side = state.side {
-                Button(title(side)) { act(side) }.buttonStyle(QuietButtonStyle(wide: true))
+    /// Hauptknopf und leiser zweiter Weg nebeneinander über der Tastatur; wird es zu breit, untereinander.
+    @ViewBuilder private var buttons: some View {
+        if let side = state.side {
+            if typeSize.isLarge {
+                stacked(side)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        mainButton
+                        sideButton(side).fixedSize(horizontal: true, vertical: false)
+                    }
+                    stacked(side)
+                }
             }
+        } else {
+            mainButton
         }
     }
+
+    private func stacked(_ side: ThinkState.Step) -> some View {
+        VStack(spacing: 10) {
+            mainButton
+            sideButton(side)
+        }
+    }
+
+    private var mainButton: some View {
+        Button(title(state.main)) { act(state.main) }.buttonStyle(InkButtonStyle()).disabled(isBlocked(state.main))
+    }
+
+    private func sideButton(_ step: ThinkState.Step) -> some View {
+        Button(title(step)) { act(step) }.buttonStyle(QuietButtonStyle(wide: true)).disabled(isBlocked(step))
+    }
+
+    private func isBlocked(_ step: ThinkState.Step) -> Bool { step == .check && !ThinkPage.canCheck(input) }
 
     private func title(_ step: ThinkState.Step) -> String {
         switch step {
         case .check: return T("think.check")
         case .hint: return T("child.think.hint")
         case .way: return T("child.think.reveal")
-        case .next: return isLast ? T("think.done") : T("think.next")
+        case .next:
+            guard let next else { return T("think.done") }
+            return next.number.isEmpty ? T("think.next") : T("think.next.task", next.number)
         }
     }
 
@@ -247,14 +317,29 @@ struct ThinkPage: View {
     }
 
     private func check() {
-        let right = AnswerCheck.isRight(input, for: task)
-        if right {
-            focused = false
-            Haptics.success()
-        } else {
+        guard ThinkPage.canCheck(input) else { return }
+        guard AnswerCheck.isRight(input, for: task) else {
             Haptics.tick()
+            withAnimation(.easeOut(duration: 0.25)) { state.answered(right: false) }
+            return
         }
-        withAnimation(.easeOut(duration: 0.25)) { state.answered(right: right) }
+        focused = false
+        Haptics.success()
+        if !reduceMotion {
+            solveStep = .before
+            panelVisible = false
+        }
+        withAnimation(.easeOut(duration: 0.25)) { state.answered(right: true) }
+        guard !reduceMotion else { return }
+        Task { @MainActor in
+            // Erst kommt die Fläche, dann wird auf dem Heft aus Gelb der Strich.
+            try? await Task.sleep(for: .milliseconds(120))
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) { panelVisible = true }
+            for moment in SolveStep.timeline {
+                try? await Task.sleep(for: .milliseconds(moment.wait))
+                solveStep = moment.step
+            }
+        }
     }
 }
 
@@ -278,8 +363,7 @@ struct ThinkFlow: View {
             Group {
                 if let index = order[safe: position] {
                     ThinkPage(task: analysis.tasks[index], index: index, source: source,
-                              headline: position == 0 ? ThinkFlow.headline(analysis) : "",
-                              isLast: position == order.count - 1) {
+                              next: ThinkPage.next(after: position, in: order, tasks: analysis.tasks)) {
                         if position < order.count - 1 {
                             withAnimation(.easeInOut(duration: 0.25)) { position += 1 }
                         } else {
@@ -303,10 +387,6 @@ struct ThinkFlow: View {
         }
     }
 
-    /// Was schon stimmt; leer, wenn noch nichts stimmt.
-    static func headline(_ analysis: CorrectionAnalysis) -> String {
-        analysis.correctCount == 0 ? "" : CorrectionResultView.childHeadline(correct: analysis.correctCount, graded: analysis.gradedCount)
-    }
 }
 
 /// Kreuz zum Schließen: das einzige Kreuz der App. In der Kopfleiste zeichnet iOS den runden Grund selbst, genau wie beim

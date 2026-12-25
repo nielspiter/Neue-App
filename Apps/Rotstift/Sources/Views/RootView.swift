@@ -98,6 +98,15 @@ enum ScreenshotSupport {
     static var audience: Audience? { UserDefaults.standard.string(forKey: "shotAudience").flatMap(Audience.init(rawValue:)) }
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
+    /// Fünf gesäte Arbeiten haben die Gratis-Korrekturen verbraucht: Dann soll das Bild auch das sagen.
+    static func freeLeft(_ real: Int) -> Int {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "seedDemo") ? 0 : real
+        #else
+        real
+        #endif
+    }
+
     /// Beispiel-Ergebnisse passend zu den künstlichen Heftseiten: Rechnen (mit einer Aufgabe zum Prüfen) und ein
     /// englischer Text mit Fehlern. `-shotDemo text` wählt den Text.
     static var demoName: String { UserDefaults.standard.string(forKey: "shotDemo") == "text" ? "DemoText" : "DemoRechnen" }
@@ -150,8 +159,9 @@ enum ScreenshotSupport {
     /// Bei `-shotScan` das passende Heftfoto statt der Farbfläche des Kerns zeigen.
     static var shotImage: UIImage? {
         guard isShotScan else { return nil }
-        let name = demoName == "DemoText" ? "demo-englisch" : "demo-rechnen"
-        return bundleImage(name)
+        guard demoName != "DemoText" else { return bundleImage("demo-englisch") }
+        // Noch nicht entschieden: das Blatt mit der unklaren Ziffer. Entschieden: das Blatt, auf dem die 2 klar zu lesen ist.
+        return bundleImage(UserDefaults.standard.string(forKey: "shotDecide") == nil ? "demo-lesung" : "demo-rechnen")
     }
 
     /// Wie `shotImage`, mit `-shotPages 2` zwei Seiten (Beleg für „alle Seiten im Vergleich“, Rotstift-P1).
@@ -171,6 +181,9 @@ enum ScreenshotSupport {
 
     /// `-shotDetail YES`: in der Mappe gleich die neueste Arbeit öffnen (Knopf „Blatt ansehen“, Rotstift-P4).
     static var opensDetail: Bool { UserDefaults.standard.bool(forKey: "shotDetail") }
+
+    /// `-shotReading YES`: auf „Heute“ gleich die unsichere Stelle öffnen.
+    static var opensReading: Bool { UserDefaults.standard.bool(forKey: "shotReading") }
 
     /// `-shotWork done`: statt der neuesten die ganz nachbereitete Arbeit öffnen (Bild des Abschlusses).
     static func detail(from corrections: [Correction]) -> Correction? {
@@ -203,7 +216,7 @@ enum ScreenshotSupport {
     /// Eine Geschichte über 17 Tage, in allen Sprachen gleich (Erklärungen übersetzt `DemoSprachen.json`):
     /// ohne den freien Text 15 von 22 richtig, sieben Fehler.
     static let samples: [Sample] = [
-        Sample(analysis: "DemoRechnen", photo: "demo-rechnen", daysAgo: 0, steps: 0),
+        Sample(analysis: "DemoRechnen", photo: "demo-lesung", daysAgo: 0, steps: 0),
         Sample(analysis: "DemoDiktat", photo: "demo-diktat", daysAgo: 3, steps: 2),
         Sample(analysis: "DemoReihe", photo: "demo-reihe", daysAgo: 6, steps: 2),
         Sample(analysis: "DemoAddition", photo: "demo-addition", daysAgo: 13, steps: 4),
@@ -223,15 +236,16 @@ enum ScreenshotSupport {
         try? context.save()
         for sample in samples {
             guard var analysis = load(sample.analysis) else { continue }
-            // `-shotDecided YES`: Die offene Stelle der heutigen Arbeit ist entschieden (124 gelesen, also falsch) und die
-            // Arbeit gemeinsam angesehen.
+            // `-shotDecided YES`: Die offene Stelle der heutigen Arbeit ist entschieden (124 gelesen, also falsch).
             let decided = sample.daysAgo == 0 && UserDefaults.standard.bool(forKey: "shotDecided")
             if decided { for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) } }
             // Beleg für „nicht gewertet“ in der Mappe: die heutige Arbeit ohne die unlesbare Aufgabe werten.
             if sample.daysAgo == 0, UserDefaults.standard.string(forKey: "shotDecide") == "exclude" {
                 for index in analysis.tasksToCheck { analysis.tasks[index].exclude() }
             }
-            let photo = Bundle.main.url(forResource: sample.photo, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+            // Entschieden gehört dazu das Blatt, auf dem die 2 klar zu lesen ist.
+            let name = decided ? "demo-rechnen" : sample.photo
+            let photo = Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
             let correction = Correction(analysis: analysis, photo: photo, learner: .hare, pages: photo.map { [$0] } ?? [])
             correction.createdAt = Calendar.current.date(byAdding: .day, value: -sample.daysAgo, to: .now) ?? .now
             if sample.steps >= 1 || decided { correction.discussedAt = correction.createdAt }

@@ -259,7 +259,7 @@ struct CorrectionResultView: View {
     @ViewBuilder private var adultTop: some View {
         if let checking = analysis.tasksToCheck.first {
             OpenCheckCard(task: $analysis.tasks[checking], images: images, remaining: analysis.openCount,
-                          onChange: { syncSaved() }, source: source, index: checking, fitting: focusMarks)
+                          onChange: { syncSaved() }, source: source, index: checking, whole: true)
                 .id("open")
         } else {
             VStack(alignment: .leading, spacing: 0) {
@@ -345,8 +345,7 @@ struct CorrectionResultView: View {
         let order = thinkOrder
         if let index = order[safe: thinkPosition] {
             ThinkPage(task: analysis.tasks[index], index: index, source: source,
-                      headline: thinkPosition == 0 ? ThinkFlow.headline(analysis) : "",
-                      isLast: thinkPosition == order.count - 1) {
+                      next: ThinkPage.next(after: thinkPosition, in: order, tasks: analysis.tasks)) {
                 withAnimation(.easeInOut(duration: 0.25)) { thinkPosition += 1 }
             }
             .id("think-\(index)")
@@ -560,11 +559,9 @@ struct ScoreHead: View {
     let analysis: CorrectionAnalysis
     /// Datum der gespeicherten Arbeit; im frischen Ergebnis steht dort das Thema.
     var date: Date?
-    /// Auf „Heute“ zählt der Stand, nicht die Note.
-    var showsGrade = true
 
     private var grade: Grade? {
-        guard showsGrade, analysis.gradeHold == nil else { return nil }
+        guard analysis.gradeHold == nil else { return nil }
         return GradingScale.current.grade(percent: analysis.percent, passMark: GradingScale.currentPassMark)
     }
 
@@ -600,10 +597,8 @@ struct ScoreHead: View {
     }
 
     private var second: [String] {
-        // Das Fach steht auf den Unterseiten schon in der Kopfzeile.
-        let subject: String? = showsGrade ? nil : analysis.subjectKind.title
         let topic: String? = analysis.topic.isEmpty ? nil : analysis.topic.keepingSlashTogether
-        return [topic, subject, date?.longDay].compactMap { $0 }
+        return [topic, date?.longDay].compactMap { $0 }
     }
 
     private var meta: some View {

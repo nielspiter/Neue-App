@@ -20,11 +20,20 @@ struct PremiumPlan: Identifiable {
         return isYearly ? T("pay.start.year") : T("pay.start.month")
     }
 
-    /// Der eine Satz unter dem Knopf: wann abgebucht wird, wie viel, wie oft und dass man kündigen kann.
+    /// Steht direkt über dem Kaufknopf: wann abgebucht wird und wie viel.
     func charge(now: Date = .now, calendar: Calendar = .current) -> String {
-        guard trialDays > 0 else { return isYearly ? T("pay.charge.year", price) : T("pay.charge.month", price) }
+        guard trialDays > 0 else { return T("pay.charge.today", price) }
         let day = (calendar.date(byAdding: .day, value: trialDays, to: now) ?? now).longDay
-        return isYearly ? T("pay.charge.year.trial", day, price) : T("pay.charge.month.trial", day, price)
+        return T("pay.charge.first", day, price)
+    }
+
+    /// Steht direkt unter dem Kaufknopf: wie oft danach und wie man kündigt.
+    var renewal: String { isYearly ? T("pay.then.year") : T("pay.then.month") }
+
+    /// „7 Tage gratis“ oder „ohne Gratistage“ unter dem Namen des Tarifs.
+    var trialNote: String {
+        if trialDays == 0 { return T("pay.days.none") }
+        return trialDays == 1 ? T("pay.days.one") : T("pay.days", trialDays)
     }
 
     /// Beispielpreise nur im Testbau und nur für Bildschirmfotos.

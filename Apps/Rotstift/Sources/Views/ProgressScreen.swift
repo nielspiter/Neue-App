@@ -239,7 +239,7 @@ struct WorkColumns: View {
         VStack(alignment: .leading, spacing: 0) {
             GeometryReader { geo in
                 let visible = CGFloat(min(max(columns.count, 3), 4))
-                let width = (geo.size.width - 68 - Raster.side - 12 * (visible - 1)) / visible
+                let width = (geo.size.width - 2 * Raster.side - 12 * (visible - 1)) / visible
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .bottom, spacing: 12) {
                         ForEach(columns) { column in columnView(column, large: large).frame(width: max(width, 40)) }
@@ -248,7 +248,7 @@ struct WorkColumns: View {
                     .frame(minHeight: geo.size.height, alignment: .bottom)
                 }
                 .defaultScrollAnchor(columns.count > 4 ? .trailing : .leading)
-                .padding(.leading, 68)
+                .padding(.leading, Raster.side)
             }
             .frame(height: height(large: large))
             if large {

@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-// „Textmarker statt Rotstift“: Links läuft eine Randspalte durch die ganze Seite. Jede Rückmeldung steht als Zeichen auf der
-// Höhe ihrer Zeile. Falsch ist nie rot, sondern mit Textmarker-Gelb hinterlegt: „hier noch einmal hinsehen“.
+// „Textmarker statt Rotstift“: Jede Rückmeldung steht als Zeichen links neben dem Heftfoto, auf der Höhe ihrer Zeile. Gelb heißt
+// immer „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“, ein Haken „stimmt“. Eine Randlinie zeichnet die App
+// nirgends: Sie steht nur im Foto des Kindes.
 
 // MARK: - Farben
 
@@ -26,14 +27,12 @@ extension Color {
     static let onInk = Color.pair(0xFFFFFF, 0x111317)
     /// Unterzeilen und Pfeile.
     static let subtleText = Color.pair(0x5F6672, 0xA3A9B4)
-    /// Randlinie, Kapselrand, Trenner.
+    /// Kapselrand, Trenner.
     static let hairline = Color.pair(0xE6E8EC, 0x2A2C33)
     /// Ruhige Fläche für Entscheidungen und Nebenknöpfe.
     static let surface = Color.pair(0xF4F5F7, 0x18191F)
     /// Kästchen einer richtigen Aufgabe im Lernstand.
     static let boxRight = Color.pair(0xECEEF2, 0x2A2C33)
-    /// Strich einer richtigen Aufgabe im Kurzbild der Mappe.
-    static let barRight = Color.pair(0xD5D9DF, 0x4A4E58)
     /// Leerer Auswahlkreis.
     static let ringOff = Color.pair(0xB9BEC7, 0x5A5F6A)
     /// Textmarker: nur Fehlerstelle und Fehlerzählung. Zeichen darauf immer in `onMarker`.
@@ -69,7 +68,7 @@ private struct InkFont: ViewModifier {
 extension View {
     /// Schriftgröße aus dem Entwurf in Punkten.
     func sized(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View {
-        let limit: CGFloat = size >= 50 ? 72 : size >= 34 ? 50 : size >= 26 ? 42 : size >= 19 ? 40 : .infinity
+        let limit: CGFloat = size >= 50 ? 72 : size >= 28 ? 52 : size >= 26 ? 46 : size >= 19 ? 42 : .infinity
         let tracking: CGFloat = size >= 50 ? -2 : size >= 32 ? -0.8 : size >= 26 ? -0.4 : 0
         return modifier(InkFont(size: size, weight: weight, limit: limit, tracking: tracking))
     }
@@ -87,9 +86,8 @@ extension DynamicTypeSize {
 
 enum Raster {
     static let side: CGFloat = 20
-    /// Breite der Randspalte; das Foto beginnt genau hier.
+    /// Platz für die Zeichen links; das Foto beginnt genau hier.
     static let margin: CGFloat = 52
-    static let lineX: CGFloat = 51
     /// Luft zwischen Kopfleiste und Heftblatt, damit die Handschrift nicht an den Titel stößt.
     static let sheetTop: CGFloat = 12
     /// Abstand vom Rand der Spalte zum Text (Text bei x = 68, bei großer Schrift 66).
@@ -108,7 +106,7 @@ extension EnvironmentValues {
         set { self[ShellBarInsetKey.self] = newValue }
     }
 
-    /// Seite ohne Randspalte (Profil): Dort gibt es keine Zeichen, eine leere Spalte wäre nur verlorener Platz.
+    /// Seite ohne Zeichen (Profil, Zustimmung): Auch das Foto beginnt dort am normalen Seitenrand.
     var plainMargin: Bool {
         get { self[PlainMarginKey.self] }
         set { self[PlainMarginKey.self] = newValue }
@@ -172,7 +170,7 @@ private struct ShellBarClearance: ViewModifier {
 
 /// Ein Zeichen, eine Bedeutung, auf allen Seiten gleich. Ein Kreuz gibt es nur noch zum Schließen.
 enum MarginSign: Equatable {
-    case right, again, improved, partly, open, practise, stepDone, notGraded
+    case right, again, partly, open, practise, stepDone, notGraded
     case label(String, current: Bool)
 
     init(_ kind: PhotoMark.Kind) {
@@ -194,7 +192,6 @@ enum MarginSign: Equatable {
         switch self {
         case .right: return T("verdict.correct")
         case .again: return T("sign.again")
-        case .improved: return T("sign.improved")
         case .partly: return T("verdict.partly")
         case .open: return T("state.notGraded")
         case .stepDone: return T("a11y.done")
@@ -230,19 +227,14 @@ struct MarginGlyph: View {
         case .right:
             symbol("checkmark", 14, .medium).foregroundStyle(Color.ink)
         case .again:
-            // Auge statt Kreispfeil: „noch einmal ansehen“, nicht „rückgängig“.
+            // Gelb wie auf dem Foto: Hier wartet eine Frage.
             Circle().fill(Color.marker)
-                .overlay { symbol("eye", 12, .semibold).foregroundStyle(Color.onMarker) }
-        case .improved:
-            // Haken auf einem Strich Textmarker: war gelb, stimmt jetzt.
-            symbol("checkmark", 14, .semibold).foregroundStyle(Color.ink)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .overlay(alignment: .bottom) { Capsule().fill(Color.marker).frame(width: size * 0.7, height: max(size * 0.16, 3)) }
+                .overlay { symbol("questionmark", 14, .bold).foregroundStyle(Color.onMarker) }
         case .partly:
             partly
         case .open:
             Circle().strokeBorder(Color.ink, style: StrokeStyle(lineWidth: 1.6, dash: [3.4, 3.1]))
-                .overlay { symbol("questionmark", 13, .medium).foregroundStyle(Color.ink) }
+                .overlay { symbol("pencil.line", 12, .medium).foregroundStyle(Color.ink) }
         case .practise:
             symbol("pencil", 17, .regular).foregroundStyle(Color.ink)
         case .stepDone:
@@ -273,7 +265,7 @@ struct MarginGlyph: View {
 
 // MARK: - Zeilen
 
-/// Zeile einer Seite: Zeichen mittig in der Randspalte, Text daneben. Die Randlinie selbst zeichnet `MarginPage`.
+/// Zeile einer Seite: links das Zeichen, daneben der Text. Ohne Zeichen beginnt der Text am normalen Seitenrand.
 struct MarginRow<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.plainMargin) private var plain
@@ -294,20 +286,15 @@ struct MarginRow<Content: View>: View {
 
     var body: some View {
         let large = typeSize.isLarge
+        let shown = plain ? nil : sign
         HStack(alignment: .top, spacing: 0) {
-            if !plain {
-                Group {
-                    if let sign {
-                        MarginGlyph(sign: sign, size: glyph(large)).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
-                    } else {
-                        Color.clear.frame(height: 1)
-                    }
-                }
-                .frame(width: Raster.margin)
+            if let shown {
+                MarginGlyph(sign: shown, size: glyph(large)).padding(.top, max(0, vertical - (large ? -3 : 2) + signOffset))
+                    .frame(width: Raster.margin)
             }
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, plain ? Raster.side : Raster.textInset(large: large))
+                .padding(.leading, shown == nil ? Raster.side : Raster.textInset(large: large))
                 .padding(.trailing, Raster.side)
                 .padding(.vertical, vertical)
         }
@@ -409,7 +396,7 @@ struct BigNumber: View {
 
     private var sentence: Text {
         let first = Text(number).font(.system(size: min(numberSize, 72), weight: .light)).tracking(-2)
-        let rest = Text(" " + word).font(.system(size: min(wordSize, 40)))
+        let rest = Text(" " + word).font(.system(size: min(wordSize, 42)))
         return first + rest
     }
 }
@@ -428,7 +415,7 @@ struct PageTitle<Trailing: View>: View {
 
     var body: some View {
         FlowTitle {
-            Text(title).sized(34, .bold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.6)
+            Text(title).sized(32, .bold).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
         } trailing: { trailing }
         .padding(.horizontal, Raster.side)
@@ -459,7 +446,7 @@ extension PageTitle where Trailing == EmptyView {
     init(_ title: String) { self.init(title) { EmptyView() } }
 }
 
-/// Eine Seite der App: Kopf, dann der Teil mit der EINEN durchgehenden Randlinie, unten der Hauptknopf.
+/// Eine Seite der App: Kopf, Inhalt, unten der Hauptknopf.
 /// Bei großer Schrift rollt der Hauptknopf mit, damit er nichts verdeckt.
 struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -472,7 +459,7 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     @State private var runsUnder = false
 
     /// `showsFoot`: aus, wenn die Seite gerade keinen Hauptknopf hat (sonst bliebe unten ein leerer Streifen).
-    /// `plain`: ohne Randspalte und Randlinie, für Seiten ohne Zeichen.
+    /// `plain`: für Seiten ohne Zeichen.
     init(showsFoot: Bool = true, plain: Bool = false, @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined, @ViewBuilder foot: () -> Foot) {
         self.head = head()
         self.lined = lined()
@@ -491,7 +478,6 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                     VStack(alignment: .leading, spacing: 0) { lined }
                         .environment(\.plainMargin, plain)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .background(alignment: .topLeading) { if !plain { MarginLine() } }
                     if hasFoot && !pinsFoot {
                         foot.padding(.horizontal, Raster.side).padding(.top, 16).padding(.bottom, 20)
                     }
@@ -555,14 +541,6 @@ private struct HeadLine: ViewModifier {
     }
 }
 
-struct MarginLine: View {
-    var body: some View {
-        Rectangle().fill(Color.hairline).frame(width: 1).frame(maxHeight: .infinity)
-            .padding(.leading, Raster.lineX)
-            .accessibilityHidden(true)
-    }
-}
-
 extension View {
     /// Reiter mit eigenem großem Titel: Systemleiste aus, beim Rollen scheint nichts unter der Uhr durch.
     func rootPage() -> some View {
@@ -599,32 +577,32 @@ struct ScanButton: View {
     }
 }
 
-/// Fotografieren als zweiter Weg neben dem Hauptknopf: runder Knopf mit Kamera; bei großer Schrift ausgeschrieben darunter.
+/// Fotografieren als zweiter Weg neben dem Hauptknopf: graue Kapsel mit Kamera und Wort, bei großer Schrift nur das Wort.
+/// `compact`: 44 hoch, neben dem Seitentitel.
 struct ScanSideButton: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    var compact = false
     let action: () -> Void
 
     var body: some View {
-        if typeSize.isLarge {
-            Button(T("home.scan.short"), action: action)
-                .buttonStyle(OutlineButtonStyle())
-                .accessibilityLabel(T("home.scan"))
-        } else {
-            Button(action: action) {
-                Image(systemName: "camera")
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundStyle(Color.ink)
-                    .frame(width: 54, height: 54)
-                    .background(Color.surface, in: Circle())
-                    .contentShape(Circle())
+        let large = typeSize.isLarge
+        Button(action: action) {
+            HStack(spacing: 8) {
+                if !large { Image(systemName: "camera").font(.system(size: 18, weight: .medium)) }
+                Text(T("scan.new")).sized(17, .semibold).lineLimit(1).minimumScaleFactor(0.7)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("home.scan"))
+            .foregroundStyle(Color.ink)
+            .padding(.horizontal, compact ? 16 : 18)
+            .frame(maxWidth: large && !compact ? .infinity : nil, minHeight: compact ? 44 : large ? 80 : 56)
+            .background(Color.surface, in: Capsule())
+            .contentShape(Capsule())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("home.scan"))
     }
 }
 
-/// Hauptknopf: 54 hoch, Kapsel in Tinte. `compact`: 46 hoch und nur so breit wie nötig (aktueller Schritt).
+/// Hauptknopf: 56 hoch, Kapsel in Tinte. `compact`: 46 hoch und nur so breit wie nötig (aktueller Schritt).
 struct InkButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     var compact = false
@@ -637,7 +615,7 @@ struct InkButtonStyle: ButtonStyle {
             .foregroundStyle(isEnabled ? Color.onInk : Color.subtleText)
             .padding(.horizontal, compact ? 32 : 20)
             .padding(.vertical, 10)
-            .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 46 : 54)
+            .frame(maxWidth: compact ? nil : .infinity, minHeight: compact ? 46 : 56)
             .background(isEnabled ? Color.ink : Color.boxRight, in: Capsule())
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.8 : 1)
@@ -647,7 +625,7 @@ struct InkButtonStyle: ButtonStyle {
 /// Zweiter Weg mit feinem Rand („Speichern, später entscheiden“), gleich hoch wie der Hauptknopf.
 struct OutlineButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
-    var minHeight: CGFloat = 54
+    var minHeight: CGFloat = 56
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -665,47 +643,46 @@ struct OutlineButtonStyle: ButtonStyle {
     }
 }
 
-/// Nebenaktion als Text („Tipp zeigen“). Bei großer Schrift mit grauer Fläche und mindestens 52 hoch, sonst sähe sie aus
-/// wie eine Überschrift.
+/// Nebenaktion („Tipp zeigen“): graue Kapsel. Im Text klein, `wide` so hoch wie der Hauptknopf neben oder über ihr.
 struct QuietButtonStyle: ButtonStyle {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.isEnabled) private var isEnabled
-    /// Über die volle Breite und mittig (unter dem Hauptknopf), sonst links am Text.
     var wide = false
 
     func makeBody(configuration: Configuration) -> some View {
         let large = typeSize.isLarge
         return configuration.label
-            .sized(wide ? 16 : 15, .semibold)
+            .sized(wide ? 17 : 15, .semibold)
             .multilineTextAlignment(wide ? .center : .leading)
             .wraps()
             .foregroundStyle(Color.ink)
-            .padding(.horizontal, large ? 20 : (wide ? 0 : 14))
+            .padding(.horizontal, large || wide ? 20 : 14)
             .padding(.vertical, large ? 8 : 0)
-            .frame(maxWidth: wide ? .infinity : nil, minHeight: large ? 52 : 44)
-            .background {
-                if large || !wide { Capsule().fill(Color.surface) }
-            }
-            .contentShape(Rectangle())
-            .opacity(configuration.isPressed ? 0.6 : isEnabled ? 1 : 0.4)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: wide ? 56 : large ? 52 : 44)
+            .background(configuration.isPressed ? Color.boxRight : Color.surface, in: Capsule())
+            .contentShape(Capsule())
+            .opacity(isEnabled ? 1 : 0.4)
     }
 }
 
-/// Fläche mit einer Lesart („124“): 60 hoch, Radius 20.
+/// Fläche mit einer Lesart („124“): groß wie auf dem Blatt; Wörter flacher.
 struct ChoiceButtonStyle: ButtonStyle {
     /// Wörter statt Zahlen („Ist richtig“).
     var small = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .sized(small ? 17 : 26, small ? .semibold : .regular)
+            .sized(small ? 17 : 52, small ? .semibold : .light)
             .monospacedDigit()
             .multilineTextAlignment(.center)
+            .lineLimit(small ? nil : 1)
+            .minimumScaleFactor(small ? 1 : 0.5)
             .foregroundStyle(Color.ink)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(configuration.isPressed ? Color.boxRight : Color.surface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .frame(maxWidth: .infinity, minHeight: small ? 60 : 116)
+            .background(configuration.isPressed ? Color.boxRight : Color.surface,
+                        in: RoundedRectangle(cornerRadius: small ? 20 : 26, style: .continuous))
             .contentShape(Rectangle())
     }
 }

@@ -8,8 +8,8 @@
 "common.close" = "Sluiten";
 
 /* Fragebogen */
-"q.welcome.title" = "Fouten begrijpen, niet alleen zien.";
-"q.welcome.sub" = "Fotografeer huiswerk. Margino zet tekens in de kantlijn en legt de weg uit.";
+"q.welcome.title" = "Fouten begrijpen, niet alleen zien";
+"q.welcome.sub" = "Margino markeert waar het misgaat. Eerst helpt een vraag, daarna een tip.";
 "q.welcome.b3" = "3 keer gratis nakijken, geen account. Voordat er een foto wordt verstuurd, vraagt Margino het je en zegt waar hij heen gaat.";
 "q.role.title" = "Wie kijkt na?";
 "q.role.sub" = "Daar passen we de toon en uitleg op aan.";
@@ -148,7 +148,7 @@
 
 /* Start */
 "home.free" = "Nog %d gratis";
-"home.first.body" = "Fotografeer huiswerk. Margino zet tekens in de kantlijn en legt de weg uit.";
+"home.first.body" = "Fotografeer huiswerk. Margino markeert waar het misgaat en stelt er een vraag over.";
 "home.privacy" = "Voor de controle gaat de foto naar %@. Eerst zoekt je iPhone boven aan het blad naar naam en klas en maakt die zwart. Kijk in het voorbeeld of alles afgedekt is.";
 "next.discuss" = "Werk samen bekijken";
 "next.understand" = "Fouten begrijpen";
@@ -157,8 +157,7 @@
 
 /* Mappe */
 "folder.empty.title" = "Nog geen werk";
-"folder.empty.body" = "Nagekeken werk komt hier terecht, gesorteerd per vak.";
-"row.done" = "nabesproken";
+"folder.empty.body" = "Elk nagekeken blad staat hier. Bovenaan staat wat nog te bekijken is.";
 
 /* Lernprofile */
 "learner.hare" = "Haas";
@@ -194,7 +193,7 @@
 "profile.redo" = "Vragenlijst opnieuw invullen";
 
 /* Bezahlseite */
-"paywall.headline" = "Bij elke fout de weg.";
+"paywall.headline" = "Bij elke fout de weg";
 "paywall.sub" = "Zoveel werk als jullie willen.";
 "paywall.b.pages" = "Huiswerk, toetsen en teksten, tot 4 pagina's per werk";
 "paywall.b.practice" = "Oefeningen bij precies deze fouten, ook om te printen";
@@ -293,7 +292,6 @@
 "task.origin.unsure" = "Voorstel van de AI, onzeker gelezen. %@";
 "task.origin.pointsPrinted" = "Maximum punten van het blad overgenomen.";
 "task.origin.pointsEstimated" = "Maximum punten geschat, omdat er geen op het blad stonden.";
-"state.open" = "open";
 "state.notGraded" = "Nog niet beoordeeld";
 "state.notGraded.short" = "open";
 "child.open" = "Kijken we nog naar";
@@ -353,7 +351,6 @@
 "excluded.many" = "%d opdrachten niet meegeteld";
 "excluded.short" = "niet meegeteld";
 "progress.excluded" = "Bij werken met niet meegetelde opdrachten telt alleen de rest.";
-"folder.open" = "%d werken nakijken";
 "result.next" = "Volgend werk fotograferen";
 "result.summary.decided" = "Beoordeeld: %d van %d opdrachten goed.";
 "result.summary.excluded" = "Opdracht %@ is niet meegeteld, omdat ze niet leesbaar was.";
@@ -411,18 +408,15 @@
 "common.cancel" = "Annuleren";
 "detail.delete.body" = "Foto, resultaat en oefeningen van dit werk worden verwijderd. Dit kan niet ongedaan worden gemaakt.";
 "detail.delete.named" = "“%@” verwijderen?";
-"example.a11y" = "Voorbeeld: een schriftpagina met zes sommen en tekens in de kantlijn";
+"example.a11y" = "Voorbeeld: een schriftpagina met zes sommen, waarvan twee geel gemarkeerd";
 "example.caption" = "Voorbeeld";
-"example.think" = "Hoeveel is 8 · 8? En als je er één 8 afhaalt?";
+"example.think" = "Je kent 8 · 8. Hoeveel blijft er over als je er één 8 afhaalt?";
 "follow.complete" = "Alles besproken en geoefend";
-"follow.complete.body" = "Kijk nog eens naar de pagina. Dit hebben jullie samen gedaan.";
-"open.you" = "beslis jij";
 "paywall.b.ladder" = "Eerst een denkvraag, dan een tip, dan de weg naar het antwoord";
 "paywall.free" = "Map, voortgang en oefenbladen blijven gratis.";
 "paywall.permonth" = "%@ per maand";
 "practice.did" = "Gelukt";
 "progress.badges.count" = "%d van %d behaald";
-"scan.short" = "Nieuw";
 "task.kind" = "Soort fout";
 "task.right.is" = "Goed is %@";
 "tasks.right.many" = "Opdrachten %@ kloppen";
@@ -437,14 +431,9 @@
 "pay.trial.one" = "1 dag gratis proberen";
 "pay.start.year" = "Jaarabonnement starten";
 "pay.start.month" = "Maandabonnement starten";
-"pay.charge.year" = "Afschrijving vandaag: %@. Daarna jaarlijks, altijd opzegbaar bij Apple.";
-"pay.charge.month" = "Afschrijving vandaag: %@. Daarna maandelijks, altijd opzegbaar bij Apple.";
-"pay.charge.year.trial" = "Eerste afschrijving op %@: %@. Daarna jaarlijks, altijd opzegbaar bij Apple.";
-"pay.charge.month.trial" = "Eerste afschrijving op %@: %@. Daarna maandelijks, altijd opzegbaar bij Apple.";
-"pay.own" = "Jullie laatste werk";
-"pay.step.1" = "Eerst een denkvraag";
-"pay.step.2" = "Dan een tip";
-"pay.step.3" = "Dan de weg naar het antwoord";
+"pay.step.1" = "Vraag";
+"pay.step.2" = "Tip";
+"pay.step.3" = "Weg";
 "pay.restore" = "Herstellen";
 "premium.title" = "Premium";
 "premium.manage" = "Beheren of opzeggen";
@@ -460,7 +449,7 @@
 "profile.help" = "Hulp, juridisch, gegevens wissen";
 "key.caption" = "%@: vanaf dit percentage";
 "key.rounding" = "Er wordt niet naar boven afgerond: %@ ligt onder %@.";
-"sign.again" = "Nog eens bekijken";
+"sign.again" = "Hier wacht een vraag";
 "parents.only" = "Alleen voor ouders";
 "open.what" = "Wat staat er?";
 "task.points.one" = "%@ van %@ punt";
@@ -469,7 +458,7 @@
 "think.field.a11y" = "Jouw antwoord op %@";
 "think.notyet" = "Nog niet. Kijk naar de tip.";
 "think.notyet.plain" = "Nog niet. Probeer het nog eens.";
-"think.found" = "Dat heb je zelf uitgezocht.";
+"think.found" = "Dat heb je zelf uitgezocht";
 "think.check" = "Antwoord controleren";
 "think.next" = "Volgende opdracht";
 "think.done" = "Klaar";
@@ -488,9 +477,8 @@
 "follow.understand.tasks" = "Opdrachten %@, stap voor stap";
 "follow.practice.count" = "%d oefeningen";
 "follow.practice.count.one" = "1 oefening";
-"folder.open.one" = "1 werk nakijken";
 "home.work.a11y" = "Opent dit werk";
-"home.clarify" = "Opdracht %@ samen bekijken";
+"home.clarify" = "Opdracht %@ bekijken";
 "progress.legend" = "Geel: hier loont een tweede blik.";
 "progress.texts" = "%d vrije teksten tellen hier niet mee.";
 "progress.texts.one" = "1 vrije tekst telt hier niet mee.";
@@ -498,11 +486,33 @@
 
 /* Geräteprüfung 1 */
 "home.scan.short" = "Fotograferen";
-"sign.improved" = "Verbeterd";
 "result.rest" = "De rest van het werk bekijken";
 "detail.then" = "Toen: %@";
 "redact.example" = "Voorbeeld: naam en klas zijn zwart gemaakt.";
 "hold.points.row" = "Punten geschat, nakijken";
 "collection.sheet.row" = "Zelf samenstellen en printen";
 "home.decide" = "Opdracht %@ controleren";
-"example.sign" = "Voorbeeld: het oog betekent ‘nog eens bekijken’.";
+"example.sign" = "Voorbeeld. Geel betekent: hier wacht een vraag.";
+"pay.charge.today" = "Afschrijving vandaag: %@";
+"pay.then.year" = "Daarna jaarlijks, altijd opzegbaar bij Apple.";
+"pay.charge.first" = "Eerste afschrijving op %@: %@";
+"pay.then.month" = "Daarna maandelijks, altijd opzegbaar bij Apple.";
+"home.right" = "%d van %d kloppen";
+"sign.legend.yellow" = "Geel betekent: hier wacht een vraag.";
+"sign.legend.dashed" = "Gestippeld betekent: niet zeker gelezen.";
+"scan.new" = "Nieuwe foto";
+"open.compare" = "Vergelijk met de andere cijfers.";
+"think.next.task" = "Verder naar opdracht %@";
+"think.upnext" = "Hierna";
+"folder.todo" = "Nog te bekijken";
+"folder.done" = "Bekeken";
+"folder.questions" = "%d vragen";
+"folder.questions.one" = "1 vraag";
+"folder.cleared" = "%d fouten bekeken";
+"folder.cleared.one" = "1 fout bekeken";
+"paywall.used" = "Jullie %d gratis correcties zijn op. Met Premium zijn het er zoveel als jullie willen.";
+"pay.days" = "%d dagen gratis";
+"pay.days.one" = "1 dag gratis";
+"pay.days.none" = "zonder gratis dagen";
+"parents.title" = "Voor ouders";
+"parents.detail" = "Punten, oplossingen, foto en transcriptie";

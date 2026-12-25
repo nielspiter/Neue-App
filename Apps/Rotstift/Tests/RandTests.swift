@@ -71,11 +71,75 @@ final class RandTests: XCTestCase {
         XCTAssertNil(InkEdge.column(pixels: [UInt8](repeating: 240, count: width * 10), rows: 0..<10), "leeres Papier")
     }
 
+    /// Gelb heißt „hier wartet eine Frage“: Die Mappe zählt genau das, und geklärt ist erst geklärt.
     @MainActor
-    func testMiniBarsFollowTheWork() throws {
-        XCTAssertEqual(MiniBars.kinds(of: try load("DemoRechnen")), [.cross, .check, .check, .check, .question, .check])
-        XCTAssertEqual(MiniBars.kinds(of: try load("DemoText")), [.cross, .cross, .cross, .check], "freier Text: ein Strich je Zeile")
-        XCTAssertTrue(MiniBars.kinds(of: nil).isEmpty)
+    func testFolderCountsWaitingQuestions() throws {
+        var analysis = try load("DemoRechnen")
+        let fresh = WorkState(Correction(analysis: analysis, photo: nil, learner: .hare))
+        XCTAssertFalse(fresh.isDone)
+        XCTAssertEqual(fresh.questions, 2, "ein Fehler und eine unsichere Stelle")
+        XCTAssertEqual(fresh.line, T("folder.questions", 2))
+
+        for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) }
+        let one = Correction(analysis: analysis, photo: nil, learner: .hare)
+        XCTAssertEqual(WorkState(one).line, T("folder.questions.one"), "Einzahl")
+        one.understoodAt = .now
+        XCTAssertTrue(WorkState(one).isDone)
+        XCTAssertEqual(WorkState(one).line, T("folder.cleared.one"))
+
+        for index in analysis.tasks.indices { analysis.tasks[index].decide(correct: true) }
+        XCTAssertEqual(WorkState(Correction(analysis: analysis, photo: nil, learner: .hare)).line, T("child.head.all"), "ohne Fehler sofort fertig")
+    }
+
+    /// Durchgestrichen wird nur, was geklärt ist; daneben steht die Lösung nur bei Rechnungen.
+    @MainActor
+    func testStruckAnswersOnlyAfterTheQuestion() throws {
+        let sums = try load("DemoAddition")
+        XCTAssertTrue(Solved.shown(sums, understood: false).isEmpty, "vorher bleibt die Stelle gelb")
+        XCTAssertEqual(Solved.shown(sums, understood: true), [0: "623"])
+        let words = Solved.shown(try load("DemoDiktat"), understood: true)
+        XCTAssertFalse(words.isEmpty)
+        XCTAssertTrue(words.values.allSatisfy(\.isEmpty), "Wörter: nur der Strich")
+        XCTAssertEqual(Solved.shown(try load("DemoText"), understood: true).count, 6)
+    }
+
+    @MainActor
+    func testCheckNeedsAnAnswerAndTheButtonNamesTheNextTask() throws {
+        XCTAssertFalse(ThinkPage.canCheck(""))
+        XCTAssertFalse(ThinkPage.canCheck("  "))
+        XCTAssertTrue(ThinkPage.canCheck("5"))
+        var analysis = try load("DemoRechnen")
+        for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
+        let order = ThinkFlow.order(analysis.tasks)
+        XCTAssertEqual(ThinkPage.next(after: 0, in: order, tasks: analysis.tasks), ThinkPage.Next(index: 4, number: "e"))
+        XCTAssertNil(ThinkPage.next(after: 1, in: order, tasks: analysis.tasks), "nach der letzten Frage: Fertig")
+    }
+
+    @MainActor
+    func testUnsureReadingsComeOneByOne() throws {
+        var analysis = try load("DemoRechnen")
+        XCTAssertEqual(ReadingFlow.order(analysis), [4])
+        analysis.tasks[4].markUnreadable()
+        XCTAssertEqual(ReadingFlow.order(analysis), [4], "nicht lesbar: später doch noch entscheiden")
+        XCTAssertTrue(OpenCheckCard.comparesDigits(["124", "144"]))
+        XCTAssertFalse(OpenCheckCard.comparesDigits(["Stein", "Stain"]), "Buchstaben sind keine Ziffern")
+        XCTAssertFalse(OpenCheckCard.comparesDigits(nil))
+    }
+
+    @MainActor
+    func testSuccessShowsTheRightSum() throws {
+        let sum = SolvedSum(task: try task("7 · 8 =", right: "56"), index: 0)
+        XCTAssertEqual(sum.spoken, "7 · 8 = 56")
+        XCTAssertEqual(SolvedSum(task: try task("Dort liegt ein Stain.", right: "Dort liegt ein Stein."), index: 1).spoken, "Dort liegt ein Stein.")
+    }
+
+    func testDayWords() {
+        let now = Date(timeIntervalSince1970: 1_794_182_400)
+        let old = now.addingTimeInterval(-10 * 86_400)
+        XCTAssertEqual(old.dayWord(now: now), old.longDay)
+        XCTAssertNotEqual(now.dayWord(now: now), now.longDay)
+        XCTAssertNotEqual(now.addingTimeInterval(-86_400).dayWord(now: now), now.dayWord(now: now))
+        XCTAssertEqual("heute".capitalizedStart, "Heute")
     }
 
     @MainActor
@@ -249,10 +313,12 @@ final class RandTests: XCTestCase {
         XCTAssertEqual(plans.map(\.isYearly), [true, false])
         let start = Date(timeIntervalSince1970: 1_794_182_400)
         let trial = plans[0].charge(now: start)
+        XCTAssertEqual(plans.map(\.renewal), [T("pay.then.year"), T("pay.then.month")])
+        XCTAssertEqual(plans.map(\.trialNote), [T("pay.days", 7), T("pay.days.none")])
         XCTAssertTrue(trial.contains(plans[0].price))
         XCTAssertTrue(trial.contains(start.addingTimeInterval(7 * 86_400).longDay))
         XCTAssertEqual(plans[0].button, T("pay.trial", 7))
-        XCTAssertEqual(plans[1].charge(now: start), T("pay.charge.month", plans[1].price), "Monat ohne Probezeit: Abbuchung heute")
+        XCTAssertEqual(plans[1].charge(now: start), T("pay.charge.today", plans[1].price), "Monat ohne Probezeit: Abbuchung heute")
         XCTAssertEqual(plans[1].button, T("pay.start.month"))
     }
 
@@ -313,11 +379,13 @@ final class RandTests: XCTestCase {
     @MainActor
     func testFolderPreviewFillsItsFrameAndCutsNothing() {
         let page = CGSize(width: 1200, height: 1600)
-        let frame = SheetThumb.size.height / SheetThumb.size.width
+        let size = SheetThumb.small(screen: 393)
+        XCTAssertEqual(size.width, 170, accuracy: 0.01)
+        let frame = size.height / size.width
         let areas = [CGRect(x: 0.07, y: 0.166, width: 0.9, height: 0.232), CGRect(x: 0.1, y: 0.16, width: 0.5, height: 0.18),
                      CGRect(x: 0, y: 0, width: 1, height: 0.05), CGRect(x: 0.3, y: 0.95, width: 0.4, height: 0.05)]
         for area in areas {
-            let shown = SheetThumb.filled(area, imageSize: page)
+            let shown = SheetThumb.filled(area, imageSize: page, size: size)
             XCTAssertEqual((shown.height * page.height) / (shown.width * page.width), frame, accuracy: 0.001, "keine Fotokante im Rahmen")
             XCTAssertTrue(CGRect(x: -0.001, y: -0.001, width: 1.002, height: 1.002).contains(shown), "nie über das Blatt hinaus")
             XCTAssertTrue(shown.insetBy(dx: -0.001, dy: -0.001).contains(area), "der Ausschnitt bleibt ganz zu sehen")
@@ -377,7 +445,8 @@ final class RandTests: XCTestCase {
     @MainActor
     func testPaywallExampleShowsAllThreeSteps() throws {
         let example = try XCTUnwrap(PayExample(try load("DemoRechnen")))
-        XCTAssertTrue(example.think.hasPrefix("7 · 8: "))
+        XCTAssertEqual(example.think, try load("DemoRechnen").tasks[0].thinkQuestion, "eine Frage, keine Lösung")
+        XCTAssertFalse(example.think.contains("56"))
         XCTAssertFalse(example.hint.contains("56"), "der Tipp verrät die Lösung nicht")
         XCTAssertTrue(example.way.contains("56"))
         XCTAssertNil(PayExample(nil))
@@ -390,8 +459,17 @@ final class RandTests: XCTestCase {
     @MainActor
     func testHomeButtonLeadsToWhatIsStillOpen() throws {
         var analysis = try load("DemoRechnen")
-        XCTAssertEqual(HomeView.job(analysis, understood: false), .clarify(0), "zuerst der Fehler")
-        XCTAssertEqual(HomeView.job(analysis, understood: true), .decide(4), "dann die unsichere Stelle")
+        XCTAssertEqual(HomeView.job(analysis, understood: false), .decide(4), "zuerst die unsichere Stelle")
+        XCTAssertEqual(HomeView.legend(analysis, understood: false), T("sign.legend.dashed"))
+        var unreadable = analysis
+        unreadable.tasks[4].markUnreadable()
+        XCTAssertEqual(HomeView.job(unreadable, understood: false), .clarify(0), "nicht lesbar hält die Fragen nicht auf")
+        XCTAssertEqual(HomeView.job(unreadable, understood: true), .decide(4), "bleibt aber offen")
+        var wrong = analysis
+        wrong.tasks[4].decide(correct: false)
+        XCTAssertEqual(HomeView.job(wrong, understood: false), .clarify(0), "dann der erste Fehler")
+        XCTAssertEqual(HomeView.legend(wrong, understood: false), T("sign.legend.yellow"))
+        XCTAssertEqual(HomeView.headline(wrong), T("home.right", 4, 6))
         for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) }
         XCTAssertNil(HomeView.job(analysis, understood: true), "nichts offen: Fotografieren ist der Hauptknopf")
         XCTAssertNil(HomeView.job(nil, understood: false))
@@ -406,8 +484,6 @@ final class RandTests: XCTestCase {
         XCTAssertEqual(SolvedLines.marks(source, solved: [2: "9", 0: "623"])?.map(\.task), [0, 2])
         XCTAssertNil(SolvedLines.marks(source, solved: [:]), "ohne Fehler das ganze Blatt")
         XCTAssertNil(SolvedLines.marks(source, solved: [7: "1"]), "Stelle fehlt auf dem Foto: das ganze Blatt")
-        XCTAssertGreaterThan(SheetCrop.lineAir([0: "12345678"]), SheetCrop.lineAir([0: "623"]))
-        XCTAssertEqual(SheetCrop.lineAir([0: ""]), 0.06, accuracy: 0.0001)
     }
 
     @MainActor

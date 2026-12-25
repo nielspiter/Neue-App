@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das letzte eigene Blatt mit den Zeichen am Rand, der Stand und ein Hauptknopf. Ist an der letzten Arbeit noch etwas
-/// zu klären, führt er dorthin und das nächste Foto steht klein daneben; sonst ist das Foto der Hauptknopf.
+/// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage und ein Hauptknopf dorthin. Das nächste Foto
+/// steht grau daneben. Ist nichts offen, ist das Foto der Hauptknopf.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -14,16 +14,19 @@ struct HomeView: View {
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
     /// Arbeit, deren Denkfragen gerade offen sind.
     @State private var thinking: Correction?
+    /// Arbeit, an der gerade eine unsichere Stelle entschieden wird.
+    @State private var reading: Correction?
     @State private var path: [Correction] = []
     let onScan: () -> Void
 
     var body: some View {
         NavigationStack(path: $path) {
-            MarginPage {
-                PageTitle(T("tab.home")) {
-                    if !core.purchases.hasAccess {
-                        Text(T("home.free", core.gate.freeScansLeft)).sized(15).foregroundStyle(Color.subtleText).wraps()
-                    }
+            MarginPage(showsFoot: !(typeSize.isLarge && corrections.first != nil)) {
+                if let latest = corrections.first {
+                    // Bei großer Schrift zuerst Blatt, Stand und Knopf; Thema und Datum stehen darunter.
+                    if !typeSize.isLarge { workTitle(latest) }
+                } else {
+                    PageTitle(T("tab.home")) { freeLeft }
                 }
             } lined: {
                 if let latest = corrections.first { latestWork(latest) } else { firstTime }
@@ -32,6 +35,17 @@ struct HomeView: View {
             }
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }
+        }
+        .task {
+            // Nur für Bildschirmfotos.
+            guard ScreenshotSupport.opensReading else { return }
+            try? await Task.sleep(for: .milliseconds(600))
+            reading = corrections.first
+        }
+        .fullScreenCover(item: $reading) { work in
+            if let analysis = work.analysis {
+                ReadingFlow(correction: work, analysis: analysis, source: HomeView.source(of: work, analysis)) { try? context.save() }
+            }
         }
         .fullScreenCover(item: $thinking) { work in
             if let analysis = work.analysis {
@@ -52,6 +66,12 @@ struct HomeView: View {
         Achievements.evaluate(corrections: corrections, badges: badges)
     }
 
+    @ViewBuilder private var freeLeft: some View {
+        if !core.purchases.hasAccess {
+            Text(T("home.free", ScreenshotSupport.freeLeft(core.gate.freeScansLeft))).sized(15).foregroundStyle(Color.subtleText).wraps()
+        }
+    }
+
     // MARK: Noch nichts korrigiert
 
     /// Vor dem ersten Foto: dasselbe Beispielblatt wie in der Begrüßung, ein Satz und was mit dem Foto geschieht.
@@ -69,25 +89,116 @@ struct HomeView: View {
 
     // MARK: Letzte Arbeit
 
+    /// Thema, darunter Fach und Tag; rechts, wie viele Fotos noch gratis sind.
+    private func workTitle(_ work: Correction) -> some View {
+        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(work.displayTitle.keepingSlashTogether).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                    .accessibilityAddTraits(.isHeader)
+                Text(HomeView.dayLine(work)).sized(15).foregroundStyle(Color.subtleText).wraps()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            freeLeft
+        }
+        .padding(.horizontal, Raster.side)
+        .padding(.top, 8)
+        .padding(.bottom, 10)
+    }
+
+    /// „Mathe, heute“; ohne Thema steht das Fach schon darüber.
+    static func dayLine(_ work: Correction, now: Date = .now) -> String {
+        let day = work.createdAt.dayWord(now: now)
+        return work.topic.isEmpty ? day.capitalizedStart : work.subject.title + ", " + day
+    }
+
     @ViewBuilder private func latestWork(_ work: Correction) -> some View {
         if let analysis = work.analysis {
-            SheetPhotoStrip(source: HomeView.source(of: work, analysis), review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
+            let understood = work.understoodAt != nil
+            SheetPhotoStrip(source: HomeView.source(of: work, analysis), solved: Solved.shown(analysis, understood: understood),
+                            review: analysis.shownTextReview, onMarkTap: { tapped($0, work: work, analysis: analysis) }) {
                 path = [work]
             }
             NavigationLink(value: work) {
-                MarginRow(vertical: 14) { ScoreHead(analysis: analysis, showsGrade: false) }
-                    .contentShape(Rectangle())
+                MarginRow(vertical: 14) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        StateHeadline(HomeView.headline(analysis))
+                        if let legend = HomeView.legend(analysis, understood: understood) {
+                            Text(legend).sized(17).foregroundStyle(Color.subtleText).wraps()
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                }
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityHint(T("home.work.a11y"))
+            if typeSize.isLarge {
+                foot.padding(.horizontal, Raster.side).padding(.top, 4).padding(.bottom, 20)
+                workTitle(work)
+            }
+            nextQuestion(work, analysis)
+        } else if typeSize.isLarge {
+            workTitle(work)
+            foot.padding(.horizontal, Raster.side).padding(.bottom, 20)
         }
         todo(work)
     }
 
-    /// Gelbe Zeile auf dem Foto: gleich zur Denkfrage; alles andere öffnet die Arbeit.
+    /// „4 von 6 stimmen“; freie Texte zählen Fehler. Stimmt noch nichts, steht da, was jetzt kommt.
+    static func headline(_ analysis: CorrectionAnalysis) -> String {
+        if analysis.isOpenWork {
+            let count = analysis.shownTextReview?.corrections.count ?? 0
+            return count == 1 ? T("text.count.one") : T("text.count", count)
+        }
+        if analysis.correctCount == 0 { return T("child.head.none") }
+        return T("home.right", analysis.correctCount, analysis.gradedCount)
+    }
+
+    /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört.
+    static func legend(_ analysis: CorrectionAnalysis, understood: Bool) -> String? {
+        switch job(analysis, understood: understood) {
+        case .clarify?: return T("sign.legend.yellow")
+        case .decide?: return T("sign.legend.dashed")
+        case nil: return nil
+        }
+    }
+
+    /// Die eine Frage, zu der der Hauptknopf führt.
+    @ViewBuilder private func nextQuestion(_ work: Correction, _ analysis: CorrectionAnalysis) -> some View {
+        switch job {
+        case .clarify(let index)?:
+            Button { Haptics.tick(); thinking = work } label: {
+                MarginRow(.again, vertical: 14) {
+                    Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(17, .semibold).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading).wraps()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        case .decide(let index)?:
+            Button { Haptics.tick(); reading = work } label: {
+                MarginRow(.open, vertical: 14) {
+                    Text(HomeView.openTitle(analysis, index)).sized(17, .semibold).foregroundStyle(Color.ink)
+                        .multilineTextAlignment(.leading).wraps()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        case nil:
+            EmptyView()
+        }
+    }
+
+    static func question(_ task: TaskResult) -> String {
+        task.thinkQuestion.isEmpty ? T("child.think.default") : task.thinkQuestion
+    }
+
+    /// Gelbe Zeile auf dem Foto: gleich zur Denkfrage; gestrichelte: zur Entscheidung; alles andere öffnet die Arbeit.
     private func tapped(_ index: Int, work: Correction, analysis: CorrectionAnalysis) {
-        if let task = analysis.tasks[safe: index], !task.needsCheck, task.verdict != .correct, !analysis.isOpenWork {
-            thinking = work
+        if let task = analysis.tasks[safe: index], !analysis.isOpenWork, task.needsCheck || task.verdict != .correct {
+            if task.needsCheck { reading = work } else { thinking = work }
         } else {
             path = [work]
         }
@@ -106,37 +217,50 @@ struct HomeView: View {
 
     // MARK: Zu tun
 
-    /// Was an der letzten Arbeit noch offen ist: zuerst der nächste Fehler, dann eine unsicher gelesene Stelle.
+    /// Was an der letzten Arbeit noch offen ist: zuerst eine unsicher gelesene Stelle (sonst fragt die App vielleicht nach einem
+    /// Fehler, der keiner ist), dann der nächste Fehler, zuletzt Stellen, die niemand lesen konnte.
     enum Job: Equatable { case clarify(Int), decide(Int) }
 
     static func job(_ analysis: CorrectionAnalysis?, understood: Bool) -> Job? {
         guard let analysis else { return nil }
+        let open = analysis.tasksToCheck
+        if let unsure = open.first(where: { !analysis.tasks[$0].unreadable }) { return .decide(unsure) }
         if !understood, !analysis.isOpenWork, let mistake = ThinkFlow.order(analysis.tasks).first { return .clarify(mistake) }
-        return analysis.tasksToCheck.first.map { Job.decide($0) }
+        return open.first.map { Job.decide($0) }
     }
 
     private var job: Job? { HomeView.job(corrections.first?.analysis, understood: corrections.first?.understoodAt != nil) }
 
     @ViewBuilder private var foot: some View {
         if let latest = corrections.first, let analysis = latest.analysis, let job {
-            let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
-            layout {
-                switch job {
-                case .clarify(let index):
-                    Button(HomeView.clarifyTitle(analysis, index)) { Haptics.tick(); thinking = latest }
-                        .buttonStyle(InkButtonStyle())
-                case .decide(let index):
-                    Button(HomeView.decideTitle(analysis, index)) { Haptics.tick(); path = [latest] }
-                        .buttonStyle(InkButtonStyle())
+            if typeSize.isLarge {
+                VStack(spacing: 12) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
+            } else {
+                // Beide in einer Zeile; in Sprachen mit langen Wörtern untereinander.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(action: onScan).fixedSize() }
+                    VStack(spacing: 6) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
                 }
-                ScanSideButton(action: onScan)
             }
         } else {
             ScanButton(action: onScan)
         }
     }
 
-    /// „Aufgabe a gemeinsam klären“; ohne lesbare Nummer die Stelle in der Reihenfolge des Blatts.
+    private func jobButton(_ job: Job, _ work: Correction, _ analysis: CorrectionAnalysis) -> some View {
+        Button {
+            Haptics.tick()
+            if case .decide = job { reading = work } else { thinking = work }
+        } label: {
+            switch job {
+            case .clarify(let index): Text(HomeView.clarifyTitle(analysis, index))
+            case .decide(let index): Text(HomeView.decideTitle(analysis, index))
+            }
+        }
+        .buttonStyle(InkButtonStyle())
+    }
+
+    /// „Aufgabe a klären“; ohne lesbare Nummer die Stelle in der Reihenfolge des Blatts.
     static func clarifyTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
         T("home.clarify", number(analysis, index))
     }
@@ -156,14 +280,14 @@ struct HomeView: View {
         return number.isEmpty ? String(index + 1) : number
     }
 
-    /// Höchstens eine Zeile, und nie dasselbe wie der Hauptknopf: eine offene Stelle; ist gar nichts offen, der nächste
-    /// Schritt der Nachbereitung.
+    /// Nur, wenn an der letzten Arbeit nichts mehr offen ist, höchstens eine Zeile: eine offene Stelle einer älteren Arbeit, sonst
+    /// der nächste Schritt der Nachbereitung.
     @ViewBuilder private func todo(_ latest: Correction) -> some View {
-        let open = corrections.first { !$0.isSettled && !isOnButton($0) }
-        if let open, let openAnalysis = open.analysis, let index = openAnalysis.tasksToCheck.first {
+        let open = corrections.first { !$0.isSettled }
+        if job == nil, let open, let openAnalysis = open.analysis, let index = openAnalysis.tasksToCheck.first {
             MarginRow(.open, vertical: 10, signOffset: 4) {
                 NavigationLink(value: open) {
-                    MarginLinkLabel(title: HomeView.openTitle(openAnalysis, index), detail: openDetail(open, openAnalysis.tasks[index]))
+                    MarginLinkLabel(title: HomeView.openTitle(openAnalysis, index), detail: open.displayTitle)
                 }
                 .buttonStyle(.plain)
             }
@@ -177,22 +301,44 @@ struct HomeView: View {
             }
         }
     }
+}
 
-    /// Steht die offene Stelle dieser Arbeit schon auf dem Hauptknopf?
-    private func isOnButton(_ correction: Correction) -> Bool {
-        guard correction.id == corrections.first?.id, case .decide? = job else { return false }
-        return true
-    }
+/// „4 von 6 stimmen“ in einer Zeile; passt sie bei großer Schrift nicht ganz, etwas kleiner, erst dann mit Umbruch.
+private struct StateHeadline: View {
+    let text: String
+    init(_ text: String) { self.text = text }
 
-    /// Welche Stelle gemeint ist; gehört sie zu einer älteren Arbeit, deren Name.
-    private func openDetail(_ correction: Correction, _ task: TaskResult) -> String {
-        correction.id == corrections.first?.id ? task.question.withoutEquals : correction.displayTitle
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(text).sized(32, .bold).lineLimit(1)
+            Text(text).sized(26, .bold).lineLimit(1)
+            Text(text).sized(26, .bold).wraps()
+        }
+        .foregroundStyle(Color.ink)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
 extension Correction {
     /// Thema, ohne Thema das Fach.
     var displayTitle: String { topic.isEmpty ? subject.title : topic }
+}
+
+extension Date {
+    /// „heute“, „gestern“, sonst „12. November“, in der Sprache der App.
+    func dayWord(now: Date = .now, calendar: Calendar = .current) -> String {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: now)).day ?? 0
+        guard days == 0 || days == 1 else { return longDay }
+        let formatter = RelativeDateTimeFormatter()
+        formatter.dateTimeStyle = .named
+        formatter.locale = AppSprache.locale
+        return formatter.localizedString(from: DateComponents(day: -days))
+    }
+}
+
+extension String {
+    /// Erster Buchstabe groß („Heute“ am Zeilenanfang).
+    var capitalizedStart: String { prefix(1).uppercased() + dropFirst() }
 }
 
 extension FollowUpStep {

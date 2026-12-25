@@ -157,6 +157,8 @@ struct TaskCard: View {
     var source = SheetSource()
     var index = 0
     var fitting: [PhotoMark]?
+    /// Die Fragen sind besprochen: Fehler sind durchgestrichen statt gelb.
+    var isSolved = false
     /// Steigt, wenn diese Aufgabe von außen geöffnet werden soll (Tippen auf ihre Zeile auf dem Foto); 0 = nie.
     var openSignal = 0
     var onChange: (() -> Void)?
@@ -167,7 +169,7 @@ struct TaskCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let strip { SheetLine(source: source, mark: strip, fitting: fitting).accessibilityHidden(true) }
+            if let strip { SheetLine(source: source, mark: strip, fitting: fitting, solved: isSolved && isMistake).accessibilityHidden(true) }
             MarginRow(strip == nil ? MarginSign.of(task) : nil, vertical: 14) {
                 VStack(alignment: .leading, spacing: 10) {
                     Button {

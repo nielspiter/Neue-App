@@ -1,30 +1,30 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26.
 light
-begruessung -shotStage 0
-09-heute-leer -shotStage 2
-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-01-heute -shotStage 2 -seedDemo YES
-02-lesung-pruefen -shotStage 2 -seedDemo YES -shotScan YES -shotAudience adult
-03-denkfrage -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
-04-weg -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotSolved YES
-05-arbeit -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES
-06-geschafft -shotStage 2 -seedDemo YES -startTab folder -shotDetail YES -shotWork done
-07-mappe -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder
-08-lernstand -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress
-08b-sammlung -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress -shotOpen collection
-10-profil -shotStage 2 -seedDemo YES -startTab profile -shotPremium YES
-11-premium -shotStage 2 -seedDemo YES -showPaywall YES
-note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience adult
-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAudience adult
-13-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-14-heute-grosse-schrift-unten -shotStage 2 -seedDemo YES -startTab home -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-15-denkfrage-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-16-tipp-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child -shotHint YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-17-premium-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-premium-grosse-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-fr-11-premium -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
-pl-10-profil -shotStage 2 -seedDemo YES -startTab profile -shotPremium YES -AppleLanguages (pl) -AppleLocale pl_PL
+01-einstieg -shotStage 0
+02-heute -shotStage 2 -seedDemo YES -shotDecided YES
+03-frage -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience child
+04-gefunden -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience child -shotSolved YES
+05-mappe -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder
+06-bezahlseite -shotStage 2 -seedDemo YES -shotDecided YES -showPaywall YES
+07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDecided YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+08-lesung -shotStage 2 -seedDemo YES -shotReading YES
+09-geschafft -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES -shotWork done
+10-heute-leer -shotStage 2
+11-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+12-heute-unsicher -shotStage 2 -seedDemo YES
+13-ergebnis-lesung -shotStage 2 -seedDemo YES -shotScan YES -shotAudience adult
+14-ergebnis-note -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience adult
+15-text -shotStage 2 -seedDemo YES -shotScan YES -shotDemo text -shotAudience adult
+16-arbeit -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES
+17-lernstand -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress
+18-sammlung -shotStage 2 -seedDemo YES -shotDecided YES -startTab progress -shotOpen collection
+19-profil -shotStage 2 -seedDemo YES -startTab profile -shotPremium YES
+20-frage-groesste-schrift -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience child -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotDecided YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-mappe-groesste-schrift -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+fr-06-bezahlseite -shotStage 2 -seedDemo YES -shotDecided YES -showPaywall YES -AppleLanguages (fr) -AppleLocale fr_FR
+pl-02-heute -shotStage 2 -seedDemo YES -shotDecided YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-12-heute-dunkel -shotStage 2 -seedDemo YES -startTab home
-12b-denkfrage-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotAudience child
+23-heute-dunkel -shotStage 2 -seedDemo YES -shotDecided YES -startTab home
+24-gefunden-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotDecide wrong -shotAudience child -shotSolved YES
 light

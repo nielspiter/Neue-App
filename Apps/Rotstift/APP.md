@@ -14,11 +14,12 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, eigene Bezahlseite (`PremiumPage`), Analyse als Liste zum Abhaken, Hochformat-Rahmen, Nachbereitung als „Der Weg zur Aufgabe“ |
-| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt, durchgehende Randlinie mit Zeichen (Haken, Kreuz, Fragezeichen) in Tinte, Textmarker-Gelb nur an der Stelle des Fehlers und am Hauptknopf, kein Rot, Systemschrift |
+| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt. Gelb heißt „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“ (bei Rechnungen steht die richtige Lösung daneben oder darunter), Haken „stimmt“, gestrichelt „nicht sicher gelesen“. Die App zeichnet keine Randlinie; sie steht nur im Foto des Kindes. Hauptknopf schwarze Kapsel, Nebenweg graue Kapsel, Erfolg eine große schwarze Fläche mit der richtigen Rechnung |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Arbeit.
-- Aufgabe für Aufgabe: Randzeichen neben dem Blatt (Haken, halber Haken, Kreuz, Fragezeichen), Fehlerstelle mit dem Textmarker, Punkte und Antwort.
+- Aufgabe für Aufgabe: Zeichen neben dem Blatt (Haken, halber Haken, gelbes Fragezeichen, gestrichelter Stift), Fehlerstelle mit dem Textmarker, Punkte und Antwort.
+- Unsicher gelesene Stelle („124 oder 144?“) als eigener Schritt (`ReadingFlow`), vor jeder Denkfrage. Bei der Denkfrage ist „Antwort prüfen“ erst mit einer Eingabe aktiv; die Lösung steht nie von selbst da.
 - Umschalter **„Eltern / Kind“**. Eltern: Notenvorschlag mit Schlüssel, Punkte, Fehlerart, Lösung mit dem Zusatz „Nur für Eltern“.
   Kind: eine Denkfrage, danach ein Tipp, keine Note und keine Lösung.
 - Eindeutig rechenbare Aufgaben kann das Kind neu beantworten; geprüft wird nur auf dem iPhone (`AnswerCheck`), nichts wird gesendet.
@@ -29,7 +30,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
   Bestehensgrenze einstellbar (DE, AT: 40 bis 60 %), ganzer Schlüssel einsehbar.
 - Aufsätze und freie Texte: Hinweise statt Note, keine Punkte, kein Prozentwert, zählen nicht im Lernstand.
 - Nachbereitung je Arbeit als Fahrplan: gemeinsam ansehen → Fehler verstehen → drei Übungsaufgaben → nach einer Woche wiederholen.
-- Mappe nach Fächern, Lernstand mit Verlauf, Fächer-Schnitt, typischen Fehlerarten und Abzeichen.
+- Mappe mit „Noch zu klären“ und „Geklärt“ (Fächer-Auswahl ab neun Arbeiten), Lernstand mit Verlauf, Fächer-Schnitt, typischen Fehlerarten und Abzeichen.
 - Lernprofile für mehrere Kinder oder Klassen als Tier-Symbole, **ohne Namen**.
 
 ## Schutz von Kindern und Daten

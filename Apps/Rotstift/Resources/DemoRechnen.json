@@ -13,8 +13,8 @@
       "points_awarded": 0,
       "points_max": 1,
       "error_type": "calculation",
-      "explanation_child": "8 · 8 ist 64. Einmal 8 weniger ist 56, also ist 7 · 8 = 56.",
-      "think_question_child": "Wie viel ist 8 · 8? Und was passiert, wenn du davon einmal 8 wegnimmst?",
+      "explanation_child": "8 · 8 ist 64. Einmal 8 weniger ist 56.",
+      "think_question_child": "Du kennst 8 · 8. Wie viel bleibt, wenn du davon einmal 8 wegnimmst?",
       "hint_child": "8 · 8 = 64. Wie viele Achter hat 7 · 8 weniger?",
       "note_adult": "Die Siebener-Reihe ist noch nicht sicher.",
       "certainty": "sure",
@@ -101,11 +101,11 @@
       "reading_note": "124 oder 144? Die 2 könnte auch eine 4 sein.",
       "mark": {
         "page": 1,
-        "x": 0.4879,
-        "x_end": 0.5438,
+        "x": 0.4853,
+        "x_end": 0.5384,
         "y": 0.4222
       },
-      "think_question_child": "Wie viel ist 10 · 12? Und wie viel ist 2 · 12?",
+      "think_question_child": "Wie viel ist 10 · 12 und 2 · 12 zusammen?",
       "hint_child": "Rechne in zwei Schritten und zähle beide Ergebnisse zusammen."
     },
     {
@@ -123,9 +123,9 @@
       "reading_note": "",
       "mark": {
         "page": 1,
-        "x": 0.4192,
-        "x_end": 0.4583,
-        "y": 0.4794
+        "x": 0.4186,
+        "x_end": 0.4589,
+        "y": 0.4795
       }
     }
   ],

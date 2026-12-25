@@ -8,8 +8,8 @@
 "common.close" = "Fermer";
 
 /* Fragebogen */
-"q.welcome.title" = "Comprendre les erreurs, pas seulement les voir.";
-"q.welcome.sub" = "Photographiez un devoir. Margino annote la marge et explique le chemin.";
+"q.welcome.title" = "Comprendre les erreurs, pas seulement les voir";
+"q.welcome.sub" = "Margino marque là où ça coince. D’abord une question aide, puis un indice.";
 "q.welcome.b3" = "3 corrections gratuites, sans compte. Avant d'envoyer une photo, Margino vous demande et indique où elle va.";
 "q.role.title" = "Qui corrige ?";
 "q.role.sub" = "Le ton et les explications s'adaptent.";
@@ -148,7 +148,7 @@
 
 /* Start */
 "home.free" = "Encore %d gratuites";
-"home.first.body" = "Photographie un devoir. Margino met des signes dans la marge et explique le chemin.";
+"home.first.body" = "Photographie un devoir. Margino marque là où ça coince et pose une question.";
 "home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, ton iPhone cherche le nom et la classe en haut de la feuille et les masque. Vérifie dans l’aperçu que tout est bien caché.";
 "next.discuss" = "Regarder le devoir ensemble";
 "next.understand" = "Comprendre les erreurs";
@@ -157,8 +157,7 @@
 
 /* Mappe */
 "folder.empty.title" = "Aucun devoir pour l'instant";
-"folder.empty.body" = "Les devoirs corrigés arrivent ici, classés par matière.";
-"row.done" = "revu";
+"folder.empty.body" = "Chaque page corrigée est rangée ici. En haut, ce qu’il reste à revoir.";
 
 /* Lernprofile */
 "learner.hare" = "Lièvre";
@@ -194,7 +193,7 @@
 "profile.redo" = "Répondre à nouveau au questionnaire";
 
 /* Bezahlseite */
-"paywall.headline" = "À chaque erreur, le chemin.";
+"paywall.headline" = "À chaque erreur, le chemin";
 "paywall.sub" = "Autant de devoirs que vous voulez.";
 "paywall.b.pages" = "Devoirs, contrôles et textes, jusqu'à 4 pages chacun";
 "paywall.b.practice" = "Des exercices sur ces erreurs précises, à imprimer aussi";
@@ -293,7 +292,6 @@
 "task.origin.unsure" = "Proposition de l'IA, lecture incertaine. %@";
 "task.origin.pointsPrinted" = "Points maximum repris de la feuille.";
 "task.origin.pointsEstimated" = "Points maximum estimés, car aucun n'était indiqué sur la feuille.";
-"state.open" = "en attente";
 "state.notGraded" = "Pas encore noté";
 "state.notGraded.short" = "en attente";
 "child.open" = "On regarde encore";
@@ -353,7 +351,6 @@
 "excluded.many" = "%d exercices non notés";
 "excluded.short" = "non noté";
 "progress.excluded" = "Pour les devoirs avec des exercices non notés, seul le reste compte.";
-"folder.open" = "%d devoirs à vérifier";
 "result.next" = "Photographier le devoir suivant";
 "result.summary.decided" = "Noté : %d exercices justes sur %d.";
 "result.summary.excluded" = "L'exercice %@ n'est pas noté, car il était illisible.";
@@ -411,18 +408,15 @@
 "common.cancel" = "Annuler";
 "detail.delete.body" = "La photo, le résultat et les exercices de ce devoir seront supprimés. C'est définitif.";
 "detail.delete.named" = "Supprimer « %@ » ?";
-"example.a11y" = "Exemple : une page de cahier avec six calculs et des signes dans la marge";
+"example.a11y" = "Exemple : une page de cahier avec six calculs, dont deux marqués en jaune";
 "example.caption" = "Exemple";
-"example.think" = "Combien font 8 · 8 ? Et si tu enlèves une fois 8 ?";
+"example.think" = "Tu connais 8 · 8. Combien reste-t-il si tu enlèves une fois 8 ?";
 "follow.complete" = "Tout est revu et travaillé";
-"follow.complete.body" = "Regardez encore une fois la page. Vous l'avez fait ensemble.";
-"open.you" = "à vous de décider";
 "paywall.b.ladder" = "D'abord une question, puis un indice, puis le chemin";
 "paywall.free" = "Le classeur, les progrès et les fiches d’exercices restent gratuits.";
 "paywall.permonth" = "%@ par mois";
 "practice.did" = "Réussi";
 "progress.badges.count" = "%d sur %d obtenus";
-"scan.short" = "Nouveau";
 "task.kind" = "Type d'erreur";
 "task.right.is" = "La bonne réponse : %@";
 "tasks.right.many" = "Les exercices %@ sont justes";
@@ -437,14 +431,9 @@
 "pay.trial.one" = "Essayer 1 jour gratuitement";
 "pay.start.year" = "Démarrer l’abonnement annuel";
 "pay.start.month" = "Démarrer l’abonnement mensuel";
-"pay.charge.year" = "Débit aujourd’hui : %@. Puis chaque année, résiliable à tout moment chez Apple.";
-"pay.charge.month" = "Débit aujourd’hui : %@. Puis chaque mois, résiliable à tout moment chez Apple.";
-"pay.charge.year.trial" = "Premier débit le %@ : %@. Puis chaque année, résiliable à tout moment chez Apple.";
-"pay.charge.month.trial" = "Premier débit le %@ : %@. Puis chaque mois, résiliable à tout moment chez Apple.";
-"pay.own" = "Votre dernier devoir";
-"pay.step.1" = "D’abord une question pour réfléchir";
-"pay.step.2" = "Puis un indice";
-"pay.step.3" = "Puis le chemin vers la solution";
+"pay.step.1" = "Question";
+"pay.step.2" = "Indice";
+"pay.step.3" = "Chemin";
 "pay.restore" = "Restaurer";
 "premium.title" = "Premium";
 "premium.manage" = "Gérer ou résilier";
@@ -460,7 +449,7 @@
 "profile.help" = "Aide, mentions légales, effacer les données";
 "key.caption" = "%@ : à partir de ce pourcentage";
 "key.rounding" = "Rien n’est arrondi vers le haut : %@ est en dessous de %@.";
-"sign.again" = "À regarder encore";
+"sign.again" = "Une question attend ici";
 "parents.only" = "Réservé aux parents";
 "open.what" = "Qu’est-ce qui est écrit ?";
 "task.points.one" = "%@ sur %@ point";
@@ -469,7 +458,7 @@
 "think.field.a11y" = "Ta réponse à %@";
 "think.notyet" = "Pas encore. Regarde l’indice.";
 "think.notyet.plain" = "Pas encore. Essaie encore une fois.";
-"think.found" = "Tu l’as trouvé toi-même.";
+"think.found" = "Tu l’as trouvé toi-même";
 "think.check" = "Vérifier la réponse";
 "think.next" = "Exercice suivant";
 "think.done" = "Terminé";
@@ -488,9 +477,8 @@
 "follow.understand.tasks" = "Exercices %@, pas à pas";
 "follow.practice.count" = "%d exercices";
 "follow.practice.count.one" = "1 exercice";
-"folder.open.one" = "1 devoir à vérifier";
 "home.work.a11y" = "Ouvre ce devoir";
-"home.clarify" = "Revoir ensemble l’exercice %@";
+"home.clarify" = "Revoir l’exercice %@";
 "progress.legend" = "Jaune : à regarder une deuxième fois.";
 "progress.texts" = "%d textes libres ne sont pas comptés ici.";
 "progress.texts.one" = "1 texte libre n’est pas compté ici.";
@@ -498,11 +486,33 @@
 
 /* Geräteprüfung 1 */
 "home.scan.short" = "Photographier";
-"sign.improved" = "Corrigé";
 "result.rest" = "Voir le reste du travail";
 "detail.then" = "À l’époque : %@";
 "redact.example" = "Exemple : le nom et la classe sont masqués.";
 "hold.points.row" = "Points estimés, à vérifier";
 "collection.sheet.row" = "Choisir les exercices et imprimer";
 "home.decide" = "Vérifier l’exercice %@";
-"example.sign" = "Exemple : l’œil veut dire « à regarder encore ».";
+"example.sign" = "Exemple. Le jaune veut dire : une question attend ici.";
+"pay.charge.today" = "Débit aujourd’hui : %@";
+"pay.then.year" = "Puis chaque année, résiliable à tout moment chez Apple.";
+"pay.charge.first" = "Premier débit le %@ : %@";
+"pay.then.month" = "Puis chaque mois, résiliable à tout moment chez Apple.";
+"home.right" = "%d sur %d sont justes";
+"sign.legend.yellow" = "Le jaune veut dire : une question attend ici.";
+"sign.legend.dashed" = "Les pointillés veulent dire : lecture incertaine.";
+"scan.new" = "Nouvelle photo";
+"open.compare" = "Comparez avec les autres chiffres.";
+"think.next.task" = "Passer à l’exercice %@";
+"think.upnext" = "Ensuite";
+"folder.todo" = "À revoir";
+"folder.done" = "Revu";
+"folder.questions" = "%d questions";
+"folder.questions.one" = "1 question";
+"folder.cleared" = "%d erreurs revues";
+"folder.cleared.one" = "1 erreur revue";
+"paywall.used" = "Vos %d corrections gratuites sont utilisées. Avec Premium, c’est autant que vous voulez.";
+"pay.days" = "%d jours gratuits";
+"pay.days.one" = "1 jour gratuit";
+"pay.days.none" = "sans jours gratuits";
+"parents.title" = "Pour les parents";
+"parents.detail" = "Points, solutions, photo et transcription";

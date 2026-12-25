@@ -14,8 +14,10 @@ struct OpenCheckCard: View {
     /// Foto und Stellen für die eigene Heftzeile; `index` ist die Aufgabe.
     var source = SheetSource()
     var index = 0
-    /// Stellen, die auf dieser Seite gleich groß gezeigt werden.
-    var fitting: [PhotoMark]?
+    /// Das ganze Blatt statt nur der Zeile: So lässt sich die Ziffer mit den anderen vergleichen.
+    var whole = false
+    /// Name der Aufgabe über der Frage; aus, wenn er schon in der Kopfzeile steht.
+    var showsLabel = true
     @State private var showSource = false
 
     /// Was unsicher ist, genau einmal („124 oder 144?“), der Rest des Hinweises klein darunter;
@@ -31,10 +33,16 @@ struct OpenCheckCard: View {
         return (title, rest)
     }
 
+    /// „Vergleicht mit den anderen Ziffern“ hilft nur, wenn beide Lesarten Zahlen sind.
+    static func comparesDigits(_ options: [String]?) -> Bool {
+        guard let options else { return false }
+        return options.allSatisfy { !AnswerCheck.readings(of: $0).isEmpty }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let mark = source.mark(for: index) {
-                Button { showSource = true } label: { SheetLine(source: source, mark: mark, fitting: fitting) }
+                Button { showSource = true } label: { photo(mark) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("source.open") + ", " + task.question)
                 MarginRow(vertical: 14) { decide }
@@ -51,28 +59,45 @@ struct OpenCheckCard: View {
         .sheet(isPresented: $showSource) { SourceCompareSheet(images: images, lines: [(task.number, task.question, task.studentAnswer)]) }
     }
 
+    /// Nur die fragliche Stelle ist umrahmt; alle anderen Zeichen würden ablenken.
+    @ViewBuilder private func photo(_ mark: PhotoMark) -> some View {
+        if whole {
+            let image = source.images[mark.page]
+            let marks = source.marks(onPage: mark.page)
+            SheetPage(image: image, marks: [mark],
+                      area: SheetCrop.area(of: marks, left: SheetImages.sheetLeft(image, marks: marks)))
+        } else {
+            SheetLine(source: source, mark: mark)
+        }
+    }
+
     private var decide: some View {
         let reading = OpenCheckCard.reading(task)
         let options = task.unreadable ? nil : ReadingChoice.options(for: task)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(remaining > 1 ? T("open.title.many", remaining) : task.label + " · " + T("open.you"))
-                .sized(15).foregroundStyle(Color.subtleText).wraps()
+            if remaining > 1 || showsLabel {
+                Text(remaining > 1 ? T("open.title.many", remaining) : task.label)
+                    .sized(15).foregroundStyle(Color.subtleText).wraps().padding(.bottom, 4)
+            }
             Text(options == nil ? reading.title : T("open.what"))
-                .sized(32, .light).foregroundStyle(Color.ink).wraps()
-                .padding(.top, 4)
-            if !reading.detail.isEmpty {
+                .sized(32, .bold).foregroundStyle(Color.ink).wraps()
+                .accessibilityAddTraits(.isHeader)
+            if OpenCheckCard.comparesDigits(options) {
+                Text(T("open.compare")).sized(17).foregroundStyle(Color.subtleText).wraps().padding(.top, 4)
+            }
+            if !reading.detail.isEmpty && !OpenCheckCard.comparesDigits(options) {
                 Text(reading.detail).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 2)
             }
             if task.unreadable {
                 Text(T("task.unreadable.body")).sized(15).foregroundStyle(Color.subtleText).wraps().padding(.top, 8)
             }
             choices(options).padding(.top, 16)
-            lastWay.padding(.top, 4)
+            lastWay.padding(.top, 12)
         }
     }
 
     @ViewBuilder private func choices(_ options: [String]?) -> some View {
-        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
         if let options {
             layout {
                 ForEach(options, id: \.self) { option in
@@ -102,6 +127,71 @@ struct OpenCheckCard: View {
         change(&copy)
         withAnimation(.easeOut(duration: 0.25)) { task = copy }
         onChange()
+    }
+}
+
+/// Unsichere Stellen einer gespeicherten Arbeit als eigener Schritt: eine Stelle je Seite, danach geht das Fenster von selbst zu.
+struct ReadingFlow: View {
+    @Environment(\.dismiss) private var dismiss
+    let correction: Correction
+    let source: SheetSource
+    let onChange: () -> Void
+    /// Beim Öffnen festgehalten: Eine entschiedene Stelle fällt aus der Liste der offenen, die Reihenfolge bleibt trotzdem.
+    @State private var order: [Int]
+    @State private var position = 0
+
+    init(correction: Correction, analysis: CorrectionAnalysis, source: SheetSource, onChange: @escaping () -> Void) {
+        self.correction = correction
+        self.source = source
+        self.onChange = onChange
+        _order = State(initialValue: ReadingFlow.order(analysis))
+    }
+
+    /// Zuerst, was noch niemand angesehen hat; sonst die als nicht lesbar gemerkten Stellen.
+    static func order(_ analysis: CorrectionAnalysis) -> [Int] {
+        let open = analysis.tasksToCheck
+        let fresh = open.filter { !analysis.tasks[$0].unreadable }
+        return fresh.isEmpty ? open : fresh
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let index = order[safe: position], let task = correction.analysis?.tasks[safe: index] {
+                    MarginPage {
+                        OpenCheckCard(task: binding(index, fallback: task), images: source.images, remaining: order.count - position,
+                                      onChange: advance, source: source, index: index, whole: true, showsLabel: false)
+                            .padding(.top, Raster.sheetTop)
+                    }
+                    .id(position)
+                }
+            }
+            .childPage(correction.analysis?.tasks[safe: order[safe: position] ?? -1]?.label ?? "")
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } }
+            }
+        }
+        .environment(\.shellBarInset, 0)
+    }
+
+    private func binding(_ index: Int, fallback: TaskResult) -> Binding<TaskResult> {
+        Binding(
+            get: { correction.analysis?.tasks[safe: index] ?? fallback },
+            set: { value in
+                guard var changed = correction.analysis, changed.tasks.indices.contains(index) else { return }
+                changed.tasks[index] = value
+                correction.update(changed)
+            }
+        )
+    }
+
+    private func advance() {
+        onChange()
+        if position < order.count - 1 {
+            withAnimation(.easeInOut(duration: 0.25)) { position += 1 }
+        } else {
+            dismiss()
+        }
     }
 }
 

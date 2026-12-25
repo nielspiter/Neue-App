@@ -75,7 +75,7 @@ Brauchbar mit echter App-Oberfläche: Videos 4, 6, 7, 9, 14 (Gauth iPhone/Androi
 | Chat „Ask Gauth…“ | haben: „Frag nach“ je Aufgabe |
 | Experte/Live Tutor gegen Aufpreis | bewusst nicht (kein Personal, keine Videochats mit Kindern) |
 | Study Guide, Flashcards, Quiz | **besser:** 3 Übungsaufgaben genau zu den eigenen Fehlern, Übungsblatt zum Ausdrucken |
-| Verlauf/Library, Lesezeichen | **besser:** Mappe nach Fächern + Lernstand mit typischen Fehlern |
+| Verlauf/Library, Lesezeichen | **besser:** Mappe nach „Noch zu klären“ und „Geklärt“ + Lernstand mit typischen Fehlern |
 | Note / Punkte | nur Rotstift: Notenvorschlag nach Landesschlüssel (DE/AT/Oberstufe) |
 | Ansicht fürs Kind | nur Rotstift: Umschalter „Eltern / Kind“; das Kind sieht Denkfrage und Tipp, keine Note und keine Lösung |
 | Konto/Anmeldung, Web | bewusst nicht zum Start (alles auf dem iPhone); 2. Schritt: iCloud-Abgleich, „Mit Apple anmelden“ |
@@ -107,3 +107,5 @@ Astra soll diese Liste gegenlesen (fehlt etwas?) – mit dem Entwurfsauftrag.
 - App Store US/DE Gauth: https://apps.apple.com/us/app/id1542571008 · https://apps.apple.com/DE/app/id1542571008
 - Tests: https://plisio.net/de/ai/gauth-ai · https://pasqualepillitteri.it/de/news/1284/gauth-ai-test-bytedance-hausaufgaben-app · https://flowith.io/blog/gauth-plus-vs-free-study-sessions
 - Eigener Funktionsvergleich: `docs/branche/funktionen/Rotstift.md` (28.11.2026)
+
+Stand Meisterentwurf (25.12.2026): Eine Zeichensprache auf allen Seiten (gelb = Frage wartet, durchgestrichen = geklärt, Haken = stimmt), je Seite ein nächster Schritt, Erfolg als große schwarze Fläche, Elternangaben in zweiter Ebene.

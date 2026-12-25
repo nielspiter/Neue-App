@@ -2,20 +2,31 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Mappe: alle Arbeiten nach Fach, offene Stellen zuerst. Links das Kurzbild je Aufgabe, rechts die ersten Heftzeilen.
+/// Mappe: groß, was noch zu klären ist, darunter klein, was geklärt ist. Jede Arbeit ist ihr eigenes Blatt.
 struct FolderView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(Learner.countKey) private var learnerCount = 1
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
     @State private var learnerFilter: Learner?
+    @State private var subjectFilter: Subject?
     @State private var path: [Correction] = []
     /// Arbeit, die gerade gelöscht werden soll (Nachfrage nennt ihren Namen).
     @State private var pendingDelete: Correction?
     let onScan: () -> Void
 
-    private var shown: [Correction] {
+    private var forLearner: [Correction] {
         guard let learnerFilter = Learner.effectiveFilter(learnerFilter, count: learnerCount) else { return corrections }
         return corrections.filter { $0.learner == learnerFilter }
+    }
+
+    private var subjects: [Subject] { SubjectCapsules.order(forLearner.map(\.subject)) }
+    /// Fächer zum Auswählen erst, wenn die Mappe groß genug ist, dass man sonst suchen müsste.
+    private var filtersSubjects: Bool { forLearner.count > 8 && subjects.count > 1 }
+
+    private var shown: [Correction] {
+        guard filtersSubjects, let subjectFilter, subjects.contains(subjectFilter) else { return forLearner }
+        return forLearner.filter { $0.subject == subjectFilter }
     }
 
     var body: some View {
@@ -47,15 +58,9 @@ struct FolderView: View {
 
     @ViewBuilder private var trailing: some View {
         if !corrections.isEmpty {
-            HStack(spacing: 18) {
+            HStack(spacing: 14) {
                 if learnerCount > 1 { LearnerFilterMenu(selection: $learnerFilter) }
-                Button(T("scan.short"), action: onScan)
-                    .buttonStyle(.plain)
-                    .sized(17, .semibold)
-                    .foregroundStyle(Color.ink)
-                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
-                    .accessibilityLabel(T("home.scan"))
+                ScanSideButton(compact: true, action: onScan)
             }
         }
     }
@@ -74,90 +79,159 @@ struct FolderView: View {
     }
 
     private var shelves: some View {
-        let open = shown.filter { !$0.isSettled }
-        let settled = shown.filter(\.isSettled)
-        let subjects = SubjectCapsules.order(settled.map(\.subject))
-        return VStack(alignment: .leading, spacing: 0) {
-            // Alle offenen Stellen gesammelt oben, damit man sie nach mehreren Arbeiten am Stück abarbeitet.
-            if !open.isEmpty { section(open.count == 1 ? T("folder.open.one") : T("folder.open", open.count), items: open) }
-            ForEach(subjects, id: \.self) { subject in
-                section(subject.title, items: settled.filter { $0.subject == subject })
+        let open = shown.filter { !WorkState($0).isDone }
+        let done = shown.filter { WorkState($0).isDone }
+        return VStack(alignment: .leading, spacing: 28) {
+            if filtersSubjects { SubjectCapsules(subjects: subjects, selection: $subjectFilter) }
+            if !open.isEmpty {
+                section(T("folder.todo")) {
+                    ForEach(open) { work in link(work) { OpenWorkCard(correction: work, showLearner: learnerCount > 1) } }
+                }
             }
-        }
-        .padding(.bottom, 24)
-    }
-
-    private func section(_ title: String, items: [Correction]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            MarginRow(vertical: 0) { BlockTitle(title) }
-                .padding(.top, 18)
-                .padding(.bottom, 4)
-            ForEach(items) { correction in
-                NavigationLink(value: correction) { WorkRow(correction: correction, showLearner: learnerCount > 1) }
-                    .buttonStyle(.plain)
-                    .contextMenu {
-                        Button(role: .destructive) { pendingDelete = correction } label: {
-                            Label(T("detail.delete"), systemImage: "trash")
+            if !done.isEmpty {
+                section(T("folder.done")) {
+                    let columns = Array(repeating: GridItem(.flexible(), spacing: 13, alignment: .top), count: typeSize.isLarge ? 1 : 2)
+                    LazyVGrid(columns: columns, alignment: .leading, spacing: 24) {
+                        ForEach(done) { work in
+                            link(work) { DoneWorkCard(correction: work, showSubject: subjects.count > 1, showLearner: learnerCount > 1) }
                         }
                     }
-                    .accessibilityAction(named: Text(T("detail.delete"))) { pendingDelete = correction }
+                }
             }
         }
+        .padding(.top, 6)
+        .padding(.bottom, 28)
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(title).sized(17, .semibold).foregroundStyle(Color.ink).wraps().accessibilityAddTraits(.isHeader)
+            content()
+        }
+        .padding(.horizontal, Raster.side)
+    }
+
+    private func link<Card: View>(_ correction: Correction, @ViewBuilder card: () -> Card) -> some View {
+        NavigationLink(value: correction, label: card)
+            .buttonStyle(.plain)
+            .contextMenu {
+                Button(role: .destructive) { pendingDelete = correction } label: {
+                    Label(T("detail.delete"), systemImage: "trash")
+                }
+            }
+            .accessibilityAction(named: Text(T("detail.delete"))) { pendingDelete = correction }
     }
 }
 
-/// Eine Arbeit in der Mappe: Kurzbild am Rand, Thema, Datum und Stand, daneben die ersten Heftzeilen.
-struct WorkRow: View {
+/// Ob an einer Arbeit noch etwas wartet und wie viel. Eine Frage ist ein Fehler, der noch nicht besprochen ist, oder eine Stelle,
+/// die noch niemand sicher gelesen hat.
+struct WorkState: Equatable {
+    let isDone: Bool
+    let mistakes: Int
+    let questions: Int
+    let isText: Bool
+
+    @MainActor
+    init(_ correction: Correction) {
+        let analysis = correction.analysis
+        isText = analysis?.isOpenWork ?? false
+        let open = analysis?.openCount ?? 0
+        mistakes = isText ? analysis?.shownTextReview?.corrections.count ?? 0 : ThinkFlow.order(analysis?.tasks ?? []).count
+        let understood = correction.understoodAt != nil
+        isDone = open == 0 && (understood || mistakes == 0)
+        questions = open + (understood ? 0 : mistakes)
+    }
+
+    /// „2 Fragen“; in freien Texten „6 Fehler“; geklärt „1 Fehler geklärt“ oder „Alles stimmt!“.
+    var line: String {
+        if isDone {
+            if mistakes == 0 { return T("child.head.all") }
+            return mistakes == 1 ? T("folder.cleared.one") : T("folder.cleared", mistakes)
+        }
+        if isText { return questions == 1 ? T("text.count.one") : T("text.count", questions) }
+        return questions == 1 ? T("folder.questions.one") : T("folder.questions", questions)
+    }
+}
+
+/// Noch zu klären: das eigene Blatt groß, daneben Thema, Tag und wie viele Fragen warten.
+private struct OpenWorkCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let correction: Correction
-    var showLearner = false
+    let showLearner: Bool
 
     var body: some View {
-        let large = typeSize.isLarge
-        let analysis = correction.analysis
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        HStack(alignment: .top, spacing: 0) {
-            MiniBars(kinds: MiniBars.kinds(of: analysis)).padding(.top, 14)
-            layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(correction.displayTitle.keepingSlashTogether).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
-                    Text(WorkRow.caption(correction, analysis)).sized(15).foregroundStyle(Color.subtleText).wraps()
-                    if showLearner {
-                        Label(correction.learner.title, systemImage: correction.learner.symbol)
-                            .sized(13).foregroundStyle(Color.subtleText)
-                    }
-                    if let note { Text(note).sized(13).foregroundStyle(Color.subtleText).wraps() }
+        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            SheetThumb(correction: correction, size: SheetThumb.large, isSolved: correction.understoodAt != nil)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(correction.displayTitle.keepingSlashTogether).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                Text(correction.createdAt.dayWord().capitalizedStart).sized(15).foregroundStyle(Color.subtleText).wraps()
+                WorkNotes(correction: correction, showLearner: showLearner)
+                HStack(spacing: 8) {
+                    MarginGlyph(sign: sign, size: typeSize.isLarge ? 36 : 24).accessibilityHidden(true)
+                    Text(WorkState(correction).line).sized(17).foregroundStyle(Color.ink).wraps()
                 }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                SheetThumb(correction: correction)
+                .padding(.top, 10)
             }
-            .padding(.leading, Raster.textInset(large: large))
-            .padding(.trailing, Raster.side)
-            .padding(.vertical, 11)
+            .multilineTextAlignment(.leading)
+            .padding(.top, typeSize.isLarge ? 0 : 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
-    /// „12. Nov. · 4 von 6“, freie Texte „26. Okt. · 6 Fehler“, offene Arbeiten nennen die offene Stelle.
-    static func caption(_ correction: Correction, _ analysis: CorrectionAnalysis?) -> String {
-        let day = correction.createdAt.shortDay
-        guard let analysis else { return day }
-        if analysis.isOpenWork {
-            let count = analysis.shownTextReview?.corrections.count ?? 0
-            return day + " · " + (count == 1 ? T("text.count.one") : T("text.count", count))
+    /// Wartet nur noch eine unsichere Lesung, steht deren Zeichen da.
+    private var sign: MarginSign { correction.understoodAt != nil ? .open : .again }
+}
+
+/// Geklärt: klein, mit durchgestrichenen Fehlern.
+private struct DoneWorkCard: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let correction: Correction
+    let showSubject: Bool
+    let showLearner: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            SheetThumb(correction: correction, size: typeSize.isLarge ? SheetThumb.large : SheetThumb.small(screen: UIScreen.main.bounds.width), isSolved: true)
+                .padding(.bottom, 10)
+            Text(correction.displayTitle.keepingSlashTogether).sized(15, .semibold).foregroundStyle(Color.ink).wraps()
+            Text(day).sized(13).foregroundStyle(Color.subtleText).wraps()
+            WorkNotes(correction: correction, showLearner: showLearner)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Image(systemName: "checkmark").sized(13, .medium)
+                Text(WorkState(correction).line).sized(13).wraps()
+            }
+            .foregroundStyle(Color.ink)
+            .padding(.top, 4)
         }
-        let score = day + " · " + T("row.score", analysis.correctCount, analysis.gradedCount)
-        return analysis.openCount > 0 ? score + " · " + T("state.open") : score
+        .multilineTextAlignment(.leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 
-    private var note: String? {
-        if correction.excludedTasks > 0 {
-            return correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks)
+    /// Bei mehreren Fächern „Mathe, 30. Oktober“; ohne Thema steht das Fach schon als Titel da.
+    private var day: String {
+        let word = correction.createdAt.dayWord()
+        return showSubject && !correction.topic.isEmpty ? correction.subject.title + ", " + word : word.capitalizedStart
+    }
+}
+
+/// Was nur manche Arbeiten haben: Lernprofil und nicht gewertete Aufgaben.
+private struct WorkNotes: View {
+    let correction: Correction
+    let showLearner: Bool
+
+    var body: some View {
+        if showLearner {
+            Label(correction.learner.title, systemImage: correction.learner.symbol).sized(13).foregroundStyle(Color.subtleText)
         }
-        return FollowUp.isComplete(correction) ? T("row.done") : nil
+        if correction.excludedTasks > 0 {
+            Text(correction.excludedTasks == 1 ? T("excluded.one") : T("excluded.many", correction.excludedTasks))
+                .sized(13).foregroundStyle(Color.subtleText).wraps()
+        }
     }
 }
 

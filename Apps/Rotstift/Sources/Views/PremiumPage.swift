@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: die eigene letzte Arbeit, ein Satz, die drei Schritte mit dem echten Beispiel dazu, zwei Preise, ein Knopf und
-/// ein Satz zur Abbuchung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter
-/// der Überschrift, das Blatt entfällt.
+/// Bezahlseite: der eigene Fehler, daran Frage, Tipp und Weg, dann ein Satz, zwei Preise, die erste Abbuchung und der Kaufknopf.
+/// Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter der Überschrift,
+/// Abbuchung und Kaufknopf bleiben unten fest stehen, das Heft entfällt.
 struct PremiumPage: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -46,7 +46,7 @@ struct PremiumPage: View {
                 }
             }
             .background(Color.ground.ignoresSafeArea())
-            .navigationTitle(own == nil ? T("example.caption") : T("pay.own"))
+            .navigationTitle(own == nil && !typeSize.isLarge ? T("example.caption") : "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Color.ground, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
@@ -80,39 +80,32 @@ struct PremiumPage: View {
 
     // MARK: Aufbau
 
-    /// Das echte Beispiel steht immer zu jedem Schritt. Wird es eng, zeigt das Blatt statt zwei Zeilen nur die mit dem Fehler;
-    /// passt auch das nicht, rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
+    /// Passt alles auf den Bildschirm, steht es fest; sonst rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
     private func normalLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         let example = PayExample.shown(own?.analysis)
         return ViewThatFits(in: .vertical) {
-            page(plans, selected, example: example, oneRow: false)
-            page(plans, selected, example: example, oneRow: true)
+            page(plans, selected, example: example)
             GeometryReader { geo in
-                ScrollView { page(plans, selected, example: example, oneRow: true).frame(minHeight: geo.size.height, alignment: .top) }
+                ScrollView { page(plans, selected, example: example).frame(minHeight: geo.size.height, alignment: .top) }
                     .scrollBounceBehavior(.basedOnSize)
             }
         }
     }
 
-    private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?, oneRow: Bool) -> some View {
+    private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                sheet(only: oneRow ? example?.task : nil)
-                MarginRow(vertical: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        title
-                        Text(T("paywall.sub")).sized(17).foregroundStyle(Color.subtleText).wraps()
-                    }
-                }
-                steps(example)
+                sheet(only: example?.task).padding(.top, 8)
+                if let example { ladder(example).padding(.top, 10) }
+                title.padding(.top, 24)
+                offer.padding(.top, 6)
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            .background(alignment: .topLeading) { MarginLine() }
             VStack(spacing: 0) {
-                planList(plans, selected).padding(.top, 16)
-                buyButton(selected).padding(.top, 14)
-                charge(selected).padding(.top, 10)
-                freeNote.padding(.top, 8)
+                planList(plans, selected).padding(.top, 14)
+                charge(selected).padding(.top, 14)
+                buyButton(selected).padding(.top, 12)
+                small(selected).padding(.top, 12)
                 links
             }
             .padding(.horizontal, Raster.side)
@@ -121,64 +114,95 @@ struct PremiumPage: View {
 
     private func largeLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 20) {
+                title
+                planList(plans, selected).padding(.horizontal, Raster.side)
+                offer
+                if let example = PayExample.shown(own?.analysis) { ladder(example) }
                 VStack(alignment: .leading, spacing: 18) {
-                    title
-                    planList(plans, selected)
-                    charge(selected)
-                    buyButton(selected)
-                }
-                .padding(.horizontal, Raster.side)
-                steps(nil).background(alignment: .topLeading) { MarginLine() }
-                VStack(alignment: .leading, spacing: 18) {
-                    freeNote
+                    small(selected)
                     links
                 }
                 .padding(.horizontal, Raster.side)
             }
+            .padding(.top, 12)
             .padding(.bottom, 16)
         }
         .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(alignment: .leading, spacing: 10) {
+                charge(selected)
+                buyButton(selected)
+            }
+            .padding(.horizontal, Raster.side)
+            .padding(.vertical, 12)
+            .background(Color.ground)
+            .overlay(alignment: .top) { HairLine() }
+        }
     }
 
     // MARK: Teile
 
     @ViewBuilder private func sheet(only: Int?) -> some View {
         if let own, let analysis = own.analysis, let image = SheetImages.cover(of: own) {
-            SheetRows(image: image, marks: PhotoMark.from(analysis.tasks, pageCount: 1), count: 2, only: only)
+            SheetRows(image: image, marks: PhotoMark.from(analysis.tasks, pageCount: 1), count: 1, only: only)
         } else {
-            ExampleSheet(count: 2, only: only)
+            ExampleSheet(count: 1, only: only)
         }
     }
 
     private var title: some View {
-        Text(T("paywall.headline")).sized(25, .bold).foregroundStyle(Color.ink).wraps()
+        Text(T("paywall.headline")).sized(27, .bold).foregroundStyle(Color.ink).wraps()
+            .padding(.horizontal, Raster.side)
             .accessibilityAddTraits(.isHeader)
     }
 
-    private func steps(_ example: PayExample?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            step("1", T("pay.step.1"), example?.think)
-            step("2", T("pay.step.2"), example?.hint)
-            step("3", T("pay.step.3"), example?.way)
-        }
+    /// Dass die Gratis-Korrekturen aufgebraucht sind, steht nur da, wenn es stimmt.
+    private var offer: some View {
+        let left = ScreenshotSupport.freeLeft(core.gate.freeScansLeft)
+        let text = left == 0 && core.config.freeScans > 1 ? T("paywall.used", core.config.freeScans) : T("paywall.sub")
+        return Text(text).sized(15).foregroundStyle(Color.subtleText).wraps()
+            .padding(.horizontal, Raster.side)
     }
 
-    private func step(_ number: String, _ text: String, _ example: String?) -> some View {
-        MarginRow(.label(number, current: false), vertical: 6) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(text).sized(16, example == nil ? .regular : .semibold).foregroundStyle(Color.ink).wraps()
-                if let example { Text(example.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps() }
+    /// Frage, Tipp und Weg zum gezeigten Fehler; so arbeitet Margino mit jedem.
+    @ViewBuilder private func ladder(_ example: PayExample) -> some View {
+        let rows = [(T("pay.step.1"), example.think), (T("pay.step.2"), example.hint), (T("pay.step.3"), example.way)]
+        Group {
+            if typeSize.isLarge {
+                VStack(alignment: .leading, spacing: 14) {
+                    ForEach(rows, id: \.0) { row in
+                        VStack(alignment: .leading, spacing: 2) { rowLabel(row.0); rowText(row.1) }
+                            .accessibilityElement(children: .combine)
+                    }
+                }
+            } else {
+                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: 14, verticalSpacing: 10) {
+                    ForEach(rows, id: \.0) { row in
+                        GridRow {
+                            rowLabel(row.0)
+                            rowText(row.1).frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                    }
+                }
             }
         }
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, Raster.side)
+    }
+
+    private func rowLabel(_ text: String) -> some View {
+        Text(text).sized(15, .semibold).foregroundStyle(Color.ink).fixedSize(horizontal: !typeSize.isLarge, vertical: true)
+    }
+
+    private func rowText(_ text: String) -> some View {
+        Text(text.keepingSums).sized(15).foregroundStyle(Color.ink).wraps()
     }
 
     @ViewBuilder private func planList(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
         if !plans.isEmpty {
             VStack(spacing: 8) {
                 ForEach(plans) { plan in
-                    PlanRow(plan: plan, isOn: plan.id == selected?.id) { selectedID = plan.id }
+                    PlanRow(plan: plan, isOn: plan.id == selected?.id, showsTrial: plans.contains { $0.trialDays > 0 }) { selectedID = plan.id }
                 }
             }
         } else if purchases.isLoading {
@@ -209,7 +233,7 @@ struct PremiumPage: View {
         if let plan {
             let large = typeSize.isLarge
             VStack(alignment: large ? .leading : .center, spacing: 4) {
-                Text(plan.charge()).sized(14)
+                Text(plan.charge()).sized(15).foregroundStyle(Color.ink)
                 if PremiumPlan.showsSamples { Text(CoreText.current("paywall.fine.sample")).sized(11) }
             }
             .foregroundStyle(Color.subtleText)
@@ -219,11 +243,17 @@ struct PremiumPage: View {
         }
     }
 
-    private var freeNote: some View {
+    /// Unter dem Knopf: wie es weitergeht, wie man kündigt und was ohne Abo frei bleibt.
+    private func small(_ plan: PremiumPlan?) -> some View {
         let large = typeSize.isLarge
-        return Text(T("paywall.free")).sized(13).foregroundStyle(Color.subtleText)
-            .multilineTextAlignment(large ? .leading : .center).wraps()
-            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
+        return VStack(alignment: large ? .leading : .center, spacing: large ? 12 : 2) {
+            if let plan { Text(plan.renewal).wraps() }
+            Text(T("paywall.free")).wraps()
+        }
+        .sized(13)
+        .foregroundStyle(Color.subtleText)
+        .multilineTextAlignment(large ? .leading : .center)
+        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
     }
 
     private var links: some View {
@@ -315,7 +345,7 @@ struct PayExample: Equatable {
         guard let found else { return nil }
         let usable = tasks[found]
         task = found
-        think = usable.question.withoutEquals + ": " + usable.thinkQuestion
+        think = usable.thinkQuestion
         hint = usable.hintChild
         way = usable.explanationChild
     }
@@ -345,11 +375,13 @@ struct RestoreText {
     }
 }
 
-/// Preiszeile: Kreis, Name, Preis; gewählt mit kräftigem Rand.
+/// Preiszeile: Kreis, Name mit Gratistagen, Preis mit Monatspreis; gewählt mit kräftigem Rand und Haken.
 private struct PlanRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let plan: PremiumPlan
     let isOn: Bool
+    /// Hat ein Tarif Gratistage, steht bei jedem, ob er welche hat.
+    let showsTrial: Bool
     let select: () -> Void
 
     var body: some View {
@@ -358,18 +390,18 @@ private struct PlanRow: View {
             HStack(alignment: typeSize.isLarge ? .top : .center, spacing: 12) {
                 radio
                 if typeSize.isLarge {
-                    VStack(alignment: .leading, spacing: 2) { name; price; perMonth }
+                    VStack(alignment: .leading, spacing: 2) { name; trial; price; perMonth }
                         .frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    VStack(alignment: .leading, spacing: 0) { name; perMonth }
+                    VStack(alignment: .leading, spacing: 1) { name; trial }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    price
+                    VStack(alignment: .trailing, spacing: 1) { price; perMonth }
                 }
             }
             .multilineTextAlignment(.leading)
             .padding(.horizontal, 16)
             .padding(.vertical, typeSize.isLarge ? 14 : 7)
-            .frame(minHeight: 58)
+            .frame(minHeight: 62)
             .overlay(shape.strokeBorder(isOn ? Color.ink : Color.hairline, lineWidth: isOn ? 2 : 1))
             .contentShape(Rectangle())
         }
@@ -379,19 +411,28 @@ private struct PlanRow: View {
     }
 
     private var name: some View { Text(plan.title).sized(17, .semibold).foregroundStyle(Color.ink).wraps() }
+    @ViewBuilder private var trial: some View {
+        if showsTrial { Text(plan.trialNote).sized(13).foregroundStyle(Color.subtleText).wraps() }
+    }
+
     private var price: some View {
         Text(plan.price).sized(20).monospacedDigit().foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.6)
     }
 
     @ViewBuilder private var perMonth: some View {
-        if let month = plan.perMonth { Text(T("paywall.permonth", month)).sized(15).foregroundStyle(Color.subtleText).wraps() }
+        if let month = plan.perMonth { Text(T("paywall.permonth", month)).sized(13).foregroundStyle(Color.subtleText).wraps() }
     }
 
     private var radio: some View {
         let size: CGFloat = typeSize.isLarge ? 36 : 24
         return Circle().strokeBorder(isOn ? Color.ink : Color.ringOff, lineWidth: isOn ? 2 : 1)
             .frame(width: size, height: size)
-            .overlay { if isOn { Circle().fill(Color.ink).frame(width: size / 2, height: size / 2) } }
+            .overlay {
+                if isOn {
+                    Circle().fill(Color.ink)
+                        .overlay { Image(systemName: "checkmark").font(.system(size: size * 0.46, weight: .bold)).foregroundStyle(Color.onInk) }
+                }
+            }
             .accessibilityHidden(true)
     }
 }

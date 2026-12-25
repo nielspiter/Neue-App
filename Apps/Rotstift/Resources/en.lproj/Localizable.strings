@@ -8,8 +8,8 @@
 "common.close" = "Close";
 
 /* Fragebogen */
-"q.welcome.title" = "Understand mistakes, don't just see them.";
-"q.welcome.sub" = "Photograph a piece of homework. Margino marks the margin and explains the way.";
+"q.welcome.title" = "Understand mistakes, don't just see them";
+"q.welcome.sub" = "Margino marks where it goes wrong. First a question helps, then a tip.";
 "q.welcome.b3" = "3 free checks, no account. Before any photo is sent, Margino asks you and says where it goes.";
 "q.role.title" = "Who is correcting?";
 "q.role.sub" = "This sets the tone and the explanations.";
@@ -148,7 +148,7 @@
 
 /* Start */
 "home.free" = "%d free left";
-"home.first.body" = "Photograph some homework. Margino puts marks in the margin and explains the way.";
+"home.first.body" = "Photograph some homework. Margino marks where it goes wrong and asks a question about it.";
 "home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name and class at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
 "next.discuss" = "Look at the work together";
 "next.understand" = "Understand the mistakes";
@@ -157,8 +157,7 @@
 
 /* Mappe */
 "folder.empty.title" = "No work yet";
-"folder.empty.body" = "Corrected work lands here, sorted by subject.";
-"row.done" = "followed up";
+"folder.empty.body" = "Every checked page is kept here. What still needs working out is at the top.";
 
 /* Lernprofile */
 "learner.hare" = "Hare";
@@ -194,7 +193,7 @@
 "profile.redo" = "Answer the questions again";
 
 /* Bezahlseite */
-"paywall.headline" = "For every mistake, the way.";
+"paywall.headline" = "For every mistake, the way";
 "paywall.sub" = "As much work as you like.";
 "paywall.b.pages" = "Homework, tests and texts, up to 4 pages each";
 "paywall.b.practice" = "Exercises for exactly these mistakes, also to print";
@@ -293,7 +292,6 @@
 "task.origin.unsure" = "AI suggestion, read with doubt. %@";
 "task.origin.pointsPrinted" = "Maximum points taken from the sheet.";
 "task.origin.pointsEstimated" = "Maximum points estimated, none were printed on the sheet.";
-"state.open" = "open";
 "state.notGraded" = "Not graded yet";
 "state.notGraded.short" = "open";
 "child.open" = "Let's look again";
@@ -353,7 +351,6 @@
 "excluded.many" = "%d tasks not graded";
 "excluded.short" = "not graded";
 "progress.excluded" = "For work with ungraded tasks, only the rest counts.";
-"folder.open" = "%d works to check";
 "result.next" = "Photograph next piece of work";
 "result.summary.decided" = "Graded: %d of %d tasks correct.";
 "result.summary.excluded" = "Task %@ is not graded because it could not be read.";
@@ -411,18 +408,15 @@
 "common.cancel" = "Cancel";
 "detail.delete.body" = "The photo, result and exercises of this work will be deleted. This cannot be undone.";
 "detail.delete.named" = "Delete “%@”?";
-"example.a11y" = "Example: an exercise book page with six sums and marks in the margin";
+"example.a11y" = "Example: an exercise book page with six sums, two of them marked in yellow";
 "example.caption" = "Example";
-"example.think" = "How much is 8 · 8? And if you take away one 8?";
+"example.think" = "You know 8 · 8. How much is left if you take away one 8?";
 "follow.complete" = "All talked through and practised";
-"follow.complete.body" = "Take one more look at the page. You did this together.";
-"open.you" = "your decision, please";
 "paywall.b.ladder" = "First a question to think about, then a tip, then the way to the answer";
 "paywall.free" = "Folder, progress and worksheets stay free.";
 "paywall.permonth" = "%@ per month";
 "practice.did" = "Done it";
 "progress.badges.count" = "%d of %d reached";
-"scan.short" = "New";
 "task.kind" = "Kind of mistake";
 "task.right.is" = "The answer is %@";
 "tasks.right.many" = "Tasks %@ are right";
@@ -437,14 +431,9 @@
 "pay.trial.one" = "Try 1 day free";
 "pay.start.year" = "Start yearly plan";
 "pay.start.month" = "Start monthly plan";
-"pay.charge.year" = "Charged today: %@. Then yearly, cancel any time with Apple.";
-"pay.charge.month" = "Charged today: %@. Then monthly, cancel any time with Apple.";
-"pay.charge.year.trial" = "First charge on %@: %@. Then yearly, cancel any time with Apple.";
-"pay.charge.month.trial" = "First charge on %@: %@. Then monthly, cancel any time with Apple.";
-"pay.own" = "Your latest work";
-"pay.step.1" = "First a question to think about";
-"pay.step.2" = "Then a tip";
-"pay.step.3" = "Then the way to the answer";
+"pay.step.1" = "Question";
+"pay.step.2" = "Tip";
+"pay.step.3" = "Way";
 "pay.restore" = "Restore";
 "premium.title" = "Premium";
 "premium.manage" = "Manage or cancel";
@@ -460,7 +449,7 @@
 "profile.help" = "Help, legal, delete data";
 "key.caption" = "%@: from this percentage";
 "key.rounding" = "Nothing is rounded up: %@ is below %@.";
-"sign.again" = "Look at this again";
+"sign.again" = "A question is waiting here";
 "parents.only" = "For parents only";
 "open.what" = "What does it say?";
 "task.points.one" = "%@ of %@ point";
@@ -469,7 +458,7 @@
 "think.field.a11y" = "Your answer to %@";
 "think.notyet" = "Not yet. Look at the tip.";
 "think.notyet.plain" = "Not yet. Try again.";
-"think.found" = "You worked that out.";
+"think.found" = "You worked that out";
 "think.check" = "Check answer";
 "think.next" = "Next task";
 "think.done" = "Done";
@@ -488,9 +477,8 @@
 "follow.understand.tasks" = "Tasks %@, step by step";
 "follow.practice.count" = "%d exercises";
 "follow.practice.count.one" = "1 exercise";
-"folder.open.one" = "1 work to check";
 "home.work.a11y" = "Opens this work";
-"home.clarify" = "Work out task %@ together";
+"home.clarify" = "Work out task %@";
 "progress.legend" = "Yellow: worth a second look.";
 "progress.texts" = "%d free texts are not counted here.";
 "progress.texts.one" = "1 free text is not counted here.";
@@ -498,11 +486,33 @@
 
 /* Geräteprüfung 1 */
 "home.scan.short" = "Take photo";
-"sign.improved" = "Improved";
 "result.rest" = "See the rest of the work";
 "detail.then" = "Back then: %@";
 "redact.example" = "Example: name and class are blacked out.";
 "hold.points.row" = "Points estimated, check them";
 "collection.sheet.row" = "Choose the tasks yourself and print";
 "home.decide" = "Check task %@";
-"example.sign" = "Example: the eye means “look at this again”.";
+"example.sign" = "Example. Yellow means: a question is waiting here.";
+"pay.charge.today" = "Charged today: %@";
+"pay.then.year" = "Then yearly, cancel any time with Apple.";
+"pay.charge.first" = "First charge on %@: %@";
+"pay.then.month" = "Then monthly, cancel any time with Apple.";
+"home.right" = "%d of %d are right";
+"sign.legend.yellow" = "Yellow means: a question is waiting here.";
+"sign.legend.dashed" = "Dashed means: not read with certainty.";
+"scan.new" = "New photo";
+"open.compare" = "Compare it with the other digits.";
+"think.next.task" = "On to task %@";
+"think.upnext" = "Up next";
+"folder.todo" = "Still to work out";
+"folder.done" = "Worked out";
+"folder.questions" = "%d questions";
+"folder.questions.one" = "1 question";
+"folder.cleared" = "%d mistakes worked out";
+"folder.cleared.one" = "1 mistake worked out";
+"paywall.used" = "Your %d free checks are used up. With Premium you can do as many as you like.";
+"pay.days" = "%d days free";
+"pay.days.one" = "1 day free";
+"pay.days.none" = "no free days";
+"parents.title" = "For parents";
+"parents.detail" = "Points, answers, photo and transcript";

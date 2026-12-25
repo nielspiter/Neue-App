@@ -5,7 +5,9 @@ Künstliche Heftseiten (gezeichnete Handschrift auf Papier), keine echten Schül
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
 | demo-aufsatz.jpg | eigene Erzeugung (scripts/qa_synth_schule.py, Seite de-dass), Schrift unter SIL Open Font License | Test-Strang | erzeugt in der CI |
-| demo-rechnen.jpg | eigene Erzeugung (sechs Rechenaufgaben, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
+| demo-rechnen.jpg | eigene Erzeugung (sechs Rechenaufgaben, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON; die 2 in „124“ ist klar zu lesen |
+| demo-lesung.jpg | eigene Erzeugung, dasselbe Blatt wie demo-rechnen.jpg, selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | nur die mittlere Ziffer in Aufgabe e ist unklar geschrieben (124 oder 144); nur für die Lesung |
+| einstieg.jpg | eigene Erzeugung (dieselbe Schrift, Papier und Textmarker gezeichnet), keine Schriftart | Rotstift-Strang | Bild der Begrüßung |
 | demo-reihe.jpg | eigene Erzeugung (Siebener-Reihe, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-addition.jpg | eigene Erzeugung (schriftliche Addition, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-diktat.jpg | eigene Erzeugung (fünf Sätze mit ie, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |

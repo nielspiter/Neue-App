@@ -27,8 +27,10 @@ struct CorrectionDetailView: View {
     @State private var showTasks = false
     /// Übungen, bevor sie an der Reihe sind: zugeklappt, damit oben nur EIN nächster Schritt steht.
     @State private var showPractice = false
-    /// Wie weit der Abschluss auf dem Blatt gezeichnet ist; läuft nur in dem Moment, in dem alles geschafft wurde.
-    @State private var solveStep = SolveStep.checked
+    /// Punkte, Lösungen, Foto und Abschrift einer fertigen Arbeit: erst auf Tippen.
+    @State private var showParents = false
+    /// Aus nur in dem Moment, in dem gerade alles geschafft wurde: Dann kommt die Fläche mit einer kleinen Bewegung dazu.
+    @State private var panelVisible = true
     /// Steigt, wenn die Arbeit gerade fertig geworden ist: nach oben zum Blatt rollen.
     @State private var finishedTick = 0
     /// Fertig geworden, während noch die Denkfragen darüber liegen: den Abschluss erst danach zeigen.
@@ -136,19 +138,20 @@ struct CorrectionDetailView: View {
     @ViewBuilder private func content(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let source = self.source(analysis)
         let done = FollowUp.isComplete(correction)
-        let solved: [Int: String] = done ? self.solved(analysis) : [:]
+        let solved = Solved.shown(analysis, understood: done || correction.understoodAt != nil)
+        let lines = done ? SolvedLines.marks(source, solved: solved) : nil
         Group {
-            if done, let marks = SolvedLines.marks(source, solved: solved) {
-                SolvedLines(source: source, marks: marks, solved: solved, solveStep: solveStep, tasks: analysis.tasks) { showSheet = true }
+            if let lines {
+                SolvedLines(source: source, marks: lines) { showSheet = true }
             } else {
-                SheetPhotoStrip(source: source, signSize: done ? 28 : 22, air: done ? SheetCrop.solvedAir(solved) : 0.17, solved: solved,
-                                solveStep: solveStep, review: analysis.shownTextReview,
+                SheetPhotoStrip(source: source, signSize: done ? 28 : 22, air: solved.isEmpty && !done ? 0.17 : 0.035, solved: solved,
+                                review: analysis.shownTextReview,
                                 onMarkTap: { jump($0, analysis: analysis) }) { showSheet = true }
                     .padding(.top, Raster.sheetTop)
             }
         }
         .id("sheet")
-        if done { finished(analysis) } else { score(analysis) }
+        if done { finished(analysis, sums: lines == nil ? [] : sums(analysis)) } else { score(analysis) }
         if let open = analysis.tasksToCheck.first {
             OpenCheckCard(task: taskBinding(analysis, open), images: source.images, remaining: analysis.openCount,
                           onChange: {}, source: source, index: open)
@@ -157,36 +160,62 @@ struct CorrectionDetailView: View {
             AnswerCard(question: correction.lastQuestion, answer: analysis.answer)
         }
         if !done { steps(analysis, proxy: proxy) }
-        Group {
-            if let review = analysis.shownTextReview { TextReviewCard(review: review).id("text") }
-            if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
-            if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
-                StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
-            }
-            ask(analysis)
-            goalRow
-            if done { MarginRow(vertical: 6) { thenLine(analysis) } }
-            closing(analysis)
+        if let review = analysis.shownTextReview, !done { TextReviewCard(review: review).id("text") }
+        if done {
+            parentsRow
+            if showParents { more(analysis, source: source, done: true) }
+            disclaimer
+        } else {
+            more(analysis, source: source, done: false)
+            disclaimer
         }
+    }
+
+    /// Alles, was Eltern oder Lehrkräfte nachschlagen.
+    @ViewBuilder private func more(_ analysis: CorrectionAnalysis, source: SheetSource, done: Bool) -> some View {
+        if done { MarginRow(vertical: 6) { thenLine(analysis) } }
+        if let review = analysis.shownTextReview, done { TextReviewCard(review: review).id("text") }
+        if !analysis.isOpenWork { tasks(analysis, source: source, open: done).id("tasks") }
+        if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
+            StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
+        }
+        ask(analysis)
+        goalRow
+        closing(analysis)
+    }
+
+    private var parentsRow: some View {
+        MarginRow(vertical: 14) {
+            Button {
+                withAnimation(.easeOut(duration: 0.22)) { showParents.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(T("parents.title")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        Text(T("parents.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: showParents)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showParents ? T("a11y.collapse") : T("a11y.expand"))
+        }
+        .padding(.top, 8)
+    }
+
+    /// Die geklärten Aufgaben als Rechnung mit richtigem Ergebnis; die Heftzeilen darüber zeigen die alte Antwort.
+    private func sums(_ analysis: CorrectionAnalysis) -> [SolvedSum] {
+        guard !analysis.isOpenWork else { return [] }
+        return ThinkFlow.order(analysis.tasks).map { SolvedSum(task: analysis.tasks[$0], index: $0) }
     }
 
     private func source(_ analysis: CorrectionAnalysis) -> SheetSource {
         let images = SheetImages.all(of: correction)
         return SheetSource(images: images, marks: PhotoMark.from(analysis.tasks, pageCount: images.count))
-    }
-
-    /// Geschafft: Neben der früheren Antwort steht die richtige Lösung (nur kurze haben dort Platz, sonst leer = nur das Zeichen).
-    private func solved(_ analysis: CorrectionAnalysis) -> [Int: String] {
-        var result: [Int: String] = [:]
-        if analysis.isOpenWork {
-            for index in (analysis.shownTextReview?.corrections ?? []).indices { result[index] = "" }
-            return result
-        }
-        for index in ThinkFlow.order(analysis.tasks) {
-            let answer = analysis.tasks[index].correctAnswer
-            result[index] = answer.count <= 8 ? answer : ""
-        }
-        return result
     }
 
     private func jump(_ index: Int, analysis: CorrectionAnalysis) {
@@ -218,17 +247,14 @@ struct CorrectionDetailView: View {
         }
     }
 
-    private func finished(_ analysis: CorrectionAnalysis) -> some View {
+    private func finished(_ analysis: CorrectionAnalysis, sums: [SolvedSum]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            MarginRow(.stepDone, vertical: 20, signOffset: 6) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("follow.complete")).sized(32, .semibold).wraps().accessibilityAddTraits(.isHeader)
-                    Text(T("follow.complete.body")).sized(17).foregroundStyle(Color.subtleText).wraps()
-                    learnerLine
-                }
-            }
+            SuccessPanel(title: T("follow.complete"), sums: sums, visible: panelVisible)
+                .padding(.top, 16)
+                .padding(.bottom, 20)
+            if Learner.active.count > 1 { MarginRow(vertical: 4) { learnerLine } }
             if !analysis.practice.isEmpty {
-                MarginRow(vertical: 6) { Text(T("detail.practice.yours")).sized(15).foregroundStyle(Color.subtleText) }
+                MarginRow(vertical: 6) { BlockTitle(T("detail.practice.yours")) }
                 ForEach(Array(analysis.practice.enumerated()), id: \.offset) { _, item in
                     MarginRow(.right, vertical: 12) { doneLine(item) }.accessibilityElement(children: .combine)
                 }
@@ -479,33 +505,15 @@ struct CorrectionDetailView: View {
 
     // MARK: Aufgaben und Punkte (nur für Eltern)
 
-    private func tasks(_ analysis: CorrectionAnalysis, source: SheetSource) -> some View {
+    private func tasks(_ analysis: CorrectionAnalysis, source: SheetSource, open: Bool) -> some View {
         let order = mistakesFirst(analysis.tasks).filter { $0 != analysis.tasksToCheck.first }
         let fitting = source.marks.filter { $0.kind != .check }
         // Geschätzte Punkte: eine Zeile führt zu den Aufgaben, bestätigt wird erst dort.
         let estimated = analysis.gradeHold == .estimatedPoints
+        // Unter „Für Eltern“ steht die Liste gleich offen da: einmal tippen genügt.
         return VStack(alignment: .leading, spacing: 0) {
-            MarginRow(vertical: 10) {
-                Button {
-                    withAnimation(.easeOut(duration: 0.22)) { showTasks.toggle() }
-                } label: {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(estimated ? T("hold.points.row") : T("detail.tasks")).sized(17, estimated ? .regular : .semibold)
-                                .foregroundStyle(Color.ink).wraps()
-                            if !estimated { Text(T("parents.only")).sized(15).foregroundStyle(Color.subtleText).wraps() }
-                        }
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        RowChevron(name: "chevron.down", flipped: showTasks)
-                    }
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(showTasks ? T("a11y.collapse") : T("a11y.expand"))
-            }
-            if showTasks {
+            if !open { tasksToggle(estimated: estimated) }
+            if open || showTasks {
                 trendLine
                 if estimated {
                     MarginRow(vertical: 8) {
@@ -519,12 +527,35 @@ struct CorrectionDetailView: View {
                 }
                 ForEach(order, id: \.self) { index in
                     TaskCard(task: taskBinding(analysis, index), maxEditable: !analysis.pointsPrinted,
-                             source: source, index: index, fitting: fitting)
+                             source: source, index: index, fitting: fitting, isSolved: correction.understoodAt != nil)
                 }
                 MarginRow(vertical: 6) {
                     Text(T("result.tasks.edit")).sized(13).foregroundStyle(Color.subtleText).wraps()
                 }
             }
+        }
+    }
+
+    private func tasksToggle(estimated: Bool) -> some View {
+        MarginRow(vertical: 10) {
+            Button {
+                withAnimation(.easeOut(duration: 0.22)) { showTasks.toggle() }
+            } label: {
+                HStack(spacing: 10) {
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(estimated ? T("hold.points.row") : T("detail.tasks")).sized(17, estimated ? .regular : .semibold)
+                            .foregroundStyle(Color.ink).wraps()
+                        if !estimated { Text(T("parents.only")).sized(15).foregroundStyle(Color.subtleText).wraps() }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    RowChevron(name: "chevron.down", flipped: showTasks)
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(showTasks ? T("a11y.collapse") : T("a11y.expand"))
         }
     }
 
@@ -545,9 +576,12 @@ struct CorrectionDetailView: View {
                 Button { showSheet = true } label: { MarginLinkLabel(title: T("source.compare")) }.buttonStyle(.plain)
             }
             MarginRow(vertical: 6) { SheetShareButton(analysis: analysis, date: correction.createdAt) }
-            MarginRow { Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps() }
         }
-        .padding(.bottom, 24)
+    }
+
+    private var disclaimer: some View {
+        MarginRow { Text(T("result.disclaimer")).sized(13).foregroundStyle(Color.subtleText).wraps() }
+            .padding(.bottom, 24)
     }
 
     /// Punkte einer Aufgabe ändern und gleich speichern.
@@ -568,7 +602,7 @@ struct CorrectionDetailView: View {
         let wasComplete = FollowUp.isComplete(correction)
         withAnimation(.easeOut(duration: 0.25)) {
             change()
-            if !wasComplete && FollowUp.isComplete(correction) { solveStep = reduceMotion ? .checked : .before }
+            if !wasComplete && FollowUp.isComplete(correction) { panelVisible = reduceMotion }
         }
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []
@@ -578,19 +612,17 @@ struct CorrectionDetailView: View {
         }
     }
 
-    /// Das Gelb verschwindet, die alte Antwort wird durchgestrichen, die richtige erscheint, dann laufen die Haken hinunter.
-    /// Bei „Bewegung reduzieren“ steht das fertige Blatt sofort da.
+    /// Nach oben zum Blatt, dann kommt die Fläche mit dem Haken. Bei „Bewegung reduzieren“ steht sie sofort da.
     private func celebrate() {
         finishedTick += 1
         guard !reduceMotion else {
+            panelVisible = true
             Haptics.success()
             return
         }
         Task { @MainActor in
-            for moment in SolveStep.timeline {
-                try? await Task.sleep(for: .milliseconds(moment.wait))
-                solveStep = moment.step
-            }
+            try? await Task.sleep(for: .milliseconds(420))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { panelVisible = true }
             Haptics.success()
         }
     }
