@@ -406,6 +406,36 @@ final class RundeTests: XCTestCase {
         }
     }
 
+    /// Jede Hosenart hat ihren eigenen Schnitt, und die Schuhe stehen frei unter dem Saum, auch bei Shorts, Rock und Kleid.
+    func testShoesStandFreeBelowEveryHem() throws {
+        let starter = Dictionary(uniqueKeysWithValues: StarterPiece.all.map { ($0.key, $0.cut) })
+        XCTAssertEqual(starter["starter.jeans"], .jeans)
+        XCTAssertEqual(starter["starter.chinos"], .chino)
+        XCTAssertEqual(starter["starter.black.trousers"], .trousers)
+        for cut in GarmentCut.allCases { XCTAssertNotNil(Cloth.image(cut), cut.rawValue) }
+        var hems: [CGFloat] = []
+        for (category, cut) in [(GarmentCategory.bottom, GarmentCut.trousers), (.bottom, .skirt), (.bottom, .shorts), (.dress, .dress)] {
+            let pieces = [FigurePiece(category, cut, "#1B1B1D"), FigurePiece(.shoes, .sneaker, "#F4F2EE")]
+            let kinds = pieces.map(\.category), hem = StagePlan.hemLine(of: pieces)
+            let shoes = try XCTUnwrap(StagePlan.frame(.shoes, among: kinds, hem: hem))
+            XCTAssertGreaterThan(shoes.minY, hem, cut.rawValue)
+            XCTAssertLessThan(shoes.minY - hem, 12, "Schuhe schweben: \(cut.rawValue)")
+            XCTAssertLessThan(shoes.maxY, StagePlan.tall(kinds, hem: hem), cut.rawValue)
+            XCTAssertLessThan(StagePlan.needle(kinds, hem: hem).y, StagePlan.tall(kinds, hem: hem), cut.rawValue)
+            hems.append(hem)
+        }
+        XCTAssertGreaterThan(hems[0], hems[1])
+        XCTAssertGreaterThan(hems[1], hems[2])
+    }
+
+    func testStarterChoiceKeepsOrderOfTaps() throws {
+        let tee = try XCTUnwrap(StarterPiece.all.first { $0.key == "starter.white.tee" }), jeans = try XCTUnwrap(StarterPiece.all.first)
+        let raw = StarterChoice.toggled(jeans, in: StarterChoice.toggled(tee, in: ""))
+        XCTAssertEqual(StarterChoice.pieces(raw), [tee, jeans])
+        XCTAssertEqual(StarterChoice.pieces(StarterChoice.toggled(tee, in: raw)), [jeans])
+        XCTAssertEqual(StarterChoice.pieces("unbekannt"), [])
+    }
+
     func testAverageColorIgnoresTransparentGround() throws {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -468,8 +498,8 @@ final class RundeTests: XCTestCase {
 
     func testCutsMatchNamesInEveryLanguage() throws {
         let expected: [(String, GarmentCategory, GarmentCut)] = [
-            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.blackjeans", .bottom, .trousers),
-            ("demo.lightjeans", .bottom, .trousers),
+            ("demo.blouse", .top, .shirt), ("demo.pullover", .top, .knit), ("demo.blackjeans", .bottom, .jeans),
+            ("demo.lightjeans", .bottom, .jeans), ("starter.jeans", .bottom, .jeans), ("starter.chinos", .bottom, .chino),
             ("starter.white.tee", .top, .tee), ("starter.shirt", .top, .shirt), ("starter.knit", .top, .knit),
             ("starter.leather.shoes", .shoes, .loafer), ("starter.sneakers", .shoes, .sneaker)
         ]

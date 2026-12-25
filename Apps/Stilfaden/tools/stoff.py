@@ -202,6 +202,39 @@ def kurz():
     for s in(1,-1):
         for e in([(376,300),(400,350),(330,400)],[(284,744),(420,774),(560,768)]): stitch(C,e if s>0 else [(1200-x,y) for x,y in e],NAHT,1,6,4,.9)
     stitch(C,[(622,284),(626,400),(604,470)],NAHT,1,6,4,.9);save(C,'stoff-shorts')
+def chino():
+    # Gerade geschnitten, schraege Taschen, glatter Bund mit Knopf, kein Umschlag, kaum Falten.
+    H2=1700;C=new(W,H2);c=600;Q=lambda P:[(600+(q[0]-600)*(1.2),*q[1:]) for q in P];tw=(noise(W,H2,.8,2,1)+noise(W,H2,2,.8,2))*.011
+    f=folds(W,H2,[(600,470,450,600,26,.45),(600,470,750,600,26,.45),(470,900,440,1080,30,.22),(730,900,760,1080,30,.22),(420,1420,520,1500,24,.25),(780,1420,680,1500,24,.25)])+noise(W,H2,70,130,5)*1.5
+    part(C,mask(Q([(424,160,1),(600,178),(776,160,1),(768,214),(600,226),(432,214)]),W,H2),WEISS*.7,f*0,8,contact=0,gain=.5)
+    L=[(418,168,1),(600,194,1),(612,470,1),(592,620),(580,1000),(570,1590,1),(480,1602),(390,1590,1),(352,1000),(350,620),(376,360)]
+    for P in(mir(Q(L),c),Q(L)): part(C,mask(P,W,H2),WEISS,f,40,micro=tw,contact=.25)
+    part(C,mask(Q([(416,164,1),(600,190),(784,164,1),(794,232,1),(600,258),(406,232,1)]),W,H2),WEISS*1.01,f*0,11,micro=tw,contact=.28)
+    for x in(444,756): part(C,mask([(x-9,170,1),(x+9,170,1),(x+9,250,1),(x-9,250,1)],W,H2,False),WEISS*1.03,f*0,6,contact=.4)
+    r=np.zeros((H2,W),np.uint8);cv2.circle(r,(600,224),13,255,-1,cv2.LINE_AA);part(C,r.astype(np.float32)/255,WEISS*.72,f*0,8,contact=.4)
+    for s in(1,-1):
+        g=lambda P:Q([(x if s>0 else 1200-x,y) for x,y in P])
+        crease(C,g([(456,250),(418,330),(382,420)]),5,.42,1.6,(70,72,76));stitch(C,g([(470,254),(432,336),(396,426)]),NAHT,1,6,4,.9)
+        stitch(C,g([(394,1562),(480,1574),(566,1562)]),NAHT,1,6,4,.9)
+    crease(C,[(600,262),(604,380),(608,470)],4,.4,1.6,(80,82,86));stitch(C,[(634,262),(640,390),(610,462)],NAHT,1,6,4,.9);save(C,'stoff-chino')
+def stoffhose():
+    # Weiter und fliessend: Buegelfalte bis zum Saum, Bundfalten, langer glatter Bund ohne Naehte.
+    H2=1700;C=new(W,H2);c=600;Q=lambda P:[(600+(q[0]-600)*(1.32-.2*min(max(q[1]-250,0)/900,1)),*q[1:]) for q in P];tw=(noise(W,H2,.7,1.6,1)+noise(W,H2,1.6,.7,2))*.008
+    f=noise(W,H2,90,200,5)*1.4+folds(W,H2,[(600,500,480,640,30,.3),(600,500,720,640,30,.3)])
+    part(C,mask(Q([(436,150,1),(600,166),(764,150,1),(758,200),(600,212),(442,200)]),W,H2),WEISS*.68,f*0,8,contact=0,gain=.5)
+    L=[(430,156,1),(600,180,1),(608,500,1),(598,800),(592,1200),(588,1600,1),(450,1614),(312,1600,1),(330,1100),(344,700),(376,400)]
+    for s,P in((-1,mir(Q(L),c)),(1,Q(L))):
+        k=Q([(c-s*112,250),(c-s*122,700),(c-s*138,1150),(c-s*146,1600)])
+        m=mask(P,W,H2);xk=np.interp(yy2(H2)[:,0],[p[1] for p in k],[p[0] for p in k])[:,None]
+        ridge=np.clip(1-np.abs(xx2(H2)-xk)/42,0,1)**1.5*13*np.clip((yy2(H2)-250)/160,0,1);ridge=ridge.astype(np.float32)
+        part(C,m,WEISS,f+ridge,46,micro=tw,contact=.25);crease(C,k,3,.30,1.4,(96,98,102))
+        for d in(0,34): crease(C,Q([(c-s*(96-d),250),(c-s*(100-d),310),(c-s*(106-d),380-d)]),3,.34,1.6,(90,92,96))
+        crease(C,Q([(c-s*142,250),(c-s*170,330),(c-s*196,440)]),4,.34,1.6,(80,82,86))
+    part(C,mask(Q([(428,152,1),(600,176),(772,152,1),(780,236,1),(600,260),(420,236,1)]),W,H2),WEISS*1.01,f*0,11,micro=tw,contact=.25)
+    crease(C,[(600,264),(604,390),(608,500)],4,.34,1.6,(84,86,90));part(C,mask([(588,196,1),(640,192,1),(652,214,1),(640,236,1),(588,240,1)],W,H2,False),WEISS*1.02,f*0,6,contact=.4)
+    save(C,'stoff-trousers')
+yy2=lambda H2:np.mgrid[:H2,:W][0].astype(np.float32)
+xx2=lambda H2:np.mgrid[:H2,:W][1].astype(np.float32)
 def rock():
     C=new(W,H);f=folds(W,H,[(520,300,430,1000,30,.8),(590,300,580,1000,34,.7),(670,300,760,1000,30,.8),(470,320,330,1000,26,.6),(730,320,880,1000,26,.6)])+noise(W,H,50,140,3)*2
     part(C,mask([(420,200,1),(600,212),(780,200,1),(770,240),(600,250),(430,240)],W,H),WEISS*.72,f*0,8,contact=0,gain=.5)
@@ -248,7 +281,7 @@ def hose(quelle):
     im=cv2.imread(str(quelle),-1).astype(np.float32);a=im[...,3]/255;g=im[...,:3]@np.array([.114,.587,.299],np.float32)
     s=22;soft=cv2.GaussianBlur(g*a,(0,0),s)/np.maximum(cv2.GaussianBlur(a,(0,0),s),.02);med=np.median(g[a>.9])
     n=np.clip(g/np.maximum(med**.3*soft**.7,1),0,2.2);n=1+(n-1)*.5;n=np.clip(n*.95,.3,1.05)
-    FERTIG['stoff-trousers']=np.dstack([np.clip(n[...,None]*WEISS,0,255),im[...,3]]).astype(np.uint8)
+    FERTIG['stoff-jeans']=np.dstack([np.clip(n[...,None]*WEISS,0,255),im[...,3]]).astype(np.uint8)
 def mild(im,k=.6,s=16):
     # Harte Falten eines Fotos mildern, Farbe und Webart bleiben.
     a=im[...,3].astype(np.float32)/255;g=im[...,:3].astype(np.float32).max(2)+1
@@ -257,10 +290,10 @@ def mild(im,k=.6,s=16):
 def alle(jeans=None):
     shirt();pullover();kleid();muetze();tasche()
     shirt('stoff-tee',False);pullover('stoff-knit',WEISS);kleid('stoff-dress',WEISS,NAHT);tasche('stoff-bag',WEISS*.68,(150,156,162))
-    hemd();mantel();kurz();rock();schuhe('stoff-sneaker',False);schuhe('stoff-loafer',True);schal();armband()
+    hemd();mantel();kurz();chino();stoffhose();rock();schuhe('stoff-sneaker',False);schuhe('stoff-loafer',True);schal();armband()
     if jeans: hose(jeans)
     return FERTIG
 if __name__=='__main__':
     sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent));import bilder
-    jeans=sys.argv[1] if len(sys.argv)>1 else None   # freigestelltes Foto einer Hose, daraus wird stoff-trousers
+    jeans=sys.argv[1] if len(sys.argv)>1 else None   # freigestelltes Foto einer Hose, daraus wird stoff-jeans
     for name,bild in alle(jeans).items(): bilder.write(name,bild)

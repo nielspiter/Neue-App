@@ -99,12 +99,12 @@ struct StilPaywall: View {
                 // Tag und Betrag der ersten Abbuchung stehen mit fest unten, nie unter dem Knopf versteckt.
                 // Etwas kleiner als die Seite, damit Satz und Preis darüber stehen bleiben.
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(offer.charge(now: CoreClock.now)).font(.footnote).foregroundStyle(Tone.ink)
+                    Text(offer.charge(now: CoreClock.now)).font(.subheadline).foregroundStyle(Tone.ink)
                         .fixedSize(horizontal: false, vertical: true).dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    buyButton.dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 8)
+                    .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 8)
                     .background(Tone.page).softEdge()
             }
         }
@@ -147,9 +147,13 @@ struct StilPaywall: View {
     /// Größte Schrift: ein Satz, dann die Preise; der Knopf steht fest unten, das Bild folgt beim Rollen.
     @ViewBuilder
     private var bigPage: some View {
-        HStack { Spacer(); closeButton }
-        headline
-        plans.padding(.top, 12)
+        HStack(alignment: .top, spacing: 12) {
+            headline
+            Spacer(minLength: 0)
+            closeButton
+        }
+        // Beide Abos stehen ohne Rollen im ersten Bild, darum wachsen sie nicht bis zur allergrößten Schrift.
+        plans.padding(.top, 10).dynamicTypeSize(...DynamicTypeSize.accessibility2)
         finePrint.padding(.top, 14)
         ShopAndHome().padding(.top, 24)
         example.padding(.top, 14)
@@ -164,7 +168,7 @@ struct StilPaywall: View {
     private var headline: some View {
         Text(T("paywall.headline")).font(.system(big ? .title2 : .title, weight: .semibold)).tracking(-0.6).foregroundStyle(Tone.ink)
             .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var closeButton: some View {
@@ -378,7 +382,7 @@ private struct ShopAndHome: View {
                 let w = geo.size.width
                 ZStack(alignment: .topLeading) {
                     Twine(line: ThreadPath(line: Self.thread(in: w)), width: 3.4)
-                    picture("teil-tasche").frame(width: 114, height: 156).offset(x: 0, y: 16)
+                    picture("teil-tasche").liftedInDark().frame(width: 114, height: 156).offset(x: 0, y: 16)
                     picture("teil-kleid").frame(width: 85, height: 172).offset(x: w * 0.68, y: 0)
                 }
             }

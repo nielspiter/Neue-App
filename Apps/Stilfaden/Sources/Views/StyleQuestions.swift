@@ -248,7 +248,7 @@ struct ClosetRail: View {
 
     private static let pieces: [(GarmentCut, String)] = [
         (.tee, "#F4F2EE"), (.trousers, "#1F2A44"), (.knit, "#8E8E93"), (.shirt, "#A9C3E6"), (.dress, "#8C2F39"), (.coat, "#C19A6B"),
-        (.trousers, "#5F83B5"), (.tee, "#2F6FD1"), (.skirt, "#3F7F5F"), (.knit, "#E0B24A"), (.shirt, "#F4F2EE"), (.trousers, "#1B1B1D")
+        (.jeans, "#5F83B5"), (.tee, "#2F6FD1"), (.skirt, "#3F7F5F"), (.knit, "#E0B24A"), (.shirt, "#F4F2EE"), (.chino, "#D8C3A5")
     ]
 
     var body: some View {
@@ -277,8 +277,8 @@ enum StyleOutfit {
     static func pieces(_ question: String, _ option: String) -> [FigurePiece] {
         switch question + "." + option {
         case "style.classic": return outfit(.shirt, "#A9C3E6", .trousers, "#1F2A44", .loafer, "#5A3A25")
-        case "style.casual", "occasions.casual": return outfit(.tee, "#F4F2EE", .trousers, "#5F83B5", .sneaker, "#F4F2EE")
-        case "style.minimal": return outfit(.knit, "#8E8E93", .trousers, "#1B1B1D", .sneaker, "#F4F2EE")
+        case "style.casual", "occasions.casual": return outfit(.tee, "#F4F2EE", .jeans, "#5F83B5", .sneaker, "#F4F2EE")
+        case "style.minimal": return outfit(.knit, "#8E8E93", .chino, "#1B1B1D", .sneaker, "#F4F2EE")
         case "style.sporty", "occasions.sport": return outfit(.tee, "#2F6FD1", .shorts, "#8E8E93", .sneaker, "#F4F2EE")
         case "style.creative": return outfit(.knit, "#E0B24A", .skirt, "#3F7F5F", .loafer, "#8C2F39")
         case "occasions.work": return outfit(.shirt, "#A9C3E6", .trousers, "#1B1B1D", .loafer, "#5A3A25")
@@ -286,12 +286,12 @@ enum StyleOutfit {
         case "occasions.festive":
             return outfit(.shirt, "#F4F2EE", .trousers, "#1B1B1D", .loafer, "#1B1B1D") + [FigurePiece(.outerwear, .coat, "#1F2A44")]
         case "occasions.outdoor":
-            return outfit(.knit, "#D8C3A5", .trousers, "#5F83B5", .sneaker, "#5A3A25") + [FigurePiece(.outerwear, .coat, "#6B6F45")]
+            return outfit(.knit, "#D8C3A5", .jeans, "#5F83B5", .sneaker, "#5A3A25") + [FigurePiece(.outerwear, .coat, "#6B6F45")]
         case "colors.neutral": return outfit(.knit, "#D8C3A5", .trousers, "#1B1B1D", .sneaker, "#F4F2EE")
-        case "colors.earth": return outfit(.knit, "#C19A6B", .trousers, "#6B6F45", .loafer, "#A5522D")
+        case "colors.earth": return outfit(.knit, "#C19A6B", .chino, "#6B6F45", .loafer, "#A5522D")
         case "colors.dark": return outfit(.knit, "#7A2436", .trousers, "#1F2A44", .loafer, "#23402F")
-        case "colors.pastel": return outfit(.shirt, "#C9B6E4", .trousers, "#A9C3E6", .sneaker, "#B5C7AE")
-        case "colors.bright": return outfit(.tee, "#C8322B", .trousers, "#2F6FD1", .sneaker, "#E8B931")
+        case "colors.pastel": return outfit(.shirt, "#C9B6E4", .chino, "#A9C3E6", .sneaker, "#B5C7AE")
+        case "colors.bright": return outfit(.tee, "#C8322B", .jeans, "#2F6FD1", .sneaker, "#E8B931")
         default: return []
         }
     }

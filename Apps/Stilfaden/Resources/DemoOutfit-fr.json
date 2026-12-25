@@ -70,7 +70,7 @@
   ],
   "improvements": [
     {
-      "tip": "Pour le bureau, remplacez le jean clair par votre jean foncé.",
+      "tip": "Pour le bureau, mettez votre jean foncé.",
       "swap_from": "Jean skinny clair",
       "swap_to": "Jean foncé"
     }

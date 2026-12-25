@@ -11,7 +11,7 @@ der Testfassung. `stoff-…` steht für Teile ohne eigenes Foto und im Frageboge
 | `teil-kleid.png` | Gelbes Kleid | selbst gerechnet, kein Foto |
 | `teil-muetze.png` | Dunkle Mütze | selbst gerechnet, kein Foto |
 | `teil-tasche.png` | Schwarze Tasche | selbst gerechnet, kein Foto |
-| `stoff-trousers.png` | Hose ohne Farbe | aus derselben Jeans (Pete Bellis, CC0), entfärbt und geglättet |
+| `stoff-jeans.png` | Jeans ohne Farbe | aus derselben Jeans (Pete Bellis, CC0), entfärbt und geglättet |
 | alle anderen `stoff-….png` | ein Teil je Schnitt, weißer Stoff | selbst gerechnet mit `tools/stoff.py`, kein Foto |
 
 Alle Teile sind ein Satz: gerade von oben, gleiches flaches Licht, ohne Rand freigestellt, längste Seite 700 (`stoff-…` 560). `tools/bilder.py` bringt neue Bilder

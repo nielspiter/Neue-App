@@ -78,8 +78,20 @@ extension View {
         }
     }
 
+    /// Dunkle Kleidung auf dunklem Grund: etwas aufgehellt und mit feinem Lichtrand, sonst versinkt ihr Umriss.
+    func liftedInDark() -> some View { modifier(DarkLift()) }
+
     /// Seitenfarbe bis an alle Ränder.
     func pageGround() -> some View { background(Tone.page.ignoresSafeArea()) }
+}
+
+private struct DarkLift: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        let isDark = scheme == .dark
+        content.brightness(isDark ? 0.13 : 0).shadow(color: Color.white.opacity(isDark ? 0.45 : 0), radius: 1.2)
+    }
 }
 
 /// Schließt die Tastatur, auch die ohne eigene Fertig-Taste.

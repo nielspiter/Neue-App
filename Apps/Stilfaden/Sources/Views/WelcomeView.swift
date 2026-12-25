@@ -79,7 +79,7 @@ struct WelcomeView: View {
             let shift = (geo.size.width - 393 * factor) / 2
             ZStack(alignment: .topLeading) {
                 Twine(line: ThreadPath(line: Self.arcs(from: -shift / factor - 20).fitted(factor, x: shift)), width: 4, drawn: drawn)
-                OutfitFigure(pieces: pieces, height: 430 * factor).offset(x: shift + 110 * factor)
+                OutfitFigure(pieces: pieces, height: 430 * factor, showsShoes: false).offset(x: shift + 110 * factor)
                 Twine(line: ThreadPath(line: Self.tail().fitted(factor, x: shift)), width: 4, drawn: drawn)
                 Needle(x: shift + 267 * factor, y: 396 * factor, angle: -10, length: 100 * factor, width: 5.5)
             }

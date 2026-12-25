@@ -667,18 +667,14 @@ struct StarterPicker: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
     let start: (StartAction) -> Void
-    @State private var chosen: Set<StarterPiece> = []
+    /// Gemeinsam mit den leeren Seiten „Heute“ und „Dein Faden“: Dort Angetipptes hängt hier schon am Faden.
+    @AppStorage(StarterChoice.key) private var raw = ""
 
-    private var picked: [StarterPiece] { StarterPiece.all.filter(chosen.contains) }
+    private var picked: [StarterPiece] { StarterChoice.pieces(raw) }
 
     var body: some View {
         ScrollView { list }
             .safeAreaInset(edge: .bottom, spacing: 0) { tray }
-            .onAppear {
-                // Nur für automatische Bildschirmfotos (`-shotOpen starter`): eine Auswahl zeigen.
-                guard UserDefaults.standard.string(forKey: "shotOpen") == "starter", chosen.isEmpty else { return }
-                chosen = Set(StarterPiece.all.filter { ["starter.jeans", "starter.white.tee", "starter.knit", "starter.sneakers"].contains($0.key) })
-            }
     }
 
     /// Was angetippt ist, reiht sich auf den Faden, und darunter steht, was schon daraus wird.
@@ -688,7 +684,7 @@ struct StarterPicker: View {
             if !typeSize.isAccessibilitySize { ThreadedPieces(pieces: picked) }
             Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
-            Button(T("starter.add", chosen.count), action: add).buttonStyle(.ink).disabled(chosen.isEmpty).padding(.horizontal, 24)
+            Button(T("starter.add", picked.count), action: add).buttonStyle(.ink).disabled(picked.isEmpty).padding(.horizontal, 24)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -710,10 +706,10 @@ struct StarterPicker: View {
     }
 
     private func tile(_ piece: StarterPiece) -> some View {
-        let on = chosen.contains(piece)
+        let on = StarterChoice.contains(piece, in: raw)
         return Button {
             Haptics.tick()
-            withAnimation(.snappy) { chosen.formSymmetricDifference([piece]) }
+            withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
         } label: {
             VStack(alignment: .leading, spacing: 6) {
                 GarmentFigure(cut: piece.cut, hex: piece.hex).padding(12)
@@ -735,38 +731,107 @@ struct StarterPicker: View {
     }
 
     private func add() {
-        for piece in StarterPiece.all where chosen.contains(piece) {
+        StarterChoice.add(picked, context: context, badges: badges)
+        raw = ""
+    }
+}
+
+/// Angetippte Grundteile in der Reihenfolge des Antippens, gemerkt bis sie im Schrank liegen („Alles löschen“ räumt sie mit weg).
+enum StarterChoice {
+    static let key = "stilfaden.starter"
+
+    static func pieces(_ raw: String) -> [StarterPiece] {
+        raw.split(separator: ":").compactMap { part in StarterPiece.all.first { $0.key == String(part) } }
+    }
+
+    static func contains(_ piece: StarterPiece, in raw: String) -> Bool { pieces(raw).contains(piece) }
+
+    static func toggled(_ piece: StarterPiece, in raw: String) -> String {
+        var list = pieces(raw)
+        if let place = list.firstIndex(of: piece) { list.remove(at: place) } else { list.append(piece) }
+        return list.map(\.key).joined(separator: ":")
+    }
+
+    @MainActor
+    static func add(_ pieces: [StarterPiece], context: ModelContext, badges: BadgeStore) {
+        for piece in pieces {
             context.insert(Garment(name: T(piece.key), category: piece.category, colorName: T(piece.colorKey), colorHex: piece.hex,
                                    formality: piece.formality, warmth: piece.warmth, occasions: piece.occasions))
         }
         try? context.save()
         Wardrobe.evaluate(context: context, badges: badges)
         Haptics.success()
-        chosen = []
+    }
+}
+
+/// Leere Seite: oben der Faden, der mit jedem angetippten Teil länger wird, darunter die Grundteile zum Antippen.
+struct GrowingThread: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @AppStorage(StarterChoice.key) private var raw = ""
+
+    var body: some View {
+        let picked = StarterChoice.pieces(raw), count = StarterPiece.outfits(picked)
+        VStack(alignment: .leading, spacing: 14) {
+            ThreadedPieces(pieces: picked, size: 1.9).padding(.horizontal, -24)
+            if !picked.isEmpty {
+                Text(count == 0 ? T("starter.outfits.none") : T("starter.outfits", count)).font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Tone.ink).fixedSize(horizontal: false, vertical: true)
+            }
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 12) {
+                    ForEach(StarterPiece.all) { piece in choice(piece) }
+                }
+                .padding(.horizontal, 24)
+            }
+            .padding(.horizontal, -24)
+        }
+    }
+
+    private func choice(_ piece: StarterPiece) -> some View {
+        let on = StarterChoice.contains(piece, in: raw)
+        return Button {
+            Haptics.tick()
+            withAnimation(.snappy) { raw = StarterChoice.toggled(piece, in: raw) }
+        } label: {
+            VStack(spacing: 6) {
+                GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 60, height: 84).padding(8)
+                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Tone.ink, lineWidth: on ? 2.5 : 0) }
+                Text(T(piece.key)).font(Face.small).foregroundStyle(Tone.ink).multilineTextAlignment(.center)
+                    .lineLimit(2, reservesSpace: true)
+            }
+            .frame(width: typeSize.isAccessibilitySize ? 150 : 88)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T(piece.key))
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
 /// Die angetippten Teile auf dem Faden, dahinter wartet die Nadel auf das nächste.
 struct ThreadedPieces: View {
     let pieces: [StarterPiece]
+    /// 1 = Leiste über dem Knopf, größer auf den leeren Seiten.
+    var size: CGFloat = 1
     static let height: CGFloat = 60
 
     var body: some View {
         GeometryReader { geo in
             let count = CGFloat(pieces.count), wide = geo.size.width
-            let step = pieces.isEmpty ? 0 : min(56, (wide - 24 - 100) / count)
-            let end = pieces.isEmpty ? wide * 0.3 : 24 + step * count + 8
+            // Der Faden ist so lang wie die Auswahl; ganz ohne Teile kommt nur ein kurzes Stück herein.
+            let step = pieces.isEmpty ? 0 : min(56 * size, (wide - 24 - 100) / count)
+            let end = pieces.isEmpty ? wide * 0.2 : 24 + step * count + 8
             ZStack(alignment: .topLeading) {
-                ThreadLine(points: Self.points(end: end / max(wide, 1)), endsUpright: false, width: 3)
+                ThreadLine(points: Self.points(end: end / max(wide, 1)), endsUpright: false, width: size > 1 ? 3.6 : 3)
                 ForEach(Array(pieces.enumerated()), id: \.element.id) { index, piece in
-                    GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 50, height: 54)
-                        .offset(x: 21 + step * CGFloat(index), y: 3)
+                    GarmentFigure(cut: piece.cut, hex: piece.hex).frame(width: 50 * size, height: 54 * size)
+                        .offset(x: 21 + step * CGFloat(index), y: 3 * size)
                         .transition(.opacity)
                 }
-                Needle(x: end, y: Self.height * 0.5, angle: -8, length: 66, width: 4.4)
+                Needle(x: end, y: Self.height * size * 0.5, angle: -8, length: 66, width: size > 1 ? 5 : 4.4)
             }
         }
-        .frame(height: Self.height)
+        .frame(height: Self.height * size)
         .accessibilityHidden(true)
     }
 

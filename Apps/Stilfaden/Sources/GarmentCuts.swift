@@ -5,7 +5,7 @@ import SwiftUI
 
 /// Welcher Schnitt zu einem Teil passt.
 enum GarmentCut: String, CaseIterable, Sendable {
-    case tee, shirt, knit, trousers, shorts, dress, coat, sneaker, loafer, bag, scarf, skirt, ring
+    case tee, shirt, knit, trousers, jeans, chino, shorts, dress, coat, sneaker, loafer, bag, scarf, skirt, ring
 
     struct Pattern: Sendable {
         let size: CGSize
@@ -125,7 +125,7 @@ enum GarmentCut: String, CaseIterable, Sendable {
                     "M154 98 C154 78 152 60 146 44"
                 ]
             )
-        case .trousers:
+        case .trousers, .jeans, .chino:
             return Raw(
                 size: CGSize(width: 150, height: 262),
                 body: "M32 8 C60 13 90 13 118 8 C124 34 128 62 130 92 L136 250 C122 256 104 256 91 251 L78 98 C77 92 73 92 72 98 L59 251 C46 256 28 256 14 250 L20 92 C22 62 26 34 32 8 Z",
@@ -280,7 +280,11 @@ extension GarmentCut {
             if has(["skirt", "jupe", "falda", "gonna", "saia", "spódnic"]) || words.contains(where: { $0.hasSuffix("rock") || $0.hasSuffix("rok") }) {
                 return .skirt
             }
-            return .trousers
+            if has(["jean", "denim", "vaquer", "ganga", "dżins", "dzins"]) { return .jeans }
+            // Ohne Bügelfalte: Chinos und bequeme Hosen.
+            if has(["chino", "jogg", "sweatpant", "jogging", "cargo", "legging", "chándal", "dresow"]) { return .chino }
+            if has(["stoffhose", "anzug", "bundfalten", "suit", "slacks", "de vestir", "garnitur"]) { return .trousers }
+            return formality >= 4 ? .trousers : (formality <= 2 ? .jeans : .chino)
         case .dress: return .dress
         case .outerwear: return .coat
         case .shoes:

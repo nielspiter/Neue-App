@@ -16,6 +16,7 @@ struct TodayView: View {
     @Query(sort: \WearEvent.date, order: .reverse) private var events: [WearEvent]
     @AppStorage(DayChoice.occasionKey) private var occasionRaw = ""
     @AppStorage(DayChoice.weatherKey) private var weatherRaw = Weather.mild.rawValue
+    @AppStorage(StarterChoice.key) private var starterRaw = ""
     @State private var today = Calendar.current.startOfDay(for: .now)
     @State private var list: [OutfitSuggestion] = []
     @State private var page = 0
@@ -372,13 +373,24 @@ struct TodayView: View {
         }
     }
 
+    private var starters: [StarterPiece] { StarterChoice.pieces(starterRaw) }
+
     private var empty: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // Noch nichts da: der Faden wartet in der Nadel.
-            WaitingThread()
+            if !garments.isEmpty { WaitingThread() }
             Text(T("today.empty.title")).font(Face.title).foregroundStyle(Tone.ink).accessibilityAddTraits(.isHeader)
             Text(garments.isEmpty ? T("today.empty.body") : T("today.empty.missing")).font(Face.body).foregroundStyle(Tone.muted)
-            Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
+            // Noch nichts da: Jedes angetippte Teil verlängert den Faden, daraus wird gleich die erste Kombi.
+            if garments.isEmpty { GrowingThread().padding(.top, 8) }
+            if garments.isEmpty, !starters.isEmpty {
+                Button(T("starter.add", starters.count)) {
+                    StarterChoice.add(starters, context: context, badges: badges)
+                    starterRaw = ""
+                }
+                .buttonStyle(.ink).padding(.top, 8)
+            } else {
+                Button(T("today.empty.pick"), action: openCloset).buttonStyle(.ink).padding(.top, 8)
+            }
             Button(T("add.photo")) { start(.addPiece) }.buttonStyle(.quietInk)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -461,19 +473,20 @@ struct OutfitStage: View {
         let kinds = items.map(\.category)
         let ids = items.map(\.uid)
         GeometryReader { geo in
-            let tall = StagePlan.tall(kinds), needle = StagePlan.needle(kinds)
+            let hem = StagePlan.hemLine(of: items.filter { $0.category == .bottom || $0.category == .dress }.map { FigurePiece($0) })
+            let tall = StagePlan.tall(kinds, hem: hem), needle = StagePlan.needle(kinds, hem: hem)
             let scale = Scale(geo.size, tall: tall)
-            let tops = StagePlan.labels(kinds, height: tall * scale.factor)
+            let tops = StagePlan.labels(kinds, height: tall * scale.factor, hem: hem)
             ZStack(alignment: .topLeading) {
                 Color.clear
-                Twine(line: ThreadPath(line: StagePlan.arcs(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
+                Twine(line: ThreadPath(line: StagePlan.arcs(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn)
                 ForEach(items, id: \.uid) { garment in
-                    if let frame = StagePlan.frame(garment.category, among: kinds)?.scaled(scale.factor) {
+                    if let frame = StagePlan.frame(garment.category, among: kinds, hem: hem)?.scaled(scale.factor) {
                         figure(garment, frame: frame, x: scale.x, tucks: kinds.contains(.bottom), scale: scale.factor)
                             .zIndex(Double(1 + StagePlan.layer(garment.category, drawn: garment.photo == nil)))
                     }
                 }
-                Twine(line: ThreadPath(line: StagePlan.tail(kinds).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
+                Twine(line: ThreadPath(line: StagePlan.tail(kinds, hem: hem).fitted(scale.factor, x: scale.x)), width: 3.4, drawn: drawn).zIndex(20)
                 Needle(x: scale.x + needle.x * scale.factor, y: needle.y * scale.factor, length: 92 * scale.factor / 0.924)
                     .zIndex(20)
                 ForEach(Array(items.enumerated()), id: \.element.uid) { index, garment in
@@ -514,7 +527,7 @@ struct OutfitStage: View {
 }
 
 extension Path {
-    /// Weg der Figur (207 × 552) in die Fläche gerechnet.
+    /// Weg der Figur (207 × 612) in die Fläche gerechnet.
     func fitted(_ factor: CGFloat, x: CGFloat) -> Path {
         applying(CGAffineTransform(a: factor, b: 0, c: 0, d: factor, tx: x, ty: 0))
     }

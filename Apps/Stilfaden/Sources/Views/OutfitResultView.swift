@@ -551,9 +551,6 @@ struct BuyReport: View {
                         .frame(maxWidth: .infinity).padding(.top, 12)
                 }
             }
-            if match.verdict == .worthIt {
-                Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 24)
-            }
             let similar = owned(match.similar)
             if similar.count > 1 {
                 SectionTitle(T("buy.similar")).padding(.top, 32).padding(.bottom, 12)
@@ -561,8 +558,13 @@ struct BuyReport: View {
             }
             let partners = owned(match.combines)
             if !partners.isEmpty {
-                SectionTitle(T("buy.combines")).padding(.top, 32).padding(.bottom, 12)
+                SectionTitle(T("buy.combines")).padding(.top, 40).padding(.bottom, 12)
                 row(partners)
+            }
+            // Erst beim Rollen: Über dem festen Knopf stand der Satz sonst halb ausgeblendet.
+            if match.verdict == .worthIt {
+                Text(detail).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, partners.isEmpty ? 48 : 24)
             }
         }
         .task { if cutout == nil { cutout = await Self.cut(photo) } }
@@ -573,6 +575,7 @@ struct BuyReport: View {
         let picture = cutout ?? photo
         return Image(uiImage: picture).resizable().scaledToFit()
             .clipShape(RoundedRectangle(cornerRadius: PhotoCache.isCutout(picture) ? 0 : 16, style: .continuous))
+            .liftedInDark()
             .frame(maxWidth: .infinity).frame(height: picture.size.width > picture.size.height ? 130 : 162)
             .accessibilityLabel(item.name)
     }
@@ -587,9 +590,9 @@ struct BuyReport: View {
         let single = branch.pieces.count == 1 ? branch.pieces.first : nil
         return VStack(spacing: 10) {
             if let single {
-                GarmentPiece(garment: single).frame(height: 168)
+                GarmentPiece(garment: single).frame(height: 152)
             } else {
-                OutfitFigure(pieces: branch.pieces.map { FigurePiece($0, side: 420) }, height: 184, showsShoes: false)
+                OutfitFigure(pieces: branch.pieces.map { FigurePiece($0, side: 420) }, height: 168, showsShoes: false)
             }
             Text(branch.name).font(.subheadline).foregroundStyle(Tone.muted).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

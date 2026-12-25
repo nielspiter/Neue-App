@@ -262,6 +262,14 @@ struct FigurePiece {
     }
 }
 
+extension FigurePiece {
+    /// Breite durch Höhe des gezeigten Bildes; daraus ergibt sich, wo Hose, Rock oder Kleid enden.
+    var aspect: CGFloat {
+        let size = image?.size ?? Cloth.image(cut)?.size ?? cut.pattern.size
+        return size.height > 0 ? size.width / size.height : 1
+    }
+}
+
 struct PieceImage: View {
     let image: UIImage?
     let cut: GarmentCut
@@ -278,7 +286,7 @@ struct PieceImage: View {
     }
 }
 
-/// Kleine Figur: Oberteil über der Hose, Schuhe davor. Tasche und Zubehör zeigt nur die große Ansicht.
+/// Kleine Figur: Oberteil über der Hose, Schuhe frei unter dem Saum. Tasche und Zubehör zeigt nur die große Ansicht.
 struct OutfitFigure: View {
     let pieces: [FigurePiece]
     let height: CGFloat
@@ -290,21 +298,23 @@ struct OutfitFigure: View {
         let frame: CGRect
     }
 
-    private var tall: CGFloat { showsShoes ? StagePlan.tall(pieces.map(\.category)) : StagePlan.hem }
+    private var hem: CGFloat { StagePlan.hemLine(of: pieces) }
+    private var tall: CGFloat { showsShoes ? StagePlan.tall(pieces.map(\.category), hem: hem) : StagePlan.hem }
+    /// Ohne Schuhe rechnet die Figur mit der Höhe bis zum Saum, sonst wäre unten Platz verschenkt.
+    private var scale: CGFloat { height / (showsShoes ? StagePlan.size.height : StagePlan.bare) }
 
     private var placed: [Placed] {
-        let scale = height / StagePlan.size.height
-        let kinds = pieces.map(\.category)
+        let kinds = pieces.map(\.category), hem = self.hem, scale = self.scale
         let main = pieces.enumerated().compactMap { index, piece -> Placed? in
             if !showsShoes && piece.category == .shoes && pieces.count > 1 { return nil }
-            guard let frame = StagePlan.frame(piece.category, among: kinds) else { return nil }
+            guard let frame = StagePlan.frame(piece.category, among: kinds, hem: hem) else { return nil }
             return Placed(id: index, piece: piece, frame: frame.scaled(scale))
         }
         return main.sorted { StagePlan.layer($0.piece.category, drawn: $0.piece.image == nil) < StagePlan.layer($1.piece.category, drawn: $1.piece.image == nil) }
     }
 
     var body: some View {
-        let scale = height / StagePlan.size.height
+        let scale = self.scale
         let items = placed
         let tucks = pieces.contains { $0.category == .bottom }
         Group {
@@ -326,30 +336,47 @@ struct OutfitFigure: View {
     }
 }
 
-/// Wo jedes Teil an der Figur liegt. Maße einer Figur von 207 × 552; die Ansicht rechnet sie um.
+/// Wo jedes Teil an der Figur liegt. Maße einer Figur von 207 × 612; die Ansicht rechnet sie um.
 enum StagePlan {
-    static let size = CGSize(width: 207, height: 552)
+    static let size = CGSize(width: 207, height: 612)
+    /// Höhe, mit der eine Figur ohne Schuhe gerechnet wird.
+    static let bare: CGFloat = 552
     static let maxPieces = 6
-    /// Unterkante der Hose; ohne Schuhe endet die Figur hier.
+    /// Unterkante einer langen Hose; ohne Schuhe endet die Figur hier.
     static let hem: CGFloat = 504
 
+    /// Unterkante des Teils, unter dem die Schuhe stehen: Shorts und Röcke enden höher als eine lange Hose.
+    static func hemLine(of pieces: [FigurePiece]) -> CGFloat {
+        guard let lowest = pieces.first(where: { $0.category == .bottom }) ?? pieces.first(where: { $0.category == .dress }) else { return hem }
+        return hemLine(lowest.category, aspect: lowest.aspect, among: pieces.map(\.category))
+    }
+
+    static func hemLine(_ category: GarmentCategory, aspect: CGFloat, among kinds: [GarmentCategory]) -> CGFloat {
+        guard aspect > 0, let frame = Self.frame(category, among: kinds) else { return hem }
+        let high = min(frame.height, frame.width / aspect)
+        return anchor(category) == .top ? frame.minY + high : frame.midY + high / 2
+    }
+
     /// Höhe samt Faden und Nadel. Ohne Schuhe rückt beides an den Saum, sonst hinge der Faden in der Luft.
-    static func tall(_ kinds: [GarmentCategory]) -> CGFloat { kinds.contains(.shoes) ? size.height : 530 }
+    static func tall(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> CGFloat {
+        if kinds.contains(.shoes) { return hem + 108 }
+        return isDressOnly(kinds) ? 530 : hem + 26
+    }
 
     /// `nil`: Tasche und Zubehör liegen neben der Figur bei ihrem Namen.
-    static func frame(_ category: GarmentCategory, among kinds: [GarmentCategory]) -> CGRect? {
+    static func frame(_ category: GarmentCategory, among kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> CGRect? {
         let hasCoat = kinds.contains(.outerwear)
         switch category {
         case .outerwear: return CGRect(x: -8, y: 0, width: 223, height: 348)
         case .top: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: hasCoat ? 222 : 234)
         case .dress: return CGRect(x: 0, y: hasCoat ? 14 : 0, width: 207, height: 440)
         case .bottom: return CGRect(x: 20, y: 205, width: 167, height: 298)
-        case .shoes: return CGRect(x: 10, y: 436, width: 180, height: 116)
+        case .shoes: return CGRect(x: 57, y: hem + 8, width: 92, height: 92)
         case .bag, .accessory: return nil
         }
     }
 
-    /// Hinten zuerst: Jacke, Oberteil, Hose darüber, Schuhe davor.
+    /// Hinten zuerst: Jacke, Oberteil, Hose darüber, Schuhe frei darunter.
     static func depth(_ category: GarmentCategory) -> Int {
         [GarmentCategory.outerwear, .top, .dress, .bottom, .shoes, .bag, .accessory].firstIndex(of: category) ?? 9
     }
@@ -376,8 +403,8 @@ enum StagePlan {
     static func isCompact(_ kinds: [GarmentCategory]) -> Bool { kinds.count > 3 }
 
     /// Oberkanten der Namen: jeder auf Höhe seines Teils, keiner über einem anderen, alle in der Fläche.
-    static func labels(_ kinds: [GarmentCategory], height: CGFloat) -> [CGFloat] {
-        let scale = height / tall(kinds), compact = isCompact(kinds)
+    static func labels(_ kinds: [GarmentCategory], height: CGFloat, hem: CGFloat = StagePlan.hem) -> [CGFloat] {
+        let scale = height / tall(kinds, hem: hem), compact = isCompact(kinds)
         let blocks = kinds.map { block($0, compact: compact) }
         var tops: [CGFloat] = []
         var free: CGFloat = 0
@@ -387,8 +414,8 @@ enum StagePlan {
             case .outerwear: wanted = 0
             case .top: wanted = 69
             case .dress: wanted = 110
-            case .bottom: wanted = 279
-            case .shoes: wanted = 418
+            case .bottom: wanted = min(279, hem - 120)
+            case .shoes: wanted = hem + 8
             case .bag: wanted = 300
             case .accessory: wanted = 420
             }
@@ -405,17 +432,20 @@ enum StagePlan {
     }
 
     /// Fadenbögen hinter der Figur.
-    static func arcs(_ kinds: [GarmentCategory]) -> Path {
+    static func arcs(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> Path {
         var path = Path()
         path.move(to: CGPoint(x: -52, y: 108))
         path.addCurve(to: CGPoint(x: 32, y: 108), control1: CGPoint(x: -15, y: 89), control2: CGPoint(x: 2, y: 95))
         path.move(to: CGPoint(x: 175, y: 115))
         path.addCurve(to: CGPoint(x: 156, y: 227), control1: CGPoint(x: 245, y: 108), control2: CGPoint(x: 253, y: 210))
-        path.move(to: CGPoint(x: 160, y: 333))
-        if isDressOnly(kinds) {
+        if kinds.contains(.dress) {
+            path.move(to: CGPoint(x: 160, y: 333))
             path.addCurve(to: CGPoint(x: 150, y: 412), control1: CGPoint(x: 232, y: 326), control2: CGPoint(x: 240, y: 396))
         } else {
-            path.addCurve(to: CGPoint(x: 148, y: 470), control1: CGPoint(x: 236, y: 333), control2: CGPoint(x: 247, y: 431))
+            // Der Bogen kommt an der Hosenseite heraus und geht über dem Saum wieder hinein, auch bei Shorts und Rock.
+            let from = 205 + (hem - 205) * 0.43, to = hem - 34
+            path.move(to: CGPoint(x: 150, y: from))
+            path.addCurve(to: CGPoint(x: 140, y: to), control1: CGPoint(x: 236, y: from), control2: CGPoint(x: 247, y: from + (to - from) * 0.72))
         }
         return path
     }
@@ -424,23 +454,23 @@ enum StagePlan {
     private static func isDressOnly(_ kinds: [GarmentCategory]) -> Bool { kinds.contains(.dress) && !kinds.contains(.shoes) }
 
     /// Letzter Bogen über den Schuhen bis zum Öhr der Nadel, ohne Schuhe aus dem Saum heraus.
-    static func tail(_ kinds: [GarmentCategory]) -> Path {
+    static func tail(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> Path {
         var path = Path()
-        let needle = self.needle(kinds)
+        let needle = self.needle(kinds, hem: hem)
         guard kinds.contains(.shoes) else {
-            let start = isDressOnly(kinds) ? CGPoint(x: 140, y: 414) : CGPoint(x: 137, y: 478)
+            let start = isDressOnly(kinds) ? CGPoint(x: 140, y: 414) : CGPoint(x: 137, y: hem - 26)
             path.move(to: start)
             path.addCurve(to: needle, control1: CGPoint(x: start.x + 23, y: start.y + 39), control2: CGPoint(x: 212, y: needle.y + 24))
             return path
         }
-        path.move(to: CGPoint(x: 141, y: 526))
-        path.addCurve(to: needle, control1: CGPoint(x: 171, y: 548), control2: CGPoint(x: 221, y: 556))
+        path.move(to: CGPoint(x: 128, y: hem + 72))
+        path.addCurve(to: needle, control1: CGPoint(x: 162, y: hem + 98), control2: CGPoint(x: 221, y: hem + 104))
         return path
     }
 
-    static func needle(_ kinds: [GarmentCategory]) -> CGPoint {
-        if kinds.contains(.shoes) { return CGPoint(x: 261, y: 532) }
-        return CGPoint(x: 261, y: isDressOnly(kinds) ? 444 : 506)
+    static func needle(_ kinds: [GarmentCategory], hem: CGFloat = StagePlan.hem) -> CGPoint {
+        if kinds.contains(.shoes) { return CGPoint(x: 261, y: hem + 82) }
+        return CGPoint(x: 261, y: isDressOnly(kinds) ? 444 : hem + 2)
     }
 }
 

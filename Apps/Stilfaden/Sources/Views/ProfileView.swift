@@ -407,7 +407,7 @@ struct StyleThreadView: View {
                 Text(lines.isEmpty ? T("today.empty.title") : T("plan.title")).font(Face.hero).tracking(-0.6).foregroundStyle(Tone.ink)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(lines.isEmpty ? T("today.empty.body") : T("plan.sub")).font(Face.body).foregroundStyle(Tone.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 10)
-                if lines.isEmpty { WaitingThread().padding(.vertical, 24) }
+                if lines.isEmpty { GrowingThread().padding(.vertical, 24) }
                 if !lines.isEmpty { VStack(alignment: .leading, spacing: 34) {
                     ForEach(lines, id: \.self) { line in
                         Text(line).font(.system(.title2, weight: .medium)).foregroundStyle(Tone.ink)
