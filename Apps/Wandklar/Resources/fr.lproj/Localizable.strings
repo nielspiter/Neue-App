@@ -257,10 +257,10 @@
 "a11y.check" = "Photo du %1$@, surface %2$@";
 "a11y.more" = "Plus";
 "demo.spot1" = "Angle de mur extérieur près de la fenêtre";
-"demo.spot2" = "Joint silicone de la douche";
-"demo.spot2.title" = "Points noirs dans le joint silicone";
-"demo.spot3" = "Plafond au-dessus du portemanteau";
-"demo.spot3.title" = "Ancienne tache d'eau au plafond";
+"demo.spot2" = "Mur derrière l'armoire";
+"demo.spot1.title" = "Points noirs dans l'angle de la pièce";
+"demo.spot3" = "Joint silicone de la baignoire";
+"demo.spot3.title" = "Points noirs dans le joint silicone";
 "result.alternatives.note" = "Une photo ne montre que la surface. En cas de doute, vérifiez vous-même le signe ou demandez à un spécialiste.";
 "result.rules" = "Règles de taille et de recours à un professionnel selon l'Agence fédérale allemande de l'environnement, état au %@.";
 "likely.likely" = "probable";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Appeler un professionnel et prendre rendez-vous.";
 "welcome.body" = "Entourez-la du doigt. La photo suivante montre si elle grandit.";
 "paywall.noTrial" = "sans jours gratuits";
-"paywall.sample" = "Un exemple pris dans une salle de bain";
+"paywall.sample" = "Un exemple pris dans un salon";
 "demo.step.air" = "Ouvrir la fenêtre en grand 5 à 10 minutes, porte fermée.";
-"demo.step.shower" = "D'ici là, se doucher ailleurs si possible.";
+"demo.step.warm" = "Ne pas laisser la pièce descendre sous 16 °C, même la nuit.";
 "room.in.bedroom" = "Dans la chambre";
 "room.in.living" = "Dans le salon";
 "room.in.kids" = "Dans la chambre d'enfant";

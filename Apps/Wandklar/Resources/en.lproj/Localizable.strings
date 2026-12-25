@@ -257,10 +257,10 @@
 "a11y.check" = "Photo from %1$@, area %2$@";
 "a11y.more" = "More";
 "demo.spot1" = "Outer wall corner by the window";
-"demo.spot2" = "Silicone joint at the shower";
-"demo.spot2.title" = "Black dots in the silicone joint";
-"demo.spot3" = "Ceiling above the coat rack";
-"demo.spot3.title" = "Old water stain on the ceiling";
+"demo.spot2" = "Wall behind the wardrobe";
+"demo.spot1.title" = "Black dots in the corner of the room";
+"demo.spot3" = "Silicone joint at the bathtub";
+"demo.spot3.title" = "Black dots in the silicone joint";
 "result.alternatives.note" = "A photo only shows the surface. If unsure, check the feature yourself or ask an expert.";
 "result.rules" = "Size and specialist rules follow the German Environment Agency, as of %@.";
 "likely.likely" = "likely";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Call a specialist and make an appointment.";
 "welcome.body" = "Draw a circle around it. The next photo shows whether it's growing.";
 "paywall.noTrial" = "no free days";
-"paywall.sample" = "A sample from a bathroom";
+"paywall.sample" = "A sample from a living room";
 "demo.step.air" = "Open the window wide for 5 to 10 minutes, door closed.";
-"demo.step.shower" = "Until then, shower elsewhere if you can.";
+"demo.step.warm" = "Do not let the room cool below 16 °C, even at night.";
 "room.in.bedroom" = "In the bedroom";
 "room.in.living" = "In the living room";
 "room.in.kids" = "In the children's room";

@@ -57,7 +57,7 @@ struct RootView: View {
             ScreenshotSupport.seedIfRequested(context: context, badges: badges)
             if UserDefaults.standard.bool(forKey: "openSpot") {
                 let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-                // `-openSpotRoom bathroom`: diese Stelle statt der mit den meisten Fotos öffnen.
+                // `-openSpotRoom living`: diese Stelle statt der mit den meisten Fotos öffnen.
                 if let room = UserDefaults.standard.string(forKey: "openSpotRoom"), let match = all.first(where: { $0.roomRaw == room }) {
                     openSpot = match
                 } else {
@@ -92,11 +92,11 @@ struct RootView: View {
             guard wants else { return }
             core.wantsImmediateScan = false
             #if DEBUG
-            // Nur für Bildschirmfotos: `-shotRecheck YES` macht aus dem Beispiel-Befund das Kontrollfoto der Stelle im Bad.
+            // Nur für Bildschirmfotos: `-shotRecheck YES` macht aus dem Beispiel-Befund das Kontrollfoto der Zimmerecke.
             if UserDefaults.standard.bool(forKey: "shotRecheck") {
                 ScreenshotSupport.seedIfRequested(context: context, badges: badges)
                 let all = (try? context.fetch(FetchDescriptor<Spot>())) ?? []
-                startScan(all.first { $0.room == .bathroom })
+                startScan(all.first { $0.room == .living })
                 return
             }
             #endif

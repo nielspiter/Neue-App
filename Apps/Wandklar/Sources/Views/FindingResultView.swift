@@ -89,7 +89,7 @@ struct FindingResultView: View {
         self.onDone = onDone
         // Nur für Bildschirmfotos: Umriss auf dem Beispielfoto.
         _outline = State(initialValue: UserDefaults.standard.bool(forKey: "shotScan") && isDemo
-                         ? (target == nil ? DemoOutline.scan : DemoOutline.bathToday) : draft.outline(for: captureID))
+                         ? (target == nil ? DemoOutline.scan : DemoOutline.cornerToday) : draft.outline(for: captureID))
     }
 
     /// Befunde der früheren Fotos derselben Stelle.
@@ -231,6 +231,8 @@ struct FindingResultView: View {
                     if !analysis.missingPhoto.isEmpty && !isDemo { missingPhotoCard }
                     if let target, let previous = target.latest {
                         CompareCard(before: .init(check: previous), after: .init(image: images.first, sample: currentSample, date: .now))
+                            // Etwas Abstand, sonst steht im ersten Bild ein schmaler Streifen dieser Fotos über dem Knopf.
+                            .padding(.top, 8)
                     }
                     VStack(alignment: .leading, spacing: 0) {
                         FoldBlock(id: "why", title: T("block.why"), open: $openBlocks) { why }
@@ -244,7 +246,7 @@ struct FindingResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, 4)
+                .padding(.top, 10)
                 .padding(.bottom, 24)
             }
         }

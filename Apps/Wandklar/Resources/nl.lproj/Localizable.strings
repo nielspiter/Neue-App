@@ -257,10 +257,10 @@
 "a11y.check" = "Foto van %1$@, oppervlakte %2$@";
 "a11y.more" = "Meer";
 "demo.spot1" = "Hoek buitenmuur bij het raam";
-"demo.spot2" = "Siliconenvoeg bij de douche";
-"demo.spot2.title" = "Zwarte puntjes in de siliconenvoeg";
-"demo.spot3" = "Plafond boven de kapstok";
-"demo.spot3.title" = "Oude watervlek op het plafond";
+"demo.spot2" = "Muur achter de kledingkast";
+"demo.spot1.title" = "Zwarte puntjes in de hoek van de kamer";
+"demo.spot3" = "Siliconenvoeg bij het bad";
+"demo.spot3.title" = "Zwarte puntjes in de siliconenvoeg";
 "result.alternatives.note" = "Een foto laat alleen het oppervlak zien. Twijfel je, controleer het kenmerk dan zelf of vraag een deskundige.";
 "result.rules" = "Regels voor grootte en specialist volgens het Duitse Umweltbundesamt, stand %@.";
 "likely.likely" = "waarschijnlijk";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Bel een vakbedrijf en maak een afspraak.";
 "welcome.body" = "Trek er een kring omheen. De volgende foto laat zien of hij groeit.";
 "paywall.noTrial" = "zonder gratis dagen";
-"paywall.sample" = "Een voorbeeld uit een badkamer";
+"paywall.sample" = "Een voorbeeld uit een woonkamer";
 "demo.step.air" = "Raam wijd open, 5 tot 10 minuten, deur dicht.";
-"demo.step.shower" = "Douche tot die tijd liefst ergens anders.";
+"demo.step.warm" = "Laat de kamer ook 's nachts niet onder 16 °C komen.";
 "room.in.bedroom" = "In de slaapkamer";
 "room.in.living" = "In de woonkamer";
 "room.in.kids" = "In de kinderkamer";

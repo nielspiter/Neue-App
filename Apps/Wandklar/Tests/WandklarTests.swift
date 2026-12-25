@@ -113,8 +113,8 @@ final class WandklarTests: XCTestCase {
         XCTAssertEqual(Growth.compare(.init(areaCm2: 400, measured: true, outline: small), .init(areaCm2: 400, measured: true, outline: big)),
                        .init(trend: .stable, basis: .measured))
         // Beispielbilder: Der Fleck ist auf dem neueren Foto deutlich größer eingekreist.
-        XCTAssertGreaterThan(DemoOutline.bathToday.share / DemoOutline.bathSecond.share, Growth.outlineFactor)
-        XCTAssertGreaterThan(DemoOutline.bathSecond.share / DemoOutline.bathFirst.share, Growth.outlineFactor)
+        XCTAssertGreaterThan(DemoOutline.cornerToday.share / DemoOutline.cornerSecond.share, Growth.outlineFactor)
+        XCTAssertGreaterThan(DemoOutline.cornerSecond.share / DemoOutline.cornerFirst.share, Growth.outlineFactor)
     }
 
     func testOutlineIsStoredAndBlended() throws {

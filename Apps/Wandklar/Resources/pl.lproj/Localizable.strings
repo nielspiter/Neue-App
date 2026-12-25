@@ -257,10 +257,10 @@
 "a11y.check" = "Zdjęcie z %1$@, powierzchnia %2$@";
 "a11y.more" = "Więcej";
 "demo.spot1" = "Narożnik ściany zewnętrznej przy oknie";
-"demo.spot2" = "Fuga silikonowa przy prysznicu";
-"demo.spot2.title" = "Czarne kropki w fudze silikonowej";
-"demo.spot3" = "Sufit nad wieszakiem";
-"demo.spot3.title" = "Stara plama po wodzie na suficie";
+"demo.spot2" = "Ściana za szafą";
+"demo.spot1.title" = "Czarne kropki w rogu pokoju";
+"demo.spot3" = "Fuga silikonowa przy wannie";
+"demo.spot3.title" = "Czarne kropki w fudze silikonowej";
 "result.alternatives.note" = "Zdjęcie pokazuje tylko powierzchnię. Jeśli nie masz pewności, sprawdź tę cechę sam lub zapytaj specjalistę.";
 "result.rules" = "Zasady dotyczące rozmiaru i fachowca według niemieckiego Federalnego Urzędu Środowiska (Umweltbundesamt), stan na %@.";
 "likely.likely" = "prawdopodobne";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Zadzwoń do fachowca i umów termin.";
 "welcome.body" = "Zakreśl ją palcem. Następne zdjęcie pokaże, czy rośnie.";
 "paywall.noTrial" = "bez darmowych dni";
-"paywall.sample" = "Przykład z łazienki";
+"paywall.sample" = "Przykład z salonu";
 "demo.step.air" = "Otwórz szeroko okno na 5 do 10 minut, drzwi zamknięte.";
-"demo.step.shower" = "Do tego czasu najlepiej bierz prysznic gdzie indziej.";
+"demo.step.warm" = "Nie wychładzaj pokoju poniżej 16 °C, także w nocy.";
 "room.in.bedroom" = "W sypialni";
 "room.in.living" = "W salonie";
 "room.in.kids" = "W pokoju dziecięcym";

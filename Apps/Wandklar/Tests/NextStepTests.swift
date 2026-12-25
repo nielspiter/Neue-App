@@ -131,13 +131,13 @@ final class NextStepTests: XCTestCase {
             ScreenshotSupport.seed(try demo(), today: today, context: context, badges: badges)
             let spots = try context.fetch(FetchDescriptor<Spot>())
             XCTAssertEqual(spots.count, 3)
-            let bath = try XCTUnwrap(spots.first { $0.room == .bathroom })
-            XCTAssertEqual(bath.checks.count, today ? 3 : 2)
-            XCTAssertEqual(bath.trend, .growing)
-            XCTAssertEqual(bath.isCheckDue, !today)
+            let corner = try XCTUnwrap(spots.first { $0.room == .living })
+            XCTAssertEqual(corner.checks.count, today ? 3 : 2)
+            XCTAssertEqual(corner.trend, .growing)
+            XCTAssertEqual(corner.isCheckDue, !today)
             XCTAssertEqual(try XCTUnwrap(spots.first { $0.room == .bedroom }).trend, .stable)
-            XCTAssertTrue(try XCTUnwrap(spots.first { $0.room == .hallway }).isResolved)
-            XCTAssertEqual(HomeHero.pick(spots, sensitive: true)?.id, bath.id)
+            XCTAssertTrue(try XCTUnwrap(spots.first { $0.room == .bathroom }).isResolved)
+            XCTAssertEqual(HomeHero.pick(spots, sensitive: true)?.id, corner.id)
             XCTAssertTrue(spots.flatMap(\.checks).allSatisfy { $0.photo != nil && $0.outline != nil })
         }
     }
@@ -146,9 +146,9 @@ final class NextStepTests: XCTestCase {
 
     func testWallPictureKeepsTheOutlineInView() {
         let frame = CGSize(width: 393, height: 250)
-        let images = [CGSize(width: 820, height: 541), CGSize(width: 640, height: 595), CGSize(width: 900, height: 1200)]
+        let images = [CGSize(width: 1024, height: 683), CGSize(width: 1000, height: 667), CGSize(width: 900, height: 1200)]
         for image in images {
-            for outline in DemoOutline.bath + DemoOutline.wallCorner {
+            for outline in DemoOutline.corner + DemoOutline.wardrobe + [DemoOutline.scan, DemoOutline.joint] {
                 let rect = PhotoFit.wall(image: image, frame: frame, focus: outline.bounds)
                 let box = CGRect(x: rect.minX + outline.bounds.minX * rect.width, y: rect.minY + outline.bounds.minY * rect.height,
                                  width: outline.bounds.width * rect.width, height: outline.bounds.height * rect.height)
@@ -161,7 +161,7 @@ final class NextStepTests: XCTestCase {
 
     func testStrokeGrowsAndRunsPastItsStart() {
         let photo = CGRect(x: 0, y: 0, width: 300, height: 200)
-        let line = DemoOutline.bathToday.samples(in: photo)
+        let line = DemoOutline.cornerToday.samples(in: photo)
         XCTAssertTrue(KringelInk.path(line, width: 3.4, part: 0).isEmpty)
         let half = KringelInk.path(line, width: 3.4, part: 0.4).boundingRect
         let full = KringelInk.path(line, width: 3.4).boundingRect
@@ -172,8 +172,8 @@ final class NextStepTests: XCTestCase {
     }
 
     func testCutoutsShareOneScale() {
-        let scale = KringelCutout.scale(for: DemoOutline.bath, maxWidth: 176, maxHeight: 116)
-        let sizes = DemoOutline.bath.map { KringelCutout.size($0, scale: scale) }
+        let scale = KringelCutout.scale(for: DemoOutline.corner, maxWidth: 176, maxHeight: 116)
+        let sizes = DemoOutline.corner.map { KringelCutout.size($0, scale: scale) }
         XCTAssertTrue(sizes.allSatisfy { $0.width <= 176.5 && $0.height <= 116.5 })
         XCTAssertLessThan(sizes[0].width, sizes[1].width)
         XCTAssertLessThan(sizes[1].width, sizes[2].width)

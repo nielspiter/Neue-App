@@ -394,7 +394,7 @@ extension View {
 /// Der Beispiel-Fleck mit dem, was ein Befund sagt: was es sein könnte, wie groß, wie dringend. Deutlich als Beispiel beschriftet.
 private struct ExampleFinding: View {
     private static let width: CGFloat = 262
-    private static let inset: CGFloat = 26
+    private static let inset: CGFloat = 76
 
     /// Ort eines Punkts des Fotos (0 bis 1) im Ausschnitt.
     private func place(_ x: CGFloat, _ y: CGFloat, _ outline: Outline, _ scale: CGFloat) -> CGPoint {
@@ -406,13 +406,13 @@ private struct ExampleFinding: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Style.mute)
                 .fixedSize(horizontal: false, vertical: true)
-            if let outline = DemoOutline.bath.last {
+            if let outline = DemoOutline.corner.last {
                 let scale = KringelCutout.scale(for: [outline], maxWidth: Self.width, maxHeight: 150)
                 let size = KringelCutout.size(outline, scale: scale)
-                let head = place(0.366, 0.4325, outline, scale), left = place(0.256, 0.654, outline, scale), right = place(0.683, 0.621, outline, scale)
+                let head = place(0.462, 0.346, outline, scale), left = place(0.423, 0.663, outline, scale), right = place(0.631, 0.556, outline, scale)
                 VStack(alignment: .leading, spacing: 0) {
                     label(T("result.head.mold"), bold: true)
-                    KringelCutout(image: DemoPhoto.image("demo-bad-3"), outline: outline, scale: scale, lineWidth: 3.4)
+                    KringelCutout(image: DemoPhoto.image("demo-ecke-3"), outline: outline, scale: scale, lineWidth: 3.4)
                         .padding(.leading, Self.inset)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .overlay(alignment: .topLeading) {
@@ -430,7 +430,7 @@ private struct ExampleFinding: View {
                             .fill(Style.ink)
                         }
                     HStack(alignment: .top, spacing: 10) {
-                        label(AreaText.sizeWord(560), bold: false).frame(width: 156, alignment: .leading)
+                        label(AreaText.sizeWord(ScreenshotSupport.cornerAreas[2]), bold: false).frame(width: 156, alignment: .leading)
                         label(Urgency.actSoon.title, bold: false).frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .padding(.top, 16)

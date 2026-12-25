@@ -49,30 +49,34 @@ enum ScreenshotSupport {
         return try? JSONDecoder().decode(MoldAnalysis.self, from: data)
     }
 
-    /// Der Beispiel-Befund spricht von einer Zimmerecke. Als Kontrollfoto der Stelle im Bad (`-shotRecheck YES`) braucht er andere Schritte.
+    /// Der Beispiel-Befund spricht von der Wand hinter dem Kleiderschrank. Als Kontrollfoto der Zimmerecke (`-shotRecheck YES`) braucht er andere Texte.
     nonisolated static func adapted(_ analysis: MoldAnalysis, isDemo: Bool, target: Spot?) -> MoldAnalysis {
         #if DEBUG
         guard isDemo, UserDefaults.standard.bool(forKey: "shotRecheck"), target != nil else { return analysis }
-        return bath(analysis)
+        return corner(analysis)
         #else
         return analysis
         #endif
     }
 
-    nonisolated static func bath(_ analysis: MoldAnalysis) -> MoldAnalysis {
-        var bath = analysis
-        bath.finding.title = T("demo.spot2.title")
-        bath.finding.summary = T("demo.spot2.title") + "."
-        bath.finding.look = ""
-        bath.immediateSteps = [T("demo.step.air"), T("demo.step.shower")]
-        bath.defectDescription = ""
-        return bath
+    /// Fläche der Zimmerecke auf den drei Beispielfotos, grob am Fensterrahmen abgeschätzt.
+    nonisolated static let cornerAreas: [Double] = [110, 220, 600]
+
+    nonisolated static func corner(_ analysis: MoldAnalysis, area: Double = cornerAreas[2]) -> MoldAnalysis {
+        var corner = analysis
+        corner.finding.title = T("demo.spot1.title")
+        corner.finding.summary = T("demo.spot1.title") + "."
+        corner.finding.look = ""
+        corner.immediateSteps = [T("demo.step.air"), T("demo.step.warm")]
+        corner.defectDescription = ""
+        corner.areaCm2 = area
+        return corner
     }
 
     @MainActor private static var seeded = false
 
     /// Legt die Beispielstellen an und ersetzt dabei alle vorhandenen Daten: Die Fotos laufen nacheinander auf einer Installation.
-    /// `-seedToday YES`: Im Bad ist das heutige Kontrollfoto schon gemacht.
+    /// `-seedToday YES`: In der Zimmerecke ist das heutige Kontrollfoto schon gemacht.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
         #if DEBUG
         guard UserDefaults.standard.bool(forKey: "seedDemo"), !seeded, let demo = demoAnalysis() else { return }
@@ -95,40 +99,42 @@ enum ScreenshotSupport {
             check.spot = spot
         }
 
-        // 1. Bad, Silikonfuge: von Woche zu Woche größer, das nächste Kontrollfoto ist heute dran.
-        let joint = Spot(room: .bathroom, label: T("demo.spot2"), kind: .mold)
-        joint.createdAt = daysAgo(14)
-        joint.nextCheckAt = daysAgo(today ? -7 : 0)
-        context.insert(joint)
+        // 1. Wohnzimmer, Ecke am Fenster: von Woche zu Woche größer, das nächste Kontrollfoto ist heute dran.
+        let growing = Spot(room: .living, label: T("demo.spot1"), kind: .mold)
+        growing.createdAt = daysAgo(14)
+        growing.nextCheckAt = daysAgo(today ? -7 : 0)
+        context.insert(growing)
         for (index, days) in (today ? [14, 7, 0] : [14, 7]).enumerated() {
-            var analysis = bath(demo)
-            analysis.areaCm2 = [140, 280, 560][index]
-            add(analysis, photo: "demo-bad-\(index + 1)", days: days, outline: DemoOutline.bath[index], to: joint)
+            add(corner(demo, area: cornerAreas[index]), photo: "demo-ecke-\(index + 1)", days: days, outline: DemoOutline.corner[index], to: growing)
         }
 
-        // 2. Schlafzimmer-Ecke: drei Fotos, unverändert, Ursachen-Check gemacht, Vermietung informiert.
-        let corner = Spot(room: .bedroom, label: T("demo.spot1"), kind: .mold)
-        corner.createdAt = daysAgo(21)
-        corner.causeAnswers = ["outer_wall": .yes, "windows_wet": .yes, "laundry": .yes, "furniture": .yes,
-                               "after_rain": .no, "water_above": .no, "summer_too": .no]
-        corner.landlordNotifiedAt = daysAgo(19)
-        corner.nextCheckAt = daysAgo(-7)
-        context.insert(corner)
+        // 2. Schlafzimmer, hinter dem Schrank: drei Fotos, unverändert, Ursachen-Check gemacht, Vermietung informiert.
+        let wardrobe = Spot(room: .bedroom, label: T("demo.spot2"), kind: .mold)
+        wardrobe.createdAt = daysAgo(21)
+        wardrobe.causeAnswers = ["outer_wall": .yes, "windows_wet": .yes, "laundry": .yes, "furniture": .yes,
+                                 "after_rain": .no, "water_above": .no, "summer_too": .no]
+        wardrobe.landlordNotifiedAt = daysAgo(19)
+        wardrobe.nextCheckAt = daysAgo(-7)
+        context.insert(wardrobe)
         for (index, days) in [21, 14, 7].enumerated() {
-            add(demo, photo: "demo-ecke-\(index + 1)", days: days, outline: DemoOutline.wallCorner[index], to: corner)
+            add(demo, photo: "demo-schrank-\(index + 1)", days: days, outline: DemoOutline.wardrobe[index], to: wardrobe)
         }
 
-        // 3. Alter Wasserfleck im Flur: erledigt.
-        let ceiling = Spot(room: .hallway, label: T("demo.spot3"), kind: .waterDamage)
-        ceiling.createdAt = daysAgo(40)
-        ceiling.resolvedAt = daysAgo(20)
-        context.insert(ceiling)
-        var ceilingAnalysis = demo
-        ceilingAnalysis.finding.kind = FindingKind.waterDamage.rawValue
-        ceilingAnalysis.finding.title = T("demo.spot3.title")
-        ceilingAnalysis.moldLikely = false
-        ceilingAnalysis.areaCm2 = 1400
-        add(ceilingAnalysis, photo: "demo-decke", days: 40, outline: DemoOutline.ceiling, to: ceiling)
+        // 3. Silikonfuge im Bad: erledigt, eine Fachfirma war da. Die App behauptet nicht, sie habe es gelöst.
+        let joint = Spot(room: .bathroom, label: T("demo.spot3"), kind: .mold)
+        joint.createdAt = daysAgo(40)
+        joint.resolvedAt = daysAgo(20)
+        joint.doneSteps = ["pro"]
+        context.insert(joint)
+        var jointAnalysis = demo
+        jointAnalysis.finding.title = T("demo.spot3.title")
+        jointAnalysis.finding.summary = T("demo.spot3.title") + "."
+        jointAnalysis.finding.look = ""
+        jointAnalysis.surface = "silicone_joint"
+        jointAnalysis.immediateSteps = [T("demo.step.air")]
+        jointAnalysis.defectDescription = ""
+        jointAnalysis.areaCm2 = 80
+        add(jointAnalysis, photo: "demo-fuge", days: 40, outline: DemoOutline.joint, to: joint)
 
         // Messwerte und Lüftungsplan.
         for (days, humidity, temperature) in [(6, 68.0, 19.5), (5, 66.0, 20.0), (4, 63.0, 20.5), (3, 61.0, 20.0), (2, 58.0, 20.5), (1, 56.0, 21.0), (0, 55.0, 21.0)] {
@@ -152,70 +158,77 @@ enum ScreenshotSupport {
 
 /// Umrisse, von Hand auf die Beispielfotos gelegt (Einstieg, leerer Verlauf, Bezahlseite und Bildschirmfotos).
 enum DemoOutline {
-    /// Zimmerecke auf dem Beispielfoto `demo-scan`.
-    static let scan = Outline(points: points([(0.70, 0.42), (0.735, 0.37), (0.79, 0.375), (0.825, 0.43), (0.838, 0.55), (0.83, 0.70),
-                                              (0.80, 0.80), (0.745, 0.81), (0.70, 0.74), (0.683, 0.60)]), aspect: 1200.0 / 745)
-    /// Silikonfuge im Bad, drei Wochen, jedes Mal größer (`demo-bad-1` bis `-3`).
-    static let bath: [Outline] = [bathFirst, bathSecond, bathToday]
-    /// Zimmerecke, drei Wochen, gleich groß (`demo-ecke-1` bis `-3`).
-    static let wallCorner: [Outline] = [cornerFirst, cornerSecond, cornerThird]
+    /// Wand hinter dem Kleiderschrank auf dem Beispielfoto `demo-scan`.
+    static let scan = Outline(points: points([
+        (0.213, 0.785), (0.229, 0.732), (0.256, 0.688), (0.285, 0.648), (0.317, 0.613), (0.352, 0.583), (0.376, 0.546), (0.378, 0.492),
+        (0.382, 0.434), (0.402, 0.382), (0.435, 0.347), (0.472, 0.331), (0.512, 0.327), (0.553, 0.326), (0.591, 0.32), (0.625, 0.301),
+        (0.655, 0.268), (0.685, 0.226), (0.717, 0.19), (0.756, 0.174), (0.791, 0.189), (0.812, 0.236), (0.823, 0.298), (0.827, 0.36),
+        (0.82, 0.416), (0.801, 0.461), (0.771, 0.496), (0.736, 0.524), (0.7, 0.552), (0.665, 0.58), (0.631, 0.609), (0.597, 0.638),
+        (0.564, 0.668), (0.532, 0.699), (0.5, 0.73), (0.468, 0.763), (0.436, 0.796), (0.404, 0.827), (0.37, 0.857), (0.335, 0.885),
+        (0.297, 0.909), (0.26, 0.922), (0.23, 0.901), (0.214, 0.848)
+    ]), aspect: 1024.0 / 683)
+    /// Zimmerecke am Fenster, jedes Mal größer (`demo-ecke-1` bis `-3`).
+    static let corner: [Outline] = [cornerFirst, cornerSecond, cornerToday]
+    /// Wand hinter dem Kleiderschrank, drei Wochen, gleich groß (`demo-schrank-1` bis `-3`).
+    static let wardrobe: [Outline] = [wardrobeFirst, wardrobeSecond, wardrobeThird]
 
-    static let bathFirst = Outline(points: points([
-        (0.689, 0.242), (0.708, 0.235), (0.729, 0.231), (0.75, 0.231), (0.768, 0.237), (0.785, 0.249), (0.801, 0.268), (0.814, 0.29),
-        (0.821, 0.312), (0.822, 0.337), (0.817, 0.365), (0.809, 0.393), (0.799, 0.417), (0.787, 0.434), (0.772, 0.448), (0.756, 0.463),
-        (0.742, 0.481), (0.733, 0.506), (0.727, 0.535), (0.72, 0.564), (0.71, 0.589), (0.697, 0.608), (0.681, 0.625), (0.663, 0.637),
-        (0.645, 0.645), (0.626, 0.648), (0.604, 0.646), (0.584, 0.639), (0.569, 0.627), (0.559, 0.608), (0.552, 0.583), (0.549, 0.554),
-        (0.55, 0.526), (0.554, 0.498), (0.563, 0.468), (0.574, 0.439), (0.584, 0.41), (0.595, 0.382), (0.607, 0.353), (0.619, 0.326),
-        (0.632, 0.303), (0.645, 0.283), (0.658, 0.266), (0.673, 0.253)
-    ]), aspect: 820.0 / 541)
-    static let bathSecond = Outline(points: points([
-        (0.729, 0.209), (0.76, 0.205), (0.794, 0.208), (0.822, 0.219), (0.844, 0.24), (0.862, 0.27), (0.87, 0.302), (0.868, 0.337),
-        (0.857, 0.374), (0.841, 0.405), (0.819, 0.425), (0.793, 0.439), (0.771, 0.46), (0.758, 0.494), (0.748, 0.535), (0.734, 0.571),
-        (0.714, 0.599), (0.69, 0.623), (0.659, 0.641), (0.617, 0.65), (0.568, 0.654), (0.521, 0.655), (0.478, 0.657), (0.437, 0.657),
-        (0.403, 0.649), (0.378, 0.629), (0.36, 0.601), (0.352, 0.57), (0.356, 0.537), (0.37, 0.503), (0.392, 0.474), (0.426, 0.459),
-        (0.468, 0.45), (0.507, 0.438), (0.539, 0.419), (0.567, 0.395), (0.592, 0.368), (0.613, 0.333), (0.631, 0.293), (0.651, 0.26),
-        (0.675, 0.237), (0.701, 0.22)
-    ]), aspect: 820.0 / 541)
-    static let bathToday = Outline(points: points([
-        (0.78, 0.074), (0.835, 0.058), (0.888, 0.063), (0.932, 0.101), (0.963, 0.163), (0.972, 0.25), (0.961, 0.336), (0.929, 0.394),
-        (0.885, 0.433), (0.836, 0.445), (0.79, 0.458), (0.764, 0.507), (0.739, 0.562), (0.706, 0.604), (0.659, 0.636), (0.58, 0.648),
-        (0.488, 0.651), (0.389, 0.654), (0.293, 0.654), (0.206, 0.655), (0.137, 0.643), (0.099, 0.604), (0.085, 0.555), (0.088, 0.506),
-        (0.115, 0.466), (0.177, 0.448), (0.256, 0.44), (0.336, 0.437), (0.415, 0.433), (0.484, 0.419), (0.544, 0.392), (0.589, 0.338),
-        (0.627, 0.274), (0.662, 0.208), (0.698, 0.148), (0.737, 0.104)
-    ]), aspect: 820.0 / 541)
-    private static let cornerFirst = Outline(points: points([
-        (0.53, 0.174), (0.555, 0.174), (0.581, 0.179), (0.606, 0.189), (0.627, 0.205), (0.643, 0.228), (0.657, 0.256), (0.668, 0.29),
-        (0.678, 0.329), (0.685, 0.376), (0.69, 0.429), (0.692, 0.484), (0.693, 0.534), (0.693, 0.579), (0.691, 0.621), (0.686, 0.66),
-        (0.676, 0.696), (0.662, 0.729), (0.643, 0.76), (0.621, 0.786), (0.597, 0.805), (0.57, 0.817), (0.539, 0.823), (0.508, 0.822),
-        (0.48, 0.817), (0.454, 0.808), (0.43, 0.794), (0.408, 0.773), (0.391, 0.743), (0.379, 0.698), (0.37, 0.641), (0.365, 0.581),
-        (0.362, 0.526), (0.362, 0.478), (0.364, 0.433), (0.368, 0.39), (0.376, 0.35), (0.387, 0.313), (0.401, 0.278), (0.417, 0.248),
-        (0.436, 0.222), (0.457, 0.203), (0.481, 0.188), (0.506, 0.179)
-    ]), aspect: 640.0 / 595)
-    private static let cornerSecond = Outline(points: points([
-        (0.54, 0.203), (0.564, 0.203), (0.588, 0.206), (0.612, 0.215), (0.633, 0.229), (0.649, 0.25), (0.664, 0.276), (0.675, 0.308),
-        (0.686, 0.345), (0.694, 0.389), (0.701, 0.44), (0.705, 0.492), (0.708, 0.54), (0.709, 0.582), (0.709, 0.623), (0.705, 0.66),
-        (0.698, 0.694), (0.685, 0.727), (0.668, 0.757), (0.648, 0.783), (0.626, 0.802), (0.6, 0.814), (0.571, 0.821), (0.542, 0.822),
-        (0.515, 0.818), (0.49, 0.81), (0.466, 0.798), (0.445, 0.779), (0.428, 0.751), (0.414, 0.708), (0.404, 0.655), (0.397, 0.598),
-        (0.392, 0.546), (0.39, 0.5), (0.39, 0.457), (0.393, 0.416), (0.399, 0.378), (0.408, 0.342), (0.42, 0.308), (0.435, 0.278),
-        (0.451, 0.253), (0.471, 0.234), (0.493, 0.219), (0.517, 0.209)
-    ]), aspect: 640.0 / 595)
-    private static let cornerThird = Outline(points: points([
-        (0.533, 0.199), (0.557, 0.199), (0.583, 0.203), (0.607, 0.213), (0.628, 0.228), (0.644, 0.25), (0.658, 0.277), (0.67, 0.31),
-        (0.68, 0.348), (0.687, 0.394), (0.693, 0.447), (0.697, 0.5), (0.698, 0.55), (0.699, 0.593), (0.697, 0.635), (0.693, 0.673),
-        (0.684, 0.708), (0.671, 0.741), (0.653, 0.772), (0.632, 0.798), (0.608, 0.817), (0.582, 0.829), (0.552, 0.835), (0.521, 0.836),
-        (0.493, 0.831), (0.468, 0.822), (0.444, 0.809), (0.423, 0.789), (0.405, 0.76), (0.392, 0.716), (0.383, 0.66), (0.377, 0.601),
-        (0.373, 0.548), (0.372, 0.501), (0.373, 0.456), (0.377, 0.414), (0.384, 0.375), (0.394, 0.338), (0.407, 0.304), (0.423, 0.273),
-        (0.441, 0.248), (0.461, 0.229), (0.484, 0.214), (0.509, 0.204)
-    ]), aspect: 640.0 / 595)
-    /// Wasserfleck an der Decke (`demo-decke`).
-    static let ceiling = Outline(points: points([
-        (0.396, 0.204), (0.436, 0.195), (0.479, 0.194), (0.522, 0.198), (0.563, 0.205), (0.604, 0.217), (0.645, 0.233), (0.683, 0.253),
-        (0.716, 0.275), (0.745, 0.302), (0.77, 0.332), (0.79, 0.364), (0.804, 0.399), (0.813, 0.437), (0.816, 0.478), (0.814, 0.519),
-        (0.807, 0.559), (0.796, 0.595), (0.779, 0.631), (0.758, 0.664), (0.734, 0.695), (0.706, 0.725), (0.674, 0.753), (0.639, 0.778),
-        (0.603, 0.795), (0.563, 0.805), (0.521, 0.808), (0.478, 0.807), (0.437, 0.8), (0.396, 0.787), (0.355, 0.769), (0.317, 0.747),
-        (0.283, 0.722), (0.254, 0.696), (0.229, 0.667), (0.208, 0.635), (0.193, 0.6), (0.185, 0.562), (0.182, 0.521), (0.184, 0.48),
-        (0.191, 0.441), (0.203, 0.404), (0.22, 0.37), (0.242, 0.337), (0.266, 0.306), (0.294, 0.276), (0.325, 0.246), (0.36, 0.221)
-    ]), aspect: 640.0 / 480)
+    static let cornerFirst = Outline(points: points([
+        (0.589, 0.387), (0.604, 0.394), (0.617, 0.403), (0.629, 0.416), (0.638, 0.431), (0.645, 0.449), (0.648, 0.469), (0.648, 0.492),
+        (0.644, 0.515), (0.638, 0.539), (0.63, 0.56), (0.621, 0.579), (0.611, 0.596), (0.6, 0.613), (0.588, 0.629), (0.576, 0.646),
+        (0.564, 0.662), (0.551, 0.675), (0.539, 0.682), (0.526, 0.683), (0.513, 0.676), (0.502, 0.664), (0.492, 0.648), (0.483, 0.628),
+        (0.475, 0.608), (0.466, 0.587), (0.457, 0.568), (0.449, 0.549), (0.44, 0.53), (0.432, 0.509), (0.425, 0.487), (0.421, 0.465),
+        (0.421, 0.444), (0.427, 0.425), (0.437, 0.41), (0.45, 0.399), (0.465, 0.393), (0.48, 0.391), (0.496, 0.391), (0.512, 0.39),
+        (0.527, 0.388), (0.543, 0.385), (0.558, 0.383), (0.574, 0.383)
+    ]), aspect: 1024.0 / 683)
+    static let cornerSecond = Outline(points: points([
+        (0.55, 0.294), (0.565, 0.312), (0.583, 0.326), (0.6, 0.339), (0.615, 0.359), (0.626, 0.383), (0.635, 0.409), (0.643, 0.435),
+        (0.65, 0.463), (0.656, 0.49), (0.659, 0.519), (0.653, 0.546), (0.642, 0.57), (0.628, 0.589), (0.611, 0.603), (0.592, 0.613),
+        (0.574, 0.624), (0.558, 0.641), (0.543, 0.66), (0.525, 0.669), (0.506, 0.666), (0.486, 0.661), (0.467, 0.656), (0.449, 0.644),
+        (0.432, 0.629), (0.418, 0.609), (0.411, 0.582), (0.405, 0.555), (0.394, 0.53), (0.383, 0.507), (0.38, 0.48), (0.388, 0.455),
+        (0.398, 0.429), (0.405, 0.402), (0.407, 0.372), (0.407, 0.342), (0.411, 0.313), (0.422, 0.291), (0.439, 0.278), (0.457, 0.267),
+        (0.476, 0.261), (0.495, 0.264), (0.514, 0.27), (0.533, 0.278)
+    ]), aspect: 1024.0 / 683)
+    static let cornerToday = Outline(points: points([
+        (0.643, 0.218), (0.676, 0.232), (0.709, 0.254), (0.741, 0.286), (0.768, 0.325), (0.781, 0.37), (0.78, 0.419), (0.771, 0.47),
+        (0.76, 0.521), (0.752, 0.572), (0.743, 0.622), (0.735, 0.673), (0.725, 0.722), (0.712, 0.772), (0.695, 0.819), (0.675, 0.862),
+        (0.649, 0.895), (0.619, 0.915), (0.584, 0.917), (0.549, 0.899), (0.525, 0.863), (0.507, 0.82), (0.485, 0.784), (0.453, 0.761),
+        (0.421, 0.738), (0.397, 0.704), (0.38, 0.66), (0.369, 0.61), (0.362, 0.557), (0.357, 0.504), (0.354, 0.453), (0.35, 0.404),
+        (0.344, 0.352), (0.335, 0.292), (0.328, 0.235), (0.336, 0.194), (0.363, 0.183), (0.401, 0.189), (0.44, 0.197), (0.475, 0.201),
+        (0.509, 0.203), (0.543, 0.204), (0.576, 0.206), (0.61, 0.21)
+    ]), aspect: 1024.0 / 683)
+    private static let wardrobeFirst = Outline(points: points([
+        (0.218, 0.803), (0.235, 0.749), (0.262, 0.704), (0.292, 0.664), (0.324, 0.628), (0.361, 0.597), (0.385, 0.559), (0.387, 0.504),
+        (0.391, 0.444), (0.412, 0.391), (0.445, 0.355), (0.484, 0.339), (0.525, 0.334), (0.566, 0.334), (0.605, 0.328), (0.64, 0.308),
+        (0.671, 0.274), (0.701, 0.232), (0.734, 0.195), (0.774, 0.178), (0.81, 0.193), (0.832, 0.241), (0.843, 0.305), (0.847, 0.369),
+        (0.84, 0.426), (0.821, 0.472), (0.79, 0.507), (0.753, 0.537), (0.717, 0.565), (0.681, 0.594), (0.646, 0.624), (0.612, 0.653),
+        (0.578, 0.684), (0.545, 0.716), (0.512, 0.748), (0.48, 0.781), (0.447, 0.815), (0.413, 0.847), (0.379, 0.878), (0.343, 0.906),
+        (0.304, 0.931), (0.266, 0.945), (0.236, 0.923), (0.219, 0.868)
+    ]), aspect: 1000.0 / 667)
+    private static let wardrobeSecond = Outline(points: points([
+        (0.193, 0.773), (0.213, 0.722), (0.242, 0.676), (0.27, 0.631), (0.3, 0.591), (0.336, 0.561), (0.36, 0.523), (0.358, 0.466),
+        (0.363, 0.409), (0.389, 0.364), (0.425, 0.33), (0.463, 0.308), (0.503, 0.3), (0.546, 0.306), (0.585, 0.307), (0.616, 0.281),
+        (0.644, 0.236), (0.676, 0.192), (0.712, 0.16), (0.748, 0.147), (0.781, 0.16), (0.806, 0.201), (0.822, 0.262), (0.827, 0.33),
+        (0.82, 0.392), (0.799, 0.439), (0.766, 0.471), (0.729, 0.496), (0.692, 0.522), (0.656, 0.551), (0.622, 0.583), (0.589, 0.616),
+        (0.556, 0.65), (0.523, 0.683), (0.489, 0.714), (0.455, 0.744), (0.42, 0.774), (0.387, 0.807), (0.355, 0.845), (0.323, 0.881),
+        (0.286, 0.906), (0.245, 0.91), (0.21, 0.883), (0.192, 0.831)
+    ]), aspect: 1000.0 / 667)
+    private static let wardrobeThird = Outline(points: points([
+        (0.211, 0.797), (0.228, 0.741), (0.249, 0.691), (0.276, 0.648), (0.309, 0.613), (0.347, 0.584), (0.375, 0.549), (0.381, 0.495),
+        (0.386, 0.434), (0.407, 0.378), (0.439, 0.34), (0.477, 0.324), (0.518, 0.322), (0.559, 0.322), (0.598, 0.317), (0.633, 0.298),
+        (0.663, 0.262), (0.693, 0.217), (0.727, 0.18), (0.765, 0.17), (0.8, 0.188), (0.826, 0.231), (0.839, 0.29), (0.841, 0.356),
+        (0.831, 0.418), (0.809, 0.466), (0.778, 0.499), (0.742, 0.526), (0.705, 0.551), (0.669, 0.579), (0.635, 0.609), (0.601, 0.64),
+        (0.567, 0.672), (0.534, 0.706), (0.502, 0.74), (0.469, 0.775), (0.437, 0.808), (0.403, 0.841), (0.369, 0.872), (0.333, 0.899),
+        (0.296, 0.923), (0.257, 0.935), (0.223, 0.913), (0.205, 0.857)
+    ]), aspect: 1000.0 / 667)
+    /// Silikonfuge an der Badewanne (`demo-fuge`).
+    static let joint = Outline(points: points([
+        (0.167, 0.27), (0.194, 0.261), (0.237, 0.28), (0.281, 0.303), (0.319, 0.322), (0.353, 0.339), (0.385, 0.353), (0.418, 0.368),
+        (0.452, 0.384), (0.487, 0.4), (0.523, 0.417), (0.56, 0.435), (0.596, 0.453), (0.632, 0.47), (0.668, 0.487), (0.702, 0.503),
+        (0.736, 0.518), (0.769, 0.534), (0.803, 0.551), (0.841, 0.573), (0.881, 0.601), (0.91, 0.636), (0.908, 0.675), (0.876, 0.689),
+        (0.836, 0.684), (0.799, 0.67), (0.764, 0.651), (0.731, 0.628), (0.697, 0.605), (0.663, 0.583), (0.628, 0.563), (0.592, 0.543),
+        (0.557, 0.524), (0.522, 0.506), (0.487, 0.488), (0.452, 0.469), (0.417, 0.451), (0.384, 0.433), (0.35, 0.414), (0.316, 0.396),
+        (0.28, 0.378), (0.242, 0.362), (0.202, 0.345), (0.172, 0.315)
+    ]), aspect: 1024.0 / 683)
 
     private static func points(_ pairs: [(Double, Double)]) -> [CGPoint] { pairs.map { CGPoint(x: $0.0, y: $0.1) } }
 }

@@ -257,10 +257,10 @@
 "a11y.check" = "Foto del %1$@, area %2$@";
 "a11y.more" = "Altro";
 "demo.spot1" = "Angolo del muro esterno vicino alla finestra";
-"demo.spot2" = "Fuga in silicone della doccia";
-"demo.spot2.title" = "Puntini neri nella fuga in silicone";
-"demo.spot3" = "Soffitto sopra l'appendiabiti";
-"demo.spot3.title" = "Vecchia macchia d'acqua sul soffitto";
+"demo.spot2" = "Muro dietro l'armadio";
+"demo.spot1.title" = "Puntini neri nell'angolo della stanza";
+"demo.spot3" = "Fuga in silicone della vasca";
+"demo.spot3.title" = "Puntini neri nella fuga in silicone";
 "result.alternatives.note" = "Una foto mostra solo la superficie. Se hai dubbi, controlla tu stesso la caratteristica o chiedi a un esperto.";
 "result.rules" = "Regole su dimensione e ditta specializzata secondo l'Agenzia federale tedesca per l'ambiente, aggiornate al %@.";
 "likely.likely" = "probabile";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Chiamare una ditta specializzata e fissare un appuntamento.";
 "welcome.body" = "Cerchiala con il dito. La foto successiva mostra se cresce.";
 "paywall.noTrial" = "senza giorni gratis";
-"paywall.sample" = "Un esempio da un bagno";
+"paywall.sample" = "Un esempio da un soggiorno";
 "demo.step.air" = "Spalancare la finestra per 5-10 minuti, porta chiusa.";
-"demo.step.shower" = "Fino ad allora fare la doccia altrove, se possibile.";
+"demo.step.warm" = "Non far scendere la stanza sotto i 16 °C, nemmeno di notte.";
 "room.in.bedroom" = "In camera da letto";
 "room.in.living" = "In soggiorno";
 "room.in.kids" = "In cameretta";

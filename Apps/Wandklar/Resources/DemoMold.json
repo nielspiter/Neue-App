@@ -2,24 +2,24 @@
   "is_wall_issue": true,
   "finding": {
     "kind": "mold",
-    "title": "Dunkle Flecken in der Außenwandecke",
-    "summary": "In der Zimmerecke über der Fußleiste sitzen dunkelgraue bis schwarze Flecken auf der Raufasertapete, etwa so groß wie ein DIN-A4-Blatt.",
-    "look": "Gepunktete, leicht pelzige Flecken mit unscharfem Rand, dichter zur Ecke hin."
+    "title": "Graugrüne Flecken hinter dem Kleiderschrank",
+    "summary": "Hinter dem Kleiderschrank sitzen über der Fußleiste graugrüne bis dunkle Flecken auf der gestrichenen Wand, verteilt auf einen Streifen von gut einem halben Meter.",
+    "look": "Viele kleine Punkte mit unscharfem Rand, die dicht am Schrank und über der Fußleiste ineinanderlaufen."
   },
   "mold_likely": true,
-  "area_cm2": 560,
+  "area_cm2": 900,
   "depth": "surface",
-  "surface": "wallpaper",
+  "surface": "paint",
   "causes": [
     {
       "cause": "ventilation",
       "likelihood": 50,
-      "reason": "Typisches Muster für feuchte Raumluft, die sich an der kältesten Stelle niederschlägt."
+      "reason": "Hinter dem Schrank steht die Luft: Feuchte Raumluft schlägt sich an der kalten Wand nieder."
     },
     {
       "cause": "thermal_bridge",
       "likelihood": 35,
-      "reason": "Außenwandecken sind im Winter oft mehrere Grad kälter als die Raumluft."
+      "reason": "Ist es eine Außenwand, ist sie im Winter oft mehrere Grad kälter als die Raumluft."
     },
     {
       "cause": "leak",
@@ -30,7 +30,7 @@
   "urgency": "act_soon",
   "health_note": "Schimmelsporen können Allergien und Atemwegsbeschwerden auslösen. Kinder, Schwangere und Menschen mit Asthma sollten sich möglichst nicht im Raum aufhalten, solange der Befall da ist.",
   "immediate_steps": [
-    "Möbel mindestens 10 cm von der Außenwand abrücken.",
+    "Den Schrank mindestens 10 cm von der Wand abrücken.",
     "Drei- bis viermal am Tag 5 bis 10 Minuten bei weit offenem Fenster lüften.",
     "Den Raum auch nachts nicht unter 16 °C abkühlen lassen."
   ],
@@ -38,11 +38,11 @@
     "diy_ok": true,
     "steps": [
       "FFP2-Maske, Schutzbrille und Einweghandschuhe anziehen, Zimmertür schließen, Fenster öffnen.",
-      "Die befallene Tapete mit einer Sprühflasche anfeuchten, damit keine Sporen aufwirbeln.",
-      "Die feuchte Tapete mit etwas Rand abnehmen und sofort in einen Müllbeutel stecken.",
-      "Die Wand darunter mit einem Tuch und wenig 70- bis 80-prozentigem Alkohol abwischen, von außen nach innen.",
-      "Tücher dazugeben, Beutel zuknoten und mit dem Restmüll entsorgen.",
-      "Gut lüften und die Wand trocknen lassen, dann erneut fotografieren und erst später neu tapezieren."
+      "Den Schrank abrücken und die Flecken mit einer Sprühflasche leicht anfeuchten, damit keine Sporen aufwirbeln.",
+      "Die Stelle mit feuchten Einweg-Tüchern von außen nach innen abwischen, für jeden Wisch ein frisches Tuch.",
+      "Wenig 70- bis 80-prozentigen Alkohol auftragen. Keine Flamme, kein heißes Gerät in der Nähe.",
+      "Tücher in einen Beutel geben, zuknoten und mit dem Restmüll entsorgen.",
+      "Gut lüften und die Wand trocknen lassen, dann erneut fotografieren. Kommt der Fleck wieder, die Fachfirma holen."
     ],
     "materials": [
       "FFP2-Maske",
@@ -64,7 +64,7 @@
     "reason": "Bei dieser Größe und nur oberflächlichem Befall ist eine Fachfirma meist nicht nötig."
   },
   "tenant_note": "Zur Miete solltest du Schimmel schriftlich melden, am besten mit Fotos und Datum. Größere Arbeiten oder eine Mietminderung bitte nicht auf eigene Faust beginnen.",
-  "defect_description": "In der Ecke der Außenwand, rechts neben dem Fenster, sind über der Fußleiste dunkle Flecken auf der Tapete zu sehen, vermutlich Schimmel. Die Stelle ist etwa so groß wie ein DIN-A4-Blatt, die Flecken sind gepunktet und zur Ecke hin dichter.",
+  "defect_description": "An der Wand hinter dem Kleiderschrank sind über der Fußleiste graugrüne bis dunkle Flecken zu sehen, vermutlich Schimmel. Sie verteilen sich auf einen Streifen von gut einem halben Meter Länge und werden zum Schrank hin dichter.",
   "recheck_days": 7,
   "confidence": "high",
   "note": "",

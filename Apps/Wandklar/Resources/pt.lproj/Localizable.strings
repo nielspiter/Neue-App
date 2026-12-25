@@ -257,10 +257,10 @@
 "a11y.check" = "Foto de %1$@, área %2$@";
 "a11y.more" = "Mais";
 "demo.spot1" = "Canto da parede exterior junto à janela";
-"demo.spot2" = "Junta de silicone no duche";
-"demo.spot2.title" = "Pontos pretos na junta de silicone";
-"demo.spot3" = "Teto por cima do bengaleiro";
-"demo.spot3.title" = "Mancha de água antiga no teto";
+"demo.spot2" = "Parede atrás do roupeiro";
+"demo.spot1.title" = "Pontos pretos no canto da divisão";
+"demo.spot3" = "Junta de silicone da banheira";
+"demo.spot3.title" = "Pontos pretos na junta de silicone";
 "result.alternatives.note" = "Uma foto só mostra a superfície. Se tiver dúvidas, verifique a característica ou pergunte a um especialista.";
 "result.rules" = "Regras de tamanho e de empresa especializada segundo a Agência Federal do Ambiente alemã, à data de %@.";
 "likely.likely" = "provável";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Ligar a um profissional e marcar uma visita.";
 "welcome.body" = "Contorne-a com o dedo. A foto seguinte mostra se está a crescer.";
 "paywall.noTrial" = "sem dias grátis";
-"paywall.sample" = "Um exemplo de uma casa de banho";
+"paywall.sample" = "Um exemplo de uma sala de estar";
 "demo.step.air" = "Abrir bem a janela 5 a 10 minutos, com a porta fechada.";
-"demo.step.shower" = "Até lá, tomar banho noutro sítio, se possível.";
+"demo.step.warm" = "Não deixar a divisão arrefecer abaixo dos 16 °C, nem de noite.";
 "room.in.bedroom" = "No quarto";
 "room.in.living" = "Na sala";
 "room.in.kids" = "No quarto das crianças";

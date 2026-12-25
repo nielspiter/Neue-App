@@ -257,10 +257,10 @@
 "a11y.check" = "Foto del %1$@, área %2$@";
 "a11y.more" = "Más";
 "demo.spot1" = "Esquina de pared exterior junto a la ventana";
-"demo.spot2" = "Junta de silicona de la ducha";
-"demo.spot2.title" = "Puntos negros en la junta de silicona";
-"demo.spot3" = "Techo encima del perchero";
-"demo.spot3.title" = "Mancha de agua antigua en el techo";
+"demo.spot2" = "Pared detrás del armario";
+"demo.spot1.title" = "Puntos negros en la esquina de la habitación";
+"demo.spot3" = "Junta de silicona de la bañera";
+"demo.spot3.title" = "Puntos negros en la junta de silicona";
 "result.alternatives.note" = "Una foto solo muestra la superficie. Si dudas, comprueba tú mismo la característica o pregunta a un experto.";
 "result.rules" = "Reglas de tamaño y de cuándo llamar a un profesional según la Agencia Federal de Medio Ambiente de Alemania, a fecha de %@.";
 "likely.likely" = "probable";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Llamar a un profesional y pedir cita.";
 "welcome.body" = "Rodéala con el dedo. La siguiente foto muestra si crece.";
 "paywall.noTrial" = "sin días gratis";
-"paywall.sample" = "Un ejemplo de un baño";
+"paywall.sample" = "Un ejemplo de un salón";
 "demo.step.air" = "Abrir la ventana del todo de 5 a 10 minutos, con la puerta cerrada.";
-"demo.step.shower" = "Hasta entonces, ducharse en otro sitio si es posible.";
+"demo.step.warm" = "No dejar que baje de 16 °C, tampoco de noche.";
 "room.in.bedroom" = "En el dormitorio";
 "room.in.living" = "En el salón";
 "room.in.kids" = "En la habitación infantil";

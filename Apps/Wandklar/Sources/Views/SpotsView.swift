@@ -118,8 +118,8 @@ struct ExampleStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .bottom, spacing: 16) {
-                ForEach(Array(DemoOutline.bath.enumerated()), id: \.offset) { index, outline in
-                    KringelCutout(image: DemoPhoto.image("demo-bad-\(index + 1)"), outline: outline, scale: 116)
+                ForEach(Array(DemoOutline.corner.enumerated()), id: \.offset) { index, outline in
+                    KringelCutout(image: DemoPhoto.image("demo-ecke-\(index + 1)"), outline: outline, scale: 160)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

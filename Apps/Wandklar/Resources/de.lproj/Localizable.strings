@@ -257,10 +257,10 @@
 "a11y.check" = "Foto vom %1$@, Fläche %2$@";
 "a11y.more" = "Mehr";
 "demo.spot1" = "Außenwandecke am Fenster";
-"demo.spot2" = "Silikonfuge an der Dusche";
-"demo.spot2.title" = "Schwarze Punkte in der Silikonfuge";
-"demo.spot3" = "Decke über der Garderobe";
-"demo.spot3.title" = "Alter Wasserfleck an der Decke";
+"demo.spot2" = "Wand hinter dem Kleiderschrank";
+"demo.spot1.title" = "Schwarze Punkte in der Zimmerecke";
+"demo.spot3" = "Silikonfuge an der Badewanne";
+"demo.spot3.title" = "Schwarze Punkte in der Silikonfuge";
 "result.alternatives.note" = "Ein Foto zeigt nur die Oberfläche. Wenn du unsicher bist, prüfe das Merkmal selbst oder frag eine Fachperson.";
 "result.rules" = "Regeln zu Größe und Fachfirma nach dem Umweltbundesamt, Stand %@.";
 "likely.likely" = "wahrscheinlich";
@@ -515,9 +515,9 @@
 "result.today.owner" = "Fachfirma anrufen und einen Termin vereinbaren.";
 "welcome.body" = "Zieh einen Kringel darum. Beim nächsten Foto siehst du, ob er wächst.";
 "paywall.noTrial" = "ohne Gratis-Tage";
-"paywall.sample" = "Ein Beispiel aus einem Bad";
+"paywall.sample" = "Ein Beispiel aus einem Wohnzimmer";
 "demo.step.air" = "Fenster ganz auf, 5 bis 10 Minuten, Tür zu.";
-"demo.step.shower" = "Bis dahin möglichst woanders duschen.";
+"demo.step.warm" = "Auch nachts nicht unter 16 °C abkühlen lassen.";
 "room.in.bedroom" = "Im Schlafzimmer";
 "room.in.living" = "Im Wohnzimmer";
 "room.in.kids" = "Im Kinderzimmer";

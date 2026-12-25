@@ -17,7 +17,7 @@ struct WelcomePage: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    WallPicture(image: DemoPhoto.image("demo-bad-1"), outline: DemoOutline.bath.first, part: part, lineWidth: 4.5, showsFinger: true)
+                    WallPicture(image: DemoPhoto.image("demo-ecke-1"), outline: DemoOutline.corner.first, part: part, lineWidth: 4.5, showsFinger: true)
                         .frame(height: max(170, geo.size.height * (typeSize.isAccessibilitySize ? 0.3 : 0.56)))
                     VStack(alignment: .leading, spacing: 0) {
                         PageTitle(text: T("q.welcome.title"))
