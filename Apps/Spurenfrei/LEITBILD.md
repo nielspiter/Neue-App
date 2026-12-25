@@ -5,6 +5,8 @@ Stand 25.12.2026 (Meisterentwurf)
 ## Leitidee
 **Fest = enthält. Krümel = Spuren. Weiß = nichts davon gefunden.** Eine geschlossene Beeren-Fläche trägt groß und weiß die Wörter, um die es
 geht. Nach unten zerbricht sie zu Krümeln, dort stehen die Spuren. Wer einmal hinsieht, versteht den Unterschied ohne Symbol und ohne Ampel.
+**Schraffur = nicht gelesen.** Fehlt ein Teil der Liste, steht das Lesbare da und darunter schraffierte Zeilen. „Nichts gefunden“ beginnt dagegen
+mit „Das ist keine Garantie.“ und den gesuchten Wörtern. Die beiden Seiten dürfen sich nie ähneln.
 Dieselbe Fläche trägt auf „Prüfen“ und „Ich“, was ich meide, und auf der Karte, was das Personal wissen muss.
 
 ## Farbe
@@ -20,6 +22,8 @@ Dieselbe Fläche trägt auf „Prüfen“ und „Ich“, was ich meide, und auf 
 ## Verbote
 - Kein Grün, kein Haken, kein Schild; nie „sicher“ oder „frei von“ als Zusage.
 - Die weiße Seite „Nichts davon gefunden“ nur bei ganz gelesener Packung und ausgewählten Zutaten, nie bei Gericht oder Speisekarte.
+- Der KI-Hinweis im Ergebnis steht fest über den Knöpfen, nie erst nach dem Rollen. Ohne Auswahl ist „Zutaten auswählen“ der Hauptknopf.
+- Schraffur nie als Schmuck, nur für nicht gelesenen Text.
 - Beere nie für Knöpfe, Werbung oder Schmuck; Krümel nie über Text.
 - Die englische Zeile auf der Karte bleibt. Notruf 112, „keine Garantie“ und „Es gilt immer die Packung“ bleiben.
 - Keine Preise, die nicht von Apple kommen. Karte, Personen und Verlauf bleiben gratis.

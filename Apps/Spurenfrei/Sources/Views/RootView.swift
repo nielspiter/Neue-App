@@ -19,14 +19,13 @@ struct RootView: View {
         TabShell(
             tabs: [
                 ShellTab(id: "check", title: T("tab.check"), systemImage: "text.viewfinder") {
-                    ShieldView(onScan: { showScan = true }, onOpen: { opened = $0 }, onShowShelf: { tab = "shelf" },
-                               onShowProfile: { tab = "profile" })
+                    ShieldView(onScan: { showScan = true }, onOpen: { opened = $0 }, onShowShelf: { tab = "shelf" })
                 },
                 ShellTab(id: "shelf", title: T("tab.shelf"), systemImage: "line.3.horizontal") {
                     ShelfView(onScan: { showScan = true }, onOpen: { opened = $0 })
                 },
                 ShellTab(id: "card", title: T("tab.card"), systemImage: "doc.text") {
-                    AllergyCardScreen(onShowProfile: { tab = "profile" })
+                    AllergyCardScreen()
                 },
                 ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()

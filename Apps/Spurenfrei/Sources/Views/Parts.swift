@@ -52,10 +52,13 @@ struct HairLine: View {
 /// Seite mit Knöpfen am unteren Rand. Bei großer Schrift rollen die Knöpfe mit, damit der Inhalt Platz hat.
 struct Page<Content: View, Actions: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Hinweis, der ohne Rollen sichtbar bleibt: über den Knöpfen, bei größter Schrift allein am unteren Rand.
+    private let note: String?
     private let content: Content
     private let actions: Actions
 
-    init(@ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
+    init(note: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
+        self.note = note
         self.content = content()
         self.actions = actions()
     }
@@ -69,13 +72,23 @@ struct Page<Content: View, Actions: View>: View {
                 if hasActions && typeSize.isAccessibilitySize {
                     VStack(spacing: 10) { actions }.padding(.horizontal, sideMargin).padding(.top, 24)
                 }
+                if let note, typeSize.isAccessibilitySize {
+                    // In voller Größe zum Nachlesen; VoiceOver liest den festen Hinweis unten.
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(Palette.soft)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, sideMargin)
+                        .padding(.top, 24)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 24)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if hasActions && !typeSize.isAccessibilitySize {
-                VStack(spacing: 8) { actions }
+            if hasBar {
+                bar
                     .padding(.horizontal, sideMargin)
                     .padding(.top, 8)
                     .padding(.bottom, 12)
@@ -92,6 +105,23 @@ struct Page<Content: View, Actions: View>: View {
         }
         .background(Palette.page.ignoresSafeArea())
         .foregroundStyle(Palette.ink)
+    }
+
+    private var hasBar: Bool { note != nil || (hasActions && !typeSize.isAccessibilitySize) }
+
+    private var bar: some View {
+        VStack(spacing: 8) {
+            if let note {
+                Text(note)
+                    .font(.footnote)
+                    .foregroundStyle(Palette.soft)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    .padding(.bottom, 2)
+            }
+            if !typeSize.isAccessibilitySize { actions }
+        }
     }
 }
 
@@ -208,6 +238,38 @@ struct Chevron: View {
     }
 }
 
+/// Zeilen, die nicht gelesen wurden: schraffiert, wo Text fehlt. Steht nur bei unvollständig gelesener Liste.
+struct MissingLines: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            line(1)
+            line(1)
+            line(0.6)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ share: CGFloat) -> some View {
+        Hatch(share: share).stroke(Palette.ink, lineWidth: 2).frame(height: 18).clipped()
+    }
+}
+
+/// Schräge Striche über den linken Teil der Zeile (`share` = 1: ganze Breite).
+private struct Hatch: Shape {
+    let share: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        var x = rect.minX
+        while x + rect.height <= rect.minX + rect.width * share {
+            path.move(to: CGPoint(x: x, y: rect.maxY))
+            path.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
+            x += 9
+        }
+        return path
+    }
+}
+
 // MARK: - Personen
 
 /// Alle Personen und die gerade gewählte, für jede Ansicht gleich gelesen.
@@ -307,8 +369,14 @@ struct AllergenLetter: View {
 /// Die eigenen Wörter untereinander. Viele Einträge werden kleiner, keiner fällt weg.
 struct AvoidWords: View {
     let words: [String]
+    private let size: CGFloat
 
-    private var size: CGFloat { words.count <= 5 ? 46 : (words.count <= 9 ? 34 : 26) }
+    init(words: [String], size: CGFloat? = nil) {
+        self.words = words
+        self.size = size ?? Self.size(for: words.count)
+    }
+
+    static func size(for count: Int) -> CGFloat { count <= 5 ? 46 : (count <= 9 ? 34 : 26) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

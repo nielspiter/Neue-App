@@ -14,6 +14,7 @@ struct ShelfView: View {
     /// Ab so vielen Einträgen zeigt eine Gruppe erst drei und „Alle 12 zeigen“.
     private static let foldAt = 4
 
+    @State private var choosing = false
     @State private var isSearching = false
     @State private var search = ""
     @State private var savedOnly = false
@@ -65,6 +66,7 @@ struct ShelfView: View {
                 }
             }
         }
+        .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
     }
 
     private var empty: some View {
@@ -76,7 +78,11 @@ struct ShelfView: View {
             .padding(.horizontal, sideMargin)
             .padding(.top, 8)
         } actions: {
-            Button(action: onScan) { Label(T("home.first"), systemImage: "camera") }.buttonStyle(.ink)
+            if household.profile.isEmpty {
+                Button(T("home.choose")) { choosing = true }.buttonStyle(.ink)
+            } else {
+                Button(action: onScan) { Label(T("home.first"), systemImage: "camera") }.buttonStyle(.ink)
+            }
         }
     }
 

@@ -74,7 +74,7 @@ struct ReportScreen: View {
     var body: some View {
         let facts = self.facts
         NavigationStack(path: $path) {
-            Page {
+            Page(note: T("result.foot")) {
                 if facts.onBerry {
                     plane(facts)
                     underPlane(facts)
@@ -144,7 +144,11 @@ struct ReportScreen: View {
             return T("result.noProfile")
         case .unclear:
             if analysis.kind != .label { return T("result.unclear.ask") }
-            return analysis.listReadable == .full ? T("result.unclear.read") : T("result.unclear.list")
+            switch analysis.listReadable {
+            case .full: return T("result.unclear.read")
+            case .partial: return T("result.unclear.list")
+            case .none: return T("report.read.none")
+            }
         }
     }
 
@@ -237,9 +241,11 @@ struct ReportScreen: View {
                 .crumbsBehind(Crumbs.Recipe(fall: 170, seed: 7, keep: 1.4, loose: 0.3), shown: broken)
         }
         VStack(alignment: .leading, spacing: 24) {
+            // Die beiden leeren Seiten beginnen verschieden: hier die Lücke im Text, dort „keine Garantie“.
+            if isPartlyRead || facts.page == .nothingFound { explanation(facts) }
             possible(facts)
             searched(facts)
-            explanation(facts)
+            if !isPartlyRead && facts.page != .nothingFound { explanation(facts) }
             if analysis.kind == .menu { otherDishes(facts) }
             if facts.page == .noProfile { allFound }
         }
@@ -247,7 +253,6 @@ struct ReportScreen: View {
         .padding(.top, facts.onBerry ? 8 : 24)
         listRow(facts).padding(.top, 20)
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("result.foot")).font(.footnote).foregroundStyle(Palette.soft)
             if profile.severity == .severe && facts.page != .nothingFound && facts.page != .noProfile {
                 Text(T("report.severe")).font(.footnote.weight(.semibold))
             }
@@ -298,7 +303,7 @@ struct ReportScreen: View {
                 case _ where analysis.listReadable != .full:
                     // Auch neben gefundenen Spuren: Halb gelesen heißt nie „nicht gefunden“.
                     Lead(T("result.notExcluded"))
-                    lightWords(facts.rest)
+                    Big(facts.rest.joined(separator: ", "), 28)
                 default:
                     Lead(T("result.restNone"))
                     Text(facts.rest.joined(separator: ", ")).font(.body)
@@ -318,19 +323,37 @@ struct ReportScreen: View {
         switch facts.page {
         case .nothingFound:
             VStack(alignment: .leading, spacing: 4) {
-                Lead(T("result.none.g"))
+                Big(T("result.none.g"), 22).accessibilityAddTraits(.isHeader)
                 sentence(T("result.none.d"))
             }
         case .noProfile:
             sentence(T("report.noProfile"))
+            if isPartlyRead { readGap }
         case .unclear, .notForYou, .tracesOnly:
             if analysis.kind != .label {
                 sentence(T("result.ask.d"))
             } else if analysis.listReadable != .full {
-                sentence(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial"))
+                readGap
             } else if facts.page == .unclear {
                 sentence(T("report.possible.footer"))
             }
+        }
+    }
+
+    /// Packung, deren Liste nicht ganz zu lesen war.
+    private var isPartlyRead: Bool { analysis.kind == .label && analysis.listReadable != .full }
+
+    /// Was lesbar war, darunter schraffiert die fehlenden Zeilen. So sieht „unvollständig“ nie aus wie „nichts gefunden“.
+    private var readGap: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if !analysis.ingredients.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    Lead(T("report.readPart"))
+                    sentence(analysis.ingredients.map { $0.shownTranslation ?? $0.text }.joined(separator: ", ")).lineLimit(4)
+                }
+            }
+            MissingLines()
+            sentence(analysis.listReadable == .none ? T("report.unreadable.none") : T("report.unreadable.partial")).padding(.top, 4)
         }
     }
 
@@ -378,8 +401,9 @@ struct ReportScreen: View {
             let amount = count == 1 ? T("result.count.one") : T("result.count", count)
             let hasHits = facts.verdict.hits.contains(where: \.fromText)
             Button { path = [.ingredients] } label: {
-                RowLabel(analysis.listReadable == .full ? T("result.listfull") : T("result.listpart")) {
-                    Text(hasHits ? T("result.count.reason", amount) : T("result.count.compare", amount))
+                RowLabel(analysis.listReadable == .full ? T("result.listfull") : T("list.title")) {
+                    Text(count == 0 ? T("report.correct")
+                         : (hasHits ? T("result.count.reason", amount) : T("result.count.compare", amount)))
                 }
             }
             .buttonStyle(.plain)
@@ -414,7 +438,8 @@ struct ReportScreen: View {
             Button(T("result.done"), action: onClose).buttonStyle(.quiet)
             Button(action: onShowCard) { Label(T("home.card"), systemImage: "doc.text") }.buttonStyle(.ink)
         } else if case .saved(let isDue) = mode {
-            Button(action: onScan) { Label(isDue ? T("shelf.recheck.short") : T("result.retake"), systemImage: "camera") }.buttonStyle(.ink)
+            let title = isPartlyRead ? T("result.retakeBetter") : (isDue ? T("shelf.recheck.short") : T("result.retake"))
+            Button(action: onScan) { Label(title, systemImage: "camera") }.buttonStyle(.ink)
         } else if analysis.listReadable != .full {
             Button(T("result.done"), action: onClose).buttonStyle(.quiet)
             Button(action: onScan) { Label(T("result.retakeBetter"), systemImage: "camera") }.buttonStyle(.ink)

@@ -169,7 +169,7 @@
 
 "profile.allergens.footer" = "The 14 major allergens that must be labelled in the EU. Letters as used on many menus.";
 "profile.section.custom" = "Own entries";
-"profile.custom.placeholder" = "e.g. kiwi, strawberry, garlic";
+"profile.custom.placeholder" = "e.g. kiwi, garlic";
 "profile.custom.add" = "Add";
 "profile.custom.footer" = "Spurenfrei looks for these too. Swipe left to delete.";
 "profile.severity" = "How strongly do you react?";
@@ -236,6 +236,7 @@
 "report.read.full" = "Whole ingredient list read (%d ingredients)";
 "report.read.partial" = "Ingredient list only partly read";
 "report.read.none" = "Ingredient list not readable";
+"report.readPart" = "This was readable";
 "report.claims" = "Stated on the pack: %@. This is the maker’s claim; you decide.";
 "report.new" = "new since %@";
 "report.before" = "before: %@";
@@ -255,12 +256,12 @@
 "result.noProfile" = "No ingredients chosen yet";
 "result.unclear.ask" = "Unclear, please ask";
 "result.unclear.read" = "Unclear, read the pack";
-"result.unclear.list" = "Unclear, list incomplete";
+"result.unclear.list" = "List not fully read";
 "result.belongs" = "belongs to: %@";
 "result.severe" = "With a severe allergy, avoid these too.";
 "result.suspected" = "Suspected";
 "result.unseen" = "Not visible in the photo";
-"result.notExcluded" = "Can’t be ruled out";
+"result.notExcluded" = "May still be in there";
 "result.searched" = "Searched for";
 "result.restNone" = "Also searched for, not found";
 "result.allFound" = "Found on the pack";
@@ -268,7 +269,6 @@
 "result.none.d" = "It only means: these words and their known aliases are not in the list we read.";
 "result.ask.d" = "A photo can’t show what is in the sauce or oil. Ask about everything you avoid before you order.";
 "result.listfull" = "Whole list read";
-"result.listpart" = "Only partly read";
 "result.count" = "%d ingredients";
 "result.count.one" = "1 ingredient";
 "result.count.reason" = "%@, with a reason for each match";
@@ -333,7 +333,7 @@
 "shelf.traces" = "May contain traces: %@";
 "shelf.plusTraces" = "%@, plus traces";
 "shelf.andTraces" = ", plus traces";
-"shelf.partial" = "List incomplete";
+"shelf.partial" = "List not fully read, no verdict";
 "shelf.ask" = "Ask the staff";
 "shelf.maybe" = "%@ possible";
 "shelf.maybeAsk" = "%@? Ask the staff";

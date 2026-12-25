@@ -23,6 +23,12 @@ struct ProfileScreen: View {
             Page {
                 if let me = people.first { plane(me) }
                 CrumbleEdge(recipe: .short(seed: 5))
+                if household.people.first?.profile.isEmpty == true {
+                    Button(T("home.choose")) { path = [.person(Person.meID)] }
+                        .buttonStyle(.ink)
+                        .padding(.horizontal, sideMargin)
+                        .padding(.vertical, 8)
+                }
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(people.dropFirst()) { person in
                         link(.person(person.id), person.name, summary(person.profile))
@@ -75,7 +81,6 @@ struct ProfileScreen: View {
             Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
             if me.profile.isEmpty {
                 Big(T("home.profile.empty"), 34)
-                Button(T("home.choose")) { path = [.person(Person.meID)] }.buttonStyle(PillButtonStyle(onBerry: true)).padding(.top, 14)
             } else {
                 AvoidWords(words: me.profile.words)
                 Text(me.profile.severity.title + ". " + (me.profile.severity.tracesMatter ? T("profile.traces") : T("profile.traces.note")))

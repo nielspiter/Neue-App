@@ -169,7 +169,7 @@
 
 "profile.allergens.footer" = "Die 14 Hauptallergene, die in der EU gekennzeichnet werden müssen. Buchstaben wie auf vielen Speisekarten.";
 "profile.section.custom" = "Eigene Einträge";
-"profile.custom.placeholder" = "z. B. Kiwi, Erdbeere, Knoblauch";
+"profile.custom.placeholder" = "z. B. Kiwi, Knoblauch";
 "profile.custom.add" = "Hinzufügen";
 "profile.custom.footer" = "Spurenfrei sucht auch danach. Zum Löschen nach links wischen.";
 "profile.severity" = "Wie stark reagierst du?";
@@ -236,6 +236,7 @@
 "report.read.full" = "Ganze Zutatenliste gelesen (%d Zutaten)";
 "report.read.partial" = "Zutatenliste nur teilweise gelesen";
 "report.read.none" = "Zutatenliste nicht lesbar";
+"report.readPart" = "Das war lesbar";
 "report.claims" = "Angabe auf der Packung: %@. Das ist eine Angabe des Herstellers, du entscheidest selbst.";
 "report.new" = "neu seit %@";
 "report.before" = "vorher: %@";
@@ -255,12 +256,12 @@
 "result.noProfile" = "Noch keine Zutaten ausgewählt";
 "result.unclear.ask" = "Unklar, frag nach";
 "result.unclear.read" = "Unklar, lies genau nach";
-"result.unclear.list" = "Unklar, Liste unvollständig";
+"result.unclear.list" = "Liste nicht ganz gelesen";
 "result.belongs" = "gehört zu: %@";
 "result.severe" = "Bei schwerer Allergie auch meiden.";
 "result.suspected" = "Vermutet";
 "result.unseen" = "Am Foto nicht zu erkennen";
-"result.notExcluded" = "Nicht sicher auszuschließen";
+"result.notExcluded" = "Kann trotzdem drin sein";
 "result.searched" = "Gesucht";
 "result.restNone" = "Auch gesucht, nicht gefunden";
 "result.allFound" = "Auf der Packung erkannt";
@@ -268,7 +269,6 @@
 "result.none.d" = "Es heißt nur: Diese Wörter und ihre bekannten Decknamen stehen nicht in der gelesenen Liste.";
 "result.ask.d" = "Ein Foto zeigt nicht, was in Soße oder Öl steckt. Frag nach allem, was du meidest, bevor du bestellst.";
 "result.listfull" = "Ganze Liste gelesen";
-"result.listpart" = "Nur teilweise gelesen";
 "result.count" = "%d Zutaten";
 "result.count.one" = "1 Zutat";
 "result.count.reason" = "%@, mit Grund je Fund";
@@ -333,7 +333,7 @@
 "shelf.traces" = "Spuren möglich: %@";
 "shelf.plusTraces" = "%@, dazu Spuren";
 "shelf.andTraces" = ", dazu Spuren";
-"shelf.partial" = "Liste unvollständig";
+"shelf.partial" = "Liste nicht ganz gelesen, keine Aussage";
 "shelf.ask" = "Personal fragen";
 "shelf.maybe" = "%@ möglich";
 "shelf.maybeAsk" = "%@? Personal fragen";

@@ -23,6 +23,9 @@ struct IngredientsPage: View {
             .padding(.top, 8)
             .padding(.bottom, 16)
             ForEach(notes) { note in row(note) }
+            if analysis.listReadable != .full && analysis.kind == .label {
+                MissingLines().padding(.horizontal, sideMargin).padding(.vertical, 12)
+            }
             traces
             VStack(alignment: .leading, spacing: 16) {
                 Text(T("report.matching", AllergenTable.stand)).font(.footnote).foregroundStyle(Palette.soft)

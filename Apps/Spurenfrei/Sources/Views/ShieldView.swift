@@ -13,9 +13,9 @@ struct ShieldView: View {
     let onScan: () -> Void
     let onOpen: (Check) -> Void
     let onShowShelf: () -> Void
-    let onShowProfile: () -> Void
 
     @State private var showsCard = false
+    @State private var choosing = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -29,7 +29,8 @@ struct ShieldView: View {
                         CrumbleEdge(recipe: .short(seed: 5))
                         // Größte Schrift: beide Wege gleich unter der Fläche, danach die Liste.
                         VStack(spacing: 10) {
-                            mainButton(profile)
+                            if profile.isEmpty { chooseButton }
+                            scanButton(profile)
                             if !profile.isEmpty { Button(T("home.card")) { showCard() }.buttonStyle(.quiet) }
                             freeLine
                         }
@@ -43,13 +44,15 @@ struct ShieldView: View {
                         recent(profile)
                     } actions: {
                         freeLine
-                        mainButton(profile)
+                        scanButton(profile)
+                        if profile.isEmpty { chooseButton }
                     }
                 }
             }
             .pageBar(onBerry: true)
             .toolbar { ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: true) }.withoutCapsule() }
         }
+        .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
         .fullScreenCover(isPresented: $showsCard) {
             FullCardView(profile: profile, name: household.person.isMe ? nil : household.person.name) { showsCard = false }
         }
@@ -71,29 +74,58 @@ struct ShieldView: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(T("home.avoid")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    if !profile.isEmpty { Text(profile.severity.title).font(.subheadline) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        avoidTitle
+                        Spacer(minLength: 0)
+                        severity(profile)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        avoidTitle
+                        severity(profile)
+                    }
                 }
             }
             if profile.isEmpty {
                 Big(T("home.profile.empty"), 34)
-                Button(T("home.choose"), action: onShowProfile).buttonStyle(PillButtonStyle(onBerry: true)).padding(.top, 14)
+            } else if isLarge {
+                AvoidWords(words: profile.words)
             } else {
-                // Die Pille steht neben dem letzten Wort, bei langem Wort darunter.
-                let beside = (profile.words.last?.count ?? 0) <= 8
-                ZStack(alignment: .bottomTrailing) {
-                    AvoidWords(words: profile.words).frame(maxWidth: .infinity, alignment: .leading)
-                    if !isLarge && beside { cardPill }
-                }
-                if !isLarge && !beside { cardPill.padding(.top, 14) }
+                wordsWithCard(profile.words)
             }
         }
         .padding(.horizontal, sideMargin)
         .padding(.top, 8)
         .padding(.bottom, 20)
         .berryPlane()
+    }
+
+    private var avoidTitle: some View {
+        Text(T("home.avoid")).font(.title2.weight(.semibold)).lineLimit(1).fixedSize().accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder
+    private func severity(_ profile: AllergyProfile) -> some View {
+        if !profile.isEmpty { Text(profile.severity.title).font(.subheadline).lineLimit(1).fixedSize() }
+    }
+
+    /// Die Pille steht neben dem letzten Wort, wenn beide wirklich nebeneinander passen, sonst darunter.
+    private func wordsWithCard(_ words: [String]) -> some View {
+        let size = AvoidWords.size(for: words.count)
+        return VStack(alignment: .leading, spacing: 0) {
+            if words.count > 1 { AvoidWords(words: Array(words.dropLast()), size: size) }
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 12) {
+                    Big(words.last ?? "", size).fixedSize()
+                    Spacer(minLength: 0)
+                    cardPill
+                }
+                VStack(alignment: .leading, spacing: 14) {
+                    Big(words.last ?? "", size)
+                    cardPill
+                }
+            }
+        }
     }
 
     private var cardPill: some View {
@@ -105,12 +137,18 @@ struct ShieldView: View {
 
     // MARK: Knopf
 
-    private func mainButton(_ profile: AllergyProfile) -> some View {
-        Button(action: onScan) {
+    /// Fotografieren ist der Hauptknopf, sobald etwas ausgewählt ist. Vorher führt „Zutaten auswählen“.
+    @ViewBuilder
+    private func scanButton(_ profile: AllergyProfile) -> some View {
+        let button = Button(action: onScan) {
             Label(isLarge ? T("home.scan.short") : (checks.isEmpty ? T("home.first") : T("home.scan")), systemImage: "camera")
         }
-        .buttonStyle(.ink)
         .accessibilityLabel(T("home.scan"))
+        if profile.isEmpty { button.buttonStyle(.quiet) } else { button.buttonStyle(.ink) }
+    }
+
+    private var chooseButton: some View {
+        Button(T("home.choose")) { choosing = true }.buttonStyle(.ink)
     }
 
     /// Wie viele Gratis-Prüfungen übrig sind, klein beim Knopf.
@@ -121,9 +159,8 @@ struct ShieldView: View {
             Text(left == 0 ? T("home.free.none") : (left == 1 ? T("home.free.one") : T("home.free", left)))
                 .font(.footnote)
                 .foregroundStyle(Palette.soft)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -132,7 +169,12 @@ struct ShieldView: View {
     @ViewBuilder
     private func recent(_ profile: AllergyProfile) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if checks.isEmpty {
+            if profile.isEmpty {
+                Text(T("report.noProfile")).font(.body).fixedSize(horizontal: false, vertical: true).padding(.bottom, checks.isEmpty ? 0 : 24)
+            }
+            if checks.isEmpty && profile.isEmpty {
+                EmptyView()
+            } else if checks.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("home.empty.title")).font(.title2.weight(.semibold)).accessibilityAddTraits(.isHeader)
                     Text(T("home.empty.body")).font(.body).foregroundStyle(Palette.soft)

@@ -8,10 +8,10 @@ struct AllergyCardScreen: View {
     @Environment(BadgeStore.self) private var badges
     @AppStorage(Keys.cardLanguage) private var languageCode = CardLanguage.deviceDefault.code
     private let household = HouseholdState()
-    let onShowProfile: () -> Void
 
     @State private var fullScreen = false
     @State private var reading = false
+    @State private var choosing = false
 
     private var language: CardLanguage { CardLanguage.find(languageCode) ?? .english }
 
@@ -31,6 +31,7 @@ struct AllergyCardScreen: View {
             FullCardView(profile: profile, name: name) { fullScreen = false }
         }
         .sheet(isPresented: $reading) { CardReadingView(profile: profile, name: name) }
+        .sheet(isPresented: $choosing) { PersonEditorSheet(personID: household.person.id) }
         .onAppear {
             // Nur für Bildschirmfotos: `-shotCard YES` öffnet gleich die gedrehte Karte.
             if UserDefaults.standard.bool(forKey: "shotCard") { fullScreen = true }
@@ -46,7 +47,7 @@ struct AllergyCardScreen: View {
             .padding(.horizontal, sideMargin)
             .padding(.top, 8)
         } actions: {
-            Button(T("home.choose"), action: onShowProfile).buttonStyle(.ink)
+            Button(T("home.choose")) { choosing = true }.buttonStyle(.ink)
         }
     }
 
@@ -93,7 +94,7 @@ private struct LanguageMenu: View {
             }
         } label: {
             HStack(spacing: 8) {
-                Text(current.name)
+                Text(current.name).lineLimit(1).minimumScaleFactor(0.7)
                 Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).accessibilityHidden(true)
             }
             .font(.body.weight(.semibold))
