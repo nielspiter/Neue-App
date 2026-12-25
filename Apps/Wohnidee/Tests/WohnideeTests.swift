@@ -3,6 +3,9 @@ import XCTest
 import PhotoCore
 @testable import Wohnidee
 
+/// Auch der Kern hat ein `AppLanguage`; gemeint ist hier das der App.
+private typealias AppLanguage = Wohnidee.AppLanguage
+
 @MainActor
 final class WohnideeTests: XCTestCase {
     private func demo() throws -> InteriorProposal {
@@ -394,7 +397,7 @@ final class WohnideeTests: XCTestCase {
     }
 
     func testOldColourPreviewStillLoads() throws {
-        let old = #"{"hex":"#112233","name":"A","points":[{"x":0.1,"y":0.2,"keeps":false}],"tolerance":30}"#
+        let old = ##"{"hex":"#112233","name":"A","points":[{"x":0.1,"y":0.2,"keeps":false}],"tolerance":30}"##
         let draft = try JSONDecoder().decode(PaintDraft.self, from: Data(old.utf8))
         XCTAssertNil(draft.litres)
         XCTAssertEqual(draft.points.count, 1)
