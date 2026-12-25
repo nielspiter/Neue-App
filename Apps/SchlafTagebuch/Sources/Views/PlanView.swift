@@ -25,7 +25,7 @@ struct PlanView: View {
                     big(T("plan.wake"), hour * 60 + minute)
                 }
                 .padding(.top, 36)
-                StepRamp(levels: StepRamp.levels(window: window), barWidth: 6)
+                StepRamp(levels: StepRamp.levels(window: window), barWidth: 6, hollow: true)
                     .frame(height: 120)
                     .padding(.top, 24)
                 Text(window > 0 ? T("home.ramp.caption", window) : T("window.off"))

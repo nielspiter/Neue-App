@@ -18,15 +18,18 @@ struct StepRamp: View {
         (0..<RampScale.bars).map { RampScale.level(bar: $0, window: window) }
     }
 
+    /// Umrandet statt gefüllt: Der Wecker ist geplant, aber noch nicht gestellt.
+    var hollow = false
+
     var body: some View {
         GeometryReader { proxy in
-            let gap = proxy.size.width / CGFloat(max(levels.count, 1))
+            // Erster und letzter Strich schließen bündig mit dem Rand ab.
+            let step = (proxy.size.width - barWidth) / CGFloat(max(levels.count - 1, 1))
             ForEach(levels.indices, id: \.self) { index in
                 let height = max(barWidth, proxy.size.height * CGFloat(levels[index]))
-                Capsule()
-                    .fill(isOn(index) ? color : idle)
+                NightStroke(color: isOn(index) ? color : idle, hollow: hollow && isOn(index))
                     .frame(width: barWidth, height: height)
-                    .position(x: gap * (CGFloat(index) + 0.5), y: proxy.size.height - height / 2)
+                    .position(x: barWidth / 2 + step * CGFloat(index), y: proxy.size.height - height / 2)
             }
         }
         .accessibilityHidden(true)
@@ -38,7 +41,7 @@ struct StepRamp: View {
     }
 }
 
-/// Die bedienbare Weckrampe: linker Griff = Beginn des sanften Fensters (0 bis 40 Minuten), rechter Griff = Weckzeit.
+/// Die bedienbare Weckrampe, umrandet, weil hier nur geplant wird: linker Griff = Beginn des sanften Fensters (0 bis 40 Minuten), rechter Griff = Weckzeit.
 struct RampEditor: View {
     @Binding var alarmMinutes: Int
     @Binding var window: Int
@@ -46,29 +49,34 @@ struct RampEditor: View {
 
     @State private var dragStart: Int?
     @State private var pull: CGFloat = 0
-    private let inset: CGFloat = 16
+    private let barWidth: CGFloat = 6
+    /// Platz rechts neben dem letzten Strich für den Griff der Weckzeit.
+    private let grip: CGFloat = 16
 
     private var startLabel: String { SleepMath.clockLabel(minutesOfDay: alarmMinutes - window) }
     private var endLabel: String { SleepMath.clockLabel(minutesOfDay: alarmMinutes) }
 
     var body: some View {
         GeometryReader { proxy in
-            let width = max(1, proxy.size.width - 2 * inset)
-            let share = 1 - CGFloat(RampScale.activeBars(window: window)) / CGFloat(RampScale.bars)
+            let full = proxy.size.width
+            let strokes = max(1, full - grip)
+            let step = (strokes - barWidth) / CGFloat(RampScale.bars - 1)
+            let silent = CGFloat(RampScale.bars - RampScale.activeBars(window: window))
+            // Der linke Griff steht mittig in der Lücke vor dem ersten klingenden Strich, nie unter dem rechten.
+            let startX = min(max(0, silent * step - (step - barWidth) / 2), full - 28)
             ZStack(alignment: .topLeading) {
-                StepRamp(levels: StepRamp.levels(window: window))
-                    .frame(width: width, height: height)
-                    .offset(x: inset)
+                StepRamp(levels: StepRamp.levels(window: window), barWidth: barWidth, hollow: true)
+                    .frame(width: strokes, height: height)
                     .animation(.easeOut(duration: 0.15), value: window)
-                handle.position(x: inset + width * share, y: height / 2)
-                    .gesture(startGesture(width: width))
+                handle.position(x: startX, y: height / 2)
+                    .gesture(startGesture(width: step * CGFloat(RampScale.bars)))
                     .accessibilityElement()
                     .accessibilityLabel(T("home.ramp.start"))
                     .accessibilityValue(startLabel)
                     .accessibilityAdjustableAction { direction in
                         setWindow(window + (direction == .increment ? 2 : -2))
                     }
-                handle.position(x: inset + width + 5 + pull, y: height / 2)
+                handle.position(x: full - grip / 2 + pull, y: height / 2)
                     .gesture(endGesture)
                     .accessibilityElement()
                     .accessibilityLabel(T("home.ramp.full"))
@@ -79,9 +87,11 @@ struct RampEditor: View {
                 // Die Zeiten stehen unter ihren Griffen; bei kurzem Fenster rücken sie auseinander.
                 if window > 0 {
                     timeLabel(startLabel)
-                        .position(x: min(max(inset + width * share, 30), inset + width - 88), y: height + 20)
+                        .position(x: min(max(startX, 20), full - 104), y: height + 20)
                 }
-                timeLabel(endLabel).position(x: inset + width - 18, y: height + 20)
+                timeLabel(endLabel)
+                    .frame(width: 90, alignment: .trailing)
+                    .position(x: full - 45, y: height + 20)
             }
         }
         .frame(height: height + 36)

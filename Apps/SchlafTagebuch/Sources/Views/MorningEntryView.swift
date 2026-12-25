@@ -152,15 +152,16 @@ struct MorningEntryView: View {
                 let on = draft.feeling == value
                 Button { draft.feeling = value } label: {
                     HStack(spacing: 18) {
-                        Text("\(value)").font(Typo.book(22)).monospacedDigit()
+                        FeelingMark(value: value, height: 24, color: on ? Palette.onAccent : Palette.ink,
+                                    idle: on ? Palette.onAccent.opacity(0.35) : Palette.quiet)
                         Text(Feeling.title(value)).font(Typo.text(18, bold: on))
                         Spacer()
                         if on { Image(systemName: "checkmark").font(.body.weight(.semibold)) }
                     }
                     .foregroundStyle(on ? Palette.onAccent : Palette.ink)
-                    .padding(.horizontal, 16)
+                    .padding(.horizontal, 14)
                     .frame(minHeight: 54)
-                    .background(on ? Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(on ? Palette.accent : .clear, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -168,17 +169,30 @@ struct MorningEntryView: View {
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
-        .nachtCard(padding: 6)
+        // Rampen bündig mit dem Text darüber, die Auswahl ragt in den Rand.
+        .padding(.horizontal, -14)
+    }
+
+    private var timesLayout: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
     }
 
     /// Bettzeit von–bis, ganze Zeile antippbar. Dauer = Zeit im Bett, nicht Schlaf.
     private var timesBar: some View {
         VStack(alignment: .leading, spacing: 8) {
             Button { withAnimation(.easeInOut(duration: 0.2)) { editTimes.toggle() } } label: {
-                HStack(alignment: .firstTextBaseline) {
+                timesLayout {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(draft.bed.local(date: .omitted, time: .shortened)) – \(draft.wake.local(date: .omitted, time: .shortened))")
-                            .font(Typo.text(17, bold: true)).monospacedDigit()
+                        HStack(spacing: 10) {
+                            Text(draft.bed.local(date: .omitted, time: .shortened)).fixedSize()
+                            // Die Nacht als Strich zwischen Hinlegen und Aufstehen, wie im Verlauf.
+                            NightStroke(color: Palette.quiet)
+                                .frame(minWidth: 16, maxWidth: typeSize.isAccessibilitySize ? 16 : 110)
+                                .frame(height: 10)
+                            Text(draft.wake.local(date: .omitted, time: .shortened)).fixedSize()
+                        }
+                        .font(Typo.text(17, bold: true)).monospacedDigit()
                         Text(T("morning.inbed", SleepMath.durationText(max(0, draft.wake.timeIntervalSince(draft.bed)))))
                             .font(Typo.text(15)).foregroundStyle(Palette.muted)
                     }

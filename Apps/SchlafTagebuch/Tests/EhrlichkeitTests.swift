@@ -34,9 +34,10 @@ final class EhrlichkeitTests: XCTestCase {
         for code in AppSprache.supported {
             let table = try texts(code)
             let button = try XCTUnwrap(table["sleep.button"])
-            for key in ["home.rule", "evening.rule", "facts.start.title"] {
+            for key in ["home.rule", "facts.start.title"] {
                 XCTAssertTrue(table[key]?.contains(button) == true, "\(code): \(key)")
             }
+            XCTAssertFalse(table["home.unset"]?.contains("%") ?? true, "\(code): Der Zustand nennt keine Uhrzeit")
             for key in ["safety.allowed.system", "safety.allowed.notification", "safety.open", "safety.none"] {
                 XCTAssertFalse(table[key]?.contains("%") ?? true, "\(code): \(key)")
             }
@@ -205,6 +206,58 @@ final class EhrlichkeitTests: XCTestCase {
             let table = try texts(code)
             XCTAssertEqual(table["paywall.b.compare"], table["trend.compare"], code)
         }
+    }
+
+    // MARK: Abend-Notizen, Vorschau und Monatsband
+
+    func testEveningNotesWaitForGoodNightAndExpire() throws {
+        let name = "test.abend"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let now = date(13, 20, 0)
+        defaults.set(EveningDraft.encode([.sport, .coffee], now: now), forKey: AlarmSettings.eveningKey)
+        XCTAssertEqual(EveningDraft.take(defaults, now: date(13, 23, 0)), [.coffee, .sport])
+        XCTAssertEqual(EveningDraft.take(defaults, now: date(13, 23, 0)), [], "Nur für eine Nacht")
+        let old = EveningDraft.encode([.stress], now: now)
+        XCTAssertEqual(EveningDraft.notes(from: old, now: date(14, 20, 0)), [], "Gestern zählt heute nicht mehr")
+        XCTAssertEqual(EveningDraft.notes(from: "kaputt", now: now), [])
+        XCTAssertEqual(EveningDraft.encode([]), "")
+        XCTAssertTrue(AlarmSettings.all.contains(AlarmSettings.eveningKey), "Muss beim Löschen mit weg")
+    }
+
+    func testPlusPreviewUsesOwnNightsOrSaysExample() {
+        let now = date(20, 12, 0)
+        func night(_ day: Int) -> NightFacts {
+            NightFacts(bedtime: date(day, 1, 0), wakeTime: date(day, 7, 0), feeling: 3)
+        }
+        let own = PlusPreview.make((1...20).map(night), days: 30, now: now, calendar: calendar())
+        XCTAssertFalse(own.isExample)
+        XCTAssertEqual(own.facts.count, 20)
+        let few = PlusPreview.make((15...20).map(night), days: 30, now: now, calendar: calendar())
+        XCTAssertTrue(few.isExample, "Ohne ältere Nächte ein Beispiel, das so heißt")
+        XCTAssertEqual(few.facts.count, 30)
+        XCTAssertNotNil(few.comparison)
+    }
+
+    func testMonthBandShowsOneStrokePerDay() {
+        let morning = NightFacts(bedtime: date(13, 23, 0), wakeTime: date(14, 7, 0), feeling: 4)
+        let open = NightFacts(bedtime: date(15, 23, 0), wakeTime: date(16, 7, 0), feeling: 0)
+        let levels = MonthBand.levels(month: date(1, 0, 0), nights: [morning, open], calendar: calendar())
+        XCTAssertEqual(levels.count, 31)
+        XCTAssertEqual(levels[13], 4)
+        XCTAssertEqual(levels.reduce(0, +), 4)
+    }
+
+    func testPlusScreenFindsEveryCoreText() {
+        let texts = AppRecipe.config.texts
+        for key in ["common.close", "common.retry", "paywall.unavailable", "paywall.devUnlock", "plan.yearly", "plan.monthly", "plan.per",
+                    "plan.trialNote", "period.year", "period.month", "paywall.cta.trial", "paywall.cta.start", "paywall.cta.then",
+                    "paywall.cta.price", "paywall.fine.sample", "paywall.fine.trialDate", "paywall.fine.plain", "paywall.trialNote",
+                    "paywall.trialNote.ask", "paywall.restore", "paywall.terms", "paywall.privacy", "paywall.pending.title",
+                    "paywall.pending.message", "paywall.error.title", "paywall.restore.none.title", "paywall.restore.none.message"] {
+            XCTAssertNotNil(texts[key], key)
+        }
+        XCTAssertNotNil(ProtocolSheet.render(PlusPreview.example(days: 14, step: 1)))
     }
 
     // MARK: Aussehen

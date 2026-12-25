@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Gute Nacht“: Abend-Notizen wählen → Nachtbildschirm (dunkel, Uhr, Wecker) → Wecker aus → Morgen-Eintrag.
+/// „Gute Nacht“ stellt den Wecker sofort: Nachtbildschirm (dunkel, Uhr, Wecker) → Wecker aus → Morgen-Eintrag.
 struct NightFlowView: View {
     /// Eine Nacht, die nach einem Neustart der App weiterläuft.
     var running: Night?
@@ -16,7 +16,6 @@ struct NightFlowView: View {
     @AppStorage(AlarmSettings.enabledKey) private var enabled = true
     @AppStorage(AlarmSettings.snoozeKey) private var snooze = 9
 
-    @State private var notes: Set<EveningNote> = []
     @State private var night: Night?
 
     private var shot: String? { UserDefaults.standard.string(forKey: "shotOpen") }
@@ -26,52 +25,15 @@ struct NightFlowView: View {
             if let night {
                 NightScreen(night: night, snooze: snooze, onStop: { finish(night) }, onCancel: { cancel(night) })
             } else {
-                eveningNotes
+                Palette.night.ignoresSafeArea()
             }
         }
         .onAppear {
-            if let running {
-                resume(running)
-            } else if shot == "night" || shot == "ringing" {
-                begin()
-            }
+            guard night == nil else { return }
+            if let running { resume(running) } else { begin() }
         }
         .onReceive(NotificationCenter.default.publisher(for: AlarmEngine.stoppedBySystem)) { note in
             if let night { finish(night, at: note.object as? Date ?? .now) }
-        }
-    }
-
-    private var eveningNotes: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    PageTitle(T("evening.title"))
-                    Text(T("evening.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    NoteChips(selection: $notes)
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(enabled ? T("evening.alarm", SleepMath.clockLabel(minutesOfDay: hour * 60 + minute)) : T("night.noalarm"))
-                            .font(Typo.text(16, bold: true))
-                        if enabled {
-                            Text(T("evening.rule")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                            Text(T("evening.tip")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 14)
-                }
-                .padding(.horizontal, Metrics.side)
-                .padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .bottomAction { Button(T("evening.start"), action: begin).buttonStyle(MainButtonStyle()) }
-            .nachtBackground()
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { onFinish(nil) }.tint(Palette.link)
-                }
-            }
         }
     }
 
@@ -84,7 +46,7 @@ struct NightFlowView: View {
             length = 5
         }
         let night = Night(bedtime: .now, alarmTime: alarm, windowMinutes: length,
-                          notes: EveningNote.allCases.filter { notes.contains($0) })
+                          notes: EveningDraft.take())
         context.insert(night)
         try? context.save()
         if shot == "ringing" {
@@ -116,6 +78,67 @@ struct NightFlowView: View {
         context.delete(night)
         try? context.save()
         onFinish(nil)
+    }
+}
+
+/// Abend-Notizen, die schon vor „Gute Nacht“ gewählt sind. Gelten nur für den laufenden Abend und wandern dann in die Nacht.
+enum EveningDraft {
+    static let hours = 18.0
+
+    static func encode(_ notes: Set<EveningNote>, now: Date = .now) -> String {
+        guard !notes.isEmpty else { return "" }
+        let names = EveningNote.allCases.filter { notes.contains($0) }.map(\.rawValue).joined(separator: ",")
+        return "\(Int(now.timeIntervalSince1970))|\(names)"
+    }
+
+    static func notes(from raw: String, now: Date = .now) -> [EveningNote] {
+        let parts = raw.split(separator: "|")
+        guard parts.count == 2, let saved = Double(parts[0]) else { return [] }
+        let age = now.timeIntervalSince1970 - saved
+        guard age > -60, age < hours * 3600 else { return [] }
+        return parts[1].split(separator: ",").compactMap { EveningNote(rawValue: String($0)) }
+    }
+
+    /// Notizen für die beginnende Nacht; danach ist der Zettel leer.
+    static func take(_ defaults: UserDefaults = .standard, now: Date = .now) -> [EveningNote] {
+        let notes = notes(from: defaults.string(forKey: AlarmSettings.eveningKey) ?? "", now: now)
+        defaults.removeObject(forKey: AlarmSettings.eveningKey)
+        return notes
+    }
+}
+
+/// „Wie war der Abend?“: freiwillig, von der Startseite aus. Stellt nichts und beginnt keine Nacht.
+struct EveningSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    @AppStorage(AlarmSettings.eveningKey) private var stored = ""
+
+    private var selection: Binding<Set<EveningNote>> {
+        Binding(get: { Set(EveningDraft.notes(from: stored)) }, set: { stored = EveningDraft.encode($0) })
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    PageTitle(T("evening.title"))
+                    Text(T("evening.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                    NoteChips(selection: selection)
+                }
+                .padding(.horizontal, Metrics.side)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .nachtBackground()
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button(T("common.done")) { dismiss() }.tint(Palette.link)
+                }
+            }
+        }
+        .presentationDetents([.fraction(0.55), .large])
+        .presentationBackground(Palette.ground)
     }
 }
 
@@ -185,24 +208,26 @@ struct NightScreen: View {
                         .padding(.top, 24)
                     Text(now.local(date: .omitted, time: .shortened))
                         .font(Typo.book(96))
+                        .padding(.leading, -5)
                         .monospacedDigit()
                         .foregroundStyle(Palette.nightInk)
                         .minimumScaleFactor(0.5)
                         .lineLimit(1)
                     if let alarm = engine.currentAlarm {
-                        ramp(alarm: alarm, now: now, ringing: ringing).padding(.top, 28)
-                        notices(alarm: alarm).padding(.top, 22)
+                        status(alarm: alarm, ringing: ringing).padding(.top, 4)
+                        ramp(alarm: alarm, now: now, ringing: ringing).padding(.top, 30)
+                        notices(ringing: ringing).padding(.top, 24)
                     } else {
                         Text(T("night.noalarm")).font(Typo.text(17)).foregroundStyle(Palette.nightMuted).padding(.top, 20)
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, Metrics.side)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             .safeAreaInset(edge: .bottom) {
                 buttons(ringing: ringing)
-                    .padding(.horizontal, 24)
+                    .padding(.horizontal, Metrics.side)
                     .padding(.bottom, 16)
                     .background(Palette.night)
             }
@@ -228,13 +253,26 @@ struct NightScreen: View {
         }
     }
 
+    /// Das Erste, was man nach „Gute Nacht“ wissen will: gestellt, und auf wann.
+    private func status(alarm: Date, ringing: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            if !ringing { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.nightAccent) }
+            Text(ringing ? T("alarm.backup.title") : T("night.set", alarm.local(date: .omitted, time: .shortened)))
+                .foregroundStyle(Palette.nightInk)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .font(Typo.title(22))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
     private func ramp(alarm: Date, now: Date, ringing: Bool) -> some View {
         let start = AlarmPlan.windowStart(alarm: alarm, windowMinutes: engine.currentWindow)
         let share = AlarmPlan.progress(at: now, alarm: alarm, windowMinutes: engine.currentWindow)
         // Sobald der Ton begonnen hat, ist mindestens ein Strich gefüllt.
         let filled = ringing ? max(1, Int((share * Double(RampScale.bars)).rounded(.down))) : 0
         return VStack(alignment: .leading, spacing: 10) {
-            StepRamp(levels: StepRamp.full, filled: filled, color: Palette.nightAccent, idle: Palette.nightLine, barWidth: 6)
+            StepRamp(levels: StepRamp.full, filled: filled, color: Palette.nightAccent, idle: Palette.nightSet, barWidth: 6)
                 .frame(height: 160)
                 .animation(.easeOut(duration: 0.4), value: filled)
             HStack {
@@ -250,7 +288,7 @@ struct NightScreen: View {
 
     /// Nur, was wirklich gestellt ist, und nur Warnungen, die gerade zutreffen.
     @ViewBuilder
-    private func notices(alarm: Date) -> some View {
+    private func notices(ringing: Bool) -> some View {
         let isShot = UserDefaults.standard.bool(forKey: "seedDemo")
         VStack(alignment: .leading, spacing: 10) {
             if engine.volumeTooLow, !isShot { notice("speaker.slash", T("night.warn.volume"), warning: true) }
@@ -261,6 +299,9 @@ struct NightScreen: View {
                 notice("bell", T("night.safety.notification", message.local(date: .omitted, time: .shortened)))
             } else if engine.safety.checked {
                 notice("exclamationmark.circle", T("night.safety.none"), warning: true)
+            }
+            if !ringing {
+                notice("bolt", T("evening.tip"))
             }
         }
     }

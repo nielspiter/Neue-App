@@ -18,23 +18,29 @@
 6-verlauf-gesperrt -shotStage 2 -seedDemo YES -startTab trend -shotRange month
 6-verlauf-30-tage -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotPlus YES
 6-verlauf-alle -shotStage 2 -seedDemo YES -startTab trend -shotRange all -shotPlus YES
+6-verlauf-gesperrt-beispiel -shotStage 2 -seedDemo YES -startTab trend -shotRange month -shotOpen empty
 6-verlauf-leer -shotStage 2 -seedDemo YES -startTab trend -shotOpen empty
 7-ich -shotStage 2 -seedDemo YES -startTab me
 7-ich-ganz-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll bottom
 7-ich-franzoesisch -shotStage 2 -seedDemo YES -startTab me -app.language fr
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 8-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+8-bezahlseite-beispiel -shotStage 2 -seedDemo YES -showPaywall YES -shotOpen empty
 9-nachtbildschirm -shotStage 2 -seedDemo YES -shotOpen night
 9-nacht-klingelt -shotStage 2 -seedDemo YES -shotOpen ringing
 3-nacht-grosse-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 4-morgen-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen morning -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 6-verlauf-grosse-schrift -shotStage 2 -seedDemo YES -startTab trend -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+8-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+5-tagebuch-grosse-schrift -shotStage 2 -seedDemo YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 7-ich-grosse-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 9-nachtbildschirm-grosse-schrift -shotStage 2 -seedDemo YES -shotOpen ringing -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 1-begruessung-dunkel -shotStage 0
 3-nacht-dunkel -shotStage 2 -seedDemo YES
 4-morgen-dunkel -shotStage 2 -seedDemo YES -shotOpen morning
+5-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary
+6-verlauf-gesperrt-dunkel -shotStage 2 -seedDemo YES -startTab trend -shotRange month
 6-verlauf-dunkel -shotStage 2 -seedDemo YES -startTab trend
 7-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

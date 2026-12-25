@@ -24,6 +24,8 @@ enum Palette {
     static let line = dynamic(0xE6E8EC, 0x2A2B31)
     /// Stiller Strich der Rampe, Balken vergangener Nächte.
     static let quiet = dynamic(0xC9D1DB, 0x4A4F59)
+    /// Umriss: geplant, aber nicht gestellt; vorhanden, aber nicht freigeschaltet.
+    static let hollow = dynamic(0x8C95A3, 0x7A818E)
     static let ink = dynamic(0x111418, 0xF3F4F6)
     static let muted = dynamic(0x5F6672, 0x9CA3AF)
 
@@ -33,6 +35,8 @@ enum Palette {
     static let nightMuted = Color(hex: 0x9CA3AF)
     static let nightLine = Color(hex: 0x33353C)
     static let nightAccent = Color(hex: 0xDD9228)
+    /// Gestellter, noch stiller Strich der Nacht: gedimmtes Bernstein, blendet nicht.
+    static let nightSet = Color(hex: 0x5C4117)
 }
 
 /// Seitenrand aller Seiten.
@@ -185,18 +189,51 @@ struct SectionLabel: View {
     }
 }
 
-/// Gefühl 1 bis 5 als neutrale Zahl (keine Gesichter, keine Wertungsfarbe).
-struct FeelingMark: View {
-    let value: Int
-    var size: CGFloat = 28
+/// Ein Strich, das Grundelement der App. Gefüllt = klingt, gilt oder ist eingetragen; umrandet = noch nicht.
+struct NightStroke: View {
+    let color: Color
+    var hollow = false
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 1) {
-            Text(value > 0 ? "\(value)" : "–").font(Typo.book(size * 0.9, bold: true)).foregroundStyle(Palette.ink)
-            Text("/5").font(Typo.text(max(12, size * 0.45))).foregroundStyle(Palette.muted)
+        if hollow {
+            Capsule().strokeBorder(color, lineWidth: 1.5)
+        } else {
+            Capsule().fill(color)
         }
+    }
+}
+
+/// Gefühl 1 bis 5 als kleine Weckrampe: so viele Striche, wie der Morgen gut war. Der Rest bleibt still.
+struct FeelingMark: View {
+    let value: Int
+    var height: CGFloat = 26
+    var color: Color = Palette.accent
+    var idle: Color = Palette.quiet
+
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 4) {
+            ForEach(1...5, id: \.self) { step in
+                let on = step <= value
+                NightStroke(color: on ? color : idle)
+                    .frame(width: 4, height: on ? max(4, height * CGFloat(step) / 5) : 4)
+            }
+        }
+        .frame(height: height, alignment: .bottom)
         .fixedSize()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Feeling.title(value))
+    }
+}
+
+/// Beschriftung des Hauptknopfs mit einer zweiten Zeile, die sagt, was dann passiert.
+struct TwoLineLabel: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(title)
+            Text(detail).font(Typo.scaled(13, weight: .regular, limit: 20))
+        }
     }
 }

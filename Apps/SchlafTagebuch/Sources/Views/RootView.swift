@@ -6,6 +6,7 @@ import PhotoCore
 struct RootView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(CoreServices.self) private var core
     @State private var tab = RootView.lastTab
     @State private var evening: NightEntry?
     @State private var morning: MorningDraft?
@@ -21,6 +22,7 @@ struct RootView: View {
     }
 
     var body: some View {
+        @Bindable var core = core
         NachtShell(selection: $tab, tabs: [
             ("night", T("tab.night")), ("diary", T("tab.diary")), ("trend", T("tab.trend")), ("me", T("tab.me"))
         ]) { id in
@@ -39,6 +41,9 @@ struct RootView: View {
         }
         .sheet(item: $morning) { draft in
             MorningEntryView(draft: draft)
+        }
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            PlusScreen { core.isPaywallPresented = false }
         }
         .onAppear {
             prepareForScreenshots()
@@ -76,7 +81,7 @@ struct RootView: View {
         try? context.save()
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen morning|night|evening|ringing`).
+    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab diary`, `-shotOpen morning|night|ringing`).
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
         guard !Self.didSeed else { return }
@@ -92,7 +97,7 @@ struct RootView: View {
             NightState.clear()
         }
         switch defaults.string(forKey: "shotOpen") {
-        case "night", "ringing", "evening":
+        case "night", "ringing":
             evening = NightEntry()
         case "morning":
             let latest = try? context.fetch(FetchDescriptor<Night>(sortBy: [SortDescriptor(\.bedtime, order: .reverse)])).first

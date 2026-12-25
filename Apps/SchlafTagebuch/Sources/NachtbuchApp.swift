@@ -17,9 +17,7 @@ struct NachtbuchApp: App {
                 switch stage {
                 case 0: IntroView { withAnimation(.easeInOut) { stage = 1 } }
                 case 1: PlanView { withAnimation(.easeInOut) { stage = 2 } }
-                default:
-                    // Der Kern zeigt hier die App und bei Bedarf die Bezahlseite.
-                    CoreRoot(questions: [], onAnswers: { _ in }, plan: { _, next in PlanView(onContinue: next) }, main: { RootView() })
+                default: RootView()
                 }
             }
             .environment(core)

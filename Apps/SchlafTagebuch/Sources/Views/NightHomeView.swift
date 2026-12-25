@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Nacht“: Weckzeit groß, darunter die bedienbare Weckrampe, eine Zeile zur Sicherung, letzte Nacht, „Gute Nacht“.
+/// Startseite „Nacht“: Zuerst steht da, dass der Wecker noch nicht gestellt ist. Weckzeit und Rampe sind nur umrandet, also
+/// geplant. Ein Tipp auf „Gute Nacht“ stellt ihn, und erst der Nachtbildschirm zeigt gefüllte Striche.
 struct NightHomeView: View {
     let onSleep: () -> Void
     let onOpenNight: (Night) -> Void
@@ -12,9 +13,16 @@ struct NightHomeView: View {
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(AlarmSettings.enabledKey) private var enabled = true
-    @State private var showSettings = false
+    @AppStorage(AlarmSettings.eveningKey) private var evening = ""
+    @State private var sheet: HomeSheet?
+
+    enum HomeSheet: String, Identifiable {
+        case settings, evening, facts
+        var id: String { rawValue }
+    }
 
     private var lastNight: Night? { nights.first(where: { $0.wakeTime != nil }) }
+    private var clock: String { SleepMath.clockLabel(minutesOfDay: hour * 60 + minute) }
 
     private var alarmMinutes: Binding<Int> {
         Binding(get: { hour * 60 + minute }, set: { hour = $0 / 60; minute = $0 % 60 })
@@ -23,25 +31,23 @@ struct NightHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                header
-                alarmBlock.padding(.top, 14)
+                PageTitle(enabled ? T("home.unset") : T("home.alarm.off"))
+                alarmBlock.padding(.top, 10)
                 if enabled {
                     RampEditor(alarmMinutes: alarmMinutes, window: $window)
-                        .padding(.top, 14)
+                        .padding(.top, 18)
                     Text(window > 0 ? T("home.ramp.caption", window) : T("window.off"))
                         .font(Typo.text(15)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 10)
-                    SafetyLine().padding(.top, 14)
-                    ReminderOffer().padding(.top, 14)
+                        .padding(.top, 8)
                 }
-                if let lastNight {
-                    lastNightRow(lastNight).padding(.top, 18)
-                } else {
-                    Text(T("home.empty")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 18)
+                VStack(alignment: .leading, spacing: 0) {
+                    if enabled { SafetyLine() }
+                    eveningRow
+                    lastNightRow
                 }
+                .padding(.top, 22)
+                if enabled { ReminderOffer().padding(.top, 8) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.top, 12)
@@ -49,73 +55,134 @@ struct NightHomeView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .bottomAction {
-            Button(T("sleep.button"), action: onSleep).buttonStyle(MainButtonStyle())
+            Button(action: onSleep) {
+                TwoLineLabel(title: T("sleep.button"), detail: enabled ? T("home.button.sub", clock) : T("night.noalarm"))
+            }
+            .buttonStyle(MainButtonStyle())
         }
         .nachtBackground()
-        .sheet(isPresented: $showSettings) { AlarmSettingsSheet() }
-        // Nur für Bildschirmfotos: `-shotOpen settings`.
-        .onAppear { if UserDefaults.standard.string(forKey: "shotOpen") == "settings" { showSettings = true } }
-    }
-
-    private var header: some View {
-        PageTitle(T("tab.night"))
+        .sheet(item: $sheet) { item in
+            switch item {
+            case .settings: AlarmSettingsSheet()
+            case .evening: EveningSheet()
+            case .facts: AlarmFactsSheet()
+            }
+        }
+        // Nur für Bildschirmfotos: `-shotOpen settings|evening|facts`.
+        .onAppear { sheet = UserDefaults.standard.string(forKey: "shotOpen").flatMap { HomeSheet(rawValue: $0) } }
     }
 
     private var alarmBlock: some View {
-        Button { showSettings = true } label: {
+        Button { sheet = .settings } label: {
             VStack(alignment: .leading, spacing: 0) {
-                // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
-                TimelineView(.everyMinute) { timeline in
-                    Text(enabled ? AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date).local(.dateTime.weekday(.wide).day().month(.wide))
-                         : T("home.alarm.off"))
-                        .font(Typo.text(15)).foregroundStyle(Palette.muted)
-                }
-                Text(SleepMath.clockLabel(minutesOfDay: hour * 60 + minute))
-                    .font(Typo.book(88))
-                    .monospacedDigit()
-                    .foregroundStyle(enabled ? Palette.ink : Palette.quiet)
-                    .minimumScaleFactor(0.5)
-                    .lineLimit(1)
                 if enabled {
-                    Text(T("home.rule")).font(Typo.text(15)).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.bottom, 4)
+                    // Jede Minute neu: Nach dem Klingeln und über Mitternacht steht sofort der richtige Tag da.
+                    TimelineView(.everyMinute) { timeline in
+                        Text(T("home.planned", AlarmPlan.nextAlarm(hour: hour, minute: minute, after: timeline.date)
+                            .local(.dateTime.weekday(.wide).day().month(.wide))))
+                            .font(Typo.text(15)).foregroundStyle(Palette.muted)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .lastTextBaseline, spacing: 12) {
+                            plannedTime
+                            Spacer(minLength: 0)
+                            link(T("morning.times.hint")).fixedSize()
+                        }
+                        VStack(alignment: .leading, spacing: 0) {
+                            plannedTime
+                            link(T("morning.times.hint"))
+                        }
+                    }
+                } else {
+                    link(T("home.alarm.turnOn"))
                 }
-                Text(enabled ? T("home.alarm.change") : T("home.alarm.turnOn"))
-                    .font(Typo.text(15, bold: true)).foregroundStyle(Palette.link)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("home.alarm.hint"))
     }
 
-    /// Letzte Nacht; ist das Gefühl noch offen, bittet dieselbe Zeile darum.
-    private func lastNightRow(_ night: Night) -> some View {
-        let open = night.feeling == 0
-        return Button { onOpenNight(night) } label: {
-            HStack(spacing: 14) {
-                if !open { FeelingMark(value: night.feeling, size: 34) }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(open ? T("home.open.title") : T("home.last")).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                    Text(open ? T("home.open.sub") : T("morning.inbed", night.inBed.map(SleepMath.durationText) ?? "–"))
-                        .font(Typo.text(17, bold: true)).foregroundStyle(Palette.ink)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted)
+    /// Bewusst kleiner und gedämpft: Es ist ein Plan, kein gestellter Wecker.
+    private var plannedTime: some View {
+        Text(clock)
+            .font(Typo.book(56)).monospacedDigit().foregroundStyle(Palette.muted)
+            .lineLimit(1).fixedSize()
+            .padding(.leading, -3)
+    }
+
+    private func link(_ text: String) -> some View {
+        Text(text).font(Typo.text(15, bold: true)).foregroundStyle(Palette.link)
+    }
+
+    /// Abend-Notizen sind freiwillig und halten das Stellen nicht auf.
+    private var eveningRow: some View {
+        let notes = EveningDraft.notes(from: evening).map(\.title).joined(separator: ", ")
+        return Button { sheet = .evening } label: {
+            line {
+                Text(T("evening.row")).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
+                Spacer(minLength: 12)
+                link(notes.isEmpty ? T("evening.add") : notes).multilineTextAlignment(.trailing)
             }
-            .nachtCard(padding: 14)
         }
         .buttonStyle(.plain)
     }
+
+    /// Letzte Nacht; ist das Gefühl noch offen, bittet dieselbe Zeile darum.
+    @ViewBuilder private var lastNightRow: some View {
+        if let night = lastNight {
+            let open = night.feeling == 0
+            Button { onOpenNight(night) } label: {
+                line {
+                    Text(T("home.last")).font(Typo.text(17)).foregroundStyle(Palette.ink).fixedSize()
+                    Spacer(minLength: 12)
+                    if open {
+                        link(T("home.open.sub")).multilineTextAlignment(.trailing)
+                    } else {
+                        Text(night.inBed.map(SleepMath.durationText) ?? "–")
+                            .font(Typo.text(17, bold: true)).monospacedDigit().foregroundStyle(Palette.ink)
+                        FeelingMark(value: night.feeling)
+                    }
+                }
+            }
+            .buttonStyle(.plain)
+        } else {
+            Text(T("home.empty")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+        }
+    }
+
+    /// Zeile mit Trennlinie; bei sehr großer Schrift untereinander.
+    private func line<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        AdaptiveLine(content: content())
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .contentShape(Rectangle())
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
 }
 
-/// Eine Zeile zur Sicherung: sagt, was erlaubt ist, falls iOS die App nachts beendet. Ohne Uhrzeit, denn gestellt wird erst
-/// mit „Gute Nacht“. Tippen fragt nach der Erlaubnis oder erklärt.
+/// Eine Zeile nebeneinander, bei Bedienungshilfen-Größen untereinander.
+struct AdaptiveLine<Content: View>: View {
+    let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 6) { content }.padding(.vertical, 10)
+        } else {
+            HStack(spacing: 14) { content }
+        }
+    }
+}
+
+/// Eine Zeile, nur wenn die Sicherung fehlt (sie hilft, falls iOS die App nachts beendet). Ist sie erlaubt, steht hier nichts.
+/// Ohne Uhrzeit, denn gestellt wird erst mit „Gute Nacht“. Tippen fragt nach der Erlaubnis oder erklärt.
 struct SafetyLine: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -123,10 +190,18 @@ struct SafetyLine: View {
     @State private var showFacts = false
 
     var body: some View {
+        VStack(spacing: 0) {
+            if let level, level.isWarning { warning(level) }
+        }
+        .task(id: scenePhase) { level = await SafetyLevel.current() }
+        .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
+    }
+
+    private func warning(_ level: SafetyLevel) -> some View {
         Button(action: tap) {
             HStack(spacing: 8) {
-                Image(systemName: (level ?? .missing).symbol).foregroundStyle(level?.isWarning == true ? Palette.accent : Palette.muted)
-                Text(level?.line ?? " ")
+                Image(systemName: level.symbol).foregroundStyle(Palette.accent)
+                Text(level.line)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
@@ -134,17 +209,12 @@ struct SafetyLine: View {
                 Spacer(minLength: 4)
                 Image(systemName: "chevron.right").foregroundStyle(Palette.muted)
             }
-            .font(Typo.text(14))
-            .frame(minHeight: 44)
+            .font(Typo.text(17))
+            .frame(minHeight: 54)
             .contentShape(Rectangle())
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
         .buttonStyle(.plain)
-        .task(id: scenePhase) { level = await SafetyLevel.current() }
-        .sheet(isPresented: $showFacts, onDismiss: refresh) { AlarmFactsSheet() }
-        // Nur für Bildschirmfotos: `-shotOpen facts`.
-        .onAppear { if UserDefaults.standard.string(forKey: "shotOpen") == "facts" { showFacts = true } }
     }
 
     private func refresh() { Task { level = await SafetyLevel.current() } }

@@ -77,25 +77,32 @@ struct ProfileScreen: View {
 
     // MARK: Abschnitte
 
+    /// Das Protokoll als echtes Blatt neben seinem Titel; ohne Nächte nur die Erklärung.
     private var protocolCard: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(T("profile.pdf.kicker")).font(Typo.text(14)).foregroundStyle(Palette.muted)
-            Text(T("profile.pdf.title")).font(Typo.title(21))
-            Text(T("profile.pdf.footer")).font(Typo.text(15)).foregroundStyle(Palette.muted)
-            Group {
-                if finished.isEmpty {
-                    Text(T("profile.pdf.empty")).foregroundStyle(Palette.ink)
-                } else if core.purchases.hasAccess, let protocolURL {
-                    ShareLink(item: protocolURL) { linkText(T("profile.pdf.share")) }
-                } else {
-                    Button { core.isPaywallPresented = true } label: { linkText(T("profile.pdf.locked")) }.buttonStyle(.plain)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("profile.pdf.title")).font(Typo.title(21))
+                Text(T("profile.pdf.kicker")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                Group {
+                    if finished.isEmpty {
+                        Text(T("profile.pdf.empty")).font(Typo.text(15)).foregroundStyle(Palette.ink).padding(.top, 6)
+                    } else if core.purchases.hasAccess, let protocolURL {
+                        ShareLink(item: protocolURL) { linkText(T("profile.pdf.share")) }
+                    } else {
+                        Button { core.isPaywallPresented = true } label: { linkText(T("profile.pdf.locked")) }.buttonStyle(.plain)
+                    }
                 }
+                .padding(.top, 6)
             }
-            .font(Typo.text(16))
-            .padding(.top, 6)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !finished.isEmpty {
+                ProtocolSheet(facts: finished.prefix(SleepProtocol.nightsCount).map(\.facts), height: 148)
+                    .frame(width: typeSize.isAccessibilitySize ? nil : 128)
+            }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .nachtCard()
     }
 
     @ViewBuilder private var alarmSection: some View {
@@ -105,7 +112,7 @@ struct ProfileScreen: View {
         row(T("settings.sound"), value: (AlarmSound(rawValue: sound) ?? .bells).title) { showAlarm = true }
         row(T("profile.snooze"), value: T("profile.snooze.value", snooze)) { showAlarm = true }
         row(T("facts.title"), value: safetyValue) { showFacts = true }
-        choiceRow(T("profile.need")) {
+        choiceRow(T("profile.need"), value: IntroView.needTitle(need)) {
             Picker(T("profile.need"), selection: $need) {
                 ForEach(IntroView.needs, id: \.self) { Text(IntroView.needTitle($0)).tag($0) }
             }
@@ -143,7 +150,7 @@ struct ProfileScreen: View {
 
     @ViewBuilder private var languageSection: some View {
         header(T("profile.section.language"))
-        choiceRow(T("profile.language.app")) {
+        choiceRow(T("profile.language.app"), value: language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) {
             Picker(T("profile.section.language"), selection: $language) {
                 Text(T("language.system")).tag("")
                 ForEach(AppSprache.supported, id: \.self) { code in
@@ -198,8 +205,20 @@ struct ProfileScreen: View {
     }
 
     /// Zeile mit Auswahlmenü; bei sehr großer Schrift steht das Menü unter dem Titel.
-    private func choiceRow<Choices: View>(_ title: String, @ViewBuilder picker: () -> Choices) -> some View {
-        let menu = picker().labelsHidden().tint(Palette.link)
+    private func choiceRow<Choices: View>(_ title: String, value: String, @ViewBuilder picker: () -> Choices) -> some View {
+        let choices = picker()
+        // Eigene Beschriftung, damit der Wert bündig mit den anderen Zeilen endet.
+        let menu = Menu { choices } label: {
+            HStack(spacing: 6) {
+                Text(value).font(Typo.text(16)).multilineTextAlignment(.trailing)
+                Image(systemName: "chevron.up.chevron.down").font(.system(size: 11, weight: .semibold))
+            }
+            .foregroundStyle(Palette.link)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(value)
         return Group {
             if typeSize.isAccessibilitySize {
                 VStack(alignment: .leading, spacing: 2) {

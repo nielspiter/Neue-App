@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Tagebuch: Nachtregister je Monat als Tabelle Tag · Im Bett · Gefühl, Linien statt Karten.
+/// Tagebuch: je Monat ein Band aus Strichen (ein Tag, ein Strich, Höhe = Gefühl am Morgen), darunter die Nächte.
 struct DiaryView: View {
     let onOpen: (Night) -> Void
     /// Nacht nachtragen; bekommt die Tage, die schon einen Eintrag haben.
@@ -45,7 +45,8 @@ struct DiaryView: View {
                 ForEach(months) { month in
                     Text(month.start.local(.dateTime.month(.wide).year())).font(Typo.title(21))
                         .padding(.top, 22)
-                    tableHead
+                    Text(T("trend.feeling")).font(Typo.text(15)).foregroundStyle(Palette.muted)
+                    MonthBand(month: month.start, nights: month.nights.map(\.facts)).padding(.top, 14).padding(.bottom, 12)
                     ForEach(month.nights) { night in row(night) }
                 }
                 if !finished.isEmpty {
@@ -70,27 +71,13 @@ struct DiaryView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 8) {
-            StepRamp(levels: StepRamp.full, filled: 0).frame(height: 110).padding(.bottom, 20)
+            StepRamp(levels: StepRamp.full, color: Palette.hollow, barWidth: 6, hollow: true).frame(height: 110).padding(.bottom, 20)
             PageTitle(T("diary.empty.title"), size: 21)
             Text(T("diary.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("diary.add")) { onAdd([]) }.buttonStyle(QuietButtonStyle()).padding(.top, 16)
         }
         .padding(.top, 48)
-    }
-
-    private var tableHead: some View {
-        HStack(spacing: 12) {
-            Text(T("diary.col.day")).frame(width: typeSize.isAccessibilitySize ? 76 : 44, alignment: .leading)
-            Text(T("diary.col.bed"))
-            Spacer()
-            Text(T("diary.col.feeling"))
-        }
-        .lineLimit(1).minimumScaleFactor(0.6)
-        .font(Typo.text(13)).foregroundStyle(Palette.muted)
-        .padding(.top, 10).padding(.bottom, 8)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-        .accessibilityHidden(true)
     }
 
     private func row(_ night: Night) -> some View {
@@ -113,17 +100,60 @@ struct DiaryView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 8)
-                FeelingMark(value: night.feeling, size: 28)
+                FeelingMark(value: night.feeling, height: 26)
             }
             .padding(.vertical, 11)
             .frame(minHeight: 68)
             .contentShape(Rectangle())
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
         .buttonStyle(.plain)
     }
 
     private func times(_ night: Night) -> String {
         "\(night.bedtime.local(date: .omitted, time: .shortened))–\(night.wakeTime?.local(date: .omitted, time: .shortened) ?? "")"
+    }
+}
+
+/// Ein Monat als Reihe von Strichen: je Tag einer, so hoch wie das Gefühl an diesem Morgen. Tage ohne Angabe bleiben Punkte.
+struct MonthBand: View {
+    let month: Date
+    let nights: [NightFacts]
+    var height: CGFloat = 72
+
+    /// Gefühl je Tag des Monats (0 = keine Angabe). Liegen zwei Einträge auf einem Tag, zählt der spätere.
+    static func levels(month: Date, nights: [NightFacts], calendar: Calendar = .current) -> [Int] {
+        let count = calendar.range(of: .day, in: .month, for: month)?.count ?? 30
+        var levels = Array(repeating: 0, count: count)
+        for night in nights.sorted(by: { $0.bedtime < $1.bedtime }) {
+            guard let wake = night.wakeTime, calendar.isDate(wake, equalTo: month, toGranularity: .month) else { continue }
+            levels[calendar.component(.day, from: wake) - 1] = max(0, min(5, night.feeling))
+        }
+        return levels
+    }
+
+    var body: some View {
+        let levels = Self.levels(month: month, nights: nights)
+        GeometryReader { proxy in
+            let step = (proxy.size.width - 6) / CGFloat(max(levels.count - 1, 1))
+            ForEach(levels.indices, id: \.self) { index in
+                let on = levels[index] > 0
+                let tall = on ? height * CGFloat(levels[index]) / 5 : 4
+                NightStroke(color: on ? Palette.accent : Palette.quiet)
+                    .frame(width: on ? 6 : 4, height: tall)
+                    .position(x: 3 + step * CGFloat(index), y: height - tall / 2)
+            }
+            ForEach([1, 8, 15, 22, 29].filter { $0 <= levels.count }, id: \.self) { day in
+                Text("\(day)")
+                    .font(Typo.scaled(13, weight: .regular, limit: 17)).monospacedDigit().foregroundStyle(Palette.muted)
+                    .fixedSize()
+                    .position(x: 3 + step * CGFloat(day - 1), y: height + 16)
+            }
+        }
+        .frame(height: height + 26)
+        .environment(\.layoutDirection, .leftToRight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("trend.feeling"))
+        .accessibilityValue(SleepMath.averageFeeling(nights).map { T("trend.feeling.value", $0.oneDecimal) } ?? "–")
     }
 }

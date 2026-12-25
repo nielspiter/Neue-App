@@ -15,8 +15,8 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F5F6F8`, Akzent Bernstein `#DD9228` nur als Fläche, Schrift-Akzent `#8A5200`, Zahlen SF Pro Rounded; Markenzeichen Weckrampe aus 20 Strichen |
-| Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, Bezahlseite calm, Pillenknöpfe |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F5F6F8`, Akzent Bernstein `#DD9228` nur als Fläche, Schrift-Akzent `#8A5200`, Zahlen SF Pro Rounded; Markenzeichen Strich: gefüllt = gestellt, eingetragen oder frei; umrandet = nur geplant oder mit Plus (Weckrampe, Gefühl als fünf Striche, Monatsband, Verlauf, Bezahlseite) |
+| Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Pillenknöpfe |
 
 ## Eigener Nutzen (Apple 4.3)
 - Sanfter Wecker ohne Messung: Ton beginnt im Fenster (0 bis 40 Min, am Griff der Weckrampe einstellbar) leise und wird bis zur Weckzeit voll laut; Schlummern;

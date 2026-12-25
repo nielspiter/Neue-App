@@ -19,12 +19,14 @@ enum AlarmSettings {
     static let reminderMinuteKey = "nacht.reminder.minute"
     /// Vorschlag (Minuten ab Mitternacht), zu dem zuletzt entschieden wurde; erst ein anderer wird wieder angeboten.
     static let reminderBasisKey = "nacht.reminder.basis"
+    /// Abend-Notizen für die kommende Nacht (`EveningDraft`).
+    static let eveningKey = "nacht.evening.draft"
 
     /// Längstes sanftes Fenster in Minuten. 0 = ohne sanften Anlauf, klingelt genau zur Weckzeit.
     static let maxWindow = 40
 
     static let all = [hourKey, minuteKey, windowKey, enabledKey, snoozeKey, soundKey, vibrateKey,
-                      reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey]
+                      reminderKey, reminderHourKey, reminderMinuteKey, reminderBasisKey, eveningKey]
 }
 
 /// Die Wecktöne, alle selbst erzeugt und unter 30 Sekunden (sonst spielt iOS bei Mitteilungen den Standardton).

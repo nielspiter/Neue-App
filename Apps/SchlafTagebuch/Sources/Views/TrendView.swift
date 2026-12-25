@@ -117,6 +117,8 @@ struct TrendView: View {
         return core.purchases.hasAccess
     }
 
+    private var isLocked: Bool { range != .week && !hasAccess }
+
     private var facts: [NightFacts] { Self.select(nights.map(\.facts), days: range.days, now: today) }
 
     /// Nächte im Zeitraum, ab Mitternacht vor (days − 1) Tagen: jeder Wochentag höchstens einmal in der 7-Tage-Ansicht.
@@ -132,8 +134,8 @@ struct TrendView: View {
             VStack(alignment: .leading, spacing: 0) {
                 PageTitle(T("tab.trend"))
                 rangeTabs.padding(.top, 10)
-                if range != .week && !hasAccess {
-                    lockedCard.padding(.top, 24)
+                if isLocked {
+                    lockedPreview.padding(.top, 22)
                 } else if facts.isEmpty {
                     empty.padding(.top, 48)
                 } else {
@@ -145,6 +147,15 @@ struct TrendView: View {
             .padding(.bottom, 28)
         }
         .softBottom()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if isLocked {
+                Button(T("trend.locked.button")) { core.isPaywallPresented = true }
+                    .buttonStyle(MainButtonStyle())
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.vertical, 10)
+                    .background(Palette.ground)
+            }
+        }
         .nachtBackground()
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in today = .now }
         .onChange(of: scenePhase) { _, phase in
@@ -155,7 +166,8 @@ struct TrendView: View {
     @ViewBuilder private var content: some View {
         let spans = range == .all ? BedSpan.months(facts) : BedSpan.nights(facts, short: range == .week)
         if let average = SleepMath.averageInBed(facts) {
-            Text(SleepMath.durationText(average)).font(Typo.book(52)).monospacedDigit().padding(.top, 18)
+            Text(SleepMath.durationText(average)).font(Typo.book(52)).monospacedDigit()
+                .padding(.leading, -3).padding(.top, 18)
             Text(T("trend.inbed.average")).font(Typo.text(15)).foregroundStyle(Palette.muted)
         }
         SpanChart(spans: spans, dense: range == .month).padding(.top, 22)
@@ -168,7 +180,7 @@ struct TrendView: View {
                 valueRow(T("trend.duration"), SleepMath.durationText(sleep), T("trend.duration.sub", SleepMath.nightsWithDuration(facts)))
             }
             if let feeling = SleepMath.averageFeeling(facts) {
-                valueRow(T("trend.feeling"), T("trend.feeling.value", feeling.oneDecimal), nil)
+                valueRow(T("trend.feeling"), T("trend.feeling.value", feeling.oneDecimal), nil, mark: Int(feeling.rounded()))
             }
         }
         .padding(.top, 18)
@@ -190,7 +202,7 @@ struct TrendView: View {
         }
     }
 
-    private func valueRow(_ title: String, _ value: String, _ detail: String?) -> some View {
+    private func valueRow(_ title: String, _ value: String, _ detail: String?, mark: Int? = nil) -> some View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typo.text(17))
@@ -199,6 +211,7 @@ struct TrendView: View {
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 12)
             Text(value).font(Typo.book(20, bold: true)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+            if let mark { FeelingMark(value: mark, height: 20).accessibilityHidden(true) }
         }
         .padding(.vertical, 12)
         .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
@@ -207,7 +220,7 @@ struct TrendView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 8) {
-            StepRamp(levels: StepRamp.full, filled: 0).frame(height: 110).padding(.bottom, 20)
+            StepRamp(levels: StepRamp.full, color: Palette.hollow, barWidth: 6, hollow: true).frame(height: 110).padding(.bottom, 20)
             PageTitle(T("trend.empty"), size: 21)
             Text(T("trend.empty.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -221,6 +234,7 @@ struct TrendView: View {
             if !hasAccess {
                 Text(T("trend.compare.locked.sub")).font(Typo.text(15)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
+                comparisonPreview
                 Button(T("trend.locked.button")) { core.isPaywallPresented = true }.buttonStyle(QuietButtonStyle())
             } else if items.isEmpty {
                 Text(T("trend.compare.empty")).font(Typo.text(15)).foregroundStyle(Palette.muted)
@@ -232,8 +246,7 @@ struct TrendView: View {
                         Text(T("trend.compare.nights", item.nightsWith, item.nightsWithout))
                             .font(Typo.text(14)).foregroundStyle(Palette.muted)
                             .fixedSize(horizontal: false, vertical: true)
-                        compareBar(T("trend.compare.on"), item.withNote, Palette.accent)
-                        compareBar(T("trend.compare.off"), item.withoutNote, Palette.quiet)
+                        CompareBars(item: item, labelWidth: typeSize.isAccessibilitySize ? 96 : 56)
                     }
                     .padding(.vertical, 6)
                     .accessibilityElement(children: .combine)
@@ -244,27 +257,34 @@ struct TrendView: View {
         }
     }
 
-    private func compareBar(_ title: String, _ value: Double, _ color: Color) -> some View {
-        HStack(spacing: 10) {
-            Text(title).font(Typo.text(14)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.6)
-                .frame(width: typeSize.isAccessibilitySize ? 96 : 56, alignment: .leading)
-            GeometryReader { proxy in
-                Capsule().fill(color).frame(width: proxy.size.width * CGFloat(value / 5), height: 10)
-                    .frame(maxHeight: .infinity)
+    /// Ein Vergleich nur als Umriss, damit man sieht, was dort steht.
+    @ViewBuilder private var comparisonPreview: some View {
+        let preview = PlusPreview.make(nights.map(\.facts), days: 30, now: today)
+        if let item = preview.comparison {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(item.note.title).font(Typo.text(17, bold: true))
+                CompareBars(item: item, hollow: true, labelWidth: typeSize.isAccessibilitySize ? 96 : 56)
+                if preview.isExample { Text(T("preview.example")).font(Typo.text(13)).foregroundStyle(Palette.muted) }
             }
-            .frame(height: 14)
-            Text(value.oneDecimal).font(Typo.text(15, bold: true)).monospacedDigit().fixedSize()
+            .padding(.vertical, 6)
+            .accessibilityHidden(true)
         }
     }
 
-    private var lockedCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    /// Gesperrter Zeitraum: dieselbe Grafik wie später, freie Nächte gefüllt, ältere umrandet. Eigene Nächte, sonst ein Beispiel.
+    private var lockedPreview: some View {
+        let preview = PlusPreview.make(nights.map(\.facts), days: range.days, now: today)
+        let monthly = range == .all
+        let nightSpans = BedSpan.nights(preview.facts, short: false)
+        let spans = monthly ? BedSpan.months(preview.facts) : nightSpans
+        let edge = monthly ? (spans.last?.id ?? preview.freeFrom) : preview.freeFrom.addingTimeInterval(-12 * 3600)
+        let older = nightSpans.filter { $0.id < preview.freeFrom.addingTimeInterval(-12 * 3600) }.count
+        return VStack(alignment: .leading, spacing: 4) {
             PageTitle(range == .month ? T("trend.locked.title") : T("trend.locked.title.all"), size: 21)
-            Text(T("trend.locked.body")).font(Typo.text(16)).foregroundStyle(Palette.muted)
+            Text(preview.isExample ? T("preview.example") : T("trend.locked.yours", older))
+                .font(Typo.text(15)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            Button(T("trend.locked.button")) { core.isPaywallPresented = true }
-                .buttonStyle(MainButtonStyle())
-                .padding(.top, 10)
+            SpanChart(spans: spans, dense: !monthly, hollowBefore: edge).padding(.top, 14)
         }
     }
 }
@@ -273,6 +293,8 @@ struct TrendView: View {
 struct SpanChart: View {
     let spans: [BedSpan]
     var dense = false
+    /// Ältere Nächte nur umrandet und ohne Dauer (Vorschau von Tintono Plus).
+    var hollowBefore: Date?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var big: Bool { typeSize.isAccessibilitySize }
@@ -324,7 +346,8 @@ struct SpanChart: View {
     }
 
     private func row(_ span: BedSpan, domain: ClosedRange<Double>) -> some View {
-        HStack(spacing: 8) {
+        let hidden = hollowBefore.map { span.id < $0 } ?? false
+        return HStack(spacing: 8) {
             Text(span.label)
                 .font(Typo.text(dense ? 12 : 14, bold: span.isLast)).foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
@@ -332,11 +355,11 @@ struct SpanChart: View {
             GeometryReader { proxy in
                 let start = place(span.start, in: domain, width: proxy.size.width)
                 let width = max(barHeight, place(span.end, in: domain, width: proxy.size.width) - start)
-                Capsule().fill(span.isLast ? Palette.accent : Palette.quiet)
+                NightStroke(color: hidden ? Palette.hollow : (span.isLast ? Palette.accent : Palette.quiet), hollow: hidden)
                     .frame(width: width, height: barHeight)
                     .position(x: start + width / 2, y: proxy.size.height / 2)
             }
-            Text(SleepMath.durationText(span.length))
+            Text(hidden ? "" : SleepMath.durationText(span.length))
                 .font(Typo.text(dense ? 12 : 13, bold: span.isLast)).foregroundStyle(span.isLast ? Palette.ink : Palette.muted)
                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                 .frame(width: valueWidth, alignment: .trailing)
@@ -344,6 +367,6 @@ struct SpanChart: View {
         .frame(height: rowHeight)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(span.label)
-        .accessibilityValue(SleepMath.durationText(span.length))
+        .accessibilityValue(hidden ? T("paywall.headline") : SleepMath.durationText(span.length))
     }
 }
