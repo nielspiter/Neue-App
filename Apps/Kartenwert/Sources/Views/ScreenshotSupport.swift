@@ -154,6 +154,8 @@ enum ScreenshotSupport {
         analysis.card.variant = sample.holo ? "Holo" : ""
         analysis.condition.grade = sample.grade
         analysis.condition.flaws = isMain ? [T("demo.flaw")] : []
+        // Die helle Stelle an der Ecke ist im Bild deutlich zu sehen, darum keine 9.
+        if isMain { analysis.condition.corners = 8 }
         analysis.searchQuery = ""
         // Ohne Schätzung: Die App zeigt keine.
         analysis.price = PriceEstimate(low: 0, typical: 0, high: 0, currency: "EUR")

@@ -225,11 +225,13 @@ struct KWPage<Content: View, Dock: View>: View {
     @State private var settledHeight: CGFloat = 0
     @State private var isRolled = false
     var top: CGFloat = 8
+    /// Besteht der feste Teil nur aus einem Knopf, bleibt er auch bei großer Schrift stehen.
+    var pinsAlways = false
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
     var body: some View {
-        let rolls = typeSize.isAccessibilitySize
+        let rolls = typeSize.isAccessibilitySize && !pinsAlways
         GeometryReader { proxy in
             let height = KWPageSpace.settled(old: settledHeight, new: proxy.size.height)
             ScrollViewReader { reader in

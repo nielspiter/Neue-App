@@ -83,7 +83,9 @@ struct BinderView: View {
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.horizontal, KWStyle.side)
-        .padding(.bottom, 4)
+        // Etwas Abstand nach oben, sonst kappt der Seitenrand die runden Knöpfe um einen Strich.
+        .padding(.top, 2)
+        .padding(.bottom, 2)
     }
 
     private func roundButton(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
@@ -293,7 +295,7 @@ struct BinderBook: View {
     let cards: [CollectedCard]
     @Binding var sheetID: String?
 
-    private static let rowGap: CGFloat = 18, captionGap: CGFloat = 6, stripHeight: CGFloat = 52
+    private static let rowGap: CGFloat = 18, captionGap: CGFloat = 6, stripHeight: CGFloat = 62
 
     var body: some View {
         let sheets = BinderPages.sheets(cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) })
@@ -320,8 +322,8 @@ struct BinderBook: View {
     /// So groß, dass neun Taschen mit Preis ohne Rollen auf die Seite passen; auf sehr niedrigen Bildschirmen nicht winzig.
     static func pocketWidth(in size: CGSize, caption: CGFloat) -> CGFloat {
         let byWidth = (size.width - 2 * KWStyle.side - 2 * 13) / 3
-        // Kopf 50, unten Seitenzahl und Streifen 96.
-        let byHeight = ((size.height - 146 - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
+        // Kopf 50, unten Seitenzahl und Streifen 106.
+        let byHeight = ((size.height - 162 - 2 * rowGap) / 3 - captionGap - caption) * cardAspect
         return max(min(byWidth, byHeight), min(byWidth, 78), 40)
     }
 
@@ -422,9 +424,9 @@ struct BinderBook: View {
                         Button {
                             if let sheet = own[page] { show(sheet) }
                         } label: {
-                            PageMark(filled: Self.filled(own[page]), isCurrent: page == current.page)
+                            PageMark(page: page, filled: Self.filled(own[page]), isCurrent: page == current.page)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(MarkStyle())
                         .disabled(own[page] == nil)
                         .id(page)
                     }
@@ -562,8 +564,14 @@ struct BinderBook: View {
     }
 }
 
-/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Tippfläche 44 mal 52.
+/// Gesperrte Seiten blassen nicht zusätzlich aus: Ihre Zahl bleibt lesbar.
+private struct MarkStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.6 : 1) }
+}
+
+/// Eine Ordnerseite als kleines Bild: neun Taschen, dunkel ist, was schon steckt. Darunter die Seitenzahl. Tippfläche 44 mal 62.
 private struct PageMark: View {
+    let page: Int
     let filled: [Bool]
     let isCurrent: Bool
 
@@ -578,8 +586,12 @@ private struct PageMark: View {
                     }
                 }
             }
+            Text(page, format: .number)
+                .font(.system(size: 12, weight: isCurrent ? .semibold : .regular)).monospacedDigit()
+                .foregroundStyle(isCurrent ? KWStyle.fg : KWStyle.mute)
+                .padding(.top, 2)
         }
-        .frame(width: 44, height: 52)
+        .frame(width: 44, height: 62)
         .background(isCurrent ? KWStyle.soft : .clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle())
     }

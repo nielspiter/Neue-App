@@ -39,9 +39,12 @@ struct CardDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             // Solange die Ausgabe offen ist, gibt es nur diese eine Frage; im Menü steht dann nur das Entfernen.
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                if card.identityConfirmed || card.analysis == nil { tools } else { menu }
+            if card.identityConfirmed || card.analysis == nil {
+                ToolbarItem(placement: .topBarTrailing) { star }
+                // Zwei einzelne runde Knöpfe statt einer gemeinsamen Kapsel.
+                if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
             }
+            ToolbarItem(placement: .topBarTrailing) { menu }
         }
         .navigationDestination(item: $inspected) { part in
             if let analysis = card.analysis {
@@ -49,7 +52,7 @@ struct CardDetailView: View {
                                guides: card.centering, part: part, onMeasure: { measured in
                     card.centering = measured
                     save()
-                }) { tools }
+                }, lead: AnyView(star)) { menu }
             }
         }
         .confirmationDialog(T("detail.delete.confirm", card.name), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -78,15 +81,12 @@ struct CardDetailView: View {
         }
     }
 
-    /// Stern und Menü, auf der Karte und in der Nahansicht gleich.
-    @ViewBuilder
-    private var tools: some View {
+    private var star: some View {
         KWBarButton(symbol: card.isFavorite ? "star.fill" : "star", label: card.isFavorite ? T("detail.unfavorite") : T("detail.favorite")) {
             Haptics.tick()
             card.isFavorite.toggle()
             save()
         }
-        menu
     }
 
     private var menu: some View {

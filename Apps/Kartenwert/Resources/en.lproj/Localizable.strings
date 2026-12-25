@@ -389,6 +389,7 @@
 "price.unknown.title" = "Price unknown";
 "price.unknown.yugioh" = "This card has several editions, but the database gives only one shared price. We do not show it.";
 "price.market" = "Market price %@";
+"price.market.word" = "market price";
 "price.market.single" = "For well-kept cards";
 
 /* profile */
@@ -424,7 +425,7 @@
 "q.goal.value.sub" = "Track my collection";
 
 /* quote */
-"quote.asOf" = "%1$@, as of %2$@";
+"quote.asOf" = "%1$@, as of %2$@";
 "quote.fetched" = "%1$@, retrieved on %2$@";
 
 /* rarity */
@@ -582,7 +583,7 @@
 "result.rank" = "No. %d by value";
 "result.rank.sub" = "in your collection";
 "price.range.title" = "Last 30 days";
-"quote.asOf.full" = "Market price from %1$@, as of %2$@";
+"quote.asOf.full" = "Market price from %1$@, as of %2$@";
 "quote.fetched.full" = "Market price from %1$@, retrieved on %2$@";
 "cond.byPhoto" = "Estimated from the photo";
 "cond.byYou" = "Set by you";

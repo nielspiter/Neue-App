@@ -389,6 +389,7 @@
 "price.unknown.title" = "Preço desconhecido";
 "price.unknown.yugioh" = "Esta carta tem várias edições, mas a base de dados só dá um preço comum. Não o mostramos.";
 "price.market" = "Preço de mercado %@";
+"price.market.word" = "preço de mercado";
 "price.market.single" = "Para cartas bem conservadas";
 
 /* profile */
@@ -424,7 +425,7 @@
 "q.goal.value.sub" = "Registar a minha coleção";
 
 /* quote */
-"quote.asOf" = "%1$@, em %2$@";
+"quote.asOf" = "%1$@, em %2$@";
 "quote.fetched" = "%1$@, consultado em %2$@";
 
 /* rarity */
@@ -582,7 +583,7 @@
 "result.rank" = "N.º %d por valor";
 "result.rank.sub" = "na tua coleção";
 "price.range.title" = "Últimos 30 dias";
-"quote.asOf.full" = "Preço de mercado segundo %1$@, em %2$@";
+"quote.asOf.full" = "Preço de mercado segundo %1$@, em %2$@";
 "quote.fetched.full" = "Preço de mercado segundo %1$@, consultado em %2$@";
 "cond.byPhoto" = "Estimado pela foto";
 "cond.byYou" = "Escolhido por ti";

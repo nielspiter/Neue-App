@@ -48,8 +48,9 @@ struct WelcomePage: View {
                     Image(uiImage: image).resizable().interpolation(.high).scaledToFill()
                 }
             }
-            .clipped()
             .overlay(alignment: .bottomLeading) { priceTag.padding(.leading, KWStyle.side).padding(.bottom, 18) }
+            // Erst danach zuschneiden: Der Schatten des Schilds gehört aufs Foto, nicht in die weiße Fläche darunter.
+            .clipped()
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("example.tag") + ", " + T("price.market", valueText(58)))
             .accessibilityAddTraits(.isImage)
@@ -58,7 +59,8 @@ struct WelcomePage: View {
     /// Liegt auf dem Foto und bleibt darum auch im dunklen Modus weiß.
     private var priceTag: some View {
         HStack(spacing: 8) {
-            Text(T("price.market", valueText(58))).fontWeight(.semibold).foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
+            (Text(valueText(58)).fontWeight(.semibold) + Text(verbatim: "  ") + Text(T("price.market.word")))
+                .foregroundStyle(Color(uiColor: KWStyle.uiColor(0x111317)))
             Text(T("welcome.example")).font(.system(size: 13)).foregroundStyle(Color(uiColor: KWStyle.uiColor(0x5F6673)))
         }
         .font(.system(size: 15))

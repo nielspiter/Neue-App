@@ -152,16 +152,13 @@ struct KWShell: View {
     let scanTitle: String
     let onScan: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var barHeight: CGFloat = 76
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        // Untereinander statt übereinander: So endet jede Seite von selbst an der Leiste, nichts kann dahinter verschwinden.
+        VStack(spacing: 0) {
             TabView(selection: $selection) {
                 ForEach(tabs) { tab in
                     tab.content
-                        .safeAreaInset(edge: .bottom, spacing: 0) {
-                            Color.clear.frame(height: barHeight).allowsHitTesting(false)
-                        }
                         // Eigene Schriftgrößen werden beim Zeichnen berechnet; nach einem Wechsel im System neu zeichnen.
                         .id(typeSize)
                         .tag(tab.id)
@@ -169,13 +166,7 @@ struct KWShell: View {
                 }
             }
             bar
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: KWBarHeightKey.self, value: proxy.size.height)
-                    }
-                }
         }
-        .onPreferenceChange(KWBarHeightKey.self) { barHeight = $0 }
         .ignoresSafeArea(.keyboard, edges: .bottom)
     }
 
@@ -238,9 +229,4 @@ struct KWShell: View {
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
         .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
     }
-}
-
-private struct KWBarHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 76
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }
 }

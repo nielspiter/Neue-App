@@ -93,7 +93,7 @@ struct CardPaywall: View {
 
     var body: some View {
         NavigationStack {
-            KWPage(top: 0) {
+            KWPage(top: 0, pinsAlways: true) {
                 if isLarge {
                     offer(fan: 0)
                     small(promiseLine).padding(.top, 18)
@@ -105,12 +105,8 @@ struct CardPaywall: View {
             } dock: {
                 VStack(spacing: 0) {
                     if let offer = selected {
-                        Text(offer.terms(now: CoreClock.now))
-                            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
-                            .multilineTextAlignment(isLarge ? .leading : .center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
-                            .padding(.bottom, 10)
+                        // Betrag und Tag stehen immer fest über dem Knopf, auch bei großer Schrift.
+                        terms(offer).padding(.bottom, isLarge ? 6 : 10)
                         buyButton(offer)
                     }
                     if !isLarge { finePrint.padding(.top, 8) }
@@ -140,13 +136,22 @@ struct CardPaywall: View {
         } message: { Text($0.message) }
     }
 
+    /// Wann was abgebucht wird.
+    private func terms(_ offer: Offer) -> some View {
+        Text(offer.terms(now: CoreClock.now))
+            .font(KWStyle.body(15, weight: .medium, relativeTo: .subheadline)).foregroundStyle(KWStyle.fg)
+            .multilineTextAlignment(isLarge ? .leading : .center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+    }
+
     /// Fächer, Titel und beide Preise.
     @ViewBuilder
     private func offer(fan width: CGFloat) -> some View {
         if width > 0 {
             PieceFan(photos: cards.suffix(4).reversed().compactMap(\.photo), coin: coins.first?.photo, width: width)
             if let last = cards.last {
-                small(T("paywall.last", Self.lastLine(last))).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 8)
+                lastText(Self.lastLine(last)).multilineTextAlignment(.center).frame(maxWidth: .infinity).padding(.top, 10)
             }
             Color.clear.frame(height: 14)
         }
@@ -162,12 +167,21 @@ struct CardPaywall: View {
         plans.padding(.top, isLarge ? 18 : 24)
     }
 
-    /// „Vulcanus, Marktpreis 58 €“; ohne Preis nur der Name.
+    /// „Zuletzt aufgedeckt:“ leise, das Stück selbst kräftig.
+    private func lastText(_ piece: String) -> some View {
+        let parts = T("paywall.last", "\u{1}").components(separatedBy: "\u{1}")
+        return (Text(parts.first ?? "").foregroundColor(KWStyle.mute) + Text(piece).fontWeight(.medium).foregroundColor(KWStyle.fg)
+            + Text(parts.count > 1 ? parts[1] : "").foregroundColor(KWStyle.mute))
+            .font(KWStyle.body(15, relativeTo: .subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// „Vulcanus, 58 € Marktpreis“; ohne Preis nur der Name.
     static func lastLine(_ card: CollectedCard) -> String {
         let basis = card.priceBasis
         guard let unit = basis.unit else { return card.name }
         let amount = valueText(unit, currency: card.currencyCode)
-        if case .market = basis { return card.name + ", " + T("price.market", amount) }
+        if case .market = basis { return card.name + ", " + amount + " " + T("price.market.word") }
         return card.name + ", " + amount
     }
 

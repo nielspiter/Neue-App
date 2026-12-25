@@ -205,6 +205,8 @@ struct InspectionPage<Tools: View>: View {
     let guides: CenteringGuides?
     @State var part: InspectionPart
     let onMeasure: (CenteringGuides) -> Void
+    /// Eigener runder Knopf vor den übrigen, damit beide nicht in einer Kapsel verschmelzen.
+    var lead: AnyView? = nil
     @ViewBuilder var tools: Tools
 
     @State private var showMeasure = false
@@ -230,6 +232,10 @@ struct InspectionPage<Tools: View>: View {
         .navigationTitle(name)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if let lead {
+                ToolbarItem(placement: .topBarTrailing) { lead }
+                if #available(iOS 26.0, *) { ToolbarSpacer(.fixed, placement: .topBarTrailing) }
+            }
             if Tools.self != EmptyView.self { ToolbarItemGroup(placement: .topBarTrailing) { tools } }
         }
         .onAppear {
@@ -342,7 +348,7 @@ struct CornerLoupe: View {
     private func pointer(to spot: UnitPoint, corner: Int) -> some View {
         GeometryReader { proxy in
             Circle().strokeBorder(.white, lineWidth: 2.5)
-                .frame(width: 52, height: 52)
+                .frame(width: 72, height: 72)
                 .shadow(color: .black.opacity(0.6), radius: 2)
                 .position(Self.place(spot, corner: corner, image: images[corner].size, frame: proxy.size))
         }

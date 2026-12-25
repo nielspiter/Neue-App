@@ -25,6 +25,7 @@ struct CardHeader: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 12)
         } else {
             VStack(alignment: .leading, spacing: 0) {
                 EdgeMeasure(guides: guides) { picture(width) }

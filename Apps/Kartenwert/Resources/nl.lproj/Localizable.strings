@@ -389,6 +389,7 @@
 "price.unknown.title" = "Prijs onbekend";
 "price.unknown.yugioh" = "Deze kaart heeft meerdere edities, maar de database geeft één gezamenlijke prijs. Die tonen we niet.";
 "price.market" = "Marktprijs %@";
+"price.market.word" = "marktprijs";
 "price.market.single" = "Voor goed bewaarde kaarten";
 
 /* profile */
@@ -424,7 +425,7 @@
 "q.goal.value.sub" = "Mijn collectie bijhouden";
 
 /* quote */
-"quote.asOf" = "%1$@, stand %2$@";
+"quote.asOf" = "%1$@, stand %2$@";
 "quote.fetched" = "%1$@, opgehaald op %2$@";
 
 /* rarity */
@@ -582,7 +583,7 @@
 "result.rank" = "Plaats %d naar waarde";
 "result.rank.sub" = "in je verzameling";
 "price.range.title" = "Laatste 30 dagen";
-"quote.asOf.full" = "Marktprijs volgens %1$@, stand %2$@";
+"quote.asOf.full" = "Marktprijs volgens %1$@, stand %2$@";
 "quote.fetched.full" = "Marktprijs volgens %1$@, opgehaald op %2$@";
 "cond.byPhoto" = "Ingeschat volgens de foto";
 "cond.byYou" = "Door jou ingesteld";

@@ -161,7 +161,7 @@ struct CardResultView: View {
     }
 
     private var result: some View {
-        KWPage(top: 0) {
+        KWPage(top: 0, pinsAlways: true) {
             KWFirstScreen(sizes: [160, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
