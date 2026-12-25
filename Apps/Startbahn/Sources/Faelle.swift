@@ -509,8 +509,15 @@ struct Claim {
     /// „OS 111 + LH 400“.
     var numbers: String { Self.numbers(legs) }
     static func numbers(_ flights: [Flight]) -> String { flights.map { $0.displayNumber.unbroken }.joined(separator: " + ") }
-    var route: String { (first.originAirport?.city ?? first.origin) + " → " + (last.destinationAirport?.city ?? last.destination) }
-    var townRoute: String { (first.originAirport?.town ?? first.origin) + " → " + (last.destinationAirport?.town ?? last.destination) }
+    var route: String { places { $0?.city } }
+    var townRoute: String { places { $0?.town } }
+
+    /// „Wien → New York JFK“; ist der Aufenthalt offen, mit diesem Ort dazwischen, sonst stünde bei Hin- und Rückflug „Wien → Wien“ da.
+    private func places(_ name: (Airport?) -> String?) -> String {
+        let via = stayAt.map { [name($0.originAirport) ?? $0.origin] } ?? []
+        return ([name(first.originAirport) ?? first.origin] + via + [name(last.destinationAirport) ?? last.destination]).joined(separator: " → ")
+    }
+
     var name: String { numbers + " " + route }
     var day: String { first.scheduledDeparture.shortDay(in: first.originAirport?.timeZone) }
 }
