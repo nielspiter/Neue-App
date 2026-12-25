@@ -148,14 +148,14 @@ struct PlusPage: View {
         facts.padding(.top, 62)
     }
 
-    /// Große Schrift: erst Titel und beide Preise, dann Nutzen und Bedingungen, zuletzt das Bild. Der Preis des gewählten
-    /// Abos steht dabei immer im festen Knopf.
+    /// Große Schrift: Titel, ein Satz Nutzen, beide Preise und der feste Knopf im ersten Bild; danach Bedingungen, zuletzt das Bild.
+    /// Dafür sind Nutzen und Preise in der Größe begrenzt.
     @ViewBuilder
     private var largeContent: some View {
-        // Beide Preise vor dem Absatz: Sonst stünde bei größter Schrift im ersten Bild nur Text.
         headline.padding(.top, 12)
-        offerRows.padding(.top, 14)
-        benefit.padding(.top, 20)
+        sentence(T("plus.unlimited")).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
+        offerRows.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 18)
+        sentence(T("plus.sub")).padding(.top, 20)
         finePrint.padding(.top, 20)
         planList.padding(.top, 24)
         facts.padding(.top, 20)
@@ -180,11 +180,11 @@ struct PlusPage: View {
     }
 
     private var headlineFit: CGFloat {
-        WordFit.size(T("plus.headline"), wanted: min(headlineSize, 56), weight: .bold, room: UIScreen.main.bounds.width - (isLargeType ? 92 : 108))
+        WordFit.size(T("plus.headline"), wanted: min(headlineSize, 46), weight: .bold, room: UIScreen.main.bounds.width - (isLargeType ? 92 : 108))
     }
 
-    private var benefit: some View {
-        Text(T("plus.unlimited") + " " + T("plus.sub"))
+    private func sentence(_ text: String) -> some View {
+        Text(text)
             .font(.body)
             .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -209,12 +209,16 @@ struct PlusPage: View {
         })
     }
 
-    /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans (Spalten aus dem Bild: 24 bis 336 von 393 pt).
+    /// Abstände vor den drei Namen: So steht jeder mittig unter dem Ende seines Bändchens (71, 177 und 268 von 393 pt im Bild).
+    private static let nameGaps: [CGFloat] = [27, 18, 3]
+
+    /// Bild über die volle Breite, unter dem Auslauf jedes Bändchens der Name seines Plans.
     private var planBook: some View {
-        VStack(spacing: 2) {
+        let scale = UIScreen.main.bounds.width / 393
+        return VStack(spacing: 2) {
             BookScene(name: "buch-plus")
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(planLines.lines, id: \.self) { line in
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(planLines.lines.enumerated()), id: \.element) { index, line in
                     // „in 7 Tagen“ bleibt zusammen, nicht „Trost in 7 / Tagen“.
                     Text(AppRecipe.keepLastWordsTogether(line.plan.title))
                         .font(.callout.weight(.semibold))
@@ -222,13 +226,13 @@ struct PlusPage: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(3)
                         .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity)
+                        .frame(width: 88 * scale)
+                        .padding(.leading, Self.nameGaps[min(index, 2)] * scale)
                 }
+                Spacer(minLength: 0)
             }
             .dynamicTypeSize(...DynamicTypeSize.large)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.leading, 21)
-            .padding(.trailing, 54)
         }
     }
 
@@ -316,22 +320,17 @@ struct PlusPage: View {
     /// Eine Zeile je Abo, das gewählte trägt den blauen Punkt.
     private func offerRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let stacked = typeSize.isAccessibilitySize
-        let mark: CGFloat = stacked ? 36 : 24
-        let layout: AnyLayout = stacked
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        let mark: CGFloat = typeSize.isAccessibilitySize ? 30 : 24
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            HStack(alignment: stacked ? .top : .center, spacing: 14) {
+            HStack(spacing: 14) {
                 Circle()
                     .strokeBorder(on ? Palette.accent : Palette.ring, lineWidth: on ? mark * 0.29 : 1.2)
                     .frame(width: mark, height: mark)
-                    // Bei großer Schrift steht der Punkt auf Höhe des Abo-Namens.
-                    .padding(.top, stacked ? 6 : 0)
                     .accessibilityHidden(true)
-                layout {
+                HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(offer.title).fontWeight(.semibold).lineLimit(1).minimumScaleFactor(0.6)
                             // Sonst wird der Name bei großer Schrift kleiner als nötig, wenn darunter noch eine Zeile steht.
@@ -344,8 +343,8 @@ struct PlusPage: View {
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: stacked ? .leading : .trailing, spacing: 1) {
-                        Text(offer.price.unbroken).font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+                    VStack(alignment: .trailing, spacing: 1) {
+                        Text(offer.price.unbroken).font(.title3.weight(.semibold)).monospacedDigit().lineLimit(1).fixedSize()
                         Text(offer.per).font(.footnote).foregroundStyle(Palette.muted)
                     }
                 }
@@ -444,8 +443,11 @@ struct PlusPage: View {
 
     /// Tag und Betrag der ersten Abbuchung, Verlängerung und Kündigung: genau einmal auf der Seite.
     private var terms: String {
-        guard let selected, selected.trialDays > 0 else { return T("plus.fine") }
-        return PlusText.firstCharge(price: selected.price, trialDays: selected.trialDays) + " " + T("plus.fine")
+        // Große Schrift: Der Halbsatz ist breiter als eine Zeile und muss umbrechen dürfen.
+        let fine = isLargeType ? T("plus.fine") : AppRecipe.keepLastClauseTogether(T("plus.fine"))
+        guard let selected, selected.trialDays > 0 else { return fine }
+        // Die Abbuchung in einer eigenen Zeile.
+        return PlusText.firstCharge(price: selected.price, trialDays: selected.trialDays) + "\n" + fine
     }
 
     /// Eine Zeile über die ganze Breite; bei sehr großer Schrift untereinander. Tippfläche je 44 pt hoch.

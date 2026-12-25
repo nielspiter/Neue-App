@@ -84,6 +84,21 @@ enum AppRecipe {
         "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"
     ]
 
+    /// Der Halbsatz nach dem letzten Komma („spätestens 24 Stunden vor Ablauf.“) bricht nicht um und steht so ganz in der letzten Zeile.
+    /// Ist er dafür zu lang, bleiben nur die letzten drei Wörter zusammen.
+    static func keepLastClauseTogether(_ text: String, most: Int = 46) -> String {
+        if let comma = text.lastIndex(of: ",") {
+            let start = text.index(after: comma)
+            let clause = text[start...].drop { $0 == " " }
+            if !clause.isEmpty && clause.count <= most { return String(text[..<start]) + " " + String(clause).unbroken }
+        }
+        var words = text.split(separator: " ", omittingEmptySubsequences: false).map(String.init)
+        guard words.count > 3 else { return text.unbroken }
+        let end = words.suffix(3).joined(separator: "\u{00A0}")
+        words.removeLast(3)
+        return (words + [end]).joined(separator: " ")
+    }
+
     /// Alle Kern-Texte in der Sprache der App. Die Datei des Kerns wird gelesen, damit das Abo überall
     /// „Lucevia Plus“ heißt statt „Premium“.
     static func coreTexts(_ language: String = AppLang.current) -> [String: String] {
@@ -223,24 +238,25 @@ enum Palette {
     }
 }
 
-/// Markierfarben: kühle, helle Töne auf dem hellen Grund, gedämpft im Dunkeln (Schrift darauf jeweils über 8:1).
+/// Markierfarben: kühle, helle Töne auf dem hellen Grund, gedämpft im Dunkeln (Schrift darauf jeweils über 8:1). Kein Gelb: Gelb und
+/// Gold heißen in dieser App nur „gelesen“.
 enum MarkColor {
     static let all: [Color] = [
-        Palette.dynamic(0xFBE9A9, 0x4D421A),
+        Palette.dynamic(0xBFE8EE, 0x17434B),
         Palette.dynamic(0xCFEAD9, 0x1F4431),
         Palette.dynamic(0xD3DCF8, 0x2A3568),
         Palette.dynamic(0xF9D6E0, 0x552A3D),
         Palette.dynamic(0xE3D8F8, 0x41325F)
     ]
-    /// Dieselben Farben kräftiger, für die Farbpunkte in Listen und im Raster der Bücher. Gelb ist grünlicher als das Gold für „gelesen“.
+    /// Dieselben Farben kräftiger, für die Farbpunkte in Listen und die Reiter an der Bibel.
     private static let tabs: [Color] = [
-        Palette.dynamic(0xD6B400, 0xF0DA4A),
+        Palette.dynamic(0x1C93A3, 0x5CC3CF),
         Palette.dynamic(0x3E9E6C, 0x6FBF93),
         Palette.dynamic(0x5566D6, 0x8E9BFF),
         Palette.dynamic(0xCF5E84, 0xE58AA8),
         Palette.dynamic(0x8A66CC, 0xB49BEB)
     ]
-    /// -1 (Notiz oder Lesezeichen ohne Farbe) bekommt die Akzentfarbe.
-    static func tab(_ index: Int) -> Color { index < 0 ? Palette.accent : tabs[min(index, tabs.count - 1)] }
-    static let nameKeys = ["color.yellow", "color.green", "color.blue", "color.pink", "color.violet"]
+    /// -1 (Notiz oder Lesezeichen ohne Farbe) ist grau: Blau heißt „jetzt dran“.
+    static func tab(_ index: Int) -> Color { index < 0 ? Palette.muted : tabs[min(index, tabs.count - 1)] }
+    static let nameKeys = ["color.turquoise", "color.green", "color.blue", "color.pink", "color.violet"]
 }

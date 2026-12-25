@@ -13,6 +13,8 @@ struct LeafStrip: View {
     var height: CGFloat = 16
     /// Abstand der Blätter; ohne Angabe nach Anzahl.
     var spacing: CGFloat?
+    /// Eine durchgehende Leiste ohne Lücken: So sehen Bücher mit 21 und 150 Kapiteln untereinander gleich aus.
+    var isSolid = false
 
     var body: some View {
         Canvas { context, size in draw(&context, width: size.width) }
@@ -24,12 +26,12 @@ struct LeafStrip: View {
     private func draw(_ context: inout GraphicsContext, width: CGFloat) {
         guard count > 0 else { return }
         let usual: CGFloat = count <= 40 ? 1.5 : (count <= 90 ? 0.6 : 0)
-        let gap = count > 90 ? 0 : (count > 40 ? min(spacing ?? usual, 1.2) : spacing ?? usual)
+        let gap = isSolid || count > 90 ? 0 : (count > 40 ? min(spacing ?? usual, 1.2) : spacing ?? usual)
         let leaf = (width - gap * CGFloat(count - 1)) / CGFloat(count)
         let top: CGFloat = 4
         let pitch = leaf + gap
         if gap == 0 {
-            // Sehr viele Blätter: eine Fläche, Gelesenes als zusammenhängende Stücke.
+            // Durchgehend oder sehr viele Blätter: eine Fläche, Gelesenes als zusammenhängende Stücke.
             let whole = CGRect(x: 0, y: top, width: width, height: height)
             context.fill(Path(roundedRect: whole, cornerRadius: 1.5), with: .color(Palette.track))
             for run in LeafStrip.runs(filled, count: count) {

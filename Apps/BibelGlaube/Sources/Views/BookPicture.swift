@@ -56,7 +56,7 @@ struct BookLeaf: Hashable {
 enum BookImage {
     private static let cache: NSCache<NSString, UIImage> = {
         let cache = NSCache<NSString, UIImage>()
-        cache.countLimit = 14
+        cache.countLimit = 18
         return cache
     }()
 
@@ -81,6 +81,8 @@ enum BookImage {
 
     /// Bild mit lesbarer Schrift auf den Seiten: je Sprache eine Fassung mit deren Bibeltext.
     static func scene(_ name: String, language: String = AppLang.current) -> String { "buch-\(name)-\(language)" }
+    /// Bibeltext auf den beiden liegenden Seiten, je Sprache eine durchsichtige Ebene (für alle Bilder mit 1 bis 7 Blättern dieselbe).
+    static func pages(language: String = AppLang.current) -> String { "buch-text-\(language)" }
     static func ground(_ total: Int) -> String { "buch-\(total)-grund" }
     static func leaf(_ slot: Int, of total: Int, _ state: BookLeaf.State) -> String { "buch-\(total)-\(slot)-\(state.rawValue)" }
 }
@@ -195,7 +197,8 @@ enum BookTips {
 }
 
 /// Das aufgeschlagene Buch (Markenzeichen): Die stehenden Blätter sind die Kapitel des Tages, golden = gelesen, blau = jetzt dran.
-/// Gebaut aus einem Grundbild und einem durchsichtigen Bild je Blatt, gezeichnet von rechts nach links.
+/// Gebaut aus einem Grundbild, dem Bibeltext der liegenden Seiten in der Sprache der App und einem durchsichtigen Bild je Blatt,
+/// gezeichnet von rechts nach links.
 struct BookPicture: View {
     let leaves: [BookLeaf]
     var showsLabels = true
@@ -223,6 +226,7 @@ struct BookPicture: View {
         ZStack {
             if !leaves.isEmpty {
                 layer(BookImage.ground(leaves.count))
+                layer(BookImage.pages())
                 ForEach(Array(leaves.indices.reversed()), id: \.self) { slot in
                     leafLayer(slot)
                 }

@@ -5,7 +5,8 @@ import PhotoCore
 /// Das Planbuch auf „Pläne“: Jedes stehende Blatt ist ein Tag des Plans, golden = gelesen, blau = jetzt dran (bei Rückstand jeder
 /// offene Tag bis gestern), weiß = kommt noch.
 /// Je Planlänge liegen vier Dateien bei: `mappe-N-weiss` (ganzes Buch), `-gold` und `-blau` (nur die Blätter) und `-karte.dat`
-/// (Nummer des Blatts je Bildpunkt). Daraus setzt die App jeden Lesestand selbst zusammen.
+/// (Nummer des Blatts je Bildpunkt), dazu je Sprache `mappe-text-<Sprache>` (Bibeltext der liegenden Seiten). Daraus setzt die App
+/// jeden Lesestand selbst zusammen.
 enum PlanBook {
     enum Leaf: UInt8 { case open = 0, read = 1, now = 2 }
 
@@ -43,7 +44,7 @@ enum PlanBook {
     }
 
     static func key(_ leaves: [Leaf], night: Bool) -> String {
-        "\(leaves.count)-" + leaves.map { "\($0.rawValue)" }.joined() + (night ? "-dunkel" : "")
+        "\(AppLang.current)-\(leaves.count)-" + leaves.map { "\($0.rawValue)" }.joined() + (night ? "-dunkel" : "")
     }
 
     private static let cache: NSCache<NSString, UIImage> = {
@@ -68,11 +69,31 @@ enum PlanBook {
         var states = [UInt8](repeating: 0, count: 256)
         for (index, leaf) in leaves.enumerated() where index < 255 { states[index + 1] = leaf.rawValue }
         merge(state: numbers.map { states[Int($0)] }, white: white, gold: gold, blue: blue)
+        if let text = BookPixels.context("mappe-text-\(AppLang.current)"), text.width == pixelWidth, text.height == pixelHeight {
+            write(text, on: white, around: numbers)
+        }
         if night { BookPixels.toNight(white) }
         guard let made = white.makeImage() else { return nil }
         let image = UIImage(cgImage: made, scale: 3, orientation: .up)
         cache.setObject(image, forKey: key(leaves, night: night) as NSString)
         return image
+    }
+
+    /// Legt den Bibeltext auf die liegenden Seiten, nur dort, wo kein Blatt davorsteht.
+    private static func write(_ text: CGContext, on page: CGContext, around numbers: [UInt8]) {
+        guard let p = BookPixels.bytes(page), let t = BookPixels.bytes(text) else { return }
+        for y in 0..<pixelHeight {
+            for x in 0..<pixelWidth where numbers[y * pixelWidth + x] == 0 {
+                let from: Int = y * text.bytesPerRow + x * 4
+                let ink = Int(t[from + 3])
+                if ink == 0 { continue }
+                let to: Int = y * page.bytesPerRow + x * 4
+                for c in 0..<4 {
+                    let sum: Int = Int(t[from + c]) + Int(p[to + c]) * (255 - ink) / 255
+                    p[to + c] = UInt8(min(255, sum))
+                }
+            }
+        }
     }
 
     private static func merge(state: [UInt8], white: CGContext, gold: CGContext, blue: CGContext) {

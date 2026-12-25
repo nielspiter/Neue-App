@@ -5,8 +5,8 @@ import PhotoCore
 
 /// Pläne: oben der gewählte laufende Plan (Wechsel über den Titel) als Buch, dessen stehende Blätter seine Tage sind (golden = gelesen,
 /// blau = als Nächstes dran). Darunter, was heute und morgen dran ist, mit „Lesen“ gleich in der Zeile. Bei Rückstand sind so viele
-/// Blätter blau, wie Tage offen sind; darunter „Nachholen“, heute und „Plan ab heute fortsetzen“. Darunter alle Tage,
-/// weitere laufende Pläne und „Neuer Plan“ als eigene Seite.
+/// Blätter blau, wie Tage offen sind; darunter „Nachholen“, heute und „Plan ab heute fortsetzen“. „Alle Tage“ steht neben dem Stand,
+/// „Neuer Plan“ ist das Plus oben rechts. Ohne Plan liegt hier das Buch des ersten Plans, bereit zum Beginnen.
 struct PlansView: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
@@ -35,20 +35,22 @@ struct PlansView: View {
         NavigationStack(path: $nav.plansPath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    TabTitle(title: T("tab.plans")) { EmptyView() }
-                    if let e = selected, let plan = e.plan {
-                        planSection(e, plan: plan)
-                    } else {
-                        Text(T("plans.none")).font(.body).foregroundStyle(Palette.muted).padding(.top, 8)
+                    TabTitle(title: T("tab.plans")) {
+                        if selected != nil {
+                            RoundButton(symbol: "plus", label: T("plans.new")) { nav.plansPath.append(AppNav.newPlans) }
+                                .padding(.trailing, -8)
+                        }
                     }
-                    if selected != nil { newPlanRow }
+                    // Das Bild beginnt schon unter dem runden Knopf: Der bleibt ganz antippbar.
+                    .zIndex(1)
+                    if let e = selected, let plan = e.plan { planSection(e, plan: plan) }
                     if !others.isEmpty {
                         SectionTitle(T("plans.more")).padding(.top, 26)
                         ForEach(others) { e in
                             if let plan = e.plan { otherRow(e, plan: plan) }
                         }
                     }
-                    if selected == nil { PlanCatalogList().padding(.top, 20) }
+                    if selected == nil { PlanCatalogList(isFirst: true) }
                     if !finished.isEmpty { finishedList.padding(.top, 26) }
                 }
                 .scrollEdges()
@@ -115,27 +117,23 @@ struct PlansView: View {
         }
     }
 
-    private var newPlanRow: some View {
-        Button { nav.plansPath.append(AppNav.newPlans) } label: { LineRow(title: T("plans.new")) }
-            .buttonStyle(.plain)
-            .hairlineBelow()
-    }
-
     private func planSection(_ e: PlanEnrollment, plan: ReadingPlan) -> some View {
         let isBehind = e.progress.behind(now: nav.today) > 0
         return VStack(alignment: .leading, spacing: 0) {
             planBook(e, plan: plan)
             planTitle(plan)
-            Text(isBehind ? OpenDays.count(e.progress.openDays(now: nav.today)) : T("plans.daysRead", e.progress.doneCount, plan.length))
-                .font(isBehind ? .body.weight(.semibold) : .body)
-                .foregroundStyle(isBehind ? Palette.accent : Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 16)
+            AdaptiveStack(spacing: 12) {
+                Text(isBehind ? OpenDays.count(e.progress.openDays(now: nav.today)) : T("plans.daysRead", e.progress.doneCount, plan.length))
+                    .font(isBehind ? .body.weight(.semibold) : .body)
+                    .foregroundStyle(isBehind ? Palette.accent : Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { nav.plansPath.append(plan.id) } label: { LinkLabel(T("plan.days")) }
+                    .buttonStyle(.plain)
+            }
+            .padding(.bottom, 10)
             rows(e, plan: plan, isBehind: isBehind)
             if isBehind { continueRow(e) }
-            Button { nav.plansPath.append(plan.id) } label: { LineRow(title: T("plan.days")) }
-                .buttonStyle(.plain)
-                .hairlineBelow()
         }
     }
 
@@ -289,7 +287,7 @@ struct PlansView: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             Button { open(plan, day: day) } label: {
-                LinkLabel(T("action.read")).fixedSize().frame(minWidth: 44)
+                LinkLabel(T("action.read")).fixedSize().frame(minWidth: 44, alignment: .trailing)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("today.readPart", passage))
@@ -377,8 +375,11 @@ private struct NewPlansPage: View {
 
 /// Alle Pläne, die gerade nicht laufen und noch nicht fertig sind; je Tag ein Blatt. Oben eine Empfehlung für alle, die neu anfangen.
 private struct PlanCatalogList: View {
+    /// Noch läuft kein Plan: Die Empfehlung zeigt ihr Buch und beginnt mit einem Tipp.
+    var isFirst = false
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query private var enrollments: [PlanEnrollment]
 
     private var needsPlus: Bool {
@@ -398,10 +399,48 @@ private struct PlanCatalogList: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 8)
             }
-            if let starter { starterRow(starter) }
+            if let starter {
+                if isFirst { firstPlan(starter) } else { starterRow(starter) }
+            }
             SectionLabel(T("plans.more")).padding(.top, 28).padding(.bottom, 6)
             ForEach(PlanCatalog.byLength.filter { !known.contains($0.id) && $0.id != starter?.id }) { plan in row(plan) }
         }
+    }
+
+    /// Das Buch des vorgeschlagenen Plans: je Tag ein Blatt mit seiner Nummer, Tag 1 ist blau. Tipp aufs Buch zeigt alle Tage.
+    private func firstPlan(_ plan: ReadingPlan) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { nav.plansPath.append(plan.id) } label: {
+                Group {
+                    if plan.length <= BookLeaf.most {
+                        BookPicture(leaves: plan.days.compactMap { day -> BookLeaf? in
+                            day.chapters.first.map { BookLeaf(ref: $0, label: "\(day.index + 1)", state: day.index == 0 ? .now : .open) }
+                        })
+                        .padding(.horizontal, 20)
+                    } else {
+                        PlanBookPicture(leaves: PlanBook.leaves(length: plan.length, done: [], current: 0))
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, -24)
+            .padding(.top, -14)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(T("plan.days"))
+            SectionLabel(T("plans.starter")).padding(.top, 8)
+            Text(plan.title).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink).titleSize().padding(.top, 4)
+            Text(plan.detail).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
+            Button {
+                context.insert(PlanEnrollment(planID: plan.id))
+                try? context.save()
+                Haptics.success()
+            } label: { InkTitle(text: T("plan.start")) }
+                .buttonStyle(.ink)
+                .padding(.top, 18)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func starterRow(_ plan: ReadingPlan) -> some View {
@@ -634,7 +673,7 @@ struct DayDoneView: View {
     }
 
     /// Die Zeile „Als Nächstes“ steht ganz über dem Knopf, wo der Bildschirm dafür hoch genug ist; das Bild verliert nur leeren Rand.
-    private func nextRoom(_ height: CGFloat) -> CGFloat { height > 640 && enrollment?.progress.currentDay != nil ? 58 : 0 }
+    private func nextRoom(_ height: CGFloat) -> CGFloat { height > 640 && enrollment?.progress.currentDay != nil ? 70 : 0 }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var hasThought: Bool { !thought.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
@@ -642,15 +681,17 @@ struct DayDoneView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    // Sehr große Schrift: flacher beschnitten, damit Buch, Satz und Knopf zusammen dastehen.
-                    book(width: geo.size.width, room: isLarge ? 200 : geo.size.height - textRoom - nextRoom(geo.size.height))
+                    book(width: geo.size.width, room: geo.size.height - textRoom - nextRoom(geo.size.height))
                     headline.padding(.top, 4)
                     verse
                     if isLarge {
-                        doneButton.padding(.top, 16)
+                        // Buch, Satz, Vers, „Morgen“ und Knopf stehen zusammen im ersten Bild; die Notiz folgt darunter.
+                        next.padding(.top, 14)
+                        doneButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 8)
+                        if takeaway != nil && !showThought { thoughtLink.padding(.top, 8) }
                     }
                     if showThought { thoughtField.padding(.vertical, 18) }
-                    next.padding(.top, 12)
+                    if !isLarge { next.padding(.top, 24) }
                     reminderRow
                 }
                 .scrollEdges()
@@ -667,14 +708,20 @@ struct DayDoneView: View {
 
     private var chapters: [ChapterRef] { plan?.days[safe: day]?.chapters ?? [] }
 
-    /// Fünf Psalmen haben ein eigenes großes Bild, jeder andere Tag das Buch mit seinen Blättern.
+    /// Fünf Psalmen haben ein eigenes großes Bild, jeder andere Tag das Buch mit seinen Blättern. Sehr große Schrift: immer das kleine
+    /// ganze Buch, denn das große würde an der Statusleiste abgeschnitten.
     @ViewBuilder
     private func book(width: CGFloat, room: CGFloat) -> some View {
-        if chapters.count == 5, chapters.allSatisfy({ $0.book == "PSA" }) {
+        if isLarge {
+            BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true }, showsLabels: false)
+                .frame(height: 210)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
+        } else if chapters.count == 5, chapters.allSatisfy({ $0.book == "PSA" }) {
             RisingScene(name: BookImage.scene("geschafft"), size: CGSize(width: 393, height: 480), width: width, room: room, lift: 25)
                 .padding(.horizontal, -24)
         } else {
-            BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true }, isLarge: isLarge)
+            BookPicture(leaves: BookLeaf.day(chapters, now: nil) { _ in true })
                 .frame(maxHeight: max(240, min(room, 380)))
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, -24)
@@ -690,13 +737,14 @@ struct DayDoneView: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(headlineText)
-                .font(.system(size: WordFit.size(headlineText, wanted: min(headlineSize, 56), weight: .bold), weight: .bold))
+                .font(.system(size: WordFit.size(headlineText, wanted: min(headlineSize, 48), weight: .bold), weight: .bold))
                 .tracking(-1.3)
                 .foregroundStyle(Palette.ink)
+                .lineLimit(2)
                 .minimumScaleFactor(0.7)
                 .accessibilityAddTraits(.isHeader)
             Text(readRange)
-                .font(.system(size: WordFit.size(readRange, wanted: isLarge ? min(bodySize, 34) : bodySize)))
+                .font(.system(size: WordFit.size(readRange, wanted: isLarge ? min(bodySize, 28) : bodySize)))
                 .foregroundStyle(Palette.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -706,7 +754,7 @@ struct DayDoneView: View {
     private var verse: some View {
         if let ref = takeaway, let text = Bible.text(translation)?.text(ref) {
             Text(Bible.quoted(isLarge ? Bible.quote(text) : AppRecipe.keepLastWordsTogether(Bible.quote(text))))
-                .font(AppFont.scripture(fixed: WordFit.size(text, wanted: min(verseSize, 33), isScripture: true)))
+                .font(AppFont.scripture(fixed: WordFit.size(text, wanted: min(verseSize, 28), isScripture: true)))
                 .lineSpacing(3)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -716,18 +764,21 @@ struct DayDoneView: View {
                     .font(.subheadline)
                     .foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if !showThought {
-                    // Gratis-Grenze gleich sagen, nicht erst nach dem Tippen.
-                    Button { if noteLimitReached { showPlus = true } else { withAnimation { showThought = true } } } label: {
-                        LinkLabel(noteLimitReached ? "\(T("done.addThought")) · Plus" : T("done.addThought"))
-                    }
-                    .buttonStyle(.plain)
-                }
+                if !showThought && !isLarge { thoughtLink }
             }
             .frame(minHeight: 44)
             // Die Stelle und der Verweis bleiben kleiner als der Vers darüber.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
+    }
+
+    /// Gratis-Grenze gleich sagen, nicht erst nach dem Tippen.
+    private var thoughtLink: some View {
+        Button { if noteLimitReached { showPlus = true } else { withAnimation { showThought = true } } } label: {
+            LinkLabel(noteLimitReached ? "\(T("done.addThought")) · Plus" : T("done.addThought"))
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     @ViewBuilder
@@ -737,12 +788,13 @@ struct DayDoneView: View {
                 Text(T(enrollment?.progress.isNextTomorrow() == true ? "common.tomorrow" : "done.next")).font(.body).foregroundStyle(Palette.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(nextDay.label)
-                    .font(.system(size: WordFit.size(nextDay.label, wanted: bodySize, weight: .semibold), weight: .semibold))
+                    .font(.system(size: WordFit.size(nextDay.label, wanted: min(bodySize, 28), weight: .semibold), weight: .semibold))
                     .foregroundStyle(Palette.ink)
             }
             .padding(.vertical, 6)
             .frame(minHeight: 54)
             .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .accessibilityElement(children: .combine)
         }
     }

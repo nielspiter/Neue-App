@@ -12,7 +12,7 @@
 "action.note" = "Notatka";
 "action.bookmark" = "Zakładka";
 "action.copy" = "Kopiuj";
-"color.yellow" = "Żółty";
+"color.turquoise" = "Turkusowy";
 "color.green" = "Zielony";
 "color.blue" = "Niebieski";
 "color.pink" = "Różowy";
@@ -40,7 +40,6 @@
 "search.none" = "Nic nie znaleziono";
 "search.count" = "Wyniki: %d";
 "plans.finished" = "Ukończone";
-"plans.none" = "Nie masz jeszcze planu. Wybierz jeden poniżej.";
 "plan.dayOf" = "Dzień %1$d z %2$d";
 "plan.start" = "Rozpocznij plan";
 "plan.day" = "Dzień %d";
@@ -264,7 +263,6 @@
 "plus.then" = "potem %1$@ za %2$@";
 "reader.finishNext" = "Przeczytane, dalej: %@";
 "reader.finishDay" = "Przeczytane, zakończ dzień %d";
-"today.parts" = "Dzień %1$d z %2$d, przeczytane rozdziały: %3$d z %4$d";
 "me.days" = "Dni czytania i odznaki";
 "days.total" = "Dni czytania łącznie: %d";
 "days.none" = "Przeczytaj dziś rozdział, a zaczniesz swoją serię.";
@@ -338,6 +336,7 @@
 "short.JUD" = "Jud";
 "short.REV" = "Ap";
 "me.allBooks" = "Wszystkie 66 ksiąg";
+"shelf.begun" = "Rozpoczęte księgi: %1$d z %2$d";
 "me.of" = "%1$d z %2$d";
 "plans.daysRead" = "Przeczytane dni: %1$d z %2$d";
 "common.tomorrow" = "Jutro";

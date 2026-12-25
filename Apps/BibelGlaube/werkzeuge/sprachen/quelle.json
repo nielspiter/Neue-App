@@ -70,9 +70,9 @@
   "en": "Copy"
  },
  {
-  "key": "color.yellow",
-  "de": "Gelb",
-  "en": "Yellow"
+  "key": "color.turquoise",
+  "de": "Türkis",
+  "en": "Turquoise"
  },
  {
   "key": "color.green",
@@ -208,11 +208,6 @@
   "key": "plans.finished",
   "de": "Abgeschlossen",
   "en": "Finished"
- },
- {
-  "key": "plans.none",
-  "de": "Noch kein Plan. Wähle unten einen aus.",
-  "en": "No plan yet. Pick one below."
  },
  {
   "key": "plan.dayOf",
@@ -1330,11 +1325,6 @@
   "en": "Read, finish day %d"
  },
  {
-  "key": "today.parts",
-  "de": "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen",
-  "en": "Day %1$d of %2$d, %3$d of %4$d chapters read"
- },
- {
   "key": "me.days",
   "de": "Lesetage und Abzeichen",
   "en": "Reading days and badges"
@@ -1698,6 +1688,11 @@
   "key": "me.allBooks",
   "de": "Alle 66 Bücher",
   "en": "All 66 books"
+ },
+ {
+  "key": "shelf.begun",
+  "de": "%1$d von %2$d Büchern begonnen",
+  "en": "%1$d of %2$d books started"
  },
  {
   "key": "me.of",

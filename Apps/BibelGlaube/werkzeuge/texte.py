@@ -10,7 +10,7 @@ X = [
  ("common.save", "Sichern", "Save"),
  ("action.read", "Lesen", "Read"), ("action.share", "Teilen", "Share"), ("action.note", "Notiz", "Note"),
  ("action.bookmark", "Lesezeichen", "Bookmark"), ("action.copy", "Kopieren", "Copy"),
- ("color.yellow", "Gelb", "Yellow"), ("color.green", "Grün", "Green"), ("color.blue", "Blau", "Blue"),
+ ("color.turquoise", "Türkis", "Turquoise"), ("color.green", "Grün", "Green"), ("color.blue", "Blau", "Blue"),
  ("color.pink", "Rosa", "Pink"), ("color.violet", "Violett", "Violet"), ("color.none", "Markierung entfernen", "Remove highlight"),
  ("streak.days", "%d Tage in Folge", "%d days in a row"), ("week.read", "gelesen", "read"),
  # Heute
@@ -29,7 +29,7 @@ X = [
  ("search.title", "Suche", "Search"), ("search.placeholder", "Wort oder Satz suchen", "Search a word or phrase"),
  ("search.none", "Nichts gefunden", "Nothing found"), ("search.count", "%d Treffer", "%d results"),
  # Pläne
- ("plans.finished", "Abgeschlossen", "Finished"), ("plans.none", "Noch kein Plan. Wähle unten einen aus.", "No plan yet. Pick one below."),
+ ("plans.finished", "Abgeschlossen", "Finished"),
  ("plan.dayOf", "Tag %1$d von %2$d", "Day %1$d of %2$d"),
  ("plan.start", "Plan beginnen", "Start plan"), 
  ("plan.day", "Tag %d", "Day %d"), ("plan.days", "Alle Tage", "All days"),
@@ -260,10 +260,6 @@ X = [
  # Meisterbau
  ("reader.finishNext", "Gelesen, weiter mit %@", "Read, continue to %@"),
  ("reader.finishDay", "Gelesen, Tag %d abschließen", "Read, finish day %d"),
- ("today.parts", "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen", "Day %1$d of %2$d, %3$d of %4$d chapters read"),
-
-
-
  ("me.days", "Lesetage und Abzeichen", "Reading days and badges"),
  ("days.total", "Lesetage insgesamt: %d", "Reading days in total: %d"),
  ("days.none", "Lies heute ein Kapitel, dann beginnt deine Serie.", "Read a chapter today to start your streak."),
@@ -339,6 +335,7 @@ X = [
  ("short.REV", "Offb", "Rev"),
  # Meisterentwurf Dezember 2026 (goldener Schnitt, Planbuch, drei Baendchen)
  ("me.allBooks", "Alle 66 Bücher", "All 66 books"),
+ ("shelf.begun", "%1$d von %2$d Büchern begonnen", "%1$d of %2$d books started"),
  ("me.of", "%1$d von %2$d", "%1$d of %2$d"),
  ("plans.daysRead", "%1$d von %2$d Tagen gelesen", "%1$d of %2$d days read"),
  ("common.tomorrow", "Morgen", "Tomorrow"),

@@ -228,7 +228,8 @@ enum DemoData {
             let date = daysAgo(book == "JHN" ? 6 : 20)
             for chapter in chapters { context.insert(ReadChapter(ChapterRef(book: book, chapter: chapter), readAt: date)) }
         }
-        for n in 0..<3 { context.insert(ReadingDay(day: daysAgo(n))) }
+        // Seit dem Beginn des Plans jeden Tag gelesen.
+        for n in 0..<5 { context.insert(ReadingDay(day: daysAgo(n))) }
 
         let shepherd = VerseMark(ref: VerseRef(book: "PSA", chapter: 23, verse: 1))
         shepherd.colorIndex = 1

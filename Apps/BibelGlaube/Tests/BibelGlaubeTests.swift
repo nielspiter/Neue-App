@@ -453,8 +453,10 @@ final class BibelGlaubeTests: XCTestCase {
         for language in AppLang.codes {
             names.append(BookImage.scene("einstieg", language: language))
             names.append(BookImage.scene("geschafft", language: language))
+            names.append(BookImage.pages(language: language))
+            names.append("mappe-text-\(language)")
         }
-        XCTAssertEqual(Set(names).count, 6 + 7 * 3 + 7 + 28 * 3 + 16)
+        XCTAssertEqual(Set(names).count, 6 + 7 * 3 + 7 + 28 * 3 + 32)
         for name in names {
             let image = try XCTUnwrap(BookImage.load(name), name)
             XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
@@ -469,6 +471,44 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
         XCTAssertEqual(try XCTUnwrap(BookImage.load("buch-schnitt-gold")).size.height, GiltEdge.size.height, accuracy: 1)
         XCTAssertEqual(try XCTUnwrap(BookImage.load("mappe-30-weiss")).size.height, PlanBook.size.height, accuracy: 1)
+    }
+
+    /// Reiter an der Bibel: je Kapitel und Farbe einer, von vorn nach hinten, immer auf der vorderen Seite des Buchs.
+    func testBibleTabs() throws {
+        func mark(_ book: String, _ chapter: Int, verse: Int = 1, color: Int = -1, note: String = "") -> VerseMark {
+            let m = VerseMark(ref: VerseRef(book: book, chapter: chapter, verse: verse))
+            m.colorIndex = color
+            m.note = note
+            return m
+        }
+        let tabs = BibleTab.make([mark("REV", 22, color: 0), mark("PSA", 23, color: 1), mark("PSA", 23, verse: 4, color: 1),
+                                  mark("JHN", 3, note: "Merken"), mark("GEN", 1)])
+        XCTAssertEqual(tabs.map(\.color), [1, -1, 0])
+        XCTAssertEqual(tabs.map(\.share), tabs.map(\.share).sorted())
+        XCTAssertEqual(try XCTUnwrap(tabs.last).share, 1, accuracy: 0.001)
+        XCTAssertNil(GiltEdge.share(ChapterRef(book: "PSA", chapter: 151)))
+        for slot in 0..<BibleTab.most {
+            for share in [0.0, 0.5, 1.0] {
+                let box = BibleTab.path(share, slot: slot).boundingRect
+                XCTAssertGreaterThan(box.minX, GiltEdge.edges[0][0].x)
+                XCTAssertLessThan(box.maxX, GiltEdge.edges[1][0].x + 6)
+                XCTAssertLessThan(box.maxY, GiltEdge.size.height)
+            }
+        }
+        let many = Bible.allChapters.prefix(60).map { mark($0.book, $0.chapter, color: 2) }
+        XCTAssertEqual(BibleTab.make(many).count, BibleTab.most)
+    }
+
+    /// Kleingedrucktes der Bezahlseite: In der letzten Zeile steht nie nur ein Wort.
+    func testLastClauseStaysTogether() {
+        let space = "\u{00A0}"
+        XCTAssertEqual(AppRecipe.keepLastClauseTogether("Jederzeit kündbar, spätestens 24 Stunden vor Ablauf."),
+                       "Jederzeit kündbar, spätestens\(space)24\(space)Stunden\(space)vor\(space)Ablauf.")
+        XCTAssertEqual(AppRecipe.keepLastClauseTogether("eins zwei drei vier fünf"), "eins zwei drei\(space)vier\(space)fünf")
+        XCTAssertEqual(AppRecipe.keepLastClauseTogether("eins, zwei drei vier", most: 5), "eins, zwei\(space)drei\(space)vier")
+        XCTAssertEqual(AppRecipe.keepLastClauseTogether("eins zwei"), "eins\(space)zwei")
+        XCTAssertEqual(AppRecipe.keepLastClauseTogether(T("plus.fine")).replacingOccurrences(of: space, with: " "),
+                       T("plus.fine").replacingOccurrences(of: space, with: " "))
     }
 
     /// Goldschnitt: Streifen stehen an der Stelle der gelesenen Kapitel und sind nie unsichtbar dünn.
@@ -1104,7 +1144,7 @@ final class StorageTests: XCTestCase {
         let dates = ReadingLog.lastRead(chapters: try c.fetch(FetchDescriptor<ReadChapter>()), enrollments: plans)
         XCTAssertEqual(Shelf.recent(dates, read: read).map(\.code), ["PSA", "JHN"])
         XCTAssertEqual(d.string(forKey: Prefs.lastBookKey), "PSA")
-        XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>())), 3)
+        XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>())), 5)
     }
 
     /// Beispieldaten: normal ohne Rückstand (Tag 5), mit `-shotBacklog` sind Tag 5 und 6 offen und heute ist Tag 7.

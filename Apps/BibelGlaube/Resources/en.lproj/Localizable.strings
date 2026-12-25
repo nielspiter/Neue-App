@@ -12,7 +12,7 @@
 "action.note" = "Note";
 "action.bookmark" = "Bookmark";
 "action.copy" = "Copy";
-"color.yellow" = "Yellow";
+"color.turquoise" = "Turquoise";
 "color.green" = "Green";
 "color.blue" = "Blue";
 "color.pink" = "Pink";
@@ -40,7 +40,6 @@
 "search.none" = "Nothing found";
 "search.count" = "%d results";
 "plans.finished" = "Finished";
-"plans.none" = "No plan yet. Pick one below.";
 "plan.dayOf" = "Day %1$d of %2$d";
 "plan.start" = "Start plan";
 "plan.day" = "Day %d";
@@ -264,7 +263,6 @@
 "plus.then" = "then %1$@ per %2$@";
 "reader.finishNext" = "Read, continue to %@";
 "reader.finishDay" = "Read, finish day %d";
-"today.parts" = "Day %1$d of %2$d, %3$d of %4$d chapters read";
 "me.days" = "Reading days and badges";
 "days.total" = "Reading days in total: %d";
 "days.none" = "Read a chapter today to start your streak.";
@@ -338,6 +336,7 @@
 "short.JUD" = "Jude";
 "short.REV" = "Rev";
 "me.allBooks" = "All 66 books";
+"shelf.begun" = "%1$d of %2$d books started";
 "me.of" = "%1$d of %2$d";
 "plans.daysRead" = "%1$d of %2$d days read";
 "common.tomorrow" = "Tomorrow";

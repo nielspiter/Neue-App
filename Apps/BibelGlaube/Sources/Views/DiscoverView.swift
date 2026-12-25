@@ -2,10 +2,15 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Entdecken: oben die Suche, darunter das Thema des Tages mit einem Vers und alle weiteren Themen.
+/// Entdecken: oben die Suche, darunter das Thema des Tages als Buch (je Vers ein Blatt: blau = der Vers darunter, golden = Kapitel schon
+/// gelesen) mit einem Vers und alle weiteren Themen.
 struct DiscoverView: View {
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query private var enrollments: [PlanEnrollment]
+    @Query private var readChapters: [ReadChapter]
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
 
@@ -17,7 +22,7 @@ struct DiscoverView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     TabTitle(title: T("tab.discover")) { EmptyView() }
                     searchButton.padding(.top, 8)
-                    topicOfTheDay(today).padding(.top, 26)
+                    topicOfTheDay(today).padding(.top, typeSize.isAccessibilitySize ? 26 : 0)
                     topicList(without: today).padding(.top, 14)
                 }
                 .padding(.horizontal, 24)
@@ -55,6 +60,7 @@ struct DiscoverView: View {
 
     private func topicOfTheDay(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !typeSize.isAccessibilitySize { topicBook(topic) }
             SectionLabel(T("discover.today"))
             Text(topic.title)
                 .font(AppFont.pageTitle)
@@ -64,12 +70,33 @@ struct DiscoverView: View {
                 .titleSize()
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 2)
-            Text(T("discover.fromBooks", topic.refs.count, topic.books.count))
-                .font(.subheadline)
-                .foregroundStyle(Palette.muted)
-                .padding(.top, 4)
             dayVerse(topic)
         }
+    }
+
+    /// Die Verse des Themas als stehende Blätter; Tipp zeigt alle.
+    private func topicBook(_ topic: VerseTopic) -> some View {
+        let bible = Bible.text(translation)
+        let shown = DailyTopic.verse(topic, text: { bible?.text($0) })
+        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        let leaves: [BookLeaf] = topic.refs.sorted().prefix(BookLeaf.most).map { ref in
+            let chapter = ChapterRef(book: ref.book, chapter: ref.chapter)
+            return BookLeaf(ref: chapter, label: "", state: ref == shown ? .now : (read.contains(chapter) ? .read : .open))
+        }
+        return Button { nav.discoverPath = [.topic(topic.id)] } label: {
+            BookPicture(leaves: leaves, showsLabels: false)
+                .frame(maxWidth: 340)
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        // Über den Blättern ist im Bild leerer Platz.
+        .padding(.top, -10)
+        .padding(.bottom, -6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(T("discover.allVerses"))
+        .accessibilityValue(T("discover.fromBooks", topic.refs.count, topic.books.count))
     }
 
     @ViewBuilder
@@ -82,7 +109,7 @@ struct DiscoverView: View {
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .titleSize()
-                .padding(.top, 16)
+                .padding(.top, 12)
             AdaptiveStack(spacing: 12) {
                 Button { nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse) } label: {
                     Text(ref.label.unbroken).font(.subheadline).foregroundStyle(Palette.muted)

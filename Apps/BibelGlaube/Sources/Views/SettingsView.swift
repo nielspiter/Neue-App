@@ -292,6 +292,7 @@ struct SettingsPage: View {
         SettingsSection(title: CoreText.current("settings.legal")) {
             Button { openURL(core.config.legal.privacy) } label: { row(CoreText.current("paywall.privacy")) }
             Button { openURL(core.config.legal.terms) } label: { row(CoreText.current("paywall.terms")) }
+            NavigationLink(value: MeRoute.about) { row(T("me.aboutShort"), value: T("me.publicDomain")) }
         }
     }
 
