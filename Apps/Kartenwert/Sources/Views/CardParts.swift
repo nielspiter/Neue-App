@@ -74,7 +74,10 @@ struct CardBack: View {
     let width: CGFloat
 
     var body: some View {
-        CardThumb(data: ScreenshotSupport.photo("sample-back"), name: "", width: width)
+        // Etwas größer als der Rahmen: Der abgegriffene Rand des Bildes sähe auf Weiß wie ausgefranst aus.
+        CardThumb(data: ScreenshotSupport.photo("sample-back"), name: "", width: width * 1.03)
+            .frame(width: width, height: width / cardAspect)
+            .clipShape(RoundedRectangle(cornerRadius: max(width * 0.05, 2), style: .continuous))
     }
 }
 

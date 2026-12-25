@@ -111,7 +111,7 @@ enum EditionQuestion: Hashable {
 }
 
 /// Ausgabe klären: konkrete Fragen mit Ja, Nein, Weiß nicht, oder „Wir lesen 12. Stimmt das?“ mit der Nummer groß
-/// aus dem eigenen Foto und darunter den Ausgaben als ganzen Karten, die Nummern groß daneben (Münzen und sehr große Schrift: als Zeilen).
+/// aus dem eigenen Foto und darunter den Ausgaben als Karten, die Nummern groß daneben (Münzen und sehr große Schrift: als Zeilen).
 /// Erst der Knopf „Diese Ausgabe nehmen“ übernimmt etwas; solange gibt es keinen Preis.
 struct EditionPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -356,8 +356,8 @@ struct NumberCloseUp: View {
     }
 }
 
-/// Die möglichen Ausgaben als ganze Karten nebeneinander, darunter groß das Merkmal, das sie unterscheidet. Es gibt nur das eigene Foto;
-/// darum ist auf den anderen Ausgaben die aufgedruckte Nummer verwischt, statt dort die falsche zu zeigen.
+/// Die möglichen Ausgaben als Karten nebeneinander, darunter groß das Merkmal, das sie unterscheidet. Es gibt nur das eigene Foto; der Rand
+/// mit der aufgedruckten Nummer bleibt darum auf allen weg, statt auf den anderen Ausgaben die falsche zu zeigen.
 struct EditionCards: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let options: [EditionOption]
@@ -436,37 +436,34 @@ struct EditionCards: View {
         [showsTitle ? option.title : "", option.detail, option.hint].filter { !$0.isEmpty && $0 != mark }.joined(separator: ", ")
     }
 
+    @ViewBuilder
     private func picture(_ option: EditionOption, width: CGFloat) -> some View {
         let shape = RoundedRectangle(cornerRadius: width * 0.05, style: .continuous)
         let isShiny = CardFinish.of(option.hint) != .normal
-        return CardFace(image: photo, name: option.title, width: width)
-            .overlay {
-                // Nur die erkannte Ausgabe (0) trägt wirklich die Nummer vom Foto.
-                if option.id != 0, let photo, let numberSpot, Self.isCardShaped(photo.size) { veil(photo, numberSpot, width: width) }
-            }
+        let part = visiblePart, height = width / cardAspect
+        CardFace(image: photo, name: option.title, width: width)
+            .offset(y: -part.lowerBound * height)
+            .frame(width: width, height: height * (part.upperBound - part.lowerBound), alignment: .top)
             .overlay { if isShiny, !reduceMotion { HoloShine() } }
             .clipShape(shape)
             .background { shape.fill(KWStyle.bg).kwShade(0.5) }
     }
 
+    /// Welcher Teil der Karte zu sehen ist, von oben (0) bis unten (1).
+    private var visiblePart: ClosedRange<CGFloat> {
+        guard let photo, let numberSpot, Self.isCardShaped(photo.size) else { return 0...1 }
+        return Self.part(without: numberSpot)
+    }
+
+    /// Alles über oder unter der Nummer, je nachdem, was größer ist.
+    static func part(without spot: CGRect) -> ClosedRange<CGFloat> {
+        let above = min(max(spot.minY - 0.012, 0), 1), below = min(max(spot.maxY + 0.012, 0), 1)
+        return above >= 1 - below ? 0...above : below...1
+    }
+
     /// Nur auf einem Foto, das genau die Karte zeigt, liegt die Nummer im Kartenbild an derselben Stelle.
     static func isCardShaped(_ size: CGSize) -> Bool {
         size.height > 0 && abs(size.width / size.height - cardAspect) < 0.06
-    }
-
-    /// Dasselbe Foto unscharf, nur dort, wo die Nummer steht.
-    private func veil(_ photo: UIImage, _ spot: CGRect, width: CGFloat) -> some View {
-        let height = width / cardAspect
-        return Image(uiImage: photo).resizable().scaledToFill()
-            .frame(width: width, height: height)
-            .clipped()
-            .blur(radius: width * 0.06, opaque: true)
-            .mask {
-                RoundedRectangle(cornerRadius: 3, style: .continuous)
-                    .frame(width: spot.width * width + 8, height: spot.height * height + 6)
-                    .position(x: spot.midX * width, y: spot.midY * height)
-                    .blur(radius: 1)
-            }
     }
 }
 

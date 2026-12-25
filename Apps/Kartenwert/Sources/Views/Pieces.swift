@@ -8,12 +8,14 @@ struct FiledMoment: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let card: CollectedCard
     let cards: [CollectedCard]
+    /// Platz nach Wert; `nil` ohne Preis oder ohne Vergleich.
+    var rank: ValueRank?
     @State private var step = 0
 
     var body: some View {
         let entries = cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) }
         let sheet = BinderPages.sheets(entries).first { $0.pockets.contains(.card(card.id)) }
-        KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 74, 64]) { pocket in
+        KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 78, 74, 70, 64, 58]) { pocket in
             moment(sheet, pocket: pocket)
         }
         .task {
@@ -36,11 +38,15 @@ struct FiledMoment: View {
             }
             if let sheet {
                 PocketGrid(width: pocket, gap: 13) { slot in pocketView(sheet.pockets[slot], width: pocket) }
-                    .padding(.vertical, 36)
+                    .padding(.vertical, rank == nil ? 36 : 26)
                     .accessibilityHidden(true)
             }
             Text(card.name).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
             Text(PriceWords.short(card.priceBasis, currency: card.currencyCode)).font(KWStyle.body(17)).foregroundStyle(KWStyle.mute)
+            if let rank {
+                KWHairline().padding(.top, 14).padding(.bottom, 12)
+                RankRow(rank: rank).multilineTextAlignment(.leading)
+            }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)

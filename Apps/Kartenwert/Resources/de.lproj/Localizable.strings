@@ -595,12 +595,9 @@
 "history.down" = "Im Preis gefallen";
 "history.moved" = "Im Preis verändert";
 "finish.holo" = "Glanzkarte";
-"price.market.from" = "Marktpreis laut %1$@, %2$@";
-"cond.notInPrice" = "nicht im Preis";
+"history.pieces" = "für %1$d von %2$d Stück";
+"cond.yours" = "Deine Karte: %@";
 "choose.read" = "Wir lesen %@. Stimmt das?";
-"history.with.one" = "%d Stück mit Preisverlauf";
 "history.without.one" = "%d Stück ohne Verlauf";
-"history.with.few" = "%d Stück mit Preisverlauf";
 "history.without.few" = "%d Stück ohne Verlauf";
-"history.with.other" = "%d Stück mit Preisverlauf";
 "history.without.other" = "%d Stück ohne Verlauf";

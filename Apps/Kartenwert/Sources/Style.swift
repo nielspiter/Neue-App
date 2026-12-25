@@ -333,16 +333,6 @@ struct KWPage<Content: View, Dock: View>: View {
     }
 }
 
-/// In einer `KWPage`: Der Block füllt mindestens die sichtbare Höhe. So beginnt der nächste Text erst beim Rollen, statt angeschnitten
-/// über der festen Leiste zu stehen.
-struct KWFillPage: ViewModifier {
-    @Environment(\.kwPage) private var page
-
-    func body(content: Content) -> some View {
-        content.frame(maxWidth: .infinity, minHeight: page.height, alignment: .topLeading)
-    }
-}
-
 /// Erstes Bild einer Seite: Es füllt genau die Höhe über dem festen Knopf, darum ist dort nie eine Zeile durchgeschnitten.
 /// Passt der Text nicht (kleines iPhone, lange Sprache), wird das Bild kleiner. In sehr großer Schrift rollt alles frei.
 struct KWFirstScreen<Content: View>: View {

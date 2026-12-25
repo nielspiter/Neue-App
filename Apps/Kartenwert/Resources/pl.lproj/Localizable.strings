@@ -595,12 +595,9 @@
 "history.down" = "Cena spadła";
 "history.moved" = "Cena się zmieniła";
 "finish.holo" = "Karta holograficzna";
-"price.market.from" = "Cena rynkowa według %1$@, %2$@";
-"cond.notInPrice" = "nieuwzględniony w cenie";
+"history.pieces" = "sztuki: %1$d z %2$d";
+"cond.yours" = "Stan twojej karty: %@";
 "choose.read" = "Odczytujemy %@. Zgadza się?";
-"history.with.one" = "%d sztuka z historią cen";
 "history.without.one" = "%d sztuka bez historii";
-"history.with.few" = "%d sztuki z historią cen";
 "history.without.few" = "%d sztuki bez historii";
-"history.with.other" = "%d sztuk z historią cen";
 "history.without.other" = "%d sztuk bez historii";

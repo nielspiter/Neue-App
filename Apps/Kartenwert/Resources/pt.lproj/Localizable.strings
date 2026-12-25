@@ -595,12 +595,9 @@
 "history.down" = "Desceram de preço";
 "history.moved" = "Mudaram de preço";
 "finish.holo" = "Carta holográfica";
-"price.market.from" = "Preço de mercado segundo %1$@, %2$@";
-"cond.notInPrice" = "não incluído no preço";
+"history.pieces" = "para %1$d de %2$d peças";
+"cond.yours" = "Estado da tua carta: %@";
 "choose.read" = "Lemos %@. Está certo?";
-"history.with.one" = "%d peça com histórico de preços";
 "history.without.one" = "%d peça sem histórico";
-"history.with.few" = "%d peças com histórico de preços";
 "history.without.few" = "%d peças sem histórico";
-"history.with.other" = "%d peças com histórico de preços";
 "history.without.other" = "%d peças sem histórico";

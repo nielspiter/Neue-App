@@ -128,7 +128,7 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            KWFirstScreen(sizes: [214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
+            KWFirstScreen(sizes: [234, 224, 214, 206, 198, 188, 176, 162, 148, 134, 118, 102], next: "more") { width in first(analysis, width: width) }
             more(analysis).id("more")
         } dock: {
             Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
@@ -141,7 +141,8 @@ struct CardDetailView: View {
         CardHeader(image: image, name: card.name, parts: analysis.card.parts, width: width,
                    onPicture: { inspected = .surface })
         PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), size: 64)
+                   unknownText: UnknownPrice.text(analysis), size: 64, condition: analysis.condition,
+                   onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
             .padding(.top, card.priceBasis.isProven ? 4 : 12)
         // Mit Preis steht der Weg zu den Verkäufen unter „Mehr“, ohne Preis ist er hier der nächste Schritt.
         if !card.priceBasis.isProven, !loadingLive {
@@ -149,13 +150,22 @@ struct CardDetailView: View {
             KWJump(title: T("coin.price.add"), target: "own")
         }
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-        KWHairline().padding(.top, 6).padding(.bottom, 12)
-        // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
-        ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
-                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
-        if !typeSize.isAccessibilitySize {
-            InspectionScores(condition: analysis.condition, guides: card.centering, isLine: true) { inspected = $0 }
-                .padding(.top, 2)
+        // Am Marktpreis steht der Zustand schon im Satz darunter; die Noten folgen dann unter „Mehr“.
+        if !Self.isMarket(card.priceBasis) {
+            KWHairline().padding(.top, 6).padding(.bottom, 12)
+            conditionBlock(analysis)
+        }
+    }
+
+    /// Zustand mit „Ändern“, darunter die vier Noten.
+    private func conditionBlock(_ analysis: CardAnalysis) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            // In großer Schrift stehen die Noten als Satz da: Vier Zeilen schöben alles andere weg.
+            ConditionRow(condition: analysis.condition, hasMarketPrice: Self.isMarket(card.priceBasis), showsScores: true,
+                         onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
+            if !typeSize.isAccessibilitySize {
+                InspectionScores(condition: analysis.condition, guides: card.centering, isLine: true) { inspected = $0 }
+            }
         }
     }
 
@@ -167,6 +177,7 @@ struct CardDetailView: View {
     /// Alles Weitere folgt beim Rollen.
     private func more(_ analysis: CardAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 20) {
+            if Self.isMarket(card.priceBasis) { conditionBlock(analysis) }
             ConditionNotes(condition: analysis.condition)
             PriceNotes(basis: card.priceBasis, currency: card.currencyCode, quantity: card.quantity,
                        languageCaveat: Valuation.languageCaveat(analysis.card), alsoMarket: card.liveQuote,

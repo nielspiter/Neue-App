@@ -239,21 +239,7 @@ struct ValueWall<Destination: View>: View {
             CoinPicture(data: piece.photo, size: width)
                 .shadow(color: KWStyle.shade.opacity(0.32), radius: 5, y: 5)
         } else {
-            let behind = ValueSize.behind(piece.count, isCoin: false, width: width)
-            CardThumb(data: piece.photo, name: piece.name, width: width)
-                .shadow(color: KWStyle.shade.opacity(0.28), radius: 9, y: 8)
-                .background {
-                    // Mehrfache liegen als Stapel: Zusammen sind sie so viel wert, wie das Bild groß ist.
-                    ForEach(Array(stride(from: behind, to: 0, by: -1)), id: \.self) { place in
-                        CardThumb(data: piece.photo, name: "", width: width)
-                            .brightness(-0.08 * Double(place))
-                            .shadow(color: KWStyle.shade.opacity(0.5), radius: 0.8)
-                            .offset(x: ValueSize.step * CGFloat(place), y: -ValueSize.step * CGFloat(place))
-                    }
-                }
-                .overlay(alignment: .topTrailing) {
-                    if behind > 0 { TimesMark(count: piece.count).offset(x: 7, y: -7) }
-                }
+            CardStack(photo: piece.photo, name: piece.name, count: piece.count, width: width)
         }
     }
 
@@ -309,6 +295,33 @@ struct ValueWall<Destination: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
+    }
+}
+
+/// Eine Karte in Wertgröße (Start und Wertseite); Mehrfache liegen als Stapel und tragen ihre Anzahl. Die Karten dahinter ragen nach oben
+/// und rechts über den Rahmen hinaus.
+struct CardStack: View {
+    let photo: Data?
+    let name: String
+    let count: Int
+    let width: CGFloat
+
+    var body: some View {
+        let behind = ValueSize.behind(count, isCoin: false, width: width)
+        CardThumb(data: photo, name: name, width: width)
+            .shadow(color: KWStyle.shade.opacity(0.28), radius: 9, y: 8)
+            .background {
+                // Zusammen sind sie so viel wert, wie das Bild groß ist.
+                ForEach(Array(stride(from: behind, to: 0, by: -1)), id: \.self) { place in
+                    CardThumb(data: photo, name: "", width: width)
+                        .brightness(-0.08 * Double(place))
+                        .shadow(color: KWStyle.shade.opacity(0.5), radius: 0.8)
+                        .offset(x: ValueSize.step * CGFloat(place), y: -ValueSize.step * CGFloat(place))
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if behind > 0 { TimesMark(count: count).offset(x: 7, y: -7) }
+            }
     }
 }
 
@@ -403,7 +416,7 @@ struct ValueRank {
     }
 }
 
-/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass. Nach dem Preis die zweite Hauptsache der Seite.
+/// „Platz 2 nach Wert“, rechts die Nachbarn als kleine Bilder; das neue Stück ist voll zu sehen, die anderen blass. Steht unter der abgelegten Karte.
 struct RankRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.colorScheme) private var colorScheme
@@ -430,7 +443,7 @@ struct RankRow: View {
     @ViewBuilder
     private func picture(_ piece: ValuePiece) -> some View {
         let highest = rank.shown.first?.value ?? 0
-        let width = max(56 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
+        let width = max(48 * CGFloat((piece.value / max(highest, 0.01)).squareRoot()), 9)
         if piece.isCoin {
             CoinPicture(data: piece.photo, size: width * ValueSize.coinFactor)
         } else {

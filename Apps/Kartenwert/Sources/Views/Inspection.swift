@@ -594,6 +594,8 @@ struct CenteringSheet: View {
     private func board(width: CGFloat) -> some View {
         let size = CGSize(width: width, height: (width / cardAspect).rounded())
         return CardFace(image: image, name: T("choose.photo"), width: width)
+            // Blasser als das Foto, damit nur die blauen Linien ins Auge fallen; die Lupe zeigt die echten Farben.
+            .saturation(0.45).contrast(0.8).brightness(0.05)
             .overlay { tint(size) }
             .clipShape(RoundedRectangle(cornerRadius: width * 0.05, style: .continuous))
             .background { RoundedRectangle(cornerRadius: width * 0.05, style: .continuous).fill(KWStyle.bg).kwShade() }
@@ -647,8 +649,8 @@ struct CenteringSheet: View {
 
     private func halo(_ side: CenteringGuides.Side, _ size: CGSize) -> some View {
         let vertical = side.isVertical, place = position(side, size)
-        return Rectangle().fill(.white.opacity(0.5))
-            .frame(width: vertical ? 3 : size.width, height: vertical ? size.height : 3)
+        return Rectangle().fill(.white.opacity(0.85))
+            .frame(width: vertical ? 4 : size.width, height: vertical ? size.height : 4)
             .position(x: vertical ? place : size.width / 2, y: vertical ? size.height / 2 : place)
             .allowsHitTesting(false)
             .accessibilityHidden(true)

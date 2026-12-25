@@ -595,12 +595,9 @@
 "history.down" = "Prezzo in calo";
 "history.moved" = "Prezzo cambiato";
 "finish.holo" = "Carta olografica";
-"price.market.from" = "Prezzo di mercato secondo %1$@, %2$@";
-"cond.notInPrice" = "non inclusa nel prezzo";
+"history.pieces" = "per %1$d pezzi su %2$d";
+"cond.yours" = "Condizione della tua carta: %@";
 "choose.read" = "Leggiamo %@. È giusto?";
-"history.with.one" = "%d pezzo con storico dei prezzi";
 "history.without.one" = "%d pezzo senza storico";
-"history.with.few" = "%d pezzi con storico dei prezzi";
 "history.without.few" = "%d pezzi senza storico";
-"history.with.other" = "%d pezzi con storico dei prezzi";
 "history.without.other" = "%d pezzi senza storico";

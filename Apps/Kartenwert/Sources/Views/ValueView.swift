@@ -9,7 +9,6 @@ struct ValueView: View {
     @Query(sort: \CollectedCard.createdAt) private var cards: [CollectedCard]
     @Query(sort: \CollectedCoin.createdAt) private var coins: [CollectedCoin]
     let onScan: () -> Void
-    /// Sichtbare Höhe über dem Verlauf am unteren Rand.
 
     var body: some View {
         NavigationStack {
@@ -54,31 +53,28 @@ struct ValueView: View {
         sources(summary).padding(.top, 20)
     }
 
-    /// Stücke mit Kaufpreis: der Unterschied als eine Zeile; je Karte steht er auf der nächsten Seite.
+    /// Stücke mit Kaufpreis: eine Zeile; der Unterschied steht zusammen und je Karte auf der nächsten Seite.
     @ViewBuilder
     private func bought(_ summary: Valuation.Summary) -> some View {
         if summary.hasGain {
             let gain = summary.shownGain
             KWHairline()
-            NavigationLink { PaidPage(cards: cards, currency: summary.currency) } label: {
+            NavigationLink { PaidPage(cards: cards, currency: summary.currency, gain: gain) } label: {
                 ValueRow(title: T(gain > 0 ? "value.paid.more" : "value.paid.less"),
-                         detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)),
-                         value: signedMoney(gain, currency: summary.currency))
+                         detail: Self.names(Valuation.paidCards(cards, currency: summary.currency)), value: "")
             }
             .buttonStyle(.plain)
         }
     }
 
-    /// Zum Verkaufen vorgemerkte Karten; das Paket-Inserat wartet auf der nächsten Seite.
+    /// Zum Verkaufen vorgemerkte Karten; ihr Betrag und das Paket-Inserat warten auf der nächsten Seite.
     @ViewBuilder
     private var saleList: some View {
         let offered = cards.filter(\.forTrade)
         if !offered.isEmpty {
-            let summary = Valuation.summary(of: offered)
             KWHairline()
             NavigationLink { SalePage(cards: cards) } label: {
-                ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }),
-                         value: summary.offeredPricedCount > 0 ? valueText(shownAmount(summary.offeredValue), currency: summary.currency) : "")
+                ValueRow(title: T("value.trade.title"), detail: Self.names(offered.sorted { Self.lot($0) > Self.lot($1) }), value: "")
             }
             .buttonStyle(.plain)
         }
@@ -176,8 +172,12 @@ private struct SalePage: View {
 
     var body: some View {
         let offered = cards.filter(\.forTrade)
+        let summary = Valuation.summary(of: offered)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                if summary.offeredPricedCount > 0 {
+                    BigNumber(text: valueText(shownAmount(summary.offeredValue), currency: summary.currency)).padding(.bottom, 8)
+                }
                 ForEach(offered) { card in
                     NavigationLink { CardDetailView(card: card) } label: { PieceRow(card: card, asLot: true) }.buttonStyle(.plain)
                     KWHairline()
@@ -232,6 +232,8 @@ struct ValueHeadline: View {
     let summary: Valuation.Summary
     /// „+17 € seit Juli“; leer ohne Verlauf.
     var rise = ""
+    /// „für 6 von 8 Stück“
+    var scope = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -244,7 +246,16 @@ struct ValueHeadline: View {
             if rise.isEmpty {
                 quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
             } else {
-                Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        change.fixedSize()
+                        if !scope.isEmpty { quiet(scope).fixedSize() }
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        change
+                        if !scope.isEmpty { quiet(scope) }
+                    }
+                }
                 // Stücke ohne Preis stehen weder in der Linie noch in der Summe.
                 if summary.pricedCount < summary.pieceCount {
                     quiet(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
@@ -253,6 +264,10 @@ struct ValueHeadline: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
+    }
+
+    private var change: some View {
+        Text(rise).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline, fitting: rise))
     }
 
     private func quiet(_ text: String) -> some View {
@@ -264,10 +279,13 @@ struct ValueHeadline: View {
 private struct PaidPage: View {
     let cards: [CollectedCard]
     let currency: String
+    /// Unterschied aller Karten zusammen, auf ganze Beträge gerundet wie in den Zeilen.
+    let gain: Double
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                BigNumber(text: signedMoney(gain, currency: currency)).padding(.bottom, 8)
                 ForEach(Valuation.paidCards(cards, currency: currency)) { card in
                     NavigationLink { CardDetailView(card: card) } label: { row(card) }.buttonStyle(.plain)
                     KWHairline()

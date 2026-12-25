@@ -440,6 +440,26 @@ final class InspectionTests: XCTestCase {
         }
     }
 
+    /// Auf den Karten zur Auswahl ist die gelesene Nummer nie zu sehen, der größere Teil der Karte bleibt.
+    func testEditionCardsLeaveOutTheNumber() {
+        for spot in [ScreenshotSupport.openNumberSpot, CGRect(x: 0.75, y: 0.9, width: 0.2, height: 0.03), CGRect(x: 0.4, y: 0.02, width: 0.05, height: 0.03)] {
+            let part = EditionCards.part(without: spot)
+            XCTAssertTrue(part.upperBound <= spot.minY || part.lowerBound >= spot.maxY)
+            XCTAssertGreaterThan(part.upperBound - part.lowerBound, 0.8)
+        }
+    }
+
+    /// Die gestiegenen Karten der Beispielsammlung passen nebeneinander und reichen bis zum Rand.
+    func testMoversFillTheWidth() {
+        let values: [Double] = [96, 42, 27], available: CGFloat = 353
+        let largest = ValueHistoryChart.largest(values, available: available)
+        XCTAssertGreaterThan(largest, 120)
+        let widths = values.map { max(ValueSize.width($0, isCoin: false, highest: 96, largest: largest), ValueSize.column) }
+        let gap = ValueHistoryChart.gap(values, largest: largest, available: available)
+        XCTAssertGreaterThanOrEqual(gap, ValueSize.gap)
+        XCTAssertEqual(widths.reduce(0, +) + 2 * gap, available, accuracy: 0.01)
+    }
+
     /// Ein Stapel je Set, das größte zuerst; Münzen und Gratis-Auswertungen behalten ihren Platz, nie mehr als drei Stapel.
     func testPilesShowWhatTheCollectionIsMadeOf() throws {
         let analysis = try XCTUnwrap(ScreenshotSupport.demoAnalysis)

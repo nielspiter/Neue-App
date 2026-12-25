@@ -595,12 +595,9 @@
 "history.down" = "En baisse";
 "history.moved" = "Prix en mouvement";
 "finish.holo" = "Carte brillante";
-"price.market.from" = "Prix du marché selon %1$@, %2$@";
-"cond.notInPrice" = "hors prix";
+"history.pieces" = "pour %1$d pièces sur %2$d";
+"cond.yours" = "État de ta carte : %@";
 "choose.read" = "Nous lisons %@. C’est bien ça ?";
-"history.with.one" = "%d pièce avec historique de prix";
 "history.without.one" = "%d pièce sans historique";
-"history.with.few" = "%d pièces avec historique de prix";
 "history.without.few" = "%d pièces sans historique";
-"history.with.other" = "%d pièces avec historique de prix";
 "history.without.other" = "%d pièces sans historique";

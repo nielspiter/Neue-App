@@ -595,12 +595,9 @@
 "history.down" = "In prijs gedaald";
 "history.moved" = "In prijs veranderd";
 "finish.holo" = "Glanskaart";
-"price.market.from" = "Marktprijs volgens %1$@, %2$@";
-"cond.notInPrice" = "niet in de prijs";
+"history.pieces" = "voor %1$d van %2$d stuks";
+"cond.yours" = "Jouw kaart: %@";
 "choose.read" = "We lezen %@. Klopt dat?";
-"history.with.one" = "%d stuk met prijsverloop";
 "history.without.one" = "%d stuk zonder verloop";
-"history.with.few" = "%d stuks met prijsverloop";
 "history.without.few" = "%d stuks zonder verloop";
-"history.with.other" = "%d stuks met prijsverloop";
 "history.without.other" = "%d stuks zonder verloop";

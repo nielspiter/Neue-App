@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, der änderbare
-/// Zustand mit dem Weg zur Nahansicht und der Platz in der eigenen Sammlung. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche.
+/// Ergebnis nach dem Foto: Die Karte dreht sich um. Darunter Name, Preis mit der Spanne daneben oder „Preis unbekannt“, ein Satz
+/// zum Zustand mit dem Weg zur Nahansicht. Nach dem Ablegen rutscht sie sichtbar in ihre Tasche, darunter ihr Platz nach Wert.
 struct CardResultView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -24,8 +24,6 @@ struct CardResultView: View {
     @State private var isLoading = false
     @State private var cut: CardCut?
     @State private var guides: CenteringGuides?
-    /// Kleines Bild der neuen Karte für die Reihe „Platz nach Wert“.
-    @State private var thumb: Data?
     @Query private var allCards: [CollectedCard]
     @Query private var allCoins: [CollectedCoin]
     /// Umdrehen der Karte: erst die Rückseite bis 90 Grad, dann die Vorderseite.
@@ -51,17 +49,13 @@ struct CardResultView: View {
     private var picture: UIImage { cut?.card ?? image }
     private var showsFront: Bool { isTurned || reduceMotion || ScreenshotSupport.isShotScan }
 
-    /// Platz unter den eigenen Stücken; `nil` ohne Preis oder ohne Vergleich.
-    private var rank: ValueRank? {
-        guard let unit = basis.unit else { return nil }
-        // Auf Bildschirmfotos liegt dieselbe Beispielkarte schon in der Sammlung.
-        let others = ScreenshotSupport.isShotScan ? allCards.filter { $0.name != analysis.card.name } : allCards
-        let own = ValuePiece.all(cards: others, coins: allCoins, currency: currency)
-        let new = ValuePiece(id: Self.newID, name: analysis.card.name, photo: thumb, isCoin: false, count: quantity, unit: unit, isOwnPrice: false)
+    /// Platz der abgelegten Karte unter den eigenen Stücken; `nil` ohne Preis oder ohne Vergleich.
+    private func rank(_ card: CollectedCard) -> ValueRank? {
+        guard let unit = card.priceBasis.unit else { return nil }
+        let own = ValuePiece.all(cards: allCards.filter { $0.id != card.id }, coins: allCoins, currency: card.currencyCode)
+        let new = ValuePiece(id: card.id, name: card.name, photo: card.photo, isCoin: false, count: card.pieces, unit: unit, isOwnPrice: false)
         return ValueRank.of(new, among: own)
     }
-
-    private static let newID = UUID()
 
     var body: some View {
         NavigationStack {
@@ -135,7 +129,6 @@ struct CardResultView: View {
         if ScreenshotSupport.isShotScan {
             // Bildschirmfotos zeigen immer dieselbe Beispielkarte, auch wenn der Simulator keine Kanten findet.
             cut = ScreenshotSupport.demoCut
-            thumb = ImagePrep.thumbnailJPEG(picture)
             if ScreenshotSupport.showsCorrection { showEdit = true }
             if ScreenshotSupport.showsFiled {
                 saved = (try? context.fetch(FetchDescriptor<CollectedCard>()))?.first { $0.name == analysis.card.name }
@@ -144,7 +137,6 @@ struct CardResultView: View {
         }
         #endif
         cut = await CardCutout.cut(image)
-        thumb = ImagePrep.thumbnailJPEG(picture)
     }
 
     /// Die Karte dreht sich einmal um, zusammen knapp eine halbe Sekunde.
@@ -164,14 +156,14 @@ struct CardResultView: View {
     private var result: some View {
         // Die Karte beginnt zwischen den beiden Knöpfen der Kopfleiste.
         KWPage(top: 0, pinsAlways: true, lift: 27, fades: false) {
-            KWFirstScreen(sizes: [204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
+            KWFirstScreen(sizes: [238, 230, 222, 213, 204, 196, 188, 176, 164, 150, 140, 128, 116, 104, 92, 80], next: "more") { width in first(width) }
             more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
         }
     }
 
-    /// Karte, Preis, Zustand und Platz: alles, was ohne Rollen zu sehen ist.
+    /// Karte, Preis und ein Satz zum Zustand: alles, was ohne Rollen zu sehen ist.
     @ViewBuilder
     private func first(_ width: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
@@ -182,23 +174,27 @@ struct CardResultView: View {
                          showsFront: showsFront, onPicture: { inspected = .surface })
         }
         PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                   unknownText: UnknownPrice.text(analysis), isQuiet: true)
+                   unknownText: UnknownPrice.text(analysis), condition: analysis.condition,
+                   onCondition: { inspected = InspectionPart.weakest(analysis.condition) })
             .padding(.top, basis.isProven ? 0 : 12)
         if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 12) }
-        // Mit Marktpreis gehören Quelle und Zustand zusammen: zwei leise Zeilen ohne Trennlinie.
-        if !basis.isProven { KWHairline().padding(.top, 8).padding(.bottom, 10) }
-        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven, isQuiet: basis.isProven,
-                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
-        if let rank {
-            KWHairline().padding(.vertical, 10)
-            RankRow(rank: rank)
+        // Mit Marktpreis steht der Zustand schon im Satz unter dem Preis; ändern lässt er sich dann unter „Mehr“.
+        if !basis.isProven {
+            KWHairline().padding(.top, 8).padding(.bottom, 10)
+            conditionRow
         }
+    }
+
+    private var conditionRow: some View {
+        ConditionRow(condition: analysis.condition, hasMarketPrice: basis.isProven,
+                     onInspect: { inspected = InspectionPart.weakest(analysis.condition) }, onEdit: { showEdit = true })
     }
 
     /// Alles Weitere folgt beim Rollen.
     @ViewBuilder
     private var more: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if basis.isProven { conditionRow }
             InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }
             ConditionNotes(condition: analysis.condition)
             KWHairline()
@@ -230,7 +226,7 @@ struct CardResultView: View {
 
     private func filed(_ card: CollectedCard) -> some View {
         KWPage(top: 8) {
-            FiledMoment(card: card, cards: allCards.contains { $0.id == card.id } ? allCards : allCards + [card])
+            FiledMoment(card: card, cards: allCards.contains { $0.id == card.id } ? allCards : allCards + [card], rank: rank(card))
         } dock: {
             KWButtonPair {
                 Button(T("result.open")) { showDetail = true }.buttonStyle(.kwSoft)
