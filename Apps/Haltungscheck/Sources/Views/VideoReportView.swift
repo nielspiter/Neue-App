@@ -135,7 +135,8 @@ struct VideoReportView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         TechniqueStage(image: output.keyImage, pose: output.keySample.pose, exercise: exercise, results: results,
-                                       drawn: preset != nil)
+                                       drawn: preset != nil,
+                                       height: typeSize.isAccessibilitySize ? 228 : TechniqueStage.height(room: geo.size.height))
                         head(output, results: results, findings: findings)
                             .padding(.horizontal, 20)
                     }
@@ -170,10 +171,7 @@ struct VideoReportView: View {
                     .buttonStyle(SoftButtonStyle())
                     .padding(.top, 10)
             }
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(results) { AngleSpanScale(result: $0) }
-            }
-            .padding(.top, 14)
+            angles(results).padding(.top, 14)
             // Die Grenze der Video-Prüfung steht auf der ersten Seite, über den Einzelheiten (Freigabe-Befund A12).
             // Kein grünes Gesamturteil, keine Entwarnung.
             Text(VideoHonesty.reportHeadNoteKeys(hasFindings: !findings.isEmpty).map { T($0) }.joined(separator: " "))
@@ -181,6 +179,20 @@ struct VideoReportView: View {
             .foregroundStyle(Brand.muted)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.vertical, 14)
+        }
+    }
+
+    /// Offen steht nur, was neben dem Ziel liegt; die übrigen Winkel nennt eine Zeile. Liegt nichts daneben, stehen alle offen.
+    private func angles(_ results: [AngleResult]) -> some View {
+        let parts = AngleVerdict.split(results)
+        return VStack(alignment: .leading, spacing: 12) {
+            ForEach(parts.open) { AngleSpanScale(result: $0) }
+            if !parts.fine.isEmpty {
+                Text(T("angle.fine", parts.fine.map(\.joint.title).joined(separator: ", ")))
+                    .font(Brand.font(.subheadline))
+                    .foregroundStyle(Brand.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

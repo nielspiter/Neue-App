@@ -207,7 +207,7 @@ final class EntwurfTests: XCTestCase {
     func testHandsHoldTheLoad() {
         for exercise in Exercise.allCases {
             let figure = BodyFigure.standard(exercise)
-            let hand = figure.hand ?? figure.wrist
+            let hand = figure.hand
             if figure.load == .none {
                 XCTAssertLessThan(hand.y, 0.05, "\(exercise): Hand am Boden")
             } else {
@@ -271,19 +271,57 @@ final class EntwurfTests: XCTestCase {
         XCTAssertEqual(WorkoutSummaryView.neverTitle(LiftLibrary.lift("squat"), language: "fr"), T("summary.never", LiftLibrary.lift("squat").name))
     }
 
-    /// Im Verlauf steht immer die erste Übung des Tages mit Gewicht und Bild, der Rest mit Namen.
-    func testHistoryAlwaysShowsTheFirstLift() {
+    /// Im Verlauf stehen immer die ersten zwei Übungen des Tages, der Rest mit Namen.
+    func testHistoryAlwaysShowsTheFirstTwoLifts() {
         let all = DemoLog.workouts(withToday: true)
         let lifted = LiftLoad.byWorkout(all)
         for item in all {
             let list = lifted[item.id] ?? []
-            XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(1)))
+            XCTAssertEqual(TimelineRow.picked(list).map(\.liftID), Array(item.entries.map(\.liftID).prefix(2)))
         }
-        XCTAssertEqual(TimelineRow.others(all[5].entries, lifted: lifted[all[5].id] ?? []), ["overhead_press", "lat_pulldown", "lunge"])
+        XCTAssertEqual(TimelineRow.others(all[5].entries, lifted: lifted[all[5].id] ?? []), ["lat_pulldown", "lunge"])
         XCTAssertEqual(TimelineRow.rest(["A", "B", "C"]), T("history.also.more", "A", 2))
         XCTAssertEqual(TimelineRow.rest(["A", "B"]), T("history.also.two", "A", "B"))
         XCTAssertEqual(TimelineRow.rest(["A"]), T("history.also.one", "A"))
         XCTAssertNil(TimelineRow.rest([]))
+    }
+
+    /// Ein Bild im Verlauf gibt es nur bei einem neuen Bestgewicht, und nur zu einer Übung, die mit Gewicht dasteht.
+    func testHistoryPictureOnlyForARecord() {
+        let same = LiftLoad.Lifted(liftID: "squat", kg: 60, before: 60)
+        let first = LiftLoad.Lifted(liftID: "bench_press", kg: 50, before: nil)
+        let more = LiftLoad.Lifted(liftID: "barbell_row", kg: 50, before: 47.5)
+        XCTAssertNil(TimelineRow.pictured([same, first]))
+        XCTAssertEqual(TimelineRow.pictured([same, more])?.liftID, "barbell_row")
+        XCTAssertNil(TimelineRow.pictured([same, first, more]))
+        XCTAssertNil(TimelineRow.pictured([]))
+    }
+
+    /// Unter der Linie stehen nur Tage mit einem Punkt, ohne Uhrzeit, damit der Punkt genau über seinem Datum liegt.
+    func testChartDatesSitUnderTheirPoints() throws {
+        let calendar = Calendar.current
+        let start = calendar.startOfDay(for: Date(timeIntervalSinceReferenceDate: 700_000_000))
+        func evening(_ days: Int) throws -> Date {
+            let day = try XCTUnwrap(calendar.date(byAdding: .day, value: days, to: start))
+            return try XCTUnwrap(calendar.date(bySettingHour: 18, minute: 2, second: 0, of: day))
+        }
+        let dates = try [0, 7, 14, 20].map(evening)
+        let days = dates.map { ChartDays.day($0) }
+        XCTAssertEqual(ChartDays.marks(dates), [days[0], days[1], days[3]])
+        XCTAssertEqual(ChartDays.marks(dates, atMost: 2), [days[0], days[3]])
+        XCTAssertEqual(ChartDays.marks(try [0, 1, 20].map(evening)), [days[0], days[3]], "Daten dürfen sich nicht überdecken")
+        XCTAssertEqual(ChartDays.marks([dates[0], dates[0]]), [days[0]])
+        XCTAssertTrue(ChartDays.marks([]).isEmpty)
+    }
+
+    /// Technik-Ergebnis: Offen steht nur, was neben dem Ziel liegt; ohne Abweichung alles.
+    func testOnlyTheMissedAngleStaysOpen() {
+        let missed = AngleVerdict.split([angle(.knee, 110), angle(.hip, 95), angle(.trunkLean, 40)])
+        XCTAssertEqual(missed.open.map(\.joint), [.knee])
+        XCTAssertEqual(missed.fine.map(\.joint), [.hip, .trunkLean])
+        let clean = AngleVerdict.split([angle(.knee, 90), angle(.hip, 90)])
+        XCTAssertEqual(clean.open.count, 2)
+        XCTAssertTrue(clean.fine.isEmpty)
     }
 
     /// Die Bilder im Fragebogen zeigen Geräte, nie eine Beladung, und nur bei der Frage nach dem Ort.

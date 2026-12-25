@@ -89,16 +89,11 @@ struct SetPaywall: View {
                 // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(image: 220)
-                    column(image: 180)
-                    column(image: 145)
+                    column(image: 196)
+                    column(image: 150)
                     column(image: 110)
                     ScrollView {
-                        VStack(alignment: .leading, spacing: 12) {
-                            title
-                            intro(image: 110)
-                        }
-                        .padding(.bottom, 16)
+                        intro(image: 110).padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -123,8 +118,6 @@ struct SetPaywall: View {
 
     private func column(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            title
-            Spacer(minLength: 12)
             intro(image: image)
             Spacer(minLength: 12)
             offer.padding(.horizontal, 20)
@@ -133,15 +126,16 @@ struct SetPaywall: View {
 
     private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RoutineBar(height: image)
+            title
+            RoutineBar(height: image).padding(.top, image > 130 ? 22 : 12)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, 14)
+                .padding(.top, image > 130 ? 20 : 14)
         }
     }
 
     private var offer: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 14) {
             plans
             footer
         }
@@ -181,9 +175,11 @@ struct SetPaywall: View {
             .padding(.top, 6)
     }
 
-    /// Was ohne Abo bleibt; was es bringt, steht schon unter der Hantel.
+    /// Was das Abo sonst noch bringt und was ohne bleibt. Größte Schrift: nur was ohne bleibt, der Rest steht dort schon unter der Hantel.
     private var explanation: some View {
-        Text((core.paywall.freeNote ?? core.paywall.subheadline ?? "").softHyphens)
+        let whole = [core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " ")
+        let short = core.paywall.freeNote ?? core.paywall.subheadline ?? ""
+        return Text((typeSize.isAccessibilitySize ? short : whole).softHyphens)
             .fixedSize(horizontal: false, vertical: true)
             .font(Brand.font(.body))
             .foregroundStyle(Brand.muted)
@@ -217,9 +213,10 @@ struct SetPaywall: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(alignment: .leading, spacing: 0) {
+            let isLarge = typeSize.isAccessibilitySize
+            VStack(alignment: .leading, spacing: isLarge ? 0 : 8) {
                 ForEach(offers) { offer in
-                    if offer.id != offers.first?.id { Hairline() }
+                    if isLarge, offer.id != offers.first?.id { Hairline() }
                     planRow(offer)
                 }
                 if isSample {
@@ -229,20 +226,23 @@ struct SetPaywall: View {
         }
     }
 
-    /// Ein Preis als Zeile wie auf der Startseite, der gewählte mit dunklem Haken. Der Zeitraum steht direkt unter dem Betrag.
+    /// Ein Preis als Karte, die gewählte mit kräftigem Rand. Bei größter Schrift offene Zeilen ohne Rahmen, damit der Text die ganze
+    /// Breite hat. Der Zeitraum steht direkt unter dem Betrag.
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
+        let isLarge = typeSize.isAccessibilitySize
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
             // Sehr große Schrift: Der Haken steht neben dem Namen, nicht zwischen den Zeilen.
-            HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
-                mark(isOn).padding(.top, typeSize.isAccessibilitySize ? 9 : 0)
+            HStack(alignment: isLarge ? .top : .center, spacing: 14) {
+                mark(isOn).padding(.top, isLarge ? 9 : 0)
                 AdaptiveStack(spacing: 4) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(offer.isYearly ? T("paywall.row.year") : T("paywall.row.month"))
-                            .font(Brand.font(.body, weight: isOn ? .medium : .regular))
+                            .font(Brand.font(.body, weight: isOn || !isLarge ? .medium : .regular))
                             .foregroundStyle(Brand.ink)
                         if let detail = self.detail(offer) {
                             Text(detail)
@@ -253,7 +253,7 @@ struct SetPaywall: View {
                     Spacer(minLength: 8)
                     VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: -2) {
                         Text(Self.keepTogether(offer.price))
-                            .font(Brand.big(28))
+                            .font(Brand.big(isLarge ? 28 : 26))
                             .foregroundStyle(Brand.ink)
                         Text(offer.isYearly ? T("paywall.per.year") : T("paywall.per.month"))
                             .font(Brand.font(.footnote))
@@ -265,8 +265,12 @@ struct SetPaywall: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 7)
-            .frame(minHeight: 66)
-            .contentShape(Rectangle())
+            .padding(.horizontal, isLarge ? 0 : 18)
+            .frame(minHeight: isLarge ? 66 : 62)
+            .overlay {
+                if !isLarge { shape.strokeBorder(isOn ? Brand.ink : Brand.steel, lineWidth: isOn ? 2.5 : 1) }
+            }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -442,7 +446,7 @@ struct RoutineBar: View {
     }
 
     private var free: some View { caption(T("paywall.bar.free", FreeLimits.routines), isStrong: true) }
-    private var more: some View { caption(T("paywall.bar.more"), isStrong: false) }
+    private var more: some View { caption(typeSize.isAccessibilitySize ? T("paywall.bar.more.own") : T("paywall.bar.more"), isStrong: false) }
 
     private func caption(_ text: String, isStrong: Bool) -> some View {
         Text(text.softHyphens)
@@ -464,7 +468,7 @@ struct RoutineBar: View {
 
     /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
     private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
-        let radius = min(size.height * 0.455, size.width * 0.255)
+        let radius = min(size.height * 0.455, size.width * 0.23)
         guard radius > 6 else { return }
         var flipped = context
         flipped.translateBy(x: size.width, y: 0)

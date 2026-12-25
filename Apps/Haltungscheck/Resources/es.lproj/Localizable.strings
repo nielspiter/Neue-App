@@ -796,6 +796,7 @@
 "angle.upto" = "objetivo hasta %d°";
 "angle.from" = "objetivo desde %d°";
 "angle.goal" = "Objetivo";
+"angle.fine" = "En orden: %@";
 "angle.range" = "Objetivo %d–%d°";
 "calendar.count.one" = "Un entrenamiento este mes";
 "common.back" = "Atrás";
@@ -898,7 +899,8 @@
 "paywall.per.year" = "al año";
 "paywall.per.month" = "al mes";
 "paywall.bar.free" = "%d rutinas gratis";
-"paywall.bar.more" = "Con la suscripción, todas las que quieras, también ejercicios propios";
+"paywall.bar.more" = "Con la suscripción, todas las que quieras";
+"paywall.bar.more.own" = "Con la suscripción, todas las que quieras, también ejercicios propios";
 "stats.week.more" = "Esta semana, %@ más que la pasada";
 "stats.week" = "Esta semana %@";
 "stats.slab" = "Un disco son %@";

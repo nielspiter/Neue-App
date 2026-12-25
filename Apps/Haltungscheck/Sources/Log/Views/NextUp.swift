@@ -146,24 +146,42 @@ struct PlannedLift: Identifiable, Equatable {
     }
 }
 
-/// Zeile der nächsten Routine: Name, rechts orange was dazukommt und das Gewicht von heute. Wie viele Sätze es sind, steht beim Satz selbst.
+/// Zeile der nächsten Routine: Name und daneben „3 × 8“, rechts orange was dazukommt und das Gewicht von heute. Passt beides nicht
+/// nebeneinander, stehen die Sätze darunter.
 struct PlannedRow: View {
     let item: PlannedLift
     var height: CGFloat = 64
 
     var body: some View {
         AdaptiveStack(spacing: 8, vertical: .center) {
-            Text(item.name.softHyphens)
-                .font(Brand.font(.body, weight: .medium))
-                .foregroundStyle(Brand.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    name(item.name).lineLimit(1)
+                    sets.lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    name(item.name.softHyphens).fixedSize(horizontal: false, vertical: true)
+                    sets
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
             LoadValue(value: item.value, plus: item.plus)
         }
         .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(item.sets)
+    }
+
+    private func name(_ text: String) -> some View {
+        Text(text)
+            .font(Brand.font(.body, weight: .medium))
+            .foregroundStyle(Brand.ink)
+    }
+
+    private var sets: some View {
+        Text(item.sets)
+            .font(Brand.font(.subheadline))
+            .foregroundStyle(Brand.muted)
     }
 }
 
@@ -171,7 +189,6 @@ struct PlannedRow: View {
 struct LoadValue: View {
     let value: String
     var plus: String?
-    var size: CGFloat = 24
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
@@ -181,7 +198,7 @@ struct LoadValue: View {
                     .foregroundStyle(Brand.accent)
             }
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(parts.number).font(Brand.big(size)).foregroundStyle(Brand.ink)
+                Text(parts.number).font(Brand.big(24)).foregroundStyle(Brand.ink)
                 if !parts.unit.isEmpty { Text(parts.unit).font(Brand.font(.callout)).foregroundStyle(Brand.muted) }
             }
         }

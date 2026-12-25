@@ -54,8 +54,8 @@ enum TargetLimb {
 /// Ausschnitt des Standbilds. Reine Rechnung, testbar.
 enum StageFrame {
     /// Ohne Haltung ganz eingepasst und mittig. Mit Haltung so weit vergrößert (höchstens 1,6-fach), dass der Körper den
-    /// Platz füllt, und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
-    static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?) -> CGRect {
+    /// Platz füllt (`fill`: Anteil der Höhe von den Augen bis zum Knöchel), und so verschoben, dass er in der Mitte steht. Kopf und Füße bleiben immer im Bild.
+    static func rect(in size: CGSize, aspect: CGFloat, pose: BodyPose?, fill: CGFloat = 0.74) -> CGRect {
         let fitted = min(size.width, size.height * aspect)
         var scale: CGFloat = 1
         var middle = CGPoint(x: 0.5, y: 0.5)
@@ -65,7 +65,7 @@ enum StageFrame {
             let ys = points.map(\.y)
             if let left = xs.min(), let right = xs.max(), let top = ys.min(), let bottom = ys.max() {
                 let room = CGFloat(max(bottom - top, right - left, 0.1))
-                scale = min(max(0.74 / room, 1), 1.6)
+                scale = min(max(fill / room, 1), 1.6)
                 middle = CGPoint(x: (left + right) / 2, y: (top + bottom) / 2)
             }
         }
@@ -93,7 +93,11 @@ struct TechniqueStage: View {
     /// Gezeichnete Figur (Beispiel): läuft ohne Bildkante in den Grund über.
     var drawn = false
 
-    private static let height: CGFloat = 228
+    /// Höhe des Bildes, aus `height(room:)`.
+    var height: CGFloat = 228
+
+    /// Knapp die halbe Seite, damit Urteil, Winkel und Grenze der Prüfung noch darunter passen.
+    static func height(room: CGFloat) -> CGFloat { min(max(room * 0.47, 228), 330) }
 
     var body: some View {
         GeometryReader { geo in
@@ -112,7 +116,7 @@ struct TechniqueStage: View {
                 label(frame, width: geo.size.width)
             }
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
@@ -125,9 +129,9 @@ struct TechniqueStage: View {
 
     private var aspect: Double { image.size.height > 0 ? Double(image.size.width / image.size.height) : 1 }
 
-    /// Die gezeichnete Figur füllt ihr Bild schon; bei echten Videos rückt der Körper näher heran.
+    /// Der Körper rückt heran. Die gezeichnete Figur hat keinen Bildrand und darf mehr Platz füllen.
     private func imageFrame(in size: CGSize) -> CGRect {
-        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: drawn ? nil : pose)
+        StageFrame.rect(in: size, aspect: CGFloat(aspect), pose: pose, fill: drawn ? 0.8 : 0.74)
     }
 
     private var main: AngleResult? { AngleVerdict.mostImportant(results) }
@@ -193,7 +197,7 @@ struct TechniqueStage: View {
             Text(T("angle.goal"))
                 .foregroundStyle(Brand.ink)
                 .modifier(StageLabel(plain: drawn))
-                .modifier(Placed(x: end.x, y: end.y, onLeft: goal.end.x <= goal.now.x, width: width, lowest: Self.height - 36))
+                .modifier(Placed(x: end.x, y: end.y, onLeft: goal.end.x <= goal.now.x, width: width, lowest: height - 36))
         }
     }
 

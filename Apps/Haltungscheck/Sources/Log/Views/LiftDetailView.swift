@@ -53,7 +53,7 @@ struct WordTabs<Item: Hashable & Identifiable>: View {
 }
 
 /// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
-/// mit seinem Bild und darunter die Linie über alle Trainings. Alles zur Ausführung (Prüfung und „So geht’s“) steht nur unter „Technik“.
+/// mit seinem Bild und darunter die Linie über alle Trainings.
 struct LiftDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
@@ -97,9 +97,13 @@ struct LiftDetailView: View {
         .onAppear { if let startPage { page = startPage } }
     }
 
+    private func checkButton(_ exercise: Exercise) -> some View {
+        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(MainButtonStyle())
+    }
+
     // MARK: Übersicht
 
-    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings.
+    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings, dann „So geht’s“.
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
@@ -132,6 +136,11 @@ struct LiftDetailView: View {
                 .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
+        }
+        // Der Knopf rollt mit: Die Seite ist zum Lesen, ein fester Fuß schnitte die Anleitung an.
+        if let exercise = lift.technique { checkButton(exercise) }
+        if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
+            howToCard(howTo)
         }
         Text(lift.muscle.title + ", " + lift.equipment.title)
             .font(Brand.font(.subheadline))
@@ -174,21 +183,24 @@ struct LiftDetailView: View {
     /// Linie über alle Trainings; für lange Zeiträume und für Übungen ohne Gewicht.
     private func chart(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)], marksLast: Bool = false) -> some View {
         let unit = WeightUnit.current
+        let marked = ChartDays.marks(points.map(\.date), atMost: typeSize.isAccessibilitySize ? 2 : 3)
         return VStack(alignment: .leading, spacing: 10) {
             Text(chartTitle)
                 .font(Brand.font(.subheadline))
                 .foregroundStyle(Brand.muted)
             Chart(Array(points.enumerated()), id: \.offset) { index, point in
                 let y = lift.measure == .weightReps ? unit.value(point.kg) : SetAmount.shown(point.reps, inMinutes: lift.countsMinutes)
-                LineMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
+                let day = ChartDays.day(point.date)
+                LineMark(x: .value(T("detail.date"), day), y: .value(chartTitle, y))
                     .foregroundStyle(Brand.ink)
-                PointMark(x: .value(T("detail.date"), point.date), y: .value(chartTitle, y))
+                PointMark(x: .value(T("detail.date"), day), y: .value(chartTitle, y))
                     .foregroundStyle(marksLast && index == points.count - 1 ? Brand.accent : Brand.ink)
                     .symbolSize(marksLast && index == points.count - 1 ? 110 : 40)
             }
             // Die Zahlen stehen links, rechts bleibt Luft für den letzten, größeren Punkt.
             .chartYScale(domain: .automatic(includesZero: false), range: .plotDimension(padding: 8))
-            .chartXScale(range: .plotDimension(padding: 10))
+            // An beiden Seiten Platz für die halbe Breite des Datums, das mittig unter dem ersten und letzten Punkt steht.
+            .chartXScale(range: .plotDimension(padding: typeSize.isAccessibilitySize ? 52 : 26))
             .chartYAxis {
                 AxisMarks(position: .leading, values: .automatic(desiredCount: 4)) { _ in
                     AxisGridLine().foregroundStyle(Brand.line)
@@ -196,8 +208,8 @@ struct LiftDetailView: View {
                 }
             }
             .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 3)) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(AppLanguage.locale))
+                AxisMarks(values: marked) { _ in
+                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(AppLanguage.locale), centered: false, anchor: .top)
                         .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
             }
@@ -332,24 +344,14 @@ struct LiftDetailView: View {
                     }
                 }
             }
-            guide
             MedicalDisclaimer(text: T("disclaimer"))
         } else {
-            guide
             VStack(alignment: .leading, spacing: 8) {
                 Text(T("liftpage.tech.unavailable")).font(Brand.heading(.title3)).foregroundStyle(Brand.ink)
                 Text(T("liftpage.tech.available", Exercise.allCases.map(\.title).joined(separator: ", ")))
                     .font(Brand.font(.body)).foregroundStyle(Brand.muted)
             }
             .padding(.top, 8)
-        }
-    }
-
-    /// „So geht’s“ zu dieser Übung; eigene Übungen haben keine Anleitung.
-    @ViewBuilder
-    private var guide: some View {
-        if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
-            howToCard(howTo)
         }
     }
 
@@ -573,6 +575,23 @@ struct AngleSpanScale: View {
 
     private func position(_ value: Double) -> Double {
         min(max(value / maxValue, 0), 1)
+    }
+}
+
+/// Tage auf der Achse einer Linie. Punkt und Datum rechnen beide mit dem Beginn des Tages; mit der Uhrzeit stünde der Punkt eines
+/// Trainings am Abend fast einen Tag neben seinem Datum.
+enum ChartDays {
+    static func day(_ date: Date, calendar: Calendar = .current) -> Date { calendar.startOfDay(for: date) }
+
+    /// Beschriftet werden nur Tage mit einem Punkt: der erste, der letzte und der, der ihrer Mitte am nächsten liegt, wenn dort Platz ist.
+    static func marks(_ dates: [Date], atMost count: Int = 3, calendar: Calendar = .current) -> [Date] {
+        let days = Set(dates.map { day($0, calendar: calendar) }).sorted()
+        guard let first = days.first, let last = days.last, days.count > 1 else { return days }
+        let span = last.timeIntervalSince(first)
+        func share(_ date: Date) -> Double { date.timeIntervalSince(first) / span }
+        let between = days.dropFirst().dropLast().min { abs(share($0) - 0.5) < abs(share($1) - 0.5) }
+        guard count > 2, let between, abs(share(between) - 0.5) <= 0.2 else { return [first, last] }
+        return [first, between, last]
     }
 }
 

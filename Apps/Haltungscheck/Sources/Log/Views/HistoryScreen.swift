@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Reiter „Verlauf“: oben die laufende Woche mit ihren sieben Tagen, darunter die Trainings, neueste zuerst. Jede Zeile zeigt
-/// die erste Übung des Tages mit Gewicht, Zuwachs und Bild. „Nachtragen“ legt ein vergessenes Training an.
+/// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs, bei einem neuen Bestgewicht mit Bild. „Nachtragen“ legt ein vergessenes Training an.
 struct HistoryScreen: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
@@ -199,18 +199,25 @@ struct WeekRow: View {
     }
 }
 
-/// Zeile im Verlauf: Name und Tag, darunter die erste Übung mit ihrem Gewicht, rechts ihr Bild. Nur diese eine trägt eine Zahl, darum
-/// ist klar, wessen Scheiben man sieht; die übrigen stehen mit Namen darunter und mit Gewicht im Training selbst.
+/// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen, wie sie an dem Tag dran waren, dann die Namen der übrigen.
+/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Ein Bild gibt es nur bei einem neuen
+/// Bestgewicht, dafür groß; die Übung dazu steht kräftiger.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var valueWidth: CGFloat = 60
+    @ScaledMetric(relativeTo: .body) private var plusWidth: CGFloat = 44
     let workout: Workout
     let lifted: [LiftLoad.Lifted]
     var custom: [CustomLift] = []
 
     /// So viele Übungen stehen mit Gewicht in der Zeile, der Rest nur mit Namen.
-    static let shown = 1
+    static let shown = 2
 
     static func picked(_ lifted: [LiftLoad.Lifted]) -> [LiftLoad.Lifted] { Array(lifted.prefix(shown)) }
+
+    /// Die eine Übung mit Bild: die erste der gezeigten mit einem neuen Bestgewicht. Sonst bleibt die Zeile ohne Bild.
+    static func pictured(_ lifted: [LiftLoad.Lifted]) -> LiftLoad.Lifted? { picked(lifted).first(where: \.isMore) }
 
     /// „dazu Rudern und Unterarmstütz“, ab drei weiteren „dazu Rudern und 2 weitere“; nichts, wenn alle dastehen.
     static func rest(_ names: [String]) -> String? {
@@ -235,23 +242,35 @@ struct TimelineRow: View {
         // Ab sehr großer Schrift braucht der Text die ganze Breite.
         let isLarge = typeSize >= .xxLarge
         let entries = workout.entries
-        HStack(spacing: 8) {
+        let record = Self.pictured(lifted)
+        HStack(spacing: 2) {
             VStack(alignment: .leading, spacing: 0) {
                 heading
-                ForEach(Self.picked(lifted)) { item in
-                    line(item, entries: entries)
+                VStack(alignment: .leading, spacing: isLarge ? 8 : 2) {
+                    ForEach(Self.picked(lifted)) { item in
+                        let isRecord = item.id == record?.id
+                        if isLarge {
+                            stacked(item, entries: entries, isRecord: isRecord)
+                        } else {
+                            line(item, entries: entries, isRecord: isRecord)
+                        }
+                    }
                 }
-                .padding(.top, 5)
+                .padding(.top, 7)
                 also(Self.others(entries, lifted: lifted))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !isLarge, let first = lifted.first {
+            if !isLarge, let record {
                 // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
-                LiftImage(lift: lift(first), kg: first.kg, previous: first.before, place: .row)
-                    .frame(width: 96, height: 96)
+                LiftImage(lift: lift(record), kg: record.kg, previous: record.before, place: .row)
+                    .frame(width: 120, height: 120)
+                    // Es darf in den Rand und in die Luft über und unter der Zeile ragen, damit der Text seine Breite behält.
+                    .padding(.vertical, -12)
+                    .padding(.trailing, -16)
             }
         }
-        .padding(.vertical, 18)
+        .padding(.top, 21)
+        .padding(.bottom, 20)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -318,33 +337,45 @@ struct TimelineRow: View {
 
     private func lift(_ item: LiftLoad.Lifted) -> Lift { LiftLibrary.lift(item.liftID, custom: custom) }
 
-    /// „Kniebeuge 70 kg +5“ in einer Zeile; passt es nicht, steht der Name darüber.
-    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 14) {
+    private func line(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            // Alle Namen gleich groß. Ein zu langer verliert erst sein letztes Wort („Schulterdrücken stehend“), dann wird er gekürzt.
+            ViewThatFits(in: .horizontal) {
                 Text(lift(item).name).lineLimit(1).fixedSize()
-                amount(item, entries: entries)
+                Text(Self.shorter(lift(item).name)).lineLimit(1).fixedSize()
+                Text(Self.shorter(lift(item).name)).lineLimit(1).minimumScaleFactor(0.85)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                Text(lift(item).name.softHyphens)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                amount(item, entries: entries)
-            }
+            .foregroundStyle(Brand.ink)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure))
+                .foregroundStyle(Brand.ink)
+                .fixedSize()
+                .frame(minWidth: valueWidth, alignment: .trailing)
+            Text(WorkoutLifts.plus(item) ?? "")
+                .font(Brand.font(.body, weight: .medium))
+                .foregroundStyle(Brand.accent)
+                .fixedSize()
+                .frame(minWidth: plusWidth, alignment: .leading)
         }
-        .font(Brand.font(.body))
-        .foregroundStyle(Brand.ink)
+        .font(Brand.font(.body, weight: isRecord ? .medium : .regular))
     }
 
-    private func amount(_ item: LiftLoad.Lifted, entries: [LoggedExercise]) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            LoadValue(value: WorkoutLifts.value(item, entries: entries, measure: lift(item).measure), size: 32)
-            if let plus = WorkoutLifts.plus(item) {
-                Text(plus).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.accent).fixedSize()
+    private func stacked(_ item: LiftLoad.Lifted, entries: [LoggedExercise], isRecord: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(lift(item).name.softHyphens)
+                .foregroundStyle(Brand.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(WorkoutLifts.value(item, entries: entries, measure: lift(item).measure)).foregroundStyle(Brand.ink)
+                if let plus = WorkoutLifts.plus(item) {
+                    Text(plus).font(Brand.font(.body, weight: .medium)).foregroundStyle(Brand.accent)
+                }
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
         }
-        // Die Zahl ist schon groß; ohne Grenze liefe sie bei größter Schrift aus der Zeile.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .font(Brand.font(.body, weight: isRecord ? .medium : .regular))
     }
 }
 

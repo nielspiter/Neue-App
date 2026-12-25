@@ -59,6 +59,13 @@ enum AngleVerdict {
         return T("verdict.\(worst.joint.rawValue).\(side)")
     }
 
+    /// Was offen auf der Skala steht und was nur eine Zeile nennt. Ohne Abweichung steht alles offen, damit keine Zeile Entwarnung gibt.
+    static func split(_ results: [AngleResult]) -> (open: [AngleResult], fine: [AngleResult]) {
+        let outside = results.filter { ($0.status ?? .ok) != .ok }
+        guard !outside.isEmpty else { return (open: results, fine: []) }
+        return (open: outside, fine: results.filter { $0.status == .ok })
+    }
+
     /// Der eine Winkel, der im Bild beschriftet wird: der am weitesten außerhalb des Ziels, sonst der erste.
     static func mostImportant(_ results: [AngleResult]) -> AngleResult? {
         let outside = results.filter { ($0.status ?? .ok) != .ok }

@@ -140,14 +140,18 @@ struct TrainingScreen: View {
                             .font(Brand.font(.body))
                             .foregroundStyle(Brand.muted)
                     }
+                    if let side = item.side {
+                        Text(side)
+                            .font(Brand.font(.body))
+                            .foregroundStyle(Brand.muted)
+                            .padding(.top, 10)
+                    }
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 // Die Zahl bleibt links von den Scheiben, auch „62,5 kg“ auf schmalen iPhones.
                 .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.455 }
                 .padding(.leading, 20)
                 .accessibilityElement(children: .combine)
-                // Was je Seite dazukommt, zeigt die orange Scheibe; vorgelesen wird es hier, in Zahlen steht es beim Satz.
-                .accessibilityHint(item.side ?? "")
                 Spacer(minLength: 0)
             }
         }

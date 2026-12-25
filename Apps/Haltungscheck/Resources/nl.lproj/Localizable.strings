@@ -796,6 +796,7 @@
 "angle.upto" = "doel tot %d°";
 "angle.from" = "doel vanaf %d°";
 "angle.goal" = "Doel";
+"angle.fine" = "In orde: %@";
 "angle.range" = "Doel %d–%d°";
 "calendar.count.one" = "Eén training deze maand";
 "common.back" = "Terug";
@@ -898,7 +899,8 @@
 "paywall.per.year" = "per jaar";
 "paywall.per.month" = "per maand";
 "paywall.bar.free" = "%d routines gratis";
-"paywall.bar.more" = "Met abonnement zoveel als je wilt, ook eigen oefeningen";
+"paywall.bar.more" = "Met abonnement zoveel als je wilt";
+"paywall.bar.more.own" = "Met abonnement zoveel als je wilt, ook eigen oefeningen";
 "stats.week.more" = "Deze week %@ meer dan vorige";
 "stats.week" = "Deze week %@";
 "stats.slab" = "Eén schijf is %@";
