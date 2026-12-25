@@ -9,7 +9,7 @@ struct ArchivView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var offen: Abzug?
-    @State private var paar: Bildwerk.Paar?
+    private static let paar = Bildwerk.fertigesPaar("kueste")
     @Query(sort: \Abzug.datum, order: .reverse) private var abzuege: [Abzug]
 
     private var gross: Bool { schrift.isAccessibilitySize }
@@ -18,7 +18,7 @@ struct ArchivView: View {
         VStack(alignment: .leading, spacing: 0) {
             SeitenKopf(titel: T("archiv.titel")).padding(.horizontal, 20)
             if !gross { spalten.padding(.horizontal, 20).padding(.top, 11).padding(.bottom, 12) }
-            if abzuege.isEmpty { leer } else { liste }
+            if abzuege.isEmpty { leer } else { liste.deckendeLeiste() }
         }
         .frame(maxHeight: .infinity, alignment: .top)
         .grund()
@@ -54,8 +54,8 @@ struct ArchivView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 3) {
-                    beispielHaelfte(paar?.vorher)
-                    beispielHaelfte(paar?.nachher)
+                    beispielHaelfte(Self.paar?.vorher)
+                    beispielHaelfte(Self.paar?.nachher)
                 }
                 .frame(height: gross ? 180 : 265)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
@@ -71,10 +71,6 @@ struct ArchivView: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .task {
-            guard paar == nil else { return }
-            paar = await Task.detached(priority: .userInitiated) { Bildwerk.beispielPaar("kueste", licht: 0, kante: 1000) }.value
-        }
     }
 
     /// Rechter Teil des Küstenfotos, dort steht die Kuh.
@@ -175,9 +171,9 @@ struct ArchivAnsicht: View {
     @Environment(\.dynamicTypeSize) private var schrift
 
     var body: some View {
-        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), obenHell: FotoMass.obenHell(vorher), zurueck: schliessen, luftig: true) { _ in
+        FotoSeite(bild: vorher?.size ?? CGSize(width: 4, height: 3), obenHell: FotoMass.obenHell(vorher), zurueck: schliessen, luftig: true) { _, kopf in
             if let vorher, let nachher {
-                VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante,
+                VergleichFoto(original: vorher, vorschlag: nachher, kante: $kante, kopf: kopf,
                               marken: (links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")))
             } else {
                 Farbe.flaeche

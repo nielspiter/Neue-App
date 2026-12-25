@@ -53,8 +53,8 @@ struct StreifenSeite: View {
     private var werte: [Double] { Korrektur.stufenWerte(art, vorschlag: vorschlag) }
 
     var body: some View {
-        FotoSeite(bild: vorschau.extent.size, obenHell: FotoMass.obenHell(bilder.first), zurueck: abbrechen) { _ in
-            StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag)
+        FotoSeite(bild: vorschau.extent.size, obenHell: FotoMass.obenHell(bilder.first), zurueck: abbrechen) { _, kopf in
+            StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag, kopf: kopf)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag)

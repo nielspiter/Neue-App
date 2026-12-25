@@ -18,6 +18,24 @@ enum FotoMass {
         lage(bild, in: flaeche, faktor: min)
     }
 
+    /// Bis zu dieser Höhe setzt sich ein kürzeres Foto (Quadrat, Querformat) über seiner Oberkante weichgezeichnet fort, damit die Seite
+    /// immer randlos mit dem Bild beginnt und Uhr und Zurück-Knopf nicht auf dem geprüften Foto liegen. Hochformat 3:4 braucht nichts.
+    static func kopf(_ foto: CGSize, hoechstens: CGFloat, oben: CGFloat) -> CGFloat {
+        let frei = min(foto.width * 4 / 3, hoechstens) - foto.height
+        return max(0, min(frei, oben + 52, foto.height))
+    }
+
+    /// Wo das ganze Foto liegt, wenn die obersten `kopf` Punkte der Fläche der Fortsetzung gehören.
+    static func rahmen(_ bild: CGSize, in flaeche: CGSize, kopf: CGFloat) -> CGRect {
+        eingepasst(bild, in: CGSize(width: flaeche.width, height: max(1, flaeche.height - kopf))).offsetBy(dx: 0, dy: kopf)
+    }
+
+    /// Wo die Trennlinie am Anfang steht: mitten durch das erkannte Gesicht, sonst in der Mitte. Beide Seiten bleiben breit genug für ihre Marke.
+    static func startKante(gesicht: CGRect?) -> CGFloat {
+        guard let gesicht else { return 0.5 }
+        return min(0.72, max(0.28, gesicht.midX))
+    }
+
     /// Wo ein Foto liegt, das die Fläche ganz füllt (nur für Beispiele und Kacheln, nie für das geprüfte Foto).
     static func gefuellt(_ bild: CGSize, in flaeche: CGSize) -> CGRect {
         lage(bild, in: flaeche, faktor: max)
@@ -47,6 +65,71 @@ enum FotoMass {
     }
 }
 
+/// Das ganze, unbeschnittene Foto in seiner Fläche. Was daneben oder darüber frei bleibt, füllt dasselbe Foto weichgezeichnet statt eines Balkens.
+struct FotoGanz: View {
+    let bild: UIImage
+    let groesse: CGSize
+    /// So viel der Fläche liegt über dem Foto.
+    var kopf: CGFloat = 0
+    /// false: Freies bleibt Seitengrund (Serien, dort steht das Foto unter der Kopfzeile).
+    var fuellen = true
+
+    var body: some View {
+        let r = FotoMass.rahmen(bild.size, in: groesse, kopf: kopf)
+        ZStack(alignment: .topLeading) {
+            Farbe.grund
+            if fuellen && r.minX > 0.5 { seiten }
+            if fuellen && kopf > 0 { darueber(r) }
+            Image(uiImage: bild).resizable()
+                .frame(width: r.width, height: r.height)
+                .offset(x: r.minX, y: r.minY)
+        }
+        .frame(width: groesse.width, height: groesse.height, alignment: .topLeading)
+        .clipped()
+    }
+
+    private var seiten: some View {
+        Image(uiImage: bild).resizable().scaledToFill()
+            .frame(width: groesse.width, height: groesse.height)
+            .blur(radius: 28, opaque: true)
+            .overlay(Color.black.opacity(0.2))
+    }
+
+    /// Die obersten Bildzeilen, nach oben gezogen und weichgezeichnet: Himmel bleibt Himmel. Gespiegelt stünde ein Kopf ein zweites Mal da.
+    @ViewBuilder
+    private func darueber(_ r: CGRect) -> some View {
+        if let cg = bild.cgImage, let rand = cg.cropping(to: CGRect(x: 0, y: 0, width: cg.width, height: max(1, cg.height / 25))) {
+            Image(decorative: rand, scale: 1).resizable()
+                .frame(width: r.width * 1.3, height: kopf + 120)
+                .blur(radius: 24, opaque: true)
+                .offset(x: r.minX - r.width * 0.15, y: -60)
+        }
+    }
+}
+
+/// Meldet, wo ein Bild auf dem Bildschirm endet (für die Farbe der Uhr beim Rollen).
+struct UnterkanteMesser: View {
+    @Binding var unterkante: CGFloat
+
+    var body: some View {
+        GeometryReader { g in
+            let y = g.frame(in: .global).maxY
+            Color.clear
+                .onAppear { unterkante = y }
+                .onChange(of: y) { _, neu in unterkante = neu }
+        }
+    }
+}
+
+/// Schatten hinter der hellen Uhr, wenn das Foto dort sehr hell ist.
+struct UhrVerlauf: View {
+    var body: some View {
+        LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
+            .frame(height: 100)
+            .allowsHitTesting(false)
+    }
+}
+
 /// Aufbau jeder Foto-Seite: Das Foto füllt oben die ganze Breite, darunter Satz und Zeilen, fest unten der Hauptknopf.
 /// Passt nicht alles, rollt die Seite; sobald das Foto die Uhr freigibt, bekommt die Uhr wieder festen Grund.
 struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
@@ -59,39 +142,44 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     var symbol = "chevron.left"
     /// Kleine Marke oben rechts im Foto.
     var markeOben: String?
-    /// Titel oben in der Mitte (nur Querformat und Serien).
+    /// Titel oben in der Mitte (nur Serien).
     var titelOben: String?
     /// Foto beginnt immer unter der Kopfzeile (Serien).
     var immerUnterUhr = false
-    /// Viel Platz unter einem Querformat: Foto und Text rücken tiefer.
+    /// Wenig Text unter dem Foto: etwas mehr Luft dazwischen.
     var luftig = false
-    @ViewBuilder let foto: (CGSize) -> Foto
+    /// Niedrigeres Foto bei sehr großer Schrift. Nur für den Start, dessen Beispiel beschnitten werden darf.
+    var niedrig = false
+    /// Bekommt die ganze Fläche und wie viel davon über dem Foto liegt.
+    @ViewBuilder let foto: (CGSize, CGFloat) -> Foto
     @ViewBuilder let inhalt: () -> Inhalt
     @ViewBuilder let fuss: () -> Fuss
 
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var unterkante: CGFloat = 1000
 
-    private var randlos: Bool { FotoMass.randlos(bild) && !immerUnterUhr }
+    private var randlos: Bool { !immerUnterUhr }
 
     var body: some View {
         GeometryReader { geo in
             let oben = geo.safeAreaInsets.top
             let ganz = geo.size.height + oben + geo.safeAreaInsets.bottom
-            let flaeche = FotoMass.flaeche(bild, breite: geo.size.width, hoechstens: ganz * anteil)
-            let abstand = randlos ? 0 : oben + 52 + (luftig ? ganz * 0.07 : 8)
+            let mass = FotoMass.flaeche(bild, breite: geo.size.width, hoechstens: ganz * anteil)
+            let kopf = randlos ? FotoMass.kopf(mass, hoechstens: ganz * anteil, oben: oben) : 0
+            let flaeche = CGSize(width: mass.width, height: mass.height + kopf)
+            let abstand = randlos ? 0 : oben + 60
             let uhrImFoto = randlos && unterkante > oben + 8
             ZStack(alignment: .top) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        foto(flaeche)
+                        foto(flaeche, kopf)
                             .frame(width: flaeche.width, height: flaeche.height)
-                            .overlay(alignment: .top) { verlauf }
-                            .background { messer }
+                            .overlay(alignment: .top) { if obenHell && randlos { UhrVerlauf() } }
+                            .background { UnterkanteMesser(unterkante: $unterkante) }
                             .padding(.top, abstand)
                         inhalt()
                             .padding(.horizontal, 20)
-                            .padding(.top, luftig && !randlos ? 48 : 18)
+                            .padding(.top, luftig ? 28 : 18)
                             .padding(.bottom, 24)
                     }
                 }
@@ -109,27 +197,8 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     }
 
     private var anteil: CGFloat {
-        if schrift.isAccessibilitySize { return 0.387 }
+        if schrift.isAccessibilitySize && (niedrig || immerUnterUhr) { return 0.387 }
         return immerUnterUhr ? 0.555 : 0.615
-    }
-
-    /// Meldet, wo das Foto endet (für die Farbe der Uhr beim Rollen).
-    private var messer: some View {
-        GeometryReader { g in
-            let y = g.frame(in: .global).maxY
-            Color.clear
-                .onAppear { unterkante = y }
-                .onChange(of: y) { _, neu in unterkante = neu }
-        }
-    }
-
-    @ViewBuilder
-    private var verlauf: some View {
-        if obenHell && randlos {
-            LinearGradient(colors: [.black.opacity(0.35), .clear], startPoint: .top, endPoint: .bottom)
-                .frame(height: 100)
-                .allowsHitTesting(false)
-        }
     }
 
     private func kopfzeile(_ aufFoto: Bool) -> some View {

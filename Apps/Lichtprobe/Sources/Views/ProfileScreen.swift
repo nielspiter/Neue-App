@@ -34,6 +34,7 @@ struct ProfileScreen: View {
                 .padding(.bottom, 24)
             }
             .deckendeUhr()
+            .deckendeLeiste()
             .task {
                 // Nur für Bildschirmfotos: Seitenende bzw. Löschfrage zeigen.
                 let d = UserDefaults.standard

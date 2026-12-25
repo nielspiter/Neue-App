@@ -365,12 +365,33 @@ enum Bildwerk {
         return bild
     }
 
-    /// Ein Beispielfoto vorher und nachher, gemessen und gerichtet mit den Regeln der App.
+    /// Ein Beispielfoto vorher und nachher, gemessen und gerichtet mit den Regeln der App (Maßstab für die fertigen Paare unten).
     static func beispielPaar(_ name: String, licht: Double, kante: CGFloat = 640) -> Paar? {
         let bild = beispiel(name, licht: licht, kante: kante)
         let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: labor.messen(bild)), mitFarbe: false)
         guard let vor = ui(bild), let nach = ui(labor.anwenden(k, auf: bild)) else { return nil }
         return Paar(vorher: vor, nachher: nach)
+    }
+
+    // Fertig gerechnete Beispiele im Paket: Bezahlseite, gesperrte Serie und Start zeigen sofort Bilder statt grauer Felder.
+    // Gerechnet mit denselben Formeln; `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit der App.
+
+    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (die Küste ist schon als Datei 2 Blenden dunkler).
+    static let bezahlBeispiele: [(name: String, licht: Double)] = [
+        (name: "berge", licht: -2), (name: "stadt", licht: -2.2), (name: "wiese", licht: -2), (name: "garten", licht: -2), (name: "kueste", licht: 0)
+    ]
+    static let fertigePaare: [Paar] = bezahlBeispiele.compactMap { fertigesPaar($0.name) }
+
+    static func fertigesPaar(_ name: String) -> Paar? {
+        guard let vor = fertig("paar-\(name)-vorher"), let nach = fertig("paar-\(name)-nachher") else { return nil }
+        return Paar(vorher: vor, nachher: nach)
+    }
+
+    /// Ein Bild, in dem die fünf Fassungen schon nebeneinander stehen; jedes Feld zeigt daraus sein Fünftel.
+    static let startStreifen: [UIImage] = fertig("streifen-\(AppRecipe.beispielFoto)").map { Array(repeating: $0, count: 5) } ?? []
+
+    private static func fertig(_ name: String) -> UIImage? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
     struct Paar: Sendable {
@@ -401,6 +422,8 @@ final class Pruefung {
     var quelle: Data?
     var vorschau: CIImage?
     var vorschauBild: UIImage?
+    /// Das Foto, das gerade gemessen wird: schon zu sehen, bevor der Befund da ist.
+    var inArbeit: UIImage?
     var messung: Messung?
     var befunde: [Befund] = []
     var korrektur = Korrektur()
@@ -428,6 +451,7 @@ final class Pruefung {
         lauf += 1
         let dieser = lauf
         arbeitet = true
+        inArbeit = nil
         ladefehler = false
         let daten = try? await holen()
         guard dieser == lauf else { return false }
@@ -443,21 +467,28 @@ final class Pruefung {
     func beispielLaden(_ foto: CIImage? = nil) async {
         lauf += 1
         arbeitet = true
+        inArbeit = nil
         ladefehler = false
         await pruefen(foto ?? Bildwerk.beispiel(AppRecipe.beispielFoto), quelle: nil, istLive: false, beispiel: true, dieser: lauf)
     }
 
     @discardableResult
     private func pruefen(_ bild: CIImage, quelle: Data?, istLive: Bool, beispiel: Bool, dieser: Int) async -> Bool {
-        let (klein, anzeige, m, weg, besser) = await Task.detached(priority: .userInitiated) {
+        let (klein, anzeige) = await Task.detached(priority: .userInitiated) {
             let klein = Bildwerk.verkleinert(bild, kante: 1400)
+            return (klein, Bildwerk.ui(klein))
+        }.value
+        guard dieser == lauf else { return false }
+        inArbeit = anzeige
+        let (m, weg, besser) = await Task.detached(priority: .userInitiated) {
             let m = Bildwerk.labor.messen(bild)
             let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: m), mitFarbe: false)
             let besser = k == Korrektur() ? nil : Bildwerk.ui(Bildwerk.labor.anwenden(k, auf: klein))
-            return (klein, Bildwerk.ui(klein), m, Bildwerk.verluste(quelle, istLive: istLive), besser)
+            return (m, Bildwerk.verluste(quelle, istLive: istLive), besser)
         }.value
         guard dieser == lauf else { return false }
         arbeitet = false
+        inArbeit = nil
         guard let anzeige else { ladefehler = true; return false }
         original = bild
         self.quelle = quelle
@@ -481,6 +512,7 @@ final class Pruefung {
     func schliessen() {
         lauf += 1
         arbeitet = false
+        inArbeit = nil
         original = nil
         quelle = nil
         vorschau = nil

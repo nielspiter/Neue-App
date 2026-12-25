@@ -76,13 +76,15 @@ final class BefundTests: XCTestCase {
 
     /// Jeder Streifen trägt die Einheit seiner Sache.
     func testStreifenHabenEineEinheit() {
-        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 2) }, [T("streifen.original"), "+1", T("streifen.mitte"), "+3", "+4"])
+        XCTAssertEqual((0..<5).map { BefundText.streifen($0, art: .dunkel, vorschlag: 2) }, [T("streifen.original"), "+1", "+2", "+3", "+4"], "derselbe Wert wie im Befund")
         XCTAssertEqual(BefundText.streifen(1, art: .hell, vorschlag: -1), "−½")
         XCTAssertEqual(BefundText.streifen(1, art: .horizont, vorschlag: -2.4), T("wert.grad", 1.2.oneDecimal))
         XCTAssertEqual(BefundText.streifen(4, art: .zuBlau, vorschlag: 20), "+40\u{00A0}%")
         XCTAssertEqual(BefundText.gewaehlt(1, art: .dunkel, vorschlag: 1), T("wert.stufe", "+½"))
         XCTAssertEqual(BefundText.gewaehlt(4, art: .dunkel, vorschlag: 1), T("wert.stufen", "+2"))
         XCTAssertEqual(BefundText.gewaehlt(0, art: .dunkel, vorschlag: 1), T("streifen.original"))
+        XCTAssertEqual(BefundText.gewaehlt(2, art: .dunkel, vorschlag: 2), T("streifen.mitte") + ", " + T("wert.stufen", "+2"))
+        XCTAssertEqual(BefundText.gewaehlt(2, art: .dunkel, vorschlag: 0), T("streifen.original"))
     }
 
     /// Streifen 1 ist das Original, 3 der Vorschlag, 5 das Doppelte. Ohne Vorschlag liegt das Original in der Mitte.

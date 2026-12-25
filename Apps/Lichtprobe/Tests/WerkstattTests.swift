@@ -210,6 +210,26 @@ final class WerkstattTests: XCTestCase {
         XCTAssertEqual(r.width / r.height, 600.0 / 1300.0, accuracy: 0.001)
     }
 
+    /// Quadrat und Querformat beginnen randlos: Über dem ganzen Foto liegt nur seine weiche Fortsetzung, höchstens bis 3:4.
+    func testKurzesFotoFuelltDieSeiteOhneBeschnitt() {
+        func kopf(_ bild: CGSize) -> CGFloat {
+            FotoMass.kopf(FotoMass.flaeche(bild, breite: 393, hoechstens: 524), hoechstens: 524, oben: 59)
+        }
+        XCTAssertEqual(kopf(CGSize(width: 900, height: 1200)), 0, accuracy: 0.5)
+        XCTAssertEqual(kopf(CGSize(width: 576, height: 576)), 111, accuracy: 0.5)
+        XCTAssertEqual(kopf(CGSize(width: 1200, height: 900)), 111, accuracy: 0.5)
+        XCTAssertEqual(kopf(CGSize(width: 499, height: 600)), 51.5, accuracy: 1)
+        let r = FotoMass.rahmen(CGSize(width: 576, height: 576), in: CGSize(width: 393, height: 504), kopf: 111)
+        XCTAssertEqual(r, CGRect(x: 0, y: 111, width: 393, height: 393))
+    }
+
+    /// Bei einer Person teilt die Linie das Gesicht, nicht Hand gegen Gesicht.
+    func testLinieStehtImGesicht() {
+        XCTAssertEqual(FotoMass.startKante(gesicht: nil), 0.5)
+        XCTAssertEqual(FotoMass.startKante(gesicht: CGRect(x: 0.5, y: 0.4, width: 0.3, height: 0.4)), 0.65, accuracy: 0.001)
+        XCTAssertEqual(FotoMass.startKante(gesicht: CGRect(x: 0.9, y: 0.4, width: 0.1, height: 0.1)), 0.72, accuracy: 0.001)
+    }
+
     /// Die Horizontlinie lässt Lücken, wo der Horizont verdeckt ist, und endet an der Trennlinie.
     func testHorizontLinie() {
         var sichtbar = Array(repeating: true, count: 10)

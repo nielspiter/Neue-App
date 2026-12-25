@@ -34,6 +34,9 @@
 "befund.zuBlau" = "Semble froide";
 "befund.zuWarm" = "Semble chaude";
 
+"beispiele.hinweis" = "Photos d’exemple, assombries exprès";
+"beispiele.mitEigenem" = "Ta photo d’abord, puis des exemples assombris";
+
 "ergebnis.aendern" = "Modifier la luminosité";
 "ergebnis.aendern.beides" = "Modifier luminosité ou horizon";
 "ergebnis.bild" = "Photo corrigée";

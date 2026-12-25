@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 /// Reiter „Prüfen“: Start, Prüfen, Befund. Sobald ein Foto da ist, füllt es die Seite, und die Menüleiste macht Platz.
@@ -18,7 +19,7 @@ struct LichtView: View {
     var body: some View {
         Group {
             if pruefung.arbeitet {
-                laedt
+                if let foto = pruefung.inArbeit { prueft(foto) } else { laedt }
             } else if pruefung.hatFoto {
                 BefundSeite(pruefung: pruefung, onWaehlen: onWaehlen).id(pruefung.zeit)
             } else {
@@ -29,6 +30,20 @@ struct LichtView: View {
         .toolbar(pruefung.hatFoto || pruefung.arbeitet ? .hidden : .visible, for: .tabBar)
     }
 
+    /// Das Foto steht schon an seinem Platz, während gemessen wird. Zurück bricht ab.
+    private func prueft(_ foto: UIImage) -> some View {
+        FotoSeite(bild: foto.size, obenHell: FotoMass.obenHell(foto), zurueck: { pruefung.schliessen() }) { groesse, kopf in
+            FotoGanz(bild: foto, groesse: groesse, kopf: kopf)
+                .overlay { StreifenLauf() }
+                .accessibilityHidden(true)
+        } inhalt: {
+            Satz(T("lade.text"))
+        } fuss: {
+            Color.clear.frame(height: 54)
+        }
+    }
+
+    /// Bis das Foto da ist (zum Beispiel aus iCloud).
     private var laedt: some View {
         VStack(spacing: 22) {
             BalkenLauf()

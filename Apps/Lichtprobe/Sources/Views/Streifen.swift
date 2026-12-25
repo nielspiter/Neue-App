@@ -50,6 +50,26 @@ struct FotoStreifen: View {
     }
 }
 
+/// Während geprüft wird: Das Foto steht schon da und wird Streifen für Streifen hell. Mit „Bewegung reduzieren“ stehen nur die Linien.
+struct StreifenLauf: View {
+    @Environment(\.accessibilityReduceMotion) private var ruhig
+
+    var body: some View {
+        TimelineView(.periodic(from: .now, by: 0.28)) { zeit in
+            let takt = Int(zeit.date.timeIntervalSinceReferenceDate / 0.28) % 6
+            HStack(spacing: 0) {
+                ForEach(0..<5, id: \.self) { i in
+                    Color.black.opacity(ruhig || i < takt ? 0 : 0.45)
+                }
+            }
+            .animation(ruhig ? nil : .easeOut(duration: 0.2), value: takt)
+        }
+        .overlay { StreifenLinien(ab: 58).fill(Color.white) }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Vier senkrechte Linien zwischen fünf Feldern.
 struct StreifenLinien: Shape {
     var ab: CGFloat = 0
@@ -74,6 +94,8 @@ struct StreifenWahl: View {
     var eigene: UIImage?
     var art: BefundArt
     var vorschlag: Double
+    /// So viel der Fläche liegt über dem Foto.
+    var kopf: CGFloat = 0
 
     @Environment(\.accessibilityReduceMotion) private var ruhig
     private static let laenger: CGFloat = 14
@@ -107,9 +129,7 @@ struct StreifenWahl: View {
     private var ganz: Bool { gefuellt && gewaehlt != nil }
 
     private func ganzesFoto(_ b: UIImage, _ g: CGSize) -> some View {
-        Farbe.rahmen
-            .overlay { Image(uiImage: b).resizable().scaledToFit() }
-            .frame(width: g.width, height: g.height)
+        FotoGanz(bild: b, groesse: g, kopf: kopf)
     }
 
     private func streifen(_ i: Int, _ g: CGSize) -> some View {
@@ -125,9 +145,15 @@ struct StreifenWahl: View {
 
     /// Trennlinien und der Balken unter dem gewählten Feld.
     private func linien(_ g: CGSize) -> some View {
-        let randlos = bilder.first.map { FotoMass.randlos($0.size) } ?? true
+        let feld = g.width / 5
         return ZStack(alignment: .topLeading) {
-            StreifenLinien(ab: randlos ? 58 : 0).fill(Color.white).frame(height: g.height - Self.laenger)
+            StreifenLinien(ab: 58).fill(Color.white).frame(height: g.height - Self.laenger)
+            // Der Vorschlag ist im Bild markiert; darunter steht sein Wert, derselbe wie im Befund.
+            if vorschlag != 0 {
+                FotoMarke(text: T("streifen.mitte"), schmal: true)
+                    .frame(width: max(0, feld - 6), height: max(0, g.height - Self.laenger - 8), alignment: .bottom)
+                    .offset(x: 2 * feld + 3)
+            }
             if let gewaehlt {
                 Rectangle().fill(Farbe.akzent)
                     .frame(width: g.width / 5, height: 6)
@@ -172,7 +198,7 @@ struct StreifenWahl: View {
     }
 }
 
-/// Die fünf Wörter unter den Streifen: Original, Vorschlag und dazwischen die echten Werte.
+/// Unter den Streifen: Original und die echten Werte. Welcher davon der Vorschlag ist, steht als Marke im Bild.
 struct StreifenWorte: View {
     let gewaehlt: Int?
     let art: BefundArt

@@ -39,14 +39,14 @@ struct BefundSeite: View {
             }
         }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
-        .onAppear { if fertig { still = true; kante = 0 } }
+        .onAppear { if fertig { still = true; kante = 0 } else { kante = startKante } }
         .task { bildschirmfotoSchalter() }
     }
 
     private var seite: some View {
         FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(pruefung.vorschauBild),
-                  zurueck: zurueck, markeOben: markeOben, luftig: zeilen.count <= 1) { _ in
-            foto
+                  zurueck: zurueck, markeOben: markeOben, luftig: zeilen.count <= 1) { _, kopf in
+            foto(kopf)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
                 if schrift.isAccessibilitySize && vergleicht {
@@ -65,12 +65,12 @@ struct BefundSeite: View {
     private var vergleicht: Bool { !fertig && pruefung.vorschlagBild != nil }
 
     @ViewBuilder
-    private var foto: some View {
+    private func foto(_ kopf: CGFloat) -> some View {
         if let original = pruefung.vorschauBild {
             VergleichFoto(original: original, vorschlag: pruefung.gerichtet ?? pruefung.vorschlagBild ?? original, kante: $kante,
                           horizont: arten.contains(.horizont) ? pruefung.messung?.horizont : nil,
                           gesicht: arten.contains(.gesichtImSchatten) ? pruefung.messung?.gesicht?.rahmen : nil,
-                          ruhig: still || pruefung.vorschlagBild == nil,
+                          ruhig: still || pruefung.vorschlagBild == nil, kopf: kopf,
                           beschreibung: T(fertig ? "ergebnis.bild" : "streifen.original"))
                 .overlay {
                     // Erst nach dem Richten: Vorher gehört jeder Finger der Linie.
@@ -83,6 +83,8 @@ struct BefundSeite: View {
                 }
         }
     }
+
+    private var startKante: CGFloat { FotoMass.startKante(gesicht: pruefung.messung?.gesicht?.rahmen) }
 
     private var markeOben: String? {
         guard fertig, pruefung.korrektur != Korrektur() else { return nil }
@@ -102,7 +104,7 @@ struct BefundSeite: View {
             pruefung.zumBefund()
             withAnimation(ruhig ? nil : .easeInOut(duration: 0.3)) {
                 still = false
-                kante = 0.5
+                kante = startKante
             }
         } else {
             pruefung.schliessen()

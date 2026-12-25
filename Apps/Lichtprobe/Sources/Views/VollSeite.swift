@@ -76,18 +76,13 @@ struct Tarif: Identifiable {
 struct VorherNachherFuenf: View {
     var eigenes: Bildwerk.Paar?
     var linienAb: CGFloat = 58
-    var marken = true
-    @State private var beispiele: [Bildwerk.Paar] = []
 
-    /// Name, künstliche Belichtung und waagrechter Ausschnitt (0 = links, 1 = rechts).
-    private static let liste: [(name: String, licht: Double, lage: CGFloat)] = [
-        (name: "berge", licht: -2, lage: 0.5), (name: "stadt", licht: -2.2, lage: 0.46), (name: "wiese", licht: -2, lage: 0.08),
-        (name: "garten", licht: -2, lage: 0.38), (name: "kueste", licht: 0, lage: 0.84)
-    ]
+    /// Waagrechter Ausschnitt je Beispiel (0 = links, 1 = rechts), in der Reihenfolge von `Bildwerk.bezahlBeispiele`.
+    private static let lagen: [CGFloat] = [0.5, 0.46, 0.08, 0.38, 0.84]
 
     private var paare: [Bildwerk.Paar] {
-        guard let eigenes, !beispiele.isEmpty else { return beispiele }
-        return [eigenes] + beispiele.dropFirst()
+        guard let eigenes else { return Bildwerk.fertigePaare }
+        return [eigenes] + Bildwerk.fertigePaare.dropFirst()
     }
 
     var body: some View {
@@ -101,20 +96,11 @@ struct VorherNachherFuenf: View {
                 }
                 StreifenLinien(ab: linienAb).fill(Color.white)
                 Rectangle().fill(.white).frame(height: 2).offset(y: halb - 1)
-                if marken {
-                    marke("ergebnis.vorher", feld, halb)
-                    marke("ergebnis.nachher", feld, 2 * halb)
-                }
+                marke("ergebnis.vorher", feld, halb)
+                marke("ergebnis.nachher", feld, 2 * halb)
             }
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
-        }
-        .task {
-            guard beispiele.isEmpty else { return }
-            let liste = Self.liste
-            beispiele = await Task.detached(priority: .userInitiated) {
-                liste.compactMap { Bildwerk.beispielPaar($0.name, licht: $0.licht, kante: 600) }
-            }.value
         }
         .accessibilityElement()
         .accessibilityLabel(T("vergleich.name"))
@@ -122,7 +108,7 @@ struct VorherNachherFuenf: View {
 
     private func stueck(_ bild: UIImage, _ i: Int, _ feld: CGFloat, _ hoehe: CGFloat) -> some View {
         let g = CGSize(width: feld + 0.5, height: hoehe), r = FotoMass.gefuellt(bild.size, in: g)
-        let lage = eigenes != nil && i == 0 ? 0.5 : Self.liste[min(i, 4)].lage
+        let lage = eigenes != nil && i == 0 ? 0.5 : Self.lagen[min(i, 4)]
         return Image(uiImage: bild).resizable()
             .frame(width: r.width, height: r.height)
             .offset(x: (g.width - r.width) * lage, y: r.minY)
@@ -131,12 +117,23 @@ struct VorherNachherFuenf: View {
     }
 
     private func marke(_ key: String, _ feld: CGFloat, _ unterkante: CGFloat) -> some View {
-        VStack {
-            Spacer(minLength: 0)
-            FotoMarke(text: T(key).lowercased(with: AppSprache.locale), schmal: true)
-        }
-        .frame(width: max(0, feld - 6), height: max(0, unterkante - 8))
-        .offset(x: 3)
+        // Beide Marken beginnen an derselben Kante, egal wie lang ihr Wort ist.
+        FotoMarke(text: T(key).lowercased(with: AppSprache.locale), schmal: true)
+            .frame(width: max(0, feld - 10), height: max(0, unterkante - 8), alignment: .bottomLeading)
+            .offset(x: 6)
+    }
+}
+
+/// Sagt unter den Bildern, dass die Beispiele absichtlich abgedunkelt sind; ein eigenes Foto vorn wird unterschieden.
+struct BeispielZeile: View {
+    var mitEigenem = false
+
+    var body: some View {
+        Text(T(mitEigenem ? "beispiele.mitEigenem" : "beispiele.hinweis"))
+            .schrift(.fein)
+            .foregroundStyle(Farbe.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -151,7 +148,7 @@ struct VollSeite: View {
     @State private var wahl: Tarif.Art = .jahr
     @State private var kauft = false
     @State private var meldung: String?
-    @State private var streifen: [UIImage] = []
+    @State private var unterkante: CGFloat = 1000
 
     private var kaeufe: Purchases { core.purchases }
     private var tarife: [Tarif] { Tarif.alle(kaeufe) }
@@ -163,11 +160,15 @@ struct VollSeite: View {
     var body: some View {
         GeometryReader { geo in
             let oben = geo.safeAreaInsets.top, ganz = geo.size.height + oben + geo.safeAreaInsets.bottom
+            // Hell nur, solange die Bilder hinter der Uhr liegen; sonst fester Grund und dunkle Uhr.
+            let uhrImFoto = unterkante > oben + 8
             ZStack(alignment: .top) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        bild.frame(height: gross ? oben + 52 : ganz * 0.343)
-                        inhalt.padding(.horizontal, 20).padding(.top, gross ? 12 : 20).padding(.bottom, 24)
+                        bild.frame(height: gross ? oben + 52 : ganz * 0.31)
+                            .overlay(alignment: .top) { if !gross && FotoMass.obenHell(eigenes?.vorher) { UhrVerlauf() } }
+                            .background { UnterkanteMesser(unterkante: $unterkante) }
+                        inhalt.padding(.horizontal, 20).padding(.top, gross ? 12 : 8).padding(.bottom, gross ? 24 : 12)
                     }
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -178,19 +179,19 @@ struct VollSeite: View {
                     }
                 }
                 .ignoresSafeArea(edges: .top)
+                Farbe.grund.frame(height: oben).offset(y: -oben).opacity(uhrImFoto ? 0 : 1).allowsHitTesting(false)
                 HStack {
                     Spacer()
-                    RundKnopf(symbol: "xmark", name: T("allgemein.schliessen"), aktion: schliessen)
+                    RundKnopf(symbol: "xmark", name: T("allgemein.schliessen"), aufFoto: uhrImFoto, aktion: schliessen)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, 2)
             }
-            .uhr(hell: true)
+            .uhr(hell: uhrImFoto)
         }
         .grund()
         .accessibilityAction(.escape) { schliessen() }
         .task { await kaeufe.loadProducts() }
-        .task(id: gross) { await streifenRechnen() }
         .onChange(of: kaeufe.hasAccess) { _, voll in if voll { schliessen() } }
         .alert(meldung ?? "", isPresented: Binding(get: { meldung != nil }, set: { if !$0 { meldung = nil } })) {
             Button(T("allgemein.ok"), role: .cancel) {}
@@ -200,20 +201,12 @@ struct VollSeite: View {
     /// Sehr große Schrift: nur ein schmales Band mit einem Motiv in fünf Streifen, damit alle Preise auf das erste Bild passen.
     @ViewBuilder
     private var bild: some View {
-        if gross { FotoStreifen(bilder: streifen, ausschnitt: 0.84) } else { VorherNachherFuenf(eigenes: eigenes) }
-    }
-
-    private func streifenRechnen() async {
-        guard gross, streifen.isEmpty else { return }
-        streifen = await Task.detached(priority: .userInitiated) { () -> [UIImage] in
-            let foto = Bildwerk.beispiel(AppRecipe.beispielFoto)
-            let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: Bildwerk.labor.messen(foto)), mitFarbe: false)
-            return Bildwerk.fassungen((0..<5).map { k.anteil(Double($0) / 4) }, von: foto, kante: 900)
-        }.value
+        if gross { FotoStreifen(bilder: Bildwerk.startStreifen, ausschnitt: 0.84) } else { VorherNachherFuenf(eigenes: eigenes) }
     }
 
     private var inhalt: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if !gross { BeispielZeile(mitEigenem: eigenes != nil).padding(.bottom, 14) }
             Text(T("voll.titel"))
                 .schrift(gross ? .abschnitt : .befund)
                 .foregroundStyle(Farbe.tinte)
@@ -222,7 +215,10 @@ struct VollSeite: View {
             if !gross { Beitext(T("voll.text")).padding(.top, 6) }
             auswahl.padding(.top, gross ? 4 : 12)
             if allesRollt { fein.padding(.top, 12) }
-            if gross { Beitext(T("voll.text")).padding(.top, 16) }
+            if gross {
+                Beitext(T("voll.text")).padding(.top, 16)
+                BeispielZeile().padding(.top, 12)
+            }
         }
     }
 

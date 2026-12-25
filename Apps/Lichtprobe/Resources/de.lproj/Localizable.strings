@@ -34,6 +34,9 @@
 "befund.zuBlau" = "Wirkt kühl";
 "befund.zuWarm" = "Wirkt warm";
 
+"beispiele.hinweis" = "Beispielfotos, absichtlich abgedunkelt";
+"beispiele.mitEigenem" = "Vorn dein Foto, daneben abgedunkelte Beispiele";
+
 "ergebnis.aendern" = "Helligkeit ändern";
 "ergebnis.aendern.beides" = "Helligkeit oder Horizont ändern";
 "ergebnis.bild" = "Gerichtetes Foto";

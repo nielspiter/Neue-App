@@ -75,10 +75,9 @@ enum BefundText {
 
     // MARK: Streifen
 
-    /// Beschriftung der fünf Streifen: Original, Vorschlag und dazwischen der echte Wert, damit sich „2 Stufen“ nachzählen lässt.
+    /// Beschriftung der fünf Streifen: Original, sonst der echte Wert. „2 Stufen“ im Befund heißt hier „+2“.
     static func streifen(_ i: Int, art: BefundArt, vorschlag v: Double) -> String {
         if i == (v == 0 ? 2 : 0) { return T("streifen.original") }
-        if i == 2 { return T("streifen.mitte") }
         return zahl(Korrektur.stufenWerte(art, vorschlag: v)[i], art)
     }
 
@@ -90,11 +89,13 @@ enum BefundText {
         return zeichen + betrag.stufe
     }
 
-    /// Dasselbe zum Vorlesen, beim Licht mit dem Wort „Stufe“.
+    /// Dasselbe zum Vorlesen: beim Licht mit dem Wort „Stufe“, beim Vorschlag mit diesem Wort davor.
     static func gewaehlt(_ i: Int, art: BefundArt, vorschlag v: Double) -> String {
         let text = streifen(i, art: art, vorschlag: v)
-        guard i != 0 || v == 0, i != 2, art != .horizont, !art.istFarbe else { return text }
-        return T(abs(Korrektur.stufenWerte(art, vorschlag: v)[i]) <= 1 ? "wert.stufe" : "wert.stufen", text)
+        guard i != (v == 0 ? 2 : 0) else { return text }
+        let stufen = art == .horizont || art.istFarbe ? text
+            : T(abs(Korrektur.stufenWerte(art, vorschlag: v)[i]) <= 1 ? "wert.stufe" : "wert.stufen", text)
+        return i == 2 ? T("streifen.mitte") + ", " + stufen : stufen
     }
 
     /// Satz unter „Alles gut“: nennt nur, was wirklich gemessen wurde, und sagt offen, was nicht.

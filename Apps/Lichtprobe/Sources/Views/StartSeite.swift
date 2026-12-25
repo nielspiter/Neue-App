@@ -17,11 +17,16 @@ struct StartSeite: View {
     @State private var fehler: [BefundArt] = [.horizont, .dunkel]
     @State private var horizont: Horizont?
 
+    /// Ein eigenes Foto; von ihm ist die Lage des Horizonts nicht gespeichert.
+    @State private var eigen = false
+
+    /// Das Beispiel liegt fertig in der App und steht sofort da.
+    private var gezeigt: [UIImage] { bilder.isEmpty && letztes == nil ? Bildwerk.startStreifen : bilder }
     private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
-        FotoSeite(bild: CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(bilder.first)) { groesse in
-            FotoStreifen(bilder: bilder, ausschnitt: gross ? 0.78 : 0.5)
+        FotoSeite(bild: CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell(gezeigt.first), niedrig: true) { groesse, _ in
+            FotoStreifen(bilder: gezeigt, ausschnitt: gross ? 0.78 : 0.5)
                 .overlay(alignment: .topLeading) { linie(groesse) }
                 .overlay { if !gross { marken(groesse) } }
                 .accessibilityElement()
@@ -61,7 +66,7 @@ struct StartSeite: View {
     /// Horizontlinie über knapp zwei Streifen, nur beim Beispiel (vom eigenen Foto ist die Lage nicht gespeichert).
     @ViewBuilder
     private func linie(_ g: CGSize) -> some View {
-        if let horizont, let erstes = bilder.first {
+        if let horizont, let erstes = gezeigt.first {
             HorizontLinie(horizont: horizont, rahmen: rahmen(erstes, g), von: 0, bis: g.width * 0.38, gerade: false)
                 .stroke(Color.white, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .shadow(color: .black.opacity(0.5), radius: 1.5)
@@ -79,7 +84,7 @@ struct StartSeite: View {
         return ZStack(alignment: .topLeading) {
             VStack(spacing: 6) {
                 Spacer(minLength: 0)
-                ForEach(fehler.filter { $0 != .horizont || horizont == nil }, id: \.self) { FotoMarke(text: T("marke.\($0.rawValue)"), schmal: true) }
+                ForEach(fehler.filter { $0 != .horizont || eigen }, id: \.self) { FotoMarke(text: T("marke.\($0.rawValue)"), schmal: true) }
             }
             .frame(width: max(0, feld - 6), height: max(0, g.height - 12))
             .offset(x: 3)
@@ -89,7 +94,7 @@ struct StartSeite: View {
             }
             .frame(width: max(0, feld - 6), height: max(0, g.height - 12))
             .offset(x: 4 * feld + 3)
-            if let horizont, let erstes = bilder.first {
+            if let horizont, let erstes = gezeigt.first {
                 let r = rahmen(erstes, g)
                 FotoMarke(text: T("marke.horizont"), schmal: true)
                     .frame(width: max(0, feld - 6))
@@ -105,6 +110,7 @@ struct StartSeite: View {
         let bilder: [UIImage]
         let fehler: [BefundArt]
         let horizont: Horizont?
+        var eigen = false
     }
 
     private func laden() async {
@@ -113,15 +119,15 @@ struct StartSeite: View {
         }
         let neu = await Task.detached(priority: .userInitiated) { () -> Fassungen in
             if let eigenes, let bild = Bildwerk.bild(aus: eigenes.daten) {
-                return Fassungen(bilder: Self.reihe(bild, eigenes.korrektur), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil)
+                return Fassungen(bilder: Self.reihe(bild, eigenes.korrektur), fehler: eigenes.arten.filter { !$0.istFarbe && $0 != .unscharf }, horizont: nil, eigen: true)
             }
             let bild = Bildwerk.beispiel(AppRecipe.beispielFoto)
             let messung = Bildwerk.labor.messen(bild), befunde = BefundRegeln.befunde(aus: messung)
-            let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
-            return Fassungen(bilder: Self.reihe(bild, k), fehler: befunde.map(\.art).filter { !$0.istFarbe }, horizont: messung.horizont)
+            return Fassungen(bilder: Bildwerk.startStreifen, fehler: befunde.map(\.art).filter { !$0.istFarbe }, horizont: messung.horizont)
         }.value
         guard !Task.isCancelled else { return }
         horizont = neu.horizont
+        eigen = neu.eigen
         fehler = neu.fehler
         bilder = neu.bilder
     }

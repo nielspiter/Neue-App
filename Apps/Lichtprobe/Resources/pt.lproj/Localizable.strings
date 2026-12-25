@@ -34,6 +34,9 @@
 "befund.zuBlau" = "Parece fria";
 "befund.zuWarm" = "Parece quente";
 
+"beispiele.hinweis" = "Fotos de exemplo, escurecidas de propósito";
+"beispiele.mitEigenem" = "Primeiro a tua foto, depois exemplos escurecidos";
+
 "ergebnis.aendern" = "Mudar o brilho";
 "ergebnis.aendern.beides" = "Mudar brilho ou horizonte";
 "ergebnis.bild" = "Foto corrigida";

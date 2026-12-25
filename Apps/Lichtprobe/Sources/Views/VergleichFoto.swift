@@ -15,8 +15,10 @@ struct VergleichFoto: View {
     var gesicht: CGRect?
     /// Gerichtet: keine Linien, kein Griff, keine Marken mehr.
     var ruhig = false
-    /// Reicht das Foto bis unter die Uhr? Dann beginnt die Linie erst darunter.
+    /// Reicht die Fläche bis unter die Uhr? Dann beginnt die Linie erst darunter.
     var unterUhr = true
+    /// So viel der Fläche liegt über dem Foto (weiche Fortsetzung, `FotoGanz`).
+    var kopf: CGFloat = 0
     var marken: (links: String, rechts: String) = (links: T("streifen.original"), rechts: T("streifen.mitte"))
     /// Zum Vorlesen, wenn es nichts zu vergleichen gibt.
     var beschreibung = T("streifen.original")
@@ -28,7 +30,7 @@ struct VergleichFoto: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let rahmen = FotoMass.eingepasst(original.size, in: geo.size)
+            let rahmen = FotoMass.rahmen(original.size, in: geo.size, kopf: kopf)
             let x = kante * w
             ZStack(alignment: .topLeading) {
                 bild(original, geo.size)
@@ -46,7 +48,7 @@ struct VergleichFoto: View {
                 }
                 Griff()
                     .gesture(ziehen(w))
-                    .position(x: x, y: griffHoehe(rahmen, h))
+                    .position(x: x, y: griffHoehe(rahmen))
                     .opacity(ruhig ? 0 : 1)
             }
             .frame(width: w, height: h, alignment: .topLeading)
@@ -66,12 +68,10 @@ struct VergleichFoto: View {
     }
 
     private var grosseSchrift: Bool { schrift.isAccessibilitySize }
-    private var obenFrei: CGFloat { unterUhr && FotoMass.randlos(original.size) ? 58 : 0 }
+    private var obenFrei: CGFloat { unterUhr ? 58 : 0 }
 
     private func bild(_ b: UIImage, _ groesse: CGSize) -> some View {
-        Farbe.rahmen
-            .overlay { Image(uiImage: b).resizable().scaledToFit() }
-            .frame(width: groesse.width, height: groesse.height)
+        FotoGanz(bild: b, groesse: groesse, kopf: kopf, fuellen: unterUhr)
     }
 
     private func setze(_ neu: CGFloat) { kante = min(Self.bereich.upperBound, max(Self.bereich.lowerBound, neu)) }
@@ -84,11 +84,11 @@ struct VergleichFoto: View {
     }
 
     /// Hoch oben im Hochformat, unten im Querformat, nie auf Horizont oder Gesicht.
-    private func griffHoehe(_ r: CGRect, _ h: CGFloat) -> CGFloat {
+    private func griffHoehe(_ r: CGRect) -> CGFloat {
         let quer = !FotoMass.randlos(original.size)
         let plaetze: [CGFloat] = quer ? [0.68, 0.36, 0.85, 0.2] : [0.36, 0.72, 0.24, 0.85]
         let frei = plaetze.first { anteil in
-            let y = anteil * h
+            let y = r.minY + anteil * r.height
             if let horizont, abs(y - r.minY - CGFloat(horizont.lage) * r.height) < 34 { return false }
             if let gesicht {
                 let oben = r.minY + (1 - gesicht.maxY) * r.height, unten = r.minY + (1 - gesicht.minY) * r.height
@@ -96,7 +96,7 @@ struct VergleichFoto: View {
             }
             return true
         }
-        return (frei ?? plaetze[0]) * h
+        return r.minY + (frei ?? plaetze[0]) * r.height
     }
 
     // MARK: Marken

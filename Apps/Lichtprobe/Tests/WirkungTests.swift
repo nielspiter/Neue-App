@@ -616,6 +616,28 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(p.befunde.isEmpty)
     }
 
+    /// Die fertigen Bilder im Paket versprechen nichts, was die App nicht selbst so rechnet.
+    func testFertigeBeispieleZeigenWasDieAppRechnet() throws {
+        func raster(_ bild: UIImage) throws -> Raster {
+            labor.raster(CIImage(cgImage: try XCTUnwrap(bild.cgImage)), kante: 480).verkleinert(auf: 48)
+        }
+        XCTAssertEqual(Bildwerk.fertigePaare.count, 5)
+        for b in Bildwerk.bezahlBeispiele {
+            let fertig = try XCTUnwrap(Bildwerk.fertigesPaar(b.name), b.name)
+            let gerechnet = try XCTUnwrap(Bildwerk.beispielPaar(b.name, licht: b.licht, kante: 1200), b.name)
+            XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "\(b.name) vorher")
+            XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "\(b.name) nachher")
+        }
+        // Start: erstes Fünftel = Original, letztes = gerichtet.
+        XCTAssertEqual(Bildwerk.startStreifen.count, 5)
+        let start = CIImage(cgImage: try XCTUnwrap(Bildwerk.startStreifen.first?.cgImage)), vorlage = Bildwerk.beispiel(AppRecipe.beispielFoto)
+        XCTAssertEqual(start.extent.size, vorlage.extent.size)
+        let k = Korrektur.vorschlag(fuer: BefundRegeln.befunde(aus: labor.messen(vorlage)), mitFarbe: false), e = vorlage.extent
+        let links = CGRect(x: 20, y: 0, width: e.width / 5 - 40, height: e.height), rechts = links.offsetBy(dx: e.width * 4 / 5, dy: 0)
+        XCTAssertEqual(hell(start, in: links), hell(vorlage, in: links), accuracy: 0.02)
+        XCTAssertEqual(hell(start, in: rechts), hell(labor.anwenden(k, auf: vorlage), in: rechts), accuracy: 0.05)
+    }
+
     /// Die mitgelieferten Beispiele, die absichtlich abgedunkelt gezeigt werden, melden genau das.
     func testAbgedunkelteBeispiele() {
         for name in ["orangen", "garten", "wiese", "berge"] {

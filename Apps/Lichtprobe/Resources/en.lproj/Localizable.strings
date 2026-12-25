@@ -34,6 +34,9 @@
 "befund.zuBlau" = "Looks cool";
 "befund.zuWarm" = "Looks warm";
 
+"beispiele.hinweis" = "Sample photos, darkened on purpose";
+"beispiele.mitEigenem" = "Your photo first, then darkened samples";
+
 "ergebnis.aendern" = "Change brightness";
 "ergebnis.aendern.beides" = "Change brightness or horizon";
 "ergebnis.bild" = "Fixed photo";

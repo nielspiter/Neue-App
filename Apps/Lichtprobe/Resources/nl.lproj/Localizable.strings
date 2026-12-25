@@ -34,6 +34,9 @@
 "befund.zuBlau" = "Oogt koel";
 "befund.zuWarm" = "Oogt warm";
 
+"beispiele.hinweis" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
+"beispiele.mitEigenem" = "Eerst jouw foto, daarna donkerder gemaakte voorbeelden";
+
 "ergebnis.aendern" = "Helderheid aanpassen";
 "ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";
 "ergebnis.bild" = "Gecorrigeerde foto";

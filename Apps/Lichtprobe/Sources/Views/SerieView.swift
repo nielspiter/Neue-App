@@ -288,12 +288,12 @@ struct SerieView: View {
             Button(T("serie.neu"), systemImage: "photo.on.rectangle") { serie.leeren() }
         } label: {
             Image(systemName: "ellipsis")
-                .font(.system(size: 20, weight: .semibold))
-                .foregroundStyle(Farbe.akzent)
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(Farbe.tinte)
                 .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+                .background(Farbe.flaeche, in: Circle())
+                .contentShape(Circle())
         }
-        .padding(.trailing, -10)
         .accessibilityLabel(T("serie.mehr"))
     }
 
@@ -318,11 +318,11 @@ struct SerieView: View {
 
     private var einstieg: some View {
         VStack(alignment: .leading, spacing: 0) {
-            VorherNachherFuenf(eigenes: nil, linienAb: 0, marken: !gross)
+            VorherNachherFuenf(eigenes: nil, linienAb: 0)
                 .frame(height: gross ? 180 : 292)
                 .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            if gross { WortPaar(links: T("ergebnis.vorher"), rechts: T("ergebnis.nachher")).padding(.top, 8) }
-            Satz(T("serie.leer")).padding(.top, 24)
+            BeispielZeile().padding(.top, 8)
+            Satz(T("serie.leer")).padding(.top, 20)
             Beitext(T(voll ? "serie.leer.text" : "serie.voll")).padding(.top, 8)
             if voll {
                 Toggle(isOn: $serie.mitFarbe) {
@@ -533,7 +533,7 @@ struct SerienBildAnsicht: View {
 
     private func seite(_ foto: SerienBild, _ stelle: Int) -> some View {
         let anders = foto.korrektur != Korrektur()
-        return FotoSeite(bild: foto.vorher.size, zurueck: schliessen, titelOben: zaehler, immerUnterUhr: true) { _ in
+        return FotoSeite(bild: foto.vorher.size, zurueck: schliessen, titelOben: zaehler, immerUnterUhr: true) { _, _ in
             VergleichFoto(original: foto.vorher, vorschlag: foto.nachher, kante: $kante, ruhig: !anders, unterUhr: false,
                           marken: (links: T("streifen.original"), rechts: T(foto.lage == .ansehen ? "streifen.mitte" : "ergebnis.gerichtet")))
         } inhalt: {

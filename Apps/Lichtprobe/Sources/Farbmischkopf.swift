@@ -110,7 +110,12 @@ extension View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(Farbe.grund, ignoresSafeAreaEdges: .top) }
     }
 
-    /// Fester Fuß mit dem Hauptknopf. Der Inhalt läuft darüber weich aus.
+    /// Beim Rollen liegt kein Foto hinter der Menüleiste, ihre Wörter stehen immer auf ruhigem Grund.
+    func deckendeLeiste() -> some View {
+        overlay(alignment: .bottom) { Haarlinie().background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
+    }
+
+    /// Fester Fuß mit dem Hauptknopf: deckend, mit feiner Oberkante. Kein Verlauf über dem Text.
     func fuss<Inhalt: View>(unten: CGFloat = 8, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
         let fest = inhalt()
         return safeAreaInset(edge: .bottom, spacing: 0) {
@@ -120,10 +125,7 @@ extension View {
                 .padding(.bottom, unten)
                 .frame(maxWidth: .infinity)
                 .background(Farbe.grund)
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [Farbe.grund.opacity(0), Farbe.grund], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 36).offset(y: -36).allowsHitTesting(false)
-                }
+                .overlay(alignment: .top) { Haarlinie() }
         }
     }
 }
