@@ -311,7 +311,7 @@
 "shelf.nohits" = "Kein Produkt gefunden.";
 "common.next" = "Weiter";
 "intro.title" = "Welche Zutat ist nichts für dich?";
-"intro.text" = "Zutatenliste fotografieren. Listinta streicht an, was nicht passt oder offen bleibt.";
+"intro.text" = "Zutatenliste fotografieren. Listinta streicht an, was du meidest oder was offen bleibt.";
 "mark.example" = "Beispiel %1$@, für %2$@";
 "mark.origin" = "woher?";
 "mark.disputed" = "strittig";
