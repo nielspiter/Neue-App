@@ -14,8 +14,8 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 | Abos | `entdeckerfuchs.premium.yearly` (Vorschlag 24,99 €, 7 Tage gratis), `entdeckerfuchs.premium.monthly` (3,99 €). **Kein Wochenabo.** |
 | Gratis | 3 Entdeckungen pro Tag, für immer (die App zählt selbst). Bau, Quiz, Vorlesen, Wochenbericht immer frei. Abgelehnte, unklare und wiederholte Fotos zählen nicht. |
 | Aufbau | Leiste mit drei Zielen (Start, Bau, Quiz), „Eltern“ mit Schloss oben rechts, eigene Begrüßung vor dem Fragebogen (`WelcomePage`), eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre, Elternbereich mit vier Unterseiten |
-| Farben | Eine Aktionsfarbe `#D9480F` (flach). Himmel `#EFF5FD`, Erde `#C2D0EC`, Kammern weiß, Gras nur als Kante; dunkel = Nacht (`Sources/Scenes.swift`). SF Rounded |
-| Bildmotiv | Der Fuchsbau im Querschnitt: oben die Wiese, darunter Kammern mit Gängen. Jedes Thema ist eine Kammer, der Fuchs steht, schnüffelt, schaut heraus oder schläft (`Views/FoxView.swift`) |
+| Farben | Eine Aktionsfarbe `#D9480F` (flach). Himmel `#EDF6FF`, Erde `#C9E6FF`, Kammern weiß, Gras nur als Kante; dunkel = Nacht (`Sources/Scenes.swift`). SF Rounded |
+| Bildmotiv | Der Fuchsbau im Querschnitt: oben die Wiese, darunter Kammern mit Gängen. Jedes Thema ist eine Kammer, der Fuchs winkt, sitzt, springt, schnüffelt, schaut heraus oder schläft (`Views/FoxView.swift`) |
 | Markenzeichen | Das iPhone schneidet den Fund aus (Apple Vision), ohne Rand, mit weichem Schatten, leicht schief. Findet es kein sauberes Motiv: runder Ausschnitt. Einzelheiten: `LEITBILD.md` |
 | Sprachen | Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch; Auswahl im Elternbereich (`entdeckerfuchs.language`), auch für Vorlesen und Antworten |
 

@@ -266,7 +266,7 @@ struct WelcomePage: View {
     let onContinue: () -> Void
 
     var body: some View {
-        MessagePage(title: T("q.welcome.title"), message: T("q.welcome.sub"), stand: 0.43, carries: HeroStickers.image("ladybird"),
+        MessagePage(title: T("q.welcome.title"), message: T("q.welcome.sub"), pose: .wave, stand: 0.43, carries: HeroStickers.image("ladybird"),
                     top: { EmptyView() }, extra: {
             Text(T("q.welcome.b3"))
                 .font(.fox(.callout, .semibold))

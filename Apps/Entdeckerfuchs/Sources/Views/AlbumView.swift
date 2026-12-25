@@ -49,7 +49,7 @@ struct AlbumView: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Button(T("home.go"), action: onDiscover).buttonStyle(FoxButtonStyle())
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 30)
                 .padding(.top, 32)
                 .padding(.bottom, 26)
                 .chamber(seed: 3)
@@ -286,8 +286,9 @@ struct Room: View {
                 .font(.fox(.callout, .bold))
                 .foregroundStyle(Color.foxInk)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.75)
+                // Ein einzelnes Wort bricht nie mittendrin um, es wird kleiner.
+                .lineLimit(find.name.contains(" ") ? 2 : 1)
+                .minimumScaleFactor(0.65)
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
@@ -362,7 +363,7 @@ struct BadgePage: View {
     var body: some View {
         VStack(spacing: 16) {
             rank
-                .padding(.horizontal, 28)
+                .padding(.horizontal, 30)
                 .padding(.top, 30)
                 .padding(.bottom, 26)
                 .chamber(seed: 3)

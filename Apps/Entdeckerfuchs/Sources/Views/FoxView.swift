@@ -1,18 +1,31 @@
 import SwiftUI
 
-/// Der Fuchs in fünf Haltungen: steht, schnüffelt, sitzt mit dem Rücken zu uns, schläft und schaut aus seinem Bau (`FoxPeek`).
+/// Der Fuchs in acht Haltungen: steht, sitzt, winkt, springt, schnüffelt, sitzt mit dem Rücken zu uns, schläft und schaut aus
+/// seinem Bau (`FoxPeek`). Jede gehört zu einer Lage: winken = Begrüßung, sitzen mit schiefem Kopf = er fragt nach, springen = geschafft.
 /// Der Kopf ist überall derselbe. Er hat keinen Rand: Er wohnt hier, er ist kein Fund.
 struct FoxView: View {
     enum Pose {
-        case stand, sniff, back, curl
+        case stand, sit, wave, leap, sniff, back, curl
 
         /// Feld der Zeichnung.
         var box: CGSize {
             switch self {
             case .stand: return CGSize(width: 320, height: 226)
+            case .sit, .wave: return CGSize(width: 230, height: 250)
+            case .leap: return CGSize(width: 340, height: 210)
             case .sniff: return CGSize(width: 330, height: 226)
             case .back: return CGSize(width: 250, height: 226)
             case .curl: return CGSize(width: 256, height: 176)
+            }
+        }
+
+        /// So weit liegen die Füße über dem unteren Rand des Feldes.
+        var foot: CGFloat {
+            switch self {
+            case .stand, .sniff: return 8
+            case .back, .sit, .wave: return 4
+            case .leap: return 11
+            case .curl: return 8
             }
         }
     }
@@ -34,6 +47,15 @@ struct FoxView: View {
             case .stand:
                 FoxParts(parts: FoxArt.stand, box: pose.box, scale: scale)
                 head(x: 232, y: 70, turn: 0, ears: (-6, 8))
+            case .sit:
+                FoxParts(parts: FoxArt.sit, box: pose.box, scale: scale)
+                head(x: 108, y: 76, turn: 11, ears: (-2, 12), size: 0.78)
+            case .wave:
+                FoxParts(parts: FoxArt.wave, box: pose.box, scale: scale)
+                head(x: 108, y: 76, turn: -3, ears: (-10, 10), size: 0.78)
+            case .leap:
+                FoxParts(parts: FoxArt.leap, box: pose.box, scale: scale)
+                head(x: 262, y: 74, turn: -4, ears: (-16, -4))
             case .sniff:
                 FoxParts(parts: FoxArt.sniff, box: pose.box, scale: scale)
                 head(x: 262, y: 112, turn: 4, ears: (-6, 10))
@@ -53,9 +75,9 @@ struct FoxView: View {
         .accessibilityHidden(true)
     }
 
-    private func head(x: CGFloat, y: CGFloat, turn: Double, ears: (Double, Double), asleep: Bool = false) -> some View {
-        FoxHead(scale: 0.6 * scale, look: look, ears: ears, asleep: asleep, turn: turn)
-            .position(x: x * scale, y: (y - 9) * scale)
+    private func head(x: CGFloat, y: CGFloat, turn: Double, ears: (Double, Double), size: CGFloat = 0.6, asleep: Bool = false) -> some View {
+        FoxHead(scale: size * scale, look: look, ears: ears, asleep: asleep, turn: turn)
+            .position(x: x * scale, y: (y - 15 * size) * scale)
     }
 }
 
@@ -264,6 +286,55 @@ enum FoxArt {
         Part("M192.7 150 L211.3 150 L202.4 210 C204.5 212 212 213 212 218 L190.3 218 L191 209 Z", .orange),
         Part("M192.5 177.2 L207.5 174.2 L202.4 210 C204.5 212 212 213 212 218 L190.3 218 L191 209 Z", .paw, seam: 1.6),
         Part("M214 92 C216 104 220 112 227 117 C238 116 248 110 254.5 101 L254 86 Z", .chest)
+    ]
+    static let sit: [Part] = [
+        Part("M146 238 C176 248 214 236 222 204 C228 176 214 154 196 144 C194 164 180 170 168 186 C158 200 150 212 134 216 Z", .orange),
+        Part("M196 144 C212 152 226 172 223 197 C214 189 208 189 201 188 C195 182 186 186 177 176 C186 165 193 158 196 144 Z", .tip),
+        Part("M196 144 C212 152 226 172 223 197 C219 193 217 192 214 191 C216 172 208 156 196 144 Z", .tipShade),
+        Part("M78 104 C60 134 40 166 42 206 C43 232 54 242 76 243 L140 243 C162 242 173 232 174 206 C176 166 156 134 138 104 Z", .orange),
+        Part("M80 104 C78 126 90 146 98 166 L103 160 L108 180 L113 160 L118 166 C126 146 138 126 136 104 Z", .white, seam: 1.6),
+        Part("M78 112 C88 128 98 134 108 134 C118 134 128 128 138 112 L136 102 L80 102 Z", .chest),
+        Part("M96 190 C98 208 99 226 98 243 L118 243 C117 226 118 208 120 190 L108 184 Z", .shade, opacity: 0.6),
+        Part("M46 232 C40 232 36 246 46 246 L82 246 C90 246 90 234 80 232 Z", .paw),
+        Part("M170 232 C176 232 180 246 170 246 L134 246 C126 246 126 234 136 232 Z", .paw),
+        Part("M72 176 C84 188 84 220 74 234", .shade, opacity: 0.7, line: 3),
+        Part("M144 176 C132 188 132 220 142 234", .shade, opacity: 0.7, line: 3),
+        Part("M75.1 169.2 C78.6 193 81.4 214.1 83.5 232.6 C84.6 247 101.5 245.8 100.5 231.4 C100 212.5 98.8 191 96.9 166.8 Z", .orange),
+        Part("M80.2 206.1 C81.4 215.4 82.6 224.3 83.5 232.6 C84.6 247 101.5 245.8 100.5 231.4 C100.2 222.9 99.9 213.9 99.4 204.3 Z", .paw, seam: 1.6),
+        Part("M119.1 166.8 C117.2 191 116 212.5 115.5 231.4 C114.5 245.8 131.4 247 132.5 232.6 C134.6 214.1 137.4 193 140.9 169.2 Z", .orange),
+        Part("M116.6 204.3 C116.1 213.9 115.8 222.9 115.5 231.4 C114.5 245.8 131.4 247 132.5 232.6 C133.4 224.3 134.6 215.4 135.8 206.1 Z", .paw, seam: 1.6)
+    ]
+    static let wave: [Part] = [
+        Part("M146 238 C176 248 214 236 222 204 C228 176 214 154 196 144 C194 164 180 170 168 186 C158 200 150 212 134 216 Z", .orange),
+        Part("M196 144 C212 152 226 172 223 197 C214 189 208 189 201 188 C195 182 186 186 177 176 C186 165 193 158 196 144 Z", .tip),
+        Part("M196 144 C212 152 226 172 223 197 C219 193 217 192 214 191 C216 172 208 156 196 144 Z", .tipShade),
+        Part("M78 104 C60 134 40 166 42 206 C43 232 54 242 76 243 L140 243 C162 242 173 232 174 206 C176 166 156 134 138 104 Z", .orange),
+        Part("M80 104 C78 126 90 146 98 166 L103 160 L108 180 L113 160 L118 166 C126 146 138 126 136 104 Z", .white, seam: 1.6),
+        Part("M78 112 C88 128 98 134 108 134 C118 134 128 128 138 112 L136 102 L80 102 Z", .chest),
+        Part("M46 232 C40 232 36 246 46 246 L82 246 C90 246 90 234 80 232 Z", .paw),
+        Part("M170 232 C176 232 180 246 170 246 L134 246 C126 246 126 234 136 232 Z", .paw),
+        Part("M72 176 C84 188 84 220 74 234", .shade, opacity: 0.7, line: 3),
+        Part("M75.1 169.2 C78.6 193 81.4 214.1 83.5 232.6 C84.6 247 101.5 245.8 100.5 231.4 C100 212.5 98.8 191 96.9 166.8 Z", .orange),
+        Part("M80.2 206.1 C81.4 215.4 82.6 224.3 83.5 232.6 C84.6 247 101.5 245.8 100.5 231.4 C100.2 222.9 99.9 213.9 99.4 204.3 Z", .paw, seam: 1.6),
+        Part("M137 158.6 C171.5 162.9 192.3 146.5 199.4 109.6 C202 93.6 183.3 90.5 180.6 106.4 C177 133.5 164.5 142.5 143 133.4 Z", .orange),
+        Part("M186.4 144.3 C193 135.5 197.3 123.9 199.4 109.6 C202 93.6 183.3 90.5 180.6 106.4 C178.4 117.7 174.9 125.6 169.9 130 Z", .paw, seam: 1.6)
+    ]
+    static let leap: [Part] = [
+        Part("M88 112 C74 80.9 35 71.8 6.2 92.7 C-17.8 110.8 -22.2 140.7 -14.2 163.8 C-0.2 151.2 14.3 151.2 31.9 147.9 C55.8 144.4 77 135.9 91.8 127.7 Z", .orange),
+        Part("M-14.2 163.8 C-22.2 140.7 -18.9 114.6 0.9 96.4 C5.6 109.2 4.8 119.3 11.3 125.4 C15.5 132.8 22.6 136.9 25.3 149.2 C9.9 152 -2.7 152.6 -14.2 163.8 Z", .tip),
+        Part("M-14.2 163.8 C-19.4 145.7 -19.8 128.9 -12 112.5 C-11.7 133.3 -3 146.3 16.5 150.8 C5.5 152.9 -4.2 154.2 -14.2 163.8 Z", .tipShade),
+        Part("M100.3 120.6 C88.2 140.7 69.4 155.6 44.1 165.3 C32.6 168.5 36.5 182 47.9 178.7 C78.6 172.4 103.8 159.3 123.7 139.4 Z", .shade),
+        Part("M77.6 146.2 C68.1 153.9 56.9 160.3 44.1 165.3 C32.6 168.5 36.5 182 47.9 178.7 C63.1 175.7 76.9 171.1 89.4 164.8 Z", .paw, seam: 1.6),
+        Part("M220.2 130.5 C247.6 143.1 276.9 143.9 308.1 132.7 C319.5 129.1 315.2 115.7 303.9 119.3 C276.4 126.8 252.4 123.5 231.8 109.5 Z", .shade),
+        Part("M258.9 140.8 C274.8 141.6 291.2 138.9 308.1 132.7 C319.5 129.1 315.2 115.7 303.9 119.3 C288.5 123.4 274.3 124.1 261.2 121.4 Z", .paw, seam: 1.6),
+        Part("M78 122 C76 100 100 86 136 88 C170 90 196 84 222 62 L278 92 C280 124 258 148 226 150 C190 152 160 142 132 148 C102 154 80 146 78 122 Z", .orange),
+        Part("M240 72 L280 88 C282 122 260 147 230 150 C222 150.5 214 150.5 206 150 C228 138 242 112 240 72 Z", .white, seam: 1.6),
+        Part("M130 134 C156 126 184 138 206 134 C196 144 182 147 168 144.5 C152 142 142 146 130 148.5 Z", .shade, opacity: 0.45),
+        Part("M82.5 119.3 C83 149.5 73.2 171.5 52.9 185.2 C41.3 190.4 47.5 204.1 59.1 198.8 C92.2 188.5 115.6 165.1 129.5 128.7 Z", .orange),
+        Part("M73.4 161.8 C68.7 171 61.9 178.8 52.9 185.2 C41.3 190.4 47.5 204.1 59.1 198.8 C72.5 195.1 84.6 189.1 95.2 180.7 Z", .paw, seam: 1.6),
+        Part("M200.7 132.9 C225 162.1 255.2 172.9 291.2 165.4 C303.8 163.3 301.3 148.5 288.8 150.6 C260.8 153.7 240.3 141.9 227.3 115.1 Z", .orange),
+        Part("M242.2 164.2 C257.4 169.1 273.7 169.5 291.2 165.4 C303.8 163.3 301.3 148.5 288.8 150.6 C274.3 151.8 261.9 149.2 251.8 142.8 Z", .paw, seam: 1.6),
+        Part("M238 90 C242 106 250 114 262 117 C274 114 282 104 285 94 L284 78 L240 78 Z", .chest)
     ]
     static let sniff: [Part] = [
         Part("M76 104 C94.9 75.7 82 37.8 49 24.4 C21 13.7 -6.8 25.8 -22.1 44.8 C-4 50 3.7 62.3 15.8 75.5 C31.5 93.9 49.9 107.3 64.7 115.5 Z", .orange),

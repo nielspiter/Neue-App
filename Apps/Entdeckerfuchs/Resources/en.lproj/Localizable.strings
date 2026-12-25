@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 right answers";
 "badge.mission" = "Task done";
 "badge.mission.d" = "One daily task";
-"paywall.headline" = "Every find may come to the den";
+"paywall.headline" = "With the plan, as many photos a day as you like";
 "paywall.l3" = "Den, quiz and reading aloud always stay free.";
 "paywall.active" = "The family subscription is active.";
 "paywall.restore" = "Restore";
 "paywall.terms" = "Terms";
-"paywall.unlimited" = "With the plan, as many photos a day as you like";
-"paywall.inside" = "%d a day free";
+"paywall.inside" = "Without it, %d a day stay free";
 "paywall.permonth" = "%@ a month";
 "paywall.anytime" = "cancel anytime";
 "trial.title" = "Your free trial ends soon";

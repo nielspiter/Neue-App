@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 risposte giuste";
 "badge.mission" = "Sfida riuscita";
 "badge.mission.d" = "Una sfida del giorno";
-"paywall.headline" = "Tutte le scoperte vanno nella tana";
+"paywall.headline" = "Con l'abbonamento, tutte le foto al giorno che volete";
 "paywall.l3" = "Tana, quiz e lettura restano sempre gratis.";
 "paywall.active" = "L'abbonamento famiglia è attivo.";
 "paywall.restore" = "Ripristina";
 "paywall.terms" = "Condizioni";
-"paywall.unlimited" = "Con l'abbonamento, tutte le foto al giorno che volete";
-"paywall.inside" = "%d al giorno gratis";
+"paywall.inside" = "Senza abbonamento, %d al giorno restano gratis";
 "paywall.permonth" = "%@ al mese";
 "paywall.anytime" = "disdici quando vuoi";
 "trial.title" = "La prova gratuita sta per finire";

@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 goede antwoorden";
 "badge.mission" = "Opdracht gelukt";
 "badge.mission.d" = "Eén dagopdracht";
-"paywall.headline" = "Alle vondsten mogen mee het hol in";
+"paywall.headline" = "Met abonnement zoveel foto's per dag als jullie willen";
 "paywall.l3" = "Hol, quiz en voorlezen blijven altijd gratis.";
 "paywall.active" = "Het gezinsabonnement is actief.";
 "paywall.restore" = "Herstellen";
 "paywall.terms" = "Voorwaarden";
-"paywall.unlimited" = "Met abonnement zoveel foto's per dag als jullie willen";
-"paywall.inside" = "%d per dag gratis";
+"paywall.inside" = "Zonder abonnement blijven er %d per dag gratis";
 "paywall.permonth" = "%@ per maand";
 "paywall.anytime" = "altijd opzegbaar";
 "trial.title" = "De gratis proef eindigt bijna";

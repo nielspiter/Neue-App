@@ -10,7 +10,7 @@ extension Color {
     /// Leiste unten.
     static let foxBar = adaptive(light: 0xFFFFFF, dark: 0x0C0F1C)
     /// Zweite Knöpfe.
-    static let foxSky = adaptive(light: 0xDCE7F8, dark: 0x3A4570)
+    static let foxSky = adaptive(light: 0xD9ECFF, dark: 0x3A4570)
     static let foxLine = adaptive(light: 0xE3E8F2, dark: 0x434D73)
     /// Ränder von Eingabefeldern und leeren Auswahlkreisen.
     static let foxOutline = adaptive(light: 0x7D87A3, dark: 0x8C97BD)
@@ -50,14 +50,17 @@ struct FoxButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
+            // Bei den größten Schriften bleibt der Knopf ein Knopf und füllt nicht die halbe Seite.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .background(isEnabled ? Color.foxOrange : Color.foxDisabled, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(configuration.isPressed ? 0.85 : 1)
     }
 }
 
-/// Zweiter Knopf: helles Blau, dunkle Schrift.
+/// Zweiter Knopf: helles Blau, dunkle Schrift. Auf der Erde weiß wie eine Kammer, sonst verschwände er im Hellblau.
 struct SkyButtonStyle: ButtonStyle {
     var height: CGFloat = 56
+    var onEarth = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -67,7 +70,8 @@ struct SkyButtonStyle: ButtonStyle {
             .padding(.horizontal, 20)
             .padding(.vertical, 8)
             .frame(maxWidth: .infinity, minHeight: height)
-            .background(Color.foxSky, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .background(onEarth ? Color.room : Color.foxSky, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
             .opacity(configuration.isPressed ? 0.75 : 1)
     }
 }
@@ -123,6 +127,7 @@ extension View {
 struct ReadCapsule: View {
     let reader: ReadAloud
     let parts: [ReadAloud.Part]
+    var onEarth = false
 
     var body: some View {
         Button { reader.toggle(parts) } label: {
@@ -135,7 +140,7 @@ struct ReadCapsule: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
-            .background(Color.foxSky, in: Capsule())
+            .background(onEarth ? Color.room : Color.foxSky, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

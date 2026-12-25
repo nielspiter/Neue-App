@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 respostas certas";
 "badge.mission" = "Desafio cumprido";
 "badge.mission.d" = "Um desafio do dia";
-"paywall.headline" = "Todos os achados podem ir para a toca";
+"paywall.headline" = "Com a assinatura, as fotos por dia que quiserem";
 "paywall.l3" = "A toca, o quiz e a leitura são sempre grátis.";
 "paywall.active" = "A assinatura familiar está ativa.";
 "paywall.restore" = "Restaurar";
 "paywall.terms" = "Condições";
-"paywall.unlimited" = "Com a assinatura, as fotos por dia que quiserem";
-"paywall.inside" = "%d por dia grátis";
+"paywall.inside" = "Sem assinatura, %d por dia continuam grátis";
 "paywall.permonth" = "%@ por mês";
 "paywall.anytime" = "cancela quando quiseres";
 "trial.title" = "O teste grátis termina em breve";

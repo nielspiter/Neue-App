@@ -71,7 +71,7 @@ struct FindResultView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 32)
+                .padding(.horizontal, 30)
                 .padding(.top, 28)
                 .padding(.bottom, 26)
                 .chamber(seed: 6)

@@ -100,7 +100,7 @@ struct QuizView: View {
         }
     }
 
-    /// Der Fund in der Kammer, davor sitzt der Fuchs und rätselt mit. Nach der richtigen Antwort schaut er her.
+    /// Der Fund in der Kammer, davor sitzt der Fuchs und rätselt mit. Nach der richtigen Antwort springt er vor Freude.
     private func chamber(_ find: Find?, height: CGFloat) -> some View {
         let right = pick != nil && items.indices.contains(index) && pick == items[index].correct
         return ZStack(alignment: .bottom) {
@@ -112,7 +112,7 @@ struct QuizView: View {
             HStack {
                 Spacer(minLength: 0)
                 if right {
-                    FoxView(pose: .stand, width: height * 0.5, look: CGPoint(x: 0, y: -0.4), mirrored: true)
+                    FoxView(pose: .leap, width: height * 0.52, look: CGPoint(x: 1, y: -0.4), mirrored: true)
                 } else {
                     FoxView(pose: .back, width: height * 0.4)
                 }
@@ -134,11 +134,11 @@ struct QuizView: View {
             HStack(spacing: 12) {
                 text.lineLimit(1)
                 Spacer(minLength: 0)
-                ReadCapsule(reader: reader, parts: parts(item)).fixedSize()
+                ReadCapsule(reader: reader, parts: parts(item), onEarth: true).fixedSize()
             }
             VStack(alignment: .leading, spacing: 10) {
                 text.fixedSize(horizontal: false, vertical: true)
-                ReadCapsule(reader: reader, parts: parts(item))
+                ReadCapsule(reader: reader, parts: parts(item), onEarth: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,7 +163,7 @@ struct QuizView: View {
         HStack(spacing: 8) {
             ForEach(items.indices, id: \.self) { step in
                 Circle()
-                    .fill(step <= index ? Color.foxOrange : Color.earth)
+                    .fill(step <= index ? Color.foxOrange : Color.stone)
                     .frame(width: 10, height: 10)
             }
         }
@@ -201,7 +201,7 @@ struct QuizView: View {
     }
 
     private var finished: some View {
-        MessagePage(title: T("quiz.done", stars, items.count), top: { PageHeader(onParents: onParents) }, extra: {
+        MessagePage(title: T("quiz.done", stars, items.count), pose: .leap, top: { PageHeader(onParents: onParents) }, extra: {
             HStack(spacing: 8) {
                 ForEach(items.indices, id: \.self) { step in
                     Image(systemName: "star.fill")

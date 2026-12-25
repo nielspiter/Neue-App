@@ -116,7 +116,7 @@ struct DiscoverFlow: View {
     // MARK: Vor der Kamera
 
     private var intro: some View {
-        MessagePage(title: T("intro.title"), stand: 0.32, top: { closeRow }, extra: {
+        MessagePage(title: T("intro.title"), pose: .sniff, stand: 0.32, top: { closeRow }, extra: {
             VStack(alignment: .leading, spacing: 14) {
                 rule("camera.fill", T("intro.rule.things"))
                 rule("person.fill.xmark", T("intro.rule.people"))
@@ -342,7 +342,7 @@ struct ThinkingView: View {
                 .minimumScaleFactor(0.5)
                 .frame(maxHeight: .infinity)
             Button(T("common.cancel"), action: onCancel)
-                .buttonStyle(SkyButtonStyle(height: 52))
+                .buttonStyle(SkyButtonStyle(height: 52, onEarth: true))
                 .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : 200)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
@@ -384,7 +384,7 @@ struct FailedView: View {
                 Button(T("common.close"), action: close).buttonStyle(FoxButtonStyle())
             } else {
                 Button(T("common.retry"), action: retry).buttonStyle(FoxButtonStyle())
-                if let keep { Button(T("failed.keep"), action: keep).buttonStyle(SkyButtonStyle()).padding(.top, 4) }
+                if let keep { Button(T("failed.keep"), action: keep).buttonStyle(SkyButtonStyle(onEarth: true)).padding(.top, 4) }
                 HStack {
                     Button(T("refusal.again"), action: retake).buttonStyle(QuietButtonStyle(onScene: true))
                     Button(T("common.close"), action: close).buttonStyle(QuietButtonStyle(onScene: true))

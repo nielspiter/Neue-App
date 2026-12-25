@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 richtige Antworten";
 "badge.mission" = "Aufgabe erfüllt";
 "badge.mission.d" = "Eine Tages-Aufgabe";
-"paywall.headline" = "Alle Funde dürfen mit in den Bau";
+"paywall.headline" = "Mit Abo so viele Fotos am Tag, wie ihr wollt";
 "paywall.l3" = "Bau, Quiz und Vorlesen bleiben immer gratis.";
 "paywall.active" = "Das Familien-Abo ist aktiv.";
 "paywall.restore" = "Wiederherstellen";
 "paywall.terms" = "Bedingungen";
-"paywall.unlimited" = "Mit Abo so viele Fotos am Tag, wie ihr wollt";
-"paywall.inside" = "%d am Tag gratis";
+"paywall.inside" = "Ohne Abo bleiben %d am Tag gratis";
 "paywall.permonth" = "%@ im Monat";
 "paywall.anytime" = "jederzeit kündbar";
 "trial.title" = "Der Gratis-Test endet bald";

@@ -72,17 +72,9 @@ struct FamilyPlanView: View {
                     title
                     scene(big: big)
                     VStack(spacing: 14) {
-                        // Bei großer Schrift steht der Preis zuerst, damit er ohne Rollen zu sehen ist.
-                        if big {
-                            plansRoom.overlay { entrance }
-                            fine
-                            gratisRoom
-                            linkRow
-                        } else {
-                            gratisRoom.overlay { entrance }
-                            plansRoom
-                            fine
-                        }
+                        plansRoom
+                        fine
+                        if big { linkRow }
                     }
                     .padding(.horizontal, 12)
                     .padding(.bottom, 20)
@@ -123,7 +115,7 @@ struct FamilyPlanView: View {
             .font(.fox(.largeTitle, .heavy))
             .foregroundStyle(Color.foxInk)
             .minimumScaleFactor(0.6)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, 20)
@@ -133,70 +125,49 @@ struct FamilyPlanView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Der Fuchs auf der Wiese sagt, was das Abo bringt. Bei großer Schrift steht der Satz weiter unten.
-    private func scene(big: Bool) -> some View {
-        HillStage(height: big ? 104 : 142, tufts: [0.05, 0.13, 0.29, 0.95]) {
-            HStack(alignment: .bottom, spacing: 12) {
-                FoxView(pose: .stand, width: big ? 90 : 132, look: CGPoint(x: 1, y: 0.2))
-                    .padding(.bottom, -3)
-                if big { Spacer(minLength: 0) } else { unlimited.padding(.bottom, 30) }
+    /// Der Fuchs läuft los, vor ihm liegt mehr als ein Fund. Bei großer Schrift bleibt nur die Graslinie, damit der Preis zu sehen ist.
+    @ViewBuilder private func scene(big: Bool) -> some View {
+        if big {
+            HillStage(height: 72) { EmptyView() }
+        } else {
+            HillStage(height: 142, tufts: [0.05, 0.13, 0.29, 0.95]) {
+                HStack(alignment: .bottom, spacing: 0) {
+                    FoxView(pose: .leap, width: 148, look: CGPoint(x: 1, y: -0.2))
+                        .padding(.bottom, -5)
+                    Spacer(minLength: 8)
+                    find("ladybird", size: 64, tilt: -5, drop: 0)
+                    find("cat", size: 62, tilt: 3, drop: 3)
+                    find("dandelion", size: 54, tilt: -3, drop: 7)
+                }
+                .padding(.leading, 24)
+                .padding(.trailing, 18)
             }
-            .padding(.leading, 18)
-            .padding(.trailing, 16)
         }
     }
 
-    private var unlimited: some View {
-        Text(T("paywall.unlimited"))
-            .font(.fox(.headline, .heavy))
-            .foregroundStyle(Color.foxInk)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// Ein Fund auf der Wiese; `drop` folgt dem Hang nach unten.
+    @ViewBuilder private func find(_ name: String, size: CGFloat, tilt: Double, drop: CGFloat) -> some View {
+        if let image = HeroStickers.image(name) {
+            StickerImage(image: image, size: size, tilt: tilt, alignment: .bottom).offset(y: drop)
+        }
     }
 
-    /// Was ohne Abo bleibt: drei Funde am Tag, für immer gratis.
-    private var gratisRoom: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
-            if typeSize.isAccessibilitySize { unlimited }
-            HStack(spacing: 8) {
-                ForEach(["ladybird", "cat", "dandelion"], id: \.self) { name in
-                    if let image = HeroStickers.image(name) {
-                        StickerImage(image: image, size: 66, tilt: name == "ladybird" ? -5 : name == "cat" ? 3 : -3)
-                    }
-                }
-            }
+    /// Was ohne Abo bleibt, darunter Abbuchung, Verlängerung, Kündigung und Erinnerung zum gewählten Abo.
+    private var fine: some View {
+        VStack(alignment: .leading, spacing: 8) {
             Text(T("paywall.inside", AppRecipe.freePerDay))
                 .font(.fox(.headline, .heavy))
-                .foregroundStyle(Color.foxInk)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            if let offer = selected {
+                Text(finePrint(offer))
+                    .font(.fox(.footnote, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 26)
-        .padding(.bottom, 20)
-        .chamber(seed: 4)
-    }
-
-    /// Gang von der Wiese in die oberste Kammer.
-    private var entrance: some View {
-        GeometryReader { place in
-            // Beginnt unter der Graslinie; darüber stünde er als Klotz in den Himmel.
-            Tunnel(width: 46, gap: 24, mouthTop: false).position(x: place.size.width * (typeSize.isAccessibilitySize ? 0.7 : 0.82), y: -7.5)
-        }
-        .allowsHitTesting(false)
-    }
-
-    /// Abbuchung, Verlängerung, Kündigung und Erinnerung zum gewählten Abo.
-    @ViewBuilder private var fine: some View {
-        if let offer = selected {
-            Text(finePrint(offer))
-                .font(.fox(.footnote, .semibold))
-                .foregroundStyle(Color.foxInk)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 12)
-        }
+        .foregroundStyle(Color.foxInk)
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 30)
     }
 
     // MARK: Auswahl
@@ -205,7 +176,7 @@ struct FamilyPlanView: View {
         plans
             .foregroundStyle(Color.foxInk)
             .frame(maxWidth: .infinity)
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 30)
             .padding(.top, 20)
             .padding(.bottom, 14)
             .chamber(seed: 8)
@@ -240,25 +211,32 @@ struct FamilyPlanView: View {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            let big = typeSize.isAccessibilitySize
-            let row = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-            row {
-                Image(systemName: active ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(active ? Color.foxAccentText : Color.foxOutline)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(offer.title).font(.fox(.headline, .heavy))
-                    Text(offer.note)
-                        .font(.fox(.subheadline, .semibold))
-                        .foregroundStyle(Color.foxQuiet)
-                        .multilineTextAlignment(.leading)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack(spacing: 12) {
+                            mark(active)
+                            Text(offer.title).font(.fox(.headline, .heavy))
+                        }
+                        Text(offer.price).font(.fox(.headline, .heavy))
+                        planNote(C("plan.per", offer.period))
+                        planNote(offer.note)
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        mark(active)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(offer.title).font(.fox(.headline, .heavy))
+                            planNote(offer.note)
+                        }
+                        Spacer(minLength: 8)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(offer.price).font(.fox(.headline, .heavy))
+                            planNote(C("plan.per", offer.period))
+                        }
+                        .fixedSize()
+                    }
                 }
-                if !big { Spacer(minLength: 8) }
-                VStack(alignment: big ? .leading : .trailing, spacing: 2) {
-                    Text(offer.price).font(.fox(.headline, .heavy))
-                    Text(C("plan.per", offer.period)).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxQuiet)
-                }
-                .fixedSize(horizontal: !big, vertical: false)
             }
             .foregroundStyle(Color.foxInk)
             .padding(.vertical, 8)
@@ -268,6 +246,20 @@ struct FamilyPlanView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(active ? [.isSelected, .isButton] : [.isButton])
+    }
+
+    private func mark(_ active: Bool) -> some View {
+        Image(systemName: active ? "checkmark.circle.fill" : "circle")
+            .font(.system(size: 26, weight: .semibold))
+            .foregroundStyle(active ? Color.foxAccentText : Color.foxOutline)
+    }
+
+    private func planNote(_ text: String) -> some View {
+        Text(text)
+            .font(.fox(.subheadline, .semibold))
+            .foregroundStyle(Color.foxQuiet)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Kaufen

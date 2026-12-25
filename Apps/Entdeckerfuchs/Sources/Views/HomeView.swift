@@ -111,7 +111,7 @@ struct HomeView: View {
         .accessibilityLabel(T("home.go"))
         if let first = waiting.first {
             Button(T("home.waiting", waiting.count)) { onDiscover(first) }
-                .buttonStyle(SkyButtonStyle())
+                .buttonStyle(SkyButtonStyle(onEarth: true))
         }
     }
 
@@ -137,8 +137,8 @@ struct BurrowScene: View {
         ZStack(alignment: .topLeading) {
             Meadow(hill: hill, tufts: [0.036, 0.107, 0.234, 0.916, 0.967], stones: 12)
             ChamberBackground(seed: 4)
-                .frame(width: width - 36, height: 192 * k)
-                .offset(x: 18, y: 208 * k)
+                .frame(width: width - 24, height: 192 * k)
+                .offset(x: 12, y: 208 * k)
             Tunnel(width: 98 * k, gap: 124 * k - 2 * TunnelShape.overlap, mouthTop: false)
                 .offset(x: entrance - 49 * k - 24, y: 102 * k - 4)
             chamberContent

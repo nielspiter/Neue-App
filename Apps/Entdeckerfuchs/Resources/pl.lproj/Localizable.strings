@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 dobrych odpowiedzi";
 "badge.mission" = "Zadanie wykonane";
 "badge.mission.d" = "Jedno zadanie dnia";
-"paywall.headline" = "Każde znalezisko trafi do nory";
+"paywall.headline" = "Z subskrypcją tyle zdjęć dziennie, ile chcecie";
 "paywall.l3" = "Nora, quiz i czytanie są zawsze darmowe.";
 "paywall.active" = "Subskrypcja rodzinna jest aktywna.";
 "paywall.restore" = "Przywróć";
 "paywall.terms" = "Warunki";
-"paywall.unlimited" = "Z subskrypcją tyle zdjęć dziennie, ile chcecie";
-"paywall.inside" = "%d dziennie za darmo";
+"paywall.inside" = "Bez subskrypcji %d dziennie nadal za darmo";
 "paywall.permonth" = "%@ miesięcznie";
 "paywall.anytime" = "anuluj w każdej chwili";
 "trial.title" = "Darmowy okres wkrótce się kończy";

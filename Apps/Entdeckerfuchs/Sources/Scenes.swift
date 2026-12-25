@@ -4,14 +4,14 @@ import SwiftUI
 // verbunden sind. Alles, was das Kind findet, liegt in einer Kammer.
 
 extension Color {
-    static let burrowSky = adaptive(light: 0xEFF5FD, dark: 0x0C0F1C)
-    static let earth = adaptive(light: 0xC2D0EC, dark: 0x1A2036)
-    static let stone = adaptive(light: 0xADBDDF, dark: 0x28304C)
+    static let burrowSky = adaptive(light: 0xEDF6FF, dark: 0x0C0F1C)
+    static let earth = adaptive(light: 0xC9E6FF, dark: 0x1A2036)
+    static let stone = adaptive(light: 0xA3D0F3, dark: 0x28304C)
     /// Boden und Wände einer Kammer.
     static let room = adaptive(light: 0xFFFFFF, dark: 0x2D3656)
     /// Schmaler Schatten unter der Kammerdecke.
-    static let ceiling = adaptive(light: 0xDDE6F6, dark: 0x232B49)
-    static let tunnel = adaptive(light: 0xD7E1F4, dark: 0x222A46)
+    static let ceiling = adaptive(light: 0xE1F1FF, dark: 0x232B49)
+    static let tunnel = adaptive(light: 0xE0F1FF, dark: 0x222A46)
     static let grass = adaptive(light: 0x4FAE5B, dark: 0x2F7D46)
     static let grassDark = adaptive(light: 0x3C9449, dark: 0x24653A)
     static let moonlight = Color(uiColor: UIColor(rgb: 0xF4E9B8))
@@ -373,11 +373,13 @@ struct HillStage<Content: View>: View {
     }
 }
 
-/// Nachricht des Fuchses: Er steht auf der Wiese, darunter die Kammer mit Überschrift und Text, unten die Knöpfe.
+/// Nachricht des Fuchses: Er ist auf der Wiese (Haltung je nach Lage), darunter die Kammer mit Überschrift und Text, unten die Knöpfe.
 struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     var message: String?
+    /// Was der Fuchs tut: sitzen und fragen, winken, schnüffeln, springen.
+    var pose = FoxView.Pose.sit
     /// Anteil der Höhe, auf dem der Fuchs steht.
     var stand: CGFloat = 0.4
     /// Fund, den der Fuchs auf dem Kopf trägt.
@@ -412,16 +414,25 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
 
     private func fox(_ stage: CGFloat) -> some View {
         let room = stage - HillStage<EmptyView>.depth - 8
-        let load: CGFloat = carries == nil ? 1.3 : 1.62
-        let width = min(338, max(90, room / load * 320 / 219))
-        return FoxView(pose: .stand, width: width, look: CGPoint(x: 0, y: carries == nil ? 0.3 : -1.4))
-            .padding(.bottom, width * -7 / 320)
+        let box = pose.box
+        let width = min(300, max(80, room / 1.3 * box.width / box.height))
+        return FoxView(pose: pose, width: width, look: look)
+            .padding(.bottom, -width * (pose.foot - 1) / box.width)
             .overlay(alignment: .topLeading) {
+                // Der Fund liegt auf dem Kopf des sitzenden Fuchses.
                 if let carries {
-                    StickerImage(image: carries, size: width * 0.26, tilt: -6)
-                        .position(x: width * 0.735, y: width * -0.055)
+                    StickerImage(image: carries, size: width * 0.36, tilt: -6)
+                        .position(x: width * 0.46, y: width * -0.02)
                 }
             }
+    }
+
+    private var look: CGPoint {
+        switch pose {
+        case .sit: return CGPoint(x: 0.6, y: -0.5)
+        case .leap, .sniff: return CGPoint(x: 1, y: -0.2)
+        default: return CGPoint(x: 0, y: 0.1)
+        }
     }
 
     private var words: some View {
@@ -474,7 +485,7 @@ struct SleepPage<Buttons: View>: View {
                             .frame(maxWidth: .infinity)
                             .frame(height: chamber, alignment: .bottom)
                             .chamber(seed: 4)
-                            .padding(.horizontal, 20)
+                            .padding(.horizontal, 12)
                             .padding(.top, 40)
                             .overlay(alignment: .top) {
                                 // Reicht bis über die Graslinie und mündet weich in die Kammer.

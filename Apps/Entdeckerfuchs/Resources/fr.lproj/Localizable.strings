@@ -263,13 +263,12 @@
 "badge.quiz.d" = "10 bonnes réponses";
 "badge.mission" = "Défi réussi";
 "badge.mission.d" = "Un défi du jour";
-"paywall.headline" = "Toutes les trouvailles vont au terrier";
+"paywall.headline" = "Avec l'abonnement, autant de photos que vous voulez";
 "paywall.l3" = "Terrier, quiz et lecture restent toujours gratuits.";
 "paywall.active" = "L'abonnement famille est actif.";
 "paywall.restore" = "Restaurer";
 "paywall.terms" = "Conditions";
-"paywall.unlimited" = "Avec l'abonnement, autant de photos par jour que vous voulez";
-"paywall.inside" = "%d par jour gratuites";
+"paywall.inside" = "Sans abonnement, %d par jour restent gratuites";
 "paywall.permonth" = "%@ par mois";
 "paywall.anytime" = "résiliable à tout moment";
 "trial.title" = "L'essai gratuit se termine bientôt";

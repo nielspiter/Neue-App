@@ -194,7 +194,7 @@ struct FindDetailView: View {
     private var newButtons: some View {
         EarthFooter {
             HStack(spacing: 12) {
-                Button(T("result.again")) { onAgain?() }.buttonStyle(SkyButtonStyle(height: 60))
+                Button(T("result.again")) { onAgain?() }.buttonStyle(SkyButtonStyle(height: 60, onEarth: true))
                 Button(T("result.done")) { onDone?() }.buttonStyle(FoxButtonStyle(height: 60))
             }
         }
