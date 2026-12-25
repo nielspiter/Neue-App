@@ -498,8 +498,10 @@ Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenre
 
 Wo dieser Abschnitt älteren widerspricht, gilt dieser. Farben, Preise, Rechenregeln und Zustimmung sind unverändert.
 
-- **Kalender:** eigenes Blatt mit dem Monat als Titel und „Fertig“ rechts; Monat oder Jahr, Pfeile, Wischen, „Heute“. Ein Tag
-  angetippt: gewählt, das Blatt schließt. Auf „Heute“ bleibt nur die Wochenleiste.
+- **Kalender (GP-0378, Auswahl des Inhabers 13.12., Punkt 2):** Der Monat klappt an Ort und Stelle auf, kein eigenes Blatt. Solange
+  er offen ist, ist der Monat der Titel, rechts stehen Symbol (Woche, Monat, Jahr) und „Fertig“; darunter Dreiecke mit
+  „Monat | Jahr“, Wischen und „Heute“. Ein Tag angetippt: gewählt, der Monat bleibt offen bis „Fertig“. Der Tag darunter
+  rutscht ganz unter den sichtbaren Bereich.
 - **Über dem Zielbereich:** Der Überschuss läuft als zweiter Bogen außen um den Teller (`Z2PlateDay.excessShare`), darunter ein
   ruhiger Satz ohne Wertung. Balken über dem Richtwert zeigen ihn als Kerbe (`Z2MacroInfoCard.notch`).
 - **Heute:** Teller 280 pt, daneben nur das Wort „Zielbereich“, die Grenzen im Satz. Von den Nährwerten nur Eiweiß; antippen

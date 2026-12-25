@@ -186,7 +186,7 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
     }
 
     /// Ursache des Fehlers aus Video 10: Knöpfe mit der Standard-Form in einer Listenzeile. Alle Knöpfe des offenen
-    /// Kalenders haben eine eigene Form; Wischen blättert. GP-0377: „Fertig“ und „Heute“ stehen auf dem Blatt des Kalenders.
+    /// Kalenders haben eine eigene Form; Wischen blättert. GP-0378: „Fertig“ steht im Kopf neben dem Monat, „Heute“ unter dem Kalender.
     func testCalendarButtonsWorkInsideTheList() throws {
         let sheet = try source("Sources/Views/Z2CalendarSheet.swift")
         let row = try block(sheet, from: "private var navigationRow: some View {", to: "private func move(")
@@ -197,10 +197,13 @@ final class Z2Gp0355VideoTenTests: XCTestCase {
         XCTAssertTrue(sheet.contains("Z2TodayCalendar.swipeStep(dx: value.translation.width, dy: value.translation.height)"))
         let today = try source("Sources/Views/NewTodayView.swift")
         let actions = try block(today, from: "@ViewBuilder private var calendarActions: some View {", to: "private var topBar: some View {")
-        let header = try block(sheet, from: "private func sheetHeader(", to: "private var title: String {")
-        XCTAssertTrue(header.contains("Text(T(\"gp355.calendar.ok\"))"))
-        XCTAssertEqual(header.components(separatedBy: ".buttonStyle(.borderless)").count - 1, 2, "„Fertig“ und die Pfeile")
-        XCTAssertEqual(header.components(separatedBy: ".frame(minWidth: 44, minHeight: 44)").count - 1, 2, "44 pt")
+        let done = try block(today, from: "private var calendarDone: some View {", to: "private var calendarToggle: some View {")
+        XCTAssertTrue(done.contains("Text(T(\"gp355.calendar.ok\"))"))
+        XCTAssertTrue(done.contains(".buttonStyle(.borderless)"))
+        XCTAssertTrue(done.contains(".frame(minWidth: 44, minHeight: 44)"), "44 pt")
+        let arrows = try block(sheet, from: "private func periodArrow(", to: "private var title: String {")
+        XCTAssertTrue(arrows.contains(".buttonStyle(.borderless)"))
+        XCTAssertTrue(arrows.contains(".frame(minWidth: 44, minHeight: 44)"), "44 pt")
         XCTAssertTrue(actions.contains("Label(T(\"gp355.today\"), systemImage: \"arrow.uturn.backward\")"))
         XCTAssertEqual(actions.components(separatedBy: ".buttonStyle(.borderless)").count - 1, 1)
         XCTAssertEqual(actions.components(separatedBy: ".frame(minWidth: 44, minHeight: 44)").count - 1, 1, "44 pt")

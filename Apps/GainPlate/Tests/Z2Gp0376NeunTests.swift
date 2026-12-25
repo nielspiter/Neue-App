@@ -72,11 +72,21 @@ final class Z2Gp0376NeunTests: XCTestCase {
         XCTAssertNil(Z2PlateDayView.bandPoint(plate: over, side: 232))
     }
 
-    /// GP-0377: Der Monat öffnet sich als eigenes Blatt, die Woche bleibt auf der Seite; der Fotoknopf ragt nicht mehr heraus.
-    func testCalendarIsASheetAndTheCameraStaysInTheBar() throws {
+    /// GP-0378 (Auswahl des Inhabers 13.12., Punkt 2): Aus der Woche wird an Ort und Stelle der Monat, kein eigenes Blatt.
+    /// Solange er offen ist, nennt der Titel den Monat, „Fertig“ steht im Kopf, und der Tag beginnt unter dem sichtbaren Bereich.
+    func testMonthOpensInPlaceWithItsNameAsTitle() throws {
         let today = try String(contentsOf: root.appendingPathComponent("Sources/Views/NewTodayView.swift"), encoding: .utf8)
-        XCTAssertTrue(today.contains(".sheet(isPresented: showsCalendarSheet) { calendarSheet }"))
-        XCTAssertTrue(today.contains("onDone: { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) }"))
+        XCTAssertFalse(today.contains("calendarSheet"), "kein eigenes Blatt")
+        XCTAssertTrue(today.contains("titleOutside: Z2TodayHead.isOn()"))
+        XCTAssertTrue(today.contains("if isCalendarOpen { calendarDone }"))
+        XCTAssertTrue(today.contains(".frame(minHeight: Z2TodayHead.isOn() ? pageHeight : 0, alignment: .top)"))
+        let day = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 18)))
+        XCTAssertEqual(Z2CalendarPanel.periodTitle(day, zoom: .month), day.formatted(.dateTime.month(.wide).year()))
+        XCTAssertEqual(Z2CalendarPanel.periodTitle(day, zoom: .year), day.formatted(.dateTime.year()))
+    }
+
+    /// GP-0377: Der Fotoknopf steht ganz in der Leiste.
+    func testCameraStaysInTheBar() throws {
         let shell = try String(contentsOf: root.appendingPathComponent("Sources/Views/RootView.swift"), encoding: .utf8)
         XCTAssertTrue(shell.contains("liftsScanButton: !NewSurface.isOn"))
     }

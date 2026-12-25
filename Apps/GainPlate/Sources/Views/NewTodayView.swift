@@ -65,6 +65,8 @@ struct NewTodayView: View {
     /// GP-0292: Kalender auf „Heute“ an Ort und Stelle (Woche = Leiste, Monat und Jahr aufgeklappt).
     @State private var calendarZoom: Z2CalendarZoom.Zoom = .week
     @State private var calendarAnchor: Date = .now
+    /// GP-0378: sichtbare Höhe der Seite; der offene Kalender füllt sie, der Tag beginnt erst darunter.
+    @State private var pageHeight: CGFloat = 0
     /// GP-0355 (Video 10.12.): archivierte Teile (ab Werk aus, Bereich „Archiv“ im Profil, `Z2Archive`); die Werte lösen
     /// das Neuzeichnen aus.
     @AppStorage(Z2Archive.Item.streak.key) private var archiveStreak = false
@@ -304,6 +306,7 @@ struct NewTodayView: View {
             .background(style.background.color)
             .z2BottomFade()
             .surfaceStatusBarCover()
+            .z2OnHeight { pageHeight = $0 }
             .toolbar(.hidden, for: .navigationBar)
             .onDisappear { commitMealRemoval(); commitExerciseRemoval() }
             .onAppear {
@@ -330,7 +333,6 @@ struct NewTodayView: View {
             .sheet(item: $planTarget) { route in
                 PlanMealEditor(route: route, existing: planned.first { $0.id == route.existingID })
             }
-            .sheet(isPresented: showsCalendarSheet) { calendarSheet }
             .sheet(isPresented: $showsDaySheet) {
                 NewDaySheet(summary: summary, plan: planStore.plan,
                             micros: Z2TileVariant.current()?.showsMicrosInDaySheet == true
@@ -717,18 +719,21 @@ struct NewTodayView: View {
 
     /// Wochenleiste oder aufgeklappter Monat/Jahr an Ort und Stelle (GP-0292/0298).
     /// GP-0355 (Video 10.12., B5–B7): mit dem neuen Kopf darunter eine Zeile „Heute“ (zurück zum heutigen Tag).
-    /// GP-0377: Monat und Jahr stehen dann auf einem eigenen Blatt (`calendarSheet`), die Woche bleibt hier.
+    /// GP-0378 (Auswahl des Inhabers 13.12., Punkt 2): Aus der Woche wird hier der Monat, kein eigenes Blatt. Der Rest der Seite
+    /// rutscht ganz unter den sichtbaren Bereich, damit unter dem Kalender nichts angeschnitten steht.
     @ViewBuilder private var calendarRow: some View {
-        if calendarOn, Z2CalendarZoom.isExpanded(calendarZoom), !Z2TodayHead.isOn() {
+        if isCalendarOpen {
             // Aufgeklappt ohne eigenes Fenster; Tag wählen passiert hier.
-            VStack(spacing: style.spacing.s) {
+            VStack(spacing: style.spacing.m) {
                 Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom,
-                                anchor: $calendarAnchor,
-                                marks: isStage2 ? calendarMarks : nil) { picked in
+                                anchor: $calendarAnchor, inline: Z2TodayHead.isOn(),
+                                marks: isStage2 ? calendarMarks : nil, titleOutside: Z2TodayHead.isOn()) { picked in
                     applyCalendar(Z2TodayCalendar.picked(picked, in: calendarState, today: .now,
                                                          calendar: Z2CalendarZoom.calendar()))
                 }
+                if Z2TodayHead.isOn() { calendarActions }
             }
+            .frame(minHeight: Z2TodayHead.isOn() ? pageHeight : 0, alignment: .top)
         } else if calendarOn, Z2TodayHead.isOn() {
             VStack(spacing: style.spacing.xs) {
                 // Größte Schrift: die Woche steht als Zeilen unter der Liste (`largeTypeRows`).
@@ -740,30 +745,8 @@ struct NewTodayView: View {
         }
     }
 
-    private var showsCalendarSheet: Binding<Bool> {
-        Binding(get: { calendarOn && Z2TodayHead.isOn() && Z2CalendarZoom.isExpanded(calendarZoom) },
-                set: { if !$0 { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) } })
-    }
-
-    /// GP-0377: Titel ist der Monat, rechts „Fertig“. Ein Tag angetippt: gewählt, und das Blatt geht zu.
-    private var calendarSheet: some View {
-        let cal: Calendar = Z2CalendarZoom.calendar()
-        let isAlreadyThere: Bool = isToday && cal.isDate(calendarAnchor, equalTo: .now, toGranularity: .month)
-        return ScrollView {
-            Z2CalendarPanel(dates: visibleMeals.map(\.date), selected: day, zoom: $calendarZoom, anchor: $calendarAnchor,
-                            inline: true, marks: isStage2 ? calendarMarks : nil,
-                            onDone: { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) },
-                            onToday: isAlreadyThere ? nil : {
-                                applyCalendar(Z2TodayCalendar.backToToday(calendarState, today: .now, calendar: cal))
-                            }) { picked in
-                applyCalendar(Z2TodayCalendar.confirmed(Z2TodayCalendar.picked(picked, in: calendarState, today: .now, calendar: cal)))
-            }
-            .padding(.horizontal, Self.margin)
-            .padding(.vertical, style.spacing.l)
-        }
-        .background(style.background.color.ignoresSafeArea())
-        .presentationDragIndicator(.visible)
-    }
+    /// Monat oder Jahr sind an Ort und Stelle aufgeklappt.
+    private var isCalendarOpen: Bool { calendarOn && Z2CalendarZoom.isExpanded(calendarZoom) }
 
     /// GP-0355: heutiger Stand des aufklappbaren Kalenders als Modell (`Z2TodayCalendar`).
     private var calendarState: Z2TodayCalendar.State {
@@ -783,7 +766,8 @@ struct NewTodayView: View {
         }
     }
 
-    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt ist). „Fertig“ steht auf dem Blatt des Kalenders.
+    /// GP-0355 (B5/B6): „Heute“ (sichtbar, wenn ein anderer Tag gewählt oder ein anderer Monat offen ist). „Fertig“
+    /// steht im Kopf (`calendarDone`).
     /// Eigene Knopf-Form `.borderless`: in einer Listenzeile machen Knöpfe mit der Standard-Form sonst die ganze Zeile zu
     /// einer Tippfläche (Ursache des Kalender-Fehlers aus Video 10, siehe `Z2CalendarPanel`).
     @ViewBuilder private var calendarActions: some View {
@@ -792,7 +776,7 @@ struct NewTodayView: View {
         // „Heute“ steht schon als Titel da, wenn der heutige Tag gewählt und sein Monat zu sehen ist: dann kein Knopf dazu.
         let isAlreadyThere: Bool = isToday && cal.isDate(calendarAnchor, equalTo: .now, toGranularity: .month)
         let showsToday: Bool = !isAlreadyThere && Z2TodayCalendar.showsTodayButton(state, today: .now, calendar: cal)
-        if showsToday, !state.isOpen {
+        if showsToday {
             HStack(spacing: style.spacing.s) {
                 Button {
                     applyCalendar(Z2TodayCalendar.backToToday(state, today: .now, calendar: cal))
@@ -813,7 +797,8 @@ struct NewTodayView: View {
     }
 
     /// GP-0355 (Video 10.12., B2/B3), GP-0375: eine Kopfzeile. Links der Titel, ganz rechts das Kalender-Symbol als runder
-    /// Knopf (öffnet den Monat als Blatt). Die Serie (Blatt) steht nur noch mit dem Archiv-Schalter neben dem Titel.
+    /// Knopf, bei offenem Kalender daneben „Fertig“; der Titel nennt dann den Monat oder das Jahr. Die Serie (Blatt) steht nur
+    /// noch mit dem Archiv-Schalter neben dem Titel.
     /// Zeichen und Name der App stehen auf „Willkommen“, nicht mehr hier.
     private var topBar: some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
@@ -821,6 +806,7 @@ struct NewTodayView: View {
                 .layoutPriority(1)
             Spacer(minLength: 0)
             if calendarOn { calendarToggle }
+            if isCalendarOpen { calendarDone }
         }
         .onAppear {
             if calendarOn, let shot = Z2StoreShots.calendarZoom() {
@@ -830,8 +816,25 @@ struct NewTodayView: View {
         }
     }
 
+    /// GP-0378: klappt den Kalender zu, die Wahl bleibt (Video 10.12., B5: „ein deutliches OK oder Schließen“).
+    private var calendarDone: some View {
+        Button { applyCalendar(Z2TodayCalendar.confirmed(calendarState)) } label: {
+            Text(T("gp355.calendar.ok"))
+                .font(.body.weight(.semibold))
+                .foregroundColor(style.accentTint.color)
+                .lineLimit(1)
+                // In den größten Schriften braucht der Monat den Platz.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .fixedSize()
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityHint(T("gp355.calendar.ok.hint"))
+    }
+
     /// Kalender-Symbol (GP-0356, Auswahl 13.12., Punkt 2): zyklisch Woche → Monat → Jahr → Woche
-    /// (`Z2TodayCalendar.nextZoom`). GP-0377: Der Monat öffnet sich als Blatt; Jahr und zurück wählt man dort.
+    /// (`Z2TodayCalendar.nextZoom`), alles an Ort und Stelle.
     private var calendarToggle: some View {
         Button {
             let cal: Calendar = Z2CalendarZoom.calendar()
@@ -873,14 +876,19 @@ struct NewTodayView: View {
         let line: String = Z2TodayHeader.dateLine(day)
         // GP-0374: „Heute“ groß wie auf allen Hauptseiten; ein anderer Tag mit kurzem Datum. Welcher Tag es ist, zeigt die
         // Wochenleiste darunter; vorgelesen wird immer das ganze Datum.
-        return Text(isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated)))
-            .font(.system(size: min(titleSize, 56), weight: .semibold))
+        // GP-0378: Bei offenem Kalender ist der Titel der gezeigte Monat oder das Jahr; kleiner, damit in den größten Schriften
+        // kein Monatsname zerbricht.
+        let period: String? = isCalendarOpen ? Z2CalendarPanel.periodTitle(calendarAnchor, zoom: calendarZoom) : nil
+        let shown: String = isToday ? T("gp355.today") : day.formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated))
+        let spoken: String = isToday ? T("gp298.dayLine.today", line) : line
+        return Text(period ?? shown)
+            .font(.system(size: min(titleSize, period == nil ? 56 : 36), weight: .semibold))
             .foregroundColor(style.primaryText.color)
             // GP-0360 (Design-Prüfung 16.12.): einzeilig, ruhiger Kopf; bei großer Schrift darf es umbrechen.
             .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
             .minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(isToday ? T("gp298.dayLine.today", line) : line)
+            .accessibilityLabel(period ?? spoken)
             .accessibilityAddTraits(.isHeader)
     }
 
