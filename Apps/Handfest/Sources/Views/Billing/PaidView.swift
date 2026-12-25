@@ -298,8 +298,16 @@ private struct PaidBlock: View {
             }
             amount(72)
             numberLine
-            paidLine(span).padding(.top, 8)
-            check(64).frame(maxWidth: .infinity, alignment: .trailing)
+            // „bezahlt,“ und die Tage je in einer Zeile, der Haken steht neben der ersten.
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    Text(T("status.paid") + ",").font(.app(.body, .semibold)).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    check(56)
+                }
+                Text(span.text).font(.app(.body)).fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 8)
         }
         .padding(.vertical, 16)
     }

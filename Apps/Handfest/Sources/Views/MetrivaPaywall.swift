@@ -158,7 +158,7 @@ struct MetrivaPaywall: View {
 
     @ViewBuilder
     private func content(pinsTerms: Bool, top: CGFloat) -> some View {
-        BilledSample(statusBar: top, above: 54)
+        BilledSample(statusBar: top, above: 64)
         VStack(alignment: .leading, spacing: 0) {
             headline(.appSize(36, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
             benefits.padding(.top, 6)
@@ -267,7 +267,7 @@ struct MetrivaPaywall: View {
             selectedID = offer.id
         } label: {
             VStack(spacing: 0) {
-                HStack(alignment: isLarge ? .top : .center, spacing: 14) {
+                HStack(alignment: .top, spacing: 14) {
                     Circle()
                         .strokeBorder(isOn ? Palette.button : Palette.faint, lineWidth: isOn ? 7 : 1.5)
                         .frame(width: 22, height: 22)
@@ -277,7 +277,7 @@ struct MetrivaPaywall: View {
                 }
                 .foregroundStyle(Palette.ink)
                 .padding(.vertical, isLarge ? 11 : 9)
-                .frame(minHeight: 58)
+                .frame(minHeight: 58, alignment: .top)
                 Hairline()
             }
             .contentShape(Rectangle())
@@ -487,8 +487,17 @@ private struct BilledSample: View {
             .padding(.top, above)
             .padding(.horizontal, 20)
             .padding(.bottom, 20)
-            // Dunkel sind Uhr und Akku weiß; dort beginnt die Fläche erst darunter.
-            .background { Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar) }
+            .background {
+                Palette.lime.padding(.top, scheme == .dark ? 0 : -statusBar)
+                    .overlay(alignment: .top) {
+                        // Dunkel sind Uhr und Akku weiß: Dort läuft die Fläche nach oben weich ins Dunkel aus.
+                        if scheme == .dark, statusBar > 0 {
+                            LinearGradient(colors: [Palette.lime.opacity(0), Palette.lime], startPoint: .top, endPoint: .bottom)
+                                .frame(height: 28)
+                                .offset(y: -28)
+                        }
+                    }
+            }
             .accessibilityHidden(true)
     }
 
