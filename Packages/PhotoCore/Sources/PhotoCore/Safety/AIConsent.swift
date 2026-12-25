@@ -198,7 +198,7 @@ struct AIConsentView: View {
                 if scrollsButtons { buttonStack }
             }
             .padding(.horizontal, 22)
-            .padding(.top, 60)
+            .padding(.top, 8)
             .padding(.bottom, 20)
             .readableWidth()
         }
@@ -227,6 +227,8 @@ struct AIConsentView: View {
 
     var body: some View {
         page
+        // Die Zeile mit dem Kreuz bleibt frei: Gerollter Text endet darunter, statt hinter Kreuz und Uhr zu stehen.
+        .padding(.top, 52)
         .safeAreaInset(edge: .bottom) { if !scrollsButtons { buttons } }
         .overlay(alignment: .topLeading) {
             Button {
@@ -300,7 +302,7 @@ struct AIConsentView: View {
                 links
             }
             .padding(.horizontal, 24)
-            .padding(.top, 64)
+            .padding(.top, 12)
             .padding(.bottom, 20)
         }
     }
