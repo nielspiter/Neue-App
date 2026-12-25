@@ -125,11 +125,12 @@ struct CareReport {
 
     private func agreementLines() -> [Line] {
         var out = [Line(text: T("report.section.agreements"), style: .heading)]
-        let list = data.swaps.filter { range.intersection($0.range) != nil }.sorted { $0.day < $1.day }
+        let list = data.swaps.filter { swap in swap.ranges.contains { range.intersection($0) != nil } }.sorted { $0.day < $1.day }
         if list.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for swap in list {
             var text = T("report.swap", Fmt.days(swap.range), names(swap.newCaretaker), names(swap.requestedBy),
                          T("swap.\(swap.response.rawValue)"))
+            if let back = swap.returnRange { text += " · " + T("report.swap.return", Fmt.days(back), names(swap.newCaretaker.opposite)) }
             if let answered = swap.respondedOn { text += " · " + T("report.answered", Fmt.day(answered)) }
             if !swap.note.isEmpty { text += " · " + swap.note }
             out.append(Line(text: text, style: .body))
@@ -254,7 +255,7 @@ struct CareReport {
 
     /// Zwei Häuser wie in der App: Satteldach und Pultdach, Breite = Anteil, darin Name und Nächte.
     private func drawHouses(_ share: CareShare, in rect: CGRect) {
-        let left = ShareHouses.leftWidth(total: rect.width, me: share.me, other: share.other)
+        let left = ShareHouses.leftWidth(total: rect.width, me: share.me, other: share.other, gap: 4)
         let parts: [(ParentRole, CGRect, UIColor, UIColor)] = [
             (.me, CGRect(x: rect.minX, y: rect.minY, width: left, height: rect.height),
              UIColor(red: 0.949, green: 0.318, blue: 0.176, alpha: 1), UIColor(red: 0.082, green: 0.086, blue: 0.11, alpha: 1)),

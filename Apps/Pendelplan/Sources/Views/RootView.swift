@@ -17,7 +17,8 @@ struct RootView: View {
                 ShellTab(id: "today", title: T("tab.today"), systemImage: "house") {
                     TodayView(onScan: scan, onOpenTab: { tab = $0 })
                 },
-                ShellTab(id: "plan", title: T("tab.plan"), systemImage: "calendar") {
+                // Die Zahl sagt, wie viele Anfragen auf eine Antwort warten.
+                ShellTab(id: "plan", title: T("tab.plan"), systemImage: "calendar", badge: store.pendingSwaps.count) {
                     PlanScreen()
                 },
                 ShellTab(id: "expenses", title: T("tab.expenses"), systemImage: "banknote") {
@@ -99,6 +100,8 @@ enum ScreenshotSupport {
         var data = isEmpty ? AppData() : demoData(today: today)
         // `-shotNoExpenses YES`: das Beispiel auf der Ausgaben-Seite zeigen.
         if defaults.bool(forKey: "shotNoExpenses") { data.expenses = [] }
+        // `-shotLetter YES`: die Termine aus dem Beispielbrief sind schon im Plan.
+        if defaults.bool(forKey: "shotLetter") { data.events += letterEvents() }
         store.replace(with: data)
         #endif
     }
@@ -119,9 +122,18 @@ enum ScreenshotSupport {
         data.packList = [PackItem(title: T("demo.pack.backpack"), checkedFor: next),
                          PackItem(title: T("demo.pack.gym"), checkedFor: today >= next ? next : nil)]
         data.expenses = demoExpenses(children)
-        data.swaps = [SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other, note: T("demo.swap"))]
+        var swap = SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other, note: T("demo.swap"))
+        swap.returnDay = CivilDay(2027, 3, 27)
+        swap.createdAt = CivilDay(2027, 3, 8).date(minutes: 19 * 60)
+        data.swaps = [swap]
         data.handoverReminder = true
         return data
+    }
+
+    private static func letterEvents() -> [FamilyEvent] {
+        guard let url = Bundle.main.url(forResource: "DemoDocument", withExtension: "json"), let file = try? Data(contentsOf: url),
+              let letter = try? JSONDecoder().decode(DocumentAnalysis.self, from: file) else { return [] }
+        return letter.events.map { EventDraft($0, today: demoDay).event }
     }
 
     private static func demoChildren() -> [Child] {

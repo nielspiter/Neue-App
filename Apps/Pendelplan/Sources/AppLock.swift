@@ -144,7 +144,7 @@ struct LockScreen: View {
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 120)
                 .padding(.bottom, 40)
-                SampleStreet(lit: nil)
+                SampleStreet(lit: nil, look: .week)
                 if lock.isLocked {
                     Button(T("lock.unlock", T(AppLock.biometryKey))) {
                         Task { await lock.unlock() }

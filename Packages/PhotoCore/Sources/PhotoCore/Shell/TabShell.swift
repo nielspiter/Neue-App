@@ -4,12 +4,15 @@ public struct ShellTab: Identifiable {
     public let id: String
     public let title: String
     public let systemImage: String
+    /// Kleine Zahl am Zeichen, z. B. offene Anfragen; 0 = keine. Nur die klassische Leiste zeigt sie.
+    public let badge: Int
     public let content: AnyView
 
-    public init<Content: View>(id: String, title: String, systemImage: String, @ViewBuilder content: () -> Content) {
+    public init<Content: View>(id: String, title: String, systemImage: String, badge: Int = 0, @ViewBuilder content: () -> Content) {
         self.id = id
         self.title = title
         self.systemImage = systemImage
+        self.badge = badge
         self.content = AnyView(content())
     }
 }
@@ -385,7 +388,7 @@ public struct TabShell: View {
                             Capsule()
                                 .fill(isSelected ? theme.accent : Color.clear)
                                 .frame(width: 26, height: 3)
-                            ShellTabIcon(systemImage: tab.systemImage, isSelected: isSelected)
+                            ShellTabIcon(systemImage: tab.systemImage, isSelected: isSelected, badge: tab.badge)
                             TabTitle(tab.title)
                                 .font(.system(.caption2, design: theme.fontDesign, weight: isSelected ? .semibold : .medium))
                                 .lineLimit(2)
@@ -398,6 +401,7 @@ public struct TabShell: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(tab.title)
+                    .accessibilityValue(tab.badge > 0 ? "\(tab.badge)" : "")
                     .accessibilityShowsLargeContentViewer { Label(tab.title, systemImage: tab.systemImage) }
                     .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
@@ -477,11 +481,26 @@ struct ShellTabIcon: View {
     static let height: CGFloat = 22
     let systemImage: String
     let isSelected: Bool
+    var badge = 0
 
     var body: some View {
         Image(systemName: systemImage)
             .font(.system(size: 20, weight: isSelected ? .semibold : .regular))
             .frame(height: Self.height)
+            // Liegt darüber und verändert die Höhe der Leiste nicht.
+            .overlay(alignment: .topTrailing) {
+                if badge > 0 {
+                    Text(verbatim: badge > 9 ? "9+" : "\(badge)")
+                        .font(.system(size: 11, weight: .bold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color(uiColor: .systemBackground))
+                        .padding(.horizontal, 4)
+                        .frame(minWidth: 17, minHeight: 17)
+                        .background(Color.primary, in: Capsule())
+                        .fixedSize()
+                        .offset(x: 9, y: -5)
+                }
+            }
     }
 }
 

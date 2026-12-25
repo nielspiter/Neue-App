@@ -73,6 +73,18 @@ final class ReadabilityTests: XCTestCase {
         }
     }
 
+    /// Die Zahl am Zeichen hebt die Leiste nicht an; ohne Angabe gibt es keine.
+    @MainActor
+    func testTabBadgeKeepsBarHeight() {
+        let room = CGSize(width: 200, height: 200)
+        for badge in [0, 1, 12] {
+            let host = UIHostingController(rootView: ShellTabIcon(systemImage: "calendar", isSelected: false, badge: badge))
+            XCTAssertEqual(host.sizeThatFits(in: room).height, ShellTabIcon.height, accuracy: 0.5)
+        }
+        XCTAssertEqual(ShellTab(id: "a", title: "A", systemImage: "house") { EmptyView() }.badge, 0)
+        XCTAssertEqual(ShellTab(id: "a", title: "A", systemImage: "house", badge: 2) { EmptyView() }.badge, 2)
+    }
+
     func testTabBarBackgroundKeepsReadableSecondaryReadable() {
         for style in [UIUserInterfaceStyle.light, .dark] {
             XCTAssertGreaterThanOrEqual(Theme.contrast(Color.readableSecondary, TabShell.barBackground, style: style), minimum)

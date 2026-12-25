@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan: der Monat als Titel, darunter der Kalender aus Häusern und die Nächte je Zuhause. Eine offene Anfrage ist eine Zeile;
-/// beantwortet wird sie im Tagesblatt. Ferien, Termine, Absprachen, Jahr und Kalenderdatei sind je eine Zeile.
+/// Plan: der Monat als Titel, darunter die Wochen als Straßen und die Nächte je Zuhause. Solange eine Anfrage offen ist, steht sie
+/// mit „Antworten“ fest über der Menüleiste. Plan, Ferien, Termine, Absprachen, Jahr und Kalenderdatei sind je eine Zeile.
 struct PlanScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
@@ -32,82 +32,71 @@ struct PlanScreen: View {
         }
     }
 
-    /// Die erste offene Anfrage steht über dem Kalender, weitere darunter; bei großer Schrift alle darunter.
+    @ViewBuilder
     private func calendar(_ calculator: PlanCalculator) -> some View {
-        let pending = store.pendingSwaps
-        let above = typeSize.isAccessibilitySize ? 0 : 1
-        return ScrollView {
+        if let first = store.pendingSwaps.first {
+            FooterPage {
+                monthPage(calculator, more: Array(store.pendingSwaps.dropFirst()))
+            } footer: {
+                request(first)
+            }
+        } else {
+            ScrollView { monthPage(calculator, more: []).padding(.bottom, 28) }
+        }
+    }
+
+    private func monthPage(_ calculator: PlanCalculator, more: [SwapRequest]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            header.padding(.horizontal, Style.gutter)
+            MonthGrid(month: month, calculator: calculator, store: store) { sheet = .day($0) }
+                .padding(.top, 10)
             VStack(alignment: .leading, spacing: 0) {
-                header
-                summary(calculator)
-                ForEach(pending.prefix(above)) { swap in
-                    requestRow(swap)
-                }
-                MonthGrid(month: month, calculator: calculator, store: store) { sheet = .day($0) }
-                    .padding(.top, 8)
-                MonthLegend(month: month, calculator: calculator, store: store)
-                    .padding(.top, 14)
-                ForEach(pending.dropFirst(above)) { swap in
-                    requestRow(swap)
+                MonthLegend(month: month, calculator: calculator, store: store).padding(.top, 14)
+                ForEach(more) { swap in
+                    ArrowRow(text: SwapText.wish(swap, other: store.name(.other)), detail: SwapText.back(swap, other: store.name(.other)),
+                             mark: HouseMark(swap.newCaretaker, isPlanned: true)) { sheet = .request(swap) }
                 }
                 rows(calculator)
             }
             .padding(.horizontal, Style.gutter)
-            // Die Pfeile sind höher als der Titel; so steht er auf derselben Höhe wie auf den anderen Seiten.
-            .padding(.top, 10)
-            .padding(.bottom, 28)
         }
+        .padding(.top, 8)
     }
 
-    /// „Jana möchte Sa., 20. März tauschen“ öffnet den Tag. Das gestrichelte Haus erklärt zugleich den gestrichelten
-    /// Rahmen im Kalender.
-    private func requestRow(_ swap: SwapRequest) -> some View {
-        ArrowRow(text: SwapText.wish(swap, other: store.name(.other)), mark: HouseMark(swap.newCaretaker, isPlanned: true)) {
-            sheet = .day(swap.range.start)
+    /// „Jana möchte die Kinder am Sa., 20. März“, was dafür zurückkommt, und die Antwort.
+    private func request(_ swap: SwapRequest) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(SwapText.wish(swap, other: store.name(.other)))
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+                Text(SwapText.summary(swap, other: store.name(.other)))
+                    .font(Style.text(.subheadline))
+                    .foregroundStyle(Style.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+            Button(swap.requestedBy == .me ? T("swap.enter.answer") : T("swap.reply")) { sheet = .request(swap) }.buttonStyle(.ink)
         }
+        .padding(.top, 4)
     }
 
     // MARK: Kopf
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 0) {
+        HStack(alignment: .center, spacing: 8) {
             ScreenTitle(Fmt.capitalized(Fmt.monthYear(month)), width: 240)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            step("chevron.left", label: T("plan.month.prev")) { picked = month.previousMonth }
-            step("chevron.right", label: T("plan.month.next")) { picked = month.nextMonth }
+            RoundButton(symbol: "chevron.left", label: T("plan.month.prev")) { picked = month.previousMonth }
+            RoundButton(symbol: "chevron.right", label: T("plan.month.next")) { picked = month.nextMonth }
         }
     }
 
-    private func step(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(Style.text(.title3, weight: .semibold))
-                .foregroundStyle(Style.ink)
-                .frame(minWidth: Style.tap, minHeight: Style.tap)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .accessibilityLabel(label)
-    }
-
-    /// „2-2-5-5, Übergabe um 16:30“, rechts „Ändern“.
-    private func summary(_ calculator: PlanCalculator) -> some View {
-        let plan = calculator.plan
-        let stacked = typeSize >= .xxxLarge
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("model.\(plan.model.rawValue)") + ", " + T("plan.handover", Fmt.time(plan.handoverMinutes)))
-                if store.today < plan.begins { Text(T("plan.begins", Fmt.day(plan.begins))) }
-            }
-            .font(Style.number(.subheadline))
-            .foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            TextButton(T("common.edit")) { sheet = .wizard }
-                .accessibilityLabel(T("plan.change"))
-        }
+    /// „2-2-5-5, Übergabe um 16:30“
+    private func planDetail(_ plan: CarePlan) -> String {
+        let begins = store.today < plan.begins ? ", " + T("plan.begins", Fmt.day(plan.begins)) : ""
+        return T("model.\(plan.model.rawValue)") + ", " + T("plan.handover", Fmt.time(plan.handoverMinutes)) + begins
     }
 
     // MARK: Zeilen
@@ -115,6 +104,7 @@ struct PlanScreen: View {
     private func rows(_ calculator: PlanCalculator) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Rectangle().fill(Style.hairline).frame(height: 1)
+            ArrowRow(text: T("plan.change"), detail: planDetail(calculator.plan)) { sheet = .wizard }.rowRule()
             holidayRow
             ArrowRow(text: T("plan.events"), value: nextEvent) { sheet = .events }.rowRule()
             ArrowRow(text: T("plan.swaps"), value: store.data.swaps.isEmpty ? nil : "\(store.data.swaps.count)") { sheet = .swaps }
@@ -147,7 +137,7 @@ struct PlanScreen: View {
     private func openForScreenshot() {
         switch ScreenshotSupport.takeSheet(["day", "request", "year", "event", "wizard", "holidays", "events", "swaps"]) {
         case "day": sheet = .day(store.today)
-        case "request": sheet = store.pendingSwaps.first.map { PlanSheet.day($0.range.start) }
+        case "request": sheet = store.pendingSwaps.first.map { PlanSheet.request($0) }
         case "year": sheet = .year
         case "event": sheet = store.upcomingEvents.first.map { PlanSheet.event($0) }
         case "events": sheet = .events
@@ -169,6 +159,7 @@ struct SharedFile: Identifiable {
 enum PlanSheet: Identifiable {
     case day(CivilDay)
     case event(FamilyEvent)
+    case request(SwapRequest)
     case share(SharedFile)
     case events, swaps, holidays, year, wizard
 
@@ -176,6 +167,7 @@ enum PlanSheet: Identifiable {
         switch self {
         case .day(let day): return "day-" + day.iso
         case .event(let event): return "event-" + event.id.uuidString
+        case .request(let swap): return "request-" + swap.id.uuidString
         case .share(let file): return "share-" + file.id
         case .events: return "events"
         case .swaps: return "swaps"
@@ -195,6 +187,7 @@ private struct PlanSheetContent: View {
         switch sheet {
         case .day(let day): DaySheet(day: day)
         case .event(let event): EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
+        case .request(let swap): RequestPage(id: swap.id)
         case .share(let file): ShareSheet(items: [file.url])
         case .events: EventListSheet()
         case .swaps: SwapListSheet()
@@ -231,59 +224,261 @@ struct SchoolBreak: Equatable {
     }
 }
 
-/// Offene Anfrage im Tagesblatt: was sie bedeutet und die Antwort. Antippen des Textes öffnet sie zum Ändern.
+/// Offene Anfrage im Tagesblatt: wer die Kinder dann hat, was dafür zurückkommt, und der Weg zur Antwort.
 struct RequestCard: View {
     @Environment(DataStore.self) private var store
     let swap: SwapRequest
-    let onEdit: () -> Void
-
-    /// Mein eigener Wunsch: Die Antwort gibt der andere Elternteil, ich trage sie nur ein.
-    private var isMine: Bool { swap.requestedBy == .me }
+    let onAnswer: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Gestrichelt: noch nicht vereinbart, der Plan ist noch der alte.
-            ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: detail,
-                     mark: HouseMark(swap.newCaretaker, isPlanned: true), isStrong: true, action: onEdit)
-                .accessibilityHint(T("common.edit"))
-            ButtonPair {
-                Button(isMine ? T("swap.other.no", store.name(.other)) : T("swap.me.no")) { answer(.declined) }
-                    .buttonStyle(.soft)
-            } second: {
-                Button(isMine ? T("swap.other.yes", store.name(.other)) : T("swap.me.yes")) { answer(.accepted) }
-                    .buttonStyle(.ink)
+            RowFace(text: SwapText.wish(swap, other: store.name(.other)), detail: SwapText.summary(swap, other: store.name(.other)),
+                    mark: HouseMark(swap.newCaretaker, isPlanned: true), isStrong: true, showsArrow: false)
+                .accessibilityElement(children: .combine)
+            Button(swap.requestedBy == .me ? T("swap.enter.answer") : T("swap.reply"), action: onAnswer).buttonStyle(.ink)
+        }
+    }
+}
+
+/// Anfrage beantworten: zwei Häuser mit ihrem Tag, gestrichelt, solange nichts vereinbart ist. Der andere Elternteil hat die App
+/// nicht. Darum steht hier, wer die Anfrage eingetragen hat, und Frage oder Antwort gehen als Nachricht hinaus, nur wenn man sie
+/// selbst über das Teilen-Menü schickt.
+struct RequestPage: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let id: UUID
+    @State private var message: ShareItems?
+    @State private var editing: SwapRequest?
+
+    private var other: String { store.name(.other) }
+
+    var body: some View {
+        Group {
+            if let swap = store.data.swaps.first(where: { $0.id == id }) { page(swap) } else { Color.clear.onAppear { dismiss() } }
+        }
+        .pageBackground()
+        .sheet(item: $message) { ShareSheet(items: $0.items) }
+        .sheet(item: $editing) { SwapSheet(swap: $0) }
+    }
+
+    private func page(_ swap: SwapRequest) -> some View {
+        FooterPage {
+            VStack(alignment: .leading, spacing: 6) {
+                TitleBar(title: title(swap)) { dismiss() }
+                Text(lead(swap))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 16)
+            SwapHouses(swap: swap, names: store.houseNames).padding(.top, 28)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(source(swap))
+                    .font(Style.text(.subheadline))
+                    .foregroundStyle(Style.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                if swap.response == .pending {
+                    TextButton(T("swap.edit")) { editing = swap }
+                }
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 20)
+        } footer: {
+            if swap.response == .pending { answers(swap) } else { answered(swap) }
         }
     }
 
-    /// „Wunsch von: Jana, Geburtstag Oma“, bei mehreren Tagen mit Zeitraum.
-    private var detail: String {
-        [T("swap.by", store.name(swap.requestedBy)), swap.range.count > 1 ? Fmt.range(swap.range) : "", swap.note]
-            .filter { !$0.isEmpty }.joined(separator: ", ")
+    // MARK: Worte
+
+    private func title(_ swap: SwapRequest) -> String {
+        switch swap.response {
+        case .accepted: return T("swap.done.yes")
+        case .declined: return T("swap.done.no")
+        case .pending:
+            guard swap.returnDay != nil else { return SwapText.wish(swap, other: other) }
+            return swap.requestedBy == .me ? T("swap.title.me") : T("swap.title.other", other)
+        }
+    }
+
+    private func lead(_ swap: SwapRequest) -> String {
+        guard swap.response == .pending, swap.returnDay != nil else { return SwapText.summary(swap, other: other) }
+        return Fmt.sentence(SwapText.wish(swap, other: other)) + " " + SwapText.summary(swap, other: other)
+    }
+
+    private func source(_ swap: SwapRequest) -> String {
+        guard swap.response == .pending else {
+            // Wer geantwortet hat, weiß es schon.
+            return swap.requestedBy == .me ? T("swap.told.me", other) : T("swap.told.other", other)
+        }
+        let day = Fmt.dayMonth(CivilDay(swap.createdAt))
+        return T(swap.requestedBy == .me ? "swap.source.me" : "swap.source.other", other, day)
+    }
+
+    // MARK: Knöpfe
+
+    @ViewBuilder
+    private func answers(_ swap: SwapRequest) -> some View {
+        let mine = swap.requestedBy == .me
+        if mine {
+            Button { message = ShareItems(items: [SwapText.question(swap)]) } label: {
+                Label(T("swap.send.question"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.soft)
+        }
+        ButtonPair {
+            Button(mine ? T("swap.other.no", other) : T("swap.me.no")) { answer(.declined) }.buttonStyle(.soft)
+        } second: {
+            Button(mine ? T("swap.other.yes", other) : T("swap.me.yes")) { answer(.accepted) }.buttonStyle(.ink)
+        }
+    }
+
+    @ViewBuilder
+    private func answered(_ swap: SwapRequest) -> some View {
+        if swap.requestedBy == .other {
+            Button { message = ShareItems(items: [SwapText.reply(swap)]) } label: {
+                Label(T("swap.send.answer"), systemImage: "square.and.arrow.up")
+            }
+            .buttonStyle(.ink)
+            Button(T("common.done")) { dismiss() }.buttonStyle(.soft)
+        } else {
+            Button(T("common.done")) { dismiss() }.buttonStyle(.ink)
+        }
     }
 
     private func answer(_ response: SwapResponse) {
         Haptics.success()
         let today = store.today
         store.update { data in
-            guard let index = data.swaps.firstIndex(where: { $0.id == swap.id }) else { return }
+            guard let index = data.swaps.firstIndex(where: { $0.id == id }) else { return }
             data.swaps[index].response = response
             data.swaps[index].respondedOn = today
         }
     }
 }
 
+/// Die getauschten Tage als zwei gleich große Häuser, der frühere links; ohne Ausgleich nur eines.
+struct SwapHouses: View {
+    struct Part: Equatable, Identifiable {
+        let role: ParentRole
+        let range: DayRange
+        var id: String { range.start.iso + role.rawValue }
+    }
+
+    let swap: SwapRequest
+    let names: ParentNames
+
+    nonisolated static func parts(_ swap: SwapRequest) -> [Part] {
+        var result = [Part(role: swap.newCaretaker, range: swap.range)]
+        if let back = swap.returnRange { result.append(Part(role: swap.newCaretaker.opposite, range: back)) }
+        return result.sorted { $0.range.start < $1.range.start }
+    }
+
+    private var isAgreed: Bool { swap.response == .accepted }
+
+    var body: some View {
+        let parts = Self.parts(swap)
+        VStack(spacing: 0) {
+            HStack(spacing: 18) {
+                ForEach(parts) { part in house(part) }
+            }
+            .frame(height: 200)
+            .padding(.horizontal, parts.count == 1 ? 90 : Style.gutter)
+            GroundLine()
+            HStack(alignment: .top, spacing: 18) {
+                ForEach(parts) { part in
+                    Text(Fmt.daysBrief(part.range))
+                        .font(Style.text(.body, weight: .semibold))
+                        .foregroundStyle(Style.ink)
+                        .strikethrough(swap.response == .declined)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.top, 12)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(parts.map { names($0.role) + ": " + Fmt.daysBrief($0.range) }.joined(separator: ", "))
+    }
+
+    private func house(_ part: Part) -> some View {
+        HouseBody(role: part.role, roof: 60, edge: 11, isPlanned: !isAgreed)
+            .overlay {
+                VStack(spacing: 16) {
+                    Text(names(part.role))
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(isAgreed ? Style.onHome(part.role) : Style.ink)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .padding(.horizontal, 10)
+                    HStack(spacing: 8) {
+                        ForEach(0..<min(part.range.count, 5), id: \.self) { _ in window(part.role) }
+                    }
+                }
+                .padding(.top, 60)
+            }
+    }
+
+    @ViewBuilder
+    private func window(_ role: ParentRole) -> some View {
+        let width: CGFloat = swap.range.count > 2 ? 18 : 36
+        if isAgreed {
+            NightWindow(role: role, width: width, height: 48, isPlain: true)
+        } else {
+            RoundedRectangle(cornerRadius: 2, style: .continuous)
+                .stroke(Style.home(role), style: StrokeStyle(lineWidth: 1.8, dash: [4, 3]))
+                .frame(width: width, height: 48)
+        }
+    }
+}
+
 enum SwapText {
-    /// „Jana möchte Sa., 20. März tauschen“ bzw. „Dein Tauschwunsch für Sa., 20. März wartet“
+    /// „Jana möchte die Kinder am Sa., 20. März“: wer fragt und bei wem die Kinder dann wären.
     static func wish(_ swap: SwapRequest, other: String) -> String {
         let days = Fmt.daysBrief(swap.range)
-        return swap.requestedBy == .me ? T("today.open.swap.mine", days) : T("today.open.swap.other", other, days)
+        switch (swap.requestedBy, swap.newCaretaker) {
+        case (.other, .other): return T("swap.wish.other.other", other, days)
+        case (.other, .me): return T("swap.wish.other.me", other, days)
+        case (.me, .me): return T("swap.wish.me.me", other, days)
+        case (.me, .other): return T("swap.wish.me.other", other, days)
+        }
+    }
+
+    /// „Dafür Sa., 27. März bei dir“ oder „Ohne Tag zurück“.
+    static func back(_ swap: SwapRequest, other: String) -> String {
+        guard let range = swap.returnRange else { return T("swap.back.none") }
+        let place = swap.newCaretaker == .me ? T("at.other", other) : T("at.you")
+        return T("swap.back", Fmt.daysBrief(range), place)
+    }
+
+    /// „Geburtstag Oma. Dafür Sa., 27. März bei dir.“
+    static func summary(_ swap: SwapRequest, other: String) -> String {
+        ([swap.note.trimmingCharacters(in: .whitespacesAndNewlines)].filter { !$0.isEmpty } + [back(swap, other: other)])
+            .map(Fmt.sentence).joined(separator: " ")
     }
 
     /// „1 Nacht von dir zu Jana“
     static func move(_ swap: SwapRequest, other: String) -> String {
         TN("count.nights", swap.range.count) + " "
             + (swap.newCaretaker == .me ? T("swap.move.toMe", other) : T("swap.move.toOther", other))
+    }
+
+    /// Frage an den anderen Elternteil, aus meiner Sicht geschrieben. Ohne Namen und ohne die eigene Notiz.
+    static func question(_ swap: SwapRequest) -> String { T("swap.msg.ask") + " " + days(swap) }
+
+    /// Antwort an den anderen Elternteil.
+    static func reply(_ swap: SwapRequest) -> String {
+        swap.response == .accepted ? T("swap.msg.yes") + " " + days(swap) : Fmt.sentence(T("swap.msg.no", Fmt.daysBrief(swap.range)))
+    }
+
+    /// „Die Kinder sind dann bei dir: Sa., 20. März. Dafür bei mir: Sa., 27. März.“
+    private static func days(_ swap: SwapRequest) -> String {
+        let toMe = swap.newCaretaker == .me
+        var parts = [T(toMe ? "swap.msg.at.me" : "swap.msg.at.other", Fmt.daysBrief(swap.range))]
+        if let back = swap.returnRange { parts.append(T(toMe ? "swap.msg.back.other" : "swap.msg.back.me", Fmt.daysBrief(back))) }
+        return parts.map(Fmt.sentence).joined(separator: " ")
     }
 }
 
@@ -324,7 +519,7 @@ struct SwapListSheet: View {
     }
 
     private func detail(_ swap: SwapRequest) -> String {
-        var parts = [SwapText.move(swap, other: store.name(.other))]
+        var parts = [SwapText.move(swap, other: store.name(.other)), SwapText.back(swap, other: store.name(.other))]
         if !swap.note.isEmpty { parts.append(swap.note) }
         parts.append(T("swap.by", store.name(swap.requestedBy)))
         if let day = swap.respondedOn { parts.append(T("report.answered", Fmt.day(day))) }
@@ -353,8 +548,7 @@ struct EventListSheet: View {
                         Text(T("plan.events.empty")).font(Style.text(.body)).foregroundStyle(Style.mute).padding(.vertical, 12)
                     }
                     ForEach(list) { event in
-                        ArrowRow(text: event.title, detail: EventText.line(event, store: store),
-                                 mark: event.attending.count == 1 ? HouseMark(event.attending[0]) : nil) { edit = event }
+                        ArrowRow(text: event.title, detail: EventText.line(event, store: store)) { edit = event }
                             .rowRule()
                     }
                     AddRow(text: T("event.new")) { edit = FamilyEvent(title: "", day: store.today) }
@@ -497,14 +691,16 @@ struct HolidaySheet: View {
 /// Zeichen eines Monats: Termin, offene Anfrage, Feiertag.
 struct MonthMarks {
     var events: Set<CivilDay> = []
-    /// Angefragte Tage und zu wem die Kinder dann sollen.
+    /// Angefragte Tage und zu wem die Kinder dann sollen, auch die Tage, die dafür zurückkommen.
     var requests: [CivilDay: ParentRole] = [:]
     var feasts: Set<CivilDay> = []
 
     init(range: DayRange, state: GermanState?, events: [CivilDay], requests: [SwapRequest]) {
         self.events = Set(events.filter(range.contains))
         for request in requests {
-            for day in request.range.intersection(range)?.days ?? [] { self.requests[day] = request.newCaretaker }
+            for day in request.ranges.compactMap({ $0.intersection(range) }).flatMap(\.days) {
+                self.requests[day] = request.caretaker(on: day)
+            }
         }
         if let state {
             for year in range.start.year...range.end.year {
@@ -515,156 +711,135 @@ struct MonthMarks {
 
     @MainActor
     init(month: CivilDay, store: DataStore) {
-        self.init(range: DayRange.month(month.year, month.month), store: store)
-    }
-
-    @MainActor
-    init(range: DayRange, store: DataStore, extra: [CivilDay] = []) {
-        self.init(range: range, state: store.data.state, events: store.data.events.map(\.day) + extra,
+        self.init(range: DayRange.month(month.year, month.month), state: store.data.state, events: store.data.events.map(\.day),
                   requests: store.pendingSwaps)
     }
 }
 
-/// Monatskalender: Dächer in voller Farbe über den Nächten eines Aufenthalts, darunter die Tage zart. Am Wechseltag
-/// beginnt das neue Haus nach einer schmalen Lücke; die Uhrzeit steht im Tagesblatt.
-/// Punkt = Termin, Strich = Feiertag, gestrichelter Rahmen in der Farbe des gewünschten Zuhauses = offene Anfrage.
-/// Tage vor dem ersten Plan bleiben ohne Haus.
+/// Monatskalender: jede Woche eine Straße, die Häuser sind ganze Aufenthalte. Reicht einer über das Wochenende, läuft sein Haus
+/// über den Rand und kommt in der nächsten Zeile wieder herein. Gelb = heute, schwarzer Kreis = Termin, Strich = Feiertag,
+/// gestrichelt = angefragt. Tage des Nachbarmonats sind blass, Tage vor dem ersten Plan ohne Haus.
 struct MonthGrid: View {
     let month: CivilDay
     let calculator: PlanCalculator
     let store: DataStore
-    /// Zusätzliche Termine, die noch nicht gesichert sind (Prüfung eines Briefs).
-    var extraEvents: [CivilDay] = []
-    /// Nur diese Wochen (Montage) statt des ganzen Monats, auch über den Monatswechsel.
-    var weeks: [CivilDay]?
-    var isCompact = false
-    var onSelect: ((CivilDay) -> Void)?
-    @ScaledMetric(relativeTo: .body) private var scaledTile: CGFloat = 46
-
-    init(month: CivilDay, calculator: PlanCalculator, store: DataStore, extraEvents: [CivilDay] = [], weeks: [CivilDay]? = nil,
-         isCompact: Bool = false, onSelect: ((CivilDay) -> Void)? = nil) {
-        self.month = month
-        self.calculator = calculator
-        self.store = store
-        self.extraEvents = extraEvents
-        self.weeks = weeks
-        self.isCompact = isCompact
-        self.onSelect = onSelect
-    }
+    let onSelect: (CivilDay) -> Void
+    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
 
     /// Wachstum gegenüber der Standardschrift.
-    private var scale: CGFloat { scaledTile / 46 }
-    private var tile: CGFloat { (isCompact ? 40 : 46) * min(max(scale, 1), 1.5) }
-    private var ring: CGFloat { 30 * min(max(scale, 1), 1.4) }
+    private var scale: CGFloat { min(max(unit, 1), 1.4) }
+    private var height: CGFloat { 66 * scale }
+    private var roof: CGFloat { 20 * scale }
+    private var sign: CGFloat { 31 * min(scale, 1.3) }
 
     var body: some View {
-        let rows = self.rows
-        let shown = rows.flatMap { $0 }.compactMap { $0 }
-        let marks = MonthMarks(range: DayRange(shown.first ?? month, shown.last ?? month), store: store, extra: extraEvents)
-        VStack(spacing: 4) {
+        let marks = MonthMarks(month: month, store: store)
+        let weeks = Self.weeks(of: month)
+        VStack(spacing: 6) {
             HStack(spacing: 0) {
-                ForEach(0..<7, id: \.self) { index in
-                    Text(Fmt.weekdayShort(CivilDay(2024, 1, 1).adding(days: index)))
+                ForEach(weeks[0]) { day in
+                    Text(Fmt.weekdayShort(day))
                         .font(Style.text(.footnote))
                         .foregroundStyle(Style.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .frame(maxWidth: .infinity)
-                        .accessibilityHidden(true)
                 }
             }
-            VStack(spacing: 10) {
-                ForEach(rows.indices, id: \.self) { index in
-                    week(rows[index], marks: marks)
-                }
+            .padding(.horizontal, Style.gutter)
+            .accessibilityHidden(true)
+            VStack(spacing: 13) {
+                ForEach(weeks.indices, id: \.self) { index in week(weeks[index], marks: marks) }
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    private var rows: [[CivilDay?]] {
-        if let weeks {
-            return weeks.map { monday in (0..<7).map { offset -> CivilDay? in monday.adding(days: offset) } }
-        }
+    /// Volle Wochen von Montag bis Sonntag, die den Monat enthalten.
+    nonisolated static func weeks(of month: CivilDay) -> [[CivilDay]] {
         let first = month.firstOfMonth
-        let leading = first.isoWeekday - 1
-        let count = CivilDay.daysIn(month: first.month, year: first.year)
-        return (0..<((leading + count + 6) / 7)).map { Self.days(first: first, leading: leading, count: count, row: $0) }
+        let monday = first.adding(days: 1 - first.isoWeekday)
+        let count = (monday.days(until: first.lastOfMonth) + 7) / 7
+        return (0..<count).map { row in (0..<7).map { monday.adding(days: row * 7 + $0) } }
     }
 
-    /// Montage der Wochen, in denen diese Tage liegen, der Reihe nach.
-    nonisolated static func mondays(of days: [CivilDay]) -> [CivilDay] {
-        Set(days.map { $0.adding(days: 1 - $0.isoWeekday) }).sorted()
-    }
+    private func isInMonth(_ day: CivilDay) -> Bool { day.year == month.year && day.month == month.month }
 
-    /// Die sieben Tage einer Kalenderzeile; nil = gehört nicht zum Monat.
-    nonisolated static func days(first: CivilDay, leading: Int, count: Int, row: Int) -> [CivilDay?] {
-        (0..<7).map { column in
-            let index = row * 7 + column - leading
-            return (0..<count).contains(index) ? first.adding(days: index) : nil
-        }
-    }
-
-    private func week(_ days: [CivilDay?], marks: MonthMarks) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<7, id: \.self) { index in
-                if let day = days[index] {
-                    cell(day, marks: marks)
-                } else {
-                    Color.clear.frame(maxWidth: .infinity)
-                }
+    private func week(_ days: [CivilDay], marks: MonthMarks) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 0) {
+                ForEach(days) { day in cell(day, marks: marks) }
             }
+            .padding(.horizontal, Style.gutter)
+            .frame(height: height)
+            .background { WeekHouses(days: days, stays: WeekHouses.stays(days, calculator: calculator), roof: roof, isInMonth: isInMonth) }
+            .clipped()
+            Rectangle().fill(Style.curb).frame(height: 1.5)
         }
-        .frame(height: WeekTiles.top + tile)
-        .background { WeekTiles(stays: WeekTiles.stays(days, calculator: calculator)) }
     }
 
-    @ViewBuilder
     private func cell(_ day: CivilDay, marks: MonthMarks) -> some View {
-        if let onSelect {
-            Button { onSelect(day) } label: { face(day, marks: marks) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(cellLabel(day, marks: marks))
-                .accessibilityHint(T("plan.day.hint"))
-        } else {
+        Button { onSelect(day) } label: {
             face(day, marks: marks)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(cellLabel(day, marks: marks))
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(cellLabel(day, marks: marks))
+        .accessibilityHint(T("plan.day.hint"))
     }
 
     private func face(_ day: CivilDay, marks: MonthMarks) -> some View {
-        let isToday = day == store.today
+        let isToday = day == store.today && isInMonth(day)
+        let isEvent = marks.events.contains(day)
         return Text(verbatim: "\(day.day)")
-            .font(Style.number(.body, weight: isToday ? .semibold : .regular))
-            .foregroundStyle(day >= calculator.firstDay ? Style.ink : Style.mute)
+            .font(Style.number(.body, weight: isToday || isEvent ? .semibold : .medium))
+            .foregroundStyle(color(day, isToday: isToday, isEvent: isEvent))
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            .frame(width: ring, height: ring)
+            .frame(width: sign, height: sign)
             .background {
-                if isToday {
-                    Circle().fill(Style.background).overlay(Circle().strokeBorder(Style.ink, lineWidth: 2))
-                }
+                if isEvent { Circle().fill(Style.ink).padding(isToday ? 2 : 0) }
             }
-            .padding(.top, isCompact ? 2 : 5)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .overlay(alignment: .bottom) {
-                HStack(spacing: 4) {
-                    if marks.feasts.contains(day) { MonthMark(kind: .feast) }
-                    if marks.events.contains(day) { MonthMark(kind: .event) }
-                }
-                .frame(minHeight: 6)
-                .padding(.bottom, isCompact ? 2 : 4)
+            .background {
+                if isToday { RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Style.light) }
+            }
+            .background {
+                if isToday { shine }
             }
             .overlay {
-                if let role = marks.requests[day] {
-                    RoundedRectangle(cornerRadius: 7, style: .continuous)
-                        .strokeBorder(Style.home(role), style: StrokeStyle(lineWidth: 1.8 * min(max(scale, 1), 1.5), dash: [5, 4]))
-                        .padding(2)
+                if marks.requests[day] != nil {
+                    RoundedRectangle(cornerRadius: 4, style: .continuous)
+                        .strokeBorder(onHouse(day), style: StrokeStyle(lineWidth: 1.8, dash: [4, 3]))
                 }
             }
-            .padding(.top, WeekTiles.top)
-            .contentShape(Rectangle())
+            .overlay(alignment: .bottom) {
+                if marks.feasts.contains(day) {
+                    Capsule().fill(isEvent ? Style.onInk : isToday ? Style.onLight : onHouse(day))
+                        .frame(width: 14, height: 2.2)
+                        .padding(.bottom, 3)
+                }
+            }
+            .padding(.bottom, 4)
+    }
+
+    private var shine: some View {
+        let stops = [Gradient.Stop(color: Style.light.opacity(0.7), location: 0.3), Gradient.Stop(color: Style.light.opacity(0), location: 1)]
+        return Circle()
+            .fill(RadialGradient(gradient: Gradient(stops: stops), center: .center, startRadius: 0, endRadius: sign * 0.9))
+            .frame(width: sign * 1.8, height: sign * 1.8)
+    }
+
+    private func color(_ day: CivilDay, isToday: Bool, isEvent: Bool) -> Color {
+        if isEvent { return Style.onInk }
+        if isToday { return Style.onLight }
+        return onHouse(day)
+    }
+
+    /// Schrift auf dem Haus dieses Tages.
+    private func onHouse(_ day: CivilDay) -> Color {
+        guard isInMonth(day), day >= calculator.firstDay else { return Style.mute }
+        return Style.onHome(calculator.caretaker(on: day))
     }
 
     private func cellLabel(_ day: CivilDay, marks: MonthMarks) -> String {
@@ -681,90 +856,71 @@ struct MonthGrid: View {
     }
 }
 
-/// Eines der beiden Zeichen im Kalender; wächst mit der Schrift.
-struct MonthMark: View {
-    enum Kind { case event, feast }
-    let kind: Kind
-    @ScaledMetric(relativeTo: .body) private var unit: CGFloat = 1
-
-    init(kind: Kind) { self.kind = kind }
-
-    var body: some View {
-        Group {
-            switch kind {
-            case .event: Circle().fill(Style.ink).frame(width: 5.6 * unit, height: 5.6 * unit)
-            case .feast: Capsule().fill(Style.ink).frame(width: 14 * unit, height: 2.2 * unit)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Häuser einer Kalenderwoche. Das Dach sitzt direkt auf den Tagen; zwei Häuser trennt eine schmale Lücke. Das erste Haus
-/// beginnt in jeder Woche an derselben Kante.
-struct WeekTiles: View {
+/// Häuser einer Kalenderwoche samt den Teilen, die aus der vorigen und in die nächste Woche laufen.
+struct WeekHouses: View {
     struct Stay: Equatable, Identifiable {
-        /// Erste Spalte.
+        /// Spalte des ersten Tages; kleiner als 0, wenn der Aufenthalt vor dieser Woche beginnt.
         var id: Int
         var role: ParentRole
         var days: Int
-        /// Voriges Zuhause, wenn der Aufenthalt an diesem Tag mit einem Wechsel beginnt.
-        var from: ParentRole?
     }
 
-    /// Höhe des Dachs, zugleich die Oberkante der Tage.
-    static let top: CGFloat = 12
-    /// Lücke zwischen zwei Häusern.
-    static let gap: CGFloat = 3
-
+    let days: [CivilDay]
     let stays: [Stay]
+    let roof: CGFloat
+    let isInMonth: (CivilDay) -> Bool
 
-    nonisolated static func stays(_ days: [CivilDay?], calculator: PlanCalculator) -> [Stay] {
+    nonisolated static func stays(_ days: [CivilDay], calculator: PlanCalculator) -> [Stay] {
+        guard let monday = days.first, let sunday = days.last, sunday >= calculator.firstDay else { return [] }
         var result: [Stay] = []
-        for (index, day) in days.enumerated() {
-            guard let day, day >= calculator.firstDay else { continue }
+        var day = max(monday, calculator.firstDay)
+        while day <= sunday {
             let role = calculator.caretaker(on: day)
-            if let last = result.last, last.role == role, last.id + last.days == index {
-                result[result.count - 1].days += 1
-                continue
+            var start = day
+            var end = day
+            // Höchstens zwei Wochen über den Rand: Mehr sieht man ohnehin nicht.
+            while start > calculator.firstDay, start > monday.adding(days: -14), calculator.caretaker(on: start.adding(days: -1)) == role {
+                start = start.adding(days: -1)
             }
-            let before = day > calculator.firstDay ? calculator.caretaker(on: day.adding(days: -1)) : role
-            result.append(Stay(id: index, role: role, days: 1, from: before == role ? nil : before))
+            while end < sunday.adding(days: 14), calculator.caretaker(on: end.adding(days: 1)) == role { end = end.adding(days: 1) }
+            result.append(Stay(id: monday.days(until: start), role: role, days: start.days(until: end) + 1))
+            day = end.adding(days: 1)
         }
         return result
     }
 
-    /// Lücke links neben einem Haus: nur, wenn in derselben Woche direkt davor ein anderes steht.
-    static func leading(_ stay: Stay, in stays: [Stay]) -> CGFloat {
-        stay.from != nil && stays.contains { $0.id + $0.days == stay.id } ? gap : 0
-    }
-
     var body: some View {
         GeometryReader { proxy in
-            let column = proxy.size.width / 7
+            let column = max(proxy.size.width - 2 * Style.gutter, 0) / 7
             ZStack(alignment: .topLeading) {
                 ForEach(stays) { stay in
-                    part(stay, height: proxy.size.height)
-                        .frame(width: column * CGFloat(stay.days), height: proxy.size.height)
-                        .offset(x: column * CGFloat(stay.id))
+                    HouseBody(role: stay.role, roof: roof, edge: 5, overhang: 0)
+                        .frame(width: max(column * CGFloat(stay.days) - 5, 0), height: proxy.size.height)
+                        .offset(x: Style.gutter + column * CGFloat(stay.id) + 2.5)
                 }
+                veil(column: column, size: proxy.size)
             }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .accessibilityHidden(true)
     }
 
-    private func part(_ stay: Stay, height: CGFloat) -> some View {
-        VStack(spacing: 0) {
-            HouseBody(role: stay.role, roof: Self.top, corner: 2)
-                .frame(height: Self.top)
+    /// Schleier über den Tagen des Nachbarmonats, bis an den Bildschirmrand.
+    @ViewBuilder
+    private func veil(column: CGFloat, size: CGSize) -> some View {
+        let outside = days.indices.filter { !isInMonth(days[$0]) }
+        if let first = outside.first, let last = outside.last {
+            let left = first == 0 ? 0 : Style.gutter + column * CGFloat(first)
+            let right = last == 6 ? size.width : Style.gutter + column * CGFloat(last + 1)
             Rectangle()
-                .fill(Style.homeTint(stay.role))
+                .fill(Style.background.opacity(0.86))
+                .frame(width: max(right - left, 0), height: size.height)
+                .offset(x: left)
         }
-        .padding(.leading, Self.leading(stay, in: stays))
     }
 }
 
-/// Nächte je Zuhause und die Zeichen, die im Monat vorkommen, in einer Zeile. Passt es nicht, in zweien.
+/// Nächte je Zuhause, darunter die Zeichen, die im Monat vorkommen.
 struct MonthLegend: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let month: CivilDay
@@ -774,79 +930,78 @@ struct MonthLegend: View {
     var body: some View {
         let share = calculator.coveredShare(in: .month(month.year, month.month))
         let marks = MonthMarks(month: month, store: store)
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    nights(share, stacked: true)
-                    signs(marks, stacked: true)
-                }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 14) {
-                        nights(share, stacked: false)
-                        signs(marks, stacked: false)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        nights(share, stacked: false)
-                        signs(marks, stacked: false)
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        nights(share, stacked: true)
-                        signs(marks, stacked: true)
-                    }
-                }
-            }
+        VStack(alignment: .leading, spacing: 14) {
+            nights(share)
+            signs(marks)
         }
-        .font(Style.number(.footnote))
         .foregroundStyle(Style.ink)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken(share))
     }
 
+    private var isStacked: Bool { typeSize >= .xxLarge }
+
     private func spoken(_ share: CareShare) -> String {
         guard share.total > 0 else { return T("plan.month.before") }
         return T("bar.me") + " " + TN("count.nights", share.me) + ", " + store.name(.other) + " " + TN("count.nights", share.other)
     }
 
-    /// „Du 16  Jana 15 Nächte“
+    /// „Du 16 Nächte  Jana 15 Nächte“
     @ViewBuilder
-    private func nights(_ share: CareShare, stacked: Bool) -> some View {
+    private func nights(_ share: CareShare) -> some View {
         if share.total == 0 {
-            Text(T("plan.month.before")).fixedSize(horizontal: false, vertical: true)
+            Text(T("plan.month.before")).font(Style.text(.body)).fixedSize(horizontal: false, vertical: true)
         } else {
-            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 14))
+            let layout = isStacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 26))
             layout {
-                item(T("bar.me") + " " + (stacked ? TN("count.nights", share.me) : "\(share.me)")) { HouseMark(.me) }
-                item(store.name(.other) + " " + TN("count.nights", share.other)) { HouseMark(.other) }
+                count(.me, T("bar.me"), share.me)
+                count(.other, store.name(.other), share.other)
             }
         }
     }
 
+    private func count(_ role: ParentRole, _ name: String, _ nights: Int) -> some View {
+        HStack(spacing: 8) {
+            HouseMark(role)
+            (Text(name).fontWeight(.semibold) + Text(" " + TN("count.nights", nights)))
+                .font(Style.number(.body))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+    }
+
+    /// Nur, was in diesem Monat vorkommt; die Anfrage erklärt ihr eigener Satz.
     @ViewBuilder
-    private func signs(_ marks: MonthMarks, stacked: Bool) -> some View {
-        // Den gestrichelten Rahmen erklärt die Zeile der Anfrage.
-        if !marks.feasts.isEmpty || !marks.events.isEmpty {
-            let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 14))
+    private func signs(_ marks: MonthMarks) -> some View {
+        let isNow = month.year == store.today.year && month.month == store.today.month
+        if isNow || !marks.feasts.isEmpty || !marks.events.isEmpty {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                : AnyLayout(HStackLayout(spacing: 18))
             layout {
-                if !marks.feasts.isEmpty { item(T("plan.mark.holiday")) { MonthMark(kind: .feast) } }
-                if !marks.events.isEmpty { item(T("today.stamp.event")) { MonthMark(kind: .event) } }
+                if isNow {
+                    sign(Fmt.capitalized(T("today.word"))) { RoundedRectangle(cornerRadius: 3).fill(Style.light).frame(width: 13, height: 13) }
+                }
+                if !marks.events.isEmpty { sign(T("today.stamp.event")) { Circle().fill(Style.ink).frame(width: 12, height: 12) } }
+                if !marks.feasts.isEmpty { sign(T("plan.mark.holiday")) { Capsule().fill(Style.ink).frame(width: 14, height: 2.2) } }
             }
         }
     }
 
-    private func item<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: 6) {
+    private func sign<Mark: View>(_ text: String, @ViewBuilder mark: () -> Mark) -> some View {
+        HStack(spacing: 7) {
             mark()
-            Text(text).lineLimit(1).fixedSize()
+            Text(text).font(Style.text(.footnote)).foregroundStyle(Style.mute).lineLimit(1)
         }
     }
 }
 
 extension SwapRequest {
-    /// Vorschlag für einen neuen Eintrag: an dem Tag wären die Kinder beim jeweils anderen Elternteil.
+    /// Vorschlag für einen neuen Eintrag: an dem Tag wären die Kinder beim jeweils anderen Elternteil, dafür kommt ein Tag zurück.
     static func proposal(on day: CivilDay, calculator: PlanCalculator?) -> SwapRequest {
-        SwapRequest(day: day, newCaretaker: calculator?.caretaker(on: day).opposite ?? .other)
+        var swap = SwapRequest(day: day, newCaretaker: calculator?.caretaker(on: day).opposite ?? .other)
+        swap.returnDay = calculator?.returnSuggestion(for: swap)
+        return swap
     }
 }
 
@@ -856,6 +1011,8 @@ struct SwapSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var swap: SwapRequest
     @State private var end: CivilDay
+    /// Den Tag, der zurückkommt, hat man selbst gewählt.
+    @State private var returnTouched = false
 
     init(swap: SwapRequest) {
         _swap = State(initialValue: swap)
@@ -871,6 +1028,7 @@ struct SwapSheet: View {
                     DayPicker(title: T("swap.day"), day: $swap.day)
                     DayPicker(title: T("swap.end"), day: $end)
                     ParentPicker(title: T("swap.new"), role: $swap.newCaretaker)
+                    returnFields
                     ParentPicker(title: T("swap.requested"), role: $swap.requestedBy)
                     Picker(T("swap.answer"), selection: $swap.response) {
                         ForEach(SwapResponse.allCases, id: \.self) { value in
@@ -900,7 +1058,43 @@ struct SwapSheet: View {
             .onChange(of: swap.day) { old, new in
                 end = end < new || end == old ? new : end
             }
+            .onChange(of: [swap.day.ordinal, end.ordinal, swap.newCaretaker == .me ? 1 : 0]) { _, _ in suggestReturn() }
         }
+    }
+
+    /// Welcher Tag dafür zurückkommt. Es sind immer genauso viele Nächte.
+    @ViewBuilder
+    private var returnFields: some View {
+        Toggle(T("swap.return"), isOn: Binding(get: { swap.returnDay != nil }, set: { isOn in
+            swap.returnDay = isOn ? suggestion : nil
+            returnTouched = false
+        }))
+        .tint(Style.toggleOn)
+        if let day = swap.returnDay {
+            DayPicker(title: T("swap.return.day"), day: Binding(get: { day }, set: { new in
+                swap.returnDay = new
+                returnTouched = true
+            }))
+        }
+    }
+
+    /// Der Tausch mit den gerade eingestellten Tagen.
+    private var current: SwapRequest {
+        var current = swap
+        let range = DayRange(swap.day, end)
+        current.day = range.start
+        current.endDay = range.count > 1 ? range.end : nil
+        return current
+    }
+
+    private var suggestion: CivilDay {
+        store.calculator?.returnSuggestion(for: current) ?? current.range.end.adding(days: 1)
+    }
+
+    /// Bei einem neuen Eintrag wandert der Vorschlag mit, bis man selbst einen Tag gewählt hat.
+    private func suggestReturn() {
+        guard isNew, swap.returnDay != nil, !returnTouched else { return }
+        swap.returnDay = suggestion
     }
 
     private func save() {
@@ -909,6 +1103,8 @@ struct SwapSheet: View {
         var saved = swap
         saved.day = range.start
         saved.endDay = range.count > 1 ? range.end : nil
+        // Derselbe Tag kann nicht zugleich weggehen und zurückkommen.
+        if let back = saved.returnRange, back.intersection(range) != nil { saved.returnDay = suggestion }
         if saved.response == .pending {
             saved.respondedOn = nil
         } else if before?.response != saved.response || saved.respondedOn == nil {

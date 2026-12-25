@@ -54,39 +54,37 @@ struct ChildrenScreen: View {
     // MARK: Seite eines Kindes
 
     private func page(_ child: Child) -> some View {
-        ScrollView {
+        FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 picker
                 about(child)
-                if let calculator = store.calculator, store.today >= calculator.firstDay {
-                    StayHouse(calculator: calculator, day: store.today)
-                        .padding(.top, 16)
-                }
                 health(child)
-                    .padding(.top, 20)
+                    .padding(.top, 16)
+                if let calculator = store.calculator, store.today >= calculator.firstDay {
+                    StayHouse(calculator: calculator, day: store.today, isRow: true)
+                }
                 contacts(child)
-                    .padding(.top, 10)
-                card(child)
                     .padding(.top, 16)
                 everyday(child)
                     .padding(.top, 28)
             }
             .padding(.horizontal, Style.gutter)
             .padding(.top, 12)
-            .padding(.bottom, 28)
+        } footer: {
+            card(child)
         }
     }
 
-    /// Der Notfall-Ausweis steht direkt unter den Angaben, die er zeigt.
+    /// Der Notfall-Ausweis ist immer mit einem Griff erreichbar.
     private func card(_ child: Child) -> some View {
         ButtonPair {
-            Button(T("children.card.share")) { confirmShare = child }.buttonStyle(.smallSoft)
+            Button(T("children.card.share")) { confirmShare = child }.buttonStyle(.soft)
         } second: {
-            Button(T("children.card.large")) { showLarge = true }.buttonStyle(.smallInk)
+            Button(T("children.card.large")) { showLarge = true }.buttonStyle(.ink)
         }
     }
 
-    /// Alle Kinder nebeneinander; das gezeigte trägt einen gefüllten Kreis. Bei vielen Kindern seitlich schiebbar.
+    /// Alle Kinder nebeneinander, das gezeigte dunkel. Bei vielen Kindern seitlich schiebbar.
     private var picker: some View {
         ScrollView(.horizontal) {
             HStack(spacing: 22) {
@@ -221,65 +219,59 @@ struct ChildrenScreen: View {
     }
 }
 
-/// Kreis mit Anfangsbuchstabe und Name; bewusst ohne eigene Farbe, denn Farbe bedeutet hier immer ein Zuhause.
+/// Name als Reiter; bewusst ohne eigene Farbe, denn Farbe bedeutet hier immer ein Zuhause.
 private struct ChildTab: View {
     let name: String
     let isOn: Bool
     let action: () -> Void
-    @ScaledMetric(relativeTo: .title) private var side: CGFloat = 42
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 10) {
-                Text(name.first.map { String($0).uppercased() } ?? "")
-                    .font(Style.text(.headline, weight: .semibold))
-                    .foregroundStyle(isOn ? Style.onInk : Style.mute)
-                    .frame(width: side, height: side)
-                    .background { if isOn { Circle().fill(Style.ink) } }
-                    .overlay { if !isOn { Circle().strokeBorder(Style.quiet, lineWidth: 1.6) } }
-                    .accessibilityHidden(true)
-                Text(name)
-                    .font(Style.hero)
-                    .foregroundStyle(isOn ? Style.ink : Style.mute)
-                    .lineLimit(1)
-            }
-            .frame(minHeight: Style.tap)
-            .contentShape(Rectangle())
+            Text(name)
+                .font(Style.hero)
+                .foregroundStyle(isOn ? Style.ink : Style.mute)
+                .lineLimit(1)
+                .frame(minHeight: Style.tap)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(name)
         .accessibilityAddTraits(isOn ? [.isSelected, .isHeader] : [])
     }
 }
 
-/// Allergie auf ruhiger roter Fläche: erste Zeile groß, weitere Zeilen („Notfall-Set liegt in der Kita-Tasche“) darunter.
+/// Allergie sehr groß in Rot, ohne Kasten, eine kurze Angabe über die ganze Breite; weitere Zeilen („Notfall-Set liegt in der Kita-Tasche“) darunter.
 struct AllergyBox: View {
     let text: String
+
+    /// Höchstens 78 pt; das längste Wort passt immer in eine Zeile, lange Aufzählungen bleiben bei 40 pt.
+    nonisolated static func size(for text: String) -> CGFloat {
+        let longest = text.split { $0 == " " || $0 == "-" || $0 == "/" }.map(\.count).max() ?? 1
+        return min(text.count > 22 ? 40 : 78, 320 / (CGFloat(max(longest, 1)) * 0.6))
+    }
 
     var body: some View {
         let lines = text.split(separator: "\n", maxSplits: 1).map(String.init)
         let first = lines.first ?? text
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(T("children.card.allergy"))
                 .font(Style.text(.subheadline, weight: .semibold))
-                .foregroundStyle(Style.alert)
+                .foregroundStyle(Style.ink)
             Text(first)
-                .font(Style.head(.title))
+                .font(.system(size: Self.size(for: first), weight: .semibold))
                 .foregroundStyle(Style.alert)
-                .keepsWords(first, kind: .title, width: 300)
             if lines.count > 1 {
-                Text(lines[1]).font(Style.text(.body)).foregroundStyle(Style.ink)
+                Text(lines[1]).font(Style.text(.body)).foregroundStyle(Style.ink).padding(.top, 2)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(18)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Style.alertTint, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
+        .rowRule()
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Notfall-Ausweis eines Kindes: Kopf mit Stand, Allergie groß auf ruhiger roter Tönung, Medikament und Hinweis gut
+/// Notfall-Ausweis eines Kindes: Kopf mit Stand, Allergie groß in Rot, Medikament und Hinweis gut
 /// lesbar, Telefonnummern. Alles sind Angaben der Eltern, keine Empfehlung der App; leere Felder heißen „keine Angabe“.
 /// Dieselbe Ansicht dient für Großansicht und geteiltes Bild.
 struct EmergencyCard: View {
@@ -434,21 +426,19 @@ struct ContactRow: View {
         }
     }
 
+    /// „Kinderärztin, 089 123456“; die Nummer bricht nicht um.
+    private var detail: String {
+        [contact.name.isEmpty ? "" : contact.role, Fmt.unbroken(contact.phone)].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     private func content(phone: Bool) -> some View {
         HStack(alignment: .center, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(contact.name.isEmpty ? contact.role : contact.name)
                     .font(Style.text(.body, weight: .semibold))
                     .foregroundStyle(Style.ink)
-                if !contact.name.isEmpty, !contact.role.isEmpty {
-                    Text(contact.role).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
-                }
-                if !contact.phone.isEmpty {
-                    Text(contact.phone)
-                        .font(Style.number(.subheadline))
-                        .foregroundStyle(Style.mute)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                if !detail.isEmpty {
+                    Text(detail).font(Style.number(.subheadline)).foregroundStyle(Style.mute)
                 }
             }
             .multilineTextAlignment(.leading)
@@ -456,8 +446,10 @@ struct ContactRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             if phone {
                 Image(systemName: "phone")
-                    .font(Style.text(.title3))
+                    .font(.system(size: 17, weight: .semibold))
                     .foregroundStyle(Style.ink)
+                    .frame(width: Style.tap, height: Style.tap)
+                    .background(Style.soft, in: Circle())
                     .accessibilityHidden(true)
             }
         }

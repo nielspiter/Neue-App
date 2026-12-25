@@ -201,12 +201,11 @@
 "review.expense.check" = "Controlla e salva come spesa";
 "review.expense.saved" = "Salvata come spesa";
 "review.uncertain" = "Lettura incerta, controlla.";
-"review.check" = "I suggerimenti derivano dalla lettura della foto e possono contenere errori. Si salva solo ciò che spunti.";
+"review.check" = "Letto dalla foto, possono esserci errori.";
 "review.save" = "Aggiungi %@ impegni al piano";
 "review.close" = "Chiudi";
 "review.retake" = "Nuova foto";
-"review.selected" = "Selezionato";
-"review.notselected" = "Non selezionato";
+"review.notselected" = "non viene aggiunto";
 "review.field.title" = "Titolo";
 "review.field.day" = "Data";
 "review.field.hastime" = "Con orario";
@@ -280,8 +279,6 @@
 "today.pack.edit" = "Modifica cose da portare";
 "today.stamp.swap" = "Scambio";
 "today.stamp.event" = "Impegno";
-"today.open.swap.other" = "%1$@ vorrebbe scambiare %2$@";
-"today.open.swap.mine" = "La tua richiesta di scambio per il %@ è in attesa";
 "pack.title" = "Cose da portare";
 "pack.item" = "Oggetto";
 "pack.new" = "Nuovo, ad es. sacca da ginnastica";
@@ -317,7 +314,7 @@
 "report.decide.rest" = "L’app non invia nulla da sola e non ricorda destinatari.";
 "report.checksum.note" = "Ogni pagina riporta un checksum (SHA-256) del suo testo, per il confronto: se corrisponde a quello di un’altra copia, il testo della pagina è invariato. Non dice se le voci sono corrette.";
 "report.ics" = "Solo i cambi, come file calendario";
-"review.found" = "%@ impegni trovati nella lettera";
+"review.found" = "%@ impegni dalla lettera";
 "review.photo" = "Vedi foto";
 "review.cost" = "portare %@";
 "review.attendance" = "Chi ci va?";
@@ -341,9 +338,8 @@
 "expenses.share.mine" = "La tua parte";
 "expenses.declined.reason" = "Motivo: %@";
 "expenses.status.note" = "Lo stato (saldata, rifiutata) lo imposti tu nella spesa. L’app archivia le foto degli scontrini solo su questo iPhone.";
-"review.nothing.yet" = "Ancora nulla inserito.";
 "review.quote.label" = "Testo letto nella lettera";
-"review.original" = "Vedi originale";
+"review.original" = "Vedi la lettera";
 "review.unsure.tag" = "incerto";
 "review.question.time" = "L’ora è giusta?";
 "review.question.day" = "La data è giusta?";
@@ -369,8 +365,7 @@
 "count.nights.few" = "%@ notti";
 "review.save.one" = "Aggiungi %@ impegno al piano";
 "review.save.few" = "Aggiungi %@ impegni al piano";
-"review.found.one" = "%@ impegno trovato nella lettera";
-"review.found.few" = "%@ impegni trovati nella lettera";
+"review.found.few" = "%@ impegni dalla lettera";
 "review.pending.many.one" = "%@ impegno non controllato non verrà ancora inserito.";
 "review.pending.many.few" = "%@ impegni non controllati non verranno ancora inseriti.";
 "children.changes.count.one" = "%1$@ modifica dal %2$@";
@@ -444,8 +439,8 @@
 
 /* Zwei Häuser */
 "welcome.title" = "Due case, un solo piano.";
-"welcome.text" = "La luce è accesa dove sono adesso i bambini. Ogni finestra è una notte.";
-"welcome.note" = "Senza account. L’altro genitore non ha bisogno dell’app.";
+"welcome.text" = "La luce è accesa dove dormono stanotte i bambini. Ogni finestra è una notte.";
+"welcome.note" = "Senza account. L’altro genitore non ha bisogno dell’app, gli accordi li inserisci tu.";
 "today.packed" = "Tutto pronto";
 "swap.other.yes" = "%@ accetta";
 "swap.other.no" = "A %@ non va bene";
@@ -463,10 +458,7 @@
 "count.years.few" = "%@ anni";
 "me.on" = "attivo";
 "me.more" = "Privacy e aiuto";
-"plus.title" = "Quello che dividete è chiaro.";
-"plus.b1" = "Dividere e saldare le spese";
-"plus.b2" = "Fotografare lettere e scontrini";
-"plus.b3" = "Dividere le vacanze, rapporto in PDF";
+"plus.title" = "Dividi le spese, fotografa le lettere.";
 "plus.trial" = "%@ giorni gratis";
 "plus.trial.one" = "%@ giorno gratis";
 "plus.trial.few" = "%@ giorni gratis";
@@ -488,12 +480,11 @@
 "to.other" = "da %@";
 "common.close" = "Chiudi";
 "today.word" = "oggi";
-"today.here" = "qui";
 "today.handover.today" = "oggi alle %1$@ %2$@.";
 "today.until.one" = "fino ad allora %1$@ è %2$@.";
 "today.until.many" = "fino ad allora %1$@ sono %2$@.";
 "today.starts.first" = "Le prime notti sono %@.";
-"today.next.tomorrow" = "Stanotte %1$@, domani alle %2$@ %3$@.";
+"today.next.tomorrow" = "Domani alle %1$@ %2$@.";
 "today.next.day" = "Prossimo cambio: %1$@ alle %2$@ %3$@.";
 "today.pack.today" = "Da preparare per oggi";
 "today.pack.tomorrow" = "Da preparare per domani";
@@ -514,7 +505,7 @@
 "plan.feasts" = "Festività %@";
 "plan.mark.request" = "Richiesta";
 "wizard.later" = "Più tardi";
-"wizard.names" = "Nomi";
+"wizard.names" = "Cambia nomi";
 "wizard.kids" = "Nomi dei bambini";
 "wizard.own.name" = "Il tuo nome (facoltativo)";
 "wizard.own.hint" = "Compare solo nel rapporto e nel file calendario. Resta su questo iPhone.";
@@ -581,12 +572,10 @@
 "abo.manage" = "Modifica o disdici l’abbonamento";
 "abo.manage.note" = "nelle impostazioni dell’iPhone";
 "abo.other" = "non serve un abbonamento";
-"plus.example" = "Esempio: gita scolastica da %@, pagata da te.";
-"plus.example.give" = "%1$@ ti dà %2$@.";
+"plus.example" = "Esempio: gita scolastica %1$@, %2$@ a %3$@.";
 "plus.free" = "Oggi, Piano e Figli restano gratis.";
 "plus.inYear" = "all’anno";
 "plus.inMonth" = "al mese";
-"plus.monthly.cancel" = "disdici ogni mese";
 "plus.notrial" = "senza giorni gratis";
 "plus.cta.price" = "Inizia per %@";
 "children.tonight" = "Stanotte %@";
@@ -600,3 +589,40 @@
 "demo.place" = "Porta di casa";
 "demo.school" = "Scuola primaria del Parco, 2B";
 "expenses.for" = "%1$@, per %2$@";
+
+/* Zwei Häuser, Meisterentwurf: Brief, Tausch, Bezahlseite */
+"plus.benefits" = "Una foto della lettera diventa un impegno. In più, vacanze divise e report in PDF.";
+"plus.pays.me" = "Tu paghi";
+"plus.pays.other" = "%@ paga";
+"review.found.single" = "Un impegno dalla lettera";
+"review.save.all" = "Aggiungi al piano";
+"review.take" = "Inserisci nel piano";
+"report.swap.return" = "In cambio %1$@: bambini da %2$@";
+"swap.title.other" = "%@ vorrebbe scambiare";
+"swap.title.me" = "Vorresti scambiare";
+"swap.wish.other.other" = "%1$@ vorrebbe i bambini il %2$@";
+"swap.wish.other.me" = "%1$@ chiede se tieni tu i bambini: %2$@";
+"swap.wish.me.me" = "Vorresti i bambini al posto di %1$@: %2$@";
+"swap.wish.me.other" = "Chiedi se %1$@ tiene i bambini: %2$@";
+"swap.back" = "In cambio %1$@ %2$@";
+"swap.back.none" = "Senza giorno in cambio";
+"swap.return" = "Con un giorno in cambio";
+"swap.return.day" = "Giorno in cambio";
+"swap.reply" = "Rispondi";
+"swap.enter.answer" = "Inserisci la risposta";
+"swap.edit" = "Modifica la richiesta";
+"swap.done.yes" = "Scambio concordato";
+"swap.done.no" = "Nessuno scambio";
+"swap.told.me" = "Hai inserito la risposta di %@.";
+"swap.told.other" = "%@ non vede qui la tua risposta. Inviala come messaggio.";
+"swap.source.other" = "%1$@ te l’ha chiesto, l’hai inserito il %2$@. Il piano cambia solo se accetti.";
+"swap.source.me" = "Inserito il %2$@. %1$@ non vede qui la richiesta, inviala come messaggio. Il piano cambia solo dopo il sì.";
+"swap.send.question" = "Invia come messaggio";
+"swap.send.answer" = "Invia la risposta come messaggio";
+"swap.msg.ask" = "Possiamo scambiare?";
+"swap.msg.yes" = "Lo scambio va bene.";
+"swap.msg.no" = "Purtroppo lo scambio non va bene: %@";
+"swap.msg.at.me" = "I bambini stanno allora da me: %@";
+"swap.msg.at.other" = "I bambini stanno allora da te: %@";
+"swap.msg.back.me" = "In cambio da me: %@";
+"swap.msg.back.other" = "In cambio da te: %@";

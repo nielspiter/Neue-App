@@ -282,7 +282,7 @@ struct PlanWizard: View {
                     .foregroundStyle(Style.ink)
                     .padding(8)
                     .frame(maxWidth: .infinity, minHeight: Style.rowHeight)
-                    .background(isOn ? Style.homeTint(role) : Style.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Style.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .overlay {
                         if isOn { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Style.ink, lineWidth: 2) }
                     }
@@ -360,7 +360,7 @@ struct PlanWizard: View {
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity, minHeight: 58)
             // Die Dachform sagt dasselbe wie die Farbe.
-            .background { HouseBody(role: role, roof: 14, corner: 4) }
+            .background { HouseBody(role: role, roof: 14, edge: 4, overhang: 0) }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

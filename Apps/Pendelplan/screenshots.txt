@@ -5,33 +5,37 @@ light
 12-heute-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today
 12b-ausgaben-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab expenses
 12c-kinder-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab children
-12d-begruessung -shotStage 0 -seedEmpty YES
+01-einstieg -shotStage 0 -seedEmpty YES
 12e-bundesland -shotStage 0 -seedEmpty YES -shotQuestion 1
 12f-namensfrage -shotStage 1 -seedEmpty YES
-01-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
-02-heute-wechseltag -shotStage 2 -seedDemo YES -core.devUnlock YES -shotDay 10 -startTab today
-03-kalender -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
-03b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
-03c-tag-anfrage -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet request
-04-plan-assistent -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2
-04b-plan-vorschau -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 5
-05-brief-uhrzeit -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
-06-brief-wer-geht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 2
-07-brief-im-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 3
-08-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
-08b-ausgaben-ohne-plus -shotStage 2 -seedDemo YES -startTab expenses -shotNoExpenses YES
-09-bericht -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotSheet report
+02-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
+02b-heute-wechseltag -shotStage 2 -seedDemo YES -core.devUnlock YES -shotDay 10 -startTab today
+05-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotLetter YES
+05b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
+05c-anfrage -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet request
+08-plan-assistent -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2
+08b-plan-vorschau -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 5
+03-brief-pruefen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
+03b-brief-wer-geht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 2
+04-brief-im-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 3
+09-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
+09b-ausgaben-ohne-plus -shotStage 2 -seedDemo YES -startTab expenses -shotNoExpenses YES
+09c-bericht -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotSheet report
 10-kinder-mia -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1
 11-kinder-leo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 0
 13-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotTrial YES
 14-abo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotTrial YES -shotScrollTo subscription
 14b-abo-ohne-plus -shotStage 2 -seedDemo YES -startTab me -shotScrollTo subscription
-15-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-18-heute-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+07-heute-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18b-kalender-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18c-ausgaben-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18d-kinder-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 18e-assistent-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18f-einstieg-gross -shotStage 0 -seedEmpty YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18g-brief-pruefen-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18h-brief-im-plan-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18i-anfrage-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet request -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 19-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-pl-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 20b-pl-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
@@ -44,3 +48,7 @@ dark
 16b-ausgaben-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
 16c-kinder-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1
 16d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+16e-brief-pruefen-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
+16f-brief-im-plan-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 3
+16g-einstieg-dunkel -shotStage 0 -seedEmpty YES
+16h-anfrage-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet request

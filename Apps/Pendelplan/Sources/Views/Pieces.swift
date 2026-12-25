@@ -226,7 +226,7 @@ struct ChoiceRow: View {
     }
 }
 
-/// Kopf eines Ablaufs: Kreuz oder Zurück, in der Mitte „2 von 5“.
+/// Kopf eines Ablaufs: Kreuz oder Zurück als runder Knopf, „2 von 5“ in der Mitte oder, ohne Knopf rechts, am rechten Rand.
 struct FlowBar: View {
     enum Leading { case close, back }
 
@@ -238,22 +238,15 @@ struct FlowBar: View {
     var onTrailing: () -> Void = {}
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: trailing == nil ? .trailing : .center) {
             Text(title)
                 .font(Style.number(.subheadline))
                 .foregroundStyle(Style.mute)
                 .lineLimit(1)
             HStack(spacing: 0) {
                 if let leading {
-                    Button(action: onLeading) {
-                        Image(systemName: leading == .close ? "xmark" : "chevron.left")
-                            .font(Style.text(.body, weight: .semibold))
-                            .foregroundStyle(Style.ink)
-                            .frame(width: Style.tap, height: Style.tap, alignment: .leading)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(leading == .close ? T("common.close") : T("common.back"))
+                    RoundButton(symbol: leading == .close ? "xmark" : "chevron.left",
+                                label: leading == .close ? T("common.close") : T("common.back"), action: onLeading)
                 }
                 Spacer(minLength: 0)
                 if let trailing { TextButton(trailing, action: onTrailing) }
@@ -263,5 +256,17 @@ struct FlowBar: View {
         .padding(.horizontal, Style.gutter)
         .frame(minHeight: Style.tap)
         .background(Style.background)
+    }
+}
+
+/// „Beispiel“ auf ruhiger Fläche, damit das Muster nie wie ein echter Brief wirkt.
+struct SampleTag: View {
+    var body: some View {
+        Text(T("sample.tag"))
+            .font(Style.text(.footnote, weight: .semibold))
+            .foregroundStyle(Style.ink)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 5)
+            .background(Style.soft, in: Capsule())
     }
 }

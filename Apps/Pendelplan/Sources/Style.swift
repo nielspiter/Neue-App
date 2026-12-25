@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Gestaltung „Straße der Woche“ (25.12.2026; löst „Zwei Häuser“ ab). Alle Farben, Schriften und Maße stehen nur hier.
+/// Gestaltung „Zwei Häuser“ (25.12.2026, geprüfter Meisterentwurf). Alle Farben, Schriften und Maße stehen nur hier.
 /// Ein Haus ist ein Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro). Satteldach in Zinnober = du,
-/// Pultdach in Blau = die andere Person. Das Licht zeigt, wo die Kinder gerade sind, nichts anderes ist gelb. Form und Farbe
+/// Pultdach in Blau = die andere Person. Das Licht zeigt, wo die Kinder heute schlafen, nichts anderes ist gelb. Form und Farbe
 /// sagen dasselbe, die Häuser bleiben also auch ohne Farbe unterscheidbar.
 enum Style {
     // MARK: Farben (hell / dunkel)
@@ -25,35 +25,45 @@ enum Style {
     /// Eingeschalteter Schalter. Dunkel etwas dunkler als `ink`, sonst wäre der weiße Knopf darauf nicht zu sehen.
     static let toggleOn = dynamic(light: 0x15161C, dark: 0x6B7182)
 
-    /// Du: Zinnober.
-    static let homeA = dynamic(light: 0xF2512D, dark: 0xFF6A48)
+    /// Du: Zinnober. Die Wände sind eine einzige ruhige Fläche, ohne Verlauf und Glanz.
+    static let homeA = dynamic(light: 0xF2512D, dark: 0xF05E3C)
     static let homeAText = dynamic(light: 0xC23A17, dark: 0xFF8E73)
     /// Andere Person: Blau.
-    static let homeB = dynamic(light: 0x2F45C9, dark: 0x7488FF)
+    static let homeB = dynamic(light: 0x2F45C9, dark: 0x5369E8)
     static let homeBText = dynamic(light: 0x2F45C9, dark: 0x97A6FF)
-    /// Zarte Kalendertage. Dunkel ist „du“ ein dunkles Rot, bewusst kein Braun.
-    static let homeATint = dynamic(light: 0xFFD9CF, dark: 0x56191F)
-    static let homeBTint = dynamic(light: 0xD3DAF8, dark: 0x2A3262)
 
-    /// Brennendes Licht: Hier sind die Kinder.
-    static let light = dynamic(light: 0xFFDD55, dark: 0xFFDD55)
-    /// Dunkles Fenster auf einer Hauswand.
-    static let window = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 14 / 255, green: 15 / 255, blue: 20 / 255, alpha: 0.3)
-            : UIColor(white: 1, alpha: 0.34)
-    })
+    /// Brennendes Licht: Hier schlafen die Kinder heute.
+    static let light = dynamic(light: 0xFFD84D, dark: 0xFFD84D)
+    /// Vorhang hinter einem großen hellen Fenster.
+    static let curtain = dynamic(light: 0xFFF6D0, dark: 0xFFF6D0)
+    /// Schrift auf dem Licht.
+    static let onLight = dynamic(light: 0x15161C, dark: 0x15161C)
+
+    /// Gehweg vor den Häusern: Kante und Fläche.
+    static let curb = dynamic(light: 0xC9CED9, dark: 0x3A3E4B)
+    static let walk = dynamic(light: 0xDDE1E9, dark: 0x2A2D38)
 
     /// Allergie, Warnungen und unsicher gelesene Angaben.
     static let alert = dynamic(light: 0xB3202A, dark: 0xFF9A9A)
-    static let alertTint = dynamic(light: 0xFDEDEE, dark: 0x35191D)
 
     static func home(_ role: ParentRole) -> Color { role == .me ? homeA : homeB }
     /// Zuhause-Farbe als Schrift (Kontrast mindestens 4,5:1).
     static func homeText(_ role: ParentRole) -> Color { role == .me ? homeAText : homeBText }
-    static func homeTint(_ role: ParentRole) -> Color { role == .me ? homeATint : homeBTint }
+    /// Dachkante.
+    static func roof(_ role: ParentRole) -> Color {
+        role == .me ? dynamic(light: 0xB93312, dark: 0xA8341A) : dynamic(light: 0x1E2E94, dark: 0x2F40AE)
+    }
+    /// Dunkles Fensterglas.
+    static func glass(_ role: ParentRole) -> Color {
+        role == .me ? dynamic(light: 0x9C3216, dark: 0x76240F) : dynamic(light: 0x1C2B88, dark: 0x1D2975)
+    }
+    /// Fensterrahmen.
+    static func frame(_ role: ParentRole) -> Color {
+        role == .me ? dynamic(light: 0xFFE4DB, dark: 0xFFD6CA) : dynamic(light: 0xDCE2FB, dark: 0xD5DCFF)
+    }
     /// Schrift auf der Zuhause-Farbe.
     static func onHome(_ role: ParentRole) -> Color {
-        role == .me ? dynamic(light: 0x15161C, dark: 0x15161C) : dynamic(light: 0xFFFFFF, dark: 0x15161C)
+        role == .me ? dynamic(light: 0x15161C, dark: 0x15161C) : dynamic(light: 0xFFFFFF, dark: 0xFFFFFF)
     }
 
     // MARK: Maße
@@ -68,8 +78,8 @@ enum Style {
     static let buttonHeight: CGFloat = 54
     /// Mindesthöhe einer Zeile.
     static let rowHeight: CGFloat = 52
-    /// Bodenlinie, auf der die Häuser stehen.
-    static let ground: CGFloat = 2
+    /// Höhe des Gehwegs, auf dem die Häuser stehen.
+    static let ground: CGFloat = 10
 
     /// Größte Textstufe der App: Titel etwa 50 pt, Text etwa 40 pt. Darüber brächen Wörter und Beträge auseinander.
     static let largestType = DynamicTypeSize.accessibility3
@@ -274,18 +284,21 @@ struct ButtonPair<First: View, Second: View>: View {
 /// Seite mit Knöpfen am unteren Rand. Bei Bedienungshilfen-Schrift gibt es keinen festen Fuß: Die Knöpfe rollen mit.
 struct FooterPage<Content: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Knopf auch bei Bedienungshilfen-Schrift fest am Rand (nur für einen einzelnen Hauptknopf).
+    let isPinned: Bool
     let content: Content
     let footer: Footer
     /// Läuft gerade Inhalt unter dem Knopfbereich durch?
     @State private var isCovering = false
 
-    init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+    init(isPinned: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.isPinned = isPinned
         self.content = content()
         self.footer = footer()
     }
 
     var body: some View {
-        let large = typeSize.isAccessibilitySize
+        let large = typeSize.isAccessibilitySize && !isPinned
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 content
@@ -402,5 +415,38 @@ enum Highlight {
             attributed[range].foregroundColor = color
         }
         return attributed
+    }
+}
+
+/// Runder Kopfknopf auf ruhiger Fläche: Schließen, Zurück, Monat blättern. Überall gleich groß.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .frame(width: Style.tap, height: Style.tap)
+                .background(Style.soft, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Titel links, Schließen rechts auf derselben Höhe.
+struct TitleBar: View {
+    let title: String
+    let onClose: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            ScreenTitle(title, width: 300).frame(maxWidth: .infinity, alignment: .leading)
+            RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
+        }
     }
 }

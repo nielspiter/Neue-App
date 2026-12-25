@@ -201,12 +201,11 @@
 "review.expense.check" = "Verificar e guardar como despesa";
 "review.expense.saved" = "Guardada como despesa";
 "review.uncertain" = "Leitura incerta, verifica.";
-"review.check" = "As sugestões vêm da leitura da foto e podem ter erros. Só é guardado o que marcares.";
+"review.check" = "Lido da foto, pode haver erros.";
 "review.save" = "Adicionar %@ eventos ao plano";
 "review.close" = "Fechar";
 "review.retake" = "Nova foto";
-"review.selected" = "Selecionado";
-"review.notselected" = "Não selecionado";
+"review.notselected" = "não será adicionado";
 "review.field.title" = "Título";
 "review.field.day" = "Data";
 "review.field.hastime" = "Com hora";
@@ -280,8 +279,6 @@
 "today.pack.edit" = "Editar o que levar";
 "today.stamp.swap" = "Troca";
 "today.stamp.event" = "Evento";
-"today.open.swap.other" = "%1$@ quer trocar %2$@";
-"today.open.swap.mine" = "O teu pedido de troca para %@ está pendente";
 "pack.title" = "Coisas para levar";
 "pack.item" = "Item";
 "pack.new" = "Novo, p. ex. saco de ginástica";
@@ -317,7 +314,7 @@
 "report.decide.rest" = "A app não envia nada sozinha e não guarda destinatários.";
 "report.checksum.note" = "Cada página tem uma soma de verificação (SHA-256) do seu texto, para comparar: se corresponder à de outra cópia, o texto da página não mudou. Não mostra se os registos estão certos.";
 "report.ics" = "Só as trocas, como ficheiro de calendário";
-"review.found" = "%@ eventos encontrados na carta";
+"review.found" = "%@ eventos da carta";
 "review.photo" = "Ver foto";
 "review.cost" = "levar %@";
 "review.attendance" = "Quem vai?";
@@ -341,9 +338,8 @@
 "expenses.share.mine" = "A tua parte";
 "expenses.declined.reason" = "Motivo: %@";
 "expenses.status.note" = "O estado (pago, recusado) defines tu na despesa. A app arquiva as fotos dos recibos só neste iPhone.";
-"review.nothing.yet" = "Ainda nada foi adicionado.";
 "review.quote.label" = "Texto lido na carta";
-"review.original" = "Ver original";
+"review.original" = "Ver a carta";
 "review.unsure.tag" = "incerto";
 "review.question.time" = "A hora está certa?";
 "review.question.day" = "A data está certa?";
@@ -369,8 +365,7 @@
 "count.nights.few" = "%@ noites";
 "review.save.one" = "Adicionar %@ evento ao plano";
 "review.save.few" = "Adicionar %@ eventos ao plano";
-"review.found.one" = "%@ evento encontrado na carta";
-"review.found.few" = "%@ eventos encontrados na carta";
+"review.found.few" = "%@ eventos da carta";
 "review.pending.many.one" = "%@ evento por verificar ainda não será adicionado.";
 "review.pending.many.few" = "%@ eventos por verificar ainda não serão adicionados.";
 "children.changes.count.one" = "%1$@ alteração desde %2$@";
@@ -444,8 +439,8 @@
 
 /* Zwei Häuser */
 "welcome.title" = "Duas casas, um só plano.";
-"welcome.text" = "A luz está acesa onde as crianças estão agora. Cada janela é uma noite.";
-"welcome.note" = "Sem conta. O outro progenitor não precisa da app.";
+"welcome.text" = "A luz está acesa onde as crianças dormem hoje. Cada janela é uma noite.";
+"welcome.note" = "Sem conta. O outro progenitor não precisa da app, és tu que registas os acordos.";
 "today.packed" = "Tudo pronto";
 "swap.other.yes" = "%@ aceita";
 "swap.other.no" = "Não dá para %@";
@@ -463,10 +458,7 @@
 "count.years.few" = "%@ anos";
 "me.on" = "ativo";
 "me.more" = "Privacidade e ajuda";
-"plus.title" = "O que dividem fica claro.";
-"plus.b1" = "Dividir e acertar despesas";
-"plus.b2" = "Fotografar cartas e recibos";
-"plus.b3" = "Dividir férias escolares, relatório em PDF";
+"plus.title" = "Divide despesas, fotografa cartas.";
 "plus.trial" = "%@ dias grátis";
 "plus.trial.one" = "%@ dia grátis";
 "plus.trial.few" = "%@ dias grátis";
@@ -488,12 +480,11 @@
 "to.other" = "para %@";
 "common.close" = "Fechar";
 "today.word" = "hoje";
-"today.here" = "aqui";
 "today.handover.today" = "hoje às %1$@ %2$@.";
 "today.until.one" = "até lá, %1$@ está %2$@.";
 "today.until.many" = "até lá, %1$@ estão %2$@.";
 "today.starts.first" = "As primeiras noites são %@.";
-"today.next.tomorrow" = "Esta noite %1$@, amanhã às %2$@ %3$@.";
+"today.next.tomorrow" = "Amanhã às %1$@ %2$@.";
 "today.next.day" = "Próxima troca: %1$@ às %2$@ %3$@.";
 "today.pack.today" = "Preparar para hoje";
 "today.pack.tomorrow" = "Preparar para amanhã";
@@ -514,7 +505,7 @@
 "plan.feasts" = "Feriados %@";
 "plan.mark.request" = "Pedido";
 "wizard.later" = "Mais tarde";
-"wizard.names" = "Nomes";
+"wizard.names" = "Mudar nomes";
 "wizard.kids" = "Nomes das crianças";
 "wizard.own.name" = "O teu nome (opcional)";
 "wizard.own.hint" = "Só aparece no relatório e no ficheiro de calendário. Fica neste iPhone.";
@@ -581,12 +572,10 @@
 "abo.manage" = "Alterar ou cancelar a subscrição";
 "abo.manage.note" = "nas definições do iPhone";
 "abo.other" = "não precisa de subscrição";
-"plus.example" = "Exemplo: viagem escolar de %@, paga por ti.";
-"plus.example.give" = "%1$@ dá-te %2$@.";
+"plus.example" = "Exemplo: viagem escolar %1$@, %2$@ para %3$@.";
 "plus.free" = "Hoje, Plano e Filhos continuam grátis.";
 "plus.inYear" = "por ano";
 "plus.inMonth" = "por mês";
-"plus.monthly.cancel" = "cancelável ao mês";
 "plus.notrial" = "sem dias grátis";
 "plus.cta.price" = "Começar por %@";
 "children.tonight" = "Esta noite %@";
@@ -600,3 +589,40 @@
 "demo.place" = "Porta de casa";
 "demo.school" = "Escola do Parque, 2.º B";
 "expenses.for" = "%1$@, para %2$@";
+
+/* Zwei Häuser, Meisterentwurf: Brief, Tausch, Bezahlseite */
+"plus.benefits" = "Uma foto da carta torna-se um evento. Mais férias divididas e relatórios em PDF.";
+"plus.pays.me" = "Tu pagas";
+"plus.pays.other" = "%@ paga";
+"review.found.single" = "Um evento da carta";
+"review.save.all" = "Adicionar ao plano";
+"review.take" = "Registar no plano";
+"report.swap.return" = "Em troca %1$@: crianças com %2$@";
+"swap.title.other" = "%@ quer trocar";
+"swap.title.me" = "Queres trocar";
+"swap.wish.other.other" = "%1$@ quer as crianças a %2$@";
+"swap.wish.other.me" = "%1$@ pergunta se ficas com as crianças: %2$@";
+"swap.wish.me.me" = "Queres as crianças em vez de %1$@: %2$@";
+"swap.wish.me.other" = "Perguntas se %1$@ fica com as crianças: %2$@";
+"swap.back" = "Em troca %1$@ %2$@";
+"swap.back.none" = "Sem dia em troca";
+"swap.return" = "Com um dia em troca";
+"swap.return.day" = "Dia em troca";
+"swap.reply" = "Responder";
+"swap.enter.answer" = "Registar a resposta";
+"swap.edit" = "Alterar o pedido";
+"swap.done.yes" = "Troca combinada";
+"swap.done.no" = "Sem troca";
+"swap.told.me" = "Registaste a resposta de %@.";
+"swap.told.other" = "%@ não vê aqui a tua resposta. Envia-a por mensagem.";
+"swap.source.other" = "%1$@ pediu-te e registaste a %2$@. O plano só muda se aceitares.";
+"swap.source.me" = "Registado a %2$@. %1$@ não vê aqui o pedido, envia-o por mensagem. O plano só muda depois do sim.";
+"swap.send.question" = "Enviar por mensagem";
+"swap.send.answer" = "Enviar a resposta por mensagem";
+"swap.msg.ask" = "Podemos trocar?";
+"swap.msg.yes" = "A troca serve-me.";
+"swap.msg.no" = "Infelizmente a troca não me serve: %@";
+"swap.msg.at.me" = "As crianças ficam então comigo: %@";
+"swap.msg.at.other" = "As crianças ficam então contigo: %@";
+"swap.msg.back.me" = "Em troca comigo: %@";
+"swap.msg.back.other" = "Em troca contigo: %@";

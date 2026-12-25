@@ -75,20 +75,37 @@ final class DesignLogicTests: XCTestCase {
 
     /// Die Häuser zeigen den Anteil, lassen beiden Seiten aber Platz für Name und Zahl.
     func testShareHousesKeepRoomForBoth() {
-        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 0, other: 0), 175)
-        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 15, other: 15), 175)
-        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 60, other: 40), 210, accuracy: 0.01)
-        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 30, other: 0), 254)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 0, other: 0), 171)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 15, other: 15), 171)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 60, other: 40), 205.2, accuracy: 0.01)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 30, other: 0), 246)
         XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 1, other: 30), 96)
     }
 
-    /// Die Straße gibt Höhe ab, damit „Heute“ ganz auf den Bildschirm passt, wird aber nie zu flach.
+    /// Auf niedrigen Bildschirmen ist die Straße flacher, damit „Heute“ ganz ins Bild passt.
     func testStreetMakesRoom() {
-        XCTAssertEqual(StreetLook.weekHeight(room: 0, rest: 0), 192, "noch nicht gemessen")
-        XCTAssertEqual(StreetLook.weekHeight(room: 728, rest: 566.4), 161)
-        XCTAssertEqual(StreetLook.weekHeight(room: 900, rest: 566), 192)
-        XCTAssertEqual(StreetLook.weekHeight(room: 560, rest: 566), 128)
-        XCTAssertEqual(StreetLook.fitted(height: 192).roof, 60)
+        XCTAssertEqual(StreetLook.today(room: 0), .week, "noch nicht gemessen")
+        XCTAssertEqual(StreetLook.today(room: 700), .week)
+        XCTAssertEqual(StreetLook.today(room: 520), .compact)
+        XCTAssertLessThan(StreetLook.large.height, StreetLook.compact.height)
+    }
+
+    /// Fenster und Tage stehen gleichmäßig in ihrem Haus; zwischen den Häusern ist eine Lücke.
+    func testStreetLayout() {
+        let runs = [RangeBand.Run(role: .me, count: 2), RangeBand.Run(role: .other, count: 3)]
+        let look = StreetLook.week
+        let layout = StreetLayout(runs: runs, width: 212, look: look)
+        XCTAssertEqual(layout.night, 40)
+        XCTAssertEqual(layout.houses.map(\.x), [0, 92])
+        XCTAssertEqual(layout.houses.map(\.width), [80, 120])
+        XCTAssertEqual(layout.centers.count, 5)
+        XCTAssertEqual(layout.centers[0] + layout.centers[1], 80, accuracy: 0.01, "mittig im Haus")
+        XCTAssertEqual(layout.centers[3], 152, accuracy: 0.01)
+        XCTAssertEqual(layout.roofLine(at: 3, look: look) ?? 0, look.height - look.roof / 2, accuracy: 0.01, "Mitte des Pultdachs")
+        XCTAssertNil(layout.roofLine(at: 9, look: look))
+        let gap = StreetLayout(runs: [RangeBand.Run(role: nil, count: 1), RangeBand.Run(role: .me, count: 1)], width: 100, look: look)
+        XCTAssertEqual(gap.houses.count, 1, "ohne Plan kein Haus")
+        XCTAssertNil(gap.roofLine(at: 0, look: look))
     }
 
     /// Die Linie über dem Hauptknopf steht nur, solange Inhalt darunter liegt.
@@ -103,15 +120,17 @@ final class DesignLogicTests: XCTestCase {
     }
 
     /// Kalenderwochen: März 2027 beginnt an einem Montag, Mai 2027 an einem Samstag.
-    @MainActor
     func testMonthWeeks() {
-        let march = MonthGrid.days(first: CivilDay(2027, 3, 1), leading: 0, count: 31, row: 0)
-        XCTAssertEqual(march.first, CivilDay(2027, 3, 1))
-        XCTAssertEqual(march.last, CivilDay(2027, 3, 7))
-        let may = MonthGrid.days(first: CivilDay(2027, 5, 1), leading: 5, count: 31, row: 0)
-        XCTAssertEqual(may.filter { $0 == nil }.count, 5)
-        XCTAssertEqual(may[5], CivilDay(2027, 5, 1))
-        XCTAssertEqual(MonthGrid.days(first: CivilDay(2027, 5, 1), leading: 5, count: 31, row: 5)[0], CivilDay(2027, 5, 31))
+        let march = MonthGrid.weeks(of: CivilDay(2027, 3, 9))
+        XCTAssertEqual(march.count, 5)
+        XCTAssertEqual(march[0].first, CivilDay(2027, 3, 1))
+        XCTAssertEqual(march[4].last, CivilDay(2027, 4, 4), "Tage des Nachbarmonats füllen die Woche")
+        let may = MonthGrid.weeks(of: CivilDay(2027, 5, 1))
+        XCTAssertEqual(may.count, 6)
+        XCTAssertEqual(may[0].first, CivilDay(2027, 4, 26))
+        XCTAssertEqual(may[5].first, CivilDay(2027, 5, 31))
+        XCTAssertTrue(may.allSatisfy { $0.count == 7 })
+        XCTAssertEqual(MonthGrid.weeks(of: CivilDay(2027, 2, 1)).count, 4)
     }
 
     /// Unter dem Kaufknopf stehen Tag der ersten Abbuchung und Preis; ohne Gratis-Tage kein Datum.
@@ -192,25 +211,170 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertFalse(AppData.title("Schuhe Leo", kids: ["Leo", "Mia"]).hasSuffix("Leo"))
     }
 
-    /// Bei großer Schrift beginnt die Straße mit dem heutigen Haus. 2-2-5-5 ab Mo, 4. Januar 2027.
-    func testLargeStreetStartsWithTodaysHouse() {
+    /// „Heute“ zeigt den laufenden und den nächsten Aufenthalt ganz. 2-2-5-5 ab Mo, 4. Januar 2027.
+    func testStayPages() {
         let start = CivilDay(2027, 1, 4)
         let calculator = PlanCalculator(plan: CarePlan(model: .twoTwoFiveFive, start: start, starter: .me, handoverMinutes: 990))
-        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 9)), CivilDay(2027, 3, 8), "Dienstag: Haus ab Montag")
-        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 10)), CivilDay(2027, 3, 10), "Wechseltag")
-        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 14)), CivilDay(2027, 3, 14),
-                       "mehr als zwei Tage im selben Haus: Die Straße beginnt heute")
-        XCTAssertEqual(WeekStreet.largeStart(calculator, today: start.adding(days: 1)), start)
-        XCTAssertEqual(WeekStreet.largeStart(calculator, today: start.adding(days: -5)), start, "vor dem Plan: der erste Tag")
+        let pages = StayPages.make(calculator, today: CivilDay(2027, 3, 9), count: 3)
+        XCTAssertEqual(pages[0], DayRange(CivilDay(2027, 3, 5), CivilDay(2027, 3, 14)))
+        XCTAssertEqual(pages[1], DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 18)))
+        XCTAssertEqual(pages[2].start, CivilDay(2027, 3, 19))
+        XCTAssertEqual(StayPages.make(calculator, today: start.adding(days: -5), count: 1)[0].start, start, "vor dem Plan")
+        // Lange Aufenthalte: höchstens 14 Nächte, die erste Seite ab heute.
+        var long = CarePlan(model: .custom, start: start, starter: .me, handoverMinutes: 990)
+        long.customPattern = Array(repeating: true, count: 20) + Array(repeating: false, count: 8)
+        let wide = StayPages.make(PlanCalculator(plan: long), today: start.adding(days: 3), count: 4)
+        XCTAssertEqual(wide[0].start, start.adding(days: 3))
+        XCTAssertTrue(wide.allSatisfy { $0.count <= StayPages.limit })
+        for (page, next) in zip(wide, wide.dropFirst()) { XCTAssertEqual(next.start, page.end.adding(days: 1), "ohne Lücke") }
     }
 
-    /// Nach dem Foto stehen nur die Wochen mit Terminen da, jede einmal, auch über den Monatswechsel.
-    func testWeeksOfNewEvents() {
-        let days = [CivilDay(2027, 4, 1), CivilDay(2027, 3, 16), CivilDay(2027, 3, 18), CivilDay(2027, 3, 21)]
-        XCTAssertEqual(MonthGrid.mondays(of: days), [CivilDay(2027, 3, 15), CivilDay(2027, 3, 29)])
-        XCTAssertEqual(MonthGrid.mondays(of: []), [])
+    func testFeastsOverTheYearEnd() {
         let turn = MonthMarks(range: DayRange(CivilDay(2026, 12, 28), CivilDay(2027, 1, 3)), state: .BY, events: [], requests: [])
         XCTAssertEqual(turn.feasts, [CivilDay(2027, 1, 1)])
+    }
+
+    /// Die Straße unter dem Brief: ganze Aufenthalte, höchstens 14 Nächte; Linien nur, wenn rechts Platz für den Titel ist.
+    func testLetterStreet() {
+        let plan = CarePlan(model: .twoTwoFiveFive, start: CivilDay(2027, 1, 4), starter: .me, handoverMinutes: 990)
+        let calculator = PlanCalculator(plan: plan)
+        let days = [CivilDay(2027, 3, 16), CivilDay(2027, 3, 18), CivilDay(2027, 3, 19)]
+        let range = LetterStreet.range(of: days, calculator: calculator)
+        XCTAssertEqual(range, DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 23)))
+        XCTAssertTrue(LetterStreet.hasRoom(for: days, in: DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 23))))
+        XCTAssertFalse(LetterStreet.hasRoom(for: days + [CivilDay(2027, 3, 17)], in: DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 23))),
+                       "vier Termine als Zeilen")
+        XCTAssertFalse(LetterStreet.hasRoom(for: [days[0], days[0]], in: DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 23))))
+        XCTAssertNil(LetterStreet.range(of: [days[0], CivilDay(2027, 5, 2)], calculator: calculator), "zu weit auseinander")
+        XCTAssertNil(LetterStreet.range(of: [CivilDay(2026, 12, 1)], calculator: calculator), "vor dem Plan")
+        XCTAssertNil(LetterStreet.range(of: [], calculator: calculator))
+        // Letzte Nacht des Aufenthalts: Der nächste kommt dazu, damit der Titel Platz hat.
+        XCTAssertEqual(LetterStreet.range(of: [CivilDay(2027, 3, 16)], calculator: calculator), DayRange(CivilDay(2027, 3, 15), CivilDay(2027, 3, 18)))
+    }
+
+    func testShortEventTitle() {
+        let club = EventDraft.split("Elternabend Klasse 2b", letter: "Elternbrief Klasse 2b")
+        XCTAssertEqual(club.title, "Elternabend")
+        let free = EventDraft.split("Schulfrei (Lehrerfortbildung)", letter: "Elternbrief Klasse 2b")
+        XCTAssertEqual(free.title, "Schulfrei")
+        XCTAssertEqual(free.extra, "Lehrerfortbildung")
+        XCTAssertEqual(EventDraft.split("Elternabend", letter: "Elternabend").title, "Elternabend", "nie leer")
+        XCTAssertEqual(EventDraft.split("", letter: "").title, "")
+    }
+
+    // MARK: Stelle im Brief
+
+    /// Die Zeile mit der Uhrzeit, auch wenn die Erkennung sie verschmiert liest.
+    func testLetterLine() {
+        let quote = "Elternabend am Donnerstag, 18. März, um 19 Uhr im Klassenzimmer."
+        let pattern = LetterFinder.timePattern(minutes: 19 * 60)
+        var lines = ["Ausflug in den Tierpark am Dienstag, 16. März,", "um 8 Uhr. Bitte 8 € mitgeben.", "Elternabend",
+                     "Elternabend am Donnerstag, 18. März, um 19 Uhr", "im Klassenzimmer.", "Am Freitag, 19. März, findet kein Unterricht statt."]
+        XCTAssertEqual(LetterFinder.bestLine(quote: quote, pattern: pattern, lines: lines), 3)
+        lines[3] = "Elternabend am Donnerstag, 18. März, um I9 Uhr"
+        XCTAssertEqual(LetterFinder.bestLine(quote: quote, pattern: pattern, lines: lines), 3, "ohne lesbare Uhrzeit die ganze Zeile")
+        XCTAssertNil(LetterFinder.bestLine(quote: "Sommerfest am Samstag", pattern: pattern, lines: ["Liebe Eltern,", "viele Grüße"]))
+        XCTAssertNil(LetterFinder.bestLine(quote: "", pattern: pattern, lines: lines))
+    }
+
+    func testValueInLine() {
+        func hit(_ line: String, _ pattern: String) -> String? { LetterFinder.valueRange(in: line, pattern: pattern).map { String(line[$0]) } }
+        let evening = LetterFinder.timePattern(minutes: 19 * 60)
+        XCTAssertEqual(hit("am 18. März, um 19 Uhr im", evening), "19 Uhr")
+        XCTAssertEqual(hit("ab 19.00 Uhr", evening), "19.00 Uhr")
+        XCTAssertEqual(hit("at 7:00 pm", evening), "7:00 pm")
+        XCTAssertEqual(hit("à 19h00", evening), "19h00")
+        XCTAssertNil(hit("Am Freitag, 19. März", evening), "ein Datum ist keine Uhrzeit")
+        XCTAssertNil(hit("Raum 119", evening))
+        XCTAssertEqual(hit("Beginn 8:15 Uhr", LetterFinder.timePattern(minutes: 495)), "8:15 Uhr")
+        XCTAssertNil(hit("um 8 Uhr", LetterFinder.timePattern(minutes: 495)))
+        let day = LetterFinder.dayPattern(CivilDay(2027, 3, 18), month: "März")
+        XCTAssertEqual(hit("Donnerstag, 18. März, um", day), "18. März")
+        XCTAssertEqual(hit("Do 18.03. um", day), "18.03")
+        XCTAssertNil(hit("um 18 Uhr", day))
+        XCTAssertEqual(hit("on March 18 at", LetterFinder.dayPattern(CivilDay(2027, 3, 18), month: "March")), "March 18")
+    }
+
+    /// Der Ausschnitt lässt keine leere Kante, und der Rahmen bleibt im Seitenrand.
+    func testLetterCrop() {
+        let room = CGSize(width: 393, height: 282)
+        let image = CGSize(width: 1200, height: 1600)
+        let spots = [LetterSpot(line: CGRect(x: 0.1, y: 0.5, width: 0.7, height: 0.02), value: CGRect(x: 0.7, y: 0.5, width: 0.1, height: 0.02)),
+                     LetterSpot(line: CGRect(x: 0, y: 0, width: 1, height: 0.02), value: nil),
+                     LetterSpot(line: CGRect(x: 0.6, y: 0.97, width: 0.4, height: 0.02), value: nil)]
+        for spot in spots {
+            let crop = LetterCrop(spot: spot, image: image, room: room)
+            XCTAssertLessThanOrEqual(crop.origin.x, 0)
+            XCTAssertLessThanOrEqual(crop.origin.y, 0)
+            XCTAssertGreaterThanOrEqual(crop.origin.x + crop.size.width, room.width - 0.01)
+            XCTAssertGreaterThanOrEqual(crop.origin.y + crop.size.height, room.height - 0.01)
+            XCTAssertGreaterThanOrEqual(crop.mark.minX, 20)
+            XCTAssertLessThanOrEqual(crop.mark.maxX, 373.01)
+            XCTAssertGreaterThan(crop.mark.width, 0)
+        }
+        XCTAssertEqual(LetterFinder.flipped(CGRect(x: 0, y: 0.75, width: 0.5, height: 0.25)).minY, 0)
+    }
+
+    func testAllergyFillsTheWidthButKeepsWords() {
+        XCTAssertGreaterThan(AllergyBox.size(for: "Erdnuss"), 70)
+        XCTAssertLessThan(AllergyBox.size(for: "Hühnereiweißallergie"), 34)
+        XCTAssertLessThanOrEqual(AllergyBox.size(for: "Erdnuss, Milch, Haselnuss, Ei"), 40)
+    }
+
+    func testCountWord() {
+        let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
+        defer { LanguageSettings.select(before) }
+        LanguageSettings.select("de")
+        XCTAssertEqual(Fmt.countWord(3), "Drei")
+        XCTAssertEqual(Fmt.countWord(14), "14")
+    }
+
+    // MARK: Tausch
+
+    /// Ein Tausch bringt genauso viele Nächte zurück; erst die Zustimmung ändert den Plan.
+    func testSwapGivesTheDayBack() throws {
+        let plan = CarePlan(model: .twoTwoFiveFive, start: CivilDay(2027, 1, 4), starter: .me, handoverMinutes: 990)
+        let calculator = PlanCalculator(plan: plan)
+        var swap = SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other)
+        XCTAssertEqual(calculator.returnSuggestion(for: swap), CivilDay(2027, 3, 27), "eine Woche später, sonst wäre es dort")
+        swap.returnDay = CivilDay(2027, 3, 27)
+        XCTAssertEqual(swap.caretaker(on: CivilDay(2027, 3, 20)), .other)
+        XCTAssertEqual(swap.caretaker(on: CivilDay(2027, 3, 27)), .me)
+        XCTAssertNil(swap.caretaker(on: CivilDay(2027, 3, 21)))
+        XCTAssertEqual(SwapHouses.parts(swap).map(\.role), [.other, .me])
+        let before = calculator.share(in: .month(2027, 3))
+        XCTAssertEqual(PlanCalculator(plan: plan, swaps: [swap]).share(in: .month(2027, 3)), before)
+        swap.response = .accepted
+        let changed = PlanCalculator(plan: plan, swaps: [swap])
+        XCTAssertEqual(changed.caretaker(on: CivilDay(2027, 3, 20)), .other)
+        XCTAssertEqual(changed.caretaker(on: CivilDay(2027, 3, 27)), .me)
+        XCTAssertEqual(changed.share(in: .month(2027, 3)), before, "Die Nächte gleichen sich aus")
+        // Ältere Einträge ohne Ausgleich bleiben lesbar.
+        swap.returnDay = nil
+        let old = try JSONEncoder.store.encode(swap)
+        XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("returnDay"))
+        XCTAssertNil(try JSONDecoder.store.decode(SwapRequest.self, from: old).returnDay)
+    }
+
+    /// Die Nachricht an den anderen Elternteil nennt beide Tage, aber nie die eigene Notiz.
+    func testSwapMessage() {
+        let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
+        defer { LanguageSettings.select(before) }
+        var swap = SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other, note: "Geheim")
+        swap.returnDay = CivilDay(2027, 3, 27)
+        for code in LanguageSettings.codes {
+            LanguageSettings.select(code)
+            swap.response = .accepted
+            for text in [SwapText.question(swap), SwapText.reply(swap)] {
+                XCTAssertTrue(text.contains(Fmt.dayShort(swap.day)), text)
+                XCTAssertTrue(text.contains(Fmt.dayShort(CivilDay(2027, 3, 27))), text)
+                XCTAssertFalse(text.contains("Geheim"), text)
+                XCTAssertFalse(text.contains("%"), text)
+            }
+            XCTAssertTrue(SwapText.summary(swap, other: "Jana").contains(Fmt.dayShort(CivilDay(2027, 3, 27))))
+            swap.response = .declined
+            XCTAssertTrue(SwapText.reply(swap).contains(Fmt.dayShort(swap.day)))
+        }
     }
 
     /// Eine offene Anfrage rahmt nur ihre Tage im gezeigten Bereich, in der Farbe des gewünschten Zuhauses.
@@ -219,9 +383,13 @@ final class DesignLogicTests: XCTestCase {
         swap.endDay = CivilDay(2027, 4, 2)
         let marks = MonthMarks(range: .month(2027, 3), state: nil, events: [], requests: [swap])
         XCTAssertEqual(marks.requests, [CivilDay(2027, 3, 30): .other, CivilDay(2027, 3, 31): .other])
+        swap.endDay = nil
+        swap.returnDay = CivilDay(2027, 3, 24)
+        let both = MonthMarks(range: .month(2027, 3), state: nil, events: [], requests: [swap])
+        XCTAssertEqual(both.requests, [CivilDay(2027, 3, 30): .other, CivilDay(2027, 3, 24): .me], "auch der Tag, der zurückkommt")
     }
 
-    /// „Jana möchte Sa., 20. März tauschen“: Name und Tag, ohne Jahr, in jeder Sprache.
+    /// „Jana möchte die Kinder am Sa., 20. März“: Name und Tag, ohne Jahr, in jeder Sprache.
     func testWishNamesPersonAndDay() {
         let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
         defer { LanguageSettings.select(before) }

@@ -181,9 +181,22 @@ struct SwapRequest: Codable, Hashable, Identifiable, Sendable {
     var createdAt = Date()
     /// Letzter Tag, wenn mehrere Tage getauscht werden (z. B. ein Wochenende); nil = nur `day`.
     var endDay: CivilDay?
+    /// Erster Tag, der dafür zurückkommt; es sind genauso viele Nächte. nil = ohne Ausgleich.
+    var returnDay: CivilDay?
 
     var isEffective: Bool { response == .accepted }
     var range: DayRange { DayRange(day, max(day, endDay ?? day)) }
+    /// Die Nächte, die dafür zurückkommen.
+    var returnRange: DayRange? { returnDay.map { DayRange($0, $0.adding(days: range.count - 1)) } }
+    /// Alle Tage, die sich ändern würden.
+    var ranges: [DayRange] { [range] + (returnRange.map { [$0] } ?? []) }
+
+    /// Bei wem die Kinder an diesem Tag wären; nil = der Tausch betrifft ihn nicht.
+    func caretaker(on day: CivilDay) -> ParentRole? {
+        if range.contains(day) { return newCaretaker }
+        if returnRange?.contains(day) == true { return newCaretaker.opposite }
+        return nil
+    }
 }
 
 /// Wie Schulferien geteilt werden: erste und zweite Hälfte, im Wechsel nach geraden und ungeraden Jahren.
@@ -262,7 +275,9 @@ struct PlanCalculator: Sendable {
 
     /// Bei wem die Kinder an diesem Tag übernachten.
     func caretaker(on day: CivilDay) -> ParentRole {
-        if let swap = swaps.last(where: { $0.isEffective && $0.range.contains(day) }) { return swap.newCaretaker }
+        if let swap = swaps.last(where: { $0.isEffective && $0.caretaker(on: day) != nil }), let role = swap.caretaker(on: day) {
+            return role
+        }
         if split.enabled, let period = holidays.first(where: { $0.contains(day) }),
            let parent = split.caretaker(on: day, in: period) {
             return parent
@@ -292,6 +307,18 @@ struct PlanCalculator: Sendable {
             if change.day == day, let nowMinutes { return change.minutes > nowMinutes }
             return true
         }
+    }
+
+    /// Vorschlag, welcher Tag für einen Tausch zurückkommt: derselbe Wochentag in einer der nächsten Wochen, an dem die Kinder
+    /// laut Plan dort wären, wohin sie jetzt zusätzlich sollen. Findet sich in acht Wochen keiner, der erste passende Tag.
+    func returnSuggestion(for swap: SwapRequest) -> CivilDay {
+        let nights = swap.range.count
+        func fits(_ first: CivilDay) -> Bool {
+            DayRange(first, first.adding(days: nights - 1)).days.allSatisfy { caretaker(on: $0) == swap.newCaretaker }
+        }
+        let weekly = (1...8).map { swap.day.adding(days: $0 * 7) }.filter { $0 > swap.range.end }
+        let daily = (1...56).map { swap.range.end.adding(days: $0) }
+        return (weekly + daily).first(where: fits) ?? swap.range.end.adding(days: 1)
     }
 
     /// Anteil nur für die Tage, für die es einen Plan gibt.

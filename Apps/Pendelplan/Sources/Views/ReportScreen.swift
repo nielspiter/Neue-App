@@ -264,13 +264,16 @@ struct ReportSheet: View {
 
     private var agreementPreview: some View {
         let names = store.publicNames
-        let list = store.data.swaps.filter { range.intersection($0.range) != nil }.sorted { $0.day < $1.day }
+        let list = store.data.swaps.filter { swap in swap.ranges.contains { range.intersection($0) != nil } }.sorted { $0.day < $1.day }
         return VStack(alignment: .leading, spacing: 4) {
             head(T("report.section.agreements"))
             if list.isEmpty { Text(T("report.none")) }
             ForEach(list.prefix(4)) { swap in
                 Text(T("report.swap", Fmt.days(swap.range), names(swap.newCaretaker), names(swap.requestedBy),
                        T("swap.\(swap.response.rawValue)")))
+                if let back = swap.returnRange {
+                    Text(T("report.swap.return", Fmt.days(back), names(swap.newCaretaker.opposite)))
+                }
             }
             if list.count > 4 { more(list.count - 4) }
         }
@@ -322,7 +325,7 @@ private struct HandoverColumns: View {
 
     private func entry(_ change: Changeover) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            HouseBody(role: change.to, roof: 5, corner: 2).frame(width: 12, height: 12)
+            HouseBody(role: change.to, roof: 5, edge: 1.8, overhang: 0).frame(width: 12, height: 12)
             Text(Fmt.dayShort(change.day) + " " + T("to.other", names(change.to)))
                 .font(Style.number(.footnote))
                 .fixedSize(horizontal: false, vertical: true)
@@ -380,7 +383,7 @@ private struct ReportSectionsSheet: View {
         case .plan: return TN("count.nights", store.calculator?.covered(range)?.count ?? 0)
         case .handovers: return "\(handovers)"
         case .expenses: return "\(store.data.expenses.filter { range.contains($0.day) }.count)"
-        case .agreements: return "\(store.data.swaps.filter { range.intersection($0.range) != nil }.count)"
+        case .agreements: return "\(store.data.swaps.filter { swap in swap.ranges.contains { range.intersection($0) != nil } }.count)"
         }
     }
 

@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Prüfung nach dem Foto: je unsicherer Angabe ein Schirm („Stimmt die Uhrzeit?“), dann „Wer geht zum Elternabend?“, zuletzt
-/// die Übersicht. Erst dort trägt der Knopf die angehakten Termine in den Plan ein; vorher ist nichts gespeichert.
+/// Prüfung nach dem Foto: je unsicherer Angabe ein Schirm („Stimmt die Uhrzeit?“) mit der Stelle aus dem Brief, dann „Wer geht zum
+/// Elternabend?“, zuletzt die Übersicht. Erst dort trägt der Knopf die Termine in den Plan ein; vorher ist nichts gespeichert.
 struct DocumentReviewView: View {
     @Environment(DataStore.self) private var store
     let image: UIImage
@@ -30,7 +30,7 @@ struct DocumentReviewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            bar
+            if position < questions.count { bar }
             page.id(position)
         }
         .pageBackground()
@@ -41,7 +41,7 @@ struct DocumentReviewView: View {
             ExpenseEditor(expense: draft, isNew: true, receipt: image, onSaved: { expenseSaved = true })
                 .environment(store)
         }
-        .sheet(isPresented: $showPhoto) { PhotoSheet(image: image) }
+        .sheet(isPresented: $showPhoto) { PhotoSheet(image: image, onRetake: onRetake) }
         .onAppear(perform: load)
     }
 
@@ -50,8 +50,8 @@ struct DocumentReviewView: View {
         if position < questions.count, let index = drafts.firstIndex(where: { $0.id == questions[position].draft }) {
             switch questions[position].kind {
             case .value:
-                ValueQuestion(draft: drafts[index], image: image, isDemo: isDemo, onPhoto: { showPhoto = true },
-                              onChange: { editing = drafts[index] }, onSkip: next) {
+                ValueQuestion(draft: drafts[index], image: image, showsSample: showsSample, onPhoto: { showPhoto = true },
+                              onChange: { edit(drafts[index]) }, onSkip: next) {
                     Haptics.tick()
                     drafts[index].confirm()
                     next()
@@ -65,13 +65,12 @@ struct DocumentReviewView: View {
     }
 
     private var bar: some View {
-        let asking = position < questions.count
-        return FlowBar(leading: asking && position > 0 ? .back : .close,
-                       title: asking ? T("review.step", "\(position + 1)", "\(questions.count)") : "",
-                       trailing: asking ? nil : T("review.original"),
-                       onLeading: { if asking, position > 0 { position -= 1 } else { onDone() } },
-                       onTrailing: { showPhoto = true })
+        FlowBar(leading: position > 0 ? .back : .close, title: T("review.step", "\(position + 1)", "\(questions.count)"),
+                onLeading: { if position > 0 { position -= 1 } else { onDone() } })
     }
+
+    /// Das Beispiel zeigt nur, wie es geht: Es landet nie im eigenen Plan. Bildschirmfotos zeigen den echten Ablauf.
+    private var showsSample: Bool { isDemo && !UserDefaults.standard.bool(forKey: "shotScan") }
 
     // MARK: Ablauf
 
@@ -111,42 +110,55 @@ struct DocumentReviewView: View {
         position = target
     }
 
+    /// Wer einen ungeprüften Termin öffnet und sichert, will ihn eintragen.
+    private func edit(_ draft: EventDraft) {
+        var open = draft
+        if open.unsure { open.selected = true }
+        editing = open
+    }
+
     /// Geänderte Angaben gelten als geprüft.
     private func apply(_ changed: EventDraft) {
         guard let index = drafts.firstIndex(where: { $0.id == changed.id }) else { return }
         drafts[index] = changed
         drafts[index].confirm()
+        drafts[index].selected = changed.selected
         if position < questions.count { next() }
     }
 
     // MARK: Übersicht
 
     private var overview: some View {
-        FooterPage {
+        let proposal = analysis.proposedExpense(children: store.data.children, today: store.today, shares: store.data.categoryShares ?? [:])
+        return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
-                if isDemo { DemoPill().padding(.bottom, 8) }
-                ScreenTitle(drafts.isEmpty ? analysis.title : TN("review.found", drafts.count))
-                if !drafts.isEmpty {
-                    Text(T("review.nothing.yet"))
-                        .font(Style.text(.body))
+                VStack(alignment: .leading, spacing: 6) {
+                    if showsSample { SampleTag() }
+                    TitleBar(title: foundTitle, onClose: onDone)
+                    Text(T("review.check"))
+                        .font(Style.text(.subheadline))
                         .foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 6)
-                        .padding(.bottom, 14)
-                    ForEach($drafts) { $draft in
-                        DraftRow(draft: $draft) { editing = draft }
+                }
+                .padding(.horizontal, Style.gutter)
+                if !drafts.isEmpty {
+                    LetterEvents(drafts: drafts, letterTitle: analysis.title) { edit($0) }
+                }
+                VStack(alignment: .leading, spacing: 18) {
+                    if let proposal { expenseCard(proposal) }
+                    if !analysis.note.isEmpty {
+                        Text(analysis.note)
+                            .font(Style.text(.footnote))
+                            .foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    weekPreview
                 }
-                if let expense = analysis.proposedExpense(children: store.data.children, today: store.today,
-                                                          shares: store.data.categoryShares ?? [:]) {
-                    expenseCard(expense).padding(.top, 18)
-                }
-                smallPrint
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, proposal == nil && analysis.note.isEmpty ? 0 : 18)
             }
-            .padding(.horizontal, Style.gutter)
             .padding(.top, 8)
         } footer: {
+            TextButton(T("review.original")) { showPhoto = true }.frame(maxWidth: .infinity, alignment: .leading)
             Button(action: save) { Text(saveTitle) }.buttonStyle(.ink)
             if let pending = pendingNote {
                 Text(pending)
@@ -158,39 +170,20 @@ struct DocumentReviewView: View {
         }
     }
 
-    /// Nur die Wochen mit angehakten Terminen; die Termine sind Punkte.
-    @ViewBuilder
-    private var weekPreview: some View {
-        let days = drafts.filter(\.isReady).map(\.day)
-        let mondays = MonthGrid.mondays(of: days)
-        if let calculator = store.calculator, let first = mondays.first, let last = mondays.last {
-            VStack(alignment: .leading, spacing: 8) {
-                FieldLabel(Fmt.range(DayRange(first, last.adding(days: 6))))
-                MonthGrid(month: first.firstOfMonth, calculator: calculator, store: store, extraEvents: days, weeks: mondays,
-                          isCompact: true)
-            }
-            .padding(.top, 18)
+    /// „Drei Termine aus dem Brief“
+    private var foundTitle: String {
+        switch drafts.count {
+        case 0: return analysis.title
+        case 1: return T("review.found.single")
+        default: return T("review.found" + Plural.suffix(drafts.count, language: LanguageSettings.effectiveCode),
+                          Fmt.countWord(drafts.count))
         }
-    }
-
-    private var smallPrint: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !analysis.note.isEmpty { Text(analysis.note) }
-            Text(T("review.check"))
-            Text(T("review.privacy"))
-            TextButton(T("review.retake"), action: onRetake)
-        }
-        .font(Style.text(.footnote))
-        .foregroundStyle(Style.mute)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 18)
     }
 
     private var saveTitle: String {
         let take = EventDraft.counts(drafts).take
-        // Das Beispiel zeigt nur, wie es geht: Es landet nie im eigenen Plan.
-        if isDemo && !UserDefaults.standard.bool(forKey: "shotScan") { return T("review.close") }
-        return take > 0 ? TN("review.save", take) : T("review.close")
+        if showsSample || take == 0 { return T("review.close") }
+        return take == drafts.count ? T("review.save.all") : TN("review.save", take)
     }
 
     /// „Der Elternabend wird noch nicht eingetragen.“ – solange etwas ungeprüft ist.
@@ -249,30 +242,40 @@ struct DocumentReviewView: View {
     }
 }
 
-/// „Stimmt die Uhrzeit?“: der gelesene Wert groß, dazu die Stelle aus dem Brief und das Foto.
+/// „Stimmt die Uhrzeit?“: oben die Stelle aus dem Brief, darunter der gelesene Wert groß.
 private struct ValueQuestion: View {
     let draft: EventDraft
     let image: UIImage
-    let isDemo: Bool
+    let showsSample: Bool
     let onPhoto: () -> Void
     let onChange: () -> Void
     let onSkip: () -> Void
     let onConfirm: () -> Void
-    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 104
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var valueSize: CGFloat = 118
+
+    /// Suche nach der Stelle auf dem Foto.
+    private enum Search: Equatable {
+        case running, missing
+        case found(LetterSpot)
+    }
+
+    @State private var search = Search.running
+
+    private var letterHeight: CGFloat { typeSize.isAccessibilitySize ? 170 : 282 }
 
     var body: some View {
         FooterPage {
-            VStack(alignment: .leading, spacing: 20) {
-                VStack(alignment: .leading, spacing: 8) {
-                    if isDemo { DemoPill() }
-                    ScreenTitle(title)
-                }
-                .padding(.horizontal, Style.gutter)
+            VStack(alignment: .leading, spacing: 0) {
+                if showsSample { SampleTag().padding(.horizontal, Style.gutter).padding(.bottom, 8) }
                 letter
-                value
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.top, 20)
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle(title)
+                    value
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 14)
             }
             .padding(.top, 8)
         } footer: {
@@ -294,43 +297,57 @@ private struct ValueQuestion: View {
         return draft.hasTime ? T("review.question.time") : T("review.question.day")
     }
 
-    /// Erkannter Text mit markierter Stelle, daneben das Foto; Antippen zeigt den ganzen Brief.
+    /// Die Stelle aus dem Brief mit Rahmen; Antippen zeigt das ganze Foto. Nicht gefunden: kleines Foto mit dem gelesenen Satz.
     private var letter: some View {
         Button(action: onPhoto) {
-            HStack(alignment: .top, spacing: 16) {
-                Image(uiImage: image)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: 72, height: 96)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 6) {
-                    if !draft.quote.isEmpty {
-                        Text(Self.marked(draft)).font(Style.text(.body)).foregroundStyle(Style.ink)
-                    }
-                    Text(T("review.original")).font(Style.text(.subheadline, weight: .semibold)).foregroundStyle(Style.ink).underline()
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            switch search {
+            case .running: Color.clear.frame(height: letterHeight)
+            case .found(let spot): LetterCutout(image: image, spot: spot, height: letterHeight)
+            case .missing: quoteBox
             }
-            .padding(Style.gutter)
-            .background(Style.soft)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .contentShape(Rectangle())
         .accessibilityLabel(draft.quote.isEmpty ? T("review.original") : T("review.quote.label") + ": " + draft.quote)
         .accessibilityHint(T("review.original"))
+        .task {
+            let spot = await LetterFinder.find(in: image, quote: draft.quote, pattern: LetterFinder.pattern(draft),
+                                               language: LanguageSettings.effectiveCode)
+            guard !Task.isCancelled else { return }
+            withAnimation(.easeOut(duration: 0.2)) { search = spot.map(Search.found) ?? .missing }
+        }
+    }
+
+    private var quoteBox: some View {
+        HStack(alignment: .top, spacing: 16) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: 72, height: 96)
+                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 6) {
+                if !draft.quote.isEmpty {
+                    Text(Self.marked(draft)).font(Style.text(.body)).foregroundStyle(Style.ink)
+                }
+                Text(T("review.original")).font(Style.text(.subheadline, weight: .semibold)).foregroundStyle(Style.ink).underline()
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(Style.gutter)
+        .background(Style.soft)
     }
 
     private var value: some View {
-        VStack(spacing: 2) {
+        VStack(alignment: .leading, spacing: 2) {
             if !draft.missingDay {
                 Text(draft.hasTime ? Fmt.time(draft.minutes) : Fmt.dayMonth(draft.day))
-                    .font(Style.number(size: min(valueSize, 120), weight: .light))
+                    .font(Style.number(size: min(valueSize, 128), weight: .light))
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
             }
-            Text(draft.title).font(Style.head(.title3)).multilineTextAlignment(.center)
+            Text(draft.title).font(Style.text(.body, weight: .semibold)).padding(.top, draft.missingDay ? 14 : 4)
             if !draft.missingDay {
                 Text(Fmt.dayLong(draft.day)).font(Style.text(.body)).foregroundStyle(Style.mute)
             }
@@ -338,7 +355,6 @@ private struct ValueQuestion: View {
                 Text(reason)
                     .font(Style.text(.subheadline))
                     .foregroundStyle(Style.mute)
-                    .multilineTextAlignment(.center)
                     .padding(.top, 8)
             }
         }
@@ -380,7 +396,7 @@ private struct AttendanceQuestion: View {
             }
             .padding(.horizontal, Style.gutter)
             .padding(.top, 8)
-            HStack(spacing: 8) {
+            HStack(spacing: 12) {
                 house(.me, name: T("bar.me"), height: height)
                 house(.other, name: store.name(.other), height: height)
             }
@@ -421,7 +437,7 @@ private struct AttendanceQuestion: View {
             Haptics.tick()
             draft.attendance = role == .me ? .me : .other
         } label: {
-            HouseBody(role: role, roof: height * 0.34, fill: on ? Style.home(role) : Style.homeTint(role))
+            HouseBody(role: role, roof: height * 0.34, edge: 11, isPlanned: !on)
                 .overlay(alignment: .top) {
                     VStack(spacing: 14) {
                         Text(name).font(.system(size: 24, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.6)
@@ -455,61 +471,236 @@ private struct AttendanceQuestion: View {
     }
 }
 
-/// Termin in der Übersicht: Haken, Titel, Tag, um wen es geht, wo die Kinder sind; das Haus zeigt, wer hingeht.
-private struct DraftRow: View {
+/// Die gefundenen Termine. Liegen sie nah genug beisammen, steht jeder mit einer Linie auf dem Dach des Zuhauses, in dem die Kinder
+/// an dem Tag schlafen. Sonst, und immer bei großer Schrift, sind es Zeilen; die Straße darunter gibt es, wenn sie passt.
+private struct LetterEvents: View {
     @Environment(DataStore.self) private var store
-    @Binding var draft: EventDraft
-    let onEdit: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .body) private var rowHeight: CGFloat = 78
+    let drafts: [EventDraft]
+    let letterTitle: String
+    let onEdit: (EventDraft) -> Void
+    /// Die Linien wachsen einmal, wenn die Seite erscheint.
+    @State private var isGrown = false
+
+    private let look = StreetLook.letter
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
-            Button {
-                if draft.unsure { onEdit() } else { draft.selected.toggle() }
-            } label: {
-                CheckMark(isOn: draft.isReady)
-                    .frame(width: Style.tap, height: Style.tap, alignment: .leading)
-                    .contentShape(Rectangle())
+        let dated = drafts.filter { !$0.missingDay }.sorted { $0.day < $1.day }
+        let range = store.calculator.flatMap { LetterStreet.range(of: dated.map(\.day), calculator: $0) }
+        VStack(alignment: .leading, spacing: 0) {
+            if let calculator = store.calculator, let range, dated.count == drafts.count, typeSize < .xxxLarge,
+               LetterStreet.hasRoom(for: dated.map(\.day), in: range) {
+                flags(dated, range: range, calculator: calculator)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(drafts) { row($0) }
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 14)
+                if let calculator = store.calculator, let range, !typeSize.isAccessibilitySize {
+                    street(range, calculator: calculator, days: dated.map(\.day), top: 28) { _, _ in EmptyView() }
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(draft.isReady ? T("review.selected") : T("review.notselected"))
-            .accessibilityValue(draft.title)
-            Button(action: onEdit) {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(headline).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
-                        Text(detail).font(Style.text(.subheadline)).foregroundStyle(draft.unsure ? Style.alert : Style.mute)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    ForEach(draft.event.attending, id: \.self) { HouseMark($0) }
+        }
+        .onAppear { isGrown = true }
+    }
+
+    // MARK: Auf dem Dach
+
+    private func flags(_ dated: [EventDraft], range: DayRange, calculator: PlanCalculator) -> some View {
+        let top = rowHeight * CGFloat(dated.count) - 14
+        return street(range, calculator: calculator, days: dated.map(\.day), top: top) { layout, width in
+            ZStack(alignment: .topLeading) {
+                ForEach(dated.indices, id: \.self) { index in
+                    flag(dated[index], index: index, night: range.start.days(until: dated[index].day), layout: layout, width: width, top: top)
+                }
+            }
+        }
+        .padding(.top, 22)
+    }
+
+    private func flag(_ draft: EventDraft, index: Int, night: Int, layout: StreetLayout, width: CGFloat, top: CGFloat) -> some View {
+        let x = layout.centers[night]
+        let y = rowHeight * CGFloat(index)
+        let length = max(top + look.height - (layout.roofLine(at: night, look: look) ?? 0) - y, 0)
+        let delay = reduceMotion ? 0 : 0.12 * Double(index)
+        return ZStack(alignment: .topLeading) {
+            FlagLine(isDashed: draft.unsure)
+                .scaleEffect(x: 1, y: isGrown || reduceMotion ? 1 : 0, anchor: .bottom)
+                .frame(width: 9, height: length)
+                .offset(x: x - 4.5, y: y)
+                .opacity(draft.isReady || draft.unsure ? 1 : 0.35)
+                .accessibilityHidden(true)
+            Button { onEdit(draft) } label: {
+                HStack(spacing: 6) {
+                    EventWords(draft: draft, letterTitle: letterTitle, isShort: true)
                     RowArrow()
                 }
+                .frame(width: max(width - x - 14, 0), alignment: .topLeading)
+                .frame(minHeight: Style.tap, alignment: .topLeading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
             .accessibilityHint(T("common.edit"))
+            .offset(x: x + 14, y: y - 3)
         }
-        .padding(.vertical, 8)
+        .opacity(isGrown ? 1 : 0)
+        .animation(.easeOut(duration: 0.35).delay(delay), value: isGrown)
+    }
+
+    // MARK: Als Zeilen
+
+    private func row(_ draft: EventDraft) -> some View {
+        Button { onEdit(draft) } label: {
+            HStack(spacing: 10) {
+                EventWords(draft: draft, letterTitle: letterTitle, isShort: false)
+                RowArrow()
+            }
+            .padding(.vertical, 10)
+            .frame(minHeight: Style.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("common.edit"))
         .rowRule()
     }
 
-    private var headline: String { draft.hasTime ? draft.title + ", " + Fmt.time(draft.minutes) : draft.title }
+    // MARK: Straße
 
-    /// „Do., 18. März, Leo, du gehst hin, Kinder bei Jana“
+    /// Straße mit `top` Platz darüber und den Tagen darunter; Tage mit Termin im schwarzen Kreis.
+    private func street<Above: View>(_ range: DayRange, calculator: PlanCalculator, days: [CivilDay], top: CGFloat,
+                                     @ViewBuilder above: @escaping (StreetLayout, CGFloat) -> Above) -> some View {
+        let names = store.houseNames
+        return VStack(alignment: .leading, spacing: 0) {
+            ZStack(alignment: .top) {
+                GroundLine().padding(.top, top + look.height)
+                GeometryReader { proxy in
+                    let layout = StreetLayout(runs: RangeBand.runs(calculator, range), width: proxy.size.width, look: look)
+                    ZStack(alignment: .topLeading) {
+                        Street(layout: layout, look: look, names: names, lit: lit(range, calculator: calculator)).padding(.top, top)
+                        above(layout, proxy.size.width)
+                    }
+                }
+                .padding(.horizontal, Style.gutter)
+            }
+            .frame(height: top + look.height + Style.ground)
+            Text(months(range))
+                .font(Style.text(.subheadline, weight: .semibold))
+                .foregroundStyle(Style.ink)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 10)
+            GeometryReader { proxy in
+                DayRow(days: range.days, layout: StreetLayout(runs: RangeBand.runs(calculator, range), width: proxy.size.width, look: look),
+                       marked: days)
+            }
+            .frame(height: DayRow.height)
+            .padding(.horizontal, Style.gutter)
+        }
+    }
+
+    private func lit(_ range: DayRange, calculator: PlanCalculator) -> Int? {
+        LitNight.day(calculator, today: store.today).flatMap { range.contains($0) ? range.start.days(until: $0) : nil }
+    }
+
+    /// „März“ oder „März, April“
+    private func months(_ range: DayRange) -> String {
+        let first = Fmt.capitalized(Fmt.monthName(range.start))
+        return range.start.month == range.end.month ? first : first + ", " + Fmt.capitalized(Fmt.monthName(range.end))
+    }
+}
+
+/// Welche Tage die Straße unter den Terminen zeigt.
+enum LetterStreet {
+    /// Die ganzen Aufenthalte vom ersten bis zum letzten Termin, höchstens 14 Nächte; sonst nil.
+    static func range(of days: [CivilDay], calculator: PlanCalculator) -> DayRange? {
+        guard let first = days.min(), let last = days.max(), first >= calculator.firstDay else { return nil }
+        let start = RangeBand.stay(calculator, around: first, limit: 14).start
+        let end = RangeBand.stay(calculator, around: last, limit: 14).end
+        guard start.days(until: end) < 14 else { return nil }
+        // Rechts vom letzten Termin braucht sein Name Platz: Der nächste Aufenthalt kommt dazu, wenn er noch passt.
+        guard !hasRoom(for: days, in: DayRange(start, end)) else { return DayRange(start, end) }
+        let next = RangeBand.stay(calculator, around: end.adding(days: 1), limit: 14).end
+        return DayRange(start, start.days(until: next) < 14 ? next : end)
+    }
+
+    /// Höchstens drei Termine an verschiedenen Tagen, der letzte nicht zu weit rechts.
+    static func hasRoom(for days: [CivilDay], in range: DayRange) -> Bool {
+        guard let last = days.max(), days.count <= 3, Set(days).count == days.count else { return false }
+        return (CGFloat(range.start.days(until: last)) + 0.5) / CGFloat(range.count) <= 0.58
+    }
+}
+
+/// Senkrechte Linie mit Punkt am Dach; gestrichelt = noch nicht geprüft.
+private struct FlagLine: View {
+    let isDashed: Bool
+
+    var body: some View {
+        GeometryReader { proxy in
+            Path { path in
+                path.move(to: CGPoint(x: proxy.size.width / 2, y: 0))
+                path.addLine(to: CGPoint(x: proxy.size.width / 2, y: proxy.size.height))
+            }
+            .stroke(Style.ink, style: StrokeStyle(lineWidth: 1.8, dash: isDashed ? [5, 4] : []))
+        }
+        .overlay(alignment: .bottom) { Circle().fill(Style.ink).frame(width: 9, height: 9).offset(y: 4.5) }
+    }
+}
+
+/// Titel mit Uhrzeit, darunter alles Weitere aus dem Brief. `isShort`: ohne die Angaben, die schon die Straße zeigt.
+private struct EventWords: View {
+    @Environment(DataStore.self) private var store
+    let draft: EventDraft
+    let letterTitle: String
+    let isShort: Bool
+
+    var body: some View {
+        let isOff = !draft.isReady && !draft.unsure
+        VStack(alignment: .leading, spacing: 2) {
+            Text(headline)
+                .font(Style.text(isShort ? .title3 : .body, weight: .semibold))
+                .foregroundStyle(isOff ? Style.mute : Style.ink)
+                .strikethrough(isOff)
+            if !detail.isEmpty {
+                Text(detail).font(Style.text(.subheadline)).foregroundStyle(draft.unsure ? Style.alert : Style.mute)
+            }
+        }
+        .lineLimit(isShort ? 2 : nil)
+        .minimumScaleFactor(isShort ? 0.75 : 1)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: !isShort)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([Fmt.dayLong(draft.day), headline, detail].filter { !$0.isEmpty }.joined(separator: ", "))
+    }
+
+    private var parts: (title: String, extra: String) { EventDraft.split(draft.title, letter: letterTitle) }
+
+    private var headline: String {
+        let title = isShort ? parts.title : draft.title
+        return draft.hasTime ? title + ", " + Fmt.time(draft.minutes) : title
+    }
+
+    /// Kurz: „8 € Eintritt, Brotzeit, Regenjacke“. Als Zeile auch Tag, Kinder und wo sie an dem Tag sind.
     private var detail: String {
         guard !draft.missingDay else { return T("review.nodate") }
-        if draft.unsure { return Fmt.dayShort(draft.day) + ", " + T("review.unsure.tag") }
-        var parts = [Fmt.dayShort(draft.day)]
-        let kids = store.data.childNames(of: draft.event)
-        if !kids.isEmpty { parts.append(Fmt.list(kids)) }
-        parts += draft.bringWithCost
-        if let going = EventText.attending(draft.event, other: store.name(.other)) { parts.append(going) }
-        if let calculator = store.calculator, draft.day >= calculator.firstDay {
-            parts.append(T("review.kids.at", store.place(calculator.caretaker(on: draft.day))))
+        var result = isShort ? [] : [Fmt.dayShort(draft.day)]
+        if draft.unsure { return (result + [T("review.unsure.tag")]).joined(separator: ", ") }
+        if !draft.selected { return (result + [T("review.notselected")]).joined(separator: ", ") }
+        if !isShort {
+            let kids = store.data.childNames(of: draft.event)
+            if !kids.isEmpty { result.append(Fmt.list(kids)) }
         }
-        return parts.joined(separator: ", ")
+        result += draft.bringWithCost
+        if let going = EventText.attending(draft.event, other: store.name(.other)) {
+            result.append(result.isEmpty ? Fmt.capitalized(going) : going)
+        }
+        if isShort, !parts.extra.isEmpty { result.append(parts.extra) }
+        if !isShort, let calculator = store.calculator, draft.day >= calculator.firstDay {
+            result.append(T("review.kids.at", store.place(calculator.caretaker(on: draft.day))))
+        }
+        return result.joined(separator: ", ")
     }
 }
 
@@ -531,6 +722,7 @@ private struct DraftSheet: View {
                 } footer: {
                     if !draft.quote.isEmpty { Text(T("review.quote", draft.quote)) }
                 }
+                Section { Toggle(T("review.take"), isOn: $draft.selected).tint(Style.toggleOn) }
                 Section {
                     Picker(T("review.attendance"), selection: $draft.attendance) {
                         ForEach(Attendance.allCases, id: \.self) { Text(label($0)).tag($0) }
@@ -631,6 +823,24 @@ struct EventDraft: Identifiable {
         isForParents = event.kind == "parents_evening"
     }
 
+    /// Kurzer Titel neben der Linie: „Schulfrei (Lehrerfortbildung)“ wird zu „Schulfrei“ und „Lehrerfortbildung“, und am Ende fällt weg,
+    /// was schon der Brief heißt („Elternabend Klasse 2b“ im „Elternbrief Klasse 2b“).
+    static func split(_ title: String, letter: String) -> (title: String, extra: String) {
+        var name = title
+        var extra = ""
+        if title.hasSuffix(")"), let open = title.lastIndex(of: "("), open > title.startIndex {
+            name = title[..<open].trimmingCharacters(in: .whitespaces)
+            extra = String(title[title.index(after: open)...].dropLast())
+        }
+        var words = name.split(separator: " ")
+        var heading = letter.split(separator: " ")
+        while words.count > 1, let last = words.last, last == heading.last {
+            words.removeLast()
+            heading.removeLast()
+        }
+        return (words.joined(separator: " "), extra)
+    }
+
     /// Kinder, deren Klasse oder Gruppe im Brief steht („2b“ in „Grundschule am Park, 2b“). Nur, wenn es genau eins ist.
     static func matchingChild(in text: String, children: [Child]) -> UUID? {
         func words(_ source: String) -> Set<String> {
@@ -690,10 +900,11 @@ struct EventDraft: Identifiable {
     }
 }
 
-/// Das Foto in voller Größe (nur ansehen).
+/// Das Foto in voller Größe, dazu, was damit geschehen ist, und der Weg zu einem neuen Foto.
 struct PhotoSheet: View {
     @Environment(\.dismiss) private var dismiss
     let image: UIImage
+    var onRetake: (() -> Void)?
 
     var body: some View {
         NavigationStack {
@@ -703,6 +914,25 @@ struct PhotoSheet: View {
                     .scaledToFit()
                     .frame(maxWidth: 600)
                     .accessibilityLabel(T("review.photo"))
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let onRetake {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(T("review.privacy"))
+                            .font(Style.text(.footnote))
+                            .foregroundStyle(Style.mute)
+                            .fixedSize(horizontal: false, vertical: true)
+                        TextButton(T("review.retake")) {
+                            dismiss()
+                            onRetake()
+                        }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.horizontal, Style.gutter)
+                    .padding(.top, 12)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Style.background)
+                }
             }
             .pageBackground()
             .navigationBarTitleDisplayMode(.inline)

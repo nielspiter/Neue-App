@@ -38,7 +38,7 @@ struct AppRoot: View {
     }
 }
 
-/// Zwei Seiten: Die erste zeigt das Bild der App (das Licht wandert von Nacht zu Nacht), die zweite fragt das Bundesland.
+/// Zwei Seiten: Die erste zeigt das Bild der App (das Licht wandert einmal von Nacht zu Nacht), die zweite fragt das Bundesland.
 struct WelcomeView: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -48,7 +48,7 @@ struct WelcomeView: View {
     @State private var showsState = UserDefaults.standard.integer(forKey: "shotQuestion") > 0
     /// "" = noch nichts gewählt oder anderes Land.
     @State private var state = ""
-    @State private var lit = 0
+    @State private var lit = 1
 
     var body: some View {
         Group {
@@ -65,41 +65,32 @@ struct WelcomeView: View {
         let large = typeSize.isAccessibilitySize
         return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
+                SampleStreet(lit: lit, names: ParentNames(me: T("bar.me"), other: "Jana"), look: large ? .week : .intro)
                 VStack(alignment: .leading, spacing: 10) {
-                    Text(Brand.name)
-                        .font(Style.text(.subheadline, weight: .semibold))
-                        .foregroundStyle(Style.mute)
                     ScreenTitle(T("welcome.title"))
                     Text(T("welcome.text"))
                         .font(Style.text(.body))
                         .foregroundStyle(Style.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(T("welcome.note"))
+                        .font(Style.text(.subheadline))
+                        .foregroundStyle(Style.mute)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Style.gutter)
-                .padding(.top, large ? 14 : 56)
-                .padding(.bottom, large ? 28 : 72)
-                SampleStreet(lit: lit, names: ParentNames(me: T("bar.me"), other: "Jana"))
-                Text(T("welcome.note"))
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.top, 24)
+                .padding(.top, large ? 20 : 30)
             }
+            .padding(.top, large ? 24 : 64)
         } footer: {
             Button(T("common.next")) { withAnimation(.easeInOut) { showsState = true } }
                 .buttonStyle(.ink)
         }
         .task {
-            // Zwei Nächte vergehen, dann bleibt es ruhig.
-            guard !reduceMotion else {
-                lit = 2
-                return
-            }
-            for night in 1...2 {
+            // Die Nächte vergehen einmal, dann bleibt das Licht bei dir und es ist ruhig.
+            guard !reduceMotion else { return }
+            for night in [0, 1, 2, 3, 1] {
+                withAnimation(.easeInOut(duration: 0.5)) { lit = night }
                 try? await Task.sleep(nanoseconds: 900_000_000)
                 if Task.isCancelled { return }
-                withAnimation(.easeInOut(duration: 0.5)) { lit = night }
             }
         }
     }

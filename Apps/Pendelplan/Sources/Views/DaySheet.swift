@@ -11,11 +11,12 @@ struct DaySheet: View {
     let day: CivilDay
     @State private var editEvent: FamilyEvent?
     @State private var editSwap: SwapRequest?
+    @State private var answer: SwapRequest?
     @State private var noteFor: CivilDay?
     /// Höhe des Inhalts; der Startwert passt für einen Tag ohne Einträge.
     @State private var contentHeight: CGFloat = 312
 
-    private var requests: [SwapRequest] { store.pendingSwaps.filter { $0.range.contains(day) } }
+    private var requests: [SwapRequest] { store.pendingSwaps.filter { $0.caretaker(on: day) != nil } }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -42,7 +43,7 @@ struct DaySheet: View {
                     } else {
                         // Erst die Antwort: Sie ist hier die eine Haupthandlung.
                         ForEach(requests) { swap in
-                            RequestCard(swap: swap) { editSwap = swap }.padding(.top, 12)
+                            RequestCard(swap: swap) { answer = swap }.padding(.top, 12)
                         }
                         AddRow(text: T("event.new"), action: addEvent).padding(.top, 10)
                     }
@@ -67,6 +68,7 @@ struct DaySheet: View {
             EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
         }
         .sheet(item: $editSwap) { SwapSheet(swap: $0) }
+        .sheet(item: $answer) { RequestPage(id: $0.id) }
         .sheet(item: $noteFor) { HandoverNoteSheet(day: $0) }
     }
 
@@ -87,8 +89,7 @@ struct DaySheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("plan.events")).padding(.bottom, 4)
                 ForEach(list) { event in
-                    ArrowRow(text: event.title, detail: EventText.line(event, store: store),
-                             mark: event.attending.count == 1 ? HouseMark(event.attending[0]) : nil) { editEvent = event }
+                    ArrowRow(text: event.title, detail: EventText.line(event, store: store)) { editEvent = event }
                         .rowRule()
                 }
             }
@@ -99,12 +100,12 @@ struct DaySheet: View {
     @ViewBuilder
     private var swaps: some View {
         let shown = Set(requests.map(\.id))
-        let list = store.data.swaps.filter { $0.range.contains(day) && !shown.contains($0.id) }
+        let list = store.data.swaps.filter { $0.caretaker(on: day) != nil && !shown.contains($0.id) }
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("plan.swaps")).padding(.bottom, 4)
                 ForEach(list) { swap in
-                    ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: swap.note.isEmpty ? nil : swap.note,
+                    ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: SwapText.back(swap, other: store.name(.other)),
                              value: T("swap.\(swap.response.rawValue)"),
                              mark: HouseMark(swap.newCaretaker, isPlanned: swap.response != .accepted)) { editSwap = swap }
                         .rowRule()
@@ -128,10 +129,14 @@ struct DaySheet: View {
         }
     }
 
-    /// Feiertag und Ferien. Wo die Kinder sind und wann gewechselt wird, sagt schon das Haus.
+    /// Ort der Übergabe, Feiertag und Ferien. Wo die Kinder sind und wann gewechselt wird, sagt schon das Haus.
     private var facts: [String] {
-        guard let state = store.data.state else { return [] }
         var result: [String] = []
+        if let calculator = store.calculator, !calculator.changeovers(in: DayRange(day, day)).isEmpty {
+            let place = calculator.plan(on: day).handoverPlace
+            if !place.isEmpty { result.append(T("today.place", place)) }
+        }
+        guard let state = store.data.state else { return result }
         if let feast = PublicHolidays.holiday(on: day, state: state) { result.append(T("holiday.\(feast.key)")) }
         if core.purchases.hasAccess, let period = store.holidayFile?.period(on: day, state: state), let range = period.range {
             result.append("\(T("vacation.\(period.kind)")): \(Fmt.days(range))")

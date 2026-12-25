@@ -201,12 +201,11 @@
 "review.expense.check" = "Controleren en als uitgave bewaren";
 "review.expense.saved" = "Als uitgave bewaard";
 "review.uncertain" = "Onzeker gelezen, graag controleren.";
-"review.check" = "De voorstellen komen uit het lezen van de foto en kunnen fouten bevatten. Alleen wat je aanvinkt wordt bewaard.";
+"review.check" = "Van de foto gelezen, fouten zijn mogelijk.";
 "review.save" = "%@ afspraken aan het plan toevoegen";
 "review.close" = "Sluiten";
 "review.retake" = "Nieuwe foto";
-"review.selected" = "Geselecteerd";
-"review.notselected" = "Niet geselecteerd";
+"review.notselected" = "wordt niet toegevoegd";
 "review.field.title" = "Titel";
 "review.field.day" = "Datum";
 "review.field.hastime" = "Met tijd";
@@ -280,8 +279,6 @@
 "today.pack.edit" = "Meegeven wijzigen";
 "today.stamp.swap" = "Ruil";
 "today.stamp.event" = "Afspraak";
-"today.open.swap.other" = "%1$@ wil graag %2$@ ruilen";
-"today.open.swap.mine" = "Je ruilverzoek voor %@ wacht nog";
 "pack.title" = "Meegeven";
 "pack.item" = "Item";
 "pack.new" = "Nieuw, bijv. gymtas";
@@ -317,7 +314,7 @@
 "report.decide.rest" = "De app verstuurt niets uit zichzelf en onthoudt geen ontvangers.";
 "report.checksum.note" = "Elke pagina heeft een controlegetal (SHA-256) over de tekst, om te vergelijken: komt het overeen met dat van een andere kopie, dan is de paginatekst ongewijzigd. Het zegt niet of de gegevens kloppen.";
 "report.ics" = "Alleen wissels, als agendabestand";
-"review.found" = "%@ afspraken gevonden in de brief";
+"review.found" = "%@ afspraken uit de brief";
 "review.photo" = "Foto bekijken";
 "review.cost" = "%@ meegeven";
 "review.attendance" = "Wie gaat er?";
@@ -341,9 +338,8 @@
 "expenses.share.mine" = "Jouw deel";
 "expenses.declined.reason" = "Reden: %@";
 "expenses.status.note" = "De status (betaald, afgewezen) zet je zelf in de uitgave. De app bewaart bonfoto’s alleen op deze iPhone.";
-"review.nothing.yet" = "Nog niets toegevoegd.";
 "review.quote.label" = "Tekst gelezen uit de brief";
-"review.original" = "Origineel bekijken";
+"review.original" = "Brief bekijken";
 "review.unsure.tag" = "onzeker";
 "review.question.time" = "Klopt de tijd?";
 "review.question.day" = "Klopt de datum?";
@@ -369,8 +365,7 @@
 "count.nights.few" = "%@ nachten";
 "review.save.one" = "%@ afspraak aan het plan toevoegen";
 "review.save.few" = "%@ afspraken aan het plan toevoegen";
-"review.found.one" = "%@ afspraak gevonden in de brief";
-"review.found.few" = "%@ afspraken gevonden in de brief";
+"review.found.few" = "%@ afspraken uit de brief";
 "review.pending.many.one" = "%@ ongecontroleerde afspraak wordt nog niet toegevoegd.";
 "review.pending.many.few" = "%@ ongecontroleerde afspraken worden nog niet toegevoegd.";
 "children.changes.count.one" = "%1$@ wijziging sinds %2$@";
@@ -444,8 +439,8 @@
 
 /* Zwei Häuser */
 "welcome.title" = "Twee thuizen, één plan.";
-"welcome.text" = "Het licht brandt waar de kinderen nu zijn. Elk raam is één nacht.";
-"welcome.note" = "Zonder account. De andere ouder heeft de app niet nodig.";
+"welcome.text" = "Het licht brandt waar de kinderen vannacht slapen. Elk raam is één nacht.";
+"welcome.note" = "Zonder account. De andere ouder heeft de app niet nodig, afspraken vul jij in.";
 "today.packed" = "Alles ingepakt";
 "swap.other.yes" = "%@ is akkoord";
 "swap.other.no" = "%@ kan niet";
@@ -463,10 +458,7 @@
 "count.years.few" = "%@ jaar";
 "me.on" = "aan";
 "me.more" = "Privacy en hulp";
-"plus.title" = "Wat jullie delen, is duidelijk.";
-"plus.b1" = "Uitgaven delen en verrekenen";
-"plus.b2" = "Brief of bon fotograferen, niet overtypen";
-"plus.b3" = "Schoolvakanties verdelen, rapport als pdf";
+"plus.title" = "Deel kosten eerlijk, fotografeer brieven.";
 "plus.trial" = "%@ dagen gratis";
 "plus.trial.one" = "%@ dag gratis";
 "plus.trial.few" = "%@ dagen gratis";
@@ -488,12 +480,11 @@
 "to.other" = "naar %@";
 "common.close" = "Sluiten";
 "today.word" = "vandaag";
-"today.here" = "hier";
 "today.handover.today" = "vandaag om %1$@ %2$@.";
 "today.until.one" = "tot dan is %1$@ %2$@.";
 "today.until.many" = "tot dan zijn %1$@ %2$@.";
 "today.starts.first" = "De eerste nachten zijn %@.";
-"today.next.tomorrow" = "Vannacht %1$@, morgen om %2$@ %3$@.";
+"today.next.tomorrow" = "Morgen om %1$@ %2$@.";
 "today.next.day" = "Volgende wissel: %1$@ om %2$@ %3$@.";
 "today.pack.today" = "Inpakken voor vandaag";
 "today.pack.tomorrow" = "Inpakken voor morgen";
@@ -514,7 +505,7 @@
 "plan.feasts" = "Feestdagen %@";
 "plan.mark.request" = "Verzoek";
 "wizard.later" = "Later";
-"wizard.names" = "Namen";
+"wizard.names" = "Namen wijzigen";
 "wizard.kids" = "Voornamen van de kinderen";
 "wizard.own.name" = "Jouw naam (optioneel)";
 "wizard.own.hint" = "Staat alleen in het rapport en in het agendabestand. Blijft op deze iPhone.";
@@ -581,12 +572,10 @@
 "abo.manage" = "Abonnement wijzigen of opzeggen";
 "abo.manage.note" = "in de iPhone-instellingen";
 "abo.other" = "heeft geen abonnement nodig";
-"plus.example" = "Voorbeeld: schoolreis van %@, door jou betaald.";
-"plus.example.give" = "%1$@ geeft jou %2$@.";
+"plus.example" = "Voorbeeld: schoolreis %1$@, %2$@ om %3$@.";
 "plus.free" = "Vandaag, Plan en Kinderen blijven gratis.";
 "plus.inYear" = "per jaar";
 "plus.inMonth" = "per maand";
-"plus.monthly.cancel" = "maandelijks opzegbaar";
 "plus.notrial" = "geen gratis dagen";
 "plus.cta.price" = "Starten voor %@";
 "children.tonight" = "Vannacht %@";
@@ -600,3 +589,40 @@
 "demo.place" = "Voordeur";
 "demo.school" = "Basisschool aan het Park, 4b";
 "expenses.for" = "%1$@, voor %2$@";
+
+/* Zwei Häuser, Meisterentwurf: Brief, Tausch, Bezahlseite */
+"plus.benefits" = "Een foto van de brief wordt een afspraak. Plus verdeelde schoolvakanties en pdf-rapporten.";
+"plus.pays.me" = "Jij betaalt";
+"plus.pays.other" = "%@ betaalt";
+"review.found.single" = "Eén afspraak uit de brief";
+"review.save.all" = "Aan het plan toevoegen";
+"review.take" = "In het plan zetten";
+"report.swap.return" = "In ruil %1$@: kinderen bij %2$@";
+"swap.title.other" = "%@ wil graag ruilen";
+"swap.title.me" = "Je wilt graag ruilen";
+"swap.wish.other.other" = "%1$@ wil de kinderen graag op %2$@";
+"swap.wish.other.me" = "%1$@ vraagt of jij de kinderen neemt: %2$@";
+"swap.wish.me.me" = "Je wilt de kinderen in plaats van %1$@: %2$@";
+"swap.wish.me.other" = "Je vraagt of %1$@ de kinderen neemt: %2$@";
+"swap.back" = "In ruil %1$@ %2$@";
+"swap.back.none" = "Geen dag terug";
+"swap.return" = "Er komt een dag voor terug";
+"swap.return.day" = "Dag in ruil";
+"swap.reply" = "Antwoorden";
+"swap.enter.answer" = "Antwoord invullen";
+"swap.edit" = "Verzoek wijzigen";
+"swap.done.yes" = "Ruil afgesproken";
+"swap.done.no" = "Geen ruil";
+"swap.told.me" = "Je hebt het antwoord van %@ ingevuld.";
+"swap.told.other" = "%@ ziet je antwoord hier niet. Stuur het als bericht.";
+"swap.source.other" = "%1$@ heeft het je gevraagd, je vulde het in op %2$@. Het plan verandert pas als je akkoord gaat.";
+"swap.source.me" = "Ingevuld op %2$@. %1$@ ziet het verzoek hier niet, stuur het als bericht. Het plan verandert pas na akkoord.";
+"swap.send.question" = "Als bericht sturen";
+"swap.send.answer" = "Antwoord als bericht sturen";
+"swap.msg.ask" = "Kunnen we ruilen?";
+"swap.msg.yes" = "De ruil is goed.";
+"swap.msg.no" = "Helaas komt de ruil mij niet uit: %@";
+"swap.msg.at.me" = "De kinderen zijn dan bij mij: %@";
+"swap.msg.at.other" = "De kinderen zijn dan bij jou: %@";
+"swap.msg.back.me" = "In ruil bij mij: %@";
+"swap.msg.back.other" = "In ruil bij jou: %@";

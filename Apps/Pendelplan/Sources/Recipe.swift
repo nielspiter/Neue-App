@@ -7,7 +7,7 @@ enum AppRecipe {
     static let appID = "pendelplan"
 
     /// Aufbau-Variante: klassische Leiste, Scan-Strahl, Dokument-Rahmen. Begrüßung, Plan-Assistent und Bezahlseite sind
-    /// eigene Seiten (`WelcomeView`, `PlanWizard`, `PlusView`). Farben und Formen („Straße der Woche“) kommen aus
+    /// eigene Seiten (`WelcomeView`, `PlanWizard`, `PlusView`). Farben und Formen („Zwei Häuser“) kommen aus
     /// `Style`: Kern-Knöpfe schwarz wie in der App.
     static let theme: Theme = {
         var theme = Theme(

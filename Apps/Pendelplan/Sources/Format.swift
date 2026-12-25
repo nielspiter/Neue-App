@@ -112,6 +112,15 @@ enum Fmt {
         return formatter.string(from: names) ?? names.joined(separator: ", ")
     }
 
+    /// „Drei“ am Satzanfang; ab 13 als Ziffern.
+    static func countWord(_ count: Int) -> String {
+        guard (2...12).contains(count) else { return "\(count)" }
+        let formatter = NumberFormatter()
+        formatter.locale = LanguageSettings.locale
+        formatter.numberStyle = .spellOut
+        return capitalized(formatter.string(from: NSNumber(value: count)) ?? "\(count)")
+    }
+
     /// Erster Buchstabe groß.
     static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
 

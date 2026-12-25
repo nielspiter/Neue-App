@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Titel und Untersatz auf „Heute“. Am Wechseltag vor der Uhrzeit nennt der Titel, wohin es geht; dazu passt
-/// das Licht, das bis dahin im vorigen Zuhause brennt.
+/// Titel und Untersatz auf „Heute“. Am Wechseltag vor der Uhrzeit nennt der Titel, wohin es geht, also dieselbe Nacht wie das
+/// Licht; wo die Kinder bis dahin sind, sagt der Satz darunter.
 struct TodaySentence: Equatable {
     var title: String
     /// Farbig hervorgehobener Teil des Titels.
@@ -42,7 +42,7 @@ struct TodaySentence: Equatable {
         title = Fmt.capitalized(T("today.hero.\(form)", who, highlight))
         if let next {
             if today.days(until: next.day) == 1 {
-                detail = T("today.next.tomorrow", role == .me ? T("today.here") : highlight, Fmt.time(next.minutes), toward(next.to))
+                detail = T("today.next.tomorrow", Fmt.time(next.minutes), toward(next.to))
             } else {
                 detail = T("today.next.day", Fmt.dayShort(next.day), Fmt.time(next.minutes), toward(next.to))
             }
@@ -52,9 +52,8 @@ struct TodaySentence: Equatable {
     }
 }
 
-/// Heute: ein Satz, darunter die Straße der Woche mit dem Licht für heute Nacht. Dann, was zur nächsten Übergabe mitgeht,
-/// der Foto-Knopf und was offen ist. Kein fester Fuß: Bei normaler Schrift gibt die Straße so viel Höhe ab, dass alles bis
-/// dahin ganz auf den Bildschirm passt und nichts angeschnitten hinter der Menüleiste steht.
+/// Heute: ein Satz, darunter dieser und der nächste Aufenthalt mit dem Licht für heute Nacht, dann, was zur nächsten Übergabe
+/// mitgeht. Der Foto-Knopf steht fest über der Menüleiste; was offen ist und die nächsten Termine rollen darunter.
 /// Die Verteilung der Nächte steht unter „Plan“, nicht hier (keine tägliche Gerechtigkeitsfrage).
 struct TodayView: View {
     @Environment(DataStore.self) private var store
@@ -66,9 +65,8 @@ struct TodayView: View {
     @State private var editPack = false
     @State private var showWizard = false
     @State private var showOpen = false
-    /// Sichtbare Höhe und Höhe des Inhalts ohne die Straße.
+    /// Sichtbare Höhe über dem Foto-Knopf.
     @State private var room: CGFloat = 0
-    @State private var rest: CGFloat = 0
 
     private var today: CivilDay { store.today }
 
@@ -94,58 +92,37 @@ struct TodayView: View {
 
     private func withPlan(_ calculator: PlanCalculator) -> some View {
         let large = typeSize.isAccessibilitySize
-        let streetHeight = StreetLook.weekHeight(room: room, rest: rest)
-        return ScrollView {
+        return FooterPage(isPinned: true) {
+            hero(calculator)
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 12)
+                .padding(.bottom, large ? 12 : 30)
+            StayStreet(calculator: calculator, today: today, names: store.houseNames,
+                       look: large ? .large : .today(room: room)) { showDay = $0 }
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    hero(calculator)
-                        .padding(.horizontal, Style.gutter)
-                        .padding(.top, 12)
-                        .padding(.bottom, large ? 20 : 24)
-                    WeekStreet(calculator: calculator, today: today, nowMinutes: store.nowMinutes, names: store.houseNames,
-                               height: streetHeight) { showDay = $0 }
-                    VStack(alignment: .leading, spacing: 0) {
-                        // Bei großer Schrift steht der Knopf direkt unter den Tagen, damit er auf dem ersten Bild zu sehen ist.
-                        if large { photoButton.padding(.top, 16) }
-                        packing(calculator)
-                        if !large { photoButton.padding(.top, 14) }
-                        openItems
-                    }
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.bottom, 20)
-                }
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.preference(key: TodayRest.self, value: proxy.size.height - (large ? 0 : streetHeight))
-                    }
-                }
-                events.padding(.horizontal, Style.gutter)
+                packing(calculator).padding(.top, large ? 0 : 6)
+                openItems
+                events
             }
+            .padding(.horizontal, Style.gutter)
+        } footer: {
+            Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }.buttonStyle(.ink)
         }
         .background {
             GeometryReader { proxy in Color.clear.preference(key: TodayRoom.self, value: proxy.size.height) }
         }
-        .onPreferenceChange(TodayRest.self) { rest = $0 }
-        .onPreferenceChange(TodayRoom.self) { room = $0 }
-    }
-
-    /// Die Haupthandlung: schwarz und breit wie „Beleg fotografieren“ unter „Ausgaben“.
-    private var photoButton: some View {
-        Button(action: onScan) { Label(T("today.photo"), systemImage: "camera") }.buttonStyle(.smallInk)
+        // Knopf samt Rand ist 78 pt hoch.
+        .onPreferenceChange(TodayRoom.self) { room = $0 - Style.buttonHeight - 24 }
     }
 
     private func hero(_ calculator: PlanCalculator) -> some View {
         let words = TodaySentence(store: store, calculator: calculator)
         return VStack(alignment: .leading, spacing: 4) {
-            Text(Fmt.capitalized(Fmt.dayLong(today)))
-                .font(Style.text(.subheadline, weight: .semibold))
-                .foregroundStyle(Style.mute)
             ScreenTitle(words.title, highlight: words.highlight, color: Style.homeText(words.role))
             Text(words.detail)
                 .font(Style.text(.body))
                 .foregroundStyle(Style.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
             if calculator.plan(on: today).isNest {
                 Text(T("today.nest"))
                     .font(Style.text(.subheadline))
@@ -158,19 +135,22 @@ struct TodayView: View {
 
     // MARK: Mitgabe
 
-    /// Was zur nächsten Übergabe mitgeht und wo sie ist. Wann sie ist, sagt schon der Satz oben.
+    /// Was zur nächsten Übergabe mitgeht. Wann sie ist, sagt der Satz oben; wo sie ist, steht im Tagesblatt.
     @ViewBuilder
     private func packing(_ calculator: PlanCalculator) -> some View {
         if let next = calculator.nextChangeover(after: today, nowMinutes: store.nowMinutes) {
             let items = store.packItems
+            let large = typeSize.isAccessibilitySize
             let done = !items.isEmpty && items.allSatisfy { $0.isChecked(for: next.day) }
             VStack(alignment: .leading, spacing: 0) {
-                packHeader(title: done ? T("today.packed") : packTitle(next.day), place: calculator.plan(on: next.day).handoverPlace,
-                           canEdit: !items.isEmpty)
+                packHeader(done ? T("today.packed") : packTitle(next.day), canEdit: !items.isEmpty && !large)
                 ForEach(items) { packRow($0, day: next.day) }
-                if items.isEmpty { AddRow(text: T("today.pack.add")) { editPack = true }.rowRule() }
+                if items.isEmpty {
+                    AddRow(text: T("today.pack.add")) { editPack = true }.rowRule()
+                } else if large {
+                    TextButton(T("common.edit")) { editPack = true }.accessibilityLabel(T("today.pack.edit"))
+                }
             }
-            .padding(.top, 18)
         }
     }
 
@@ -184,26 +164,15 @@ struct TodayView: View {
         }
     }
 
-    /// Überschrift mit Ort, rechts „Ändern“ wie unter „Plan“.
-    private func packHeader(title: String, place: String, canEdit: Bool) -> some View {
-        let stacked = typeSize >= .xxxLarge
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(title)
-                if !place.isEmpty {
-                    Text(T("today.place", place))
-                        .font(Style.text(.subheadline))
-                        .foregroundStyle(Style.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// Überschrift, rechts „Ändern“; bei großer Schrift steht es unter der Liste.
+    private func packHeader(_ title: String, canEdit: Bool) -> some View {
+        HStack(spacing: 12) {
+            SectionTitle(title).frame(maxWidth: .infinity, alignment: .leading)
             if canEdit {
                 TextButton(T("common.edit")) { editPack = true }.accessibilityLabel(T("today.pack.edit"))
             }
         }
-        .padding(.bottom, 4)
+        .frame(minHeight: Style.tap)
     }
 
     /// Abgehakt gilt nur für diese eine Übergabe.
@@ -256,7 +225,7 @@ struct TodayView: View {
                     ArrowRow(text: TN("today.open.count", items.count), detail: first.text) { showOpen = true }
                 }
             }
-            .padding(.top, 6)
+            .padding(.top, 18)
         }
     }
 
@@ -267,13 +236,13 @@ struct TodayView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(T("plan.events")).padding(.bottom, 4)
-                ForEach(list.prefix(3)) { event in
+                ForEach(list) { event in
                     ArrowRow(text: event.title, detail: EventText.line(event, store: store)) { editEvent = event }
                         .rowRule()
                 }
             }
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .padding(.top, 24)
+            .padding(.bottom, 8)
         }
     }
 
@@ -306,12 +275,6 @@ struct TodayView: View {
             Button(T("today.noplan.button")) { showWizard = true }.buttonStyle(.ink)
         }
     }
-}
-
-/// Höhe von „Heute“ ohne die Straße.
-private struct TodayRest: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 /// Sichtbare Höhe von „Heute“ über der Menüleiste.

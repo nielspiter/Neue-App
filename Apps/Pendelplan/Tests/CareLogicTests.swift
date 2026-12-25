@@ -94,6 +94,7 @@ final class CareLogicTests: XCTestCase {
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 7)), .other)
         XCTAssertEqual(calculator.caretaker(on: CivilDay(2027, 3, 8)), .me)
         XCTAssertEqual(SwapRequest.proposal(on: CivilDay(2027, 3, 8), calculator: calculator).newCaretaker, .other)
+        XCTAssertNotNil(SwapRequest.proposal(on: CivilDay(2027, 3, 8), calculator: calculator).returnDay, "dafür kommt ein Tag zurück")
     }
 
     // MARK: Ferien und Feiertage
@@ -278,29 +279,13 @@ final class CareLogicTests: XCTestCase {
         XCTAssertEqual(calculator.changeovers(in: DayRange(CivilDay(2027, 3, 3), CivilDay(2027, 3, 6))).map(\.minutes), [990, 990])
     }
 
-    /// Das Licht brennt, wo die Kinder gerade sind: am Wechseltag bis zur Übergabe im vorigen Zuhause, danach im neuen.
+    /// Das Licht brennt in der Nacht, die heute beginnt: am Wechseltag also schon im neuen Zuhause.
     @MainActor
-    func testLitNightFollowsTheHandover() {
+    func testLitNightIsTonight() {
         let calculator = PlanCalculator(plan: plan())
-        let wednesday = CivilDay(2027, 3, 3)
-        let tuesday = CivilDay(2027, 3, 2)
-        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 581), tuesday, "vor 16:30 noch im alten Haus")
-        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 990), wednesday, "ab 16:30 im neuen")
-        XCTAssertEqual(LitNight.day(calculator, today: tuesday, nowMinutes: 581), tuesday, "kein Wechseltag")
-        XCTAssertEqual(LitNight.day(calculator, today: monday, nowMinutes: 0), monday, "erster Tag des Plans")
-        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1), nowMinutes: 581), "vor dem ersten Plan kein Licht")
-    }
-
-    /// Wird am Montag gewechselt, zeigt die Straße bis zur Übergabe auch den Sonntag: Dort brennt das Licht.
-    @MainActor
-    func testStreetShowsTheLitHouseOnMonday() {
-        let calculator = PlanCalculator(plan: plan(.weekly))
-        let change = CivilDay(2027, 3, 8)
-        let before = LitNight.day(calculator, today: change, nowMinutes: 581)
-        XCTAssertEqual(before, CivilDay(2027, 3, 7))
-        XCTAssertEqual(WeekStreet.firstShown(calculator, today: change, lit: before), CivilDay(2027, 3, 7))
-        XCTAssertEqual(WeekStreet.firstShown(calculator, today: change, lit: change), change)
-        XCTAssertEqual(WeekStreet.firstShown(calculator, today: CivilDay(2027, 3, 4), lit: CivilDay(2027, 3, 4)), monday)
+        XCTAssertEqual(LitNight.day(calculator, today: CivilDay(2027, 3, 3)), CivilDay(2027, 3, 3), "Wechseltag")
+        XCTAssertEqual(LitNight.day(calculator, today: monday), monday, "erster Tag des Plans")
+        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1)), "vor dem ersten Plan kein Licht")
     }
 
     /// Im Haus eines Tages steht für jede Nacht des Aufenthalts ein Fenster: 19. bis 23. März sind fünf.
@@ -318,24 +303,16 @@ final class CareLogicTests: XCTestCase {
         XCTAssertLessThanOrEqual(narrow * 31 + narrow / 3 * 30, 270)
     }
 
-    /// Häuser einer Kalenderwoche; am Wechseltag steht das vorige Zuhause dabei, am ersten Tag des Plans nicht.
-    @MainActor
-    func testWeekTiles() {
+    /// Häuser einer Kalenderwoche als ganze Aufenthalte: Sie laufen über den Rand der Woche, aber nie vor den Plan.
+    func testWeekHouses() {
         let calculator = PlanCalculator(plan: plan())
-        let week: [CivilDay?] = (0..<7).map { monday.adding(days: $0) }
-        XCTAssertEqual(WeekTiles.stays(week, calculator: calculator), [
-            WeekTiles.Stay(id: 0, role: .me, days: 2, from: nil),
-            WeekTiles.Stay(id: 2, role: .other, days: 2, from: .me),
-            WeekTiles.Stay(id: 4, role: .me, days: 3, from: .other)
-        ])
-        let gap: [CivilDay?] = [nil, nil] + (0..<5).map { monday.adding(days: 9 + $0) }
-        XCTAssertEqual(WeekTiles.stays(gap, calculator: calculator), [WeekTiles.Stay(id: 2, role: .other, days: 5, from: .me)],
-                       "leere Tage davor zählen nicht mit")
-        // Linke Kante: Nur zwischen zwei Häusern ist eine Lücke, am Anfang der Woche nie.
-        let stays = WeekTiles.stays(week, calculator: calculator)
-        XCTAssertEqual(stays.map { WeekTiles.leading($0, in: stays) }, [0, WeekTiles.gap, WeekTiles.gap])
-        let later = WeekTiles.stays(gap, calculator: calculator)
-        XCTAssertEqual(later.map { WeekTiles.leading($0, in: later) }, [0])
+        func week(_ first: CivilDay) -> [WeekHouses.Stay] {
+            WeekHouses.stays((0..<7).map { first.adding(days: $0) }, calculator: calculator)
+        }
+        XCTAssertEqual(week(monday), [WeekHouses.Stay(id: 0, role: .me, days: 2), WeekHouses.Stay(id: 2, role: .other, days: 2),
+                                      WeekHouses.Stay(id: 4, role: .me, days: 5)])
+        XCTAssertEqual(week(monday.adding(days: 7)), [WeekHouses.Stay(id: -3, role: .me, days: 5), WeekHouses.Stay(id: 2, role: .other, days: 5)])
+        XCTAssertEqual(week(monday.adding(days: -7)), [])
     }
 
     // MARK: Heute

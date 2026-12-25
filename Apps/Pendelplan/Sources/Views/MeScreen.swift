@@ -114,7 +114,7 @@ struct MeScreen: View {
     @ViewBuilder
     private var street: some View {
         if let calculator = store.calculator {
-            let lit = LitNight.day(calculator, today: store.today, nowMinutes: store.nowMinutes)
+            let lit = LitNight.day(calculator, today: store.today)
             let first = lit ?? calculator.firstDay
             VStack(spacing: 0) {
                 FittedStreet(runs: RangeBand.runs(calculator, DayRange(first, first.adding(days: 13))), look: .fortnight,
@@ -130,7 +130,7 @@ struct MeScreen: View {
     private var planRow: some View {
         if let calculator = store.calculator, let plan = store.data.plan {
             // Dieselben 14 Nächte wie in der Straße darüber.
-            let lit = LitNight.day(calculator, today: store.today, nowMinutes: store.nowMinutes)
+            let lit = LitNight.day(calculator, today: store.today)
             let first = lit ?? calculator.firstDay
             let mine = calculator.share(in: DayRange(first, first.adding(days: 13))).me
             ArrowRow(text: Fmt.list([T("bar.me"), store.name(.other)]),

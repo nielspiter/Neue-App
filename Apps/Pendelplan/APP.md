@@ -20,18 +20,22 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Pendelplan (getrennte Eltern) | classic | eigene Seite | rows | links | planThenMain | eigene Seite | beam | portrait | timeline | outlined | capsule, solid | grouped | default, semibold |
 
-Bild der App „Straße der Woche“ (25.12.2026, `Sources/Views/House.swift`, Farben und Maße nur in `Sources/Style.swift`): Ein Haus ist ein
-Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro). Satteldach in Zinnober = du, Pultdach in Blau = die andere Person.
-Gelb ist nur das Licht dort, wo die Kinder gerade sind; am Wechseltag springt es mit der Übergabe um. Gestrichelt = noch nicht vereinbart, leer oder nicht nötig.
+Bild der App „Zwei Häuser“ (Meisterentwurf 25.12.2026, `Sources/Views/House.swift`, Farben und Maße nur in `Sources/Style.swift`): Ein Haus
+ist ein ganzer Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro), jedes Fenster ist eine Nacht. Satteldach in Zinnober = du,
+Pultdach in Blau = die andere Person, flache Wände ohne Glanz. Gelb ist nur das Licht der heutigen Nacht, am Wechseltag also schon im neuen
+Zuhause. Schwarzer Kreis = Termin, Strich = Feiertag, gestrichelt = noch nicht vereinbart, leer oder nicht nötig.
 Weißer Grund, keine Karten, Knöpfe schwarz; Blau bedeutet immer nur die andere Person. Dunkel sind „Du“-Tage dunkelrot, nicht braun.
 
 Regeln der Seiten:
-- Brief: je unsicherer Angabe eine Frage, dann „Wer geht hin?“, dann die Übersicht. Erst deren Knopf trägt Termine in den Plan ein.
+- Brief: je unsicherer Angabe eine Frage mit der Stelle aus dem Foto (Texterkennung nur auf dem iPhone, `LetterFinder`; nicht gefunden = Foto
+  und gelesener Satz), dann „Wer geht hin?“, dann alle Termine über der Straße. Erst deren Knopf trägt sie in den Plan ein.
+- Tausch: Anfragen trägt man selbst ein, auch die des anderen Elternteils. Jede nennt, wer die Kinder dann hat und was dafür zurückkommt
+  (`returnDay`, gleich viele Nächte). Frage und Antwort gehen nur über das Teilen-Menü hinaus. Die Zahl am Reiter „Plan“ = offene Anfragen.
 - Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.
 - Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
 - Assistent: Namen zuerst, dann Rhythmus, Beginn, Uhrzeit und Ort, Vorschau.
 - Kinder: jede Seite gleich aufgebaut; leere Angaben sind Zeilen zum Eintragen. Nur der geteilte Ausweis sagt „keine Angabe“.
-- Größte Schrift: höchstens Stufe A3 (`Style.largestType`), kein fester Fuß, lange Wörter begrenzen ihre Zeile (`keepsWords`).
+- Größte Schrift: höchstens Stufe A3 (`Style.largestType`), kein fester Fuß außer auf „Heute“, lange Wörter begrenzen ihre Zeile (`keepsWords`).
 
 Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
 
