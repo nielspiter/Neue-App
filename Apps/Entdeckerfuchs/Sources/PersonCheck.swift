@@ -53,6 +53,10 @@ enum PersonCheck {
         let bodies = VNDetectHumanBodyPoseRequest()
         let hands = VNDetectHumanHandPoseRequest()
         hands.maximumHandCount = 2
+        #if targetEnvironment(simulator)
+        // Der Simulator hat keine Neural Engine: Dort rechnet Vision auf dem Prozessor. Auf dem iPhone bleibt alles, wie es ist.
+        for request in [faces, humans, bodies, hands] as [VNRequest] { useProcessor(request) }
+        #endif
         let handler = VNImageRequestHandler(cgImage: cg, orientation: orientation)
         // Gesichter und Menschen-Umrisse sind Pflicht: geht das nicht, wird nicht gesendet.
         do {
@@ -75,6 +79,15 @@ enum PersonCheck {
         }
         return decide(f)
     }
+
+    #if targetEnvironment(simulator)
+    private static func useProcessor(_ request: VNRequest) {
+        let devices = (try? request.supportedComputeStageDevices[.main]) ?? []
+        for device in devices {
+            if case .cpu = device { request.setComputeDevice(device, for: .main); return }
+        }
+    }
+    #endif
 }
 
 extension CGImagePropertyOrientation {
