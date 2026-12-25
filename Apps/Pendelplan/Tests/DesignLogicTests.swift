@@ -161,4 +161,49 @@ final class DesignLogicTests: XCTestCase {
             }
         }
     }
+
+    /// „Brille, für Mia“, aber nie „Brille Mia, für Mia“.
+    func testExpenseTitleNamesChildOnce() {
+        XCTAssertEqual(AppData.title("Brille Mia", kids: ["Mia"]), "Brille Mia")
+        XCTAssertEqual(AppData.title("Brille", kids: []), "Brille")
+        let named = AppData.title("Brille", kids: ["Mia"])
+        XCTAssertEqual(named, T("expenses.for", "Brille", "Mia"))
+        XCTAssertEqual(named.components(separatedBy: "Mia").count, 2)
+        XCTAssertFalse(AppData.title("Schuhe Leo", kids: ["Leo", "Mia"]).hasSuffix("Leo"))
+    }
+
+    /// Bei großer Schrift beginnt die Straße mit dem heutigen Haus. 2-2-5-5 ab Mo, 4. Januar 2027.
+    func testLargeStreetStartsWithTodaysHouse() {
+        let start = CivilDay(2027, 1, 4)
+        let calculator = PlanCalculator(plan: CarePlan(model: .twoTwoFiveFive, start: start, starter: .me, handoverMinutes: 990))
+        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 9)), CivilDay(2027, 3, 8), "Dienstag: Haus ab Montag")
+        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 10)), CivilDay(2027, 3, 10), "Wechseltag")
+        XCTAssertEqual(WeekStreet.largeStart(calculator, today: CivilDay(2027, 3, 14)), CivilDay(2027, 3, 14),
+                       "mehr als zwei Tage im selben Haus: Die Straße beginnt heute")
+        XCTAssertEqual(WeekStreet.largeStart(calculator, today: start.adding(days: 1)), start)
+        XCTAssertEqual(WeekStreet.largeStart(calculator, today: start.adding(days: -5)), start, "vor dem Plan: der erste Tag")
+    }
+
+    /// Nach dem Foto stehen nur die Wochen mit Terminen da, jede einmal, auch über den Monatswechsel.
+    func testWeeksOfNewEvents() {
+        let days = [CivilDay(2027, 4, 1), CivilDay(2027, 3, 16), CivilDay(2027, 3, 18), CivilDay(2027, 3, 21)]
+        XCTAssertEqual(MonthGrid.mondays(of: days), [CivilDay(2027, 3, 15), CivilDay(2027, 3, 29)])
+        XCTAssertEqual(MonthGrid.mondays(of: []), [])
+        let turn = MonthMarks(range: DayRange(CivilDay(2026, 12, 28), CivilDay(2027, 1, 3)), state: .BY, events: [], requests: [])
+        XCTAssertEqual(turn.feasts, [CivilDay(2027, 1, 1)])
+    }
+
+    /// „bei dir“ und „zu Jana“ brechen nicht um.
+    func testPlacesStayTogether() {
+        let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
+        defer { LanguageSettings.select(before) }
+        for code in LanguageSettings.codes {
+            LanguageSettings.select(code)
+            for text in [T("at.you"), T("at.other", "Jana"), T("to.other", "Jana")] {
+                let last = text.split(separator: " ").last.map(String.init) ?? ""
+                XCTAssertNotEqual(last, "Jana", "\(code): \(text)")
+                XCTAssertNotEqual(last, "dir", "\(code): \(text)")
+            }
+        }
+    }
 }

@@ -6,7 +6,7 @@
 "tab.me" = "Ik";
 "parent.me" = "ik";
 "parent.other" = "Ouder 2";
-"at.other" = "bij %@";
+"at.other" = "bij %@";
 "common.cancel" = "Annuleren";
 "common.save" = "Bewaren";
 "common.delete" = "Verwijderen";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Kinderarts";
 "demo.contact" = "Noodcontact";
 "demo.allergy" = "Pinda\nNoodset zit in de kinderdagverblijftas.";
-"demo.expense.jacket" = "Regenjas Leo";
+"demo.expense.jacket" = "Regenjas";
 "demo.expense.kita" = "Kinderopvang, %@";
-"demo.expense.glasses" = "Bril Mia";
+"demo.expense.glasses" = "Bril";
 "demo.swap" = "Verjaardag oma";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "bij jou";
+"at.you" = "bij jou";
 "today.hero.one" = "%1$@ is %2$@.";
 "today.hero.many" = "%1$@ zijn %2$@.";
 "today.pack.add" = "Meegeven toevoegen";
@@ -465,7 +465,7 @@
 "me.more" = "Privacy en hulp";
 "plus.title" = "Wat jullie delen, is duidelijk.";
 "plus.b1" = "Uitgaven delen en verrekenen";
-"plus.b2" = "Brief of bon fotograferen in plaats van overtypen";
+"plus.b2" = "Brief of bon fotograferen, niet overtypen";
 "plus.b3" = "Schoolvakanties verdelen, rapport als pdf";
 "plus.trial" = "%@ dagen gratis";
 "plus.trial.one" = "%@ dag gratis";
@@ -483,8 +483,8 @@
 "plus.noprices" = "De App Store is nu niet bereikbaar, daarom ontbreken de prijzen.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "naar jou";
-"to.other" = "naar %@";
+"to.you" = "naar jou";
+"to.other" = "naar %@";
 "common.close" = "Sluiten";
 "today.word" = "vandaag";
 "today.here" = "hier";
@@ -598,3 +598,4 @@
 "children.clothing" = "Kleding";
 "demo.place" = "Voordeur";
 "demo.school" = "Basisschool aan het Park, 4b";
+"expenses.for" = "%1$@, voor %2$@";

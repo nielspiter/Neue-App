@@ -252,12 +252,17 @@ struct ReportSheet: View {
         return VStack(alignment: .leading, spacing: 4) {
             head(TN("report.expenses", list.count))
             ForEach(list.prefix(4)) { expense in
-                let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
-                Text(title + ", " + Money2.format(expense.amountCents) + ", "
-                     + T("report.paidby", store.publicNames(expense.paidBy)) + ", " + T("status.\(expense.status.rawValue)"))
+                Text([store.data.title(of: expense), Money2.format(expense.amountCents),
+                      T("report.paidby", store.publicNames(expense.paidBy)), state(expense)].joined(separator: ", "))
             }
             if list.count > 4 { more(list.count - 4) }
         }
+    }
+
+    /// „erledigt“ statt „bezahlt“, denn „bezahlt von Jana“ steht schon davor.
+    private func state(_ expense: Expense) -> String {
+        guard expense.status == .paid else { return T("status.\(expense.status.rawValue)") }
+        return T("expenses.settled").lowercased(with: LanguageSettings.locale)
     }
 
     private var agreementPreview: some View {
@@ -291,7 +296,8 @@ struct ReportSheet: View {
     }
 }
 
-/// Übergaben in zwei Spalten, bei großer Schrift untereinander.
+/// Übergaben in zwei Spalten, bei großer Schrift untereinander. Beide Spalten teilen sich die Zeilen, damit sie auf einer
+/// Höhe bleiben, auch wenn ein Eintrag umbricht.
 private struct HandoverColumns: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let first: [Changeover]
@@ -299,24 +305,30 @@ private struct HandoverColumns: View {
     let names: ParentNames
 
     var body: some View {
-        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        layout {
-            column(first)
-            column(second)
+        VStack(alignment: .leading, spacing: 6) {
+            if typeSize >= .xxLarge {
+                ForEach(first + second) { entry($0) }
+            } else {
+                ForEach(Array(first.enumerated()), id: \.offset) { index, change in
+                    HStack(alignment: .top, spacing: 12) {
+                        entry(change)
+                        if index < second.count {
+                            entry(second[index])
+                        } else {
+                            Color.clear.frame(maxWidth: .infinity, maxHeight: 1)
+                        }
+                    }
+                }
+            }
         }
     }
 
-    private func column(_ list: [Changeover]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(list) { change in
-                HStack(spacing: 8) {
-                    HouseBody(role: change.to, roof: 6, corner: 2).frame(width: 14, height: 14)
-                    Text(Fmt.dayShort(change.day) + " " + T("to.other", names(change.to)))
-                        .font(Style.number(.subheadline))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
+    private func entry(_ change: Changeover) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HouseBody(role: change.to, roof: 5, corner: 2).frame(width: 12, height: 12)
+            Text(Fmt.dayShort(change.day) + " " + T("to.other", names(change.to)))
+                .font(Style.number(.footnote))
+                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

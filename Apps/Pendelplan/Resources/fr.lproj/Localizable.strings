@@ -6,7 +6,7 @@
 "tab.me" = "Moi";
 "parent.me" = "moi";
 "parent.other" = "Parent 2";
-"at.other" = "chez %@";
+"at.other" = "chez %@";
 "common.cancel" = "Annuler";
 "common.save" = "Enregistrer";
 "common.delete" = "Supprimer";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Pédiatre";
 "demo.contact" = "Contact d’urgence";
 "demo.allergy" = "Arachide\nLa trousse d’urgence est dans le sac de crèche.";
-"demo.expense.jacket" = "Veste de pluie de Leo";
+"demo.expense.jacket" = "Veste de pluie";
 "demo.expense.kita" = "Frais de crèche, %@";
-"demo.expense.glasses" = "Lunettes Mia";
+"demo.expense.glasses" = "Lunettes";
 "demo.swap" = "Anniversaire de mamie";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "chez toi";
+"at.you" = "chez toi";
 "today.hero.one" = "%1$@ est %2$@.";
 "today.hero.many" = "%1$@ sont %2$@.";
 "today.pack.add" = "Ajouter des affaires à emporter";
@@ -465,8 +465,8 @@
 "me.more" = "Confidentialité et aide";
 "plus.title" = "Ce que vous partagez est clair.";
 "plus.b1" = "Partager et régler les dépenses";
-"plus.b2" = "Photographier courriers et reçus au lieu de recopier";
-"plus.b3" = "Partager les vacances scolaires, rapport en PDF";
+"plus.b2" = "Photographier courriers et reçus";
+"plus.b3" = "Partager les vacances, rapport en PDF";
 "plus.trial" = "%@ jours gratuits";
 "plus.trial.one" = "%@ jour gratuit";
 "plus.trial.few" = "%@ jours gratuits";
@@ -483,8 +483,8 @@
 "plus.noprices" = "L’App Store est injoignable pour le moment, les prix manquent donc ici.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "chez toi";
-"to.other" = "chez %@";
+"to.you" = "chez toi";
+"to.other" = "chez %@";
 "common.close" = "Fermer";
 "today.word" = "aujourd’hui";
 "today.here" = "ici";
@@ -585,7 +585,7 @@
 "plus.free" = "Aujourd’hui, Planning et Enfants restent gratuits.";
 "plus.inYear" = "par an";
 "plus.inMonth" = "par mois";
-"plus.monthly.cancel" = "résiliable chaque mois";
+"plus.monthly.cancel" = "résiliable au mois";
 "plus.notrial" = "sans jours gratuits";
 "plus.cta.price" = "Commencer pour %@";
 "children.tonight" = "Cette nuit %@";
@@ -598,3 +598,4 @@
 "children.clothing" = "Vêtements";
 "demo.place" = "Porte d’entrée";
 "demo.school" = "École du Parc, CE1";
+"expenses.for" = "%1$@, pour %2$@";

@@ -1,91 +1,118 @@
 import SwiftUI
 import PhotoCore
 
-/// Ein Tag aus dem Kalender: bei wem die Kinder sind, Übergabe, Feiertag, Ferien, Termine, Notiz, Tausch.
+/// Ein Tag aus dem Kalender: das Haus des Tages mit Übergabe, Feiertag und Ferien, zwei Knöpfe zum Eintragen, dann Termine,
+/// Absprachen und die Notiz zur Übergabe. Halbhohes Blatt; nach oben ziehen zeigt alles.
 struct DaySheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let day: CivilDay
     @State private var editEvent: FamilyEvent?
     @State private var editSwap: SwapRequest?
     @State private var noteFor: CivilDay?
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(facts, id: \.self) { fact in
-                        Text(fact).font(Style.text(.body)).foregroundStyle(Style.ink)
+        VStack(spacing: 0) {
+            FlowBar(trailing: T("common.done"), onTrailing: { dismiss() }).padding(.top, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle(Fmt.capitalized(Fmt.dayShort(day)))
+                    if let calculator = store.calculator {
+                        if day < calculator.firstDay {
+                            line(T("plan.month.before"))
+                        } else {
+                            StayHouse(calculator: calculator, day: day).padding(.top, 10)
+                        }
                     }
+                    ForEach(facts, id: \.self) { line($0) }
+                    ButtonPair {
+                        Button(T("event.new")) { editEvent = FamilyEvent(title: "", day: day) }.buttonStyle(.soft)
+                    } second: {
+                        Button(T("plan.swap.add")) { editSwap = SwapRequest.proposal(on: day, calculator: store.calculator) }
+                            .buttonStyle(.soft)
+                    }
+                    .padding(.top, 18)
+                    events
+                    swaps
+                    note
                 }
-                let events = store.events(on: day)
-                Section {
-                    ForEach(events) { event in
-                        ArrowRow(text: event.title, detail: EventText.line(event, store: store)) { editEvent = event }
-                    }
-                    Button(T("event.new")) { editEvent = FamilyEvent(title: "", day: day) }
-                        .foregroundStyle(Style.ink)
-                } header: {
-                    Text(T("plan.events"))
-                }
-                let swaps = store.data.swaps.filter { $0.range.contains(day) }
-                Section {
-                    ForEach(swaps) { swap in
-                        ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: swap.note.isEmpty ? nil : swap.note,
-                                 value: T("swap.\(swap.response.rawValue)"),
-                                 mark: HouseMark(swap.newCaretaker, isPlanned: swap.response != .accepted)) { editSwap = swap }
-                    }
-                    Button(T("plan.swap.add")) { editSwap = SwapRequest.proposal(on: day, calculator: store.calculator) }
-                        .foregroundStyle(Style.ink)
-                } header: {
-                    Text(T("plan.swaps"))
-                }
-                if change != nil, day <= store.today {
-                    let note = store.data.handoverNotes.last { $0.day == day }
-                    Section {
-                        ArrowRow(text: note.map(Fmt.outcome) ?? T("day.note.add"),
-                                 detail: note.flatMap { $0.text.isEmpty ? nil : $0.text }) { noteFor = day }
-                    } header: {
-                        Text(T("note.title"))
-                    }
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, 28)
+            }
+        }
+        .pageBackground()
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .sheet(item: $editEvent) { event in
+            EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
+        }
+        .sheet(item: $editSwap) { SwapSheet(swap: $0) }
+        .sheet(item: $noteFor) { HandoverNoteSheet(day: $0) }
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text)
+            .font(Style.text(.body))
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
+    }
+
+    @ViewBuilder
+    private var events: some View {
+        let list = store.events(on: day)
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(T("plan.events")).padding(.bottom, 4)
+                ForEach(list) { event in
+                    ArrowRow(text: event.title, detail: EventText.line(event, store: store),
+                             mark: event.attending.count == 1 ? HouseMark(event.attending[0]) : nil) { editEvent = event }
+                        .rowRule()
                 }
             }
-            .scrollContentBackground(.hidden)
-            .pageBackground()
-            .navigationTitle(Fmt.dayShort(day))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
-            .sheet(item: $editEvent) { event in
-                EventEditor(event: event, isNew: !store.data.events.contains { $0.id == event.id })
-            }
-            .sheet(item: $editSwap) { SwapSheet(swap: $0) }
-            .sheet(item: $noteFor) { HandoverNoteSheet(day: $0) }
+            .padding(.top, 22)
         }
     }
 
-    private var change: Changeover? {
-        store.calculator?.changeovers(in: DayRange(day, day)).first
+    @ViewBuilder
+    private var swaps: some View {
+        let list = store.data.swaps.filter { $0.range.contains(day) }
+        if !list.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(T("plan.swaps")).padding(.bottom, 4)
+                ForEach(list) { swap in
+                    ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: swap.note.isEmpty ? nil : swap.note,
+                             value: T("swap.\(swap.response.rawValue)"),
+                             mark: HouseMark(swap.newCaretaker, isPlanned: swap.response != .accepted)) { editSwap = swap }
+                        .rowRule()
+                }
+            }
+            .padding(.top, 22)
+        }
     }
 
-    /// „Die Kinder sind bei dir.“ / „Übergabe um 16:30, vorher bei Jana“ / Feiertag / Ferien.
+    /// Nur an Übergabetagen, die schon da sind.
+    @ViewBuilder
+    private var note: some View {
+        if day <= store.today, store.calculator?.changeovers(in: DayRange(day, day)).isEmpty == false {
+            let saved = store.data.handoverNotes.last { $0.day == day }
+            VStack(alignment: .leading, spacing: 0) {
+                SectionTitle(T("note.title")).padding(.bottom, 4)
+                ArrowRow(text: saved.map(Fmt.outcome) ?? T("day.note.add"),
+                         detail: saved.flatMap { $0.text.isEmpty ? nil : $0.text }) { noteFor = day }
+            }
+            .padding(.top, 22)
+        }
+    }
+
+    /// Feiertag und Ferien. Wo die Kinder sind und wann gewechselt wird, sagt schon das Haus.
     private var facts: [String] {
+        guard let state = store.data.state else { return [] }
         var result: [String] = []
-        if let calculator = store.calculator {
-            if day < calculator.firstDay {
-                result.append(T("plan.month.before"))
-            } else {
-                result.append(Fmt.capitalized(T("today.hero.many", T("today.kids"), store.place(calculator.caretaker(on: day)))))
-            }
-        }
-        if let change { result.append(Fmt.capitalized(T("today.day.change", Fmt.time(change.minutes), store.place(change.from)))) }
-        if let state = store.data.state {
-            if let feast = PublicHolidays.holiday(on: day, state: state) { result.append(T("holiday.\(feast.key)")) }
-            if core.purchases.hasAccess, let period = store.holidayFile?.period(on: day, state: state), let range = period.range {
-                result.append("\(T("vacation.\(period.kind)")): \(Fmt.days(range))")
-            }
+        if let feast = PublicHolidays.holiday(on: day, state: state) { result.append(T("holiday.\(feast.key)")) }
+        if core.purchases.hasAccess, let period = store.holidayFile?.period(on: day, state: state), let range = period.range {
+            result.append("\(T("vacation.\(period.kind)")): \(Fmt.days(range))")
         }
         return result
     }

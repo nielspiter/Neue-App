@@ -6,7 +6,7 @@
 "tab.me" = "Ja";
 "parent.me" = "ja";
 "parent.other" = "Rodzic 2";
-"at.other" = "u %@";
+"at.other" = "u %@";
 "common.cancel" = "Anuluj";
 "common.save" = "Zapisz";
 "common.delete" = "Usuń";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Pediatra";
 "demo.contact" = "Kontakt alarmowy";
 "demo.allergy" = "Orzeszki ziemne\nZestaw ratunkowy jest w torbie przedszkolnej.";
-"demo.expense.jacket" = "Kurtka przeciwdeszczowa (Leo)";
+"demo.expense.jacket" = "Kurtka przeciwdeszczowa";
 "demo.expense.kita" = "Opłata za przedszkole, %@";
-"demo.expense.glasses" = "Okulary Mia";
+"demo.expense.glasses" = "Okulary";
 "demo.swap" = "Urodziny babci";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "u ciebie";
+"at.you" = "u ciebie";
 "today.hero.one" = "%1$@ jest %2$@.";
 "today.hero.many" = "%1$@ są %2$@.";
 "today.pack.add" = "Dodaj rzeczy do zabrania";
@@ -465,7 +465,7 @@
 "me.more" = "Prywatność i pomoc";
 "plus.title" = "Wspólne wydatki są jasne.";
 "plus.b1" = "Dzielenie i rozliczanie wydatków";
-"plus.b2" = "Zdjęcie pisma lub paragonu zamiast przepisywania";
+"plus.b2" = "Zdjęcie pisma lub paragonu";
 "plus.b3" = "Podział ferii, raport w PDF";
 "plus.trial" = "%@ dni za darmo";
 "plus.trial.one" = "%@ dzień za darmo";
@@ -483,8 +483,8 @@
 "plus.noprices" = "App Store jest teraz niedostępny, dlatego brakuje cen.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "do ciebie";
-"to.other" = "do %@";
+"to.you" = "do ciebie";
+"to.other" = "do %@";
 "common.close" = "Zamknij";
 "today.word" = "dziś";
 "today.here" = "tutaj";
@@ -598,3 +598,4 @@
 "children.clothing" = "Ubrania";
 "demo.place" = "Drzwi wejściowe";
 "demo.school" = "Szkoła przy Parku, 2b";
+"expenses.for" = "%1$@ (%2$@)";

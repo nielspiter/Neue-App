@@ -6,7 +6,7 @@
 "tab.me" = "Eu";
 "parent.me" = "eu";
 "parent.other" = "Progenitor 2";
-"at.other" = "com %@";
+"at.other" = "com %@";
 "common.cancel" = "Cancelar";
 "common.save" = "Guardar";
 "common.delete" = "Eliminar";
@@ -267,9 +267,9 @@
 "demo.doctor" = "Pediatra";
 "demo.contact" = "Contacto de emergência";
 "demo.allergy" = "Amendoim\nO kit de emergência está na mochila da creche.";
-"demo.expense.jacket" = "Impermeável do Leo";
+"demo.expense.jacket" = "Impermeável";
 "demo.expense.kita" = "Mensalidade da creche, %@";
-"demo.expense.glasses" = "Óculos Mia";
+"demo.expense.glasses" = "Óculos";
 "demo.swap" = "Aniversário da avó";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
@@ -465,7 +465,7 @@
 "me.more" = "Privacidade e ajuda";
 "plus.title" = "O que dividem fica claro.";
 "plus.b1" = "Dividir e acertar despesas";
-"plus.b2" = "Fotografar cartas e recibos em vez de copiar";
+"plus.b2" = "Fotografar cartas e recibos";
 "plus.b3" = "Dividir férias escolares, relatório em PDF";
 "plus.trial" = "%@ dias grátis";
 "plus.trial.one" = "%@ dia grátis";
@@ -483,8 +483,8 @@
 "plus.noprices" = "A App Store não está acessível agora, por isso faltam os preços.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "para ti";
-"to.other" = "para %@";
+"to.you" = "para ti";
+"to.other" = "para %@";
 "common.close" = "Fechar";
 "today.word" = "hoje";
 "today.here" = "aqui";
@@ -585,7 +585,7 @@
 "plus.free" = "Hoje, Plano e Crianças continuam grátis.";
 "plus.inYear" = "por ano";
 "plus.inMonth" = "por mês";
-"plus.monthly.cancel" = "cancelável todos os meses";
+"plus.monthly.cancel" = "cancelável ao mês";
 "plus.notrial" = "sem dias grátis";
 "plus.cta.price" = "Começar por %@";
 "children.tonight" = "Esta noite %@";
@@ -598,3 +598,4 @@
 "children.clothing" = "Roupa";
 "demo.place" = "Porta de casa";
 "demo.school" = "Escola do Parque, 2.º B";
+"expenses.for" = "%1$@, para %2$@";

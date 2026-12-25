@@ -6,7 +6,7 @@
 "tab.me" = "Ich";
 "parent.me" = "ich";
 "parent.other" = "Elternteil 2";
-"at.other" = "bei %@";
+"at.other" = "bei %@";
 "common.cancel" = "Abbrechen";
 "common.save" = "Sichern";
 "common.delete" = "Löschen";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Kinderärztin";
 "demo.contact" = "Notfallkontakt";
 "demo.allergy" = "Erdnuss\nNotfall-Set liegt in der Kita-Tasche.";
-"demo.expense.jacket" = "Regenjacke Leo";
+"demo.expense.jacket" = "Regenjacke";
 "demo.expense.kita" = "Kita-Beitrag %@";
-"demo.expense.glasses" = "Brille Mia";
+"demo.expense.glasses" = "Brille";
 "demo.swap" = "Geburtstag Oma";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "bei dir";
+"at.you" = "bei dir";
 "today.hero.one" = "%1$@ ist %2$@.";
 "today.hero.many" = "%1$@ sind %2$@.";
 "today.pack.add" = "Mitgabe hinzufügen";
@@ -483,8 +483,8 @@
 "plus.noprices" = "Der App Store ist gerade nicht erreichbar, darum fehlen hier die Preise.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "zu dir";
-"to.other" = "zu %@";
+"to.you" = "zu dir";
+"to.other" = "zu %@";
 "common.close" = "Schließen";
 "today.word" = "heute";
 "today.here" = "hier";
@@ -598,3 +598,4 @@
 "children.clothing" = "Kleidung";
 "demo.place" = "Haustür";
 "demo.school" = "Grundschule am Park, 2b";
+"expenses.for" = "%1$@, für %2$@";

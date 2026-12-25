@@ -48,7 +48,8 @@ struct PlusPlan: Identifiable {
 }
 
 /// Bezahlseite von Alternio: ein festes, klar bezeichnetes Beispiel (Klassenfahrt 180 €, 60 zu 40), drei Sätze zum Nutzen, zwei
-/// Tarife, ein Knopf, ein Satz zu Abbuchung und Kündigung. Bei großer Schrift stehen Preise, Knopf und dieser Satz oben.
+/// Tarife, ein Knopf, ein Satz zu Abbuchung und Kündigung. Alles rollt in einem Stück, ohne festen Fuß: So verdeckt nichts
+/// Preis oder Bedingungen, in keiner Sprache. Bei großer Schrift stehen Preise und Knopf direkt unter dem Titel.
 /// Käufe laufen über `core.purchases`; ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
@@ -68,7 +69,7 @@ struct PlusView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    /// Kein fester Fuß: alles rollt, das Angebot steht zuerst.
+    /// Das Angebot steht zuerst, die Tarife untereinander.
     private var large: Bool { typeSize >= .xxLarge }
 
     var body: some View {
@@ -77,7 +78,14 @@ struct PlusView: View {
                 Haptics.tap()
                 onClose()
             })
-            if large { scrolling } else { fixed }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if large { offerFirst } else { exampleFirst }
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, large ? 32 : 8)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
         .pageBackground()
         .task { await purchases.loadProducts() }
@@ -91,43 +99,40 @@ struct PlusView: View {
         }
     }
 
-    private var fixed: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    ScreenTitle(T("plus.title"))
-                    example.padding(.top, 8)
-                    houses.padding(.top, 18)
-                    benefits.padding(.top, 8)
-                }
-                .padding(.horizontal, Style.gutter)
-                .padding(.bottom, 16)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            BottomBar {
-                offer
-                buyButton
-                fine
-                links
-            }
-        }
+    /// Standardschrift: Bis zum Kaufknopf passt alles auf das erste Bild, auch auf Französisch und Polnisch.
+    @ViewBuilder
+    private var exampleFirst: some View {
+        ScreenTitle(T("plus.title"))
+        example.padding(.top, 6)
+        houses.padding(.top, 14)
+        benefits(["plus.b1", "plus.b2", "plus.b3"]).padding(.top, 14)
+        offer.padding(.top, 18)
+        buyButton.padding(.top, 12)
+        fine.padding(.top, 8)
+        freeNote.padding(.top, 12)
+        links
     }
 
-    private var scrolling: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
-                ScreenTitle(T("plus.title"))
-                offer
-                buyButton
-                fine
-                example.padding(.top, 14)
-                houses
-                benefits
-                links
-            }
-            .padding(.horizontal, Style.gutter)
-            .padding(.bottom, 32)
+    /// Große Schrift: Titel, ein Nutzen, beide Preise und der Knopf auf dem ersten Bild. Titel und Tarife wachsen dafür nur
+    /// bis `accessibility1`, der übrige Text eine Stufe weiter.
+    @ViewBuilder
+    private var offerFirst: some View {
+        Group {
+            ScreenTitle(T("plus.title"))
+            benefits(["plus.b1"]).padding(.top, 8)
+            offer.padding(.top, 14)
         }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        buyButton.padding(.top, 12)
+        Group {
+            fine.padding(.top, 14)
+            benefits(["plus.b2", "plus.b3"]).padding(.top, 20)
+            example.padding(.top, 24)
+            houses.padding(.top, 14)
+            freeNote.padding(.top, 20)
+            links.padding(.top, 8)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: Beispiel
@@ -152,28 +157,32 @@ struct PlusView: View {
         let theirs = ExpenseBalance.share([sample], of: .other)
         return ShareHouses(me: .init(weight: mine, label: T("expenses.share.mine"), value: Money2.short(mine)),
                            other: .init(weight: theirs, label: T("expenses.share.other", store.name(.other)), value: Money2.short(theirs)),
-                           height: 128)
+                           height: large ? 128 : 100, roof: large ? 46 : 32)
     }
 
-    private var benefits: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(["plus.b1", "plus.b2", "plus.b3"], id: \.self) { key in
+    private func benefits(_ keys: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(keys, id: \.self) { key in
                 Text(T(key))
                     .font(Style.text(.body))
                     .foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: Style.tap, alignment: .leading)
-                    .rowRule()
             }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(T("plus.free"))
-                if let selected, let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
-            }
-            .font(Style.text(.subheadline))
-            .foregroundStyle(Style.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 10)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Was gratis bleibt und, wenn zugesagt werden kann, die Erinnerung vor der ersten Abbuchung.
+    private var freeNote: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if let selected, let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
+            Text(T("plus.free"))
+        }
+        .font(Style.text(.subheadline))
+        .foregroundStyle(Style.mute)
+        .multilineTextAlignment(large ? .leading : .center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
     }
 
     // MARK: Tarife
@@ -216,8 +225,15 @@ struct PlusView: View {
                     Spacer(minLength: 4)
                     RadioMark(isOn: isOn)
                 }
-                Text(plan.price).font(Style.number(.title, weight: .medium)).lineLimit(1).minimumScaleFactor(0.6)
-                Text(plan.isYearly ? T("plus.inYear") : T("plus.inMonth")).foregroundStyle(Style.mute)
+                // Bei großer Schrift in einer Zeile, damit beide Tarife und der Knopf auf das erste Bild passen.
+                let priceRow = large ? AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                    : AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                priceRow {
+                    Text(plan.price).font(Style.number(.title, weight: .medium)).layoutPriority(1)
+                    Text(plan.isYearly ? T("plus.inYear") : T("plus.inMonth")).foregroundStyle(Style.mute)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 Text(plan.perMonth.map { T("plus.equals", $0) } ?? T("plus.monthly.cancel")).foregroundStyle(Style.mute)
                 if plan.trialDays > 0 {
                     Text(TN("plus.trial", plan.trialDays)).fontWeight(.semibold).padding(.top, 4)
@@ -266,25 +282,39 @@ struct PlusView: View {
             .foregroundStyle(Style.mute)
             .multilineTextAlignment(large ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
         }
     }
 
+    /// In einer Reihe, wenn alle drei in voller Größe hineinpassen, sonst untereinander. Nie einzeln verkleinert.
     private var links: some View {
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 14))
-        return layout {
-            link("paywall.restore") { Task { await restore() } }
-            link("paywall.terms") { openURL(core.config.legal.terms) }
-            link("paywall.privacy") { openURL(core.config.legal.privacy) }
+        Group {
+            if large {
+                VStack(alignment: .leading, spacing: 0) { linkButtons(isFixed: false) }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) { linkButtons(isFixed: true) }
+                    VStack(spacing: 0) { linkButtons(isFixed: false) }
+                }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: large ? .leading : .center)
     }
 
-    private func link(_ key: String, action: @escaping () -> Void) -> some View {
+    @ViewBuilder
+    private func linkButtons(isFixed: Bool) -> some View {
+        link("paywall.restore", isFixed: isFixed) { Task { await restore() } }
+        link("paywall.terms", isFixed: isFixed) { openURL(core.config.legal.terms) }
+        link("paywall.privacy", isFixed: isFixed) { openURL(core.config.legal.privacy) }
+    }
+
+    private func link(_ key: String, isFixed: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(CoreText.current(key))
                 .font(Style.text(.footnote))
                 .foregroundStyle(Style.ink)
-                .lineLimit(large ? nil : 1)
-                .minimumScaleFactor(0.8)
+                .multilineTextAlignment(large ? .leading : .center)
+                .fixedSize(horizontal: isFixed, vertical: true)
                 .frame(minHeight: Style.tap)
                 .contentShape(Rectangle())
         }

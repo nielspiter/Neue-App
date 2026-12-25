@@ -166,7 +166,9 @@ struct MeScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .tint(Style.toggleOn)
-        .padding(.vertical, 8)
+        // Der Schalter bleibt innerhalb der Trennlinie, rechts wie unten.
+        .padding(.trailing, 2)
+        .padding(.vertical, 12)
         .frame(minHeight: Style.rowHeight)
         .rowRule()
     }
@@ -218,7 +220,8 @@ struct ProtectionPage: View {
                 }
                 .tint(Style.toggleOn)
                 .disabled(!AppLock.isAvailable)
-                .padding(.vertical, 8)
+                .padding(.trailing, 2)
+                .padding(.vertical, 12)
                 .frame(minHeight: Style.rowHeight)
                 .rowRule()
                 ArrowRow(text: T("me.backup")) { showBackup = true }

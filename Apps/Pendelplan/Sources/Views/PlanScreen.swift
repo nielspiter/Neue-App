@@ -32,16 +32,22 @@ struct PlanScreen: View {
         }
     }
 
+    /// Die erste offene Anfrage steht über dem Kalender, weitere darunter; bei großer Schrift alle darunter.
     private func calendar(_ calculator: PlanCalculator) -> some View {
-        ScrollView {
+        let pending = store.pendingSwaps
+        let above = typeSize.isAccessibilitySize ? 0 : 1
+        return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
                 summary(calculator)
+                ForEach(pending.prefix(above)) { swap in
+                    RequestCard(swap: swap) { sheet = .swap(swap) }.padding(.bottom, 10)
+                }
                 MonthGrid(month: month, calculator: calculator, store: store) { sheet = .day($0) }
                     .padding(.top, 8)
                 MonthLegend(month: month, calculator: calculator, store: store)
                     .padding(.top, 14)
-                ForEach(store.pendingSwaps) { swap in
+                ForEach(pending.dropFirst(above)) { swap in
                     RequestCard(swap: swap) { sheet = .swap(swap) }
                 }
                 rows(calculator)
@@ -233,7 +239,11 @@ struct RequestCard: View {
                     // Gestrichelt: noch nicht vereinbart, der Plan ist noch der alte.
                     HouseMark(swap.newCaretaker, isPlanned: true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
+                        // Derselbe offene Kreis steht im Kalender am gefragten Tag und erklärt sich hier.
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            MonthMark(kind: .request)
+                            Text(title).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
+                        }
                         Text(detail).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
                     }
                     .multilineTextAlignment(.leading)
@@ -256,7 +266,7 @@ struct RequestCard: View {
         }
         .padding(.top, 14)
         .overlay(alignment: .top) { Rectangle().fill(Style.hairline).frame(height: 1) }
-        .padding(.top, 16)
+        .padding(.top, 8)
     }
 
     private var title: String {
@@ -500,22 +510,26 @@ struct MonthMarks {
     var requests: Set<CivilDay> = []
     var feasts: Set<CivilDay> = []
 
-    var isEmpty: Bool { events.isEmpty && requests.isEmpty && feasts.isEmpty }
-
-    init(month: CivilDay, state: GermanState?, events: [CivilDay], requests: [DayRange]) {
-        let range = DayRange.month(month.year, month.month)
+    init(range: DayRange, state: GermanState?, events: [CivilDay], requests: [DayRange]) {
         self.events = Set(events.filter(range.contains))
         for request in requests {
             if let part = request.intersection(range) { self.requests.formUnion(part.days) }
         }
         if let state {
-            feasts = Set(PublicHolidays.list(year: month.year, state: state).map(\.day).filter(range.contains))
+            for year in range.start.year...range.end.year {
+                feasts.formUnion(PublicHolidays.list(year: year, state: state).map(\.day).filter(range.contains))
+            }
         }
     }
 
     @MainActor
-    init(month: CivilDay, store: DataStore, extra: [CivilDay] = []) {
-        self.init(month: month, state: store.data.state, events: store.data.events.map(\.day) + extra,
+    init(month: CivilDay, store: DataStore) {
+        self.init(range: DayRange.month(month.year, month.month), store: store)
+    }
+
+    @MainActor
+    init(range: DayRange, store: DataStore, extra: [CivilDay] = []) {
+        self.init(range: range, state: store.data.state, events: store.data.events.map(\.day) + extra,
                   requests: store.pendingSwaps.map(\.range))
     }
 }
@@ -529,16 +543,19 @@ struct MonthGrid: View {
     let store: DataStore
     /// Zusätzliche Termine, die noch nicht gesichert sind (Prüfung eines Briefs).
     var extraEvents: [CivilDay] = []
+    /// Nur diese Wochen (Montage) statt des ganzen Monats, auch über den Monatswechsel.
+    var weeks: [CivilDay]?
     var isCompact = false
     var onSelect: ((CivilDay) -> Void)?
     @ScaledMetric(relativeTo: .body) private var scaledTile: CGFloat = 46
 
-    init(month: CivilDay, calculator: PlanCalculator, store: DataStore, extraEvents: [CivilDay] = [], isCompact: Bool = false,
-         onSelect: ((CivilDay) -> Void)? = nil) {
+    init(month: CivilDay, calculator: PlanCalculator, store: DataStore, extraEvents: [CivilDay] = [], weeks: [CivilDay]? = nil,
+         isCompact: Bool = false, onSelect: ((CivilDay) -> Void)? = nil) {
         self.month = month
         self.calculator = calculator
         self.store = store
         self.extraEvents = extraEvents
+        self.weeks = weeks
         self.isCompact = isCompact
         self.onSelect = onSelect
     }
@@ -549,10 +566,9 @@ struct MonthGrid: View {
     private var ring: CGFloat { 30 * min(max(scale, 1), 1.4) }
 
     var body: some View {
-        let first = month.firstOfMonth
-        let leading = first.isoWeekday - 1
-        let count = CivilDay.daysIn(month: first.month, year: first.year)
-        let marks = MonthMarks(month: first, store: store, extra: extraEvents)
+        let rows = self.rows
+        let shown = rows.flatMap { $0 }.compactMap { $0 }
+        let marks = MonthMarks(range: DayRange(shown.first ?? month, shown.last ?? month), store: store, extra: extraEvents)
         VStack(spacing: 4) {
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { index in
@@ -566,12 +582,27 @@ struct MonthGrid: View {
                 }
             }
             VStack(spacing: 5) {
-                ForEach(0..<((leading + count + 6) / 7), id: \.self) { row in
-                    week(Self.days(first: first, leading: leading, count: count, row: row), marks: marks)
+                ForEach(rows.indices, id: \.self) { index in
+                    week(rows[index], marks: marks)
                 }
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var rows: [[CivilDay?]] {
+        if let weeks {
+            return weeks.map { monday in (0..<7).map { offset -> CivilDay? in monday.adding(days: offset) } }
+        }
+        let first = month.firstOfMonth
+        let leading = first.isoWeekday - 1
+        let count = CivilDay.daysIn(month: first.month, year: first.year)
+        return (0..<((leading + count + 6) / 7)).map { Self.days(first: first, leading: leading, count: count, row: $0) }
+    }
+
+    /// Montage der Wochen, in denen diese Tage liegen, der Reihe nach.
+    nonisolated static func mondays(of days: [CivilDay]) -> [CivilDay] {
+        Set(days.map { $0.adding(days: 1 - $0.isoWeekday) }).sorted()
     }
 
     /// Die sieben Tage einer Kalenderzeile; nil = gehört nicht zum Monat.
@@ -820,11 +851,11 @@ struct MonthLegend: View {
 
     @ViewBuilder
     private func signs(_ marks: MonthMarks, stacked: Bool) -> some View {
-        if !marks.isEmpty {
+        // Der offene Kreis einer Anfrage steht schon neben der Anfrage selbst.
+        if !marks.feasts.isEmpty || !marks.events.isEmpty {
             let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 14))
             layout {
                 if !marks.feasts.isEmpty { item(T("plan.mark.holiday")) { MonthMark(kind: .feast) } }
-                if !marks.requests.isEmpty { item(T("plan.mark.request")) { MonthMark(kind: .request) } }
                 if !marks.events.isEmpty { item(T("today.stamp.event")) { MonthMark(kind: .event) } }
             }
         }

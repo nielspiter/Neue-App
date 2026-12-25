@@ -114,7 +114,7 @@ struct CareReport {
         let list = data.expenses.filter { range.contains($0.day) }.sorted { $0.day < $1.day }
         if list.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for expense in list {
-            out.append(Line(text: T("report.expense", Fmt.day(expense.day), expense.title, Money2.format(expense.amountCents),
+            out.append(Line(text: T("report.expense", Fmt.day(expense.day), data.title(of: expense), Money2.format(expense.amountCents),
                                     names(expense.paidBy), names(.me), "\(expense.myShare)", names(.other), "\(100 - expense.myShare)",
                                     T("status.\(expense.status.rawValue)")), style: .body))
         }

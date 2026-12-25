@@ -302,17 +302,18 @@ struct FooterPage<Content: View, Footer: View>: View {
     }
 }
 
-/// Knopfbereich am unteren Rand, 12 pt über der Menüleiste.
+/// Knopfbereich am unteren Rand, 12 pt über der Menüleiste. Deckender Grund und eine feine Oberkante: Was darunter
+/// durchrollt, endet an einer klaren Linie, nie halb ausgeblendet.
 struct BottomBar<Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
         VStack(spacing: 8) { content }
             .padding(.horizontal, Style.gutter)
-            .padding(.top, 8)
-            .padding(.bottom, 12)
+            .padding(.vertical, 12)
             .frame(maxWidth: .infinity)
             .background(Style.background)
+            .overlay(alignment: .top) { Rectangle().fill(Style.hairline).frame(height: 1).accessibilityHidden(true) }
     }
 }
 

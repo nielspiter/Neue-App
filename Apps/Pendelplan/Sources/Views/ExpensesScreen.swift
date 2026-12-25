@@ -70,9 +70,11 @@ struct ExpensesScreen: View {
             ButtonPair {
                 Button(action: onScan) { Label(T("expenses.receipt.short"), systemImage: "camera") }
                     .buttonStyle(.ink)
-                    .layoutPriority(1)
             } second: {
-                Button(T("expenses.manual")) { editing = newExpense() }.buttonStyle(.soft)
+                // So breit wie sein Text; der Foto-Knopf bekommt den Rest. Untereinander sind beide gleich breit.
+                Button(T("expenses.manual")) { editing = newExpense() }
+                    .buttonStyle(.soft)
+                    .fixedSize(horizontal: typeSize < .xxxLarge, vertical: false)
             }
         } else {
             Button(T("plus.open")) { showPlus = true }.buttonStyle(.ink)
@@ -160,7 +162,7 @@ struct ExpensesScreen: View {
         }
     }
 
-    /// „Brille Mia“, darunter Tag, Preis und Aufteilung, rechts der Anteil, der auf den Ausgleich wirkt.
+    /// „Brille, für Mia“, darunter Tag, Preis und Aufteilung, rechts der Anteil, der auf den Ausgleich wirkt.
     /// Das Haus davor zeigt, wer bezahlt hat.
     private func openRow(_ expense: Expense, signed: Int) -> some View {
         HStack(alignment: .center, spacing: 12) {
@@ -196,12 +198,7 @@ struct ExpensesScreen: View {
         typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
     }
 
-    /// „Winterjacke, Leo“ (Kinder aus der Ausgabe, falls eingetragen).
-    private func title(_ expense: Expense) -> String {
-        let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
-        let kids = store.data.children.filter { expense.childIDs.contains($0.id) }.map(\.name).filter { !$0.isEmpty }
-        return ([title] + kids).joined(separator: ", ")
-    }
+    private func title(_ expense: Expense) -> String { store.data.title(of: expense) }
 
     /// „6. März, 120,00 €, 60 zu 40“
     private func detail(_ expense: Expense) -> String {

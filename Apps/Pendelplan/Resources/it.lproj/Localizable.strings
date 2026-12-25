@@ -6,7 +6,7 @@
 "tab.me" = "Io";
 "parent.me" = "io";
 "parent.other" = "Genitore 2";
-"at.other" = "da %@";
+"at.other" = "da %@";
 "common.cancel" = "Annulla";
 "common.save" = "Salva";
 "common.delete" = "Elimina";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Pediatra";
 "demo.contact" = "Contatto di emergenza";
 "demo.allergy" = "Arachidi\nIl kit di emergenza è nella borsa dell’asilo.";
-"demo.expense.jacket" = "Giacca a vento di Leo";
+"demo.expense.jacket" = "Giacca a vento";
 "demo.expense.kita" = "Retta dell’asilo, %@";
-"demo.expense.glasses" = "Occhiali Mia";
+"demo.expense.glasses" = "Occhiali";
 "demo.swap" = "Compleanno della nonna";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "da te";
+"at.you" = "da te";
 "today.hero.one" = "%1$@ è %2$@.";
 "today.hero.many" = "%1$@ sono %2$@.";
 "today.pack.add" = "Aggiungi cose da portare";
@@ -465,8 +465,8 @@
 "me.more" = "Privacy e aiuto";
 "plus.title" = "Quello che dividete è chiaro.";
 "plus.b1" = "Dividere e saldare le spese";
-"plus.b2" = "Fotografare lettere e scontrini invece di copiarli";
-"plus.b3" = "Dividere le vacanze scolastiche, rapporto in PDF";
+"plus.b2" = "Fotografare lettere e scontrini";
+"plus.b3" = "Dividere le vacanze, rapporto in PDF";
 "plus.trial" = "%@ giorni gratis";
 "plus.trial.one" = "%@ giorno gratis";
 "plus.trial.few" = "%@ giorni gratis";
@@ -483,8 +483,8 @@
 "plus.noprices" = "L’App Store non è raggiungibile al momento, per questo mancano i prezzi.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "da te";
-"to.other" = "da %@";
+"to.you" = "da te";
+"to.other" = "da %@";
 "common.close" = "Chiudi";
 "today.word" = "oggi";
 "today.here" = "qui";
@@ -598,3 +598,4 @@
 "children.clothing" = "Vestiti";
 "demo.place" = "Porta di casa";
 "demo.school" = "Scuola primaria del Parco, 2B";
+"expenses.for" = "%1$@, per %2$@";

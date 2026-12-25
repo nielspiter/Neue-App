@@ -132,10 +132,10 @@ struct DocumentReviewView: View {
                         .foregroundStyle(Style.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
-                    monthPreview
                     ForEach($drafts) { $draft in
                         DraftRow(draft: $draft) { editing = draft }
                     }
+                    weekPreview
                 }
                 if let expense = analysis.proposedExpense(children: store.data.children, today: store.today,
                                                           shares: store.data.categoryShares ?? [:]) {
@@ -157,14 +157,18 @@ struct DocumentReviewView: View {
         }
     }
 
-    /// Der Monat mit den angehakten Terminen als Punkte.
+    /// Nur die Wochen mit angehakten Terminen; die Termine sind Punkte.
     @ViewBuilder
-    private var monthPreview: some View {
-        if let calculator = store.calculator, let first = drafts.filter(\.isReady).map(\.day).min() {
-            MonthGrid(month: first.firstOfMonth, calculator: calculator, store: store,
-                      extraEvents: drafts.filter(\.isReady).map(\.day), isCompact: true)
-                .padding(.top, 18)
-                .padding(.bottom, 10)
+    private var weekPreview: some View {
+        let days = drafts.filter(\.isReady).map(\.day)
+        let mondays = MonthGrid.mondays(of: days)
+        if let calculator = store.calculator, let first = mondays.first, let last = mondays.last {
+            VStack(alignment: .leading, spacing: 8) {
+                FieldLabel(Fmt.range(DayRange(first, last.adding(days: 6))))
+                MonthGrid(month: first.firstOfMonth, calculator: calculator, store: store, extraEvents: days, weeks: mondays,
+                          isCompact: true)
+            }
+            .padding(.top, 18)
         }
     }
 

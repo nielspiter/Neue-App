@@ -59,7 +59,7 @@ struct ChildrenScreen: View {
                 picker
                 about(child)
                 if let calculator = store.calculator, store.today >= calculator.firstDay {
-                    TonightHouse(calculator: calculator)
+                    StayHouse(calculator: calculator, day: store.today)
                         .padding(.top, 16)
                 }
                 health(child)
@@ -243,73 +243,6 @@ private struct ChildTab: View {
         .buttonStyle(.plain)
         .accessibilityLabel(name)
         .accessibilityAddTraits(isOn ? [.isSelected, .isHeader] : [])
-    }
-}
-
-/// Das Haus von heute Nacht in voller Breite: bei wem, bis wann, und ein Fenster je Nacht (höchstens drei), das erste leuchtet.
-private struct TonightHouse: View {
-    @Environment(DataStore.self) private var store
-    @Environment(\.dynamicTypeSize) private var typeSize
-    let calculator: PlanCalculator
-
-    private var role: ParentRole { calculator.caretaker(on: store.today) }
-    private var next: Changeover? { calculator.nextChangeover(after: store.today, nowMinutes: store.nowMinutes) }
-
-    private var nights: Int {
-        (1..<3).first { calculator.caretaker(on: store.today.adding(days: $0)) != role } ?? 3
-    }
-
-    private var title: String { T("children.tonight", store.place(role)) }
-
-    private var detail: String? {
-        guard let next else { return nil }
-        let time = Fmt.time(next.minutes)
-        switch store.today.days(until: next.day) {
-        case 0: return T("plan.handover", time)
-        case 1: return T("children.from.tomorrow", time, store.place(next.to))
-        default: return T("children.from.day", Fmt.dayShort(next.day), time, store.place(next.to))
-        }
-    }
-
-    var body: some View {
-        let large = typeSize.isAccessibilitySize
-        VStack(alignment: .leading, spacing: 0) {
-            HouseBody(role: role, roof: 36)
-                .frame(height: 104)
-                .overlay(alignment: .bottomLeading) {
-                    HStack(spacing: 10) {
-                        if !large { words.foregroundStyle(Style.onHome(role)) }
-                        Spacer(minLength: 0)
-                        windows
-                    }
-                    .padding(.horizontal, 20)
-                    .frame(height: 66)
-                }
-            GroundLine().padding(.horizontal, -Style.gutter)
-            if large { words.foregroundStyle(Style.ink).padding(.top, 14) }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([title, detail].compactMap { $0 }.joined(separator: ", "))
-    }
-
-    private var words: some View {
-        let large = typeSize.isAccessibilitySize
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Style.text(.body, weight: .semibold))
-            if let detail { Text(detail).font(Style.text(.subheadline)) }
-        }
-        .lineLimit(large ? nil : 1)
-        .minimumScaleFactor(large ? 1 : 0.7)
-        .dynamicTypeSize(...(large ? Style.largestType : DynamicTypeSize.xLarge))
-        .fixedSize(horizontal: false, vertical: large)
-    }
-
-    private var windows: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<nights, id: \.self) { index in
-                NightWindow(role: role, width: 24, isLit: index == 0)
-            }
-        }
     }
 }
 

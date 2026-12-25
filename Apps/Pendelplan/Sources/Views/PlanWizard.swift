@@ -109,10 +109,8 @@ struct PlanWizard: View {
 
     /// „Du“ und „Jana“: Beschriftung der Häuser.
     private var names: ParentNames { ParentNames(me: T("bar.me"), other: otherLabel) }
-    private var otherLabel: String {
-        let name = otherName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return name.isEmpty ? T("parent.other") : name
-    }
+    private var trimmedOther: String { otherName.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var otherLabel: String { trimmedOther.isEmpty ? T("parent.other") : trimmedOther }
     private func place(_ role: ParentRole) -> String { role == .me ? T("at.you") : T("at.other", otherLabel) }
 
     /// Ohne Plan weiter: Die Namen bleiben trotzdem erhalten.
@@ -157,8 +155,16 @@ struct PlanWizard: View {
 
     private var nameStep: some View {
         VStack(alignment: .leading, spacing: 18) {
+            // Die Häuser bekommen ihren Namen beim Tippen; gestrichelt, weil der Plan noch fehlt.
+            if !typeSize.isAccessibilitySize {
+                EmptyHouses(height: 130, otherName: trimmedOther.isEmpty ? "?" : trimmedOther).padding(.horizontal, -Style.gutter)
+            }
             field(T("wizard.other.name"), hint: nil) {
-                TextField(T("parent.other"), text: $otherName).textContentType(.givenName).fieldFrame()
+                HStack(spacing: 12) {
+                    HouseMark(.other)
+                    TextField(T("parent.other"), text: $otherName).textContentType(.givenName)
+                }
+                .fieldFrame()
             }
             field(T("wizard.kids"), hint: nil) {
                 ForEach($kids) { $kid in
@@ -167,7 +173,11 @@ struct PlanWizard: View {
                 AddRow(text: T("children.add")) { kids.append(KidName(id: UUID(), name: "")) }
             }
             field(T("wizard.own.name"), hint: T("wizard.own.hint")) {
-                TextField(T("child.name"), text: $ownName).textContentType(.givenName).fieldFrame()
+                HStack(spacing: 12) {
+                    HouseMark(.me)
+                    TextField(T("child.name"), text: $ownName).textContentType(.givenName)
+                }
+                .fieldFrame()
             }
         }
     }

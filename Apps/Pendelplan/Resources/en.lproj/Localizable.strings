@@ -6,7 +6,7 @@
 "tab.me" = "Me";
 "parent.me" = "me";
 "parent.other" = "Parent 2";
-"at.other" = "with %@";
+"at.other" = "with %@";
 "common.cancel" = "Cancel";
 "common.save" = "Save";
 "common.delete" = "Delete";
@@ -267,13 +267,13 @@
 "demo.doctor" = "Paediatrician";
 "demo.contact" = "Emergency contact";
 "demo.allergy" = "Peanut\nEmergency kit is in the nursery bag.";
-"demo.expense.jacket" = "Leo’s rain jacket";
+"demo.expense.jacket" = "Rain jacket";
 "demo.expense.kita" = "Nursery fee, %@";
-"demo.expense.glasses" = "Glasses Mia";
+"demo.expense.glasses" = "Glasses";
 "demo.swap" = "Grandma’s birthday";
 
 /* Entwürfe Platz 1 (Zeitkarte) */
-"at.you" = "with you";
+"at.you" = "with you";
 "today.hero.one" = "%1$@ is %2$@.";
 "today.hero.many" = "%1$@ are %2$@.";
 "today.pack.add" = "Add things to pack";
@@ -465,7 +465,7 @@
 "me.more" = "Privacy and help";
 "plus.title" = "What you share is settled.";
 "plus.b1" = "Share and settle expenses";
-"plus.b2" = "Photograph letters and receipts instead of typing";
+"plus.b2" = "Photograph letters and receipts";
 "plus.b3" = "Split school holidays, report as PDF";
 "plus.trial" = "%@ days free";
 "plus.trial.one" = "%@ day free";
@@ -483,8 +483,8 @@
 "plus.noprices" = "The App Store can’t be reached right now, so the prices are missing.";
 
 /* Straße der Woche (25.12.2026) */
-"to.you" = "to you";
-"to.other" = "to %@";
+"to.you" = "to you";
+"to.other" = "to %@";
 "common.close" = "Close";
 "today.word" = "today";
 "today.here" = "here";
@@ -598,3 +598,4 @@
 "children.clothing" = "Clothes";
 "demo.place" = "Front door";
 "demo.school" = "Park Primary School, 2b";
+"expenses.for" = "%1$@, for %2$@";

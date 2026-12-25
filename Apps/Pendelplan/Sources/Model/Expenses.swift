@@ -67,6 +67,21 @@ struct Expense: Codable, Hashable, Identifiable, Sendable {
     }
 }
 
+extension AppData {
+    /// „Brille, für Mia“; ohne eigenen Titel steht die Kategorie da.
+    func title(of expense: Expense) -> String {
+        let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
+        let kids = children.filter { expense.childIDs.contains($0.id) }.map(\.name).filter { !$0.isEmpty }
+        return Self.title(title, kids: kids)
+    }
+
+    /// Kinder, die schon im Titel stehen („Brille Mia“), werden nicht noch einmal genannt.
+    static func title(_ title: String, kids: [String]) -> String {
+        let missing = kids.filter { !title.localizedCaseInsensitiveContains($0) }
+        return missing.isEmpty ? title : T("expenses.for", title, Fmt.list(missing))
+    }
+}
+
 /// Saldo „wer schuldet wem“ über alle offenen Ausgaben.
 struct ExpenseBalance: Equatable, Sendable {
     /// Positiv: der andere Elternteil schuldet mir; negativ: ich schulde ihm.
