@@ -37,7 +37,7 @@
 "me.datasheet" = "Data sheet";
 "me.saved" = "Saved";
 "me.settings" = "Settings";
-"paywall.b.unlimited" = "Watches at once";
+"paywall.b.unlimited" = "Prices on your list";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Get told even when the app is closed. iOS decides when to check.";
 "q.finish" = "Let’s go";
@@ -210,7 +210,7 @@
 
 /* Fassung H3 */
 "list.title.many" = "%d prices watched.";
-"list.title.none" = "No price watched yet.";
+"list.title.none" = "No price watched.";
 "list.title.one" = "1 price watched.";
 "check.open" = "Checks when opened";
 "check.background" = "Also checks in the background";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "I bought it";
 "chart.since" = "Since %@";
 "chart.range.title" = "Time range";
-"watch.delete" = "Stop watching";
+"watch.delete" = "Remove from the list";
 "bought.delete" = "Delete purchase";
 "add.link.short" = "Link to the product page";
 "add.link.type" = "Type a link";
@@ -249,3 +249,21 @@
 "consent.body.out" = "To read it, the photo goes to our relay service and to %@, along with language, country and a random ID to prevent abuse.";
 "consent.body.stored" = "We do not store the photo. The AI service uses it only for reading and may keep it for a short time to prevent abuse.";
 "consent.body.stays" = "Your watch list and price history stay on this iPhone.";
+
+/* Runde 10 */
+"list.title.some" = "%1$d of %2$d prices watched.";
+"row.self" = "You check it yourself";
+"row.blocked" = "Shop blocks checks";
+"row.noPrice" = "No readable price";
+"row.from" = "Only a “from” price";
+"row.variants" = "Several versions";
+"add.linkWatch" = "Paste link and watch";
+"add.keepOnly" = "Just save, no checks";
+"add.photo.needsLink" = "To have the price checked, add the link afterwards.";
+"hit.less" = "%1$@ less than on %2$@";
+"bought.title.unknown" = "Purchase saved.";
+"bought.notif.off" = "Notifications are off – no reminder before the return period ends.";
+"detail.disclaimer.bought" = "After buying, the price without shipping counts. Prices without guarantee.";
+"empty.paid" = "Paid";
+"empty.claim" = "Claim back the difference";
+"pay.renews" = "Renews automatically until you cancel.";

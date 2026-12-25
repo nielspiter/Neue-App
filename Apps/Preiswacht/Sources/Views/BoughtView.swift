@@ -11,6 +11,8 @@ struct BoughtView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Watch.createdAt, order: .reverse) private var all: [Watch]
     @State private var showAdd = false
+    /// Mitteilungen in den iPhone-Einstellungen abgeschaltet.
+    @State private var notificationsOff = false
     @State private var path: [UUID] = []
 
     private var bought: [Watch] { Claim.sortiert(all.filter { $0.isPurchased && !$0.archived }, now: now) }
@@ -26,6 +28,7 @@ struct BoughtView: View {
             }
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { BoughtSheet(watch: nil) }
+            .modifier(Mitteilungsstand(aus: $notificationsOff))
             .task { await oeffneFuersFoto() }
         }
     }
@@ -35,6 +38,9 @@ struct BoughtView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Titel(Claim.titel(erster, now: now))
                 Pruefzeile(watches: bought).padding(.top, 4)
+                if Claim.erinnerungFaelltAus(bought, mitteilungenAus: notificationsOff, now: now) {
+                    MitteilungenAus(text: T("bought.notif.off")).padding(.top, 12)
+                }
                 KaufKarte(watch: erster, now: now, mehrere: bought.count > 1) { erledigt(erster) }
                     .contextMenu { menu(erster) }
                 if bought.count > 1 { andere.padding(.top, 16) }
@@ -65,7 +71,7 @@ struct BoughtView: View {
     /// Noch kein Kauf: was die Seite tut, als Frage, Satz, Bild und ein Knopf.
     private var empty: some View {
         ViewThatFits(in: .vertical) {
-            leer(mindest: 90)
+            leer(mindest: 130)
             ScrollView { leer(mindest: 160) }
         }
     }
@@ -75,9 +81,9 @@ struct BoughtView: View {
             Titel(T("bought.empty.title"))
             Text(T("bought.empty")).schrift(.text).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-            EmptyBought().frame(minHeight: mindest, idealHeight: mindest, maxHeight: 240)
-                .padding(.top, 24).padding(.bottom, 32)
-                .frame(maxHeight: .infinity)
+            EmptyBought().frame(minHeight: mindest, idealHeight: mindest, maxHeight: 260)
+                .padding(.top, 32).padding(.bottom, 32)
+                .frame(maxHeight: .infinity, alignment: .top)
             BlockButton(title: T("bought.add")) { showAdd = true }.accessibilityIdentifier("addPurchase")
         }
         .padding(.top, rand.titel).padding(.horizontal, 20).padding(.bottom, 16)
@@ -126,8 +132,16 @@ enum Claim {
         }
     }
 
+    /// Ohne Preis seit dem Kauf weiß die App nicht, ob es billiger geworden ist; dann behauptet sie es auch nicht.
     static func titel(_ w: Watch, now: Date) -> String {
-        expired(w, now: now) ? T("bought.expired") + "." : T(saving(w) != nil ? "bought.title.cheaper" : "bought.title.same")
+        if expired(w, now: now) { return T("bought.expired") + "." }
+        if saving(w) != nil { return T("bought.title.cheaper") }
+        return T(kenntHeute(w) ? "bought.title.same" : "bought.title.unknown")
+    }
+
+    /// Die Erinnerung vor dem Ende der Rückgabe gibt es auch ohne Plus. Sind Mitteilungen aus, käme sie nicht.
+    @MainActor static func erinnerungFaelltAus(_ watches: [Watch], mitteilungenAus: Bool, now: Date) -> Bool {
+        mitteilungenAus && watches.contains { WatchService.erinnerung($0, now: now) != nil }
     }
 
     static func bezahlt(_ w: Watch) -> String { T("bought.paidShort", (w.purchasePrice ?? w.current ?? 0).money(w.currency)) }
@@ -297,15 +311,15 @@ struct KaufKarte: View {
                 .accessibilityLabel(Claim.spoken(watch, now: now))
             }
             .buttonStyle(.plain)
-            .padding(.top, big ? 12 : 16)
+            .padding(.top, big ? 24 : 16)
             if Claim.expired(watch, now: now) {
                 BlockButton(title: T("bought.done"), action: erledigt).padding(.top, 16).accessibilityIdentifier("archivePurchase")
             } else if Claim.lohnt(watch, now: now) {
                 ClaimButton(watch: watch).padding(.top, 16)
             }
-            if big { KaufBild(watch: watch, now: now, hoch: hoch) }
+            if big { KaufBild(watch: watch, now: now, hoch: hoch).padding(.top, 8) }
             if Claim.lohnt(watch, now: now) { ClaimHint(watch: watch).padding(.top, 8) }
-            if Claim.zeigtVerlauf(watch, now: now) { verlauf.padding(.top, 16) }
+            if Claim.zeigtVerlauf(watch, now: now) { verlauf.padding(.top, big ? 32 : 16) }
         }
     }
 

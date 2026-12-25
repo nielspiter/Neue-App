@@ -253,13 +253,18 @@ enum WatchService {
         if await center.deliver(id: id, title: watch.title, body: body) { watch.notifiedPrice = price }
     }
 
+    /// Wann an die Frist eines Kaufs erinnert wird: zwei Tage vorher um zehn. `nil`, wenn es nichts mehr zu erinnern gibt.
+    static func erinnerung(_ w: Watch, now: Date = Date(), calendar cal: Calendar = .current) -> Date? {
+        guard w.isPurchased, !w.archived, let d = w.deadlineDay(cal), let tag = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
+              let wann = cal.date(bySettingHour: 10, minute: 0, second: 0, of: tag), wann > now else { return nil }
+        return wann
+    }
+
     /// Erinnerung zwei Tage vor Ende der Nachkauf-Frist (P6). Räumt vorher alle alten Fristen ab, auch die gelöschter Käufe.
     static func planDeadlines(_ watches: [Watch], center: AlertCenter = SystemAlertCenter(), now: Date = Date()) async {
         // Werte vorab lesen: Während des Wartens könnte eine Wache gelöscht werden.
-        let cal = Calendar.current
-        let plans: [(String, Date, String, String)] = watches.filter { $0.isPurchased && !$0.archived }.compactMap { w in
-            guard let d = w.deadlineDay(), let at = cal.date(byAdding: .day, value: -2, to: cal.startOfDay(for: d)),
-                  let when = cal.date(bySettingHour: 10, minute: 0, second: 0, of: at), when > now else { return nil }
+        let plans: [(String, Date, String, String)] = watches.compactMap { w in
+            guard let when = erinnerung(w, now: now), let d = w.deadlineDay() else { return nil }
             return (deadlinePrefix + w.uuid.uuidString, when, w.title, T("alarm.deadline", d.shortDay))
         }
         await center.removePending(prefix: deadlinePrefix)

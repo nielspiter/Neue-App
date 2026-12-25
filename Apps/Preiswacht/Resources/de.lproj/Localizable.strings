@@ -37,7 +37,7 @@
 "me.datasheet" = "Datenblatt";
 "me.saved" = "Gespart";
 "me.settings" = "Einstellungen";
-"paywall.b.unlimited" = "Wachen gleichzeitig";
+"paywall.b.unlimited" = "Preise in der Liste";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Bescheid bekommen, auch wenn die App zu ist. Wann geprüft wird, bestimmt iOS.";
 "q.finish" = "Los geht’s";
@@ -210,7 +210,7 @@
 
 /* Fassung H3 */
 "list.title.many" = "%d Preise bewacht.";
-"list.title.none" = "Noch kein Preis bewacht.";
+"list.title.none" = "Kein Preis bewacht.";
 "list.title.one" = "1 Preis bewacht.";
 "check.open" = "Prüft beim Öffnen";
 "check.background" = "Prüft auch im Hintergrund";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "Ich habe es gekauft";
 "chart.since" = "Seit %@";
 "chart.range.title" = "Zeitraum";
-"watch.delete" = "Wache löschen";
+"watch.delete" = "Aus der Liste löschen";
 "bought.delete" = "Kauf löschen";
 "add.link.short" = "Link der Produktseite";
 "add.link.type" = "Link eintippen";
@@ -249,3 +249,21 @@
 "consent.body.out" = "Zum Auslesen geht das Foto an unseren Vermittlungsdienst und an %@, dazu Sprache, Land und eine zufällige Kennung gegen Missbrauch.";
 "consent.body.stored" = "Wir speichern das Foto nicht. Der KI-Dienst nutzt es nur zum Auslesen und kann es kurz zur Missbrauchsabwehr vorhalten.";
 "consent.body.stays" = "Ihre Wache-Liste und der Preisverlauf bleiben auf diesem iPhone.";
+
+/* Runde 10 */
+"list.title.some" = "%1$d von %2$d Preisen bewacht.";
+"row.self" = "Sie prüfen selbst";
+"row.blocked" = "Shop sperrt die Prüfung";
+"row.noPrice" = "Kein lesbarer Preis";
+"row.from" = "Nur „ab“-Preis";
+"row.variants" = "Mehrere Ausführungen";
+"add.linkWatch" = "Link einfügen und bewachen";
+"add.keepOnly" = "Nur merken, ohne Prüfung";
+"add.photo.needsLink" = "Für die Prüfung brauchen Sie danach den Link.";
+"hit.less" = "%1$@ weniger als am %2$@";
+"bought.title.unknown" = "Kauf eingetragen.";
+"bought.notif.off" = "Mitteilungen sind aus – keine Erinnerung vor dem Ende der Rückgabe.";
+"detail.disclaimer.bought" = "Nach dem Kauf zählt der Preis ohne Versand. Preise ohne Gewähr.";
+"empty.paid" = "Bezahlt";
+"empty.claim" = "Differenz zurückholen";
+"pay.renews" = "Verlängert sich automatisch bis zur Kündigung.";

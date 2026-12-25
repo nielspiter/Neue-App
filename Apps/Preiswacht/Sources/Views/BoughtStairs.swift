@@ -204,13 +204,32 @@ struct BoughtStairs: View {
     }
 }
 
-/// Noch kein Kauf: wie es aussähe, gepunktet und ohne erfundene Zahlen.
+/// Noch kein Kauf: wie es aussähe, gepunktet, beschriftet und ohne erfundene Zahlen.
 struct EmptyBought: View {
+    var mass = Mass()
+
     var body: some View {
-        Canvas { ctx, size in
-            let s = min(1, size.width / 353), top: CGFloat = 12, low = size.height - 12
+        let zeile = mass.line(.neben)
+        GeometryReader { geo in
+            let s = min(1, geo.size.width / 353), top: CGFloat = 12, low = geo.size.height - zeile - 14
+            zeichnung(s: s, top: top, low: low)
+            wort(T("empty.paid")).offset(x: 1, y: top + 12)
+            wort(T("day.today")).frame(width: 132 * s, alignment: .trailing).offset(x: 138 * s, y: low + 12)
+            // Links der Klammer, die misst, was dazwischen liegt.
+            Text(T("empty.claim")).schrift(.neben, .semibold).foregroundStyle(Palette.ink).multilineTextAlignment(.trailing)
+                .frame(width: 132 * s, height: max(0, low - top), alignment: .trailing).offset(x: 138 * s, y: top)
+        }
+        // Beschriftung im Bild: größer verdeckt sie die Linien.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityHidden(true)
+    }
+
+    private func wort(_ text: String) -> some View { Text(text).schrift(.neben).foregroundStyle(Palette.muted).lineLimit(1) }
+
+    private func zeichnung(s: CGFloat, top: CGFloat, low: CGFloat) -> some View {
+        Canvas { ctx, _ in
             var stairs = Path()
-            stairs.addLines([CGPoint(x: 7, y: top), CGPoint(x: 160 * s, y: top), CGPoint(x: 160 * s, y: low), CGPoint(x: 262 * s, y: low)])
+            stairs.addLines([CGPoint(x: 7, y: top), CGPoint(x: 126 * s, y: top), CGPoint(x: 126 * s, y: low), CGPoint(x: 262 * s, y: low)])
             ctx.stroke(stairs, with: .color(Palette.ghost), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [1, 6]))
             var bracket = Path()
             bracket.addLines([CGPoint(x: 278 * s, y: top), CGPoint(x: 278 * s + 9, y: top), CGPoint(x: 278 * s + 9, y: low), CGPoint(x: 278 * s, y: low)])
@@ -218,6 +237,5 @@ struct EmptyBought: View {
             ctx.fill(Path(ellipseIn: CGRect(x: 262 * s - 4.5, y: low - 4.5, width: 9, height: 9)), with: .color(Palette.ghost))
             ctx.fill(Path(ellipseIn: CGRect(x: 1, y: top - 6, width: 12, height: 12)), with: .color(Palette.mark))
         }
-        .accessibilityHidden(true)
     }
 }

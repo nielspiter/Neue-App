@@ -110,7 +110,12 @@ struct GoldLine<Unten: View>: View {
     /// Höhe der Linie, wenn der Wunschpreis dort steht, wo er gespeichert ist.
     private var lineAt: CGFloat { compact ? (Screen.isSmall ? 60 : 84) : big ? 96 : Screen.isSmall ? 61 : 106 + mehr }
     private var top: CGFloat { compact ? 14 : namesHighest ? mass.line(.bild) + 8 : 2 }
-    private var tail: CGFloat { compact ? (Screen.isSmall ? 40 : 42) : 50 }
+    /// Bei sehr großer Schrift steht „Wunschpreis ziehen“ unter dem Zeitraum, daneben ist kein Platz.
+    private var tail: CGFloat {
+        if big { return compact ? 14 + mass.line(.bild) + 8 : unterZeitraum + (teaches ? 4 + mass.line(.bild) : 0) }
+        return compact ? (Screen.isSmall ? 40 : 42) : 50
+    }
+    private var unterZeitraum: CGFloat { 14 + mass.line(.neben) }
     private var gripText: String { target.map { $0.money(currency) } ?? "–" }
     private var grip: CGSize { CGSize(width: Griff.breite(gripText, size: mass.size(.griff), arrow: 15), height: big ? 56 : 44) }
     /// „Wunschpreis ziehen“ steht nur, bis man es einmal getan hat.
@@ -163,7 +168,7 @@ struct GoldLine<Unten: View>: View {
                 Circle().fill(Palette.accent).frame(width: 9, height: 9).position(last)
             }
             unten().offset(y: y + 14)
-            if teaches { lesson.offset(y: y + (compact ? 14 : 28)) }
+            if teaches { lesson.offset(y: y + (compact ? 14 : big ? unterZeitraum + 4 : 28)) }
             handle(g, lineY: y)
                 .position(x: full - grip.width / 2, y: y)
                 .offset(y: wobble)
@@ -173,7 +178,7 @@ struct GoldLine<Unten: View>: View {
 
     private var lesson: some View {
         Text(T("target.drag")).schrift(.bild).foregroundStyle(Palette.muted).lineLimit(1)
-            .frame(maxWidth: .infinity, alignment: compact ? .leading : .trailing)
+            .frame(maxWidth: .infinity, alignment: compact || big ? .leading : .trailing)
             .accessibilityHidden(true)
     }
 

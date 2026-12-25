@@ -37,7 +37,7 @@
 "me.datasheet" = "Gegevensblad";
 "me.saved" = "Bespaard";
 "me.settings" = "Instellingen";
-"paywall.b.unlimited" = "Bewaakte prijzen tegelijk";
+"paywall.b.unlimited" = "Prijzen in de lijst";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Ook bericht als de app dicht is. Wanneer er wordt gecontroleerd, bepaalt iOS.";
 "q.finish" = "Aan de slag";
@@ -210,7 +210,7 @@
 
 /* Fassung H3 */
 "list.title.many" = "%d prijzen bewaakt.";
-"list.title.none" = "Nog geen prijs bewaakt.";
+"list.title.none" = "Geen prijs bewaakt.";
 "list.title.one" = "1 prijs bewaakt.";
 "check.open" = "Controleert bij openen";
 "check.background" = "Controleert ook op de achtergrond";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "Ik heb het gekocht";
 "chart.since" = "Sinds %@";
 "chart.range.title" = "Periode";
-"watch.delete" = "Bewaking verwijderen";
+"watch.delete" = "Uit de lijst verwijderen";
 "bought.delete" = "Aankoop verwijderen";
 "add.link.short" = "Link van de productpagina";
 "add.link.type" = "Link typen";
@@ -249,3 +249,21 @@
 "consent.body.out" = "Om uit te lezen gaat de foto naar onze doorgeefdienst en naar %@, samen met taal, land en een willekeurige code tegen misbruik.";
 "consent.body.stored" = "Wij bewaren de foto niet. De AI-dienst gebruikt hem alleen om uit te lezen en kan hem korte tijd bewaren om misbruik te voorkomen.";
 "consent.body.stays" = "Uw lijst en de prijsgeschiedenis blijven op deze iPhone.";
+
+/* Runde 10 */
+"list.title.some" = "%1$d van %2$d prijzen bewaakt.";
+"row.self" = "U controleert zelf";
+"row.blocked" = "Winkel blokkeert controle";
+"row.noPrice" = "Geen leesbare prijs";
+"row.from" = "Alleen vanaf-prijs";
+"row.variants" = "Meerdere uitvoeringen";
+"add.linkWatch" = "Link plakken en bewaken";
+"add.keepOnly" = "Alleen bewaren, geen controle";
+"add.photo.needsLink" = "Voor de controle hebt u daarna de link nodig.";
+"hit.less" = "%1$@ minder dan op %2$@";
+"bought.title.unknown" = "Aankoop bewaard.";
+"bought.notif.off" = "Meldingen staan uit – geen herinnering vóór het einde van de retourtermijn.";
+"detail.disclaimer.bought" = "Na de aankoop telt de prijs zonder verzending. Prijzen zonder garantie.";
+"empty.paid" = "Betaald";
+"empty.claim" = "Verschil terugvragen";
+"pay.renews" = "Wordt automatisch verlengd tot u opzegt.";

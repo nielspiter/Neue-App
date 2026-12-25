@@ -38,9 +38,9 @@ struct WatchDetailView: View {
     var body: some View {
         Unterseite(titel: watch.name, wert: kopfWert, rolle: rolleFuersFoto) {
             if watch.isPurchased { kaufTeil } else { wacheTeil }
-            marksList.padding(.top, 8)
-            details.padding(.top, 24)
-            Text(T("detail.disclaimer")).schrift(.klein).foregroundStyle(Palette.muted)
+            marksList.padding(.top, big ? 32 : 8)
+            details.padding(.top, big ? 32 : 24)
+            Text(T(watch.isPurchased ? "detail.disclaimer.bought" : "detail.disclaimer")).schrift(.klein).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
         } fuss: {
             undoStrip
@@ -68,7 +68,7 @@ struct WatchDetailView: View {
     /// Was in der Kopfleiste neben dem Namen steht.
     private var kopfWert: String {
         if watch.isPurchased, !Claim.expired(watch, now: now), let saving = Claim.saving(watch) { return saving.money(watch.currency) }
-        return watch.priceText
+        return watch.current.map { ($0 + watch.aufschlag).money(watch.currency) } ?? "–"
     }
 
     // MARK: Wache
@@ -80,12 +80,12 @@ struct WatchDetailView: View {
         if big {
             // Bei sehr großer Schrift stehen die Knöpfe vor dem Bild.
             if !Pruefstand.hatLink(watch) { ohneLinkSatz(.text).padding(.top, 8) }
-            mainAction.padding(.top, 16)
+            mainAction.padding(.top, 24)
             boughtAction.padding(.top, 8)
         }
-        if !watch.marks.isEmpty { bild.padding(.top, big ? 16 : 12) }
+        if !watch.marks.isEmpty { bild.padding(.top, big ? 24 : 12) }
         // Bei sehr großer Schrift steht der Satz ohne Link schon oben.
-        if Pruefstand.hatLink(watch) || !big { shopsKopf }
+        if Pruefstand.hatLink(watch) || !big { shopsKopf.padding(.top, big ? 32 : 0) }
         if Pruefstand.hatLink(watch) { shopRows }
         if !big {
             mainAction.padding(.top, Pruefstand.hatLink(watch) ? (Screen.isSmall ? 8 : 12) : 0)
@@ -169,7 +169,7 @@ struct WatchDetailView: View {
             .frame(minHeight: big ? nil : 44)
             if hatLink {
                 Pruefzeile(watches: [watch], stil: big ? .neben : .klein, mitPlus: big, ohneZeit: !Pruefstand.gemeinsam(watch) && !checking)
-                    .padding(.top, big ? 0 : -6).padding(.bottom, 8)
+                    .padding(.top, big ? 6 : -6).padding(.bottom, 8)
                 if big { pruefen.padding(.bottom, 12) }
             } else {
                 ohneLinkSatz(.klein).padding(.top, -6).padding(.bottom, 12)
@@ -207,7 +207,7 @@ struct WatchDetailView: View {
                     shopZustand(link)
                 }
                 FlexGap()
-                Text(link.error == "from" ? "–" : watch.linkTotal(link).map { $0.money(link.currency ?? watch.currency) } ?? "–")
+                Text(shopPreis(link))
                     .schrift(.text, first ? .semibold : .regular).foregroundStyle(Palette.ink).lineLimit(1).fixedSize()
             }
             Menu {
@@ -225,6 +225,12 @@ struct WatchDetailView: View {
         .padding(.vertical, 4)
         .frame(minHeight: Screen.isSmall ? 48 : 52)
         .overlay(alignment: .top) { GaugeRule() }
+    }
+
+    /// Nach dem Kauf ohne Versand, wie der bezahlte Preis und der Verlauf.
+    private func shopPreis(_ link: ShopLink) -> String {
+        guard link.error != "from", let betrag = watch.isPurchased ? link.price : watch.linkTotal(link) else { return "–" }
+        return betrag.money(link.currency ?? watch.currency)
     }
 
     @ViewBuilder private func shopZustand(_ link: ShopLink) -> some View {
@@ -293,7 +299,7 @@ struct WatchDetailView: View {
         }
         if let url = watch.shopURL {
             TextKnopf(title: watch.shopButton) { openURL(url) }.padding(.top, 8).accessibilityIdentifier("openShop")
-            shopsKopf
+            shopsKopf.padding(.top, big ? 32 : 0)
             shopRows
         } else if let code = watch.suggestedCurrency {
             currencyQuestion(code)
@@ -312,12 +318,12 @@ struct WatchDetailView: View {
             .frame(minHeight: 44)
             // Gleicht der tiefste Preis dem heutigen, sagt die Zeile nichts Neues.
             if let stats = watch.stats, stats.count >= 2, let current = watch.current, stats.lowest < current - 0.004 {
-                Text(T("stats.lowest", (stats.lowest + max(0, watch.shipping ?? 0)).money(watch.currency)))
+                Text(T("stats.lowest", (stats.lowest + watch.aufschlag).money(watch.currency)))
                     .schrift(.neben).foregroundStyle(Palette.muted).padding(.bottom, 8)
             }
             LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(watch.sortedMarks.reversed())) { m in
-                    MarkRow(mark: m, total: m.price + max(0, watch.shipping ?? 0), currency: watch.currency, now: now,
+                    MarkRow(mark: m, total: m.price + watch.aufschlag, currency: watch.currency, now: now,
                             onDelete: watch.marks.count > 1 ? { delete(m) } : nil)
                 }
             }
@@ -431,8 +437,9 @@ struct WatchDetailView: View {
         case "preis": showManual = true
         case "kauf": showBought = true
         case "wunsch":
-            // Seite und Eingabefenster zusammen: Das Foto entsteht, sobald sich nichts mehr bewegt.
+            // Die Seite erscheint erst, wenn das Eingabefenster ganz offen ist: Vorher entsteht kein Foto.
             tippeWunsch()
+            await ShotDemo.warteAufFenster { $0.last is UIAlertController }
             wartetAufsFoto = false
         default: break
         }

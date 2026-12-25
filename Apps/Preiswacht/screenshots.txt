@@ -47,6 +47,10 @@
 45-ich-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotScroll YES -core.aiConsent.service OpenAI
 46-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt
 47-link-kopiert -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link -shotPaste https://shop-a.example/p/1
+50-anlegen-foto-nach-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-dann-foto
+51-anlegen-ausfuehrung-offen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung-offen
+52-gekauft-ohne-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotBought ohnelink
+53-gekauft-mitteilungen-aus -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotProblems YES
 probe-07-groesste-schrift-willkommen -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-08-groesste-schrift-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-09-groesste-schrift-wache-gratis -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab watch -shotCount 3 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -59,6 +63,18 @@ probe-15-groesste-schrift-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock 
 probe-16-groesste-schrift-link -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-17-groesste-schrift-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-18-groesste-schrift-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-50-groesste-schrift-probleme -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-51-groesste-schrift-anlegen-foto -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-52-groesste-schrift-foto-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-gelesen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-53-groesste-schrift-seite-ohne-preis -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm link-ohne -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-54-groesste-schrift-ausfuehrung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm ausfuehrung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-55-groesste-schrift-preis-eintragen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotSheet preis -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-56-groesste-schrift-kauf-hinzufuegen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotSheet kauf -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-57-groesste-schrift-gekauft-leer -shotStage 2 -shotTab bought -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-58-groesste-schrift-nicht-billiger -shotStage 2 -seedDemo YES -core.devUnlock NO -shotTab bought -shotBought gleich -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-59-groesste-schrift-kauf-einzelheiten -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab bought -shotDetail YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-60-groesste-schrift-detail-gerollt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+probe-61-groesste-schrift-datenblatt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab me -shotSheet datenblatt -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 probe-19-langer-name-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotLong YES
 probe-20-langer-name-detail -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotDetail YES -shotLong YES
 probe-21-englisch-wache -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -app.language en
@@ -97,3 +113,6 @@ probe-42-klein-kein-link-gefunden -shotStage 2 -seedDemo YES -core.devUnlock YES
 probe-43-klein-anlegen-von-hand -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm hand
 probe-44-klein-zustimmung -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm zustimmung
 probe-45-klein-bezahlseite -shotStage 2 -seedDemo YES -core.devUnlock NO -showPaywall YES
+probe-46-klein-probleme -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotProblems YES
+probe-47-klein-foto-gelesen -shotStage 2 -seedDemo YES -core.devUnlock YES -shotTab watch -shotAdd YES -shotForm foto-gelesen
+probe-48-klein-gekauft-leer -shotStage 2 -shotTab bought

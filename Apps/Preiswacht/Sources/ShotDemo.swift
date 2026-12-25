@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import UIKit
 
 /// Nur für automatische Bildschirmfotos (scripts/screenshots.sh, Apps/Preiswacht/screenshots.txt). Im normalen Gebrauch wirkungslos.
 /// `-seedDemo YES` legt Beispiel-Wachen an (kein Abruf im Netz), `-shotTab watch|bought|me` wählt den Reiter.
@@ -41,9 +42,34 @@ enum ShotDemo {
     private static var noLink: Bool { problems || an("shotNoLink") }
     /// `-shotLong YES`: lange Namen und große Beträge.
     private static var long: Bool { an("shotLong") }
-    /// `-shotBought spaet|mehrere|gleich|vorbei`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
+    /// `-shotBought spaet|mehrere|gleich|vorbei|ohnelink`: Stand der Käufe. `-shotSaved YES`: ein günstiger Kauf für „Gespart“.
     private static var bought: String { wort("shotBought") ?? "" }
     private static var saved: Bool { an("shotSaved") }
+
+    /// Wartet, bis das gewünschte Fenster oder Blatt ganz offen ist, höchstens zehn Sekunden. So entsteht kein Foto davor oder mittendrin.
+    static func warteAufFenster(_ passt: ([UIViewController]) -> Bool) async {
+        for _ in 0..<100 {
+            let offen = offeneFenster
+            if passt(offen), offen.last?.isBeingPresented == false { break }
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        try? await Task.sleep(for: .milliseconds(600))
+    }
+
+    /// Alles, was gerade übereinander liegt, von unten nach oben.
+    private static var offeneFenster: [UIViewController] {
+        let wurzeln = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows).compactMap(\.rootViewController)
+        let stapel = wurzeln.map { (wurzel: UIViewController) -> [UIViewController] in
+            var liste: [UIViewController] = []
+            var oben = wurzel.presentedViewController
+            while let v = oben {
+                liste.append(v)
+                oben = v.presentedViewController
+            }
+            return liste
+        }
+        return stapel.max { $0.count < $1.count } ?? []
+    }
 
     /// Legt die Beispiele einmal an (nur wenn noch keine Wache existiert).
     static func seedIfNeeded(_ context: ModelContext) {
@@ -95,7 +121,7 @@ enum ShotDemo {
         }
 
         let shoes = Watch(title: T("demo.w3"), shop: T("demo.store"), price: 129.95, source: .photo, targetPrice: 99, now: day(9, 17, 20, now))
-        shoes.add(price: 119.95, source: .photo, at: day(2, 8, 10, now))
+        shoes.add(price: 119.95, source: .manual, at: day(2, 8, 10, now))
         if !noLink { verbinde(shoes, [link("shop-d.example", 119.95, now)], now) }
 
         let coffee = Watch(title: T("demo.w2"), shop: "shop-b.example", price: 529, source: .manual, targetPrice: 449, now: day(30, 20, 10, now))
@@ -105,7 +131,7 @@ enum ShotDemo {
     }
 
     private static func langeNamen(_ now: Date) -> [Watch] {
-        let machine = Watch(title: "Siebträgermaschine mit Mahlwerk, Edelstahl", shop: "edelstahl-kaffeewelt.example", price: 15985.1, source: .manual,
+        let machine = Watch(title: "Siebträgermaschine mit Mahlwerk, Edelstahl, 230 V, 128 GB", shop: "edelstahl-kaffeewelt.example", price: 15985.1, source: .manual,
                             targetPrice: 12499, shipping: 4.9, now: day(36, 19, 32, now))
         for (d, p) in [(28, 15240.0), (17, 14690.0), (9, 14245.0), (2, 13614.6)] { machine.add(price: p, source: .web, at: day(d, 8, 10, now)) }
         verbinde(machine, [link("edelstahl-kaffeewelt.example", 13614.6, shipping: 4.9, now), link("shop-b.example", 14245.1, shipping: 4.9, now)], now)
@@ -143,6 +169,10 @@ enum ShotDemo {
             if vorbei { jacket.add(price: 119, source: .web, at: day(9, 8, 10, now)) }
             verbinde(jacket, [link("shop-d.example", vorbei ? 119 : 129, now)], now)
             out.append(jacket)
+        }
+        if bought == "ohnelink" {
+            out.append(Watch.purchase(title: T("demo.w3"), shop: T("demo.store"), link: "", paid: 119.95, currency: "EUR", date: day(2, 17, 20, now),
+                                      days: PriceRules.defaultDeadlineDays))
         }
         if saved {
             let lamp = Watch(title: T("demo.w4"), shop: "shop-c.example", price: 93.9, source: .web, now: day(60, 9, 0, now))

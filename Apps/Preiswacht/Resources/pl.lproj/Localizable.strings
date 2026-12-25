@@ -37,7 +37,7 @@
 "me.datasheet" = "Karta danych";
 "me.saved" = "Zaoszczędzono";
 "me.settings" = "Ustawienia";
-"paywall.b.unlimited" = "Pilnowane ceny naraz";
+"paywall.b.unlimited" = "Ceny na liście";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Powiadomienia także przy zamkniętej aplikacji. O porze sprawdzania decyduje iOS.";
 "q.finish" = "Zaczynamy";
@@ -210,7 +210,7 @@
 
 /* Fassung H3 */
 "list.title.many" = "Pilnowane ceny: %d";
-"list.title.none" = "Jeszcze nic nie pilnujemy.";
+"list.title.none" = "Żadna cena nie jest pilnowana.";
 "list.title.one" = "Pilnowane ceny: 1";
 "check.open" = "Sprawdza przy otwarciu";
 "check.background" = "Sprawdza też w tle";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "Mam to już";
 "chart.since" = "Od %@";
 "chart.range.title" = "Okres";
-"watch.delete" = "Usuń obserwację";
+"watch.delete" = "Usuń z listy";
 "bought.delete" = "Usuń zakup";
 "add.link.short" = "Link do strony produktu";
 "add.link.type" = "Wpisz link";
@@ -249,3 +249,21 @@
 "consent.body.out" = "Do odczytu zdjęcie trafia do naszej usługi pośredniczącej i do %@ wraz z językiem, krajem i losowym identyfikatorem chroniącym przed nadużyciami.";
 "consent.body.stored" = "My nie przechowujemy zdjęcia. Usługa AI używa go tylko do odczytu i może je krótko zachować, aby zapobiegać nadużyciom.";
 "consent.body.stays" = "Twoja lista i historia cen zostają na tym iPhonie.";
+
+/* Runde 10 */
+"list.title.some" = "Pilnowane ceny: %1$d z %2$d";
+"row.self" = "Sprawdzasz samodzielnie";
+"row.blocked" = "Sklep blokuje sprawdzanie";
+"row.noPrice" = "Brak czytelnej ceny";
+"row.from" = "Tylko cena „od”";
+"row.variants" = "Kilka wersji";
+"add.linkWatch" = "Wklej link i pilnuj";
+"add.keepOnly" = "Tylko zapisz, bez sprawdzania";
+"add.photo.needsLink" = "Do sprawdzania ceny potrzebny jest potem link.";
+"hit.less" = "%1$@ mniej niż %2$@";
+"bought.title.unknown" = "Zakup zapisany.";
+"bought.notif.off" = "Powiadomienia są wyłączone – bez przypomnienia przed końcem terminu zwrotu.";
+"detail.disclaimer.bought" = "Po zakupie liczy się cena bez dostawy. Ceny bez gwarancji.";
+"empty.paid" = "Zapłacone";
+"empty.claim" = "Odzyskaj różnicę";
+"pay.renews" = "Odnawia się automatycznie do rezygnacji.";

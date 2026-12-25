@@ -19,7 +19,7 @@ struct Unterseite<Inhalt: View, Fuss: View>: View {
         ScrollViewReader { scroll in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Titel(titel)
+                    Titel(titel, zeilen: nil)
                         .onGeometryChange(for: Bool.self, of: { $0.frame(in: .global).maxY < kante }) { weg = $0 }
                     inhalt()
                 }
@@ -213,7 +213,7 @@ struct Formfeld: View {
     }
 }
 
-/// Letzte Zeile jedes Formulars. Solange kein Link da ist, steht dort vor dem Sichern, was das heißt, und der Weg zum Link.
+/// Letzte Zeile beim Eintragen eines Kaufs. Solange kein Link da ist, steht dort vor dem Sichern, was das heißt, und der Weg zum Link.
 struct LinkZeile: View {
     @Binding var link: String
     @State private var offen = false

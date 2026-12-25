@@ -230,23 +230,30 @@ struct GaugeRule: View {
     var body: some View { Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Der Titel jeder Seite und jedes Blatts, höchstens zwei Zeilen.
+/// Der Titel jeder Seite und jedes Blatts, höchstens zwei Zeilen. Auf der Seite einer Wache steht der Name immer ganz da (`zeilen: nil`),
+/// ein sehr langer kleiner gesetzt, damit der Preis oben bleibt.
 struct Titel: View {
     let text: String
     /// Steht der Titel allein in der Zeile, werden zwei Zeilen etwa gleich lang.
     let allein: Bool
+    let zeilen: Int?
     @State private var breite: CGFloat = 0
     var mass = Mass()
 
-    init(_ text: String, allein: Bool = true) {
+    init(_ text: String, allein: Bool = true, zeilen: Int? = 2) {
         self.text = text
         self.allein = allein
+        self.zeilen = zeilen
     }
 
+    /// Ab dieser Länge braucht ein Name in Titelgröße mehr als drei Zeilen.
+    static func stil(_ text: String, zeilen: Int?) -> Stil { zeilen == nil && text.count > 60 ? .text : .titel }
+
     var body: some View {
-        Text(allein && breite > 1 ? Umbruch.gleichmaessig(text, breite: breite, size: mass.size(.titel)) : text)
-            .schrift(.titel, .semibold).foregroundStyle(Palette.ink)
-            .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+        let stil = Self.stil(text, zeilen: zeilen)
+        Text(allein && breite > 1 ? Umbruch.gleichmaessig(text, breite: breite, size: mass.size(stil)) : text)
+            .schrift(stil, .semibold).foregroundStyle(Palette.ink)
+            .lineLimit(zeilen).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: allein ? .infinity : nil, alignment: .leading)
             .onGeometryChange(for: CGFloat.self, of: { $0.size.width }) { breite = $0 }
             .accessibilityLabel(text)
@@ -423,6 +430,7 @@ struct TextKnopf: View {
     var symbol: String? = nil
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
@@ -431,10 +439,10 @@ struct TextKnopf: View {
                 if let symbol, !big { Image(systemName: symbol).font(.system(size: 18, weight: .medium)).accessibilityHidden(true) }
                 Text(title).schrift(.knopf, .medium).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(Palette.accent)
+            .foregroundStyle(isEnabled ? Palette.accent : Palette.muted)
             .frame(maxWidth: .infinity, minHeight: big ? 60 : 44).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Schlicht())
     }
 }
 

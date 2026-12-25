@@ -37,7 +37,7 @@
 "me.datasheet" = "Fiche des données";
 "me.saved" = "Économisé";
 "me.settings" = "Réglages";
-"paywall.b.unlimited" = "Surveillances en même temps";
+"paywall.b.unlimited" = "Prix dans la liste";
 "paywall.headline" = "LimitBell Plus";
 "paywall.sub" = "Être prévenu même quand l’app est fermée. iOS décide quand vérifier.";
 "q.finish" = "C’est parti";
@@ -224,7 +224,7 @@
 "detail.boughtAction" = "Je l’ai acheté";
 "chart.since" = "Depuis le %@";
 "chart.range.title" = "Période";
-"watch.delete" = "Supprimer la veille";
+"watch.delete" = "Supprimer de la liste";
 "bought.delete" = "Supprimer l’achat";
 "add.link.short" = "Lien de la page du produit";
 "add.link.type" = "Saisir le lien";
@@ -249,3 +249,21 @@
 "consent.body.out" = "Pour la lecture, la photo est envoyée à notre service relais et à %@, avec la langue, le pays et un identifiant aléatoire contre les abus.";
 "consent.body.stored" = "Nous ne conservons pas la photo. Le service d’IA l’utilise uniquement pour la lecture et peut la garder brièvement pour prévenir les abus.";
 "consent.body.stays" = "Votre liste et l’historique des prix restent sur cet iPhone.";
+
+/* Runde 10 */
+"list.title.some" = "Prix surveillés : %1$d sur %2$d.";
+"row.self" = "À vérifier vous-même";
+"row.blocked" = "Vérification bloquée";
+"row.noPrice" = "Aucun prix lisible";
+"row.from" = "Prix « à partir de »";
+"row.variants" = "Plusieurs versions";
+"add.linkWatch" = "Coller le lien et surveiller";
+"add.keepOnly" = "Garder sans vérification";
+"add.photo.needsLink" = "Pour la vérification, il faut ensuite le lien.";
+"hit.less" = "%1$@ de moins que le %2$@";
+"bought.title.unknown" = "Achat enregistré.";
+"bought.notif.off" = "Les notifications sont désactivées – pas de rappel avant la fin du délai de retour.";
+"detail.disclaimer.bought" = "Après l’achat, seul compte le prix sans livraison. Prix sans garantie.";
+"empty.paid" = "Payé";
+"empty.claim" = "Récupérer la différence";
+"pay.renews" = "Renouvellement automatique jusqu’à résiliation.";

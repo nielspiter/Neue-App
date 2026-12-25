@@ -120,9 +120,9 @@ struct Bezahlseite: View {
                     // Was man zum Entscheiden braucht, füllt die erste Seite; das Kleingedruckte beginnt darunter, nie mit halber Zeile.
                     VStack(alignment: .leading, spacing: 0) {
                         kopf
-                        tarifListe(tarife, wahl: wahl).padding(.top, zeigtTreppe ? 24 : 16)
-                        if let wahl { hinweise(wahl).padding(.top, 12) }
-                        vorteile.padding(.top, 12)
+                        tarifListe(tarife, wahl: wahl).padding(.top, zeigtTreppe || gross ? 24 : 16)
+                        if let wahl { hinweise(wahl).padding(.top, gross ? 24 : 12) }
+                        vorteile.padding(.top, gross ? 24 : 12)
                         if let frei = core.paywall.freeNote { klein(frei).padding(.top, 10) }
                         verweise.padding(.top, Screen.isSmall ? 14 : 0)
                     }
@@ -172,7 +172,7 @@ struct Bezahlseite: View {
             if zeigtTreppe {
                 let jetzt = Date(timeIntervalSinceReferenceDate: 0)
                 StairLine(steps: Beispieltreppe.stufen(jetzt, bisZiel: false), target: Beispieltreppe.ziel, now: jetzt, bleed: 20)
-                    .frame(height: 72).padding(.horizontal, -20).padding(.top, 16)
+                    .frame(height: 52).padding(.horizontal, -20).padding(.top, 16)
             }
         }
     }
@@ -363,10 +363,14 @@ struct Bezahlseite: View {
             .disabled(tarif == nil)
             .accessibilityIdentifier("buyPlus")
             if let tarif {
-                Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).tagMitJahr, tarif.preis, tarif.zeitraum)
-                                        : T("pay.line", tarif.preis, tarif.zeitraum))
-                    .schrift(.klein).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                VStack(spacing: 0) {
+                    Text(tarif.testTage > 0 ? T("pay.line.trial", tarif.ersteAbbuchung(ab: jetzt).tagMitJahr, tarif.preis, tarif.zeitraum)
+                                            : T("pay.line", tarif.preis, tarif.zeitraum))
+                    // Bei sehr großer Schrift nähme der Fuß sonst den Preisen den Platz; dort steht es im Text darüber.
+                    if !gross { Text(T("pay.renews")) }
+                }
+                .schrift(.klein).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, rand.unten(30, klein: 12))

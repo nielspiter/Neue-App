@@ -718,7 +718,7 @@ final class WirkungTests: XCTestCase {
     // Markenzeichen: Die Linie gibt beim Treffer nach, der Punkt liegt in der Mulde, alles bleibt im Bild.
     func testGoldStringKeepsItsDent() {
         XCTAssertEqual(StringGeometry.sag(0), 0, accuracy: 0.001)
-        XCTAssertEqual(StringGeometry.sag(1), 28, accuracy: 0.001)
+        XCTAssertEqual(StringGeometry.sag(1), 40, accuracy: 0.001)
         let now = Date()
         let g = StringGeometry(steps: leuchte(now, heute: 75), target: 75, size: CGSize(width: 393, height: 172))
         // Auch wenn die Feder kurz ein Zehntel überschwingt.
@@ -729,8 +729,11 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(g.hitX, 20 + 353 * 0.74, accuracy: 0.01)
         XCTAssertEqual(g.stairs.last?.x ?? 0, g.hitX, accuracy: 0.01)
         XCTAssertTrue(g.stairs.allSatisfy { $0.y >= 0 && $0.y < g.line })
-        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.dotY(fall: 1, ring: 0), 28, accuracy: 0.001)
-        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 19, accuracy: 0.001)
+        // Der Punkt liegt in der Mulde auf: 40 tief, halbe Strichstärke 2, halber Punkt 8.
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.dotY(fall: 1, ring: 0), 40, accuracy: 0.001)
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 30, accuracy: 0.001)
+        // Die Mulde endet auch auf dem schmalsten iPhone vor dem Bildrand.
+        XCTAssertLessThan(20 + 280 * 0.74 + StringGeometry.reach / 2, 320)
         // Schon beim ersten Preis erreicht: keine erfundene Treppe.
         XCTAssertTrue(StringGeometry(steps: stufen([70], now: now), target: 75, size: CGSize(width: 393, height: 170)).stairs.isEmpty)
     }
@@ -1127,9 +1130,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertFalse(PlayedHits.first(PlayedHits.welcome, defaults: store))
         let steps = Beispieltreppe.stufen(Date(timeIntervalSinceReferenceDate: 0), bisZiel: true)
         let g = StringGeometry(steps: steps, target: Beispieltreppe.ziel, size: CGSize(width: 393, height: 326), start: 0)
-        XCTAssertEqual(g.line, 292, accuracy: 0.001)
+        XCTAssertEqual(g.line, 278, accuracy: 0.001)
         XCTAssertEqual(g.stairs.first?.x ?? -1, 0, accuracy: 0.001, "von der linken Kante")
-        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 19, accuracy: 0.001, "dieselbe Tiefe wie beim Treffer")
+        XCTAssertEqual(g.dotY(fall: 1, ring: 1) - g.line, 30, accuracy: 0.001, "dieselbe Tiefe wie beim Treffer")
         // Die Saite schwingt über, aber nie in das, was 24 pt darunter steht.
         let ueber = 1 + exp(-Double.pi * RingingStairs.damping / (1 - RingingStairs.damping * RingingStairs.damping).squareRoot())
         XCTAssertLessThan(StringGeometry.sag(CGFloat(ueber)) + StringGeometry.thick / 2, StringGeometry.below + 12)
@@ -1382,13 +1385,15 @@ final class WirkungTests: XCTestCase {
         }
     }
 
-    /// Der Titel zählt nur, was auch geprüft wird.
+    /// Der Titel zählt nur, was auch geprüft wird, und nennt dazu die ganze Liste, sobald etwas ungeprüft ist.
     func testListTitleCountsOnlyLinkedWatches() {
         let laden = Watch(title: "Laden", shop: "Laden", price: 120, source: .photo, targetPrice: 100)
         func mitLink(_ n: Int) -> [Watch] { (0..<n).map { Watch(title: "W\($0)", shop: "", urlString: "https://a.example/\($0)", price: 120, source: .manual, targetPrice: 100) } }
         XCTAssertEqual(WatchListView.titel([laden]), T("list.title.none"))
-        XCTAssertEqual(WatchListView.titel(mitLink(1) + [laden]), T("list.title.one"))
-        XCTAssertEqual(WatchListView.titel(mitLink(4) + [laden]), T("list.title.many", 4))
+        XCTAssertEqual(WatchListView.titel(mitLink(1)), T("list.title.one"))
+        XCTAssertEqual(WatchListView.titel(mitLink(4)), T("list.title.many", 4))
+        XCTAssertEqual(WatchListView.titel(mitLink(1) + [laden]), T("list.title.some", 1, 2))
+        XCTAssertEqual(WatchListView.titel(mitLink(4) + [laden]), T("list.title.some", 4, 5))
         laden.targetPrice = 120
         XCTAssertEqual(WatchListView.titel([laden]), T("hit.title"))
         XCTAssertEqual(StatusText.note(laden), T("check.noLink"))
@@ -1451,7 +1456,8 @@ final class WirkungTests: XCTestCase {
         let frueh = kauf("frueh", tage: 2, heute: 90), spaet = kauf("spaet", tage: 10, heute: 80), gleich = kauf("gleich", tage: 12, heute: 100)
         let vorbei = kauf("vorbei", tage: 20, heute: 50), laden = kauf("laden", tage: 1, heute: nil, link: false), teurer = kauf("teurer", tage: 3, heute: 110)
         XCTAssertEqual(Claim.sortiert([vorbei, gleich, frueh, laden, spaet], now: now).map(\.title), ["spaet", "frueh", "gleich", "laden", "vorbei"])
-        XCTAssertEqual([spaet, gleich, vorbei].map { Claim.titel($0, now: now) }, [T("bought.title.cheaper"), T("bought.title.same"), T("bought.expired") + "."])
+        XCTAssertEqual([spaet, gleich, vorbei, laden].map { Claim.titel($0, now: now) },
+                       [T("bought.title.cheaper"), T("bought.title.same"), T("bought.expired") + ".", T("bought.title.unknown")])
         XCTAssertEqual(Claim.betrag(spaet, now: now), T("bought.claimable", 20.0.money("EUR")))
         XCTAssertEqual(Claim.betrag(gleich, now: now), T("bought.nowShort", 100.0.money("EUR")))
         XCTAssertEqual(Claim.betrag(teurer, now: now), T("bought.nowShort", 110.0.money("EUR")))
@@ -1490,6 +1496,136 @@ final class WirkungTests: XCTestCase {
         XCTAssertTrue(gestern.markTime(jetzt).hasPrefix(gestern.tag + ", "))
         XCTAssertTrue(gestern.addingTimeInterval(-340 * 86_400).markTime(jetzt).contains("2026"))
         XCTAssertFalse(jetzt.shortDay.contains(","))
+    }
+
+    // MARK: Runde 10
+
+    /// S1: Nach einem geholten Link ohne lesbaren Preis lässt sich im Reiter Foto fotografieren; in den anderen nur nach einem Foto.
+    func testPhotoIsOfferedAfterALinkWasFetched() {
+        XCTAssertEqual(AddWatchView.fotoTitel(.photo, hadPhoto: false), "add.camera")
+        XCTAssertEqual(AddWatchView.fotoTitel(.photo, hadPhoto: true), "add.camera.again")
+        XCTAssertEqual(AddWatchView.fotoTitel(.hand, hadPhoto: true), "add.camera.again")
+        XCTAssertNil(AddWatchView.fotoTitel(.link, hadPhoto: false))
+        // Der Link steht vorn: Nur mit ihm prüft die App.
+        XCTAssertEqual(AddWatchView.Way.allCases, [.link, .photo, .hand])
+    }
+
+    /// Ohne Link heißt der volle Knopf nie „Wache anlegen“; eine andere Adresse wird erst geholt.
+    func testFormAsksForTheLinkBeforeItWatches() {
+        func knopf(_ link: String, geholt: String = "", entwurf: Bool = true) -> AddWatchView.Abschluss { .von(link: link, geholt: geholt, hatEntwurf: entwurf) }
+        for leer in ["", "   ", "kein link"] {
+            XCTAssertEqual(knopf(leer), .linkFehlt)
+            XCTAssertEqual(knopf(leer, geholt: "https://a.example/p"), .linkFehlt, "Link wieder gelöscht")
+        }
+        XCTAssertEqual(knopf("a.example/p"), .anlegen, "nach einem Foto eingefügt")
+        XCTAssertEqual(knopf("a.example/p", geholt: "https://a.example/p"), .anlegen)
+        XCTAssertEqual(knopf("b.example/p", geholt: "https://a.example/p"), .holen)
+        XCTAssertEqual(knopf("b.example/p", geholt: "https://a.example/p", entwurf: false), .anlegen)
+    }
+
+    /// Titel, Zeile und Ausweg folgen dem echten Ablauf: gesperrt, ohne Preis, „ab“-Preis, Ausführungen, ohne Netz, wieder lesbar.
+    func testOnlyCheckedPricesCountAsWatched() async {
+        let gut = Watch(title: "Gut", shop: "", urlString: "https://b.example/p", price: 50, source: .manual, targetPrice: 40)
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 120, source: .manual, targetPrice: 100)
+        XCTAssertEqual(WatchListView.titel([gut, w]), T("list.title.many", 2))
+        let ab = #"<script type="application/ld+json">{"@type":"Product","name":"Schuh","offers":{"@type":"AggregateOffer","lowPrice":"79.00","highPrice":"129.00","priceCurrency":"EUR"}}</script>"#
+        for (seite, erwartet) in [("<html></html>", Stoerung.keinPreis), (ab, .abPreis), (twoVariants, .ausfuehrung)] {
+            await WatchService.check(w, fetcher: fetcher(["https://a.example/p": seite]), center: FakeCenter())
+            XCTAssertEqual(Pruefstand.stoerung(w), erwartet)
+            XCTAssertEqual(WatchListView.titel([gut, w]), T("list.title.some", 1, 2))
+            XCTAssertNil(StatusText.meldung(w), "den Grund sagt schon die Zeile mit dem Ausweg")
+            XCTAssertFalse(erwartet.grund.isEmpty || erwartet.tat.isEmpty)
+        }
+        let gesperrt = PriceFetcher { request in
+            (Data(), HTTPURLResponse(url: request.url!, statusCode: 403, httpVersion: nil, headerFields: nil)!)
+        }
+        await WatchService.check(w, fetcher: gesperrt, center: FakeCenter())
+        XCTAssertEqual(Pruefstand.stoerung(w), .gesperrt)
+        XCTAssertEqual(WatchListView.titel([w]), T("list.title.some", 0, 1))
+        // Ohne Netz versucht es die App von selbst wieder: Das ist keine Störung.
+        await WatchService.check(w, fetcher: fetcher([:]), center: FakeCenter())
+        XCTAssertNil(Pruefstand.stoerung(w))
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("110.00")]), center: FakeCenter())
+        XCTAssertNil(Pruefstand.stoerung(w))
+        XCTAssertEqual(WatchListView.titel([gut, w]), T("list.title.many", 2))
+        // Ein Shop in fremder Währung wird gelesen, aber nicht mit dem Wunschpreis verglichen.
+        XCTAssertTrue(Pruefstand.prueftSelbst(w))
+        w.links[0].currency = "CHF"
+        XCTAssertEqual(w.suggestedCurrency, "CHF")
+        XCTAssertFalse(Pruefstand.prueftSelbst(w))
+    }
+
+    /// „Link einfügen“ in der Zeile einer gemerkten Ware: Danach prüft die App sie selbst.
+    func testAddingALinkTurnsAMemoIntoAWatch() async {
+        let laden = Watch(title: "Laufschuhe", shop: "Laden", price: 120, source: .photo, targetPrice: 100)
+        XCTAssertEqual(Pruefstand.stoerung(laden), .link)
+        XCTAssertEqual(WatchListView.titel([laden]), T("list.title.none"))
+        XCTAssertFalse(laden.addLink("kein link"))
+        XCTAssertEqual(Pruefstand.stoerung(laden), .link)
+        XCTAssertTrue(laden.addLink("a.example/p"))
+        await WatchService.check(laden, fetcher: fetcher(["https://a.example/p": page("110.00")]), center: FakeCenter())
+        XCTAssertEqual(laden.current, 110)
+        XCTAssertNil(Pruefstand.stoerung(laden))
+        XCTAssertEqual(WatchListView.titel([laden]), T("list.title.one"))
+    }
+
+    /// S3: Ohne Preis seit dem Kauf behauptet der Titel nicht „Noch nicht billiger.“; nach einer Prüfung schon.
+    func testPurchaseTitleSaysOnlyWhatIsKnown() async {
+        let w = Watch.purchase(title: "Ware", shop: "", link: "https://a.example/p", paid: 100, currency: "EUR", date: Date().addingTimeInterval(-86_400), days: 14)
+        XCTAssertEqual(Claim.titel(w, now: Date()), T("bought.title.unknown"))
+        await WatchService.check(w, fetcher: fetcher([:]), center: FakeCenter())
+        XCTAssertEqual(Claim.titel(w, now: Date()), T("bought.title.unknown"), "gescheitert ist nicht geprüft")
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("100.00")]), center: FakeCenter())
+        XCTAssertEqual(Claim.titel(w, now: Date()), T("bought.title.same"))
+        await WatchService.check(w, fetcher: fetcher(["https://a.example/p": page("80.00")]), center: FakeCenter())
+        XCTAssertEqual(Claim.titel(w, now: Date()), T("bought.title.cheaper"))
+    }
+
+    /// S4: Vor dem Kauf zählt der Versand mit, danach zeigt jede Stelle dieselbe Messung ohne ihn.
+    func testPurchaseShowsPricesWithoutShipping() {
+        let w = Watch(title: "Ware", shop: "", urlString: "https://a.example/p", price: 70.1, source: .web, targetPrice: 75, shipping: 4.9)
+        XCTAssertEqual(w.aufschlag, 4.9)
+        XCTAssertEqual((w.current ?? 0) + w.aufschlag, w.currentTotal ?? 0, accuracy: 0.001)
+        WatchService.buy(w, paid: 70.1, date: Date(), days: 14, link: w.links[0].id)
+        XCTAssertEqual(w.aufschlag, 0)
+        XCTAssertEqual(Claim.betrag(w, now: Date()), T("bought.nowShort", ((w.current ?? 0) + w.aufschlag).money("EUR")))
+    }
+
+    /// S5: Der Hinweis steht nur da, wenn wirklich eine Erinnerung ausfiele. Die Zeit ist dieselbe wie die der geplanten Mitteilung.
+    func testMissingReminderIsNamed() async throws {
+        let now = Date()
+        func kauf(_ tage: Int) -> Watch { Watch.purchase(title: "Ware", shop: "", link: "", paid: 10, currency: "EUR", date: now, days: tage) }
+        let lang = kauf(14), kurz = kauf(1)
+        XCTAssertTrue(Claim.erinnerungFaelltAus([kurz, lang], mitteilungenAus: true, now: now))
+        XCTAssertFalse(Claim.erinnerungFaelltAus([kurz, lang], mitteilungenAus: false, now: now))
+        XCTAssertFalse(Claim.erinnerungFaelltAus([kurz], mitteilungenAus: true, now: now), "zwei Tage vorher ist schon vorbei")
+        let center = FakeCenter()
+        await WatchService.planDeadlines([kurz, lang], center: center, now: now)
+        let geplant = await center.planned, soll = try XCTUnwrap(WatchService.erinnerung(lang, now: now))
+        XCTAssertEqual(Array(geplant.values), [soll])
+        lang.archived = true
+        XCTAssertFalse(Claim.erinnerungFaelltAus([lang], mitteilungenAus: true, now: now))
+    }
+
+    /// S7: In der Liste kurz, auf der Seite der Wache der ganze Name; ein sehr langer kleiner, damit der Preis oben bleibt.
+    func testWatchPageShowsTheWholeName() {
+        let name = "Smartphone Modell Zwölf mit Hülle und Ladegerät in Mitternachtsblau, 256 GB"
+        XCTAssertFalse(Kuerzer.passend(name, breite: 240, size: 17).hasSuffix("256 GB"))
+        XCTAssertEqual(Titel.stil(name, zeilen: nil), .text)
+        XCTAssertEqual(Titel.stil("Stehleuchte", zeilen: nil), .titel)
+        XCTAssertEqual(Titel.stil(name, zeilen: 2), .titel, "Überschriften der App bleiben groß")
+        XCTAssertTrue(Umbruch.gleichmaessig(name, breite: 240, size: 17).replacingOccurrences(of: "\n", with: " ") == name)
+    }
+
+    /// Beim Treffer steht, was seit der ersten Messung gespart ist, beide Preise mit Versand.
+    func testHitNamesTheSaving() {
+        let start = Date().addingTimeInterval(-36 * 86_400)
+        let w = Watch(title: "Leuchte", shop: "", price: 89, source: .manual, targetPrice: 75, shipping: 4.9, now: start)
+        XCTAssertNil(w.wenigerAlsAmAnfang)
+        w.add(price: 70.1, source: .web)
+        XCTAssertEqual(w.wenigerAlsAmAnfang, T("hit.less", 18.9.money("EUR"), start.tag))
+        w.add(price: 95, source: .web, at: Date().addingTimeInterval(1))
+        XCTAssertNil(w.wenigerAlsAmAnfang)
     }
 }
 
