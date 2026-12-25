@@ -97,7 +97,7 @@ def citrus(skin, pith, flesh, n=8):
 def whole_lemon(skin, shade):
     return [P(skin, "M4 55C6 49 11 47 15 41C22 27 36 19 51 19C67 19 79 27 85 38C88 43 94 43 97 48C98 52 94 55 90 58C84 72 69 83 51 83C35 83 22 76 15 65C11 61 3 61 4 55Z"),
             P(shade, "M90 58C84 72 69 83 51 83C35 83 22 76 15 65C32 73 66 74 85 40C88 43 94 43 97 48C98 52 94 55 90 58Z"),
-            E("FFF1A6", 36, 36, 9, 4.5, rot=-28)]
+            S("F2B90F", 2.6, "M24 48C27 42 32 37 38 34"), S("F2B90F", 2.6, "M50 31H52"), S("F2B90F", 2.6, "M64 36H66"), S("F2B90F", 2.6, "M52 46H54")]
 
 def apple(skin, flesh, seed):
     d = "M50 24C58 12 93 12 93 48C93 76 73 97 60 95C54 94 46 94 40 95C27 97 7 76 7 48C7 12 42 12 50 24Z"
@@ -122,7 +122,7 @@ def berry():
 def blueberries():
     o = []
     for x, y, r in [(30, 34, 24), (71, 38, 23), (47, 73, 23)]:
-        o += [E("4C5FA8", x, y, r), P("33407F", star(x, y, r * .5, r * .24, 5)), E("7C8DCB", x - r * .45, y - r * .5, r * .16)]
+        o += [E("4C5FA8", x, y, r), P("33407F", star(x, y, r * .5, r * .24, 5))]
     return o
 
 def star(cx, cy, R_, r_, n, rot=-90):
@@ -134,7 +134,7 @@ def star(cx, cy, R_, r_, n, rot=-90):
 def cherries():
     o = [S("4E8F3A", 4.5, "M30 62C32 40 44 20 66 8C66 30 68 44 72 56"), P("5FA646", "M66 8C78 4 92 10 96 22C84 26 70 20 66 8Z")]
     for x, y in [(29, 72), (72, 68)]:
-        o += [E("B3213F", x, y, 23), E("E8627C", x - 9, y - 9, 5, 3.4, rot=-40)]
+        o += [E("B3213F", x, y, 23)]
     return o
 
 def banana():
@@ -219,7 +219,6 @@ def mushroom():
 
 def aubergine():
     return [P("5B2E72", "M70 22C82 30 84 46 80 58C74 80 54 96 34 95C14 94 4 78 8 62C14 42 36 44 48 30C54 22 62 17 70 22Z"),
-            P("8E5BA8", "M20 60C26 52 38 50 46 44C42 54 32 58 26 68C22 74 15 68 20 60Z"),
             P("4C9A3F", "M58 30C54 24 56 17 62 14C68 10 74 10 78 12L88 4C92 3 95 7 93 10L84 20C88 28 86 36 80 42C78 36 74 32 70 32C66 34 62 34 58 30Z")]
 
 def pumpkin():
@@ -292,13 +291,15 @@ def feta():
             P("C3CEDC", "M8 38L58 42L55 50L62 56L56 64L61 72L54 78L57 84L12 80C9 80 8 78 8 76Z"),
             P("A5B3C6", "M58 42L68 36L74 40L86 30L82 40L88 48L80 54L84 62L74 66L70 76L57 84L54 78L61 72L56 64L62 56L55 50Z"),
             *[E("A5B3C6", x, y, rx, ry) for x, y, rx, ry in [(22, 52, 4.2, 3), (40, 60, 3.4, 2.6), (28, 70, 3, 2.2)]], *[E("C3CEDC", x, y, rx, ry) for x, y, rx, ry in [(42, 25, 4, 1.8), (60, 30, 3, 1.5)]],
-            P("C3CEDC", "M78 80L88 76L94 84L88 90L79 88Z"), P("E6ECF3", "M70 88L76 86L79 92L72 95Z"), P("A5B3C6", "M92 66L97 69L95 74L90 72Z")]
+            P("C3CEDC", "M78 80L88 76L94 84L88 90L79 88Z"), P("E6ECF3", "M70 88L76 86L79 92L72 95Z"), P("A5B3C6", "M92 66L97 69L95 74L90 72Z"),
+            # Zwei Oreganoblaetter: so ist der Block auch klein als Feta zu erkennen.
+            P("2F8B46", "M30 27C34 14 50 10 60 18C56 31 42 36 30 27Z"), P("5FA646", "M56 30C60 22 70 21 76 27C72 35 62 37 56 30Z"), S("7CC07A", 2.4, "M35 26C42 24 49 21 54 19")]
 
 def tofu(top="E9EDF1", front="CBD3DC", side="AEBAC7"):
     return [P(top, "M6 38L38 18H94L66 38Z"), P(front, "M6 38H66V82H12C8 82 6 80 6 76Z"), P(side, "M66 38L94 18V60L66 82Z")]
 
 def mozzarella():
-    return [E(COOL2, 50, 54, 45, 40), E("E6ECF3", 48, 48, 42, 34), P("FFFFFF", "M22 38C28 28 42 22 54 24C44 28 34 32 28 42C25 46 20 43 22 38Z"), S(COOL2, 3, "M62 72C72 68 80 60 82 50")]
+    return [E(COOL2, 50, 54, 45, 40), E("E6ECF3", 48, 48, 42, 34), S(COOL2, 3, "M62 72C72 68 80 60 82 50")]
 
 def cheese():
     return [P("FFD25C", "M5 44L62 14C80 18 92 30 95 44Z"), P("F6B92F", "M5 44H95V80C95 84 93 86 89 86H11C7 86 5 84 5 80Z"),
@@ -316,7 +317,7 @@ def butter():
 
 def egg():
     return [P("CBD5E2", "M50 3C70 3 87 34 87 60C87 83 71 97 50 97C29 97 13 83 13 60C13 34 30 3 50 3Z"),
-            P("EEF2F7", "M50 11C65 11 79 37 79 60C79 78 67 89 50 89C33 89 21 78 21 60C21 37 35 11 50 11Z"), E("FFA62B", 50, 62, 20), E("FFC469", 43, 55, 6, 4.4, rot=-35)]
+            P("EEF2F7", "M50 11C65 11 79 37 79 60C79 78 67 89 50 89C33 89 21 78 21 60C21 37 35 11 50 11Z"), E("FFA62B", 50, 62, 20)]
 
 def milk(fill="F3F6FA", glass="B9C5D5", low="D5DDE8"):
     return [P(glass, "M17 6H83L76 88C75 93 72 96 67 96H33C28 96 25 93 24 88Z"), P(low, "M25 26H75L69 84C69 87 67 89 64 89H36C33 89 31 87 31 84Z"),
@@ -334,10 +335,12 @@ def rice(big=False):
                 X = (8 if y % 2 else 17) + x * 16.8; Y = 8 + y * 16.8
                 o.append((COOL2 if (i * 7) % 4 == 1 else COOL, moved(moved(norm(grain), scale=.58), rot=a[(i * 5 + y) % 13], at=(X, Y)), 0)); i += 1
         return o
-    for y, xs in [(17, [32, 66]), (39, [16, 50, 84]), (61, [32, 68]), (83, [18, 51, 84])]:
-        for x in xs:
-            o.append((COOL2 if i % 3 == 1 else COOL, moved(norm(grain), rot=a[i], at=(x, y)), 0)); i += 1
-    return o
+    # Schale mit gehaeuftem Reis: nur so unterscheidet er sich klein von Mehl, Salz und Zucker.
+    o.append(P(COOL, "M10 50C12 26 30 12 50 12C70 12 88 26 90 50Z"))
+    for x, y in [(50, 18), (32, 26), (67, 27), (48, 34), (20, 42), (36, 44), (64, 43), (80, 42)]:
+        o.append(("F3F6FA" if i % 3 else COOL2, moved(moved(norm(grain), scale=.62), rot=a[i], at=(x, y)), 0)); i += 1
+    return o + [P("4F6BB0", "M3 48H97C97 70 84 86 66 91H34C16 86 3 70 3 48Z"), P("3E5796", "M97 48C97 70 84 86 66 91H52C72 84 82 68 83 48Z"),
+                S("C9D5F5", 2.6, "M10 58H88"), S("C9D5F5", 2.6, "M15 67H82")]
 
 def lentils(c="C96A3A", l="E59364"):
     o = []
@@ -370,7 +373,7 @@ def wine(f, g):
 
 def bottle(f, g, cap="6B7A2A", glass=COOL):
     return [R(cap, 41, 2, 18, 13, 4), P(glass, "M43 15H57V30C57 38 74 40 74 54V89Q74 97 66 97H34Q26 97 26 89V54C26 40 43 38 43 30Z"),
-            P(f, "M32 54H68V85Q68 91 62 91H38Q32 91 32 85Z"), P(g, "M55 54H68V85Q68 91 62 91H55Z"), P("FFFFFF", "M36 62C40 60 43 62 43 66V78C43 82 36 82 36 78Z")]
+            P(f, "M32 54H68V85Q68 91 62 91H38Q32 91 32 85Z"), P(g, "M55 54H68V85Q68 91 62 91H55Z")]
 
 def cubes(a, b, c):
     def one(x, y, s):
@@ -381,6 +384,12 @@ def heap(a, b, dots=None):
     o = [P(a, "M3 84C20 82 30 28 50 22C62 26 66 40 74 56C80 68 88 82 97 84C98 90 92 92 88 92H12C8 92 2 90 3 84Z"),
          P(b, "M50 22C62 26 66 40 74 56C80 68 88 82 97 84C98 90 92 92 88 92H60C70 76 62 44 50 22Z")]
     return o + [E(dots, x, y, 1.9) for x, y in [(42, 48), (34, 66), (48, 74), (25, 80), (52, 58)]] if dots else o
+
+def flour():
+    """Mehlhaufen mit Holzkelle: ohne Kelle sieht er klein aus wie ein Berg Salz."""
+    spoon = [S("9A6236", 8, "M66 44L92 8"), S("C68B57", 3, "M69 38L90 9")]
+    lines = [S("BCC8D7", 2.6, "M22 74C30 66 34 56 40 44"), S("BCC8D7", 2.6, "M34 80C40 72 44 64 47 54")]
+    return spoon + heap("DDE4ED", "BCC8D7") + lines
 
 def seeds(f, g):
     o = []
@@ -417,7 +426,7 @@ def olives(c, l):
     for x, y, a in [(30, 32, -25), (71, 42, 20), (40, 74, 10)]:
         o += [E(c, x, y, 21, 18, rot=a)]
         px, py = pol(11, a, x, y)
-        o += [E("E8562F", px, py, 6.6), E(l, x - 7, y - 9, 5, 2.6, rot=a - 20)]
+        o += [E("E8562F", px, py, 6.6)]
     return o
 
 def capers():
@@ -484,7 +493,7 @@ def mince():
 def chicken():
     r = dict(rot=42, about=(50, 50))
     return [P("E6EAEF", "M44 66H56V94C64 92 68 104 59 107C58 114 48 114 48 107C38 108 36 95 44 94Z", **r),
-            P("E0924F", "M50 -8C74 -6 84 18 80 40C77 58 66 66 58 76H42C34 66 23 58 20 40C16 18 26 -6 50 -8Z", **r), P("F6BC85", "M32 38C26 22 32 6 46 2C42 12 40 20 42 32C44 42 36 48 32 38Z", **r)]
+            P("E0924F", "M50 -8C74 -6 84 18 80 40C77 58 66 66 58 76H42C34 66 23 58 20 40C16 18 26 -6 50 -8Z", **r)]
 
 def bacon():
     r = dict(rot=-12, about=(50, 50)); o = []
@@ -524,7 +533,7 @@ FORMS = {
     "feta": feta(), "tofu": tofu(), "mozzarella": mozzarella(), "kaese": cheese(), "parmesan": parmesan(), "butter": butter(), "ei": egg(), "milch": milk(),
     # Vorrat
     "reis": rice(), "reisGross": rice(True), "linsen": lentils(), "bohnen": beans(), "kichererbsen": chickpeas(), "bruehe": pot(), "weissweinGlas": wine("CFDD62", "AEBF38"), "rotweinGlas": wine("A02246", "7E1738"),
-    "oel": bottle("E0C62E", "C3A81E"), "sojasosse": bottle("4A2B20", "33190F", "C2352A"), "essig": bottle("D98A5C", "BD6E42", "8E9AAC"), "zucker": cubes("EEF2F7", "CDD6E2", "B4C0D0"), "mehl": heap("D8E0EA", "BCC8D7"),
+    "oel": bottle("E0C62E", "C3A81E"), "sojasosse": bottle("4A2B20", "33190F", "C2352A"), "essig": bottle("D98A5C", "BD6E42", "8E9AAC"), "zucker": cubes("EEF2F7", "CDD6E2", "B4C0D0"), "mehl": flour(),
     "paprikapulver": heap("E8593C", "CB3A1E", "FF9A7E"), "kurkuma": heap("F2AE27", "D88E10", "FFD577"), "gewuerz": heap("C98A4B", "A86C32", "E9B67E"), "zimt": cinnamon(), "backpulver": sachet(), "kreuzkuemmel": seeds("C98232", "8E5718"), "salz": salt(), "pfeffer": pepperc(),
     "spaghetti": noodles(), "nudeln": farfalle(), "brot": bread(), "nuss": nut(), "mandel": almonds(), "schokolade": chocolate(), "honig": honey(), "senf": honey("E3B91F", "C49A0C", "C2352A"), "dose": tin(), "wasser": milk("CFE6F4", "B9C5D5", "A9D0E8"),
     # Fleisch und Fisch

@@ -73,7 +73,7 @@
 
 /* Fragebogen */
 "q.welcome.title" = "Ihre Rezepte auf einen Blick";
-"q.welcome.sub" = "Jede Form ist eine Zutat, jede Zahl stimmt.";
+"q.welcome.sub" = "Aus einem Link wird ein Rezept, daraus Ihr Wochenplan und die Einkaufsliste.";
 "q.household.title" = "Für wie viele Personen kochen Sie meistens?";
 "q.household.1" = "Für mich";
 "q.household.2" = "Zu zweit";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "%d Tag gratis";
 "plus.noTrial" = "ohne Gratis-Tage";
 "plus.free" = "Gratis: %d Importe pro Woche, Plan und Einkauf unbegrenzt";
+"flow.plan" = "Woche planen";
+"flow.shop" = "Einkaufsliste fertig";
+"ready.week" = "Ihre Woche, noch frei";

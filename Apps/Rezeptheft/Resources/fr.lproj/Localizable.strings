@@ -73,7 +73,7 @@
 
 /* Questionnaire */
 "q.welcome.title" = "Vos recettes en un coup d’œil";
-"q.welcome.sub" = "Chaque forme est un ingrédient, chaque nombre est juste.";
+"q.welcome.sub" = "Un lien devient une recette, puis votre semaine et votre liste de courses.";
 "q.household.title" = "Pour combien de personnes cuisinez-vous le plus souvent ?";
 "q.household.1" = "Pour moi";
 "q.household.2" = "À deux";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "%d jour gratuit";
 "plus.noTrial" = "sans jours gratuits";
 "plus.free" = "Gratuit : %d importations par semaine, planning et courses illimités";
+"flow.plan" = "Planifier la semaine";
+"flow.shop" = "Liste de courses prête";
+"ready.week" = "Votre semaine, encore libre";

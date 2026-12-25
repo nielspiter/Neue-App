@@ -73,7 +73,7 @@
 
 /* Onboarding */
 "q.welcome.title" = "Your recipes at a glance";
-"q.welcome.sub" = "Every shape is an ingredient, every number is right.";
+"q.welcome.sub" = "A link becomes a recipe, then your weekly plan and your shopping list.";
 "q.household.title" = "How many people do you usually cook for?";
 "q.household.1" = "Just me";
 "q.household.2" = "Two of us";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "%d day free";
 "plus.noTrial" = "no free days";
 "plus.free" = "Free: %d imports a week, unlimited plan and shopping list";
+"flow.plan" = "Plan your week";
+"flow.shop" = "Shopping list ready";
+"ready.week" = "Your week, still free";

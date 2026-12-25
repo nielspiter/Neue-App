@@ -81,6 +81,7 @@ struct HomeView: View {
                 .padding(.bottom, 20)
             }
             .clearStatusBar()
+            .safeAreaInset(edge: .bottom, spacing: 0) { cookBar }
             .screenBg()
             .navigationTitle(T("tab.home"))
             .toolbar(.hidden, for: .navigationBar)
@@ -276,22 +277,16 @@ struct HomeView: View {
             if missing > 0 {
                 missingLine(missing)
             } else {
-                Text(metaLine(recipe: recipe, servings: servings))
+                MetaZeile(metaParts(recipe: recipe, servings: servings))
                     .font(Typo.note())
                     .foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
             }
-            Button {
-                Haptics.tap()
-                cooking = CookTarget(recipe: recipe, servings: servings)
-            } label: {
-                Text(T("home.cookNow"))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+            // Bei sehr großer Schrift steht der Knopf fest unten (`cookBar`), sonst schnitte ihn die Menüleiste an.
+            if !typeSize.isAccessibilitySize {
+                cookButton(CookTarget(recipe: recipe, servings: servings), height: Look.buttonHeight)
+                    .padding(.top, 18)
             }
-            .buttonStyle(FilledButtonStyle(height: typeSize.isAccessibilitySize ? Look.bigButton : Look.buttonHeight))
-            .padding(.top, 18)
             Adaptive(spacing: 0) {
                 NavigationLink {
                     RecipeDetailView(recipe: recipe, servings: servings)
@@ -305,6 +300,35 @@ struct HomeView: View {
                 }
             }
             .padding(.top, 4)
+        }
+    }
+
+    private func cookButton(_ target: CookTarget, height: CGFloat) -> some View {
+        Button {
+            Haptics.tap()
+            cooking = target
+        } label: {
+            Text(T("home.cookNow"))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .buttonStyle(FilledButtonStyle(height: height))
+    }
+
+    /// Das Rezept, das die Startseite groß zeigt: heute geplant, sonst das neueste.
+    private var shownRecipe: CookTarget? {
+        if let pair = today { return CookTarget(recipe: pair.1, servings: pair.0.servings) }
+        guard todayFree == nil, let latest = recipes.first else { return nil }
+        return CookTarget(recipe: latest, servings: latest.servings)
+    }
+
+    @ViewBuilder
+    private var cookBar: some View {
+        if typeSize.isAccessibilitySize, let target = shownRecipe {
+            cookButton(target, height: Look.bigButton)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 8)
+                .softFooter()
         }
     }
 
@@ -343,12 +367,12 @@ struct HomeView: View {
     }
 
     /// „35 Min · 2 Portionen“, davor „von Oma“, wenn eingetragen.
-    private func metaLine(recipe: SavedRecipe, servings: Int) -> String {
+    private func metaParts(recipe: SavedRecipe, servings: Int) -> [String] {
         var parts: [String] = []
         if !recipe.person.isEmpty { parts.append(T("detail.from", recipe.person)) }
         if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
         parts.append(TN("common.servings", servings))
-        return parts.joined(separator: " · ")
+        return parts
     }
 
     // MARK: Einkauf der Woche

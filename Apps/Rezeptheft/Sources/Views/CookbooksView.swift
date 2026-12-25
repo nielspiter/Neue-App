@@ -27,6 +27,7 @@ struct CookbooksView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
+                header
                 if searching {
                     found
                 } else if recipes.isEmpty && cookbooks.isEmpty {
@@ -40,24 +41,11 @@ struct CookbooksView: View {
                     overview
                 }
             }
+            .scrollDismissesKeyboard(.interactively)
+            .clearStatusBar()
             .screenBg()
             .navigationTitle(T("tab.cookbooks"))
-            .searchable(text: $query, prompt: T("books.search"))
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button {
-                        nameText = ""
-                        showNew = true
-                    } label: {
-                        Text(T("books.new"))
-                            .font(Typo.bodyBold())
-                            .foregroundStyle(Palette.ink)
-                            .frame(minHeight: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("books.new"))
-                }
-            }
+            .toolbar(.hidden, for: .navigationBar)
             .alert(T("books.new"), isPresented: $showNew) {
                 TextField(T("books.name"), text: $nameText)
                 Button(T("common.cancel"), role: .cancel) {}
@@ -76,6 +64,44 @@ struct CookbooksView: View {
                 Text(verbatim: (deleting.map { $0.name + "\n" } ?? "") + T("books.delete.message"))
             }
         }
+    }
+
+    /// Kopf wie bei Plan und Einkauf: kleine Zeile mit der Aktion rechts, darunter der Titel, dann die Suche.
+    /// Eigenes Feld statt `searchable`: iOS 26 legt es sonst unten über die Rezepte.
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8) {
+                Text(TN("books.count", recipes.count))
+                    .font(Typo.note())
+                    .foregroundStyle(Palette.sub)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: 6)
+                Button {
+                    nameText = ""
+                    showNew = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus")
+                        Text(T("books.new"))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .font(Typo.bodyBold())
+                    .foregroundStyle(Palette.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("books.new"))
+            }
+            FittedTitle(T("tab.cookbooks"))
+                .accessibilityAddTraits(.isHeader)
+            if !recipes.isEmpty { SuchFeld(text: $query, prompt: T("books.search")).padding(.top, 14) }
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 4)
+        .padding(.bottom, 8)
     }
 
     /// Treffer der Suche.
@@ -286,6 +312,49 @@ struct CookbooksView: View {
     }
 }
 
+/// Suche im Seitenkopf: ruhige Kapsel mit Lupe, Kreuz zum Leeren.
+struct SuchFeld: View {
+    @Binding var text: String
+    let prompt: String
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "magnifyingglass")
+                .foregroundStyle(Palette.subOnSoft)
+                .accessibilityHidden(true)
+            TextField("", text: $text, prompt: Text(prompt).foregroundColor(Palette.subOnSoft))
+                .foregroundStyle(Palette.ink)
+                .focused($focused)
+                .submitLabel(.search)
+                .autocorrectionDisabled()
+                .accessibilityLabel(prompt)
+            if !text.isEmpty {
+                Button {
+                    text = ""
+                    focused = false
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Palette.ink)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.cancel"))
+                .padding(.trailing, -14)
+            }
+        }
+        .font(Typo.body())
+        .padding(.horizontal, 16)
+        .frame(minHeight: 48)
+        .background(Capsule().fill(Palette.soft))
+        .contentShape(Capsule())
+        .onTapGesture { focused = true }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+}
+
 /// Rezepte eines Kochbuchs (oder alle), durchsuchbar.
 struct RecipeListView: View {
     let bookID: UUID?
@@ -343,7 +412,7 @@ struct RecipeListView: View {
         .scrollContentBackground(.hidden)
         .screenBg()
         .navigationTitle(title)
-        .searchable(text: $query, prompt: T("books.search"))
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: T("books.search"))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 if scope.count > 1 {

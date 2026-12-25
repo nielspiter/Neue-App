@@ -57,20 +57,23 @@ public struct OnboardingFlow: View {
     }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            Button {
-                Haptics.tap()
-                forward = false
-                if index > 0 { index -= 1 }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.headline)
-                    .frame(width: 40, height: 40)
-                    .background(Color.cardBackground, in: Circle())
+        let size: CGFloat = theme.onboardingAligned ? 44 : 40
+        return HStack(spacing: 14) {
+            if Self.reservesBack(index: index, isAligned: theme.onboardingAligned) {
+                Button {
+                    Haptics.tap()
+                    forward = false
+                    if index > 0 { index -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.headline)
+                        .frame(width: size, height: size)
+                        .background(Color.cardBackground, in: Circle())
+                }
+                .opacity(index > 0 && !blockedByAge ? 1 : 0)
+                .disabled(index == 0 || blockedByAge)
+                .accessibilityLabel(L("common.back"))
             }
-            .opacity(index > 0 && !blockedByAge ? 1 : 0)
-            .disabled(index == 0 || blockedByAge)
-            .accessibilityLabel(L("common.back"))
 
             progressIndicator
                 .accessibilityElement(children: .ignore)
@@ -82,11 +85,15 @@ public struct OnboardingFlow: View {
                 Color.clear.frame(width: 40, height: 40)
             }
         }
+        .frame(minHeight: size)
         .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
+        .padding(.top, theme.onboardingAligned ? 6 : 12)
+        .padding(.bottom, theme.onboardingAligned ? 6 : 4)
         .tint(.primary)
     }
+
+    /// Ob im Kopf Platz für den Zurück-Knopf bleibt. Ohne `Theme.onboardingAligned` immer, wie bisher.
+    static func reservesBack(index: Int, isAligned: Bool) -> Bool { index > 0 || !isAligned }
 
     @ViewBuilder
     private var progressIndicator: some View {
@@ -102,9 +109,9 @@ public struct OnboardingFlow: View {
             .frame(height: 8)
         case .segments:
             HStack(spacing: 5) {
-                ForEach(0..<max(visible.count, 1), id: \.self) { step in
+                ForEach(0..<max(visible.count + theme.onboardingExtraSteps, 1), id: \.self) { step in
                     Capsule()
-                        .fill(step <= index ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
+                        .fill(step <= index ? AnyShapeStyle(theme.onboardingStepColor ?? theme.accent) : AnyShapeStyle(Color.secondary.opacity(0.18)))
                         .frame(height: 5)
                 }
             }
@@ -118,9 +125,12 @@ public struct OnboardingFlow: View {
         }
     }
 
-    private var progress: Double {
-        guard !visible.isEmpty else { return 0 }
-        return Double(index + 1) / Double(visible.count)
+    private var progress: Double { Self.progress(index: index, questions: visible.count, extra: theme.onboardingExtraSteps) }
+
+    /// Anteil der schon erreichten Seiten. `extra` = Seiten der App nach dem Fragebogen, sonst 0.
+    static func progress(index: Int, questions: Int, extra: Int) -> Double {
+        guard questions > 0 else { return 0 }
+        return Double(index + 1) / Double(questions + max(extra, 0))
     }
 
     @ViewBuilder
@@ -162,7 +172,7 @@ public struct OnboardingFlow: View {
                     .padding(.top, hideButton ? 0 : 6)
             }
         }
-        .padding(.horizontal, 24)
+        .padding(.horizontal, theme.onboardingAligned ? 20 : 24)
         .padding(.bottom, 16)
         .frame(minHeight: hideButton ? 16 : 80)
     }
@@ -256,7 +266,7 @@ struct QuestionPage: View {
                 .padding(.top, 18)
                 content
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, theme.onboardingAligned ? 20 : 24)
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)

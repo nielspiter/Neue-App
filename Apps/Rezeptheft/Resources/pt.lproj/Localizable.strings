@@ -73,7 +73,7 @@
 
 /* Questionário */
 "q.welcome.title" = "As suas receitas num relance";
-"q.welcome.sub" = "Cada forma é um ingrediente, cada número está certo.";
+"q.welcome.sub" = "Um link torna-se receita, depois plano semanal e lista de compras.";
 "q.household.title" = "Para quantas pessoas cozinha normalmente?";
 "q.household.1" = "Só para mim";
 "q.household.2" = "Para dois";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "%d dia grátis";
 "plus.noTrial" = "sem dias grátis";
 "plus.free" = "Grátis: %d importações por semana, plano e compras sem limite";
+"flow.plan" = "Planear a semana";
+"flow.shop" = "Lista de compras pronta";
+"ready.week" = "A sua semana, ainda livre";

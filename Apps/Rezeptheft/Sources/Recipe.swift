@@ -40,6 +40,7 @@ enum AppRecipe {
         theme.system = .premium
         theme.page = Palette.bg
         theme.accentInk = Palette.ink
+        theme.onboardingAligned = true
         return theme
     }()
 

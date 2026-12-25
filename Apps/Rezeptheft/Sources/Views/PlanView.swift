@@ -261,10 +261,10 @@ struct PlanView: View {
                     .foregroundStyle(Palette.ink)
                     .lineLimit(3)
                     .multilineTextAlignment(.leading)
-                meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day))
+                MetaZeile(meta(entry, recipe: recipe, cooked: isCooked(recipe, on: day)))
                     .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
         }
@@ -303,17 +303,17 @@ struct PlanView: View {
     }
 
     /// „Abend · 35 Min · 2 Port.“ (freier Eintrag: nur die Mahlzeit). Gekocht: Haken vorn, dafür ohne Minuten.
-    private func meta(_ entry: PlanEntry, recipe: SavedRecipe?, cooked: Bool) -> Text {
+    private func meta(_ entry: PlanEntry, recipe: SavedRecipe?, cooked: Bool) -> [Text] {
         var parts: [String] = [entry.mealKind.title]
         if let recipe {
             if !cooked, let m = recipe.minutes { parts.append(T("common.minutes", m)) }
             parts.append(T("plan.entry.servings", entry.servings))
         }
-        let line = Text(parts.joined(separator: " · ")).foregroundColor(Palette.sub)
+        let line = parts.map { Text(verbatim: $0) }
         guard cooked else { return line }
         let mark = Text(Image(systemName: "checkmark")).fontWeight(.semibold) + Text(verbatim: " ")
             + Text(T("plan.entry.cooked")).fontWeight(.medium)
-        return mark.foregroundColor(Palette.ink) + Text(verbatim: " · ").foregroundColor(Palette.sub) + line
+        return [mark.foregroundColor(Palette.ink)] + line
     }
 
     /// Freier Tag: die ganze Zeile öffnet das Einplanen, rechts ein Plus. Vergangene Tage sagen ruhig „Nichts geplant“.

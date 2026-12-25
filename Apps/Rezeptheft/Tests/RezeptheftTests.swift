@@ -683,6 +683,81 @@ final class StepIngredientsTests: XCTestCase {
         XCTAssertEqual(found("Butter schmelzen.", ["50 g Butter", "2 EL Erdnussbutter"]), ["Butter"])
     }
 
+    /// Risotto, Shakshuka, Ofengemüse, Apfelkuchen: In jeder Sprache nennt jeder Schritt dieselben Zutaten (Stelle in der Liste).
+    func testDemoStepsAgreeInEveryLanguage() throws {
+        let expected: [String: [[Int]]] = [
+            "risotto": [[0, 1, 6], [4], [3], [2], [5, 6]],
+            "shakshuka": [[2, 3, 4], [5, 6], [1, 7, 8], [0], [9, 10]],
+            "veg": [[], [4, 6, 7], [0], [5]],
+            "apple": [[2, 3, 4], [1, 5, 6], [], [0, 7], []]
+        ]
+        for language in AppLanguage.codes {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: language, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for (key, steps) in expected {
+                func list(_ part: String) -> [String] {
+                    bundle.localizedString(forKey: "demo.\(key).\(part)", value: nil, table: nil).components(separatedBy: "|")
+                }
+                let lines = list("ing").map { IngredientParser.parse($0) }
+                let got = list("steps").map { step in
+                    StepIngredients.find(lines, in: step).compactMap { hit in lines.firstIndex { $0.raw == hit.raw } }
+                }
+                XCTAssertEqual(got, steps, key + " " + language)
+            }
+        }
+    }
+
+    func testGerman() {
+        XCTAssertEqual(found("Reis zugeben.", ["320 g Risottoreis", "1 Zwiebel"]), ["Risottoreis"])
+        XCTAssertEqual(found("Knoblauch hacken, Eigelb und Eiweiß trennen.", ["2 Knoblauchzehen", "3 Eier"]), ["Knoblauchzehen", "Eier"])
+        XCTAssertEqual(found("Mit Paprikapulver bestäuben.", ["1 rote Paprika", "1 TL Paprikapulver"]), ["Paprikapulver"])
+        XCTAssertEqual(found("Paprika würfeln.", ["1 rote Paprika", "1 TL Paprikapulver"]), ["rote Paprika"])
+        // Gegenproben
+        XCTAssertEqual(found("Mit Buttermilch verrühren.", ["50 g Butter"]), [])
+        XCTAssertEqual(found("Tomatenmark anrösten.", ["400 g Tomaten"]), [])
+        XCTAssertEqual(found("Auf dem Blech im Ofen backen.", ["1 Pck. Backpulver"]), [])
+        XCTAssertEqual(found("Feta zerbröseln.", ["200 g Fett", "200 g Feta"]), ["Feta"])
+        XCTAssertEqual(found("Mit Wein ablöschen.", ["120 ml Weißwein", "2 EL Weißweinessig"]), ["Weißwein"])
+    }
+
+    func testEnglish() {
+        XCTAssertEqual(found("Season with salt and pepper.", ["salt", "pepper", "1 red pepper"]), ["salt", "pepper"])
+        XCTAssertEqual(found("Dice the pepper and onion.", ["salt", "pepper", "1 red pepper", "1 onion"]), ["red pepper", "onion"])
+        XCTAssertEqual(found("Add olive oil and olives.", ["2 tbsp olive oil", "100 g black olives"]), ["olive oil", "black olives"])
+        XCTAssertEqual(found("Add the peanut butter.", ["50 g butter", "2 tbsp peanut butter"]), ["peanut butter"])
+        XCTAssertEqual(found("Cut the vegetables, line a baking tray.", ["500 ml vegetable stock", "1 tsp baking powder"]), [])
+        XCTAssertEqual(found("Make the risotto creamy.", ["320 g risotto rice"]), [])
+    }
+
+    func testRomanceLanguages() {
+        XCTAssertEqual(found("Hacher les olives. Saler.", ["100 g d’olives noires", "2 cs huile d’olive", "sel"]), ["olives noires", "sel"])
+        XCTAssertEqual(found("Couper les légumes.", ["1 l de bouillon de légumes"]), [])
+        XCTAssertEqual(found("Corta el pimiento.", ["1 pimiento rojo", "pimienta"]), ["pimiento rojo"])
+        XCTAssertEqual(found("Pela las nueces y salpimienta.", ["1 nuez", "sal", "pimienta"]), ["nuez", "sal", "pimienta"])
+        XCTAssertEqual(found("Cortar os limões.", ["1 limão", "1 lima"]), ["limão"])
+        XCTAssertEqual(found("Rompi l’uovo, aggiungi sale agli angoli.", ["2 uova", "sale", "2 spicchi d’aglio"]), ["uova", "sale"])
+        XCTAssertEqual(found("Taglia le pesche.", ["1 pesca", "200 g pesce"]), ["pesca"])
+    }
+
+    func testDutch() {
+        XCTAssertEqual(found("Snijd de tomaat en de bonen.", ["2 tomaten", "1 boon", "200 g boter"]), ["tomaten", "boon"])
+        XCTAssertEqual(found("Voeg de rijst toe.", ["200 g risottorijst", "1 kip"]), ["risottorijst"])
+        XCTAssertEqual(found("Bak de kip.", ["1 zakje bakpoeder", "2 kippen"]), ["kippen"])
+    }
+
+    func testPolishCases() {
+        XCTAssertEqual(found("Zeszklij cebulę na maśle, dodaj ryż.", ["320 g ryżu do risotto", "1 cebula", "40 g masła"]),
+                       ["ryżu do risotto", "cebula", "masła"])
+        XCTAssertEqual(found("Wlej białe wino, potem gorący bulion.", ["1 l bulionu warzywnego", "120 ml białego wina"]),
+                       ["bulionu warzywnego", "białego wina"])
+        XCTAssertEqual(found("Dodaj cukier, sól i czosnek.", ["150 g cukru", "1 szczypta soli", "2 ząbki czosnku"]), ["cukru", "soli", "czosnku"])
+        XCTAssertEqual(found("Dodaj paprykę i cebulę.", ["1 czerwona papryka", "1 łyżeczka słodkiej papryki", "1 cebula"]),
+                       ["czerwona papryka", "cebula"])
+        // Gegenproben: Mohn ist kein Mehl, „piecz“ kein Backpulver, das fertige Risotto kein Reis.
+        XCTAssertEqual(found("Wsyp mak.", ["200 g mąki", "50 g maku"]), ["maku"])
+        XCTAssertEqual(found("Piecz, aż risotto będzie złote.", ["1 opakowanie proszku do pieczenia", "320 g ryżu do risotto"]), [])
+    }
+
     func testAmountsInText() {
         XCTAssertTrue(StepAmounts.contains("In 10 g Butter anbraten."))
         XCTAssertFalse(StepAmounts.contains("18 Minuten bei 180 °C backen."))
@@ -741,6 +816,37 @@ final class CountTextTests: XCTestCase {
         XCTAssertEqual(IngredientFormat.amount(200, .g, units: .metric), "200 " + MeasureUnit.g.label)
         XCTAssertTrue(IngredientFormat.amount(500, .g, units: .us).contains(MeasureUnit.lb.label))
         XCTAssertEqual(IngredientFormat.amount(nil, nil, units: .metric), "")
+    }
+}
+
+final class MehrzahlTests: XCTestCase {
+    private func name(_ name: String, _ quantity: Double?, _ language: String, unit: MeasureUnit? = nil) -> String {
+        Mehrzahl.name(name, quantity: quantity, unit: unit, language: language)
+    }
+
+    func testNameFollowsTheNumber() {
+        XCTAssertEqual(name("Zwiebel", 2, "de"), "Zwiebeln")
+        XCTAssertEqual(name("Zwiebeln", 1, "de"), "Zwiebel")
+        XCTAssertEqual(name("Zwiebel, fein gewürfelt", 2, "de"), "Zwiebeln, fein gewürfelt")
+        XCTAssertEqual(name("rote Zwiebel", 2, "de"), "rote Zwiebeln")
+        XCTAssertEqual(name("Ei", 3, "de"), "Eier")
+        XCTAssertEqual(name("tomato", 2, "en"), "tomatoes")
+        XCTAssertEqual(name("oignon", 2, "fr"), "oignons")
+        XCTAssertEqual(name("ui", 2, "nl"), "uien")
+        XCTAssertEqual(name("cebula", 2, "pl"), "cebule")
+        XCTAssertEqual(name("cebula", 5, "pl"), "cebul")
+        XCTAssertEqual(name("cebula", 12, "pl"), "cebul")
+        XCTAssertEqual(name("cebula", 22, "pl"), "cebule")
+    }
+
+    /// Was nicht sicher ist, bleibt stehen.
+    func testUnknownStays() {
+        XCTAssertEqual(name("rote Paprika", 2, "de"), "rote Paprika")
+        XCTAssertEqual(name("kleiner Apfel", 2, "de"), "kleiner Apfel")
+        XCTAssertEqual(name("poivron rouge", 2, "fr"), "poivron rouge")
+        XCTAssertEqual(name("Zwiebel", 200, "de", unit: .g), "Zwiebel")
+        XCTAssertEqual(name("Zwiebel", nil, "de"), "Zwiebel")
+        XCTAssertEqual(name("cebula", 1.5, "pl"), "cebula")
     }
 }
 
@@ -811,6 +917,34 @@ final class AuslageTests: XCTestCase {
         XCTAssertEqual(once.filter(\.big).count, 2)
         XCTAssertEqual(Zutaten.teile(list, factor: 2).filter { $0.form == .zitrone }.count, 4)
         XCTAssertEqual(Set(once.map(\.id)).count, once.count)
+    }
+
+    /// Schritt 3 des Risottos: Zwiebel, Butter, Reis, Wein und Brühe sind dabei, also 5 von 7. In jeder Sprache.
+    func testRisottoCountInEveryLanguage() throws {
+        for language in AppLanguage.codes {
+            let list = try demo("risotto", language)
+            XCTAssertEqual((0..<5).map { Zutaten.included(list, through: $0) }, [3, 4, 5, 6, 7], language)
+        }
+    }
+
+    /// Schlussbild: höchstens zwölf Teile, keines überdeckt ein anderes oder ragt auf den Tellerrand.
+    func testPlateArrangement() {
+        for count in 1...12 {
+            let places = Zutaten.tellerPlaetze(count)
+            XCTAssertEqual(places.count, count)
+            for (index, rect) in places.enumerated() {
+                XCTAssertLessThan(hypot(rect.midX - 0.5, rect.midY - 0.5) + rect.width / 2, 0.44, "\(count)")
+                for other in places.dropFirst(index + 1) {
+                    XCTAssertGreaterThan(hypot(rect.midX - other.midX, rect.midY - other.midY), rect.width, "\(count)")
+                }
+            }
+        }
+        XCTAssertTrue(Zutaten.tellerPlaetze(0).isEmpty)
+        let list = make("Zitronen-Risotto", risotto)
+        XCTAssertEqual(Zutaten.angerichtet(list).count, 8)
+        XCTAssertEqual(Zutaten.angerichtet(list).first?.form, .zitrone)
+        XCTAssertEqual(Zutaten.angerichtet(list, factor: 6).count, 7)
+        XCTAssertTrue(Zutaten.teile(list, even: true).allSatisfy { !$0.big })
     }
 
     /// Mit jedem Schritt kommen Zutaten dazu; am Ende sind alle dabei.

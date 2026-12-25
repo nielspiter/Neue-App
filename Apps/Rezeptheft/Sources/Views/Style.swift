@@ -87,15 +87,10 @@ extension View {
         background(Palette.bg.ignoresSafeArea())
     }
 
-    /// Feste Fußleiste: deckender Grund, darüber läuft die Liste weich aus.
+    /// Feste Fußleiste: deckender Grund mit klarer Oberkante. Kein Verlauf, sonst steht darüber eine halb ausgeblendete Textzeile.
     func softFooter(_ color: Color = Palette.bg) -> some View {
-        background(alignment: .top) {
-            LinearGradient(colors: [color.opacity(0), color], startPoint: .top, endPoint: .bottom)
-                .frame(height: 10)
-                .offset(y: -10)
-                .allowsHitTesting(false)
-        }
-        .background(color.ignoresSafeArea(edges: .bottom))
+        overlay(alignment: .top) { Hairline() }
+            .background(color.ignoresSafeArea(edges: .bottom))
     }
 
     /// Beim Rollen läuft nichts unter die Uhr (Seiten ohne Navigationsleiste).
@@ -183,6 +178,43 @@ struct Adaptive<Content: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: spacing))
             : AnyLayout(HStackLayout(alignment: alignment, spacing: spacing))
         layout { content() }
+    }
+}
+
+/// Angaben mit Punkt dazwischen („Gekocht · Abend · 12 Port.“). Passen sie nicht in eine Zeile, bricht sie an einem Punkt um und der
+/// Punkt entfällt: Er hängt nie allein am Zeilenende.
+struct MetaZeile: View {
+    let parts: [Text]
+
+    init(_ parts: [Text]) { self.parts = parts }
+    init(_ parts: [String]) { self.parts = parts.map { Text(verbatim: $0) } }
+
+    var body: some View {
+        if parts.count < 2 {
+            parts.first?.fixedSize(horizontal: false, vertical: true)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                line(parts)
+                if parts.count > 2 {
+                    VStack(alignment: .leading, spacing: 1) {
+                        line(Array(parts.dropLast()))
+                        line(Array(parts.suffix(1)))
+                    }
+                }
+                VStack(alignment: .leading, spacing: 1) {
+                    ForEach(parts.indices, id: \.self) { index in
+                        parts[index].fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    private func line(_ list: [Text]) -> some View {
+        var text = list[0]
+        for part in list.dropFirst() { text = text + Text(verbatim: " · ") + part }
+        return text.lineLimit(1)
     }
 }
 

@@ -50,7 +50,7 @@ struct RezeptheftApp: App {
             )
             .environment(core)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(BeispielBild(ratio: 0.6)))
+            .environment(\.onboardingHero, AnyView(AblaufBild()))
             .environment(\.locale, AppLanguage.locale)
             .id("\(language)-\(generation)")
             .onChange(of: language, initial: true) { _, _ in

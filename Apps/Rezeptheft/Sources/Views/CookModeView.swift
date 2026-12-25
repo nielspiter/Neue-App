@@ -471,8 +471,13 @@ struct CookModeView: View {
     private var finishPage: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                RezeptBuehne(recipe: recipe, servings: servings, ratio: typeSize.isAccessibilitySize ? 0.5 : 1.05,
-                             minColumns: 4, entrance: true)
+                if recipe.photo != nil {
+                    RezeptBuehne(recipe: recipe, servings: servings)
+                } else {
+                    FertigTeller(recipe.zutaten, factor: Double(servings) / Double(max(1, recipe.servings)))
+                        .frame(maxWidth: typeSize.isAccessibilitySize ? 200 : 330)
+                        .frame(maxWidth: .infinity)
+                }
                 FittedTitle(T("cook.finished.title"), size: 44, limit: 60)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 24)

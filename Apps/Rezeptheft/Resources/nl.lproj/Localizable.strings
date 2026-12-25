@@ -73,7 +73,7 @@
 
 /* Vragenlijst */
 "q.welcome.title" = "Je recepten in één oogopslag";
-"q.welcome.sub" = "Elke vorm is een ingrediënt, elk aantal klopt.";
+"q.welcome.sub" = "Van een link wordt een recept, en daarvan je weekplan en boodschappenlijst.";
 "q.household.title" = "Voor hoeveel personen kook je meestal?";
 "q.household.1" = "Voor mezelf";
 "q.household.2" = "Met z’n tweeën";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "%d dag gratis";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.free" = "Gratis: %d imports per week, plan en boodschappen onbeperkt";
+"flow.plan" = "Week plannen";
+"flow.shop" = "Boodschappenlijst klaar";
+"ready.week" = "Je week, nog vrij";

@@ -104,12 +104,13 @@ enum Zutaten {
     // MARK: Auslage
 
     /// Alle Teile eines Rezepts: Stücke einzeln (höchstens 12), Mengen als ein Teil. Groß ist nur, was im Titel steht.
-    static func teile(_ list: [RezeptZutat], factor: Double = 1) -> [Teil] {
+    /// `even`: alle gleich groß (Rezeptseite).
+    static func teile(_ list: [RezeptZutat], factor: Double = 1, even: Bool = false) -> [Teil] {
         var out: [Teil] = []
         for zutat in list {
             let count = zutat.pieces.map { min(12, max(1, Int(($0 * factor).rounded()))) } ?? 1
             let grams = zutat.grams * factor
-            let big = zutat.inTitle && count <= 2 && grams > 30
+            let big = !even && zutat.inTitle && count <= 2 && grams > 30
             let small = zutat.pieces == nil ? grams <= 30.3 : grams / Double(count) < 20
             for copy in 0..<count {
                 out.append(Teil(id: "\(zutat.id)-\(copy)", form: zutat.form, big: big, small: small, copy: copy, firstStep: zutat.firstStep))
@@ -132,6 +133,31 @@ enum Zutaten {
         var forms: [ZutatForm] = []
         for (_, zutat) in sorted where !forms.contains(zutat.form) { forms.append(zutat.form) }
         return Array(forms.prefix(3))
+    }
+
+    /// Was am Ende auf dem Teller liegt: jedes Stück, bei mehr als zwölf nur noch je Zutat eines.
+    static func angerichtet(_ list: [RezeptZutat], factor: Double = 1) -> [Teil] {
+        let all = teile(list, factor: factor, even: true)
+        let shown = all.count <= 12 ? all : Array(all.filter { $0.copy == 0 }.prefix(12))
+        // Was dem Gericht den Namen gibt, liegt in der Mitte.
+        let titled = Set(list.filter(\.inTitle).map(\.form))
+        return shown.filter { titled.contains($0.form) } + shown.filter { !titled.contains($0.form) }
+    }
+
+    /// Plätze auf einem runden Teller (Feld 1 × 1): wenige in der Mitte, der Rest im Kranz darum. Nichts überdeckt sich oder ragt auf den Rand.
+    static func tellerPlaetze(_ count: Int) -> [CGRect] {
+        guard count > 0 else { return [] }
+        let middle = count <= 4 ? 0 : (count <= 8 ? 1 : 3)
+        let size: CGFloat = count == 1 ? 0.4 : (count <= 4 ? 0.24 : (count <= 8 ? 0.2 : 0.17))
+        func ring(_ amount: Int, radius: CGFloat, turn: CGFloat) -> [CGRect] {
+            (0..<amount).map { index in
+                let angle = CGFloat(index) / CGFloat(amount) * 2 * .pi + turn
+                return CGRect(x: 0.5 + cos(angle) * radius - size / 2, y: 0.5 + sin(angle) * radius - size / 2, width: size, height: size)
+            }
+        }
+        let outer = count - middle
+        let radius: CGFloat = count == 1 ? 0 : (count <= 4 ? 0.19 : 0.29)
+        return ring(middle, radius: middle == 1 ? 0 : 0.11, turn: .pi / 6) + ring(outer, radius: radius, turn: -.pi / 2)
     }
 
     /// Fläche je Teil: Große Teile belegen 2 × 2 Felder links oben, der Rest füllt die Zeilen gleichmäßig bis zum rechten Rand.

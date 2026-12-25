@@ -24,7 +24,7 @@ struct PlusPlan: Identifiable {
 
 /// Bezahlseite von CookTab: die eigenen Rezepte als Zeichen, dahinter freie Plätze. Eigene Seite statt der des Kerns; Käufe laufen weiter
 /// über `core.purchases`. Groß steht nur der Betrag, den Apple abbucht. Erste Abbuchung, Verlängerung und Kündigung stehen
-/// unter dem Knopf, bei sehr großer Schrift direkt unter den Preisen. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -43,7 +43,7 @@ struct PlusView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    /// Bei großer Schrift bleibt unten nur der Knopf fest, der Rest rollt mit.
+    /// Bei großer Schrift ist nichts fest, die ganze Seite rollt.
     private var scrollsAll: Bool { typeSize >= .xxLarge }
 
     /// Text des Kerns (in allen Sprachen vorhanden) in der Sprache der App.
@@ -56,27 +56,20 @@ struct PlusView: View {
         let selected = plans.first { $0.id == selectedID } ?? plans.first
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if typeSize.isAccessibilitySize {
+                if scrollsAll {
+                    // Preise zuerst, dann Knopf und Bedingungen: Alles steht in einer Reihe und rollt, nichts wird angeschnitten.
                     headline
                     offers(plans, selected: selected).padding(.top, 18)
-                    fine(selected).padding(.top, 14)
+                    buyButton(selected).padding(.top, 16)
+                    fine(selected).padding(.top, 12)
                     benefits.padding(.top, 24)
+                    reminder(selected)
+                    links.padding(.top, 12)
                 } else {
                     signs
-                    headline.padding(.top, 24)
+                    headline.padding(.top, 22)
                     benefits.padding(.top, 12)
-                    offers(plans, selected: selected).padding(.top, 20)
-                }
-                if let reminder = reminderLine(selected) {
-                    Text(reminder)
-                        .font(Typo.small())
-                        .foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 10)
-                }
-                if scrollsAll {
-                    if !typeSize.isAccessibilitySize { fine(selected).padding(.top, 18) }
-                    links.padding(.top, 4)
+                    reminder(selected)
                 }
             }
             .padding(.horizontal, 20)
@@ -91,7 +84,9 @@ struct PlusView: View {
                 .padding(.trailing, 10)
                 .padding(.top, 2)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer(selected) }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !scrollsAll { footer(plans, selected: selected) }
+        }
         .screenBg()
         .tint(Palette.ink)
         .task { await purchases.loadProducts() }
@@ -113,23 +108,20 @@ struct PlusView: View {
 
     // MARK: Plätze
 
-    /// Acht Plätze: höchstens fünf eigene Rezepte, der Rest Punkte. Ohne eigene Rezepte drei beschriftete Beispiele.
+    /// Eine Reihe: drei eigene Rezepte und ein freier Platz. Ohne eigene Rezepte drei beschriftete Beispiele.
     private var signs: some View {
-        let own = Array(recipes.prefix(5))
+        let own = Array(recipes.prefix(3))
         let examples = own.isEmpty ? ["risotto", "shakshuka", "apple"] : []
         return VStack(alignment: .leading, spacing: 10) {
-            ForEach(0..<2, id: \.self) { row in
-                HStack(spacing: 0) {
-                    ForEach(0..<4, id: \.self) { column in
-                        let index = row * 4 + column
-                        if column > 0 { Spacer(minLength: 6) }
-                        if index < own.count {
-                            RezeptBild(recipe: own[index], width: 72)
-                        } else if index < examples.count {
-                            Zeichen(Beispiele.zutaten(examples[index]), width: 72)
-                        } else {
-                            Zeichen(width: 72)
-                        }
+            HStack(spacing: 0) {
+                ForEach(0..<4, id: \.self) { index in
+                    if index > 0 { Spacer(minLength: 6) }
+                    if index < own.count {
+                        RezeptBild(recipe: own[index], width: 72)
+                    } else if index < examples.count {
+                        Zeichen(Beispiele.zutaten(examples[index]), width: 72)
+                    } else {
+                        Zeichen(width: 72)
                     }
                 }
             }
@@ -240,29 +232,32 @@ struct PlusView: View {
 
     // MARK: Fuß
 
-    private func footer(_ selected: PlusPlan?) -> some View {
-        VStack(spacing: 6) {
-            Button {
-                guard let selected else { return }
-                Task { await buy(selected) }
-            } label: {
-                if buying {
-                    ProgressView().tint(Palette.onPrimary)
-                } else {
-                    Text(ctaText(selected))
-                }
-            }
-            .buttonStyle(FilledButtonStyle())
-            .disabled(selected == nil || buying)
-            if !scrollsAll {
-                fine(selected)
-                links
-            }
+    /// Fest unten: beide Preise, Knopf, Bedingungen und Links. So sind beide Abos auf jedem iPhone ganz zu sehen; nur die Vorteile rollen.
+    private func footer(_ plans: [PlusPlan], selected: PlusPlan?) -> some View {
+        VStack(spacing: 0) {
+            offers(plans, selected: selected)
+            buyButton(selected).padding(.top, 12)
+            fine(selected).padding(.top, 8)
+            links
         }
         .padding(.horizontal, 20)
-        .padding(.top, 8)
-        .padding(.bottom, scrollsAll ? 8 : 0)
+        .padding(.top, 12)
         .softFooter()
+    }
+
+    private func buyButton(_ selected: PlusPlan?) -> some View {
+        Button {
+            guard let selected else { return }
+            Task { await buy(selected) }
+        } label: {
+            if buying {
+                ProgressView().tint(Palette.onPrimary)
+            } else {
+                Text(ctaText(selected))
+            }
+        }
+        .buttonStyle(FilledButtonStyle())
+        .disabled(selected == nil || buying)
     }
 
     private func ctaText(_ plan: PlusPlan?) -> String {
@@ -293,6 +288,17 @@ struct PlusView: View {
         return kern("paywall.fine.trialDate", plan.trialDays, day, plan.price, period)
     }
 
+    @ViewBuilder
+    private func reminder(_ plan: PlusPlan?) -> some View {
+        if let line = reminderLine(plan) {
+            Text(line)
+                .font(Typo.small())
+                .foregroundStyle(Palette.sub)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
+    }
+
     /// Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
     private func reminderLine(_ plan: PlusPlan?) -> String? {
         guard let days = plan?.trialDays, days > 1 else { return nil }
@@ -309,11 +315,9 @@ struct PlusView: View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) { linkButtons }
         } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 14) { linkButtons }
-                VStack(spacing: 0) { linkButtons }
-            }
-            .frame(maxWidth: .infinity)
+            // Immer eine Zeile; lange Wörter („Conditions d’utilisation“) werden dafür etwas kleiner.
+            HStack(spacing: 12) { linkButtons }
+                .frame(maxWidth: .infinity)
         }
     }
 
@@ -353,7 +357,7 @@ struct PlusView: View {
                     .font(.system(.caption, design: .default, weight: .medium))
                     .foregroundStyle(Palette.sub)
                     .lineLimit(1)
-                    .fixedSize()
+                    .minimumScaleFactor(0.7)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }

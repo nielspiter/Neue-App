@@ -126,7 +126,8 @@ enum IngredientFormat {
     }
 
     static func name(_ line: IngredientLine) -> String {
-        line.quantity == nil && !line.confident ? line.raw : line.name
+        if line.quantity == nil && !line.confident { return line.raw }
+        return Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit)
     }
 
     static func full(_ line: IngredientLine) -> String {

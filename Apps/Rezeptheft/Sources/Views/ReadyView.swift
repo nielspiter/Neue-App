@@ -28,6 +28,11 @@ struct ReadyView: View {
             VStack(alignment: .leading, spacing: 0) {
                 WochenZeile(days: week)
                     .accessibilityHidden(true)
+                Text(T("ready.week"))
+                    .font(Typo.small())
+                    .foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
                 FittedTitle(T("ready.title"))
                     .accessibilityAddTraits(.isHeader)
                     .padding(.top, 44)

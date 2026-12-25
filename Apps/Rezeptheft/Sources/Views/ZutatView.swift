@@ -228,8 +228,8 @@ struct Auslage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown = false
 
-    init(_ zutaten: [RezeptZutat], factor: Double = 1, ratio: CGFloat = 0.66, minColumns: Int = 5, entrance: Bool = false) {
-        teile = Zutaten.teile(zutaten, factor: factor)
+    init(_ zutaten: [RezeptZutat], factor: Double = 1, ratio: CGFloat = 0.66, minColumns: Int = 5, entrance: Bool = false, even: Bool = false) {
+        teile = Zutaten.teile(zutaten, factor: factor, even: even)
         self.ratio = ratio
         self.minColumns = minColumns
         self.entrance = entrance
@@ -254,9 +254,48 @@ struct Auslage: View {
         .accessibilityHidden(true)
     }
 
-    private static func order(_ teile: [Teil]) -> [String: Int] {
+    static func order(_ teile: [Teil]) -> [String: Int] {
         let sorted = teile.enumerated().sorted { ($0.element.firstStep, $0.offset) < ($1.element.firstStep, $1.offset) }
         return Dictionary(sorted.enumerated().map { ($0.element.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
+    }
+}
+
+/// Schlussbild „Guten Appetit!“: Alles, was in den Schritten dazukam, liegt angerichtet auf einem Teller.
+struct FertigTeller: View {
+    let teile: [Teil]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    init(_ zutaten: [RezeptZutat], factor: Double = 1) {
+        teile = Zutaten.angerichtet(zutaten, factor: factor)
+    }
+
+    var body: some View {
+        let places = Zutaten.tellerPlaetze(teile.count)
+        let order = Auslage.order(teile)
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height)
+            ZStack(alignment: .topLeading) {
+                Circle().fill(Palette.plate)
+                Circle().fill(Palette.plateInner).padding(side * 0.06)
+                Circle().strokeBorder(Palette.plate, lineWidth: 1.5).padding(side * 0.085)
+                ForEach(Array(teile.enumerated()), id: \.element.id) { index, teil in
+                    let place = index < places.count ? places[index] : .zero
+                    TeilView(teil: teil)
+                        .scaleEffect(shown || reduceMotion ? 1 : 0.4)
+                        .opacity(shown ? 1 : 0)
+                        .animation(reduceMotion ? .easeInOut(duration: 0.2)
+                                   : .spring(duration: 0.35).delay(Double(order[teil.id] ?? 0) * 0.06), value: shown)
+                        .frame(width: place.width * side, height: place.height * side)
+                        .offset(x: place.minX * side, y: place.minY * side)
+                }
+            }
+            .frame(width: side, height: side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .aspectRatio(1, contentMode: .fit)
+        .onAppear { shown = true }
+        .accessibilityHidden(true)
     }
 }
 
@@ -395,6 +434,8 @@ struct RezeptBuehne: View {
     var ratio: CGFloat = 0.66
     var minColumns = 5
     var entrance = false
+    /// Alle Zutaten gleich groß in einer Reihe (Rezeptseite).
+    var even = false
 
     var body: some View {
         if let photo = recipe.photo {
@@ -403,7 +444,7 @@ struct RezeptBuehne: View {
                 .aspectRatio(1 / max(0.3, min(ratio, 0.75)), contentMode: .fit)
         } else {
             Auslage(recipe.zutaten, factor: Double(servings) / Double(max(1, recipe.servings)), ratio: ratio,
-                    minColumns: minColumns, entrance: entrance)
+                    minColumns: minColumns, entrance: entrance, even: even)
         }
     }
 }
@@ -452,6 +493,8 @@ struct WochenZeile: View {
         let id: UUID
         /// `nil` = freier Eintrag („Reste“).
         var recipe: SavedRecipe?
+        /// Beispiel ohne gespeichertes Rezept (Begrüßung).
+        var example: [RezeptZutat] = []
     }
 
     struct Day: Identifiable {
@@ -503,6 +546,8 @@ struct WochenZeile: View {
         if let first = day.entries.first {
             if let recipe = first.recipe {
                 RezeptBild(recipe: recipe, width: 45)
+            } else if !first.example.isEmpty {
+                Zeichen(first.example, width: 45)
             } else {
                 Teller(width: 40)
             }
@@ -518,30 +563,37 @@ struct WochenZeile: View {
 
 // MARK: - Fortschritt
 
-/// Besorgtes als Form, Offenes als Punkt: eine Zeile über die ganze Breite. Ab 36 Posten sagt es nur noch die Zahl daneben.
+/// Besorgtes als Form, Offenes als Punkt über die ganze Breite: eine Zeile, mit `perRow` mehrere und damit größere Formen.
+/// Ab 36 Posten sagt es nur noch die Zahl daneben.
 struct FortschrittZeile: View {
     let forms: [ZutatForm]
     let done: Int
     /// Größte Kantenlänge einer Form.
     var size: CGFloat = 22
+    /// Höchstens so viele nebeneinander; nil = alles in einer Zeile.
+    var perRow: Int?
 
     var body: some View {
         let drawings = forms.prefix(done).map { ZutatCache.drawing($0) }
         let count = forms.count
         if count > 0, count < 36 {
+            let rows = perRow.map { (count + $0 - 1) / $0 } ?? 1
+            let columns = (count + rows - 1) / rows
             Canvas { context, area in
-                let step = min(area.width / CGFloat(count), size * 1.3)
+                let step = min(area.width / CGFloat(columns), size * 1.3)
                 let side = min(size, step * 0.88)
+                let line = area.height / CGFloat(rows)
                 for index in 0..<count {
-                    let x = CGFloat(index) * step
+                    let x = CGFloat(index % columns) * step
+                    let middle = (CGFloat(index / columns) + 0.5) * line
                     if index < drawings.count {
-                        ZutatMaler.draw(drawings[index], in: CGRect(x: x, y: (area.height - side) / 2, width: side, height: side), context: context)
+                        ZutatMaler.draw(drawings[index], in: CGRect(x: x, y: middle - side / 2, width: side, height: side), context: context)
                     } else {
-                        ZutatMaler.dot(center: CGPoint(x: x + side / 2, y: area.height / 2), radius: 2.5, context: context)
+                        ZutatMaler.dot(center: CGPoint(x: x + side / 2, y: middle), radius: rows > 1 ? 3 : 2.5, context: context)
                     }
                 }
             }
-            .frame(height: size)
+            .frame(height: size * CGFloat(rows) + 6 * CGFloat(rows - 1))
             .accessibilityHidden(true)
         }
     }
@@ -617,5 +669,64 @@ struct BeispielBild: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Begrüßung: aus einem Link wird ein Rezept, daraus der Wochenplan, daraus die Einkaufsliste. Alles aus den Beispielrezepten.
+struct AblaufBild: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 26) {
+            step(1, T("add.link")) {
+                HStack(spacing: 12) {
+                    HStack(spacing: 8) {
+                        Image(systemName: "link").font(.system(size: 16, weight: .semibold))
+                        Capsule().fill(Palette.line2).frame(width: 74, height: 6)
+                    }
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 14)
+                    .frame(height: 44)
+                    .overlay(Capsule().strokeBorder(Palette.line2, lineWidth: Look.line))
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Palette.sub)
+                    Zeichen(Beispiele.zutaten("risotto"), width: 72)
+                    Spacer(minLength: 0)
+                }
+            }
+            step(2, T("flow.plan")) { WochenZeile(days: week) }
+            step(3, T("flow.shop")) {
+                HStack(spacing: 0) {
+                    ForEach(Array(Beispiele.zutaten("risotto").prefix(7).enumerated()), id: \.offset) { index, zutat in
+                        if index > 0 { Spacer(minLength: 4) }
+                        ZutatIcon(form: zutat.form, size: 38)
+                    }
+                }
+            }
+            Text(T("home.example", T("demo.risotto.title")))
+                .font(Typo.small())
+                .foregroundStyle(Palette.sub)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func step<Picture: View>(_ number: Int, _ title: String, @ViewBuilder picture: () -> Picture) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            (Text(verbatim: "\(number)  ").foregroundColor(Palette.sub) + Text(title).foregroundColor(Palette.ink))
+                .font(Typo.rowTitle())
+                .fixedSize(horizontal: false, vertical: true)
+            picture()
+                .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Montag, Mittwoch und Freitag sind belegt.
+    private var week: [WochenZeile.Day] {
+        let plan = [0: "apple", 2: "risotto", 4: "shakshuka"]
+        return Week.days(from: Week.start(of: CoreClock.now)).enumerated().map { index, day in
+            let entries = plan[index].map { [WochenZeile.Entry(id: UUID(), example: Beispiele.zutaten($0))] } ?? []
+            return WochenZeile.Day(id: day, entries: entries)
+        }
     }
 }

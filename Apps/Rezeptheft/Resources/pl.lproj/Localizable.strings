@@ -73,7 +73,7 @@
 
 /* Ankieta */
 "q.welcome.title" = "Twoje przepisy na pierwszy rzut oka";
-"q.welcome.sub" = "Każdy kształt to składnik, każda liczba się zgadza.";
+"q.welcome.sub" = "Z linku powstaje przepis, a z niego plan tygodnia i lista zakupów.";
 "q.household.title" = "Dla ilu osób zwykle gotujesz?";
 "q.household.1" = "Dla siebie";
 "q.household.2" = "Dla dwóch osób";
@@ -491,3 +491,6 @@
 "plus.trialDays.one" = "Dni za darmo: %d";
 "plus.noTrial" = "bez darmowych dni";
 "plus.free" = "Za darmo: %d importów tygodniowo, plan i zakupy bez limitu";
+"flow.plan" = "Zaplanuj tydzień";
+"flow.shop" = "Lista zakupów gotowa";
+"ready.week" = "Twój tydzień, jeszcze wolny";

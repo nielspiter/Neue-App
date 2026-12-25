@@ -104,7 +104,8 @@ struct ShoppingView: View {
         var result: [Item] = rows.filter { $0.state != .cleared }.map { row in
             let line = row.line
             var item = Item(id: "line:" + line.id, source: .line(row), amount: IngredientFormat.amount(line.quantity, line.unit),
-                            name: line.name, recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
+                            name: Mehrzahl.name(line.name, quantity: line.quantity, unit: line.unit),
+                            recipes: line.recipes, unmerged: line.unmerged, aisle: line.aisle,
                             checked: row.state == .checked, parts: line.parts, unit: line.unit)
             item.had = row.had.map {
                 T("shop.had", IngredientFormat.amount($0, line.unit), IngredientFormat.amount(row.full.quantity, row.full.unit))
@@ -211,8 +212,8 @@ struct ShoppingView: View {
                     .foregroundStyle(Palette.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 4)
-                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count)
-                    .padding(.top, 12)
+                FortschrittZeile(forms: (done + open).map { $0.form }, done: done.count, size: 28, perRow: 12)
+                    .padding(.top, 14)
             }
         }
     }

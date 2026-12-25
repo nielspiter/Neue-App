@@ -59,7 +59,8 @@ struct RecipeDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header
-                RezeptBuehne(recipe: recipe, servings: servings, ratio: recipe.imageData == nil ? 0.37 : 0.66, minColumns: 4)
+                // Ohne Foto nur eine ruhige Reihe: Die Zutaten stehen gleich darunter als Liste, groß liegen sie auf der Startseite.
+                RezeptBuehne(recipe: recipe, servings: servings, ratio: recipe.imageData == nil ? 0.26 : 0.66, minColumns: 8, even: true)
                     .padding(.top, 14)
                 switcher
                     .padding(.top, 18)
@@ -146,24 +147,25 @@ struct RecipeDetailView: View {
             }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 5) {
-                    if !metaLine.isEmpty {
-                        metaText.lineLimit(1).fixedSize()
-                        if hasSource { Text(verbatim: "·").font(Typo.note()).foregroundStyle(Palette.sub) }
+                    if !metaParts.isEmpty {
+                        Text(metaParts.joined(separator: " · ") + (hasSource ? " ·" : ""))
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                     sourceLink.fixedSize()
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    if !metaLine.isEmpty { metaText.fixedSize(horizontal: false, vertical: true) }
+                    if !metaParts.isEmpty {
+                        MetaZeile(metaParts)
+                            .font(Typo.note())
+                            .foregroundStyle(Palette.sub)
+                    }
                     sourceLink
                 }
             }
         }
-    }
-
-    private var metaText: some View {
-        Text(metaLine)
-            .font(Typo.note())
-            .foregroundStyle(Palette.sub)
     }
 
     /// Steht neben der Zeit noch eine Quelle?
@@ -205,11 +207,11 @@ struct RecipeDetailView: View {
     }
 
     /// „35 Min · Schnell & warm“.
-    private var metaLine: String {
+    private var metaParts: [String] {
         var parts: [String] = []
         if let m = recipe.minutes { parts.append(T("common.minutes", m)) }
         if let book = bookName { parts.append(book) }
-        return parts.joined(separator: " · ")
+        return parts
     }
 
     /// Erstes Kochbuch, in dem das Rezept steht.
@@ -372,7 +374,8 @@ struct RecipeDetailView: View {
         }
     }
 
-    /// Unten fest: „Planen“ (hellgraue Kapsel) und „Jetzt kochen“ (schwarze Kapsel, breiter).
+    /// Unten fest: „Planen“ (hellgraue Kapsel) so breit wie sein Text, höchstens die Hälfte; „Jetzt kochen“ (schwarze Kapsel) füllt den Rest.
+    /// Ohne `layoutPriority`: Der schwarze Knopf nimmt jede Breite an und ließe „Planen“ keinen Platz.
     private var actionBar: some View {
         HStack(spacing: 10) {
             Button {
@@ -392,7 +395,6 @@ struct RecipeDetailView: View {
                     .minimumScaleFactor(0.7)
             }
             .buttonStyle(FilledButtonStyle())
-            .layoutPriority(1)
         }
         .padding(.horizontal, 20)
         .padding(.top, 6)
