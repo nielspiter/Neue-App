@@ -3,7 +3,7 @@ import StoreKit
 import UserNotifications
 import PhotoCore
 
-/// Einstellungen: jede Zeile gleich gebaut (`SettingRow`), wie in „Ich“. Allgemein, Abo, Datenschutz, Hilfe.
+/// Einstellungen: offene Zeilen in vier Gruppen. Erklärungen stehen auf der Seite dahinter, rechts steht nur der Stand.
 struct SettingsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
@@ -11,8 +11,6 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
     @AppStorage(AppLang.key) private var language = ""
-    @State private var showPlus = false
-    @State private var showManage = false
     @State private var confirmDelete = false
     @State private var isRestoring = false
     @State private var notice: Notice?
@@ -29,22 +27,19 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                Txt(T("me.settings"), .title).padding(.top, 2).padding(.bottom, 10).accessibilityAddTraits(.isHeader)
                 general
                 subscription
-                privacy
+                data
                 help
                 version
             }
-            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
             .padding(.bottom, 24)
         }
-        .atBottomForScreenshots()
-        .paperBackground()
-        .navigationTitle(T("me.settings"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.paper, for: .navigationBar)
-        .paywallCover($showPlus)
-        .manageSubscriptionsSheet(isPresented: $showManage)
+        .scrollForScreenshots()
+        .pushedPage()
         .confirmationDialog(C("settings.delete.confirmTitle"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(C("settings.delete.confirm"), role: .destructive) {
                 deleteAll()
@@ -59,30 +54,24 @@ struct SettingsView: View {
         }
     }
 
-    private func title(_ text: String) -> some View {
-        Text(text).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-            .padding(.top, 28)
-            .padding(.bottom, 4)
-    }
+    private func title(_ text: String) -> some View { Heading(text).padding(.top, 26).padding(.bottom, 2) }
 
-    private func row(_ title: String, detail: String? = nil, symbol: String? = "chevron.right", color: Color = Palette.ink,
+    private func row(_ title: String, value: String? = nil, symbol: String? = "chevron.right", color: Color = Palette.ink,
                      action: @escaping () -> Void) -> some View {
-        Button(action: action) { SettingRow(title: title, detail: detail, symbol: symbol, color: color) }
+        Button(action: action) { ListRow(title: title, value: value, symbol: symbol, color: color) }
             .buttonStyle(.plain)
     }
 
     private var general: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title(T("settings.general"))
+        let blocked = dating.blocked.count
+        return VStack(alignment: .leading, spacing: 0) {
             Menu {
                 Picker(T("settings.appearance"), selection: $appearance) {
                     ForEach(0..<Self.appearanceKeys.count, id: \.self) { Text(T(Self.appearanceKeys[$0])).tag($0) }
                 }
             } label: {
-                SettingRow(title: T("settings.appearance"), value: T(Self.appearanceKeys[min(max(appearance, 0), 2)]),
-                           symbol: "chevron.up.chevron.down")
+                ListRow(title: T("settings.appearance"), value: T(Self.appearanceKeys[min(max(appearance, 0), 2)]),
+                        symbol: "chevron.up.chevron.down")
             }
             .buttonStyle(.plain)
             Menu {
@@ -91,24 +80,14 @@ struct SettingsView: View {
                     ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
                 }
             } label: {
-                SettingRow(title: T("settings.language"),
-                           value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language),
-                           symbol: "chevron.up.chevron.down")
+                ListRow(title: T("settings.language"),
+                        value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language),
+                        symbol: "chevron.up.chevron.down")
             }
             .buttonStyle(.plain)
-            Toggle(isOn: Binding(get: { dating.paused }, set: { dating.setPaused($0) })) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("pause.toggle")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
-                    Text(T("pause.detail")).font(Typo.small).foregroundStyle(Palette.sub)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .tint(Palette.accent)
-            .padding(.vertical, 8)
-            .frame(minHeight: 54)
-            Hair()
-            NavigationLink { BlockedView() } label: { SettingRow(title: T("me.blocked")) }
-                .buttonStyle(.plain)
+            SwitchRow(title: T("pause.toggle"), isOn: Binding(get: { dating.paused }, set: { dating.setPaused($0) }))
+            if dating.paused { FootLine(text: T("pause.detail")).padding(.vertical, 10) }
+            row(T("me.blocked"), value: blocked == 0 ? T("blocked.nobody") : "\(blocked)") { nav.mePath.append(.blocked) }
         }
     }
 
@@ -116,34 +95,23 @@ struct SettingsView: View {
         let purchases = core.purchases
         return VStack(alignment: .leading, spacing: 0) {
             title(C("settings.subscription"))
-            if purchases.isPremium {
-                SettingRow(title: T("plus.active"), symbol: "checkmark")
-            } else if purchases.developerUnlock {
-                row(C("settings.devOff"), detail: C("settings.devActive"), symbol: nil) { purchases.setDeveloperUnlock(false) }
-            } else {
-                row(T("paywall.headline", T("app.name"))) { showPlus = true }
+            if purchases.developerUnlock, !purchases.isPremium {
+                row(C("settings.devOff"), value: C("settings.devActive"), symbol: nil) { purchases.setDeveloperUnlock(false) }
             }
             row(C("paywall.restore"), symbol: nil, action: restore).disabled(isRestoring)
-            row(C("settings.cancel"), detail: purchases.isPremium ? C("settings.cancel.help") : C("settings.cancel.helpFree")) { showManage = true }
+            row(T("settings.cancelShort"), value: purchases.isPremium ? T("plus.active") : T("settings.noPlan")) { nav.mePath.append(.cancel) }
         }
     }
 
-    private var privacy: some View {
-        let ai = core.config.aiService
-        return VStack(alignment: .leading, spacing: 0) {
-            title(C("settings.privacy"))
-            NavigationLink { DataSheetView() } label: {
-                SettingRow(title: T("me.datasheet"), detail: C("settings.privacy.body", ai.name))
+    private var data: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            title(T("settings.data"))
+            row(T("me.datasheet")) { nav.mePath.append(.datasheet) }
+            row(T("settings.consentRow"), value: T(core.hasAIConsent ? "settings.consent.given" : "settings.consent.notYet")) {
+                nav.mePath.append(.consent)
             }
-            .buttonStyle(.plain)
-            if core.hasAIConsent {
-                row(C("settings.consent.withdraw", ai.name), symbol: nil) { core.withdrawAIConsent() }
-            } else {
-                SettingRow(title: C("settings.consent.none", ai.name), symbol: nil, color: Palette.sub)
-            }
-            row(C("consent.privacyOf", ai.name), symbol: "arrow.up.right") { openURL(ai.privacy) }
-            row(C("consent.privacyOf", T("app.name")), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
-            row(C("settings.delete"), symbol: nil, color: Palette.warn) { confirmDelete = true }
+            row(C("settings.privacy"), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
+            row(C("settings.delete.confirm"), symbol: nil, color: Palette.warn) { confirmDelete = true }
         }
     }
 
@@ -162,9 +130,9 @@ struct SettingsView: View {
         let info = Bundle.main.infoDictionary
         let number = info?["CFBundleShortVersionString"] as? String ?? "1.0"
         let build = info?["CFBundleVersion"] as? String ?? "1"
-        return VStack(alignment: .leading, spacing: 10) {
-            NoteLine(text: T("sample.settings"))
-            NoteLine(text: T("app.name") + " · " + C("settings.version", "\(number) (\(build))"))
+        return VStack(alignment: .leading, spacing: 8) {
+            FootLine(text: T("sample.settings"))
+            FootLine(text: T("app.name") + " · " + C("settings.version", "\(number) (\(build))"))
         }
         .padding(.top, 20)
         .contentShape(Rectangle())
@@ -204,11 +172,32 @@ struct SettingsView: View {
         UserDefaults.standard.removeObject(forKey: Prefs.checkInKey)
         UserDefaults.standard.removeObject(forKey: Prefs.checkInLanguageKey)
         UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
+        UserDefaults.standard.removeObject(forKey: Prefs.circlesKey)
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }
             center.removePendingNotificationRequests(withIdentifiers: ids)
         }
+    }
+}
+
+/// Seite hinter einer Zeile der Einstellungen: Titel im Inhalt, darunter Text und Knöpfe.
+private struct SettingPage<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Txt(title, .title).padding(.top, 2).padding(.bottom, 12).accessibilityAddTraits(.isHeader)
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
+            .padding(.bottom, 24)
+        }
+        .scrollForScreenshots()
+        .pushedPage()
     }
 }
 
@@ -218,77 +207,83 @@ struct BlockedView: View {
 
     var body: some View {
         let people = dating.people.filter { dating.blocked.contains($0.id) }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if people.isEmpty {
-                    Text(T("blocked.empty")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 20)
-                }
-                ForEach(people) { person in
-                    HStack(spacing: 12) {
-                        InitialCircle(person: person, size: 40)
-                        Text(person.nameAge).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        Button(T("blocked.undo")) { dating.unblock(personID: person.id) }
-                            .buttonStyle(.plain)
-                            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                            .frame(minHeight: 44)
+        SettingPage(title: T("me.blocked")) {
+            if people.isEmpty { Txt(T("blocked.empty"), .body, Palette.sub) }
+            ForEach(people) { person in
+                VStack(spacing: 0) {
+                    HStack(spacing: 14) {
+                        Portrait(person: person, size: 56)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Txt(person.nameAge, .body, weight: .semibold, inset: 110)
+                            LinkButton(T("blocked.undo")) { dating.unblock(personID: person.id) }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, 10)
                     Hair()
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
         }
-        .paperBackground()
-        .navigationTitle(T("me.blocked"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.paper, for: .navigationBar)
+    }
+}
+
+/// Ja zur Foto-KI: was mit den Bildern geschieht, Zurücknehmen und die Hinweise des Dienstes.
+struct PhotoConsentView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        let provider = core.config.aiService
+        SettingPage(title: T("settings.consentRow")) {
+            Txt(T(core.hasAIConsent ? "settings.consent.given" : "settings.consent.notYet"), .heading, Palette.accent)
+            Txt(C("settings.privacy.body", provider.name)).padding(.top, 8)
+            if core.hasAIConsent {
+                Pill(T("settings.consent.takeBack"), .second) { core.withdrawAIConsent() }.padding(.top, 22)
+            } else {
+                Txt(C("settings.consent.none", provider.name), .note, Palette.sub).padding(.top, 12)
+            }
+            Button { openURL(provider.privacy) } label: {
+                ListRow(title: C("consent.privacyOf", provider.name), symbol: "arrow.up.right")
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 18)
+        }
+    }
+}
+
+/// Abo kündigen: Wie es geht, und der Knopf zu Apples eigener Seite.
+struct CancelView: View {
+    @Environment(CoreServices.self) private var core
+    @State private var showManage = false
+
+    var body: some View {
+        SettingPage(title: T("settings.cancelShort")) {
+            Txt(core.purchases.isPremium ? C("settings.cancel.help") : C("settings.cancel.helpFree"))
+            Pill(T("settings.cancel.open"), core.purchases.isPremium ? .main : .second) { showManage = true }.padding(.top, 22)
+        }
+        .manageSubscriptionsSheet(isPresented: $showManage)
     }
 }
 
 /// Datenblatt (SOLL.md 10): was heute auf dem iPhone liegt, was zur Foto-KI geht, was später auf den Server geht.
 struct DataSheetView: View {
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
-                block(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2"), T("sheet.local.3"), T("sheet.local.4")])
-                block(T("sheet.ai.title"), [T("sheet.ai.1"), T("sheet.ai.2"), T("sheet.ai.4"), T("sheet.ai.3")])
-                block(T("sheet.server.title"), [T("sheet.server.1"), T("sheet.server.2")])
-                block(T("sheet.never.title"), [T("sheet.never.1"), T("sheet.never.2"), T("sheet.never.3")])
-            }
-            .padding(20)
+        SettingPage(title: T("me.datasheet")) {
+            block(T("sheet.local.title"), [T("sheet.local.1"), T("sheet.local.2"), T("sheet.local.3"), T("sheet.local.4")])
+            block(T("sheet.ai.title"), [T("sheet.ai.1"), T("sheet.ai.2"), T("sheet.ai.4"), T("sheet.ai.3")])
+            block(T("sheet.server.title"), [T("sheet.server.1"), T("sheet.server.2")])
+            block(T("sheet.never.title"), [T("sheet.never.1"), T("sheet.never.2"), T("sheet.never.3")])
         }
-        .paperBackground()
-        .navigationTitle(T("me.datasheet"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.paper, for: .navigationBar)
     }
 
     private func block(_ title: String, _ lines: [String]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(title).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 4)
+            Heading(title).padding(.bottom, 2)
             ForEach(lines, id: \.self) { line in
-                Text(line).font(Typo.body).foregroundStyle(Palette.ink)
-                    .padding(.vertical, 11)
+                Txt(line).padding(.vertical, 11)
                 Hair()
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-extension View {
-    /// Bildschirmfotos (`-shotScrollEnd YES`, nur Entwickler-Fassung): die Seite ganz unten zeigen.
-    @ViewBuilder
-    func atBottomForScreenshots() -> some View {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "shotScrollEnd") { defaultScrollAnchor(.bottom) } else { self }
-        #else
-        self
-        #endif
+        .padding(.bottom, 26)
     }
 }

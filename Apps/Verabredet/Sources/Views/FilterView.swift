@@ -1,12 +1,11 @@
 import SwiftUI
 import PhotoCore
 
-/// Filter des Wochenblatts: wen, Alter, Stadtteil, Absicht. Jede Änderung wirkt sofort; der Knopf nennt die Zahl der Treffer.
+/// Filter der Woche: wen, Alter, Absicht, Stadtteil. Jede Änderung wirkt sofort; der Knopf nennt die Zahl der Treffer.
 struct FilterView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var city: City { Cities.city(dating.me.cityID) }
 
@@ -14,68 +13,19 @@ struct FilterView: View {
         let filter = dating.filter
         let hits = dating.weekPlans(now: nav.now, cityID: city.id).count
         VStack(spacing: 0) {
-            HStack {
-                Text(T("filter.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 12)
+            SheetTop { dismiss() }.padding(.top, 8)
+            FootPage {
+                Txt(T("filter.title"), .title).accessibilityAddTraits(.isHeader)
+                seekingSection(filter)
+                ageSection(filter)
+                intentSection(filter)
+                districtSection(filter)
+            } foot: {
+                Pill(P("filter.show", hits)) { dismiss() }
                 if filter != PlanFilter() {
-                    Button(T("filter.reset")) { dating.setFilter(PlanFilter()) }
-                        .buttonStyle(.plain)
-                        .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                        .frame(minHeight: 44)
+                    Pill(T("filter.reset"), .second) { change { $0 = PlanFilter() } }
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 26) {
-                    section(T("q.seeking.title")) {
-                        row {
-                            ForEach(Seeking.allCases) { value in
-                                SegmentCell(title: T(value.titleKey), selected: filter.seeking == value) { change { $0.seeking = value } }
-                            }
-                        }
-                    }
-                    section(T("filter.age")) {
-                        row {
-                            agePicker(T("filter.age.from"), value: filter.minAge, range: PlanFilter.ages.lowerBound...filter.maxAge) { age in
-                                change { $0.minAge = age }
-                            }
-                            agePicker(T("filter.age.to"), value: filter.maxAge, range: filter.minAge...PlanFilter.ages.upperBound) { age in
-                                change { $0.maxAge = age }
-                            }
-                        }
-                    }
-                    section(T("me.intent")) {
-                        row {
-                            SegmentCell(title: T("filter.any"), selected: filter.intent == nil) { change { $0.intent = nil } }
-                            ForEach(Intent.allCases) { value in
-                                SegmentCell(title: T(value.titleKey), selected: filter.intent == value) { change { $0.intent = value } }
-                            }
-                        }
-                    }
-                    section(T("propose.district.kicker", city.name)) {
-                        FlowLayout(spacing: 8) {
-                            WordChip(title: T("filter.any"), selected: filter.districts(in: city.id).isEmpty) {
-                                change { f in f.districts.removeAll { city.districts.contains($0) } }
-                            }
-                            ForEach(city.districts, id: \.self) { name in
-                                WordChip(title: name, selected: filter.districts.contains(name)) {
-                                    change { f in
-                                        if f.districts.contains(name) { f.districts.removeAll { $0 == name } } else { f.districts.append(name) }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 20)
-            }
-            Button(T("filter.show", hits)) { dismiss() }
-                .buttonStyle(.block)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
         }
         .paperBackground()
     }
@@ -87,35 +37,78 @@ struct FilterView: View {
         Haptics.tick()
     }
 
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            content()
+    private func seekingSection(_ filter: PlanFilter) -> some View {
+        section(T("q.seeking.title")) {
+            ChipRow {
+                ForEach(Seeking.allCases) { value in
+                    Chip(title: T(value.titleKey), selected: filter.seeking == value) { change { $0.seeking = value } }
+                }
+            }
         }
     }
 
-    /// Nebeneinander; bei sehr großer Schrift untereinander.
-    private func row<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return layout { content() }
+    private func ageSection(_ filter: PlanFilter) -> some View {
+        section(T("filter.age")) {
+            SideBySide {
+                agePicker(T("filter.age.from"), value: filter.minAge, range: PlanFilter.ages.lowerBound...filter.maxAge) { age in
+                    change { $0.minAge = age }
+                }
+                agePicker(T("filter.age.to"), value: filter.maxAge, range: filter.minAge...PlanFilter.ages.upperBound) { age in
+                    change { $0.maxAge = age }
+                }
+            }
+        }
+    }
+
+    private func intentSection(_ filter: PlanFilter) -> some View {
+        section(T("me.intent")) {
+            ChipRow {
+                Chip(title: T("filter.any"), selected: filter.intent == nil) { change { $0.intent = nil } }
+                ForEach(Intent.allCases) { value in
+                    Chip(title: T(value.titleKey), selected: filter.intent == value) { change { $0.intent = value } }
+                }
+            }
+        }
+    }
+
+    private func districtSection(_ filter: PlanFilter) -> some View {
+        section(T("propose.district.kicker", city.name)) {
+            ChipRow {
+                Chip(title: T("filter.any"), selected: filter.districts(in: city.id).isEmpty) {
+                    change { f in f.districts.removeAll { city.districts.contains($0) } }
+                }
+                ForEach(city.districts, id: \.self) { name in
+                    Chip(title: name, selected: filter.districts.contains(name)) { toggle(name) }
+                }
+            }
+        }
+    }
+
+    private func toggle(_ district: String) {
+        change { f in
+            if f.districts.contains(district) { f.districts.removeAll { $0 == district } } else { f.districts.append(district) }
+        }
+    }
+
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Heading(title)
+            content()
+        }
+        .padding(.top, 28)
     }
 
     private func agePicker(_ title: String, value: Int, range: ClosedRange<Int>, set: @escaping (Int) -> Void) -> some View {
-        HStack {
-            Text(title).font(Typo.body).foregroundStyle(Palette.ink)
-            Spacer(minLength: 4)
+        let shown = value == PlanFilter.ages.upperBound ? "\(value)+" : "\(value)"
+        return Menu {
             Picker(title, selection: Binding(get: { value }, set: set)) {
                 ForEach(Array(range), id: \.self) { age in
                     Text(age == PlanFilter.ages.upperBound ? "\(age)+" : "\(age)").tag(age)
                 }
             }
-            .labelsHidden()
-            .pickerStyle(.menu)
-            .tint(Palette.accent)
+        } label: {
+            ChipLabel(title: title + " " + shown, symbol: "chevron.up.chevron.down", wide: true)
         }
-        .padding(.leading, 14)
-        .frame(maxWidth: .infinity, minHeight: 48)
-        .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+        .buttonStyle(.plain)
     }
 }

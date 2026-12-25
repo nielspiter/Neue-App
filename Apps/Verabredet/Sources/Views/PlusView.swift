@@ -7,30 +7,43 @@ struct PlusOffer: Identifiable {
     let id: String
     let title: String
     let price: String
+    let isYear: Bool
     /// „Jahr“ oder „Monat“.
     let period: String
-    /// Nur beim Jahr: „umgerechnet 5,00 € im Monat“, damit beide Preise vergleichbar sind.
+    /// Nur beim Jahr: „5,00 € im Monat“, damit beide Preise vergleichbar sind.
     var perMonth: String?
     var trialDays = 0
-    /// `nil` nur bei den Beispielpreisen der Bildschirmfotos.
+    /// `nil` bei den geplanten Preisen (Verkauf noch gesperrt) und den Beispielpreisen der Bildschirmfotos.
     var product: Product?
 
     @MainActor
     static func list(_ purchases: Purchases) -> [PlusOffer] {
+        guard AppRecipe.sellsPlus else { return planned(purchases.config) }
         #if DEBUG
-        if usesSamples(purchases) { return samples(purchases.config) }
+        if usesSamples(purchases) { return planned(purchases.config) }
         #endif
         var out: [PlusOffer] = []
         if let product = purchases.yearly {
             let month = (product.price / 12).formatted(product.priceFormatStyle)
-            out.append(PlusOffer(id: product.id, title: T("plus.year"), price: product.displayPrice, period: C("period.year"),
+            out.append(PlusOffer(id: product.id, title: T("plus.year"), price: product.displayPrice, isYear: true, period: C("period.year"),
                                  perMonth: T("plus.perMonth", month), trialDays: purchases.trialDays(for: product), product: product))
         }
         if let product = purchases.monthly {
-            out.append(PlusOffer(id: product.id, title: T("plus.month"), price: product.displayPrice, period: C("period.month"),
-                                 trialDays: purchases.trialDays(for: product), product: product))
+            out.append(PlusOffer(id: product.id, title: T("plus.month"), price: product.displayPrice, isYear: false,
+                                 period: C("period.month"), trialDays: purchases.trialDays(for: product), product: product))
         }
         return out
+    }
+
+    /// Preise aus dem Rezept. Solange Plus nicht verkauft wird, steht „Geplante Preise“ darüber.
+    static func planned(_ config: SubscriptionConfig) -> [PlusOffer] {
+        func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
+        return [
+            PlusOffer(id: "planned.year", title: T("plus.year"), price: money(config.sampleYearlyPrice), isYear: true,
+                      period: C("period.year"), perMonth: T("plus.perMonth", money(config.sampleYearlyPrice / 12))),
+            PlusOffer(id: "planned.month", title: T("plus.month"), price: money(config.sampleMonthlyPrice), isYear: false,
+                      period: C("period.month"))
+        ]
     }
 
     #if DEBUG
@@ -41,20 +54,12 @@ struct PlusOffer: Identifiable {
         guard let local = Locale.current.currency?.identifier else { return purchases.products.isEmpty }
         return purchases.products.isEmpty || purchases.products.contains { $0.priceFormatStyle.currencyCode != local }
     }
-
-    private static func samples(_ config: SubscriptionConfig) -> [PlusOffer] {
-        func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
-        return [
-            PlusOffer(id: "sample.year", title: T("plus.year"), price: money(config.sampleYearlyPrice), period: C("period.year"),
-                      perMonth: T("plus.perMonth", money(config.sampleYearlyPrice / 12))),
-            PlusOffer(id: "sample.month", title: T("plus.month"), price: money(config.sampleMonthlyPrice), period: C("period.month"))
-        ]
-    }
     #endif
 }
 
-/// Plus: links die Zahl groß und leicht wie die Uhrzeiten im Wochenblatt, daneben, was sie bedeutet und was gratis ist. Preis,
-/// Laufzeit, Verlängerung und Kündigung stehen beim Knopf. Kein Vorrang gegen Geld, kein zweites Angebot beim Schließen.
+/// Plus: links die Zahl groß und leicht, daneben, was sie bedeutet, rechts Punkte für „gratis“ und „mit Plus“. Preis, Laufzeit,
+/// Verlängerung und Kündigung stehen beim Knopf. Kein Vorrang gegen Geld, kein zweites Angebot beim Schließen.
+/// Solange es keine echten Mitglieder gibt (`AppRecipe.plusIsForSale`), ist der Kauf gesperrt und die Seite sagt das offen.
 struct PlusView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -72,71 +77,43 @@ struct PlusView: View {
         let message: String
     }
 
-    /// Ab großer Schrift bleibt unten nur der Knopf fest, der Rest läuft mit.
-    private var scrollsAll: Bool { typeSize >= .xxLarge }
+    private var sells: Bool { AppRecipe.sellsPlus }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         let offers = PlusOffer.list(core.purchases)
         let selected = offers.first { $0.id == chosen } ?? offers.first
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                Haptics.tap()
-                onClose()
-            } label: {
-                Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(C("common.close"))
-            .padding(.leading, 8)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if !typeSize.isAccessibilitySize {
-                        MoodPicture(motif: .dinner, light: .night, state: .agreed, ratio: 2.1).padding(.bottom, 16)
+        VStack(spacing: 0) {
+            SheetTop(title: T("paywall.headline", T("app.name")), onClose: onClose)
+            if big {
+                // Erst Preis und Knopf, dann der Rest: So steht der Preis ohne Blättern da.
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline
+                        purchase(offers, selected: selected).padding(.top, 18)
+                        gains.padding(.top, 30)
+                        links.padding(.top, 20)
                     }
-                    Text(T("plus.headline")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    NoteLine(text: T("paywall.preview")).padding(.top, 5).padding(.bottom, 6)
-                    gain("\(Quota.plusApplications)", T("plus.b.applications"), T("plus.free", Quota.freeApplications))
-                    gain("\(Quota.plusPlans)", T("plus.b.plans"), T("plus.free", Quota.freePlans))
-                    gain("∞", T("plus.b.advice"), T("plus.free.month"))
-                    NoteLine(text: T("paywall.b.noboost")).padding(.top, 10)
-                    if scrollsAll {
-                        VStack(alignment: .leading, spacing: 12) {
-                            choices(offers, selected: selected)
-                            if let selected { fine(selected) }
-                            links
-                        }
-                        .padding(.top, 16)
-                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 16)
-            }
-            VStack(spacing: 8) {
-                if !scrollsAll { choices(offers, selected: selected) }
-                if let selected {
-                    Button { buy(selected) } label: {
-                        if isBuying { ProgressView().tint(Palette.onAccent) } else { Text(title(selected)) }
-                    }
-                    .buttonStyle(.block)
-                    .disabled(isBuying)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .accessibilityIdentifier("buyPlus")
-                    if !scrollsAll { fine(selected) }
+                .scrollForScreenshots()
+            } else {
+                FootPage {
+                    MoodPicture(motif: .dinner, light: .night, height: 132).padding(.top, 8).padding(.bottom, 20)
+                    headline
+                    gains.padding(.top, 10)
+                } foot: {
+                    purchase(offers, selected: selected)
+                    links
                 }
-                if !scrollsAll { links }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 10)
-            .padding(.bottom, 4)
-            .background(Palette.paper)
-            .overlay(alignment: .top) { Hair() }
         }
         .paperBackground()
-        .task { await core.purchases.loadProducts() }
+        .task {
+            if sells { await core.purchases.loadProducts() }
+        }
         .onChange(of: core.purchases.hasAccess) { _, active in
             if active { onClose() }
         }
@@ -145,114 +122,160 @@ struct PlusView: View {
         }
     }
 
-    private func gain(_ number: String, _ text: String, _ free: String) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 4) {
-                Text(number).font(Typo.mono(34, .largeTitle)).foregroundStyle(Palette.ink)
-                    .lineLimit(1)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 52, alignment: .leading)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(text).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                    Text(free).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 8)
-            Hair()
+    // MARK: Was Plus bringt
+
+    private var headline: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Txt(T("plus.headline"), .title).accessibilityAddTraits(.isHeader)
+            Txt(T("paywall.preview"), .note, Palette.sub)
         }
+    }
+
+    private var gains: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            gain("\(Quota.plusApplications)", T("plus.b.applications"), T("plus.free", Quota.freeApplications),
+                 dots: (Quota.freeApplications, Quota.plusApplications))
+            gain("\(Quota.plusPlans)", T("plus.b.plans"), T("plus.free", Quota.freePlans), dots: (Quota.freePlans, Quota.plusPlans))
+            gain("∞", T("advice.title"), T("plus.free.month"), dots: nil)
+            if !big { legend.padding(.top, 8) }
+            FootLine(text: T("paywall.b.noboost")).padding(.top, big ? 18 : 8)
+        }
+    }
+
+    private func gain(_ number: String, _ text: String, _ free: String, dots: (free: Int, all: Int)?) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 0))
+        return layout {
+            Txt(number, .number).frame(width: big ? nil : 54, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Txt(text, .body, weight: .semibold)
+                Txt(free, .note, Palette.sub)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let dots, !big {
+                HStack(spacing: 5) {
+                    ForEach(0..<dots.all, id: \.self) { index in dot(plus: index >= dots.free) }
+                }
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 64)
         .accessibilityElement(children: .combine)
     }
 
+    private func dot(plus: Bool) -> some View {
+        Circle().fill(plus ? Palette.accent : Palette.ink2).frame(width: 15, height: 15)
+    }
+
+    /// Erklärt die Punkte.
+    private var legend: some View {
+        HStack(spacing: 6) {
+            dot(plus: false)
+            Txt(T("plus.legend.free"), .foot, Palette.sub).padding(.trailing, 10)
+            dot(plus: true)
+            Txt(T("plus.legend.plus"), .foot, Palette.sub)
+        }
+        .accessibilityHidden(true)
+    }
+
+    // MARK: Preis und Knopf
+
     @ViewBuilder
-    private func choices(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
-        if offers.isEmpty {
-            if core.purchases.isLoading {
-                ProgressView().frame(maxWidth: .infinity, minHeight: 60)
-            } else {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(C("paywall.unavailable")).font(Typo.body).foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(C("common.retry")) {
-                        Task { await core.purchases.reloadProducts() }
-                    }
-                    .buttonStyle(.blockOutline)
-                    if core.purchases.canUseDeveloperUnlock {
-                        Button(C("paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
-                            .buttonStyle(.plain)
-                            .font(Typo.small).foregroundStyle(Palette.sub)
-                            .frame(minHeight: 44)
+    private func purchase(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
+        if !sells {
+            VStack(spacing: big ? 14 : 9) {
+                prices(offers)
+                Pill(T("plus.locked")) {}.disabled(true).accessibilityIdentifier("buyPlus")
+                FootLine(text: T("plus.locked.note"), centered: !big)
+            }
+        } else if let selected {
+            VStack(spacing: big ? 14 : 9) {
+                VStack(spacing: 8) {
+                    ForEach(offers) { offer in choice(offer, isOn: offer.id == selected.id) }
+                }
+                .padding(.bottom, 3)
+                Button { buy(selected) } label: {
+                    if isBuying {
+                        ProgressView().tint(Palette.onAccent)
+                    } else {
+                        Txt(title(selected), .button, nil, inset: 68)
                     }
                 }
+                .buttonStyle(PillButtonStyle())
+                .disabled(isBuying)
+                .accessibilityIdentifier("buyPlus")
+                FootLine(text: fine(selected), centered: !big)
             }
+        } else if core.purchases.isLoading {
+            ProgressView().frame(maxWidth: .infinity, minHeight: 80)
         } else {
-            VStack(spacing: 0) {
-                ForEach(offers) { offer in
-                    choice(offer, isOn: offer.id == selected?.id)
+            VStack(alignment: .leading, spacing: 9) {
+                Txt(C("paywall.unavailable"), .note, Palette.sub)
+                Pill(C("common.retry"), .second) {
+                    Task { await core.purchases.reloadProducts() }
+                }
+                if core.purchases.canUseDeveloperUnlock {
+                    LinkButton(C("paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
                 }
             }
+        }
+    }
+
+    /// Verkauf gesperrt: die geplanten Preise als Auskunft, nichts zum Auswählen.
+    private func prices(_ offers: [PlusOffer]) -> some View {
+        VStack(alignment: .leading, spacing: big ? 10 : 6) {
+            FootLine(text: T("plus.planned"))
+            ForEach(offers) { offer in priceLine(offer) }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 12)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func priceLine(_ offer: PlusOffer) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        return layout {
+            VStack(alignment: .leading, spacing: 0) {
+                Txt(offer.title, .body, weight: .semibold, inset: big ? 130 : 40)
+                if let perMonth = offer.perMonth, !big { Txt(perMonth, .note, Palette.sub) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Txt(offer.price, .body, weight: .semibold, inset: big ? 130 : 40).monospacedDigit()
+            if let perMonth = offer.perMonth, big { Txt(perMonth, .note, Palette.sub, inset: 130) }
         }
     }
 
     private func choice(_ offer: PlusOffer, isOn: Bool) -> some View {
-        Button {
+        let shape = RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous)
+        return Button {
             Haptics.tick()
             chosen = offer.id
         } label: {
             HStack(alignment: .center, spacing: 12) {
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.system(size: 22))
-                    .foregroundStyle(isOn ? Palette.accent : Palette.sub)
+                Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.system(size: big ? 30 : 22))
+                    .foregroundStyle(isOn ? Palette.accent : Palette.ring)
                     .accessibilityHidden(true)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        name(offer, isOn: isOn).fixedSize()
-                        Spacer(minLength: 0)
-                        price(offer, isOn: isOn).fixedSize()
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        name(offer, isOn: isOn)
-                        price(offer, isOn: isOn)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
+                priceLine(offer)
             }
-            .frame(minHeight: 48)
-            .contentShape(Rectangle())
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: offer.isYear ? 64 : 52)
+            .overlay { shape.strokeBorder(isOn ? Palette.accent : Palette.hair, lineWidth: 1.5) }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func name(_ offer: PlusOffer, isOn: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(offer.title).font(Typo.text(17, isOn ? .semibold : .regular, .body)).foregroundStyle(Palette.ink)
-            if let perMonth = offer.perMonth {
-                Text(perMonth).font(Typo.small).foregroundStyle(Palette.sub)
-            }
-        }
-    }
-
-    private func price(_ offer: PlusOffer, isOn: Bool) -> some View {
-        Text(offer.price).font(Typo.text(17, isOn ? .semibold : .regular, .body)).monospacedDigit().foregroundStyle(Palette.ink)
-    }
-
     /// Der Knopf nennt den Betrag; mit Gratis-Tagen steht der Betrag direkt darunter im Kleingedruckten.
     private func title(_ offer: PlusOffer) -> String {
-        offer.trialDays > 0 ? C("paywall.cta.trial", offer.trialDays)
-            : C("paywall.cta.start") + " · " + C("paywall.cta.price", offer.price, offer.period)
+        if offer.trialDays > 0 { return C("paywall.cta.trial", offer.trialDays) }
+        return T(offer.isYear ? "plus.buy.year" : "plus.buy.month", offer.price)
     }
 
-    private func fine(_ offer: PlusOffer) -> some View {
-        Text(fineText(offer)).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.sub)
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-    }
-
-    private func fineText(_ offer: PlusOffer) -> String {
-        var text = C("paywall.fine.plain", offer.price, offer.period)
+    private func fine(_ offer: PlusOffer) -> String {
+        var text = T(offer.isYear ? "plus.fine.year" : "plus.fine.month")
         if offer.trialDays > 0 {
             let first = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: .now) ?? .now
             text = C("paywall.fine.trialDate", offer.trialDays, first.longDay, offer.price, offer.period)
@@ -260,26 +283,32 @@ struct PlusView: View {
         return offer.product == nil ? C("paywall.fine.sample") + " " + text : text
     }
 
+    /// Wiederherstellen, Bedingungen und Datenschutz gibt es immer, auch solange nichts zu kaufen ist.
+    @ViewBuilder
     private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 22) { linkButtons }
-            VStack(spacing: 0) { linkButtons }
+        if big {
+            VStack(alignment: .leading, spacing: 0) { linkButtons }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) { linkButtons }.fixedSize()
+                VStack(spacing: 0) { linkButtons }
+            }
+            .frame(maxWidth: .infinity)
         }
-        .font(Typo.text(12, .medium, .caption))
-        .foregroundStyle(Palette.sub)
-        .buttonStyle(.plain)
-        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
     private var linkButtons: some View {
-        Button { restore() } label: { linkLabel(C("paywall.restore")) }.disabled(isRestoring)
-        Button { openURL(core.config.legal.terms) } label: { linkLabel(C("paywall.terms")) }
-        Button { openURL(core.config.legal.privacy) } label: { linkLabel(C("paywall.privacy")) }
+        Button { restore() } label: { linkLabel(C("paywall.restore")) }.buttonStyle(.plain).disabled(isRestoring)
+        Button { openURL(core.config.legal.terms) } label: { linkLabel(C("paywall.terms")) }.buttonStyle(.plain)
+        Button { openURL(core.config.legal.privacy) } label: { linkLabel(C("paywall.privacy")) }.buttonStyle(.plain)
     }
 
     private func linkLabel(_ text: String) -> some View {
-        Text(text).lineLimit(1).frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+        Txt(text, big ? .note : .foot, Palette.sub, weight: .medium)
+            .multilineTextAlignment(.leading)
+            .frame(minWidth: 44, minHeight: big ? 70 : 44, alignment: big ? .leading : .center)
+            .contentShape(Rectangle())
     }
 
     private func buy(_ offer: PlusOffer) {
@@ -315,7 +344,7 @@ struct PlusView: View {
     }
 }
 
-/// Rückmeldung nach „Käufe laden“, gleich auf der Plus-Seite und in den Einstellungen. Gefundene Käufe sieht man, Abbrechen
+/// Rückmeldung nach „Käufe wiederherstellen“, gleich auf der Plus-Seite und in den Einstellungen. Gefundene Käufe sieht man, Abbrechen
 /// war Absicht: dann kein Hinweis.
 enum RestoreText {
     static func of(_ outcome: Purchases.RestoreOutcome) -> (title: String, message: String)? {

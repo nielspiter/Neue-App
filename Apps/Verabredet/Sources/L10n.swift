@@ -52,6 +52,26 @@ func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
 }
 
+/// Text mit Einzahl und Mehrzahl (`<key>.one`, `<key>.few`, `<key>.other`). Die Zahl steht immer an erster Stelle.
+func P(_ key: String, _ n: Int, _ args: CVarArg...) -> String {
+    let all: [CVarArg] = [n] + args
+    return String(format: T(key + "." + Plural.form(n, language: AppLang.current)), locale: AppLang.locale, arguments: all)
+}
+
+/// Welche Form eine Zahl verlangt. `few` gibt es nur im Polnischen (2 bis 4, aber nicht 12 bis 14); Null und Eins sind im
+/// Französischen Einzahl.
+enum Plural {
+    static func form(_ n: Int, language: String) -> String {
+        switch language {
+        case "fr": return n <= 1 ? "one" : "other"
+        case "pl":
+            if n == 1 { return "one" }
+            return (2...4).contains(n % 10) && !(12...14).contains(n % 100) ? "few" : "other"
+        default: return n == 1 ? "one" : "other"
+        }
+    }
+}
+
 /// Text des Kerns im Wortlaut dieser App (z. B. „Käufe laden“), für eigene Seiten mit denselben Pflichtangaben.
 func C(_ key: String) -> String { CoreText.current(key) }
 
@@ -70,6 +90,10 @@ enum CoreWording {
         for (key, value) in kern(language) { out[key] = value.replacingOccurrences(of: "Premium", with: "Plus") }
         for (key, value) in strings(in: .main, language: language) where key.hasPrefix(prefix) {
             out[String(key.dropFirst(prefix.count))] = value
+        }
+        if !AppRecipe.sellsPlus, let locked = out["onboarding.price.locked"] {
+            // Solange Plus nicht verkauft wird, nennt die Begrüßung auch keinen Preis.
+            for key in ["onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"] { out[key] = locked }
         }
         return out
     }
@@ -116,8 +140,8 @@ extension Date {
         let s = Dates.formatter("EEEEEE", fixed: true).string(from: self)
         return s.prefix(1).uppercased() + s.dropFirst()
     }
-    /// „19.“ bzw. „19“ je nach Sprache.
-    var dayNumber: String { Dates.formatter("d").string(from: self) }
+    /// „19“, ohne Punkt (Tagesleiste).
+    var dayPlain: String { "\(Calendar.current.component(.day, from: self))" }
     /// „Samstag, 19. Dezember“
     var longDay: String { Dates.formatter("EEEEdMMMM").string(from: self) }
     /// „Sa., 19. Dez.“
@@ -126,6 +150,21 @@ extension Date {
     var shortDayTime: String { "\(shortDay), \(timeText)" }
     /// „14.12.2026“
     var numericDay: String { Dates.formatter("ddMMyyyy").string(from: self) }
+    /// „Samstag“, am Anfang einer Zeile immer groß.
+    var weekdayStart: String { weekdayLong.prefix(1).uppercased() + weekdayLong.dropFirst() }
+    /// „heute“, „morgen“, „in 2 Tagen“, „gestern“
+    func relativeDay(to now: Date, calendar: Calendar = .current) -> String {
+        let f = RelativeDateTimeFormatter()
+        f.locale = AppLang.locale
+        f.unitsStyle = .full
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: self)).day ?? 0
+        f.dateTimeStyle = abs(days) <= 1 ? .named : .numeric
+        return f.localizedString(from: DateComponents(day: days))
+    }
+    /// „Januar“
+    var monthLong: String { Dates.formatter("LLLL", fixed: true).string(from: self) }
+    /// „30. Januar“
+    var dayAndMonth: String { Dates.formatter("dMMMM").string(from: self) }
     /// „Samstag“
     var weekdayLong: String { Dates.formatter("EEEE").string(from: self) }
     /// „19. Dez.“

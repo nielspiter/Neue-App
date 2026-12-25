@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 
 /// Welches gezeichnete Ortsbild zu einem Plan gehört. Es wird aus dem Text des Plans gelesen („Eislaufen am Rathausplatz“ →
@@ -72,7 +73,25 @@ enum DayLight: String, CaseIterable {
     }
 }
 
+extension DayLight {
+    /// Im dunklen Aussehen zeigt jedes Ortsbild die Nachtfassung: Eine helle Szene blendet auf schwarzem Grund.
+    func shown(inDark dark: Bool) -> DayLight { dark ? .night : self }
+}
+
 extension PlaceMotif {
+    /// Senkrechter Ausschnitt der Zeichnung (0 = oben, 1 = unten), damit das Wichtige im flachen Bild bleibt.
+    var focusY: CGFloat {
+        switch self {
+        case .reading: return 0.42
+        case .museum: return 0.20
+        case .market: return 0.36
+        case .cafe: return 0.70
+        case .dinner: return 0.54
+        case .park: return 0.60
+        case .ice, .stage, .water, .street: return 0.50
+        }
+    }
+
     /// Name des Bildes in `Assets.xcassets/Orte`.
     func imageName(_ light: DayLight) -> String { "ort-\(rawValue)-\(light.rawValue)" }
 }

@@ -1,138 +1,226 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
-/// Schrift des Grundstils „Doppelpunkt“: Inter (variabel, SIL Open Font License, `Resources/Fonts`) – Titel halbfett, Text normal,
-/// Uhrzeiten und Zähler groß und leicht mit gleich breiten Ziffern. Alle Größen wachsen mit der Textgröße des iPhones mit.
+/// Schrift: Inter (variabel, SIL Open Font License, `Resources/Fonts`) in sechs Stufen. Jede Stufe wächst mit der Textgröße des
+/// iPhones, aber nur bis zu ihrer Grenze, damit auch bei der größten Schrift ganze Wörter in die Zeile passen.
+enum TextRole {
+    case first, title, heading, body, button, chip, note, foot, mark, time, number, day
+
+    var size: CGFloat {
+        switch self {
+        case .first: return 34
+        case .title: return 28
+        case .heading: return 20
+        case .body, .button: return 17
+        case .chip, .note: return 15
+        case .foot: return 13
+        case .mark: return 12
+        case .time: return 32
+        case .number: return 40
+        case .day: return 19
+        }
+    }
+
+    /// Größte Größe bei der größten Textgröße.
+    var cap: CGFloat {
+        switch self {
+        case .first, .title: return 50
+        case .heading, .body: return 44
+        case .button: return 38
+        case .chip: return 40
+        case .note: return 36
+        case .foot: return 34
+        case .mark: return 28
+        case .time: return 48
+        case .number: return 60
+        case .day: return 34
+        }
+    }
+
+    var weight: Font.Weight {
+        switch self {
+        case .first, .title, .heading, .button: return .semibold
+        case .chip, .mark: return .medium
+        case .time, .number: return .light
+        case .body, .note, .foot, .day: return .regular
+        }
+    }
+
+    /// Laufweite als Anteil der Schriftgröße.
+    var tracking: CGFloat {
+        switch self {
+        case .first, .title: return -0.028
+        case .heading: return -0.02
+        case .body, .button, .chip, .day: return -0.012
+        case .time, .number: return -0.035
+        case .note: return -0.005
+        case .foot, .mark: return 0
+        }
+    }
+
+    /// Zusätzlicher Abstand zwischen den Zeilen, als Anteil der Schriftgröße (Inter bringt 1,21 mit).
+    var leading: CGFloat {
+        switch self {
+        case .body, .note, .foot: return 0.16
+        case .heading, .chip, .mark: return 0.04
+        default: return 0
+        }
+    }
+
+    private var metrics: UIFontMetrics {
+        switch self {
+        case .first, .number, .time: return UIFontMetrics(forTextStyle: .largeTitle)
+        case .title: return UIFontMetrics(forTextStyle: .title1)
+        case .heading, .day: return UIFontMetrics(forTextStyle: .title3)
+        case .body, .button: return UIFontMetrics(forTextStyle: .body)
+        case .chip, .note: return UIFontMetrics(forTextStyle: .subheadline)
+        case .foot: return UIFontMetrics(forTextStyle: .footnote)
+        case .mark: return UIFontMetrics(forTextStyle: .caption1)
+        }
+    }
+
+    func points(_ typeSize: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: Typo.category(typeSize))
+        return min(cap, metrics.scaledValue(for: size, compatibleWith: traits))
+    }
+}
+
 enum Typo {
-    static func head(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Inter", size: size, relativeTo: style).weight(.semibold)
+    static func inter(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        .custom("Inter", fixedSize: size).weight(weight)
     }
 
-    static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        .custom("Inter", size: size, relativeTo: style).weight(weight)
-    }
-
-    /// Große, leichte Zahlen (Uhrzeiten, Zähler).
-    static func mono(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        .custom("Inter", size: size, relativeTo: style).weight(.light).monospacedDigit()
-    }
-
-    /// Kleine Zeile über einem Abschnitt („SAMSTAG, 19. DEZEMBER“), in Großbuchstaben, grau.
-    static let kicker = text(12, .semibold, .caption)
-    static let body = text(16, .regular, .body)
-    static let small = text(13, .regular, .footnote)
-}
-
-/// Kleine Zeile in Großbuchstaben über einem Abschnitt.
-struct Kicker: View {
-    let text: String
-    var body: some View {
-        Text(text.uppercased())
-            .font(Typo.kicker)
-            .tracking(0.6)
-            .foregroundStyle(Palette.sub)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// Markenzeichen: zwei Kreise (Duo) – einer voll, daneben ein freier Platz. Dieselbe Sprache wie `StateDots`.
-struct DuoDots: View {
-    var size: CGFloat = 7
-    var body: some View {
-        HStack(spacing: size * 0.4) {
-            Circle().fill(Palette.accent).frame(width: size, height: size)
-            Circle().strokeBorder(Palette.accent, lineWidth: max(1.2, size * 0.18)).frame(width: size, height: size)
+    static func category(_ size: DynamicTypeSize) -> UIContentSizeCategory {
+        switch size {
+        case .xSmall: return .extraSmall
+        case .small: return .small
+        case .medium: return .medium
+        case .large: return .large
+        case .xLarge: return .extraLarge
+        case .xxLarge: return .extraExtraLarge
+        case .xxxLarge: return .extraExtraExtraLarge
+        case .accessibility1: return .accessibilityMedium
+        case .accessibility2: return .accessibilityLarge
+        case .accessibility3: return .accessibilityExtraLarge
+        case .accessibility4: return .accessibilityExtraExtraLarge
+        case .accessibility5: return .accessibilityExtraExtraExtraLarge
+        @unknown default: return .large
         }
-        .accessibilityHidden(true)
     }
+
+    /// Größte Schrift, bei der das längste Wort noch ganz in `width` passt. SwiftUI würde es sonst mitten im Wort trennen.
+    static func fitting(_ text: String, size: CGFloat, width: CGFloat) -> CGFloat {
+        let words = text.split { $0 == " " || $0 == "\n" || $0 == "-" || $0 == "–" }.sorted { $0.count > $1.count }.prefix(3)
+        guard !words.isEmpty, width > 0 else { return size }
+        let font = UIFont(name: "Inter", size: size) ?? UIFont.systemFont(ofSize: size)
+        // 6 % Zugabe: Gemessen wird das normale Gewicht, halbfett läuft etwas breiter.
+        let widest = words.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
+        let needed = widest * 1.06
+        return needed <= width ? size : max(13, size * width / needed)
+    }
+
+    @MainActor static var screenWidth: CGFloat { UIScreen.main.bounds.width }
 }
 
-/// Markenzeile oben auf einem Bildschirm: zwei Punkte und App-Name, rechts eine optionale Aktion (wie im Wochenblatt).
-struct BrandBar<Trailing: View>: View {
-    @ViewBuilder var trailing: Trailing
+/// Der eine Textbaustein der App: Rolle, Farbe, ganze Wörter bei jeder Schriftgröße.
+struct Txt: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private let text: String
+    private let role: TextRole
+    private let color: Color?
+    private let weight: Font.Weight?
+    private let inset: CGFloat
+
+    /// - Parameters:
+    ///   - color: `nil` übernimmt die Farbe der Umgebung (Knöpfe).
+    ///   - inset: was links und rechts zusammen nicht für den Text da ist.
+    init(_ text: String, _ role: TextRole = .body, _ color: Color? = Palette.ink, weight: Font.Weight? = nil, inset: CGFloat = 40) {
+        self.text = text
+        self.role = role
+        self.color = color
+        self.weight = weight
+        self.inset = inset
+    }
 
     var body: some View {
-        HStack(spacing: 6) {
-            DuoDots(size: 8)
-            Text(T("app.name")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            trailing
+        let points = size
+        let styled = Text(text)
+            .font(role == .time || role == .number || role == .day ? font(points).monospacedDigit() : font(points))
+            .tracking(points * role.tracking)
+        return Group {
+            if let color { styled.foregroundStyle(color) } else { styled }
         }
-        .padding(.top, 8)
+        .lineSpacing(points * role.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var size: CGFloat {
+        let points = role.points(typeSize)
+        guard typeSize > .large else { return points }
+        return Typo.fitting(text, size: points, width: Typo.screenWidth - inset)
+    }
+
+    private func font(_ points: CGFloat) -> Font { Typo.inter(points, weight ?? role.weight) }
+}
+
+extension View {
+    /// Eingabefelder: dieselbe Schrift wie `Txt`.
+    func fieldFont(_ role: TextRole = .body) -> some View { modifier(FieldFont(role: role)) }
+}
+
+private struct FieldFont: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let role: TextRole
+
+    func body(content: Content) -> some View {
+        content.font(Typo.inter(role.points(typeSize), role.weight))
     }
 }
+
+// MARK: Kleine Bausteine
 
 /// Haarlinie zwischen Zeilen.
 struct Hair: View {
-    var color: Color = Palette.hair
     var body: some View {
-        Rectangle().fill(color).frame(height: Palette.hairline).accessibilityHidden(true)
+        Rectangle().fill(Palette.hair).frame(height: 1).accessibilityHidden(true)
     }
 }
 
-/// Kreis einer Person: ihre Farbe und der Anfangsbuchstabe statt eines erfundenen Fotos. Dieselbe Farbe trägt ihre Figur im
-/// Ortsbild und ihr Punkt im Stand.
-struct InitialCircle: View {
-    let name: String
-    let color: Color
-    var size: CGFloat = 24
-
-    init(person: Person, size: CGFloat = 24) {
-        self.init(name: person.firstName, color: PersonTint.color(person.id), size: size)
-    }
-
-    init(name: String, color: Color = Palette.you, size: CGFloat = 24) {
-        self.name = name
-        self.color = color
-        self.size = size
-    }
+/// Kleine graue Marke („Beispiel“), 22 hoch.
+struct Mark: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
 
     var body: some View {
-        Text(name.prefix(1).uppercased())
-            .font(.custom("Inter", fixedSize: size * 0.4).weight(.semibold))
-            .foregroundStyle(.white)
-            .frame(width: size, height: size)
-            .background(color, in: Circle())
-            .accessibilityHidden(true)
+        Txt(text, .mark, Palette.sub, inset: 60)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 16 : 11, style: .continuous))
     }
 }
 
-/// Marke „Beispiel“: steht an jeder erfundenen Person, überall wo ihr Name steht.
+/// Marke „Beispiel“ an einer erfundenen Person.
 struct SampleMark: View {
     var body: some View {
-        Text(T("common.sample"))
-            .font(Typo.text(12, .semibold, .caption))
-            .foregroundStyle(Palette.sub)
-            .lineLimit(1)
-            .fixedSize()
-            .padding(.horizontal, 7).padding(.vertical, 2)
-            .overlay(Capsule().stroke(Palette.sub.opacity(0.45), lineWidth: 1))
-            .accessibilityLabel(T("sample.person.a11y"))
+        Mark(text: T("common.sample")).accessibilityLabel(T("sample.person.a11y"))
     }
 }
 
-/// Zeichen „echt“ (Echtheits-Prüfung bestanden): grünes Schild mit Wort; ist kein Platz, nur das Schild.
+/// Zeichen „echt“ (Echtheits-Prüfung bestanden).
 struct VerifiedMark: View {
     var date: Date?
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 3) {
-                symbol
-                Text(label).font(Typo.text(13, .semibold, .footnote)).lineLimit(1).fixedSize()
-            }
-            symbol
+        let label = date.map { T("verified.short.date", $0.dayMonth) } ?? T("verified.short")
+        HStack(spacing: 4) {
+            Image(systemName: "checkmark.shield").font(.system(size: 13, weight: .semibold))
+            Txt(label, .foot, nil, weight: .semibold)
         }
         .foregroundStyle(Palette.accent)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
     }
-
-    private var label: String { date.map { T("verified.short.date", $0.dayMonth) } ?? T("verified.short") }
-    private var symbol: some View { Image(systemName: "checkmark.shield").font(.system(size: 12, weight: .semibold)) }
 }
 
 /// Was hinter dem Namen steht: „Beispiel“ bei erfundenen Personen, sonst „echt“, wenn geprüft.
@@ -144,166 +232,403 @@ struct PersonMark: View {
     }
 }
 
-/// Eine Person klein unter dem Plan: Anfangsbuchstabe, Vorname, Alter, Marke. Der Name bleibt immer in einer Zeile.
-struct PersonLine: View {
-    let person: Person
-    var size: CGFloat = 22
+/// Runder Symbolknopf, 44 groß.
+struct RoundButton: View {
+    let symbol: String
+    let label: String
+    /// Gefüllt, solange etwas eingeschaltet ist (Filter).
+    var active = false
+    let action: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                InitialCircle(person: person, size: size)
-                name
-                PersonMark(person: person)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                name
-                PersonMark(person: person)
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(active ? Palette.onAccent : Palette.ink)
+                .frame(width: 44, height: 44)
+                .background(active ? Palette.accent : Palette.card, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+/// Kopf jeder Seite, die sich von unten öffnet: links leise, worum es geht, rechts immer das runde X. Steht fest, damit man bei
+/// jeder Schriftgröße und an jeder Stelle schließen kann.
+struct SheetTop: View {
+    var title = ""
+    let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if !title.isEmpty, !typeSize.isAccessibilitySize { Txt(title, .note, Palette.sub) }
+            Spacer(minLength: 0)
+            RoundButton(symbol: "xmark", label: C("common.close")) {
+                Haptics.tap()
+                onClose()
             }
         }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var name: some View {
-        Text(person.nameAge).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
-            .lineLimit(1).fixedSize()
+        .frame(minHeight: 50)
+        .padding(.horizontal, Palette.margin)
+        .padding(.top, 6)
+        .background(Palette.paper)
     }
 }
 
-/// Leiser grauer Hinweis (13 Punkt), z. B. „Alle Personen hier sind Beispiele“.
-struct NoteLine: View {
+/// Kopf eines Reiters: Titel in einer Zeile, rechts eine Aktion.
+struct PageTitle<Trailing: View>: View {
     let text: String
+    @ViewBuilder var trailing: Trailing
 
     var body: some View {
-        Text(text).font(Typo.small).foregroundStyle(Palette.sub)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+        HStack(alignment: .center, spacing: 8) {
+            Txt(text, .title, inset: 100)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            trailing
+        }
+        .frame(minHeight: 50)
+        .padding(.top, 6)
     }
 }
 
-/// Runder Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Absagen).
+extension PageTitle where Trailing == EmptyView {
+    init(_ text: String) {
+        self.init(text: text) { EmptyView() }
+    }
+}
+
+/// Zwischentitel.
+struct Heading: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Txt(text, .heading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Kleine graue Zeile (13 Punkt).
+struct FootLine: View {
+    let text: String
+    var centered = false
+
+    var body: some View {
+        Txt(text, .foot, Palette.sub)
+            .multilineTextAlignment(centered ? .center : .leading)
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+    }
+}
+
+/// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Absagen, Zurückziehen).
 struct MoreMenu<Items: View>: View {
     @ViewBuilder var items: Items
 
     var body: some View {
         Menu { items } label: {
-            Image(systemName: "ellipsis").font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.ink)
+            Image(systemName: "ellipsis").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.ink)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .accessibilityLabel(T("mine.more"))
+        .accessibilityIdentifier("moreMenu")
     }
 }
 
-/// Abschnittstitel mit feiner Linie.
-struct SectionLine: View {
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 10) {
-            Text(text).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .layoutPriority(1)
-            Hair()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text)
-        .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// Großer, weich gerundeter Knopf (Jade), optional mit Zusatz rechts („noch 4 diese Woche“).
-struct BlockButtonStyle: ButtonStyle {
-    var filled = true
+/// Jade-Knopf, zweiter Knopf (kühles Grau) und kleine Knöpfe. Volle Kapsel; bei mehreren Zeilen bleibt die Ecke 36.
+struct PillButtonStyle: ButtonStyle {
+    enum Look { case main, second }
+    var look: Look = .main
+    var height: CGFloat = 54
     @Environment(\.isEnabled) private var enabled
+
     func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: min(height / 2, 36), style: .continuous)
         configuration.label
-            .font(Typo.text(17, .semibold, .headline))
             // Gesperrt: ruhige Fläche mit lesbarer Schrift statt eines durchscheinenden Knopfs.
-            .foregroundStyle(!enabled ? Palette.sub : filled ? Palette.onAccent : Palette.ink)
+            .foregroundStyle(!enabled ? Palette.sub : look == .main ? Palette.onAccent : Palette.ink)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 16)
+            .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .background(!enabled ? Palette.tint : filled ? Palette.accent : Palette.card,
-                        in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
-                .stroke(filled && enabled ? Color.clear : Palette.hair, lineWidth: 1))
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(!enabled ? Palette.card : look == .main ? Palette.accent : Palette.second, in: shape)
             .opacity(configuration.isPressed ? 0.8 : 1)
-            .contentShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+            .contentShape(shape)
     }
 }
 
-extension ButtonStyle where Self == BlockButtonStyle {
-    static var block: BlockButtonStyle { BlockButtonStyle() }
-    static var blockOutline: BlockButtonStyle { BlockButtonStyle(filled: false) }
-}
-
-/// Auswahlfeld in einer Reihe (Uhrzeit, Absicht): grün gefüllt, wenn gewählt, sonst nur eine Linie.
-struct SegmentCell: View {
+/// Knopf mit Text.
+struct Pill: View {
     let title: String
-    var sub: String?
-    let selected: Bool
-    var mono = false
+    var look: PillButtonStyle.Look = .main
+    var small = false
+    var height: CGFloat = 54
     let action: () -> Void
+
+    init(_ title: String, _ look: PillButtonStyle.Look = .main, small: Bool = false, height: CGFloat = 54, action: @escaping () -> Void) {
+        self.title = title
+        self.look = look
+        self.small = small
+        self.height = small ? 44 : height
+        self.action = action
+    }
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 2) {
-                Text(title).font(mono ? Typo.mono(16, .body) : Typo.text(15, selected ? .bold : .regular, .body))
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if let sub {
-                    Text(sub).font(Typo.text(11, .regular, .caption2)).lineLimit(1)
-                }
-            }
-            .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
-            .padding(.horizontal, 6)
-            .frame(maxWidth: .infinity, minHeight: 44)
-            .padding(.vertical, 4)
-            .background(selected ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(selected ? Color.clear : Palette.hair, lineWidth: 1))
-            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            Txt(title, small ? .chip : .button, nil, weight: .semibold, inset: 68)
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .buttonStyle(PillButtonStyle(look: look, height: height))
     }
 }
 
-/// Wählbares Wort (Vorschläge, Stadtteile, Satzanfänge): runde Kapsel.
-struct WordChip: View {
+/// Leiser Textknopf in Jade, mindestens 44 hoch.
+struct LinkButton: View {
+    let title: String
+    var role: TextRole = .chip
+    let action: () -> Void
+
+    init(_ title: String, _ role: TextRole = .chip, action: @escaping () -> Void) {
+        self.title = title
+        self.role = role
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Txt(title, role, Palette.accent, weight: .semibold)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Inhalt einer Wahlkapsel, 44 hoch. Bei sehr großer Schrift eine volle Zeile.
+struct ChipLabel: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let title: String
     var selected = false
-    let action: () -> Void
+    /// Zeichen rechts: „×“ zum Wegnehmen, Auf-ab für eine Auswahl.
+    var symbol: String?
+    /// Volle Breite, Zeichen am rechten Rand (Stadtteil, Dauer).
+    var wide = false
 
     var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(Typo.text(15, selected ? .semibold : .medium, .body))
-                .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
-                .padding(.horizontal, 14).padding(.vertical, 9)
-                .background(selected ? Palette.accent : Palette.card, in: Capsule())
-                .overlay(Capsule().stroke(selected ? Color.clear : Palette.hair, lineWidth: 1))
-                .contentShape(Capsule())
+        let full = wide || typeSize.isAccessibilitySize
+        HStack(spacing: 7) {
+            Txt(title, .chip, nil, weight: selected ? .semibold : .medium, inset: symbol == nil ? 76 : 112)
+                .multilineTextAlignment(.leading)
+            if full { Spacer(minLength: 0) }
+            if let symbol {
+                Image(systemName: symbol).font(.system(size: typeSize.isAccessibilitySize ? 20 : 12, weight: .semibold))
+                    .foregroundStyle(selected ? Palette.onAccent : Palette.sub)
+                    .accessibilityHidden(true)
+            }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .foregroundStyle(selected ? Palette.onAccent : Palette.ink)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: full ? .infinity : nil, minHeight: 44)
+        .background(selected ? Palette.accent : Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 }
 
-/// Bildschirm-Hintergrund des Stils (Weiß, dunkel ein grünliches Schwarz; ohne Verlauf).
+/// Wählbare Kapsel.
+struct Chip: View {
+    let title: String
+    var selected = false
+    var symbol: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { ChipLabel(title: title, selected: selected, symbol: symbol) }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+}
+
+/// Reihe von Kapseln, die umbricht; bei sehr großer Schrift untereinander.
+struct ChipRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) { content }
+        } else {
+            FlowLayout(spacing: 8) { content }
+        }
+    }
+}
+
+/// Nebeneinander, wenn alles in eine Zeile passt; bei sehr großer Schrift untereinander.
+struct SideBySide<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var spacing: CGFloat = 8
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: spacing))
+        layout { content }
+    }
+}
+
+/// Eingabefeld: graue Fläche ohne Rahmen, volle Rundung.
+struct FieldBox: ViewModifier {
+    var height: CGFloat = 52
+    func body(content: Content) -> some View {
+        content
+            .fieldFont()
+            .foregroundStyle(Palette.ink)
+            .tint(Palette.accent)
+            .padding(.horizontal, 18)
+            .padding(.vertical, 10)
+            .frame(minHeight: height)
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: height / 2, style: .continuous))
+    }
+}
+
+/// Listenzeile, 50 hoch: Titel, rechts leise ein Wert und ein Zeichen. Darunter steht nur dann eine Erklärung, wenn sie einen
+/// Zustand nennt.
+struct ListRow: View {
+    let title: String
+    var value: String?
+    var detail: String?
+    /// Pfeil nach rechts, Pfeil nach außen (Internetseite), Auf-ab (Auswahl) oder nichts.
+    var symbol: String? = "chevron.right"
+    var color: Color = Palette.ink
+    /// Zeichen vor dem Titel.
+    var icon: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                if let icon {
+                    Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Palette.ink).frame(width: 22)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Txt(title, .body, color, inset: 90)
+                    if let detail { Txt(detail, .foot, Palette.sub, inset: 90) }
+                    if let value, typeSize.isAccessibilitySize { Txt(value, .note, Palette.sub, inset: 90) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let value, !typeSize.isAccessibilitySize {
+                    Txt(value, .note, Palette.sub).multilineTextAlignment(.trailing)
+                }
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
+                        .accessibilityHidden(true)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, 8)
+            .frame(minHeight: 50)
+            .contentShape(Rectangle())
+            Hair()
+        }
+    }
+}
+
+/// Schalterzeile, 50 hoch.
+struct SwitchRow: View {
+    let title: String
+    var icon: String?
+    @Binding var isOn: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Toggle(isOn: $isOn) {
+                HStack(spacing: 12) {
+                    if let icon {
+                        Image(systemName: icon).font(.system(size: 18)).foregroundStyle(Palette.ink).frame(width: 22)
+                            .accessibilityHidden(true)
+                    }
+                    Txt(title, .body, inset: 140)
+                }
+            }
+            .tint(Palette.accent)
+            .padding(.vertical, 8)
+            .frame(minHeight: 50)
+            Hair()
+        }
+    }
+}
+
+// MARK: Seiten
+
+/// Bildschirm-Hintergrund (Weiß, dunkel ein grünliches Schwarz; ohne Verlauf).
 extension View {
     func paperBackground() -> some View {
         background(Palette.paper.ignoresSafeArea())
     }
-}
 
-/// Für Seiten ohne Titelleiste: Beim Blättern läuft der Inhalt nicht unter Uhr und Batterie durch.
-extension View {
+    /// Für Seiten ohne Titelleiste: Beim Blättern läuft der Inhalt nicht unter Uhr und Batterie durch.
     func clearStatusBar() -> some View {
         overlay(alignment: .top) {
             Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
+        }
+    }
+
+    /// Geschobene Seite: oben nur der Pfeil, der Titel steht im Inhalt.
+    func pushedPage() -> some View {
+        paperBackground()
+            .navigationTitle("")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarRole(.editor)
+            .toolbarBackground(Palette.paper, for: .navigationBar)
+    }
+
+    func paywallCover(_ isPresented: Binding<Bool>) -> some View {
+        modifier(PaywallCover(isPresented: isPresented))
+    }
+}
+
+/// Fester Bereich am unteren Rand mit dem Hauptknopf. Bei sehr großer Schrift gibt es ihn nicht: Dann steht derselbe Inhalt am
+/// Ende der Seite und rollt mit.
+struct BottomArea<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        VStack(spacing: 9) { content }
+            .padding(.horizontal, Palette.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(Palette.paper)
+    }
+}
+
+/// Seite mit Inhalt zum Blättern und dem Hauptknopf unten (`BottomArea`), bei sehr großer Schrift alles in einem.
+struct FootPage<Content: View, Foot: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var content: Content
+    @ViewBuilder var foot: Foot
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    content
+                    if typeSize.isAccessibilitySize {
+                        VStack(spacing: 14) { foot }.padding(.top, 34)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            .scrollForScreenshots()
+            if !typeSize.isAccessibilitySize { BottomArea { foot } }
         }
     }
 }
@@ -322,54 +647,62 @@ struct PaywallCover: ViewModifier {
     }
 }
 
-/// Offene Zeile in „Ich“ und in den Einstellungen: Titel, darunter leise eine Erklärung, rechts Wert und Zeichen.
-struct SettingRow: View {
-    let title: String
-    var detail: String?
-    var value: String?
-    /// Pfeil nach rechts, Pfeil nach außen (Internetseite) oder nichts.
-    var symbol: String? = "chevron.right"
-    var color: Color = Palette.ink
-    @Environment(\.dynamicTypeSize) private var typeSize
+extension View {
+    /// Bildschirmfotos, nur Entwickler-Fassung: `-shotScrollEnd YES` zeigt die Seite ganz unten, `-shotScroll 700` schiebt sie um
+    /// so viele Punkte nach oben (Ausschnitte langer Seiten bei größter Schrift).
+    @ViewBuilder
+    func scrollForScreenshots() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotScrollEnd") {
+            defaultScrollAnchor(.bottom)
+        } else if UserDefaults.standard.integer(forKey: "shotScroll") > 0 {
+            modifier(ScreenshotScroll(points: CGFloat(UserDefaults.standard.integer(forKey: "shotScroll"))))
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+}
 
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 10) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(Typo.text(17, .regular, .body)).foregroundStyle(color)
-                    if let detail { Text(detail).font(Typo.small).foregroundStyle(Palette.sub) }
-                    if let value, typeSize.isAccessibilitySize { valueText(value) }
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                if let value, !typeSize.isAccessibilitySize { valueText(value) }
-                if let symbol {
-                    Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
-                        .accessibilityHidden(true)
+#if DEBUG
+/// Schiebt die Bildlaufansicht wirklich (über UIKit), damit Köpfe und Knöpfe so stehen wie auf dem Gerät.
+private struct ScreenshotScroll: ViewModifier {
+    let points: CGFloat
+
+    func body(content: Content) -> some View {
+        content.background(Finder(points: points))
+    }
+
+    private struct Finder: UIViewRepresentable {
+        let points: CGFloat
+
+        func makeUIView(context: Context) -> UIView {
+            let view = UIView()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+                var parent = view.superview
+                while let here = parent {
+                    if let scroll = Self.scrollView(in: here) {
+                        let most = max(0, scroll.contentSize.height - scroll.bounds.height)
+                        scroll.setContentOffset(CGPoint(x: 0, y: min(points, most)), animated: false)
+                        return
+                    }
+                    parent = here.superview
                 }
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: 54)
-            .contentShape(Rectangle())
-            Hair()
+            return view
+        }
+
+        func updateUIView(_ uiView: UIView, context: Context) {}
+
+        private static func scrollView(in view: UIView) -> UIScrollView? {
+            if let scroll = view as? UIScrollView, scroll.contentSize.height > scroll.bounds.height { return scroll }
+            for child in view.subviews {
+                if let found = scrollView(in: child) { return found }
+            }
+            return nil
         }
     }
-
-    private func valueText(_ value: String) -> some View {
-        Text(value).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-    }
 }
-
-/// Listen und Formulare auf demselben Grund wie der Rest der App.
-extension View {
-    func paperList() -> some View {
-        scrollContentBackground(.hidden).background(Palette.paper.ignoresSafeArea())
-    }
-}
-
-extension View {
-    func paywallCover(_ isPresented: Binding<Bool>) -> some View {
-        modifier(PaywallCover(isPresented: isPresented))
-    }
-}
+#endif

@@ -1,7 +1,7 @@
 import Foundation
 import PhotoCore
 
-/// Wochen-Kontingent (SOLL.md 3.2 und 11): gratis 1 offener Plan + 2 Bewerbungen je Woche, Plus 3 + 5.
+/// Wochen-Kontingent (SOLL.md 3.2 und 11): gratis 1 offener Plan + 2 Anfragen je Woche, Plus 3 + 5.
 /// Foto-Rat gratis 1× im Monat, mit Plus immer. Reine Funktionen, ohne Seiteneffekte (getestet).
 enum Quota {
     static let freePlans = 1
@@ -69,7 +69,7 @@ enum ChatRule {
         m.status == .agreed && now < closesAt(m)
     }
 
-    /// Eine Bewerbung allein öffnet nie ein Gespräch: erst ein zugesagtes Treffen.
+    /// Eine Anfrage allein öffnet nie ein Gespräch: erst ein zugesagtes Treffen.
     static func isOpen(application: PlanApplication, meeting: Meeting?, now: Date) -> Bool {
         guard application.status == .accepted, let meeting else { return false }
         return isOpen(meeting, now: now)
@@ -124,7 +124,7 @@ enum AgeRule {
     }
 }
 
-/// Bewerbung mit genau einem Satz, höchstens 200 Zeichen (SOLL.md P3).
+/// Anfrage mit genau einem Satz, höchstens 200 Zeichen (SOLL.md P3).
 enum ApplicationText {
     static let limit = 200
 
@@ -153,7 +153,7 @@ enum ApplicationText {
     }
 }
 
-/// Einfacher Textfilter (Apple 1.2), läuft nur auf dem iPhone: keine Kontaktdaten in Plänen, Bewerbungen und Steckbrief,
+/// Einfacher Textfilter (Apple 1.2), läuft nur auf dem iPhone: keine Kontaktdaten in Plänen, Anfragen und Steckbrief,
 /// keine groben Beleidigungen. Bewusst eng, damit Alltagssätze (Uhrzeit, Datum, Hausnummer) nie hängen bleiben.
 enum TextGuard {
     enum Problem: String {
@@ -209,42 +209,100 @@ enum TextGuard {
     ]
 }
 
-/// Satzbaukasten „Vorschlagen“: feste Vorlage je Sprache mit vier Platzhaltern (Prüfer-Vorschlag, damit die Satzstellung
-/// in 8 Sprachen stimmt). Teile werden markiert, damit die Ansicht Was/Wann/Stadtteil hervorheben kann.
+/// Satzbaukasten „Vorschlagen“: feste Vorlage je Sprache mit fünf Platzhaltern, damit die Satzstellung in 8 Sprachen stimmt.
+/// Was zwischen zwei „|“ steht, ist gewählt und erscheint in der Akzentfarbe („am Sonntag um 14:00 …“).
 enum ProposalSentence {
-    enum Part: Int { case what = 1, day, time, district }
+    enum Part: Int { case what = 1, day, time, district, duration }
 
     struct Segment: Equatable {
         let text: String
         let part: Part?
+        var accent = false
     }
 
-    /// Zerlegt `template` (z. B. „Mein Plan: %1$@ – am %2$@ um %3$@ in %4$@. Wer kommt mit?“) in Abschnitte.
-    static func segments(template: String, what: String, day: String, time: String, district: String) -> [Segment] {
-        let values: [Part: String] = [.what: what, .day: day, .time: time, .district: district]
+    /// Zerlegt `template` (z. B. „%1$@ – |am %2$@ um %3$@, %5$@, %4$@.| Wer kommt mit?“) in Abschnitte.
+    static func segments(template: String, what: String, day: String, time: String, district: String, duration: String = "") -> [Segment] {
+        let values: [Part: String] = [.what: what, .day: day, .time: time, .district: district, .duration: duration]
         var out: [Segment] = []
-        var rest = Substring(template)
-        while let range = rest.range(of: "%") {
-            let before = String(rest[rest.startIndex..<range.lowerBound])
-            if !before.isEmpty { out.append(Segment(text: before, part: nil)) }
-            let after = rest[range.upperBound...]
-            // Erwartet „n$@“ mit n = 1…4.
-            if after.count >= 3, let n = Int(String(after.prefix(1))), let part = Part(rawValue: n),
-               after.dropFirst().hasPrefix("$@") {
-                out.append(Segment(text: values[part] ?? "", part: part))
-                rest = after.dropFirst(3)
-            } else {
-                out.append(Segment(text: "%", part: nil))
-                rest = after
-            }
+        var accent = false
+        for (index, piece) in template.components(separatedBy: "|").enumerated() {
+            if index > 0 { accent.toggle() }
+            append(piece, values: values, accent: accent, to: &out)
         }
-        if !rest.isEmpty { out.append(Segment(text: String(rest), part: nil)) }
         return out
     }
 
-    static func plain(template: String, what: String, day: String, time: String, district: String) -> String {
-        segments(template: template, what: what, day: day, time: time, district: district).map(\.text).joined()
+    private static func append(_ template: String, values: [Part: String], accent: Bool, to out: inout [Segment]) {
+        var rest = Substring(template)
+        while let range = rest.range(of: "%") {
+            let before = String(rest[rest.startIndex..<range.lowerBound])
+            if !before.isEmpty { out.append(Segment(text: before, part: nil, accent: accent)) }
+            let after = rest[range.upperBound...]
+            // Erwartet „n$@“ mit n = 1…5.
+            if after.count >= 3, let n = Int(String(after.prefix(1))), let part = Part(rawValue: n),
+               after.dropFirst().hasPrefix("$@") {
+                out.append(Segment(text: values[part] ?? "", part: part, accent: accent))
+                rest = after.dropFirst(3)
+            } else {
+                out.append(Segment(text: "%", part: nil, accent: accent))
+                rest = after
+            }
+        }
+        if !rest.isEmpty { out.append(Segment(text: String(rest), part: nil, accent: accent)) }
     }
+
+    static func plain(template: String, what: String, day: String, time: String, district: String, duration: String = "") -> String {
+        segments(template: template, what: what, day: day, time: time, district: district, duration: duration).map(\.text).joined()
+    }
+}
+
+/// Der Text eines Plans für die Ansichten: Was vor dem ersten Komma steht, ist der Titel („Lesung im Literaturhaus“), der Rest
+/// eine graue Zeile darunter („danach ein Glas“).
+enum PlanText {
+    static func parts(_ what: String) -> (title: String, rest: String?) {
+        guard let comma = what.firstIndex(of: ",") else { return (what, nil) }
+        let title = what[..<comma].trimmingCharacters(in: .whitespaces)
+        let rest = what[what.index(after: comma)...].trimmingCharacters(in: .whitespaces)
+        guard !title.isEmpty else { return (what, nil) }
+        return (title, rest.isEmpty ? nil : rest)
+    }
+
+    static func title(_ what: String) -> String { parts(what).title }
+
+    /// „Jonas, 36 · Neubau · 2 Std.“
+    static func line(_ plan: DatePlan, person: Person?) -> String {
+        [person?.nameAge, plan.district, Durations.text(plan.durationMinutes)].compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// Heute bis in sechs Tagen: Der Wochentag allein ist eindeutig.
+    static func isThisWeek(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
+        return (0...6).contains(days)
+    }
+
+    /// „Freitag“ in den nächsten sechs Tagen, danach „Fr., 5. Feb.“
+    static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        isThisWeek(date, now: now, calendar: calendar) ? date.weekdayStart : date.shortDay
+    }
+}
+
+/// Eine Woche der Tagesleiste (Montag bis Sonntag).
+enum DayStrip {
+    static func days(containing date: Date, calendar: Calendar = Quota.calendar) -> [Date] {
+        let start = Quota.week(containing: date, calendar: calendar).start
+        return (0..<7).compactMap { calendar.date(byAdding: .day, value: $0, to: start) }
+    }
+
+    /// Diese Woche, und die nächste, sobald dort ein Plan steht.
+    static func weeks(now: Date, plans: [Date], calendar: Calendar = Quota.calendar) -> [[Date]] {
+        let this = days(containing: now, calendar: calendar)
+        let end = Quota.week(containing: now, calendar: calendar).end
+        guard plans.contains(where: { $0 >= end }) else { return [this] }
+        return [this, days(containing: end, calendar: calendar)]
+    }
+
+    /// Höchstens zwei Kreispaare je Tag; sind es mehr, eins und dazu „+n“.
+    static func shown(_ count: Int) -> (pairs: Int, more: Int) { count <= 2 ? (count, 0) : (1, count - 1) }
 }
 
 /// Treffen-Begleiter (SOLL.md V3): Rückmelde-Erinnerung 2 Std. nach Beginn, nur auf dem iPhone.

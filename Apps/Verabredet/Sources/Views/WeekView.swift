@@ -1,65 +1,49 @@
 import SwiftUI
 import PhotoCore
 
-/// Start „Wochenblatt“ (SOLL.md V1, V2; Verabredet-D2): Pläne der kommenden Tage nach Tag. Der nächste steht groß mit Ortsbild,
-/// die anderen als Zeilen mit Uhrzeit, Stand in Worten und kleinem Bild. Dass alle Personen Beispiele sind, steht fest über
-/// der Menüleiste (`PreviewStrip`).
+/// Start „Woche“ (SOLL.md V1, V2): die Pläne der kommenden Tage. Oben die Tagesleiste mit einem kleinen Kreispaar je Plan, dann
+/// der nächste Plan groß mit Ortsbild, die anderen als Zeilen. Erst der Plan, dann die Person.
 struct WeekView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
 
     private var now: Date { nav.now }
-    private var plus: Bool { core.purchases.hasAccess }
     private var city: City { Cities.city(dating.me.cityID) }
+    private var plans: [DatePlan] { dating.weekPlans(now: now, cityID: city.id) }
 
-    private struct DayGroup: Identifiable {
-        let day: Date
-        let plans: [DatePlan]
-        var id: Date { day }
-    }
-
-    private var days: [DayGroup] {
-        let cal = Calendar.current
-        let grouped = Dictionary(grouping: dating.weekPlans(now: now, cityID: city.id)) { cal.startOfDay(for: $0.start) }
-        return grouped.keys.sorted().map { DayGroup(day: $0, plans: grouped[$0] ?? []) }
-    }
-
-    private var filterHidesAll: Bool {
-        !dating.weekPlans(now: now, cityID: city.id).contains { $0.status == .open }
+    /// Offene Pläne gibt es, aber der Filter lässt keinen davon übrig.
+    private func filterHidesAll(_ plans: [DatePlan]) -> Bool {
+        !plans.contains { $0.status == .open }
             && dating.weekPlans(now: now, cityID: city.id, filtered: false).contains { $0.status == .open }
     }
 
     var body: some View {
         @Bindable var nav = nav
-        let days = self.days
+        let plans = self.plans
         NavigationStack(path: $nav.weekPath) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
-                    PausedBanner()
-                    if days.isEmpty {
-                        empty(besideAgreed: false)
-                    } else {
-                        let lead = days.first?.plans.first?.id
-                        ForEach(days) { entry in
-                            dayBlock(entry.day, entry.plans, lead: lead)
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        WeekHeader(city: city, showsMark: !plans.isEmpty)
+                        DayBar(plans: plans) { id in
+                            withAnimation { proxy.scrollTo(id, anchor: .top) }
                         }
-                        // Die eigene Verabredung bleibt immer stehen; passt sonst kein Plan zum Filter, steht das hier.
-                        if filterHidesAll { empty(besideAgreed: true) }
+                        if dating.recoveredFromDamage { DamageNotice().padding(.top, 14) }
+                        PausedBanner()
+                        content(plans)
                     }
+                    .padding(.horizontal, Palette.margin)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .scrollForScreenshots()
             }
             .clearStatusBar()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: UUID.self) { id in
-                PlanDetailView(planID: id)
-            }
+            .navigationDestination(for: UUID.self) { id in PlanDetailView(planID: id) }
         }
+        .tint(Palette.ink)
         .sheet(isPresented: $nav.showFilter) {
             FilterView()
                 .environment(dating)
@@ -67,72 +51,164 @@ struct WeekView: View {
         }
     }
 
-    private var header: some View {
-        let left = dating.applicationsLeft(plus: plus, now: now)
-        let active = dating.filter.activeCount(cityID: city.id)
-        return VStack(alignment: .leading, spacing: 0) {
-            BrandBar {
-                Button { nav.showFilter = true } label: {
-                    Label(active > 0 ? T("filter.active", active) : T("filter.title"), systemImage: "line.3.horizontal.decrease")
-                        .font(Typo.text(15, .semibold, .subheadline))
-                        .lineLimit(1).fixedSize()
-                        .foregroundStyle(Palette.accent)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("filterButton")
-            }
-            Text(T("week.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 4)
-            Text("\(city.name) · \(T("stamp.a11y", left))")
-                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(left == 0 ? Palette.warn : Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 3)
-        }
-    }
-
-    /// Leer aus zwei Gründen, mit je einem passenden Weg: Der Filter lässt nichts übrig, oder es gibt keine Pläne.
     @ViewBuilder
-    private func empty(besideAgreed: Bool) -> some View {
-        let hidden = dating.hiddenByFilter(now: now, cityID: city.id)
-        VStack(alignment: .leading, spacing: 12) {
-            if hidden == 0 {
-                MoodPicture(motif: .cafe, light: .dusk).padding(.bottom, 8)
-                Text(T("week.empty.title", city.name)).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
-                Text(T("week.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
-                Button(T("week.empty.action")) { nav.showPropose = true }.buttonStyle(.block)
-            } else {
-                Text(T(besideAgreed ? "filter.empty.other" : "filter.empty.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
-                Text(T("filter.empty.body", hidden)).font(Typo.body).foregroundStyle(Palette.sub)
-                Button(T("filter.reset")) { dating.setFilter(PlanFilter()) }.buttonStyle(.block)
-                Button(T("filter.change")) { nav.showFilter = true }.buttonStyle(.blockOutline)
+    private func content(_ plans: [DatePlan]) -> some View {
+        if let lead = plans.first {
+            LeadPlan(plan: lead).id(lead.id)
+            ForEach(plans.dropFirst()) { plan in
+                Hair()
+                PlanRow(plan: plan).id(plan.id)
             }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.top, 28)
-    }
-
-    /// Der nächste Plan der Woche steht groß, alle weiteren klein mit Bild rechts.
-    private func dayBlock(_ day: Date, _ list: [DatePlan], lead: UUID?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(day.longDay).font(Typo.text(14, .semibold, .subheadline)).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 20)
-            ForEach(list) { plan in
-                NavigationLink(value: plan.id) {
-                    if plan.id == lead { LeadPlan(plan: plan) } else { PlanRow(plan: plan) }
-                }
-                .buttonStyle(.plain)
+            // Die eigene Verabredung bleibt immer stehen; passt sonst kein Plan zum Filter, steht das hier.
+            if filterHidesAll(plans) {
+                Hair()
+                NothingFits(city: city, besideAgreed: true)
             }
+        } else if dating.hiddenByFilter(now: now, cityID: city.id) > 0 {
+            NothingFits(city: city, besideAgreed: false)
+        } else {
+            NoPlans(city: city)
         }
     }
 }
 
-/// Der nächste Plan, wie der Aufmacher einer Zeitung: Ortsbild mit Uhrzeit, darunter Titel, Person und Stand.
+/// Titel, freie Anfragen und die Marke „Beispiel-Personen“ (öffnet die Erklärung), rechts der Filter.
+private struct WeekHeader: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
+    let city: City
+    let showsMark: Bool
+
+    var body: some View {
+        let left = dating.applicationsLeft(plus: core.purchases.hasAccess, now: nav.now)
+        let active = dating.filter.activeCount(cityID: city.id)
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(text: T("week.title", city.name)) {
+                RoundButton(symbol: "line.3.horizontal.decrease", label: active > 0 ? T("filter.active", active) : T("filter.title"),
+                            active: active > 0) { nav.showFilter = true }
+                    .accessibilityIdentifier("filterButton")
+            }
+            FlowLayout(spacing: 8) {
+                Txt(left == 0 ? T("apply.none") : P("week.left", left), .note, left == 0 ? Palette.warn : Palette.sub).padding(.vertical, 1)
+                if showsMark {
+                    Button { nav.showCircles = true } label: {
+                        Mark(text: T("week.samples"))
+                            // Gezeichnet 22 hoch, antippbar 44.
+                            .padding(.vertical, 11)
+                            .contentShape(Rectangle())
+                            .padding(.vertical, -11)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("week.samples"))
+                    .accessibilityHint(T("week.samples.hint"))
+                    .accessibilityIdentifier("sampleMark")
+                }
+            }
+            .padding(.top, 1)
+        }
+    }
+}
+
+// MARK: Tagesleiste
+
+/// Montag bis Sonntag, heute auf zarter Fläche, je Plan ein kleines Kreispaar. Ein Tipp springt zum ersten Plan des Tages. Stehen
+/// schon Pläne in der nächsten Woche, wischt man seitlich weiter.
+struct DayBar: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let plans: [DatePlan]
+    let onDay: (UUID) -> Void
+
+    var body: some View {
+        let weeks = DayStrip.weeks(now: nav.now, plans: plans.map(\.start))
+        Group {
+            if typeSize.isAccessibilitySize {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 4) {
+                        ForEach(weeks.flatMap { $0 }.filter { !isPast($0) }, id: \.self) { day in
+                            cell(day).frame(minWidth: 92)
+                        }
+                    }
+                }
+            } else if weeks.count > 1 {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(weeks, id: \.self) { week in
+                            row(week).containerRelativeFrame(.horizontal)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.paging)
+                .frame(height: plans.isEmpty ? 56 : 82)
+            } else if let week = weeks.first {
+                row(week)
+            }
+        }
+        .padding(.horizontal, -6)
+        .padding(.top, 12)
+    }
+
+    private func row(_ week: [Date]) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(week, id: \.self) { cell($0).frame(maxWidth: .infinity) }
+        }
+    }
+
+    private func isPast(_ day: Date) -> Bool { day < Calendar.current.startOfDay(for: nav.now) }
+
+    private func cell(_ day: Date) -> some View {
+        let calendar = Calendar.current
+        let here = plans.filter { calendar.isDate($0.start, inSameDayAs: day) }
+        let today = calendar.isDate(day, inSameDayAs: nav.now)
+        let past = isPast(day)
+        return Button {
+            if let first = here.first {
+                Haptics.tick()
+                onDay(first.id)
+            }
+        } label: {
+            VStack(spacing: 0) {
+                Txt(day.weekdayShort, .foot, today ? Palette.ink : Palette.sub)
+                Txt(day.dayPlain, .day, past ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
+                    .padding(.bottom, 4)
+                if !plans.isEmpty { dots(here) }
+            }
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.top, 7)
+            .padding(.bottom, 5)
+            .background(today ? Palette.soft : Color.clear, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(here.isEmpty)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(day, here))
+        .accessibilityAddTraits(here.isEmpty ? [] : .isButton)
+    }
+
+    private func dots(_ here: [DatePlan]) -> some View {
+        let shown = DayStrip.shown(here.count)
+        return VStack(spacing: 3) {
+            ForEach(here.prefix(shown.pairs)) { plan in StateDots(state: dating.state(of: plan, now: nav.now)) }
+            if shown.more > 0 {
+                Text("+\(shown.more)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.sub).frame(height: 12)
+            }
+        }
+        .frame(height: 25, alignment: .top)
+    }
+
+    /// „Samstag, 30. Januar, 2 Pläne“
+    private func spoken(_ day: Date, _ here: [DatePlan]) -> String {
+        here.isEmpty ? day.longDay : day.longDay + ", " + P("plans.count", here.count)
+    }
+}
+
+// MARK: Pläne
+
+/// Der nächste Plan: Ortsbild mit den zwei Kreisen, daneben die Uhrzeit, darunter Titel, Person und ein Knopf.
 struct LeadPlan: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
@@ -140,70 +216,129 @@ struct LeadPlan: View {
 
     var body: some View {
         let state = dating.state(of: plan, now: nav.now)
-        let colors = dating.colors(for: plan)
+        let parts = PlanText.parts(plan.what)
         VStack(alignment: .leading, spacing: 0) {
-            PlanPicture(what: plan.what, start: plan.start, state: state, colors: colors)
-            Text(plan.what).font(Typo.head(21, .title3)).foregroundStyle(Palette.ink)
+            Button { nav.open(planID: plan.id) } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 104, circle: 88,
+                               when: (plan.start.relativeDay(to: nav.now), plan.start.timeText))
+                    Txt(parts.title, .heading).padding(.top, 12)
+                    if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
+                    Txt(PlanText.line(plan, person: dating.person(plan.ownerID)), .note, Palette.sub).padding(.top, 2)
+                }
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
-            Text(PlanText.line(plan, person: dating.person(plan.ownerID)))
-                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            StateLabel(state: state, colors: colors).padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("plan.open.hint"))
+            action(state).padding(.top, 12).padding(.bottom, 14)
         }
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("plan.open.hint"))
+        .padding(.top, 12)
+    }
+
+    @ViewBuilder
+    private func action(_ state: PlanState) -> some View {
+        switch state {
+        case .free:
+            Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
+                .accessibilityIdentifier("joinButton")
+        case .applied:
+            Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }
+        case .agreed:
+            Pill(T("apply.toMeeting"), .second, height: 48) { nav.tab = .meetings }
+        case .closed:
+            EmptyView()
+        }
     }
 }
 
-/// „Jonas, 36 · Neubau · 2 Std.“
-enum PlanText {
-    static func line(_ plan: DatePlan, person: Person?) -> String {
-        [person?.nameAge, plan.district, Durations.text(plan.durationMinutes)].compactMap { $0 }.joined(separator: " · ")
-    }
-}
-
-/// Eine Zeile im Wochenblatt: Uhrzeit, Aktivität, Person, Stand; rechts das Ortsbild. Bei sehr großer Schrift ohne Bild,
-/// damit die Wörter ganz bleiben.
+/// Eine Zeile der Woche.
 struct PlanRow: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
 
     var body: some View {
         let state = dating.state(of: plan, now: nav.now)
-        let colors = dating.colors(for: plan)
-        HStack(alignment: .top, spacing: 14) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(plan.start.timeText).font(Typo.mono(26, .title2)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                Text(plan.what).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    .padding(.top, 4)
-                Text(PlanText.line(plan, person: dating.person(plan.ownerID)))
-                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .padding(.top, 3)
-                StateLabel(state: state, colors: colors).padding(.top, 8)
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            if !typeSize.isAccessibilitySize {
-                PlaceScene(motif: .of(plan.what), light: .of(plan.start), state: state, colors: colors)
-                    .frame(width: 108, height: 108)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            }
+        let seats = dating.seats(for: plan)
+        Button { nav.open(planID: plan.id) } label: {
+            DuoRow(left: seats.left, right: seats.right, state: state,
+                   when: PlanText.day(plan.start, now: nav.now) + ", " + plan.start.timeText,
+                   status: state == .free ? nil : T(state.a11yKey),
+                   title: PlanText.title(plan.what),
+                   line: [dating.person(plan.ownerID)?.nameAge, plan.district].compactMap { $0 }.joined(separator: " · "))
         }
-        .padding(.vertical, 10)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+        .buttonStyle(.plain)
         .accessibilityHint(T("plan.open.hint"))
+    }
+}
+
+// MARK: Leere Seiten
+
+/// Der Filter lässt nichts übrig: jede Bedingung lässt sich einzeln wegnehmen.
+private struct NothingFits: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
+    let city: City
+    let besideAgreed: Bool
+
+    var body: some View {
+        let count = dating.weekPlans(now: nav.now, cityID: city.id, filtered: false).filter { $0.status == .open }.count
+        VStack(alignment: .leading, spacing: 0) {
+            if !besideAgreed {
+                DuoCircles(left: .me, right: .nobody, state: .free, size: 104, spoken: false)
+                    .padding(.leading, 5)
+                    .padding(.bottom, 26)
+            }
+            Txt(T(besideAgreed ? "filter.empty.other" : "filter.empty.title"), besideAgreed ? .heading : .title)
+                .accessibilityAddTraits(.isHeader)
+            Txt(P("filter.empty.body", count, city.name)).padding(.top, 8)
+            ChipRow {
+                ForEach(dating.filter.parts(cityID: city.id), id: \.self) { part in
+                    Chip(title: Self.name(part), symbol: "xmark") {
+                        Haptics.tick()
+                        withAnimation { dating.setFilter(dating.filter.removing(part)) }
+                    }
+                    .accessibilityHint(T("filter.remove.hint"))
+                }
+            }
+            .padding(.top, 18)
+            Pill(P("filter.showAll", count)) { withAnimation { dating.setFilter(PlanFilter()) } }
+                .padding(.top, 30)
+                .accessibilityIdentifier("filterReset")
+            Pill(T("filter.change"), .second) { nav.showFilter = true }.padding(.top, 10)
+        }
+        .padding(.top, besideAgreed ? 22 : 36)
+    }
+
+    /// „30 bis 40 Jahre“, „ab 30 Jahren“
+    static func name(_ part: PlanFilter.Part) -> String {
+        switch part {
+        case .seeking(let seeking): return T(seeking.titleKey)
+        case .district(let name): return name
+        case .intent(let intent): return T(intent.titleKey)
+        case .ages(let low, let high):
+            if high >= PlanFilter.ages.upperBound { return T("filter.ages.from", low) }
+            return T("filter.ages", low, high)
+        }
+    }
+}
+
+/// In der Stadt steht gerade gar nichts an.
+private struct NoPlans: View {
+    @Environment(AppNav.self) private var nav
+    let city: City
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            DuoPicture(motif: .street, light: .dusk, left: .me, right: .nobody, state: .free, height: 200, spoken: false)
+            Txt(T("week.empty.title", city.name), .heading).padding(.top, 20).accessibilityAddTraits(.isHeader)
+            Txt(T("week.empty.body")).padding(.top, 6)
+            Pill(T("propose.create")) { nav.showPropose = true }.padding(.top, 26)
+        }
+        .padding(.top, 14)
     }
 }
 
@@ -213,6 +348,13 @@ enum Durations {
     static func text(_ minutes: Int) -> String {
         if minutes % 60 == 0 { return T("duration.hours", minutes / 60) }
         if minutes == 90 { return T("duration.ninety") }
+        return T("duration.minutes", minutes)
+    }
+
+    /// Ausgeschrieben für den Satz und die Auswahl: „1½ Stunden“.
+    static func long(_ minutes: Int) -> String {
+        if minutes % 60 == 0 { return P("duration.long", minutes / 60) }
+        if minutes == 90 { return T("duration.long.ninety") }
         return T("duration.minutes", minutes)
     }
 }

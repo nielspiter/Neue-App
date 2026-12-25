@@ -47,6 +47,7 @@ struct VerabredetApp: App {
             .id(language)
             .onChange(of: language) { _, _ in
                 core = Self.makeCore()
+                dating.refresh(now: nav.now)
                 Companion.followLanguage(dating.meetings)
             }
             .onChange(of: scenePhase) { _, phase in
@@ -76,6 +77,8 @@ enum Prefs {
     static let appearanceKey = "verabredet.appearance"
     static let checkInKey = "verabredet.checkins"
     static let rulesKey = "verabredet.rulesAccepted"
+    /// Die Erklärung der zwei Kreise war schon einmal offen.
+    static let circlesKey = "verabredet.circlesSeen"
     /// Sprache, in der die geplanten Erinnerungen geschrieben sind.
     static let checkInLanguageKey = "verabredet.checkins.language"
 }
@@ -89,12 +92,17 @@ final class AppNav {
     var showPropose = false
     var showFilter = false
     var showPlus = false
-    var showPreviewInfo = false
-    /// Offener Plan im Wochenblatt.
+    /// Erklärung der zwei Kreise und der Beispiel-Personen: einmal beim ersten Öffnen, danach über die Marke „Beispiel-Personen“.
+    var showCircles = false
+    /// Offener Plan der Woche.
     var weekPath: [UUID] = []
+    /// „Mitkommen“ in der Woche: Der Plan öffnet sich gleich mit dem Cursor im Satzfeld.
+    var focusSentence = false
+    /// Offenes Gespräch (Kennung des Treffens).
+    var meetPath: [UUID] = []
     /// Seiten über „Ich“. Ein Pfad statt `navigationDestination(isPresented:)`: War der Bool beim ersten Zeichnen schon wahr,
     /// zeichnete sich die Seite bei etwa jedem zweiten Start endlos neu.
-    enum MeRoute: Hashable { case settings }
+    enum MeRoute: Hashable { case settings, blocked, datasheet, consent, cancel }
     var mePath: [MeRoute] = []
     /// Einstellungen im Reiter „Ich“ offen.
     var showSettings: Bool {
@@ -106,7 +114,7 @@ final class AppNav {
     @ObservationIgnored var clock: () -> Date = { Date.now }
     private(set) var lastTick = Date.now
 
-    /// Jetzt. Wer es im Aufbau einer Ansicht liest, wird bei `tick()` neu gezeichnet: So stimmen Woche, freie Bewerbungen und
+    /// Jetzt. Wer es im Aufbau einer Ansicht liest, wird bei `tick()` neu gezeichnet: So stimmen Woche, freie Anfragen und
     /// Listen auch, wenn die App über Mitternacht offen blieb.
     var now: Date {
         _ = lastTick
@@ -119,15 +127,18 @@ final class AppNav {
     func reset() {
         tab = .plans
         weekPath = []
+        meetPath = []
+        focusSentence = false
         showSettings = false
         showFilter = false
         showPropose = false
         showPlus = false
-        showPreviewInfo = false
+        showCircles = false
     }
 
-    /// Plan im Wochenblatt öffnen, von jedem Reiter aus.
-    func open(planID: UUID) {
+    /// Plan der Woche öffnen, von jedem Reiter aus.
+    func open(planID: UUID, writing: Bool = false) {
+        focusSentence = writing
         tab = .plans
         weekPath = [planID]
     }
@@ -157,15 +168,23 @@ enum PhotoStore {
         }
     }
 
+    /// Zuletzt gezeigte Fotos, damit nicht jede Zeichnung neu von der Platte liest.
+    private static let cache = NSCache<NSString, UIImage>()
+
     static func load(_ name: String) -> UIImage? {
-        UIImage(contentsOfFile: folder.appendingPathComponent(name).path)
+        if let image = cache.object(forKey: name as NSString) { return image }
+        guard let image = UIImage(contentsOfFile: folder.appendingPathComponent(name).path) else { return nil }
+        cache.setObject(image, forKey: name as NSString)
+        return image
     }
 
     static func delete(_ name: String) {
+        cache.removeObject(forKey: name as NSString)
         try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
     }
 
     static func deleteAll() {
+        cache.removeAllObjects()
         try? FileManager.default.removeItem(at: folder)
     }
 
@@ -259,8 +278,8 @@ enum Companion {
         ids.removeAll { gone.contains($0) }
     }
 
-    /// Nachricht an die Vertrauensperson (über das Teilen-Menü, ohne Konto der Vertrauensperson). Nur Stadtteil, Zeit,
-    /// Vorname und Alter, die Rückmeldezeit; nie ein genauer Ort, den die App gar nicht kennt. Bei einer Beispielperson
+    /// Nachricht an die Vertrauensperson (über das Teilen-Menü, ohne Konto der Vertrauensperson). Plan, Stadtteil, Zeit,
+    /// Vorname und Alter, die Rückmeldezeit. Den Standort fragt die App nie ab. Bei einer Beispielperson
     /// steht vorn, dass es kein echtes Treffen ist.
     static func shareText(meeting: Meeting, plan: DatePlan?, partner: Person?) -> String {
         let name = partner.map { "\($0.firstName) (\($0.age))" } ?? "–"

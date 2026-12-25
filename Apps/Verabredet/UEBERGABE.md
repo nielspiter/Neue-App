@@ -150,3 +150,10 @@ Nächste Schritte (Reihenfolge nach „Stau zuerst“):
   geprüften Fotos gebunden, Erklärseite vor dem Selfie, beschädigte Datei wird beiseitegelegt, Kern-Seiten in der App-Sprache und auf „Sie“.
 - Offen (braucht den Inhaber): Konto, Server, Moderation, Mitteilungen bei Zusage; Anschrift und E-Mail in `docs/verabredet/*.html`; Vermittlungs-Dienst neu
   veröffentlichen (Rezept mit `answer_language`).
+
+## Stand 25.12.2026 (neue Gestaltung „Zwei Kreise“)
+- Alle Seiten nach dem Entwurf „Zwei Kreise“ neu gebaut: Woche mit Tagesleiste und großem Ortsbild, Reiter „Anfragen“ (vorher „Meine Pläne“), Gespräch auf
+  eigener Seite, Vorschlagen als Satz, Zustimmung vor dem Selfie mit den echten Bildern, eigene Plus-Seite. Porträts und Ortsbilder sind Bilddateien (PNG).
+- Plus ist gesperrt, bis es echte Mitglieder gibt: `AppRecipe.plusIsForSale` in `Sources/Recipe.swift` (Test `testPlusIsNotForSaleYet` wacht darüber).
+- „Bewerbung“ heißt überall „Anfrage“. Zum Ort sagt die App nur noch, was stimmt: Andere sehen Idee, Zeit und Stadtteil; nach dem Standort wird nie gefragt.
+- `screenshots.txt`: Die Namen 01 bis 22 entsprechen den Bildern des Entwurfs. Noch offen: Bau und Tests in der CI, danach Bilder mit dem Entwurf vergleichen.

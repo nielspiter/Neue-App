@@ -4,11 +4,23 @@ import PhotoCore
 
 /// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen, Foto-KI.
 /// Aufbau-Variante (Vorschlag, Abstand ≥ 7 von 15 zu jeder vergebenen Zeile in docs/VARIANTEN.md):
-/// quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · block, solid · tinted ·
-/// serif, heavy. Die Menüleiste ist eigen (Vorschlagen in der Mitte statt Kamera), deshalb `quiet` nur als Kennung.
+/// quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · capsule, solid. Die Menüleiste ist eigen (Vorschlagen in der Mitte statt Kamera), deshalb `quiet` nur als Kennung.
 enum AppRecipe {
     /// Kennung im Vermittlungs-Dienst (`proxy/src/recipes/verabredet.ts`): Echtheits-Prüfung und Foto-Rat.
     static let appID = "verabredet"
+
+    /// DER Schalter für den Verkauf von Plus. Solange es keine echten Mitglieder gibt, bleibt er aus: Mehr Anfragen nützen
+    /// niemandem, wenn sie nur erfundene Personen erreichen. Die Plus-Seite sagt das offen, „Käufe wiederherstellen“ geht immer.
+    /// Erst auf `true` stellen, wenn der Server läuft (Hürde H2) und die Abos bei Apple angelegt sind.
+    static let plusIsForSale = false
+
+    /// Wird Plus gerade verkauft? In der Entwickler-Fassung zeigt `-shotPlusOpen YES` die Seite, wie sie später aussieht.
+    static var sellsPlus: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotPlusOpen") { return true }
+        #endif
+        return plusIsForSale
+    }
 
     static let theme: Theme = {
         var theme = Theme(
@@ -17,10 +29,10 @@ enum AppRecipe {
             accentSecondary: Palette.accent,
             onAccent: Palette.onAccent,
             fontDesign: .default,
-            cornerRadius: 14,
-            scanSymbol: "pencil",
+            cornerRadius: 20,
+            scanSymbol: "plus",
             surface: .outlined,
-            buttonShape: .rounded,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
             headingWeight: .semibold,
@@ -141,37 +153,31 @@ enum AppRecipe {
     }
 }
 
-/// Grundstil „Doppelpunkt“: leicht und modern – Weiß, Jade als einziger Akzent, keine Schatten, feine offene Linien.
-/// Dunkelmodus nach Verabredet-D3. Alle Farben nur hier.
+/// Grundstil „Zwei Kreise“: Weiß und kühles Grau, Jade als einziger Akzent, keine Schatten. Farbe kommt sonst nur aus den
+/// Zeichnungen (Porträts und Orte). Alle Farben der Oberfläche stehen nur hier.
 enum Palette {
-    static let accent = dynamic(0x007A5E, 0x3FD0A4)
-    static let onAccent = dynamic(0xFFFFFF, 0x06201B)
-    /// Zarte Fläche in der Akzentfarbe (gewählte Zustände, Hinweise). Text darauf: `ink`.
-    static let soft = dynamic(0xE4F3EE, 0x17332A)
-    static let ink = dynamic(0x17211F, 0xF2F5F4)
-    static let sub = dynamic(0x586A65, 0x9AA8A3)
-    static let hair = dynamic(0xE3EBE8, 0x2A3632)
-    static let paper = dynamic(0xFFFFFF, 0x0E1412)
-    static let card = dynamic(0xFFFFFF, 0x18211E)
-    static let tint = dynamic(0xF3F8F6, 0x18211E)
+    static let accent = dynamic(0x007565, 0x65DEB2)
+    static let onAccent = dynamic(0xFFFFFF, 0x06251D)
+    /// Zarte Fläche in der Akzentfarbe (heute in der Tagesleiste, eigene Nachricht). Text darauf: `ink`.
+    static let soft = dynamic(0xE2F4EE, 0x17352D)
+    static let ink = dynamic(0x13201D, 0xF1F5F4)
+    /// Der dunkle Punkt der anderen Person in der Tagesleiste, „gratis“ auf der Plus-Seite.
+    static let ink2 = dynamic(0x2B3A3F, 0xC9D3D3)
+    static let sub = dynamic(0x5C6A6D, 0xA0ADAE)
+    static let hair = dynamic(0xE9EDEF, 0x273034)
+    static let paper = dynamic(0xFFFFFF, 0x0E1214)
+    /// Felder, Marken, Wahlkapseln, Symbolknöpfe.
+    static let card = dynamic(0xF5F7F9, 0x181E21)
+    /// Der zweite Knopf hebt sich im Dunkeln etwas stärker ab als ein Feld.
+    static let second = dynamic(0xF5F7F9, 0x20282C)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
-    /// Kreise eines Plans, der nicht mehr offen ist.
-    static let faint = dynamic(0xA9B6B1, 0x55645F)
-    /// Man selbst, in Bild und Kreisen. Weiße Schrift darauf bleibt lesbar (mindestens 4,5:1).
-    static let you = dynamic(0x007A5E, 0x148566)
-    // Die Farben der anderen Personen (`PersonTint`); weiße Schrift darauf bleibt lesbar.
-    static let ochre = hex(0x966010)
-    static let blue = hex(0x3F6A9E)
-    static let plum = hex(0x94508A)
-    static let brick = hex(0xB0492F)
-    static let olive = hex(0x66702A)
-    /// Ecken von Karten und Feldern.
-    static let radius: CGFloat = 14
-    /// Ecken der Ortsbilder.
+    /// Ring um eine nicht gewählte Auswahl.
+    static let ring = dynamic(0x7F8D90, 0x7F8D90)
+
+    static let margin: CGFloat = 20
     static let pictureRadius: CGFloat = 20
-    /// Linie (Leiste, Trenner) und Haarlinie.
-    static let rule: CGFloat = 1
-    static let hairline: CGFloat = 1
+    static let smallPictureRadius: CGFloat = 18
+    static let cardRadius: CGFloat = 20
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -180,13 +186,9 @@ enum Palette {
                            blue: CGFloat(v & 0xFF) / 255, alpha: 1)
         })
     }
-
-    static func hex(_ v: UInt32) -> Color {
-        Color(red: Double((v >> 16) & 0xFF) / 255, green: Double((v >> 8) & 0xFF) / 255, blue: Double(v & 0xFF) / 255)
-    }
 }
 
-/// Städte des Beispiel-Dienstes mit ihren Stadtteilen (nur Stadtteil wird je gezeigt, nie ein genauer Ort).
+/// Städte des Beispiel-Dienstes mit ihren Stadtteilen. Die App fragt nie nach dem Standort; andere sehen Idee, Zeit und Stadtteil.
 struct City: Identifiable, Hashable {
     let id: String
     let name: String

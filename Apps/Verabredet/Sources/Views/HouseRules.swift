@@ -1,54 +1,42 @@
 import SwiftUI
 import PhotoCore
 
-/// Hausregeln (Nachbesserung nach 32 Videos, `entwuerfe/abstimmung.md`): einmal zustimmen vor dem ersten Plan oder der
-/// ersten Bewerbung. Vier kurze Regeln im Stil eines Aushangs, ein Knopf. Wird lokal gemerkt.
+/// Hausregeln: einmal zustimmen vor dem ersten Plan oder der ersten Anfrage. Vier kurze Regeln, ein Knopf. Wird lokal gemerkt.
 struct HouseRulesCard: View {
     @AppStorage(Prefs.rulesKey) private var accepted = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: T("rules.kicker"))
-            Text(T("rules.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink).padding(.top, 4).padding(.bottom, 6)
+            Txt(T("rules.kicker"), .note, Palette.sub)
+            Txt(T("rules.title"), .title).padding(.top, 2).padding(.bottom, 8)
+                .accessibilityAddTraits(.isHeader)
             ForEach(1...4, id: \.self) { n in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text("\(n)").font(Typo.mono(20, .title3)).foregroundStyle(Palette.accent).frame(width: 22, alignment: .leading)
-                    Text(T("rules.\(n)")).font(Typo.body).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Txt("\(n)", .heading, Palette.accent, weight: .light)
+                    Txt(T("rules.\(n)"), inset: 80)
                 }
-                .padding(.vertical, 10)
+                .padding(.vertical, 11)
+                .accessibilityElement(children: .combine)
                 Hair()
             }
-            Button(T("rules.agree")) {
+            Pill(T("rules.agree")) {
                 Haptics.tap()
                 accepted = true
             }
-            .buttonStyle(.block)
-            .padding(.top, 16)
+            .padding(.top, 20)
             .accessibilityIdentifier("rulesAgree")
         }
     }
 }
 
-/// Hinweis oben, solange pausiert ist: Vorschlagen und Bewerben ruhen, bis man fortsetzt.
+/// Hinweis oben, solange pausiert ist: Vorschlagen und Mitkommen ruhen, bis man fortsetzt.
 struct PausedBanner: View {
     @Environment(ActiveDatingService.self) private var dating
 
     var body: some View {
         if dating.paused {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(T("pause.banner"), systemImage: "pause.circle")
-                    .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(T("pause.resume")) { dating.setPaused(false) }
-                    .buttonStyle(.plain)
-                    .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                    .frame(minHeight: 32)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(14)
-            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-            .padding(.top, 14)
+            NoticeCard(symbol: "pause.circle", text: T("pause.banner"), action: T("pause.resume")) { dating.setPaused(false) }
+                .padding(.top, 14)
         }
     }
 }
@@ -58,17 +46,32 @@ struct DamageNotice: View {
     @Environment(ActiveDatingService.self) private var dating
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(T("damage.notice"), systemImage: "exclamationmark.triangle")
-                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(T("common.understood")) { dating.dismissDamageNotice() }
-                .buttonStyle(.plain)
-                .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                .frame(minHeight: 32)
+        NoticeCard(symbol: "exclamationmark.triangle", text: T("damage.notice"), action: T("common.understood")) {
+            dating.dismissDamageNotice()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(14)
-        .background(Palette.tint, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
+    }
+}
+
+/// Hinweis auf zarter Fläche mit einer Aktion.
+struct NoticeCard: View {
+    let symbol: String
+    let text: String
+    let action: String
+    let onTap: () -> Void
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Image(systemName: symbol).font(.system(size: 17, weight: .medium)).foregroundStyle(Palette.accent)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Txt(text, .note, inset: 110)
+                LinkButton(action, action: onTap)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.horizontal, 16)
+        .padding(.top, 14)
+        .padding(.bottom, 2)
+        .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
     }
 }

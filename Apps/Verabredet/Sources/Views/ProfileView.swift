@@ -2,31 +2,31 @@ import SwiftUI
 import PhotosUI
 import PhotoCore
 
-/// Ich / Steckbrief (Platz 1 „Steckbrief mit Foto-Rat“, SOLL.md P5, P6, V4, P10): oben Name, Alter, Stadt, Absicht und die
-/// drei Sätze groß wie in der Vorschau; darunter Fotos (2–6), dann Echtheit, Foto-Rat, Plus und Einstellungen als offene
-/// Zeilen. Sprache, Aussehen und Pausieren stehen nur in den Einstellungen.
+/// Ich: oben Name und ein Satz, darunter die zwei Kreise für die ersten zwei Fotos, die drei Sätze als Absatz und offene Zeilen.
+/// Name, Stadt, Absicht und Sätze ändert man auf einer Seite („Bearbeiten“). Sprache, Aussehen und Pause stehen in den Einstellungen.
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    @State private var draft = MyProfile()
-    @State private var loaded = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var showIntro = false
     /// Auf der Erklär-Seite wurde „Selfie aufnehmen“ getippt: nach dem Schließen geht es weiter.
     @State private var introDone = false
     @State private var showSelfie = false
+    @State private var selfie: UIImage?
+    /// Bilder, für die noch die Zustimmung fehlt.
+    @State private var asking: CheckJob?
+    /// Zugestimmt: Die Prüfung beginnt, sobald die Zustimmungs-Seite zu ist.
+    @State private var agreed: CheckJob?
     @State private var job: CheckJob?
     @State private var pendingSelfie = false
     @State private var showPaywall = false
     @State private var showPreview = false
     @State private var showEdit = false
     @State private var message: String?
-    @State private var editingSentences = false
-    @State private var editingIntent = false
 
+    private var me: MyProfile { dating.me }
     private var plus: Bool { core.purchases.hasAccess }
 
     var body: some View {
@@ -34,96 +34,50 @@ struct ProfileView: View {
         NavigationStack(path: $nav.mePath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack {
-                        Spacer(minLength: 0)
-                        Button(T("me.edit")) { showEdit = true }
-                            .buttonStyle(.plain)
-                            .font(Typo.text(15, .semibold, .subheadline))
-                            .foregroundStyle(Palette.accent)
-                            .frame(minHeight: 44)
+                    PageTitle(text: me.displayName) {
+                        LinkButton(T("me.edit")) { showEdit = true }
                     }
-                    .padding(.top, 8)
-                    nameLine
+                    FlowLayout(spacing: 8) {
+                        Txt(me.about, .note, Palette.sub)
+                        if let check = me.verification, me.isVerified(at: nav.now) { VerifiedMark(date: check.checkedAt) }
+                    }
+                    ProfilePhotos(pickerItems: $pickerItems, onFirst: movePhoto, onDelete: deletePhoto).padding(.top, 22)
                     missingHints
-                    sentences.padding(.top, 18)
-                    if let problem = sentenceProblem {
-                        Text(T(problem.messageKey) + (editingSentences ? " " + T("me.sentences.unsaved") : "")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
-                    }
-                    editLinks.padding(.top, 8)
-                    if editingIntent {
-                        intentPicker.padding(.top, 12)
-                    }
-                    photosSection.padding(.top, 24)
-                    if let message {
-                        Text(message).font(Typo.small).foregroundStyle(Palette.warn)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
-                    }
-                    Hair().padding(.top, 24)
-                    verifyRow
-                    adviceRow
-                    if !plus {
-                        Button { showPaywall = true } label: { SettingRow(title: T("paywall.headline", T("app.name"))) }
-                            .buttonStyle(.plain)
-                    }
-                    Button { nav.showSettings = true } label: { SettingRow(title: T("me.settings")) }
-                        .buttonStyle(.plain)
+                    if !me.paragraph.isEmpty { Txt(me.paragraph).padding(.top, 22) }
+                    if let message { Txt(message, .note, Palette.warn, weight: .medium).padding(.top, 14) }
+                    rows.padding(.top, 12)
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, Palette.margin)
                 .padding(.bottom, 24)
             }
-            .atBottomForScreenshots()
+            .scrollForScreenshots()
             .clearStatusBar()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: AppNav.MeRoute.self) { route in
                 switch route {
                 case .settings: SettingsView()
+                case .blocked: BlockedView()
+                case .datasheet: DataSheetView()
+                case .consent: PhotoConsentView()
+                case .cancel: CancelView()
                 }
             }
         }
+        .tint(Palette.ink)
         .onAppear(perform: load)
-        .onChange(of: dating.me) { _, new in adopt(new) }
         .onChange(of: pickerItems) { _, items in addPhotos(items) }
         .sheet(isPresented: $showEdit) {
-            // Nur die vier Felder übernehmen: Fotos können währenddessen fertig geladen sein.
+            // Nur die Felder der Seite übernehmen: Fotos können währenddessen fertig geladen sein.
             ProfileEditView(profile: dating.me) { dating.saveBasics($0) }
         }
-        .sheet(isPresented: $showPreview) {
-            ProfilePreview(profile: dating.me)
-        }
-        .sheet(isPresented: $showIntro, onDismiss: continueAfterIntro) {
-            VerifyIntroView(isDemo: core.analysis.isDemo) {
-                introDone = true
-                showIntro = false
-            }
-        }
-        .fullScreenCover(isPresented: $showSelfie, onDismiss: startVerifyIfReady) {
-            SelfiePicker { image in
-                if let image { selfie = image }
-                showSelfie = false
-            }
-            .ignoresSafeArea()
-        }
-        .fullScreenCover(item: $job) { job in
-            if core.analysis.isDemo, !UserDefaults.standard.bool(forKey: "shotConsent") {
-                // Foto-KI noch nicht verbunden: gleich das Beispiel zeigen, ohne eine Prüfung vorzuspielen.
-                result(job, output: DemoCheck.output, isDemo: true, belongs: true)
-            } else {
-                ScanFlowView<CheckOutput, CheckResultView>(
-                    config: AppRecipe.checkConfig(job.mode, photoCount: job.photoFiles.count),
-                    presetImages: job.images,
-                    onClose: { self.job = nil }
-                ) { scan in
-                    result(job, output: scan.output, isDemo: scan.isDemo, belongs: scan.isDemo || job.matches(scan.images))
-                }
-                .environment(core)
-            }
-        }
+        .sheet(isPresented: $showPreview) { ProfilePreview(profile: dating.me) }
+        .modifier(CheckFlow(showIntro: $showIntro, showSelfie: $showSelfie, asking: $asking, job: $job, isDemo: core.analysis.isDemo,
+                            onIntroDone: { introDone = true; showIntro = false }, afterIntro: continueAfterIntro,
+                            onSelfie: { selfie = $0 ?? selfie; showSelfie = false }, afterSelfie: startVerifyIfReady,
+                            onAgree: { agreed = asking; asking = nil }, afterConsent: startAgreed) { job in checkPage(job) })
         .onChange(of: job == nil) { _, closed in
-            // „Neues Selfie“ im Protokoll: erst schließen, dann die Kamera öffnen.
+            // „Neues Selfie“ im Ergebnis: erst schließen, dann die Kamera öffnen.
             if closed && pendingSelfie {
                 pendingSelfie = false
                 Task { @MainActor in
@@ -135,301 +89,84 @@ struct ProfileView: View {
         .paywallCover($showPaywall)
     }
 
-    @State private var selfie: UIImage?
+    // MARK: Inhalt
 
-    // MARK: Fotos
-
-    @ViewBuilder
-    private var photoGrid: some View {
-        if draft.photoFiles.isEmpty {
-            addPhotoButton {
-                Label(T("me.photo.add"), systemImage: "plus")
-                    .font(Typo.text(17, .semibold, .headline))
-                    .foregroundStyle(Palette.accent)
-                    .frame(maxWidth: .infinity, minHeight: 96)
-                    .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                    .contentShape(Rectangle())
-            }
-        } else {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
-                ForEach(Array(draft.photoFiles.enumerated()), id: \.element) { index, file in
-                    photoTile(file, index: index)
-                }
-                if draft.photoFiles.count < MyProfile.maxPhotos {
-                    addPhotoButton {
-                        Palette.soft
-                            .aspectRatio(0.8, contentMode: .fit)
-                            .overlay { Image(systemName: "plus").font(.system(size: 26, weight: .regular)).foregroundStyle(Palette.accent) }
-                            .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                            .contentShape(Rectangle())
-                    }
-                }
-            }
-        }
-    }
-
-    private func addPhotoButton<Tile: View>(@ViewBuilder _ tile: () -> Tile) -> some View {
-        PhotosPicker(selection: $pickerItems, maxSelectionCount: MyProfile.maxPhotos - draft.photoFiles.count, matching: .images) { tile() }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("me.photo.add"))
-    }
-
-    /// Ein Tipp auf ein Foto öffnet „Als erstes Foto“ und „Foto löschen“ (früher nur mit langem Drücken zu finden).
-    private func photoTile(_ file: String, index: Int) -> some View {
-        let advised = draft.advice.contains { $0.photoFile == file && $0.kind != "ok" }
-        return Menu {
-            if index > 0 {
-                Button(T("me.photo.first"), systemImage: "star") { movePhoto(file) }
-            }
-            Button(T("me.photo.delete"), systemImage: "trash", role: .destructive) { deletePhoto(file) }
-        } label: {
-            Palette.tint
-                .aspectRatio(0.8, contentMode: .fit)
-                .overlay {
-                    if let image = PhotoStore.load(file) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                    } else {
-                        Image(systemName: "photo").font(.system(size: 24)).foregroundStyle(Palette.sub)
-                    }
-                }
-                .clipShape(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(alignment: .bottomLeading) {
-                    if advised {
-                        Text(T("me.photo.advice")).font(Typo.text(12, .semibold, .caption)).foregroundStyle(Palette.onAccent)
-                            .padding(.horizontal, 8).padding(.vertical, 3)
-                            .background(Palette.accent, in: Capsule())
-                            .padding(8)
-                    }
-                }
-                .contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("me.photo.a11y", index + 1) + (advised ? ", " + T("me.photo.advice") : ""))
-    }
-
-    /// Eigenes erstes Foto (oder der Kreis mit dem Anfangsbuchstaben), daneben Name, Alter, Stadt und Absicht.
-    private var nameLine: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        return layout {
-            if let file = draft.photoFiles.first, let image = PhotoStore.load(file) {
-                Image(uiImage: image).resizable().scaledToFill()
-                    .frame(width: 80, height: 80)
-                    .clipShape(Circle())
-                    .accessibilityHidden(true)
-            } else if draft.firstName.trimmingCharacters(in: .whitespaces).isEmpty {
-                Figure(look: .open, color: Palette.you)
-                    .frame(width: 34, height: 70)
-                    .frame(width: 80, height: 80)
-                    .background(Palette.hex(0xD7EAE3), in: Circle())
-            } else {
-                InitialCircle(name: draft.firstName, size: 80)
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(draft.displayName)
-                    .font(Typo.head(30, .largeTitle)).foregroundStyle(Palette.ink)
-                    .lineLimit(2).minimumScaleFactor(0.7)
-                    .accessibilityAddTraits(.isHeader)
-                Text(infoLine).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                    .fixedSize(horizontal: false, vertical: true)
-                if draft.isVerified() { VerifiedMark() }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// „Wien · Beruf · ernst gemeint“
-    private var infoLine: String {
-        var parts = [Cities.city(draft.cityID).name]
-        let job = draft.job.trimmingCharacters(in: .whitespaces)
-        if !job.isEmpty { parts.append(job) }
-        parts.append(T(draft.intent.titleKey))
-        return parts.joined(separator: " · ")
-    }
-
+    /// Was außer Fotos noch fehlt (Vorname, Geburtsdatum, Sätze). Fehlende Fotos stehen groß unter den Kreisen.
     @ViewBuilder
     private var missingHints: some View {
-        let missing = draft.missing()
+        let missing = me.missing(now: nav.now).filter { $0 != "profile.missing.photos" }
         if !missing.isEmpty {
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(missing, id: \.self) { key in
-                    Text("· " + T(key)).font(Typo.small).foregroundStyle(Palette.sub)
+            Button { showEdit = true } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(missing, id: \.self) { key in ListRow(title: T(key), color: Palette.accent) }
                 }
             }
-            .padding(.top, 6)
+            .buttonStyle(.plain)
+            .padding(.top, 14)
         }
     }
 
-    /// Die drei Sätze groß wie in der Vorschau; „Sätze bearbeiten“ zeigt die Eingabefelder.
-    @ViewBuilder
-    private var sentences: some View {
-        if editingSentences {
-            sentenceFields
-        } else {
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(draft.sentences.enumerated()), id: \.offset) { _, sentence in
-                    if !sentence.trimmingCharacters(in: .whitespaces).isEmpty {
-                        Text(sentence).font(Typo.text(19, .regular, .title3)).foregroundStyle(Palette.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
-        }
-    }
-
-    /// „Sätze bearbeiten“, „Absicht ändern“ und die Vorschau als leise Verweise; was nicht in die Zeile passt, rutscht darunter.
-    private var editLinks: some View {
-        FlowLayout(spacing: 20) {
-            link(editingSentences ? T("common.done") : T("me.sentences.edit")) {
-                // Ein Satz mit Kontaktdaten wird nicht gesichert: Felder offen lassen, bis er passt.
-                guard !editingSentences || sentenceProblem == nil else {
-                    Haptics.warning()
-                    return
-                }
-                editingSentences.toggle()
-            }
-            link(editingIntent ? T("common.done") : T("me.intent.edit")) { editingIntent.toggle() }
-            link(T("me.preview")) { showPreview = true }
-        }
-    }
-
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 36)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var sentenceFields: some View {
+    private var rows: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Kicker(text: T("me.sentences"))
-            Rectangle().fill(Palette.hair).frame(height: Palette.hairline).padding(.top, 4)
-            ForEach(0..<3, id: \.self) { i in
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(i + 1)").font(Typo.mono(14, .body)).foregroundStyle(Palette.sub)
-                    TextField(T("me.sentence.placeholder.\(i + 1)"), text: sentenceBinding(i), axis: .vertical)
-                        .font(Typo.text(15, .regular, .body))
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1...3)
-                        .submitLabel(.done)
-                }
-                .padding(.vertical, 9)
-                Hair()
+            row(T("me.preview")) { showPreview = true }
+            verifyRow
+            adviceRow
+            if !plus {
+                row(T("paywall.headline", T("app.name")), value: AppRecipe.sellsPlus ? nil : T("plus.later")) { showPaywall = true }
             }
+            row(T("me.settings")) { nav.mePath.append(.settings) }
         }
     }
 
-    /// Textfilter: Der Steckbrief ist für andere gedacht, also keine Kontaktdaten und keine Beleidigungen.
-    private var sentenceProblem: TextGuard.Problem? {
-        draft.sentences.lazy.compactMap { TextGuard.problem(in: $0) }.first
+    private func row(_ title: String, value: String? = nil, detail: String? = nil, action: @escaping () -> Void) -> some View {
+        Button(action: action) { ListRow(title: title, value: value, detail: detail) }.buttonStyle(.plain)
     }
 
-    private func sentenceBinding(_ i: Int) -> Binding<String> {
-        Binding(
-            get: { i < draft.sentences.count ? draft.sentences[i] : "" },
-            set: { value in
-                while draft.sentences.count < 3 { draft.sentences.append("") }
-                draft.sentences[i] = String(value.replacingOccurrences(of: "\n", with: " ").prefix(120))
-                var profile = dating.me
-                profile.sentences = draft.sentences
-                dating.saveProfile(profile)
-            }
-        )
-    }
-
-    private var intentPicker: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 6) {
-            Kicker(text: T("me.intent"))
-            layout {
-                ForEach(Intent.allCases) { intent in
-                    SegmentCell(title: T(intent.titleKey), selected: draft.intent == intent) {
-                        var profile = dating.me
-                        profile.intent = intent
-                        dating.saveProfile(profile)
-                    }
-                }
-            }
-        }
-    }
-
-    // MARK: Foto-Rat und Echtheit
-
-    private var photosSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(T("me.photos")).font(Typo.head(17, .headline)).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text(T("me.photos.count", draft.photoFiles.count, MyProfile.maxPhotos))
-                    .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub)
-            }
-            photoGrid
-        }
-    }
-
-    /// Selfie-Prüfung (Echtheit) als Zeile: Stand links, Zeichen „echt“ oder Aufforderung rechts; Tipp startet die Prüfung.
+    /// Echtheits-Prüfung: rechts „ab 1 Foto“ oder „echt“, darunter nur dann etwas, wenn es einen Stand gibt.
     private var verifyRow: some View {
-        let v = draft.verification.flatMap { $0.isDemo ? nil : $0 }
-        let valid = draft.isVerified()
-        let detail: String
-        if let v {
-            switch v.standing(at: nav.now, photoFiles: draft.photoFiles) {
-            case .valid:
-                detail = T("verified.short.date", v.checkedAt.dayMonth) + " · " + T("me.verified.until", v.validUntil.numericDay)
-            case .moveToFront(let number): detail = T("verify.first.body", number)
-            case .notConfirmed: detail = T("me.verify.not")
-            case .outdated: detail = T("me.verify.renew")
-            }
-        } else {
-            detail = T("me.verify.short")
-        }
-        return Button { startVerify() } label: {
-            SettingRow(title: T("verify.title"), detail: detail, value: valid ? T("verified.short") : nil)
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(valid ? T("me.verify.again") : T("me.verify.action"))
+        let valid = me.isVerified(at: nav.now)
+        let value = me.photoFiles.isEmpty ? T("verify.fromOne") : valid ? T("verified.short") : nil
+        return row(T("verify.title"), value: value, detail: verifyDetail, action: startVerify)
+            .accessibilityHint(valid ? T("me.verify.again") : "")
     }
 
-    /// Foto-Rat als Zeile: erster Rat (oder kurze Erklärung) und die Aktion mit dem freien Kontingent.
+    private var verifyDetail: String? {
+        guard let check = me.verification, !check.isDemo else { return nil }
+        switch check.standing(at: nav.now, photoFiles: me.photoFiles) {
+        case .valid: return T("verified.short.date", check.checkedAt.dayMonth) + " · " + T("me.verified.until", check.validUntil.numericDay)
+        case .moveToFront(let number): return T("verify.first.body", number)
+        case .notConfirmed: return T("me.verify.not")
+        case .outdated: return T("me.verify.renew")
+        }
+    }
+
+    /// Foto-Rat: rechts, was in diesem Monat noch frei ist, darunter der erste gespeicherte Rat.
     private var adviceRow: some View {
         let left = Quota.adviceLeft(used: dating.adviceUses, now: nav.now, plus: plus)
-        let first = draft.advice.first { $0.kind != "ok" }
-        var detail = T("advice.short")
-        if let first, let index = draft.photoFiles.firstIndex(of: first.photoFile) {
+        var detail: String?
+        if let first = me.advice.first(where: { $0.kind != "ok" }), let index = me.photoFiles.firstIndex(of: first.photoFile) {
             detail = T("advice.box.title", index + 1) + " " + first.advice + " " + first.because
         }
-        return Button { startAdvice(left: left) } label: {
-            SettingRow(title: T("advice.title"), detail: detail, value: left.map { T("advice.left", $0) })
-        }
-        .buttonStyle(.plain)
+        return row(T("advice.title"), value: left.map { T("advice.leftInMonth", $0, nav.now.monthLong) }, detail: detail) { startAdvice(left: left) }
     }
 
     // MARK: Abläufe
 
-    /// Gesicherten Stand zeigen. Beim Tippen bleiben die Sätze stehen, auch einer, der so noch nicht gesichert wird.
-    private func adopt(_ profile: MyProfile) {
-        let typed = draft.sentences
-        draft = profile
-        if editingSentences { draft.sentences = typed }
-    }
-
     private func load() {
-        if !loaded {
-            loaded = true
-            draft = dating.me
-            // Noch keine Sätze: gleich die Eingabefelder zeigen.
-            editingSentences = draft.sentences.allSatisfy { $0.trimmingCharacters(in: .whitespaces).isEmpty }
-        }
-        // Bildschirmfotos (`-shotScan YES`): Beispiel-Protokoll der Echtheits-Prüfung.
+        // Bildschirmfotos (`-shotScan YES`): Beispiel-Ergebnis der Echtheits-Prüfung, mit `-shotConsent YES` die Zustimmung davor.
         if core.wantsImmediateScan {
             core.wantsImmediateScan = false
-            job = CheckJob(mode: .verify, photos: [], photoFiles: [])
+            #if DEBUG
+            // Gezeichneter Kopf statt eines Fotos: So bleibt erkennbar, dass hier niemand Echtes geprüft wird.
+            let sample = UIImage(named: "mensch-jan")
+            let photos = [sample, sample].compactMap { $0 }
+            let example = CheckJob(mode: .verify, selfie: sample, photos: photos, photoFiles: photos.isEmpty ? [] : ["1", "2"])
+            if UserDefaults.standard.bool(forKey: "shotConsent") { asking = example } else { job = example }
+            #endif
         }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "shotEdit") { showEdit = true }
+        if UserDefaults.standard.bool(forKey: "shotPreview") { showPreview = true }
         if UserDefaults.standard.bool(forKey: "shotVerifyIntro") { showIntro = true }
         #endif
     }
@@ -448,7 +185,6 @@ struct ProfileView: View {
             names.dropFirst(room).forEach(PhotoStore.delete)
             message = names.count < items.count ? T("me.photo.failed") : nil
             pickerItems = []
-            adopt(profile)
             dating.saveProfile(profile)
         }
     }
@@ -458,7 +194,6 @@ struct ProfileView: View {
         profile.photoFiles.removeAll { $0 == name }
         profile.advice.removeAll { $0.photoFile == name }
         PhotoStore.delete(name)
-        adopt(profile)
         dating.saveProfile(profile)
     }
 
@@ -467,13 +202,12 @@ struct ProfileView: View {
         guard let i = profile.photoFiles.firstIndex(of: name) else { return }
         profile.photoFiles.remove(at: i)
         profile.photoFiles.insert(name, at: 0)
-        adopt(profile)
         dating.saveProfile(profile)
     }
 
     private func startVerify() {
         message = nil
-        guard !draft.photoFiles.isEmpty else {
+        guard !me.photoFiles.isEmpty else {
             message = T("me.verify.needPhoto")
             return
         }
@@ -487,7 +221,7 @@ struct ProfileView: View {
         introDone = false
         if core.analysis.isDemo {
             let set = loadPhotos(limit: 3)
-            job = CheckJob(mode: .verify, photos: set.map(\.image), photoFiles: set.map(\.file), profilePhotos: draft.photoFiles)
+            job = CheckJob(mode: .verify, photos: set.map(\.image), photoFiles: set.map(\.file), profilePhotos: me.photoFiles)
         } else {
             showSelfie = true
         }
@@ -495,7 +229,7 @@ struct ProfileView: View {
 
     /// Fotos und Dateinamen immer paarweise, damit eine fehlende Datei die Zuordnung nicht verschiebt.
     private func loadPhotos(limit: Int) -> [(file: String, image: UIImage)] {
-        Array(draft.photoFiles.compactMap { file in PhotoStore.load(file).map { (file: file, image: $0) } }.prefix(limit))
+        Array(me.photoFiles.compactMap { file in PhotoStore.load(file).map { (file: file, image: $0) } }.prefix(limit))
     }
 
     private func startVerifyIfReady() {
@@ -506,8 +240,7 @@ struct ProfileView: View {
             message = T("me.verify.needPhoto")
             return
         }
-        job = CheckJob(mode: .verify, selfie: selfie, photos: set.map(\.image), photoFiles: set.map(\.file),
-                       profilePhotos: draft.photoFiles)
+        begin(CheckJob(mode: .verify, selfie: selfie, photos: set.map(\.image), photoFiles: set.map(\.file), profilePhotos: me.photoFiles))
     }
 
     private func startAdvice(left: Int?) {
@@ -518,10 +251,39 @@ struct ProfileView: View {
             return
         }
         if let left, left == 0 {
-            showPaywall = true
+            // Solange Plus nicht verkauft wird, führt der Tipp nicht auf eine Seite, auf der es nichts zu kaufen gibt.
+            if AppRecipe.sellsPlus { showPaywall = true } else { message = T("advice.nextMonth") }
             return
         }
-        job = CheckJob(mode: .advice, photos: set.map(\.image), photoFiles: set.map(\.file))
+        begin(CheckJob(mode: .advice, photos: set.map(\.image), photoFiles: set.map(\.file)))
+    }
+
+    /// Ohne Zustimmung verlässt kein Bild das iPhone: Erst fragt die App mit genau diesen Bildern. Die Beispiel-Prüfung sendet nichts.
+    private func begin(_ next: CheckJob) {
+        if core.analysis.isDemo || core.hasAIConsent { job = next } else { asking = next }
+    }
+
+    private func startAgreed() {
+        guard let next = agreed else { return }
+        agreed = nil
+        job = next
+    }
+
+    @ViewBuilder
+    private func checkPage(_ job: CheckJob) -> some View {
+        if core.analysis.isDemo {
+            // Foto-KI noch nicht verbunden: gleich das Beispiel zeigen, ohne eine Prüfung vorzuspielen.
+            result(job, output: DemoCheck.output, isDemo: true, belongs: true)
+        } else {
+            ScanFlowView<CheckOutput, CheckResultView>(
+                config: AppRecipe.checkConfig(job.mode, photoCount: job.photoFiles.count),
+                presetImages: job.images,
+                onClose: { self.job = nil }
+            ) { scan in
+                result(job, output: scan.output, isDemo: scan.isDemo, belongs: scan.isDemo || job.matches(scan.images))
+            }
+            .environment(core)
+        }
     }
 
     private func result(_ job: CheckJob, output: CheckOutput, isDemo: Bool, belongs: Bool) -> CheckResultView {
@@ -537,19 +299,160 @@ struct ProfileView: View {
     private func save(_ output: CheckOutput, demo: Bool, job: CheckJob) {
         guard !demo else { return }
         dating.record(output, mode: job.mode, checked: job.photoFiles, now: .now)
-        adopt(dating.me)
     }
 }
 
-/// Steckbrief bearbeiten: Vorname, Geburtsdatum (ab 18), Stadt, Beruf.
+/// Die Seiten der Foto-Prüfung nacheinander: Erklärung, Selfie, Zustimmung, Ergebnis. Jede öffnet sich erst, wenn die vorige zu ist.
+private struct CheckFlow<Page: View>: ViewModifier {
+    @Environment(CoreServices.self) private var core
+    @Binding var showIntro: Bool
+    @Binding var showSelfie: Bool
+    @Binding var asking: CheckJob?
+    @Binding var job: CheckJob?
+    let isDemo: Bool
+    let onIntroDone: () -> Void
+    let afterIntro: () -> Void
+    let onSelfie: (UIImage?) -> Void
+    let afterSelfie: () -> Void
+    let onAgree: () -> Void
+    let afterConsent: () -> Void
+    @ViewBuilder let page: (CheckJob) -> Page
+
+    func body(content: Content) -> some View {
+        content
+            .sheet(isPresented: $showIntro, onDismiss: afterIntro) {
+                VerifyIntroView(isDemo: isDemo, onStart: onIntroDone)
+            }
+            .fullScreenCover(isPresented: $showSelfie, onDismiss: afterSelfie) {
+                SelfiePicker(onImage: onSelfie).ignoresSafeArea()
+            }
+            .fullScreenCover(item: $asking, onDismiss: afterConsent) { waiting in
+                CheckConsentView(job: waiting, onAgree: onAgree) { asking = nil }.environment(core)
+            }
+            .fullScreenCover(item: $job) { job in page(job) }
+    }
+}
+
+/// Die ersten zwei Fotos in den zwei Kreisen der App; leer sind sie gestrichelt und sagen, welches Foto dort gut steht. Weitere
+/// Fotos (bis sechs) stehen klein darunter. Ein Tipp auf ein Foto öffnet „Als erstes Foto“ und „Foto löschen“.
+private struct ProfilePhotos: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Binding var pickerItems: [PhotosPickerItem]
+    let onFirst: (String) -> Void
+    let onDelete: (String) -> Void
+    private let size: CGFloat = 148
+
+    var body: some View {
+        let files = dating.me.photoFiles
+        VStack(spacing: 0) {
+            HStack(spacing: -24) {
+                slot(files, 0, label: T("me.photo.face")).zIndex(1)
+                slot(files, 1, label: T("me.photo.out"))
+            }
+            .frame(maxWidth: .infinity)
+            if files.count >= MyProfile.minPhotos {
+                FlowLayout(spacing: 10) {
+                    ForEach(files.dropFirst(2), id: \.self) { file in photo(file, files: files, size: 64) }
+                    if files.count < MyProfile.maxPhotos { picker(files) { dashed(64) { plusSign } } }
+                }
+                .padding(.top, 14)
+            }
+            if dating.me.missingPhotos > 0 {
+                Txt(P("me.photos.missing", dating.me.missingPhotos), .heading)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 16)
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func slot(_ files: [String], _ index: Int, label: String) -> some View {
+        Group {
+            if files.indices.contains(index) {
+                photo(files[index], files: files, size: size)
+            } else {
+                picker(files) {
+                    dashed(size) {
+                        VStack(spacing: 5) {
+                            plusSign
+                            Txt(label, .chip, Palette.accent, weight: .semibold, inset: Typo.screenWidth - 112)
+                                .multilineTextAlignment(.center)
+                        }
+                        .padding(.horizontal, 14)
+                    }
+                }
+                .accessibilityLabel(T("me.photo.add") + ", " + label)
+            }
+        }
+        .padding(5)
+        .background(Palette.paper, in: Circle())
+    }
+
+    private var plusSign: some View {
+        Image(systemName: "plus").font(.system(size: 20, weight: .medium)).foregroundStyle(Palette.accent)
+    }
+
+    private func dashed<Inner: View>(_ size: CGFloat, @ViewBuilder _ inner: () -> Inner) -> some View {
+        ZStack {
+            Circle().strokeBorder(Palette.accent, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [6, 5]))
+            inner()
+        }
+        .frame(width: size, height: size)
+        .contentShape(Circle())
+    }
+
+    private func picker<Tile: View>(_ files: [String], @ViewBuilder _ tile: () -> Tile) -> some View {
+        PhotosPicker(selection: $pickerItems, maxSelectionCount: max(1, MyProfile.maxPhotos - files.count), matching: .images) { tile() }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("me.photo.add"))
+    }
+
+    private func photo(_ file: String, files: [String], size: CGFloat) -> some View {
+        let index = files.firstIndex(of: file) ?? 0
+        let advised = dating.me.advice.contains { $0.photoFile == file && $0.kind != "ok" }
+        return Menu {
+            if index > 0 {
+                Button(T("me.photo.first"), systemImage: "star") { onFirst(file) }
+            }
+            Button(T("me.photo.delete"), systemImage: "trash", role: .destructive) { onDelete(file) }
+        } label: {
+            Group {
+                if let image = PhotoStore.load(file) {
+                    Image(uiImage: image).resizable().scaledToFill()
+                } else {
+                    Image(systemName: "photo").font(.system(size: 24)).foregroundStyle(Palette.sub)
+                        .frame(width: size, height: size)
+                        .background(Palette.card)
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(Circle())
+            .overlay(alignment: .bottom) {
+                if advised { adviceMark.offset(y: 6) }
+            }
+            .contentShape(Circle())
+        }
+        .accessibilityLabel(T("me.photo.a11y", index + 1) + (advised ? ", " + T("me.photo.advice") : ""))
+    }
+
+    private var adviceMark: some View {
+        Text(T("me.photo.advice")).font(Typo.inter(12, .semibold)).foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(Palette.accent, in: Capsule())
+    }
+}
+
+/// Steckbrief bearbeiten: Vorname, Geburtsdatum (ab 18), Beruf, Stadt, Absicht und die drei Sätze. Erst „Sichern“ übernimmt alles.
 struct ProfileEditView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var profile: MyProfile
-    /// Gesetzt, wenn Vorname und Geburtsdatum gerade gebraucht werden (Plan aushängen, Bewerbung senden).
+    /// Gesetzt, wenn Vorname und Geburtsdatum gerade gebraucht werden (Plan veröffentlichen, Anfrage senden).
     private let hint: String?
     private let onSave: (MyProfile) -> Void
-    /// Schon gesichertes Geburtsdatum: Danach wird nicht noch einmal gefragt.
-    private let savedBirth: Date?
+    private let original: MyProfile
     /// Startwert, den die App nach „Geburtsdatum wählen“ gezeigt hat.
     @State private var suggested: Date?
     @State private var error: String?
@@ -560,63 +463,61 @@ struct ProfileEditView: View {
 
     init(profile: MyProfile, hint: String? = nil, onSave: @escaping (MyProfile) -> Void) {
         _profile = State(initialValue: profile)
-        savedBirth = profile.birthDate
+        original = profile
         self.hint = hint
         self.onSave = onSave
     }
 
+    /// Schon gesichertes Geburtsdatum: Danach wird nicht noch einmal gefragt.
+    private var savedBirth: Date? { original.birthDate }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                if let hint {
-                    Section { Text(hint).font(Typo.body).foregroundStyle(Palette.ink) }
-                }
-                Section {
+        VStack(spacing: 0) {
+            SheetTop { dismiss() }.padding(.top, 8)
+            FootPage {
+                Txt(T("me.edit.title"), .title).accessibilityAddTraits(.isHeader)
+                if let hint { Txt(hint).padding(.top, 8) }
+                section(T("edit.name"), note: T("edit.name.footer")) {
                     TextField(T("edit.name"), text: $profile.firstName)
                         .textContentType(.givenName)
-                    TextField(T("edit.job"), text: $profile.job)
-                } footer: {
-                    Text(T("edit.name.footer"))
+                        .modifier(FieldBox())
                 }
-                .listRowBackground(Palette.tint)
-                Section {
-                    if let birth = profile.birthDate {
-                        // Bis heute wählbar: Wer jünger ist, soll sein echtes Datum finden und bekommt beim Sichern die Auskunft.
-                        DatePicker(T("edit.birth"), selection: Binding(get: { birth }, set: { profile.birthDate = $0; error = nil }),
-                                   in: ...Date.now, displayedComponents: .date)
-                    } else {
-                        // Nichts vorbelegen: Ein nie gewähltes Datum darf nicht als Geburtsdatum gelten.
-                        Button(T("edit.birth.choose")) {
-                            let start = AgeRule.suggestedBirthDate(year: toldYear, now: .now)
-                            suggested = start
-                            profile.birthDate = start
+                section(T("edit.birth"), note: T("edit.birth.footer")) { birthField }
+                section(T("edit.job")) {
+                    TextField(T("edit.job.placeholder"), text: $profile.job).modifier(FieldBox())
+                }
+                section(T("edit.city"), note: T("edit.city.footer")) {
+                    ChipRow {
+                        ForEach(Cities.all) { city in
+                            Chip(title: city.name, selected: profile.cityID == city.id) { profile.cityID = city.id }
                         }
                     }
-                } footer: {
-                    Text(T("edit.birth.footer"))
                 }
-                .listRowBackground(Palette.tint)
-                Section {
-                    Picker(T("edit.city"), selection: $profile.cityID) {
-                        ForEach(Cities.all) { Text($0.name).tag($0.id) }
+                section(T("me.intent")) {
+                    ChipRow {
+                        ForEach(Intent.allCases) { intent in
+                            Chip(title: T(intent.titleKey), selected: profile.intent == intent) { profile.intent = intent }
+                        }
                     }
-                } footer: {
-                    Text(T("edit.city.footer"))
                 }
-                .listRowBackground(Palette.tint)
+                section(T("me.sentences")) {
+                    ForEach(0..<3, id: \.self) { index in
+                        TextField(T("me.sentence.placeholder.\(index + 1)"), text: sentence(index), axis: .vertical)
+                            .lineLimit(1...4)
+                            .modifier(FieldBox())
+                    }
+                }
+            } foot: {
                 if let error {
-                    Section { Text(error).foregroundStyle(Palette.warn) }
+                    Txt(error, .note, Palette.warn, weight: .medium).frame(maxWidth: .infinity, alignment: .leading)
                 }
-            }
-            .paperList()
-            .navigationTitle(T("me.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.save")) { save() } }
+                Pill(T("common.save")) { save() }.accessibilityIdentifier("saveProfile")
             }
         }
-        .tint(Palette.accent)
+        .paperBackground()
+        // Geändertes geht nicht durch versehentliches Wischen verloren.
+        .interactiveDismissDisabled(profile != original)
+        .onChange(of: profile) { _, _ in error = nil }
         .alert(T("edit.birth"), isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } })) {
             Button(T("edit.birth.askYes")) {
                 confirmedBirth = profile.birthDate
@@ -626,6 +527,47 @@ struct ProfileEditView: View {
         } message: {
             Text(question ?? "")
         }
+    }
+
+    private func section<Fields: View>(_ title: String, note: String? = nil, @ViewBuilder fields: () -> Fields) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Heading(title)
+            fields()
+            if let note { FootLine(text: note) }
+        }
+        .padding(.top, 26)
+    }
+
+    @ViewBuilder
+    private var birthField: some View {
+        if let birth = profile.birthDate {
+            // Bis heute wählbar: Wer jünger ist, soll sein echtes Datum finden und bekommt beim Sichern die Auskunft.
+            DatePicker(T("edit.birth"), selection: Binding(get: { birth }, set: { profile.birthDate = $0 }), in: ...Date.now,
+                       displayedComponents: .date)
+                .datePickerStyle(.wheel)
+                .labelsHidden()
+                .environment(\.locale, AppLang.locale)
+                .frame(maxWidth: .infinity)
+                .frame(height: 150)
+                .clipped()
+        } else {
+            // Nichts vorbelegen: Ein nie gewähltes Datum darf nicht als Geburtsdatum gelten.
+            Pill(T("edit.birth.choose"), .second) {
+                let start = AgeRule.suggestedBirthDate(year: toldYear, now: .now)
+                suggested = start
+                profile.birthDate = start
+            }
+        }
+    }
+
+    private func sentence(_ index: Int) -> Binding<String> {
+        Binding(
+            get: { index < profile.sentences.count ? profile.sentences[index] : "" },
+            set: { value in
+                while profile.sentences.count < 3 { profile.sentences.append("") }
+                profile.sentences[index] = String(value.replacingOccurrences(of: "\n", with: " ").prefix(120))
+            }
+        )
     }
 
     /// Geburtsjahr aus dem Fragebogen am Anfang.
@@ -656,17 +598,21 @@ struct ProfileEditView: View {
     private func save(birthConfirmed: Bool = false) {
         error = nil
         guard birthAllowsSaving(confirmed: birthConfirmed) else { return }
-        profile.firstName = String(profile.firstName.trimmingCharacters(in: .whitespaces).prefix(30))
-        profile.job = String(profile.job.trimmingCharacters(in: .whitespaces).prefix(40))
-        if hint != nil, !profile.isReady() {
+        var clean = profile
+        clean.firstName = String(profile.firstName.trimmingCharacters(in: .whitespaces).prefix(30))
+        clean.job = String(profile.job.trimmingCharacters(in: .whitespaces).prefix(40))
+        clean.sentences = profile.sentences.map { $0.trimmingCharacters(in: .whitespaces) }
+        if hint != nil, !clean.isReady() {
             error = T("edit.needed")
             return
         }
-        if let problem = TextGuard.problem(in: profile.firstName) ?? TextGuard.problem(in: profile.job) {
+        // Der Steckbrief ist für andere gedacht, also keine Kontaktdaten und keine Beleidigungen.
+        let texts = [clean.firstName, clean.job] + clean.sentences
+        if let problem = texts.lazy.compactMap({ TextGuard.problem(in: $0) }).first {
             error = T(problem.messageKey)
             return
         }
-        onSave(profile)
+        onSave(clean)
         dismiss()
     }
 }
@@ -677,32 +623,30 @@ struct ProfilePreview: View {
     let profile: MyProfile
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            SheetTop(title: T("me.preview")) { dismiss() }.padding(.top, 8)
             ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
                     if let file = profile.photoFiles.first, let image = PhotoStore.load(file) {
-                        Image(uiImage: image).resizable().scaledToFill()
-                            .frame(maxWidth: .infinity).frame(height: 320).clipped()
+                        Color.clear.frame(height: 320)
+                            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+                            .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
+                            .accessibilityHidden(true)
                     } else {
-                        InitialCircle(name: profile.firstName, size: 120)
+                        DuoCircles(left: .me, right: .nobody, state: .free, size: 128, spoken: false).padding(.leading, 5)
                     }
-                    Text(profile.displayName)
-                        .font(Typo.head(30)).foregroundStyle(Palette.ink)
-                    Text("\(profile.job.isEmpty ? "" : profile.job + " · ")\(T(profile.intent.titleKey)) · \(Cities.city(profile.cityID).name)")
-                        .font(Typo.body).foregroundStyle(Palette.sub)
-                    if let v = profile.verification, profile.isVerified() { VerifiedMark(date: v.checkedAt) }
-                    Hair()
-                    SentenceList(sentences: profile.sentences)
-                    Text(T("preview.note")).font(Typo.small).foregroundStyle(Palette.sub).padding(.top, 8)
+                    Txt(profile.displayName, .title).padding(.top, 20).accessibilityAddTraits(.isHeader)
+                    Txt(profile.about, .note, Palette.sub).padding(.top, 3)
+                    if let check = profile.verification, profile.isVerified() { VerifiedMark(date: check.checkedAt).padding(.top, 8) }
+                    if !profile.paragraph.isEmpty { Txt(profile.paragraph).padding(.top, 14) }
+                    FootLine(text: T("preview.note")).padding(.top, 26)
                 }
-                .padding(20)
-            }
-            .paperBackground()
-            .navigationTitle(T("me.preview"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, Palette.margin)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
             }
         }
+        .paperBackground()
     }
 }

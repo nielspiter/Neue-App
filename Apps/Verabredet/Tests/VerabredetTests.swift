@@ -34,7 +34,7 @@ final class QuotaTests: XCTestCase {
         XCTAssertEqual(Quota.applicationsLeft(sent: [Fixed.date(2026, 12, 14, 9)], now: now, plus: false, calendar: cal), 1)
         XCTAssertEqual(Quota.applicationsLeft(sent: [Fixed.date(2026, 12, 14, 9), Fixed.date(2026, 12, 15, 9)],
                                               now: now, plus: false, calendar: cal), 0)
-        // Bewerbung aus der Vorwoche (Sonntag) zählt nicht.
+        // Anfrage aus der Vorwoche (Sonntag) zählt nicht.
         XCTAssertEqual(Quota.applicationsLeft(sent: [Fixed.date(2026, 12, 13, 23)], now: now, plus: false, calendar: cal), 2)
         // Nie unter null.
         let many = (0..<9).map { Fixed.date(2026, 12, 15, $0) }
@@ -135,6 +135,70 @@ final class AgeAndTextTests: XCTestCase {
         XCTAssertEqual(parts.compactMap(\.part), [.what, .day, .time, .district])
         XCTAssertEqual(ProposalSentence.plain(template: "%4$@ / %1$@", what: "A", day: "B", time: "C", district: "D"), "D / A")
     }
+
+    /// Was zwischen zwei Strichen steht, ist in der Akzentfarbe; die Striche selbst erscheinen nie.
+    func testProposalSentenceMarksTheChoice() {
+        let parts = ProposalSentence.segments(template: "%1$@ – |am %2$@ um %3$@, %5$@, %4$@.| Wer?", what: "Park", day: "Sonntag",
+                                              time: "14:00", district: "Wieden", duration: "90 Min.")
+        XCTAssertEqual(parts.filter(\.accent).map(\.text).joined(), "am Sonntag um 14:00, 90 Min., Wieden.")
+        XCTAssertEqual(parts.map(\.text).joined(), "Park – am Sonntag um 14:00, 90 Min., Wieden. Wer?")
+    }
+
+    func testEveryLanguageBuildsAWholeSentence() throws {
+        for code in AppLang.codes {
+            let template = try XCTUnwrap(CoreWording.strings(in: .main, language: code)["propose.sentence"], code)
+            let text = ProposalSentence.plain(template: template, what: "WAS", day: "TAG", time: "ZEIT", district: "ORT", duration: "DAUER")
+            for part in ["WAS", "TAG", "ZEIT", "ORT", "DAUER"] { XCTAssertTrue(text.contains(part), "\(code): \(text)") }
+            XCTAssertFalse(text.contains("%") || text.contains("|") || text.contains("$"), "\(code): \(text)")
+            XCTAssertTrue(ProposalSentence.segments(template: template, what: "", day: "", time: "", district: "").contains(where: \.accent), code)
+        }
+    }
+
+    func testPlanTextSplitsAtTheFirstComma() {
+        XCTAssertEqual(PlanText.title("Lesung im Literaturhaus, danach ein Glas"), "Lesung im Literaturhaus")
+        XCTAssertEqual(PlanText.parts("Lesung, danach ein Glas, dann heim").rest, "danach ein Glas, dann heim")
+        XCTAssertNil(PlanText.parts("Eislaufen").rest)
+        XCTAssertNil(PlanText.parts("Kino,").rest)
+        XCTAssertEqual(PlanText.title(", Kino"), ", Kino", "Ohne Text vor dem Komma bleibt alles stehen")
+    }
+
+    /// Der Wochentag allein steht nur, wenn er eindeutig ist: heute bis in sechs Tagen.
+    func testWeekdayAloneIsUnambiguous() {
+        let cal = Fixed.calendar, now = Fixed.date(2026, 12, 22, 23)
+        XCTAssertTrue(PlanText.isThisWeek(Fixed.date(2026, 12, 22, 23, 30), now: now, calendar: cal))
+        XCTAssertTrue(PlanText.isThisWeek(Fixed.date(2026, 12, 28, 1), now: now, calendar: cal))
+        XCTAssertFalse(PlanText.isThisWeek(Fixed.date(2026, 12, 29, 1), now: now, calendar: cal))
+        XCTAssertFalse(PlanText.isThisWeek(Fixed.date(2026, 12, 21), now: now, calendar: cal))
+    }
+}
+
+/// Tagesleiste der Woche.
+final class DayStripTests: XCTestCase {
+    func testAWeekRunsFromMondayToSunday() {
+        let days = DayStrip.days(containing: Fixed.date(2027, 1, 28), calendar: Fixed.calendar)
+        XCTAssertEqual(days.count, 7)
+        XCTAssertEqual(days.first, Fixed.date(2027, 1, 25, 0))
+        XCTAssertEqual(days.last, Fixed.date(2027, 1, 31, 0))
+    }
+
+    func testNextWeekAppearsOnlyWithAPlan() {
+        let cal = Fixed.calendar, now = Fixed.date(2027, 1, 28)
+        XCTAssertEqual(DayStrip.weeks(now: now, plans: [], calendar: cal).count, 1)
+        XCTAssertEqual(DayStrip.weeks(now: now, plans: [Fixed.date(2027, 1, 31, 23)], calendar: cal).count, 1)
+        let two = DayStrip.weeks(now: now, plans: [Fixed.date(2027, 2, 1, 0)], calendar: cal)
+        XCTAssertEqual(two.count, 2)
+        XCTAssertEqual(two.last?.first, Fixed.date(2027, 2, 1, 0))
+    }
+
+    func testNoPlanIsHiddenInTheStrip() {
+        for count in 0...9 {
+            let shown = DayStrip.shown(count)
+            XCTAssertEqual(shown.pairs + shown.more, count)
+            XCTAssertLessThanOrEqual(shown.pairs, 2)
+        }
+        XCTAssertEqual(DayStrip.shown(2).more, 0)
+        XCTAssertEqual(DayStrip.shown(3).pairs, 1)
+    }
 }
 
 final class LanguageTests: XCTestCase {
@@ -160,7 +224,7 @@ final class LanguageTests: XCTestCase {
     }
 }
 
-/// Steckbrief, mit dem man vorschlagen und sich bewerben darf.
+/// Steckbrief, mit dem man vorschlagen und anfragen darf.
 private func readyProfile(photos: [String] = []) -> MyProfile {
     var p = MyProfile()
     p.firstName = "Alex"
@@ -283,7 +347,7 @@ final class SampleHonestyTests: XCTestCase {
         XCTAssertFalse(service.weekPlans(now: later, cityID: "wien").isEmpty)
     }
 
-    /// Die erste Fassung legte dem Nutzer Bewerbungen, einen Plan und ein Treffen in den Mund: beim Update weg, Eigenes bleibt.
+    /// Die erste Fassung legte dem Nutzer Anfragen, einen Plan und ein Treffen in den Mund: beim Update weg, Eigenes bleibt.
     func testUpdateRemovesInventedEntriesButKeepsMine() {
         let now = Date()
         let me = SampleDatingService.myID
@@ -519,6 +583,18 @@ final class ServiceTests: XCTestCase {
         XCTAssertEqual(service.weekPlans(now: now, cityID: "wien", filtered: false).count, all.count)
     }
 
+    /// Leere Seite: Jede Bedingung steht einzeln da und lässt sich einzeln wegnehmen.
+    func testFilterPartsCanBeRemovedOneByOne() {
+        let filter = PlanFilter(seeking: .women, minAge: 30, maxAge: 40, districts: ["Wieden", "Neubau", "Mitte"], intent: .serious)
+        let parts = filter.parts(cityID: "wien")
+        XCTAssertEqual(parts, [.seeking(.women), .district("Wieden"), .district("Neubau"), .ages(30, 40), .intent(.serious)])
+        XCTAssertEqual(filter.removing(.district("Wieden")).districts, ["Neubau", "Mitte"])
+        XCTAssertEqual(filter.removing(.ages(30, 40)).minAge, PlanFilter.ages.lowerBound)
+        XCTAssertEqual(filter.removing(.ages(30, 40)).maxAge, PlanFilter.ages.upperBound)
+        XCTAssertTrue(parts.reduce(filter) { $0.removing($1) }.parts(cityID: "wien").isEmpty)
+        XCTAssertTrue(PlanFilter().parts(cityID: "wien").isEmpty)
+    }
+
     func testOnboardingAnswersAreApplied() {
         let service = SampleDatingService(storeURL: nil)
         service.applyOnboarding(cityID: "berlin", intent: "open", seeking: "men")
@@ -572,6 +648,9 @@ final class ServiceTests: XCTestCase {
         let slots = ProposeView.quickSlots(now: now, calendar: Fixed.calendar)
         XCTAssertEqual(slots, [Fixed.date(2026, 12, 25, 18), Fixed.date(2026, 12, 26, 11, 30), Fixed.date(2026, 12, 26, 15)])
         XCTAssertTrue(slots.allSatisfy { ProposeView.range(now: now).contains($0) })
+        // Vorausgewählt ist Tageslicht, nicht der Freitagabend.
+        XCTAssertEqual(ProposeView.firstChoice(slots, calendar: Fixed.calendar), Fixed.date(2026, 12, 26, 11, 30))
+        XCTAssertEqual(ProposeView.firstChoice([slots[0]], calendar: Fixed.calendar), slots[0])
     }
 }
 
@@ -923,6 +1002,41 @@ final class WordingTests: XCTestCase {
         }
     }
 
+    func testPluralForms() {
+        XCTAssertEqual([0, 1, 2, 5].map { Plural.form($0, language: "de") }, ["other", "one", "other", "other"])
+        XCTAssertEqual([0, 1, 2].map { Plural.form($0, language: "fr") }, ["one", "one", "other"])
+        XCTAssertEqual([1, 2, 4, 5, 12, 14, 21, 22, 112].map { Plural.form($0, language: "pl") },
+                       ["one", "few", "few", "other", "other", "other", "other", "few", "other"])
+    }
+
+    /// Wer eine Mehrzahl hat, hat alle drei Formen: Sonst stünde auf Polnisch der Schlüssel da.
+    func testPluralTextsAreComplete() {
+        for code in AppLang.codes {
+            let keys = Set(table(code).keys)
+            for key in keys where key.hasSuffix(".one") {
+                let base = String(key.dropLast(".one".count))
+                XCTAssertTrue(keys.contains(base + ".other") && keys.contains(base + ".few"), "\(code) \(base)")
+            }
+        }
+    }
+
+    /// Solange es keine echten Mitglieder gibt, ist nichts zu kaufen, auch nicht in der Begrüßung. Wer den Schalter umlegt,
+    /// soll hier bewusst vorbeikommen (Hürde H2 in SOLL.md).
+    func testPlusIsNotForSaleYet() {
+        XCTAssertFalse(AppRecipe.plusIsForSale)
+        XCTAssertFalse(AppRecipe.sellsPlus)
+        for code in AppLang.codes {
+            XCTAssertFalse(table(code)["plus.locked"]?.isEmpty ?? true, code)
+            let core = CoreWording.table(code)
+            for key in ["onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown"] {
+                XCTAssertEqual(core[key], table(code)["core.onboarding.price.locked"], "\(code) \(key)")
+            }
+        }
+        let planned = PlusOffer.planned(AppRecipe.config.subscriptions)
+        XCTAssertEqual(planned.map(\.isYear), [true, false])
+        XCTAssertTrue(planned.allSatisfy { $0.product == nil }, "Geplante Preise lassen sich nicht kaufen")
+    }
+
     func testPaywallSaysThatThereAreNoRealMembersYet() {
         XCTAssertEqual(AppRecipe.paywall(largeText: false).subheadline, T("paywall.preview"))
         XCTAssertTrue(AppRecipe.paywall(largeText: true).freeNote?.contains(T("paywall.preview")) == true)
@@ -939,6 +1053,31 @@ final class PlaceTests: XCTestCase {
             let table = CoreWording.strings(in: .main, language: code)
             for (key, motif) in zip(ProposeView.suggestionKeys, expected) {
                 XCTAssertEqual(PlaceMotif.of(table[key] ?? ""), motif, "\(code) \(key): \(table[key] ?? "")")
+            }
+        }
+    }
+
+    /// Auch die Beispiel-Pläne: Text vorhanden und in jeder Sprache dasselbe Bild wie auf Deutsch.
+    func testEverySamplePlanHasItsPictureInEveryLanguage() throws {
+        let german = CoreWording.strings(in: .main, language: "de")
+        for key in SampleContent.planKeys + ["demo.plan"] {
+            let motif = PlaceMotif.of(try XCTUnwrap(german[key], key))
+            XCTAssertNotEqual(motif, .street, key)
+            for code in AppLang.codes {
+                let text = try XCTUnwrap(CoreWording.strings(in: .main, language: code)[key], "\(code) \(key)")
+                XCTAssertEqual(PlaceMotif.of(text), motif, "\(code) \(key): \(text)")
+            }
+        }
+    }
+
+    func testSamplePeopleSpeakEveryLanguage() {
+        for code in AppLang.codes {
+            let table = CoreWording.strings(in: .main, language: code)
+            for person in SampleContent.people {
+                let name = person.firstName.lowercased()
+                for key in ["person.\(name).job", "person.\(name).1", "person.\(name).2", "person.\(name).3", "ask.\(name)"] {
+                    XCTAssertFalse(table[key]?.isEmpty ?? true, "\(code) \(key)")
+                }
             }
         }
     }
@@ -968,10 +1107,21 @@ final class PlaceTests: XCTestCase {
         XCTAssertEqual(DayLight.of(Fixed.date(2026, 12, 19, 5, 59), calendar: cal), .night)
     }
 
-    func testAPersonKeepsTheirColour() {
-        for person in SampleDatingService(storeURL: nil).people {
-            XCTAssertTrue(PersonTint.all.indices.contains(PersonTint.index(person.id)))
-            XCTAssertEqual(PersonTint.index(person.id), Int(person.id.uuid.15) % PersonTint.all.count)
+    func testEverySamplePersonHasAPortrait() throws {
+        for var person in SampleContent.people {
+            let name = try XCTUnwrap(person.portrait, person.firstName)
+            XCTAssertNotNil(UIImage(named: name), name)
+            // Ein gezeichnetes Porträt steht nur für erfundene Personen, nie für ein echtes Mitglied.
+            person.isSample = false
+            XCTAssertNil(person.portrait)
+        }
+    }
+
+    /// Im Dunkeln steht überall die Nachtfassung, im Hellen folgt das Licht der Uhrzeit.
+    func testDarkAppearanceShowsTheNightPictures() {
+        for light in DayLight.allCases {
+            XCTAssertEqual(light.shown(inDark: true), .night)
+            XCTAssertEqual(light.shown(inDark: false), light)
         }
     }
 

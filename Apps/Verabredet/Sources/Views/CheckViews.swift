@@ -32,7 +32,7 @@ struct CheckJob: Identifiable {
     }
 }
 
-/// Vor dem Selfie: was passiert, was gesendet wird, worauf es ankommt. Fragt erst danach nach der Kamera.
+/// Vor dem Selfie: was passiert und worauf es ankommt. Fragt erst danach nach der Kamera; vor dem Senden kommt die Zustimmung.
 struct VerifyIntroView: View {
     /// Foto-KI noch nicht verbunden: Es gibt nur ein Beispiel-Ergebnis, ohne Selfie.
     let isDemo: Bool
@@ -41,49 +41,27 @@ struct VerifyIntroView: View {
     @State private var denied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    Text(T("verify.title")).font(Typo.head(30, .title)).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("me.verify.intro")).font(Typo.body).foregroundStyle(Palette.ink)
-                    if isDemo {
-                        Text(T("verify.intro.demo")).font(Typo.body).foregroundStyle(Palette.sub)
-                    } else {
-                        VStack(alignment: .leading, spacing: 12) {
-                            tip("person", T("verify.tip1"))
-                            tip("sun.max", T("verify.tip2"))
-                            tip("sunglasses", T("verify.tip3"))
-                        }
-                        Text(T("verify.intro.sent")).font(Typo.body).foregroundStyle(Palette.sub)
-                    }
-                    if denied {
-                        Text(T("verify.camera.denied")).font(Typo.text(16, .medium, .body)).foregroundStyle(Palette.warn)
-                        Button(T("common.openSettings")) { SystemSettings.open() }.buttonStyle(.blockOutline)
-                    }
+        VStack(spacing: 0) {
+            SheetTop(title: T("verify.title")) { dismiss() }.padding(.top, 8)
+            FootPage {
+                Txt(T("verify.question"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
+                Txt(T("me.verify.intro")).padding(.top, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    CheckLine(symbol: "person", text: T("verify.tip1"))
+                    CheckLine(symbol: "sun.max", text: T("verify.tip2"))
+                    CheckLine(symbol: "sunglasses", text: T("verify.tip3"))
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(20)
-                .padding(.top, 8)
+                .padding(.top, 14)
+                Txt(isDemo ? T("verify.intro.demo") : T("verify.intro.sent"), .note, Palette.sub).padding(.top, 18)
+                if denied {
+                    Txt(T("verify.camera.denied"), .note, Palette.warn, weight: .medium).padding(.top, 16)
+                    LinkButton(T("common.openSettings")) { SystemSettings.open() }
+                }
+            } foot: {
+                Pill(isDemo ? T("verify.start.demo") : T("verify.start")) { start() }
             }
-            VStack(spacing: 8) {
-                Button(isDemo ? T("verify.start.demo") : T("verify.start")) { start() }.buttonStyle(.block)
-                Button(T("common.cancel")) { dismiss() }
-                    .buttonStyle(.plain)
-                    .font(Typo.text(16, .medium, .body)).foregroundStyle(Palette.sub)
-                    .frame(minHeight: 44)
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
         }
         .paperBackground()
-    }
-
-    private func tip(_ symbol: String, _ text: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(width: 24).accessibilityHidden(true)
-            Text(text).font(Typo.body).foregroundStyle(Palette.ink)
-        }
     }
 
     private func start() {
@@ -91,6 +69,111 @@ struct VerifyIntroView: View {
         Task { @MainActor in
             if await CameraAccess.request() { onStart() } else { denied = true }
         }
+    }
+}
+
+/// Zeile mit Zeichen und Text, darunter eine Haarlinie.
+struct CheckLine: View {
+    let symbol: String
+    let text: String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: symbol).font(.system(size: 17)).foregroundStyle(Palette.accent).frame(width: 24)
+                    .accessibilityHidden(true)
+                Txt(text, inset: 80).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 12)
+            Hair()
+        }
+    }
+}
+
+/// Zustimmung vor dem Senden, mit genau den Bildern, um die es geht: wie viele, an wen, was sonst mitgeht. Das Kreuz sendet nichts.
+struct CheckConsentView: View {
+    @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
+    let job: CheckJob
+    let onAgree: () -> Void
+    let onClose: () -> Void
+    @State private var showDetails = false
+
+    var body: some View {
+        let provider = core.config.aiService
+        let verify = job.mode == .verify
+        VStack(spacing: 0) {
+            SheetTop(title: verify ? T("verify.title") : T("advice.title"), onClose: onClose)
+            FootPage {
+                Txt(verify ? T("verify.question") : T("advice.question"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
+                Txt(verify ? T("me.verify.intro") : T("advice.footer")).padding(.top, 8)
+                pictures.padding(.top, 24)
+                Heading(T("consent.need")).padding(.top, 26)
+                Txt(P("consent.images", job.images.count, provider.name)).padding(.top, 6)
+                LinkButton(T("consent.everything"), .body) { withAnimation(.easeInOut(duration: 0.2)) { showDetails.toggle() } }
+                    .accessibilityAddTraits(showDetails ? .isSelected : [])
+                if showDetails {
+                    Txt(C("consent.details.text"), .note, Palette.sub)
+                    LinkButton(C("consent.privacyOf", provider.name)) { openURL(provider.privacy) }
+                }
+            } foot: {
+                Pill(verify ? T("consent.agree.verify") : T("consent.agree.advice")) {
+                    core.giveAIConsent()
+                    onAgree()
+                }
+                .accessibilityIdentifier("consentAgree")
+                FootLine(text: T("consent.takeBack"), centered: true)
+            }
+        }
+        .paperBackground()
+    }
+
+    /// Links das Selfie von eben, rechts die Profilfotos; beim Foto-Rat nur die Profilfotos.
+    private var pictures: some View {
+        HStack(alignment: .top, spacing: 10) {
+            if let selfie = job.selfie {
+                VStack(alignment: .leading, spacing: 8) {
+                    tile(selfie).frame(height: 170)
+                    caption(T("consent.selfie"))
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    profilePictures(Array(job.photos.prefix(3))).frame(height: 170)
+                    caption(T("consent.photos"))
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        ForEach(Array(job.photos.enumerated()), id: \.offset) { _, photo in tile(photo) }
+                    }
+                    .frame(height: 130)
+                    Txt(T("consent.photos"), .note, weight: .semibold)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func caption(_ text: String) -> some View {
+        Txt(text, .note, weight: .semibold, inset: Typo.screenWidth / 2 + 25).frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Ein Foto füllt die Fläche, zwei stehen übereinander, das dritte rückt daneben.
+    private func profilePictures(_ photos: [UIImage]) -> some View {
+        VStack(spacing: 10) {
+            if let first = photos.first { tile(first) }
+            if photos.count > 1 {
+                HStack(spacing: 10) {
+                    ForEach(Array(photos.dropFirst().enumerated()), id: \.offset) { _, photo in tile(photo) }
+                }
+            }
+        }
+    }
+
+    private func tile(_ image: UIImage) -> some View {
+        Palette.card
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
+            .accessibilityHidden(true)
     }
 }
 
@@ -142,7 +225,7 @@ struct SelfiePicker: UIViewControllerRepresentable {
     }
 }
 
-/// Ergebnis der Foto-KI (Verabredet-D1): zwei Kreise, dazwischen das Häkchen, ein Satz. Darunter je Foto die Begründung.
+/// Ergebnis der Foto-KI: zwei Kreise (Selfie und Profilfoto), ein Satz, darunter je Foto die Begründung.
 /// Nie „Fake“, sondern „nicht bestätigt“. Ein Beispiel-Ergebnis sagt es oben und wird nicht gespeichert.
 struct CheckResultView: View {
     let job: CheckJob
@@ -166,32 +249,24 @@ struct CheckResultView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if !belongsToJob {
-                        Text(T("check.restart.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                        Text(T("check.restart.body")).font(Typo.body).foregroundStyle(Palette.sub)
-                    } else if job.mode == .verify {
-                        verify
-                    } else {
-                        advice
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 28)
-            }
-            .clearStatusBar()
-            VStack(spacing: 8) {
-                if belongsToJob, job.mode == .verify, !confirmed, betterPhoto == nil, !isDemo {
-                    Button(T("verify.newSelfie")) { onNewSelfie() }.buttonStyle(.block)
-                    Button(T("common.done")) { onClose() }.buttonStyle(.blockOutline)
+            SheetTop(title: job.mode == .verify ? T("verify.title") : T("advice.title"), onClose: onClose)
+            FootPage {
+                if !belongsToJob {
+                    Txt(T("check.restart.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
+                    Txt(T("check.restart.body")).padding(.top, 8)
+                } else if job.mode == .verify {
+                    verify
                 } else {
-                    Button(T("common.done")) { onClose() }.buttonStyle(.block)
+                    advice
+                }
+            } foot: {
+                if belongsToJob, job.mode == .verify, !confirmed, betterPhoto == nil, !isDemo {
+                    Pill(T("verify.newSelfie"), action: onNewSelfie)
+                    Pill(T("common.done"), .second, action: onClose)
+                } else {
+                    Pill(T("common.done"), action: onClose)
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
         }
         .paperBackground()
         .onAppear {
@@ -201,61 +276,39 @@ struct CheckResultView: View {
         }
     }
 
-    private func circle(_ image: UIImage?, symbol: String, label: String) -> some View {
-        VStack(spacing: 8) {
-            Group {
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Image(systemName: symbol).font(.system(size: 34, weight: .regular)).foregroundStyle(Palette.accent)
-                        .frame(width: 88, height: 88).background(Palette.soft)
-                }
-            }
-            .frame(width: 88, height: 88)
-            .clipShape(Circle())
-            .accessibilityHidden(true)
-            Text(label).font(Typo.small).foregroundStyle(Palette.sub).multilineTextAlignment(.center)
-                .minimumScaleFactor(0.6)
-        }
-        .frame(maxWidth: 130)
-    }
+    // MARK: Echtheit
 
     private var verify: some View {
-        let v = output.verification
-        return VStack(spacing: 22) {
-            HStack(alignment: .top, spacing: 10) {
-                circle(job.selfie, symbol: "person", label: T("verify.selfie"))
-                Image(systemName: confirmed ? "checkmark" : "questionmark")
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(confirmed ? Palette.accent : Palette.sub)
-                    .frame(width: 28, height: 88)
-                    .accessibilityHidden(true)
-                circle(job.photos.first, symbol: "photo", label: T("verify.photo", 1))
+        let check = output.verification
+        return VStack(alignment: .leading, spacing: 0) {
+            // Dieselben zwei Kreise wie bei einem Plan: Bestanden rücken sie zusammen.
+            HStack(spacing: confirmed ? -26 : 10) {
+                circle(job.selfie, symbol: "person")
+                circle(job.photos.first, symbol: "photo")
             }
-            .frame(maxWidth: .infinity)
-            VStack(spacing: 8) {
-                if isDemo { SampleMark() }
-                Text(confirmed ? T("verify.ok.title") : (betterPhoto == nil ? T("verify.not.title") : T("verify.first.title")))
-                    .font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-            }
-            .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity)
-            if isDemo { NoteLine(text: T("check.demo")) }
+            .padding(.top, 14)
+            .accessibilityHidden(true)
+            Txt(resultTitle, .title).padding(.top, 20).accessibilityAddTraits(.isHeader)
+            Txt(subtitle).padding(.top, 6)
+            if isDemo { demoNote }
             VStack(alignment: .leading, spacing: 0) {
-                Hair()
-                ForEach(v.compared) { c in
-                    reason(c.isSame ? "checkmark" : (c.isDifferent ? "xmark" : "person.2"), T("verify.photo", c.photo) + ": " + c.reason)
+                ForEach(check.compared) { item in
+                    CheckLine(symbol: item.isSame ? "checkmark" : (item.isDifferent ? "xmark" : "person.2"),
+                              text: T("verify.photo", item.photo) + ": " + item.reason)
                 }
-                reason(v.strongFilter ? "exclamationmark.triangle" : "sun.max",
-                       v.strongFilter ? T("verify.filter.yes") : (v.lightOk ? T("verify.filter.no") : T("verify.light.bad")))
-                reason("gauge.with.dots.needle.50percent", T("verify.level.a11y", v.confidence.title))
-                if !v.retakeTip.isEmpty { reason("lightbulb", v.retakeTip) }
-                if !output.note.isEmpty { reason("info.circle", output.note) }
+                CheckLine(symbol: check.strongFilter ? "exclamationmark.triangle" : "sun.max", text: lightText(check))
+                CheckLine(symbol: "gauge.with.dots.needle.50percent", text: T("verify.level.a11y", check.confidence.title))
+                if !check.retakeTip.isEmpty { CheckLine(symbol: "lightbulb", text: check.retakeTip) }
+                if !output.note.isEmpty { CheckLine(symbol: "info.circle", text: output.note) }
             }
-            NoteLine(text: T("verify.footer"))
+            .padding(.top, 12)
+            FootLine(text: T("verify.footer")).padding(.top, 16)
         }
+    }
+
+    private var resultTitle: String {
+        if confirmed { return T("verify.ok.title") }
+        return betterPhoto == nil ? T("verify.not.title") : T("verify.first.title")
     }
 
     private var subtitle: String {
@@ -264,18 +317,36 @@ struct CheckResultView: View {
         return isDemo ? T("verify.ok.demo") : T("verify.stamp.until", Verification.until(from: .now).numericDay)
     }
 
-    private func reason(_ symbol: String, _ text: String) -> some View {
-        VStack(spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Image(systemName: symbol).font(.system(size: 15)).foregroundStyle(Palette.accent).frame(width: 22).accessibilityHidden(true)
-                Text(text).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 12)
-            Hair()
-        }
+    private func lightText(_ check: CheckOutput.VerificationPart) -> String {
+        if check.strongFilter { return T("verify.filter.yes") }
+        return check.lightOk ? T("verify.filter.no") : T("verify.light.bad")
     }
+
+    private func circle(_ image: UIImage?, symbol: String) -> some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+            } else {
+                Image(systemName: symbol).font(.system(size: 34, weight: .regular)).foregroundStyle(Palette.accent)
+                    .frame(width: 104, height: 104)
+                    .background(Palette.soft)
+            }
+        }
+        .frame(width: 104, height: 104)
+        .clipShape(Circle())
+        .padding(5)
+        .background(Palette.paper, in: Circle())
+    }
+
+    private var demoNote: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SampleMark()
+            FootLine(text: T("check.demo"))
+        }
+        .padding(.top, 12)
+    }
+
+    // MARK: Foto-Rat
 
     /// Schlüssel der Bezeichnung je Art des Foto-Rats (`advice.kind.ok`, `advice.kind.group` …).
     static func kindKey(_ kind: String) -> String {
@@ -284,52 +355,50 @@ struct CheckResultView: View {
     }
 
     private var advice: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Text(T("advice.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-            if isDemo {
-                SampleMark()
-                NoteLine(text: T("check.demo"))
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(T("advice.title"), .title).padding(.top, 8).accessibilityAddTraits(.isHeader)
+            if isDemo { demoNote }
             VStack(alignment: .leading, spacing: 0) {
-                Hair()
                 if output.photoAdvice.isEmpty || !output.usable {
-                    reason("info.circle", output.note.isEmpty ? T("advice.none") : output.note)
+                    CheckLine(symbol: "info.circle", text: output.note.isEmpty ? T("advice.none") : output.note)
                 }
                 ForEach(output.photoAdvice) { item in
-                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-                        : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-                    layout {
-                        photo(item.photo)
-                        VStack(alignment: .leading, spacing: 5) {
-                            Text("\(T("verify.photo", item.photo)) · \(T(Self.kindKey(item.kind)))")
-                                .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(item.isOK ? Palette.accent : Palette.ink)
-                            Text(item.advice).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                            Text(T("advice.because", item.because)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                        }
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .padding(.vertical, 14)
+                    adviceRow(item)
                     Hair()
                 }
             }
-            NoteLine(text: T("advice.footer"))
+            .padding(.top, 12)
+            FootLine(text: T("advice.footer")).padding(.top, 16)
         }
     }
 
-    @ViewBuilder
+    private func adviceRow(_ item: CheckOutput.Advice) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
+        return layout {
+            photo(item.photo)
+            VStack(alignment: .leading, spacing: 3) {
+                Txt(T("verify.photo", item.photo) + " · " + T(Self.kindKey(item.kind)), .note, item.isOK ? Palette.accent : Palette.sub)
+                Txt(item.advice, .body, weight: .semibold)
+                Txt(T("advice.because", item.because), .note, Palette.sub)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 14)
+    }
+
     private func photo(_ number: Int) -> some View {
         Group {
             if job.photos.indices.contains(number - 1) {
                 Image(uiImage: job.photos[number - 1]).resizable().scaledToFill()
             } else {
                 Image(systemName: "photo").font(.system(size: 22)).foregroundStyle(Palette.accent)
-                    .frame(width: 64, height: 80).background(Palette.soft)
+                    .frame(width: 72, height: 72)
+                    .background(Palette.soft)
             }
         }
-        .frame(width: 64, height: 80)
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .frame(width: 72, height: 72)
+        .clipShape(Circle())
         .accessibilityHidden(true)
     }
 }

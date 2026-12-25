@@ -2,14 +2,15 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Hauptbereich (SOLL.md P1): flache Leiste Pläne · Meine Pläne · [Vorschlagen] · Treffen · Ich, Vorschlagen als grüner
-/// Block in der Mitte. Eigene Leiste, weil `TabShell` des Kerns mit dem Mittelknopf die Kamera öffnet. Die Leiste steht
-/// unter dem Inhalt (nicht darüber), damit nie eine Zeile halb verdeckt ist; bei offener Tastatur ist sie ausgeblendet.
+/// Hauptbereich (SOLL.md P1): Woche · Anfragen · [Vorschlagen] · Treffen · Ich. Eigene Leiste, weil `TabShell` des Kerns mit dem
+/// Mittelknopf die Kamera öffnet. Die Leiste steht unter dem Inhalt (nicht darüber), damit nie eine Zeile halb verdeckt ist; bei
+/// offener Tastatur, in einem Plan und im Gespräch ist sie ausgeblendet.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @AppStorage(Prefs.appearanceKey) private var appearance = 0
+    @AppStorage(Prefs.circlesKey) private var circlesSeen = false
     @State private var keyboard = false
     @MainActor private static var didStart = false
 
@@ -19,31 +20,32 @@ struct RootView: View {
             Group {
                 switch nav.tab {
                 case .plans: WeekView()
-                case .mine: MyPlansView()
+                case .mine: RequestsView()
                 case .meetings: MeetingsView()
                 case .me: ProfileView()
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if !keyboard, !showsPlan {
-                if nav.tab == .plans || nav.tab == .mine { PreviewStrip { nav.showPreviewInfo = true } }
-                bar
-            }
+            if !keyboard, !fillsScreen { TabBar() }
         }
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in keyboard = true }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in keyboard = false }
-        .sheet(isPresented: $nav.showPropose) {
+        .fullScreenCover(isPresented: $nav.showPropose) {
             ProposeView()
                 .environment(core)
                 .environment(dating)
                 .environment(nav)
         }
-        .sheet(isPresented: $nav.showPreviewInfo) { PreviewInfoView() }
+        .fullScreenCover(isPresented: $nav.showCircles, onDismiss: { circlesSeen = true }) {
+            CirclesView()
+                .environment(dating)
+                .environment(nav)
+        }
         .paywallCover($nav.showPlus)
-        .reviewPrompt(core: core, isBusy: nav.showPropose)
+        .reviewPrompt(core: core, isBusy: nav.showPropose || nav.showCircles)
         .onAppear(perform: start)
         // „Begrüßung neu starten“ zeigt die heutigen Werte (`OnboardingSync`).
         .onChange(of: OnboardingSync.values(me: dating.me, filter: dating.filter), initial: true) { _, values in
@@ -51,76 +53,19 @@ struct RootView: View {
         }
     }
 
-    /// Ein geöffneter Plan nimmt die ganze Seite ein: Sein Knopf steht ganz unten, nicht über einer zweiten Leiste.
-    private var showsPlan: Bool { nav.tab == .plans && !nav.weekPath.isEmpty }
-
-    private var bar: some View {
-        HStack(spacing: 0) {
-            tabButton(.plans, "tab.plans", "calendar")
-            tabButton(.mine, "tab.mine", "checklist", badge: dating.waitingApplicationCount(now: nav.now))
-            Button {
-                Haptics.tap()
-                nav.showPropose = true
-            } label: {
-                VStack(spacing: 2) {
-                    Image(systemName: "pencil").font(.system(size: 19, weight: .semibold))
-                    Text(T("tab.propose")).font(Typo.text(11, .bold, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
-                }
-                .padding(.horizontal, 4)
-                .foregroundStyle(Palette.onAccent)
-                .frame(maxWidth: .infinity, minHeight: 50)
-                .background(Palette.accent, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 2)
-            .accessibilityLabel(T("tab.propose"))
-            .accessibilityIdentifier("proposeButton")
-            tabButton(.meetings, "tab.meetings", "cup.and.saucer")
-            tabButton(.me, "tab.me", "person")
-        }
-        // Wie bei Apples eigener Leiste wächst die Schrift hier nur begrenzt mit; der Inhalt wächst ganz mit.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .padding(.horizontal, 6)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
-        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(Palette.hair).frame(height: Palette.hairline) }
+    /// Ein geöffneter Plan und ein Gespräch nehmen die ganze Seite ein: Ihr Knopf oder Feld steht ganz unten.
+    private var fillsScreen: Bool {
+        (nav.tab == .plans && !nav.weekPath.isEmpty) || (nav.tab == .meetings && !nav.meetPath.isEmpty)
     }
 
-    private func tabButton(_ tab: AppNav.Tab, _ key: String, _ symbol: String, badge: Int = 0) -> some View {
-        let on = nav.tab == tab
-        return Button {
-            // Noch ein Tipp auf den offenen Reiter führt an den Anfang (wie bei Apples Leiste).
-            if on { nav.weekPath = []; nav.showSettings = false } else { Haptics.tick() }
-            nav.tab = tab
-        } label: {
-            VStack(spacing: 3) {
-                Image(systemName: symbol)
-                    .font(.system(size: 19, weight: on ? .bold : .regular))
-                    .frame(height: 24)
-                    .overlay(alignment: .topTrailing) {
-                        if badge > 0 {
-                            Text("\(badge)").font(.custom("Inter", fixedSize: 11).weight(.bold)).foregroundStyle(Palette.onAccent)
-                                .padding(.horizontal, 5).padding(.vertical, 1)
-                                .background(Palette.accent, in: Capsule())
-                                .offset(x: 12, y: -6)
-                        }
-                    }
-                Text(T(key)).font(Typo.text(11, on ? .bold : .regular, .caption2)).lineLimit(1).minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(on ? Palette.accent : Palette.sub)
-            .frame(maxWidth: .infinity, minHeight: 50)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(badge > 0 ? T("tab.badge.a11y", T(key), badge) : T(key))
-        .accessibilityAddTraits(on ? .isSelected : [])
+    private func start() {
+        firstStart()
+        // Einmal, beim ersten Blick auf die Woche.
+        if !UserDefaults.standard.bool(forKey: Prefs.circlesKey), nav.tab == .plans { nav.showCircles = true }
     }
 
     /// Nur einmal je Start: Ein Sprachwechsel zeichnet die App neu und darf nichts zurücksetzen.
-    private func start() {
+    private func firstStart() {
         guard !Self.didStart else { return }
         Self.didStart = true
         #if DEBUG
@@ -130,87 +75,199 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// Startargumente der Bildschirmfotos (`screenshots.txt`), nur in der Entwickler-Fassung.
+    /// Startargumente der Bildschirmfotos (`screenshots.txt`), nur in der Entwickler-Fassung. Jeder Aufruf ersetzt, was vorher da war.
     private func startForScreenshots() {
         let defaults = UserDefaults.standard
-        if defaults.bool(forKey: "seedDemo") {
-            dating.seedForScreenshots(now: .now)
+        let empty = defaults.bool(forKey: "shotEmpty"), noMatch = defaults.bool(forKey: "shotNoMatch")
+        if defaults.bool(forKey: "seedDemo") || empty {
+            let now = SampleContent.screenshotNow
+            nav.clock = { now }
+            nav.tick()
+            if empty {
+                dating.deleteAll(now: now)
+            } else {
+                dating.seedForScreenshots(now: now, withMeeting: !noMatch && !defaults.bool(forKey: "shotNoMeeting"))
+            }
             defaults.set(true, forKey: Prefs.rulesKey)
-        } else if defaults.bool(forKey: "shotEmpty") {
-            dating.deleteAll(now: .now)
+            circlesSeen = true
         }
         if defaults.bool(forKey: "shotFreeSlot") {
             for plan in dating.myPlans where plan.status == .open { dating.withdraw(planID: plan.id) }
         }
-        if defaults.bool(forKey: "shotNoMatch") { dating.setFilter(PlanFilter(seeking: .everyone, minAge: 70, maxAge: 80)) }
+        if noMatch { dating.setFilter(PlanFilter(minAge: 30, maxAge: 40, districts: ["Josefstadt"])) }
+        if defaults.bool(forKey: "shotRules") { defaults.set(false, forKey: Prefs.rulesKey) }
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
-        switch defaults.string(forKey: "openPlan") {
-        case "free":
-            if let plan = dating.weekPlans(now: .now, cityID: dating.me.cityID).first(where: { dating.state(of: $0) == .free }) {
-                nav.open(planID: plan.id)
-            }
-        case "applied":
-            if let plan = dating.weekPlans(now: .now, cityID: dating.me.cityID).first(where: { dating.state(of: $0) == .applied }) {
-                nav.open(planID: plan.id)
-            }
-        default: break
+        openPlanForScreenshots(defaults.string(forKey: "openPlan"))
+        if defaults.bool(forKey: "shotChat"), let meeting = dating.visibleMeetings(now: nav.now).first {
+            nav.tab = .meetings
+            nav.meetPath = [meeting.id]
         }
         if defaults.bool(forKey: "showPaywall") { nav.showPlus = true }
-        if defaults.bool(forKey: "shotPreviewInfo") { nav.showPreviewInfo = true }
+        if defaults.bool(forKey: "shotCircles") { nav.showCircles = true }
         if defaults.bool(forKey: "showPropose") { nav.showPropose = true }
         if defaults.bool(forKey: "shotFilter") { nav.showFilter = true }
         if defaults.bool(forKey: "shotSettings") { nav.showSettings = true }
     }
+
+    /// `free` öffnet den Plan von Lukas (wie im Entwurf), `applied` die eigene offene Anfrage.
+    private func openPlanForScreenshots(_ which: String?) {
+        let plans = dating.weekPlans(now: nav.now, cityID: dating.me.cityID)
+        switch which {
+        case "free":
+            if let plan = plans.first(where: { $0.ownerID == SampleContent.lukas }) { nav.open(planID: plan.id) }
+        case "applied":
+            if let plan = plans.first(where: { dating.state(of: $0, now: nav.now) == .applied }) { nav.open(planID: plan.id) }
+        default: break
+        }
+    }
     #endif
 }
 
-/// Fester Hinweis über der Menüleiste: alles hier ist Vorschau. Ein Tipp erklärt es einmal ausführlich, dafür steht es nicht
-/// an jeder Person und jeder Zeile.
-struct PreviewStrip: View {
-    let onMore: () -> Void
+/// Untere Leiste mit fünf Plätzen, in der Mitte die Jade-Kapsel „Vorschlagen“.
+struct TabBar: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(AppNav.self) private var nav
 
     var body: some View {
-        Button(action: onMore) {
-            HStack(spacing: 10) {
-                Text(T("preview.strip")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("mine.more")).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.accent)
-                    .lineLimit(1).fixedSize()
+        HStack(spacing: 0) {
+            tab(.plans, "tab.plans") { icon("calendar", $0) }
+            tab(.mine, "tab.mine", badge: dating.waitingApplicationCount(now: nav.now)) { icon("tray", $0) }
+            propose
+            tab(.meetings, "tab.meetings") { DuoIcon(weight: $0 ? 2.2 : 1.7) }
+            tab(.me, "tab.me") { icon("person", $0) }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 7)
+        .padding(.bottom, 2)
+        .frame(maxWidth: .infinity)
+        .background(Palette.paper.ignoresSafeArea(edges: .bottom))
+        .overlay(alignment: .top) { Hair() }
+    }
+
+    private var propose: some View {
+        Button {
+            Haptics.tap()
+            nav.showPropose = true
+        } label: {
+            VStack(spacing: 3) {
+                Image(systemName: "plus").font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Palette.onAccent)
+                    .frame(width: 52, height: 30)
+                    .background(Palette.accent, in: Capsule())
+                label("tab.propose", on: false).foregroundStyle(Palette.ink)
             }
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .padding(.horizontal, 20)
-            .frame(minHeight: 44)
-            .background(Palette.soft)
+            .frame(maxWidth: .infinity, minHeight: 48)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityIdentifier("previewStrip")
+        .accessibilityLabel(T("tab.propose"))
+        .accessibilityIdentifier("proposeButton")
+        .accessibilityShowsLargeContentViewer { Label(T("tab.propose"), systemImage: "plus") }
+    }
+
+    private func icon(_ symbol: String, _ on: Bool) -> some View {
+        Image(systemName: symbol).font(.system(size: 20, weight: on ? .semibold : .regular)).frame(width: 25, height: 25)
+    }
+
+    /// Wie bei Apples eigener Leiste wächst die Schrift hier nicht mit; langes Drücken zeigt sie groß.
+    private func label(_ key: String, on: Bool) -> some View {
+        Text(T(key)).font(Typo.inter(11, on ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func tab<Icon: View>(_ tab: AppNav.Tab, _ key: String, badge: Int = 0, @ViewBuilder icon: (Bool) -> Icon) -> some View {
+        let on = nav.tab == tab
+        return Button {
+            // Noch ein Tipp auf den offenen Reiter führt an den Anfang (wie bei Apples Leiste).
+            if on {
+                nav.weekPath = []
+                nav.meetPath = []
+                nav.showSettings = false
+            } else {
+                Haptics.tick()
+            }
+            nav.tab = tab
+        } label: {
+            VStack(spacing: 6) {
+                icon(on)
+                    .overlay(alignment: .topTrailing) {
+                        if badge > 0 { badgeMark(badge) }
+                    }
+                label(key, on: on)
+            }
+            .foregroundStyle(on ? Palette.accent : Palette.sub)
+            .frame(maxWidth: .infinity, minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(badge > 0 ? P("tab.badge.a11y", badge, T(key)) : T(key))
+        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityShowsLargeContentViewer { Text(T(key)) }
+    }
+
+    private func badgeMark(_ count: Int) -> some View {
+        Text("\(count)").font(Typo.inter(11, .semibold)).foregroundStyle(Palette.onAccent)
+            .padding(.horizontal, 5)
+            .frame(minWidth: 17, minHeight: 17)
+            .background(Palette.accent, in: Capsule())
+            .background { Capsule().fill(Palette.paper).padding(-2) }
+            .offset(x: 10, y: -5)
     }
 }
 
-/// Was in dieser Fassung echt ist und was nicht.
-struct PreviewInfoView: View {
+/// Erklärt einmal, was die zwei Kreise bedeuten, mit den echten Kreisen. Sagt zugleich, dass alle Personen Beispiele sind und
+/// noch nichts jemanden erreicht. Danach jederzeit über die Marke „Beispiel-Personen“ in der Woche.
+struct CirclesView: View {
+    @Environment(ActiveDatingService.self) private var dating
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dismiss) private var dismiss
 
+    /// Je eine Person aus der eigenen Stadt für die drei Stände.
+    private var people: [Person] {
+        let order = dating.me.cityID == Cities.berlin.id ? [SampleContent.tarek, SampleContent.lena, SampleContent.paula]
+            : [SampleContent.jonas, SampleContent.sophie, SampleContent.mara]
+        return order.compactMap { dating.person($0) }
+    }
+
     var body: some View {
+        let people = self.people
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    MoodPicture(motif: .water, light: .night).padding(.bottom, 6)
-                    Text(T("preview.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("sample.settings")).font(Typo.body).foregroundStyle(Palette.ink)
-                    Text(T("sheet.server.1")).font(Typo.body).foregroundStyle(Palette.sub)
+            SheetTop { dismiss() }
+            FootPage {
+                Txt(T("circles.title"), .first)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 8)
+                Txt(T("circles.lead")).padding(.top, 12).padding(.bottom, 14)
+                if people.count == 3 {
+                    row(people[0], .free, T("circles.free"), T("circles.free.body"))
+                    Hair()
+                    row(people[1], .applied, T("circles.applied"), T("circles.applied.body", people[1].firstName))
+                    Hair()
+                    row(people[2], .agreed, T("circles.agreed"), T("circles.agreed.body"))
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(20)
+                Mark(text: T("circles.samples")).padding(.top, 14)
+                FootLine(text: T("circles.nobody")).padding(.top, 8)
+            } foot: {
+                Pill(T("circles.start", Cities.city(dating.me.cityID).name)) { dismiss() }
+                    .accessibilityIdentifier("circlesDone")
             }
-            Button(T("common.understood")) { dismiss() }.buttonStyle(.block)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
         }
         .paperBackground()
+    }
+
+    private func row(_ person: Person, _ state: PlanState, _ title: String, _ text: String) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
+        return layout {
+            DuoCircles(left: .person(person), right: .me, state: state, size: 88, spoken: false)
+                // Feste Spalte: Auch wenn die Kreise bei einer Zusage näher rücken, beginnt der Text an derselben Kante.
+                .frame(width: DuoCircles.width(88, state: .free), alignment: .leading)
+            VStack(alignment: .leading, spacing: 3) {
+                Txt(title, .heading)
+                Txt(text, .note, Palette.sub)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 16)
+        .accessibilityElement(children: .combine)
     }
 }

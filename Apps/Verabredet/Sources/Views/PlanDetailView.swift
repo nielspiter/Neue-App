@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan ansehen + Bewerben (Platz 1 „Aushang mit einem Satz“): Ortsbild und Plan groß, darunter die Person mit ihren drei
-/// Sätzen. Satzfeld (höchstens 200 Zeichen) und Knopf stehen fest am unteren Rand, ohne Menüleiste (SOLL.md P3, V2).
+/// Plan ansehen und mitkommen (SOLL.md P3, V2): Ortsbild mit den zwei Kreisen, der Plan groß, darunter die Person mit ihren drei
+/// Sätzen. Satzfeld (höchstens 200 Zeichen) und Knopf stehen fest am unteren Rand, bei sehr großer Schrift am Ende der Seite.
 struct PlanDetailView: View {
     let planID: UUID
     @Environment(CoreServices.self) private var core
@@ -14,64 +14,64 @@ struct PlanDetailView: View {
     @State private var showSafety = false
     @State private var showPaywall = false
     @State private var showEdit = false
+    @State private var showSentences = false
     @State private var withdrawing: PlanApplication?
     @State private var error: String?
     @AppStorage(Prefs.rulesKey) private var rulesAccepted = false
     @FocusState private var focused: Bool
 
     private var plus: Bool { core.purchases.hasAccess }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         Group {
             if let plan = dating.plan(planID) {
                 content(plan)
             } else {
-                Text(T("plan.gone")).font(Typo.body).foregroundStyle(Palette.sub).padding()
+                Txt(T("plan.gone"), .body, Palette.sub).padding()
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .paperBackground()
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(Palette.paper, for: .navigationBar)
+        .pushedPage()
         .paywallCover($showPaywall)
         .sheet(isPresented: $showEdit) {
             ProfileEditView(profile: dating.me, hint: T("edit.needed")) { dating.saveBasics($0) }
         }
         .withdrawDialog($withdrawing)
+        .onAppear {
+            guard nav.focusSentence else { return }
+            nav.focusSentence = false
+            Task { @MainActor in
+                // Erst nach dem Hereinschieben, sonst verschluckt iOS die Tastatur.
+                try? await Task.sleep(nanoseconds: 550_000_000)
+                focused = true
+            }
+        }
     }
 
     private func content(_ plan: DatePlan) -> some View {
         let owner = dating.person(plan.ownerID)
         let mine = dating.isMine(plan)
-        let application = dating.myApplication(for: plan.id)
-        let canApply = !mine && application == nil && plan.status == .open && plan.start > nav.now
-        return ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                header(plan)
-                if let owner, !mine { personBlock(owner).padding(.top, 22) }
-                if mine {
-                    Text(T("plan.mine")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 16)
-                    Button(T("plan.mine.open")) { nav.weekPath = []; nav.tab = .mine }
-                        .buttonStyle(.blockOutline).padding(.top, 10)
-                } else if let application {
-                    appliedBlock(application, plan: plan, owner: owner)
-                } else if !canApply {
-                    Text(T("plan.closed")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 16)
-                } else if dating.paused {
-                    PausedBanner()
-                } else if !rulesAccepted {
-                    HouseRulesCard().padding(.top, 28)
-                } else if let owner, typeSize.isAccessibilitySize {
-                    applyField(owner).padding(.top, 22)
+        let canApply = !mine && dating.myApplication(for: plan.id) == nil && plan.status == .open && plan.start > nav.now
+        let writes = canApply && rulesAccepted && !dating.paused
+        return VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    header(plan)
+                    if let owner, !mine { personBlock(owner).padding(.top, 26) }
+                    middle(plan, owner: owner, canApply: canApply)
+                    if writes, isLarge, let owner {
+                        Txt(T("apply.label", owner.firstName), .heading).padding(.top, 34)
+                        VStack(alignment: .leading, spacing: 14) { sendBlock(plan, owner: owner) }.padding(.top, 14)
+                    }
                 }
+                .padding(.horizontal, Palette.margin)
+                .padding(.bottom, 24)
             }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if canApply, rulesAccepted, !dating.paused, let owner {
-                sendBar(plan, owner: owner)
+            .scrollDismissesKeyboard(.interactively)
+            .scrollForScreenshots()
+            if writes, !isLarge, let owner {
+                BottomArea { sendBlock(plan, owner: owner) }
             }
         }
         .toolbar {
@@ -86,69 +86,97 @@ struct PlanDetailView: View {
         .safetyDialog(isPresented: $showSafety, person: owner) { dismiss() }
     }
 
+    /// Was zwischen der Person und dem Rand steht: eigener Plan, eigene Anfrage, Pause oder die Hausregeln.
+    @ViewBuilder
+    private func middle(_ plan: DatePlan, owner: Person?, canApply: Bool) -> some View {
+        if dating.isMine(plan) {
+            Txt(T("plan.mine"), .body, Palette.sub).padding(.top, 16)
+            Pill(T("plan.mine.open"), .second) { nav.weekPath = []; nav.tab = .mine }.padding(.top, 14)
+        } else if let application = dating.myApplication(for: plan.id) {
+            appliedBlock(application, plan: plan, owner: owner)
+        } else if !canApply {
+            Txt(T("plan.closed"), .body, Palette.sub).padding(.top, 20)
+        } else if dating.paused {
+            PausedBanner()
+        } else if !rulesAccepted {
+            HouseRulesCard().padding(.top, 30)
+        }
+    }
+
     private func header(_ plan: DatePlan) -> some View {
         let state = dating.state(of: plan, now: nav.now)
-        let colors = dating.colors(for: plan)
+        let parts = PlanText.parts(plan.what)
+        let place = plan.district + " · " + Durations.text(plan.durationMinutes)
         return VStack(alignment: .leading, spacing: 0) {
-            PlanPicture(what: plan.what, start: plan.start, state: state, colors: colors)
-            DateStateLine(date: plan.start.longDay, state: state, colors: colors).padding(.top, 14)
-            Text(plan.what).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 168, circle: 104)
+            Txt(parts.title, .title)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 5)
-            Text("\(plan.district), \(Cities.city(plan.cityID).name) · \(Durations.text(plan.durationMinutes))")
-                .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 7)
+                .padding(.top, 16)
+            if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
+            if isLarge {
+                Txt(plan.start.weekdayStart + ", " + plan.start.timeText).padding(.top, 10)
+                Txt(plan.start.dayAndMonth, .note, Palette.sub).padding(.top, 4)
+            } else {
+                Txt(plan.start.longDay + ", " + plan.start.timeText).padding(.top, 5)
+            }
+            Txt(place, .note, Palette.sub).padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 4)
     }
 
     private func personBlock(_ owner: Person) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                InitialCircle(person: owner, size: 48)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(owner.nameAge).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                    Text("\(owner.job) · \(T(owner.intent.titleKey))").font(Typo.text(15, .regular, .subheadline))
-                        .foregroundStyle(Palette.sub)
-                    if let date = owner.verifiedAt { VerifiedMark(date: date) }
+        VStack(alignment: .leading, spacing: 0) {
+            if isLarge {
+                Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
+                if owner.isSample { Txt(T("sample.person"), .note, Palette.sub).padding(.top, 4) } else { PersonMark(person: owner) }
+            } else {
+                HStack(spacing: 8) {
+                    Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
+                    PersonMark(person: owner)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            SentenceList(sentences: owner.sentences)
-            if owner.isSample { NoteLine(text: T("sample.person.note", owner.firstName)) }
+            Txt(owner.about, .note, Palette.sub).padding(.top, 2)
+            if isLarge, !showSentences {
+                Pill(T("plan.sentences.show"), .second) { withAnimation { showSentences = true } }.padding(.top, 16)
+            } else {
+                Txt(SentenceText.paragraph(owner.sentences)).padding(.top, 10)
+            }
+            // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden.
+            if owner.isSample { FootLine(text: T("sample.person.note", owner.firstName)).padding(.top, 12) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Satz und Knopf
+
+    @ViewBuilder
+    private func sendBlock(_ plan: DatePlan, owner: Person) -> some View {
+        let left = dating.applicationsLeft(plus: plus, now: nav.now)
+        if left > 0 {
+            applyField(owner)
+            // Ohne Satz ist der Knopf ruhig und setzt nur den Cursor; erst mit Satz wird er grün und schickt ab.
+            Pill(T("apply.send"), ApplicationText.isValid(text) ? .main : .second) { send(plan) }
+                .accessibilityIdentifier("applyButton")
+            if !focused || isLarge { FootLine(text: P("apply.left", left), centered: !isLarge) }
+        } else if plus || !AppRecipe.sellsPlus {
+            Pill(T("apply.none")) {}.disabled(true)
+            FootLine(text: T("apply.none.monday"), centered: !isLarge)
+        } else {
+            Pill(T("apply.morePlus")) { showPaywall = true }
+            FootLine(text: T("apply.none.monday"), centered: !isLarge)
         }
     }
 
     private func applyField(_ owner: Person) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            if text.isEmpty, focused {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(ApplicationText.starterKeys, id: \.self) { key in
-                            WordChip(title: T(key) + " …") {
-                                text = T(key) + " "
-                                focused = true
-                            }
-                        }
-                    }
-                    .padding(.vertical, 1)
-                }
-            }
+            if text.isEmpty, focused { starters }
             TextField(T("apply.label", owner.firstName), text: $text, axis: .vertical)
                 .lineLimit(1...5)
-                .font(Typo.text(17, .regular, .body))
-                .foregroundStyle(Palette.ink)
-                .padding(14)
-                .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.radius, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: Palette.radius, style: .continuous)
-                    .stroke(focused ? Palette.accent : Palette.hair, lineWidth: 1))
+                .modifier(FieldBox())
                 .focused($focused)
                 .submitLabel(.done)
                 .accessibilityHint(T("apply.placeholder"))
+                .accessibilityIdentifier("applyField")
                 .onChange(of: text) { _, new in
                     // Zeilenumbruch auf der Tastatur heißt hier „fertig“.
                     if new.contains("\n") { focused = false }
@@ -156,40 +184,60 @@ struct PlanDetailView: View {
                     if limited != new { text = limited }
                     error = nil
                 }
-            if !text.isEmpty {
-                Text(T("apply.count.a11y", text.count, ApplicationText.limit)).font(Typo.small)
-                    .foregroundStyle(text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
+            if text.count > ApplicationText.limit / 2 {
+                Txt(T("apply.count.a11y", text.count, ApplicationText.limit), .foot,
+                    text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
             }
-            if let error {
-                Text(error).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                    .fixedSize(horizontal: false, vertical: true)
+            if let error { Txt(error, .note, Palette.warn, weight: .medium) }
+        }
+    }
+
+    /// Drei Satzanfänge, sobald der Cursor im leeren Feld steht.
+    private var starters: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(ApplicationText.starterKeys, id: \.self) { key in
+                    Button {
+                        text = T(key) + " "
+                        focused = true
+                    } label: {
+                        Text(T(key) + " …").font(Typo.inter(15, .medium)).foregroundStyle(Palette.ink)
+                            .lineLimit(1)
+                            .padding(.horizontal, 16)
+                            .frame(minHeight: 44)
+                            .background(Palette.card, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                }
             }
         }
     }
 
+    // MARK: Schon angefragt
+
     private func appliedBlock(_ application: PlanApplication, plan: DatePlan, owner: Person?) -> some View {
         let waiting = application.status == .pending && plan.start > nav.now
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(T("apply.sent.kicker", application.sentAt.shortDayTime))
-                .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.sub)
-            Text("„\(application.sentence)“").font(Typo.text(20, .regular, .title3)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(statusText(application, plan: plan, owner: owner)).font(Typo.body).foregroundStyle(Palette.sub)
-                .fixedSize(horizontal: false, vertical: true)
-            if application.status == .accepted {
-                Button(T("apply.toMeeting")) { nav.weekPath = []; nav.tab = .meetings }.buttonStyle(.block)
-            }
-            if waiting {
-                if owner?.isSample == true {
-                    Button(T("sample.acceptance")) { showSampleAcceptance(application) }
-                        .buttonStyle(.block)
-                        .accessibilityIdentifier("sampleAcceptance")
+        return VStack(alignment: .leading, spacing: 0) {
+            Heading(T("apply.yours"))
+            Txt(T("quote", application.sentence)).padding(.top, 8)
+            Txt(statusText(application, plan: plan, owner: owner), .note, Palette.sub).padding(.top, 8)
+            Txt(T("apply.sent.kicker", application.sentAt.shortDayTime), .foot, Palette.sub).padding(.top, 4)
+            VStack(spacing: 10) {
+                if application.status == .accepted {
+                    Pill(T("apply.toMeeting")) { nav.weekPath = []; nav.tab = .meetings }
                 }
-                Button(T("apply.withdraw")) { withdrawing = application }.buttonStyle(.blockOutline)
+                if waiting {
+                    if owner?.isSample == true {
+                        Pill(T("sample.acceptance")) { showSampleAcceptance(application) }
+                            .accessibilityIdentifier("sampleAcceptance")
+                    }
+                    Pill(T("apply.withdraw"), .second) { withdrawing = application }
+                }
             }
-            if let error { Text(error).font(Typo.small).foregroundStyle(Palette.warn) }
+            .padding(.top, 18)
+            if let error { Txt(error, .note, Palette.warn, weight: .medium).padding(.top, 10) }
         }
-        .padding(.top, 18)
+        .padding(.top, 28)
     }
 
     private func statusText(_ a: PlanApplication, plan: DatePlan, owner: Person?) -> String {
@@ -206,40 +254,25 @@ struct PlanDetailView: View {
         }
     }
 
-    private func sendBar(_ plan: DatePlan, owner: Person) -> some View {
-        let left = dating.applicationsLeft(plus: plus, now: nav.now)
-        let ready = ApplicationText.isValid(text)
-        return VStack(alignment: .leading, spacing: 10) {
-            if !typeSize.isAccessibilitySize, left > 0 { applyField(owner) }
-            Group {
-                if left > 0 {
-                    Button(T("apply.send")) { send(plan) }.disabled(!ready)
-                } else if plus {
-                    Button(T("apply.none")) {}.disabled(true)
-                } else {
-                    Button(T("apply.morePlus")) { showPaywall = true }
-                }
-            }
-            .buttonStyle(.block)
-            if !focused { NoteLine(text: T("stamp.a11y", left)) }
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(Palette.paper)
-        .overlay(alignment: .top) { Hair() }
-    }
+    // MARK: Abläufe
 
     private func send(_ plan: DatePlan) {
+        guard ApplicationText.isValid(text) else {
+            // Es fehlt noch der Satz: Cursor hinein, die Satzanfänge erscheinen darüber.
+            if !text.isEmpty { error = T("apply.error") }
+            focused = true
+            return
+        }
         do {
-            try dating.apply(to: plan.id, sentence: text, plus: plus, now: .now)
+            try dating.apply(to: plan.id, sentence: text, plus: plus, now: nav.now)
             Haptics.success()
             focused = false
             error = nil
             text = ""
         } catch DatingError.quotaReached {
-            showPaywall = true
+            if AppRecipe.sellsPlus { showPaywall = true } else { error = T("apply.none") }
         } catch DatingError.profileIncomplete, DatingError.notAdult {
-            // Der Satz bleibt stehen; nach dem Sichern reicht ein Tipp auf „Bewerbung senden“.
+            // Der Satz bleibt stehen; nach dem Sichern reicht ein Tipp auf den Knopf.
             focused = false
             showEdit = true
         } catch DatingError.textBlocked(let problem) {
@@ -253,7 +286,7 @@ struct PlanDetailView: View {
 
     private func showSampleAcceptance(_ application: PlanApplication) {
         do {
-            try dating.addSampleAcceptance(applicationID: application.id, now: .now)
+            try dating.addSampleAcceptance(applicationID: application.id, now: nav.now)
             Haptics.success()
         } catch {
             self.error = T("propose.error")

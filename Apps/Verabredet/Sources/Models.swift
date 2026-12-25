@@ -6,6 +6,8 @@ enum Intent: String, Codable, CaseIterable, Identifiable, Hashable {
     case serious, open
     var id: String { rawValue }
     var titleKey: String { "intent.\(rawValue)" }
+    /// Hinter dem Beruf: „sucht etwas Ernstes“, „ist offen“.
+    var lineKey: String { "intent.line.\(rawValue)" }
 }
 
 /// Für den Filter „Wen möchten Sie treffen?“.
@@ -14,7 +16,7 @@ enum Gender: String, Codable, Hashable {
 }
 
 /// Eine andere Person, wie andere sie sehen: Vorname, Alter, Stadt, Beruf, Absicht, drei Sätze, Echtheits-Zeichen.
-/// Nie ein genauer Ort, nie ein Nachname.
+/// Nie ein Nachname.
 struct Person: Codable, Identifiable, Hashable {
     var id: UUID
     var firstName: String
@@ -31,6 +33,12 @@ struct Person: Codable, Identifiable, Hashable {
 
     /// „Sophie, 29“ mit geschütztem Leerzeichen, damit das Alter nie allein in die nächste Zeile rutscht.
     var nameAge: String { "\(firstName),\u{00A0}\(age)" }
+
+    /// Gezeichnetes Porträt in `Assets.xcassets/Menschen`. Nur erfundene Personen haben eins; echte bringen später Fotos mit.
+    var portrait: String? { isSample ? "mensch-" + firstName.lowercased() : nil }
+
+    /// „Tischler, sucht etwas Ernstes“
+    var about: String { [job, T(intent.lineKey)].filter { !$0.isEmpty }.joined(separator: ", ") }
 }
 
 /// Wen man treffen möchte.
@@ -82,12 +90,43 @@ struct PlanFilter: Codable, Equatable {
         if intent != nil { n += 1 }
         return n
     }
+
+    /// Eine gesetzte Bedingung. Auf der leeren Seite steht jede als Kapsel und lässt sich einzeln wegnehmen.
+    enum Part: Hashable {
+        case seeking(Seeking)
+        case ages(Int, Int)
+        case district(String)
+        case intent(Intent)
+    }
+
+    func parts(cityID: String) -> [Part] {
+        var out: [Part] = []
+        if seeking != .everyone { out.append(.seeking(seeking)) }
+        out += districts(in: cityID).map(Part.district)
+        if minAge > Self.ages.lowerBound || maxAge < Self.ages.upperBound { out.append(.ages(minAge, maxAge)) }
+        if let intent { out.append(.intent(intent)) }
+        return out
+    }
+
+    /// Nimmt nur diese eine Bedingung weg.
+    func removing(_ part: Part) -> PlanFilter {
+        var copy = self
+        switch part {
+        case .seeking: copy.seeking = .everyone
+        case .ages:
+            copy.minAge = Self.ages.lowerBound
+            copy.maxAge = Self.ages.upperBound
+        case .district(let name): copy.districts.removeAll { $0 == name }
+        case .intent: copy.intent = nil
+        }
+        return copy
+    }
 }
 
 enum PlanStatus: String, Codable, Hashable {
-    /// Ausgehängt, Bewerbungen möglich.
+    /// Veröffentlicht, Anfragen möglich.
     case open
-    /// Eine Bewerbung ist angenommen: Treffen steht.
+    /// Eine Anfrage ist angenommen: Treffen steht.
     case agreed
     /// Vom Ersteller zurückgezogen.
     case withdrawn
@@ -108,11 +147,11 @@ struct DatePlan: Codable, Identifiable, Hashable {
 
 enum ApplicationStatus: String, Codable, Hashable {
     case pending, accepted, declined
-    /// Von der Person zurückgezogen, die sich beworben hat.
+    /// Von der Person zurückgezogen, die angefragt hat.
     case withdrawn
 }
 
-/// Bewerbung auf einen Plan: genau ein Satz (höchstens 200 Zeichen, `ApplicationText`).
+/// Anfrage zu einem Plan: genau ein Satz (höchstens 200 Zeichen, `ApplicationText`).
 struct PlanApplication: Codable, Identifiable, Hashable {
     var id: UUID
     var planID: UUID
@@ -248,7 +287,7 @@ struct MyProfile: Codable, Equatable {
         return out
     }
 
-    /// Vorname und Volljährigkeit: ohne beides kein Plan und keine Bewerbung.
+    /// Vorname und Volljährigkeit: ohne beides kein Plan und keine Anfrage.
     func isReady(now: Date = .now, calendar: Calendar = .current) -> Bool {
         guard let birthDate, AgeRule.isAdult(birthDate: birthDate, now: now, calendar: calendar) else { return false }
         return !firstName.trimmingCharacters(in: .whitespaces).isEmpty
@@ -259,20 +298,45 @@ struct MyProfile: Codable, Equatable {
         firstName.isEmpty ? T("me.noName") : firstName + (age().map { ",\u{00A0}\($0)" } ?? "")
     }
 
-    /// Nur die vier Felder der Seite „Bearbeiten“ übernehmen: Was sich währenddessen geändert hat (Fotos, Sätze), bleibt.
+    /// Nur die Felder der Seite „Bearbeiten“ übernehmen: Was sich währenddessen geändert hat (Fotos, Echtheit, Foto-Rat), bleibt.
     func withBasics(of edited: MyProfile) -> MyProfile {
         var out = self
         out.firstName = edited.firstName
         out.birthDate = edited.birthDate
         out.job = edited.job
         out.cityID = edited.cityID
+        out.intent = edited.intent
+        out.sentences = edited.sentences
         return out
     }
+
+    /// So viele Fotos fehlen noch bis zum vollständigen Steckbrief.
+    var missingPhotos: Int { max(0, Self.minPhotos - photoFiles.count) }
+
+    /// „Koch in Wien, sucht etwas Ernstes“; ohne Beruf „Wien, sucht etwas Ernstes“.
+    var about: String {
+        let city = Cities.city(cityID).name
+        let job = self.job.trimmingCharacters(in: .whitespaces)
+        return [job.isEmpty ? city : T("me.jobInCity", job, city), T(intent.lineKey)].joined(separator: ", ")
+    }
+
+    /// Die drei Sätze als ein Absatz.
+    var paragraph: String { SentenceText.paragraph(sentences) }
 
     func isVerified(at now: Date = .now) -> Bool { verification?.isValid(at: now, photoFiles: photoFiles) ?? false }
 
     func age(now: Date = .now, calendar: Calendar = .current) -> Int? {
         birthDate.map { AgeRule.age(birthDate: $0, now: now, calendar: calendar) }
+    }
+}
+
+enum SentenceText {
+    /// Die Sätze einer Person als ein Absatz. Fehlt am Ende das Satzzeichen, kommt ein Punkt dazu.
+    static func paragraph(_ sentences: [String]) -> String {
+        sentences.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .map { s in s.last.map { ".!?…".contains($0) } == true ? s : s + "." }
+            .joined(separator: " ")
     }
 }
 
