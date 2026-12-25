@@ -12,9 +12,21 @@ struct IntroView: View {
     @AppStorage(AlarmSettings.windowKey) private var window = 20
     @AppStorage(SleepPlan.needKey) private var need = 450
     @State private var page: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     static let pages = 3
     static let needs = [420, 450, 480, 540]
+
+    /// Kurz für die Leiste, in allen Sprachen gleich; VoiceOver liest `needTitle`.
+    static func needShort(_ minutes: Int) -> String {
+        switch minutes {
+        case 420: return "7"
+        case 450: return "7½"
+        case 480: return "8"
+        default: return "9+"
+        }
+    }
 
     static func needTitle(_ minutes: Int) -> String {
         switch minutes {
@@ -107,25 +119,55 @@ struct IntroView: View {
         }
     }
 
+    /// Die Antwort sieht man sofort als Nacht: Die Linie wächst mit der Wahl, die Zubettgehzeit steht darunter.
     private var sleepNeed: some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(T("q.need.title")).padding(.top, 8)
+            PageTitle(T("q.need.title"), size: 27).padding(.top, 10)
             Text(T("q.need.sub")).font(Typo.text(16)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
-            VStack(spacing: 0) {
-                ForEach(Self.needs, id: \.self) { value in
-                    let on = need == value
-                    Button { need = value } label: { OptionRow(title: Self.needTitle(value), on: on) }
-                        .buttonStyle(.plain)
-                }
+            if typeSize.isAccessibilitySize {
+                needList.padding(.top, 14)
+            } else {
+                PageTitle(Self.needTitle(need), size: 28)
+                    .padding(.top, UIScreen.main.bounds.height < 700 ? 28 : 76)
+                NeedLine(need: need, wake: hour * 60 + minute).padding(.top, 34)
+                needBar.padding(.top, 24)
             }
-            .padding(.top, 14)
+        }
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.3), value: need)
+    }
+
+    private var needBar: some View {
+        HStack(spacing: 0) {
+            ForEach(Self.needs, id: \.self) { value in
+                let on = need == value
+                Button { need = value } label: {
+                    Text(Self.needShort(value)).font(Typo.text(21, bold: on)).lineLimit(1).minimumScaleFactor(0.6)
+                        .foregroundStyle(on ? Palette.onPick : Palette.ink)
+                        .frame(maxWidth: .infinity, minHeight: 56)
+                        .background(on ? Palette.pick : .clear, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Self.needTitle(value))
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .background(Palette.card, in: Capsule())
+    }
+
+    /// Sehr große Schrift: als Liste, darunter die Zubettgehzeit.
+    private var needList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Self.needs, id: \.self) { value in
+                Button { need = value } label: { OptionRow(title: Self.needTitle(value), on: need == value) }
+                    .buttonStyle(.plain)
+            }
             Text(T("plan.bed")).font(Typo.text(15)).foregroundStyle(Palette.muted).padding(.top, 32)
             Text(SleepMath.clockLabel(minutesOfDay: SleepPlan.bedtime(wakeMinutes: hour * 60 + minute, needMinutes: need)))
                 .font(.system(size: 56, weight: .light)).monospacedDigit().foregroundStyle(Palette.ink)
                 .contentTransition(.numericText())
-                .animation(.easeOut(duration: 0.2), value: need)
         }
     }
 

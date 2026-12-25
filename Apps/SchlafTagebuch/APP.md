@@ -15,7 +15,7 @@ Schlafprotokoll als PDF für den Arzttermin.
 | Gratis | Wecker, Tagebuch, Morgen-Eintrag, Verlauf der letzten 7 Tage, alle Nächte als Tabelle (CSV) |
 | Plus | Verlauf 30 Tage und alle Monate, Abend-Notizen im Vergleich, Schlafprotokoll als PDF |
 | Leitbild | Sleep Cycle (`LEITBILD.md`), Menü Nacht · Tagebuch · Verlauf · Ich |
-| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf: erst „Wecker stellen“, dann „Gute Nacht“, dabei sinkt sie; morgens steigt sie mit dem Ton (Ringe = es klingt), danach zeigt ihre Höhe das Gefühl. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“) |
+| Aussehen | Projektstandard: Weiß/Schwarz als einheitlicher Grund, Flächen `#F3F5F8`, ein Akzent: frisches Bernstein `#F59E1B`, nur für Sonne, Ringe und den Haken „gestellt“, nie als Schrift; Hauptknöpfe Tinte `#191C23`, überall SF Pro. Ein Zeichen: **die Sonne auf dem Horizont**. Abends ist sie der Knopf: erst „Wecker stellen“, gestellt steht sie nur noch halb über dem Horizont und heißt „Gute Nacht“, danach geht sie unter; morgens steigt sie mit dem Ton (Ringe = es klingt), danach zeigt ihre Höhe das Gefühl. Von 20 bis 6 Uhr von selbst dunkel (Schalter unter „Ich“) |
 | Aufbau | Eigener Einstieg (Begrüßung → Weckzeit → Schlafbedarf → Plan → App), eigene Text-Menüleiste, eigene Bezahlseite (`PlusScreen`) mit echter Vorschau, Pillenknöpfe |
 
 ## Eigener Nutzen (Apple 4.3)

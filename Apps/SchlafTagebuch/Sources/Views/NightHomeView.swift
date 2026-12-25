@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Nacht“ mit zwei Zuständen und einer Sonne als Knopf. Nicht gestellt: Uhrzeit grau, die Sonne stellt den Wecker.
-/// Gestellt: Uhrzeit kräftig, Haken, und dieselbe Sonne heißt „Gute Nacht“. Erst dieser Tipp beginnt die Nacht.
+/// Gestellt: Uhrzeit kräftig, Haken, der eine wichtige Satz, und dieselbe Sonne steht nur noch halb über dem Horizont und heißt
+/// „Gute Nacht“. Erst dieser Tipp beginnt die Nacht.
 struct NightHomeView: View {
     /// Wecker stellen oder die gestellte Zeit ändern (nach dem Speichern der Einstellungen).
     let onAlarm: () -> Void
@@ -26,8 +27,10 @@ struct NightHomeView: View {
     @State private var showFacts = false
     @State private var confirmOff = false
 
-    /// So viel der Sonne steht über dem Horizont.
+    /// So viel der Sonne steht über dem Horizont, solange nichts gestellt ist.
     static let sunVisible = 0.88
+    /// Gestellt: Sie ist schon halb untergegangen. So sind beide Zustände auf einen Blick verschieden.
+    static let sunSet = 0.55
 
     private var isBig: Bool { typeSize.isAccessibilitySize }
     private var isSet: Bool { engine.isSet }
@@ -187,24 +190,11 @@ struct NightHomeView: View {
     @ViewBuilder private var state: some View {
         if isSet, let alarm = engine.currentAlarm {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: 12) {
-                    StateCircle(on: true, size: isBig ? 44 : 32)
-                    stateText(T("night.set"))
-                }
-                Text(NightScreen.times(alarm: alarm, window: engine.currentWindow))
-                    .font(Typo.scaled(18, weight: .regular, limit: 53)).monospacedDigit()
-                    .minimumScaleFactor(0.6)
-                    .padding(.top, 8)
-                // Davon hängt das Wecken ab; trifft eine Warnung zu, geht sie vor.
-                if AlarmWarnings.texts(engine).isEmpty {
-                    Text(T("night.keep")).font(Typo.scaled(16, weight: .regular, limit: 53))
-                        .minimumScaleFactor(0.6)
-                        .padding(.top, 12)
-                } else {
+                SetStatus(times: NightScreen.times(alarm: alarm, window: engine.currentWindow), circle: isBig ? 44 : 32, limit: 53)
+                if !AlarmWarnings.texts(engine).isEmpty {
                     AlarmWarnings(ink: Palette.ink, mark: Palette.accent).padding(.top, 12)
                 }
             }
-            .foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
         } else {
             VStack(alignment: .leading, spacing: 0) {
@@ -228,7 +218,7 @@ struct NightHomeView: View {
     /// Die Sonne ist der Knopf. Nur ihre sichtbare Fläche ist antippbar. Direkt nach dem Stellen nimmt sie kurz keinen Tipp an
     /// (`NightStart.tapLock`), sonst begänne ein Doppeltipp die Nacht.
     private func sun(radius: CGFloat) -> some View {
-        let visible = isBig ? 0.8 : Self.sunVisible
+        let visible = isBig ? (isSet ? 0.6 : 0.8) : (isSet ? Self.sunSet : Self.sunVisible)
         let shown = 2 * radius * CGFloat(visible)
         return ZStack(alignment: .bottom) {
             Button(action: tapSun) {
@@ -255,6 +245,8 @@ struct NightHomeView: View {
         .minimumScaleFactor(0.5)
         .multilineTextAlignment(.center)
         .foregroundStyle(Palette.onAccent)
+        // Die halbe Sonne ist unten am breitesten.
+        .padding(.top, isSet ? 14 : 0)
         .frame(maxWidth: radius * 1.6)
     }
 
@@ -285,6 +277,43 @@ struct NightHomeView: View {
     /// Gestellt: ausschalten, mit Rückfrage. Sonst eine Nacht ohne Wecker.
     private func secondary() {
         if isSet { confirmOff = true } else { onFree() }
+    }
+}
+
+/// Gestellt: Haken, dann groß, was man tun muss, damit es klingelt, darunter wann. Auf Startseite und Nachtbildschirm gleich.
+/// Der Satz verspricht nur, was stimmt: Die geöffnete App weckt auch bei gesperrtem iPhone, die geschlossene nicht.
+struct SetStatus: View {
+    let times: String
+    var circle: CGFloat = 32
+    /// Größte Schrift der beiden großen Zeilen.
+    let limit: CGFloat
+    var ink: Color = Palette.ink
+    var fill: Color = Palette.accent
+    /// Für VoiceOver statt „Wecker gestellt“ allein.
+    var spoken: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                StateCircle(on: true, size: circle, fill: fill)
+                large(T("night.set"))
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken ?? T("night.set"))
+            .accessibilityAddTraits(.isHeader)
+            large(T("night.keep")).padding(.top, 4)
+            Text(times).font(Typo.scaled(18, weight: .regular, limit: limit)).monospacedDigit()
+                .minimumScaleFactor(0.6)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+        }
+        .foregroundStyle(ink)
+    }
+
+    private func large(_ text: String) -> some View {
+        Text(text).font(Typo.scaled(28, weight: .semibold, limit: limit))
+            .minimumScaleFactor(0.6)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 

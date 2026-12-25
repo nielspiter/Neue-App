@@ -271,10 +271,14 @@ struct SunItem: Identifiable, Equatable {
     /// Tag des Aufstehens.
     let day: Date
     var isPale = false
+    /// Nach Mitternacht im Bett: ein Punkt unter dem Datum.
+    var isLate = false
+    /// Tag ohne Eintrag: nur Horizont und Datum.
+    var isMissing = false
 }
 
 /// Sonnen mehrerer Nächte auf Horizonten von Rand zu Rand. Wenige Nächte stehen groß mit Wort und Uhrzeit, ein ganzer Monat klein mit
-/// Datum. Zehn in einer Reihe: Sieben sähen aus wie eine Kalenderwoche und wären keine.
+/// Datum. Punkt unter dem Datum = nach Mitternacht im Bett. Zehn in einer Reihe: Sieben sähen aus wie eine Kalenderwoche und wären keine.
 struct SunRows: View {
     let items: [SunItem]
     /// 30 Tage.
@@ -317,9 +321,11 @@ struct SunRows: View {
         // Alle Tage gleich groß; der Monat steht nur beim ersten Tag klein darunter.
         VStack(spacing: 0) {
             Text(item.day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(14, weight: .regular, limit: 30)).monospacedDigit()
-            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)) }
+            // Der Platz bleibt auch ohne Punkt frei, damit die Monate auf einer Höhe stehen.
+            Circle().fill(Palette.ink).frame(width: 6, height: 6).opacity(item.isLate ? 1 : 0).padding(.vertical, 2)
+            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)).foregroundStyle(Palette.muted) }
         }
-            .foregroundStyle(Palette.muted)
+            .foregroundStyle(item.isMissing ? Palette.muted : Palette.ink)
             .lineLimit(1).minimumScaleFactor(0.7)
             .accessibilityHidden(true)
     }
@@ -330,6 +336,7 @@ struct SunRows: View {
                 ForEach(items) { item in
                     SunMark(average: item.feeling, radius: radius, tint: isExample || item.isPale ? Palette.quiet : nil, horizon: nil, width: radius * 2)
                         .accessibilityLabel(item.label + ", " + item.day.local(.dateTime.day().month(.wide)) + ", " + item.spoken)
+                        .accessibilityHidden(item.isMissing)
                         .frame(maxWidth: .infinity)
                 }
                 gaps(items.count)
@@ -407,45 +414,6 @@ struct ExampleNights: View {
     }
 }
 
-/// Die Höhen der Sonne, einmal gezeichnet statt erklärt. Bei sehr großer Schrift untereinander.
-struct SunLegend: View {
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 14) {
-                    ForEach(Array(Feeling.range), id: \.self) { value in
-                        HStack(spacing: 18) {
-                            SunMark(value, radius: 20)
-                            Text(Feeling.title(value)).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                }
-            } else {
-                VStack(spacing: 6) {
-                    HStack(alignment: .bottom, spacing: 0) {
-                        ForEach(Array(Feeling.range), id: \.self) { value in
-                            SunMark(value, radius: 13, horizon: nil, width: 26).frame(maxWidth: .infinity)
-                        }
-                    }
-                    .overlay(alignment: .bottom) { Capsule().fill(Palette.horizon).frame(height: 1.5) }
-                    HStack(alignment: .top, spacing: 0) {
-                        ForEach(Array(Feeling.range), id: \.self) { value in
-                            Text(Feeling.title(value)).font(Typo.text(13)).foregroundStyle(Palette.muted)
-                                .lineLimit(1).minimumScaleFactor(0.7)
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityHidden(true)
-    }
-}
-
 /// Kleine Sonne, halb über dem Horizont, mit Tonbögen nach links: der Ton, der lauter wird. Mitte der Sonne am rechten Rand minus Radius.
 struct ToneSun: View {
     /// Zahl der Bögen, 0…5.
@@ -495,6 +463,58 @@ struct PlanLine<Note: View>: View {
     }
 }
 
+/// Einstieg: die Nacht als Linie, maßstäblich. Mehr Schlaf heißt längere Linie, der Punkt „ins Bett“ rückt nach links, die Sonne der
+/// Weckzeit bleibt stehen.
+struct NeedLine: View {
+    /// Schlafbedarf und Weckzeit in Minuten.
+    let need: Int
+    let wake: Int
+    static let sun: CGFloat = 56
+    /// Bei der längsten Nacht steht der Punkt ganz links.
+    static let longest = IntroView.needs.max() ?? 540
+
+    /// Mitte des Punkts; `width` = Breite ohne Seitenränder.
+    static func dotX(need: Int, width: CGFloat) -> CGFloat {
+        let sunX = width - sun
+        return sunX - (sunX - 7) * CGFloat(need) / CGFloat(longest)
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            let x = Self.dotX(need: need, width: proxy.size.width)
+            ZStack(alignment: .topLeading) {
+                Rectangle().fill(Palette.line).frame(width: proxy.size.width + Metrics.side * 2, height: 2)
+                    .offset(x: -Metrics.side, y: Self.sun - 1)
+                SunDisc(visible: 0.5, radius: Self.sun).offset(x: proxy.size.width - Self.sun * 2, y: -Self.sun)
+                Capsule().fill(Palette.ink).frame(width: proxy.size.width - x, height: 3).offset(x: x, y: Self.sun - 1.5)
+                Circle().fill(Palette.ink).frame(width: 14, height: 14).offset(x: x - 7, y: Self.sun - 7)
+                time(SleepPlan.bedtime(wakeMinutes: wake, needMinutes: need), PlanOverview.bedTitle, .leading)
+                    .offset(x: x - 7, y: Self.sun + 10)
+                time(wake, T("plan.short.wake"), .trailing)
+                    .frame(width: proxy.size.width, alignment: .trailing)
+                    .offset(y: Self.sun + 10)
+            }
+        }
+        .frame(height: Self.sun + 92)
+        .environment(\.layoutDirection, .leftToRight)
+    }
+
+    private func time(_ minutes: Int, _ title: String, _ side: HorizontalAlignment) -> some View {
+        let text = SleepMath.clockLabel(minutesOfDay: minutes)
+        // „11:15 PM“ ist zu lang für die große Schrift: Bei kurzer Nacht stieße es an die Weckzeit.
+        let isLong = text.count > 5
+        return VStack(alignment: side, spacing: 0) {
+            Text(text).font(Typo.scaled(isLong ? 30 : 44, weight: .light, limit: isLong ? 32 : 48)).monospacedDigit()
+                .foregroundStyle(Palette.ink)
+                .contentTransition(.numericText())
+            Text(title).font(Typo.scaled(15, weight: .regular, limit: 20)).foregroundStyle(Palette.muted)
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
+    }
+}
+
 /// Zubettgeh- und Weckzeit des Schlafplans, je antippbar. Bei sehr großer Schrift als Liste.
 struct PlanOverview: View {
     let bedtime: Int
@@ -508,7 +528,7 @@ struct PlanOverview: View {
     private func clock(_ minutes: Int) -> String { SleepMath.clockLabel(minutesOfDay: minutes) }
 
     /// Steht allein wie „Weckzeit“ daneben, darum groß.
-    private var bedTitle: String {
+    static var bedTitle: String {
         let title = T("plan.short.bed")
         return title.prefix(1).uppercased() + title.dropFirst()
     }
@@ -516,7 +536,7 @@ struct PlanOverview: View {
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
-                row(bedTitle, clock(bedtime), onBed)
+                row(Self.bedTitle, clock(bedtime), onBed)
                 row(T("plan.short.wake"), clock(wake), onWake)
                 VStack(alignment: .leading, spacing: 2) { needText }.padding(.vertical, 12)
             }
@@ -527,7 +547,7 @@ struct PlanOverview: View {
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
                 HStack(alignment: .top, spacing: 16) {
-                    entry(clock(bedtime), bedTitle, .leading, onBed)
+                    entry(clock(bedtime), Self.bedTitle, .leading, onBed)
                     Spacer(minLength: 0)
                     entry(clock(wake), T("plan.short.wake"), .trailing, onWake)
                 }

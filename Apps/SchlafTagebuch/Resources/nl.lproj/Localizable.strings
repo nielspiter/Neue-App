@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "niet ingevuld";
 "night.alarm.at" = "Wekker om %@";
 "night.awake" = "Ik ben wakker";
-"night.backup.notification" = "Stopt de app, dan komt er om %@ alleen een melding.";
-"night.backup.system" = "Stopt de app, dan wekt de reservewekker je om %@.";
+"night.backup.notification" = "Wordt Tintono toch gesloten, dan komt er om %@ alleen een melding.";
+"night.backup.system" = "Wordt Tintono toch gesloten, dan gaat de iPhone om %@ vanzelf af.";
 "night.charge" = "Liefst aan de lader.";
 "night.end.back" = "Nog niet in bed, wekker blijft aan";
 "night.end.discard" = "Nacht weggooien";
@@ -125,7 +125,7 @@
 "night.end.up" = "Ik ben opgestaan";
 "night.end.up.off" = "Ik ben opgestaan, wekker uit";
 "night.free.detail" = "Er gaat niets af. Tik ’s ochtends op “Ik ben wakker”, dan staat de nacht in je dagboek.";
-"night.keep" = "Sluit de app niet af, alleen vergrendelen.";
+"night.keep" = "Laat Tintono open. Vergrendelen mag.";
 "night.loud" = "Luid om %@, zonder zachte opbouw";
 "night.now" = "Nu";
 "night.off" = "Wekker uitzetten";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Wordt maandelijks verlengd, opzegbaar tot 24 uur voor het einde.";
 "plus.fine.yearly" = "Wordt jaarlijks verlengd, opzegbaar tot 24 uur voor het einde.";
 "plus.free" = "Wekker en dagboek blijven gratis.";
-"plus.includes" = "Ook het hele verloop en het slaaplog als pdf.";
+"plus.includes" = "Ook alle maanden in je verloop en je slaaplog als pdf, bijvoorbeeld voor de arts.";
 "plus.permonth" = "komt neer op %@ per maand";
 "plus.price.month" = "%@ per maand";
 "plus.title" = "Zie welke avonden je goeddoen.";

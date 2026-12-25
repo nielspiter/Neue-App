@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "nie podano";
 "night.alarm.at" = "Budzik: %@";
 "night.awake" = "Już nie śpię";
-"night.backup.notification" = "Jeśli aplikacja się wyłączy, przyjdzie tylko powiadomienie o %@.";
-"night.backup.system" = "Jeśli aplikacja się wyłączy, obudzi cię budzik zapasowy o %@.";
+"night.backup.notification" = "Jeśli Tintono mimo to się zamknie, przyjdzie tylko powiadomienie o %@.";
+"night.backup.system" = "Jeśli Tintono mimo to się zamknie, iPhone sam zadzwoni o %@.";
 "night.charge" = "Najlepiej pod ładowarką.";
 "night.end.back" = "Jeszcze nie w łóżku, zostaw budzik";
 "night.end.discard" = "Odrzuć tę noc";
@@ -125,7 +125,7 @@
 "night.end.up" = "Już wstaję";
 "night.end.up.off" = "Już wstaję, wyłącz budzik";
 "night.free.detail" = "Nic nie zadzwoni. Rano stuknij „Już nie śpię”, a noc trafi do dziennika.";
-"night.keep" = "Nie zamykaj aplikacji, tylko zablokuj iPhone’a.";
+"night.keep" = "Zostaw Tintono otwarte. Możesz zablokować iPhone’a.";
 "night.loud" = "Głośno o %@, bez narastania";
 "night.now" = "Teraz";
 "night.off" = "Wyłącz budzik";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Odnawia się co miesiąc, rezygnacja do 24 godzin przed końcem.";
 "plus.fine.yearly" = "Odnawia się co rok, rezygnacja do 24 godzin przed końcem.";
 "plus.free" = "Budzik i dziennik pozostają bezpłatne.";
-"plus.includes" = "Do tego cała historia i zapis snu w PDF.";
+"plus.includes" = "A także wszystkie miesiące w historii i zapis snu jako PDF, na przykład dla lekarza.";
 "plus.permonth" = "to %@ miesięcznie";
 "plus.price.month" = "%@ miesięcznie";
 "plus.title" = "Zobacz, jakie wieczory ci służą.";

@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "non indiqué";
 "night.alarm.at" = "Réveil à %@";
 "night.awake" = "Je ne dors plus";
-"night.backup.notification" = "Si l’app s’arrête, seule une notification arrive à %@.";
-"night.backup.system" = "Si l’app s’arrête, le réveil de secours sonne à %@.";
+"night.backup.notification" = "Si Tintono est quand même fermé, seule une notification arrive à %@.";
+"night.backup.system" = "Si Tintono est quand même fermé, l’iPhone sonne de lui-même à %@.";
 "night.charge" = "Mieux vaut le charger.";
 "night.end.back" = "Pas encore au lit, garder le réveil";
 "night.end.discard" = "Supprimer cette nuit";
@@ -125,7 +125,7 @@
 "night.end.up" = "Je suis levé(e)";
 "night.end.up.off" = "Je suis levé(e), réveil éteint";
 "night.free.detail" = "Rien ne sonnera. Le matin, touchez « Je ne dors plus » pour noter la nuit dans le journal.";
-"night.keep" = "Ne fermez pas l’app, verrouillez juste l’iPhone.";
+"night.keep" = "Laissez Tintono ouvert. Vous pouvez verrouiller l’iPhone.";
 "night.loud" = "Fort à %@, sans montée douce";
 "night.now" = "Maintenant";
 "night.off" = "Éteindre le réveil";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Renouvellement mensuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.fine.yearly" = "Renouvellement annuel, résiliable jusqu’à 24 heures avant la fin.";
 "plus.free" = "Réveil et journal restent gratuits.";
-"plus.includes" = "Avec tout l’historique et le relevé en PDF.";
+"plus.includes" = "Et aussi tous les mois dans l’historique et votre relevé de sommeil en PDF, par exemple pour votre médecin.";
 "plus.permonth" = "soit %@ par mois";
 "plus.price.month" = "%@ par mois";
 "plus.title" = "Découvrez quelles soirées vous font du bien.";

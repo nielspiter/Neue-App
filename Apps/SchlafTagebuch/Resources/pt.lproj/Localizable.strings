@@ -115,8 +115,8 @@
 "morning.wakeups.open" = "não indicado";
 "night.alarm.at" = "Alarme: %@";
 "night.awake" = "Já acordei";
-"night.backup.notification" = "Se a app parar, chega só uma notificação: %@.";
-"night.backup.system" = "Se a app parar, acorda-o o alarme de reserva: %@.";
+"night.backup.notification" = "Se ainda assim o Tintono for fechado, chega só uma notificação: %@.";
+"night.backup.system" = "Se ainda assim o Tintono for fechado, o iPhone toca sozinho: %@.";
 "night.charge" = "De preferência a carregar.";
 "night.end.back" = "Ainda não estou na cama, manter o alarme";
 "night.end.discard" = "Descartar esta noite";
@@ -125,7 +125,7 @@
 "night.end.up" = "Já me levantei";
 "night.end.up.off" = "Já me levantei, desligar o alarme";
 "night.free.detail" = "Nada vai tocar. De manhã, toque em “Já acordei” e a noite fica no diário.";
-"night.keep" = "Não feche a app, bloqueie só o iPhone.";
+"night.keep" = "Deixe o Tintono aberto. Pode bloquear o iPhone.";
 "night.loud" = "Alto: %@, sem aumento gradual";
 "night.now" = "Agora";
 "night.off" = "Desligar o alarme";
@@ -192,7 +192,7 @@
 "plus.fine.monthly" = "Renova-se todos os meses, cancele até 24 horas antes do fim.";
 "plus.fine.yearly" = "Renova-se todos os anos, cancele até 24 horas antes do fim.";
 "plus.free" = "Alarme e diário continuam grátis.";
-"plus.includes" = "E ainda todo o histórico e o registo em PDF.";
+"plus.includes" = "E ainda todos os meses no histórico e o registo do sono em PDF, por exemplo para o médico.";
 "plus.permonth" = "equivale a %@ por mês";
 "plus.price.month" = "%@ por mês";
 "plus.title" = "Veja que noites lhe fazem bem.";

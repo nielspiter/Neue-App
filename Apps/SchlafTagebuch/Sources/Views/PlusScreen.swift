@@ -99,10 +99,10 @@ struct PlusScreen: View {
                 scrolling
             } else {
                 ViewThatFits(in: .vertical) {
-                    still(sun: 80)
-                    still(sun: 70)
-                    still(sun: 60)
-                    still(sun: 50)
+                    still(sun: 82)
+                    still(sun: 72)
+                    still(sun: 62)
+                    still(sun: 52)
                     still(sun: 42)
                     scrolling
                 }
@@ -220,10 +220,50 @@ struct PlusScreen: View {
             }
             .padding(.top, 8)
         } else {
-            VStack(spacing: 0) {
-                ForEach(offers) { offer in planRow(offer) }
+            if isBig {
+                VStack(spacing: 0) {
+                    ForEach(offers) { offer in planRow(offer) }
+                }
+            } else {
+                planBar
             }
         }
+    }
+
+    /// Beide Preise in einer Leiste, wie überall in der App; darunter eine Zeile zum gewählten Abo.
+    private var planBar: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 0) {
+                ForEach(offers) { offer in planTab(offer) }
+            }
+            .background(Palette.card, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            if let selected { detailText(selected) }
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func planTab(_ offer: PlusOffer) -> some View {
+        let on = offer.id == selected?.id
+        return Button {
+            Haptics.tick()
+            selectedID = offer.id
+        } label: {
+            VStack(spacing: 0) {
+                Text(kern(offer.titleKey)).font(Typo.text(15))
+                Text(offer.price).font(Typo.text(17, bold: on)).monospacedDigit()
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            .foregroundStyle(on ? Palette.onPick : Palette.ink)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(on ? Palette.pick : .clear, in: RoundedRectangle(cornerRadius: 32, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(detail(offer) ?? "")
+        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
     }
 
     /// Zweite Zeile eines Abos: Betrag je Monat, Gratis-Tage oder ihr Fehlen. Ohne Anspruch steht nichts von „gratis“ da.
@@ -236,46 +276,25 @@ struct PlusScreen: View {
         return offers.contains { $0.trialDays > 0 } ? T("plus.trial.none") : nil
     }
 
+    /// Sehr große Schrift: untereinander, jedes Abo mit allen Angaben.
     private func planRow(_ offer: PlusOffer) -> some View {
         let on = offer.id == selected?.id
-        let circle = StateCircle(on: on, size: isBig ? 32 : 24, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
+        let circle = StateCircle(on: on, size: 32, fill: Palette.pick, mark: Palette.onPick, ring: Palette.horizon, ringWidth: 1.7)
         let title = Text(kern(offer.titleKey)).font(Typo.text(17, bold: on))
         let price = Text(offer.price).font(Typo.text(17, bold: on))
         return Button {
             Haptics.tick()
             selectedID = offer.id
         } label: {
-            Group {
-                if isBig {
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 14) {
-                            circle
-                            title
-                        }
-                        price
-                        detailText(offer)
-                    }
-                    .padding(.vertical, 8)
-                } else {
-                    HStack(spacing: 14) {
-                        circle
-                        VStack(alignment: .leading, spacing: 1) {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 8) {
-                                    title.fixedSize()
-                                    Spacer(minLength: 0)
-                                    price.fixedSize()
-                                }
-                                VStack(alignment: .leading, spacing: 1) {
-                                    title
-                                    price
-                                }
-                            }
-                            detailText(offer)
-                        }
-                    }
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 14) {
+                    circle
+                    title
                 }
+                price
+                detailText(offer)
             }
+            .padding(.vertical, 8)
             .multilineTextAlignment(.leading)
             .foregroundStyle(Palette.ink)
             .padding(.vertical, 8)
@@ -445,7 +464,7 @@ struct PaywallSuns: View {
     }
 
     private func caption(_ text: String) -> some View {
-        Text(text).font(Typo.text(16)).foregroundStyle(Palette.ink)
+        Text(text).font(Typo.text(17)).foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)

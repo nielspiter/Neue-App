@@ -363,6 +363,29 @@ final class StellenTests: XCTestCase {
         XCTAssertTrue(SunRows.namesMonth([]).isEmpty)
     }
 
+    func testThirtyDaysRunThroughWithoutJumpingDates() {
+        func day(_ value: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+            calendar.date(from: DateComponents(year: 2026, month: 11, day: value, hour: hour, minute: minute))!
+        }
+        func night(_ bed: Date, _ wake: Date, _ feeling: Int) -> NightFacts { NightFacts(bedtime: bed, wakeTime: wake, feeling: feeling) }
+        // 28. spät, 29. fehlt, 30. früh, 1. Dezember spät; absichtlich ungeordnet.
+        let nights = [night(day(31, 0, 40), day(31, 8), 2), night(day(28, 0, 20), day(28, 7), 3), night(day(29, 23, 10), day(30, 7), 4)]
+        let items = SunGroup.days(nights, calendar: calendar)
+        XCTAssertEqual(items.map { calendar.component(.day, from: $0.day) }, [28, 29, 30, 1], "Jeder Tag genau einmal, der Reihe nach")
+        XCTAssertEqual(items.map(\.isMissing), [false, true, false, false])
+        XCTAssertEqual(items.map(\.isLate), [true, false, false, true], "Punkt = nach Mitternacht im Bett")
+        XCTAssertEqual(items.map(\.feeling), [3, 0, 4, 2])
+        XCTAssertEqual(Set(items.map(\.id)).count, 4)
+        XCTAssertTrue(SunGroup.days([], calendar: calendar).isEmpty)
+    }
+
+    func testNeedLineGrowsWithTheNight() {
+        let dots = IntroView.needs.map { NeedLine.dotX(need: $0, width: 353) }
+        XCTAssertEqual(dots, dots.sorted(by: >), "Mehr Schlaf: Der Punkt rückt nach links")
+        XCTAssertEqual(try XCTUnwrap(dots.last), 7, accuracy: 0.01, "Die längste Nacht beginnt am Rand")
+        XCTAssertGreaterThan(NightHomeView.sunVisible - NightHomeView.sunSet, 0.3, "Gestellt sieht anders aus")
+    }
+
     func testPlusLeadsWithAClearComparison() {
         func item(_ note: EveningNote, _ with: Double, _ without: Double) -> SleepMath.NoteComparison {
             .init(note: note, withNote: with, withoutNote: without, nightsWith: 5, nightsWithout: 9)
