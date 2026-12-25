@@ -159,10 +159,17 @@ extension MenuAnalysis {
             else { group = DishFit.Group(rawValue: item.fit) ?? .ok }
             groups[group, default: []].append(item.name)
         }
+        // Die Vorschläge in der Reihenfolge des Ergebnisses, der beste zuerst.
+        groups[.top]?.sort { place($0) < place($1) }
         return DishFit.Group.allCases.compactMap { group in
             guard let names = groups[group], !names.isEmpty else { return nil }
             return DishGroup(group: group, names: names)
         }
+    }
+
+    private func place(_ name: String) -> Int {
+        let lower = name.lowercased()
+        return top.firstIndex { $0.dish.lowercased() == lower || $0.originalName.lowercased() == lower } ?? top.count
     }
 }
 

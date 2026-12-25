@@ -127,8 +127,13 @@ struct AllDishesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                let groups = analysis.groupedDishes()
-                if groups.isEmpty {
+                // „Lieber nicht“ steht unten mit Grund, also hier nicht noch einmal.
+                let avoided = Set(analysis.avoid.map { $0.dish.lowercased() })
+                let groups = analysis.groupedDishes().compactMap { entry -> DishGroup? in
+                    let names = entry.names.filter { !avoided.contains($0.lowercased()) || entry.group == .top }
+                    return names.isEmpty ? nil : DishGroup(group: entry.group, names: names)
+                }
+                if analysis.dishFits.isEmpty {
                     lines(analysis.dishesRead)
                 } else {
                     ForEach(groups) { entry in

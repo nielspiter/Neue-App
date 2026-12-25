@@ -50,6 +50,8 @@ struct WaiterCardView: View {
                     Text(T(zugedreht ? "waiter.hint" : "waiter.hint.straight")).font(.subheadline).foregroundStyle(Farbe.neben)
                 }
             }
+            // Bei größter Schrift gehört der Platz der Karte.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)

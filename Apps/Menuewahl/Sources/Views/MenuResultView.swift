@@ -17,6 +17,8 @@ struct MenuResultView: View {
     /// Schließen; `true`, wenn ein Gericht gewählt wurde.
     let onDone: (Bool) -> Void
 
+    @Environment(\.colorScheme) private var schema
+
     private enum Ziel: Hashable { case alleGerichte }
 
     /// Bildschirmfoto „alle Gerichte“ (`-shotAllDishes YES`): Liste gleich offen.
@@ -115,6 +117,8 @@ struct MenuResultView: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: 214, height: 334, alignment: .top)
+                        // Dunkel blendet weißes Papier hinter der dunklen Karte.
+                        .overlay { Color.black.opacity(schema == .dark ? 0.4 : 0) }
                         .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                         .contentShape(Rectangle())
                         .background { RoundedRectangle(cornerRadius: 3).fill(.white).shadow(color: Farbe.schatten.opacity(0.28), radius: 13, y: 9) }
@@ -123,7 +127,8 @@ struct MenuResultView: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel(T("result.photo"))
                 .padding(.top, 14)
-                .padding(.trailing, 9)
+                // So liegt die Preisspalte ganz unter der Karte.
+                .padding(.trailing, 18)
             }
             .background { Tischtuch() }
             .clipped()
@@ -190,6 +195,9 @@ struct MenuResultView: View {
             Text(selected?.buttonName.map { T("result.order", $0) } ?? T("result.order.plain"))
                 .lineLimit(2)
                 .minimumScaleFactor(0.5)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 4)
         }
         .buttonStyle(.primary)
         .accessibilityIdentifier("result.order")

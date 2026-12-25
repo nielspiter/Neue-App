@@ -46,8 +46,8 @@ struct TableView: View {
                 table
                 scanButton(T("scan.button"))
                     .padding(.horizontal, 24)
-                    .padding(.top, 20)
-                rows.padding(.horizontal, 24).padding(.vertical, 10)
+                    .padding(.top, 16)
+                rows.padding(.horizontal, 24).padding(.vertical, 4)
             }
         }
     }
@@ -55,9 +55,9 @@ struct TableView: View {
     /// Mitte und Größe je Teller auf 393 pt Breite.
     private func platz(_ hunger: Hunger) -> (x: CGFloat, y: CGFloat, d: CGFloat) {
         switch hunger {
-        case .light: return (84, 88, 104)
-        case .normal: return (120, 276, 140)
-        case .big: return (286, 120, 160)
+        case .light: return (84, 80, 104)
+        case .normal: return (120, 268, 140)
+        case .big: return (286, 112, 160)
         }
     }
 
@@ -76,7 +76,7 @@ struct TableView: View {
                 }
             }
         }
-        .frame(height: 368)
+        .frame(height: 352)
         .clipped()
     }
 

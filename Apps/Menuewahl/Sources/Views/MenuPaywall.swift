@@ -124,6 +124,8 @@ struct MenuPaywall: View {
                 .minimumScaleFactor(0.7)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                // Darüber bräche „Speisekarte“ neben dem Knopf mitten im Wort.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Spacer(minLength: 0)
             SchliessenKnopf(action: onClose).accessibilityIdentifier("paywall.close")
         }

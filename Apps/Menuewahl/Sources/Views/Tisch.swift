@@ -496,6 +496,6 @@ struct Beispieltisch: View {
             .foregroundStyle(Farbe.schwarz)
             .padding(.horizontal, 8)
             .padding(.vertical, 2)
-            .background(.white, in: Capsule())
+            .background { Capsule().fill(.white).shadow(color: Farbe.schatten.opacity(0.28), radius: 4, y: 2) }
     }
 }
