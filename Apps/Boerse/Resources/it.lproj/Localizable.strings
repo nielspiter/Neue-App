@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Documento in %1$@. Convertito: 1 %1$@ = %2$@ %3$@ secondo il documento.";
 "capture.foreign.missing" = "Documento in %1$@ senza cambio. Inserisca gli importi in %2$@.";
 "capture.statement" = "È un estratto del portafoglio con più titoli. Belego legge singole conferme e accrediti; li aggiunga oppure inserisca le posizioni a mano.";
+"capture.multiple" = "In una pagina ci sono più documenti. Li acquisisca uno alla volta.";
 "capture.ter.later" = "Più tardi";
 "capture.ter.text" = "In percentuale annua, ad es. 0,20. Il valore è nel documento informativo del fondo, non sulla conferma.";
 "capture.ter.title" = "Costi correnti del fondo (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Per salvare manca: %@.";
 "capture.partly" = "Belego ha potuto leggere solo poco. Legge documenti in tedesco. Questa lettura non viene conteggiata.";
 "check.named" = "Da controllare: %@";
+"check.storno" = "Questo documento annulla un’operazione precedente.";
 "field.security" = "Titolo";
 "field.sum" = "Importo";
 "field.taxcredit" = "Imposta accreditata";
@@ -423,5 +425,5 @@
 "booking.incl" = "incl. %@ di commissioni";
 "analysis.locked.example" = "Esempio, non le Sue cifre";
 "common.example" = "Esempio";
-"payouts.figures.same" = "Finora non è stato trattenuto nulla, quindi coincide con il netto.";
+"payouts.figures.same" = "Negli ultimi 12 mesi non è stato trattenuto nulla.";
 "payouts.figures.differ" = "Il netto è quanto è arrivato dopo imposte e commissioni.";

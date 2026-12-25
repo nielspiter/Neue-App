@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Documento em %1$@. Convertido: 1 %1$@ = %2$@ %3$@ segundo o documento.";
 "capture.foreign.missing" = "Documento em %1$@ sem taxa de câmbio. Introduza os valores em %2$@.";
 "capture.statement" = "É um extrato de carteira com vários títulos. A Belego lê liquidações e créditos individuais; adicione-os ou introduza as posições à mão.";
+"capture.multiple" = "Há vários documentos na mesma página. Adicione cada um em separado.";
 "capture.ter.later" = "Mais tarde";
 "capture.ter.text" = "Em percentagem por ano, p. ex. 0,20. O valor está no documento de informação do fundo, não na liquidação.";
 "capture.ter.title" = "Custos correntes do fundo (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Para guardar falta: %@.";
 "capture.partly" = "A Belego conseguiu ler muito pouco aqui. Lê documentos em alemão. Esta leitura não é contada.";
 "check.named" = "Verificar: %@";
+"check.storno" = "Este documento anula uma operação anterior.";
 "field.security" = "Título";
 "field.sum" = "Montante";
 "field.taxcredit" = "Imposto creditado";
@@ -423,5 +425,5 @@
 "booking.incl" = "incl. %@ de comissões";
 "analysis.locked.example" = "Exemplo, não os seus valores";
 "common.example" = "Exemplo";
-"payouts.figures.same" = "Até agora nada foi descontado, por isso é igual ao valor líquido.";
+"payouts.figures.same" = "Nos últimos 12 meses nada foi descontado.";
 "payouts.figures.differ" = "O valor líquido é o que chegou após impostos e comissões.";

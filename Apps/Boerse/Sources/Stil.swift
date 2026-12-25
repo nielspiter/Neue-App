@@ -648,15 +648,62 @@ struct BelegListenZeile: View {
 struct FlexZeile<Inhalt: View>: View {
     var ausrichtung: VerticalAlignment = .firstTextBaseline
     var abstand: CGFloat = 12
-    /// Untereinander nur so breit wie der Text: Dann liegt ein Marker dahinter genau auf ihm und nicht auf der ganzen Zeile.
+    /// Bezeichnung und Wert gehören eng zusammen: bei sehr großer Schrift nebeneinander, solange beide in eine Zeile passen.
     var knapp = false
     @ViewBuilder let inhalt: () -> Inhalt
     @Environment(\.dynamicTypeSize) private var schriftgroesse
 
     var body: some View {
-        let anordnung = schriftgroesse.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                                           : AnyLayout(HStackLayout(alignment: ausrichtung, spacing: abstand))
-        anordnung(inhalt).frame(maxWidth: knapp && schriftgroesse.isAccessibilitySize ? nil : .infinity, alignment: .leading)
+        let gross = schriftgroesse.isAccessibilitySize
+        let anordnung = !gross ? AnyLayout(HStackLayout(alignment: ausrichtung, spacing: abstand))
+            : knapp ? AnyLayout(PaarLayout()) : AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+        anordnung(inhalt).frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Bezeichnung links, Wert rechts, wenn beide ungekürzt in eine Zeile passen, sonst der Wert dicht darunter. Eine eigene Anordnung statt zweier
+/// Fassungen, damit ein Textfeld beim Tippen dasselbe bleibt und die Tastatur offen.
+struct PaarLayout: Layout {
+    static let luft: CGFloat = 16, darunter: CGFloat = 2
+
+    static func passt(_ breiten: [CGFloat], in breite: CGFloat) -> Bool {
+        breiten.count == 2 && breiten[0] + luft + breiten[1] <= breite
+    }
+
+    private func nebeneinander(_ teile: Subviews, _ breite: CGFloat) -> Bool {
+        Self.passt(teile.map { $0.sizeThatFits(.unspecified).width }, in: breite)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let breite = proposal.width ?? ideal.reduce(Self.luft) { $0 + $1.width }
+        if nebeneinander(subviews, breite) {
+            let grund = subviews.map { $0.dimensions(in: .unspecified)[.firstTextBaseline] }.max() ?? 0
+            let unten = subviews.map { teil in
+                let d = teil.dimensions(in: .unspecified)
+                return d.height - d[.firstTextBaseline]
+            }.max() ?? 0
+            return CGSize(width: breite, height: grund + unten)
+        }
+        let hoehen = subviews.map { $0.sizeThatFits(ProposedViewSize(width: breite, height: nil)).height }
+        return CGSize(width: breite, height: hoehen.reduce(0, +) + Self.darunter * CGFloat(max(0, hoehen.count - 1)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        if nebeneinander(subviews, bounds.width) {
+            let grund = subviews.map { $0.dimensions(in: .unspecified)[.firstTextBaseline] }.max() ?? 0
+            for (i, teil) in subviews.enumerated() {
+                let d = teil.dimensions(in: .unspecified)
+                teil.place(at: CGPoint(x: i == 0 ? bounds.minX : bounds.maxX - d.width, y: bounds.minY + grund - d[.firstTextBaseline]), proposal: .unspecified)
+            }
+            return
+        }
+        var y = bounds.minY
+        for teil in subviews {
+            let vorschlag = ProposedViewSize(width: bounds.width, height: nil)
+            teil.place(at: CGPoint(x: bounds.minX, y: y), proposal: vorschlag)
+            y += teil.sizeThatFits(vorschlag).height + Self.darunter
+        }
     }
 }
 

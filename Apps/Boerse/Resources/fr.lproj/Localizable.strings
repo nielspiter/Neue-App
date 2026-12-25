@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Document en %1$@. Converti : 1 %1$@ = %2$@ %3$@ selon le document.";
 "capture.foreign.missing" = "Document en %1$@ sans taux de change. Veuillez saisir les montants en %2$@.";
 "capture.statement" = "C’est un relevé de portefeuille avec plusieurs titres. Belego lit des avis d’achat, de vente et de crédit individuels ; ajoutez-les ou saisissez vos positions à la main.";
+"capture.multiple" = "Plusieurs relevés figurent sur une même page. Veuillez ajouter chacun séparément.";
 "capture.ter.later" = "Plus tard";
 "capture.ter.text" = "En pourcentage par an, p. ex. 0,20. La valeur figure dans le document d'informations clés du fonds, pas sur l'avis.";
 "capture.ter.title" = "Frais courants du fonds (TER) ?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Il manque pour enregistrer : %@.";
 "capture.partly" = "Belego n’a presque rien pu lire ici. L’app lit les avis rédigés en allemand. Cette lecture n’est pas décomptée.";
 "check.named" = "À vérifier : %@";
+"check.storno" = "Ce relevé annule une opération antérieure.";
 "field.security" = "Titre";
 "field.sum" = "Montant";
 "field.taxcredit" = "Impôt recrédité";
@@ -423,5 +425,5 @@
 "booking.incl" = "dont %@ de frais";
 "analysis.locked.example" = "Exemple, pas vos chiffres";
 "common.example" = "Exemple";
-"payouts.figures.same" = "Rien n’a été retenu jusqu’ici, le montant est donc égal au net.";
+"payouts.figures.same" = "Rien n’a été retenu au cours des 12 derniers mois.";
 "payouts.figures.differ" = "Le montant net est ce qui est arrivé après impôts et frais.";

@@ -80,6 +80,8 @@ final class OberflaecheTests: XCTestCase {
         var e = entwurf(Beispielbeleg.zeichne(Beispielbeleg.text.replacingOccurrences(of: "\nOrdergebühr EUR 1,50", with: "")))
         XCTAssertEqual(e.offenePruefung, [.gebuehren])
         XCTAssertTrue(e.bandStellen(.gebuehren).isEmpty, "ohne Fundstelle kein Band")
+        XCTAssertEqual(e.summenStelle(.gebuehren)?.text.hasPrefix("Ausmachender Betrag"), true, "gezeigt wird die Summe, die nicht aufgeht")
+        XCTAssertNil(e.summenStelle(.kurs))
         XCTAssertEqual(e.vorschlag(.gebuehren)?.wert ?? 0, 1.5, accuracy: 0.001)
         e.keine(.gebuehren)
         XCTAssertEqual(e.zahl(.gebuehren), 0)
@@ -87,12 +89,32 @@ final class OberflaecheTests: XCTestCase {
 
     func testMissingTaxCanBeNone() {
         var e = entwurf(Beispielbeleg.zeichne(DemoDaten.steuerOffenText))
-        XCTAssertEqual(e.offenePruefung, [.steuern])
-        XCTAssertTrue(e.kannEntfallen(.steuern))
-        XCTAssertTrue(e.kannEntfallen(.quellensteuer))
-        e.keine(.steuern)
+        // Der Beleg nennt keine Summe: Gebühren, Steuern und Quellensteuer sind alle unbelegt und werden einzeln beantwortet.
+        XCTAssertEqual(e.offenePruefung, [.gebuehren, .steuern, .quellensteuer])
+        for feld in e.offenePruefung {
+            XCTAssertTrue(e.kannEntfallen(feld))
+            e.keine(feld)
+        }
         XCTAssertEqual(e.offenePruefung, [])
         XCTAssertTrue(e.kannSpeichern)
+    }
+
+    /// Nur die markierten Zeilen des Belegs stehen kräftig da.
+    func testLinesAroundTheMarkerStepBack() {
+        var lage = Ausschnittlage(seite: .zero, marker: CGRect(x: 0, y: 36, width: 10, height: 24))
+        XCTAssertEqual(lage.ringsum(hoehe: 95), [0...36, 60...95])
+        lage.weitere = [CGRect(x: 0, y: 60, width: 10, height: 24)]
+        XCTAssertEqual(lage.ringsum(hoehe: 95), [0...36, 84...95])
+        lage.marker = nil
+        lage.weitere = []
+        XCTAssertEqual(lage.ringsum(hoehe: 95), [], "ohne Marker bleibt alles lesbar")
+    }
+
+    /// Größte Schrift: kurze Paare nebeneinander, lange untereinander.
+    func testShortPairsShareALine() {
+        XCTAssertTrue(PaarLayout.passt([110, 40], in: 320))
+        XCTAssertFalse(PaarLayout.passt([170, 160], in: 320))
+        XCTAssertFalse(PaarLayout.passt([170], in: 320))
     }
 
     /// Beide Blätter haben dieselben Kanten; geht das nicht, bleibt es bei der Mitte.
@@ -121,6 +143,10 @@ final class OberflaecheTests: XCTestCase {
         XCTAssertEqual(kauf.rechts, Stueckzahl.text(5, vorzeichen: "+ "))
         XCTAssertEqual(DepotView.streifen([buchung(.verkauf, 10, 100)], namen: namen)?.rechts, Stueckzahl.text(10, vorzeichen: "− "))
         XCTAssertEqual(DepotView.streifen([buchung(.ausschuettung, 85, 16.15)], namen: [:])?.rechts, 16.15.geld)
+        // Das Band führt nur zum Depotwert, wenn der Beleg ihn ändert.
+        XCTAssertTrue(kauf.imDepotwert)
+        for art in [BuchungsArt.ausschuettung, .gebuehr, .steuer] { XCTAssertEqual(DepotView.streifen([buchung(art, 0, 10)], namen: [:])?.imDepotwert, false) }
+        XCTAssertEqual(DepotView.streifen([buchung(.ausschuettung, 85, 16.15), buchung(.verkauf, 1, 1)], namen: [:])?.imDepotwert, true)
         let drei = try XCTUnwrap(DepotView.streifen([buchung(.kauf, 1, 1), buchung(.kauf, 2, 2), buchung(.kauf, 3, 3)], namen: namen))
         XCTAssertEqual(drei.links, Anzahl.text(3, "count.slips"))
         XCTAssertNil(drei.rechts)

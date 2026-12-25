@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Dokument w %1$@. Przeliczono: 1 %1$@ = %2$@ %3$@ według dokumentu.";
 "capture.foreign.missing" = "Dokument w %1$@ bez kursu wymiany. Wpisz kwoty w %2$@.";
 "capture.statement" = "To wyciąg z portfela z kilkoma papierami. Belego odczytuje pojedyncze rozliczenia i uznania; dodaj je lub wpisz stan ręcznie.";
+"capture.multiple" = "Na jednej stronie jest kilka dokumentów. Dodaj każdy osobno.";
 "capture.ter.later" = "Później";
 "capture.ter.text" = "W procentach rocznie, np. 0,20. Wartość jest w dokumencie informacyjnym funduszu, nie na rozliczeniu.";
 "capture.ter.title" = "Koszty bieżące funduszu (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Do zapisania brakuje: %@.";
 "capture.partly" = "Belego odczytało tu niewiele. Aplikacja czyta rozliczenia w języku niemieckim. Ten odczyt nie jest liczony.";
 "check.named" = "Do sprawdzenia: %@";
+"check.storno" = "Ten dokument anuluje wcześniejsze rozliczenie.";
 "field.security" = "Papier";
 "field.sum" = "Kwota";
 "field.taxcredit" = "Podatek został zwrócony";
@@ -423,5 +425,5 @@
 "booking.incl" = "w tym opłaty %@";
 "analysis.locked.example" = "Przykład, nie Twoje liczby";
 "common.example" = "Przykład";
-"payouts.figures.same" = "Dotąd nic nie potrącono, dlatego kwota jest równa netto.";
+"payouts.figures.same" = "W ostatnich 12 miesiącach nic nie potrącono.";
 "payouts.figures.differ" = "Netto to kwota po odjęciu podatków i opłat.";
