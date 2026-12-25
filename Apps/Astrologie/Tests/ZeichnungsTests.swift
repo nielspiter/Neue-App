@@ -1,0 +1,236 @@
+import XCTest
+import SwiftData
+import SwiftUI
+import PhotoCore
+@testable import Aspekta
+
+/// Was gezeichnet wird, stimmt mit den Zahlen überein: Höhen am Himmel, Winkel auf „Heute“, gezählte Tage, Sichtbarkeit, Worte.
+@MainActor
+final class ZeichnungsTests: XCTestCase {
+    /// 22.12.2026, 19:14 in Wien: der Augenblick der Bildschirmfotos.
+    private let evening = Date(timeIntervalSince1970: 1_797_963_240)
+    private let vienna = SkyPlace(latitude: 48.2082, longitude: 16.3738, timeZone: TimeZone(identifier: "Europe/Vienna")!, birthPlace: "Wien", lastSeen: nil)
+
+    override func tearDown() async throws {
+        UserDefaults.standard.removeObject(forKey: AspektaLanguage.key)
+        UserDefaults.standard.removeObject(forKey: "shotNow")
+    }
+
+    private func inEveryLanguage(_ check: (String) -> Void) {
+        for option in AspektaLanguage.options {
+            UserDefaults.standard.set(option.id, forKey: AspektaLanguage.key)
+            check(option.id)
+        }
+    }
+
+    // MARK: Himmel
+
+    private func panorama(_ date: Date, _ place: SkyPlace) -> (layout: PanoramaLayout, sights: [Planet: Sight]) {
+        let rows = SkyRow.all(at: date, place: place)
+        let sights = SkyRow.sights(rows, moonLit: MoonPhase(at: date).illuminated)
+        let layout = PanoramaLayout(rows: rows, size: CGSize(width: 393, height: 279), isSouthern: place.latitude < 0) { sights[$0]?.isNaked == true }
+        return (layout, sights)
+    }
+
+    /// Jeder Körper steht im Bild so hoch, wie die Liste sagt, und liegt ganz im Bild.
+    func testHeightsInThePictureAreTheCalculatedOnes() throws {
+        for hour in stride(from: 0, to: 24 * 30, by: 7) {
+            for place in [vienna, SkyPlace(latitude: -33.9, longitude: 18.4, timeZone: .gmt, birthPlace: "Kapstadt", lastSeen: nil)] {
+                let (layout, _) = panorama(evening.addingTimeInterval(Double(hour) * 3600), place)
+                for row in layout.rows {
+                    let p = layout.point(row.pos)
+                    XCTAssertEqual(Double((layout.size.height - p.y) / layout.perDegree), max(0, row.pos.altitude), accuracy: 0.001)
+                    XCTAssertGreaterThanOrEqual(p.y, PanoramaLayout.headroom - 0.01)
+                    XCTAssertTrue((0...layout.size.width).contains(p.x))
+                    // Auch die Höhenlinien gelten im selben Maßstab.
+                    for line in layout.altitudes { XCTAssertEqual(layout.y(line) < p.y, line > max(0, row.pos.altitude)) }
+                }
+            }
+        }
+    }
+
+    func testTheEveningOfTheScreenshots() {
+        let (layout, sights) = panorama(evening, vienna)
+        XCTAssertEqual(layout.rows.map(\.body), [.uranus, .moon, .saturn, .neptune])
+        XCTAssertEqual(layout.rows.map { Int($0.pos.altitude.rounded()) }, [48, 46, 41, 38])
+        XCTAssertEqual([Planet.uranus, .moon, .saturn, .neptune].map { sights[$0] }, [.binoculars, .naked, .naked, .telescope])
+        // Links Osten, rechts Westen: Der Mond steht weiter östlich als Saturn.
+        let x = Dictionary(uniqueKeysWithValues: layout.rows.map { ($0.body, layout.x($0.pos.azimuth)) })
+        XCTAssertLessThan(x[.moon]!, x[.saturn]!)
+        XCTAssertLessThan(x[.saturn]!, x[.neptune]!)
+    }
+
+    func testNamesNeverCoverEachOther() {
+        let box = CGSize(width: 64, height: 19)
+        for hour in stride(from: 0, to: 24 * 40, by: 5) {
+            let (layout, sights) = panorama(evening.addingTimeInterval(Double(hour) * 3600), vienna)
+            let boxes = Dictionary(uniqueKeysWithValues: layout.rows.map { ($0.body, box) })
+            let labels = Array(layout.labels(boxes) { sights[$0]?.isNaked == true }.values)
+            for i in labels.indices {
+                for j in labels.indices where i < j { XCTAssertFalse(labels[i].intersects(labels[j])) }
+                XCTAssertTrue(CGRect(origin: .zero, size: layout.size).contains(labels[i]))
+            }
+        }
+    }
+
+    func testSightIsCautious() {
+        XCTAssertEqual(Sight(.venus, altitude: 20, sunAltitude: 30, moonLit: 0.5), .bright)
+        XCTAssertEqual(Sight(.venus, altitude: 20, sunAltitude: -4, moonLit: 0.5), .naked)
+        XCTAssertEqual(Sight(.saturn, altitude: 20, sunAltitude: -4, moonLit: 0.5), .bright)
+        XCTAssertEqual(Sight(.mars, altitude: 3, sunAltitude: -30, moonLit: 0.5), .low)
+        XCTAssertEqual(Sight(.pluto, altitude: 40, sunAltitude: -30, moonLit: 0.5), .telescope)
+        XCTAssertEqual(Sight(.uranus, altitude: 40, sunAltitude: -8, moonLit: 0.5), .bright)
+        XCTAssertEqual(Sight(.moon, altitude: 40, sunAltitude: 20, moonLit: 0.01), .thin)
+        XCTAssertEqual(Sight(.sun, altitude: 40, sunAltitude: 40, moonLit: 0.5), .sun)
+    }
+
+    // MARK: Mond
+
+    /// Bei Halbmond liegt die Lichtkante längs der Mondachse: Die helle Seite steht rund 90° zum Nordpol.
+    func testMoonAxisStandsAcrossTheLight() {
+        for day in 0..<60 {
+            let date = evening.addingTimeInterval(Double(day) * 86_400)
+            let look = MoonLook(at: date, place: vienna)
+            guard (0.3...0.7).contains(look.illuminated) else { continue }
+            XCTAssertEqual(Aspects.separation(look.brightSide, look.north), 90, accuracy: 12, "Tag \(day)")
+        }
+    }
+
+    // MARK: Winkel auf „Heute“
+
+    /// Zwischen den beiden Linien im Bild liegt genau der gerechnete Winkel, und die Zahl hat immer einen freien Platz.
+    func testDomeDrawsTheRealAngle() throws {
+        let natal = NatalChart(birth: .demo).reliable
+        var drawn = 0
+        for day in 0..<60 {
+            let reading = DailyReading(natal: natal, date: evening.addingTimeInterval(Double(day) * 86_400))
+            guard let lead = reading.lead, let proof = TransitProof(hit: lead, natal: natal, reference: reading.reference) else { continue }
+            let layout = DomeLayout(scene: AngleScene(proof: proof, place: vienna), width: 393, big: false)
+            func direction(_ p: CGPoint) -> Double { Double(atan2(layout.center.y - p.y, p.x - layout.center.x)) * 180 / .pi }
+            XCTAssertEqual(Aspects.separation(direction(layout.skyPoint), direction(layout.birthPoint)), proof.angle, accuracy: 0.01)
+            XCTAssertEqual(layout.arc.sweep, proof.angle, accuracy: 0.01)
+            let spot = try XCTUnwrap(layout.numberSpot(CGSize(width: 62, height: 34), name: nil), "Tag \(day)")
+            XCTAssertTrue(layout.isFree(spot))
+            XCTAssertTrue(layout.fits(spot))
+            drawn += 1
+        }
+        XCTAssertGreaterThan(drawn, 20)
+    }
+
+    // MARK: Gezählte Tage
+
+    func testEveryCountedDayIsVisibleOnItsOwn() {
+        let dots = ExamplePattern.dots
+        let counted = dots.indices.filter { dots[$0].isCounted }
+        XCTAssertEqual(dots.count, 56)
+        XCTAssertEqual(counted.count, 4)
+        for radius: CGFloat in [64, 84, 104, 162] {
+            let layout = MonthLayout(dots: dots, center: .zero, radius: radius, countedRadius: 7)
+            for (n, i) in counted.enumerated() {
+                for j in counted[(n + 1)...] {
+                    let a = layout.points[i], b = layout.points[j]
+                    XCTAssertGreaterThanOrEqual(hypot(a.x - b.x, a.y - b.y), 18.9)
+                }
+            }
+        }
+    }
+
+    /// Das Beispiel-Tagebuch der Bildschirmfotos: Der Satz, die Zahlen und die gezählten Punkte gehören zusammen.
+    func testDemoReportAgreesWithItsPicture() throws {
+        UserDefaults.standard.set(evening.timeIntervalSince1970, forKey: "shotNow")
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        let container = try ModelContainer(for: DiaryEntry.self, Companion.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let context = container.mainContext
+        // Zweimal: Beispieldaten ersetzen, was schon da ist.
+        DemoDiary.seed(context: context, birth: .demo)
+        DemoDiary.seed(context: context, birth: .demo)
+        let entries = try context.fetch(FetchDescriptor<DiaryEntry>(sortBy: [SortDescriptor(\.createdAt)]))
+        XCTAssertEqual(entries.count, DemoDiary.days + 1)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Companion>()), 1)
+        let report = PatternReport.make(records: entries.map { PatternReport.Record(date: $0.createdAt, zone: $0.zone, mood: $0.mood) }, natal: NatalChart(birth: .demo).reliable)
+        XCTAssertEqual(report.checkedDays, 56)
+        XCTAssertEqual(report.checked.count, 56)
+        let first = try XCTUnwrap(report.findings.first)
+        XCTAssertEqual(first.key, "moon.square.sun")
+        XCTAssertLessThan(first.difference, -1.5)
+        XCTAssertEqual(PatternView.dots(report, finding: first, birth: .demo).filter(\.isCounted).count, first.days)
+        XCTAssertEqual(PatternText.headline(first), "Stand der Mond quer, war dein Tag schwerer.")
+        XCTAssertEqual(PatternText.white(first), "Weiß: \(first.days) Tage, Mond quer (90°)")
+        XCTAssertEqual(PatternText.line(report, isOpen: true), "Mond quer: schwerere Tage")
+        XCTAssertFalse(PatternText.line(report, isOpen: false).contains("quer"), "Ohne Plus verrät die Zeile nichts")
+    }
+
+    func testEqualFindingsStartWithTheSun() {
+        func finding(_ key: String) -> PatternReport.Finding { PatternReport.Finding(key: key, days: 4, moodWith: 1.5, moodWithout: 3.8, chance: 0.002) }
+        XCTAssertTrue(PatternReport.isStronger(finding("moon.square.sun"), finding("moon.square.jupiter")))
+        XCTAssertFalse(PatternReport.isStronger(finding("moon.square.jupiter"), finding("moon.square.sun")))
+    }
+
+    // MARK: Aszendent an der Grenze
+
+    func testAscendantEdgeMatchesTheCalculation() {
+        let start = BirthData.demo
+        var near = 0
+        for minute in stride(from: 0, to: 24 * 60, by: 2) {
+            var birth = start
+            birth.instant = start.instant.addingTimeInterval(Double(minute) * 60)
+            func sign(_ offset: Double) -> Sign {
+                Sign(longitude: Ephemeris.angles(jdUT: Ephemeris.julianDay(birth.instant.addingTimeInterval(offset * 60)), latitude: birth.latitude, longitude: birth.longitude).ascendant)
+            }
+            let edge = AscendantEdge(birth: birth)
+            XCTAssertEqual(edge != nil, sign(5) != sign(0) || sign(-5) != sign(0))
+            if let edge {
+                near += 1
+                XCTAssertEqual(edge.neighbour, sign(edge.isBefore ? 5 : -5))
+            }
+        }
+        XCTAssertGreaterThan(near, 20)
+        var unknown = start
+        unknown.timeKnown = false
+        XCTAssertNil(AscendantEdge(birth: unknown))
+    }
+
+    // MARK: Worte und Preise
+
+    /// Zu jedem Winkel gibt es in jeder Sprache ein Alltagswort und den Fachbegriff, zu jedem Körper Name und Bedeutung.
+    func testEveryAngleHasPlainWordsInEveryLanguage() {
+        inEveryLanguage { language in
+            for kind in AspectKind.allCases {
+                for key in ["word.\(kind)", "word.\(kind).short", "pattern.when.\(kind)", "plain.\(kind)", "aspect.\(kind)"] {
+                    XCTAssertNotEqual(T(key), key, language)
+                }
+                XCTAssertTrue(TransitText.term(kind).contains("\(Int(kind.rawValue))°"), language)
+                for body in DailyReading.bodies {
+                    let text = TransitText.plain(.moon, kind, body)
+                    XCTAssertTrue(text.contains(T("yours.\(body.rawValue)")), "\(language): \(text)")
+                    XCTAssertFalse(text.contains("%") || text.contains("the.") || text.contains("yours."), "\(language): \(text)")
+                }
+            }
+            for body in DailyReading.bodies {
+                for key in ["the.\(body.rawValue)", "your.\(body.rawValue)", "stands.\(body.rawValue)"] { XCTAssertNotEqual(T(key), key, language) }
+            }
+            for sight in Sight.allCases { XCTAssertFalse(sight.text.hasPrefix("sight."), language) }
+        }
+    }
+
+    func testPlansSayWhatIsChargedAndWhen() throws {
+        UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
+        let plans = AspektaPlan.samples(AppRecipe.config.subscriptions)
+        let yearly = try XCTUnwrap(plans.first), monthly = try XCTUnwrap(plans.last)
+        XCTAssertTrue(yearly.isYearly)
+        XCTAssertEqual(yearly.priceText(), "34,99\u{00A0}€ pro Jahr")
+        XCTAssertEqual(yearly.perMonthText, "2,92\u{00A0}€ im Monat")
+        XCTAssertEqual(yearly.note, "7 Tage gratis")
+        XCTAssertEqual(monthly.note, "jederzeit kündbar")
+        let charge = yearly.charge(now: evening)
+        XCTAssertTrue(charge.contains("29.\u{00A0}Dezember"), charge)
+        XCTAssertTrue(charge.contains("34,99\u{00A0}€ pro Jahr"), charge)
+        XCTAssertFalse(monthly.charge(now: evening).contains("29."))
+    }
+
+    func testWelcomeComesOnlyBeforeTheFirstQuestion() {
+        XCTAssertTrue(WelcomeView.isShown(stage: 0, isDone: false))
+        XCTAssertFalse(WelcomeView.isShown(stage: 0, isDone: true))
+        XCTAssertFalse(WelcomeView.isShown(stage: 2, isDone: false))
+    }
+}

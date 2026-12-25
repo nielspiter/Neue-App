@@ -10,8 +10,22 @@ Heute · Horoskop · Tagebuch · Himmel · Profil (normale Leiste ohne Mittelkno
 ## Aufbau-Variante (docs/VARIANTEN.md, Welle 3)
 | Menü | Fortschritt | Antworten | Titel | Einstieg | Bezahlseite | Analyse | Rahmen | Fahrplan | Karten | Knöpfe | Hintergrund | Schrift |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| classic (ohne Kamera-Knopf) | counter | rows | mittig | planThenMain (Plan-Seite = Geburtsdaten) | comparison | rings | none | timeline | outlined | capsule, solid | grouped (App-Seiten #F5F7FB) | Systemschrift, semibold |
+| classic (ohne Kamera-Knopf) | keiner (eine Frage) | rows | links | eigene Begrüßung `WelcomeView`, dann planThenMain (Plan-Seite = Geburtsdaten) | eigene Seite `AspektaPaywall` | rings | none | timeline | outlined | capsule, solid | weiß | Systemschrift, semibold |
 Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥ 8 Punkte.
+
+## Gestaltung: „Der Winkel“ (25.12.2026)
+Leitidee: Zwischen dem Himmel von heute und der eigenen Geburt liegt ein Winkel, und den sieht man. Dunkelblau ist überall Himmel über dem Horizont, die blasse
+Hälfte liegt darunter, Orange gehört allein der Geburt (`Style.swift`). Vier Zeichnungen, alle aus der eigenen Rechnung:
+- `AngleDome`: Kuppel auf „Heute“ und in „So gerechnet“, gestellt wie am Himmel des Orts; steht etwas unter dem Horizont, wird sie zur ganzen Scheibe.
+- `MonthDisc`: ein Mondumlauf. Jeder Tag steht dort, wo der Mond stand, außen helle, innen schwere Tage. Im Muster ist jeder gezählte Tag einzeln zu sehen.
+- `SkyPanorama`: der Himmel über dem Horizont in Grad; gefüllt heißt mit bloßem Auge zu sehen (`Sight`, vorsichtig nach Höhe, Tageslicht, Helligkeit).
+- `BirthWheel`: der Himmel im Augenblick der Geburt.
+Fachwörter stehen nie allein: zuerst das Alltagswort („steht günstig zu“, „quer“), danach leise der Begriff („Trigon, 120°“). Antippen nennt Zeichen beim Namen.
+Höhen, Winkel und Abstände prüft `Tests/ZeichnungsTests.swift` gegen die Zahlen. Die Mondscheibe ist selbst gezeichnet (`tools/mondzeichnung.py`).
+
+## Fotos vor dem Store
+Die Beispielfotos (CC0, `BILDNACHWEISE.md`) genügen für Prüfungen. Für die Store-Bilder fehlen eigene, passende Aufnahmen: Kanal oder Straße im Dezember,
+Regen am Fenster, Kaffee am Morgen, Abendessen zu zweit. Vorher wird kein Store-Bild gemacht.
 
 ## Datenblatt
 | Daten | Verlässt das iPhone? | Wann, an wen | Zweck |
@@ -21,7 +35,7 @@ Abstand (gezählt 15.12.2026): Briefklar 7, Mitklage 8, Bibel 7, Grünteller ≥
 | Tagebuch-Foto (verkleinert) | ja, mit Zustimmung (3 gratis, danach Plus) | beim Tagebuch-Foto, Proxy → KI, nichts gespeichert | Stichworte/Stimmung |
 | Tagebuch-Satz, Stimmung, Transite | nein | – | Muster-Bericht auf dem Gerät |
 | Kamera-Bild Himmel, Lage-Sensoren | nein | – | Himmel-Ansicht (nicht gespeichert) |
-| Standort | nein | – | Himmel und Himmelsbogen; auf 0,1° gerundet mit Zeitzone und Zeitpunkt gemerkt, nach 12 Stunden oder Zonenwechsel „letzter Standort“; entzogene Erlaubnis und „Alle Daten löschen“ entfernen ihn |
+| Standort | nein | – | Himmel und Winkelbild; auf 0,1° gerundet mit Zeitzone und Zeitpunkt gemerkt, nach 12 Stunden oder Zonenwechsel „letzter Standort“; entzogene Erlaubnis und „Alle Daten löschen“ entfernen ihn |
 | Sprache, Land des iPhones, Zufalls-Kennung | ja | nur mit dem Tagebuch-Foto, an den Proxy (Sprache auch an die KI) | Antwort-Sprache, Begrenzung je Minute. Kennung und Gratis-Zähler liegen im Schlüsselbund und überleben das Löschen der App; „Alle Daten löschen“ entfernt die Kennung |
 | Vergleichs-Personen | nein | – | Synastrie auf dem Gerät |
 
@@ -40,8 +54,8 @@ alle Planeten ≤ 0,006°, Pluto ≤ 0,017°, Mond ≤ 0,003°, Aszendent und H�
 
 ## Tagessatz
 `Model/DailyText.swift`: Jeder Winkel des Mondes zum eigenen Horoskop zählt an dem Kalendertag, an dem er genau wird. Einer der drei gewichtigsten trägt den
-Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige). „Weil heute“ nennt diesen Winkel mit Uhrzeit. Ohne Mond-Winkel (4 % der Tage)
-trägt Sonne, Merkur, Venus oder Mars den Satz („Weil in diesen Tagen“). Gemessen an 200 Horoskopen über 90 Tage: 4,0 % Wiederholungen in 30 Tagen, im Mittel
+Tag; zu Geburtsplanet × Winkel gehört genau ein Satz (80 Sätze, dazu 3 ruhige). Der Satz unter der Kuppel nennt diesen Winkel, die Zeile darunter Fachbegriff und Uhrzeit. Ohne Mond-Winkel (4 % der Tage)
+trägt Sonne, Merkur, Venus oder Mars den Satz („in diesen Tagen“). Gemessen an 200 Horoskopen über 90 Tage: 4,0 % Wiederholungen in 30 Tagen, im Mittel
 59 verschiedene Sätze in 90 Tagen, 0 Widersprüche zwischen Grund, Satz und Tipps. Sätze sind Anregungen, keine Vorhersagen. `clashes` hängt am Wortlaut:
 Wer einen Satz ändert, prüft dort mit.
 
@@ -49,7 +63,7 @@ Wer einen Satz ändert, prüft dort mit.
 Horoskope sind bei Apple eine volle Kategorie. Aspekta unterscheidet sich durch drei Dinge: echter Himmel per Kamera (aus Sensoren und eigener Rechnung),
 jede genannte Stellung ist nachrechenbar, und das Tagebuch prüft ehrlich, ob Himmel und Stimmung zusammenhängen. `Views/ProofView.swift` zeigt zu jedem Winkel
 auf „Heute“ beide Stellen, den Winkel, die Regel und den Stand am Himmel jetzt, und sagt, wo die Rechnung aufhört und die Deutung beginnt.
-Der Einstieg zeigt die echte Mondphase von heute (`WelcomeSky`).
+Der Einstieg zeigt die echte Mondphase von heute (`WelcomeDome`).
 
 ## Tagebuch-Tag
 Jeder Eintrag hat einen wählbaren Tag; vor 4 Uhr morgens ist der Vortag eingestellt. Die Zeitzone des Eintrags wird mitgespeichert (`zoneID`, nur auf dem Gerät), damit er nach
@@ -60,3 +74,9 @@ Alle Transite jedes Tages, immer mit den heutigen Geburtsdaten neu gerechnet; ge
 14, 28, 56, 112 … Tagebuch-Tagen (zusammen höchstens 5 % zugelassener Zufall) gegen den stärksten Zufallsfund über alle Transite.
 Gemessen über alle Berichte bis Tag 112, je 300 Läufe: Zufallsstimmung 1,7 %, träge Stimmung 2 %, Wochentags-Stimmung 3 % Fehlalarm. Ein deutliches echtes Muster
 wird nach 14 Tagen in 6–8 %, nach 28 in 88 %, nach 56 in 98 % der Fälle erkannt (100 Läufe).
+Der Bericht gehört zu Plus. Zeile, Überschrift, Scheibe und Zahlen kommen aus demselben `PatternReport`; ohne Plus nennt die Zeile nur, wie viele Tage geprüft sind.
+Auf der Tagebuch-Seite zeigt die Scheibe die letzten 27 Tage (ein Mondumlauf), im Bericht alle ausgewerteten Tage mit Anfangs- und Enddatum.
+
+## Bezahlseite
+`Views/AspektaPaywall.swift` ersetzt überall die Kern-Seite (Kern-Haken `paywallPage`). Das Beispiel ist beschriftet und erfunden, Preise kommen nur von Apple.
+Gratis bleiben 3 Foto-Auswertungen und 2 Vergleiche; die Zahlen im Text kommen aus `freeScans` und `freeCompanions`.

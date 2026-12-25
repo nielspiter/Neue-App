@@ -8,6 +8,10 @@ struct AspektaApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
     /// Gewählte Sprache: Wechsel zeichnet die App-Bildschirme sofort neu.
     @AppStorage(AspektaLanguage.key) private var language = ""
+    /// Stufe des Einstiegs im Kern (0 = Fragebogen).
+    @AppStorage("core.stage") private var stage = 0
+    /// Für das Bildschirmfoto der Frage überspringt `-shotWelcomed YES` die Begrüßung.
+    @State private var isWelcomed = UserDefaults.standard.bool(forKey: "shotWelcomed")
 
     init() {
         // Reste einer früheren Weitergabe gehören nicht aufs Gerät.
@@ -23,21 +27,29 @@ struct AspektaApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { StartPage.save(answer: $0["use"]) },
-                // Plan-Seite des Kerns = Geburtsdaten eingeben (bleiben auf dem Gerät).
-                plan: { _, next in BirthSetupView(onDone: next) },
-                main: { RootContainer() }
-            )
+            Group {
+                if WelcomeView.isShown(stage: stage, isDone: isWelcomed) {
+                    WelcomeView { withAnimation(.easeInOut) { isWelcomed = true } }.transition(.opacity)
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { StartPage.save(answer: $0["use"]) },
+                        // Plan-Seite des Kerns = Geburtsdaten eingeben (bleiben auf dem Gerät).
+                        plan: { _, next in BirthSetupView(onDone: next) },
+                        main: { RootContainer() }
+                    )
+                }
+            }
+            // „Alle Daten löschen“ und „Begrüßung noch einmal zeigen“ fangen wieder ganz vorn an.
+            .onChange(of: stage) { _, now in if now == 0 { isWelcomed = false } }
             // Neue Sprache: allgemeine Seiten, Bezahlseite und Abzeichen sprechen sie sofort. Der Kaufstand bleibt, wie er ist.
             .onChange(of: language) { _, _ in
                 CoreText.apply(language: AspektaLanguage.effective, overrides: AppRecipe.coreTexts)
                 core.paywall = AppRecipe.paywall
                 badges = BadgeStore(badges: AppRecipe.badges)
             }
-            .environment(\.onboardingHero, AnyView(WelcomeSky()))
+            .environment(\.paywallPage, { close in AnyView(AspektaPaywall(onClose: close)) })
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)

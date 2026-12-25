@@ -26,6 +26,8 @@ struct RootView: View {
     @State private var showScan = false
     @State private var showQuickEntry = false
     @State private var showBirth = false
+    /// Nur für Bildschirmfotos (`-shotDay YES`): das Blatt „Wie war dein Tag?“ mit Beispielfoto.
+    @State private var showShotDay = false
     @State private var birth: BirthData? = BirthStore.load()
     @State private var sensors = SkySensors()
     @Environment(\.scenePhase) private var scenePhase
@@ -35,20 +37,20 @@ struct RootView: View {
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "today", title: T("tab.today"), systemImage: "sun.max") {
+                ShellTab(id: "today", title: T("tab.today"), systemImage: TabSymbol.today) {
                     TodayView(birth: birth, sensors: sensors, onPhoto: { showScan = true }, onText: { showQuickEntry = true },
                               onSetup: { showBirth = true }, onOpenDiary: { tab = "diary" }, onOpenSky: { tab = "sky" })
                 },
-                ShellTab(id: "chart", title: T("tab.chart"), systemImage: "circle.circle") {
+                ShellTab(id: "chart", title: T("tab.chart"), systemImage: TabSymbol.chart) {
                     ChartScreen(birth: birth, onSetup: { showBirth = true })
                 },
-                ShellTab(id: "diary", title: T("tab.diary"), systemImage: "book.closed") {
+                ShellTab(id: "diary", title: T("tab.diary"), systemImage: TabSymbol.diary) {
                     DiaryScreen(birth: birth, onPhoto: { showScan = true }, onText: { showQuickEntry = true })
                 },
-                ShellTab(id: "sky", title: T("tab.sky"), systemImage: "moon.stars") {
+                ShellTab(id: "sky", title: T("tab.sky"), systemImage: TabSymbol.sky) {
                     SkyScreen(birth: birth, sensors: sensors, onSetup: { showBirth = true })
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: TabSymbol.profile) {
                     ProfileScreen(birth: birth, onEditBirth: { showBirth = true })
                 }
             ],
@@ -90,6 +92,11 @@ struct RootView: View {
                 }
             }
         }
+        .fullScreenCover(isPresented: $showShotDay) {
+            DiaryEntrySheet(image: DemoDiary.dinner, reading: DemoDiary.dinnerReading, birth: birth, preset: (mood: 4, text: DemoDiary.text(3))) { _ in
+                showShotDay = false
+            }
+        }
         .reviewPrompt(core: core, isBusy: showScan || showQuickEntry)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -109,32 +116,70 @@ struct RootView: View {
         if !Self.usedStartTab, let start = defaults.string(forKey: "startTab") { tab = start; Self.usedStartTab = true }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        if BirthStore.load() == nil { BirthStore.save(.demo); birth = .demo }
-        guard ((try? context.fetchCount(FetchDescriptor<DiaryEntry>())) ?? 0) == 0, let birth else { return }
-        DemoDiary.seed(context: context, birth: birth)
-        let days = DiaryStore.countDays(context: context)
-        Achievements.evaluate(days: days, companions: 0, badges: badges)
+        BirthStore.save(.demo)
+        birth = .demo
+        DemoDiary.seed(context: context, birth: .demo)
+        Achievements.evaluate(days: DiaryStore.countDays(context: context), companions: 1, badges: badges)
         badges.justUnlocked = nil
+        if defaults.bool(forKey: "shotDay") { showShotDay = true }
     }
 }
 
-/// Beispiel-Tagebuch (16 Tage) und ein Vergleich, nur für Bildschirmfotos.
+/// Beispiel-Tagebuch und ein Vergleich, nur für Bildschirmfotos: 56 abgeschlossene Tage und heute. Ersetzt, was schon da ist.
+/// Die Stimmung folgt einem Muster (stand der Mond quer zur Geburts-Sonne, war der Tag schwer); den Bericht dazu rechnet die App selbst.
 @MainActor
 enum DemoDiary {
-    static func seed(context: ModelContext, birth: BirthData) {
+    static let days = 56
+    /// Stimmungen der übrigen Tage und der schweren Tage.
+    nonisolated static let moods = [4, 3, 4, 5, 3, 4, 4, 3, 5, 4, 3, 4, 4, 5, 3, 4, 2, 4, 5, 4, 3, 4, 4, 3, 5, 4, 4, 3]
+    nonisolated static let heavyMoods = [1, 2, 1, 2, 1]
+
+    /// Stimmung für jeden der 56 Tage; `isHeavy` = der Mond stand an diesem Tag quer.
+    nonisolated static func mood(day i: Int, isHeavy: Bool, heavyBefore: Int) -> Int {
+        isHeavy ? heavyMoods[heavyBefore % heavyMoods.count] : moods[(i * 5 + 3) % moods.count]
+    }
+
+    static func text(_ i: Int) -> String {
         let texts = T("demo.diary").split(separator: "|").map(String.init)
-        let moods = [4, 3, 2, 4, 5, 3, 2, 3, 4, 4, 2, 3, 5, 4, 3, 2]
-        // Reihenfolge vom ältesten zum neuesten Tag; Fotos liegen bei Frühstück (12), Essen (3) und Park (8).
-        let order = [0, 1, 2, 4, 5, 6, 7, 9, 10, 11, 14, 15, 12, 13, 3, 8]
-        let photos = [12: ("demo-fruehstueck", "demo.kw.breakfast"), 3: ("demo-pasta", "demo.kw.dinner"), 8: ("demo-wiese", "demo.kw.park")]
-        for (position, i) in order.enumerated() {
-            let date = Calendar.current.date(byAdding: .day, value: -order.count + position, to: SkyClock.now) ?? SkyClock.now
-            let photo = photos[i]
-            let data = photo.flatMap { Bundle.main.url(forResource: $0.0, withExtension: "jpg") }.flatMap { try? Data(contentsOf: $0) }
-            context.insert(DiaryEntry(createdAt: date, mood: moods[i], text: texts.isEmpty ? "" : texts[i % texts.count], photo: data,
-                                      keywords: photo.map { T($0.1).components(separatedBy: ", ") } ?? [],
-                                      transitKeys: DiaryStore.transitKeys(birth: birth, date: date)))
+        return texts.isEmpty ? "" : texts[i % texts.count]
+    }
+
+    private static func photo(_ name: String) -> Data? {
+        Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
+    }
+
+    static var dinner: UIImage? { photo("demo-scan").flatMap(UIImage.init(data:)) }
+    static var dinnerReading: DiaryReading {
+        DiaryReading(isUsable: true, keywords: T("demo.kw.dinner").components(separatedBy: ", "), scene: "food", moodGuess: "", reflection: "",
+                     needsSupport: false, tip: "")
+    }
+
+    static func seed(context: ModelContext, birth: BirthData) {
+        for old in (try? context.fetch(FetchDescriptor<DiaryEntry>())) ?? [] { context.delete(old) }
+        for old in (try? context.fetch(FetchDescriptor<Companion>())) ?? [] { context.delete(old) }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: SkyClock.now)
+        // Sätze nach Stimmung: schwere, mittlere, helle Tage.
+        let heavyTexts = [2, 6, 10, 15], middleTexts = [11, 14, 1], lightTexts = [0, 4, 7, 9, 8, 12]
+        let special = [54: (text: 5, photo: "demo-katze", keywords: "demo.kw.cat"), 47: (text: 12, photo: "demo-fruehstueck", keywords: "demo.kw.breakfast"),
+                       55: (text: 13, photo: "", keywords: "")]
+        var heavy = 0
+        for i in 0..<days {
+            guard let day = calendar.date(byAdding: .day, value: i - days, to: today),
+                  let date = calendar.date(bySettingHour: 20, minute: 0, second: 0, of: day) else { continue }
+            let keys = DiaryStore.transitKeys(birth: birth, date: date)
+            let isHeavy = keys.contains("moon.square.sun")
+            let value = mood(day: i, isHeavy: isHeavy, heavyBefore: heavy)
+            if isHeavy { heavy += 1 }
+            let pool = value <= 2 ? heavyTexts : (value == 3 ? middleTexts : lightTexts)
+            let extra = isHeavy ? nil : special[i]
+            let hasPhoto = extra.map { !$0.photo.isEmpty } ?? false
+            context.insert(DiaryEntry(createdAt: date, mood: value, text: text(extra?.text ?? pool[i % pool.count]),
+                                      photo: hasPhoto ? extra.flatMap { photo($0.photo) } : nil,
+                                      keywords: hasPhoto ? T(extra?.keywords ?? "").components(separatedBy: ", ") : [], transitKeys: keys))
         }
+        context.insert(DiaryEntry(createdAt: SkyClock.now, mood: 4, text: text(3), photo: photo("demo-scan"),
+                                  keywords: T("demo.kw.dinner").components(separatedBy: ", "), transitKeys: DiaryStore.transitKeys(birth: birth, date: SkyClock.now)))
         context.insert(Companion(name: "Lena", birth: .demoFriend))
         try? context.save()
     }

@@ -21,7 +21,7 @@ enum AppRecipe {
         onAccent: Ink.onMidnight,
         fontDesign: .default,
         cornerRadius: 20,
-        scanSymbol: "book.closed",
+        scanSymbol: "circle.dotted",
         surface: .outlined,
         buttonShape: .capsule,
         buttonFill: .solid,
@@ -31,14 +31,15 @@ enum AppRecipe {
             shell: .classic,   // normale Leiste mit fünf Zielen (D2)
             onboardingProgress: .counter,
             onboardingOptions: .rows,
-            onboardingCentered: true,
+            onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .comparison,   // Platz 1 s5-v3 (Tabelle Gratis/Plus), Alternative .timeline = s5-v4
+            paywall: .comparison,   // nur Rückfall: Die App zeigt ihre eigene Seite (`AspektaPaywall`)
             discovery: .rings,
             captureFrame: .none,
             roadmap: .timeline,
             consent: .rows,
-            privacyLine: .belowShutter
+            privacyLine: .belowShutter,
+            profile: .card
         )
     )
 
@@ -84,18 +85,16 @@ enum AppRecipe {
         ]
     }
 
-    /// Ehrlich (SOLL 2): Horoskop, Tagestext, Himmel, Vergleiche und Tagebuch-Schreiben bleiben gratis; begrenzt sind nur die KI-Auswertungen.
+    /// Inhalt für den Kern. Gezeigt wird die eigene Seite (`AspektaPaywall`); gratis bleiben Horoskop, Tagessatz, Himmel und Tagebuch.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.diary"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "chart.dots.scatter", text: T("paywall.b.patterns"), freeValue: "–", premiumValue: "✓"),
-            PaywallBenefit(systemImage: "circle.circle", text: T("paywall.b.chart"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.sky"), freeValue: "✓"),
+            PaywallBenefit(systemImage: "circle.dotted", text: T("paywall.b.patterns"), freeValue: "–", premiumValue: "✓"),
+            PaywallBenefit(systemImage: "camera", text: T("paywall.b.diary"), freeValue: "3×", premiumValue: "∞"),
             PaywallBenefit(systemImage: "person.2", text: T("paywall.b.compare"), freeValue: "2", premiumValue: "∞")
         ],
-        symbol: "circle.circle"
+        symbol: "circle.dotted"
     ) }
 
     /// Tagebuch-Foto: ein Foto des Tages. Gesendet wird nur das Foto; Satz, Stimmung und Geburtsdaten bleiben auf dem Gerät (SOLL 8).
@@ -111,30 +110,35 @@ enum AppRecipe {
     }
 
     static var badges: [Badge] { [
-        Badge(id: "first_entry", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "book.closed"),
-        Badge(id: "entries_14", title: T("badge.14"), detail: T("badge.14.d"), systemImage: "chart.dots.scatter"),
+        Badge(id: "first_entry", title: T("badge.first"), detail: T("badge.first.d"), systemImage: "square.and.pencil"),
+        Badge(id: "entries_14", title: T("badge.14"), detail: T("badge.14.d"), systemImage: "circle.dotted"),
         Badge(id: "entries_28", title: T("badge.28"), detail: T("badge.28.d"), systemImage: "moon.stars"),
         Badge(id: "compare_1", title: T("badge.compare"), detail: T("badge.compare.d"), systemImage: "person.2"),
-        Badge(id: "sky_1", title: T("badge.sky"), detail: T("badge.sky.d"), systemImage: "camera.viewfinder")
+        Badge(id: "sky_1", title: T("badge.sky"), detail: T("badge.sky.d"), systemImage: "camera")
     ] }
 
-    /// Kurze Begrüßung; danach folgt die Geburtsdaten-Seite (Plan-Seite des Kerns).
+    /// Eine Frage nach der Begrüßung (`WelcomeView`); danach folgt die Geburtsdaten-Seite (Plan-Seite des Kerns).
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "circle.circle", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "use", title: T("q.use.title"), subtitle: T("q.use.sub"),
                 // Kennungen = `StartPage.options`: Die Antwort bestimmt, womit die App startet.
                 kind: .choice([
-                    OnboardingOption("today", title: T("q.use.today"), systemImage: "sun.max"),
-                    OnboardingOption("chart", title: T("q.use.chart"), systemImage: "circle.circle"),
-                    OnboardingOption("diary", title: T("q.use.diary"), systemImage: "book.closed"),
-                    OnboardingOption("sky", title: T("q.use.sky"), systemImage: "moon.stars")
+                    OnboardingOption("today", title: T("q.use.today"), systemImage: TabSymbol.today),
+                    OnboardingOption("chart", title: T("q.use.chart"), systemImage: TabSymbol.chart),
+                    OnboardingOption("diary", title: T("q.use.diary"), systemImage: TabSymbol.diary),
+                    OnboardingOption("sky", title: T("q.use.sky"), systemImage: TabSymbol.sky)
                 ])
             )
         ]
     }
+}
+
+/// Zeichen der fünf Bereiche, in Menüleiste und Einstieg dieselben.
+enum TabSymbol {
+    static let today = "sun.horizon"
+    static let chart = "circle.tophalf.filled"
+    static let diary = "circle.dotted"
+    static let sky = "moon.stars"
+    static let profile = "person"
 }

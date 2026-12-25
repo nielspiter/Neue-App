@@ -9,6 +9,7 @@ struct BirthSetupView: View {
     /// Nur beim Ändern in der App: zurück, ohne etwas zu speichern.
     let onCancel: (() -> Void)?
     @State private var draft: BirthDraft
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(existing: BirthData? = BirthStore.load(), onDone: @escaping () -> Void, onCancel: (() -> Void)? = nil) {
         self.onDone = onDone
@@ -25,23 +26,30 @@ struct BirthSetupView: View {
     }
 
     var body: some View {
+        // Bei großer Schrift rollt der Knopf mit, statt das halbe Formular zu verdecken.
+        let big = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
             PageTitle(text: T("birth.title")) {
-                if let onCancel {
-                    Button(T("common.cancel"), action: onCancel).foregroundStyle(Ink.midnight).frame(minHeight: 44)
-                }
+                if let onCancel { RoundButton(systemImage: "xmark", label: T("common.cancel"), action: onCancel) }
             }
-            .padding(.horizontal, 20)
-            BirthForm(draft: $draft, ageMessage: isOldEnough ? nil : T("birth.age", AgeRule.minimum), note: T("birth.note"), needsPlace: true)
+            .padding(.horizontal, Ink.gutter)
+            BirthForm(draft: $draft, ageMessage: isOldEnough ? nil : T("birth.age", AgeRule.minimum), note: T("birth.note"), needsPlace: true,
+                      saveButton: big ? AnyView(saveButton) : nil)
         }
         .background(Ink.sheet.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
-            InkButton(title: T("birth.save"), action: save)
-                .disabled(Self.savable(draft) == nil)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 10)
-                .background(Ink.sheet.ignoresSafeArea())
+            if !big {
+                saveButton
+                    .padding(.horizontal, Ink.gutter)
+                    .padding(.vertical, 10)
+                    .background(Ink.sheet.ignoresSafeArea())
+            }
         }
+        .dynamicTypeSize(...InkFont.largest)
+    }
+
+    private var saveButton: some View {
+        InkButton(title: T("birth.save"), action: save).disabled(Self.savable(draft) == nil)
     }
 
     private func save() {
@@ -57,6 +65,8 @@ struct BirthForm: View {
     var ageMessage: String?
     let note: String
     let needsPlace: Bool
+    /// Hauptknopf am Ende des Formulars (große Schrift); nil = er steht außerhalb.
+    var saveButton: AnyView?
 
     var body: some View {
         Form {
@@ -83,9 +93,11 @@ struct BirthForm: View {
             }
             PlaceSection(place: $draft.place, footer: T(needsPlace || draft.timeKnown ? "birth.place.footer" : "birth.place.optional"))
             Section {
-                Text(note).font(.footnote).foregroundStyle(Ink.mute)
+                Text(note).font(InkFont.small()).foregroundStyle(Ink.mute)
+                if let saveButton { saveButton.listRowInsets(EdgeInsets()) }
             }
             .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
         }
         .scrollContentBackground(.hidden)
         .dynamicTypeSize(...InkFont.largest)

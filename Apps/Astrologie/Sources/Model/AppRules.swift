@@ -176,6 +176,33 @@ enum DateText {
         return date.formatted(style)
     }
 
+    /// „Di., 22. Dezember“, für große Schrift.
+    static func dayShort(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle().weekday(.abbreviated).day().month(.wide).locale(AspektaLanguage.locale))
+    }
+
+    /// „Mo., 21.“, in der Tagesliste unter der Monatsüberschrift.
+    static func weekday(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle().weekday(.abbreviated).day().locale(AspektaLanguage.locale))
+    }
+
+    /// „22. Dezember“, Tag und Monat bleiben in einer Zeile.
+    static func dayMonth(_ date: Date) -> String {
+        date.formatted(Date.FormatStyle().day().month(.wide).locale(AspektaLanguage.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// Geburtsjahr am Geburtsort.
+    static func year(_ birth: BirthData) -> String {
+        String(Calendar.gregorian(in: TimeZone(identifier: birth.timeZoneID) ?? .gmt).component(.year, from: birth.instant))
+    }
+
+    /// „20. September 1992, 16:40, Wien“, nur so genau wie eingegeben.
+    static func birth(_ birth: BirthData) -> String {
+        let zone = TimeZone(identifier: birth.timeZoneID) ?? .gmt
+        return [long(birth.instant, withTime: false, zone: zone), birth.timeKnown ? time(birth.instant, zone: zone) : "", birth.placeName]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
     static func shortDay(_ date: Date) -> String {
         date.formatted(Date.FormatStyle().day().month(.abbreviated).locale(AspektaLanguage.locale))
     }

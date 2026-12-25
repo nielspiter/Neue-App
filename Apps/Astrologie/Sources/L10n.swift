@@ -14,6 +14,9 @@ enum AspektaLanguage {
     /// Gewählte Sprache ("" = wie das iPhone).
     static var selected: String { UserDefaults.standard.string(forKey: key) ?? "" }
 
+    /// Eigener Name der gewählten Sprache, sonst „Wie das iPhone“.
+    static func name(of id: String) -> String { options.first { $0.id == id }?.name ?? T("profile.language.system") }
+
     /// Sprache, die tatsächlich gezeigt wird.
     static var effective: String {
         let chosen = selected
@@ -85,11 +88,23 @@ extension String {
     var firstUpper: String { prefix(1).uppercased(with: AspektaLanguage.locale) + dropFirst() }
 }
 
+extension String {
+    /// Zahl und Währung bleiben in einer Zeile.
+    var glued: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+    /// **Fett** aus dem Text übernehmen.
+    var markdown: AttributedString { (try? AttributedString(markdown: self)) ?? AttributedString(replacingOccurrences(of: "*", with: "")) }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AspektaLanguage.locale)) }
     /// Eine Nachkommastelle, z. B. "72,5".
     var oneDecimal: String { formatted(.number.precision(.fractionLength(1)).locale(AspektaLanguage.locale)) }
+}
+
+extension Double {
+    /// Anteil 0…1 als ganze Prozentzahl in der Schreibweise der Sprache, z. B. „97 %“.
+    var percent: String { formatted(.percent.precision(.fractionLength(0)).locale(AspektaLanguage.locale)) }
 }
 
 /// Zeile „Sprache“ im Profil.

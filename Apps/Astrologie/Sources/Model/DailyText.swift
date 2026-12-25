@@ -130,6 +130,8 @@ struct PatternReport: Equatable, Sendable {
     struct Day: Equatable, Sendable {
         var mood: Double
         var keys: Set<String>
+        /// Zeitpunkt des (ersten) Eintrags: Für ihn zeigt die Scheibe, wo der Himmelskörper stand.
+        var date: Date?
     }
 
     struct Finding: Equatable, Sendable {
@@ -153,6 +155,8 @@ struct PatternReport: Equatable, Sendable {
     let checkedDays: Int
     let average: Double
     let findings: [Finding]
+    /// Die ausgewerteten Tage, der älteste zuerst.
+    let checked: [Day]
     var isReady: Bool { checkedDays > 0 }
     /// Nächster Prüftag.
     var nextCheck: Int { checkedDays == 0 ? Self.minimumDays : checkedDays * 2 }
@@ -201,8 +205,22 @@ struct PatternReport: Equatable, Sendable {
         return groups.keys.sorted().compactMap { key -> Day? in
             guard let list = groups[key], let first = list.first else { return nil }
             let hits = DailyReading.transits(natal: natal, date: first.date, calendar: .gregorian(in: first.zone))
-            return day(moods: list.map(\.mood), transits: hits.map(\.key))
+            var result = day(moods: list.map(\.mood), transits: hits.map(\.key))
+            result.date = first.date
+            return result
         }
+    }
+
+    /// Reihenfolge der Funde: der seltenste Zufall zuerst, dann der größte Unterschied; bei Gleichstand Sonne vor Mond vor den Planeten.
+    static func isStronger(_ a: Finding, _ b: Finding) -> Bool {
+        if a.chance != b.chance { return a.chance < b.chance }
+        if abs(abs(a.difference) - abs(b.difference)) > 1e-9 { return abs(a.difference) > abs(b.difference) }
+        func rank(_ key: String) -> Int {
+            let last = key.split(separator: ".").last.flatMap { Body(rawValue: String($0)) }
+            return last.flatMap { Body.allCases.firstIndex(of: $0) } ?? Body.allCases.count
+        }
+        let x = rank(a.key), y = rank(b.key)
+        return x == y ? a.key < b.key : x < y
     }
 
     static func make(records: [Record], natal: [Body: EclipticPosition]) -> PatternReport {
@@ -219,6 +237,7 @@ struct PatternReport: Equatable, Sendable {
         let check = Self.check(for: all.count)
         checkedDays = check?.days ?? 0
         let list = Array(all.prefix(checkedDays))
+        checked = list
         let n = list.count
         let moods = list.map(\.mood)
         let total = moods.reduce(0, +)
@@ -267,7 +286,7 @@ struct PatternReport: Equatable, Sendable {
                 found.append(Finding(key: key, days: at.count, moodWith: a, moodWithout: b, chance: chance))
             }
         }
-        findings = Array(found.sorted { $0.chance == $1.chance ? abs($0.difference) > abs($1.difference) : $0.chance < $1.chance }.prefix(3))
+        findings = Array(found.sorted(by: Self.isStronger).prefix(3))
     }
 }
 

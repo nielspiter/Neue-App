@@ -1,49 +1,64 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -shotNow = fester Zeitpunkt (18.12.2026 15:00 Wien: Sonne und zunehmender Mond stehen beide am Himmel).
-2-plan -shotStage 1
-3-heute -shotStage 2 -seedDemo YES -shotNow 1797602400
-3-heute-abend -shotStage 2 -seedDemo YES -shotNow 1797616800
-3-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotBottom YES
-3-heute-tiefer -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotTransits YES -shotBottom YES
-3-rechnung -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES
-4-horoskop -shotStage 2 -seedDemo YES -startTab chart
-4-horoskop-alle -shotStage 2 -seedDemo YES -startTab chart -shotAllPositions YES -shotBottom YES
-4-vergleich -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES
-5-tagebuch -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400
-5-tagebuch-eintrag -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400 -shotEntry YES
-5-himmel -shotStage 2 -seedDemo YES -startTab sky -shotNow 1797602400
-6-tagebuch-foto -shotStage 2 -seedDemo YES -shotScan YES
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-7-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotBottom YES
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-3-heute-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-7-profil-franzoesisch -shotStage 2 -seedDemo YES -startTab profile -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-8-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-3-heute-polnisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-3-rechnung-polnisch -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-4-vergleich-polnisch -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-5-tagebuch-polnisch -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400 -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-3-heute-gross -shotStage 2 -seedDemo YES -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-4-horoskop-gross -shotStage 2 -seedDemo YES -startTab chart -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-2-plan-groesste -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-3-heute-groesste -shotStage 2 -seedDemo YES -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-3-rechnung-groesste -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4-horoskop-groesste -shotStage 2 -seedDemo YES -startTab chart -shotAllPositions YES -shotBottom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-4-vergleich-groesste -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-tagebuch-groesste -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-5-himmel-groesste -shotStage 2 -seedDemo YES -startTab sky -shotNow 1797602400 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-7-profil-groesste -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-8-bezahlseite-groesste -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# -shotNow = fester Zeitpunkt (22.12.2026, 19:14 in Wien). Beispieldaten ersetzen, was schon da ist.
+# -core.devUnlock YES = Plus ist an; bei der Bezahlseite fehlt es, sonst schließt sie sich.
+# Leerzustände zuerst: Danach liegen Beispieldaten auf dem Gerät.
+02-geburtsdaten -shotStage 1 -shotNow 1797963240
+02-geburtsdaten-groesste -shotStage 1 -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+02-heute-leer -shotStage 2 -shotNow 1797963240
+05-tagebuch-leer -shotStage 2 -startTab diary -shotNow 1797963240
+09-himmel-leer -shotStage 2 -startTab sky -shotNow 1797963240
+02-heute -shotStage 2 -seedDemo YES -shotNow 1797963240
+02-heute-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotTransits YES -shotBottom YES
+02-rechnung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
+03-tag-eintragen -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
+03-foto-auswertung -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotScan YES
+04-muster -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
+05-tagebuch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES
+05-tagebuch-ohne-plus -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary
+05-tagebuch-eintrag -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotEntry YES -core.devUnlock YES
+06-plus -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES
+07-heute-gross -shotStage 2 -seedDemo YES -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-himmel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky
+09-himmel-mittag -shotStage 2 -seedDemo YES -shotNow 1797937200 -startTab sky
+10-horoskop -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart
+10-horoskop-alle -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotAllPositions YES -shotBottom YES
+10-vergleich -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES
+11-profil -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES
+11-profil-unten -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -shotBottom YES -core.devUnlock YES
+11-einstellungen -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -shotSettings YES
+02-heute-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+04-muster-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+06-plus-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+09-himmel-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11-profil-franzoesisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES -aspekta.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+02-heute-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+04-muster-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+06-plus-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+09-himmel-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+11-profil-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+03-tag-eintragen-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+10-vergleich-polnisch -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES -aspekta.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+02-rechnung-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03-tag-eintragen-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+04-muster-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+05-tagebuch-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06-plus-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+09-himmel-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-horoskop-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-profil-groesste -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-2-plan-dunkel -shotStage 1
-3-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 1797602400
-3-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797602400 -shotProof YES
-4-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab chart -shotCompare YES
-4-horoskop-dunkel -shotStage 2 -seedDemo YES -startTab chart
-5-tagebuch-dunkel -shotStage 2 -seedDemo YES -startTab diary -shotNow 1797602400
-5-himmel-dunkel -shotStage 2 -seedDemo YES -startTab sky -shotNow 1797602400
-7-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+08-heute-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240
+02-rechnung-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotProof YES
+03-tag-eintragen-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -shotDay YES
+04-muster-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -shotPattern YES -core.devUnlock YES
+05-tagebuch-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab diary -core.devUnlock YES
+06-plus-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -showPaywall YES
+09-himmel-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab sky
+10-horoskop-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart
+10-vergleich-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab chart -shotCompare YES
+11-profil-dunkel -shotStage 2 -seedDemo YES -shotNow 1797963240 -startTab profile -core.devUnlock YES
 light
-# Fragebogen zuletzt: nach einem Foto mit -shotStage 0 endeten auf demselben Mac alle späteren Fotos auf dem Startbildschirm (18.12.2026).
-1-fragebogen -shotStage 0
+# Einstieg zuletzt: nach einem Foto mit -shotStage 0 endeten auf demselben Mac alle späteren Fotos auf dem Startbildschirm (18.12.2026).
+01-frage -shotStage 0 -shotWelcomed YES -shotNow 1797963240
+01-einstieg -shotStage 0 -shotNow 1797963240
+01-einstieg-groesste -shotStage 0 -shotNow 1797963240 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

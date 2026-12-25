@@ -17,35 +17,21 @@ struct ChartScreen: View {
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 0) {
                     if let birth {
-                        let system = Ephemeris.HouseSystem(rawValue: houses) ?? .placidus
-                        let chart = NatalChart(birth: birth, system: system)
-                        VStack(alignment: .leading, spacing: 4) {
-                            PageTitle(text: birth.name.isEmpty ? T("chart.title") : birth.name)
-                            Text(subtitle(birth)).font(InkFont.small()).foregroundStyle(Ink.mute)
-                        }
-                        VStack(spacing: 14) {
-                            BirthWheel(chart: chart, selected: $selected)
-                                .frame(width: 280, height: 280)
-                                .frame(maxWidth: .infinity)
-                            meaning(chart)
-                        }
-                        BigThree(chart: chart)
-                        if chart.ascendant == nil {
-                            Text(T("chart.notime")).font(InkFont.small()).foregroundStyle(Ink.mute)
-                        }
-                        positions(chart, birth: birth, system: system)
-                        CompareSection(myBirth: birth)
+                        content(birth)
                     } else {
-                        PageTitle(text: T("tab.chart"))
-                        SetupCard(onSetup: onSetup)
+                        VStack(alignment: .leading, spacing: 18) {
+                            PageTitle(text: T("tab.chart"))
+                            SetupCard(onSetup: onSetup)
+                        }
+                        .padding(.horizontal, Ink.gutter)
                     }
                 }
-                .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
             .defaultScrollAnchor(ShotArgs.anchor)
+            .clearsTabBar()
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
@@ -59,23 +45,44 @@ struct ChartScreen: View {
         }
     }
 
-    /// Satz zum angetippten Planeten; sonst der Hinweis, dass man tippen kann.
-    @ViewBuilder private func meaning(_ chart: NatalChart) -> some View {
-        Group {
-            if let selected {
-                Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected)))).foregroundStyle(Ink.ink)
-            } else {
-                Text(T("chart.wheel.hint")).foregroundStyle(Ink.mute)
-            }
+    @ViewBuilder private func content(_ birth: BirthData) -> some View {
+        let system = Ephemeris.HouseSystem(rawValue: houses) ?? .placidus
+        let chart = NatalChart(birth: birth, system: system)
+        VStack(alignment: .leading, spacing: 4) {
+            PageTitle(text: T("chart.title"))
+            Text(DateText.birth(birth)).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .font(InkFont.text(15))
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, minHeight: 40, alignment: .top)
-        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Ink.gutter)
+        BirthWheel(chart: chart, selected: $selected).padding(.top, 14)
+        VStack(alignment: .leading, spacing: 0) {
+            meaning(chart).padding(.bottom, 8)
+            BigThree(chart: chart, birth: birth)
+            if chart.ascendant == nil {
+                Text(T("chart.notime")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 10)
+            }
+            positions(chart, birth: birth, system: system)
+            CompareSection(myBirth: birth).padding(.top, 28)
+        }
+        .padding(.horizontal, Ink.gutter)
     }
 
-    private func subtitle(_ birth: BirthData) -> String {
-        DateText.long(birth.instant, withTime: birth.timeKnown, zone: TimeZone(identifier: birth.timeZoneID) ?? .gmt) + " · " + birth.placeName
+    /// Satz zum angetippten Planeten; sonst, was das Bild zeigt und dass man tippen kann.
+    private func meaning(_ chart: NatalChart) -> some View {
+        Group {
+            if let selected {
+                Text(T("meaning.\(selected.rawValue)", TransitText.signs(chart.signs(of: selected))))
+                    .font(InkFont.text(15)).foregroundStyle(Ink.ink)
+            } else {
+                Text(T(chart.ascendant == nil ? "chart.wheel.hint.notime" : "chart.wheel.hint"))
+                    .font(InkFont.small()).foregroundStyle(Ink.mute)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Alle Stellungen
@@ -86,11 +93,11 @@ struct ChartScreen: View {
                 withAnimation(.easeOut(duration: 0.2)) { showAll.toggle() }
             } label: {
                 HStack {
-                    Text(T("chart.all")).font(InkFont.title(18)).foregroundStyle(Ink.ink)
+                    Text(T("chart.all")).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                     Spacer()
-                    Image(systemName: showAll ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
+                    RowArrow(systemImage: showAll ? "chevron.up" : "chevron.down")
                 }
-                .frame(minHeight: 44)
+                .frame(minHeight: 54)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -133,10 +140,10 @@ struct ChartScreen: View {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     if let glyph { AstroGlyph(planet: glyph, size: 18).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 3 } }
                     layout {
-                        Text(title).font(InkFont.text(16, weight: .medium)).foregroundStyle(Ink.ink)
+                        Text(title).font(InkFont.text(17, weight: .medium)).foregroundStyle(Ink.ink)
                         if !big { Spacer(minLength: 8) }
                         VStack(alignment: big ? .leading : .trailing, spacing: 2) {
-                            Text(value).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                            Text(value).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                             if let house { Text(T("chart.house", house)).font(InkFont.small()).foregroundStyle(Ink.mute) }
                         }
                     }
@@ -146,7 +153,7 @@ struct ChartScreen: View {
                     Text(detail).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Divider().overlay(Ink.line).padding(.top, 6)
+                Hairline().padding(.top, 6)
             }
             .padding(.top, 10)
             .contentShape(Rectangle())
@@ -156,34 +163,89 @@ struct ChartScreen: View {
     }
 }
 
-/// Sonne, Mond, Aszendent in einer Zeile, ohne Kästen (D4).
+/// Sonne, Mond und Aszendent als Zeilen; Antippen sagt, wofür sie stehen.
 struct BigThree: View {
     let chart: NatalChart
-    @Environment(\.dynamicTypeSize) private var typeSize
+    let birth: BirthData
+    @State private var open: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let layout = typeSize >= .xLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
-        layout {
-            item(T("body.sun"), TransitText.signs(chart.signs(of: .sun)), T("chart.pillar.sun"))
-            item(T("body.moon"), TransitText.signs(chart.signs(of: .moon)), T("chart.pillar.moon"))
-            item(T("chart.asc"), chart.ascendant.map { TransitText.sign(Sign(longitude: $0)) } ?? "–", T("chart.pillar.asc"))
+        VStack(spacing: 0) {
+            row("sun", title: T("chart.in", T("body.sun"), TransitText.signs(chart.signs(of: .sun))), note: T("chart.pillar.sun"),
+                text: T("meaning.sun", TransitText.signs(chart.signs(of: .sun)))) { AstroGlyph(planet: .sun, size: 20) }
+            row("moon", title: T("chart.in", T("body.moon"), TransitText.signs(chart.signs(of: .moon))), note: T("chart.pillar.moon"),
+                text: T("meaning.moon", TransitText.signs(chart.signs(of: .moon)))) { AstroGlyph(planet: .moon, size: 20) }
+            if let longitude = chart.ascendant {
+                let edge = AscendantEdge(birth: birth)
+                row("asc", title: T("chart.in", T("chart.asc"), TransitText.sign(Sign(longitude: longitude))),
+                    note: [T("chart.pillar.asc") + (edge == nil ? "" : "."), edge?.note].compactMap { $0 }.joined(separator: " "),
+                    text: [T("chart.asc.meaning"), edge?.text].compactMap { $0 }.joined(separator: " ")) {
+                    Image(systemName: "arrow.left").font(.system(size: 16, weight: .semibold)).foregroundStyle(Ink.midnight).accessibilityHidden(true)
+                }
+            }
         }
     }
 
-    private func item(_ title: String, _ value: String, _ meaning: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            HStack(spacing: 5) {
-                Circle().fill(Ink.sun).frame(width: 6, height: 6)
-                Text(title).font(InkFont.small()).foregroundStyle(Ink.mute)
+    private func row<Mark: View>(_ id: String, title: String, note: String, text: String, @ViewBuilder mark: () -> Mark) -> some View {
+        let isOpen = open == id
+        let icon = mark()
+        return VStack(spacing: 0) {
+            Button {
+                withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { open = isOpen ? nil : id }
+            } label: {
+                HStack(spacing: 12) {
+                    icon.frame(width: 22)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                        Text(note).font(InkFont.small()).foregroundStyle(Ink.mute)
+                        if isOpen { Text(text).font(InkFont.text(15)).foregroundStyle(Ink.ink).padding(.top, 4) }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    RowArrow(systemImage: isOpen ? "chevron.up" : "chevron.down")
+                }
+                .padding(.vertical, 8)
+                .frame(minHeight: 58)
+                .contentShape(Rectangle())
             }
-            Text(value).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
-                // Ein einzelnes Wort bleibt in einer Zeile, sonst bräche „Boogschutter“ mitten im Wort um.
-                .lineLimit(value.contains(" ") ? 3 : 1).minimumScaleFactor(0.7)
-            Text(meaning).font(InkFont.small()).foregroundStyle(Ink.mute)
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            Hairline()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
+}
+
+/// Der Aszendent wandert in vier Minuten um etwa ein Grad. Liegt eine Zeichengrenze innerhalb von fünf Minuten, sagt die App das dazu.
+struct AscendantEdge: Equatable {
+    /// Das Nachbarzeichen und ob der Aszendent noch davor steht.
+    let neighbour: Sign
+    let isBefore: Bool
+
+    init?(birth: BirthData) {
+        guard birth.timeKnown else { return nil }
+        func sign(_ minutes: Double) -> Sign {
+            let jd = Ephemeris.julianDay(birth.instant.addingTimeInterval(minutes * 60))
+            return Sign(longitude: Ephemeris.angles(jdUT: jd, latitude: birth.latitude, longitude: birth.longitude).ascendant)
+        }
+        let now = sign(0), later = sign(5), earlier = sign(-5)
+        if later != now {
+            self.init(neighbour: later, isBefore: true)
+        } else if earlier != now {
+            self.init(neighbour: earlier, isBefore: false)
+        } else {
+            return nil
+        }
+    }
+
+    init(neighbour: Sign, isBefore: Bool) {
+        self.neighbour = neighbour
+        self.isBefore = isBefore
+    }
+
+    var note: String { T(isBefore ? "chart.asc.before" : "chart.asc.after", TransitText.sign(neighbour)) }
+    var text: String { T("chart.asc.edge", TransitText.sign(neighbour)) }
 }
 
 // MARK: Vergleiche
@@ -202,25 +264,25 @@ struct CompareSection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("compare.title")).font(InkFont.title(20)).foregroundStyle(Ink.ink).accessibilityAddTraits(.isHeader)
+            Text(T("compare.title")).font(InkFont.text(20, weight: .semibold)).foregroundStyle(Ink.ink).accessibilityAddTraits(.isHeader)
             if companions.isEmpty {
-                Text(T("compare.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                Text(T("compare.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true)
             }
             ForEach(companions) { companion in
                 NavigationLink(value: companion) {
                     HStack {
-                        Text(companion.displayName).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                        Text(companion.displayName).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                         Spacer()
                         if let birth = companion.birth {
                             Text(TransitText.signs(NatalChart(birth: birth).signs(of: .sun))).font(InkFont.small()).foregroundStyle(Ink.mute)
                         }
-                        Image(systemName: "chevron.right").font(.system(size: 12)).foregroundStyle(Ink.mute)
+                        RowArrow()
                     }
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 54)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                Divider().overlay(Ink.line)
+                Hairline()
             }
             InkLink(title: T("compare.add"), systemImage: "plus") {
                 if companions.count < Self.freeCompanions || core.purchases.hasAccess { adding = true } else { core.isPaywallPresented = true }
@@ -329,26 +391,27 @@ struct CompareDetail: View {
                 let me = NatalChart(birth: mine), them = NatalChart(birth: theirBirth)
                 let result = Synastry(me, them)
                 VStack(alignment: .leading, spacing: 20) {
-                    Text(T(result.key, companion.displayName)).font(InkFont.lead(22)).foregroundStyle(Ink.ink)
+                    Headline(text: T(result.key, companion.displayName))
                     VStack(spacing: 8) {
                         BirthWheel(chart: me, other: them, selected: $selected)
-                            .frame(maxWidth: 320)
-                            .frame(maxWidth: .infinity)
+                            // Die Scheibe reicht bis an den Rand, der Text nicht.
+                            .padding(.horizontal, -Ink.gutter)
                         Text(T("compare.rings", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute)
                             .frame(maxWidth: .infinity)
                     }
-                    BigThree(chart: them)
+                    BigThree(chart: them, birth: theirBirth)
                     if !theirBirth.timeKnown { Text(T("compare.notime", companion.displayName)).font(InkFont.small()).foregroundStyle(Ink.mute) }
                     ForEach(result.groups) { group in
                         VStack(alignment: .leading, spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
-                                InkLabel(text: T("compare.aspect", TransitText.aspect(group.kind).firstUpper, Int(group.kind.rawValue)))
+                                // Erst, was es im Alltag heißt, dann das Fachwort.
                                 Text(T("compare.kind.\(group.kind)")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
                                     .fixedSize(horizontal: false, vertical: true)
+                                Text(TransitText.term(group.kind)).font(InkFont.small()).foregroundStyle(Ink.mute)
                             }
                             ForEach(Array(group.links.enumerated()), id: \.offset) { _, link in
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(Synastry.topics(link)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                                    Text(Synastry.topics(link)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
                                     Text(T("compare.pair", TransitText.body(link.a), TransitText.body(link.b), companion.displayName))
                                         .font(InkFont.small()).foregroundStyle(Ink.mute)
                                 }
@@ -365,6 +428,7 @@ struct CompareDetail: View {
                 .padding(20)
             }
         }
+        .clearsTabBar()
         .background(Ink.sheet.ignoresSafeArea())
         .navigationTitle(isGone ? "" : companion.displayName)
         .navigationBarTitleDisplayMode(.inline)

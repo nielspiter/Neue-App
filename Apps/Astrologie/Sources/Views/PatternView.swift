@@ -1,0 +1,161 @@
+import SwiftUI
+import PhotoCore
+
+/// „Himmel und Stimmung“ (Plus): der Fund als Satz, die gezählten Tage einzeln auf der Mondscheibe, die Zahlen und wie sicher sie sind.
+/// „Kein Zusammenhang“ ist ein gleichwertiges Ergebnis.
+struct PatternView: View {
+    let report: PatternReport?
+    let birth: BirthData?
+    let onBack: () -> Void
+    @State private var shown = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                RoundButton(systemImage: "chevron.left", label: T("diary.title"), action: onBack)
+                    .padding(.horizontal, Ink.gutter)
+                    .padding(.top, 8)
+                if let report, let birth {
+                    if report.findings.indices.contains(shown) {
+                        finding(report.findings[shown], report, birth)
+                    } else {
+                        nothing(report, birth)
+                    }
+                } else {
+                    ProgressView().frame(maxWidth: .infinity, minHeight: 200)
+                }
+            }
+            .padding(.bottom, 24)
+        }
+        .clearsTabBar()
+        .background(Ink.sheet.ignoresSafeArea())
+        .coversStatusBar()
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    // MARK: Ein Fund
+
+    private func finding(_ finding: PatternReport.Finding, _ report: PatternReport, _ birth: BirthData) -> some View {
+        let parts = TransitText.parts(finding.key)
+        let natal = parts?.natal ?? .sun
+        return VStack(alignment: .leading, spacing: 0) {
+            Headline(text: PatternText.headline(finding)).padding(.horizontal, Ink.gutter).padding(.top, 14)
+            MonthDisc(dots: Self.dots(report, finding: finding, birth: birth), natal: natal, kind: parts?.kind, radius: 162, spoken: PatternText.white(finding))
+                .padding(.top, 12)
+            Text(PatternText.white(finding))
+                .font(InkFont.text(15, weight: .medium)).foregroundStyle(Ink.ink)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, Ink.gutter)
+                .padding(.top, 12)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(PatternText.moods(finding)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                Text(PatternText.checked(report)).font(InkFont.small()).foregroundStyle(Ink.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.gutter)
+            .padding(.top, 16)
+            others(report)
+            Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Ink.gutter)
+                .padding(.top, 12)
+        }
+    }
+
+    /// Weitere Funde: Antippen zeigt sie auf derselben Scheibe.
+    private func others(_ report: PatternReport) -> some View {
+        VStack(spacing: 0) {
+            ForEach(report.findings.indices.filter { $0 != shown }, id: \.self) { i in
+                Hairline()
+                Button { shown = i } label: {
+                    HStack {
+                        Text(T("pattern.other", PatternText.subject(report.findings[i].key))).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                            .multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        RowArrow()
+                    }
+                    .frame(minHeight: 54)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            if report.findings.count > 1 { Hairline() }
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.top, 12)
+    }
+
+    // MARK: Kein Fund
+
+    private func nothing(_ report: PatternReport, _ birth: BirthData) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Headline(text: T("pattern.none.title")).padding(.horizontal, Ink.gutter).padding(.top, 14)
+            MonthDisc(dots: Self.dots(report, finding: nil, birth: birth), radius: 162, spoken: T("diary.disc.a11y")).padding(.top, 12)
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("pattern.none", report.checkedDays)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Ink.gutter)
+            .padding(.top, 16)
+        }
+    }
+
+    /// Alle ausgewerteten Tage dort, wo der Himmelskörper des Funds beim Eintrag stand; die gezählten sind markiert.
+    static func dots(_ report: PatternReport, finding: PatternReport.Finding?, birth: BirthData) -> [MonthDot] {
+        let parts = finding.flatMap { TransitText.parts($0.key) }
+        guard let start = NatalChart(birth: birth).positions[parts?.natal ?? .sun]?.longitude else { return [] }
+        return report.checked.compactMap { day in
+            guard let date = day.date else { return nil }
+            return MonthDot(turn: MonthDisc.turn(parts?.transiting ?? .moon, at: date, from: start), mood: day.mood,
+                            isCounted: finding.map { day.keys.contains($0.key) } ?? false)
+        }
+    }
+}
+
+enum PatternText {
+    /// „Noch 1 Tag …“ oder „Noch 5 Tage …“.
+    static func wait(_ days: Int) -> String { days == 1 ? T("pattern.wait.one") : T("pattern.wait", days) }
+
+    /// Zeile im Tagebuch: „Mond quer: schwerere Tage“.
+    static func line(_ report: PatternReport, isOpen: Bool) -> String {
+        guard report.isReady else { return wait(max(PatternReport.minimumDays - report.days, 0)) }
+        guard isOpen else { return T("pattern.locked", report.checkedDays) }
+        guard let first = report.findings.first else { return T("pattern.none.title") }
+        return T("pattern.line", subject(first.key), T(first.difference < 0 ? "pattern.heavier" : "pattern.lighter"))
+    }
+
+    /// „Mond quer“, „Überwiegend günstige Winkel“.
+    static func subject(_ key: String) -> String {
+        guard let p = TransitText.parts(key) else { return TransitText.label(key: key) }
+        return T("pattern.subject", TransitText.body(p.transiting), T("word.\(p.kind).short"))
+    }
+
+    /// „Stand der Mond quer, war dein Tag schwerer.“
+    static func headline(_ finding: PatternReport.Finding) -> String {
+        let result = T(finding.difference < 0 ? "pattern.result.down" : "pattern.result.up")
+        guard let p = TransitText.parts(finding.key) else { return T("pattern.when.\(finding.key)") + " " + result }
+        return T("pattern.when.\(p.kind)", T("the.\(p.transiting.rawValue)")) + " " + result
+    }
+
+    /// „Weiß: 4 Tage, Mond quer (90°)“.
+    static func white(_ finding: PatternReport.Finding) -> String {
+        guard let p = TransitText.parts(finding.key) else { return T("pattern.white.tone", finding.days, subject(finding.key)) }
+        return T("pattern.white", finding.days, subject(finding.key), Int(p.kind.rawValue))
+    }
+
+    /// Die beiden Mittelwerte, fett.
+    static func moods(_ finding: PatternReport.Finding) -> AttributedString {
+        T("pattern.moods", finding.days, "**\(finding.moodWith.oneDecimal)**", "**\(finding.moodWithout.oneDecimal)**").markdown
+    }
+
+    /// Zeitraum der ausgewerteten Tage und wie sicher der Fund ist.
+    static func checked(_ report: PatternReport) -> String {
+        let dates = report.checked.compactMap(\.date)
+        guard let first = dates.first, let last = dates.last else { return T("pattern.caveat") }
+        return T("pattern.checked", report.checkedDays, DateText.dayMonth(first), DateText.dayMonth(last)) + " " + T("pattern.caveat")
+    }
+}

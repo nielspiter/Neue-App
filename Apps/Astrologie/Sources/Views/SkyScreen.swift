@@ -4,7 +4,7 @@ import CoreMotion
 import CoreLocation
 import PhotoCore
 
-/// Himmel (SOLL V1): dieselbe Zeichnung wie auf „Heute“, dazu die Planeten; auf Knopfdruck die Kamera mit Einblendung.
+/// Himmel (SOLL V1): der Himmel über dem Ort als Bild und Liste; auf Knopfdruck die Kamera mit Einblendung.
 /// Lage kommt aus den Bewegungs-Sensoren, Planetenstand aus der eigenen Rechnung (Sky.swift). Kamera-Bild und Standort bleiben auf dem Gerät.
 struct SkyScreen: View {
     let birth: BirthData?
@@ -19,22 +19,34 @@ struct SkyScreen: View {
     @State private var focus: Planet = .moon
     @State private var lens: CameraLens?
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Aktueller oder letzter Standort, sonst der Geburtsort; nil = unbekannt (dann kein erfundener Himmel).
     private var place: SkyPlace? {
         SkyPlace.current(birth: birth)
     }
 
+    /// Dunkler Kopf bis unter die Uhr, solange es einen Himmel zu zeigen gibt.
+    private var isDark: Bool { started || place != nil }
+
     var body: some View {
         let _ = sensors.fixes
-        ZStack {
-            if started {
-                camera
-            } else {
-                intro
+        // Die Leiste ist leer und fast durchsichtig: Nur über sie lässt sich die Uhr auf dem dunklen Himmel hell stellen.
+        NavigationStack {
+            ZStack {
+                if started {
+                    camera
+                } else {
+                    intro
+                }
             }
+            .background(Ink.sheet.ignoresSafeArea())
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Color.black.opacity(0.01), for: .navigationBar)
+            .toolbarBackground(isDark ? .visible : .hidden, for: .navigationBar)
+            .toolbarColorScheme(isDark ? .dark : nil, for: .navigationBar)
+            .toolbar(started ? .hidden : .visible, for: .navigationBar)
         }
-        .background(Ink.sheet.ignoresSafeArea())
         .task(id: scenePhase) { if scenePhase == .active { sensors.refreshIfStale() } }
         .onDisappear { sensors.stop(); started = false }
     }
@@ -43,76 +55,127 @@ struct SkyScreen: View {
 
     private var intro: some View {
         TimelineView(.periodic(from: .now, by: 60)) { _ in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    PageTitle(text: T("sky.title"))
-                    if let place {
-                        overview(place, now: SkyClock.now)
-                    } else {
-                        Text(T("sky.noplace")).font(InkFont.text(16)).foregroundStyle(Ink.mute)
-                        InkButton(title: T("sky.uselocation"), systemImage: "location") { sensors.locate() }
-                        InkLink(title: T("setup.button"), action: onSetup).frame(maxWidth: .infinity)
+            GeometryReader { geo in
+                // Höhe hinter Uhr und Akku; die leere Leiste darunter ist 44 pt hoch.
+                let status = max(0, geo.safeAreaInsets.top - 44)
+                ZStack(alignment: .top) {
+                    ScrollView {
+                        if let place {
+                            overview(place, now: SkyClock.now, status: status)
+                        } else {
+                            missingPlace.padding(.top, status)
+                        }
                     }
-                    locationProblem
+                    .defaultScrollAnchor(ShotArgs.anchor)
+                    .clearsTabBar()
+                    // Beim Scrollen läuft nichts unter der Uhr durch.
+                    (isDark ? Ink.sky : Ink.sheet).frame(height: status).allowsHitTesting(false)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .ignoresSafeArea(edges: .top)
             }
-            .defaultScrollAnchor(ShotArgs.anchor)
-            .coversStatusBar()
         }
     }
 
-    @ViewBuilder private func overview(_ place: SkyPlace, now: Date) -> some View {
-        let sky = SkyArcModel.cached(date: now, place: place, withPlanets: true)
+    private var missingPlace: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            PageTitle(text: T("sky.title"))
+            Text(T("sky.noplace")).font(InkFont.text(17)).foregroundStyle(Ink.ink).fixedSize(horizontal: false, vertical: true)
+            InkButton(title: T("sky.uselocation"), systemImage: "location") { sensors.locate() }
+            InkLink(title: T("setup.button"), action: onSetup).frame(maxWidth: .infinity)
+            locationProblem
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.bottom, 24)
+    }
+
+    private func overview(_ place: SkyPlace, now: Date, status: CGFloat) -> some View {
         let rows = SkyRow.all(at: now, place: place)
-        VStack(alignment: .leading, spacing: 2) {
-            Text(place.note ?? T("sky.here")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-            Text(sky.phaseText).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-        }
-        SkyArc(model: sky)
-        InkButton(title: T("sky.start"), systemImage: "camera.viewfinder") { Task { await start() } }
-        InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }
-            .frame(maxWidth: .infinity)
-        VStack(spacing: 0) {
-            ForEach(rows.filter(\.isUp)) { row($0) }
-            let below = rows.filter { !$0.isUp }
-            if !below.isEmpty {
-                Button {
-                    withAnimation(.easeOut(duration: 0.2)) { showsBelow.toggle() }
-                } label: {
-                    HStack {
-                        Text(T("sky.below.count", below.count)).font(InkFont.text(16)).foregroundStyle(Ink.mute)
-                        Spacer()
-                        Image(systemName: showsBelow ? "chevron.up" : "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
-                    }
-                    .frame(minHeight: 48)
-                    .contentShape(Rectangle())
+        let look = MoonLook(at: now, place: place)
+        let sights = SkyRow.sights(rows, moonLit: look.illuminated)
+        let below = rows.filter { !$0.isUp }
+        return VStack(alignment: .leading, spacing: 0) {
+            head(place, now: now, look: look).padding(.top, status + 8).background(Ink.sky)
+            SkyPanorama(rows: rows, sights: sights, look: look, isSouthern: place.latitude < 0)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body]) }
+                if !below.isEmpty {
+                    belowToggle(below.count)
+                    if showsBelow { ForEach(below) { row($0, sight: nil) } }
                 }
-                .buttonStyle(.plain)
-                if showsBelow { ForEach(below) { row($0) } }
+                InkButton(title: T("sky.start"), systemImage: "camera") { Task { await start() } }.padding(.top, 12)
+                InkLink(title: T(place.isHere ? "sky.updatelocation" : "sky.uselocation"), systemImage: "location") { sensors.locate() }
+                    .frame(maxWidth: .infinity)
+                locationProblem
+                facts(place, now: now).padding(.top, 14)
             }
+            .padding(.horizontal, Ink.gutter)
+            .padding(.bottom, 24)
         }
-        Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
-        Text(T("sky.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
     }
 
-    private func row(_ item: SkyRow) -> some View {
+    /// Titel auf dem Himmel, darunter Ort, Uhrzeit und wie viel vom Mond im Licht liegt.
+    private func head(_ place: SkyPlace, now: Date, look: MoonLook) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("sky.title")).font(InkFont.title(34)).tracking(-0.8).foregroundStyle(Ink.onSky)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("sky.sub", place.birthPlace ?? T("sky.here"), DateText.time(now, zone: place.timeZone), look.illuminated.percent))
+                .font(InkFont.text(15)).foregroundStyle(Ink.skyMute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, Ink.gutter)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func belowToggle(_ count: Int) -> some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { showsBelow.toggle() }
+        } label: {
+            HStack {
+                Text(T("sky.below.count", count)).font(InkFont.text(17)).foregroundStyle(Ink.mute)
+                    .multilineTextAlignment(.leading)
+                Spacer()
+                RowArrow(systemImage: showsBelow ? "chevron.up" : "chevron.down")
+            }
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Mondphase, Auf- und Untergang, und für welchen Ort das alles gilt.
+    private func facts(_ place: SkyPlace, now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T(MoonPhase(at: now).name.key)).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+            ForEach([Planet.sun, Planet.moon], id: \.self) { body in
+                Text(SkyText.pass(body, at: now, place: place)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
+            }
+            if let note = place.note { Text(note).font(InkFont.small()).foregroundStyle(Ink.mute) }
+            Text(T("sky.text")).font(InkFont.small()).foregroundStyle(Ink.mute)
+            Text(T("sky.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func row(_ item: SkyRow, sight: Sight?) -> some View {
         let big = typeSize.isAccessibilitySize
         let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
         return VStack(spacing: 0) {
-            HStack(spacing: 10) {
-                AstroGlyph(planet: item.body, size: 20, color: item.body == .sun ? Ink.sun : (item.isUp ? Ink.midnight : Ink.mute))
+            HStack(spacing: 12) {
+                AstroGlyph(planet: item.body, size: 20, color: item.isUp ? Ink.midnight : Ink.mute)
                 layout {
-                    Text(TransitText.body(item.body)).font(InkFont.text(17, weight: .medium)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(TransitText.body(item.body)).font(InkFont.text(17)).foregroundStyle(item.isUp ? Ink.ink : Ink.mute)
+                        if let sight { Text(sight.text).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                    }
                     if !big { Spacer(minLength: 8) }
-                    Text(SkyText.row(item.pos, isUp: item.isUp)).font(InkFont.mono(15)).foregroundStyle(Ink.mute)
+                    Text(SkyText.row(item.pos, isUp: item.isUp)).font(InkFont.text(17)).monospacedDigit().foregroundStyle(Ink.mute)
                 }
                 if big { Spacer(minLength: 0) }
             }
-            .padding(.vertical, 6)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 5)
             .frame(minHeight: 48)
-            Divider().overlay(Ink.line)
+            Hairline()
         }
         .accessibilityElement(children: .combine)
     }
@@ -465,7 +528,7 @@ struct SkyOverlay: View {
         }
     }
 
-    private func markerColor(_ body: Planet) -> Color { body == .sun ? Ink.sun : Color.white }
+    private func markerColor(_ body: Planet) -> Color { body == .sun ? Color(hex: 0xFFE7A0) : Color.white }
 
     private func markerSize(_ body: Planet) -> CGFloat {
         let big: Bool = body == .sun || body == .moon
@@ -577,11 +640,19 @@ struct SkyRow: Identifiable, Equatable {
         }
         .sorted { $0.pos.altitude > $1.pos.altitude }
     }
+
+    /// Womit jeder Körper gerade zu sehen ist.
+    static func sights(_ rows: [SkyRow], moonLit: Double) -> [Planet: Sight] {
+        let sun = rows.first { $0.body == .sun }?.pos.altitude ?? -90
+        return Dictionary(uniqueKeysWithValues: rows.map { row in
+            (row.body, Sight(row.body, altitude: row.pos.altitude, sunAltitude: sun, moonLit: moonLit))
+        })
+    }
 }
 
 /// Höhe und Himmelsrichtung in Worten (8 Richtungen, Kürzel je Sprache).
 enum SkyText {
-    /// „32° hoch · SO“ bzw. nur die Richtung, wenn der Körper unter dem Horizont steht.
+    /// „32° hoch, SO“ bzw. nur die Richtung, wenn der Körper unter dem Horizont steht.
     static func row(_ pos: Horizontal, isUp: Bool) -> String {
         isUp ? T("sky.row", max(0, Int(pos.altitude.rounded())), direction(pos.azimuth)) : direction(pos.azimuth)
     }
@@ -590,6 +661,15 @@ enum SkyText {
     static func focus(_ body: Planet, _ pos: Horizontal, isUp: Bool) -> String {
         let name = TransitText.body(body), dir = direction(pos.azimuth)
         return isUp ? T("sky.focus.up", name, max(0, Int(pos.altitude.rounded())), dir) : T("sky.focus.below", name, dir)
+    }
+
+    /// „Mond steht am Himmel, Aufgang 14:02, Untergang 6:31“.
+    static func pass(_ body: Planet, at date: Date, place: SkyPlace) -> String {
+        let name = TransitText.body(body)
+        let pass = SkyDay.pass(body, at: date, latitude: place.latitude, longitude: place.longitude)
+        if pass.rise == nil && pass.set == nil { return T(pass.isUp ? "arc.a11y.always" : "arc.a11y.never", name) }
+        func text(_ moment: Date?) -> String { moment.map { DateText.nearTime($0, reference: date, zone: place.timeZone) } ?? "–" }
+        return T(pass.isUp ? "arc.a11y.up" : "arc.a11y.down", name, text(pass.rise), text(pass.set))
     }
 
     static func direction(_ azimuth: Double) -> String {

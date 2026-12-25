@@ -265,3 +265,9 @@ Proxy; Fotos nur zur Auswertung, nicht gespeichert (wie im CLAUDE.md-Grundsatz).
 8. Unser Kern-Unterschied: alles auf dem Gerät, kein Konto, Himmel per Kamera, Foto-Tagebuch mit Transiten.
 9. Vor dem Bau am echten iPhone prüfen: Menüleiste, Einstieg und Preise von Co–Star (hier nur aus Suchauszügen).
 10. Empfehlung: Mit Idee 1–3 als Kern ein Soll-Konzept (`SOLL.md`) schreiben und den 4.3-Nutzen darin begründen.
+
+---
+
+## Nachtrag 25.12.2026: Gestaltung „Der Winkel“
+Co–Star zeigt Texte, Nebula Berater und Bezahlseiten. Aspekta zeigt die Rechnung selbst als Bild: den Winkel zwischen dem Himmel von heute und der Geburt,
+den Mondmonat des Tagebuchs und den Himmel in Grad über dem Horizont. Umsetzung und Regeln: `APP.md`, Abschnitt „Gestaltung“.

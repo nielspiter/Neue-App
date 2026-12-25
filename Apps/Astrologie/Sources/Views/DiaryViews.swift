@@ -22,16 +22,20 @@ struct DiaryEntrySheet: View {
     @State private var saveFailed = false
     @State private var confirmDiscard = false
     @State private var isSaved = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     private let firstDate: Date
 
-    init(image: UIImage?, reading: DiaryReading?, birth: BirthData?, editing: DiaryEntry? = nil, onDone: @escaping (Bool) -> Void) {
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    /// `preset`: Vorbelegung nur für Bildschirmfotos (`-shotDay YES`).
+    init(image: UIImage?, reading: DiaryReading?, birth: BirthData?, editing: DiaryEntry? = nil, preset: (mood: Int, text: String)? = nil, onDone: @escaping (Bool) -> Void) {
         self.image = image ?? editing?.photo.flatMap(UIImage.init(data:))
         self.reading = reading
         self.birth = birth
         self.editing = editing
         self.onDone = onDone
-        _mood = State(initialValue: editing?.mood)
-        _text = State(initialValue: editing?.text ?? "")
+        _mood = State(initialValue: preset?.mood ?? editing?.mood)
+        _text = State(initialValue: preset?.text ?? editing?.text ?? "")
         firstDate = editing?.day ?? DiaryDay.suggested(now: SkyClock.now)
         _date = State(initialValue: editing?.day ?? DiaryDay.suggested(now: SkyClock.now))
     }
@@ -45,70 +49,95 @@ struct DiaryEntrySheet: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    if let image { DiaryPhoto(image: image, height: 220) }
-                    if let reading, !reading.keywords.isEmpty {
-                        VStack(alignment: .leading, spacing: 8) {
-                            InkLabel(text: T("diary.seen"))
-                            FlowRow(items: reading.keywords)
-                        }
-                    }
-                    if let reading, !reading.reflection.isEmpty {
-                        Text(reading.reflection)
-                            .font(InkFont.text(17))
-                            .foregroundStyle(Ink.ink)
-                    }
-                    DatePicker(selection: $date, in: ...max(SkyClock.now, firstDate), displayedComponents: .date) {
-                        Text(T("diary.day")).font(InkFont.text(16)).foregroundStyle(Ink.ink)
-                    }
-                    VStack(alignment: .leading, spacing: 10) {
-                        InkLabel(text: T("diary.mood"))
-                        MoodPicker(mood: $mood)
-                        if mood == nil {
-                            Text(reading?.guessKey.map { T($0) } ?? T("diary.mood.missing"))
-                                .font(InkFont.small()).foregroundStyle(Ink.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        InkLabel(text: T("diary.sentence"))
-                        TextField(T("diary.sentence.placeholder"), text: $text, axis: .vertical)
-                            .lineLimit(2...5)
-                            .padding(14)
-                            .background(Ink.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                    }
-                    if reading?.needsSupport == true || SupportCheck.needsHelp(text) { HelpNote() }
-                    Text(T("diary.private"))
-                        .font(InkFont.small(12))
-                        .foregroundStyle(Ink.mute)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                if let image { DiaryPhoto(image: image, height: 214) }
+                if let reading { seen(reading).padding(.top, 10) }
+                Headline(text: T("diary.mood")).padding(.top, image == nil ? 4 : 18)
+                MoodPicker(mood: $mood).padding(.top, 14)
+                if mood == nil {
+                    Text(reading?.guessKey.map { T($0) } ?? T("diary.mood.missing"))
+                        .font(InkFont.small()).foregroundStyle(Ink.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 8)
                 }
-                .padding(20)
-            }
-            .background(Ink.sheet.ignoresSafeArea())
-            .navigationTitle(editing.map { DateText.day($0.day) } ?? T("diary.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button(T("common.cancel")) { if hasChanges { confirmDiscard = true } else { onDone(false) } }
+                InkLabel(text: T("diary.sentence")).padding(.top, 22)
+                TextField(T("diary.sentence.placeholder"), text: $text, axis: .vertical)
+                    .font(InkFont.text(17))
+                    .lineLimit(1...5)
+                    .padding(16)
+                    .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .padding(.top, 8)
+                Text(T("diary.private")).font(InkFont.small()).foregroundStyle(Ink.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                if reading?.needsSupport == true || SupportCheck.needsHelp(text) { HelpNote().padding(.top, 16) }
+                if let reading, !reading.reflection.isEmpty {
+                    InkLabel(text: T("diary.reflection")).padding(.top, 22)
+                    Text(reading.reflection).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                        .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                 }
+                DatePicker(selection: $date, in: ...max(SkyClock.now, firstDate), displayedComponents: .date) {
+                    InkLabel(text: T("diary.day"))
+                }
+                .padding(.top, 20)
+                // Bei großer Schrift rollt der Knopf mit, statt den halben Bildschirm zu verdecken.
+                if big { saveButton.padding(.top, 20) }
             }
-            .safeAreaInset(edge: .bottom) {
-                InkButton(title: T(editing == nil ? "diary.save" : "common.save"), action: save)
-                    .disabled(mood == nil)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 10)
-                    .background(Ink.sheet.ignoresSafeArea())
-            }
-            .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
-            .confirmationDialog(T("diary.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("diary.discard"), role: .destructive) { onDone(false) }
-                Button(T("diary.keep"), role: .cancel) {}
-            }
-            .interactiveDismissDisabled(hasChanges)
+            .padding(.horizontal, Ink.gutter)
+            .padding(.bottom, 20)
         }
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .top, spacing: 0) { head }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !big { saveButton.padding(.horizontal, Ink.gutter).padding(.vertical, 10).background(Ink.sheet.ignoresSafeArea()) }
+        }
+        .background(Ink.sheet.ignoresSafeArea())
+        .alert(T("diary.save.failed"), isPresented: $saveFailed) { Button("OK", role: .cancel) {} }
+        .confirmationDialog(T("diary.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("diary.discard"), role: .destructive) { onDone(false) }
+            Button(T("diary.keep"), role: .cancel) {}
+        }
+        .interactiveDismissDisabled(hasChanges)
         .dynamicTypeSize(...InkFont.largest)
+    }
+
+    /// Kreuz links, in der Mitte der Tag, zu dem der Eintrag gehört.
+    private var head: some View {
+        HStack(spacing: 8) {
+            RoundButton(systemImage: "xmark", label: T("common.cancel")) { if hasChanges { confirmDiscard = true } else { onDone(false) } }
+            Text(dayTitle)
+                .font(InkFont.text(17, weight: .semibold))
+                .foregroundStyle(Ink.ink)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+            Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
+        }
+        .padding(.horizontal, Ink.gutter)
+        .padding(.top, 10)
+        .padding(.bottom, 14)
+        .background(Ink.sheet.ignoresSafeArea())
+    }
+
+    private var dayTitle: String {
+        let today = Calendar.current.isDate(date, inSameDayAs: SkyClock.now)
+        return today ? T("diary.today", DateText.dayMonth(date)) : (big ? DateText.dayMonth(date) : DateText.day(date))
+    }
+
+    private var saveButton: some View {
+        InkButton(title: T(editing == nil ? "diary.save" : "common.save"), action: save).disabled(mood == nil)
+    }
+
+    /// Was die Auswertung erkannt hat, und dass das Foto dafür das iPhone verlassen hat. Nur nach einer Auswertung.
+    private func seen(_ reading: DiaryReading) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !reading.keywords.isEmpty {
+                Text(T("diary.seen") + ": " + reading.keywords.joined(separator: ", ")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
+            }
+            Text(T("diary.photo.sent")).font(InkFont.small()).foregroundStyle(Ink.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private func save() {
@@ -151,9 +180,9 @@ struct HelpNote: View {
                 .contentShape(Rectangle())
             }
         }
-        .padding(14)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Ink.mist, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -172,35 +201,98 @@ struct DiaryPhoto: View {
     }
 }
 
-/// Stimmung in 5 Stufen als feine Punkte-Reihe (kein Emoji, SOLL 9).
+/// Stimmung in fünf Stufen: ein Keil Himmel, der nach rechts breiter wird. Anfangs ist nichts gewählt.
 struct MoodPicker: View {
     @Binding var mood: Int?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Mitte jeder Stufe und Halbmesser auf 353 pt Breite.
+    static let places: [CGFloat] = [36, 102, 168, 234, 298]
+    static let sizes: [CGFloat] = [5, 8, 11, 14, 17]
 
     var body: some View {
-        HStack(spacing: 10) {
-            ForEach(1...5, id: \.self) { level in
-                Button {
-                    mood = level
-                } label: {
-                    VStack(spacing: 6) {
-                        Circle()
-                            .fill(level <= (mood ?? 0) ? Ink.midnight : Ink.line)
-                            .frame(width: 14 + CGFloat(level) * 4, height: 14 + CGFloat(level) * 4)
-                            .frame(height: 36)
-                        Text(T("mood.\(level)"))
-                            .font(InkFont.small(12))
-                            .foregroundStyle(level == mood ? Ink.ink : Ink.mute)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
+        if typeSize.isAccessibilitySize { list } else { wedge }
+    }
+
+    private var wedge: some View {
+        let words = InkFont.scaled(15) * 1.5
+        return GeometryReader { geo in
+            let s = geo.size.width / 353
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in draw(context, s) }.accessibilityHidden(true)
+                ForEach(1...5, id: \.self) { level in
+                    Button { choose(level) } label: {
+                        VStack(spacing: 0) {
+                            Spacer(minLength: 0)
+                            Text(T("mood.\(level)"))
+                                .font(InkFont.text(15, weight: level == mood ? .semibold : .regular))
+                                .foregroundStyle(level == mood ? Ink.ink : Ink.mute)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                                .frame(height: words)
+                        }
+                        .frame(width: 64 * s, height: 92 * s + words)
+                        .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("mood.\(level)"))
+                    .accessibilityAddTraits(level == mood ? .isSelected : [])
+                    .position(x: Self.places[level - 1] * s, y: (92 * s + words) / 2)
+                }
+            }
+        }
+        // Der Keil wächst mit der Breite, die Wörter mit der Schrift.
+        .frame(height: 92 * min(1.2, UIScreen.main.bounds.width / 393) + words)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(T("diary.mood"))
+    }
+
+    private func draw(_ context: GraphicsContext, _ s: CGFloat) {
+        let middle = 43 * s, end = 350 * s
+        let wedge = Path {
+            $0.move(to: CGPoint(x: 0, y: middle))
+            $0.addLine(to: CGPoint(x: end, y: 0))
+            $0.addQuadCurve(to: CGPoint(x: end, y: 2 * middle), control: CGPoint(x: end + 5 * s, y: middle))
+            $0.closeSubpath()
+        }
+        context.fill(wedge, with: .color(Ink.sky))
+        for level in 1...5 {
+            let r = Self.sizes[level - 1] * s, c = CGPoint(x: Self.places[level - 1] * s, y: middle)
+            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
+            if level == mood {
+                context.fill(ring, with: .color(Ink.onSky))
+                context.stroke(Path(ellipseIn: CGRect(x: c.x - r - 5 * s, y: c.y - r - 5 * s, width: 2 * r + 10 * s, height: 2 * r + 10 * s)), with: .color(Ink.onSky), lineWidth: 2)
+            } else {
+                context.stroke(ring, with: .color(Ink.skyMute), lineWidth: 1.8)
+            }
+        }
+    }
+
+    /// Große Schrift: fünf Zeilen untereinander.
+    private var list: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(1...5, id: \.self) { level in
+                Button { choose(level) } label: {
+                    HStack(spacing: 16) {
+                        Circle().fill(level == mood ? Ink.midnight : Color.clear)
+                            .overlay { Circle().stroke(level == mood ? Ink.midnight : Ink.mute, lineWidth: 2) }
+                            .frame(width: Self.sizes[level - 1] * 2, height: Self.sizes[level - 1] * 2)
+                            .frame(width: 36)
+                        Text(T("mood.\(level)")).font(InkFont.text(17, weight: level == mood ? .semibold : .regular)).foregroundStyle(Ink.ink)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 54)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(T("mood.\(level)"))
                 .accessibilityAddTraits(level == mood ? .isSelected : [])
+                Hairline()
             }
         }
+    }
+
+    private func choose(_ level: Int) {
+        if mood != level { Haptics.tick() }
+        mood = level
     }
 }
 
@@ -216,7 +308,7 @@ struct FlowRow: View {
                     .foregroundStyle(Ink.ink)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
-                    .overlay(Capsule().stroke(Ink.line, lineWidth: 1))
+                    .background(Ink.card, in: Capsule())
             }
         }
     }
@@ -302,17 +394,19 @@ struct DiaryTeaser: View {
 
     var body: some View {
         Button(action: onOpen) {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 8) {
+                Hairline()
                 HStack(alignment: .firstTextBaseline) {
-                    Text(T("diary.header")).font(InkFont.title(20)).foregroundStyle(Ink.ink)
+                    Text(T("diary.header")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
                     Spacer()
-                    Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.mute)
+                    RowArrow()
                 }
-                if entries.isEmpty {
-                    Text(T("diary.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
+                .padding(.top, 8)
+                if let last = entries.first {
+                    DiaryRow(entry: last, showsMonth: true)
                 } else {
-                    CurrentMoodStrip(entries: entries)
-                    if let last = entries.first { DiaryRow(entry: last) }
+                    Text(T("diary.empty")).font(InkFont.text(15)).foregroundStyle(Ink.mute).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .contentShape(Rectangle())
@@ -321,7 +415,12 @@ struct DiaryTeaser: View {
     }
 }
 
-/// Bereich „Tagebuch“: Stimmungs-Verlauf, Muster-Bericht und alle Tage mit Foto (SOLL V2).
+enum DiaryRoute: Hashable {
+    case entry(DiaryEntry)
+    case pattern
+}
+
+/// Bereich „Tagebuch“: der letzte Mondumlauf als Scheibe, der Muster-Bericht und alle Tage.
 struct DiaryScreen: View {
     let birth: BirthData?
     let onPhoto: () -> Void
@@ -329,53 +428,115 @@ struct DiaryScreen: View {
 
     @Environment(CoreServices.self) private var core
     @Query(sort: \DiaryEntry.createdAt, order: .reverse) private var entries: [DiaryEntry]
-    @State private var path: [DiaryEntry] = []
+    @State private var path: [DiaryRoute] = []
+    /// Einmal je Änderung im Hintergrund gerechnet, nicht bei jedem Zeichnen; nil = wird gerade gerechnet.
+    @State private var report: PatternReport?
+
+    private struct Source: Equatable {
+        let birth: BirthData?
+        let records: [PatternReport.Record]
+    }
+
+    private var source: Source {
+        Source(birth: birth, records: entries.map { PatternReport.Record(date: $0.createdAt, zone: $0.zone, mood: $0.mood) })
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 20) {
-                    PageTitle(text: T("diary.title")) {
-                        if !entries.isEmpty {
-                            Menu {
-                                Button { onPhoto() } label: { Label(T("today.diary.photo"), systemImage: "camera") }
-                                Button { onText() } label: { Label(T("today.diary.text"), systemImage: "square.and.pencil") }
-                            } label: {
-                                Image(systemName: "plus").font(.system(size: 20, weight: .medium)).foregroundStyle(Ink.midnight)
-                                    .frame(width: 44, height: 44)
-                            }
-                            .accessibilityLabel(T("diary.add"))
-                        }
-                    }
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    title.padding(.horizontal, Ink.gutter)
+                    if let birth { DiaryDisc(entries: entries, birth: birth).padding(.top, 14) }
                     if entries.isEmpty {
-                        empty
+                        empty.padding(.horizontal, Ink.gutter)
                     } else {
-                        CurrentMoodStrip(entries: entries)
-                        PatternSection(entries: entries, birth: birth)
-                        ForEach(months) { month in
-                            VStack(alignment: .leading, spacing: 0) {
-                                Text(DateText.month(month.start)).font(InkFont.title(18)).foregroundStyle(Ink.ink).padding(.bottom, 4)
-                                    .accessibilityAddTraits(.isHeader)
-                                ForEach(month.entries) { entry in
-                                    NavigationLink(value: entry) { DiaryRow(entry: entry).padding(.vertical, 12) }.buttonStyle(.plain)
-                                    Divider().overlay(Ink.line)
-                                }
-                            }
+                        VStack(alignment: .leading, spacing: 0) {
+                            patternRow
+                            Hairline()
+                            ForEach(months) { month in monthList(month) }
                         }
+                        .padding(.horizontal, Ink.gutter)
                     }
                 }
-                .padding(.horizontal, 20)
                 .padding(.bottom, 24)
             }
+            .clearsTabBar()
             .background(Ink.sheet.ignoresSafeArea())
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: DiaryEntry.self) { entry in
-                DiaryDetail(entry: entry, birth: birth)
+            .navigationDestination(for: DiaryRoute.self) { route in
+                switch route {
+                case .entry(let entry): DiaryDetail(entry: entry, birth: birth)
+                case .pattern: PatternView(report: report, birth: birth) { path.removeAll() }
+                }
             }
         }
+        .task(id: source) { await calculate(source) }
         .onAppear(perform: openForScreenshot)
     }
+
+    private var title: some View {
+        PageTitle(text: T("diary.title")) {
+            if !entries.isEmpty {
+                Menu {
+                    Button { onPhoto() } label: { Label(T("today.diary.photo"), systemImage: "camera") }
+                    Button { onText() } label: { Label(T("today.diary.text"), systemImage: "square.and.pencil") }
+                } label: {
+                    RoundMark(systemImage: "plus")
+                }
+                .accessibilityLabel(T("diary.add"))
+            }
+        }
+    }
+
+    // MARK: Himmel und Stimmung
+
+    private var patternRow: some View {
+        Button(action: openPattern) {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("pattern.title")).font(InkFont.text(17, weight: .semibold)).foregroundStyle(Ink.ink)
+                    Text(patternLine).font(InkFont.small()).foregroundStyle(Ink.mute)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                if canOpenPattern { RowArrow(systemImage: isLocked ? "lock" : "chevron.right") }
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!canOpenPattern)
+    }
+
+    private var isLocked: Bool { !core.purchases.hasAccess }
+    private var canOpenPattern: Bool { birth != nil && report?.isReady == true }
+
+    private var patternLine: String {
+        // Ohne Geburtsdaten gibt es keine Winkel, also auch nichts zu vergleichen.
+        guard birth != nil else { return T("setup.title") }
+        guard let report else { return T("pattern.working") }
+        return PatternText.line(report, isOpen: !isLocked)
+    }
+
+    private func openPattern() {
+        if isLocked { core.isPaywallPresented = true } else { path.append(.pattern) }
+    }
+
+    @MainActor private func calculate(_ source: Source) async {
+        guard let birth = source.birth else { report = nil; return }
+        let result = await Task.detached(priority: .userInitiated) {
+            PatternReport.make(records: source.records, natal: NatalChart(birth: birth).reliable)
+        }.value
+        guard !Task.isCancelled else { return }
+        report = result
+        // Nur für Bildschirmfotos (`-shotPattern YES`).
+        if UserDefaults.standard.bool(forKey: "shotPattern"), path.isEmpty, result.isReady, !isLocked { path = [.pattern] }
+    }
+
+    // MARK: Tage
 
     private struct Month: Identifiable {
         let start: Date
@@ -389,42 +550,82 @@ struct DiaryScreen: View {
         return groups.keys.sorted(by: >).map { Month(start: $0, entries: groups[$0] ?? []) }
     }
 
+    @ViewBuilder private func monthList(_ month: Month) -> some View {
+        // Der laufende Monat braucht keine Überschrift.
+        if !Calendar.current.isDate(month.start, equalTo: SkyClock.now, toGranularity: .month) {
+            Text(DateText.month(month.start)).font(InkFont.text(20, weight: .semibold)).foregroundStyle(Ink.ink)
+                .padding(.top, 24).padding(.bottom, 4)
+                .accessibilityAddTraits(.isHeader)
+        }
+        ForEach(month.entries) { entry in
+            NavigationLink(value: DiaryRoute.entry(entry)) { DiaryRow(entry: entry).padding(.vertical, 9) }.buttonStyle(.plain)
+            Hairline()
+        }
+    }
+
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(T("diary.empty")).font(InkFont.text(17)).foregroundStyle(Ink.mute)
+            Text(T("diary.empty")).font(InkFont.text(17)).foregroundStyle(Ink.ink).fixedSize(horizontal: false, vertical: true)
             InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto)
             InkLink(title: T("today.diary.text"), action: onText).frame(maxWidth: .infinity)
         }
+        .padding(.top, 20)
     }
 
     /// Nur für Bildschirmfotos (`-shotEntry YES`): den neuesten Eintrag mit Foto öffnen.
     private func openForScreenshot() {
         guard UserDefaults.standard.bool(forKey: "shotEntry"), path.isEmpty, let entry = entries.first(where: { $0.photo != nil }) else { return }
-        path = [entry]
+        path = [.entry(entry)]
     }
 }
 
-/// Eine Zeile im Tagebuch: Foto (oder Stimmungspunkt), Tag, Satz, Stichworte.
+/// Der letzte Mondumlauf: jeder Tag dort, wo der Mond stand, mit den Fotos am Rand. Leer zeigt sie, wo der erste Tag landen wird.
+struct DiaryDisc: View {
+    let entries: [DiaryEntry]
+    let birth: BirthData
+
+    var body: some View {
+        // Rückt um Mitternacht von selbst weiter.
+        TimelineView(.everyMinute) { _ in
+            let days = MonthDisc.lastOrbit(entries, now: SkyClock.now)
+            let sun = NatalChart(birth: birth).positions[.sun]?.longitude ?? 0
+            VStack(spacing: 8) {
+                MonthDisc(dots: days.map { MonthDot(turn: MonthDisc.turn(.moon, at: $0.createdAt, from: sun), mood: Double($0.mood), photo: Thumbnails.image(for: $0)) },
+                          spoken: spoken(days))
+                if !entries.isEmpty {
+                    Text(T("diary.disc.text", MonthDisc.orbitDays))
+                        .font(InkFont.text(15)).foregroundStyle(Ink.mute)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                        .padding(.horizontal, Ink.gutter)
+                        .padding(.bottom, 6)
+                }
+            }
+        }
+    }
+
+    private func spoken(_ days: [DiaryEntry]) -> String {
+        guard !days.isEmpty else { return T("diary.disc.a11y") }
+        let average = Double(days.map(\.mood).reduce(0, +)) / Double(days.count)
+        return T("diary.disc.a11y") + ". " + T("diary.strip.value", Set(days.map(\.day)).count, average.oneDecimal)
+    }
+}
+
+/// Eine Zeile im Tagebuch: Foto (oder ein Punkt so groß wie die Stimmung), Tag, Satz, Stimmung als Wort.
 struct DiaryRow: View {
     let entry: DiaryEntry
+    var showsMonth = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 14) {
-            if let thumb = Thumbnails.image(for: entry) {
-                Color.clear.frame(width: 64, height: 64)
-                    .overlay { Image(uiImage: thumb).resizable().scaledToFill() }
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityLabel(T("diary.photo.a11y"))
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(DateText.day(entry.day)).font(InkFont.small()).foregroundStyle(Ink.mute)
+        HStack(spacing: 12) {
+            mark
+            VStack(alignment: .leading, spacing: 2) {
+                Text(dayText).font(InkFont.small()).foregroundStyle(Ink.mute)
                 if typeSize.isAccessibilitySize { MoodMark(mood: entry.mood) }
-                if !entry.text.isEmpty {
-                    Text(entry.text).font(InkFont.text(16)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading).lineLimit(3)
-                }
-                if !entry.keywords.isEmpty {
-                    Text(entry.keywords.joined(separator: " · ")).font(InkFont.small(12)).foregroundStyle(Ink.mute).lineLimit(1)
+                if !line.isEmpty {
+                    Text(line).font(InkFont.text(15)).foregroundStyle(Ink.ink).multilineTextAlignment(.leading).lineLimit(3)
                 }
             }
             Spacer(minLength: 8)
@@ -433,18 +634,36 @@ struct DiaryRow: View {
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
+
+    private var line: String { entry.text.isEmpty ? entry.keywords.joined(separator: ", ") : entry.text }
+
+    private var dayText: String {
+        if Calendar.current.isDate(entry.day, inSameDayAs: SkyClock.now) { return T("tab.today") }
+        return showsMonth ? DateText.day(entry.day) : DateText.weekday(entry.day)
+    }
+
+    @ViewBuilder private var mark: some View {
+        if let thumb = Thumbnails.image(for: entry) {
+            Color.clear.frame(width: 42, height: 42)
+                .overlay { Image(uiImage: thumb).resizable().scaledToFill() }
+                .clipShape(Circle())
+                .accessibilityLabel(T("diary.photo.a11y"))
+        } else {
+            let size = 4 + CGFloat(entry.mood) * 1.8
+            Circle().fill(Ink.midnight).frame(width: size, height: size)
+                .frame(width: 42, height: 42)
+                .background(Ink.card, in: Circle())
+                .accessibilityHidden(true)
+        }
+    }
 }
 
-/// Stimmung als kurzes Wort mit Punkt, dessen Größe der Stufe folgt.
+/// Stimmung als Wort.
 struct MoodMark: View {
     let mood: Int
 
     var body: some View {
-        HStack(spacing: 6) {
-            Text(T("mood.\(min(5, max(1, mood)))")).font(InkFont.small()).foregroundStyle(Ink.mute)
-            Circle().fill(Ink.midnight).frame(width: 4 + CGFloat(mood) * 1.6, height: 4 + CGFloat(mood) * 1.6).frame(width: 12, height: 12)
-        }
-        .fixedSize()
+        Text(T("mood.\(min(5, max(1, mood)))")).font(InkFont.text(15)).foregroundStyle(Ink.mute).fixedSize()
     }
 }
 
@@ -484,24 +703,28 @@ struct DiaryDetail: View {
                 VStack(alignment: .leading, spacing: 20) {
                     if let image = entry.photo.flatMap(UIImage.init(data:)) { DiaryPhoto(image: image, height: 300) }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(DateText.day(entry.day)).font(InkFont.title(22)).foregroundStyle(Ink.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Headline(text: DateText.day(entry.day))
                         MoodMark(mood: entry.mood)
                     }
-                    if !entry.text.isEmpty { Text(entry.text).font(InkFont.text(18)).foregroundStyle(Ink.ink) }
+                    if !entry.text.isEmpty { Text(entry.text).font(InkFont.text(17)).foregroundStyle(Ink.ink).fixedSize(horizontal: false, vertical: true) }
                     if !entry.keywords.isEmpty {
                         VStack(alignment: .leading, spacing: 8) {
                             InkLabel(text: T("diary.seen"))
                             FlowRow(items: entry.keywords)
                         }
                     }
-                    if !entry.reflection.isEmpty { Text(entry.reflection).font(InkFont.text(16)).foregroundStyle(Ink.mute) }
+                    if !entry.reflection.isEmpty { Text(entry.reflection).font(InkFont.text(17)).foregroundStyle(Ink.mute).fixedSize(horizontal: false, vertical: true) }
                     let transits = DiaryStore.transitKeys(of: entry, birth: birth)
                     if !transits.isEmpty {
-                        VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 10) {
                             InkLabel(text: T("diary.transits"))
                             ForEach(transits.prefix(3), id: \.self) { key in
-                                Text(TransitText.label(key: key)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(TransitText.label(key: key)).font(InkFont.text(17)).foregroundStyle(Ink.ink)
+                                    if let p = TransitText.parts(key) { Text(TransitText.term(p.kind)).font(InkFont.small()).foregroundStyle(Ink.mute) }
+                                }
+                                .fixedSize(horizontal: false, vertical: true)
+                                .accessibilityElement(children: .combine)
                             }
                         }
                     }
@@ -514,6 +737,7 @@ struct DiaryDetail: View {
                 .padding(20)
             }
         }
+        .clearsTabBar()
         .background(Ink.sheet.ignoresSafeArea())
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
@@ -541,152 +765,5 @@ struct DiaryDetail: View {
             isGone = false
             deleteFailed = true
         }
-    }
-}
-
-/// Muster-Bericht (SOLL V2): ehrlicher Satz mit Anzahl; „kein Zusammenhang“ ist ein gleichwertiges Ergebnis.
-struct PatternSection: View {
-    @Environment(CoreServices.self) private var core
-    let entries: [DiaryEntry]
-    let birth: BirthData?
-    /// Einmal je Änderung im Hintergrund gerechnet, nicht bei jedem Zeichnen; nil = wird gerade gerechnet.
-    @State private var report: PatternReport?
-
-    private struct Source: Equatable {
-        let birth: BirthData?
-        let records: [PatternReport.Record]
-    }
-
-    private var source: Source {
-        Source(birth: birth, records: entries.map { PatternReport.Record(date: $0.createdAt, zone: $0.zone, mood: $0.mood) })
-    }
-
-    /// Muster-Bericht gehört zu Plus (Bezahlseite: Gratis „–“). Bildschirmfotos der CI zeigen ihn mit Beispieldaten.
-    private var showsReport: Bool { core.purchases.hasAccess || UserDefaults.standard.bool(forKey: "seedDemo") }
-
-    var body: some View {
-        InkCard {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("pattern.title")).font(InkFont.text(16, weight: .semibold)).foregroundStyle(Ink.ink)
-                if birth == nil {
-                    // Ohne Geburtsdaten gibt es keine Transite, also auch nichts zu vergleichen.
-                    Text(T("setup.title")).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-                } else if let report {
-                    content(report)
-                } else {
-                    ProgressView()
-                }
-            }
-        }
-        .task(id: source) { await calculate(source) }
-    }
-
-    @ViewBuilder private func content(_ report: PatternReport) -> some View {
-        if !report.isReady {
-            Text(PatternText.wait(max(PatternReport.minimumDays - report.days, 0))).font(InkFont.text(15)).foregroundStyle(Ink.mute)
-        } else if !showsReport {
-            Button { core.isPaywallPresented = true } label: {
-                HStack {
-                    Text(T("pattern.locked", report.checkedDays)).font(InkFont.text(15)).foregroundStyle(Ink.ink)
-                        .multilineTextAlignment(.leading)
-                    Spacer()
-                    Image(systemName: "lock").foregroundStyle(Ink.midnight)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        } else {
-            if report.findings.isEmpty {
-                Text(T("pattern.none", report.checkedDays)).font(InkFont.text(16)).foregroundStyle(Ink.ink)
-            }
-            ForEach(report.findings, id: \.key) { finding in
-                Text(T("pattern.finding", finding.days, TransitText.label(key: finding.key),
-                       finding.moodWith.oneDecimal, finding.moodWithout.oneDecimal))
-                    .font(InkFont.text(16))
-                    .foregroundStyle(Ink.ink)
-            }
-            if !report.findings.isEmpty { Text(T("pattern.caveat")).font(InkFont.small()).foregroundStyle(Ink.mute) }
-            Text(T("pattern.next", report.nextCheck)).font(InkFont.small()).foregroundStyle(Ink.mute)
-        }
-    }
-
-    @MainActor private func calculate(_ source: Source) async {
-        guard let birth = source.birth else { report = nil; return }
-        let result = await Task.detached(priority: .userInitiated) {
-            PatternReport.make(records: source.records, natal: NatalChart(birth: birth).reliable)
-        }.value
-        if !Task.isCancelled { report = result }
-    }
-}
-
-enum PatternText {
-    /// „Noch 1 Tag …“ oder „Noch 5 Tage …“.
-    static func wait(_ days: Int) -> String { days == 1 ? T("pattern.wait.one") : T("pattern.wait", days) }
-}
-
-/// Der Streifen zum heutigen Tag; rückt um Mitternacht von selbst weiter.
-struct CurrentMoodStrip: View {
-    let entries: [DiaryEntry]
-
-    var body: some View {
-        TimelineView(.everyMinute) { _ in
-            MoodStrip(points: MoodStrip.points(entries.map { (date: $0.day, mood: $0.mood) }, now: SkyClock.now))
-        }
-    }
-}
-
-/// Stimmung der letzten 28 Kalendertage als Punkt-Streifen (Höhe = Stimmung; Tage ohne Eintrag bleiben leer).
-struct MoodStrip: View {
-    struct Point: Equatable {
-        /// 0 = vor 27 Tagen, 27 = heute.
-        let day: Int
-        let mood: Double
-    }
-
-    let points: [Point]
-
-    private var spoken: String {
-        guard !points.isEmpty else { return "" }
-        let average = points.map(\.mood).reduce(0, +) / Double(points.count)
-        return T("diary.strip.value", points.count, average.oneDecimal)
-    }
-
-    static func points(_ entries: [(date: Date, mood: Int)], now: Date = .now, calendar: Calendar = .current) -> [Point] {
-        let today = calendar.startOfDay(for: now)
-        let groups = Dictionary(grouping: entries) { calendar.dateComponents([.day], from: calendar.startOfDay(for: $0.date), to: today).day ?? 99 }
-        return groups.filter { (0..<28).contains($0.key) }
-            .map { Point(day: 27 - $0.key, mood: Double($0.value.map(\.mood).reduce(0, +)) / Double($0.value.count)) }
-            .sorted { $0.day < $1.day }
-    }
-
-    var body: some View {
-        VStack(spacing: 6) {
-            Canvas { context, size in
-                for i in 0..<3 {
-                    var line = Path()
-                    let y = 4 + (size.height - 8) * CGFloat(i) / 2
-                    line.move(to: CGPoint(x: 0, y: y))
-                    line.addLine(to: CGPoint(x: size.width, y: y))
-                    context.stroke(line, with: .color(Ink.line), lineWidth: 1)
-                }
-                for p in points {
-                    let x = 4 + (size.width - 8) * CGFloat(p.day) / 27
-                    let y = 4 + (size.height - 8) * (1 - CGFloat(p.mood - 1) / 4)
-                    context.fill(Path(ellipseIn: CGRect(x: x - 4, y: y - 4, width: 8, height: 8)), with: .color(Ink.midnight))
-                }
-            }
-            .frame(height: 64)
-            HStack {
-                Text(T("diary.strip.from"))
-                Spacer()
-                Text(T("tab.today"))
-            }
-            .font(InkFont.small(12))
-            .foregroundStyle(Ink.mute)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("diary.strip.a11y"))
-        .accessibilityValue(spoken)
     }
 }

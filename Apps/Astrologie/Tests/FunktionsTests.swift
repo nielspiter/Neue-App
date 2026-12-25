@@ -84,11 +84,17 @@ final class FunktionsTests: XCTestCase {
         XCTAssertTrue(DiaryExport.text([old], birth: corrected).contains(after[0]))
     }
 
-    func testMoodStripUsesCalendarDays() {
+    /// Die Scheibe zeigt genau die letzten 27 Kalendertage, den heutigen eingeschlossen, die ältesten zuerst.
+    func testDiscShowsOneMoonOrbitInCalendarDays() {
         let now = Date(timeIntervalSince1970: 1_798_000_000)
-        let day = { (n: Int) in Calendar.current.date(byAdding: .day, value: -n, to: now)! }
-        let points = MoodStrip.points([(date: day(0), mood: 5), (date: day(0), mood: 3), (date: day(10), mood: 2), (date: day(40), mood: 1)], now: now)
-        XCTAssertEqual(points, [MoodStrip.Point(day: 17, mood: 2), MoodStrip.Point(day: 27, mood: 4)])
+        let entries = [0, 26, 27, 10].map { n in
+            DiaryEntry(createdAt: Calendar.current.date(byAdding: .day, value: -n, to: now)!, mood: 3, text: "\(n)", transitKeys: [])
+        }
+        XCTAssertEqual(MonthDisc.orbitDays, 27)
+        XCTAssertEqual(MonthDisc.lastOrbit(entries, now: now).map(\.text), ["26", "10", "0"])
+        // In dieser Zeit läuft der Mond fast genau einmal herum.
+        let turn = MonthDisc.turn(.moon, at: now.addingTimeInterval(27.32 * 86_400), from: Ephemeris.position(of: .moon, jdUT: Ephemeris.julianDay(now)).longitude)
+        XCTAssertLessThan(min(turn, 360 - turn), 8)
     }
 
     // MARK: P3 Vergleich
@@ -148,7 +154,9 @@ final class FunktionsTests: XCTestCase {
         XCTAssertEqual(CompareSection.freeCompanions, 2)
         UserDefaults.standard.set("de", forKey: AspektaLanguage.key)
         XCTAssertTrue(T("compare.empty").contains("Zwei Personen sind gratis"))
-        XCTAssertTrue(T("paywall.sub").contains("zwei Vergleiche"))
+        let more = T("paywall.more", AppRecipe.config.freeScans, CompareSection.freeCompanions)
+        XCTAssertTrue(more.contains("3 Fotos auswerten"), more)
+        XCTAssertTrue(more.contains("2 Freunde vergleichen"), more)
     }
 
     // MARK: P6 Mitteilungen und Teilen
@@ -183,7 +191,7 @@ final class FunktionsTests: XCTestCase {
     }
 
     func testDayCardIsARealPicture() throws {
-        let card = DayCard(headline: T("day.sun.trine.1"), reason: "Mond Trigon Geburts-Sonne", day: "Dienstag", illuminated: 0.4, waxing: true)
+        let card = DayCard(headline: T("day.sun.trine.1"), reason: "Der Mond steht günstig zu deiner Geburts-Sonne.", day: "Dienstag", look: MoonLook(at: Date(timeIntervalSince1970: 1_797_963_240)))
         let image = try XCTUnwrap(UIImage(data: try card.png()))
         XCTAssertEqual(image.size.width * image.scale, 1080)
         XCTAssertEqual(image.size.height * image.scale, 1350)
