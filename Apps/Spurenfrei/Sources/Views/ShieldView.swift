@@ -48,7 +48,7 @@ struct ShieldView: View {
                 }
             }
             .pageBar(onBerry: true)
-            .toolbar { ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: true) } }
+            .toolbar { ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: true) }.withoutCapsule() }
         }
         .fullScreenCover(isPresented: $showsCard) {
             FullCardView(profile: profile, name: household.person.isMe ? nil : household.person.name) { showsCard = false }

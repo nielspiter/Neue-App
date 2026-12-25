@@ -14,6 +14,7 @@ struct WelcomeView: View {
                     Big(Allergen.peanuts.short, 72)
                 }
                 .padding(.horizontal, sideMargin)
+                .padding(.top, 8)
                 .padding(.bottom, 12)
                 .berryPlane()
                 .accessibilityElement(children: .combine)

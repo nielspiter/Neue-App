@@ -54,7 +54,8 @@ enum Crumbs {
             }
             seeds.append(row)
         }
-        for j in 0..<rows {
+        // Lose Krümel ohne die oberste Reihe: Ihr fehlen die Nachbarn darüber, sie reichte in die Zeile davor.
+        for j in (recipe.loose > 0 ? 1 : 0)..<rows {
             for i in 0..<columns {
                 let center = seeds[j][i]
                 let depth = Self.depth(at: center, recipe: recipe)
@@ -72,6 +73,8 @@ enum Crumbs {
                 if recipe.clampsSides {
                     shard = shard.map { CGPoint(x: min(width, max(0, $0.x)), y: $0.y) }
                 }
+                // Nichts ragt nach oben in die Fläche: Dort stehen Knöpfe und Sätze.
+                shard = shard.map { CGPoint(x: $0.x, y: max(-1, $0.y)) }
                 guard shard.count > 2, isFree(shard, clear: clear) else { continue }
                 path.addLines(shard)
                 path.closeSubpath()
@@ -221,10 +224,27 @@ extension View {
     }
 
     /// Leiste oben passend zur Seite: auf der Fläche Beere mit heller Uhr, sonst wie die Seite.
-    func pageBar(onBerry: Bool) -> some View {
-        navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(onBerry ? Palette.berry : Palette.page, for: .navigationBar)
+    func pageBar(onBerry: Bool) -> some View { modifier(PageBar(onBerry: onBerry)) }
+}
+
+private struct PageBar: ViewModifier {
+    @Environment(\.colorScheme) private var scheme
+    let onBerry: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .navigationBarTitleDisplayMode(.inline)
+            // Fester Ton: Die Leiste ist auf der Fläche immer dunkel gestellt (helle Uhr) und nähme sonst auch hell die dunkle Beere.
+            .toolbarBackground(onBerry ? Palette.berry(dark: scheme == .dark) : Palette.page, for: .navigationBar)
             .toolbarBackground(onBerry ? Visibility.visible : Visibility.automatic, for: .navigationBar)
             .toolbarColorScheme(onBerry ? ColorScheme.dark : nil, for: .navigationBar)
+    }
+}
+
+extension ToolbarContent {
+    /// Schrift in der Leiste ohne Knopfkapsel des Systems.
+    @ToolbarContentBuilder
+    func withoutCapsule() -> some ToolbarContent {
+        if #available(iOS 26.0, *) { sharedBackgroundVisibility(.hidden) } else { self }
     }
 }

@@ -83,7 +83,7 @@ struct IngredientsPage: View {
                     Text(analysis.tracesStatement).font(.subheadline).keepsCrumbsAway()
                 }
                 if !verdict.traces.isEmpty {
-                    Text(verdict.traces.map { T("list.belongs", $0.short) }.joined(separator: ". "))
+                    Text(T("list.belongs", verdict.traces.map(\.short).joined(separator: ", ")))
                         .font(.subheadline)
                         .foregroundStyle(Palette.soft)
                         .keepsCrumbsAway()

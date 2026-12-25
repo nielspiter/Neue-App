@@ -48,8 +48,9 @@ struct ProfileScreen: View {
             .pageBar(onBerry: true)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Text(T("person.me")).font(.body.weight(.semibold)).foregroundStyle(.white).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                    Text(T("person.me")).font(.body.weight(.semibold)).foregroundStyle(.white).dynamicTypeSize(...DynamicTypeSize.xxxLarge).fixedSize()
                 }
+                .withoutCapsule()
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path = [.person(Person.meID)] } label: {
                         Text(T("profile.edit")).foregroundStyle(.white).dynamicTypeSize(...DynamicTypeSize.xxxLarge)

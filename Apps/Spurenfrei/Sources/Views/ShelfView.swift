@@ -58,7 +58,7 @@ struct ShelfView: View {
             }
             .pageBar(onBerry: onBerry)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: onBerry) }
+                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: onBerry) }.withoutCapsule()
                 if !checks.isEmpty {
                     ToolbarItem(placement: .topBarTrailing) { searchButton(onBerry: onBerry) }
                     ToolbarItem(placement: .topBarTrailing) { savedButton(onBerry: onBerry) }

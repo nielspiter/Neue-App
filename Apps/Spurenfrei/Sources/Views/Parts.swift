@@ -81,6 +81,13 @@ struct Page<Content: View, Actions: View>: View {
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)
                     .background(Palette.page)
+                    // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Palette.page.opacity(0), Palette.page], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 16)
+                            .offset(y: -16)
+                            .allowsHitTesting(false)
+                    }
             }
         }
         .background(Palette.page.ignoresSafeArea())

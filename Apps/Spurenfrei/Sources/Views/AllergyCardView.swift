@@ -24,7 +24,7 @@ struct AllergyCardScreen: View {
             }
             .pageBar(onBerry: !profile.isEmpty)
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: !profile.isEmpty) }
+                ToolbarItem(placement: .topBarLeading) { PersonMenu(household: household, onBerry: !profile.isEmpty) }.withoutCapsule()
             }
         }
         .fullScreenCover(isPresented: $fullScreen) {

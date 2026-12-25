@@ -5,6 +5,8 @@ import UIKit
 enum Palette {
     /// Fläche hinter enthaltenen Zutaten und ihre Krümel.
     static let berry = dynamic(light: 0x99168D, dark: 0xA8249B)
+    /// Derselbe Ton fest gewählt, wo die Umgebung ihr eigenes Hell und Dunkel hat.
+    static func berry(dark: Bool) -> Color { Color(uiColor: rgb(dark ? 0xA8249B : 0x99168D)) }
     /// Beere als Schrift auf der Seite; dunkel heller, damit sie lesbar bleibt.
     static let berryText = dynamic(light: 0x99168D, dark: 0xF08BE4)
     static let ink = dynamic(light: 0x14121A, dark: 0xF5F4F8)
