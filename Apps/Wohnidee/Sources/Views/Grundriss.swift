@@ -99,30 +99,60 @@ extension View {
         background(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous).fill(Grundriss.card))
     }
 
-    /// Fester Fuß: deckend, klare Oberkante. Bei sehr großer Schrift rollt der Inhalt des Fußes mit (`Rollfuss`).
+    /// Fester Fuß: deckend; die Oberkante erscheint nur, solange Inhalt darunter durchrollt (`rollEnde`).
+    /// Bei sehr großer Schrift rollt der Inhalt des Fußes mit (`Rollfuss`).
     func festerFuss<Foot: View>(@ViewBuilder _ foot: () -> Foot) -> some View {
-        let content = foot()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            FussLeiste { content }
+        modifier(FesterFuss(foot: foot()))
+    }
+
+    /// Kennzeichnet den gerollten Inhalt einer Seite mit festem Fuß, vor dem unteren Abstand.
+    func rollEnde() -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.preference(key: RollEnde.self, value: geo.frame(in: .global).maxY)
+            }
         }
+    }
+}
+
+/// Unterkante des gerollten Inhalts auf dem Bildschirm.
+private struct RollEnde: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
+private struct FesterFuss<Foot: View>: ViewModifier {
+    let foot: Foot
+    @State private var end: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                FussLeiste(contentEnd: end) { foot }
+            }
+            .onPreferenceChange(RollEnde.self) { end = $0 }
     }
 }
 
 /// Fuß einer Seite. Bei sehr großer Schrift leer: Dort steht derselbe Inhalt am Ende der Seite.
 private struct FussLeiste<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    let contentEnd: CGFloat
     @ViewBuilder let content: () -> Content
 
     var body: some View {
         if !typeSize.isAccessibilitySize {
-            VStack(spacing: 0) {
-                Hairline()
-                content()
-                    .padding(.horizontal, Grundriss.gutter)
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
-            }
-            .background(Grundriss.bg)
+            content()
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+                .background(Grundriss.bg)
+                .overlay {
+                    GeometryReader { geo in
+                        Hairline().opacity(contentEnd > geo.frame(in: .global).minY + 1 ? 1 : 0)
+                    }
+                    .allowsHitTesting(false)
+                }
         }
     }
 }
@@ -379,6 +409,36 @@ struct GrundrissTitle: View {
             .minimumScaleFactor(0.7)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Eingabefeld im Kasten, der Name steht klein darüber.
+struct EingabeFeld: View {
+    let title: String
+    @Binding var text: String
+    var placeholder = ""
+    /// Betrag in ganzen Euro.
+    var isAmount = false
+    var identifier = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(Grundriss.small).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            HStack(spacing: 6) {
+                TextField(placeholder, text: $text, axis: isAmount ? .horizontal : .vertical)
+                    .keyboardType(isAmount ? .numberPad : .default)
+                    .font(Grundriss.strong)
+                    .accessibilityLabel(title)
+                    .accessibilityIdentifier(identifier)
+                if isAmount { Text("€").font(Grundriss.strong).foregroundStyle(Grundriss.mute).accessibilityHidden(true) }
+            }
+            .frame(minHeight: 28)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
+        .contentShape(Rectangle())
     }
 }
 

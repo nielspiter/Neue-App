@@ -50,6 +50,7 @@ struct StylePickerView: View {
                 }
                 .padding(.horizontal, Grundriss.gutter)
                 .padding(.top, 4)
+                .rollEnde()
                 .padding(.bottom, 20)
             }
             .scrollDismissesKeyboard(.interactively)

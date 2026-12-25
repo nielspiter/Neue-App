@@ -350,3 +350,13 @@
 "shop.bought.count" = "Gekocht: %d";
 "style.photo.short" = "Van foto";
 "plan2d.dresser" = "Ladekast";
+"paint.wall.only" = "Kleurproef, alleen de muur";
+"shop.group.paint" = "Verf en vloer";
+"shop.group.furniture" = "Meubels";
+"shop.group.textile" = "Stoffen";
+"shop.group.light" = "Verlichting";
+"shop.group.plants" = "Planten en tuin";
+"shop.group.other" = "Decoratie en overig";
+"demo.bed.1.d" = "2 stuks van 140 × 240 cm";
+"demo.bed.2.d" = "2 stuks, met schakelaar aan het snoer";
+"demo.bed.3.d" = "Hoogstens 45 cm breed, ongeveer 55 cm hoog";

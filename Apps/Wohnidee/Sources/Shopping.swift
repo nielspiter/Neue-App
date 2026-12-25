@@ -8,6 +8,49 @@ struct ShoppingEntry: Identifiable {
     var id: String { "\(room.id.uuidString)-\(index)" }
 }
 
+extension ShoppingEntry {
+    /// Maß oder Menge: erst die eigene Notiz, sonst die Beschreibung des Schritts.
+    var size: String {
+        let own = change.note ?? ""
+        return own.isEmpty ? change.detail : own
+    }
+}
+
+/// Was zusammen gekauft wird, steht zusammen, egal für welchen Raum.
+enum ShoppingGroup: String, CaseIterable, Identifiable {
+    case paint, furniture, textile, light, plants, other
+    var id: String { rawValue }
+    var title: String { T("shop.group.\(rawValue)") }
+
+    init(kind: String) {
+        switch kind {
+        case "paint", "floor": self = .paint
+        case "furniture": self = .furniture
+        case "textile": self = .textile
+        case "light": self = .light
+        case "plants", "outdoor": self = .plants
+        default: self = .other
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .paint: return "paintbrush.fill"
+        case .furniture: return "sofa.fill"
+        case .textile: return "curtains.closed"
+        case .light: return "lamp.floor.fill"
+        case .plants: return "leaf.fill"
+        case .other: return "shippingbox.fill"
+        }
+    }
+}
+
+struct ShoppingPart: Identifiable {
+    let group: ShoppingGroup
+    let entries: [ShoppingEntry]
+    var id: String { group.rawValue }
+}
+
 /// Einkaufsliste über alle Räume: alles, was etwas kostet.
 enum ShoppingList {
     /// Noch zu kaufen: nicht als gekauft markiert und nicht erledigt.
@@ -17,6 +60,14 @@ enum ShoppingList {
 
     static func bought(_ rooms: [SavedRoom]) -> [ShoppingEntry] {
         entries(rooms) { _, _, change in change.isBought }
+    }
+
+    /// Nach Art der Anschaffung geordnet, ohne leere Gruppen.
+    static func grouped(_ entries: [ShoppingEntry]) -> [ShoppingPart] {
+        ShoppingGroup.allCases.compactMap { group in
+            let mine = entries.filter { ShoppingGroup(kind: $0.change.kind) == group }
+            return mine.isEmpty ? nil : ShoppingPart(group: group, entries: mine)
+        }
     }
 
     private static func entries(_ rooms: [SavedRoom], where include: (SavedRoom, Int, InteriorProposal.Change) -> Bool) -> [ShoppingEntry] {

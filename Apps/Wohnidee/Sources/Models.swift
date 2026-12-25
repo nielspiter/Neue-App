@@ -100,6 +100,35 @@ struct InteriorProposal: Codable, Equatable {
     var totalText: String { InteriorProposal.rangeText(totalMin, totalMax) }
 }
 
+extension InteriorProposal {
+    /// Startangaben für die Farbprobe zum Vorschlag: die Stelle des Streich-Schritts und die Farbe, die dort genannt ist.
+    /// `nil`, wenn der Vorschlag keine Wand streicht, die Wand nicht im Foto liegt oder die Farbe nicht eindeutig ist.
+    var wallDraft: PaintDraft? {
+        guard let step = changes.first(where: { $0.kind == "paint" && $0.spot?.isVisible ?? false }), let spot = step.spot else { return nil }
+        let title = Self.words(step.title)
+        let colours = palette.filter { !$0.code.isEmpty }
+        let named = colours.first { swatch in
+            let name = Self.words(swatch.name)
+            return !name.isEmpty && name.allSatisfy { part in title.contains { Self.isSameWord($0, part) } }
+        }
+        // Sonst die Farbe, deren Verwendung dieselbe Stelle nennt: „Wand hinter dem Sofa“.
+        let placed = colours.first { swatch in
+            Set(Self.words(swatch.use)).filter { part in part.count >= 4 && title.contains(part) }.count >= 2
+        }
+        guard let colour = named ?? placed else { return nil }
+        return PaintDraft(hex: colour.code, name: colour.name, points: [PaintPoint(x: Double(spot.x) / 100, y: Double(spot.y) / 100)])
+    }
+
+    private static func words(_ text: String) -> [String] {
+        text.lowercased().split { !$0.isLetter }.map(String.init)
+    }
+
+    /// „Szałwia“ und „szałwiowo“ meinen dieselbe Farbe: Bei längeren Wörtern zählt nur der Stamm.
+    private static func isSameWord(_ word: String, _ name: String) -> Bool {
+        name.count <= 4 ? word == name : word.hasPrefix(String(name.prefix(max(4, name.count - 2))))
+    }
+}
+
 /// Beispiel-Vorschlag in der Sprache der App (`qa/demo_gen.py`), für Vorschau ohne Auswertung und Bildschirmfotos.
 enum DemoProposal {
     static var data: Data? {

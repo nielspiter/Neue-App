@@ -350,3 +350,13 @@
 "shop.bought.count" = "Comprado: %d";
 "style.photo.short" = "De una foto";
 "plan2d.dresser" = "Cómoda";
+"paint.wall.only" = "Prueba de color, solo la pared";
+"shop.group.paint" = "Pintura y suelo";
+"shop.group.furniture" = "Muebles";
+"shop.group.textile" = "Textiles";
+"shop.group.light" = "Iluminación";
+"shop.group.plants" = "Plantas y jardín";
+"shop.group.other" = "Decoración y otros";
+"demo.bed.1.d" = "2 paños de 140 × 240 cm";
+"demo.bed.2.d" = "2 unidades, con interruptor en el cable";
+"demo.bed.3.d" = "Máximo 45 cm de ancho, unos 55 cm de alto";

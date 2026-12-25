@@ -163,13 +163,19 @@ struct PlanTab: View {
                     .accessibilityLabel(T("shop.share"))
             }
         }
-        ForEach(rooms.sorted { $0.lastWorkedAt > $1.lastWorkedAt }, id: \.id) { room in
-            let mine = open.filter { $0.room.id == room.id }
-            if !mine.isEmpty {
-                VStack(alignment: .leading, spacing: 0) {
-                    Abschnitt(room.name).padding(.bottom, 4)
-                    ForEach(mine) { entry in shoppingRow(entry, isBought: false) }
+        ForEach(ShoppingList.grouped(open)) { part in
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 10) {
+                    Image(systemName: part.group.symbol)
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Grundriss.accent)
+                        .frame(width: 32, height: 32)
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Grundriss.tint))
+                        .accessibilityHidden(true)
+                    Abschnitt(part.group.title)
                 }
+                .padding(.bottom, 4)
+                ForEach(part.entries) { entry in shoppingRow(entry, isBought: false) }
             }
         }
         if !bought.isEmpty {
@@ -187,8 +193,7 @@ struct PlanTab: View {
 
     private func shoppingRow(_ entry: ShoppingEntry, isBought: Bool) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: entry.change, number: entry.index + 1, image: entry.room.stageImage, isDone: isBought,
-                    toggleLabel: isBought ? T("shop.unmark") : T("shop.mark"),
+            EinkaufZeile(entry: entry, isBought: isBought,
                     onToggle: {
                         var change = entry.change
                         change.bought = !isBought

@@ -350,3 +350,13 @@
 "shop.bought.count" = "Gekauft: %d";
 "style.photo.short" = "Aus Foto";
 "plan2d.dresser" = "Kommode";
+"paint.wall.only" = "Farbprobe, nur die Wand";
+"shop.group.paint" = "Farbe und Boden";
+"shop.group.furniture" = "Möbel";
+"shop.group.textile" = "Stoffe";
+"shop.group.light" = "Licht";
+"shop.group.plants" = "Pflanzen und Garten";
+"shop.group.other" = "Deko und Sonstiges";
+"demo.bed.1.d" = "2 Schals, je 140 × 240 cm";
+"demo.bed.2.d" = "2 Stück, mit Schalter am Kabel";
+"demo.bed.3.d" = "Höchstens 45 cm breit, etwa 55 cm hoch";

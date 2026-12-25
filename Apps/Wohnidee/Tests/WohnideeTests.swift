@@ -130,6 +130,21 @@ final class WohnideeTests: XCTestCase {
         XCTAssertTrue(ShoppingList.text(ShoppingList.bought([room])).hasPrefix("Flur\n• Lampe"))
     }
 
+    func testShoppingIsSortedByKindWithSizeOrNote() {
+        let room = SavedRoom.manual(name: "Bad", kind: "bathroom", budget: 0, photo: nil)
+        for (title, kind) in [("Lampe", "light"), ("Eimer Farbe", "paint"), ("Regal", "furniture"), ("Leuchte", "light")] {
+            room.addStep(InteriorProposal.Change(title: title, kind: kind, detail: "80 cm", diy: true, priceMin: 5, priceMax: 9, minutes: 0))
+        }
+        let parts = ShoppingList.grouped(ShoppingList.open([room]))
+        XCTAssertEqual(parts.map(\.group), [.paint, .furniture, .light])
+        XCTAssertEqual(parts.last?.entries.map(\.change.title), ["Lampe", "Leuchte"])
+        XCTAssertEqual(ShoppingGroup(kind: "layout"), .other)
+        var shelf = room.proposal?.changes[2] ?? change("", 0, 0)
+        shelf.note = "90 cm"
+        room.replaceStep(at: 2, with: shelf)
+        XCTAssertEqual(ShoppingList.open([room]).map(\.size), ["80 cm", "80 cm", "90 cm", "80 cm"])
+    }
+
     func testStartShowsTheRoomInProgress() {
         let finished = planRoom()
         finished.done = [0, 1, 2]
@@ -203,6 +218,57 @@ final class WohnideeTests: XCTestCase {
             XCTAssertLessThan(result.at(x, y), 50, "Daneben \(x) \(y)")
         }
         XCTAssertLessThan(result.share, 0.32)
+    }
+
+    /// Dinge vor einer farbigen Wand behalten ihre Farbe, und zwischen Sofa und Kommode bleibt kein Rest der alten.
+    func testThingsInFrontOfAColouredWallKeepTheirColour() throws {
+        // Ein einziger Tipp genügt, wie im Vorschlag.
+        let result = try coverage("DemoBefore", [PaintPoint(x: 0.56, y: 0.33)])
+        for (x, y) in [(0.735, 0.6), (0.755, 0.6), (0.22, 0.62), (0.85, 0.3)] {
+            XCTAssertGreaterThan(result.at(x, y), 200, "Wand \(x) \(y)")
+        }
+        // Steckdose, Karton, Buch, Hefte im Korb.
+        for (x, y) in [(0.742, 0.633), (0.83, 0.523), (0.79, 0.505), (0.295, 0.64)] {
+            XCTAssertLessThan(result.at(x, y), 50, "Gegenstand \(x) \(y)")
+        }
+        // Die blaue Decke auf dem Bett gehört nicht zur weißen Wand.
+        let bed = try coverage("DemoBedroom", [PaintPoint(x: 0.4, y: 0.25)])
+        XCTAssertLessThan(bed.at(0.35, 0.62), 50)
+    }
+
+    /// Ein Bildpunkt halb Wand, halb Schrank wird halb neue Farbe, halb Schrank: kein Saum in alter Farbe.
+    func testMixedEdgePixelGetsNoRimOfTheOldColour() {
+        let width = 20, height = 9
+        let wall: [UInt8] = [220, 200, 120, 255], chest: [UInt8] = [60, 40, 40, 255], half: [UInt8] = [140, 120, 80, 255]
+        var data: [UInt8] = []
+        for _ in 0..<height { for x in 0..<width { data += x < 10 ? wall : (x == 10 ? half : chest) } }
+        let mask: [UInt8] = (0..<(width * height)).map { $0 % width < 10 ? 255 : 0 }
+        let out = WallPaint.painted(PixelImage(width: width, height: height, rgba: data), mask: mask, red: 100, green: 160, blue: 200)
+        func pixel(_ x: Int) -> [Int] { (0..<3).map { Int(out.rgba[(4 * width + x) * 4 + $0]) } }
+        for (value, expected) in zip(pixel(5), [100, 160, 200]) { XCTAssertEqual(value, expected, accuracy: 2) }
+        for (value, expected) in zip(pixel(10), [80, 100, 120]) { XCTAssertEqual(value, expected, accuracy: 2) }
+        XCTAssertEqual(pixel(12), [60, 40, 40])
+        XCTAssertEqual(pixel(18), [60, 40, 40])
+    }
+
+    func testProposalShowsItsOwnWallColour() throws {
+        let before = UserDefaults.standard.string(forKey: AppLanguage.storageKey) ?? ""
+        defer { AppLanguage.select(before) }
+        for language in AppLanguage.all.map(\.code) {
+            AppLanguage.select(language)
+            let draft = try XCTUnwrap(DemoProposal.proposal?.wallDraft, language)
+            XCTAssertEqual(draft.hex, "#9DAA8F", language)
+            XCTAssertEqual(draft.points.count, 1)
+        }
+        var proposal = try demo()
+        let photo = try XCTUnwrap(UIImage(named: "DemoBefore"))
+        XCTAssertNotNil(WallPaint.automatic(for: proposal, photo: photo))
+        // Weiße Wand: Der Nutzer tippt selbst, statt eine unsaubere Fläche zu sehen.
+        XCTAssertNil(WallPaint.automatic(for: proposal, photo: try XCTUnwrap(UIImage(named: "DemoBedroom"))))
+        proposal.changes[0].spot = PhotoSpot(x: -1, y: -1)
+        XCTAssertNil(proposal.wallDraft)
+        proposal.changes.removeFirst()
+        XCTAssertNil(proposal.wallDraft)
     }
 
     func testKeepingAPlaceDoesNotRemoveTheWall() throws {

@@ -350,3 +350,13 @@
 "shop.bought.count" = "Comprado: %d";
 "style.photo.short" = "De uma foto";
 "plan2d.dresser" = "Cómoda";
+"paint.wall.only" = "Teste de cor, só a parede";
+"shop.group.paint" = "Tinta e pavimento";
+"shop.group.furniture" = "Móveis";
+"shop.group.textile" = "Têxteis";
+"shop.group.light" = "Iluminação";
+"shop.group.plants" = "Plantas e jardim";
+"shop.group.other" = "Decoração e outros";
+"demo.bed.1.d" = "2 panos de 140 × 240 cm";
+"demo.bed.2.d" = "2 unidades, com interruptor no cabo";
+"demo.bed.3.d" = "No máximo 45 cm de largura, cerca de 55 cm de altura";

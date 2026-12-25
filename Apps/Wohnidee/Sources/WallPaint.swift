@@ -91,7 +91,8 @@ enum WallPaint {
         return field.mask(seeds: seeds, kept: kept, tolerance: Float(tolerance))
     }
 
-    /// Foto mit neuer Farbe auf der Fläche.
+    /// Foto mit neuer Farbe auf der Fläche. Am Rand mischen sich im Foto Wand und Gegenstand in einem Bildpunkt: Dort wird nur
+    /// der Anteil der alten Wandfarbe durch die neue ersetzt. So bleibt kein Saum, und nichts färbt auf Möbel ab.
     static func painted(_ image: PixelImage, mask: [UInt8], red: UInt8, green: UInt8, blue: UInt8) -> PixelImage {
         guard mask.count == image.width * image.height else { return image }
         var sum = 0.0
@@ -103,10 +104,22 @@ enum WallPaint {
         guard weight > 0 else { return image }
         let mean = Float(max(sum / weight, 1))
         let target = [Float(red), Float(green), Float(blue)]
+        let inside = mask.map { $0 > 127 }
+        let wall = WallField.spread(inside, width: image.width, height: image.height, radius: 2, all: true)
+        let other = WallField.spread(inside.map { !$0 }, width: image.width, height: image.height, radius: 2, all: true)
         var out = image
-        for index in mask.indices where mask[index] > 0 {
+        for index in mask.indices where !other[index] {
+            if !wall[index], let edge = edgeShare(at: index, in: image, wall: wall, other: other, mask: mask[index]) {
+                let light = min(max(edge.light / mean, 0.3), 1.5)
+                for channel in 0..<3 {
+                    let position = index * 4 + channel
+                    let change = (min(target[channel] * light, 255) - edge.wall[channel]) * edge.share
+                    out.rgba[position] = UInt8(min(max(Float(image.rgba[position]) + change, 0), 255))
+                }
+                continue
+            }
             let light = min(max(luma(image.rgba, index) / mean, 0.3), 1.5)
-            let alpha = Float(mask[index]) / 255
+            let alpha: Float = wall[index] ? 1 : Float(mask[index]) / 255
             for channel in 0..<3 {
                 let position = index * 4 + channel
                 let old = Float(image.rgba[position])
@@ -115,6 +128,56 @@ enum WallPaint {
             }
         }
         return out
+    }
+
+    /// Wie viel Wand in einem Bildpunkt am Rand steckt: Vergleich mit der sicheren Wand und dem Gegenstand daneben.
+    /// `nil`, wenn keine sichere Wand in der Nähe ist.
+    private static func edgeShare(at index: Int, in image: PixelImage, wall: [Bool], other: [Bool],
+                                  mask: UInt8) -> (wall: [Float], light: Float, share: Float)? {
+        let x = index % image.width
+        let y = index / image.width
+        var near = [Float](repeating: 0, count: 3)
+        var beside = [Float](repeating: 0, count: 3)
+        var nearCount: Float = 0
+        var besideCount: Float = 0
+        for row in max(y - 4, 0)...min(y + 4, image.height - 1) {
+            for column in max(x - 4, 0)...min(x + 4, image.width - 1) {
+                let i = row * image.width + column
+                if wall[i] {
+                    nearCount += 1
+                    for channel in 0..<3 { near[channel] += Float(image.rgba[i * 4 + channel]) }
+                } else if other[i] {
+                    besideCount += 1
+                    for channel in 0..<3 { beside[channel] += Float(image.rgba[i * 4 + channel]) }
+                }
+            }
+        }
+        guard nearCount > 0 else { return nil }
+        for channel in 0..<3 { near[channel] /= nearCount }
+        var share = Float(mask) / 255
+        if besideCount > 0 {
+            for channel in 0..<3 { beside[channel] /= besideCount }
+            var span: Float = 0
+            var along: Float = 0
+            for channel in 0..<3 {
+                let step = near[channel] - beside[channel]
+                span += step * step
+                along += (Float(image.rgba[index * 4 + channel]) - beside[channel]) * step
+            }
+            // Sehen Wand und Gegenstand fast gleich aus, bleibt es beim weichen Rand.
+            if span > 300 {
+                let mix = min(max(along / span, 0), 1)
+                var miss: Float = 0
+                for channel in 0..<3 {
+                    let off = Float(image.rgba[index * 4 + channel]) - beside[channel] - mix * (near[channel] - beside[channel])
+                    miss += off * off
+                }
+                // Passt die Mischung nicht, liegt hier etwas Drittes, z. B. ein schmaler Bilderrahmen.
+                if miss < 900 { share = mix } else if share < 0.6 { share = 0 }
+            }
+        }
+        let light: Float = 0.299 * near[0] + 0.587 * near[1] + 0.114 * near[2]
+        return (near, light, share)
     }
 
     /// „#A1B2C3“ → Farbanteile; `nil`, wenn der Code nicht stimmt.
@@ -129,6 +192,20 @@ enum WallPaint {
         guard !draft.points.isEmpty, let color = rgb(draft.hex) else { return nil }
         let area = mask(in: field ?? WallField(image), points: draft.points, tolerance: draft.tolerance)
         return painted(image, mask: area, red: color.red, green: color.green, blue: color.blue)
+    }
+
+    /// Farbprobe ohne Antippen für den fertigen Vorschlag: die Wand an der Stelle des Streich-Schritts in der vorgeschlagenen Farbe.
+    /// Nur bei farbigen Wänden, dort ist die Fläche sicher zu finden; sonst `nil`, und der Nutzer tippt die Wand selbst an.
+    static func automatic(for proposal: InteriorProposal, photo: UIImage) -> (draft: PaintDraft, image: UIImage)? {
+        guard let draft = proposal.wallDraft, let point = draft.points.first, let color = rgb(draft.hex),
+              let pixels = PixelImage(photo) else { return nil }
+        let field = WallField(pixels)
+        guard field.isColoured(at: field.index(of: point)) else { return nil }
+        let area = mask(in: field, points: draft.points, tolerance: draft.tolerance)
+        let share = Double(area.reduce(0) { $0 + ($1 > 127 ? 1 : 0) }) / Double(max(area.count, 1))
+        guard (0.05...0.5).contains(share),
+              let image = painted(pixels, mask: area, red: color.red, green: color.green, blue: color.blue).uiImage else { return nil }
+        return (draft, image)
     }
 
     // MARK: Rechnen
@@ -146,6 +223,10 @@ struct WallField: Sendable {
     private let light: [Float]
     private let blue: [Float]
     private let red: [Float]
+    /// Dasselbe schwächer geglättet: So bleiben schmale Gegenstände vor der Wand erkennbar.
+    private let sharpLight: [Float]
+    private let sharpBlue: [Float]
+    private let sharpRed: [Float]
     /// Unterschied über sechs Bildpunkte Abstand: groß an Möbelkanten, klein auf einer glatten Wand.
     private let edge: [Float]
     /// Unterschied zum direkten Nachbarn: Hier sitzt am Ende der Farbrand.
@@ -181,9 +262,11 @@ struct WallField: Sendable {
         var fine = [Float](repeating: 0, count: count)
         for values in [light, blue, red] { Self.addSlope(of: values, width: w, height: h, distance: 3, to: &edge, squared: true) }
         for index in 0..<count { edge[index] = edge[index].squareRoot() }
-        for values in [y, b, r] {
-            let soft = Self.box(values, width: w, height: h, radius: 1)
-            Self.addSlope(of: soft, width: w, height: h, distance: 1, to: &fine, squared: false)
+        let sharpLight = Self.box(y, width: w, height: h, radius: 1)
+        let sharpBlue = Self.box(b, width: w, height: h, radius: 1)
+        let sharpRed = Self.box(r, width: w, height: h, radius: 1)
+        for values in [sharpLight, sharpBlue, sharpRed] {
+            Self.addSlope(of: values, width: w, height: h, distance: 1, to: &fine, squared: false)
         }
         width = w
         height = h
@@ -199,6 +282,9 @@ struct WallField: Sendable {
         self.red = red
         self.edge = edge
         self.fine = fine
+        self.sharpLight = sharpLight
+        self.sharpBlue = sharpBlue
+        self.sharpRed = sharpRed
     }
 
     /// So groß ist der Punkt, den „Ausnehmen“ mindestens freilässt.
@@ -235,6 +321,7 @@ struct WallField: Sendable {
             }
         }
         for seed in kept { leaveOut(seed, seeds: seeds, open: open, tolerance: tolerance, mark: &mark) }
+        let excluded = mark.map { $0 == Self.other }
         // Alles Übrige, was eine eigene Fläche ist, hält dagegen: Decke, Nachbarwand, Möbel, Boden.
         var rest = [Bool](repeating: false, count: count)
         for index in 0..<count { rest[index] = open[index] && mark[index] == 0 }
@@ -244,8 +331,96 @@ struct WallField: Sendable {
         }
         for index in 0..<count where mark[index] == 0 && !similar[index] { mark[index] = Self.other }
         flood(&mark)
+        sortByColour(&mark, excluded: excluded, tolerance: tolerance)
         let area = Self.box(mark.map { $0 == Self.paint ? 1 : 0 }, width: width, height: height, radius: 1)
         return area.map { UInt8(min(max($0 * 255, 0), 255)) }
+    }
+
+    /// Hat die Wand hier einen deutlichen Farbton, also weder Weiß noch Grau?
+    func isColoured(at index: Int) -> Bool {
+        let y = max(light[index], 20)
+        let b = blue[index] / y
+        let r = red[index] / y
+        return b * b + r * r > Self.colouredFrom
+    }
+
+    /// Ab diesem Farbanteil (0,08 im Quadrat) gilt eine Wand als farbig.
+    private static let colouredFrom: Float = 0.0064
+
+    /// Letzte Stufe: Der Farbton im Verhältnis zur Helligkeit bleibt auf der Wand auch im Schatten gleich. Was anders gefärbt ist
+    /// (Bücher, Steckdose, Decke auf dem Bett), fällt heraus; bei farbigen Wänden kommt dazu, was bis an die Möbel noch fehlt.
+    private func sortByColour(_ mark: inout [UInt8], excluded: [Bool], tolerance: Float) {
+        let count = width * height
+        var blues: [Float] = []
+        var reds: [Float] = []
+        var lights: [Float] = []
+        // Eine Stichprobe reicht für den mittleren Wert.
+        for index in stride(from: 0, to: count, by: count > 100_000 ? 7 : 1) where mark[index] == Self.paint {
+            let y = max(sharpLight[index], 20)
+            blues.append(sharpBlue[index] / y)
+            reds.append(sharpRed[index] / y)
+            lights.append(sharpLight[index])
+        }
+        guard !blues.isEmpty else { return }
+        blues.sort()
+        reds.sort()
+        lights.sort()
+        let b0 = blues[blues.count / 2]
+        let r0 = reds[reds.count / 2]
+        let dark = lights[lights.count / 2] * 0.22
+        let strength = b0 * b0 + r0 * r0
+        let isColoured = strength > Self.colouredFrom
+        var fits = [Bool](repeating: false, count: count)
+        var joins = [Bool](repeating: false, count: count)
+        for index in 0..<count where !excluded[index] {
+            if isColoured {
+                let y = max(sharpLight[index], 20)
+                let b = sharpBlue[index] / y
+                let r = sharpRed[index] / y
+                let along = (b * b0 + r * r0) / strength
+                let across = abs(b * r0 - r * b0) / strength
+                fits[index] = along > 0.5 && along < 3 && across < 0.3 && sharpLight[index] > dark
+                joins[index] = fits[index] && along > 0.72 && across < 0.28 && sharpLight[index] > dark * 1.2
+            } else {
+                let y = max(light[index], 20)
+                let db = blue[index] / y - b0
+                let dr = red[index] / y - r0
+                fits[index] = db * db + dr * dr < 0.0012
+            }
+        }
+        var area = [Bool](repeating: false, count: count)
+        var front: [Int] = []
+        for index in 0..<count where mark[index] == Self.paint && fits[index] {
+            area[index] = true
+            front.append(index)
+        }
+        // Bis an die Möbel wachsen; steht der Regler weit links, nur ein paar Bildpunkte.
+        var left = isColoured ? (tolerance < 24 ? 6 : count) : 0
+        while left > 0, !front.isEmpty {
+            left -= 1
+            var next: [Int] = []
+            for index in front {
+                let x = index % width
+                for near in [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1, index - width, index + width]
+                where near >= 0 && near < count && joins[near] && !area[near] {
+                    area[near] = true
+                    next.append(near)
+                }
+            }
+            front = next
+        }
+        // Einzelne Punkte in der Wand schließen, einzelne Flecken daneben entfernen.
+        var holes = area.map { !$0 }
+        for start in 0..<count where holes[start] {
+            let part = Self.connected(from: start, in: &holes, width: width)
+            if part.count < count / 25_000 { for index in part where !excluded[index] { area[index] = true } }
+        }
+        var spots = area
+        for start in 0..<count where spots[start] {
+            let part = Self.connected(from: start, in: &spots, width: width)
+            if part.count < count / 8_000 { for index in part { area[index] = false } }
+        }
+        for index in 0..<count { mark[index] = area[index] ? Self.paint : Self.other }
     }
 
     /// Glatte Stellen ohne Möbelkante und ohne langen Knick.
@@ -587,7 +762,7 @@ struct WallField: Sendable {
     }
 
     /// `all`: nur Punkte, deren ganzer Umkreis gilt (schrumpfen); sonst alle, in deren Umkreis einer gilt (wachsen).
-    private static func spread(_ values: [Bool], width: Int, height: Int, radius: Int, all: Bool) -> [Bool] {
+    fileprivate static func spread(_ values: [Bool], width: Int, height: Int, radius: Int, all: Bool) -> [Bool] {
         var rows = [Bool](repeating: false, count: values.count)
         var out = rows
         func run(_ source: [Bool], _ target: inout [Bool], start: Int, stride: Int, count: Int) {

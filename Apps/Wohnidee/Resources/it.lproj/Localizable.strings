@@ -350,3 +350,13 @@
 "shop.bought.count" = "Acquistato: %d";
 "style.photo.short" = "Da foto";
 "plan2d.dresser" = "Cassettiera";
+"paint.wall.only" = "Prova colore, solo la parete";
+"shop.group.paint" = "Pittura e pavimento";
+"shop.group.furniture" = "Mobili";
+"shop.group.textile" = "Tessili";
+"shop.group.light" = "Illuminazione";
+"shop.group.plants" = "Piante e giardino";
+"shop.group.other" = "Decorazioni e altro";
+"demo.bed.1.d" = "2 teli da 140 × 240 cm";
+"demo.bed.2.d" = "2 pezzi, con interruttore sul cavo";
+"demo.bed.3.d" = "Largo al massimo 45 cm, alto circa 55 cm";

@@ -18,13 +18,14 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache (Wie das iPhone + 8) |
 
 ## Eigener Nutzen (Apple 4.2 und 4.3)
-- **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen. Listen und Einkauf zeigen den Ausschnitt aus dem eigenen Foto.
+- **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen. Listen zeigen den Ausschnitt aus dem eigenen Foto.
 - **Budgetstrecke**: Die volle Breite ist das Budget. Ein Feld je Schritt, breit nach Kosten, blau mit Haken wenn erledigt; der graue Rest bleibt übrig. Darunter bezahlt, geplant, übrig.
 - **Neues Foto vom Stand**: ersetzt während der Arbeit das erste Foto; ohne es heißt das alte Foto „Vor dem Start“.
 - **Geschafft**: fertiger Raum groß als Vorhang aus echtem Vorher und Nachher. Eine berechnete Farbprobe heißt überall „Farbprobe“, nie „Nachher“.
 - **Farbe testen**: Wand im eigenen Foto antippen, neue Farbe sehen, Licht und Schatten bleiben; Farbbedarf in Litern; Farbton und Liter gehen als Notiz in den Schritt und auf die Einkaufsliste. Läuft ohne Netz und ohne KI (`WallPaint.swift`). Auch weiße Wände werden an Decke und Wandecken begrenzt (geprüft an den Beispielbildern; je nach Licht nicht immer mit einem Tipp); nachbessern mit weiteren Tipps, „Ausnehmen“ und dem Regler „Farbfläche“.
 - **Möbel stellen**: Raum von oben im Maßstab, Abstände in cm, Überschneidungen und blockierte Tür in Rot (`RoomPlan.swift`).
-- **Einkauf und Ausgaben**: aus den Schritten aller Räume, mit echtem Preis gegen das Budget.
+- **Vorschlag mit Farbprobe**: Ist die Wand farbig und die Farbe im Vorschlag eindeutig, zeigt der Vorschlag sofort Vorher und neue Wandfarbe im eigenen Foto (Schild „Farbprobe, nur die Wand“); bei weißen Wänden tippt der Nutzer selbst.
+- **Einkauf und Ausgaben**: aus den Schritten aller Räume, geordnet nach Art der Anschaffung mit Maß oder Menge, mit echtem Preis gegen das Budget.
 - Vorschlag nur für diesen Raum: nennt, was bleibt; Raumart, Wunsch und Korrektur möglich; anderer Stil mit demselben Foto.
 - Räume auch ohne Vorschlag anlegen. Nachher-Foto mit durchscheinendem altem Foto.
 - Abgrenzung: Habgut (Hausrat für die Versicherung, gezeichneter Grundriss als Bild): Etapio zeigt das Zimmer nur im eigenen Foto; der Raum von oben ist hier bloß Werkzeug. Leichtraum (Ausmisten), Wandklar (Schimmel), Fundwert (Möbelwert): Etapio gestaltet, bewertet nicht.

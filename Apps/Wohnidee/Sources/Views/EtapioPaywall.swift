@@ -229,7 +229,8 @@ struct EtapioPaywall: View {
                 if isLarge {
                     // Betrag und Zeitraum in einem Satz, damit nichts nur als Zahl dasteht.
                     Text(T(offer.isYearly ? "paywall.inYear" : "paywall.month", offer.price)).font(Grundriss.body)
-                    if offer.trialDays > 0 { Text(T("paywall.trial", offer.trialDays)).font(Grundriss.note).foregroundStyle(Grundriss.mute) }
+                    Text(offer.trialDays > 0 ? T("paywall.trial", offer.trialDays) : T("paywall.trial.none"))
+                        .font(Grundriss.note).foregroundStyle(Grundriss.mute)
                 } else {
                     Text(offer.price).font(Grundriss.price).tracking(-0.8).lineLimit(1).minimumScaleFactor(0.6)
                     Text(offer.perMonth.map { T("paywall.month", $0) } ?? T("paywall.everyMonth"))

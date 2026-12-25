@@ -31,13 +31,13 @@ enum Seed {
         living.editedAt = Date()
 
         let bedroom = SavedRoom.manual(name: T("demo.room.2"), kind: "bedroom", budget: 500, photo: photo("DemoBedroom"))
-        let steps: [(String, String, Int, Int, PhotoSpot)] = [
-            (T("demo.bed.1"), "textile", 50, 120, PhotoSpot(x: 15, y: 42)),
-            (T("demo.bed.2"), "light", 40, 90, PhotoSpot(x: 47, y: 45)),
-            (T("demo.bed.3"), "furniture", 60, 140, PhotoSpot(x: 79, y: 60))
+        let steps: [(String, String, String, Int, Int, PhotoSpot)] = [
+            (T("demo.bed.1"), T("demo.bed.1.d"), "textile", 50, 120, PhotoSpot(x: 15, y: 42)),
+            (T("demo.bed.2"), T("demo.bed.2.d"), "light", 40, 90, PhotoSpot(x: 47, y: 45)),
+            (T("demo.bed.3"), T("demo.bed.3.d"), "furniture", 60, 140, PhotoSpot(x: 79, y: 60))
         ]
-        for (title, kind, low, high, spot) in steps {
-            bedroom.addStep(InteriorProposal.Change(title: title, kind: kind, detail: "", diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))
+        for (title, detail, kind, low, high, spot) in steps {
+            bedroom.addStep(InteriorProposal.Change(title: title, kind: kind, detail: detail, diy: true, priceMin: low, priceMax: high, minutes: 60, spot: spot))
         }
         bedroom.createdAt = Date().addingTimeInterval(-86_400 * 3)
         bedroom.editedAt = Date().addingTimeInterval(-86_400 * 2)

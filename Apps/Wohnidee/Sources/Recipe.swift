@@ -23,7 +23,8 @@ enum AppRecipe {
             layout: LayoutVariants(
                 // Klassische Leiste mit vier gleich breiten Feldern. Die Kamera steckt nicht in der Leiste, sondern im Hauptknopf der Seite.
                 shell: .classic,
-                onboardingProgress: .bar,
+                // „1 von 2“ steht mittig; ein Balken begänne neben dem leeren Platz des Zurück-Pfeils.
+                onboardingProgress: .counter,
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .straightToScan,

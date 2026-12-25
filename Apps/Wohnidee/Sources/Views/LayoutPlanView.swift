@@ -46,7 +46,7 @@ struct LayoutPlanView: View {
                     .frame(height: canvasHeight)
                     .padding(.vertical, 8)
                     .padding(.horizontal, Grundriss.gutter)
-                ScrollView { details }
+                ScrollView { details.rollEnde() }
             }
         }
         .festerFuss { addMenu }

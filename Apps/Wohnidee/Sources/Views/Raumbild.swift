@@ -49,16 +49,23 @@ struct Vorhang: View {
     let before: UIImage
     let after: UIImage
     var height: CGFloat = 360
+    /// Was rechts zu sehen ist: das echte Nachher oder eine berechnete Farbprobe.
+    var afterLabel: String
+    /// Marke eines Schritts an seiner Stelle im Foto.
+    var mark: (number: Int, spot: PhotoSpot)?
     /// Anteil des alten Bildes von links, 0 bis 1.
     @State private var share: CGFloat
     @State private var dragStart: CGFloat?
     var isInteractive = true
 
-    init(before: UIImage, after: UIImage, height: CGFloat = 360, share: Double = 0.5, isInteractive: Bool = true) {
+    init(before: UIImage, after: UIImage, height: CGFloat = 360, share: Double = 0.5, isInteractive: Bool = true,
+         afterLabel: String = T("room.after.label"), mark: (number: Int, spot: PhotoSpot)? = nil) {
         self.before = before
         self.after = after
         self.height = height
         self.isInteractive = isInteractive
+        self.afterLabel = afterLabel
+        self.mark = mark
         _share = State(initialValue: CGFloat(min(max(share, 0.04), 0.96)))
     }
 
@@ -74,12 +81,19 @@ struct Vorhang: View {
                     .frame(width: 3)
                     .shadow(color: .black.opacity(0.3), radius: 3)
                     .offset(x: width * share - 1.5)
+                if let mark {
+                    let size = CGSize(width: width, height: height)
+                    let raw = SpotMap.position(mark.spot, image: before.size, frame: size)
+                    SchrittMarke(number: mark.number, isSelected: true)
+                        .position(SpotMap.spread([raw], distance: 38, frame: size, inset: 24).first ?? raw)
+                        .allowsHitTesting(false)
+                }
                 if isInteractive { handle(width) }
             }
             .frame(width: width, height: height)
             .clipped()
             .overlay(alignment: .topLeading) { FotoSchild(text: T("room.before.label")).padding(12).opacity(share > 0.25 ? 1 : 0) }
-            .overlay(alignment: .topTrailing) { FotoSchild(text: T("room.after.label")).padding(12).opacity(share < 0.75 ? 1 : 0) }
+            .overlay(alignment: .topTrailing) { FotoSchild(text: afterLabel).padding(12).opacity(share < 0.75 ? 1 : 0) }
         }
         .frame(height: height)
         .accessibilityElement(children: .ignore)

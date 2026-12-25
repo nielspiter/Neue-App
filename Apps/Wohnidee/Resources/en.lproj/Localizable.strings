@@ -350,3 +350,13 @@
 "shop.bought.count" = "Bought: %d";
 "style.photo.short" = "From photo";
 "plan2d.dresser" = "Chest";
+"paint.wall.only" = "Colour preview, wall only";
+"shop.group.paint" = "Paint and floor";
+"shop.group.furniture" = "Furniture";
+"shop.group.textile" = "Textiles";
+"shop.group.light" = "Lighting";
+"shop.group.plants" = "Plants and garden";
+"shop.group.other" = "Decor and other";
+"demo.bed.1.d" = "2 panels, 140 × 240 cm each";
+"demo.bed.2.d" = "2 pieces, with a switch on the cable";
+"demo.bed.3.d" = "At most 45 cm wide, about 55 cm high";

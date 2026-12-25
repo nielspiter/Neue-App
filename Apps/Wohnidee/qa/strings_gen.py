@@ -355,6 +355,16 @@ S = {
 "shop.bought.count": ["Gekauft: %d", "Bought: %d", "Acheté : %d", "Comprado: %d", "Acquistato: %d", "Comprado: %d", "Gekocht: %d", "Kupione: %d"],
 "style.photo.short": ["Aus Foto", "From photo", "D’une photo", "De una foto", "Da foto", "De uma foto", "Van foto", "Ze zdjęcia"],
 "plan2d.dresser": ["Kommode", "Chest", "Commode", "Cómoda", "Cassettiera", "Cómoda", "Ladekast", "Komoda"],
+"paint.wall.only": ["Farbprobe, nur die Wand", "Colour preview, wall only", "Essai de couleur, mur seul", "Prueba de color, solo la pared", "Prova colore, solo la parete", "Teste de cor, só a parede", "Kleurproef, alleen de muur", "Próba koloru, tylko ściana"],
+"shop.group.paint": ["Farbe und Boden", "Paint and floor", "Peinture et sol", "Pintura y suelo", "Pittura e pavimento", "Tinta e pavimento", "Verf en vloer", "Farba i podłoga"],
+"shop.group.furniture": ["Möbel", "Furniture", "Meubles", "Muebles", "Mobili", "Móveis", "Meubels", "Meble"],
+"shop.group.textile": ["Stoffe", "Textiles", "Textiles", "Textiles", "Tessili", "Têxteis", "Stoffen", "Tkaniny"],
+"shop.group.light": ["Licht", "Lighting", "Éclairage", "Iluminación", "Illuminazione", "Iluminação", "Verlichting", "Oświetlenie"],
+"shop.group.plants": ["Pflanzen und Garten", "Plants and garden", "Plantes et jardin", "Plantas y jardín", "Piante e giardino", "Plantas e jardim", "Planten en tuin", "Rośliny i ogród"],
+"shop.group.other": ["Deko und Sonstiges", "Decor and other", "Déco et divers", "Decoración y otros", "Decorazioni e altro", "Decoração e outros", "Decoratie en overig", "Dekoracje i inne"],
+"demo.bed.1.d": ["2 Schals, je 140 × 240 cm", "2 panels, 140 × 240 cm each", "2 panneaux de 140 × 240 cm", "2 paños de 140 × 240 cm", "2 teli da 140 × 240 cm", "2 panos de 140 × 240 cm", "2 stuks van 140 × 240 cm", "2 sztuki, każda 140 × 240 cm"],
+"demo.bed.2.d": ["2 Stück, mit Schalter am Kabel", "2 pieces, with a switch on the cable", "2 pièces, avec interrupteur sur le câble", "2 unidades, con interruptor en el cable", "2 pezzi, con interruttore sul cavo", "2 unidades, com interruptor no cabo", "2 stuks, met schakelaar aan het snoer", "2 sztuki, z włącznikiem na kablu"],
+"demo.bed.3.d": ["Höchstens 45 cm breit, etwa 55 cm hoch", "At most 45 cm wide, about 55 cm high", "45 cm de large au plus, environ 55 cm de haut", "Máximo 45 cm de ancho, unos 55 cm de alto", "Largo al massimo 45 cm, alto circa 55 cm", "No máximo 45 cm de largura, cerca de 55 cm de altura", "Hoogstens 45 cm breed, ongeveer 55 cm hoog", "Najwyżej 45 cm szerokości, około 55 cm wysokości"],
 }
 INFO = {
 "CFBundleDisplayName": ["Etapio"]*8,

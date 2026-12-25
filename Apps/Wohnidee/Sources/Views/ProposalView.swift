@@ -14,9 +14,11 @@ struct ProposalView: View {
     var onCorrect: (([String: String]) -> Void)?
     let onSave: (SavedRoom) -> Void
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paint: PaintDraft?
     @State private var preview: UIImage?
     @State private var paints = false
+    @State private var triedColour = false
     @State private var corrects = false
     @State private var saved = false
     @State private var selected: Int?
@@ -28,8 +30,7 @@ struct ProposalView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: PremiumMetrics.section) {
                         VStack(alignment: .leading, spacing: 16) {
-                            RaumFoto(image: preview ?? photo, changes: proposal.changes, selected: selected,
-                                     tag: preview == nil ? nil : T("paint.tag"), minRatio: RaumFoto.flat, onSelect: select)
+                            picture
                             intro.padding(.horizontal, Grundriss.gutter)
                             Budgetstrecke(changes: proposal.changes, budget: request.budget, selected: selected, onSelect: select)
                                 .padding(.horizontal, Grundriss.gutter)
@@ -48,11 +49,13 @@ struct ProposalView: View {
                         .padding(.horizontal, Grundriss.gutter)
                         Rollfuss { saveButton }
                     }
+                    .rollEnde()
                     .padding(.bottom, PremiumMetrics.section)
                 }
             }
             .festerFuss { saveButton }
             .grundrissScreen()
+            .task { await showColour() }
             .fullScreenCover(isPresented: $paints) {
                 PaintView(photo: photo, palette: proposal.palette, layout: nil, draft: paint) { draft, image in
                     paint = draft
@@ -70,6 +73,33 @@ struct ProposalView: View {
         } else {
             unusable
         }
+    }
+
+    /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Der gewählte Schritt steht als Marke darin.
+    @ViewBuilder private var picture: some View {
+        if let preview {
+            Vorhang(before: photo, after: preview, height: typeSize.isAccessibilitySize ? 204 : 270, share: 0.3,
+                    afterLabel: T("paint.wall.only"), mark: selectedMark)
+        } else {
+            RaumFoto(image: photo, changes: proposal.changes, selected: selected, minRatio: RaumFoto.flat, onSelect: select)
+        }
+    }
+
+    private var selectedMark: (number: Int, spot: PhotoSpot)? {
+        guard let selected, proposal.changes.indices.contains(selected), let spot = proposal.changes[selected].spot, spot.isVisible else { return nil }
+        return (selected + 1, spot)
+    }
+
+    /// Die vorgeschlagene Wandfarbe gleich im eigenen Foto zeigen. Rechnet auf dem iPhone; geht es nicht sicher, bleibt das Foto, wie es ist.
+    private func showColour() async {
+        guard !triedColour, paint == nil else { return }
+        triedColour = true
+        let proposal = proposal
+        let photo = photo
+        let found = await Task.detached(priority: .userInitiated) { WallPaint.automatic(for: proposal, photo: photo) }.value
+        guard let found, paint == nil, !saved, !paints else { return }
+        paint = found.draft
+        preview = found.image
     }
 
     private var header: some View {
@@ -255,7 +285,6 @@ struct StepRow: View {
     var isDone = false
     var showsDetail = false
     var showsMinutes = false
-    var toggleLabel: String?
     let onToggle: () -> Void
     let onEdit: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -286,23 +315,7 @@ struct StepRow: View {
     }
 
     private var circle: some View {
-        let side: CGFloat = isLarge ? 44 : 28
-        return Button(action: onToggle) {
-            ZStack {
-                if isDone {
-                    Circle().fill(Grundriss.accentFill)
-                    Image(systemName: "checkmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Grundriss.onAccent)
-                } else {
-                    Circle().strokeBorder(Grundriss.outline, lineWidth: 1.8)
-                }
-            }
-            .frame(width: side, height: side)
-            .frame(minWidth: 40, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel((toggleLabel ?? (isDone ? T("plan.undo") : T("plan.done"))) + ": " + change.title)
-        .accessibilityAddTraits(isDone ? .isSelected : [])
+        HakenKreis(isDone: isDone, label: (isDone ? T("plan.undo") : T("plan.done")) + ": " + change.title, action: onToggle)
     }
 
     private func picture(_ side: CGFloat) -> some View {
@@ -336,6 +349,91 @@ struct StepRow: View {
         var parts = [change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText]
         if showsMinutes, change.minutes > 0 { parts.append(T("result.minutes", change.minutes)) }
         return parts.joined(separator: " · ")
+    }
+}
+
+/// Kreis zum Abhaken, in Schritten und Einkauf gleich.
+struct HakenKreis: View {
+    let isDone: Bool
+    let label: String
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let side: CGFloat = typeSize.isAccessibilitySize ? 44 : 28
+        Button(action: action) {
+            ZStack {
+                if isDone {
+                    Circle().fill(Grundriss.accentFill)
+                    Image(systemName: "checkmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Grundriss.onAccent)
+                } else {
+                    Circle().strokeBorder(Grundriss.outline, lineWidth: 1.8)
+                }
+            }
+            .frame(width: side, height: side)
+            .frame(minWidth: 40, minHeight: PremiumMetrics.tapTarget, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(isDone ? .isSelected : [])
+    }
+}
+
+/// Eine Sache auf der Einkaufsliste: was, in welcher Größe oder Menge, für welchen Raum, rechts der Preis.
+struct EinkaufZeile: View {
+    let entry: ShoppingEntry
+    let isBought: Bool
+    let onToggle: () -> Void
+    let onEdit: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var price: String { isBought ? (entry.change.paid.map(\.euro) ?? entry.change.priceText) : entry.change.priceText }
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    circle
+                    edit
+                }
+            } else {
+                HStack(alignment: .top, spacing: 4) {
+                    circle
+                    edit.padding(.top, 10)
+                }
+            }
+        }
+        .padding(.vertical, 5)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var circle: some View {
+        HakenKreis(isDone: isBought, label: (isBought ? T("shop.unmark") : T("shop.mark")) + ": " + entry.change.title, action: onToggle)
+    }
+
+    private var edit: some View {
+        Button(action: onEdit) {
+            VStack(alignment: .leading, spacing: 1) {
+                AdaptiveRow(alignment: .firstTextBaseline, spacing: 12) {
+                    Text(entry.change.title).font(Grundriss.strong).foregroundStyle(isBought ? Grundriss.mute : Grundriss.ink)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(price).font(Grundriss.noteStrong).foregroundStyle(isBought ? Grundriss.accent : Grundriss.ink)
+                        .lineLimit(1).fixedSize()
+                }
+                if !entry.size.isEmpty { Text(entry.size).font(Grundriss.note).foregroundStyle(Grundriss.mute) }
+                Text(entry.room.name).font(Grundriss.small).foregroundStyle(Grundriss.mute).padding(.top, 1)
+            }
+            .minimumScaleFactor(0.8)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 8)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("step.edit"))
     }
 }
 

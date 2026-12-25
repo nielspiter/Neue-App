@@ -48,76 +48,110 @@ struct StepEditor: View {
     private var cleanTitle: String { title.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(T("step.title"), text: $title, axis: .vertical)
-                        .font(Grundriss.strong)
-                        .accessibilityIdentifier("step.title")
-                    TextField(T("step.detail"), text: $detail, axis: .vertical)
-                    Toggle(T("step.diy"), isOn: $diy)
-                }
-                if let photo = target.room.photoImage {
-                    Section {
-                        SpotPicker(image: photo, number: number, spot: $spot)
-                            .listRowInsets(EdgeInsets())
-                        if spot != nil {
-                            Button(T("spot.remove")) { spot = nil }.foregroundStyle(Grundriss.accent)
-                        }
-                    } header: { Text(T("spot.title")) } footer: { Text(T("spot.d")) }
-                }
-                Section {
-                    amount(T("step.low"), $low)
-                    amount(T("step.high"), $high)
-                } header: { Text(T("step.estimate")) }
-                Section {
-                    Toggle(T("step.bought"), isOn: $bought)
-                    amount(T("step.paid"), $paid)
-                    TextField(T("step.note"), text: $note, axis: .vertical)
-                } header: { Text(T("step.real")) } footer: { Text(T("step.real.d")) }
-                if original != nil {
-                    Section {
-                        Button(T("step.delete"), role: .destructive) { confirmsDelete = true }
+        VStack(spacing: 0) {
+            Kopfleiste(leading: .init(title: T("common.cancel")) { dismiss() },
+                       trailing: Kopfleiste.Knopf(title: T("common.save"), isStrong: true, isEnabled: !cleanTitle.isEmpty,
+                                                  identifier: "step.save") { save() })
+                .padding(.top, 8)
+            ScrollView {
+                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
+                    GrundrissTitle(title: original == nil ? T("step.new") : T("step.edit"), font: Grundriss.page)
+                    what
+                    if let photo = target.room.photoImage { place(photo) }
+                    estimate
+                    purchase
+                    if original != nil {
+                        Button(T("step.delete")) { confirmsDelete = true }
+                            .font(Grundriss.strong)
+                            .foregroundStyle(Grundriss.warn)
+                            .frame(maxWidth: .infinity, minHeight: PremiumMetrics.tapTarget)
+                            .buttonStyle(.plain)
                     }
                 }
+                .padding(.horizontal, Grundriss.gutter)
+                .padding(.bottom, PremiumMetrics.section)
             }
-            .font(Grundriss.body)
             .scrollDismissesKeyboard(.interactively)
-            .navigationTitle(original == nil ? T("step.new") : T("step.edit"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) { save() }
-                        .disabled(cleanTitle.isEmpty)
-                        .accessibilityIdentifier("step.save")
-                }
+        }
+        .grundrissScreen()
+        .confirmationDialog(T("step.delete.q", original?.title ?? ""), isPresented: $confirmsDelete, titleVisibility: .visible) {
+            Button(T("step.delete"), role: .destructive) {
+                if let index = target.index { target.room.removeStep(at: index) }
+                onDone()
+                dismiss()
             }
-            .confirmationDialog(T("step.delete.q", original?.title ?? ""), isPresented: $confirmsDelete, titleVisibility: .visible) {
-                Button(T("step.delete"), role: .destructive) {
-                    if let index = target.index { target.room.removeStep(at: index) }
-                    onDone()
-                    dismiss()
-                }
-                Button(T("common.cancel"), role: .cancel) {}
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    // MARK: Abschnitte
+
+    private var what: some View {
+        VStack(spacing: 0) {
+            EingabeFeld(title: T("step.title"), text: $title, identifier: "step.title")
+            Hairline().padding(.leading, 16)
+            EingabeFeld(title: T("step.detail"), text: $detail)
+            Hairline().padding(.leading, 16)
+            toggle(T("step.diy"), $diy)
+        }
+        .grundrissBox()
+    }
+
+    /// Dieselbe Marke wie im Raumfoto, zum Verschieben.
+    private func place(_ photo: UIImage) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Abschnitt(T("spot.title"))
+                hint(T("spot.d"))
+            }
+            SpotPicker(image: photo, number: number, spot: $spot)
+                .clipShape(RoundedRectangle(cornerRadius: Grundriss.radius, style: .continuous))
+            if spot != nil {
+                Button(T("spot.remove")) { spot = nil }.buttonStyle(GrundrissLinkButtonStyle(alignment: .leading))
             }
         }
+    }
+
+    private var estimate: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Abschnitt(T("step.estimate"))
+            AdaptiveRow(alignment: .center, spacing: 10) {
+                EingabeFeld(title: T("step.low"), text: $low, placeholder: "0", isAmount: true).grundrissBox()
+                EingabeFeld(title: T("step.high"), text: $high, placeholder: "0", isAmount: true).grundrissBox()
+            }
+        }
+    }
+
+    private var purchase: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Abschnitt(T("step.real"))
+            VStack(spacing: 0) {
+                toggle(T("step.bought"), $bought)
+                Hairline().padding(.leading, 16)
+                EingabeFeld(title: T("step.paid"), text: $paid, placeholder: "0", isAmount: true)
+                Hairline().padding(.leading, 16)
+                EingabeFeld(title: T("step.note"), text: $note)
+            }
+            .grundrissBox()
+            hint(T("step.real.d"))
+        }
+    }
+
+    private func toggle(_ title: String, _ value: Binding<Bool>) -> some View {
+        Toggle(title, isOn: value)
+            .font(Grundriss.body)
+            .tint(Grundriss.accentFill)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
+            .frame(minHeight: 54)
+    }
+
+    private func hint(_ text: String) -> some View {
+        Text(text).font(Grundriss.note).foregroundStyle(Grundriss.mute).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Nummer im Foto; ein neuer Schritt kommt ans Ende.
     private var number: Int { (target.index ?? target.room.proposal?.changes.count ?? 0) + 1 }
-
-    private func amount(_ label: String, _ value: Binding<String>) -> some View {
-        LabeledContent(label) {
-            HStack(spacing: 4) {
-                TextField("0", text: value)
-                    .keyboardType(.numberPad)
-                    .multilineTextAlignment(.trailing)
-                    .accessibilityLabel(label)
-                Text("€").foregroundStyle(Grundriss.mute).accessibilityHidden(true)
-            }
-        }
-    }
 
     private func save() {
         // Ohne Obergrenze gilt der eine Betrag für beide; negative oder riesige Eingaben werden begrenzt.
@@ -275,6 +309,7 @@ struct ManualRoomSheet: View {
                     Rollfuss { createButton }.padding(.horizontal, -Grundriss.gutter)
                 }
                 .padding(.horizontal, Grundriss.gutter)
+                .rollEnde()
                 .padding(.bottom, Grundriss.gutter)
             }
             .scrollDismissesKeyboard(.interactively)
