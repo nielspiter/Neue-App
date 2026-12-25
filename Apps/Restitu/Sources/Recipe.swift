@@ -87,8 +87,8 @@ enum AppRecipe {
 enum Palette {
     static let accent = dynamic(0x1D3C8F, 0x8FA8F0)
     static let onAccent = dynamic(0xFFFFFF, 0x0B1430)
-    /// Helle Tönung des Akzents (Restitu-D2/D3: Kamerafeld, „betrifft Sie“).
-    static let tint = dynamic(0xEEF3FA, 0x23283C)
+    /// Helle Tönung des Akzents: Antwortknöpfe.
+    static let tint = dynamic(0xEEF3FA, 0x1B2033)
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext (≥ 4,5:1 auf #F6F7F9, Auflage 4 Blindtest).
     static let muted = dynamic(0x4B5260, 0xA3A9B5)
@@ -96,15 +96,13 @@ enum Palette {
     static let paid = dynamic(0x15803D, 0x4ADE80)
     static let bad = dynamic(0xB91C1C, 0xF87171)
     static let line = dynamic(0xECEDF0, 0x26272E)
-    /// Nebentext klein (Fristband-Beschriftung, Kopfzeilen), DESIGN_STANDARD #6B7280.
+    /// Zeichen und Pfeile neben Text, DESIGN_STANDARD #6B7280.
     static let subtle = dynamic(0x6B7280, 0x9CA3AF)
-    /// Fristband: verstrichene Tage / offene Tage (Lauf 5 D1).
-    static let bandDone = dynamic(0x1D3C8F, 0x8FA4E8)
-    static let bandOpen = dynamic(0xD3DAEC, 0x343B55)
-    /// Der Schreibtisch, auf dem der Brief liegt, und das Blatt selbst (Motiv der App).
-    static let desk = dynamic(0xE9ECF1, 0x0B0B0F)
-    static let sheet = dynamic(0xFFFFFF, 0x22242C)
-    static let sheetEdge = dynamic(0xD5D9E1, 0x3A3D48)
+    /// Offener Teil einer Bahn (≥ 3:1 auf dem Grund und gegen den gefüllten Teil).
+    static let bandOpen = dynamic(0x7F93CC, 0x5F6DA3)
+    /// Die beiden inneren Bahnen auf „Prüfen“, innen am hellsten (≥ 3:1).
+    static let accent2 = dynamic(0x5C74B9, 0x788DD4)
+    static let accent3 = dynamic(0x7F93CC, 0x5F6DA3)
     /// Platzhalter in Eingabefeldern (≥ 3:1 auf Weiß).
     static let placeholder = dynamic(0x8E8E93, 0x8E8E93)  // ≥3:1 auf Weiß (3,3:1) und auf Dunkel
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)

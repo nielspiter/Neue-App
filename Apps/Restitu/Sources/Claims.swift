@@ -423,6 +423,16 @@ struct Proceeding: Codable, Identifiable, Equatable {
         return Deadlines.daysLeft(until: until, now: now, calendar: Self.berlin)
     }
 
+    /// Verstrichener Anteil der Anmeldezeit (Öffnung des Registers bis letzter Tag); nil, solange ein Tag davon fehlt.
+    func progress(now: Date = .now) -> Double? {
+        guard let left = daysLeft(now: now),
+              let since = openSince.flatMap({ DayKey.date($0, calendar: Self.berlin) }),
+              let until = registrationUntil.flatMap({ DayKey.date($0, calendar: Self.berlin) }) else { return nil }
+        let total = Deadlines.daysLeft(until: until, now: since, calendar: Self.berlin)
+        guard total > 0 else { return nil }
+        return min(max(Double(total - left) / Double(total), 0), 1)
+    }
+
     /// Stand der Anmeldung heute: Nach dem letzten Tag ist sie beendet, auch wenn die Liste noch „offen“ sagt.
     func state(now: Date = .now) -> Registration {
         if let left = daysLeft(now: now), left < 0 { return .closed }
@@ -454,6 +464,16 @@ struct Proceeding: Codable, Identifiable, Equatable {
 
     func localAffected(_ lang: String = AppLang.current) -> String {
         lang == "de" ? affected : (i18n?[lang]?.affected ?? affected)
+    }
+}
+
+extension Proceeding {
+    /// Eine kurze Zeile, wer betroffen ist (Texte `proc.short.<id>`). Klagen, die erst mit einer neueren Liste kamen, haben
+    /// keine; dann gilt der volle Text.
+    var shortAffected: String {
+        let key = "proc.short." + id
+        let text = T(key)
+        return text == key ? localAffected() : text
     }
 }
 
@@ -831,6 +851,8 @@ enum LetterBuilder {
         /// Anrede bis Gruß.
         var paragraphs: [String]
         var name: String
+        /// Betrag und Zahltag: auf dem Blatt fett, im geteilten Text wie der übrige.
+        var strong: [String] = []
 
         /// Der ganze Brief als Text, so wie er geteilt, kopiert und gespeichert wird.
         var text: String {
@@ -848,7 +870,8 @@ enum LetterBuilder {
                      subject: subject(c),
                      reference: c.bookingCode.isEmpty ? "" : T("letter.f.booking") + " " + c.bookingCode,
                      paragraphs: paragraphs(c, reminder: reminder, now: now),
-                     name: name)
+                     name: name,
+                     strong: [c.claimAmount.money(), payUntil(reminder: reminder, now: now).longDay])
     }
 
     /// Der verschickte Brief als Blatt; nil, wenn der gespeicherte Wortlaut anders ist (ältere Fassung, andere Sprache,
@@ -875,9 +898,14 @@ enum LetterBuilder {
         return ""
     }
 
+    /// Zahltag im Brief: 30 Tage nach dem Brief, 14 nach der Erinnerung.
+    static func payUntil(reminder: Bool, now: Date) -> Date {
+        Calendar.current.date(byAdding: .day, value: reminder ? Deadlines.secondDays : Deadlines.firstDays, to: now) ?? now
+    }
+
     /// Anrede, Sachverhalt, Forderung, Frist, Konto, Gruß.
     private static func paragraphs(_ c: CaseFile, reminder: Bool, now: Date) -> [String] {
-        let deadline = Calendar.current.date(byAdding: .day, value: reminder ? Deadlines.secondDays : Deadlines.firstDays, to: now) ?? now
+        let deadline = payUntil(reminder: reminder, now: now)
         var lines: [String] = [T("letter.greeting")]
         if reminder, let sent = c.sentAt { lines.append(T("letter.reminder.intro", sent.longDay)) }
         let date = c.travel?.longDay ?? "–"

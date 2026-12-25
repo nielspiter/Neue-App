@@ -9,32 +9,34 @@ struct PlusPlan: Identifiable {
     let price: String
     /// Jahrespreis auf den Monat umgerechnet, nur zum Vergleichen.
     var perMonth: String?
-    /// Jahrespreis als Zahl, nur in Euro: für die Beispielrechnung auf dem Blatt.
+    /// Jahrespreis als Zahl, nur in Euro: für die Beispielrechnung.
     var euroPerYear: Double?
     var trialDays = 0
     var product: Product?
 
     var title: String { T(isYearly ? "plus.yearly" : "plus.monthly") }
+    /// „19,99 € im Jahr“: Der Zeitraum steht immer beim Preis.
+    var priceLine: String { T(isYearly ? "plus.price.year" : "plus.price.month", price) }
     var button: String { trialDays > 0 ? T("plus.try", trialDays) : T("plus.start") }
 
-    /// Die eine Zeile unter dem Knopf: erster Tag der Abbuchung, Betrag, kündbar.
+    /// Die Zeile unter dem Knopf: Betrag und Zeitraum, erster Tag der Abbuchung, automatische Verlängerung, kündbar.
     func chargeLine(now: Date = .now, calendar: Calendar = .current) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.charge.yearly" : "plus.charge.monthly", price) }
         let day = calendar.date(byAdding: .day, value: trialDays, to: now) ?? now
-        return T("plus.charge.trial", day.longDay, price)
+        return T(isYearly ? "plus.charge.trial.yearly" : "plus.charge.trial.monthly", day.longDay, price)
     }
 }
 
-/// Die Rechnung auf dem Blatt: was von einer Beispiel-Entschädigung bleibt.
+/// Die Beispielrechnung: zwei Fälle je 400 € gleichzeitig. Ein einziger offener Fall ist gratis, dafür braucht niemand Plus.
 enum PlusBill {
-    static let example = 400.0
+    static let example = 800.0
     static var withPortal: Double { example - Commission.saved(on: example) }
     /// Selbst gefordert, abzüglich eines Jahres Restitu Plus.
     static func withPlus(yearly: Double) -> Double { example - yearly }
 }
 
-/// Bezahlseite. Das Bild ist ein Blatt mit einer ehrlichen Rechnung: Der Preis des Abos ist schon abgezogen. Fest unten
-/// stehen nur der Knopf und eine Zeile mit der ersten Abbuchung; alles andere rollt mit. Käufe laufen über `core.purchases`.
+/// Bezahlseite. Das Bild ist die Kehre mit einer ehrlichen Rechnung: Der Preis des Abos ist schon abgezogen. Fest unten
+/// stehen nur der Knopf und die Zeile zu Abbuchung und Verlängerung; alles andere rollt mit. Käufe laufen über `core.purchases`.
 @MainActor
 struct RestituPlusView: View {
     let onClose: () -> Void
@@ -48,39 +50,44 @@ struct RestituPlusView: View {
 
     private var purchases: Purchases { core.purchases }
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("paywall.headline")).font(Typo.head(32)).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.trailing, 48)
-                    Text(T("paywall.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 14)
-                bill
-                    .padding(.horizontal, 20).padding(.vertical, 22)
-                    .frame(maxWidth: .infinity)
-                    .background(Palette.desk)
-                    .padding(.top, 20)
-                VStack(alignment: .leading, spacing: 20) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        ForEach(["plus.b.cases", "paywall.b.letters", "paywall.b.lists"], id: \.self) { key in
-                            Text(T(key)).font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
-                        }
+                ScreenHeader(title: T("paywall.headline")).padding(.trailing, 48).padding(.top, 8)
+                Text(T("paywall.sub")).font(Typo.sentence()).sentenceStyle()
+                    .accessibilityIdentifier("plusSentence")
+                Text(T("plus.b.cases")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("plusBenefit")
+                if big {
+                    // Größte Schrift: beide Preise ohne Rollen, der Rest darunter.
+                    bill.padding(.top, 12)
+                    planList.padding(.top, 14)
+                    VStack(alignment: .leading, spacing: 14) {
+                        portalRow
+                        freeLine
+                        smallPrint
+                        links
                     }
-                    planList
-                    smallPrint
+                    .padding(.top, 16)
+                } else {
+                    freeLine.padding(.top, 2)
+                    bill.padding(.top, 16)
+                    portalRow
+                    planList.padding(.top, 6)
                     links
+                    smallPrint.padding(.top, 10)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 20)
-                .padding(.bottom, 28)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 28)
         }
+        // Nur für automatische Bildschirmfotos (`-shotBottom YES`): zeigt das untere Ende der Seite.
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil)
         .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
         .overlay(alignment: .topTrailing) { closeButton }
         .background(Palette.paper.ignoresSafeArea())
@@ -103,41 +110,70 @@ struct RestituPlusView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(T("common.close"))
         .accessibilityIdentifier("plusClose")
-        .padding(.top, 8).padding(.trailing, 10)
+        .padding(.top, 8).padding(.trailing, 7)
     }
 
     // MARK: Die Rechnung
 
+    /// Kehre mit dem, was im Beispiel bleibt. Ohne Euro-Preis (noch nicht geladen, andere Währung) wird nichts abgezogen,
+    /// aber gesagt, dass er noch abgeht.
     private var bill: some View {
         let yearly = plans.first(where: \.isYearly)
-        return VStack(alignment: .leading, spacing: 14) {
-            Text(T("plus.bill.title", PlusBill.example.money())).font(Typo.serif(15)).foregroundStyle(Palette.muted)
-            billRow(T("plus.bill.portal"), PlusBill.withPortal.money(), big: false)
-            Rectangle().fill(Palette.muted).frame(height: 1)
-            if let price = yearly?.euroPerYear, let yearly {
-                billRow(T("plus.bill.self", yearly.price), PlusBill.withPlus(yearly: price).money(), big: true)
-            } else {
-                // Preis noch nicht da oder in anderer Währung: nichts abziehen, aber sagen, dass er dazukommt.
-                billRow(T("plus.bill.selfOpen"), PlusBill.example.money(), big: true)
+        let kept = yearly?.euroPerYear.map { PlusBill.withPlus(yearly: $0) }
+        let amount = (kept ?? PlusBill.example).money()
+        let title = T("plus.lane.example", PlusBill.example.money())
+        let after = kept == nil ? "" : T("plus.lane.after", yearly?.price ?? "")
+        let end = T(kept == nil ? "plus.lane.noFee" : "plus.lane.kept")
+        let m = big ? LaneMetrics.largeBleed : .plus
+        return VStack(alignment: .leading, spacing: 8) {
+            ZStack(alignment: .topLeading) {
+                ReturnLane(metrics: m, value: 1, head: Palette.accent)
+                LaneInner(metrics: m) {
+                    BigNumber(text: amount, size: big ? 52 : 48)
+                    if !big, !after.isEmpty {
+                        Text(after).font(Typo.fixed(15, max: 18)).foregroundStyle(Palette.muted).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                }
+                if !big {
+                    LaneCaption(text: title, metrics: m, size: 15)
+                    LaneCaption(text: end, metrics: m, size: 15, isBottom: true)
+                }
+            }
+            if big, kept != nil {
+                Text(T("plus.large.kept", PlusBill.example.money())).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if kept == nil {
+                Text(T("plus.bill.selfOpen")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(22)
-        .paperSheet()
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([title, amount + " " + (kept == nil ? T("plus.bill.selfOpen") : end), after].filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityIdentifier("plusBill")
     }
 
-    private func billRow(_ label: String, _ value: String, big: Bool) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 16))
-        return layout {
-            Text(label).font(Typo.serif(17)).foregroundStyle(Palette.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(value).font(Typo.serif(big ? 30 : 17, big ? .bold : .regular)).monospacedDigit().foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .layoutPriority(1)
+    private var portalRow: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(T("plus.bill.portal")).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(PlusBill.withPortal.money()).monospacedDigit().lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("plus.bill.portal"))
+                Text(PlusBill.withPortal.money()).monospacedDigit()
+            }
         }
+        .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+        .frame(minHeight: 44)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("plusPortal")
+    }
+
+    private var freeLine: some View {
+        Text(T("plus.free")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+            .accessibilityIdentifier("plusFree")
     }
 
     // MARK: Tarife
@@ -157,8 +193,10 @@ struct RestituPlusView: View {
             }
         } else {
             VStack(spacing: 0) {
-                ForEach(plans) { planRow($0) }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                ForEach(plans) { plan in
+                    Hairline()
+                    planRow(plan)
+                }
             }
         }
     }
@@ -170,57 +208,89 @@ struct RestituPlusView: View {
                 Circle().strokeBorder(on ? Palette.accent : Palette.muted, lineWidth: on ? 7 : 1.5)
                     .frame(width: 22, height: 22)
                     .accessibilityHidden(true)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        planName(plan).lineLimit(1)
-                        Spacer(minLength: 8)
-                        planPrice(plan).lineLimit(1)
+                if big {
+                    // „19,99 € im Jahr“ sagt schon, welcher Tarif es ist.
+                    planPrice(plan).lineLimit(1).minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        planLine(plan, isOneLine: true)
+                        planLine(plan, isOneLine: false)
+                        VStack(alignment: .leading, spacing: 4) { planName(plan, isOneLine: false); planPrice(plan) }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    VStack(alignment: .leading, spacing: 4) { planName(plan); planPrice(plan) }
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.vertical, 12)
-            .frame(minHeight: 48)
-            .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .padding(.vertical, 8)
+            .frame(minHeight: big ? 68 : 56)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([plan.title, plan.priceLine, plan.perMonth.map { T("plus.perMonth", $0) } ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityAction { selectedID = plan.id }
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
         .accessibilityIdentifier(plan.isYearly ? "planYearly" : "planMonthly")
     }
 
-    private func planName(_ plan: PlusPlan) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(plan.title).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-            if let perMonth = plan.perMonth {
-                Text(T("plus.perMonth", perMonth)).font(Typo.text(15, .regular, .subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+    private func planLine(_ plan: PlusPlan, isOneLine: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            planName(plan, isOneLine: isOneLine)
+            Spacer(minLength: 0)
+            planPrice(plan).lineLimit(1)
+        }
+    }
+
+    /// „Jährlich · 1,67 € im Monat“, bei wenig Platz untereinander.
+    @ViewBuilder private func planName(_ plan: PlusPlan, isOneLine: Bool) -> some View {
+        let name = Text(plan.title).font(Typo.text(17, .medium, .body)).foregroundColor(Palette.ink)
+        if let month = plan.perMonth.map({ T("plus.perMonth", $0) }) {
+            if isOneLine {
+                (name + Text(" · " + month).font(Typo.text(15, .regular, .subheadline)).foregroundColor(Palette.muted)).lineLimit(1)
+            } else {
+                VStack(alignment: .leading, spacing: 1) {
+                    name.lineLimit(1)
+                    Text(month).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted).lineLimit(1)
+                }
             }
+        } else {
+            name.lineLimit(1)
         }
     }
 
     private func planPrice(_ plan: PlusPlan) -> some View {
-        Text(plan.price).font(Typo.text(17, .semibold, .body)).monospacedDigit().foregroundStyle(Palette.ink)
+        Text(plan.priceLine).font(Typo.text(17, .semibold, .body)).monospacedDigit().foregroundStyle(Palette.ink)
     }
 
     private var smallPrint: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(T("paywall.free")).foregroundStyle(Palette.ink)
+            Text(T("paywall.b.letters"))
+            Text(T("paywall.b.lists"))
             if let reminderText { Text(reminderText) }
             Text(T("plus.source"))
             if selected != nil { Text(T("plus.renews")) }
             if showsSamples { Text(T("plus.samples")) }
         }
-        .font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+        .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
     }
 
-    private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { linkButtons }
+    @ViewBuilder private var links: some View {
+        if big {
             VStack(alignment: .leading, spacing: 0) { linkButtons }
+                .font(Typo.text(17)).foregroundStyle(Palette.accent)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) {
+                    link(T("plus.restore")) { Task { await restore() } }
+                    Spacer(minLength: 10)
+                    link(T("plus.terms")) { openURL(core.config.legal.terms) }
+                    Spacer(minLength: 10)
+                    link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) }
+                }
+                VStack(alignment: .leading, spacing: 0) { linkButtons }
+            }
+            .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
         }
-        .font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.muted)
     }
 
     @ViewBuilder private var linkButtons: some View {
@@ -230,7 +300,7 @@ struct RestituPlusView: View {
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title).lineLimit(1).fixedSize().frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
+        Button(action: action) { Text(title).lineLimit(1).fixedSize().frame(minWidth: 44, minHeight: big ? 52 : 44, alignment: .leading).contentShape(Rectangle()) }
             .buttonStyle(.plain)
     }
 
@@ -243,12 +313,12 @@ struct RestituPlusView: View {
                     if isBuying {
                         ProgressView().tint(Palette.onAccent)
                     } else {
-                        Text(selected?.button ?? T("plus.start")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.onAccent)
+                        Text(selected?.button ?? T("plus.start")).font(Typo.fixed(17, .semibold, max: 25)).foregroundStyle(Palette.onAccent)
                             .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.7)
                     }
                 }
                 .padding(.horizontal, 20).padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 54)
+                .frame(maxWidth: .infinity, minHeight: big ? 64 : 54)
                 .background(Palette.accent.opacity(selected == nil ? 0.4 : 1), in: Capsule())
                 .contentShape(Capsule())
             }
@@ -256,15 +326,14 @@ struct RestituPlusView: View {
             .disabled(selected == nil || isBuying)
             .accessibilityIdentifier("plusBuy")
             if let selected {
-                Text(selected.chargeLine()).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
+                Text(selected.chargeLine()).font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .accessibilityIdentifier("plusCharge")
             }
         }
-        // Der Fuß bleibt auch bei größter Schrift unter einem Viertel der Höhe.
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        // Der Fuß wächst nur bis 25/18 mit und bleibt so unter einem Viertel der Höhe.
         .padding(.horizontal, 20)
-        .padding(.top, 10).padding(.bottom, 6)
+        .padding(.top, 8).padding(.bottom, 4)
         .frame(maxWidth: .infinity)
         .background(Palette.paper)
         .overlay(alignment: .top) {

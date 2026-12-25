@@ -22,7 +22,7 @@ Kategorie: Dienstprogramme (Zweitkategorie Reisen) · Alter 4+ · Muttersprachle
   • Sie schicken ihn selbst. Zahlt das Unternehmen, kommt das Geld direkt zu Ihnen
 
   FRISTEN IM BLICK
-  • Fristband: jeder Tag der Frist auf einen Blick, mit Brief-Tag und Fristende; danach Erinnerung → kostenlose Schlichtung
+  • Vergangene und offene Tage jeder Frist auf einen Blick, mit Fristende; danach Erinnerung → kostenlose Schlichtung
   • Erinnerung am Morgen nach Fristende, vor der Verjährung und vor dem letzten Anmeldetag einer Klage, wenn Sie Mitteilungen erlauben
 
   SAMMELKLAGEN IN DEUTSCHLAND

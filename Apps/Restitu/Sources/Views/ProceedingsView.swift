@@ -2,42 +2,59 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Verfahren“: nach Stand der Anmeldung sortiert. Der Stand steht einmal als Überschrift; jede Zeile sagt, wer betroffen sein
-/// kann und bis wann man sich anmelden muss. Die Liste wird nachgeladen (Sammelklagen-P4).
+/// „Verfahren“: Endet eine Anmeldung bald, steht sie groß oben. Darunter die übrigen Klagen nach Stand der Anmeldung; der Stand
+/// steht einmal als Überschrift, jede Zeile sagt kurz, wer betroffen sein kann. Die Liste wird nachgeladen (Sammelklagen-P4).
 @MainActor
 struct ProceedingsView: View {
     @Environment(AppNav.self) private var nav
+    @Environment(CoreServices.self) private var core
+    @Environment(\.modelContext) private var context
     @Query private var cases: [CaseFile]
     @State private var store = CatalogStore.shared
     @State private var selected: Proceeding?
     @State private var country: String?
+    /// Akte, für die gerade der Tag der Anmeldung gewählt wird (neu angelegt wird sie erst beim Sichern).
+    @State private var registering: CaseFile?
     @Environment(\.today) private var today
 
     private var joined: Set<String> { Set(cases.map(\.proceedingID).filter { !$0.isEmpty }) }
 
+    /// Die Klage ganz oben: Ihre Anmeldung endet in höchstens 30 Tagen, und Sie sind noch nicht angemeldet.
+    static func featured(_ list: [Proceeding], cases: [CaseFile], now: Date) -> Proceeding? {
+        ProceedingCatalog.endingSoon(list, now: now).first { p in !cases.contains { $0.proceedingID == p.id && $0.stage != .draft } }
+    }
+
     var body: some View {
         let list = store.proceedings
-        let mine = list.filter { joined.contains($0.id) }
-        let shown = ProceedingCatalog.filtered(list.filter { !joined.contains($0.id) }, country: country, now: today)
+        let top = Self.featured(list, cases: cases, now: today)
+        let mine = list.filter { joined.contains($0.id) && $0.id != top?.id }
+        let shown = ProceedingCatalog.filtered(list.filter { !joined.contains($0.id) && $0.id != top?.id }, country: country, now: today)
         // Endet eine Anmeldung bald, steht sie in ihrer Gruppe zuerst.
         let ending = ProceedingCatalog.endingSoon(shown, now: today)
         let others = ending + shown.filter { p in !ending.contains { $0.id == p.id } }
         let groups = ProceedingCatalog.byState(others, now: today)
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 6) {
                     ScreenHeader(title: T("tab.proceedings"))
-                    Text(T("proc.intro")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
                     if store.isStale { StaleListHint(updated: store.updated) }
+                    if let top {
+                        featuredBlock(top)
+                    } else {
+                        Text(T("proc.intro")).font(Typo.text(17)).foregroundStyle(Palette.ink).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 if !mine.isEmpty { group(T("proc.yours"), mine) }
                 if ProceedingCatalog.countries(list).count > 1 { countryFilter(list) }
                 ForEach(groups.indices, id: \.self) { i in
-                    group(T("proc.reg.\(groups[i].0.rawValue)"), groups[i].1)
+                    let state = groups[i].0
+                    group(T(state == .open && top != nil ? "proc.more" : "proc.reg.\(state.rawValue)"), groups[i].1,
+                          note: state == .open ? T("proc.deadline.short") : "")
                 }
                 Link(destination: ProceedingCatalog.registerURL) {
-                    Text(T("proc.register.all")).multilineTextAlignment(.leading).font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
+                    Text(T("proc.register.all")).multilineTextAlignment(.leading).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                        .frame(minHeight: 44)
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(T("proc.updated", store.updated.map { $0.longDay } ?? "–")).accessibilityIdentifier("catalogLine")
@@ -46,20 +63,75 @@ struct ProceedingsView: View {
                 .font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
         .background(Palette.paper)
         .statusBarShield(Palette.paper)
         .sheet(item: $selected) { p in NavigationStack { ProceedingDetail(proceeding: p) } }
+        .sheet(item: $registering) { c in
+            StepDateSheet(file: c, action: .markRegistered) {
+                if !cases.contains(where: { $0.uuid == c.uuid }) { context.insert(c) }
+                try? context.save()
+            }
+        }
         .task { await store.refreshIfNeeded() }
         .refreshable { await store.refresh() }
     }
 
-    private func group(_ title: String, _ items: [Proceeding]) -> some View {
+    // MARK: Bald zu Ende
+
+    private func featuredBlock(_ p: Proceeding) -> some View {
+        let own = cases.first { $0.proceedingID == p.id }
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(p.localTitle()).font(Typo.text(22, .semibold, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityIdentifier("featuredClaim")
+            Text(p.shortAffected).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 2)
+            if !p.verified { unverified.padding(.top, 2) }
+            Group {
+                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
+            }
+            .padding(.top, 20)
+            MainButton(title: T("proc.go")) { if let own { nav.openCase = own } else { selected = p } }
+                .accessibilityIdentifier("goRegister")
+                .padding(.top, 20)
+            Text(T("proc.freeShort")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 8)
+            TextLink(title: T("reg.markRegistered")) { alreadyRegistered(p, own) }
+                .accessibilityIdentifier("alreadyRegistered")
+                .padding(.top, 2)
+        }
+    }
+
+    /// „Schon angemeldet“: Tag wählen; ohne eigene Akte entsteht beim Sichern eine.
+    private func alreadyRegistered(_ p: Proceeding, _ own: CaseFile?) {
+        if let own { registering = own; return }
+        guard Ledger.canAdd(openCount: cases.filter(\.isOpen).count, hasAccess: core.purchases.hasAccess) else {
+            core.isPaywallPresented = true
+            return
+        }
+        registering = ProceedingDetail.newCase(p)
+    }
+
+    // MARK: Liste
+
+    private func group(_ title: String, _ items: [Proceeding], note: String = "") -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionTitle(String(title.prefix(1)).uppercased(with: AppLang.locale) + String(title.dropFirst()))
-            ForEach(items) { p in
+            if !note.isEmpty {
+                Text(note).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 2)
+            }
+            RowStack(items: items) { p in
                 Button { selected = p } label: { row(p) }.buttonStyle(.plain)
             }
         }
@@ -79,33 +151,37 @@ struct ProceedingsView: View {
 
     private func filterButton(_ title: String, _ code: String?) -> some View {
         Button { country = code } label: {
-            Text(title).font(Typo.text(15, country == code ? .semibold : .regular, .callout))
+            Text(title).font(Typo.text(15, country == code ? .semibold : .regular, .subheadline))
                 .foregroundStyle(country == code ? Palette.accent : Palette.muted)
+                .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
-    /// Name, wer betroffen sein kann, die Frist – und nur am betreffenden Eintrag, dass er noch nicht geprüft ist.
+    private var unverified: some View {
+        Text(T("proc.unverified.title")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+    }
+
+    /// Name und kurz, wer betroffen sein kann. Steht der letzte Tag fest, auch dieser; und nur am betreffenden Eintrag, dass
+    /// er noch nicht geprüft ist.
     private func row(_ p: Proceeding) -> some View {
         HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(p.localTitle()).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                Text(p.localAffected()).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                    .lineLimit(3)
-                let ends = p.endsSoon(now: today)
-                Text(ProceedingLine.deadline(p, now: today)).font(Typo.text(15, ends ? .semibold : .regular, .subheadline))
-                    .foregroundStyle(ends ? Palette.accent : Palette.ink)
-                if !p.verified {
-                    Text(T("proc.unverified.title")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+                Text(p.shortAffected).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                if p.registrationUntil != nil {
+                    let ends = p.endsSoon(now: today)
+                    Text(ProceedingLine.deadline(p, now: today)).font(Typo.text(15, ends ? .semibold : .regular, .subheadline))
+                        .foregroundStyle(ends ? Palette.accent : Palette.ink)
                 }
+                if !p.verified { unverified }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted).accessibilityHidden(true)
+            Chevron()
         }
-        .padding(.vertical, 14)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .padding(.vertical, 12)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
@@ -137,7 +213,21 @@ struct ProceedingDetail: View {
     @Query private var cases: [CaseFile]
     @State private var store = CatalogStore.shared
     @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
     let proceeding: Proceeding
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    private var prepareButton: some View {
+        MainButton(title: T("proc.prepare")) { prepare() }.accessibilityIdentifier("prepareRegistration")
+    }
+
+    /// Neue Akte zu einer Klage, noch nicht gespeichert.
+    static func newCase(_ p: Proceeding) -> CaseFile {
+        let c = CaseFile(kind: .proceeding, counterparty: p.defendant, reference: p.localTitle())
+        c.proceedingID = p.id
+        return c
+    }
 
     var body: some View {
         let state = proceeding.state(now: today)
@@ -145,15 +235,18 @@ struct ProceedingDetail: View {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(T("proc.kind.\(proceeding.kind.rawValue)")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.muted)
-                    Text(proceeding.localTitle()).font(Typo.head(30)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                    Text(proceeding.localTitle()).font(Typo.sentence(29, .semibold)).sentenceStyle()
                         .accessibilityAddTraits(.isHeader)
                 }
                 if store.isStale { StaleListHint(updated: store.updated) }
                 Text(T("proc.parties", proceeding.plaintiff, proceeding.defendant)).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                if proceeding.registrationUntil != nil { RegistrationDeadline(proceeding: proceeding) }
-                Rectangle().fill(Palette.line).frame(height: 1)
+                if ClaimLane.fits(proceeding, now: today) {
+                    ClaimLane(proceeding: proceeding)
+                } else if proceeding.registrationUntil != nil {
+                    RegistrationDeadline(proceeding: proceeding)
+                }
+                Hairline()
                 labeled(T("proc.affected"), proceeding.localAffected())
                 if let court = proceeding.court {
                     labeled(T("proc.court"), court + (proceeding.caseNumber.map { " · " + T("proc.casenumber", $0) } ?? ""))
@@ -165,32 +258,24 @@ struct ProceedingDetail: View {
                 if let asOf = proceeding.asOf.flatMap(ProceedingCatalog.day) {
                     labeled(T("proc.asof"), asOf.longDay)
                 }
-                Text(T(proceeding.verified ? "proc.verified.long" : "proc.unverified.long")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                Text(T(proceeding.verified ? "proc.verified.long" : "proc.unverified.long")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                 if state != .closed {
-                    Text(T("proc.free")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                    Text(T("proc.free")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                Link(T("proc.source"), destination: proceeding.source).font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
-                Link(T("proc.register.entry"), destination: proceeding.registerLink).font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
+                Link(T("proc.source"), destination: proceeding.source).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+                Link(T("proc.register.entry"), destination: proceeding.registerLink).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
+                if big, state != .closed { prepareButton }
             }
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
-        .safeAreaInset(edge: .bottom) {
-            if state != .closed {
-                MainButton(title: T("proc.prepare")) { prepare() }
-                    .accessibilityIdentifier("prepareRegistration")
-                    .padding(.horizontal, 20).padding(.vertical, 10)
-                    .background(Palette.paper)
-                    .overlay(alignment: .top) {
-                        LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                            .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
-                    }
-            }
-        }
+        .fixedFooter(shown: state != .closed && !big) { prepareButton }
         .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } } }
     }
 
@@ -235,8 +320,7 @@ struct ProceedingDetail: View {
             }
             return
         }
-        let c = CaseFile(kind: .proceeding, counterparty: proceeding.defendant, reference: proceeding.localTitle())
-        c.proceedingID = proceeding.id
+        let c = Self.newCase(proceeding)
         context.insert(c)
         try? context.save()
         dismiss()

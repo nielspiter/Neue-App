@@ -90,7 +90,8 @@ final class RechtTests: XCTestCase {
         inLanguage("de") {
             let c = CaseFile(kind: .proceeding, counterparty: "HanseWerk")
             c.proceedingID = p.id
-            XCTAssertTrue(CaseStatus.text(c, p, now: day(2026, 12, 24)).contains("7.\u{00A0}Januar 2027"))
+            XCTAssertTrue(CaseStatus.text(c, p, now: day(2026, 12, 24)).hasSuffix("7.\u{00A0}Jan."))
+            XCTAssertEqual(CaseStatus.daysValue(c, p, now: day(2026, 12, 25)), "13\u{00A0}Tage")
             XCTAssertTrue(RegistrationFields.stepText(c, p, now: day(2026, 12, 24)).contains("7.\u{00A0}Januar 2027"))
             XCTAssertEqual(CaseStatus.text(c, p, now: day(2027, 1, 9)), T("proc.reg.closed"))
             XCTAssertEqual(RegistrationFields.stepText(c, p, now: day(2027, 1, 9)), T("reg.step.closed"))
@@ -485,5 +486,190 @@ final class RechtTests: XCTestCase {
     func testProceedingsNameGermanyInAllLanguages() {
         let names = ["de": "Deutschland", "en": "German", "fr": "Allemagne", "es": "Alemania", "it": "Germania", "pt": "Alemanha", "nl": "Duitsland", "pl": "Niemiec"]
         for (lang, name) in names { inLanguage(lang) { XCTAssertTrue(T("proc.intro").contains(name), lang) } }
+    }
+
+    // MARK: Gestaltung „Kehre“ (25.12.2026)
+
+    /// Art. 7 Abs. 2 c VO 261/2004: über 3.500 km (nicht nur innerhalb der EU) und unter 4 Stunden später höchstens die Hälfte.
+    func testReductionTo300Euro() {
+        func flight(_ km: Double, _ minutes: Int, arrivesInEU: Bool = false) -> Assessment {
+            FlightRules.assess(FlightCase(distanceKm: km, departsInScope: true, arrivesInScope: arrivesInEU, carrierInScope: true, disruption: .delay,
+                                          arrivalDelayMinutes: minutes, noticeDays: nil, cause: .airlineFault, reroute: .notOffered, law: .eu2004))
+        }
+        for minutes in [180, 239] {
+            XCTAssertEqual(flight(3501, minutes).low, 300, "\(minutes)")
+            XCTAssertEqual(flight(3501, minutes).high, 300, "\(minutes)")
+            XCTAssertTrue(flight(3501, minutes).reasonKeys.contains("why.flight.longhaulHalf"))
+        }
+        XCTAssertEqual(flight(3501, 240).low, 600)
+        XCTAssertFalse(flight(3501, 240).reasonKeys.contains("why.flight.longhaulHalf"))
+        XCTAssertEqual(flight(3500, 200).low, 400, "bis 3.500 km keine Kürzung")
+        XCTAssertEqual(flight(5000, 200, arrivesInEU: true).low, 400, "innerhalb der EU 400 €, keine Kürzung")
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                let note = CheckView.reductionNote(on: day(2026, 12, 25))
+                XCTAssertTrue(note.contains("300") && note.contains("500") && note.contains("4"), "\(lang): \(note)")
+            }
+        }
+    }
+
+    /// Der Hinweis, wohin man den Brief schickt, gilt den Nutzern und steht nie im Brief selbst.
+    func testLetterNeverContainsTheChannelHint() {
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                let c = completeCase(.flight)
+                let hint = T("letter.channel"), text = LetterBuilder.full(c, now: local(2026, 12, 25))
+                XCTAssertNotEqual(hint, "letter.channel", lang)
+                XCTAssertFalse(text.contains(hint), lang)
+                XCTAssertFalse(text.contains(T("letter.hint")), lang)
+                for word in ["E-Mail", "e-mail", "email", "correo"] { XCTAssertFalse(text.contains(word), "\(lang): \(word)") }
+            }
+        }
+    }
+
+    /// Erstellen und Teilen starten keine Frist; erst die Antwort „gesendet“ tut es, mit dem genannten Tag.
+    func testDeadlineStartsOnlyWhenSentIsConfirmed() {
+        let c = completeCase(.flight)
+        _ = LetterBuilder.full(c)
+        XCTAssertEqual(c.stage, .draft)
+        XCTAssertNil(c.activeDeadline)
+        XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: local(2026, 12, 25)), .draft)
+        StepDateSheet.apply(.markSent, to: c, on: local(2026, 12, 24))
+        XCTAssertEqual(c.stage, .waitingFirst)
+        XCTAssertEqual(c.activeDeadline.map { DayKey.string($0) }, "2027-01-23")
+        XCTAssertFalse(c.letterText.isEmpty)
+    }
+
+    func testLaneFillMatchesTheDays() {
+        let done = LaneFill.spans(pieces: 30, value: 26, done: true, gap: 0.003), open = LaneFill.spans(pieces: 30, value: 26, done: false, gap: 0.003)
+        XCTAssertEqual(done.count, 26)
+        XCTAssertEqual(open.count, 4)
+        XCTAssertEqual(done.first?.from ?? -1, 0, accuracy: 0.0001)
+        XCTAssertEqual(open.last?.to ?? -1, 1, accuracy: 0.0001)
+        XCTAssertTrue(LaneFill.spans(pieces: 30, value: 0, done: true, gap: 0.003).isEmpty)
+        XCTAssertTrue(LaneFill.spans(pieces: 1, value: 1, done: false, gap: 0).isEmpty)
+    }
+
+    /// „Heute“ liegt am Anfang oben, in der Mitte im Bogen, am Ende an der Pfeilspitze.
+    func testTodayMarkRunsAroundTheLane() {
+        let m = LaneMetrics.deadline
+        XCTAssertEqual(m.spot(0, width: 353), .top(x: 0))
+        guard case .bend(let angle) = m.spot(m.half(353), width: 353) else { return XCTFail("Mitte liegt im Bogen") }
+        XCTAssertEqual(angle, .pi / 2, accuracy: 0.001)
+        guard case .bottom(let x) = m.spot(1, width: 353) else { return XCTFail("Ende liegt unten") }
+        XCTAssertEqual(x, m.headLength, accuracy: 0.001)
+    }
+
+    func testLabelsUnderTheLaneNeverOverlap() {
+        var fits = DeadlineSpan.bottomLabels(todayStart: 110, long: 86, short: 45)
+        XCTAssertTrue(fits.long && fits.today)
+        fits = DeadlineSpan.bottomLabels(todayStart: 70, long: 86, short: 45)
+        XCTAssertTrue(!fits.long && fits.today)
+        fits = DeadlineSpan.bottomLabels(todayStart: 20, long: 86, short: 45)
+        XCTAssertTrue(fits.long && !fits.today)
+    }
+
+    func testYearArrowShowsEveryPayoutInProportion() {
+        func paid(_ name: String, _ amount: Double, _ date: Date) -> CaseFile {
+            let c = CaseFile(kind: .flight, counterparty: name)
+            c.markPaid(amount: amount, date)
+            return c
+        }
+        let all = [paid("B", 22.48, day(2026, 11, 25)), paid("A", 400, day(2026, 7, 28)), paid("C", 5, day(2025, 7, 1))]
+        XCTAssertEqual(YearArrow.parts(all, year: 2026, calendar: cal).map(\.party), ["A", "B"])
+        let widths = YearArrow.widths([400, 22.48], total: 320)
+        XCTAssertEqual(widths.reduce(0, +), 317, accuracy: 0.01)
+        XCTAssertGreaterThan(widths[0], widths[1] * 10)
+        XCTAssertEqual(YearArrow.widths([10_000, 1], total: 320)[1], 4, accuracy: 0.01)
+        XCTAssertEqual(YearArrow.widths([], total: 320), [])
+    }
+
+    func testClaimProgressAndShortTexts() throws {
+        let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
+        let p = try XCTUnwrap(list.first { $0.id == "vzbv-hansewerk-fernwaerme" })
+        XCTAssertEqual(try XCTUnwrap(p.progress(now: day(2026, 12, 25))), 1101.0 / 1114.0, accuracy: 0.0001)
+        XCTAssertEqual(p.progress(now: day(2027, 2, 1)), 1)
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                for p in list { XCTAssertNotEqual(T("proc.short." + p.id), "proc.short." + p.id, "\(lang) \(p.id)") }
+            }
+        }
+    }
+
+    /// Ganz oben auf „Verfahren“ steht eine Klage nur, solange ihre Anmeldung bald endet und man nicht angemeldet ist.
+    func testFeaturedClaim() throws {
+        let list = ProceedingCatalog.load(bundle: Bundle(for: CaseFile.self))
+        let now = day(2026, 12, 25)
+        XCTAssertEqual(ProceedingsView.featured(list, cases: [], now: now)?.id, "vzbv-hansewerk-fernwaerme")
+        let c = ProceedingDetail.newCase(try XCTUnwrap(ProceedingsView.featured(list, cases: [], now: now)))
+        XCTAssertNotNil(ProceedingsView.featured(list, cases: [c], now: now), "vorbereitet, aber noch nicht angemeldet")
+        c.markRegistered(now)
+        XCTAssertNil(ProceedingsView.featured(list, cases: [c], now: now))
+        XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .claimRegistered)
+        XCTAssertNil(ProceedingsView.featured(list, cases: [], now: day(2027, 1, 9)))
+    }
+
+    func testMiniLaneShowsTheStage() {
+        let c = completeCase(.flight), now = Date.now
+        c.markSent(Calendar.current.date(byAdding: .day, value: -15, to: now)!)
+        XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .running(0.5))
+        c.markRejected(); XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .rejected)
+        c.markConciliation(); XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .conciliation)
+        c.markPaid(amount: 400); XCTAssertEqual(MiniLane.look(c, proceeding: nil, now: now), .paid)
+    }
+
+    /// Jeder Grund hat in jeder Sprache eine Kurzform.
+    func testEveryReasonHasAShortForm() throws {
+        for lang in AppLang.codes {
+            try inLanguage(lang) {
+                let url = try XCTUnwrap(AppLang.bundle.url(forResource: "Localizable", withExtension: "strings"))
+                let table = try XCTUnwrap(NSDictionary(contentsOf: url) as? [String: String])
+                let keys = table.keys.filter { $0.hasPrefix("why.") && !$0.hasSuffix(".short") }
+                XCTAssertGreaterThan(keys.count, 30)
+                for key in keys {
+                    let short = table[key + ".short"] ?? ""
+                    XCTAssertFalse(short.isEmpty, "\(lang) \(key)")
+                    XCTAssertLessThanOrEqual(short.count, 70, "\(lang) \(key)")
+                }
+            }
+        }
+    }
+
+    func testMarkedSentenceAndTripEnds() {
+        XCTAssertEqual(Sentence.parts("Ab **3 Stunden** gilt").map(\.text), ["Ab ", "3 Stunden", " gilt"])
+        XCTAssertEqual(Sentence.parts("Ab **3 Stunden** gilt").map(\.strong), [false, true, false])
+        inLanguage("de") {
+            for mode in TransportMode.allCases {
+                XCTAssertEqual(Sentence.parts(T("check.sentence.\(mode.rawValue)")).filter(\.strong).count, 1, mode.rawValue)
+                XCTAssertFalse(NestedLanes.rows(mode).isEmpty)
+            }
+            var input = DemoData.newCheck()
+            XCTAssertEqual(CheckView.tripEnds(input).from, "Hamburg")
+            XCTAssertTrue(CheckView.tripEnds(input).to.hasSuffix("später"))
+            input.disruption = .cancellation
+            XCTAssertTrue(CheckView.tripEnds(input).to.hasSuffix(T("disruption.cancellation")))
+        }
+    }
+
+    func testMarksOnTheProfileStayFew() {
+        XCTAssertTrue(ProfileView.marks(open: 2, done: 2) == (2, 2, 0))
+        XCTAssertTrue(ProfileView.marks(open: 9, done: 3) == (4, 1, 7))
+        XCTAssertTrue(ProfileView.marks(open: 0, done: 8) == (0, 5, 3))
+    }
+
+    /// Der Zeitraum steht in jeder Sprache beim Preis, die Verlängerung in der Zeile unter dem Knopf.
+    func testPricesNameTheirPeriod() {
+        let year = PlusPlan(id: "y", isYearly: true, price: "19,99 €", trialDays: 7), month = PlusPlan(id: "m", isYearly: false, price: "2,99 €")
+        for lang in AppLang.codes {
+            inLanguage(lang) {
+                XCTAssertGreaterThan(year.priceLine.count, year.price.count + 3, lang)
+                XCTAssertGreaterThan(month.priceLine.count, month.price.count + 3, lang)
+                XCTAssertTrue(month.chargeLine().contains(". "), lang)
+            }
+        }
+        inLanguage("de") {
+            XCTAssertEqual(year.priceLine, "19,99 € im\u{00A0}Jahr")
+            XCTAssertTrue(year.chargeLine().contains("Verlängert sich automatisch"))
+        }
     }
 }

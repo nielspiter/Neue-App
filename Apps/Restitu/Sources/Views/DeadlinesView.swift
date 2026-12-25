@@ -2,41 +2,62 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Fristen“: eine Hauptsache. Direkt unter dem Titel der Satz zur frühesten Frist, darunter die Tagesleiste und die eine
-/// Frage dazu; dann, was Sie selbst tun müssen, dann, worauf Sie nur warten. Keine Akte steht zweimal da (`Agenda`).
+/// Start „Fristen“: eine Hauptsache. Der Satz zur frühesten Frist, darunter die Kehre (öffnet die Akte) und die eine Frage dazu;
+/// dann, was Sie selbst tun müssen, dann, worauf Sie nur warten. Keine Akte steht zweimal da (`Agenda`).
 @MainActor
 struct DeadlinesView: View {
     @Environment(AppNav.self) private var nav
+    @Environment(CoreServices.self) private var core
     @Query(sort: \CaseFile.createdAt, order: .reverse) private var cases: [CaseFile]
     @State private var paying: CaseFile?
     @State private var rejecting: CaseFile?
     @State private var letterFor: CaseFile?
     @State private var catalog = CatalogStore.shared
+    /// Die Kehre läuft nur beim ersten Erscheinen je Start durch, nicht bei jedem Wechsel der Leiste.
+    @State private var run: Double = 0.5
+    @MainActor private static var didRun = false
     @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var year: Int { Calendar.current.component(.year, from: today) }
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    init() { _run = State(initialValue: Self.didRun ? 0 : 0.5) }
 
     var body: some View {
         let agenda = Agenda(cases, now: today) { catalog.proceeding(id: $0) }
+        let recovered = Ledger.recovered(cases, year: year)
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
-                VStack(alignment: .leading, spacing: 14) {
-                    ScreenHeader(title: T("tab.deadlines"))
-                    if let c = agenda.lead {
-                        if let p = agenda.leadProceeding { registrationLead(c, p) } else { deadlineLead(c) }
-                    } else {
-                        emptyBlock
+            VStack(alignment: .leading, spacing: 28) {
+                if let c = agenda.lead {
+                    if let p = agenda.leadProceeding { registrationLead(c, p) } else { deadlineLead(c) }
+                } else {
+                    emptyBlock
+                }
+                if !agenda.yours.isEmpty || !agenda.later.isEmpty || recovered > 0 {
+                    VStack(alignment: .leading, spacing: 0) {
+                        list(T("deadlines.yours"), agenda.yours)
+                        list(T("deadlines.later"), agenda.later)
+                        if recovered > 0 {
+                            Button { nav.tab = .files } label: {
+                                LinkRow(title: T("deadlines.recovered", String(year)), value: recovered.money(), isStrong: true)
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("recoveredRow")
+                        }
                     }
                 }
-                list(T("deadlines.yours"), agenda.yours)
-                list(T("deadlines.later"), agenda.later)
-                if !cases.isEmpty { footer }
+                if big, agenda.lead == nil { emptyFooter }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 20)
+            .padding(.top, 16)
             .padding(.bottom, 32)
         }
+        .fixedFooter(shown: agenda.lead == nil && !big) { emptyFooter }
         .background(Palette.paper)
         .statusBarShield(Palette.paper)
+        .onAppear { Self.didRun = true }
         .sheet(item: $paying) { c in PaidSheet(file: c) }
         .sheet(item: $rejecting) { c in StepDateSheet(file: c, action: .rejected) }
         .sheet(item: $letterFor) { c in NavigationStack { LetterView(file: c, mode: .reminder) } }
@@ -47,51 +68,69 @@ struct DeadlinesView: View {
     private func deadlineLead(_ c: CaseFile) -> some View {
         let days = Deadlines.daysLeft(until: c.activeDeadline ?? today, now: today)
         let overdue = days < 0
-        return VStack(alignment: .leading, spacing: 18) {
-            LeadSentence.text(party: c.counterparty, days: max(days, 0), amount: c.claimAmount, overdue: overdue, size: 27)
-                .fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: 24) {
+            LeadSentence.text(party: c.counterparty, days: max(days, 0), amount: c.claimAmount, overdue: overdue)
+                .sentenceStyle()
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("leadSentence")
-            if let band = Fristband(file: c, now: today) { band }
-            fileLine(c)
+            if let span = DeadlineSpan(file: c, now: today) {
+                Button { nav.openCase = c } label: {
+                    DeadlineLane(span: span, run: run) {
+                        if overdue { Text(T("turn.a11y.you")).font(Typo.question).foregroundStyle(Palette.ink) }
+                        fileLine(c)
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([span.a11y, LeadSentence.routeLine(c), T("deadlines.open")].filter { !$0.isEmpty }.joined(separator: " "))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { nav.openCase = c }
+                .accessibilityIdentifier("openLead")
+            }
             if overdue {
                 // Nach der ersten Frist: Erinnerung schreiben. Nach der zweiten: Akte mit dem nächsten Schritt öffnen.
                 MainButton(title: T(c.stage == .waitingFirst ? "deadlines.remind" : "deadlines.next")) {
                     if c.stage == .waitingFirst { letterFor = c } else { nav.openCase = c }
                 }
             }
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("deadlines.answered", c.counterparty)).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("deadlines.answered", c.counterparty)).font(Typo.question).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
                 AnswerPair(choices: [
                     .init(title: T("deadlines.paid"), id: "leadPaid") { paying = c },
                     .init(title: T("case.rejected"), id: "leadRejected") { rejecting = c }
                 ])
+                // Bei großer Schrift hat die Kehre keinen Platz für Text: Der Weg zur Akte steht als eigene Zeile da.
+                if big {
+                    Button { nav.openCase = c } label: { LinkRow(title: T("deadlines.open"), value: LeadSentence.routeLine(c)) }
+                        .buttonStyle(.plain)
+                }
             }
         }
     }
 
-    /// „LH 1172 · FRA → LIS“ links, „Akte öffnen“ rechts; bei wenig Platz untereinander.
+    /// „LH 1172 · FRA → LIS ›“ in der Kehre; ohne Angaben „Akte öffnen ›“.
     private func fileLine(_ c: CaseFile) -> some View {
-        let route = Text(LeadSentence.routeLine(c)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-        let open = Button { nav.openCase = c } label: {
-            Text(T("deadlines.open")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
-                .frame(minHeight: 44).contentShape(Rectangle())
+        let route = LeadSentence.routeLine(c)
+        return HStack(spacing: 8) {
+            Text(route.isEmpty ? T("deadlines.open") : route).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                .lineLimit(2).minimumScaleFactor(0.7)
+            Chevron()
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("openLead")
-        return ViewThatFits(in: .horizontal) {
-            HStack { route.lineLimit(1); Spacer(minLength: 12); open }
-            VStack(alignment: .leading, spacing: 0) { route; open }
-        }
+        .frame(minHeight: 44)
     }
 
     /// Früheste Frist ist das Ende einer Anmeldung: Hier sind Sie am Zug, darum ein gefüllter Knopf.
     private func registrationLead(_ c: CaseFile, _ p: Proceeding) -> some View {
-        VStack(alignment: .leading, spacing: 18) {
-            LeadSentence.registration(title: p.localTitle(), days: max(p.daysLeft(now: today) ?? 0, 0), size: 27)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 24) {
+            LeadSentence.registration(title: p.localTitle(), days: max(p.daysLeft(now: today) ?? 0, 0))
+                .sentenceStyle()
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("leadSentence")
-            if let until = p.registrationUntil.flatMap({ DayKey.date($0) }) {
+            if ClaimLane.fits(p, now: today) {
+                ClaimLane(proceeding: p)
+            } else if let until = p.registrationUntil.flatMap({ DayKey.date($0) }) {
                 PairRow(label: T("proc.deadline"), value: until.longDay)
             }
             MainButton(title: T("deadlines.open")) { nav.openCase = c }
@@ -99,43 +138,73 @@ struct DeadlinesView: View {
         }
     }
 
+    // MARK: Leer
+
     private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(T("deadlines.empty")).font(Typo.text(27, .regular, .title)).foregroundStyle(Palette.ink)
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("deadlines.empty")).font(Typo.sentence()).sentenceStyle()
+                .accessibilityAddTraits(.isHeader)
+            Text(T("deadlines.empty.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted).lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(T("deadlines.empty.sub")).font(Typo.text(16, .regular, .callout)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            // Noch gar keine Akte: das Blatt zeigt, was hier einmal liegt.
-            if cases.isEmpty {
-                SheetOnDesk(parts: SampleLetter.parts(), isSample: true)
-                    .frame(height: 260)
-                    .padding(.horizontal, -20)
+            // Noch gar keine Akte: Die helle Kehre zeigt, wie eine Frist läuft.
+            if cases.isEmpty { emptyLane.padding(.top, 24) }
+        }
+    }
+
+    private var emptyLane: some View {
+        let m = big ? LaneMetrics.largeAmount : .empty
+        let days = T("deadlines.days", Deadlines.firstDays)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(T("empty.lane.start")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            ZStack(alignment: .topLeading) {
+                ReturnLane(metrics: m, pieces: Deadlines.firstDays, value: 0)
+                LaneInner(metrics: m) {
+                    BigNumber(text: days, size: big ? 52 : 60)
+                    if !big { emptyCaption }
+                }
+            }
+            if big { emptyCaption }
+            Text(T("empty.lane.end")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([T("empty.lane.start") + ".", days, T("empty.lane.time") + ".", T("empty.lane.end") + "."].joined(separator: " "))
+        .accessibilityIdentifier("emptyLane")
+    }
+
+    private var emptyCaption: some View {
+        Text(T("empty.lane.time")).font(Typo.text(17)).foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var emptyFooter: some View {
+        VStack(spacing: 12) {
+            if !core.purchases.hasAccess {
+                Text(T("empty.free")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             MainButton(title: T("deadlines.check")) { nav.tab = .check }
+                .accessibilityIdentifier("emptyCheck")
         }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: Listen
 
     @ViewBuilder private func list(_ title: String, _ items: [CaseFile]) -> some View {
         if !items.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                SectionTitle(title)
-                ForEach(items, id: \.uuid) { c in
-                    Button { nav.openCase = c } label: {
-                        SheetRow(look: MiniSheet.look(c), title: c.listTitle,
-                                 subtitle: CaseStatus.text(c, catalog.proceeding(id: c.proceedingID), now: today))
-                    }
-                    .buttonStyle(.plain)
+            SectionTitle(title)
+            RowStack(items: items) { c in
+                let p = catalog.proceeding(id: c.proceedingID)
+                let days = CaseStatus.daysValue(c, p, now: today)
+                Button { nav.openCase = c } label: {
+                    LaneRow(look: MiniLane.look(c, proceeding: p, now: today), title: c.listTitle,
+                            subtitle: CaseStatus.text(c, p, now: today), value: days, isUrgent: true)
                 }
+                .buttonStyle(.plain)
             }
+            Hairline().padding(.bottom, title == T("deadlines.yours") ? 12 : 0)
         }
-    }
-
-    /// Eine ruhige Zeile: Der große Betrag steht in „Akten“.
-    @ViewBuilder private var footer: some View {
-        let recovered = Ledger.recovered(cases, year: year)
-        if recovered > 0 { PairRow(label: T("deadlines.recovered", String(year)), value: recovered.money()) }
     }
 }
 
@@ -147,17 +216,28 @@ enum CaseStatus {
             guard c.kind == .proceeding else { return T("stage.draft") }
             guard let p else { return T("stage.draft.proceeding") }
             if p.state(now: now) == .closed { return T("proc.reg.closed") }
-            if let until = p.registrationUntil.flatMap({ DayKey.date($0) }) { return T("proc.until", until.longDay) }
+            if let until = p.registrationUntil.flatMap({ DayKey.date($0) }) { return registration(p, until, now: now) }
             return T("stage.draft.proceeding")
         case .registered: return T("stage.registered")
         case .waitingFirst, .waitingSecond:
             if CaseFlow.isOverdue(c, now: now) { return T("stage.overdue") }
-            if let d = c.activeDeadline { return T("files.line.deadline", d.shortDay) }
+            if let d = c.activeDeadline { return T("files.line.deadline", d.dayMonth) }
             return T(c.stage == .waitingFirst ? "stage.waitingFirst" : "stage.waitingSecond")
         case .conciliation: return T("stage.conciliation")
-        case .paid: return T("files.line.paid", c.paidAmount.money())
+        case .paid: return c.paidAt.map { T("files.line.paidOn", $0.dayMonth) } ?? T("files.line.paid", c.paidAmount.money())
         case .rejected: return T("stage.rejected")
         }
+    }
+
+    /// „Anmeldung bis 7. Jan.“; liegt das Ende weiter weg, mit Jahr.
+    static func registration(_ p: Proceeding, _ until: Date, now: Date = .now) -> String {
+        T("files.line.registration", p.endsSoon(now: now) ? until.dayMonth : until.dayMonthYear)
+    }
+
+    /// Resttage einer Anmeldung, die bald endet („13 Tage“), sonst leer.
+    static func daysValue(_ c: CaseFile, _ p: Proceeding?, now: Date = .now) -> String {
+        guard c.kind == .proceeding, c.stage == .draft, let p, p.endsSoon(now: now), let left = p.daysLeft(now: now) else { return "" }
+        return left == 0 ? T("band.today") : left == 1 ? T("deadlines.day1") : T("deadlines.days", left)
     }
 }
 
@@ -191,6 +271,7 @@ struct RegistrationDeadline: View {
 @MainActor
 struct PaidSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Query private var cases: [CaseFile]
     let file: CaseFile
     @State private var amount: Double
     @State private var day = Date.now
@@ -208,13 +289,19 @@ struct PaidSheet: View {
     var body: some View {
         Group {
             if isDone {
-                PaidDoneView(file: file, amount: amount, day: day) { dismiss() }
+                PaidDoneView(file: file, amount: amount, day: day, yearTotal: yearTotal) { dismiss() }
             } else {
                 form
             }
         }
         .presentationDetents([.medium, .large], selection: $detent)
         .presentationBackground(Palette.paper)
+    }
+
+    /// Im Jahr der Auszahlung zurückgeholt, diese Akte eingerechnet.
+    private var yearTotal: Double {
+        let year = Calendar.current.component(.year, from: day)
+        return Ledger.recovered(cases.filter { $0.uuid != file.uuid }, year: year) + amount
     }
 
     private var form: some View {
@@ -234,7 +321,6 @@ struct PaidSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         file.markPaid(amount: amount, day.noon)
-                        Haptics.success()
                         detent = .large
                         withAnimation(.easeInOut(duration: 0.3)) { isDone = true }
                     }
@@ -245,87 +331,91 @@ struct PaidSheet: View {
     }
 }
 
-/// Der schönste Moment: der eigene Brief mit Stempel, darunter groß der Betrag.
+/// Der schönste Moment: Die Kehre läuft einmal bis zur Pfeilspitze durch und wird grün, der Betrag steht groß darin.
 struct PaidDoneView: View {
     let file: CaseFile
     let amount: Double
     let day: Date
+    let yearTotal: Double
     let onClose: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var stamped = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Längere Namen passen nicht in die Bahn; sie stehen dann im Satz darunter.
+    static func fitsLane(_ party: String) -> Bool { party.count <= 24 }
 
     var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let m = LaneMetrics.paid
+        let named = Self.fitsLane(file.counterparty)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if file.kind == .proceeding {
-                    Palette.desk.frame(height: 200)
-                        .overlay { PaidStamp(day: day).scaleEffect(stamped ? 1.5 : 2.4).opacity(stamped ? 1 : 0) }
-                } else {
-                    SheetOnDesk(parts: LetterBuilder.parts(file, now: file.sentAt ?? file.createdAt), paidOn: day, stampShown: stamped)
-                        .frame(height: 330)
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(amount.money()).font(Typo.value(58, .largeTitle)).foregroundStyle(Palette.ink)
-                        .lineLimit(1).minimumScaleFactor(0.5)
-                        .accessibilityIdentifier("paidAmount")
-                    Text(T("paid.done", file.counterparty)).font(Typo.text(22, .regular, .title3)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if file.kind != .proceeding {
-                        Text(T("deadlines.saved", Commission.saved(on: amount).money()))
-                            .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true)
+                ZStack(alignment: .topLeading) {
+                    ReturnLane(metrics: m, value: 1, color: Palette.paid, head: Palette.paid, run: 0.7)
+                    LaneInner(metrics: m) {
+                        BigNumber(text: amount.money(), size: 72).accessibilityIdentifier("paidAmount")
                     }
+                    LaneCaption(text: named ? T("paid.lane", file.counterparty) : T("deadlines.paid"), metrics: m, color: Palette.paper)
+                    LaneCaption(text: day.longDay, metrics: m, color: Palette.paper, isBottom: true)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 28)
+                .padding(.top, big ? 32 : 72)
+                Text(named && !big ? T("paid.yours") : T("paid.done", file.counterparty)).font(Typo.sentence()).sentenceStyle()
+                    .padding(.top, big ? 28 : 56)
+                    .accessibilityIdentifier("paidSentence")
+                if file.kind != .proceeding {
+                    Text(T("deadlines.saved", Commission.saved(on: amount).money()))
+                        .font(Typo.text(17)).foregroundStyle(Palette.muted).lineSpacing(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
+                }
+                Hairline().padding(.top, 32)
+                LinkRow(title: T("deadlines.recovered", String(Calendar.current.component(.year, from: day))), value: yearTotal.money(), isStrong: true, opens: false)
+                if big { done.padding(.top, 24) }
             }
+            .padding(.horizontal, 20)
+            .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .fixedFooter(shown: !big) { done }
         .background(Palette.paper)
-        .safeAreaInset(edge: .bottom) {
-            MainButton(title: T("common.done"), action: onClose)
-                .accessibilityIdentifier("paidDone")
-                .padding(.horizontal, 20).padding(.vertical, 10)
-                .background(Palette.paper)
+        .task {
+            if !reduceMotion { try? await Task.sleep(for: .seconds(0.7)) }
+            guard !Task.isCancelled else { return }
+            Haptics.success()
         }
-        .onAppear {
-            if reduceMotion {
-                stamped = true
-            } else {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.62).delay(0.35)) { stamped = true }
-            }
-        }
+    }
+
+    private var done: some View {
+        MainButton(title: T("common.done"), action: onClose).accessibilityIdentifier("paidDone")
     }
 }
 
-/// Der große Satz der Startseite (auch als Beispiel auf der Begrüßung): Tage in Akzentfarbe, Betrag fett.
+/// Der große Satz der Startseite: Tage halbfett in Akzentfarbe, Betrag halbfett.
 enum LeadSentence {
-    static func text(party: String, days: Int, amount: Double, overdue: Bool, size: CGFloat) -> Text {
+    static let size: CGFloat = 29
+    private static func strong(_ s: String, _ color: Color = Palette.ink) -> Text {
+        Text(s).font(Typo.sentence(size, .semibold)).foregroundColor(color)
+    }
+    private static func plain(_ s: String) -> Text { Text(s).font(Typo.sentence(size)) }
+
+    static func text(party: String, days: Int, amount: Double, overdue: Bool) -> Text {
         if overdue {
-            return (Text(T("deadlines.sentence.overdue.a", party)) + Text(amount.money()).bold() + Text(T("deadlines.sentence.overdue.b")))
-                .font(Typo.text(size, .regular, .title))
-                .foregroundColor(Palette.ink)
+            return plain(T("deadlines.sentence.overdue.a", party)) + strong(amount.money()) + plain(T("deadlines.sentence.overdue.b"))
         }
         // Am letzten Tag ein eigener Satz statt „hat noch 0 Tage“.
         if days == 0 {
-            return (Text(T("deadlines.sentence.today.a", party)) + Text(amount.money()).bold() + Text(T("deadlines.sentence.today.b")))
-                .font(Typo.text(size, .regular, .title))
-                .foregroundColor(Palette.ink)
+            return plain(T("deadlines.sentence.today.a", party)) + strong(amount.money()) + plain(T("deadlines.sentence.today.b"))
         }
-        let dayText = days == 1 ? T("deadlines.day1") : T("deadlines.days", days)
-        return (Text(T("deadlines.sentence.a", party)) + Text(dayText).bold().foregroundColor(Palette.accent)
-                + Text(T("deadlines.sentence.b")) + Text(amount.money()).bold() + Text(T("deadlines.sentence.c")))
-            .font(Typo.text(size, .regular, .title))
-            .foregroundColor(Palette.ink)
+        let dayText = strong(days == 1 ? T("deadlines.day1") : T("deadlines.days", days), Palette.accent)
+        let start = plain(T("deadlines.sentence.a", party)) + dayText + plain(T("deadlines.sentence.b"))
+        return start + strong(amount.money()) + plain(T("deadlines.sentence.c"))
     }
 
     /// „Sie haben noch 13 Tage, um sich zur Klage „…“ anzumelden.“
-    static func registration(title: String, days: Int, size: CGFloat) -> Text {
-        let font = Typo.text(size, .regular, .title)
-        guard days > 0 else { return Text(T("deadlines.reg.today", title)).font(font).foregroundColor(Palette.ink) }
-        let dayText = days == 1 ? T("deadlines.day1") : T("deadlines.days", days)
-        return (Text(T("deadlines.reg.a")) + Text(dayText).bold().foregroundColor(Palette.accent) + Text(T("deadlines.reg.b", title)))
-            .font(font).foregroundColor(Palette.ink)
+    static func registration(title: String, days: Int) -> Text {
+        guard days > 0 else { return plain(T("deadlines.reg.today", title)) }
+        let dayText = strong(days == 1 ? T("deadlines.day1") : T("deadlines.days", days), Palette.accent)
+        return plain(T("deadlines.reg.a")) + dayText + plain(T("deadlines.reg.b", title))
     }
 
     /// „LH 1172 · FRA → LIS“. Flug ohne Nummer: keine Kennung (nicht nur „LH“); Strecke nur mit beiden Flughäfen.

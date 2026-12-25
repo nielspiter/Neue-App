@@ -1,7 +1,8 @@
 import SwiftUI
 import SwiftData
 
-/// „Akten“: oben groß, was dieses Jahr zurückkam, darunter offene und erledigte Akten – jede mit ihrem Blatt in fester Spalte.
+/// „Akten“: oben groß, was dieses Jahr zurückkam, als grüner Pfeil aus allen Auszahlungen; darunter offene und
+/// erledigte Akten, jede mit ihrer kleinen Kehre in fester Spalte.
 @MainActor
 struct FilesView: View {
     @Environment(AppNav.self) private var nav
@@ -18,7 +19,7 @@ struct FilesView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
-                VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
                     ScreenHeader(title: T("tab.files"))
                     if cases.isEmpty { emptyBlock } else { recovered }
                 }
@@ -33,30 +34,24 @@ struct FilesView: View {
     }
 
     private var recovered: some View {
-        let marks = YearAxis.marks(cases, year: year)
+        let parts = YearArrow.parts(cases, year: year)
         return VStack(alignment: .leading, spacing: 2) {
+            BigNumber(text: Ledger.recovered(cases, year: year).money()).accessibilityIdentifier("yearAmount")
             yearLine
-            Text(Ledger.recovered(cases, year: year).money()).font(Typo.value(44, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            // Ohne Auszahlung kein leeres Diagramm.
-            if marks.count > YearAxis.maxMarks {
-                Staircase(values: Ledger.staircase(cases, year: year),
-                          month: year == currentYear ? Calendar.current.component(.month, from: today) : 12).padding(.top, 14)
-            } else if !marks.isEmpty {
-                YearAxis(marks: marks).padding(.top, 14)
-            }
+            // Ohne Auszahlung kein leeres Bild.
+            if !parts.isEmpty { YearArrow(parts: parts).padding(.top, 18) }
         }
     }
 
     private var emptyBlock: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            Text(T("files.empty")).font(Typo.text(22, .regular, .title3)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            SheetOnDesk(parts: SampleLetter.parts(), isSample: true)
-                .frame(height: 320)
-                .padding(.horizontal, -20)
+        VStack(alignment: .leading, spacing: 28) {
+            Text(T("files.empty")).font(Typo.sentence()).sentenceStyle()
+            // Die offene Bahn ohne Inhalt: Hier kommt etwas zurück.
+            ReturnLane(metrics: .file, value: 0)
             MainButton(title: T("deadlines.check")) { nav.tab = .check }
+                .accessibilityIdentifier("filesCheck")
         }
+        .padding(.top, 6)
     }
 
     /// „2026 zurückgeholt“; gibt es Auszahlungen aus mehreren Jahren, ist das Jahr wählbar.
@@ -85,11 +80,12 @@ struct FilesView: View {
         if !list.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 SectionTitle(title)
-                ForEach(list) { c in
+                RowStack(items: list) { c in
+                    let p = catalog.proceeding(id: c.proceedingID)
+                    let amount = c.stage == .paid ? c.paidAmount : c.claimAmount
                     Button { nav.openCase = c } label: {
-                        SheetRow(look: MiniSheet.look(c), title: c.listTitle,
-                                 subtitle: CaseStatus.text(c, catalog.proceeding(id: c.proceedingID), now: today),
-                                 band: c.isOpen ? Fristband.days(c, now: today) : nil)
+                        LaneRow(look: MiniLane.look(c, proceeding: p, now: today), title: c.listTitle,
+                                subtitle: CaseStatus.text(c, p, now: today), value: amount > 0 ? amount.money() : "")
                     }
                     .buttonStyle(.plain)
                 }

@@ -8,12 +8,12 @@ Entscheidungsweg: `koordination/entscheidungen/sammelklagen.md` (Zweig `claude/p
   wird auf dem iPhone erkannt – oder alles eintippen. Ergebnis mit Betrag, Rechenweg und Quelle; dazu, welche Voraussetzungen erfüllt sind und wovon es noch abhängt.
 - **Eigener Brief:** fertiger Brief an Fluggesellschaft oder Bahn in der gewählten Sprache, zum Kopieren, Teilen oder Mailen. Sie schicken ihn selbst –
   das Geld kommt direkt zu Ihnen, **ohne die 20–50 % Provision**, die Inkasso-Portale behalten (Europäisches Verbraucherzentrum).
-- **Fristen-Wache:** das „Fristband“ zeigt jeden Tag der Frist (verstrichene gefüllt, „heute“ markiert) mit Brief-Tag und Fristende; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
+- **Fristen-Wache:** die „Kehre“, eine Bahn mit Pfeil zurück zu Ihnen, zeigt verstrichene und offene Tage, „heute“ und das Fristende; die Frist läuft erst, wenn Sie das Absenden bestätigen; danach Erinnerung → kostenlose Schlichtung (Schlichtungsstelle Reise & Verkehr); Erinnerung am Morgen nach
   Fristende und rechtzeitig vor der Verjährung, dazu 7 Tage und 1 Tag vor dem letzten Anmeldetag einer Klage.
 - **Sammelklagen in Deutschland:** eine Liste von Verbandsklagen (z. B. 1&1, Vodafone, Meta, Fernwärme) mit Gericht, Aktenzeichen und Stand der
   Anmeldung. Sechs von sieben sind mit dem Register des Bundesamts für Justiz verglichen (24.12.2026); 1&1 steht dort noch nicht und ist so gekennzeichnet.
   Die Liste lädt sich selbst neu; ist sie älter als 30 Tage, sagt die App das deutlich. Für die Anmeldung zeigt die App die Angaben zum Abschreiben und den Weg ins Register.
-- **Akten:** alle Fälle mit Stand; „Treppe übers Jahr“ zeigt, was schon zurückgeholt ist.
+- **Akten:** alle Fälle mit Stand; ein grüner Pfeil übers Jahr zeigt, was schon zurückgeholt ist.
 - **8 Sprachen** (DE, EN, FR, ES, IT, PT, NL, PL) mit Sprachwahl unter „Ich“.
 - **Datenschutz:** Ihre Akten bleiben auf dem iPhone – kein Konto, keine KI, keine Werbung. Einzige Verbindung: die öffentliche Klagen-Liste wird
   heruntergeladen; dabei wird nichts über Sie gesendet.

@@ -1,74 +1,53 @@
 import SwiftUI
-import PhotoCore
+import UIKit
 
-/// Schriften nach DESIGN_STANDARD.md: iOS-Systemschrift (SF Pro), Zahlen in SF Pro Rounded; Titel semibold, große Zahlen leicht.
-/// Die Grundgröße wächst mit der Textgröße des iPhones mit (UIFontMetrics der passenden Textrolle).
+/// Schriften: nur die iOS-Systemschrift (SF Pro). Jede Größe wächst mit der Textgröße des iPhones mit, bis zu der Grenze aus
+/// dem Entwurf für die größte Bedienungshilfe-Stufe (Titel 28, Hauptsatz 36, Frage 29, Text 27).
 enum Typo {
-    static func head(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        make(size, .semibold, style, rounded: false)
+    /// Seitentitel „Prüfen“, „Akten“ …
+    static var title: Font { scaled(20, .semibold, .title3, max: 28) }
+
+    /// Der große Satz einer Seite.
+    static func sentence(_ size: CGFloat = 29, _ weight: Font.Weight = .regular) -> Font {
+        scaled(size, weight, .title1, max: max(36, size + 4))
     }
+
+    /// Frage oder Aufforderung über den Antwortknöpfen.
+    static var question: Font { scaled(17, .semibold, .headline, max: 29) }
 
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        make(size, weight, style, rounded: false)
+        scaled(size, weight, uiStyle(style), max: size >= 26 ? size * 1.3 : size <= 14 ? 23 : 27)
     }
 
-    /// Wertziffern (Codes, Beträge, Tage): SF Pro Rounded, gleich breite Ziffern; große Zahlen leicht.
+    /// Beträge und Tage: gleich breite Ziffern. Große Zahlen wachsen nicht weiter, sie sind schon das Größte auf der Seite.
     static func value(_ size: CGFloat, _ style: Font.TextStyle = .title) -> Font {
-        make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
+        scaled(size, size >= 40 ? .regular : .semibold, uiStyle(style), max: max(size, 40)).monospacedDigit()
     }
 
-    /// Schrift des Briefs (New York): nur auf dem Blatt, nirgends sonst.
-    static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
-        Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: serifFont(size, weight), maximumPointSize: size * 2.4))
-    }
-
-    /// Brief als Bild (Begrüßung, „Geld ist da“): feste Größe, das Blatt ist dort Schmuck.
-    static func serifFixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { Font(serifFont(size, weight)) }
-
-    /// Unterschrift in Schreibschrift.
-    static func signature(_ size: CGFloat, fixed: Bool) -> Font {
-        let font = UIFont(name: "SnellRoundhand", size: size) ?? serifFont(size, .regular)
-        return fixed ? Font(font) : Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: size * 1.8))
-    }
-
-    private static func serifFont(_ size: CGFloat, _ weight: Font.Weight) -> UIFont {
-        let font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
-        guard let d = font.fontDescriptor.withDesign(.serif) else { return font }
-        return UIFont(descriptor: d, size: size)
-    }
-
-    static let label = text(13, .medium, .footnote)
-
-    /// Große Beträge leicht (SF Pro Rounded, light), z. B. „422,48 €“ im Profil.
-    static func light(_ size: CGFloat, _ style: Font.TextStyle = .largeTitle) -> Font {
-        make(size, .light, style, rounded: true).monospacedDigit()
-    }
-
-    /// Für Leiste, Fristband und Monatsnamen: wächst nur wenig mit, der Platz ist fest.
+    /// Für Leiste und Beschriftungen an den Bahnen: wächst nur wenig mit, der Platz ist fest.
     static func fixed(_ size: CGFloat, _ weight: Font.Weight = .regular, max: CGFloat) -> Font {
-        let font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
-        return Font(UIFontMetrics(forTextStyle: .caption1).scaledFont(for: font, maximumPointSize: max))
+        Font(fixedUI(size, weight, max: max))
     }
 
-    private static func make(_ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle, rounded: Bool) -> Font {
-        var font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
-        if rounded, let d = font.fontDescriptor.withDesign(.rounded) { font = UIFont(descriptor: d, size: size) }
-        // Große Titel und Beträge wachsen nur bis zu einer Grenze: Bei größter Schrift bliebe sonst ein Wort je Zeile.
-        // Fließtext wächst bis zum 2,6-Fachen, also mit jeder Stufe der Bedienungshilfen.
-        let limit = size >= 26 ? max(size * 1.5, 52) : size * 2.6
-        return Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: font, maximumPointSize: limit))
+    /// Dieselbe Schrift zum Ausmessen (passt „Heute“ noch neben das Enddatum?).
+    static func fixedUI(_ size: CGFloat, _ weight: Font.Weight = .regular, max: CGFloat) -> UIFont {
+        UIFontMetrics(forTextStyle: .caption1).scaledFont(for: UIFont.systemFont(ofSize: size, weight: uiWeight(weight)), maximumPointSize: max)
+    }
+
+    static func width(_ text: String, _ font: UIFont) -> CGFloat {
+        ceil((text as NSString).size(withAttributes: [.font: font]).width)
+    }
+
+    private static func scaled(_ size: CGFloat, _ weight: Font.Weight, _ style: UIFont.TextStyle, max limit: CGFloat) -> Font {
+        let font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
+        return Font(UIFontMetrics(forTextStyle: style).scaledFont(for: font, maximumPointSize: limit))
     }
 
     private static func uiWeight(_ w: Font.Weight) -> UIFont.Weight {
         switch w {
-        case .ultraLight: return .ultraLight
-        case .thin: return .thin
-        case .light: return .light
         case .medium: return .medium
         case .semibold: return .semibold
         case .bold: return .bold
-        case .heavy: return .heavy
-        case .black: return .black
         default: return .regular
         }
     }

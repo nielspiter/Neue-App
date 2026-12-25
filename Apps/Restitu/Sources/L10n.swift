@@ -89,6 +89,11 @@ private extension String {
     }
 }
 
+extension String {
+    /// Satz ohne Schlusspunkt, für Beschriftungen („Lufthansa ist am Zug“).
+    var withoutPeriod: String { hasSuffix(".") ? String(dropLast()) : self }
+}
+
 extension Date {
     /// Datum mit Wochentag in der gewählten Sprache, z. B. „Mo., 14. Dezember“ (Monat ausgeschrieben: kein doppelter Punkt am Satzende).
     var shortDay: String {
@@ -103,8 +108,15 @@ extension Date {
         formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)).dayTied
     }
 
-    var dayAndTime: String {
-        formatted(.dateTime.day().month(.abbreviated).hour().minute().locale(AppLang.locale))
+    /// „29. Dez.“ für Beschriftungen und Listen.
+    var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLang.locale)).dayTied }
+
+    /// „29. Dezember“.
+    var dayMonthLong: String { formatted(.dateTime.day().month(.wide).locale(AppLang.locale)).dayTied }
+
+    /// „15. Nov. 2026“, bleibt als Ganzes in einer Zeile.
+    var dayMonthYear: String {
+        formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 

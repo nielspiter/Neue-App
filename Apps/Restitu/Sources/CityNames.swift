@@ -68,6 +68,7 @@ enum CityNames {
         "ZAG": ["Zagreb", "Zagreb", "Zagreb", "Zagreb", "Zagabria", "Zagrebe", "Zagreb", "Zagrzeb"],
         "LUX": ["Luxemburg", "Luxembourg", "Luxembourg", "Luxemburgo", "Lussemburgo", "Luxemburgo", "Luxemburg", "Luksemburg"],
         "AMS": ["Amsterdam", "Amsterdam", "Amsterdam", "Ámsterdam", "Amsterdam", "Amesterdão", "Amsterdam", "Amsterdam"],
+        "PMI": ["Palma de Mallorca", "Palma de Mallorca", "Palma de Majorque", "Palma de Mallorca", "Palma di Maiorca", "Palma de Maiorca", "Palma de Mallorca", "Palma de Mallorca"],
         "MLA": ["Malta", "Malta", "Malte", "Malta", "Malta", "Malta", "Malta", "Malta"],
         "HEL": ["Helsinki", "Helsinki", "Helsinki", "Helsinki", "Helsinki", "Helsínquia", "Helsinki", "Helsinki"],
         "VNO": ["Vilnius", "Vilnius", "Vilnius", "Vilna", "Vilnius", "Vílnius", "Vilnius", "Wilno"]

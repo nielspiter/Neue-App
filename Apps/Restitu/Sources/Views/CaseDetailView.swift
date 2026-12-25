@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Fall“: Kopf, Betrag, Tagesleiste, dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt. Darunter der
-/// eigene Brief als Zeile, Rechenweg, Frist und Angaben.
+/// „Akte“: Name, die Kehre mit dem Betrag und dem Stand, dann die eine Frage („Hat … geantwortet?“) oder der nächste Schritt.
+/// Darunter Zeilen zu Brief, Rechenweg, Angaben und Verjährung.
 @MainActor
 struct CaseDetailView: View {
     @Environment(\.dismiss) private var dismiss
@@ -16,6 +16,7 @@ struct CaseDetailView: View {
     @State private var dating: CaseAction?
     @State private var confirmBack = false
     @Environment(\.today) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var paying = false
     @State private var confirmDelete = false
     /// Mitteilungen abgelehnt: kurzer Hinweis, dass keine Erinnerung kommt (Sammelklagen-P3).
@@ -23,30 +24,23 @@ struct CaseDetailView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 30) {
+            VStack(alignment: .leading, spacing: 24) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(file.kind == .proceeding ? file.listTitle : file.counterparty)
-                        .font(Typo.head(30)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
+                        .font(Typo.sentence(29, .semibold)).sentenceStyle()
                         .accessibilityAddTraits(.isHeader)
                     Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true)
-                    if file.kind != .proceeding, shownAmount > 0 { amountBlock.padding(.top, 4) }
                 }
                 if file.kind == .proceeding {
                     RegistrationBody(file: file, paying: $paying)
                 } else {
-                    if file.stage == .paid { paidLetter }
-                    if let band = Fristband(file: file, now: today) { band }
+                    lane
                     nextStep
                     if remindersOff, file.activeDeadline != nil { remindersHint }
-                    letters
-                    if !file.reasonKeys.isEmpty { reasons }
-                    if let limit = file.limit(), file.stage != .paid { limitBlock(limit) }
-                    ownDetails
+                    rows
                 }
                 VStack(alignment: .leading, spacing: 0) {
-                    Rectangle().fill(Palette.line).frame(height: 1)
                     if file.previousStage != nil {
                         quietButton(T(file.isOpen ? "case.stepBack" : "case.reopen"), Palette.accent) { confirmBack = true }
                             .accessibilityIdentifier("stepBack")
@@ -96,13 +90,13 @@ struct CaseDetailView: View {
         // Bei Klagen steht der Name schon darüber; hier gegen wen.
         var parts: [String] = [file.kind == .proceeding ? file.counterparty : file.reference]
         if !file.origin.isEmpty { parts.append([file.origin, file.via, file.destination].filter { !$0.isEmpty }.joined(separator: " → ")) }
-        if let d = file.travel { parts.append(d.formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale))) }
+        if let d = file.travel { parts.append(d.dayMonthYear) }
         return parts.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     private func quietButton(_ title: String, _ color: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(Typo.text(16, .regular, .callout)).foregroundStyle(color)
+            Text(title).font(Typo.text(17)).foregroundStyle(color)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
@@ -122,7 +116,7 @@ struct CaseDetailView: View {
         if file.stage != .paid {
             VStack(alignment: .leading, spacing: 14) {
                 if !showsOnlyQuestion {
-                    // Ohne laufende Frist sagt keine Leiste, wer am Zug ist.
+                    // Ohne laufende Frist sagt die Kehre nicht, wer am Zug ist.
                     if file.activeDeadline == nil { TurnLine(party: file.counterparty, yours: TurnLine.isYours(file, now: today)) }
                     Text(stepText).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +133,7 @@ struct CaseDetailView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         // Nach einer Ablehnung ist die Frage beantwortet; dann bleibt nur „Geld ist da“.
                         if answers.count > 1 {
-                            Text(T("deadlines.answered", file.counterparty)).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                            Text(T("deadlines.answered", file.counterparty)).font(Typo.question).foregroundStyle(Palette.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         AnswerPair(choices: answers.map { a in
@@ -152,38 +146,113 @@ struct CaseDetailView: View {
         }
     }
 
-    /// Die Frist läuft noch: Leiste und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
+    /// Die Frist läuft noch: Kehre und Frage sagen alles, ein Satz dazu wäre doppelt. Am letzten Tag steht er wieder da.
     private var showsOnlyQuestion: Bool {
         guard let d = file.activeDeadline else { return false }
         return Deadlines.daysLeft(until: d, now: today) > 0
     }
 
-    /// Verschickter Brief und Erinnerung als Zeilen mit kleinem Blatt.
-    @ViewBuilder private var letters: some View {
-        if file.stage != .draft, !(file.letterText.isEmpty && file.reminderText.isEmpty) {
-            VStack(alignment: .leading, spacing: 0) {
-                Rectangle().fill(Palette.line).frame(height: 1)
-                if !file.letterText.isEmpty { letterRow(.sentFirst, "case.yourLetter", file.sentAt) }
-                if !file.reminderText.isEmpty { letterRow(.sentReminder, "letter.title.reminder", file.remindedAt) }
+    // MARK: Kehre
+
+    /// Laufende Frist in Tagen; sonst der Stand: offen (Entwurf), bei der Schlichtung, abgelehnt oder ausgezahlt.
+    @ViewBuilder private var lane: some View {
+        let big = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 4) {
+            if let span = DeadlineSpan(file: file, now: today) {
+                DeadlineLane(span: span, metrics: .file, trailing: T(span.overdue ? "turn.a11y.you" : "turn.a11y.party", file.counterparty).withoutPeriod,
+                             keepsInner: true) {
+                    amountLine
+                    if !big { stateLine }
+                }
+            } else {
+                let m = big ? LaneMetrics.largeAmount : .file
+                ZStack(alignment: .topLeading) {
+                    GeometryReader { geo in stageLane(m, half: Double(m.half(geo.size.width))) }
+                    LaneInner(metrics: m) {
+                        amountLine
+                        if !big { stateLine }
+                    }
+                }
+                .frame(height: m.height)
+            }
+            if big { stateLine }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(laneLabel)
+        .accessibilityIdentifier("caseLane")
+    }
+
+    @ViewBuilder private func stageLane(_ m: LaneMetrics, half: Double) -> some View {
+        switch file.stage {
+        case .paid: ReturnLane(metrics: m, value: 1, color: Palette.paid, head: Palette.paid)
+        case .rejected: ReturnLane(metrics: m, value: half, color: Palette.muted)
+        case .conciliation: ReturnLane(metrics: m, value: 1, head: Palette.accent)
+        default: ReturnLane(metrics: m, value: 0)
+        }
+    }
+
+    private var amountLine: some View { BigNumber(text: shownAmount.money(), size: 52) }
+
+    @ViewBuilder private var stateLine: some View {
+        Text(stateText).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(file.activeDeadline == nil ? Palette.muted : Palette.accent)
+            .fixedSize(horizontal: false, vertical: true)
+        if file.kind == .flight, file.persons > 1, file.stage != .paid {
+            Text(T("case.amount.persons", file.persons, file.amountHigh.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// „noch 4 Tage“ oder der Stand der Akte.
+    private var stateText: String {
+        guard let d = file.activeDeadline else { return CaseStatus.text(file, now: today) }
+        let left = Deadlines.daysLeft(until: d, now: today)
+        if left < 0 { return T("stage.overdue") }
+        if left == 0 { return T("proc.lastDay") }
+        return T("case.left", left == 1 ? T("deadlines.day1") : T("deadlines.days", left))
+    }
+
+    private var laneLabel: String {
+        var parts = [T(file.stage == .paid ? "case.amount.paid" : "case.amount") + ": " + shownAmount.money()]
+        if file.kind == .flight, file.persons > 1, file.stage != .paid { parts.append(T("case.amount.persons", file.persons, file.amountHigh.money())) }
+        parts.append(DeadlineSpan(file: file, now: today)?.a11y ?? stateText)
+        return parts.joined(separator: ". ")
+    }
+
+    private var shownAmount: Double { file.stage == .paid ? file.paidAmount : file.claimAmount }
+
+    // MARK: Zeilen
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Hairline()
+            if file.stage != .draft, !file.letterText.isEmpty { letterRow(.sentFirst, "case.yourLetter", file.sentAt) }
+            if file.stage != .draft, !file.reminderText.isEmpty { letterRow(.sentReminder, "letter.title.reminder", file.remindedAt) }
+            if !file.reasonKeys.isEmpty {
+                NavigationLink { ReasonsPage(file: file) } label: {
+                    LinkRow(title: T("case.why"), value: TPlural("case.reasons", count: file.reasonKeys.count, file.reasonKeys.count))
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("caseReasons")
+                Hairline()
+            }
+            Button { editingDetails = true } label: { LinkRow(title: T("details.title")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("editDetails")
+            Hairline()
+            if let limit = file.limit(), file.stage != .paid {
+                NavigationLink { LimitPage(limit: limit) } label: { LimitPage.row(limit, now: today) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("caseLimit")
+                Hairline()
             }
         }
     }
 
-    private func letterRow(_ mode: LetterMode, _ key: String, _ day: Date?) -> some View {
-        Button { letter = mode } label: {
-            SheetRow(look: .sent, title: T(key), subtitle: day.map { T("letter.sentOn", $0.longDay) } ?? "")
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(mode.rawValue)
-    }
-
-    /// Erledigt: der Brief mit Stempel.
-    @ViewBuilder private var paidLetter: some View {
-        if let day = file.paidAt {
-            SheetOnDesk(parts: LetterBuilder.parts(file, now: file.sentAt ?? file.createdAt), paidOn: day)
-                .frame(height: 280)
-                .padding(.horizontal, -20)
-        }
+    @ViewBuilder private func letterRow(_ mode: LetterMode, _ key: String, _ day: Date?) -> some View {
+        Button { letter = mode } label: { LinkRow(title: T(key), value: day?.dayMonthYear ?? "") }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier(mode.rawValue)
+        Hairline()
     }
 
     private func perform(_ a: CaseAction) {
@@ -203,44 +272,14 @@ struct CaseDetailView: View {
         if let url = URL(string: address) { UIApplication.shared.open(url) }
     }
 
-    /// Bis wann man fordern kann, je Verkehrsmittel und Land; abgelaufen steht es deutlich da.
-    private func limitBlock(_ limit: CaseFile.Limit) -> some View {
-        let over = Deadlines.daysLeft(until: limit.date, now: today) < 0
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(T(over ? "case.limit.over" : "case.limit")).font(Typo.text(15, .semibold, .subheadline))
-                .foregroundStyle(over ? Palette.bad : Palette.ink)
-            Text(T("case.limit.\(limit.kind.rawValue)", limit.date.longDay))
-                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("caseLimit")
-    }
-
-    /// Angaben für den Brief: jederzeit änderbar.
-    private var ownDetails: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                SectionTitle(T("details.title"))
-                Spacer(minLength: 12)
-                Button(T("check.edit")) { editingDetails = true }
-                    .font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
-                    .accessibilityIdentifier("editDetails")
-            }
-            .padding(.bottom, 6)
-            PairRow(label: T("details.name"), value: file.passengerName.isEmpty ? T("check.open") : file.passengerName).padding(.vertical, 8)
-            PairRow(label: T("details.address"), value: file.address.isEmpty ? T("check.open") : file.address).padding(.vertical, 8)
-            PairRow(label: T("details.iban"), value: file.iban.isEmpty ? T("check.open") : IBAN.grouped(file.iban)).padding(.vertical, 8)
-        }
-    }
-
     private var remindersHint: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(T("case.remindersOff")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+            Text(T("case.remindersOff")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
                 Link(T("case.remindersOff.open"), destination: url)
-                    .font(Typo.text(14, .semibold, .footnote)).foregroundStyle(Palette.accent)
+                    .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                    .frame(minHeight: 44)
             }
         }
         .accessibilityIdentifier("remindersOff")
@@ -264,31 +303,64 @@ struct CaseDetailView: View {
         case .registered: return RegistrationFields.stepText(file)
         }
     }
+}
 
-    private var shownAmount: Double { file.stage == .paid ? file.paidAmount : file.claimAmount }
+/// „Rechenweg“: alle Gründe in ganzen Sätzen, darunter die Rechtsgrundlage.
+struct ReasonsPage: View {
+    let file: CaseFile
 
-    private var amountBlock: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(shownAmount.money())
-                .font(Typo.value(46, .largeTitle)).lineLimit(1).minimumScaleFactor(0.6)
-                .foregroundStyle(Palette.ink)
-                .accessibilityLabel(T(file.stage == .paid ? "case.amount.paid" : "case.amount") + ": " + shownAmount.money())
-            if file.kind == .flight, file.persons > 1, file.stage != .paid {
-                Text(T("case.amount.persons", file.persons, file.amountHigh.money())).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                RowStack(items: file.reasonKeys) { ReasonRow(key: $0) }
+                if !file.sourceKey.isEmpty {
+                    Text(T(file.sourceKey)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 16)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+        }
+        .background(Palette.paper)
+        .navigationTitle(T("case.why"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Bis wann man fordern kann, je Verkehrsmittel und Land: der ganze Hinweis. Abgelaufen steht es deutlich da.
+struct LimitPage: View {
+    let limit: CaseFile.Limit
+    @Environment(\.today) private var today
+
+    static func isOver(_ limit: CaseFile.Limit, now: Date) -> Bool { Deadlines.daysLeft(until: limit.date, now: now) < 0 }
+
+    /// Titel und Wert der Zeile. In anderen Ländern steht kein Datum da: Es gilt oft eine kürzere Frist.
+    static func texts(_ limit: CaseFile.Limit, now: Date) -> (title: String, value: String) {
+        if isOver(limit, now: now) { return (T("case.limit.over"), limit.date.dayMonthYear) }
+        switch limit.kind {
+        case .german: return (T("case.limit.expires"), limit.date.dayMonthYear)
+        case .ninemonths, .rail, .bus: return (T("case.limit.apply"), limit.date.dayMonthYear)
+        case .abroad: return (T("case.limit"), T("case.limit.country"))
         }
     }
 
-    private var reasons: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(T("case.why"))
-            ForEach(Array(file.reasonKeys.enumerated()), id: \.element) { i, k in ReasonRow(key: k, divider: i > 0) }
-            if !file.sourceKey.isEmpty {
-                Text(T(file.sourceKey)).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+    static func row(_ limit: CaseFile.Limit, now: Date) -> some View {
+        let t = texts(limit, now: now)
+        return LinkRow(title: t.title, value: t.value, isStrong: isOver(limit, now: now))
+    }
+
+    var body: some View {
+        ScrollView {
+            Text(T("case.limit.\(limit.kind.rawValue)", limit.date.longDay)).font(Typo.text(17)).foregroundStyle(Palette.ink).lineSpacing(3)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(20)
+                .accessibilityIdentifier("limitText")
         }
+        .background(Palette.paper)
+        .navigationTitle(T(Self.isOver(limit, now: today) ? "case.limit.over" : "case.limit"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
 
@@ -310,7 +382,9 @@ struct RegistrationBody: View {
         let actions = CaseFlow.actions(file)
         let answers = actions.filter { $0 == .paid || $0 == .proceedingEnded }
         VStack(alignment: .leading, spacing: 18) {
-            if hasDate, let p = proceeding { RegistrationDeadline(proceeding: p) }
+            if hasDate, let p = proceeding {
+                if ClaimLane.fits(p, now: today) { ClaimLane(proceeding: p) } else { RegistrationDeadline(proceeding: p) }
+            }
             // Der letzte Tag steht schon darüber; dann folgt nur noch, wie man sich anmeldet.
             Text(hasDate && proceeding?.state(now: today) == .open ? T("reg.step.draft") : RegistrationFields.stepText(file, proceeding, now: today))
                 .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
@@ -331,7 +405,8 @@ struct RegistrationBody: View {
             }
             if file.isOpen { fieldsBlock }
             if proceeding == nil, !file.proceedingID.isEmpty {
-                Text(T("reg.unknown")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
+                Text(T("reg.unknown")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Text(T("reg.hint")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -359,7 +434,8 @@ struct RegistrationBody: View {
                     UIPasteboard.general.string = RegistrationFields.text(file, proceeding)
                     copied = "*"
                 }
-                .font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
+                .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+                .frame(minHeight: 44)
                 .accessibilityIdentifier("copyAll")
             }
             .padding(.bottom, 6)
@@ -377,7 +453,7 @@ struct RegistrationBody: View {
                 .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.ink)
         }
         .padding(.vertical, 10)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline() }
     }
 
     private func fixedRow(_ f: LetterBuilder.Field) -> some View {
@@ -393,10 +469,11 @@ struct RegistrationBody: View {
                 UIPasteboard.general.string = f.value
                 copied = f.label
             }
-            .font(Typo.text(14, .semibold, .footnote)).foregroundStyle(Palette.accent)
+            .font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
+            .frame(minHeight: 44)
         }
         .padding(.vertical, 10)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+        .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
@@ -409,6 +486,8 @@ struct StepDateSheet: View {
     @Environment(\.dismiss) private var dismiss
     let file: CaseFile
     let action: CaseAction
+    /// Nach dem Sichern, z. B. eine neue Akte erst dann anlegen.
+    var onSave: () -> Void = {}
     @State private var day = Date.now
 
     /// Frühester sinnvoller Tag: nicht vor dem vorigen Schritt.
@@ -435,6 +514,7 @@ struct StepDateSheet: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button(T("common.save")) {
                         StepDateSheet.apply(action, to: file, on: day.noon)
+                        onSave()
                         Haptics.success()
                         dismiss()
                     }

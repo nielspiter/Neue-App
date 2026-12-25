@@ -1,12 +1,14 @@
 import SwiftUI
+import StoreKit
 import SwiftData
 import PhotoCore
 
-/// „Ich“: oben das Ergebnis des Jahres wie in „Akten“, darunter Gruppen mit einfachen Zeilen auf Papier. Seltenes (Hilfe,
-/// Rechtliches) liegt auf einer eigenen Seite; „Alle Daten löschen“ steht rot und abgesetzt am Ende.
+/// „Ich“: oben, wie viele Akten offen und erledigt sind, jede als kleine Kehre; darunter Gruppen mit einfachen Zeilen. Seltenes
+/// (Hilfe, Rechtliches) liegt auf einer eigenen Seite; „Alle Daten löschen“ steht rot am Ende.
 @MainActor
 struct ProfileView: View {
     @Environment(CoreServices.self) private var core
+    @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @Query private var cases: [CaseFile]
     @AppStorage(AppLang.key) private var language = ""
@@ -21,23 +23,18 @@ struct ProfileView: View {
     @State private var confirmDelete = false
     /// Beim Löschen springt der Schalter auf „an“ zurück; dann nicht nach Mitteilungen fragen.
     @State private var deleting = false
+    /// „Jährlich“ oder „Monatlich“, sobald Apple das laufende Abo nennt.
+    @State private var plan = ""
+    @State private var catalog = CatalogStore.shared
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 32) {
+                VStack(alignment: .leading, spacing: 24) {
                     head
                     plusGroup
                     settingsGroup
                     dataGroup
-                    NavigationLink { HelpView() } label: { ListRow(title: T("me.help"), chevron: true) }
-                        .buttonStyle(.plain)
-                        .overlay(alignment: .top) { hairline }
-                        .accessibilityIdentifier("helpRow")
-                    Button { confirmDelete = true } label: { ListRow(title: CoreText.current("settings.delete"), color: Palette.bad) }
-                        .buttonStyle(.plain)
-                        .overlay(alignment: .top) { hairline }
-                        .accessibilityIdentifier("deleteAll")
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 32)
@@ -64,59 +61,106 @@ struct ProfileView: View {
         }
     }
 
-    private var hairline: some View { Rectangle().fill(Palette.line).frame(height: 1) }
-
     // MARK: Kopf
 
     private var head: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(T("tab.me")).font(Typo.head(32)).foregroundStyle(Palette.ink)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 8)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(T("files.recovered", String(year))).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                Text(recovered.money()).font(Typo.value(44, .largeTitle)).foregroundStyle(Palette.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                Text(T("me.counts", cases.count, cases.filter(\.isOpen).count))
-                    .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+        let open = cases.filter(\.isOpen).sorted { $0.createdAt > $1.createdAt }
+        let done = cases.filter { !$0.isOpen }.sorted { $0.createdAt > $1.createdAt }
+        return VStack(alignment: .leading, spacing: 4) {
+            ScreenHeader(title: T("tab.me"))
+            Text(Self.summary(open: open.count, done: done.count)).font(Typo.sentence()).sentenceStyle()
+                .accessibilityIdentifier("meSummary")
+            if !cases.isEmpty {
+                Button { nav.tab = .files } label: {
+                    HStack(spacing: 0) {
+                        let marks = Self.marks(open: open.count, done: done.count)
+                        FlowMarks(open: open.prefix(marks.open).map(look), done: done.prefix(marks.done).map(look), more: marks.more)
+                        Spacer(minLength: 8)
+                        Chevron()
+                    }
+                    .frame(minHeight: 56)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("tab.files"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { nav.tab = .files }
+                .accessibilityIdentifier("meFiles")
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(recovered.money() + ", " + summary)
-            .accessibilityIdentifier("meRecovered")
         }
+    }
+
+    private func look(_ c: CaseFile) -> MiniLane.Look { MiniLane.look(c, proceeding: catalog.proceeding(id: c.proceedingID), now: today) }
+
+    /// „2 Akten offen, 2 erledigt“
+    static func summary(open: Int, done: Int) -> String {
+        TPlural("me.open", count: open, open) + ", " + TPlural("me.done", count: done, done)
+    }
+
+    /// Höchstens fünf Zeichen, offene zuerst; mindestens ein erledigtes bleibt sichtbar. Der Rest steht als „+3“ da.
+    static func marks(open: Int, done: Int, limit: Int = 5) -> (open: Int, done: Int, more: Int) {
+        let o = min(open, done > 0 ? limit - 1 : limit)
+        let d = min(done, limit - o)
+        return (o, d, open + done - o - d)
     }
 
     // MARK: Gruppen
 
     private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionTitle(title).padding(.bottom, 6)
-            hairline
+            SectionTitle(title)
             content()
         }
+    }
+
+    /// Nur für automatische Bildschirmfotos (`-shotPlus YES`, nur Testfassung): Ansicht mit laufendem Jahresabo.
+    private var showsPlus: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotPlus") { return true }
+        #endif
+        return core.purchases.isPremium
     }
 
     private var plusGroup: some View {
         let purchases = core.purchases
         return group("Restitu Plus") {
-            if purchases.isPremium {
-                Button { managing = true } label: { ListRow(title: CoreText.current("settings.cancel"), chevron: true) }
+            if showsPlus {
+                Button { managing = true } label: { LinkRow(title: CoreText.current("settings.cancel"), value: plan) }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("managePlus")
             } else {
-                Button { core.isPaywallPresented = true } label: { ListRow(title: T("me.plus.open"), chevron: true) }
+                Button { core.isPaywallPresented = true } label: { LinkRow(title: T("me.plus.open")) }
                     .buttonStyle(.plain)
                     .accessibilityIdentifier("openPlus")
                 if purchases.developerUnlock {
-                    Button { purchases.setDeveloperUnlock(false) } label: { ListRow(title: CoreText.current("settings.devOff")) }
+                    Hairline()
+                    Button { purchases.setDeveloperUnlock(false) } label: { LinkRow(title: CoreText.current("settings.devOff"), opens: false) }
                         .buttonStyle(.plain)
                 }
+                Hairline()
+                Button { Task { note = RestituPlusView.restoreMessage(await purchases.restorePurchases()) } } label: {
+                    LinkRow(title: CoreText.current("paywall.restore"), opens: false)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("restorePurchases")
             }
-            Button { Task { note = RestituPlusView.restoreMessage(await purchases.restorePurchases()) } } label: {
-                ListRow(title: CoreText.current("paywall.restore"))
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("restorePurchases")
         }
+        .task(id: purchases.isPremium) { await readPlan() }
+    }
+
+    /// Welcher Tarif läuft, sagt nur Apple.
+    private func readPlan() async {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "shotPlus") { plan = T("plus.yearly"); return }
+        #endif
+        var found = ""
+        for await entitlement in StoreKit.Transaction.currentEntitlements {
+            guard case .verified(let transaction) = entitlement else { continue }
+            if transaction.productID == core.config.subscriptions.yearlyID { found = T("plus.yearly") }
+            if transaction.productID == core.config.subscriptions.monthlyID { found = T("plus.monthly") }
+        }
+        plan = found
     }
 
     private var settingsGroup: some View {
@@ -127,21 +171,23 @@ struct ProfileView: View {
                     ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
                 }
             } label: {
-                ListRow(title: T("settings.language"), value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language), chevron: true)
+                LinkRow(title: T("settings.language"), value: language.isEmpty ? T("settings.language.system") : AppLang.nativeName(language))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("languagePicker")
+            Hairline()
             Menu {
                 Picker(T("settings.appearance"), selection: $appearance) {
                     ForEach(Self.looks.indices, id: \.self) { Text(T(Self.looks[$0])).tag($0) }
                 }
             } label: {
-                ListRow(title: T("settings.appearance"), value: T(Self.looks[min(max(appearance, 0), 2)]), chevron: true)
+                LinkRow(title: T("settings.appearance"), value: T(Self.looks[min(max(appearance, 0), 2)]))
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("appearancePicker")
+            Hairline()
             Toggle(isOn: $reminders) {
-                Text(T("settings.reminders")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
+                Text(T("settings.reminders")).font(Typo.text(16)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .tint(Palette.accent)
@@ -161,34 +207,35 @@ struct ProfileView: View {
     private static let looks = ["settings.appearance.system", "settings.appearance.light", "settings.appearance.dark"]
 
     private var dataGroup: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            group(T("me.data")) {
-                NavigationLink { DataSheetView() } label: { ListRow(title: T("me.datasheet"), chevron: true) }
+        group(T("me.data")) {
+            NavigationLink { DataSheetView() } label: { LinkRow(title: T("me.datasheet")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("dataSheetRow")
+            Hairline()
+            if !cases.isEmpty {
+                Button {
+                    backup = BackupDocument(cases: cases)
+                    exporting = true
+                } label: { LinkRow(title: T("backup.export")) }
                     .buttonStyle(.plain)
-                    .accessibilityIdentifier("dataSheetRow")
-                if !cases.isEmpty {
-                    Button {
-                        backup = BackupDocument(cases: cases)
-                        exporting = true
-                    } label: { ListRow(title: T("backup.export")) }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("backupExport")
-                }
-                Button { importing = true } label: { ListRow(title: T("backup.import")) }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("backupImport")
+                    .accessibilityIdentifier("backupExport")
+                Hairline()
             }
+            Button { importing = true } label: { LinkRow(title: T("backup.import")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("backupImport")
             Text(T("backup.note")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, 12)
+            Hairline()
+            NavigationLink { HelpView() } label: { LinkRow(title: T("me.help")) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("helpRow")
+            Hairline()
+            Button { confirmDelete = true } label: { LinkRow(title: CoreText.current("settings.delete"), opens: false, color: Palette.bad) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("deleteAll")
         }
-    }
-
-    private var year: Int { Calendar.current.component(.year, from: today) }
-    private var recovered: Double { Ledger.recovered(cases, year: year) }
-
-    /// „zurückgeholt 2026 · Akten: 4 · offen: 2“ (Bezeichnung + Zahl: keine Ein-/Mehrzahl-Fehler)
-    private var summary: String {
-        T("me.header", String(year), cases.count, cases.filter(\.isOpen).count)
     }
 
     /// Alles weg: Akten, geplante und gezeigte Mitteilungen, eigene Einstellungen (Sprache, Aussehen, Erinnerungen, Auswahl vom Start).
@@ -215,41 +262,36 @@ struct ProfileView: View {
     }
 }
 
-/// Zeile einer Gruppe: links die Bezeichnung, rechts der Wert, bei Seiten und Auswahl ein Pfeil. Bei wenig Platz steht der
-/// Wert darunter.
-struct ListRow: View {
-    let title: String
-    var value = ""
-    var color: Color = Palette.ink
-    var chevron = false
+/// Die Akten als kleine Zeichen: links offene, rechts erledigte, dahinter „+3“.
+private struct FlowMarks: View {
+    let open: [MiniLane.Look]
+    let done: [MiniLane.Look]
+    let more: Int
 
     var body: some View {
-        HStack(spacing: 10) {
-            if value.isEmpty {
-                titleText.fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        titleText.lineLimit(1)
-                        Spacer(minLength: 0)
-                        valueText.lineLimit(1)
-                    }
-                    VStack(alignment: .leading, spacing: 2) { titleText; valueText }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            if chevron { Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted).accessibilityHidden(true) }
+        // Bei großer Schrift oder schmalem Gerät rücken die Zeichen zusammen, statt abgeschnitten zu werden.
+        ViewThatFits(in: .horizontal) {
+            row(gap: 14, middle: 36)
+            row(gap: 8, middle: 16)
+            VStack(alignment: .leading, spacing: 8) { marks(open, gap: 8); marks(done, gap: 8); moreText }
         }
-        .multilineTextAlignment(.leading)
-        .padding(.vertical, 10)
-        .frame(minHeight: 48)
-        .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
     }
 
-    private var titleText: Text { Text(title).font(Typo.text(17, .regular, .body)).foregroundColor(color) }
-    private var valueText: Text { Text(value).font(Typo.text(17, .regular, .body)).foregroundColor(Palette.muted) }
+    private func row(gap: CGFloat, middle: CGFloat) -> some View {
+        HStack(spacing: middle) {
+            if !open.isEmpty { marks(open, gap: gap) }
+            if !done.isEmpty { marks(done, gap: gap) }
+            moreText
+        }
+    }
+
+    private func marks(_ looks: [MiniLane.Look], gap: CGFloat) -> some View {
+        HStack(spacing: gap) { ForEach(looks.indices, id: \.self) { MiniLane(look: looks[$0]) } }
+    }
+
+    @ViewBuilder private var moreText: some View {
+        if more > 0 { Text("+\(more)").font(Typo.text(16)).foregroundStyle(Palette.muted).fixedSize() }
+    }
 }
 
 /// „Was wo gespeichert ist“: je Angabe ein Satz (SOLL.md, Datenschutz).
@@ -266,7 +308,7 @@ struct DataSheetView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+                    .overlay(alignment: .top) { Hairline() }
                     .accessibilityElement(children: .combine)
                 }
             }
@@ -301,7 +343,7 @@ struct HelpView: View {
                 .font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 0) {
-                    Rectangle().fill(Palette.line).frame(height: 1)
+                    Hairline()
                     if let support = core.config.legal.support { row(CoreText.current("settings.support")) { openURL(support) } }
                     row(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) }
                     row(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) }
@@ -330,7 +372,8 @@ struct HelpView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func row(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { ListRow(title: title, chevron: true) }.buttonStyle(.plain)
+    @ViewBuilder private func row(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { LinkRow(title: title) }.buttonStyle(.plain)
+        Hairline()
     }
 }

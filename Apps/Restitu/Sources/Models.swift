@@ -345,15 +345,4 @@ enum Ledger {
     static func byDeadline(_ cases: [CaseFile]) -> [CaseFile] {
         cases.filter { $0.activeDeadline != nil }.sorted { ($0.activeDeadline ?? .distantFuture) < ($1.activeDeadline ?? .distantFuture) }
     }
-
-    /// Stufenkurve „Treppe übers Jahr“: Summe der Auszahlungen je Monat (kumuliert, 12 Werte).
-    static func staircase(_ cases: [CaseFile], year: Int, calendar: Calendar = .current) -> [Double] {
-        var months = Array(repeating: 0.0, count: 12)
-        for c in cases where c.stage == .paid {
-            guard let d = c.paidAt, calendar.component(.year, from: d) == year else { continue }
-            months[calendar.component(.month, from: d) - 1] += c.paidAmount
-        }
-        var sum = 0.0
-        return months.map { sum += $0; return sum }
-    }
 }
