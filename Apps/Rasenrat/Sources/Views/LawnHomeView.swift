@@ -89,7 +89,7 @@ struct LawnHomeView: View {
     }
 
     private var scanButton: some View {
-        Button { onScan(.lawn, "") } label: { Label(T(typeSize.isAccessibilitySize ? "scan.short" : "scan.lawn"), systemImage: "camera") }
+        Button { onScan(.lawn, "") } label: { Label(T(typeSize.isAccessibilitySize ? "scan.short" : "scan.lawn"), systemImage: "camera").lineLimit(typeSize.isAccessibilitySize ? 1 : 2) }
             .buttonStyle(PillStyle())
             .accessibilityIdentifier("home.scan")
     }

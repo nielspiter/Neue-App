@@ -68,8 +68,12 @@ struct WelcomeView: View {
                     }
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
-                    TitleText(T("welcome.title"))
-                    Text(T("welcome.sub")).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
+                    // Größte Schrift, begrenzt: „Weiter“ steht noch ganz im ersten Bild.
+                    Group {
+                        TitleText(T("welcome.title"))
+                        Text(T("welcome.sub")).font(.body).foregroundStyle(Rasen.ink).padding(.top, 10)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                     if isLarge { button.padding(.top, 20) }
                     example.padding(.top, 24)
                     Text(T("welcome.promise")).font(.subheadline).foregroundStyle(Rasen.mute).padding(.top, 18)

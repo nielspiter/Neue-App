@@ -352,8 +352,8 @@ struct StripView: View {
                     GrassImage(shape: .strip(rest), width: w, height: height, blade: 1.4)
                         .mask(alignment: .leading) {
                             HStack(spacing: 0) {
-                                Color.clear.frame(width: max(x - 6, 0))
-                                LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing).frame(width: 14)
+                                // Klare Schnittkante wie im Rasenjahr, kein Verlauf von Grün zu Grau.
+                                Color.clear.frame(width: max(x, 0))
                                 Color.black
                             }
                         }
