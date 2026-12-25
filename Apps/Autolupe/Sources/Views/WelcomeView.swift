@@ -65,7 +65,7 @@ struct WelcomeView: View {
     }
 }
 
-/// Angeschnittenes Auto mit der Delle als großem Foto und ihrem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
+/// Angeschnittenes Auto mit dem Riss im Stoßfänger als großem Foto und ihrem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
 private struct WelcomeScene: View {
     private static let car: CGFloat = 640
     private static let lens: CGFloat = 206
@@ -76,12 +76,12 @@ private struct WelcomeScene: View {
             let height: CGFloat = Self.car * k
             let center = CGPoint(x: 95 * k, y: 16 * k + height / 2)
             let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 259 * k)
-            let sample = DemoData.Sample.golfDent
+            let sample = DemoData.Sample.golfCrack
             // Das Auto läuft aus, bevor die Zeilen unter der Lupe beginnen: So steht keine Schrift auf der Autokante.
             let captionTop = focus.y + Self.lens * k / 2 + 36
             let fadeEnd = min(0.88, captionTop / max(1, proxy.size.height))
             ZStack(alignment: .topLeading) {
-                CarPicture(paint: .blue, height: height).position(center)
+                CarPicture(paint: .white, height: height).position(center)
                     .mask {
                         LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: fadeEnd - 0.2), .init(color: .clear, location: fadeEnd)],
                                        startPoint: .top, endPoint: .bottom)
@@ -94,7 +94,7 @@ private struct WelcomeScene: View {
                     .position(focus)
                 // Wofür der Betrag steht, und dass es ein Beispiel ist.
                 VStack(alignment: .trailing, spacing: 1) {
-                    Text(T("demo.dent.w")).foregroundStyle(Lupe.fg)
+                    Text(T("demo.crack.w")).foregroundStyle(Lupe.fg)
                     Text(T("demo.picture")).foregroundStyle(Lupe.mute)
                 }
                 .font(.footnote)
@@ -107,8 +107,8 @@ private struct WelcomeScene: View {
         .clipped()
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([T("demo.picture"), T("demo.dent.t"),
-                             Fmt.euroRange(DemoData.Sample.golfDent.item.discountLow, DemoData.Sample.golfDent.item.discountHigh)].joined(separator: ", "))
+        .accessibilityLabel([T("demo.picture"), T("demo.crack.t"),
+                             Fmt.euroRange(DemoData.Sample.golfCrack.item.discountLow, DemoData.Sample.golfCrack.item.discountHigh)].joined(separator: ", "))
         .accessibilityAddTraits(.isImage)
     }
 }

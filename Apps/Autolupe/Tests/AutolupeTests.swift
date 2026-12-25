@@ -1154,20 +1154,20 @@ final class AutolupeTests: XCTestCase {
     /// Garage, Bericht, Vergleich, Bezahlseite und PDF nehmen alle `CarSums`. Hier stehen die Zahlen des Beispiels fest.
     func testExampleSumsAreFixed() {
         let sums = DemoData.examples(now: fixedNow).map { CarSums($0.inspection(started: fixedNow), $0.car) }
-        XCTAssertEqual(sums.map(\.low), [450, 100, 450])
-        XCTAssertEqual(sums.map(\.high), [850, 250, 750])
-        XCTAssertEqual(sums.map(\.afterLow), [12_050, 11_550, 10_650])
-        XCTAssertEqual(sums.map(\.afterHigh), [12_450, 11_700, 10_950])
+        XCTAssertEqual(sums.map(\.low), [500, 100, 300])
+        XCTAssertEqual(sums.map(\.high), [900, 250, 650])
+        XCTAssertEqual(sums.map(\.afterLow), [12_000, 11_550, 10_750])
+        XCTAssertEqual(sums.map(\.afterHigh), [12_400, 11_700, 11_100])
     }
 
     func testSumsTextsAgreeEverywhere() throws {
         let example = try XCTUnwrap(DemoData.examples(now: fixedNow).first)
         let inspection = example.inspection(started: fixedNow)
         let sums = CarSums(inspection, example.car)
-        XCTAssertEqual(sums.rangeText, Fmt.euroRange(450, 850))
+        XCTAssertEqual(sums.rangeText, Fmt.euroRange(500, 900))
         XCTAssertEqual(sums.askingText, Fmt.euro(12_900))
-        XCTAssertEqual(sums.afterText, Fmt.euroRange(12_050, 12_450))
-        XCTAssertEqual(sums.afterLines, [Fmt.int(12_050), T("range.to", Fmt.euro(12_450))], "schmale Spalte: dieselben beiden Enden")
+        XCTAssertEqual(sums.afterText, Fmt.euroRange(12_000, 12_400))
+        XCTAssertEqual(sums.afterLines, [Fmt.int(12_000), T("range.to", Fmt.euro(12_400))], "schmale Spalte: dieselben beiden Enden")
         var facts: [String] = []
         for block in ReportExport.blocks(inspection: inspection, car: example.car) {
             if case .keyValues(let rows) = block { facts += rows.map { $0.1 } }
@@ -1218,7 +1218,7 @@ final class AutolupeTests: XCTestCase {
     func testTreadTextsInEveryLanguage() throws {
         for language in LupeLanguage.codes where !language.isEmpty {
             let texts = try table(language)
-            for key in ["tread.veryLow", "tread.low", "tread.fine", "tread.check", "issue.tread", "demo.tire.t", "demo.tire.r", "demo.tire.q", "demo.tire.w"] {
+            for key in ["tread.veryLow", "tread.low", "tread.fine", "tread.check", "issue.tread"] {
                 let text = try XCTUnwrap(texts[key], "\(language) \(key)")
                 XCTAssertFalse(TreadWording.namesMillimetres(text), "\(language) \(key)")
             }

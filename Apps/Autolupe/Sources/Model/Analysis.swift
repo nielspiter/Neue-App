@@ -168,7 +168,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     /// Beispiel-Funde; alle anderen Stationen bleiben ohne Aussage.
     static func sample(for station: StationID) -> StationAnalysis {
         guard station == .fenderFR else { return StationAnalysis(summary: T("demo.none")) }
-        return StationAnalysis(findings: [DemoData.Sample.golfDent, .golfScratch].map(\.item), paintColor: CarPaint.blue.rawValue)
+        return StationAnalysis(findings: [DemoData.Sample.golfCrack, .golfScuffs].map(\.item), paintColor: CarPaint.white.rawValue)
     }
 }
 

@@ -29,8 +29,8 @@ Projektseite: `koordination/projektseite/projekte/fahrzeugcheck.json` (cznay1, L
 - Fundstelle je Befund: Proxy-Rezept Fassung 2 (`photo`, `spot_x`, `spot_y`); ältere App-Fassungen lesen die Felder nicht. Der Proxy muss dafür
   neu veröffentlicht werden (`proxy.yml`); ohne neue Fassung zeigt die App keinen Ring, alles andere geht.
 - Urteil: `Rules.verdict` braucht 9 Stationen samt Motorraum, Innenraum, Reifen; Warnleuchte, Tacho-Abweichung oder unsicherer ernster Verdacht = „Erst klären“.
-- Beispiel: nur Station „Kotflügel vorn rechts“ (`StationAnalysis.sample`), Bild `Resources/DemoPhotos/demo-scan.jpg` (selbst gerechnet,
-  `qa/beispielfotos/Autolupe/`). Beim Austausch `SampleSpot` anpassen.
+- Beispiel: nur Station „Kotflügel vorn rechts“ (`StationAnalysis.sample`), Bild `Resources/DemoPhotos/demo-scan.jpg` (mit KI erzeugt,
+  siehe `BILDNACHWEISE.md`). Beim Austausch `DemoData.Sample.spot` neu vermessen.
 - Texte direkt in `Resources/<sprache>.lproj` pflegen (das alte `werkzeuge/texte.py` ist entfernt). Kern-Texte der App: Schlüssel `core.*`, `AppRecipe.ownCoreKeys`.
 
 ## Stand 18.12.2026 17:00 Wien (Konto 1, besitzer, ohne Wecker)

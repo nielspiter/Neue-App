@@ -5,71 +5,74 @@ import UIKit
 enum DemoData {
     /// Ein Beispiel-Fund mit Bild. Die Texte stehen unter `demo.<Text>.t/.r/.w/.q` in allen acht Sprachen.
     enum Sample: CaseIterable {
-        case golfDent, golfTire, golfScratch, astraScratch, octaviaDent, octaviaBumper
+        case golfCrack, golfScuffs, astraGlass, octaviaDent, octaviaScratch
 
-        /// Bilddatei in `Resources/DemoPhotos` (selbst gerechnet, siehe `BILDNACHWEISE.md`).
+        /// Bilddatei in `Resources/DemoPhotos` (mit KI erzeugt, siehe `BILDNACHWEISE.md`).
         var photo: String {
             switch self {
-            case .golfDent, .golfScratch: return "demo-scan"
-            case .golfTire: return "demo-reifen"
-            case .astraScratch: return "demo-astra"
-            case .octaviaDent: return "demo-octavia"
-            case .octaviaBumper: return "demo-octavia-front"
+            case .golfCrack, .golfScuffs: return "demo-scan"
+            case .astraGlass: return "demo-scheibe"
+            case .octaviaDent, .octaviaScratch: return "demo-tuer"
             }
         }
 
         var station: StationID {
             switch self {
-            case .golfDent, .golfScratch, .octaviaDent: return .fenderFR
-            case .golfTire: return .tires
-            case .astraScratch: return .fenderFL
-            case .octaviaBumper: return .front
+            case .golfCrack, .golfScuffs: return .fenderFR
+            case .astraGlass: return .front
+            case .octaviaDent, .octaviaScratch: return .sideR
             }
         }
 
         private var text: String {
             switch self {
-            case .golfDent, .octaviaDent: return "dent"
-            case .golfTire: return "tire"
-            case .golfScratch, .astraScratch: return "scratch"
-            case .octaviaBumper: return "bumper"
+            case .golfCrack: return "crack"
+            case .golfScuffs: return "bumper"
+            case .astraGlass: return "glass"
+            case .octaviaDent: return "dent"
+            case .octaviaScratch: return "scratch"
             }
         }
 
         private var kind: String {
             switch self {
-            case .golfDent, .octaviaDent: return "dent"
-            case .golfTire: return "tire"
-            case .golfScratch, .astraScratch, .octaviaBumper: return "scratch"
+            case .golfCrack: return "other"
+            case .astraGlass: return "glass"
+            case .octaviaDent: return "dent"
+            case .golfScuffs, .octaviaScratch: return "scratch"
             }
         }
 
         private var severity: Severity {
             switch self {
-            case .golfDent, .golfTire, .octaviaDent: return .major
-            case .golfScratch, .astraScratch, .octaviaBumper: return .minor
+            case .golfCrack, .octaviaDent: return .major
+            case .astraGlass, .octaviaScratch: return .minor
+            case .golfScuffs: return .note
             }
         }
 
+        /// Die Schrammen sitzen am selben Stoßfänger wie der Riss: Ihr Betrag steckt dort schon drin.
         private var range: (low: Double, high: Double) {
             switch self {
-            case .golfDent: return (200, 400)
-            case .golfTire, .octaviaBumper: return (200, 300)
-            case .golfScratch: return (50, 150)
-            case .astraScratch: return (100, 250)
-            case .octaviaDent: return (250, 450)
+            case .golfCrack: return (500, 900)
+            case .golfScuffs: return (0, 0)
+            case .astraGlass: return (100, 250)
+            case .octaviaDent: return (200, 400)
+            case .octaviaScratch: return (100, 250)
             }
         }
+
+        /// Was zu tun wäre; ein Hinweis ohne Betrag hat keine Arbeit.
+        var work: String { self == .golfScuffs ? "" : T("demo.\(text).w") }
 
         /// Lage der Stelle auf dem Beispielbild (0…1).
         var spot: CGPoint {
             switch self {
-            case .golfDent: return CGPoint(x: 0.636, y: 0.354)
-            case .golfScratch: return CGPoint(x: 0.241, y: 0.476)
-            case .golfTire: return CGPoint(x: 0.455, y: 0.44)
-            case .astraScratch: return CGPoint(x: 0.515, y: 0.455)
-            case .octaviaDent: return CGPoint(x: 0.565, y: 0.415)
-            case .octaviaBumper: return CGPoint(x: 0.625, y: 0.51)
+            case .golfCrack: return CGPoint(x: 0.354, y: 0.554)
+            case .golfScuffs: return CGPoint(x: 0.391, y: 0.846)
+            case .astraGlass: return CGPoint(x: 0.383, y: 0.484)
+            case .octaviaDent: return CGPoint(x: 0.595, y: 0.464)
+            case .octaviaScratch: return CGPoint(x: 0.36, y: 0.446)
             }
         }
 
@@ -78,7 +81,7 @@ enum DemoData {
             StationAnalysis.Item(location: T("demo.\(text).t"), kind: kind, severity: severity.rawValue, confidence: "high",
                                  reason: T("demo.\(text).r"), sellerQuestion: T("demo.\(text).q"),
                                  discountLow: range.low, discountHigh: range.high, photo: 1, spotX: spot.x, spotY: spot.y,
-                                 work: T("demo.\(text).w"))
+                                 work: work)
         }
 
         var finding: Finding {
@@ -109,17 +112,17 @@ enum DemoData {
     static func examples(now: Date) -> [Example] {
         [
             Example(car: Car(name: "VW Golf VII 1.4 TSI", vin: "WVWZZZAUZGW123456", firstRegistration: "03/2016", mileageKm: 118_400,
-                             askingPrice: 12_900, place: "Leipzig", paint: .blue, listingMake: "VW", listingModel: "Golf",
+                             askingPrice: 12_900, place: "Leipzig", paint: .white, listingMake: "VW", listingModel: "Golf",
                              created: now.addingTimeInterval(-600)),
-                    samples: [.golfDent, .golfTire, .golfScratch]),
+                    samples: [.golfCrack, .golfScuffs]),
             Example(car: Car(name: "Opel Astra K 1.4 Turbo", firstRegistration: "2017", mileageKm: 96_000, askingPrice: 11_800,
-                             place: "Halle", paint: .red, listingMake: "Opel", listingModel: "Astra",
+                             place: "Halle", paint: .blue, listingMake: "Opel", listingModel: "Astra",
                              created: now.addingTimeInterval(-86_400 * 2)),
-                    samples: [.astraScratch]),
+                    samples: [.astraGlass]),
             Example(car: Car(name: "Škoda Octavia III 1.4 TSI", firstRegistration: "2016", mileageKm: 134_000, askingPrice: 11_400,
-                             place: "Dresden", paint: .silver, listingMake: "Škoda", listingModel: "Octavia Combi",
+                             place: "Dresden", paint: .grey, listingMake: "Škoda", listingModel: "Octavia Combi",
                              created: now.addingTimeInterval(-86_400 * 4)),
-                    samples: [.octaviaDent, .octaviaBumper])
+                    samples: [.octaviaDent, .octaviaScratch])
         ]
     }
 
@@ -141,7 +144,7 @@ enum DemoData {
                         inspection.update(station) { $0 = StationRecord(station: station) }
                     }
                 } else {
-                    inspection.update(.tires) { $0.treadFrontMm = 2.4 }
+                    inspection.update(.tires) { $0.treadFrontMm = 5 }
                     inspection.update(.interior) { $0.odometerKm = 118_400 }
                 }
             }
