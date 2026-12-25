@@ -60,6 +60,12 @@ struct RootView: View {
     @State private var openRequest: UUID?
     /// Auf der Fehlerseite „Selbst ausfüllen“ getippt: Das Blatt kommt, sobald die Kamera zu ist.
     @State private var pendingManual = false
+    /// Gratis-Teile verbraucht: Die Bezahlseite kommt, sobald die Kamera zu ist; nach dem Kauf geht es dort weiter, wo der Nutzer hinwollte.
+    @State private var pendingPay = false
+    @State private var payingFor: PaidWay?
+    private enum PaidWay { case scan, bargain }
+    /// Neue Oberfläche: eigene Bezahlseite vor der Kamera (der Kern zeigte sonst in der Kamera seine).
+    private var paysFirst: Bool { NewSurface.isOn && !core.gate.canScan }
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
@@ -160,6 +166,7 @@ struct RootView: View {
                     // Liste (Ablauf schließen), nicht zur leeren Kamera. Neues Foto derselben Sache bleibt die Kamera.
                     onPutAway: sequenceEntry != nil ? { scan.close() } : nil
                 )
+                .shotFrame()
             }
         }
         .fullScreenCover(isPresented: $showBargain) {
@@ -174,6 +181,7 @@ struct RootView: View {
                     onRetake: { retake(scan.retake, close: scan.close) },
                     onDone: { scan.close() }
                 )
+                .shotFrame()
             }
         }
         // „Noch einmal so ein Teil“ gilt für eine Runde: Mit dem Schließen der Kamera endet die Vorlage.
@@ -205,7 +213,7 @@ struct RootView: View {
                 // WW-0117: Ohne brauchbares Ergebnis (Fehler, Abbruch) bleibt der Artikel an seiner Stelle.
                 activePhotoEntry = nil
                 // WW-0254: Auch bei leerer Liste öffnen, wenn die Folge mit einem Satz endete (sonst sah man „Fertig“ nicht).
-                if pendingCap == nil, !photoStack.isEmpty || endedNow {
+                if pendingCap == nil, !pendingPay, !photoStack.isEmpty || endedNow {
                     // „Selbst ausfüllen“ geht vor; die Fotoliste bleibt und kommt beim nächsten Mal.
                     if !pendingManual { DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { showPhotoStack = true } }
                 }
@@ -223,6 +231,13 @@ struct RootView: View {
             }
         }
         .onChange(of: showBargain) { _, open in if !open { showPendingCap() } }
+        .onChange(of: core.isPaywallPresented) { _, open in
+            guard !open, let wanted = payingFor else { return }
+            payingFor = nil
+            guard core.gate.canScan else { return }
+            // Die Kamera braucht die geschlossene Bezahlseite.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { openScan(bargain: wanted == .bargain) }
+        }
         .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
         .sheet(item: $rootSheet) { sheet in
             switch sheet {
@@ -348,13 +363,13 @@ struct RootView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
             // WW-0226: Tagesgrenze oder Kaufhinweis beenden die Folge sauber.
-            if FairCap.start(core) == .allowed {
+            if FairCap.start(core) == .allowed, !paysFirst {
                 activePhotoEntry = entry.id
                 // Nur die nächste Sache der Folge zählt als Folge-Schritt (ein einzelnes „Auswerten“ dazwischen nicht).
                 sequenceEntry = photoSequence != nil && entry.id == photoStack.first?.id ? entry.id : nil
                 scanPreset = images
             } else {
-                if photoSequence != nil { sequenceEnd = .capReached(remaining: photoStack.count) }
+                if photoSequence != nil, !paysFirst { sequenceEnd = .capReached(remaining: photoStack.count) }
                 photoSequence = nil
             }
             openScan()
@@ -408,6 +423,12 @@ struct RootView: View {
             capReached = start
             return
         }
+        guard !paysFirst else {
+            scanPreset = []
+            payingFor = bargain ? .bargain : .scan
+            core.isPaywallPresented = true
+            return
+        }
         if bargain { showBargain = true } else { showScan = true }
     }
 
@@ -416,6 +437,12 @@ struct RootView: View {
     private func retake(_ retake: @escaping () -> Void, close: @escaping () -> Void) {
         let start: AnalysisStart = FairCap.start(core)
         guard start != .allowed else {
+            guard !paysFirst else {
+                pendingPay = true
+                payingFor = showBargain ? .bargain : .scan
+                close()
+                return
+            }
             retake()
             return
         }
@@ -440,6 +467,11 @@ struct RootView: View {
 
     /// WW-0237: Nach dem Schließen der Kamera die vorgemerkte Grenze zeigen (das Blatt braucht die geschlossene Kamera).
     private func showPendingCap() {
+        if pendingPay {
+            pendingPay = false
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { core.isPaywallPresented = true }
+            return
+        }
         guard let start = pendingCap else { return }
         pendingCap = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
@@ -490,7 +522,7 @@ struct CapReachedSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Group {
-                        Button(T("common.close")) { dismiss() }
+                        Button { dismiss() } label: { BarCloseLabel(T("common.close")) }
                     }
                     .barInk()
                 }

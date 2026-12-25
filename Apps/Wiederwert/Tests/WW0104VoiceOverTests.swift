@@ -41,8 +41,8 @@ final class WW0104VoiceOverTests: XCTestCase {
         // WW-0180: Hinweis-Karten entscheiden über `NoticeSpeech` (Verhalten geprüft in `WW0123AnnounceOnlyNewTests`).
         XCTAssertTrue(try source("Quiet.swift").contains("NoticeSpeech.decide(notice: notice, announces: announces)"))
         XCTAssertTrue(try source("BulkPriceSheet.swift").contains("Announce.say("))
-        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("Announce.sayAfterTransition(BoerseBoard.progressText("),
-                      "Fortschritt angesagt (seit WW-0123 nach dem Bildschirmwechsel, Text seit WW-0180 aus `progressText`)")
+        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("Announce.sayAfterTransition(T(\"board.title\"))"),
+                      "zweiter Schritt der Tafel angesagt (seit WW-0123 nach dem Bildschirmwechsel); den Fortschritt sagt die Reihe selbst")
         XCTAssertTrue(try source("OtherViews.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("BoerseSafetyView.swift").contains(".sectionHeader()"))
         XCTAssertTrue(try source("ItemResultView.swift").contains(".wordedSymbol()"))

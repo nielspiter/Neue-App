@@ -77,9 +77,7 @@ struct EarningsView: View {
             if usesShowcase {
                 ShowcaseEarnings(items: items, months: digestCache.current.months, accuracy: digestCache.current.accuracy,
                                  goal: goal, onScan: onScan)
-                    .backHome()
-                    .toolbarBackground(.visible, for: .navigationBar)
-                    .solidTopEdge()
+                    .backHome(T("tab.earnings"))
             } else {
                 fullPage
             }
@@ -341,7 +339,7 @@ struct EarningsView: View {
             }
             .pageGround()
             .navigationTitle(T("tab.earnings"))
-            .backHome()
+            .backHome(T("tab.earnings"))
             // WW-0263 (N1): „Verkauf eintragen“ führt zu den Sachen, die online sind (nur Vorschau).
             .navigationDestination(isPresented: $showSellable) { SellableListView(items: items) }
             // Beim Scrollen darf unter dem Titel kein Inhalt durchschimmern (Bild 16a, 4.12.).
@@ -373,6 +371,7 @@ struct ProfileScreen: View {
 
     /// Feste Angaben einer Börse (Tipp auf ihren Namen).
     @State private var prefsFor: Boerse.ID?
+    @State private var titleGone = false
 
     /// WW-0245: Vorschau-Schalter wirken sofort.
     private let previewWatch = PreviewWatch()
@@ -384,6 +383,15 @@ struct ProfileScreen: View {
             CoreSettingsView(appSectionFirst: true, layout: ProfileOrder.current()?.layout, onDeleteAllData: deleteAll) {
                 // WW-0210: Börsen oben mit ehrlichem Zustand (nur mit `NewFlow`).
                 // WW-0277 (Video 10.12., E16): sonst in der neuen Oberfläche ganz oben jede Börse mit Zustand und Schalter.
+                if NewSurface.isOn {
+                    Text(T("tab.profile")).font(.largeTitle.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                        .accessibilityAddTraits(.isHeader)
+                        .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 4, trailing: 20))
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .onAppear { titleGone = false }
+                        .onDisappear { titleGone = true }
+                }
                 if NewFlow.isOn { BoersenProfileSection() } else if NewSurface.isOn { MarketStateSection() }
                 // WW-0250: kurze Erklärung der fünf Schritte (nur Titel in der Zeile, Lehre Lauf 48440780300).
                 if NewFlow.isOn {
@@ -396,18 +404,10 @@ struct ProfileScreen: View {
                 if PreviewPage.isAvailable { PreviewPageSection() }
                 // WW-0277 (Video 10.12.): „Archiv“ – was aus der Werks-Ansicht genommen wurde, einzeln zurückholen.
                 if PreviewPage.isAvailable, NewSurface.isOn { ArchivePageSection() }
-                // Sprachauswahl (SOLL.md 14.12.2026 04:40): wirkt sofort, die Wurzel zeichnet sich mit der neuen Sprache neu.
-                Section {
-                    Picker(T("language.title"), selection: $languageRaw) {
-                        Text(T("language.system")).tag("")
-                        ForEach(AppLanguage.codes, id: \.self) { code in
-                            Text(AppLanguage.names[code] ?? code).tag(code)
-                        }
-                    }
-                    .pickerStyle(.navigationLink)
-                    .profileRow()
-                } footer: {
-                    Text(T("language.footer"))
+                // Sprachauswahl (SOLL.md 14.12.2026 04:40): wirkt sofort, die Wurzel zeichnet sich mit der neuen Sprache neu. In der neuen
+                // Oberfläche steht sie als letzte Zeile unter „Verkaufen“.
+                if !NewSurface.isOn {
+                    Section { languagePicker } footer: { Text(T("language.footer")) }
                 }
                 Section {
                     // Der Schalter betrifft nur die grobe Orientierung, nie eigene Preise oder Verkäufe (Astra 4, Nr. 9).
@@ -465,6 +465,7 @@ struct ProfileScreen: View {
                             }
                         }
                     }
+                    if NewSurface.isOn { languagePicker }
                     // WW-0193 (Inhaber, Video 9.12.): „Sparziel“ und „Begrüßung neu starten“ entfallen im Profil. Das Neustarten der
                     // Begrüßung bleibt nur in Test-Bauten (Debug), damit Rundgänge und Bildfolgen den Fragebogen erreichen.
                     #if DEBUG
@@ -474,17 +475,30 @@ struct ProfileScreen: View {
                 } header: {
                     // WW-0189: Die Listen-Überschrift des Systems (Grau, kleine Schrift) meldet die Bedienhilfen-Prüfung als
                     // „Contrast nearly passed“; der eigene Zweittext hat mindestens 4,5:1 (hell und dunkel, Tests WW0112/WW0187).
-                    Text(T("profile.selling")).foregroundStyle(Color.quietText)
+                    ProfileHeader(title: T("profile.selling"))
                 } footer: {
-                    Text(T("profile.independent"))
+                    ProfileFooter(text: NewSurface.isOn ? T("language.footer") + "\n\n" + T("profile.independent") : T("profile.independent"))
                 }
             }
             .navigationTitle(T("tab.profile"))
             .navigationDestination(item: $prefsFor) { BoersePrefsView(boerse: $0) }
             .environment(\.openMarket) { prefsFor = $0 }
             .modifier(ProfileGround())
-            .backHome()
+            // Der Name steht erst in der Leiste, wenn die große Überschrift hinausgerollt ist.
+            .backHome(titleGone ? T("tab.profile") : "")
+            .environment(\.barGround, NewSurface.isOn ? Color(uiColor: .systemBackground) : nil)
         }
+    }
+
+    private var languagePicker: some View {
+        Picker(T("language.title"), selection: $languageRaw) {
+            Text(T("language.system")).tag("")
+            ForEach(AppLanguage.codes, id: \.self) { code in
+                Text(AppLanguage.names[code] ?? code).tag(code)
+            }
+        }
+        .pickerStyle(.navigationLink)
+        .profileRow()
     }
 
     private func deleteAll() {
@@ -514,14 +528,18 @@ struct ProfileScreen: View {
     }
 }
 
-/// „Schaufenster“: Profil auf ruhigem Hellgrau mit weißen Gruppen; dunkel Tiefgrau. Alte Oberfläche unverändert.
+/// „Schaufenster“: Profil als schlichte Zeilen mit Haarlinie auf dem Seitengrund, auch die Zeilen des Kerns; keine Zeichen davor.
+/// Alte Oberfläche unverändert.
 private struct ProfileGround: ViewModifier {
     func body(content: Content) -> some View {
         if NewSurface.isOn {
-            let ground = SurfaceStyle.current.groupedGround.color
-            content.scrollContentBackground(.hidden)
-                .background(ground.ignoresSafeArea())
-                .toolbarBackground(ground, for: .navigationBar)
+            content
+                .listStyle(.plain)
+                .labelStyle(.titleOnly)
+                .tint(SurfaceStyle.current.primaryText.color)
+                .scrollContentBackground(.hidden)
+                // Die Zeilen des Kerns liegen auf dem Systemgrund; hell ist er weiß wie die Seite, dunkel schwarz.
+                .background(Color(uiColor: .systemBackground).ignoresSafeArea())
         } else {
             content
         }

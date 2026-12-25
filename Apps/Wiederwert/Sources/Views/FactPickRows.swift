@@ -28,7 +28,7 @@ struct FactPickRows: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(FactPick.rows(analysis, confirmed: confirmed)) { row in
                 if row.field != .brand {
-                    Divider()
+                    RowLine()
                 }
                 rowView(row, style: style)
             }
@@ -81,18 +81,18 @@ struct FactPickRows: View {
                 let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: style.spacing.xs))
                                    : AnyLayout(HStackLayout(alignment: .center, spacing: style.spacing.s))
                 layout {
-                VStack(alignment: .leading, spacing: style.spacing.xs) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(row.label).font(theme.font(.body)).foregroundStyle(Color.primary)
                     // WW-0146 (A8): „weil …“ je Angabe.
                     if let reason = reason(row) {
-                        Text(reason).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
+                        Text(reason).font(.subheadline).foregroundStyle(Color.quietText)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if !large { Spacer(minLength: style.spacing.s) }
                 Text(row.shownValue)
-                    .font(theme.font(.body, weight: row.value == nil ? .regular : .semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(row.value == nil ? Color.openText : Color.primary)
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)
@@ -107,8 +107,8 @@ struct FactPickRows: View {
                     .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, style.spacing.s)
-            .frame(minHeight: 56)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

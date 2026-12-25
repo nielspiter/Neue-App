@@ -197,7 +197,7 @@ final class WW0257SaleHonestTests: XCTestCase {
                     "if PreviewFlag.after.isOn, previous == .listed { scheduleStaleReminder(item) }",
                     "if PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {",
                     "if SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) { return T(\"plan.header.given\") }",
-                    "PreviewFlag.after.isOn ? T(\"sold.remove.openPage\", platform.name) : T(\"sold.remove.open\")",
+                    "QuietPill(label: T(\"sold.remove.open\"), spoken: T(\"sold.remove.open.a11y\", platform.name))",
                     "let honest = PreviewFlag.after.isOn",
                     "private var soldOnOpen: Bool { PreviewFlag.after.isOn && soldOnUnspecified }",
                     "if PreviewFlag.after.isOn {\n            // WW-0258 (N-2): vier Wahlen"] {

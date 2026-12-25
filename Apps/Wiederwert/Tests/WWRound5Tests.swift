@@ -68,7 +68,7 @@ final class WWRound5Tests: XCTestCase {
         XCTAssertEqual(BoerseSafety.count(.vinted, on: now, defaults: defaults), 0, "übergeben ist noch nicht abgeschickt")
         XCTAssertEqual(Video12Offer.publishSteps(status: item.listing(on: .vinted)?.status, window: true, direct: false, viaApp: true).first, .online,
                        "erst „Ist online“, nicht das leere Formular")
-        XCTAssertEqual(Video12Offer.handedKey(mayBeOnline: true), "show.publish.handed")
+        XCTAssertEqual(Video12Offer.handedKey(mayBeOnline: true), "show.ask.online")
 
         // Trotzdem geöffnet und dort „Noch nicht“: Das gilt nur für dieses Fenster, der Zweifel bleibt.
         Video12Offer.finishWindow(item, boerse: .vinted, sent: false, steps: steps, now: now, doubt: true, defaults: defaults)
@@ -163,7 +163,7 @@ final class WWRound5Tests: XCTestCase {
             XCTAssertTrue(DataReset.isErased(key), key)
         }
         // Ohne den Anfang `wiederwert.`: Startargumente der Belegbilder und Tests, Schalter der Test-Fassungen, die Sprache.
-        let arguments: Set<String> = ["seedDemo", "startTab", "taskShot", "qaReset"]
+        let arguments: Set<String> = ["seedDemo", "startTab", "taskShot", "qaReset", "showPaywall"]
         let switches = DataReset.testSwitches.union(PreviewFlag.allCases.map(\.rawValue) + [NewSurface.defaultsKey])
         let unknown = try others.filter { key in
             // Schlüssel eines Textes, keiner für die Einstellungen.
@@ -266,15 +266,15 @@ final class WWRound5Tests: XCTestCase {
         }
     }
 
-    func testSoldCornerIsClosedAndTheLineFits() throws {
+    /// Runde 6: Der Erlös steht in der Ecke des Fotos, die Zeile darunter ist mit Komma und kurz.
+    func testSoldTileShowsTheProceedsAndTheLineFits() throws {
         let day = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 12, hour: 12)))
         let item = try sold(28, on: day)
         item.soldPlatformRaw = Boerse.ID.vinted.rawValue
-        XCTAssertNil(WareTile.cornerLabel(item, price: "28 €"))
-        XCTAssertEqual(WareTile.cornerLabel(try self.item(), price: "28 €"), "28 €")
+        XCTAssertEqual(StackRowContent(item: item, showPrice: true).price, Money.format(28, currency: "EUR"))
         let short = WareLine.soldShort(item), tiny = WareLine.soldTiny(item)
-        XCTAssertTrue(short.hasPrefix("Vinted · "), short)
-        XCTAssertTrue(tiny.hasPrefix("Vinted · "), tiny)
+        XCTAssertTrue(short.hasPrefix("Vinted, "), short)
+        XCTAssertTrue(tiny.hasPrefix("Vinted, "), tiny)
         XCTAssertLessThanOrEqual(tiny.count, short.count)
         XCTAssertGreaterThan(WareLine.soldText(item).count, tiny.count)
         XCTAssertFalse(WareLine.soldLines(item).contains("·"), "kein Punkt am Zeilenende bei sehr großer Schrift")
@@ -299,13 +299,17 @@ final class WWRound5Tests: XCTestCase {
         XCTAssertEqual(OfferAction.complete.title, T("show.offer.complete"))
         XCTAssertEqual(OfferAction.publish(3).title, T("ww277.offer.publish", 3))
 
-        XCTAssertEqual(OfferMark.text(.prepared, selected: true, missing: 0, mayBeOnline: false), T("show.offer.ready"))
-        XCTAssertEqual(OfferMark.text(.prepared, selected: true, missing: 1, mayBeOnline: false), T("show.offer.count.one"))
-        XCTAssertEqual(OfferMark.text(nil, selected: true, missing: 3, mayBeOnline: false), T("show.offer.count.many", 3))
-        XCTAssertEqual(OfferMark.text(.prepared, selected: false, missing: 3, mayBeOnline: false), T("show.offer.skipped"))
-        XCTAssertEqual(OfferMark.text(.handedOver, selected: true, missing: 0, mayBeOnline: true), T("show.offer.handed"))
-        XCTAssertEqual(OfferMark.text(.handedOver, selected: true, missing: 0, mayBeOnline: false), T("show.offer.unsent"))
-        XCTAssertEqual(OfferMark.text(.listed, selected: true, missing: 0, mayBeOnline: false), T(Video12Offer.stateKey(.listed)))
+        func line(_ status: BoerseListing.Status?, selected: Bool = true, missing: Int = 0, maybe: Bool = false) -> String {
+            OfferMark.of(status, selected: selected, missing: missing, mayBeOnline: maybe).text
+        }
+        XCTAssertEqual(line(.prepared), T("show.offer.ready"))
+        XCTAssertEqual(line(.prepared, missing: 1), T("show.offer.notready"), "die Zahl steht einmal je Teil, nicht in jeder Zeile")
+        XCTAssertEqual(line(nil, missing: 3), T("show.offer.notready"))
+        XCTAssertEqual(line(.prepared, selected: false, missing: 3), T("show.offer.skipped"))
+        XCTAssertEqual(line(.handedOver, maybe: true), T("show.ask.online"), "Etikami weiß es nicht, also fragt es")
+        XCTAssertEqual(line(.handedOver), T("show.publish.unsent"))
+        XCTAssertEqual(line(.listed), T(Video12Offer.stateKey(.listed)))
+        XCTAssertEqual(line(.prepared, maybe: true), T("show.offer.notonline"))
     }
 
     /// Angaben je Börse liegen in den echten Einstellungen: davor sichern, danach zurück.
@@ -438,9 +442,9 @@ final class WWRound5Tests: XCTestCase {
     // MARK: Texte
 
     func testTextsInAllLanguages() throws {
-        let keys = ["show.expand", "show.collapse", "show.offer.create.short", "show.publish.online.short", "show.publish.app.short", "show.publish.handed",
-                    "show.offer.handed", "show.offer.ready", "show.offer.skipped", "show.offer.skip", "show.offer.include", "show.offer.count.one",
-                    "show.offer.count.many", "show.offer.complete", "show.offer.complete.short", "show.offer.anyway", "missing.left.one", "missing.left.many",
+        let keys = ["show.expand", "show.collapse", "show.offer.create.short", "show.publish.online.short", "show.publish.app.short", "show.ask.online",
+                    "show.offer.notonline", "show.offer.ready", "show.offer.skipped", "show.offer.skip", "show.offer.include", "show.offer.notready",
+                    "show.offer.complete", "show.offer.complete.short", "show.offer.anyway", "missing.left.one", "missing.left.many",
                     "missing.for", "missing.next", "missing.skip", "missing.remember", "missing.category.kind", "missing.category.who", "show.failed.title",
                     "show.failed.server", "show.failed.offline", "show.failed.free", "bargain.hint.compare", "bargain.hint.asking", "bargain.keep",
                     "bargain.kept", "bargain.keepWithout", "bargain.next.short", "bargain.sold.short", "bargain.scan.short", "accuracy.short",

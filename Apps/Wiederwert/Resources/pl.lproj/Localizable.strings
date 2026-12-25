@@ -197,12 +197,12 @@
 "sold.stillOnline.hint" = "To tylko przypomnienie: potem aplikacja pokaże ci, gdzie jeszcze musisz usunąć ogłoszenie.";
 "sold.stillOnline.fromListed" = "Wstępnie wybrane: tam, gdzie zaznaczyłeś(aś) „wystawione” w asystencie.";
 "sold.stillOnline.a11y" = "Nadal wystawione na %@";
-"sold.remove.title" = "Nadal wystawione? Usuń tam";
+"sold.remove.title" = "Nadal w sieci, usuń je tam";
 "sold.remove.hint" = "Aplikacja tylko otwiera stronę platformy. Zaloguj się tam sam(a) i usuń ogłoszenie; nic nie jest przy tym wysyłane.";
-"sold.remove.open" = "usuń tam";
+"sold.remove.open" = "Otwórz";
 "sold.remove.open.a11y" = "Otwórz stronę %@, aby usunąć ogłoszenie";
 "sold.remove.open.hint" = "Otwiera stronę platformy w przeglądarce lub jej aplikację. Nic nie jest przy tym wysyłane.";
-"sold.remove.done" = "gotowe";
+"sold.remove.done" = "Usunięte";
 "sold.remove.done.a11y" = "Ogłoszenie na %@ usunięte";
 "ship.title" = "Jak dobrze wysłać";
 "ship.t1" = "Starannie złóż przedmiot i zawiń go w woreczek lub bibułkę";
@@ -348,12 +348,12 @@
 "stack.hero.caption" = "Twój stos dla Vinted, Kleinanzeigen i eBay";
 "stack.status.toCheck" = "Sprawdź dane";
 "stack.status.ready" = "Ogłoszenie gotowe";
-"stack.status.ready.new" = "Przekazane, jeszcze nie w sieci";
+"stack.status.ready.new" = "Zaczęte";
 "stack.status.online" = "W sieci";
 "stack.status.sold" = "Sprzedane";
 "stack.filter.all" = "Wszystkie";
 "stack.filter.toCheck" = "Sprawdź dane";
-"stack.filter.ready" = "Przekazane";
+"stack.filter.ready" = "Zaczęte";
 "stack.filter.online" = "W sieci";
 "stack.filter.sold" = "Sprzedane";
 "stack.filter.a11y.one" = "%@, 1 przedmiot";
@@ -552,7 +552,7 @@
 "boerse.copyName.location" = "kod pocztowy";
 
 /* Haggle, list */
-"result.haggle" = "Cena w ogłoszeniu %1$@. Na negocjacje: przyjmuj oferty od około %2$@, mniej więcej 10%% poniżej. Jak daleko pójdziesz, zależy od ciebie.";
+"result.haggle" = "Cena w ogłoszeniu %1$@. Na negocjacje: zgadzaj się od około %2$@, mniej więcej 10%% poniżej. Jak daleko pójdziesz, zależy od ciebie.";
 "csv.title" = "Przedmiot";
 "csv.brand" = "Marka";
 "csv.platform" = "Platforma";
@@ -652,9 +652,9 @@
 "listing.f.kind" = "Przedmiot: %@";
 "result.open.hint" = "Dotknięcie zapisuje zdjęcie w Zdjęciach i otwiera %@. Wklej tam skopiowany tekst.";
 "bargain.how" = "Jak to działa";
-"bargain.how.1" = "Sfotografuj przedmiot lub wybierz zrzut ekranu ogłoszenia.";
-"bargain.how.2" = "Wpisz cenę wywoławczą (jeśli jest na zrzucie ekranu, zostanie uzupełniona).";
-"bargain.how.3" = "Zobacz sprzedane przedmioty i wpisz cenę porównawczą. Dopiero wtedy zobaczysz różnicę i proponowaną kontrofertę.";
+"bargain.how.1" = "Wybierz zdjęcie lub zrzut ekranu.";
+"bargain.how.2" = "Wpisz żądaną cenę.";
+"bargain.how.3" = "Porównaj ze sprzedanymi.";
 "result.soldProof" = "Zobacz sprzedane przedmioty";
 "correct.kind.ph" = "np. sweter dzianinowy";
 "result.labelHint.title" = "Brakuje marki lub rozmiaru";
@@ -876,7 +876,7 @@
 "title.fallback" = "Przedmiot";
 "stack.task.checkFacts" = "Sprawdź dane";
 "stack.task.setPrice" = "Ustaw cenę";
-"stack.task.handOver" = "Przekaż";
+"stack.task.handOver" = "Wystaw";
 "stack.task.putOnline" = "Dodaj ogłoszenie";
 "stack.task.enterSale" = "Zapisz sprzedaż";
 "stack.task.ship" = "Wyślij";
@@ -961,7 +961,7 @@
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Sprzedaż prywatna.";
-"photo.choice" = "Zdjęcie do przekazania";
+"photo.choice" = "Zdjęcie do ogłoszenia";
 "photo.choice.original" = "Oryginał";
 "photo.choice.studio" = "Wycięcie";
 "crop.button" = "Przytnij";
@@ -1056,7 +1056,7 @@
 "stack.row.sold" = "Oznacz jako sprzedane";
 "stack.row.menuHint" = "Przytrzymaj, aby edytować, oznaczyć jako sprzedane lub usunąć.";
 /* WW-0007: own page after handover (only with the newSurface switch) */
-"afterShare.title" = "Przekazane, jeszcze nie w sieci";
+"afterShare.title" = "Zaczęte. Już w sieci?";
 "afterShare.title.online" = "Oznaczone jako w sieci";
 "afterShare.body" = "Twoje ogłoszenie jest na twoim stosie. Tytuł i tekst są skopiowane: wklej je na %@, jeśli jeszcze ich tam brakuje. Liczy się jako w sieci dopiero wtedy, gdy dodasz je tam i dotkniesz tutaj „Tak, jest w sieci”.";
 "afterShare.body.online" = "Potwierdziłeś(aś), że ogłoszenie jest w sieci. Co dalej, pokazuje twój stos.";
@@ -1176,7 +1176,7 @@
 "safety.block.off" = "Łączenie z tą platformą jest wyłączone w twoim profilu.";
 "safety.block.consent" = "Najpierw przeczytaj informację i wyraź zgodę.";
 "safety.block.limit" = "Dzisiejszy limit ogłoszeń na tej platformie (%d) został osiągnięty. Możesz kontynuować jutro.";
-"safety.block.duplicate" = "Ten przedmiot został już przekazany tej platformie. Najpierw sprawdź tam, inaczej może być wystawiony dwa razy.";
+"safety.block.duplicate" = "Przedmiot może już tam być. Najpierw sprawdź, inaczej będzie dwa razy.";
 /* WW-0092: Alle prüfen */
 "allcheck.title" = "Sprawdź wszystko";
 "allcheck.progress" = "Przedmiot %1$d z %2$d";
@@ -1200,7 +1200,7 @@
 "brand.name" = "Etikami";
 "stand.none" = "Jeszcze nie przygotowane";
 "stand.prepared" = "Przygotowane";
-"stand.handedOver" = "Przekazane do %@";
+"stand.handedOver" = "Zaczęte na %@";
 "stand.online.user" = "W sieci – potwierdzone przez ciebie";
 "stand.online.boerse" = "W sieci według %@";
 "stand.sold.user" = "Sprzedane – wpisane przez ciebie";
@@ -1499,14 +1499,14 @@
 "ww277.archive.boerseChoiceEnd.note" = "Karta „Wystaw na platformach” z „Zmień platformy” na dole przedmiotu. Platformy zaznaczasz teraz na górze.";
 "ww277.archive.resultHandover" = "Wynik: „Przekaż ogłoszenie” i pojedyncze kroki";
 "ww277.archive.resultHandover.note" = "Na stronie zaraz po zdjęciu: przycisk „Przekaż ogłoszenie” na dole, „Twoje ogłoszenie” z „Edytuj” i „Kopiuj” dla każdego pola oraz karta „Wystaw na platformach”. Domyślnie pokazuje platformy z haczykami i „Utwórz ofertę”.";
-"ww277.offer.title" = "Gdzie ma się pojawić oferta?";
+"ww277.offer.title" = "Gdzie ma się pojawić ogłoszenie?";
 "ww277.offer.lead" = "Dla każdej platformy gotowe ogłoszenie.";
 "ww277.offer.on" = "zaznaczone";
 "ww277.offer.off" = "niezaznaczone";
-"ww277.offer.create" = "Utwórz ofertę";
-"ww277.offer.createNext" = "Utwórz ofertę i następny przedmiot";
+"ww277.offer.create" = "Utwórz ogłoszenie";
+"ww277.offer.createNext" = "Utwórz ogłoszenie i następny przedmiot";
 "ww277.offer.created" = "Utworzone ogłoszenia: %d";
-"ww277.offer.empty" = "Jeszcze nie ma ogłoszeń. Sfotografuj przedmiot i dotknij „Utwórz ofertę”.";
+"ww277.offer.empty" = "Jeszcze nie ma ogłoszeń. Sfotografuj przedmiot i dotknij „Utwórz ogłoszenie”.";
 "ww277.offer.list.title" = "Twoje ogłoszenia według platform";
 "ww277.offer.missing" = "Jeszcze brakuje: %@";
 "ww277.offer.correct" = "Popraw";
@@ -1515,7 +1515,7 @@
 "ww277.offer.publish.note" = "Etikami przygotowuje, ty wysyłasz tam. Etikami nigdy nie loguje się twoim hasłem.";
 "ww277.offer.open" = "Zobacz ogłoszenia";
 "ww277.offer.state.prepared" = "gotowe do publikacji";
-"ww277.offer.state.handedOver" = "przekazane, wyślij na platformie";
+"ww277.offer.state.handedOver" = "zaczęte";
 "ww277.offer.state.listed" = "w sieci";
 "ww277.offer.state.sold" = "sprzedane";
 "ww277.offer.state.removed" = "usunięte tam";
@@ -1529,7 +1529,7 @@
 "ww277.publish.next" = "Następne ogłoszenie";
 "ww277.publish.finish" = "Gotowe";
 "ww277.publish.done" = "Wszystkie zaznaczone ogłoszenia są gotowe.";
-"ww277.market.prefs" = "Szczegóły dla %@ (kod pocztowy, wysyłka, do negocjacji)";
+"ww277.market.prefs" = "Szczegóły dla %@ (kod pocztowy, wysyłka, rodzaj ceny)";
 
 /* In-app language choice */
 "language.title" = "Język";
@@ -1572,13 +1572,11 @@
 "ww.window.ok" = "OK";
 "ww.window.again" = "Otwórz mimo to";
 "ww.window.google" = "Google często blokuje logowanie w oknach aplikacji. Jeśli się nie uda, zaloguj się do %@ e-mailem i hasłem.";
-"ww.window.sent.title" = "Czy wysłano na %@?";
-"ww.window.sent.yes" = "Tak, wysłano";
+"ww.window.sent.title" = "Czy to już jest w sieci na %@?";
 "ww.window.sent.no" = "Jeszcze nie";
 "ww.window.sent.back" = "Wróć do formularza";
 "ww277.publish.fields" = "Wszystkie dane";
 "ww277.publish.handOver.note.text" = "Etikami zapisuje zdjęcia w Zdjęciach, kopiuje opis i otwiera %1$@. Tytuł proponuje samo %1$@. Tam wybierz zdjęcia, wklej tekst i wyślij.";
-"ww277.market.prefs.short" = "Kod pocztowy, wysyłka, do negocjacji";
 "plan.waiting.today" = "Wystawione dzisiaj";
 "plan.waiting.day" = "Wystawione wczoraj";
 "show.back" = "Wstecz";
@@ -1630,14 +1628,9 @@
 "ww.window.loading" = "Wczytywanie %@";
 "ww.window.trouble" = "Wypełnianie się nie udało. Dotknij „Wypełnij ponownie”.";
 "ww.window.photosPart" = "Zdjęcia (%1$d z %2$d)";
-"show.offer.createFor" = "Utwórz ofertę za %@";
-"show.offer.createForNext" = "Utwórz ofertę za %@ i następny przedmiot";
-"show.offer.publishFor" = "Opublikuj za %@";
-"show.offer.suggested" = "Propozycja, dotknij, aby zmienić";
 "show.offer.missing.one" = "Brakuje: %@";
 "show.offer.missing.many" = "Brakuje: %@";
-"show.offer.unsent" = "przekazane, jeszcze nie w sieci";
-"show.publish.unsent" = "Na %@ jeszcze nie wysłano. Dokończ tam.";
+"show.publish.unsent" = "Jeszcze nie wysłane";
 "show.publish.continue" = "Kontynuuj na %@";
 "show.publish.continue.short" = "Kontynuuj";
 "show.publish.continue.many" = "Kontynuuj (%d)";
@@ -1646,13 +1639,13 @@
 "show.dims.width" = "Szerokość";
 "show.dims.height" = "Wysokość";
 "show.sold.at" = "%1$@, na %2$@";
-"show.haggle" = "Możesz przyjmować propozycje od %@.";
+"show.haggle" = "Możesz się zgodzić od %@.";
 "show.waiting.own" = "Jeśli nikt się nie odezwie, sprawdź cenę i zdjęcia.";
 "show.goal.done" = "Cel %@ osiągnięty";
 "show.goal.left" = "jeszcze %1$@ do %2$@";
 "show.menu.online" = "Jest już w sieci";
 "show.field.missing" = "brakuje";
-"show.fields.note" = "Etikami wpisuje to na %@. Tam możesz to zmienić.";
+"show.fields.note" = "Tak Etikami wpisuje to na %@. Dotknij, aby zmienić.";
 "manual.title" = "Wypełnij samodzielnie";
 "manual.note" = "Bez analizy. Nie wlicza się do twoich darmowych przedmiotów.";
 "manual.close.title" = "Odrzucić wpisane dane?";
@@ -1673,14 +1666,10 @@
 "show.offer.create.short" = "Utwórz";
 "show.publish.online.short" = "Jest w sieci";
 "show.publish.app.short" = "Do aplikacji";
-"show.publish.handed" = "Przekazano do %@. Już w sieci?";
-"show.offer.handed" = "przekazane, już w sieci?";
 "show.offer.ready" = "gotowe";
 "show.offer.skipped" = "tym razem pominięte";
 "show.offer.skip" = "Pomiń tym razem";
 "show.offer.include" = "Dodaj z powrotem";
-"show.offer.count.one" = "Brakuje 1 informacji";
-"show.offer.count.many" = "Brakujące informacje: %d";
 "show.offer.complete" = "Uzupełnij braki";
 "show.offer.complete.short" = "Uzupełnij";
 "show.offer.anyway" = "Opublikuj mimo to";
@@ -1705,3 +1694,62 @@
 "bargain.sold.short" = "Zobacz sprzedane";
 "bargain.scan.short" = "Wybierz zdjęcie";
 "accuracy.short" = "Sprzedaże w przedziale: %1$d z %2$d";
+
+// Runde 6
+"show.state.started" = "Zaczęte";
+"show.started.note" = "Formularz otwarty lub przekazany do aplikacji.";
+"show.ask.online" = "Już w sieci?";
+"show.publish.app.guide" = "Zdjęcia są w bibliotece, tekst skopiowany. Wklej i wyślij w aplikacji %@.";
+"facts.complete" = "kompletne";
+"corner.example" = "Przykład";
+"corner.asked" = "Żądana";
+"show.size.without" = "Bez rozmiaru";
+"show.publish.notyet" = "Jeszcze nie, kontynuuj";
+"show.publish.online" = "Jest w sieci.";
+"ww.window.next" = "Brakuje: %@. Potem wyślij samodzielnie.";
+"show.also" = "Wystaw też na";
+"online.undo" = "Jednak nie w sieci";
+"show.offer.notonline" = "nie w sieci";
+"facts.confirm" = "Potwierdź";
+"setup.lead" = "Etikami zapamięta twój wybór.";
+"earn3.which" = "Co udało się sprzedać?";
+"earn3.online" = "Te przedmioty są w sieci.";
+"setup.privacy" = "Zostaje w aplikacji na tym iPhonie.";
+"pay.free" = "Bez subskrypcji";
+"pay.free.v" = "%d szt. gratis, bezterminowo";
+"pay.trial" = "W okresie próbnym";
+"pay.trial.v" = "do %d dziennie";
+"pay.sub" = "Z subskrypcją";
+"pay.sub.v" = "%1$d dziennie, %2$d miesięcznie";
+"pay.year" = "Rocznie";
+"pay.month" = "Miesięcznie";
+"pay.peryear" = "rocznie";
+"pay.permonth" = "miesięcznie";
+"pay.trialdays" = "%d dni za darmo";
+"pay.equals" = "%@ miesięcznie";
+"pay.cta.trial" = "Wypróbuj %d dni za darmo";
+"pay.cta.then" = "potem %1$@ %2$@";
+"pay.cta.start" = "Zacznij miesięcznie";
+"pay.line.trial" = "Pierwsza opłata %1$@: %2$@.";
+"pay.line.now" = "Teraz %1$@, potem co miesiąc.";
+"pay.cancel" = "Odnawia się automatycznie, anulujesz do 24 godzin wcześniej.";
+"pay.remind" = "Przypomnienie w dniu %d, jeśli zezwolisz.";
+"pay.restore" = "Przywróć zakupy";
+"pay.terms" = "Warunki korzystania";
+"pay.privacy" = "Prywatność";
+"core.settings.privacy.body.short" = "Bez konta. Do analizy zdjęcia i kilka danych trafiają przez naszego pośrednika do %@. Niczego z tego nie zapisujemy.";
+"show.next.missing.many" = "Dalej, pozostałe informacje: %d";
+"show.next.missing.one" = "Dalej, pozostała 1 informacja";
+"show.offer.notready" = "jeszcze niegotowe";
+"corner.hint" = "Dotknij dwa razy, aby zmienić";
+"facts.confirmed" = "potwierdzone";
+"pay.line.nowYear" = "Teraz %1$@, potem co rok.";
+"pay.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
+"pay.dev" = "Odblokuj dostęp testowy (tylko TestFlight)";
+"pay.error.title" = "Zakup nie został sfinalizowany";
+"pay.pending.title" = "Zakup czeka na zatwierdzenie";
+"pay.pending.message" = "Gdy tylko zakup zostanie zatwierdzony, Premium włączy się automatycznie.";
+"pay.restore.none.title" = "Nie znaleziono aktywnej subskrypcji";
+"pay.restore.none.message" = "Dla tego Apple ID nie ma teraz aktywnej subskrypcji tej aplikacji.";
+"pay.cta.plain" = "Zaczynam";
+"core.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";

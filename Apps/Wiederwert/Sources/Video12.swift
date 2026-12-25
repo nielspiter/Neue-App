@@ -210,7 +210,7 @@ enum Video12Offer {
         return items.flatMap { item in ordered.map { BoardCell(itemID: item, boerse: $0) } }
     }
 
-    /// „Angebot erstellen“ für ein Teil: je angehakter Börse eine Anzeige je Börse (Stand „vorbereitet“). Eine schon
+    /// „Inserat erstellen“ für ein Teil: je angehakter Börse eine Anzeige je Börse (Stand „vorbereitet“). Eine schon
     /// vorhandene Anzeige bleibt mit ihren eigenen Werten und ihrem Stand. Gibt die Inserate dieses Teils zurück.
     @discardableResult
     static func create(on item: ClosetItem, boersen: [Boerse.ID], now: Date) -> [BoardCell] {
@@ -309,31 +309,48 @@ enum Video12Offer {
         return item.analysis.flatMap { Selling.orientationPrice($0) }
     }
 
-    /// „Angebot für 30 € erstellen“: Der Tipp auf den Knopf, der den Betrag nennt, übernimmt ihn als eigenen Preis.
+    /// „Inserat erstellen“: Der Tipp übernimmt den Betrag, der mit dem Wort „Vorschlag“ in der Ecke steht, als eigenen Preis.
     static func takeSuggestedPrice(_ item: ClosetItem, showPrice: Bool) {
         guard let price = suggestedPrice(of: item, showPrice: showPrice) else { return }
         PriceStep.apply(PriceDecision(askingPrice: price, origin: .chosen, kind: item.priceKind), to: item)
     }
 
-    /// Aufschrift des Knopfs: nennt den Betrag, den der Tipp übernimmt.
-    static func createTitle(price: String?, next: Bool) -> String {
-        guard let price else { return T(next ? "ww277.offer.createNext" : "ww277.offer.create") }
-        return T(next ? "show.offer.createForNext" : "show.offer.createFor", price)
+    /// Aufschrift des Knopfs: Fehlt danach noch etwas, nennt er die Zahl der Angaben und führt gleich zur ersten.
+    static func createTitle(missing: Int, next: Bool) -> String {
+        if next { return T("ww277.offer.createNext") }
+        switch missing {
+        case ...0: return T("ww277.offer.create")
+        case 1: return T("show.next.missing.one")
+        default: return T("show.next.missing.many", missing)
+        }
     }
 
     // MARK: Nächste Schritte beim Veröffentlichen (F1, 23.12.2026)
 
-    enum Step: Hashable { case window, continueWindow, online, handOver, next }
+    enum Step: Hashable {
+        /// Fenster der Börse, dort weitermachen, „Ja, ist online“, App der Börse, „Noch nicht, weitermachen“, nächstes Inserat.
+        case window, continueWindow, online, handOver, notYet, next
+        /// „Doch nicht online“ (nur im Menü).
+        case undo
+    }
 
-    /// Knöpfe je Stand, der erste ist der Hauptknopf. Wer das Fenster mit „Noch nicht“ schließt, kommt immer wieder hinein.
-    /// `viaApp`: vielleicht schon online (`mayBeOnline`), z. B. an die App der Börse übergeben; dann ist „Ist online“ der nächste Schritt.
+    /// Knöpfe je Stand, höchstens zwei, der erste ist der Hauptknopf; alles Weitere steht im Menü (`publishMenu`).
+    /// `viaApp`: vielleicht schon online (`mayBeOnline`), z. B. an die App der Börse gegeben; dann steht die Frage „Schon online?“ da.
     static func publishSteps(status: BoerseListing.Status?, window: Bool, direct: Bool, viaApp: Bool) -> [Step] {
         if direct || status == .listed || status == .sold || status == .removed { return [.next] }
-        if status == .handedOver {
-            guard window else { return [.online, .handOver, .next] }
-            return viaApp ? [.online, .continueWindow, .handOver, .next] : [.continueWindow, .online, .handOver, .next]
-        }
+        if status == .handedOver { return viaApp ? [.online, .notYet] : [window ? .continueWindow : .handOver, .online] }
         return window ? [.window, .handOver] : [.handOver]
+    }
+
+    /// Was zusätzlich im Menü „…“ steht (dazu immer „Alle Angaben“ und, solange nichts online ist, „Korrigieren“). `last`: letztes
+    /// Inserat der Reihe.
+    static func publishMenu(status: BoerseListing.Status?, window: Bool, direct: Bool, viaApp: Bool, last: Bool) -> [Step] {
+        let buttons = publishSteps(status: status, window: window, direct: direct, viaApp: viaApp)
+        var menu: [Step] = []
+        if status == .listed { menu.append(.undo) }
+        if status == .handedOver, window, !direct, !buttons.contains(.handOver) { menu.append(.handOver) }
+        if !last { menu.append(.next) }
+        return menu
     }
 
     /// Übergebene, noch nicht als online bestätigte Inserate eines Teils: Dort geht es weiter.
@@ -349,6 +366,27 @@ enum Video12Offer {
         return listing?.status != .handedOver && BoerseSafety.handedOverItems(id, defaults: defaults).contains(item.id)
     }
 
+    /// „Noch nicht“ auf die Frage „Schon online?“: Der Nutzer war gerade dort, also öffnet das Formular ohne Warnung.
+    static func notYet(_ item: ClosetItem, on id: Boerse.ID) {
+        var list = item.listings
+        guard let index = list.firstIndex(where: { $0.boerse == id }), list[index].status == .handedOver else { return }
+        list[index].via = .window
+        item.listings = list
+    }
+
+    /// „Doch nicht online“: Das Inserat ist wieder vorbereitet, mit denselben Angaben. Dort kann noch eine alte Anzeige stehen, darum merkt
+    /// sich `BoerseSafety` das Teil, und vor dem nächsten Formular kommt die Warnung.
+    static func undoOnline(_ item: ClosetItem, on id: Boerse.ID, now: Date, defaults: UserDefaults = .standard) {
+        item.listedBoersenRaw = BoerseListed.setting(item.listedBoersenRaw, id, listed: false)
+        item.recordListed(id, listed: false, now: now)
+        if item.listing(on: id)?.status == .handedOver { item.listings = BoerseListings.setting(item.listings, id, status: .prepared, now: now) }
+        BoerseSafety.record(id, itemID: item.id, now: now, counts: false, defaults: defaults)
+    }
+
+    static func isOnlineSomewhere(_ item: ClosetItem) -> Bool {
+        !item.listedBoersen.isEmpty || item.listings.contains { $0.status == .listed }
+    }
+
     /// Genau ein übergebenes Inserat wartet: Dann gilt „Ja, ist online“ unten auf der Seite für diese Börse. Bei mehreren sagt
     /// nur die Zeile der Börse, welches gemeint ist (G2).
     static func onlineTarget(_ item: ClosetItem) -> Boerse.ID? {
@@ -356,8 +394,8 @@ enum Video12Offer {
         return waiting.count == 1 ? waiting[0].boerse : nil
     }
 
-    /// Satz zum Stand „übergeben“: abgeschickt oder nicht, je nachdem, was Etikami wirklich weiß.
-    static func handedKey(mayBeOnline: Bool) -> String { mayBeOnline ? "show.publish.handed" : "show.publish.unsent" }
+    /// Satz zum Stand „begonnen“: eine Frage, solange Etikami es nicht weiß, sonst die Antwort des Nutzers.
+    static func handedKey(mayBeOnline: Bool) -> String { mayBeOnline ? "show.ask.online" : "show.publish.unsent" }
 
     /// Im Fenster steht jetzt etwas im Formular. Beendet iOS die App, bevor der Nutzer antwortet, fragt sie später nach, statt ein
     /// zweites leeres Formular zu öffnen.

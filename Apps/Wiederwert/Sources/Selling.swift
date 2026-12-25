@@ -890,8 +890,9 @@ extension Selling {
     /// Abstand zum Vergleichspreis in Worten („5 € über dem Vergleichspreis“).
     static func bargainDelta(asking: Double, comparison: Double, currency: String = "EUR") -> String {
         let diff = asking - comparison
-        if abs(diff) < 0.5 { return T("bargain.delta.same") }
-        return T(diff > 0 ? "bargain.delta.above" : "bargain.delta.below", Money.format(abs(diff), currency: currency))
+        // Nur derselbe Betrag ist „genau“; auch 0,40 € Unterschied werden genannt (H5).
+        if abs(diff) < 0.005 { return T("bargain.delta.same") }
+        return T(diff > 0 ? "bargain.delta.above" : "bargain.delta.below", Money.exact(abs(diff), currency: currency))
     }
 
     static let bargainHistoryKey = "wiederwert.bargains"

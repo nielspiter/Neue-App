@@ -17,12 +17,24 @@ final class ShowcaseTests: XCTestCase {
     // MARK: Startseite
 
     func testTilesUpToElevenRowsFromTwelve() {
-        XCTAssertEqual(StartLayout.style(count: 1, searching: false, sold: false), .tiles)
-        XCTAssertEqual(StartLayout.style(count: 11, searching: false, sold: false), .tiles)
-        XCTAssertEqual(StartLayout.style(count: 12, searching: false, sold: false), .rows)
-        XCTAssertEqual(StartLayout.style(count: 30, searching: false, sold: false), .rows)
-        XCTAssertEqual(StartLayout.style(count: 30, searching: false, sold: true), .tiles, "Verkauft immer zwei Spalten")
-        XCTAssertEqual(StartLayout.style(count: 2, searching: true, sold: false), .rows)
+        XCTAssertEqual(StartLayout.style(count: 1, searching: false, sold: false, height: 852), .tiles)
+        XCTAssertEqual(StartLayout.style(count: 11, searching: false, sold: false, height: 852), .tiles)
+        XCTAssertEqual(StartLayout.style(count: 12, searching: false, sold: false, height: 852), .rows)
+        XCTAssertEqual(StartLayout.style(count: 30, searching: false, sold: false, height: 852), .rows)
+        XCTAssertEqual(StartLayout.style(count: 30, searching: false, sold: true, height: 852), .tiles, "Verkauft immer zwei Spalten")
+        XCTAssertEqual(StartLayout.style(count: 2, searching: true, sold: false, height: 852), .rows)
+    }
+
+    /// Niedrige iPhones: Zeilen statt Kacheln und ein kleineres Foto, damit keine Zahl in der Ausblendung liegt.
+    func testShortPhonesShowRowsAndASmallerPhoto() {
+        XCTAssertEqual(StartLayout.style(count: 3, searching: false, sold: false, height: 667), .rows)
+        XCTAssertEqual(StartLayout.style(count: 3, searching: false, sold: true, height: 667), .tiles)
+        XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 393, height: 852)), 256)
+        XCTAssertEqual(StartLayout.heroHeight(count: 1, size: CGSize(width: 393, height: 852)), 420, "ein Teil füllt die Seite")
+        XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 375, height: 667)), 170)
+        XCTAssertEqual(StartLayout.heroHeight(count: 30, size: CGSize(width: 375, height: 667)), 190)
+        XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 320, height: 568)), 120)
+        XCTAssertEqual(StartLayout.exampleHeight(CGSize(width: 393, height: 852)), 470)
     }
 
     func testOnlyOneItemIsLarge() {
@@ -41,8 +53,8 @@ final class ShowcaseTests: XCTestCase {
         let rest = ["stack.filter.ready", "stack.filter.online", "stack.filter.sold"]
         let short = ["show.filter.check"] + rest
         let full = [Video12Overview.prepareKey] + rest
-        XCTAssertEqual(short.map(de), ["Prüfen", "Übergeben", "Online", "Verkauft"])
-        XCTAssertEqual(full.map(de), ["Angebot prüfen und einstellen", "Übergeben", "Online", "Verkauft"])
+        XCTAssertEqual(short.map(de), ["Prüfen", "Begonnen", "Online", "Verkauft"])
+        XCTAssertEqual(full.map(de), ["Inserat prüfen und einstellen", "Begonnen", "Online", "Verkauft"])
         // Genau diese Texte zeigt die App.
         XCTAssertEqual(StackFilter.heroFilters.map(StatusFilterRow.short), short.map { T($0) })
         XCTAssertEqual(StackFilter.heroFilters.map { $0.tileLabel(merged: true) }, full.map { T($0) })

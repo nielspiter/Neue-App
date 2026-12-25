@@ -194,16 +194,16 @@
 "sold.confirm" = "Verkauf eintragen";
 "sold.soldOn" = "Verkauft auf";
 "sold.stillOnline" = "Noch online auf";
-"sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du die Anzeige noch löschen musst.";
+"sold.stillOnline.hint" = "Nur zur Erinnerung: Danach zeigt dir die App, wo du das Inserat noch löschen musst.";
 "sold.stillOnline.fromListed" = "Vorausgewählt: wo du im Assistenten „eingestellt“ abgehakt hast.";
 "sold.stillOnline.a11y" = "Noch online auf %@";
-"sold.remove.title" = "Noch online? Dort löschen";
-"sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche die Anzeige; es wird nichts mitgeschickt.";
-"sold.remove.open" = "dort löschen";
-"sold.remove.open.a11y" = "Seite von %@ öffnen, um die Anzeige zu löschen";
+"sold.remove.title" = "Noch online, bitte dort löschen";
+"sold.remove.hint" = "Die App öffnet nur die Seite der Plattform. Melde dich dort selbst an und lösche das Inserat; es wird nichts mitgeschickt.";
+"sold.remove.open" = "Öffnen";
+"sold.remove.open.a11y" = "Seite von %@ öffnen, um das Inserat zu löschen";
 "sold.remove.open.hint" = "Öffnet die Seite der Plattform im Browser oder in ihrer App. Es wird nichts mitgeschickt.";
-"sold.remove.done" = "erledigt";
-"sold.remove.done.a11y" = "Anzeige bei %@ gelöscht";
+"sold.remove.done" = "Gelöscht";
+"sold.remove.done.a11y" = "Inserat bei %@ gelöscht";
 "ship.title" = "So kommt es gut an";
 "ship.t1" = "Teil sauber falten und in eine Tüte oder Seidenpapier legen";
 "ship.t2" = "Passenden Umschlag oder Karton nehmen, nicht zu groß";
@@ -348,12 +348,12 @@
 "stack.hero.caption" = "{Area.your} für Vinted, Kleinanzeigen und eBay";
 "stack.status.toCheck" = "Angaben prüfen";
 "stack.status.ready" = "Inserat fertig";
-"stack.status.ready.new" = "Übergeben, noch nicht online";
+"stack.status.ready.new" = "Begonnen";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Verkauft";
 "stack.filter.all" = "Alle";
 "stack.filter.toCheck" = "Angaben prüfen";
-"stack.filter.ready" = "Übergeben";
+"stack.filter.ready" = "Begonnen";
 "stack.filter.online" = "Online";
 "stack.filter.sold" = "Verkauft";
 "stack.filter.a11y.one" = "%@, 1 Teil";
@@ -552,7 +552,7 @@
 "boerse.copyName.location" = "Postleitzahl";
 
 /* Verhandeln, Liste */
-"result.haggle" = "Einstellpreis %1$@. Zum Handeln: Angebote ab etwa %2$@ annehmen, rund 10 %% darunter. Wie weit du nachgibst, entscheidest du.";
+"result.haggle" = "Einstellpreis %1$@. Zum Handeln: ab etwa %2$@ zusagen, rund 10 %% darunter. Wie weit du nachgibst, entscheidest du.";
 "csv.title" = "Teil";
 "csv.brand" = "Marke";
 "csv.platform" = "Plattform";
@@ -652,9 +652,9 @@
 "listing.f.kind" = "Art: %@";
 "result.open.hint" = "Der Tipp sichert das Foto in Fotos und öffnet %@. Dort den kopierten Text einfügen.";
 "bargain.how" = "So geht's";
-"bargain.how.1" = "Teil fotografieren oder ein Bildschirmfoto der Anzeige wählen.";
-"bargain.how.2" = "Verlangten Preis eintippen (steht er im Bildschirmfoto, ist er schon da).";
-"bargain.how.3" = "Verkaufte Artikel ansehen und einen Vergleichspreis eintragen. Erst dann siehst du den Abstand und einen Vorschlag fürs Gegenangebot.";
+"bargain.how.1" = "Foto oder Screenshot wählen.";
+"bargain.how.2" = "Verlangten Preis eintippen.";
+"bargain.how.3" = "Mit verkauften Artikeln vergleichen.";
 "result.soldProof" = "Verkaufte Artikel ansehen";
 "correct.kind.ph" = "z. B. Strickpullover";
 "result.labelHint.title" = "Marke oder Größe fehlt";
@@ -876,7 +876,7 @@
 "title.fallback" = "Teil";
 "stack.task.checkFacts" = "Angaben prüfen";
 "stack.task.setPrice" = "Preis festlegen";
-"stack.task.handOver" = "Übergeben";
+"stack.task.handOver" = "Einstellen";
 "stack.task.putOnline" = "Online stellen";
 "stack.task.enterSale" = "Verkauf eintragen";
 "stack.task.ship" = "Verschicken";
@@ -961,7 +961,7 @@
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Privatverkauf.";
-"photo.choice" = "Foto für die Übergabe";
+"photo.choice" = "Foto fürs Inserat";
 "photo.choice.original" = "Original";
 "photo.choice.studio" = "Freigestellt";
 "crop.button" = "Zuschneiden";
@@ -1056,7 +1056,7 @@
 "stack.row.sold" = "Als verkauft eintragen";
 "stack.row.menuHint" = "Lange drücken für Bearbeiten, Als verkauft eintragen oder Löschen.";
 /* WW-0007: eigene Seite nach der Übergabe (nur mit Schalter newSurface) */
-"afterShare.title" = "Übergeben, noch nicht online";
+"afterShare.title" = "Begonnen. Schon online?";
 "afterShare.title.online" = "Als online eingetragen";
 "afterShare.body" = "Dein Inserat liegt {area.in}. Titel und Text sind kopiert: Füge sie bei %@ ein, falls sie dort noch fehlen. Online ist es erst, wenn du es dort eingestellt hast und hier „Ja, ist online“ tippst.";
 "afterShare.body.online" = "Du hast bestätigt, dass das Inserat online ist. Wie es weitergeht, steht {area.in}.";
@@ -1176,7 +1176,7 @@
 "safety.block.off" = "Verbinden mit dieser Börse ist im Profil ausgeschaltet.";
 "safety.block.consent" = "Bitte zuerst den Hinweis lesen und zustimmen.";
 "safety.block.limit" = "Für heute ist die Grenze von %d Anzeigen bei dieser Börse erreicht. Morgen geht es weiter.";
-"safety.block.duplicate" = "Dieses Teil ist bei dieser Börse schon weitergegeben. Sieh dort zuerst nach, sonst steht es zweimal da.";
+"safety.block.duplicate" = "Vielleicht steht das Teil dort schon. Sieh zuerst nach, sonst ist es doppelt da.";
 /* WW-0092: Alle prüfen */
 "allcheck.title" = "Alle prüfen";
 "allcheck.progress" = "Teil %1$d von %2$d";
@@ -1200,7 +1200,7 @@
 "brand.name" = "Etikami";
 "stand.none" = "Noch nicht vorbereitet";
 "stand.prepared" = "Vorbereitet";
-"stand.handedOver" = "An %@ übergeben";
+"stand.handedOver" = "Bei %@ begonnen";
 "stand.online.user" = "Online – von dir bestätigt";
 "stand.online.boerse" = "Online laut %@";
 "stand.sold.user" = "Verkauft – von dir eingetragen";
@@ -1466,8 +1466,8 @@
 
 /* WW-0277 (Video 10.12.): Übersicht, Profil, Archiv */
 "ww277.search" = "Teil suchen";
-"ww277.tile.prepare" = "Angebot prüfen und einstellen";
-"ww277.create" = "Angebot einstellen";
+"ww277.tile.prepare" = "Inserat prüfen und einstellen";
+"ww277.create" = "Inserat einstellen";
 "ww277.create.hint" = "Öffnet die Kamera für ein neues Teil.";
 "ww277.market.handOver" = "Übergabe an die App";
 "ww277.market.notChosen" = "Nicht ausgewählt";
@@ -1499,14 +1499,14 @@
 "ww277.archive.boerseChoiceEnd.note" = "Die Karte „Bei den Börsen einstellen“ mit „Börsen ändern“ unten im Teil. Die Börsen wählst du jetzt oben mit Häkchen.";
 "ww277.archive.resultHandover" = "Ergebnis: „Inserat weitergeben“ und Einzelschritte";
 "ww277.archive.resultHandover.note" = "Auf der Seite direkt nach dem Foto: der Knopf „Inserat weitergeben“ unten, „Dein Inserat“ mit „Ändern“ und „Kopieren“ je Feld und die Karte „Bei den Börsen einstellen“. Ab Werk stehen dort die Börsen mit Häkchen und „Angebot erstellen“.";
-"ww277.offer.title" = "Wo soll das Angebot erscheinen?";
+"ww277.offer.title" = "Wo soll das Inserat erscheinen?";
 "ww277.offer.lead" = "Je Börse entsteht ein fertiges Inserat.";
 "ww277.offer.on" = "angehakt";
 "ww277.offer.off" = "nicht angehakt";
-"ww277.offer.create" = "Angebot erstellen";
-"ww277.offer.createNext" = "Angebot erstellen und nächstes Teil";
+"ww277.offer.create" = "Inserat erstellen";
+"ww277.offer.createNext" = "Inserat erstellen und nächstes Teil";
 "ww277.offer.created" = "Inserate angelegt: %d";
-"ww277.offer.empty" = "Noch keine Inserate. Fotografiere ein Teil und tippe auf „Angebot erstellen“.";
+"ww277.offer.empty" = "Noch keine Inserate. Fotografiere ein Teil und tippe auf „Inserat erstellen“.";
 "ww277.offer.list.title" = "Deine Inserate je Börse";
 "ww277.offer.missing" = "Fehlt noch: %@";
 "ww277.offer.correct" = "Korrigieren";
@@ -1515,7 +1515,7 @@
 "ww277.offer.publish.note" = "Etikami bereitet vor, abschicken tust du es dort. Etikami meldet sich nie mit deinem Passwort an.";
 "ww277.offer.open" = "Inserate ansehen";
 "ww277.offer.state.prepared" = "bereit zum Veröffentlichen";
-"ww277.offer.state.handedOver" = "übergeben, bei der Börse abschicken";
+"ww277.offer.state.handedOver" = "begonnen";
 "ww277.offer.state.listed" = "online";
 "ww277.offer.state.sold" = "verkauft";
 "ww277.offer.state.removed" = "dort gelöscht";
@@ -1529,7 +1529,7 @@
 "ww277.publish.next" = "Nächstes Inserat";
 "ww277.publish.finish" = "Fertig";
 "ww277.publish.done" = "Alle angehakten Inserate sind durch.";
-"ww277.market.prefs" = "Angaben für %@ (Postleitzahl, Versand, VB)";
+"ww277.market.prefs" = "Angaben für %@ (Postleitzahl, Versand, Preisart)";
 
 /* Sprachauswahl in der App (SOLL.md Nachtrag 14.12.2026 04:40) */
 "language.title" = "Sprache";
@@ -1572,13 +1572,11 @@
 "ww.window.ok" = "OK";
 "ww.window.again" = "Trotzdem öffnen";
 "ww.window.google" = "Google sperrt die Anmeldung in App-Fenstern oft. Klappt sie nicht, melde dich bei %@ mit E-Mail und Passwort an.";
-"ww.window.sent.title" = "Hast du es bei %@ abgeschickt?";
-"ww.window.sent.yes" = "Ja, abgeschickt";
+"ww.window.sent.title" = "Ist es bei %@ schon online?";
 "ww.window.sent.no" = "Noch nicht";
 "ww.window.sent.back" = "Zurück zum Formular";
 "ww277.publish.fields" = "Alle Angaben";
 "ww277.publish.handOver.note.text" = "Etikami legt die Fotos in deine Fotos, kopiert die Beschreibung und öffnet %1$@. Den Titel schlägt %1$@ selbst vor. Dort Fotos wählen, Text einfügen und abschicken.";
-"ww277.market.prefs.short" = "Postleitzahl, Versand, VB";
 "plan.waiting.today" = "Seit heute im Verkauf";
 "plan.waiting.day" = "Seit gestern im Verkauf";
 "show.back" = "Zurück";
@@ -1630,14 +1628,9 @@
 "ww.window.loading" = "%@ wird geladen";
 "ww.window.trouble" = "Das Ausfüllen hat nicht geklappt. Tippe auf „Nochmal ausfüllen“.";
 "ww.window.photosPart" = "Fotos (%1$d von %2$d)";
-"show.offer.createFor" = "Angebot für %@ erstellen";
-"show.offer.createForNext" = "Angebot für %@ erstellen und nächstes Teil";
-"show.offer.publishFor" = "Für %@ veröffentlichen";
-"show.offer.suggested" = "Vorschlag, antippen zum Ändern";
 "show.offer.missing.one" = "%@ fehlt";
 "show.offer.missing.many" = "%@ fehlen";
-"show.offer.unsent" = "übergeben, noch nicht online";
-"show.publish.unsent" = "Bei %@ noch nicht abgeschickt. Dort geht es weiter.";
+"show.publish.unsent" = "Noch nicht abgeschickt";
 "show.publish.continue" = "Bei %@ weitermachen";
 "show.publish.continue.short" = "Weitermachen";
 "show.publish.continue.many" = "Weitermachen (%d)";
@@ -1646,13 +1639,13 @@
 "show.dims.width" = "Breite";
 "show.dims.height" = "Höhe";
 "show.sold.at" = "%1$@, bei %2$@";
-"show.haggle" = "Angebote ab %@ kannst du annehmen.";
+"show.haggle" = "Ab %@ kannst du zusagen.";
 "show.waiting.own" = "Meldet sich niemand, prüfe Preis und Fotos.";
 "show.goal.done" = "Ziel von %@ erreicht";
 "show.goal.left" = "noch %1$@ bis %2$@";
 "show.menu.online" = "Ist schon online";
 "show.field.missing" = "fehlt";
-"show.fields.note" = "Das trägt Etikami bei %@ ein. Ändern kannst du es dort.";
+"show.fields.note" = "So trägt Etikami es bei %@ ein. Tippe zum Ändern.";
 "manual.title" = "Selbst ausfüllen";
 "manual.note" = "Ohne Auswertung. Es zählt nicht zu deinen Gratis-Teilen.";
 "manual.close.title" = "Eingaben verwerfen?";
@@ -1673,14 +1666,10 @@
 "show.offer.create.short" = "Erstellen";
 "show.publish.online.short" = "Ist online";
 "show.publish.app.short" = "Zur App";
-"show.publish.handed" = "An %@ übergeben. Schon online?";
-"show.offer.handed" = "übergeben, schon online?";
 "show.offer.ready" = "bereit";
 "show.offer.skipped" = "diesmal nicht dabei";
 "show.offer.skip" = "Diesmal auslassen";
 "show.offer.include" = "Wieder dabei";
-"show.offer.count.one" = "1 Angabe fehlt";
-"show.offer.count.many" = "%d Angaben fehlen";
 "show.offer.complete" = "Fehlendes ergänzen";
 "show.offer.complete.short" = "Ergänzen";
 "show.offer.anyway" = "Trotzdem veröffentlichen";
@@ -1705,3 +1694,62 @@
 "bargain.sold.short" = "Verkaufte ansehen";
 "bargain.scan.short" = "Foto wählen";
 "accuracy.short" = "%1$d von %2$d Verkäufen lagen in der Spanne";
+
+// Runde 6
+"show.state.started" = "Begonnen";
+"show.started.note" = "Formular geöffnet oder an die App gegeben.";
+"show.ask.online" = "Schon online?";
+"show.publish.app.guide" = "Fotos liegen in deiner Mediathek, der Text ist kopiert. In der App von %@ einfügen und abschicken.";
+"facts.complete" = "vollständig";
+"corner.example" = "Beispiel";
+"corner.asked" = "Verlangt";
+"show.size.without" = "Ohne Größe";
+"show.publish.notyet" = "Noch nicht, weitermachen";
+"show.publish.online" = "Ist online.";
+"ww.window.next" = "Noch offen: %@. Dann selbst abschicken.";
+"show.also" = "Auch einstellen bei";
+"online.undo" = "Doch nicht online";
+"show.offer.notonline" = "nicht online";
+"facts.confirm" = "Bestätigen";
+"setup.lead" = "Etikami merkt sich deine Auswahl.";
+"earn3.which" = "Was hast du verkauft?";
+"earn3.online" = "Diese Teile sind online.";
+"setup.privacy" = "Bleibt in der App auf diesem iPhone.";
+"pay.free" = "Ohne Abo";
+"pay.free.v" = "%d Teile gratis, ohne Ablaufdatum";
+"pay.trial" = "In der Testzeit";
+"pay.trial.v" = "bis %d am Tag";
+"pay.sub" = "Mit Abo";
+"pay.sub.v" = "bis %1$d am Tag, %2$d im Monat";
+"pay.year" = "Jährlich";
+"pay.month" = "Monatlich";
+"pay.peryear" = "pro Jahr";
+"pay.permonth" = "pro Monat";
+"pay.trialdays" = "%d Tage gratis";
+"pay.equals" = "%@ im Monat";
+"pay.cta.trial" = "%d Tage kostenlos testen";
+"pay.cta.then" = "danach %1$@ %2$@";
+"pay.cta.start" = "Monatlich starten";
+"pay.line.trial" = "Erste Abbuchung am %1$@: %2$@.";
+"pay.line.now" = "Sofort %1$@, danach jeden Monat.";
+"pay.cancel" = "Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.";
+"pay.remind" = "Erinnerung an Tag %d, wenn du Mitteilungen erlaubst.";
+"pay.restore" = "Käufe wiederherstellen";
+"pay.terms" = "Nutzungsbedingungen";
+"pay.privacy" = "Datenschutz";
+"core.settings.privacy.body.short" = "Kein Konto. Zur Auswertung gehen Fotos und einige Angaben über unseren Vermittler an %@. Wir speichern nichts davon.";
+"show.next.missing.many" = "Weiter, noch %d Angaben";
+"show.next.missing.one" = "Weiter, noch 1 Angabe";
+"show.offer.notready" = "noch nicht bereit";
+"corner.hint" = "Zum Ändern doppelt tippen";
+"facts.confirmed" = "bestätigt";
+"pay.line.nowYear" = "Sofort %1$@, danach jedes Jahr.";
+"pay.unavailable" = "Die Abos konnten gerade nicht geladen werden. Prüfe deine Internetverbindung.";
+"pay.dev" = "Testzugang freischalten (nur TestFlight)";
+"pay.error.title" = "Kauf nicht abgeschlossen";
+"pay.pending.title" = "Kauf wartet auf Freigabe";
+"pay.pending.message" = "Sobald der Kauf freigegeben ist, wird Premium automatisch aktiv.";
+"pay.restore.none.title" = "Kein aktives Abo gefunden";
+"pay.restore.none.message" = "Mit dieser Apple-ID gibt es gerade kein aktives Abo für diese App.";
+"pay.cta.plain" = "Jetzt starten";
+"core.settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";

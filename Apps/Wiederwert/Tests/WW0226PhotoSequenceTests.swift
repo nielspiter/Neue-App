@@ -26,7 +26,7 @@ final class WW0226PhotoSequenceTests: XCTestCase {
         // WW-0277 (Video 10.12., C10): auch in der Werks-Ansicht (neue Oberfläche), weiter nur über den Ablauf des Kerns.
         XCTAssertTrue(root.contains("onAnalyzeAll: NewFlow.isOn || Video12Offer.isOn ? { startSequence() } : nil"),
                       "im neuen Ablauf und in der Werks-Ansicht")
-        XCTAssertTrue(root.contains("if FairCap.start(core) == .allowed {"), "Grenze gilt je Sache")
+        XCTAssertTrue(root.contains("if FairCap.start(core) == .allowed, !paysFirst {"), "Grenze gilt je Sache")
         XCTAssertTrue(assist.contains("Button(T(\"assist.photosSwapped\")) { recordPhotosSwapped() }"))
         for key in ["photoStack.all", "photoStack.all.confirm", "photoStack.all.note", "photoStack.all.start",
                     "photoStack.seq.progress", "photoStack.seq.next", "photoStack.seq.later",

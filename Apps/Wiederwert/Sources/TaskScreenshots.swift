@@ -90,7 +90,9 @@ enum TaskShots {
     nonisolated static var showsSoldSheet: Bool { scene?.showsSoldSheet == true }
     nonisolated static var opensPlan: Bool { scene?.opens == .plan }
     /// Betrag im Blatt „Für wie viel hast du verkauft?“.
-    nonisolated static var soldPriceText: String { String(Int(TaskScene.soldPrice)) }
+    nonisolated static var soldPriceText: String { Selling.editablePrice(soldPrice) }
+    /// Mit `-shotCents YES` ein Erlös mit Cent.
+    nonisolated static var soldPrice: Double { TaskScene.soldPrice + (UserDefaults.standard.bool(forKey: "shotCents") ? 0.5 : 0) }
     /// Am geöffneten Teil zur Übergabe scrollen (dort steht „Ist das Inserat online?“).
     nonisolated static var itemScroll: String? { scene?.opens == .item ? "handover" : nil }
 
@@ -188,11 +190,17 @@ enum TaskShots {
         try? context.save()
     }
 
-    /// `-shotOffers list | missing | publish | fields | window | offline` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
+    /// `-shotOffers list | missing | publish | handed | warning | fields | window | offline` (mit `-seedDemo YES`, neue Oberfläche): Inserate je Börse für zwei Teile, das
     /// Blatt „Veröffentlichen“ oder das Fenster der Börse mit einem nachgebauten Formular.
     nonisolated static var offers: String? {
         let defaults = UserDefaults.standard
         return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotOffers") : nil
+    }
+
+    /// `-shotBoard pick | markets` (mit `-seedDemo YES`): „Bei mehreren Börsen einstellen“, Teile oder Börsen wählen.
+    nonisolated static var board: String? {
+        let defaults = UserDefaults.standard
+        return defaults.bool(forKey: "seedDemo") ? defaults.string(forKey: "shotBoard") : nil
     }
 
     /// `-shotManual empty | filled`: Seite „Selbst ausfüllen“, leer oder mit Beispiel-Angaben.
@@ -231,7 +239,7 @@ enum TaskShots {
                 item.listingReadyAt = .now
             }
             // `-shotComplete YES`: Nichts fehlt mehr, der Knopf heißt „Veröffentlichen (3)“.
-            if UserDefaults.standard.bool(forKey: "shotComplete") {
+            if UserDefaults.standard.bool(forKey: "shotComplete") || UserDefaults.standard.bool(forKey: "shotAsk") {
                 let boersen: [Boerse.ID] = [.kleinanzeigen, .vinted, .ebay]
                 let answers: [(BoerseField, MissingAnswer)] = [
                     (.category, .category(.knit, .men)), (.brand, .without), (.size, .size("M")), (.shipping, .shipping(.both, remember: false)),
@@ -241,6 +249,11 @@ enum TaskShots {
                     MissingFlow.save(answer, for: MissingQuestion(itemID: item.id, field: field, boersen: boersen.filter { Boerse.find($0).fields.contains(field) }),
                                      item: item, showPrice: true)
                 }
+            }
+            // `-shotAsk YES`: überall begonnen, und Etikami weiß nicht, ob es dort steht.
+            if UserDefaults.standard.bool(forKey: "shotAsk") {
+                for id in [Boerse.ID.kleinanzeigen, .vinted, .ebay] { item.recordHandedOver(id, now: .now, values: [:], via: .app) }
+                item.listingReadyAt = .now
             }
         }
         try? context.save()
@@ -277,7 +290,7 @@ enum TaskShots {
         let all: [ClosetItem] = (try? context.fetch(FetchDescriptor<ClosetItem>(sortBy: [SortDescriptor(\.createdAt, order: .reverse)]))) ?? []
         // Reihenfolge des Beispielbestands: Pullover, Schuhe, Sneaker, Stiefel, Sakko.
         guard all.count == 5 else { return }
-        let names = ["Aran-Pullover", "Schnürschuhe", "Sneaker", "Overknee-Stiefel", "Sakko"]
+        let names = ["Aran-Pullover", "Schnürschuhe", "Schwarze Sneaker", "Kroko-Stiefel", "Nadelstreifen-Sakko"]
         for (item, name) in zip(all, names) { StackItemEdit.applyTitle(name, to: item) }
         func price(_ item: ClosetItem, _ value: Double) { PriceStep.apply(PriceDecision(askingPrice: value, origin: .own, kind: .negotiable), to: item) }
         func sized(_ item: ClosetItem, _ size: String) {
@@ -298,14 +311,17 @@ enum TaskShots {
         jacket.listingReadyAt = .now
         price(shoes, 45)
         sized(shoes, "43")
-        for id in [Boerse.ID.kleinanzeigen, .ebay] {
+        for id in [Boerse.ID.vinted] {
             shoes.listedBoersenRaw = BoerseListed.setting(shoes.listedBoersenRaw, id, listed: true)
             shoes.recordListed(id, listed: true, now: .now)
         }
         shoes.stage = .listed
         shoes.listedAt = .now
-        for (item, amount, place) in [(sneaker, 24.0, Boerse.ID.kleinanzeigen), (boots, 32.0, Boerse.ID.vinted)] {
+        // `-shotCents YES`: ein Verkauf mit Cent, er muss überall mit Cent stehen.
+        let cents = UserDefaults.standard.bool(forKey: "shotCents") ? 0.5 : 0
+        for (item, amount, place, back) in [(sneaker, 28.0 + cents, Boerse.ID.kleinanzeigen, 4), (boots, 55.0, Boerse.ID.vinted, 6)] {
             item.soldPrice = amount
+            item.soldAt = Calendar.current.date(byAdding: .day, value: -back, to: .now) ?? .now
             item.soldPlatformRaw = place.rawValue
         }
         switch stock {
@@ -313,8 +329,8 @@ enum TaskShots {
             for item in all.dropFirst() { context.delete(item) }
         case "12", "30":
             // Kopien der offenen und übergebenen Teile mit weiteren Beispielfotos.
-            let more: [(String, String, Double)] = [("Cremefarbener Strickpullover", "show-strick", 28.0), ("Winterjacke", "sample-5", 65), ("Lederschuhe", "sample-2", 38),
-                        ("Küchenstuhl", "show-stuhl", 25), ("Taschenuhr", "show-uhr", 120), ("Stiefel, Größe 39", "sample-4", 35)]
+            let more: [(String, String, Double)] = [("Taschenuhr", "show-uhr", 120.0), ("Strickschal", "show-strick", 18), ("Küchenstuhl", "show-stuhl", 25),
+                        ("Lederstiefel", "sample-4", 65), ("Stoffsneaker", "sample-3", 38), ("Damenuhr", "show-uhr", 48)]
             for index in 0..<((Int(stock) ?? 12) - 3) {
                 guard var analysis = shoes.analysis else { break }
                 let sample = more[index % more.count]
@@ -329,6 +345,8 @@ enum TaskShots {
                     item.recordListed(.ebay, listed: true, now: .now)
                     item.stage = .listed
                     item.listedAt = .now
+                } else if index % 4 != 0 {
+                    item.recordHandedOver(index % 3 == 1 ? .kleinanzeigen : .vinted, now: .now, values: [:])
                 }
                 item.listingReadyAt = .now
                 context.insert(item)
@@ -351,6 +369,23 @@ enum TaskShots {
         case "dunkel":
             pullover.photo = samplePhoto("sample-1", dark: true)
         default: break
+        }
+        // `-shotBoard markets`: bei Vinted hat der Pullover einen eigenen Preis.
+        if board != nil {
+            var own = BoerseDraft()
+            own.overrides[BoerseField.price.rawValue] = "28"
+            pullover.setDraft(own, on: .vinted, now: .now)
+        }
+        // `-shotOnline YES`: Der Pullover ist bei Vinted online; `-shotUndone YES`: und doch wieder nicht.
+        if UserDefaults.standard.bool(forKey: "shotOnline") {
+            sized(pullover, "M")
+            pullover.confirmedFacts = ["size", "condition"]
+            Video12Offer.create(on: pullover, boersen: [.vinted], now: .now)
+            pullover.listedBoersenRaw = BoerseListed.setting(pullover.listedBoersenRaw, .vinted, listed: true)
+            pullover.recordListed(.vinted, listed: true, now: .now)
+            pullover.stage = .listed
+            pullover.listedAt = .now
+            if UserDefaults.standard.bool(forKey: "shotUndone") { markNotOnline(pullover, on: .vinted, context: context) }
         }
         try? context.save()
     }

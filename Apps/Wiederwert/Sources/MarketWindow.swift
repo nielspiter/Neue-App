@@ -467,6 +467,25 @@ enum MarketWindow {
         return [T("ww.window.filled", filled.joined(separator: ", ")), openText].compactMap { $0 }.joined(separator: " ")
     }
 
+    /// Die zwei Zeilen unter dem Formular: was eingetragen ist und was noch offen ist. Die Kategorie wählt immer der Nutzer.
+    struct Report: Equatable {
+        var filled: String?
+        var next: String
+    }
+
+    /// `nil`: Es steht nichts da und nichts fehlt erkennbar, dann gilt der Satz aus `resultText`.
+    static func report(done: Set<String>, boerse: Boerse, payload: Payload, lost: Set<String> = [], own: Set<String> = [], photos: Int = 0) -> Report? {
+        let filled = reported.filter { done.contains($0.id) }.map { field -> String in
+            field.id == "photos" && photos > 0 && photos < payload.photoTotal ? T("ww.window.photosPart", photos, payload.photoTotal) : T(field.name)
+        }
+        guard !filled.isEmpty || !lost.isEmpty else { return nil }
+        let missing = wanted(payload).subtracting(done).subtracting(own)
+        var open = reported.filter { missing.contains($0.id) }.map { T($0.name) }
+        if boerse.fields.contains(.category) { open.append(BoerseAssistant.fieldName(.category)) }
+        return Report(filled: filled.isEmpty ? nil : filled.joined(separator: ", "),
+                      next: open.isEmpty ? T("show.publish.note") : T("ww.window.next", open.joined(separator: ", ")))
+    }
+
     /// Antwort des zweiten Blicks (`check`), zerlegt: unser Wert steht da, Feld leer, eigener Text des Nutzers.
     struct Stand: Equatable {
         var kept: Set<String> = []
@@ -551,6 +570,8 @@ final class MarketWebHolder: NSObject, ObservableObject {
     private(set) var webView: WKWebView?
 
     @Published private(set) var status: String?
+    /// Dasselbe in zwei Zeilen, solange der Stand vom Ausfüllen kommt.
+    @Published private(set) var report: MarketWindow.Report?
     /// Felder, die beim letzten Blick (frühestens 1,5 s nach dem Ausfüllen) noch mit unserem Wert dastanden; Felder früherer
     /// Schritte des Formulars bleiben dabei. Leert die Seite ein Feld, fällt es hier wieder heraus.
     @Published private(set) var done: Set<String> = []
@@ -670,6 +691,7 @@ final class MarketWebHolder: NSObject, ObservableObject {
         done = []
         own = []
         status = nil
+        report = nil
         fillFailed = false
         googleSignIn = false
     }
@@ -895,7 +917,8 @@ final class MarketWebHolder: NSObject, ObservableObject {
         own = own.subtracting(stand.kept).subtracting(stand.lost).union(stand.own)
         fillFailed = false
         say(MarketWindow.resultText(done.joined(separator: ","), boerse: boerse, payload: payload, lost: stand.lost, own: own,
-                                    photos: stand.photos))
+                                    photos: stand.photos),
+            report: MarketWindow.report(done: done, boerse: boerse, payload: payload, lost: stand.lost, own: own, photos: stand.photos))
         // Das Skript füllt höchstens dreimal nach und nie, was der Nutzer selbst geleert hat.
         if !stand.lost.isEmpty { await refill() }
         return true
@@ -913,7 +936,8 @@ final class MarketWebHolder: NSObject, ObservableObject {
         await fillWaiting()
     }
 
-    private func say(_ text: String) {
+    private func say(_ text: String, report: MarketWindow.Report? = nil) {
+        self.report = report
         guard text != status else { return }
         status = text
         Announce.say(text)
@@ -1086,16 +1110,21 @@ private struct MarketPopupView: UIViewRepresentable {
 
 struct MarketWindowView: View {
     let boerse: Boerse
+    /// Foto des Teils, steht statt eines leeren Fensters, wenn die Seite nicht lädt.
+    let photo: Data?
     /// Zum ersten Mal steht etwas im Formular (ausgefüllt oder selbst eingetragen).
     let onFilled: () -> Void
-    /// Beim Schließen, nur wenn etwas ausgefüllt oder selbst eingetragen wurde: `true` = abgeschickt, `false` = noch nicht.
+    /// Beim Schließen, nur wenn etwas ausgefüllt oder selbst eingetragen wurde: `true` = online, `false` = noch nicht.
     let onFinish: (Bool) -> Void
     @Environment(\.dismiss) private var dismiss
     @StateObject private var holder: MarketWebHolder
-    @State private var asksSent = false
+    @State private var asks = false
+    @State private var answer: Bool?
 
-    init(boerse: Boerse, payload: MarketWindow.Payload, onFilled: @escaping () -> Void = {}, onFinish: @escaping (Bool) -> Void) {
+    init(boerse: Boerse, payload: MarketWindow.Payload, photo: Data? = nil, onFilled: @escaping () -> Void = {},
+         onFinish: @escaping (Bool) -> Void) {
         self.boerse = boerse
+        self.photo = photo
         self.onFilled = onFilled
         self.onFinish = onFinish
         _holder = StateObject(wrappedValue: MarketWebHolder(boerse: boerse, payload: payload))
@@ -1110,48 +1139,36 @@ struct MarketWindowView: View {
                 }
                 if holder.problem == nil { bar }
             }
-            .navigationTitle(boerse.name)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(SurfaceStyle.current.background.color, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
-            .tint(SurfaceStyle.current.primaryText.color)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Group {
-                        Button(T("common.close")) { close() }
-                            .accessibilityIdentifier("marketWindowClose")
-                    }
-                    .barInk()
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Group {
-                        Button {
-                            holder.restart()
-                        } label: {
-                            Image(systemName: "arrow.clockwise")
-                        }
-                        .accessibilityLabel(T("ww.window.reload"))
-                    }
-                    .barInk()
-                }
+            .pageBar(boerse.name, closes: true, onBack: close) {
+                Button { holder.restart() } label: { RoundIcon(systemImage: "arrow.clockwise", onPage: true) }
+                    .accessibilityLabel(T("ww.window.reload"))
             }
+            .tint(SurfaceStyle.current.primaryText.color)
             .onChange(of: holder.worthAsking) { _, worth in if worth { onFilled() } }
-            .confirmationDialog(T("ww.window.sent.title", boerse.name), isPresented: $asksSent, titleVisibility: .visible) {
-                Button(T("ww.window.sent.yes")) { finish(sent: true) }
-                Button(T("ww.window.sent.no")) { finish(sent: false) }
-                Button(T("ww.window.sent.back"), role: .cancel) {}
+            .sheet(isPresented: $asks, onDismiss: finish) {
+                MarketOnlineQuestion(boerse: boerse.name) { said in
+                    answer = said
+                    asks = false
+                }
             }
             .sheet(item: $holder.popup) { popup in
                 NavigationStack {
                     VStack(spacing: 0) {
                         MarketPopupView(webView: popup.webView)
-                        if holder.googleSignIn { note(T("ww.window.google", boerse.name)) }
+                        if holder.googleSignIn { note(T("ww.window.google", boerse.name)).padding(.bottom, 12) }
                     }
                     .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { holder.popup = nil } }.barInk() }
+                        ToolbarItem(placement: .cancellationAction) {
+                            Group { Button { holder.popup = nil } label: { BarCloseLabel(T("common.close")) } }.barInk()
+                        }
                     }
                 }
+            }
+            .task {
+                guard TaskShots.offers == "window", UserDefaults.standard.bool(forKey: "shotAsks") else { return }
+                try? await Task.sleep(for: .seconds(3))
+                asks = true
             }
         }
     }
@@ -1160,7 +1177,7 @@ struct MarketWindowView: View {
     @ViewBuilder
     private var cover: some View {
         if let problem = holder.problem {
-            MarketProblemView(problem: problem, boerse: boerse.name) { holder.loadAgain() }
+            MarketProblemView(problem: problem, boerse: boerse.name, photo: photo) { holder.loadAgain() }
         } else if holder.loading {
             ProgressView().controlSize(.large).accessibilityLabel(T("ww.window.loading", boerse.name))
         }
@@ -1169,8 +1186,13 @@ struct MarketWindowView: View {
     /// Unten nur der Stand; der Knopf ist zweitrangig, denn ausgefüllt wird von selbst.
     private var bar: some View {
         VStack(alignment: .leading, spacing: 12) {
-            note(holder.googleSignIn ? T("ww.window.google", boerse.name) : holder.status ?? T("ww.window.hint", boerse.name))
-                .accessibilityIdentifier("marketWindowStatus")
+            Group {
+                if !holder.googleSignIn, let report = holder.report { lines(report) } else {
+                    note(holder.googleSignIn ? T("ww.window.google", boerse.name) : holder.status ?? T("ww.window.hint", boerse.name))
+                }
+            }
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("marketWindowStatus")
             Button {
                 Haptics.tick()
                 Task { await holder.fillAgain() }
@@ -1179,19 +1201,36 @@ struct MarketWindowView: View {
             }
             .buttonStyle(SurfaceSecondaryButtonStyle())
             .padding(.horizontal, 20)
-            .padding(.bottom, 8)
+            .padding(.bottom, PhoneSize.hasHomeBar ? 0 : 12)
             .accessibilityIdentifier("marketWindowFill")
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Das Formular der Börse braucht den Platz: Die Leiste wächst mit, aber nicht über das halbe Fenster.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(SurfaceStyle.current.background.color.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Rectangle().fill(SurfaceStyle.current.cardBorder.color).frame(height: 1) }
+        .overlay(alignment: .top) { RowLine() }
+    }
+
+    /// Haken und was eingetragen ist, darunter fett, was der Nutzer noch tut.
+    private func lines(_ report: MarketWindow.Report) -> some View {
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 4) {
+            if let filled = report.filled {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(style.accentText.color).accessibilityHidden(true)
+                    Text(filled).font(.subheadline).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Text(report.next).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 20)
+        .padding(.top, 14)
     }
 
     private func note(_ text: String) -> some View {
         Text(text)
-            .font(.body)
+            .font(.body.weight(.semibold))
             .foregroundStyle(SurfaceStyle.current.primaryText.color)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1200,36 +1239,87 @@ struct MarketWindowView: View {
     }
 
     private func close() {
-        if holder.worthAsking { asksSent = true } else { dismiss() }
+        if holder.worthAsking { asks = true } else { dismiss() }
     }
 
-    private func finish(sent: Bool) {
+    /// Erst wenn die Frage zu ist: Zwei Blätter zugleich zu schließen, verschluckt iOS.
+    private func finish() {
+        guard let sent = answer else { return }
+        answer = nil
         onFinish(sent)
         dismiss()
     }
 }
 
-/// Die Seite der Börse ist nicht da: was los ist und ein Knopf.
-struct MarketProblemView: View {
-    let problem: MarketWindow.Problem
+/// „Ist es bei Kleinanzeigen schon online?“ beim Schließen des Fensters.
+private struct MarketOnlineQuestion: View {
     let boerse: String
-    let onRetry: () -> Void
+    /// `nil` = zurück zum Formular.
+    let onAnswer: (Bool?) -> Void
+    @State private var height: CGFloat = 320
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
         ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.arrow.circlepath")
-                    .font(.largeTitle.weight(.light)).foregroundStyle(style.secondaryText.color)
-                    .accessibilityHidden(true)
+            VStack(spacing: 8) {
+                Balanced {
+                    Text(T("ww.window.sent.title", boerse)).font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 12)
+                Button { Haptics.tick(); onAnswer(true) } label: { ButtonText(T("online.yes"), short: T("show.publish.online.short")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("windowOnlineYes")
+                Button { Haptics.tick(); onAnswer(false) } label: { ButtonText(T("ww.window.sent.no")) }
+                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    .accessibilityIdentifier("windowOnlineNo")
+                Button { onAnswer(nil) } label: { ButtonText(T("ww.window.sent.back")) }
+                    .buttonStyle(QuietTextButtonStyle())
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 26)
+            .padding(.bottom, PhoneSize.hasHomeBar ? 0 : 12)
+            .onSize { height = $0.height }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height)])
+        .presentationBackground(style.background.color)
+        .presentationCornerRadius(32)
+    }
+}
+
+/// Die Seite der Börse ist nicht da: das Teil und seine Börse, was los ist und ein Knopf.
+struct MarketProblemView: View {
+    let problem: MarketWindow.Problem
+    let boerse: String
+    var photo: Data? = nil
+    let onRetry: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
+        FoldPage(range: 130...430, ownHeight: large, top: 4) {
+            PhotoCorner(data: photo, label: boerse, kind: .market, height: large ? LargePhoto.limit : nil)
+                .accessibilityHidden(true)
+                .padding(.horizontal, 12)
+        } fold: {
+            VStack(alignment: .leading, spacing: 7) {
                 Text(T(problem.titleKey)).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
                 Text(T(problem.bodyKey, boerse)).font(.body).foregroundStyle(style.secondaryText.color)
             }
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
-            .padding(.top, 56)
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 16)
+        } rest: {
+            EmptyView()
         }
         .background(style.background.color)
         .safeAreaInset(edge: .bottom, spacing: 0) {

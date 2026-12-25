@@ -18,6 +18,18 @@ struct PurchasePriceRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            if NewSurface.isOn {
+                LabeledField(title: T("purchase.title")) {
+                    HStack(spacing: 8) {
+                        TextField(T("purchase.title"), text: $text, prompt: Text(T("purchase.placeholder")).foregroundStyle(SurfaceStyle.current.secondaryTextOnTint.color))
+                            .keyboardType(.decimalPad)
+                            .focused($focused)
+                            .accessibilityHint(T("purchase.note"))
+                            .onChange(of: focused) { _, on in if !on, text.trimmingCharacters(in: .whitespaces) != stored { apply() } }
+                        Text("€").accessibilityHidden(true)
+                    }
+                }
+            } else {
             Text(T("purchase.title")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                 .accessibilityHidden(true)
             LargeTypeRow {  // WW-0154
@@ -35,6 +47,7 @@ struct PurchasePriceRow: View {
                 }
                 TextButton(T("stackitem.price.apply"), action: apply)
                     .disabled(text.trimmingCharacters(in: .whitespaces) == stored)
+            }
             }
             // WW-0258 (Koordination, nur Vorschau „Nach dem Übergeben“): Bei mehreren Stück sagen, dass der Einkaufspreis für alle
             // zusammen gilt; beim Verkauf eines Stücks wird er geteilt (`StackItemEdit.splitPurchase`), nichts still angenommen.
@@ -60,6 +73,8 @@ struct PurchasePriceRow: View {
         }
         .onAppear(perform: seedIfOtherItem)
         .onChange(of: item.id) { _, _ in seedIfOtherItem() }
+        // Verlässt der Nutzer die Seite aus dem Feld heraus, gilt, was darin steht.
+        .onDisappear { if NewSurface.isOn, owner == item.id, text.trimmingCharacters(in: .whitespaces) != stored { apply() } }
     }
 
     /// Wechselt das Teil, wird das Feld neu gefüllt (nichts vom vorigen Teil bleibt stehen).

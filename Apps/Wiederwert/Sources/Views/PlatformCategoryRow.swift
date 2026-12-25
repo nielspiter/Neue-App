@@ -30,7 +30,7 @@ struct PlatformCategoryRow: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if !large { Spacer(minLength: style.spacing.s) }
                 Text(row.shownValue)
-                    .font(theme.font(.body, weight: row.value == nil ? .regular : .semibold))
+                    .font(.subheadline.weight(.medium))
                     .foregroundStyle(row.value == nil ? Color.openText : Color.primary)
                     .multilineTextAlignment(large ? .leading : .trailing)
                     .fixedSize(horizontal: false, vertical: true)
@@ -44,8 +44,8 @@ struct PlatformCategoryRow: View {
                     .foregroundStyle(Color.secondary)
                     .accessibilityHidden(true)
             }
-            .padding(.vertical, style.spacing.s)
-            .frame(minHeight: 56)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

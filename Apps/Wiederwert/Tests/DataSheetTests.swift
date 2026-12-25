@@ -343,7 +343,9 @@ final class DataSheetTests: XCTestCase {
         // WW-0071: Einstell-Assistent öffnet die Börse (feste Adressen aus `Boerse`, erst nur die App, dann Safari) und, wenn
         // die App fehlt, auf Wunsch ihren App-Store-Eintrag. Keine Daten in der Adresse, keine Anmeldung.
         ("BoerseAssistant.swift", "UIApplication.shared.open", "await open(boerse: boerse)", 1),
-        ("BoerseAssistantView.swift", "UIApplication.shared.open", "boerse.appStoreLink", 1)
+        ("BoerseAssistantView.swift", "UIApplication.shared.open", "boerse.appStoreLink", 1),
+        // Bezahlseite (25.12.2026): Nutzungsbedingungen (Apple) und Datenschutzseite, feste Adressen wie im Profil, keine Daten.
+        ("Bezahlseite.swift", "openURL(", "legal", 1)
     ]
 
     /// WW-0081: Erlaubter eigener Netzweg (Datei, Text in derselben oder den drei Zeilen darüber als Beleg). Nur der Tausch

@@ -55,7 +55,7 @@ struct BulkPriceSheet: View {
             }
             .navigationTitle(T("bulkPrice.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { dismiss() } label: { BarCloseLabel(T("common.close")) } }.barInk() }
                 ToolbarItem(placement: .confirmationAction) {
                     Group {
                         Button(T("bulkPrice.apply")) { confirming = true }

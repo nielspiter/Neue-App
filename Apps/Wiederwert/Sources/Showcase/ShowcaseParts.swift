@@ -67,7 +67,7 @@ private struct GroundModifier: ViewModifier {
 private struct SolidSheet: ViewModifier {
     func body(content: Content) -> some View {
         if NewSurface.isOn {
-            content.presentationBackground(SurfaceStyle.current.background.color).presentationCornerRadius(32)
+            content.shotFrame(sheet: true).presentationBackground(SurfaceStyle.current.background.color).presentationCornerRadius(32)
         } else {
             content
         }
@@ -270,7 +270,7 @@ struct SegmentSwitch<Value: Hashable>: View {
     }
 }
 
-/// Knopf für eine Auswahl (Größe, Zustand): 44 pt hoch, feiner Rand, gewählt mit kräftigem Rand in Schriftfarbe.
+/// Knopf für eine Auswahl (Größe, Zustand, Börse): 44 pt hoch, feiner Rand, gewählt mit kräftigem Rand in Schriftfarbe, ohne Zeichen.
 struct ChoiceChip: View {
     let label: String
     var on = false
@@ -284,10 +284,11 @@ struct ChoiceChip: View {
             Text(label)
                 .font(.subheadline.weight(on ? .semibold : .medium))
                 .foregroundStyle(style.primaryText.color)
-                .padding(.horizontal, wide ? 4 : 14)
-                .frame(minWidth: 46, maxWidth: wide ? .infinity : nil, minHeight: 44)
+                .lineLimit(wide ? 1 : nil)
+                .padding(.horizontal, wide ? 2 : PhoneSize.isNarrow ? 9 : 14)
+                .frame(minWidth: wide ? 0 : 44, maxWidth: wide ? .infinity : nil, minHeight: 44)
                 .background(on ? style.secondaryButtonFill.color : Color.clear, in: Capsule())
-                .overlay(Capsule().strokeBorder(on ? style.primaryText.color : style.cardBorder.color, lineWidth: on ? 2 : 1))
+                .overlay(Capsule().strokeBorder(on ? style.primaryText.color : style.chipBorder.color, lineWidth: on ? 2 : 1))
                 .contentShape(Capsule())
         }
         .buttonStyle(.plain)
@@ -298,14 +299,18 @@ struct ChoiceChip: View {
 /// Fester unterer Bereich einer Seite: deckender Grund, damit nichts durchscheint.
 struct BottomArea<Content: View>: View {
     @ViewBuilder let content: () -> Content
+    @State private var typing = false
 
     var body: some View {
         VStack(spacing: 4, content: content)
             .padding(.horizontal, 20)
             .padding(.top, 8)
-            .padding(.bottom, 8)
+            // Der Balken unten am iPhone bringt seinen Abstand mit; ohne ihn und über der Tastatur sind es 12.
+            .padding(.bottom, PhoneSize.hasHomeBar && !typing ? 0 : 12)
             .frame(maxWidth: .infinity)
             .background { BarGround() }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
     }
 }
 
@@ -316,7 +321,7 @@ struct BarGround: View {
         ground.ignoresSafeArea(edges: .bottom)
             .overlay(alignment: .top) {
                 LinearGradient(colors: [ground.opacity(0), ground], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 20).offset(y: -20)
+                    .frame(height: 16).offset(y: -16)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
@@ -345,23 +350,23 @@ private struct QuietTextButtonBody: View {
     }
 }
 
-/// Zeile unter einem schwachen Foto: „Foto ist unscharf · Neu aufnehmen“.
+/// Zeile unter einem schwachen Foto: „Foto ist zu dunkel“ und die Pille „Neu aufnehmen“.
 struct WeakPhotoLine: View {
     let weakness: PhotoWeakness
     let onRetake: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        Button(action: onRetake) {
-            Text(weakness.text + " · " + T("show.photo.retake"))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            Text(weakness.text)
                 .font(.subheadline.weight(.medium))
                 .foregroundStyle(SurfaceStyle.current.accentText.color)
-                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+            QuietPill(label: T("show.photo.retake"), action: onRetake).accessibilityIdentifier("retakeWeakPhoto")
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("retakeWeakPhoto")
     }
 }
 
@@ -493,6 +498,7 @@ struct AppShell: View {
                 }
             }
             .environment(\.showcaseGo) { id in selection = id }
+            .shotFrame()
         } else {
             TabShell(tabs: tabs, selection: $selection, scanLabel: scanLabel, scanTitle: scanTitle, onScan: onScan)
         }
@@ -500,20 +506,12 @@ struct AppShell: View {
 }
 
 private struct BackHome: ViewModifier {
+    let title: String
     @Environment(\.showcaseGo) private var go
 
     func body(content: Content) -> some View {
         if NewSurface.isOn {
-            content.toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Group {
-                        Button { go("home") } label: { Image(systemName: "chevron.left") }
-                            .accessibilityLabel(T("show.back"))
-                            .accessibilityIdentifier("backHome")
-                    }
-                    .barInk()
-                }
-            }
+            content.pageBar(title) { go("home") }
         } else {
             content
         }
@@ -521,6 +519,18 @@ private struct BackHome: ViewModifier {
 }
 
 extension View {
-    /// Weg zurück zum Start für Bereiche, die früher Reiter waren.
-    func backHome() -> some View { modifier(BackHome()) }
+    /// Oberste Zeile mit dem Weg zurück zum Start für Bereiche, die früher Reiter waren.
+    func backHome(_ title: String) -> some View { modifier(BackHome(title: title)) }
+
+    /// Oberste Zeile einer Unterseite in der neuen Oberfläche; sonst bleibt die Titelleiste des Systems.
+    func subpageBar(_ title: String) -> some View { modifier(SubpageBar(title: title)) }
+}
+
+private struct SubpageBar: ViewModifier {
+    let title: String
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        if NewSurface.isOn { content.pageBar(title) { dismiss() } } else { content }
+    }
 }

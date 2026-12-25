@@ -53,6 +53,7 @@ struct SellableListView: View {
             if NewSurface.isOn { ShowcaseSellables(items: sellable) } else { list(sellable) }
         }
         .navigationTitle(T("earn3.sell"))
+        .subpageBar(T("earn3.sell"))
         .navigationBarTitleDisplayMode(NewSurface.isOn ? .inline : .automatic)
         .toolbar(.visible, for: .navigationBar)
     }

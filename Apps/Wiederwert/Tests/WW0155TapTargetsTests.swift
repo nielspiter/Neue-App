@@ -21,8 +21,8 @@ final class WW0155TapTargetsTests: XCTestCase {
 
     func testNebenstellen() throws {
         XCTAssertTrue(try source("PhotoCropView.swift").contains("cornerHandle(corner, in: frame)\n                                // WW-0155"))
-        XCTAssertEqual(try source("SellPlanView.swift").components(separatedBy: ".controlSize(.large)").count - 1, 2)
-        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains(".tapTarget(alignment: .leading)  // WW-0155"))
+        XCTAssertEqual(try source("SellPlanView.swift").components(separatedBy: ".controlSize(.large)").count - 1, 1, "„Gelöscht“ ist seit Runde 6 eine Pille mit 44 pt Tippfläche")
+        XCTAssertTrue(try source("BoerseBoardSheet.swift").contains("minHeight: 80, alignment: .leading)"), "ganze Zeile antippbar")
     }
 
     func testRegel() {

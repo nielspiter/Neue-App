@@ -53,7 +53,7 @@ final class WWRound4Tests: XCTestCase {
         XCTAssertEqual(Video12Offer.publishSteps(status: .prepared, window: true, direct: false, viaApp: false), [.window, .handOver])
         XCTAssertEqual(Video12Offer.publishSteps(status: nil, window: false, direct: false, viaApp: false), [.handOver])
         XCTAssertEqual(Video12Offer.publishSteps(status: .handedOver, window: true, direct: false, viaApp: true).first, .online)
-        XCTAssertTrue(Video12Offer.publishSteps(status: .handedOver, window: true, direct: false, viaApp: true).contains(.continueWindow))
+        XCTAssertEqual(Video12Offer.publishSteps(status: .handedOver, window: true, direct: false, viaApp: true), [.online, .notYet])
         XCTAssertFalse(Video12Offer.publishSteps(status: .handedOver, window: false, direct: false, viaApp: false).contains(.continueWindow))
         XCTAssertEqual(Video12Offer.publishSteps(status: .prepared, window: true, direct: true, viaApp: false), [.next])
     }
@@ -96,10 +96,12 @@ final class WWRound4Tests: XCTestCase {
         }
     }
 
-    func testButtonNamesThePrice() {
-        XCTAssertEqual(Video12Offer.createTitle(price: nil, next: false), T("ww277.offer.create"))
-        XCTAssertTrue(Video12Offer.createTitle(price: "30 €", next: false).contains("30 €"))
-        XCTAssertTrue(Video12Offer.createTitle(price: "30 €", next: true).contains("30 €"))
+    /// Runde 6: Der Betrag steht in der Ecke; der Knopf nennt, wie viele Angaben danach noch fehlen.
+    func testButtonNamesWhatIsMissing() {
+        XCTAssertEqual(Video12Offer.createTitle(missing: 0, next: false), T("ww277.offer.create"))
+        XCTAssertEqual(Video12Offer.createTitle(missing: 1, next: false), T("show.next.missing.one"))
+        XCTAssertEqual(Video12Offer.createTitle(missing: 6, next: false), T("show.next.missing.many", 6))
+        XCTAssertEqual(Video12Offer.createTitle(missing: 6, next: true), T("ww277.offer.createNext"))
     }
 
     // MARK: F3
@@ -163,13 +165,18 @@ final class WWRound4Tests: XCTestCase {
     // MARK: D2, D4
 
     func testCheckMarkMeansDone() {
-        XCTAssertEqual(OfferMark.of(.prepared, selected: true, missing: 0), .ready)
-        XCTAssertEqual(OfferMark.of(.prepared, selected: true, missing: 2), .incomplete)
-        XCTAssertEqual(OfferMark.of(.prepared, selected: false, missing: 0), .off)
-        XCTAssertEqual(OfferMark.of(.handedOver, selected: true, missing: 0), .handedOver)
-        XCTAssertEqual(OfferMark.of(.listed, selected: false, missing: 0), .ready)
-        XCTAssertEqual(OfferMark.ready.symbol, "checkmark")
-        for mark in [OfferMark.incomplete, .off, .handedOver] { XCTAssertNil(mark.symbol, "\(mark): kein Zeichen, das wie fertig aussieht") }
+        func mark(_ status: BoerseListing.Status?, selected: Bool = true, missing: Int = 0, maybe: Bool = false) -> OfferMark {
+            OfferMark.of(status, selected: selected, missing: missing, mayBeOnline: maybe)
+        }
+        XCTAssertEqual(mark(.prepared), .ready)
+        XCTAssertEqual(mark(.prepared, missing: 2), .incomplete)
+        XCTAssertEqual(mark(.prepared, selected: false), .off)
+        XCTAssertEqual(mark(.prepared, maybe: true), .notOnline, "zurückgenommen, dort kann noch etwas stehen")
+        XCTAssertEqual(mark(.handedOver, maybe: true), .asks)
+        XCTAssertEqual(mark(.handedOver), .unsent)
+        XCTAssertEqual(mark(.listed, selected: false), .online)
+        for done in [OfferMark.ready, .online] { XCTAssertEqual(done.symbol, "checkmark") }
+        for open in [OfferMark.incomplete, .off, .asks, .unsent, .notOnline] { XCTAssertNil(open.symbol, "\(open): kein Zeichen, das wie fertig aussieht") }
     }
 
     func testSoldMomentCountsToTheExactAmount() {
@@ -202,8 +209,8 @@ final class WWRound4Tests: XCTestCase {
 
     func testTextsInAllLanguages() throws {
         let keys = ["ww.window.offline.title", "ww.window.offline.body", "ww.window.failed.title", "ww.window.failed.body", "ww.window.loadAgain",
-                    "ww.window.trouble", "ww.window.photosPart", "show.offer.createFor", "show.offer.createForNext", "show.offer.suggested",
-                    "show.offer.missing.one", "show.offer.missing.many", "show.offer.unsent", "show.publish.unsent", "show.publish.continue",
+                    "ww.window.trouble", "ww.window.photosPart", "show.next.missing.many", "show.next.missing.one", "show.offer.notready",
+                    "show.offer.missing.one", "show.offer.missing.many", "show.publish.unsent", "show.publish.continue",
                     "show.publish.continue.many", "show.goal.left", "show.sold.at", "manual.title", "manual.note", "manual.save",
                     "safety.point.data", "core.settings.delete.message.window", "core.settings.privacy.window", "core.paywall.calm.cancel",
                     "core.trial.notification", "boerse.setup.lead.window"]

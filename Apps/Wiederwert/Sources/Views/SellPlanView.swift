@@ -22,6 +22,7 @@ struct SellPlanView: View {
 
     @State private var soldPriceText = ""
     @State private var showSoldSheet = false
+    @FocusState private var typesSoldPrice: Bool
     /// DA-Z2-0014 (nur neue Oberfläche): Verkaufsplattform und weitere Plattformen im Verkaufs-Blatt.
     @State private var soldOn: Boerse.ID = .vinted
     /// WW-0256: vorgeschlagene Plattform für „Verkauft auf“ (`nil` = aus einer früheren Angabe des Nutzers).
@@ -43,16 +44,13 @@ struct SellPlanView: View {
     var body: some View {
         let _ = previewWatch.signature
         ZStack {
-            if let analysis = item.analysis {
+            if NewSurface.isOn {
+                showcasePlan
+            } else if let analysis = item.analysis {
                 ScrollView {
                     VStack(alignment: .leading, spacing: PlanSurface.sectionSpacing(on: NewSurface.isOn)) {
-                        if NewSurface.isOn {
-                            showcaseHeader(analysis)
-                            PlanSteps(steps: steps(analysis))
-                        } else {
-                            header(analysis)
-                            RoadmapView(steps: steps(analysis))
-                        }
+                        header(analysis)
+                        RoadmapView(steps: steps(analysis))
                         stageContent(analysis)
                     }
                     .padding(.horizontal, 16)
@@ -62,12 +60,13 @@ struct SellPlanView: View {
                 EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
             }
             // Kein Konfetti (Leitfaden Abschnitt 7): Der Verkauf wird mit Haptik und dem neuen Stand bestätigt.
-            // „Schaufenster“: Die Ware gleitet einmal kurz hinaus, der Erlös bleibt einen Augenblick stehen.
+            // „Schaufenster“: Der Augenblick des Verkaufs deckt die Seite zu, bis der Nutzer weitergeht.
             if let soldMoment {
                 SoldMoment(photo: item.showcasePhoto, title: Selling.safeTitle(of: item),
                            market: Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name } ?? "",
                            sold: soldMoment.price, currency: item.analysis?.price.normalized.currency ?? "EUR", total: soldMoment.total,
-                           shape: ItemShape.of(item.analysis)) { self.soldMoment = nil }
+                           shape: ItemShape.of(item.analysis)) { WWMotion.change { self.soldMoment = nil } }
+                    .transition(.opacity)
             }
         }
         .pageGround()
@@ -80,10 +79,10 @@ struct SellPlanView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
             }
             // Nur für Belegbilder (`-shotSoldMoment YES`): der Augenblick nach dem Eintragen bleibt stehen.
-            if UserDefaults.standard.bool(forKey: "shotSoldMoment") {
+            if UserDefaults.standard.bool(forKey: "shotSoldMoment") || UserDefaults.standard.bool(forKey: "shotSoldLift") {
                 let all = (try? context.fetch(FetchDescriptor<ClosetItem>())) ?? []
                 let before = Selling.periodEarnings(all, period: .month).revenue
-                soldMoment = SaleMoment(price: TaskScene.soldPrice, total: SaleTotal(before: before, after: before + TaskScene.soldPrice, currency: "EUR", month: .now))
+                soldMoment = SaleMoment(price: TaskShots.soldPrice, total: SaleTotal(before: before, after: before + TaskShots.soldPrice, currency: "EUR", month: .now))
             }
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
             if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
@@ -97,35 +96,12 @@ struct SellPlanView: View {
         // Unter der Zurück-Taste darf kein Inhalt durchschimmern (Bild 10g, 3.12.).
         .toolbarBackground(.visible, for: .navigationBar)
         .solidTopEdge()
-        // Der Augenblick des Verkaufs gehört dem Foto: solange keine Leiste mit Titel.
-        .toolbar(soldMoment == nil ? .visible : .hidden, for: .navigationBar)
+        // Die neue Oberfläche zeichnet ihre oberste Zeile selbst.
+        .toolbar(NewSurface.isOn ? .hidden : .visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Group {
-                    Menu {
-                        if item.stage > .valued && item.stage != .done {
-                            // WW-0259 (N-3, nur Vorschau): Bei „verkauft“ heißt der Schritt „Verkauf zurücknehmen“, mit Rückfrage.
-                            // Nach „verschickt“ bleibt es wie bisher (Entscheidung 4 des Inhabers steht aus).
-                            if SaleHonest.asksBeforeUnsell(stage: item.stage, on: PreviewFlag.after.isOn) {
-                                Button {
-                                    confirmUnsell = true
-                                } label: {
-                                    Label(T("plan.unsell"), systemImage: "arrow.uturn.backward")
-                                }
-                            } else {
-                                Button {
-                                    stepBack()
-                                } label: {
-                                    Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
-                                }
-                            }
-                        }
-                        Button(role: .destructive) {
-                            confirmDelete = true
-                        } label: {
-                            Label(T("plan.delete"), systemImage: "trash")
-                        }
-                    } label: {
+                    Menu { planMenu } label: {
                         // WW-0104: in der neuen Oberfläche mit Wort.
                         if NewSurface.isOn {
                             Label(T("plan.more"), systemImage: "ellipsis.circle").wordedSymbol()
@@ -163,13 +139,40 @@ struct SellPlanView: View {
                     // Ohne Schatten (Leitfaden Frage 17): Eine feine Linie hebt die Meldung vom Inhalt ab.
                     .background(SurfaceStyle.current.floating.color, in: Capsule())
                     .overlay { Capsule().strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1) }
-                    .padding(.bottom, 16)
+                    .padding(.bottom, NewSurface.isOn ? 96 : 16)
                     // „Bewegung reduzieren“ (Leitfaden Frage 24): kein Weg von unten, nur eine kurze Überblendung.
                     .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.move(edge: .bottom).combined(with: .opacity))
             }
         }
         // Leitfaden Stufe C: eigener räumlicher Übergang 0,28 Sekunden, ohne Nachfedern.
         .animation(Motion.spatialAnimation(reduceMotion: reduceMotion), value: copied)
+    }
+
+    /// Handlungen im Menü „…“.
+    @ViewBuilder
+    private var planMenu: some View {
+        if item.stage > .valued && item.stage != .done {
+            // WW-0259 (N-3, nur Vorschau): Bei „verkauft“ heißt der Schritt „Verkauf zurücknehmen“, mit Rückfrage.
+            // Nach „verschickt“ bleibt es wie bisher (Entscheidung 4 des Inhabers steht aus).
+            if SaleHonest.asksBeforeUnsell(stage: item.stage, on: PreviewFlag.after.isOn) {
+                Button {
+                    confirmUnsell = true
+                } label: {
+                    Label(T("plan.unsell"), systemImage: "arrow.uturn.backward")
+                }
+            } else {
+                Button {
+                    stepBack()
+                } label: {
+                    Label(T("plan.stepBack"), systemImage: "arrow.uturn.backward")
+                }
+            }
+        }
+        Button(role: .destructive) {
+            confirmDelete = true
+        } label: {
+            Label(T("plan.delete"), systemImage: "trash")
+        }
     }
 
     // MARK: Kopf
@@ -181,34 +184,177 @@ struct SellPlanView: View {
     }
     @State private var soldMoment: SaleMoment?
 
-    /// „Schaufenster“: großes Foto mit Preis bzw. Erlös in der Ecke, darunter Name und Stand.
-    private func showcaseHeader(_ analysis: ResaleAnalysis) -> some View {
-        let currency = analysis.price.normalized.currency
+    /// „Schaufenster“: Foto mit Preis bzw. Erlös in der Ecke, Name und Stand, Schritte, der Abschnitt zum Stand; ein Knopf fest unten.
+    @ViewBuilder
+    private var showcasePlan: some View {
+        Group {
+            if let analysis = item.analysis {
+                let large = dynamicTypeSize.isAccessibilitySize
+                FoldPage(range: (PhoneSize.isShort ? 150 : 80)...330, ownHeight: large, top: 4) {
+                    PhotoCorner(data: item.showcasePhoto, label: cornerAmount(analysis), kind: .hero, height: large ? LargePhoto.limit : nil,
+                                shape: ItemShape.of(analysis), sold: item.stage.isSold)
+                        .padding(.horizontal, 12)
+                } fold: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        planTitle(analysis)
+                        PlanSteps(steps: steps(analysis)).padding(.top, 22)
+                        planFold(analysis)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 14)
+                    .padding(.bottom, 16)
+                } rest: {
+                    VStack(alignment: .leading, spacing: 0) { planRest(analysis) }
+                        .environment(\.plainCards, true)
+                        .padding(.horizontal, 20)
+                        .padding(.bottom, 24)
+                }
+                .safeAreaInset(edge: .bottom, spacing: 0) { planButton }
+            } else {
+                EmptyStateView(systemImage: "questionmark.circle", title: T("plan.broken.title"), message: T("plan.broken.body"))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .pageBar(T("plan.title"), onBack: { dismiss() }) {
+            Menu { planMenu } label: { RoundIcon(systemImage: "ellipsis", onPage: true) }.accessibilityLabel(T("plan.more"))
+        }
+        .accessibilityHidden(soldMoment != nil)
+    }
+
+    /// Verkauft: der Erlös (Orchidee), sonst der eigene Preis.
+    private func cornerAmount(_ analysis: ResaleAnalysis) -> String? {
         let amount: Double? = item.stage.isSold ? (item.soldPrice > 0 ? item.soldPrice : nil) : Selling.stackPrice(of: item)?.price
-        let price = amount.map { Money.format($0, currency: currency) }
-        let large = dynamicTypeSize.isAccessibilitySize
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return VStack(alignment: .leading, spacing: 4) {
-            // Verkauft: ganzes Foto, der Erlös neben dem Namen (Regel „Ecke“ wie auf der Startseite).
-            PhotoCorner(data: item.showcasePhoto, label: WareTile.cornerLabel(item, price: price), kind: .hero, height: large ? LargePhoto.limit : 260,
-                        shape: ItemShape.of(analysis))
-                .padding(.horizontal, -4)
-            layout {
-                Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold))
+        return amount.map { Money.exact($0, currency: analysis.price.normalized.currency) }
+    }
+
+    private func planTitle(_ analysis: ResaleAnalysis) -> some View {
+        let sold = item.stage.isSold && item.soldPrice > 0 ? WareLine.soldShort(item) : ""
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(Selling.safeTitle(of: item)).font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            Text(sold.isEmpty ? headerDetail(analysis) : sold).font(.subheadline).foregroundStyle(Color.quietText)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Was zum jetzigen Stand gehört und ohne Rollen zu sehen sein soll.
+    @ViewBuilder
+    private func planFold(_ analysis: ResaleAnalysis) -> some View {
+        switch item.stage {
+        case .listed:
+            RowLine().padding(.top, 20)
+            waitingLines(analysis).padding(.top, 16)
+        case .sold:
+            if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard.padding(.top, 20) }
+        case .done:
+            RowLine().padding(.top, 20)
+            doneCard(analysis).environment(\.plainCards, true).padding(.top, 16)
+            // Nach „Ist verschickt“ bleiben offene Löschbitten sichtbar, bis alle abgehakt sind.
+            if SoldElsewhere.openCount(of: item) > 0 { removeElsewhereCard.padding(.top, 20) }
+        case .valued, .priced:
+            EmptyView()
+        }
+    }
+
+    @ViewBuilder
+    private func planRest(_ analysis: ResaleAnalysis) -> some View {
+        switch item.stage {
+        case .valued: priceStep(analysis).padding(.top, 8)
+        case .priced: listingStep(analysis).padding(.top, 8)
+        case .listed:
+            if showsDrop(analysis) {
+                RowLine().padding(.bottom, 16)
+                dropCard(suggestion: dropSuggestion(analysis), currency: analysis.price.normalized.currency).padding(.bottom, 20)
+            }
+            RowLine().padding(.bottom, 12)
+            NextUpCard(current: item)
+        case .sold:
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("ship.title")).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if item.stage.isSold, let price {
-                    if !large { Spacer(minLength: 0) }
-                    // Der Satz darunter nennt den Betrag schon.
-                    Text(price).font(.title2.weight(.light)).lineLimit(1).layoutPriority(1).accessibilityHidden(true)
-                }
+                // Nummern statt Haken: Noch ist nichts davon erledigt.
+                NumberedLines(lines: [T("ship.t1"), T("ship.t2"), T("ship.t3"), T("ship.t4")], small: true, spacing: 10)
             }
-            .padding(.top, 10).padding(.horizontal, 6)
-            Text(headerDetail(analysis)).font(.subheadline).foregroundStyle(Color.quietText)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 6)
+            .padding(.top, 4)
+        case .done:
+            EmptyView()
         }
-        .padding(.horizontal, 4)
+    }
+
+    /// Der eine Knopf der Seite.
+    @ViewBuilder
+    private var planButton: some View {
+        switch item.stage {
+        case .listed:
+            BottomArea {
+                Button(action: askSold) { ButtonText(T("plan.s3.action"), short: T("ads.fill")) }
+                    .planPrimaryButton()
+            }
+        case .sold:
+            BottomArea {
+                Button(action: markShipped) { ButtonText(T("plan.s4.action"), short: T("stack.task.ship")) }
+                    .planPrimaryButton()
+            }
+        case .done:
+            BottomArea {
+                Button { dismiss() } label: { ButtonText(T("done.next")) }.planPrimaryButton()
+            }
+        case .valued, .priced:
+            EmptyView()
+        }
+    }
+
+    private func dropSuggestion(_ analysis: ResaleAnalysis) -> Double {
+        Selling.priceDropSuggestion(askingPrice: item.askingPrice, floor: Selling.estimate(for: analysis, marketplace: item.marketplace).low)
+    }
+
+    private func daysOnline() -> Int { item.listedAt.map { Calendar.current.dateComponents([.day], from: $0, to: .now).day ?? 0 } ?? 0 }
+    private func expectedDays(_ analysis: ResaleAnalysis) -> Int { analysis.markets.first { $0.marketplace == item.marketplace }?.sellDays ?? 14 }
+
+    private func showsDrop(_ analysis: ResaleAnalysis) -> Bool {
+        dropApplied || (daysOnline() > expectedDays(analysis) && showPrice && item.askingPrice > 1 && Selling.stackPrice(of: item) != nil)
+    }
+
+    /// „Seit heute im Verkauf“ und was das heißt, ohne Kasten.
+    private func waitingLines(_ analysis: ResaleAnalysis) -> some View {
+        let days = daysOnline(), expected = expectedDays(analysis)
+        let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)
+        let lower = Selling.priceDropTarget(askingPrice: item.askingPrice, floor: estimate.low)
+        let state: String
+        if analysis.isOwnEntry {
+            state = T("show.waiting.own")
+        } else if days > expected {
+            state = showPrice && lower != nil ? T("plan.waiting.slow", Money.exact(lower ?? 0, currency: estimate.currency)) : T("plan.waiting.slow.noDrop")
+        } else {
+            state = T("plan.waiting.normal", expected)
+        }
+        var haggle: String?
+        if showPrice, let own = Selling.stackPrice(of: item)?.price {
+            haggle = Selling.haggleFloor(ownPrice: own).map { T("show.haggle", Money.exact($0, currency: estimate.currency)) }
+        } else if showPrice {
+            haggle = Selling.orientationRangeText(analysis).map { T("plan.waiting.floor", $0) }
+        }
+        let style = SurfaceStyle.current
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(days <= 0 ? T("plan.waiting.today") : (days == 1 ? T("plan.waiting.day") : T("plan.waiting.days", days)))
+                .font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .accessibilityAddTraits(.isHeader)
+            Text(state).font(.subheadline).foregroundStyle(style.secondaryText.color)
+            if let haggle { Text(haggle).font(.subheadline).foregroundStyle(style.primaryText.color).padding(.top, 4) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Betrag zum Tippen: in der Ecke des Fotos, ohne Foto groß links.
+    private var soldEntry: CornerEntry {
+        CornerEntry(field: AnyView(
+            TextField("0", text: $soldPriceText)
+                .keyboardType(.decimalPad)
+                .focused($typesSoldPrice)
+                .accessibilityLabel(T("sold.question"))
+                .accessibilityIdentifier("soldPrice")
+        ), symbol: Selling.symbol(for: item.analysis?.price.normalized.currency ?? "EUR"), onTap: { typesSoldPrice = true })
     }
 
     /// „Schaufenster“: Verkauf eintragen auf deckendem Blatt in voller Höhe, der Knopf bleibt unten sichtbar.
@@ -216,88 +362,113 @@ struct SellPlanView: View {
         let style = SurfaceStyle.current
         let currency = item.analysis?.price.normalized.currency ?? "EUR"
         return ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top) {
-                    Text(T("sold.question")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    Balanced {
+                        Text(T("sold.question")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 12)
                     Button { showSoldSheet = false } label: { RoundIcon(systemImage: "xmark", onPage: true) }.buttonStyle(.plain)
                         .accessibilityLabel(T("common.cancel"))
                 }
-                VStack(alignment: .leading, spacing: 4) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        TextField("0", text: $soldPriceText)
-                            .keyboardType(.decimalPad)
-                            .fixedSize()
-                            .accessibilityLabel(T("sold.question"))
-                            .accessibilityIdentifier("soldPrice")
-                        Text(Selling.symbol(for: currency))
-                    }
-                    .font(.system(size: 56, weight: .light))
-                    .foregroundStyle(style.primaryText.color)
-                    Text(T("sold.hint")).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if ItemQuantity.sellsPerPiece(item) {
-                        Text(T("sold.perPiece", ItemQuantity.units(of: item))).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !soldPriceText.isEmpty || PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
-                        Text(problem.text).font(.subheadline).foregroundStyle(style.accentText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                .padding(.horizontal, 20)
+                if let photo = item.showcasePhoto {
+                    PhotoCorner(data: photo, label: CornerEntry.label(soldPriceText, symbol: soldEntry.symbol), kind: .sale,
+                                height: dynamicTypeSize.isAccessibilitySize ? 160 : PhoneSize.isShort ? 150 : 190, shape: ItemShape.of(item.analysis),
+                                note: T("result.ownPrice.change"), editable: true, entry: soldEntry)
+                        .padding(.horizontal, 12).padding(.top, 12)
+                } else {
+                    AmountEntry(entry: soldEntry, size: 56)
+                        .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+                        .contentShape(Rectangle())
+                        .onTapGesture { typesSoldPrice = true }
+                        .padding(.horizontal, 20)
                 }
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("sold.soldOn")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                    soldStillOnlineLayout {
-                        ForEach(SoldElsewhere.all) { id in
-                            ChoiceChip(label: id.name, on: !soldOnOpen && soldOn == id) {
-                                let old = soldOn
-                                soldOnUnspecified = false
-                                soldOn = id
-                                if old != id { soldOnChanged(from: old, to: id) }
-                            }
+                VStack(alignment: .leading, spacing: 20) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        // Ist der Betrag nicht lesbar, steht das statt des Hinweises da.
+                        if !soldPriceText.isEmpty || PreviewFlag.after.isOn, let problem = SaleHonest.soldPriceProblem(soldPriceText) {
+                            Text(problem.text).foregroundStyle(style.accentText.color)
+                        } else {
+                            Text(T("sold.hint")).foregroundStyle(style.secondaryText.color)
                         }
-                        if PreviewFlag.after.isOn {
-                            ChoiceChip(label: T("sold.soldOn.other"), on: soldOnOpen) { soldOnSelection.wrappedValue = nil }
+                        if ItemQuantity.sellsPerPiece(item) {
+                            Text(T("sold.perPiece", ItemQuantity.units(of: item))).foregroundStyle(style.secondaryText.color)
                         }
                     }
-                    if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
-                        Text(T("sold.soldOn.suggested")).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    .font(.subheadline)
+                    .fixedSize(horizontal: false, vertical: true)
+                    soldPlaces
                 }
-                if !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(T("sold.stillOnline")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                        soldStillOnlineLayout {
-                            let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
-                            ForEach(offered.filter { soldOnOpen || $0 != soldOn }) { platform in
-                                ChoiceChip(label: platform.name, on: stillOnline.contains(platform)) {
-                                    if stillOnline.contains(platform) { stillOnline.removeAll { $0 == platform } } else { stillOnline.append(platform) }
-                                }
-                                .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
-                            }
-                        }
-                        Text(T("sold.stillOnline.hint")).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
+                .padding(.bottom, 16)
             }
-            .foregroundStyle(style.primaryText.color)
-            .padding(24)
+            .padding(.top, 16)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollIndicatorsFlash(onAppear: true)
         .scrollDismissesKeyboard(.interactively)
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
                 Button { markSold() } label: {
-                    ButtonText(parsedSoldPrice.map { T("show.sold.button", Money.format($0, currency: currency, cents: $0 != $0.rounded())) } ?? T("sold.confirm"),
+                    ButtonText(parsedSoldPrice.map { T("show.sold.button", Money.exact($0, currency: currency)) } ?? T("sold.confirm"),
                                short: T("ads.fill"))
                 }
                 .buttonStyle(SurfacePrimaryButtonStyle())
                 .disabled(parsedSoldPrice == nil)
                 .accessibilityIdentifier("confirmSale")
+            }
+        }
+        .task {
+            // Der Betrag ist vorbelegt, der Cursor steht darin (nicht auf den Belegbildern, dort verdeckte die Tastatur die Seite).
+            guard !UserDefaults.standard.bool(forKey: "seedDemo") else { return }
+            try? await Task.sleep(for: .milliseconds(500))
+            typesSoldPrice = true
+        }
+    }
+
+    /// „Verkauft auf“ und „Noch online auf“ als Auswahlknöpfe.
+    @ViewBuilder
+    private var soldPlaces: some View {
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 9) {
+            Text(T("sold.soldOn")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+            ChipFlow {
+                ForEach(SoldElsewhere.all) { id in
+                    ChoiceChip(label: id.name, on: !soldOnOpen && soldOn == id) {
+                        let old = soldOn
+                        soldOnUnspecified = false
+                        soldOn = id
+                        if old != id { soldOnChanged(from: old, to: id) }
+                    }
+                }
+                if PreviewFlag.after.isOn {
+                    ChoiceChip(label: T("sold.soldOn.other"), on: soldOnOpen) { soldOnSelection.wrappedValue = nil }
+                }
+            }
+            if let suggestedSoldOn, soldOn == suggestedSoldOn, !soldOnOpen {
+                Text(T("sold.soldOn.suggested")).font(.footnote).foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        if !SaleHonest.hidesStillOnline(perPiece: ItemQuantity.sellsPerPiece(item), on: PreviewFlag.after.isOn) {
+            VStack(alignment: .leading, spacing: 9) {
+                Text(T("sold.stillOnline")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
+                ChipFlow {
+                    let offered: [Boerse.ID] = SoldElsewhere.offered(for: item, chosen: BoerseSetup.load().chosen)
+                    ForEach(offered.filter { soldOnOpen || $0 != soldOn }) { platform in
+                        ChoiceChip(label: platform.name, on: stillOnline.contains(platform)) {
+                            if stillOnline.contains(platform) { stillOnline.removeAll { $0 == platform } } else { stillOnline.append(platform) }
+                        }
+                        .accessibilityLabel(T("sold.stillOnline.a11y", platform.name))
+                    }
+                }
+                Text(T("sold.stillOnline.hint")).font(.footnote).foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -323,12 +494,12 @@ struct SellPlanView: View {
         if item.stage.isSold {
             // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“, nicht „verkauft für 0 €“.
             if SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) { return T("plan.header.given") }
-            return T("plan.header.sold", Money.format(item.soldPrice, currency: currency))
+            return T("plan.header.sold", Money.exact(item.soldPrice, currency: currency))
         }
         // WW-0267: im neuen Ablauf der eigene Preis auch ohne Preis-Orientierung (wie Übersicht und Zeile).
         if showPrice || NewFlow.isOn, let entry = Selling.stackPrice(of: item) {
             // „Inseriert“ steht erst da, wenn der Verkäufer das Inserat als online bestätigt hat.
-            return T(item.stage >= .listed ? "plan.header.asking" : "plan.header.priced", Money.format(entry.price, currency: currency), marketName)
+            return T(item.stage >= .listed ? "plan.header.asking" : "plan.header.priced", Money.exact(entry.price, currency: currency), marketName)
         }
         // Ohne bestätigten Preis: nur die grobe Spanne mit „etwa“, und nur bei eingeschalteter Preisanzeige.
         guard showPrice, analysis.price.normalized.high > 0 else { return marketName }
@@ -541,11 +712,7 @@ struct SellPlanView: View {
                     }
                     // W-A2: Einstellpreis und Spielraum zum Handeln nur aus dem eigenen Preis. Ohne eigenen Preis steht
                     // nur die grobe Spanne mit „etwa“ und Herkunft da, keine feste Untergrenze (Nr. 38).
-                    if showPrice, NewSurface.isOn, let own = Selling.stackPrice(of: item)?.price, let floor = Selling.haggleFloor(ownPrice: own) {
-                        Text(T("show.haggle", Money.format(floor, currency: estimate.currency)))
-                            .font(theme.font(.body)).foregroundStyle(Color.quietText)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
+                    if showPrice, let haggle = Selling.haggleText(ownPrice: Selling.stackPrice(of: item)?.price, currency: estimate.currency) {
                         Divider()
                         Label(haggle, systemImage: "info.circle")
                             .font(theme.font(.body))
@@ -562,17 +729,17 @@ struct SellPlanView: View {
             if dropApplied || (days > expected && showPrice && item.askingPrice > 1 && Selling.stackPrice(of: item) != nil) {
                 dropCard(suggestion: suggestion, currency: estimate.currency)
             }
-            Button {
-                // Vorbelegt wird nur ein bestätigter Inseratspreis, nie eine ungeprüfte Orientierung.
-                soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
-                showSoldSheet = true
-            } label: {
-                if NewSurface.isOn { ButtonText(T("plan.s3.action"), short: T("ads.fill")) } else { Label(T("plan.s3.action"), systemImage: "banknote") }
-            }
+            Button(action: askSold) { Label(T("plan.s3.action"), systemImage: "banknote") }
             .planPrimaryButton()
             // Dieses Teil wartet jetzt auf einen Käufer: gleich weiter zum nächsten offenen Teil oder zur Kamera.
             NextUpCard(current: item)
         }
+    }
+
+    private func askSold() {
+        // Vorbelegt wird nur ein bestätigter Inseratspreis, nie eine ungeprüfte Orientierung.
+        soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
+        showSoldSheet = true
     }
 
     /// Nachricht zur Preissenkung. Der Vorschlag steht nur als „etwa“; in die Nachricht kommt erst der Preis,
@@ -834,42 +1001,29 @@ struct SellPlanView: View {
     @ViewBuilder private var removeElsewhereCard: some View {
         let others = SoldElsewhere.others(of: item)
         if NewSurface.isOn, !others.isEmpty {
-            PlanCard(padding: 16) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("sold.remove.title")).font(theme.font(.body, weight: .semibold))
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    ForEach(others) { platform in
-                        let removed = SoldElsewhere.isRemoved(platform, of: item)
-                        soldRemoveLayout {
-                            Text(platform.name).font(theme.font(.body))
-                            if !SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) { Spacer() }
-                            Button {
-                                // Feste Adresse der Plattform, keine Daten darin (`Boerse.ID.sellURL`).
-                                Task { await UIApplication.shared.open(platform.sellURL) }
-                            } label: {
-                                // WW-0260 (N-4, nur Vorschau): ehrlich benannt; die feste Adresse ist nicht „Meine Anzeigen“.
-                                Label(PreviewFlag.after.isOn ? T("sold.remove.openPage", platform.name) : T("sold.remove.open"),
-                                      systemImage: "arrow.up.forward.app").tapTarget()
-                            }
-                            .tint(theme.link)
-                            .accessibilityLabel(T("sold.remove.open.a11y", platform.name))
-                            .accessibilityHint(T("sold.remove.open.hint"))
-                            Toggle(T("sold.remove.done"), isOn: Binding(
-                                get: { removed },
-                                set: { _ in
-                                    item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform)
-                                    save()
-                                }
-                            ))
-                            .toggleStyle(.button)
-                            .controlSize(.large)  // WW-0155: Tippfläche
-                            .tint(theme.link)
-                            .accessibilityLabel(T("sold.remove.done.a11y", platform.name))
+            let style = SurfaceStyle.current
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("sold.remove.title")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(others.filter { !SoldElsewhere.isRemoved($0, of: item) }) { platform in
+                    soldRemoveLayout {
+                        Text(platform.name).font(.body).foregroundStyle(style.primaryText.color)
+                            .fixedSize(horizontal: false, vertical: true)
+                        if !SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize) { Spacer(minLength: 0) }
+                        QuietPill(label: T("sold.remove.open"), spoken: T("sold.remove.open.a11y", platform.name)) {
+                            // Feste Adresse der Plattform, keine Daten darin (`Boerse.ID.sellURL`).
+                            Task { await UIApplication.shared.open(platform.sellURL) }
                         }
+                        .accessibilityHint(T("sold.remove.open.hint"))
+                        // Gelöscht hat der Nutzer dort selbst; der Tipp nimmt nur die Zeile weg.
+                        QuietPill(label: T("sold.remove.done"), spoken: T("sold.remove.done.a11y", platform.name)) {
+                            WWMotion.change { item.removedPlatformsRaw = SoldElsewhere.toggled(item.removedPlatformsRaw, platform) }
+                            save()
+                        }
+                        .accessibilityIdentifier("removed." + platform.rawValue)
                     }
-                    Text(T("sold.remove.hint")).font(theme.font(.footnote)).foregroundStyle(Color.quietText)
-                        .fixedSize(horizontal: false, vertical: true)
+                    .frame(minHeight: 44)
                 }
             }
         }
@@ -877,7 +1031,7 @@ struct SellPlanView: View {
 
     private var soldRemoveLayout: AnyLayout {
         SoldElsewhere.stacks(on: NewSurface.isOn, size: dynamicTypeSize)
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout())
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
     }
 
     private var parsedSoldPrice: Double? {
@@ -924,6 +1078,8 @@ struct SellPlanView: View {
         }
         if SaleHonest.isGiveaway(soldPrice: price, on: PreviewFlag.after.isOn) {
             Announce.sayAfterTransition(T("a11y.given"))  // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“
+        } else if NewSurface.isOn, price > 0 {
+            Announce.sayAfterTransition(T("plan.header.sold", Money.exact(price, currency: item.analysis?.price.normalized.currency ?? "EUR")))
         } else {
             Announce.sayAfterTransition(T("a11y.sold"))  // WW-0153: Blatt schließt, dann die Bestätigung
         }
@@ -948,19 +1104,19 @@ struct SellPlanView: View {
                     }
                 }
             }
-            Button {
-                Haptics.success()
-                WWMotion.change {
-                    item.shippedAt = .now
-                    item.stage = .done
-                }
-                save()
-                Announce.say(T("a11y.shipped"))  // WW-0153
-            } label: {
-                if NewSurface.isOn { ButtonText(T("plan.s4.action"), short: T("stack.task.ship")) } else { Label(T("plan.s4.action"), systemImage: "shippingbox.fill") }
-            }
+            Button(action: markShipped) { Label(T("plan.s4.action"), systemImage: "shippingbox.fill") }
             .planPrimaryButton()
         }
+    }
+
+    private func markShipped() {
+        Haptics.success()
+        WWMotion.change {
+            item.shippedAt = .now
+            item.stage = .done
+        }
+        save()
+        Announce.say(T("a11y.shipped"))  // WW-0153
     }
 
     private func doneCard(_ analysis: ResaleAnalysis) -> some View {
@@ -970,7 +1126,7 @@ struct SellPlanView: View {
                     .font(theme.font(.body, weight: .semibold))
                 // WW-0258 (N-2, nur Vorschau): 0 € heißt „verschenkt“.
                 Text(SaleHonest.isGiveaway(soldPrice: item.soldPrice, on: PreviewFlag.after.isOn) ? T("done.body.given")
-                     : T("done.body", Money.format(item.soldPrice, currency: analysis.price.normalized.currency)))
+                     : T("done.body", Money.exact(item.soldPrice, currency: analysis.price.normalized.currency)))
                     .font(theme.font(.body))
                     .fixedSize(horizontal: false, vertical: true)
                 let estimate = Selling.estimate(for: analysis, marketplace: item.marketplace)

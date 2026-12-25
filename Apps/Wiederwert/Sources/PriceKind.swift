@@ -13,6 +13,8 @@ enum PriceKind: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
     var label: String { T("price.kind.\(rawValue)") }
+    /// Wort auf der Oberfläche: „Verhandelbar“ statt „VB“; „VB“ steht nur noch im erzeugten Text und im Formular der Börse.
+    var shownLabel: String { NewSurface.isOn && self == .negotiable ? T("show.price.negotiable") : label }
 
     /// Arten mit Betrag, zur Wahl neben einem gesetzten eigenen Preis.
     static let withAmount: [PriceKind] = [.fixed, .negotiable]

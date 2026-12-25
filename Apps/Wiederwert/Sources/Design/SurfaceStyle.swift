@@ -127,9 +127,10 @@ struct SurfaceStyle: Equatable {
     var segment = SurfaceColor(light: 0xFFFFFF, dark: 0x3E424C)
     /// Eingeschalteter Schalter: Tiefschwarz; dunkel ein mittleres Grau, damit der weiße Knopf darin sichtbar bleibt.
     var toggleOn = SurfaceColor(light: 0x111216, dark: 0x858B99)
-    /// Grund von Listen mit weißen Gruppen (Profil) und deren Zeilen.
-    var groupedGround = SurfaceColor(light: 0xF3F4F6, dark: 0x0E0F13)
-    var groupedRow = SurfaceColor(light: 0xFFFFFF, dark: 0x1C1C1E)
+    /// Rand nicht gewählter Auswahlknöpfe: kräftiger als die Haarlinie, damit man sieht, dass man tippen kann.
+    var chipBorder = SurfaceColor(light: 0xD3D6DE, dark: 0x454954)
+    /// Löschen (nur Schrift).
+    var destructive = SurfaceColor(light: 0xC4242B, dark: 0xFF7A7A)
 
     /// Rand von Karten, Etiketten und Laufband.
     var lineColor: SurfaceColor { line ?? cardBorder }
@@ -231,15 +232,15 @@ struct SurfaceStyle: Equatable {
     /// Preisspanne. Dunkel eigens gewählt: Tiefgrau statt Schwarz, heller Hauptknopf, helle Orchidee für Schrift.
     static let showcase = SurfaceStyle(
         background: SurfaceColor(light: 0xFFFFFF, dark: 0x0E0F13),
-        card: SurfaceColor(light: 0xF6F7F9, dark: 0x1C1E24),
-        cardBorder: SurfaceColor(light: 0xE3E5EA, dark: 0x3A3D46),
+        card: SurfaceColor(light: 0xF6F7F9, dark: 0x17191E),
+        cardBorder: SurfaceColor(light: 0xE3E5EA, dark: 0x2C2F37),
         accentTint: SurfaceColor(light: 0xFBE9F7, dark: 0x3A1433),
         accent: SurfaceColor(light: 0xB5179F, dark: 0xF290E2),
         accentText: SurfaceColor(light: 0xA3168F, dark: 0xF290E2),
         accentTextOnTint: SurfaceColor(light: 0x8E1380, dark: 0xFBB8EE),
         primaryButtonFill: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
         primaryButtonText: SurfaceColor(light: 0xFFFFFF, dark: 0x111216),
-        secondaryButtonFill: SurfaceColor(light: 0xF3F4F6, dark: 0x24262D),
+        secondaryButtonFill: SurfaceColor(light: 0xF3F4F6, dark: 0x1F2128),
         secondaryButtonText: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
         primaryText: SurfaceColor(light: 0x111216, dark: 0xF4F5F7),
         secondaryText: SurfaceColor(light: 0x5F6673, dark: 0xA5A9B3, lightHigh: 0x3F4552, darkHigh: 0xD1D1D6),
@@ -276,6 +277,7 @@ struct SurfaceStyle: Equatable {
             ("secondaryTextOnTint/secondaryButtonFill", secondaryTextOnTint, secondaryButtonFill),
             ("primaryText/segment", primaryText, segment),
             ("primaryText/floating", primaryText, floating),
+            ("destructive/background", destructive, background),
         ]
     }
 }

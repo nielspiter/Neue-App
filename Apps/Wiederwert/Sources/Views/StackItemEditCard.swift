@@ -24,6 +24,60 @@ struct StackItemEditCard: View {
     private var shownTitle: String { Selling.safeTitle(of: item) }
 
     var body: some View {
+        Group {
+            if NewSurface.isOn { showcase } else { oldCard }
+        }
+        .onAppear(perform: seedIfOtherItem)
+        .onChange(of: item.id) { _, _ in seedIfOtherItem() }
+    }
+
+    /// „Schaufenster“: Überschrift ohne Zeichen, Felder mit kleinem Namen darüber. Gespeichert wird beim Verlassen des Felds.
+    private var showcase: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            Text(T("stackitem.edit.title")).font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            VStack(alignment: .leading, spacing: 8) {
+                LabeledField(title: T("stackitem.edit.name")) {
+                    TextField(T("stackitem.edit.name"), text: $titleText, prompt: Text(verbatim: ""))
+                        .focused($titleFocused)
+                        .submitLabel(.done)
+                        .onSubmit(applyTitle)
+                        .onChange(of: titleFocused) { _, on in if !on, titleText.trimmingCharacters(in: .whitespaces) != shownTitle { applyTitle() } }
+                        .accessibilityIdentifier("editTitle")
+                }
+                if StackItemEdit.customTitle(of: item) != nil {
+                    TextButton(T("stackitem.edit.reset"), strong: false) {
+                        Haptics.tick()
+                        StackItemEdit.applyTitle("", to: item)
+                        titleText = shownTitle
+                        save()
+                    }
+                }
+            }
+            if StackItemEdit.canChooseKind(item, showPrice: showPrice) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("price.kind.title")).font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                        .accessibilityHidden(true)
+                    SegmentSwitch(options: PriceKind.withAmount.map { (value: $0, label: $0.shownLabel) },
+                                  selection: item.priceKind == .giveaway ? nil : item.priceKind) { kind in
+                        StackItemEdit.applyKind(kind, to: item)
+                        save()
+                    }
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(T("price.kind.title"))
+                    .accessibilityHint(T("price.kind.note"))
+                }
+            }
+            PurchasePriceRow(item: item)
+            measureAndQuantity
+            Text(T("stackitem.edit.note")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .onDisappear { if titleOwner == item.id, titleText.trimmingCharacters(in: .whitespaces) != shownTitle { applyTitle() } }
+    }
+
+    private var oldCard: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 Label(T("stackitem.edit.title"), systemImage: "pencil")
@@ -72,8 +126,6 @@ struct StackItemEditCard: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .onAppear(perform: seedIfOtherItem)
-        .onChange(of: item.id) { _, _ in seedIfOtherItem() }
     }
 
     /// DA-Z2-0012: Menge (nur solange nicht verkauft) und Maße, beides optional und nur vom Verkäufer eingetragen.
@@ -130,7 +182,8 @@ struct StackItemEditCard: View {
     }
 
     private func applyTitle() {
-        Haptics.tick()
+        guard titleOwner == item.id else { return }
+        if !NewSurface.isOn { Haptics.tick() }
         StackItemEdit.applyTitle(titleText, to: item)
         titleText = shownTitle
         titleFocused = false
@@ -138,4 +191,23 @@ struct StackItemEditCard: View {
     }
 
     private func save() { try? context.save() }
+}
+
+/// Feld mit kleinem Namen darüber, 52 pt hoch, ruhige Fläche.
+struct LabeledField<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.subheadline).foregroundStyle(style.secondaryText.color).accessibilityHidden(true)
+                .fixedSize(horizontal: false, vertical: true)
+            content()
+                .font(.body).foregroundStyle(style.primaryText.color)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+                .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+    }
 }

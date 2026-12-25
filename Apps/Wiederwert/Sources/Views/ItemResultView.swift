@@ -675,7 +675,9 @@ struct ItemResultView: View {
 
     @State private var route: DraftRoute?
     @State private var deselected: Set<BoardCell> = []
-    @State private var publishing: [BoardCell]?
+    /// Weitere Börsen, die der Nutzer hier antippt („Auch einstellen bei“); anfangs keine.
+    @State private var also: Set<Boerse.ID> = []
+    @State private var publishing: PublishRun?
     @State private var completing: MissingRun?
     /// Hauptfoto als Datei für die Anzeige (einmal gerechnet, neu bei „Freigestellt“).
     @State private var showcaseData: Data?
@@ -686,36 +688,31 @@ struct ItemResultView: View {
     /// Neue Seite ab Werk; holt der Inhaber den bisherigen Weg aus dem Archiv (`resultHandover`), erscheint das alte Formular.
     private var showsShowcase: Bool { newSurface && !showsOldPath }
 
-    /// Wort in der Zeile „Preis“: Vorschlag mit Spanne, Preisart oder was noch fehlt.
-    private var showcasePriceValue: String {
-        guard listingPrice != nil else {
-            if decision?.kind == .giveaway { return T("price.kind.giveaway") }
-            return T(decision?.origin == PriceOrigin.none ? "stack.row.noPrice" : "stack.row.priceOpen")
+    /// Betrag in der Ecke mit seinem Wort: Vorschlag, Preisart oder „– €“ mit „Preis festlegen“; bewusst ohne Preis oder ohne
+    /// Preisanzeige bleibt nur das Wort bzw. nichts.
+    private var showcaseCorner: DraftPrice? {
+        let currency = current.price.normalized.currency
+        guard let price = listingPrice else {
+            guard showPrice else { return nil }
+            if decision?.kind == .giveaway { return DraftPrice(amount: Money.format(0, currency: currency), note: T("price.kind.giveaway")) }
+            return .open(currency: currency)
         }
-        let range = Selling.orientationRangeText(current) ?? ""
-        if pricePreselected { return T("result.tag.suggested") + ", " + range }
-        switch listingKind {
-        case .fixed?: return T("price.kind.fixed")
-        case .negotiable?: return T("show.price.negotiable")
-        default: return range
-        }
+        let online = savedItem.map(Video12Offer.isOnlineSomewhere) ?? false
+        return .of(Money.exact(price, currency: currency), suggested: pricePreselected, kind: listingKind, online: online)
     }
 
     private var showcaseDraft: some View {
-        let currency = current.price.normalized.currency
-        let amount = listingPrice.map { Money.format($0, currency: currency, cents: $0 != $0.rounded()) }
-        let suggested = pricePreselected && amount != nil
-        var rows: [(route: DraftRoute, title: String, value: String, open: Bool)] = []
-        if showPrice { rows.append((.price, T("boerse.field.price"), showcasePriceValue, decision == nil)) }
-        rows.append((.facts, T("show.row.facts"), requiredConfirmed ? T("check.proofs.done") : T("check.proofs.open"), !requiredConfirmed))
-        rows.append((.shipping, T("boerse.field.shipping"), shipping.size == .unset ? "" : shipping.size.title, false))
-        rows.append((.notes, T("show.row.notes"), "", false))
+        let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
+        let rows = [
+            DraftRow(route: .facts, title: T("show.row.facts"), value: T(requiredConfirmed ? "facts.complete" : "check.proofs.open"), open: !requiredConfirmed),
+            DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false),
+            DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false),
+        ]
         return DraftPage(
             photo: showcaseData, photos: [showcaseData].compactMap { $0 } + showcaseExtras,
-            title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current), price: amount,
-            spokenPrice: amount.map { T("boerse.field.price") + " " + $0 + (suggested ? ", " + T("result.tag.suggested") : "") },
-            priceOpen: showPrice, suggested: suggested && savedItem == nil, shape: ItemShape.of(current),
-            missing: sizeSkipped ? nil : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:))),
+            title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current, confirmed: confirmed),
+            price: showcaseCorner, shape: ItemShape.of(current),
+            missing: sizeSkipped || !cells.isEmpty ? nil : MissingField.of(current, facts: confirmed, dimensions: savedItem.flatMap(ItemDimensions.line(of:))),
             rows: rows, closes: true,
             onClose: {
                 if ResultClose.shouldAsk(usable: analysis.isUsable, isDemo: isDemo, saved: savedItem != nil, storable: Selling.mayStore(current)) {
@@ -726,11 +723,21 @@ struct ItemResultView: View {
             },
             onRetake: onRetake,
             onSize: { size in
-                if let size { sizeText = size; applySize() } else { sizeSkipped = true }
+                if let size {
+                    sizeText = size
+                    applySize()
+                } else {
+                    // Bewusst ohne Größe: Das gilt auch für „Fehlendes ergänzen“, dort wird nicht noch einmal gefragt.
+                    sizeSkipped = true
+                    confirmed.insert(FactPick.noneID(.size))
+                    savedItem?.confirmedFacts = confirmed
+                }
             },
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
-            notes: { showcaseNotes },
+            head: { MissingCountLine(count: openMissing) },
+            markets: { showcaseMarkets(cells) },
+            notes: { showcaseNotes(cells) },
             destination: { showcaseSubpage($0) },
             bottom: { showcaseButton })
         .task(id: useStudio) {
@@ -740,8 +747,8 @@ struct ItemResultView: View {
             let more = Array(photos.dropFirst())
             showcaseExtras = await Task.detached { more.compactMap { $0.jpegData(compressionQuality: 0.85) } }.value
         }
-        .sheet(isPresented: Binding(get: { publishing != nil }, set: { if !$0 { publishing = nil } })) {
-            if let savedItem { OfferPublishSheet(queue: publishing ?? [], items: [savedItem]) }
+        .sheet(item: $publishing) { run in
+            if let savedItem { OfferPublishSheet(queue: run.cells, items: [savedItem], opensFirst: run.opensFirst) }
         }
         .sheet(item: $completing, onDismiss: adoptSavedItem) { run in
             if let savedItem { MissingSheet(items: [savedItem], run: run) }
@@ -756,6 +763,41 @@ struct ItemResultView: View {
         }
     }
 
+    /// Erst die Wahl der Börsen; gibt es Inserate, ihre Zeilen und darunter, wo es noch hin kann.
+    @ViewBuilder
+    private func showcaseMarkets(_ cells: [BoardCell]) -> some View {
+        if cells.isEmpty {
+            MarketChips(title: T("boerse.setup.title"), markets: newMarkets, isOn: { checkedMarkets.contains($0) }) { id in
+                checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
+            }
+            .padding(.top, 18).padding(.bottom, 12)
+        } else if let savedItem {
+            OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected, lastLine: true,
+                      onOnline: { markListed(savedItem, on: $0, context: context) }, onNotOnline: { markNotOnline(savedItem, on: $0, context: context) },
+                      onResume: { resume(savedItem, $0, opens: $1) })
+                .padding(.top, 11)
+            if offerAction != .complete { alsoMarkets.padding(.top, 16).padding(.bottom, 12) }
+        }
+    }
+
+    @ViewBuilder
+    private var alsoMarkets: some View {
+        if !newMarkets.isEmpty {
+            MarketChips(title: T("show.also"), markets: newMarkets, isOn: { also.contains($0) }) { id in
+                if also.contains(id) { also.remove(id) } else { also.insert(id) }
+            }
+        }
+    }
+
+    /// „Noch nicht“ öffnet das Formular gleich und ohne Warnung (der Nutzer war gerade dort).
+    private func resume(_ item: ClosetItem, _ cell: BoardCell, opens: Bool) {
+        if opens {
+            Video12Offer.notYet(item, on: cell.boerse)
+            try? context.save()
+        }
+        publishing = PublishRun(cells: [cell], opensFirst: opens)
+    }
+
     private var checkedMarkets: [Boerse.ID] {
         let _ = chosenRaw
         return Video12Offer.checked(chosen: BoerseSetup.load().chosen, stored: checkedRaw)
@@ -766,8 +808,14 @@ struct ItemResultView: View {
         return BoerseSetup.load().chosen.filter { !have.contains($0) }
     }
 
-    /// Warnungen und Stand (nur, wenn es etwas zu sagen gibt), dann die Börsen.
-    private var showcaseNotes: some View {
+    /// Wo jetzt ein Inserat entstehen soll: beim ersten Mal die gemerkte Wahl, danach nur, was der Nutzer hier antippt.
+    private var createMarkets: [Boerse.ID] {
+        let first = savedItem.map { Video12Offer.cells(items: [$0]).isEmpty } ?? true
+        return newMarkets.filter { first ? checkedMarkets.contains($0) : also.contains($0) }
+    }
+
+    /// Unter den Zeilen: Warnungen und Stand, nur wenn es etwas zu sagen gibt.
+    private func showcaseNotes(_ cells: [BoardCell]) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             statusNotes
             if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) { FakeChecklist() }
@@ -777,42 +825,26 @@ struct ItemResultView: View {
                 }
                 .buttonStyle(.plain)
             }
-            MarketTiles(markets: newMarkets, checked: newMarkets.filter { checkedMarkets.contains($0) }) { id in
-                checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
-            }
-            if let savedItem {
-                OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected,
-                          onOnline: { markListed(savedItem, on: $0, context: context) }, onResume: { publishing = [$0] })
-                if dynamicTypeSize.isAccessibilitySize { AnywayButton(action: offerAction) { publishOffers() } }
-            }
+            if !cells.isEmpty, offerAction == .complete { alsoMarkets }
+            if dynamicTypeSize.isAccessibilitySize { AnywayButton(action: offerAction) { publishOffers() } }
             if showFillList { fillListCard }
             if isDemo { DemoPill() }
         }
     }
 
-    /// Ein Hauptknopf: erst „Angebot erstellen“ (legt das Teil ab), dann „Veröffentlichen“, dann das nächste Teil.
+    /// Ein Hauptknopf: erst „Inserat erstellen“ (legt das Teil ab), dann „Veröffentlichen“, dann das nächste Teil.
     @ViewBuilder
     private var showcaseButton: some View {
-        let create = newMarkets.filter { checkedMarkets.contains($0) }
-        if !openOffers.isEmpty {
+        let create = createMarkets
+        let waiting = savedItem.map { Video12Offer.publishOrder(Video12Offer.resumable($0)) } ?? []
+        if !create.isEmpty || savedItem == nil {
+            CreateButton(missing: createMissing, next: onPutAway != nil) { createOffers(create) }.disabled(create.isEmpty)
+        } else if !openOffers.isEmpty {
             OfferButtons(action: offerAction, onComplete: { completing = MissingRun(cells: openOffers) }, onPublish: { publishOffers() })
-            if !create.isEmpty {
-                Button { createOffers(create) } label: { createLabel }.buttonStyle(QuietTextButtonStyle())
-            }
-        } else if create.isEmpty, let savedItem {
-            let waiting = Video12Offer.resumable(savedItem)
-            if !waiting.isEmpty { ResumeButton(cells: waiting) { publishing = waiting } }
+        } else {
+            if !waiting.isEmpty { ResumeButton(cells: waiting) { publishing = PublishRun(cells: waiting) } }
             Button { (onPutAway ?? onRetake)() } label: { ButtonText(T("result.next.only")) }
                 .buttonStyle(MainOrQuietButtonStyle(main: waiting.isEmpty))
-        } else {
-            // Sehr große Schrift: Der Hinweis scrollt unter dem Preis mit (`DraftPage`), unten bleibt nur der Knopf.
-            if priceBeforeOffer, !dynamicTypeSize.isAccessibilitySize { PriceBeforeOffer(suggested: suggestedAmount) { route = .price } }
-            Button { createOffers(create) } label: {
-                ButtonText(Video12Offer.createTitle(price: suggestedAmount, next: onPutAway != nil), short: T("show.offer.create.short"))
-            }
-                .buttonStyle(SurfacePrimaryButtonStyle())
-                .disabled(create.isEmpty)
-                .accessibilityIdentifier("createOffers")
         }
     }
 
@@ -828,32 +860,31 @@ struct ItemResultView: View {
         decision = PriceDecision(askingPrice: own, origin: savedItem.origin, kind: savedItem.priceKind)
     }
 
-    private var createLabel: some View { ButtonText(T("ww277.offer.create"), short: T("show.offer.create.short")) }
-
     /// Angehakte, noch offene Inserate und was der Hauptknopf mit ihnen tut.
     private var openOffers: [BoardCell] { savedItem.map { OfferRows.chosen($0, deselected: deselected) } ?? [] }
     private var offerAction: OfferAction { OfferAction.of(openOffers, items: [savedItem].compactMap { $0 }, showPrice: showPrice) }
-    private func publishOffers() { publishing = Video12Offer.publishOrder(openOffers) }
+    private func publishOffers() { publishing = PublishRun(cells: Video12Offer.publishOrder(openOffers)) }
 
-    /// Nur vorgeschlagener Preis: „Angebot für 30 € erstellen“ nennt ihn, der Tipp übernimmt ihn.
-    private var suggestedAmount: String? {
-        guard pricePreselected, let price = listingPrice else { return nil }
-        return Money.format(price, currency: current.price.normalized.currency, cents: price != price.rounded())
+    /// Verschiedene Angaben, die den Inseraten fehlen, und wie viele es nach dem Erstellen wären (der Vorschlag zählt dann als Preis).
+    private var openMissing: Int { savedItem.map { MissingFlow.count(openOffers, items: [$0], showPrice: showPrice) } ?? 0 }
+    private var createMissing: Int {
+        MissingFlow.countBefore(current, confirmed: confirmed, shipping: shipping, decision: decision, boersen: createMarkets, showPrice: showPrice)
     }
-    /// Über dem Knopf: Vorschlag oder fehlender Preis; still nur bei eigener Wahl (auch „Ohne Preis“).
-    private var priceBeforeOffer: Bool { showPrice && (pricePreselected || decision == nil) }
 
     private func createOffers(_ boersen: [Boerse.ID]) {
         guard !boersen.isEmpty else { return }
-        // Der Knopf hat den Betrag genannt: Damit ist der Vorschlag der eigene Preis und kommt ins Inserat.
-        if suggestedAmount != nil, let decision { setDecision(decision) }
+        // Der Vorschlag stand mit diesem Wort in der Ecke: Mit dem Tipp ist er der eigene Preis und kommt ins Inserat.
+        if pricePreselected, listingPrice != nil, let decision { setDecision(decision) }
         saveOnly()
         guard let savedItem else { return }
-        let count = Video12Offer.create(on: savedItem, boersen: boersen, now: .now).count
+        let cells = Video12Offer.create(on: savedItem, boersen: boersen, now: .now)
+        also = []
         try? context.save()
-        Announce.say(T("ww277.offer.created", count))
+        Announce.say(T("ww277.offer.created", cells.count))
         // „Alle der Reihe nach auswerten“: gleich zur nächsten Sache.
-        onPutAway?()
+        if let onPutAway { return onPutAway() }
+        // Fehlt noch etwas, gleich zur ersten Frage, ohne Zwischenhalt.
+        if MissingFlow.count(cells, items: [savedItem], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells) }
     }
 
     @ViewBuilder
@@ -900,15 +931,14 @@ struct ItemResultView: View {
         case .notes:
             DraftSubpage(title: T("show.row.notes")) {
                 if !shownTips.isEmpty {
-                    Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("result.tips")).font(.body.weight(.semibold)).accessibilityAddTraits(.isHeader)
-                            ForEach(shownTips, id: \.self) { Text($0).font(.body).fixedSize(horizontal: false, vertical: true) }
-                        }
-                    }
+                    Balanced { Text(T("result.tips")).font(.title.weight(.semibold)).fixedSize(horizontal: false, vertical: true) }
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.top, 6)
+                    NumberedLines(lines: shownTips, digits: 34, spacing: 20)
                 }
                 if !analysis.note.isEmpty { Text(analysis.note).font(.body).fixedSize(horizontal: false, vertical: true) }
-                Text(T("result.disclaimer")).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
+                RowLine()
+                Text(T("result.disclaimer")).font(.footnote).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -1265,7 +1295,7 @@ struct ItemResultView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Group {
-                        Button(T("common.close")) { enlargedPhoto = nil }
+                        Button { enlargedPhoto = nil } label: { BarCloseLabel(T("common.close")) }
                     }
                     .barInk()
                 }

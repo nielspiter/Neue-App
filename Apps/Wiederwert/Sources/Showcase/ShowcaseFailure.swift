@@ -41,30 +41,30 @@ struct ScanFailedPage: View {
         let style = SurfaceStyle.current
         let title = ScanFailedText.title(page.failure.reason), text = ScanFailedText.body(page.failure.reason)
         let large = typeSize.isAccessibilitySize
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    // Sehr große Schrift: Die leere Angabe stünde unter dem Foto und nähme dem Satz den Platz.
-                    PhotoCorner(data: photo, label: large ? nil : "– " + (BoerseCountry.current == .ch ? "CHF" : "€"), kind: .draft,
-                                height: large ? LargePhoto.height(in: proxy.size.height) : min(290, proxy.size.height * 0.56),
-                                quiet: true)
-                        .accessibilityHidden(true)
-                        .padding(.horizontal, 12)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(title).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                            .accessibilityAddTraits(.isHeader)
-                        Text(ScanFailedText.lines(page.failure.reason)).font(.body).foregroundStyle(style.secondaryText.color)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 20)
-                    .padding(.horizontal, 22)
-                    .padding(.bottom, 24)
+        FoldPage(range: 130...560, ownHeight: large) {
+            // Sehr große Schrift: Die leere Angabe stünde unter dem Foto und nähme dem Satz den Platz.
+            PhotoCorner(data: photo, label: large ? nil : "– " + (BoerseCountry.current == .ch ? "CHF" : "€"), kind: .draft,
+                        height: large ? LargePhoto.limit : nil, quiet: true)
+                .accessibilityHidden(true)
+                .padding(.horizontal, 12)
+        } fold: {
+            VStack(alignment: .leading, spacing: 7) {
+                Balanced {
+                    Text(title).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
+                Text(ScanFailedText.lines(page.failure.reason)).font(.body).foregroundStyle(style.secondaryText.color)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .overlay(alignment: .top) { floating }
+            .padding(.top, 17)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 14)
+        } rest: {
+            EmptyView()
         }
+        .overlay(alignment: .top) { floating }
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
         .task {
@@ -105,6 +105,6 @@ struct ScanFailedPage: View {
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 24)
-        .padding(.top, 16)
+        .padding(.top, 12)
     }
 }

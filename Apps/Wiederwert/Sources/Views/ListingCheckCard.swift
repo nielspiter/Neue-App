@@ -278,8 +278,46 @@ struct FactsCheckSection: View {
     private var infos: [CheckedFact] { facts.filter(\.isInfo) }
 
     var body: some View {
+        if NewSurface.isOn { showcase } else { oldList }
+    }
+
+    /// „Schaufenster“: je Angabe eine Zeile mit Haarlinie; Belegtes mit der Pille „Bestätigen“. Die Seite heißt schon „Angaben“.
+    private var showcase: some View {
+        let rows = visible + proofs
+        return VStack(alignment: .leading, spacing: 0) {
+            if let pickCondition {
+                FactPickRows(analysis: analysis, canCorrect: canCorrect, confirmed: $confirmed, onChange: onChange, onGrade: pickCondition)
+                if let platform, PlatformCategory.supports(platform) {
+                    RowLine()
+                    PlatformCategoryRow(analysis: analysis, platform: platform, confirmed: $confirmed)
+                }
+            }
+            ForEach(rows) { fact in
+                if pickCondition != nil || fact.id != rows.first?.id { RowLine() }
+                FactConfirmRow(fact: fact, isOn: confirmed.contains(fact.id)) {
+                    if confirmed.contains(fact.id) { confirmed.remove(fact.id) } else { confirmed.insert(fact.id) }
+                }
+            }
+            if !infos.isEmpty {
+                Text(infos.map(\.value).joined(separator: ", "))
+                    .font(.footnote).foregroundStyle(Color.quietText)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+            }
+            if let missingTitle, pickCondition == nil {
+                RowLine()
+                Button(action: onChange) { ShowcaseRow(title: missingTitle, value: T("ads.fill"), open: true) }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(T("result.labelHint.body"))
+            }
+            if canCorrect {
+                QuietPill(label: T("check.change"), action: onChange).padding(.top, 14)
+            }
+        }
+    }
+
+    private var oldList: some View {
         VStack(alignment: .leading, spacing: 12) {
-            // „Schaufenster“: Die Seite heißt schon „Angaben“; keine zweite Überschrift.
             if !NewSurface.isOn {
                 Label(T("check.title.short"), systemImage: "checklist")
                     .font(theme.font(.body, weight: .semibold))
@@ -398,6 +436,50 @@ struct FactsCheckSection: View {
         .buttonStyle(.plain)
         .accessibilityLabel(fact.label + ": " + fact.value)
         .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
+    }
+}
+
+/// Eine Tatsache vom Foto: links was es ist und woher Etikami es hat, rechts „Bestätigen“, danach Haken und „bestätigt“ (ein Tipp nimmt
+/// es zurück).
+struct FactConfirmRow: View {
+    let fact: CheckedFact
+    let isOn: Bool
+    let onToggle: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        let large = typeSize.isAccessibilitySize
+        let unsure = fact.isUnsure && !isOn
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        layout {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(fact.value).font(.body).foregroundStyle(style.primaryText.color)
+                Text(unsure ? T("check.unsure") : fact.hint ?? T("check.proofs")).font(.subheadline)
+                    .foregroundStyle(unsure ? style.accentText.color : style.secondaryText.color)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(fact.label + ": " + fact.value)
+            .accessibilityValue(isOn ? T("check.ok") : T("check.tap"))
+            if !large { Spacer(minLength: 0) }
+            if isOn {
+                Button { Haptics.tick(); onToggle() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "checkmark").font(.footnote.weight(.bold)).foregroundStyle(style.accentText.color)
+                        Text(T("facts.confirmed")).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(fact.value + ", " + T("facts.confirmed"))
+            } else {
+                QuietPill(label: T("facts.confirm"), spoken: T("facts.confirm") + ": " + fact.value, action: onToggle)
+            }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
     }
 }
 

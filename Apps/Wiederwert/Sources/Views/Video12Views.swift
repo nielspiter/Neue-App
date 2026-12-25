@@ -34,10 +34,9 @@ struct MarketStateSection: View {
             }
             .profileRow()
         } header: {
-            Text(T("profile.boersen.section")).foregroundStyle(Color.quietText)
+            ProfileHeader(title: T("profile.boersen.section"))
         } footer: {
-            Text(T("ww277.market.note")).foregroundStyle(Color.quietText)
-                .fixedSize(horizontal: false, vertical: true)
+            ProfileFooter(text: T("ww277.market.note"))
         }
     }
 

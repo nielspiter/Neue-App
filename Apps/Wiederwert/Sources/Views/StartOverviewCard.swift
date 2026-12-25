@@ -216,7 +216,7 @@ struct AssignmentSheet: View {
                 .presentationDetents([.large]).solidSheet()
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { dismiss() } label: { BarCloseLabel(T("common.close")) } }.barInk() }
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: 4) {

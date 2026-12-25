@@ -24,14 +24,23 @@ struct WiederwertApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in if NewSurface.isOn { MonthGoal.apply(answers) } },
-                // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView().id(languageRaw) }
-            )
+            Group {
+                if NewSurface.isOn {
+                    // Eigene Wurzel, damit überall die eigene Bezahlseite erscheint.
+                    ShowcaseRoot(questions: AppRecipe.questions, finishTitle: T("q.finish"), onAnswers: { MonthGoal.apply($0) }) {
+                        RootView().id(languageRaw)
+                    }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        // Bei diesem Einstieg gibt es keine Plan-Seite: nach der Begrüßung kommt sofort das erste Foto.
+                        plan: { _, next in Color.clear.onAppear(perform: next) },
+                        main: { RootView().id(languageRaw) }
+                    )
+                }
+            }
             .environment(\.locale, AppLanguage.locale)
             .environment(core)
             .environment(badges)

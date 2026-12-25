@@ -92,7 +92,7 @@ struct BoerseConsentSheet: View {
                 .padding(16)
             }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.cancel")) { onDone(false) } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { onDone(false) } label: { BarCloseLabel(T("common.cancel")) } }.barInk() }
             }
         }
     }

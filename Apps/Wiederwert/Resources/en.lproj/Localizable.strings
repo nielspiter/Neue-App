@@ -197,12 +197,12 @@
 "sold.stillOnline.hint" = "Just a reminder: afterwards the app shows you where you still need to delete the listing.";
 "sold.stillOnline.fromListed" = "Preselected: where you ticked “listed” in the assistant.";
 "sold.stillOnline.a11y" = "Still listed on %@";
-"sold.remove.title" = "Still listed? Delete it there";
+"sold.remove.title" = "Still online, please delete it there";
 "sold.remove.hint" = "The app only opens the platform's page. Sign in there yourself and delete the listing; nothing is sent along.";
-"sold.remove.open" = "delete there";
+"sold.remove.open" = "Open";
 "sold.remove.open.a11y" = "Open the %@ page to delete the listing";
 "sold.remove.open.hint" = "Opens the platform's page in the browser or its app. Nothing is sent along.";
-"sold.remove.done" = "done";
+"sold.remove.done" = "Deleted";
 "sold.remove.done.a11y" = "Listing on %@ deleted";
 "ship.title" = "How to ship it well";
 "ship.t1" = "Fold the item neatly and wrap it in a bag or tissue paper";
@@ -348,12 +348,12 @@
 "stack.hero.caption" = "{Area.your} for Vinted, Kleinanzeigen and eBay";
 "stack.status.toCheck" = "Check details";
 "stack.status.ready" = "Listing ready";
-"stack.status.ready.new" = "Handed over, not online yet";
+"stack.status.ready.new" = "Started";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Sold";
 "stack.filter.all" = "All";
 "stack.filter.toCheck" = "Check details";
-"stack.filter.ready" = "Handed over";
+"stack.filter.ready" = "Started";
 "stack.filter.online" = "Online";
 "stack.filter.sold" = "Sold";
 "stack.filter.a11y.one" = "%@, 1 item";
@@ -552,7 +552,7 @@
 "boerse.copyName.location" = "postcode";
 
 /* Haggle, list */
-"result.haggle" = "Listing price %1$@. For haggling: accept offers from about %2$@, roughly 10%% below. How far you go is up to you.";
+"result.haggle" = "Listing price %1$@. For haggling: say yes from about %2$@, roughly 10%% below. How far you go is up to you.";
 "csv.title" = "Item";
 "csv.brand" = "Brand";
 "csv.platform" = "Platform";
@@ -652,9 +652,9 @@
 "listing.f.kind" = "Item: %@";
 "result.open.hint" = "Tapping this saves the photo to Photos and opens %@. Paste the copied text there.";
 "bargain.how" = "How it works";
-"bargain.how.1" = "Photograph the item or pick a screenshot of the listing.";
-"bargain.how.2" = "Type in the asking price (if it is in the screenshot, it is filled in).";
-"bargain.how.3" = "Look at sold items and enter a comparison price. Only then do you see the gap and a suggested counter-offer.";
+"bargain.how.1" = "Choose a photo or screenshot.";
+"bargain.how.2" = "Type the asking price.";
+"bargain.how.3" = "Compare with sold items.";
 "result.soldProof" = "See sold items";
 "correct.kind.ph" = "e.g. knit sweater";
 "result.labelHint.title" = "Brand or size missing";
@@ -876,7 +876,7 @@
 "title.fallback" = "Item";
 "stack.task.checkFacts" = "Check details";
 "stack.task.setPrice" = "Set price";
-"stack.task.handOver" = "Hand over";
+"stack.task.handOver" = "List it";
 "stack.task.putOnline" = "Post listing";
 "stack.task.enterSale" = "Record sale";
 "stack.task.ship" = "Ship";
@@ -961,7 +961,7 @@
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Private sale.";
-"photo.choice" = "Photo for the handover";
+"photo.choice" = "Photo for the listing";
 "photo.choice.original" = "Original";
 "photo.choice.studio" = "Cut-out";
 "crop.button" = "Crop";
@@ -1056,7 +1056,7 @@
 "stack.row.sold" = "Mark as sold";
 "stack.row.menuHint" = "Press and hold to edit, mark as sold or delete.";
 /* WW-0007: own page after handover (only with the newSurface switch) */
-"afterShare.title" = "Handed over, not online yet";
+"afterShare.title" = "Started. Online yet?";
 "afterShare.title.online" = "Marked as online";
 "afterShare.body" = "Your listing is in {area.your}. Title and text are copied: paste them on %@ if they are still missing there. It only counts as online once you have posted it there and tap “Yes, it is online” here.";
 "afterShare.body.online" = "You confirmed that the listing is online. What comes next is shown in {area.your}.";
@@ -1176,7 +1176,7 @@
 "safety.block.off" = "Connecting to this marketplace is switched off in your profile.";
 "safety.block.consent" = "Please read the notice and agree first.";
 "safety.block.limit" = "Today’s limit of %d listings on this marketplace is reached. You can continue tomorrow.";
-"safety.block.duplicate" = "This item has already been passed on to this marketplace. Check there first, otherwise it may be listed twice.";
+"safety.block.duplicate" = "The item may already be there. Check first, otherwise it is listed twice.";
 /* WW-0092: Alle prüfen */
 "allcheck.title" = "Check all";
 "allcheck.progress" = "Item %1$d of %2$d";
@@ -1200,7 +1200,7 @@
 "brand.name" = "Etikami";
 "stand.none" = "Not prepared yet";
 "stand.prepared" = "Prepared";
-"stand.handedOver" = "Handed over to %@";
+"stand.handedOver" = "Started on %@";
 "stand.online.user" = "Online – confirmed by you";
 "stand.online.boerse" = "Online according to %@";
 "stand.sold.user" = "Sold – entered by you";
@@ -1499,14 +1499,14 @@
 "ww277.archive.boerseChoiceEnd.note" = "The card “List on marketplaces” with “Change marketplaces” at the bottom of the item. You now tick the marketplaces at the top.";
 "ww277.archive.resultHandover" = "Result: “Pass on listing” and single steps";
 "ww277.archive.resultHandover.note" = "On the page right after the photo: the “Pass on listing” button at the bottom, “Your listing” with “Edit” and “Copy” per field and the card “List on marketplaces”. By default it shows the marketplaces with ticks and “Create offer”.";
-"ww277.offer.title" = "Where should the offer appear?";
+"ww277.offer.title" = "Where should the listing appear?";
 "ww277.offer.lead" = "Each marketplace gets a finished listing.";
 "ww277.offer.on" = "ticked";
 "ww277.offer.off" = "not ticked";
-"ww277.offer.create" = "Create offer";
-"ww277.offer.createNext" = "Create offer and next item";
+"ww277.offer.create" = "Create listing";
+"ww277.offer.createNext" = "Create listing and next item";
 "ww277.offer.created" = "Listings created: %d";
-"ww277.offer.empty" = "No listings yet. Photograph an item and tap “Create offer”.";
+"ww277.offer.empty" = "No listings yet. Photograph an item and tap “Create listing”.";
 "ww277.offer.list.title" = "Your listings per marketplace";
 "ww277.offer.missing" = "Still missing: %@";
 "ww277.offer.correct" = "Correct";
@@ -1515,7 +1515,7 @@
 "ww277.offer.publish.note" = "Etikami prepares it, you send it off there. Etikami never signs in with your password.";
 "ww277.offer.open" = "View listings";
 "ww277.offer.state.prepared" = "ready to publish";
-"ww277.offer.state.handedOver" = "handed over, send it off at the marketplace";
+"ww277.offer.state.handedOver" = "started";
 "ww277.offer.state.listed" = "online";
 "ww277.offer.state.sold" = "sold";
 "ww277.offer.state.removed" = "deleted there";
@@ -1529,7 +1529,7 @@
 "ww277.publish.next" = "Next listing";
 "ww277.publish.finish" = "Done";
 "ww277.publish.done" = "All ticked listings are done.";
-"ww277.market.prefs" = "Details for %@ (postcode, shipping, negotiable)";
+"ww277.market.prefs" = "Details for %@ (postcode, shipping, price type)";
 
 /* In-app language choice */
 "language.title" = "Language";
@@ -1572,13 +1572,11 @@
 "ww.window.ok" = "OK";
 "ww.window.again" = "Open anyway";
 "ww.window.google" = "Google often blocks signing in inside app windows. If it fails, sign in to %@ with e-mail and password.";
-"ww.window.sent.title" = "Did you send it off on %@?";
-"ww.window.sent.yes" = "Yes, sent";
+"ww.window.sent.title" = "Is it online on %@ yet?";
 "ww.window.sent.no" = "Not yet";
 "ww.window.sent.back" = "Back to the form";
 "ww277.publish.fields" = "All details";
 "ww277.publish.handOver.note.text" = "Etikami puts the photos in your Photos, copies the description and opens %1$@. %1$@ suggests the title itself. There, pick the photos, paste the text and send it off.";
-"ww277.market.prefs.short" = "Postcode, shipping, negotiable";
 "plan.waiting.today" = "Listed today";
 "plan.waiting.day" = "Listed yesterday";
 "show.back" = "Back";
@@ -1630,14 +1628,9 @@
 "ww.window.loading" = "Loading %@";
 "ww.window.trouble" = "Filling in did not work. Tap “Fill in again”.";
 "ww.window.photosPart" = "Photos (%1$d of %2$d)";
-"show.offer.createFor" = "Create offer for %@";
-"show.offer.createForNext" = "Create offer for %@ and next item";
-"show.offer.publishFor" = "Publish for %@";
-"show.offer.suggested" = "Suggestion, tap to change";
 "show.offer.missing.one" = "%@ missing";
 "show.offer.missing.many" = "%@ missing";
-"show.offer.unsent" = "handed over, not online yet";
-"show.publish.unsent" = "Not sent on %@ yet. Continue there.";
+"show.publish.unsent" = "Not sent yet";
 "show.publish.continue" = "Continue on %@";
 "show.publish.continue.short" = "Continue";
 "show.publish.continue.many" = "Continue (%d)";
@@ -1646,13 +1639,13 @@
 "show.dims.width" = "Width";
 "show.dims.height" = "Height";
 "show.sold.at" = "%1$@, on %2$@";
-"show.haggle" = "You can accept offers from %@.";
+"show.haggle" = "You can say yes from %@.";
 "show.waiting.own" = "If nobody gets in touch, check the price and photos.";
 "show.goal.done" = "Goal of %@ reached";
 "show.goal.left" = "%1$@ to go until %2$@";
 "show.menu.online" = "Already online";
 "show.field.missing" = "missing";
-"show.fields.note" = "Etikami enters this on %@. You can change it there.";
+"show.fields.note" = "This is what Etikami enters on %@. Tap to change.";
 "manual.title" = "Fill in yourself";
 "manual.note" = "Without analysis. It does not count towards your free items.";
 "manual.close.title" = "Discard your entries?";
@@ -1673,14 +1666,10 @@
 "show.offer.create.short" = "Create";
 "show.publish.online.short" = "It’s online";
 "show.publish.app.short" = "Open the app";
-"show.publish.handed" = "Handed over to %@. Is it online yet?";
-"show.offer.handed" = "handed over, online yet?";
 "show.offer.ready" = "ready";
 "show.offer.skipped" = "not included this time";
 "show.offer.skip" = "Skip this time";
 "show.offer.include" = "Include again";
-"show.offer.count.one" = "1 detail missing";
-"show.offer.count.many" = "%d details missing";
 "show.offer.complete" = "Add missing details";
 "show.offer.complete.short" = "Complete";
 "show.offer.anyway" = "Publish anyway";
@@ -1705,3 +1694,62 @@
 "bargain.sold.short" = "See sold items";
 "bargain.scan.short" = "Choose photo";
 "accuracy.short" = "%1$d of %2$d sales were within the range";
+
+// Runde 6
+"show.state.started" = "Started";
+"show.started.note" = "Form opened or passed to the app.";
+"show.ask.online" = "Online yet?";
+"show.publish.app.guide" = "Photos are in your library, the text is copied. Paste and send it in the %@ app.";
+"facts.complete" = "complete";
+"corner.example" = "Example";
+"corner.asked" = "Asking";
+"show.size.without" = "No size";
+"show.publish.notyet" = "Not yet, continue";
+"show.publish.online" = "Is online.";
+"ww.window.next" = "Still open: %@. Then send it yourself.";
+"show.also" = "Also list on";
+"online.undo" = "Not online after all";
+"show.offer.notonline" = "not online";
+"facts.confirm" = "Confirm";
+"setup.lead" = "Etikami remembers your choice.";
+"earn3.which" = "What did you sell?";
+"earn3.online" = "These items are online.";
+"setup.privacy" = "Stays in the app on this iPhone.";
+"pay.free" = "Without subscription";
+"pay.free.v" = "%d items free, no expiry";
+"pay.trial" = "During the trial";
+"pay.trial.v" = "up to %d a day";
+"pay.sub" = "With subscription";
+"pay.sub.v" = "up to %1$d a day, %2$d a month";
+"pay.year" = "Yearly";
+"pay.month" = "Monthly";
+"pay.peryear" = "per year";
+"pay.permonth" = "per month";
+"pay.trialdays" = "%d days free";
+"pay.equals" = "%@ a month";
+"pay.cta.trial" = "Try %d days for free";
+"pay.cta.then" = "then %1$@ %2$@";
+"pay.cta.start" = "Start monthly";
+"pay.line.trial" = "First charge on %1$@: %2$@.";
+"pay.line.now" = "%1$@ now, then every month.";
+"pay.cancel" = "Renews automatically, cancel up to 24 hours before it ends.";
+"pay.remind" = "Reminder on day %d if you allow notifications.";
+"pay.restore" = "Restore purchases";
+"pay.terms" = "Terms of use";
+"pay.privacy" = "Privacy";
+"core.settings.privacy.body.short" = "No account. For the analysis, photos and a few details go through our relay to %@. We store none of it.";
+"show.next.missing.many" = "Next, %d details left";
+"show.next.missing.one" = "Next, 1 detail left";
+"show.offer.notready" = "not ready yet";
+"corner.hint" = "Double-tap to change";
+"facts.confirmed" = "confirmed";
+"pay.line.nowYear" = "%1$@ now, then every year.";
+"pay.unavailable" = "Subscriptions couldn't be loaded right now. Check your internet connection.";
+"pay.dev" = "Unlock test access (TestFlight only)";
+"pay.error.title" = "Purchase not completed";
+"pay.pending.title" = "Purchase awaiting approval";
+"pay.pending.message" = "As soon as the purchase is approved, Premium becomes active automatically.";
+"pay.restore.none.title" = "No active subscription found";
+"pay.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
+"pay.cta.plain" = "Start now";
+"core.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";

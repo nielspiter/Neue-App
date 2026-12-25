@@ -5,38 +5,54 @@ import PhotoCore
 // Design „Schaufenster“, Inserate je Börse: ruhige Zeilen mit genau einem Satz zum Stand, der Hauptknopf nennt den nächsten Schritt,
 // „Fehlendes ergänzen“ fragt jede Angabe einmal. Regeln in `MissingFlow.swift` und `Video12.swift`.
 
-/// Stand eines Inserats in der Liste. Einen Haken gibt es nur für „fertig“: nichts fehlt, oder es ist schon online.
+/// Stand eines Inserats in der Liste, ein Wort je Zustand. Einen Haken gibt es nur für Fertiges: „bereit“ und „online“.
 enum OfferMark: Equatable {
-    case ready, incomplete, off, handedOver
+    case ready, incomplete, off
+    /// Begonnen, und Etikami weiß nicht, ob es dort steht.
+    case asks
+    /// Im Fenster hat der Nutzer „Noch nicht“ gesagt.
+    case unsent
+    case online, notOnline
 
-    static func of(_ status: BoerseListing.Status?, selected: Bool, missing: Int) -> OfferMark {
-        if Video12Offer.isOpen(status) { return selected ? (missing == 0 ? .ready : .incomplete) : .off }
-        return status == .handedOver ? .handedOver : .ready
+    static func of(_ status: BoerseListing.Status?, selected: Bool, missing: Int, mayBeOnline: Bool) -> OfferMark {
+        if Video12Offer.isOpen(status) {
+            guard selected else { return .off }
+            return missing > 0 ? .incomplete : mayBeOnline ? .notOnline : .ready
+        }
+        if status == .handedOver { return mayBeOnline ? .asks : .unsent }
+        return .online
     }
 
-    /// Zeichen vor dem Satz; Fehlendes hat keines, damit es nicht wie etwas Ausgewähltes aussieht.
-    var symbol: String? { self == .ready ? "checkmark" : nil }
+    var symbol: String? { self == .ready || self == .online ? "checkmark" : nil }
+    /// Offene Aufgabe in der Farbe dafür.
+    var isTask: Bool { self == .notOnline }
 
     /// Der eine Satz unter dem Namen der Börse.
-    static func text(_ status: BoerseListing.Status?, selected: Bool, missing: Int, mayBeOnline: Bool) -> String {
-        switch of(status, selected: selected, missing: missing) {
+    var text: String {
+        switch self {
+        case .ready: return T("show.offer.ready")
+        case .incomplete: return T("show.offer.notready")
         case .off: return T("show.offer.skipped")
-        case .incomplete: return missing == 1 ? T("show.offer.count.one") : T("show.offer.count.many", missing)
-        case .handedOver: return T(mayBeOnline ? "show.offer.handed" : "show.offer.unsent")
-        case .ready: return Video12Offer.isOpen(status) ? T("show.offer.ready") : T(Video12Offer.stateKey(status))
+        case .asks: return T("show.ask.online")
+        case .unsent: return T("show.publish.unsent")
+        case .online: return T("ww277.offer.state.listed")
+        case .notOnline: return T("show.offer.notonline")
         }
     }
 }
 
-/// Inserate eines Teils je Börse. Die Zeile öffnet die Angaben, langes Drücken (und die Bedienungshilfe) lässt eine Börse aus. Nach
-/// der Übergabe führt sie zurück zum Veröffentlichen, rechts steht „Ja, ist online“.
+/// Inserate eines Teils je Börse. Offene Zeilen öffnen die Angaben, langes Drücken (und die Bedienungshilfe) lässt eine Börse aus.
+/// Begonnene fragen „Schon online?“ mit „Noch nicht“ und „Ja“; bei „online“ nimmt „…“ es zurück.
 struct OfferRows: View {
     let item: ClosetItem
     let showPrice: Bool
     @Binding var deselected: Set<BoardCell>
+    /// Auf der Seite eines Teils trennt auch die letzte Zeile eine Linie vom Folgenden.
+    var lastLine = false
     let onOnline: (Boerse.ID) -> Void
-    /// Übergeben, aber noch nicht online: dort weitermachen.
-    let onResume: (BoardCell) -> Void
+    let onNotOnline: (Boerse.ID) -> Void
+    /// Begonnen, aber noch nicht online: dort weitermachen, `true` = gleich ins Formular.
+    let onResume: (BoardCell, Bool) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Angehakte, noch offene Inserate dieses Teils.
@@ -49,7 +65,7 @@ struct OfferRows: View {
         VStack(spacing: 0) {
             ForEach(cells, id: \.self) { cell in
                 row(cell)
-                if cell != cells.last { RowLine() }
+                if lastLine || cell != cells.last { RowLine() }
             }
         }
         .buttonStyle(.plain)
@@ -58,25 +74,53 @@ struct OfferRows: View {
     @ViewBuilder
     private func row(_ cell: BoardCell) -> some View {
         let status = item.listing(on: cell.boerse)?.status
-        if Video12Offer.isOpen(status) {
-            let skipped = deselected.contains(cell)
-            let missing = Video12Offer.missing(item, boerse: cell.boerse, showPrice: showPrice)
+        let missing = Video12Offer.isOpen(status) ? Video12Offer.missing(item, boerse: cell.boerse, showPrice: showPrice) : []
+        let mark = OfferMark.of(status, selected: !deselected.contains(cell), missing: missing.count, mayBeOnline: Video12Offer.mayBeOnline(item, on: cell.boerse))
+        switch mark {
+        case .ready, .incomplete, .off, .notOnline:
+            let skipped = mark == .off
             NavigationLink { AdReviewView(item: item, start: cell.boerse, only: true) } label: {
-                label(cell, status: status, missing: missing, arrow: true)
+                label(cell, mark: mark, missing: missing, arrow: true)
             }
             .contextMenu { skipButton(cell, skipped: skipped) }
             .accessibilityActions { skipButton(cell, skipped: skipped) }
             .accessibilityIdentifier("offerRow." + cell.boerse.rawValue)
-        } else if status == .handedOver {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
-            layout {
-                Button { onResume(cell) } label: { label(cell, status: status, missing: [], arrow: false) }
-                    .accessibilityHint(T("show.publish.continue", Boerse.find(cell.boerse).name))
-                    .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
-                online(cell.boerse)
+        case .asks, .unsent: begun(cell, mark: mark)
+        case .online:
+            HStack(spacing: 8) {
+                label(cell, mark: mark, missing: [], arrow: false)
+                Menu {
+                    Button { onNotOnline(cell.boerse) } label: { Label(T("online.undo"), systemImage: "arrow.uturn.backward") }
+                } label: {
+                    Image(systemName: "ellipsis").font(.body.weight(.medium)).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                        .frame(width: 44, height: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .accessibilityLabel(Boerse.find(cell.boerse).name + ", " + T("result.more"))
+                .accessibilityIdentifier("onlineMenu." + cell.boerse.rawValue)
             }
-        } else {
-            label(cell, status: status, missing: [], arrow: false)
+        }
+    }
+
+    /// Name und Frage, rechts die Pillen; sehr große Schrift: Pillen unter der Frage. „Online“ setzt nur der Tipp des Nutzers.
+    private func begun(_ cell: BoardCell, mark: OfferMark) -> some View {
+        let large = typeSize.isAccessibilitySize
+        let name = Boerse.find(cell.boerse).name
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            label(cell, mark: mark, missing: [], arrow: false)
+            HStack(spacing: 8) {
+                if mark == .asks {
+                    QuietPill(label: T("online.no"), spoken: T("online.no") + ", " + name) { onResume(cell, true) }
+                        .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
+                    QuietPill(label: T("show.works.yes"), spoken: T("show.works.yes") + ", " + name) { onOnline(cell.boerse) }
+                        .accessibilityIdentifier("isOnline." + cell.boerse.rawValue)
+                } else {
+                    QuietPill(label: T("show.publish.continue.short"), spoken: T("show.publish.continue", name)) { onResume(cell, false) }
+                        .accessibilityIdentifier("offerResume." + cell.boerse.rawValue)
+                }
+            }
+            .padding(.bottom, large ? 12 : 0)
         }
     }
 
@@ -89,25 +133,24 @@ struct OfferRows: View {
         }
     }
 
-    private func label(_ cell: BoardCell, status: BoerseListing.Status?, missing: [BoerseField], arrow: Bool) -> some View {
+    private func label(_ cell: BoardCell, mark: OfferMark, missing: [BoerseField], arrow: Bool) -> some View {
         let style = SurfaceStyle.current
-        let selected = !deselected.contains(cell)
-        let mark = OfferMark.of(status, selected: selected, missing: missing.count)
-        let text = OfferMark.text(status, selected: selected, missing: missing.count, mayBeOnline: item.listing(on: cell.boerse)?.mayBeOnline ?? false)
         let name = Boerse.find(cell.boerse).name
-        // Die Zeile nennt nur die Zahl; VoiceOver sagt gleich, was fehlt.
+        // Die Zahl der fehlenden Angaben steht einmal je Teil darüber; VoiceOver sagt hier gleich, welche es sind.
         let details = mark == .incomplete ? ": " + missing.map { BoerseAssistant.fieldName($0) }.joined(separator: ", ") : ""
         return HStack(spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
                 Text(verbatim: name).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
                     if let symbol = mark.symbol {
                         Image(systemName: symbol).font(.footnote.weight(.bold)).foregroundStyle(style.accentText.color)
                     }
-                    Text(text).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
+                    Text(mark.text).fontWeight(mark.isTask ? .medium : .regular)
+                        .foregroundStyle(mark.isTask ? style.accentText.color : style.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .font(.subheadline)
             }
@@ -122,18 +165,7 @@ struct OfferRows: View {
         .frame(minHeight: 64)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(name + ", " + text + details)
-    }
-
-    /// „Online“ setzt nur dieser Tipp des Nutzers, nie die App von selbst.
-    private func online(_ id: Boerse.ID) -> some View {
-        Button { onOnline(id) } label: {
-            Text(T("online.yes")).font(.subheadline.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(minHeight: 44).contentShape(Rectangle())
-        }
-        .accessibilityLabel(T("ww277.offer.online", Boerse.find(id).name))
-        .accessibilityIdentifier("isOnline." + id.rawValue)
+        .accessibilityLabel(name + ", " + mark.text + details)
     }
 }
 
@@ -173,6 +205,14 @@ struct AnywayButton: View {
     }
 }
 
+/// Eine Runde „Veröffentlichen“.
+struct PublishRun: Identifiable {
+    let id = UUID()
+    let cells: [BoardCell]
+    /// Das erste Formular gleich öffnen („Noch nicht“ in einer Zeile).
+    var opensFirst = false
+}
+
 /// Eine Runde „Fehlendes ergänzen“ für die angehakten Inserate.
 struct MissingRun: Identifiable {
     let id = UUID()
@@ -183,6 +223,8 @@ struct MissingRun: Identifiable {
 struct MissingSheet: View {
     let items: [ClosetItem]
     let run: MissingRun
+    /// Alle Fragen sind beantwortet oder übersprungen (nicht beim Schließen mittendrin).
+    var onDone: () -> Void = {}
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -200,7 +242,7 @@ struct MissingSheet: View {
                             })
                     .id(question.id)
             } else {
-                Color.clear.onAppear { dismiss() }
+                Color.clear.onAppear { onDone(); dismiss() }
             }
         }
         .pageGround()
@@ -226,7 +268,6 @@ private struct MissingPage: View {
     /// Vorbelegter Betrag; unverändert übernommen gilt er als gewählter Vorschlag.
     @State private var suggestion: Double?
     @FocusState private var focused: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// „Ohne …“ als Wert der Auswahl.
     private static let without = "–"
@@ -266,7 +307,7 @@ private struct MissingPage: View {
                 if question.field == .shipping || question.field == .location { rememberRow }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 20)
+            .padding(.top, 14)
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -289,9 +330,9 @@ private struct MissingPage: View {
     private var header: some View {
         let style = SurfaceStyle.current
         let names = question.boersen.map { Boerse.find($0).name }.joined(separator: ", ")
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .center) {
-                Text(left == 1 ? T("missing.left.one") : T("missing.left.many", left))
+                Text(MissingCountLine.text(left))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -303,6 +344,7 @@ private struct MissingPage: View {
             Text(BoerseAssistant.fieldName(question.field)).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.top, 1)
             Text(T("missing.for", namesItem ? Selling.safeTitle(of: item) + ", " + names : names))
                 .font(.subheadline).foregroundStyle(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
@@ -321,35 +363,63 @@ private struct MissingPage: View {
             chips([(Self.without, FactPick.noneTitle(.brand))])
         case .size:
             let shoes = item.analysis.map { MissingField.isShoe($0) } ?? false
-            sizeChoice(shoes ? MissingField.shoeSizes : MissingField.letterSizes)
+            SizeChips(sizes: shoes ? MissingField.shoeSizes : MissingField.letterSizes, selected: choice, onPick: pick)
             field(keyboard: .default)
             chips([(Self.without, FactPick.noneTitle(.size))])
         case .condition: chips(FactPick.grades.map { ($0, FactPick.gradeTitle($0)) })
         case .price: priceField
         case .priceKind: chips([(PriceKind.fixed.rawValue, PriceKind.fixed.label), (PriceKind.negotiable.rawValue, T("show.price.negotiable"))])
-        case .shipping: chips([ShippingChoice.ship, .both, .pickup].map { ($0.rawValue, $0.title) })
+        case .shipping: wideChips([ShippingChoice.ship, .both, .pickup].map { ($0.rawValue, $0.title) })
         case .parcelSize: chips(ParcelSize.choices.map { ($0.rawValue, $0.title) })
-        case .location: field(keyboard: .numberPad)
+        case .location: zipField
         case .photos, .title, .description, .color: field(keyboard: .default)
         }
     }
 
     private func chips(_ options: [(value: String, label: String)]) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(FlowLayout(spacing: 8))
-        return layout {
+        ChipFlow {
             ForEach(Array(options.enumerated()), id: \.offset) { _, option in
                 ChoiceChip(label: option.label, on: choice == option.value) { pick(option.value) }
             }
         }
     }
 
-    @ViewBuilder
-    private func sizeChoice(_ sizes: [String]) -> some View {
-        if typeSize.isAccessibilitySize {
-            SizeChips(sizes: sizes, selected: choice, onPick: pick)
-        } else {
-            FlowLayout(spacing: 8) { SizeChips(sizes: sizes, selected: choice, onPick: pick) }
+    /// Wenige lange Möglichkeiten: je eine Zeile über die ganze Breite.
+    private func wideChips(_ options: [(value: String, label: String)]) -> some View {
+        let style = SurfaceStyle.current
+        return VStack(spacing: 8) {
+            ForEach(Array(options.enumerated()), id: \.offset) { _, option in
+                let on = choice == option.value
+                let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+                Button { Haptics.tick(); pick(option.value) } label: {
+                    Text(option.label).font(.body.weight(on ? .semibold : .medium)).foregroundStyle(style.primaryText.color)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 23).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+                        .background(on ? style.secondaryButtonFill.color : Color.clear, in: shape)
+                        .overlay(shape.strokeBorder(on ? style.primaryText.color : style.chipBorder.color, lineWidth: on ? 2 : 1))
+                        .contentShape(shape)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
         }
+    }
+
+    /// Postleitzahl groß wie der Preis; ein Tipp irgendwo in der Zeile setzt den Cursor.
+    private var zipField: some View {
+        TextField(text: $text, prompt: Text(verbatim: "")) { Text(BoerseAssistant.fieldName(.location)) }
+            .keyboardType(.numberPad)
+            .textContentType(.postalCode)
+            .focused($focused)
+            .font(.system(size: 56, weight: .light)).tracking(-2)
+            .foregroundStyle(SurfaceStyle.current.primaryText.color)
+            .tint(SurfaceStyle.current.accentText.color)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .contentShape(Rectangle())
+            .onTapGesture { focused = true }
+            .accessibilityIdentifier("missingField")
     }
 
     private func pick(_ value: String) {
@@ -373,12 +443,11 @@ private struct MissingPage: View {
     }
 
     private func group<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(FlowLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            layout { content() }
+            ChipFlow { content() }
         }
     }
 
@@ -409,7 +478,9 @@ private struct MissingPage: View {
 
     private func field(keyboard: UIKeyboardType) -> some View {
         let style = SurfaceStyle.current
-        return TextField(text: $text, prompt: Text(verbatim: ""), axis: question.field == .description ? .vertical : .horizontal) {
+        let example = question.field == .size ? "M, 38, W32/L34" : ""
+        return TextField(text: $text, prompt: Text(verbatim: example).foregroundStyle(style.secondaryTextOnTint.color),
+                         axis: question.field == .description ? .vertical : .horizontal) {
             Text(BoerseAssistant.fieldName(question.field))
         }
         .keyboardType(keyboard)

@@ -102,8 +102,11 @@ enum AppRecipe {
             "consent.details.text": T("core.consent.details.text"),
             "consent.fine": T("core.consent.fine"),
             "settings.privacy.title": (NewSurface.isOn ? T("core.settings.privacy.title.new") : T("core.settings.privacy.title")),
-            "settings.privacy.body": (NewSurface.isOn ? T("core.settings.privacy.body.new")
+            // Kurz (25.12.2026, mit dem Datenblatt in APP.md abgeglichen); der volle Wortlaut steht auf der Datenschutzseite darunter.
+            "settings.privacy.body": (NewSurface.isOn ? T("core.settings.privacy.body.short")
                 + (MarketWindow.available ? " " + T("core.settings.privacy.window") : "") : T("core.settings.privacy.body")),
+            // Was ohne Abo bleibt, steht hier statt auf der Bezahlseite.
+            "settings.cancel.helpFree": (NewSurface.isOn ? T("paywall.free.new", 3) + " " : "") + T("core.settings.cancel.helpFree"),
             // W-14: Scheitert die Auswertung, sagt die Fehlerseite in den Worten der App, dass nichts zählt und nichts abgelegt ist.
             "failure.notCounted": T("core.failure.notCounted"),
             "common.retry": T("core.common.retry")

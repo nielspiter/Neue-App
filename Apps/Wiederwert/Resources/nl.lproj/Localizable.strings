@@ -197,12 +197,12 @@
 "sold.stillOnline.hint" = "Alleen als geheugensteun: daarna laat de app zien waar je de advertentie nog moet verwijderen.";
 "sold.stillOnline.fromListed" = "Vooraf gekozen: waar je in de assistent “geplaatst” hebt aangevinkt.";
 "sold.stillOnline.a11y" = "Nog geplaatst op %@";
-"sold.remove.title" = "Nog geplaatst? Verwijder het daar";
+"sold.remove.title" = "Nog online, verwijder hem daar";
 "sold.remove.hint" = "De app opent alleen de pagina van het platform. Log daar zelf in en verwijder de advertentie; er wordt niets meegestuurd.";
-"sold.remove.open" = "daar verwijderen";
+"sold.remove.open" = "Openen";
 "sold.remove.open.a11y" = "Open de pagina van %@ om de advertentie te verwijderen";
 "sold.remove.open.hint" = "Opent de pagina van het platform in de browser of de app. Er wordt niets meegestuurd.";
-"sold.remove.done" = "klaar";
+"sold.remove.done" = "Verwijderd";
 "sold.remove.done.a11y" = "Advertentie op %@ verwijderd";
 "ship.title" = "Zo verstuur je het goed";
 "ship.t1" = "Vouw het item netjes op en verpak het in een zak of vloeipapier";
@@ -348,12 +348,12 @@
 "stack.hero.caption" = "Je stapel voor Vinted, Kleinanzeigen en eBay";
 "stack.status.toCheck" = "Gegevens controleren";
 "stack.status.ready" = "Advertentie klaar";
-"stack.status.ready.new" = "Overgedragen, nog niet online";
+"stack.status.ready.new" = "Begonnen";
 "stack.status.online" = "Online";
 "stack.status.sold" = "Verkocht";
 "stack.filter.all" = "Alles";
 "stack.filter.toCheck" = "Gegevens controleren";
-"stack.filter.ready" = "Overgedragen";
+"stack.filter.ready" = "Begonnen";
 "stack.filter.online" = "Online";
 "stack.filter.sold" = "Verkocht";
 "stack.filter.a11y.one" = "%@, 1 item";
@@ -552,7 +552,7 @@
 "boerse.copyName.location" = "postcode";
 
 /* Haggle, list */
-"result.haggle" = "Vraagprijs %1$@. Om te onderhandelen: accepteer biedingen vanaf ongeveer %2$@, circa 10%% lager. Hoever je gaat, bepaal je zelf.";
+"result.haggle" = "Vraagprijs %1$@. Om te onderhandelen: zeg ja vanaf ongeveer %2$@, circa 10%% lager. Hoever je gaat, bepaal je zelf.";
 "csv.title" = "Item";
 "csv.brand" = "Merk";
 "csv.platform" = "Platform";
@@ -652,9 +652,9 @@
 "listing.f.kind" = "Item: %@";
 "result.open.hint" = "Een tik slaat de foto op in Foto’s en opent %@. Plak daar de gekopieerde tekst.";
 "bargain.how" = "Zo werkt het";
-"bargain.how.1" = "Fotografeer het item of kies een screenshot van de advertentie.";
-"bargain.how.2" = "Typ de vraagprijs in (staat die in de screenshot, dan wordt hij ingevuld).";
-"bargain.how.3" = "Bekijk verkochte items en vul een vergelijkingsprijs in. Pas dan zie je het verschil en een voorgesteld tegenbod.";
+"bargain.how.1" = "Kies een foto of schermafbeelding.";
+"bargain.how.2" = "Typ de vraagprijs.";
+"bargain.how.3" = "Vergelijk met verkochte artikelen.";
 "result.soldProof" = "Verkochte items bekijken";
 "correct.kind.ph" = "bijv. gebreide trui";
 "result.labelHint.title" = "Merk of maat ontbreekt";
@@ -876,7 +876,7 @@
 "title.fallback" = "Item";
 "stack.task.checkFacts" = "Gegevens controleren";
 "stack.task.setPrice" = "Prijs bepalen";
-"stack.task.handOver" = "Overdragen";
+"stack.task.handOver" = "Plaatsen";
 "stack.task.putOnline" = "Advertentie plaatsen";
 "stack.task.enterSale" = "Verkoop vastleggen";
 "stack.task.ship" = "Verzenden";
@@ -961,7 +961,7 @@
 
 /* Agent L: Einreich-Stand (W-A9 Originalfoto, Privatverkauf, Ladenhüter nur auf Wunsch, W-A8 Mangel-Foto, Herkunft der Preiszahlen) */
 "listing.privateSale" = "Particuliere verkoop.";
-"photo.choice" = "Foto voor de overdracht";
+"photo.choice" = "Foto voor de advertentie";
 "photo.choice.original" = "Origineel";
 "photo.choice.studio" = "Uitgeknipt";
 "crop.button" = "Bijsnijden";
@@ -1056,7 +1056,7 @@
 "stack.row.sold" = "Als verkocht markeren";
 "stack.row.menuHint" = "Houd ingedrukt om te bewerken, als verkocht te markeren of te verwijderen.";
 /* WW-0007: own page after handover (only with the newSurface switch) */
-"afterShare.title" = "Overgedragen, nog niet online";
+"afterShare.title" = "Begonnen. Al online?";
 "afterShare.title.online" = "Als online gemarkeerd";
 "afterShare.body" = "Je advertentie staat op je stapel. Titel en tekst zijn gekopieerd: plak ze op %@ als ze daar nog ontbreken. Het telt pas als online zodra je hem daar hebt geplaatst en hier op “Ja, hij staat online” tikt.";
 "afterShare.body.online" = "Je hebt bevestigd dat de advertentie online staat. Wat daarna komt, zie je op je stapel.";
@@ -1176,7 +1176,7 @@
 "safety.block.off" = "Verbinden met dit platform is uitgeschakeld in je profiel.";
 "safety.block.consent" = "Lees eerst de melding en ga akkoord.";
 "safety.block.limit" = "De limiet van %d advertenties van vandaag op dit platform is bereikt. Morgen kun je verder.";
-"safety.block.duplicate" = "Dit item is al doorgegeven aan dit platform. Kijk daar eerst, anders staat het er misschien twee keer.";
+"safety.block.duplicate" = "Misschien staat het item er al. Kijk eerst, anders staat het er twee keer.";
 /* WW-0092: Alle prüfen */
 "allcheck.title" = "Alles controleren";
 "allcheck.progress" = "Item %1$d van %2$d";
@@ -1200,7 +1200,7 @@
 "brand.name" = "Etikami";
 "stand.none" = "Nog niet voorbereid";
 "stand.prepared" = "Voorbereid";
-"stand.handedOver" = "Overgedragen aan %@";
+"stand.handedOver" = "Begonnen bij %@";
 "stand.online.user" = "Online – door jou bevestigd";
 "stand.online.boerse" = "Online volgens %@";
 "stand.sold.user" = "Verkocht – door jou ingevuld";
@@ -1499,14 +1499,14 @@
 "ww277.archive.boerseChoiceEnd.note" = "De kaart “Op platforms plaatsen” met “Platforms wijzigen” onderaan het item. Je vinkt de platforms nu bovenaan aan.";
 "ww277.archive.resultHandover" = "Resultaat: “Advertentie doorgeven” en losse stappen";
 "ww277.archive.resultHandover.note" = "Op de pagina direct na de foto: de knop “Advertentie doorgeven” onderaan, “Je advertentie” met “Bewerken” en “Kopiëren” per veld en de kaart “Op platforms plaatsen”. Standaard toont het de platforms met vinkjes en “Aanbod maken”.";
-"ww277.offer.title" = "Waar moet het aanbod verschijnen?";
+"ww277.offer.title" = "Waar moet de advertentie verschijnen?";
 "ww277.offer.lead" = "Per platform een kant-en-klare advertentie.";
 "ww277.offer.on" = "aangevinkt";
 "ww277.offer.off" = "niet aangevinkt";
-"ww277.offer.create" = "Aanbod maken";
-"ww277.offer.createNext" = "Aanbod maken en volgend item";
+"ww277.offer.create" = "Advertentie maken";
+"ww277.offer.createNext" = "Advertentie maken en volgend item";
 "ww277.offer.created" = "Advertenties gemaakt: %d";
-"ww277.offer.empty" = "Nog geen advertenties. Fotografeer een item en tik op “Aanbod maken”.";
+"ww277.offer.empty" = "Nog geen advertenties. Fotografeer een item en tik op “Advertentie maken”.";
 "ww277.offer.list.title" = "Je advertenties per platform";
 "ww277.offer.missing" = "Nog niet ingevuld: %@";
 "ww277.offer.correct" = "Corrigeren";
@@ -1515,7 +1515,7 @@
 "ww277.offer.publish.note" = "Etikami bereidt voor, jij verstuurt daar. Etikami logt nooit in met je wachtwoord.";
 "ww277.offer.open" = "Advertenties bekijken";
 "ww277.offer.state.prepared" = "klaar om te publiceren";
-"ww277.offer.state.handedOver" = "overgedragen, verstuur hem op het platform";
+"ww277.offer.state.handedOver" = "begonnen";
 "ww277.offer.state.listed" = "online";
 "ww277.offer.state.sold" = "verkocht";
 "ww277.offer.state.removed" = "daar verwijderd";
@@ -1529,7 +1529,7 @@
 "ww277.publish.next" = "Volgende advertentie";
 "ww277.publish.finish" = "Klaar";
 "ww277.publish.done" = "Alle aangevinkte advertenties zijn klaar.";
-"ww277.market.prefs" = "Gegevens voor %@ (postcode, verzending, bespreekbaar)";
+"ww277.market.prefs" = "Gegevens voor %@ (postcode, verzending, prijssoort)";
 
 /* In-app language choice */
 "language.title" = "Taal";
@@ -1572,13 +1572,11 @@
 "ww.window.ok" = "OK";
 "ww.window.again" = "Toch openen";
 "ww.window.google" = "Google blokkeert inloggen in app-vensters vaak. Lukt het niet, log dan bij %@ in met e-mail en wachtwoord.";
-"ww.window.sent.title" = "Heb je hem op %@ verstuurd?";
-"ww.window.sent.yes" = "Ja, verstuurd";
+"ww.window.sent.title" = "Staat het al online bij %@?";
 "ww.window.sent.no" = "Nog niet";
 "ww.window.sent.back" = "Terug naar het formulier";
 "ww277.publish.fields" = "Alle gegevens";
 "ww277.publish.handOver.note.text" = "Etikami zet de foto's in Foto's, kopieert de beschrijving en opent %1$@. De titel stelt %1$@ zelf voor. Kies daar de foto's, plak de tekst en verstuur.";
-"ww277.market.prefs.short" = "Postcode, verzending, bieden";
 "plan.waiting.today" = "Vandaag geplaatst";
 "plan.waiting.day" = "Gisteren geplaatst";
 "show.back" = "Terug";
@@ -1630,14 +1628,9 @@
 "ww.window.loading" = "%@ wordt geladen";
 "ww.window.trouble" = "Invullen is niet gelukt. Tik op “Opnieuw invullen”.";
 "ww.window.photosPart" = "Foto’s (%1$d van %2$d)";
-"show.offer.createFor" = "Aanbod maken voor %@";
-"show.offer.createForNext" = "Aanbod maken voor %@ en volgend item";
-"show.offer.publishFor" = "Plaatsen voor %@";
-"show.offer.suggested" = "Voorstel, tik om te wijzigen";
 "show.offer.missing.one" = "%@ ontbreekt";
 "show.offer.missing.many" = "%@ ontbreken";
-"show.offer.unsent" = "overgedragen, nog niet online";
-"show.publish.unsent" = "Nog niet verstuurd bij %@. Ga daar verder.";
+"show.publish.unsent" = "Nog niet verstuurd";
 "show.publish.continue" = "Verdergaan bij %@";
 "show.publish.continue.short" = "Verdergaan";
 "show.publish.continue.many" = "Verdergaan (%d)";
@@ -1646,13 +1639,13 @@
 "show.dims.width" = "Breedte";
 "show.dims.height" = "Hoogte";
 "show.sold.at" = "%1$@, bij %2$@";
-"show.haggle" = "Je kunt een bod vanaf %@ aannemen.";
+"show.haggle" = "Vanaf %@ kun je toezeggen.";
 "show.waiting.own" = "Reageert niemand, controleer dan prijs en foto’s.";
 "show.goal.done" = "Doel van %@ gehaald";
 "show.goal.left" = "nog %1$@ tot %2$@";
 "show.menu.online" = "Staat al online";
 "show.field.missing" = "ontbreekt";
-"show.fields.note" = "Etikami vult dit in bij %@. Je kunt het daar wijzigen.";
+"show.fields.note" = "Zo vult Etikami het in bij %@. Tik om te wijzigen.";
 "manual.title" = "Zelf invullen";
 "manual.note" = "Zonder analyse. Het telt niet mee voor je gratis items.";
 "manual.close.title" = "Invoer verwijderen?";
@@ -1673,14 +1666,10 @@
 "show.offer.create.short" = "Maken";
 "show.publish.online.short" = "Staat online";
 "show.publish.app.short" = "Naar de app";
-"show.publish.handed" = "Doorgegeven aan %@. Staat het al online?";
-"show.offer.handed" = "doorgegeven, al online?";
 "show.offer.ready" = "klaar";
 "show.offer.skipped" = "deze keer niet";
 "show.offer.skip" = "Deze keer overslaan";
 "show.offer.include" = "Weer meenemen";
-"show.offer.count.one" = "1 gegeven ontbreekt";
-"show.offer.count.many" = "%d gegevens ontbreken";
 "show.offer.complete" = "Gegevens aanvullen";
 "show.offer.complete.short" = "Aanvullen";
 "show.offer.anyway" = "Toch publiceren";
@@ -1705,3 +1694,62 @@
 "bargain.sold.short" = "Verkochte items";
 "bargain.scan.short" = "Foto kiezen";
 "accuracy.short" = "%1$d van %2$d verkopen lagen binnen de marge";
+
+// Runde 6
+"show.state.started" = "Begonnen";
+"show.started.note" = "Formulier geopend of doorgegeven aan de app.";
+"show.ask.online" = "Al online?";
+"show.publish.app.guide" = "Foto’s staan in je bibliotheek, de tekst is gekopieerd. Plak en verstuur in de app van %@.";
+"facts.complete" = "volledig";
+"corner.example" = "Voorbeeld";
+"corner.asked" = "Vraagprijs";
+"show.size.without" = "Zonder maat";
+"show.publish.notyet" = "Nog niet, verdergaan";
+"show.publish.online" = "Staat online.";
+"ww.window.next" = "Nog open: %@. Verstuur daarna zelf.";
+"show.also" = "Ook plaatsen bij";
+"online.undo" = "Toch niet online";
+"show.offer.notonline" = "niet online";
+"facts.confirm" = "Bevestigen";
+"setup.lead" = "Etikami onthoudt je keuze.";
+"earn3.which" = "Wat heb je verkocht?";
+"earn3.online" = "Deze items staan online.";
+"setup.privacy" = "Blijft in de app op deze iPhone.";
+"pay.free" = "Zonder abonnement";
+"pay.free.v" = "%d items gratis, zonder einddatum";
+"pay.trial" = "Tijdens de proef";
+"pay.trial.v" = "tot %d per dag";
+"pay.sub" = "Met abonnement";
+"pay.sub.v" = "%1$d per dag, %2$d per maand";
+"pay.year" = "Jaarlijks";
+"pay.month" = "Maandelijks";
+"pay.peryear" = "per jaar";
+"pay.permonth" = "per maand";
+"pay.trialdays" = "%d dagen gratis";
+"pay.equals" = "%@ per maand";
+"pay.cta.trial" = "%d dagen gratis proberen";
+"pay.cta.then" = "daarna %1$@ %2$@";
+"pay.cta.start" = "Maandelijks starten";
+"pay.line.trial" = "Eerste afschrijving op %1$@: %2$@.";
+"pay.line.now" = "Nu %1$@, daarna elke maand.";
+"pay.cancel" = "Verlengt automatisch, opzegbaar tot 24 uur vooraf.";
+"pay.remind" = "Herinnering op dag %d als je meldingen toestaat.";
+"pay.restore" = "Aankopen herstellen";
+"pay.terms" = "Gebruiksvoorwaarden";
+"pay.privacy" = "Privacy";
+"core.settings.privacy.body.short" = "Geen account. Voor de analyse gaan foto’s en enkele gegevens via onze tussendienst naar %@. Wij bewaren er niets van.";
+"show.next.missing.many" = "Verder, nog %d gegevens";
+"show.next.missing.one" = "Verder, nog 1 gegeven";
+"show.offer.notready" = "nog niet klaar";
+"corner.hint" = "Dubbeltik om te wijzigen";
+"facts.confirmed" = "bevestigd";
+"pay.line.nowYear" = "Nu %1$@, daarna elk jaar.";
+"pay.unavailable" = "De abonnementen konden nu niet worden geladen. Controleer je internetverbinding.";
+"pay.dev" = "Testtoegang ontgrendelen (alleen TestFlight)";
+"pay.error.title" = "Aankoop niet voltooid";
+"pay.pending.title" = "Aankoop wacht op goedkeuring";
+"pay.pending.message" = "Zodra de aankoop is goedgekeurd, wordt Premium automatisch actief.";
+"pay.restore.none.title" = "Geen actief abonnement gevonden";
+"pay.restore.none.message" = "Met dit Apple-ID is er op dit moment geen actief abonnement voor deze app.";
+"pay.cta.plain" = "Nu starten";
+"core.settings.cancel.helpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";

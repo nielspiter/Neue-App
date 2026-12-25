@@ -15,7 +15,7 @@ struct BargainView: View {
                 if NewSurface.isOn { ShowcaseBargains(history: history, onCheck: onCheck) } else { oldPage }
             }
             .navigationTitle(T("tab.bargain"))
-            .backHome()
+            .backHome(T("bargain.hero.title"))
             .onAppear { history = Selling.loadBargains() }
         }
     }
@@ -72,7 +72,7 @@ struct BargainView: View {
                                             Text(check.title).font(theme.font(.body, weight: .semibold)).lineLimit(2)
                                                 .multilineTextAlignment(.leading)
                                             Spacer(minLength: 8)
-                                            Text(Money.format(check.asking, currency: check.estimate.currency))
+                                            Text(Money.exact(check.asking, currency: check.estimate.currency))
                                                 .bargainFigure(theme)
                                                 .fixedSize(horizontal: true, vertical: false)
                                         }
@@ -109,9 +109,9 @@ enum BargainHistory {
     static func line(_ check: BargainCheck) -> String {
         guard let comparison = check.comparison, comparison > 0 else { return T("bargain.history.noCompare") }
         let diff = check.asking - comparison
-        if abs(diff) < 0.5 { return T("bargain.history.same") }
+        if abs(diff) < 0.005 { return T("bargain.history.same") }
         return T(diff > 0 ? "bargain.history.above" : "bargain.history.below",
-                 Money.format(abs(diff), currency: check.estimate.currency))
+                 Money.exact(abs(diff), currency: check.estimate.currency))
     }
 }
 
@@ -127,10 +127,10 @@ struct BargainCheckDetail: View {
                 Text(check.title).font(theme.font(.body, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
                 BargainBox(padding: 16) {
                     VStack(alignment: .leading, spacing: 8) {
-                        row(T("bargain.asking"), Money.format(check.asking, currency: check.estimate.currency))
+                        row(T("bargain.asking"), Money.exact(check.asking, currency: check.estimate.currency))
                         Divider()
                         if let comparison = check.comparison, comparison > 0 {
-                            row(T("bargain.compare.own"), Money.format(comparison, currency: check.estimate.currency))
+                            row(T("bargain.compare.own"), Money.exact(comparison, currency: check.estimate.currency))
                         } else {
                             Text(T("bargain.history.noCompare")).font(theme.font(.body)).foregroundStyle(Color.quietText)
                         }
@@ -146,6 +146,7 @@ struct BargainCheckDetail: View {
         .bargainScreen()
         .navigationTitle(T("bargain.result.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .subpageBar(T("bargain.result.title"))
     }
 
     private func row(_ label: String, _ value: String) -> some View {
@@ -173,6 +174,10 @@ struct BargainResultView: View {
     @State private var copiedQuestion: String?
     @AppStorage(Selling.showPriceKey) private var showPrice = true
     @FocusState private var focused: Bool
+    /// Neue Oberfläche: Jedes Feld hat seinen eigenen Wert, sonst landet der Cursor im falschen (H4).
+    private enum PriceEntry: Hashable { case asking, comparison }
+    @FocusState private var entry: PriceEntry?
+    @State private var photo: Data?
 
     private var estimate: PriceEstimate { analysis.price.normalized }
     private var asking: Double? { Selling.parsePrice(askingText) }
@@ -189,51 +194,57 @@ struct BargainResultView: View {
 
     private var showcase: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    showcaseHead
-                    if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
-                        FakeChecklist()
-                    }
-                    showcasePrices
+            let large = typeSize.isAccessibilitySize
+            FoldPage(range: (PhoneSize.isNarrow ? 130 : 170)...420, ownHeight: large) {
+                PhotoCorner(data: photo, label: CornerEntry.label(askingText, symbol: symbol), kind: .draft, height: large ? LargePhoto.limit : nil,
+                            note: T("corner.asked"), editable: true, entry: askingEntry)
+                    .padding(.horizontal, 12)
+            } fold: {
+                VStack(alignment: .leading, spacing: 0) {
                     if let asking, let comparison {
-                        ShowcaseVerdict(asking: asking, comparison: comparison, currency: estimate.currency, flaws: analysis.condition.flaws)
-                        if isDemo { DemoPill() }
-                        Text(NewSurface.isOn ? T("bargain.disclaimer.new") : T("bargain.disclaimer")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
+                        verdict(asking, comparison)
                     } else {
+                        showcaseHead
+                        RowLine().padding(.top, 19)
+                        comparisonRow(height: 60)
+                        RowLine()
                         Text(T(comparison == nil ? "bargain.hint.compare" : "bargain.hint.asking"))
                             .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 12)
+                        if showPrice { orientation.padding(.top, 12) }
                     }
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .scrollDismissesKeyboard(.interactively)
-            .pageGround()
-            .navigationTitle(T("bargain.result.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close"), action: onDone) }.barInk() }
-                // Ohne Vergleichspreis bleibt das Merken möglich, nur nicht als Hauptknopf.
-                if asking != nil, comparison == nil, !saved {
-                    ToolbarItem(placement: .primaryAction) {
-                        Group {
-                            Menu { Button { save() } label: { Label(T("bargain.keepWithout"), systemImage: "bookmark") } } label: {
-                                Image(systemName: "ellipsis")
-                            }
-                            .accessibilityLabel(T("result.more"))
-                        }
-                        .barInk()
+                .padding(.top, 18)
+                .padding(.bottom, asking != nil && comparison != nil ? 0 : 16)
+            } rest: {
+                VStack(alignment: .leading, spacing: 24) {
+                    if asking != nil, comparison != nil, !analysis.condition.flaws.isEmpty { SellerQuestions(flaws: analysis.condition.flaws) }
+                    if analysis.needsAuthenticityCheck || Selling.isOftenFaked(brand: analysis.item.brand, title: analysis.item.title) {
+                        FakeChecklist()
                     }
+                    if asking != nil, comparison != nil, showPrice { orientation }
+                    if isDemo { DemoPill() }
+                    Text(NewSurface.isOn ? T("bargain.disclaimer.new") : T("bargain.disclaimer")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
-                ToolbarItem(placement: .keyboard) { Group { Button(T("common.done")) { focused = false } }.barInk() }
+                .environment(\.plainCards, true)
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 24)
+            }
+            .overlay(alignment: .top) { floating }
+            .pageGround()
+            .toolbar(.hidden, for: .navigationBar)
+            .toolbar {
+                ToolbarItem(placement: .keyboard) { Group { Button(T("common.done")) { entry = nil } }.barInk() }
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { showcaseButtons }
-            .onAppear(perform: fillKnownPrices)
+            .onAppear {
+                if photo == nil { photo = image.jpegData(compressionQuality: 0.9) }
+                fillKnownPrices()
+            }
             // Andere Zahlen sind eine andere Prüfung.
             .onChange(of: askingText) { _, _ in saved = false }
             .onChange(of: comparisonText) { _, _ in saved = false }
@@ -244,64 +255,109 @@ struct BargainResultView: View {
     }
 
     private var soldURL: URL? { Marketplaces.ebay.searchURL(for: Selling.soldSearchQuery(analysis)) }
+    private var symbol: String { Selling.symbol(for: estimate.currency) }
+
+    /// Der verlangte Preis wird in der Ecke getippt; die ganze Ecke samt zweiter Zeile setzt den Cursor.
+    private var askingEntry: CornerEntry {
+        CornerEntry(field: AnyView(
+            TextField(text: $askingText, prompt: Text(verbatim: "0")) { Text(T("bargain.asking")) }
+                .keyboardType(.decimalPad)
+                .focused($entry, equals: .asking)
+                .accessibilityHint(T("bargain.asking.placeholder"))
+                .accessibilityIdentifier("askingPrice")
+        ), symbol: symbol, onTap: { entry = .asking })
+    }
+
+    private var floating: some View {
+        HStack {
+            Button(action: onDone) { RoundIcon(systemImage: "xmark") }.accessibilityLabel(T("common.close"))
+            Spacer()
+            // Ohne Vergleichspreis bleibt das Merken möglich, nur nicht als Hauptknopf.
+            if asking != nil, comparison == nil, !saved {
+                Menu { Button { save() } label: { Label(T("bargain.keepWithout"), systemImage: "bookmark") } } label: { RoundIcon(systemImage: "ellipsis") }
+                    .accessibilityLabel(T("result.more"))
+            }
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 24)
+        .padding(.top, 12)
+    }
 
     private var showcaseHead: some View {
         let style = SurfaceStyle.current
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        return layout {
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 88, height: 88 * ItemPhoto.aspect)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(Selling.safeTitle(analysis)).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                Text(analysis.condition.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter: Sie ist kein Vergleich.
-                if showPrice {
-                    Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })
-                        // Die Spanne bricht nie um.
-                        .replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}").replacingOccurrences(of: " €", with: "\u{00A0}€")))
-                        .font(.subheadline).foregroundStyle(style.secondaryText.color)
-                }
+        return VStack(alignment: .leading, spacing: 3) {
+            Balanced {
+                Text(Selling.safeTitle(analysis)).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            // Lange Namen brechen sonst mitten im Wort.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .accessibilityAddTraits(.isHeader)
+            Text(analysis.condition.title).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var showcasePrices: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-        return layout {
-            showcasePrice(T("bargain.asking"), text: $askingText, hint: T("bargain.asking.placeholder"))
-            showcasePrice(T("bargain.compare"), text: $comparisonText, hint: T("bargain.compare.placeholder"))
-        }
-    }
-
-    private func showcasePrice(_ label: String, text: Binding<String>, hint: String) -> some View {
+    /// Mit beiden Preisen: zuerst der Satz, dann Lineal, Vergleichspreis, Gegenangebot und Weiterverkauf.
+    @ViewBuilder
+    private func verdict(_ asking: Double, _ comparison: Double) -> some View {
         let style = SurfaceStyle.current
-        return VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.subheadline).foregroundStyle(style.secondaryText.color)
+        let grade = analysis.condition.title
+        VStack(alignment: .leading, spacing: 3) {
+            Balanced {
+                Text(Selling.bargainDelta(asking: asking, comparison: comparison, currency: estimate.currency))
+                    .font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityAddTraits(.isHeader)
+            Text([Selling.safeTitle(analysis), grade.prefix(1).lowercased() + String(grade.dropFirst())].filter { !$0.isEmpty }.joined(separator: ", "))
+                .font(.subheadline).foregroundStyle(style.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        VerdictScale(asking: asking, comparison: comparison, currency: estimate.currency).padding(.top, 14)
+        comparisonRow(height: 52).padding(.top, 10)
+        RowLine()
+        VerdictRows(asking: asking, comparison: comparison, currency: estimate.currency)
+    }
+
+    /// Eine ganze Zeile zum Tippen: leer mit der Pille „Eintragen“, sonst Stift und Betrag.
+    private func comparisonRow(height: CGFloat) -> some View {
+        let style = SurfaceStyle.current
+        let shows = !comparisonText.isEmpty || entry == .comparison
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
+            Text(T("bargain.compare")).font(.body).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
-                // Auch bei sehr großer Schrift bleibt die Zahl größer als ihr Name.
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            // Das Zeichen steht direkt an der Zahl.
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                TextField(text: text, prompt: Text(verbatim: "0")) { Text(label) }
-                    .keyboardType(.decimalPad)
-                    .fixedSize()
-                    .focused($focused)
-                    .accessibilityHint(hint)
-                Text(Selling.symbol(for: estimate.currency)).accessibilityHidden(true)
-                Spacer(minLength: 0)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+            ZStack(alignment: .trailing) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Image(systemName: "pencil").font(.callout).foregroundStyle(style.accentText.color).accessibilityHidden(true)
+                    TextField(text: $comparisonText, prompt: Text(verbatim: "0")) { Text(T("bargain.compare")) }
+                        .keyboardType(.decimalPad)
+                        .fixedSize()
+                        .focused($entry, equals: .comparison)
+                        .tint(style.accentText.color)
+                        .accessibilityHint(T("bargain.compare.placeholder"))
+                        .accessibilityIdentifier("comparisonPrice")
+                    Text(symbol).accessibilityHidden(true)
+                }
+                .font(.title3).foregroundStyle(style.primaryText.color)
+                .opacity(shows ? 1 : 0.01)
+                if !shows { PillFace(label: T("ads.fill")).allowsHitTesting(false).accessibilityHidden(true) }
             }
-            .font(.system(size: typeSize.isAccessibilitySize ? 44 : 32, weight: .light))
-            .foregroundStyle(text.wrappedValue.isEmpty ? style.secondaryText.color : style.primaryText.color)
-            .frame(minHeight: 44)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .contentShape(Rectangle())
+        .onTapGesture { entry = .comparison }
+    }
+
+    /// Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter: Sie ist kein Vergleich.
+    private var orientation: some View {
+        Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })
+            // Die Spanne bricht nie um.
+            .replacingOccurrences(of: "–", with: "\u{2060}–\u{2060}").replacingOccurrences(of: " €", with: "\u{00A0}€")))
+            .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var showcaseButtons: some View {
@@ -311,7 +367,7 @@ struct BargainResultView: View {
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("nextBargain")
             } else if comparison == nil, soldURL != nil {
-                Button { focused = false; showsSold = true } label: { ButtonText(T("result.soldProof"), short: T("bargain.sold.short")) }
+                Button { entry = nil; showsSold = true } label: { ButtonText(T("result.soldProof"), short: T("bargain.sold.short")) }
                     .buttonStyle(SurfacePrimaryButtonStyle())
                     .accessibilityIdentifier("soldArticles")
             } else {
@@ -349,7 +405,7 @@ struct BargainResultView: View {
                             Text(analysis.condition.title).font(theme.font(.body)).foregroundStyle(Color.quietText)
                             // Grobe Orientierung nur klein und nur mit eingeschaltetem Schalter (Astra 4, Nr. 7): sie ist kein Vergleich.
                             if showPrice {
-                                Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.format($0, currency: estimate.currency) })))
+                                Text(T("bargain.value", EstimateRange.text(low: estimate.low, high: estimate.high, format: { Money.exact($0, currency: estimate.currency) })))
                                     .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -429,7 +485,7 @@ struct BargainResultView: View {
                 ToolbarItem(placement: .principal) {
                     Text(T("bargain.result.title")).font(theme.font(.body, weight: .semibold))
                 }
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close"), action: onDone) }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button(action: onDone) { BarCloseLabel(T("common.close")) } }.barInk() }
                 ToolbarItem(placement: .keyboard) { Button(T("common.done")) { focused = false } }
             }
             .safeAreaInset(edge: .bottom) {
@@ -497,14 +553,11 @@ struct BargainResultView: View {
     }
 }
 
-/// „Schaufenster“, Ergebnis der Prüfung: Skala wie auf der Preisseite (Band um den Vergleich, Marke beim verlangten Preis), der Abstand
-/// in Worten, der Vorschlag fürs Gegenangebot. Nur mit beiden Preisen.
+/// „Schaufenster“, Ergebnis einer gemerkten Prüfung: Satz, Skala, Gegenangebot und Weiterverkauf. Nur mit beiden Preisen.
 struct ShowcaseVerdict: View {
     let asking: Double
     let comparison: Double
     let currency: String
-    var flaws: [String] = []
-    @State private var copiedQuestion: String?
 
     /// Band von 90 bis 110 % des Vergleichspreises: „ungefähr so viel“.
     static func scale(asking: Double, comparison: Double) -> PriceScale? {
@@ -512,52 +565,74 @@ struct ShowcaseVerdict: View {
     }
 
     var body: some View {
-        let style = SurfaceStyle.current
-        VStack(alignment: .leading, spacing: 20) {
-            if let scale = Self.scale(asking: asking, comparison: comparison) {
-                VStack(spacing: 6) {
-                    PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true)
-                    HStack {
-                        Text(T("bargain.scale.low"))
-                        Spacer(minLength: 12)
-                        Text(T("bargain.scale.high"))
-                    }
-                    .font(.subheadline).foregroundStyle(style.secondaryText.color)
-                }
-                // Der Satz darunter sagt dasselbe in Worten.
-                .accessibilityHidden(true)
-            }
+        VStack(alignment: .leading, spacing: 14) {
             Text(Selling.bargainDelta(asking: asking, comparison: comparison, currency: currency))
-                .font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                row(T("bargain.offer"), Money.format(Selling.counterOffer(asking: asking, comparison: comparison), currency: currency))
-                if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
-                    RowLine()
-                    row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: currency))
+            VerdictScale(asking: asking, comparison: comparison, currency: currency)
+            VStack(spacing: 0) { VerdictRows(asking: asking, comparison: comparison, currency: currency) }
+        }
+    }
+}
+
+/// Skala wie auf der Preisseite: Band um den Vergleich, Marke beim verlangten Preis.
+struct VerdictScale: View {
+    let asking: Double
+    let comparison: Double
+    let currency: String
+
+    var body: some View {
+        if let scale = ShowcaseVerdict.scale(asking: asking, comparison: comparison) {
+            VStack(spacing: 4) {
+                PriceRuler(value: .constant(asking), scale: scale, currency: currency, fixed: true)
+                HStack {
+                    Text(T("bargain.scale.low"))
+                    Spacer(minLength: 12)
+                    Text(T("bargain.scale.high"))
                 }
+                .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
             }
-            if !flaws.isEmpty { questions }
+            // Der Satz darüber sagt dasselbe in Worten.
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Zeilen „Vorschlag fürs Gegenangebot“ und „Bei Weiterverkauf“.
+struct VerdictRows: View {
+    let asking: Double
+    let comparison: Double
+    let currency: String
+
+    var body: some View {
+        row(T("bargain.offer"), Money.exact(Selling.counterOffer(asking: asking, comparison: comparison), currency: currency))
+        if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
+            RowLine()
+            row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.exact(abs(margin), currency: currency))
         }
     }
 
     private func row(_ label: String, _ value: String) -> some View {
-        let style = SurfaceStyle.current
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(label).font(.body).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             Text(value).font(.title3).lineLimit(1).layoutPriority(1)
         }
-        .foregroundStyle(style.primaryText.color)
+        .foregroundStyle(SurfaceStyle.current.primaryText.color)
         .frame(minHeight: 52)
         .accessibilityElement(children: .combine)
     }
+}
 
-    /// Kopierbare Fragen an den Verkäufer, zum Einfügen in den Chat der Plattform.
-    private var questions: some View {
+/// Kopierbare Fragen an den Verkäufer, zum Einfügen in den Chat der Plattform.
+struct SellerQuestions: View {
+    let flaws: [String]
+    @State private var copiedQuestion: String?
+
+    var body: some View {
         let style = SurfaceStyle.current
-        return VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 4) {
             Text(T("bargain.ask.seller")).font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -668,10 +743,10 @@ struct BargainCard: View {
                         .foregroundStyle(Self.tint(verdict, accent: theme.accent))
                         .fixedSize(horizontal: false, vertical: true)
                     Divider()
-                    row(T("bargain.offer"), Money.format(offer, currency: currency))
+                    row(T("bargain.offer"), Money.exact(offer, currency: currency))
                     if let margin = Selling.resaleMargin(asking: asking, comparison: comparison) {
-                        row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.format(abs(margin), currency: currency))
-                        Text(T("bargain.margin.explain", Money.format(comparison, currency: currency), Money.format(asking, currency: currency)))
+                        row(T("bargain.margin"), (margin >= 0 ? "+" : "−") + Money.exact(abs(margin), currency: currency))
+                        Text(T("bargain.margin.explain", Money.exact(comparison, currency: currency), Money.exact(asking, currency: currency)))
                             .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -689,7 +764,7 @@ struct BargainCard: View {
                     Divider()
                     // Kein „Vorschlag“ und keine Zahl, die wie ein Urteil wirkt: die Rechnung steht nur aufgeklappt da.
                     DisclosureGroup(isExpanded: $showExample) {
-                        Text(T("bargain.example.calc", Money.format(asking, currency: currency), Money.format(offer, currency: currency)))
+                        Text(T("bargain.example.calc", Money.exact(asking, currency: currency), Money.exact(offer, currency: currency)))
                             .font(theme.font(.footnote)).foregroundStyle(Color.quietText)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)

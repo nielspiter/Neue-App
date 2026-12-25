@@ -35,6 +35,9 @@ enum DataReset {
     /// Eigene Schlüssel ohne den Anfang `wiederwert.`, die eine Einstellung des Nutzers sind.
     static let alsoErased: Set<String> = ["appLanguage"]
 
+    /// Stand des Einstiegs (Fragebogen oder Hauptbereich). Gehört dem Kern; „Alle Daten löschen“ setzt ihn dort zurück (`OnboardingStore.reset`).
+    static let stageOfCore = "core.stage"
+
     /// Schalter der Test-Fassungen (Vorschau, neue Oberfläche): Angaben zur Fassung, nicht zum Nutzer. Sie bleiben, damit nach dem
     /// Löschen nicht plötzlich eine andere Oberfläche erscheint. Dazu gehört auch der Schalter in `NewSurface.swift`.
     static let testSwitches: Set<String> = ["newFlow", "areaNameChoice", "profileOrder", "earningsRingChoice", "photoChangeReanalyzeChoice",

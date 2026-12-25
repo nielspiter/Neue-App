@@ -46,10 +46,10 @@ struct StackRowContent: Equatable {
                           ownAlways: Bool = NewFlow.isOn) -> (text: String?, open: Bool) {
         guard showPrice || ownAlways else { return (nil, false) }
         if item.stage.isSold {
-            return item.soldPrice > 0 ? (Money.format(item.soldPrice, currency: currency), false) : (nil, false)
+            return item.soldPrice > 0 ? (Money.exact(item.soldPrice, currency: currency), false) : (nil, false)
         }
         if let entry = Selling.stackPrice(of: item) {
-            return (Money.format(entry.price, currency: currency), false)
+            return (Money.exact(entry.price, currency: currency), false)
         }
         guard showPrice else { return (nil, false) }
         if PriceOrigin(rawValue: item.priceOrigin) == PriceOrigin.none {

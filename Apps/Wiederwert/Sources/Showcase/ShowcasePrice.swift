@@ -93,7 +93,7 @@ struct PriceRuler: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("result.ownPrice.title"))
-        .accessibilityValue(Money.format(value, currency: currency))
+        .accessibilityValue(Money.exact(value, currency: currency))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: value += scale.step
@@ -171,41 +171,45 @@ struct PricePage: View {
     }
 
     private var amount: String {
-        Money.format(value, currency: input.currency, cents: value != value.rounded())
+        Money.exact(value, currency: input.currency)
+    }
+
+    /// Was für ein Betrag in der Ecke steht: der Vorschlag, der eigene oder noch keiner.
+    static func note(_ value: Double, suggestion: Double?) -> String {
+        if value <= 0 { return T("price.step.title") }
+        return T(value == suggestion ? "result.tag.suggested" : "result.ownPrice.title")
     }
 
     var body: some View {
         let style = SurfaceStyle.current
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    PhotoCorner(data: input.photo, label: value > 0 ? amount : nil, kind: .price,
-                                height: typeSize.isAccessibilitySize ? LargePhoto.height(in: proxy.size.height)
-                                    : min(372, max(220, proxy.size.height * 0.5)), shape: input.shape,
-                                onLabel: { startTyping() }, spokenLabel: amount + ", " + T("show.price.type"))
-                        .padding(.horizontal, 12)
-                    VStack(spacing: 20) {
-                        if value <= 0 {
-                            Button(action: startTyping) { Text(T("show.price.type")) }
-                                .buttonStyle(SurfaceSecondaryButtonStyle())
-                        }
-                        ruler
-                        SegmentSwitch(options: [(value: PriceKind.fixed, label: PriceKind.fixed.label),
-                                                (value: PriceKind.negotiable, label: T("show.price.negotiable"))],
-                                      selection: kind) { kind = $0 }
-                        if let keep = input.keep(value) {
-                            Text(keep).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                                .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 20)
-                    .padding(.bottom, 16)
+        let large = typeSize.isAccessibilitySize
+        let label = value > 0 ? amount : DraftPrice.open(currency: input.currency).amount
+        let note = Self.note(value, suggestion: input.suggestion)
+        FoldPage(range: 130...440, ownHeight: large) {
+            PhotoCorner(data: input.photo, label: label, kind: .price, height: large ? LargePhoto.limit : nil, shape: input.shape, note: note,
+                        editable: true, quiet: value <= 0, onLabel: { startTyping() },
+                        spokenLabel: T("boerse.field.price") + (value > 0 ? " " + amount : "") + ", " + note)
+                .padding(.horizontal, 12)
+        } fold: {
+            VStack(spacing: 0) {
+                ruler.padding(.bottom, 22)
+                SegmentSwitch(options: [(value: PriceKind.fixed, label: PriceKind.fixed.label),
+                                        (value: PriceKind.negotiable, label: T("show.price.negotiable"))],
+                              selection: kind) { kind = $0 }
+                if let keep = input.keep(value) {
+                    Text(keep).font(.subheadline).foregroundStyle(style.secondaryText.color)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 12)
                 }
-                .padding(.top, 4)
             }
-            .overlay(alignment: .top) { floating }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 16)
+        } rest: {
+            EmptyView()
         }
+        .overlay(alignment: .top) { floating }
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
             BottomArea {
@@ -238,9 +242,9 @@ struct PricePage: View {
     private var ruler: some View {
         let style = SurfaceStyle.current
         if value > 0, let scale = PriceScale(low: input.low, high: input.high, value: value) {
-            VStack(spacing: 6) {
+            VStack(spacing: 0) {
                 Text(T("show.price.estimated")).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                PriceRuler(value: $value, scale: scale, currency: input.currency)
+                PriceRuler(value: $value, scale: scale, currency: input.currency).padding(.top, 1)
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout())
                 layout {
                     Text(T("show.price.fast", Money.format(input.low, currency: input.currency)))
@@ -249,6 +253,7 @@ struct PricePage: View {
                 }
                 .font(.subheadline).foregroundStyle(style.secondaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
             }
             .accessibilityElement(children: .contain)
         }
@@ -262,12 +267,12 @@ struct PricePage: View {
                 Button(action: startTyping) { Label(T("show.price.type"), systemImage: "keyboard") }
                 if let suggestion = input.suggestion {
                     Button { value = suggestion } label: {
-                        Label(T("result.ownPrice.useOrientation", Money.format(suggestion, currency: input.currency)), systemImage: "tag")
+                        Label(T("result.ownPrice.useOrientation", Money.exact(suggestion, currency: input.currency)), systemImage: "tag")
                     }
                 }
                 if let last = input.lastSale {
                     Button { value = last } label: {
-                        Label(T("result.ownPrice.useLastSale", Money.format(last, currency: input.currency)), systemImage: "clock.arrow.circlepath")
+                        Label(T("result.ownPrice.useLastSale", Money.exact(last, currency: input.currency)), systemImage: "clock.arrow.circlepath")
                     }
                 }
                 Button { showsSold = true } label: { Label(T("price.step.sold"), systemImage: "magnifyingglass") }
@@ -283,7 +288,7 @@ struct PricePage: View {
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 24)
-        .padding(.top, 16)
+        .padding(.top, 12)
     }
 
     private func startTyping() {

@@ -32,8 +32,8 @@ struct ShowcaseEarnings: View {
 
     /// „noch 67 € bis 150 €“, nur im Monat und nur mit gespeichertem Ziel.
     static func goalText(earned: Double, goal: Double, currency: String) -> String {
-        earned >= goal ? T("show.goal.done", Money.format(goal, currency: currency))
-            : T("show.goal.left", Money.format(goal - earned, currency: currency), Money.format(goal, currency: currency))
+        earned >= goal ? T("show.goal.done", Money.exact(goal, currency: currency))
+            : T("show.goal.left", Money.exact(goal - earned, currency: currency), Money.exact(goal, currency: currency))
     }
 
     var body: some View {
@@ -51,25 +51,24 @@ struct ShowcaseEarnings: View {
                                 WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice))
                             }
                             .buttonStyle(.plain)
-                            .padding(.vertical, 8)
-                            if item.id != sales.last?.id { RowLine() }
+                            .padding(.vertical, 6)
                         }
                     }
-                    .padding(.top, 20)
+                    .padding(.top, 14)
                     if sales.isEmpty {
                         Text(T(items.contains { $0.stage.isSold } ? "earn.period.empty" : "earn.noSalesYet"))
                             .font(.body).foregroundStyle(style.secondaryText.color)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    more.padding(.top, 28)
+                    more.padding(.top, 18)
                 }
                 .padding(.horizontal, 20)
-                .padding(.top, 8)
-                // Freiraum, damit unten nichts halb unter dem Knopf endet.
-                .padding(.bottom, 88)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
             .onAppear {
-                // Nur für Belegbilder (`-shotScrollTo accuracy | months`).
+                // Nur für Belegbilder: `-shotSellable YES` öffnet „Was hast du verkauft?“, `-shotScrollTo accuracy | months` rollt.
+                if UserDefaults.standard.bool(forKey: "shotSellable") { showSellable = true }
                 guard let target = UserDefaults.standard.string(forKey: "shotScrollTo") else { return }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo(target, anchor: .top) }
             }
@@ -112,7 +111,7 @@ struct ShowcaseEarnings: View {
     /// Darunter höchstens ein Satz zur Schätzung (Einzelheiten nach dem Antippen) und, sobald es genug Verkäufe gibt, die Monate.
     private var more: some View {
         let result = Selling.periodEarnings(items, period: period)
-        return VStack(alignment: .leading, spacing: 28) {
+        return VStack(alignment: .leading, spacing: 0) {
             if let line = Self.noteLine(accuracy: showPrice ? accuracy : nil, soldCount: result.soldCount) {
                 DisclosureGroup(isExpanded: $showNotes) {
                     notes(result).padding(.top, 4)
@@ -122,9 +121,12 @@ struct ShowcaseEarnings: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .quietDisclosure()
+                .padding(.vertical, 4)
+                .overlay(alignment: .top) { RowLine() }
+                .overlay(alignment: .bottom) { RowLine() }
                 .id("accuracy")
             }
-            if MonthChart.shows(months) { MonthChart(months: months, currency: EarningsOne.currency(of: items).code).id("months") }
+            if MonthChart.shows(months) { MonthChart(months: months, currency: EarningsOne.currency(of: items).code).padding(.top, 24).id("months") }
         }
     }
 
@@ -164,7 +166,7 @@ struct MonthChart: View {
         months.reduce(0) { $0 + $1.sold } >= 5 && months.filter { $0.sold > 0 }.count >= 2
     }
 
-    private func amount(_ month: MonthEarning) -> String { month.earned > 0 ? Money.format(month.earned, currency: currency) : T("months.none") }
+    private func amount(_ month: MonthEarning) -> String { month.earned > 0 ? Money.exact(month.earned, currency: currency) : T("months.none") }
     private func name(_ month: MonthEarning, _ width: Date.FormatStyle.Symbol.Month) -> String {
         month.month.formatted(.dateTime.month(width).locale(AppLanguage.locale))
     }
@@ -186,12 +188,12 @@ struct MonthChart: View {
             ForEach(months) { month in
                 let current = month.id == months.last?.id
                 VStack(spacing: 6) {
-                    Text(verbatim: month.earned > 0 ? Money.format(month.earned, currency: currency) : " ")
-                        .font(.footnote).foregroundStyle(current ? style.primaryText.color : style.secondaryText.color)
+                    Text(verbatim: month.earned > 0 ? Money.exact(month.earned, currency: currency) : " ")
+                        .font(.footnote.weight(current ? .semibold : .regular)).foregroundStyle(current ? style.primaryText.color : style.secondaryText.color)
                         .fixedSize()
                     RoundedRectangle(cornerRadius: 5, style: .continuous)
                         .fill(current ? style.accent.color : style.cardBorder.color)
-                        .frame(width: 22, height: max(4, 96 * month.earned / top))
+                        .frame(width: 26, height: max(4, 104 * month.earned / top))
                     Text(verbatim: name(month, .abbreviated)).font(.footnote).foregroundStyle(style.secondaryText.color)
                         .fixedSize()
                 }
@@ -216,33 +218,16 @@ struct MonthChart: View {
     }
 }
 
-/// „Angebot prüfen“: was die Seite tut in einem Satz, darunter die letzten Ergebnisse als Zeilen, der Weg zum Foto als Knopf.
+/// „Angebot prüfen“: beim ersten Mal ein Beispiel mit dem verlangten Preis und drei kurze Schritte, später die letzten Ergebnisse als
+/// Zeilen; der Weg zum Foto ist der Knopf.
 struct ShowcaseBargains: View {
     let history: [BargainCheck]
     let onCheck: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let style = SurfaceStyle.current
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("bargain.hero.body")).font(.body).foregroundStyle(style.secondaryText.color)
-                    .fixedSize(horizontal: false, vertical: true)
-                if history.isEmpty { steps.padding(.top, 28) } else {
-                    Text(T("bargain.history")).font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 28).padding(.bottom, 4)
-                    ForEach(history) { check in
-                        NavigationLink { BargainCheckDetail(check: check) } label: { BargainRow(check: check) }
-                            .buttonStyle(.plain)
-                        if check.id != history.last?.id { RowLine() }
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 20)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+        Group {
+            if history.isEmpty { firstTime } else { recent }
         }
         .pageGround()
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -254,17 +239,47 @@ struct ShowcaseBargains: View {
         }
     }
 
-    private var steps: some View {
-        let style = SurfaceStyle.current
-        return VStack(alignment: .leading, spacing: 16) {
-            Text(T("bargain.how")).font(.title3.weight(.semibold)).foregroundStyle(style.primaryText.color).accessibilityAddTraits(.isHeader)
-            ForEach(1...3, id: \.self) { step in
-                HStack(alignment: .firstTextBaseline, spacing: 14) {
-                    Text(verbatim: String(step)).font(.title3.weight(.light)).foregroundStyle(style.secondaryText.color)
-                    Text(T("bargain.how.\(step)")).font(.body).foregroundStyle(style.primaryText.color)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+    private var firstTime: some View {
+        let large = typeSize.isAccessibilitySize
+        return FoldPage(range: 130...330, ownHeight: large, top: 4) {
+            PhotoCorner(data: SamplePhoto.data("show-uhr"), label: Money.format(45), kind: .hero, height: large ? LargePhoto.limit : nil,
+                        note: T("corner.asked"))
+                .accessibilityHidden(true)
+                .padding(.horizontal, 12)
+        } fold: {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(T("bargain.how")).font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+                NumberedLines(lines: (1...3).map { T("bargain.how.\($0)") }, spacing: 4)
             }
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
+            .padding(.bottom, 24)
+        } rest: {
+            EmptyView()
+        }
+    }
+
+    private var recent: some View {
+        let style = SurfaceStyle.current
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("bargain.hero.body")).font(.body).foregroundStyle(style.secondaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("bargain.history")).font(.title2.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 26).padding(.bottom, 8)
+                ForEach(history) { check in
+                    NavigationLink { BargainCheckDetail(check: check) } label: { BargainRow(check: check) }
+                        .buttonStyle(.plain)
+                    if check.id != history.last?.id { RowLine() }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
         }
     }
 }
@@ -279,20 +294,20 @@ private struct BargainRow: View {
         let large = typeSize.isAccessibilitySize
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(check.title).font(.body).foregroundStyle(style.primaryText.color)
                 Text(BargainHistory.line(check)).font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             if !large { Spacer(minLength: 8) }
-            VStack(alignment: large ? .leading : .trailing, spacing: 2) {
-                Text(Money.format(check.asking, currency: check.estimate.currency)).font(.title3).foregroundStyle(style.primaryText.color)
+            VStack(alignment: large ? .leading : .trailing, spacing: 0) {
+                Text(Money.exact(check.asking, currency: check.estimate.currency)).font(.title3).foregroundStyle(style.primaryText.color)
                 Text(check.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
         }
-        .padding(.vertical, 12)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -308,16 +323,21 @@ struct ShowcaseSellables: View {
         let style = SurfaceStyle.current
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T(items.isEmpty ? "earn3.sell.none" : "earn3.sell.lead")).font(.body).foregroundStyle(style.secondaryText.color)
+                if !items.isEmpty {
+                    Text(T("earn3.which")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
+                        .padding(.bottom, 4)
+                }
+                Text(T(items.isEmpty ? "earn3.sell.none" : "earn3.online")).font(.body).foregroundStyle(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 9)
                 ForEach(items) { item in
                     NavigationLink { SellPlanView(item: item, asksSold: true) } label: {
                         WareRow(item: item, content: StackRowContent(item: item, showPrice: showPrice))
                     }
                     .buttonStyle(.plain)
-                    .padding(.vertical, 8)
-                    if item.id != items.last?.id { RowLine() }
+                    .padding(.vertical, 6)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

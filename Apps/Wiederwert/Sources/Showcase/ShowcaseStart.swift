@@ -8,15 +8,28 @@ import PhotoCore
 enum StartLayout {
     enum Style: Equatable { case tiles, rows }
     static let rowsFrom = 12
-    static let tileHeight: CGFloat = 180
-    static let heroHeight: CGFloat = 290
-    /// Sehr große Schrift: etwas niedriger, damit auch der Preis unter dem Foto ohne Scrollen zu sehen ist.
-    static func photoHeight(large: Bool) -> CGFloat { large ? LargePhoto.limit : heroHeight }
+    static let tileHeight: CGFloat = 158
 
-    /// Zwei Spalten bis 11 Teile, ab 12 Zeilen; bei der Suche immer Zeilen, bei „Verkauft“ immer zwei Spalten.
-    static func style(count: Int, searching: Bool, sold: Bool) -> Style {
+    static func soldHeight(_ size: CGSize) -> CGFloat { size.height < 700 ? 180 : 236 }
+
+    /// Höhe des großen Fotos nach der Größe des iPhones: Bis zu drei Teile stehen ganz über der Suche, ein einziges füllt die Seite.
+    static func heroHeight(count: Int, size: CGSize) -> CGFloat {
+        let narrow = size.width < 360, short = size.height < 700
+        if count == 1 { return min(420, max(narrow ? 150 : 190, size.height - (short ? 359 : 432))) }
+        if narrow { return 120 }
+        if short { return count >= rowsFrom ? 190 : 170 }
+        return 256
+    }
+
+    /// Beispielfoto des leeren Starts: so hoch, dass Titel, Satz und Knopf darunter ohne Rollen zu sehen sind.
+    static func exampleHeight(_ size: CGSize) -> CGFloat {
+        min(470, max(150, size.height - (size.width < 360 ? 350 : size.height < 700 ? 318 : 382)))
+    }
+
+    /// Zwei Spalten bis 11 Teile, ab 12 und auf niedrigen iPhones Zeilen; bei der Suche immer Zeilen, bei „Verkauft“ immer zwei Spalten.
+    static func style(count: Int, searching: Bool, sold: Bool, height: CGFloat) -> Style {
         if searching { return .rows }
-        return sold || count < rowsFrom ? .tiles : .rows
+        return sold || (count < rowsFrom && height >= 700) ? .tiles : .rows
     }
 
     /// Groß erscheint nur ein Teil, das etwas braucht (oder das einzige Teil), und nur in der Gesamtansicht.
@@ -32,7 +45,8 @@ struct WareLine: Equatable {
     let text: String
     let open: Bool
 
-    static func make(_ content: StackRowContent, item: ClosetItem) -> WareLine {
+    /// `begun`: Die Zeile steht in der Gruppe „Begonnen“; dort genügt die Börse.
+    static func make(_ content: StackRowContent, item: ClosetItem, begun: Bool = false) -> WareLine {
         if item.stage.isSold { return WareLine(text: soldText(item), open: false) }
         if content.isOpen, let analysis = item.analysis,
            case .size? = MissingField.of(analysis, facts: item.confirmedFacts, dimensions: nil) {
@@ -40,26 +54,26 @@ struct WareLine: Equatable {
         }
         if content.isOpen { return WareLine(text: content.nextTask ?? content.status, open: true) }
         let markets = Self.markets(of: item)
-        let state = T(item.stage >= .listed ? "stack.filter.online" : "stack.filter.ready")
-        return WareLine(text: markets.isEmpty ? state : state + ", " + markets.joined(separator: ", "), open: false)
+        let state = T(item.stage >= .listed ? "stack.filter.online" : "show.state.started")
+        if markets.isEmpty { return WareLine(text: state, open: false) }
+        let words: [String] = begun ? markets : [state] + markets
+        return WareLine(text: words.joined(separator: ", "), open: false)
     }
 
-    /// Börsen, bei denen das Teil übergeben oder online ist.
+    /// Börsen zum Wort davor: bei „Online“ nur, wo es online ist, sonst, wo es begonnen ist.
     static func markets(of item: ClosetItem) -> [String] {
-        Boerse.ID.allCases.filter { id in
-            guard let status = item.listing(on: id)?.status else { return false }
-            return status == .handedOver || status == .listed
-        }.map { Boerse.find($0).name }
+        let wanted: BoerseListing.Status = item.stage >= .listed ? .listed : .handedOver
+        return Boerse.ID.allCases.filter { item.listing(on: $0)?.status == wanted }.map { Boerse.find($0).name }
     }
 
     /// „Vinted, 12. Dezember“ (Seite des Teils, VoiceOver).
     static func soldText(_ item: ClosetItem) -> String { soldParts(item, month: .wide).joined(separator: ", ") }
 
-    /// „Vinted · 12. Dez.“: passt unter eine Kachel in eine Zeile.
-    static func soldShort(_ item: ClosetItem) -> String { soldParts(item, month: .abbreviated).joined(separator: " · ") }
+    /// „Vinted, 24. Dez.“ (Zeilen, Seite des Verkaufs).
+    static func soldShort(_ item: ClosetItem) -> String { soldParts(item, month: .abbreviated).joined(separator: ", ") }
 
-    /// „Vinted · 12.12.“, wo auch das nicht passt (kleines iPhone).
-    static func soldTiny(_ item: ClosetItem) -> String { soldParts(item, month: .twoDigits).joined(separator: " · ") }
+    /// „Vinted, 20.12.“ unter einer Kachel.
+    static func soldTiny(_ item: ClosetItem) -> String { soldParts(item, month: .twoDigits).joined(separator: ", ") }
 
     private static func soldParts(_ item: ClosetItem, month: Date.FormatStyle.Symbol.Month) -> [String] {
         let place = Boerse.ID(rawValue: item.soldPlatformRaw).map { Boerse.find($0).name }
@@ -77,7 +91,7 @@ struct WareLine: Equatable {
     }
 }
 
-/// Die vier Zahlen als Textzeile: kurze Wörter, seitlich schiebbar, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
+/// Die vier Zahlen als Textzeile: kurze Wörter über die ganze Breite, Tippfläche 44 pt. Der volle Wortlaut des Inhabers steht als
 /// Überschrift der gewählten Gruppe und in der Bedienungshilfe. Sehr große Schrift: eine einzige Menüzeile („Alle 5“), damit die
 /// Teile ohne Scrollen zu sehen sind; das Menü zeigt den vollen Wortlaut.
 struct StatusFilterRow: View {
@@ -95,8 +109,11 @@ struct StatusFilterRow: View {
             if typeSize.isAccessibilitySize {
                 menuRow.padding(.horizontal, 20)
             } else {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 20) { buttons }.padding(.horizontal, 20)
+                // Auf die Breite verteilt. Schmales iPhone: kleinere Schrift, alle vier ganz zu sehen; passt eine Sprache trotzdem nicht,
+                // die Auswahlzeile wie bei sehr großer Schrift. Sonst seitlich schiebbar bis zum gewählten Eintrag.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 0) { spread }.padding(.horizontal, 20)
+                    if PhoneSize.isNarrow { menuRow.padding(.horizontal, 20) } else { sliding }
                 }
             }
         }
@@ -133,17 +150,33 @@ struct StatusFilterRow: View {
         .accessibilityIdentifier("filterMenu")
     }
 
-    private var buttons: some View {
+    @ViewBuilder
+    private var spread: some View {
         ForEach(StackFilter.heroFilters) { filter in
+            if filter != StackFilter.heroFilters.first { Spacer(minLength: PhoneSize.isNarrow ? 8 : 16) }
+            button(filter)
+        }
+    }
+
+    private var sliding: some View {
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 16) { ForEach(StackFilter.heroFilters) { button($0).id($0) } }.padding(.horizontal, 20)
+            }
+            .onAppear { proxy.scrollTo(selection, anchor: .center) }
+        }
+    }
+
+    private func button(_ filter: StackFilter) -> some View {
             let on = filter == selection
             let count = counts[filter] ?? 0
             let style = SurfaceStyle.current
-            Button {
+            return Button {
                 Haptics.tick()
                 WWMotion.change { onSelect(filter.tapped(current: selection)) }
             } label: {
                 (Text(Self.short(filter)) + Text(verbatim: " \(count)").fontWeight(.semibold))
-                    .font(.subheadline.weight(on ? .semibold : .regular))
+                    .font((PhoneSize.isNarrow ? Font.footnote : .subheadline).weight(on ? .semibold : .regular))
                     .foregroundStyle(on ? style.primaryText.color : style.secondaryText.color)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: true, vertical: true)
@@ -160,7 +193,6 @@ struct StatusFilterRow: View {
             .accessibilityHint(T(on ? "stack.filter.hint.again" : "stack.filter.hint"))
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             .accessibilityIdentifier("filter.\(filter)")
-        }
     }
 }
 
@@ -169,6 +201,7 @@ struct WareTile: View {
     let item: ClosetItem
     let content: StackRowContent
     var hero = false
+    var heroHeight: CGFloat = 256
     @State private var weakness: PhotoWeakness?
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -177,19 +210,20 @@ struct WareTile: View {
         item.stage.isSold ? nil : weakness.map { $0.text + " · " + T("show.photo.retake") }
     }
 
-    /// Regel „Ecke“: offen, solange im Teil noch Geld steckt; verkauft schließt sie sich, das Foto ist ganz.
-    static func cornerLabel(_ item: ClosetItem, price: String?) -> String? { item.stage.isSold ? nil : price }
-
     var body: some View {
         let line = WareLine.make(content, item: item)
         let price = content.priceOpen ? nil : content.price
+        let sold = item.stage.isSold
+        // Sehr große Schrift: alle Teile in der Bauart des großen, untereinander.
+        let large = typeSize.isAccessibilitySize
+        let height = large ? LargePhoto.limit : hero ? heroHeight : sold ? StartLayout.soldHeight(PhoneSize.size) : StartLayout.tileHeight
         VStack(alignment: .leading, spacing: 6) {
-            PhotoCorner(data: hero ? (item.showcasePhoto ?? content.photo) : content.photo, label: Self.cornerLabel(item, price: price), kind: hero ? .hero : .tile,
-                        height: hero ? StartLayout.photoHeight(large: typeSize.isAccessibilitySize) : StartLayout.tileHeight, shape: ItemShape.of(item.analysis),
-                        onWeakness: { weakness = $0 })
-            WareCaption(title: content.title, line: WareLine(text: line.shown(item, large: typeSize.isAccessibilitySize), open: line.open), weakLine: weakLine,
-                        price: item.stage.isSold ? price : nil, tinyLine: item.stage.isSold ? WareLine.soldTiny(item) : nil)
-                .padding(.horizontal, item.stage.isSold ? 6 : 10)
+            // Die Ecke trägt den Preis, nach dem Verkauf den Erlös in Orchidee.
+            PhotoCorner(data: hero || large ? (item.showcasePhoto ?? content.photo) : content.photo, label: price, kind: hero || large ? .hero : .tile,
+                        height: height, shape: ItemShape.of(item.analysis), sold: sold, onWeakness: { weakness = $0 })
+            WareCaption(title: content.title, line: WareLine(text: sold && !large ? WareLine.soldTiny(item) : line.shown(item, large: large), open: line.open),
+                        weakLine: weakLine)
+                .padding(.horizontal, 8)
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
@@ -202,32 +236,14 @@ struct WareCaption: View {
     let title: String
     let line: WareLine
     var weakLine: String? = nil
-    /// Erlös eines verkauften Teils, rechts neben dem Namen.
-    var price: String? = nil
-    /// Kürzere Fassung der Zeile, damit sie einzeilig bleibt.
-    var tinyLine: String? = nil
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1))
-                                                  : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        VStack(alignment: .leading, spacing: 1) {
-            layout {
-                Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-                if let price {
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    Text(price).font(.title3).foregroundStyle(style.primaryText.color).lineLimit(1).layoutPriority(1)
-                }
-            }
-            if let tinyLine, !typeSize.isAccessibilitySize, !line.text.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    Text(line.text).lineLimit(1)
-                    Text(tinyLine).lineLimit(1)
-                }
-                .font(.subheadline).foregroundStyle(style.secondaryText.color)
-            } else if !line.text.isEmpty {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            if !line.text.isEmpty {
                 Text(line.text).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
@@ -241,35 +257,37 @@ struct WareCaption: View {
     }
 }
 
-/// Ein Teil als Zeile (ab 12 Teilen und in der Suche): Foto 72 × 72, Name 17, Preis rechts 20, darunter Stand und Börsen.
+/// Ein Teil als Zeile (ab 12 Teilen, auf niedrigen iPhones und in der Suche): Foto 64, Name, darunter Stand und Börsen einzeilig, Preis rechts.
 struct WareRow: View {
     let item: ClosetItem
     let content: StackRowContent
+    /// In der Gruppe „Begonnen“.
+    var begun = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
         let large = typeSize.isAccessibilitySize
-        let line = WareLine.make(content, item: item)
+        let line = WareLine.make(content, item: item, begun: begun)
         let price = content.priceOpen ? nil : content.price
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
         layout {
-            WareThumb(data: content.photo, side: large ? 120 : 72, shape: ItemShape.of(item.analysis))
-            VStack(alignment: .leading, spacing: 2) {
+            WareThumb(data: content.photo, side: large ? 120 : 64, shape: ItemShape.of(item.analysis))
+            VStack(alignment: .leading, spacing: 0) {
                 Text(content.title).font(.body).foregroundStyle(style.primaryText.color)
                     .lineLimit(large ? nil : 2)
                 Text(line.shown(item, large: large)).font(.subheadline.weight(line.open ? .medium : .regular))
                     .foregroundStyle(line.open ? style.accentText.color : style.secondaryText.color)
-                    .lineLimit(large ? nil : 2)
+                    .lineLimit(large ? nil : 1)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             if !large { Spacer(minLength: 4) }
             if let price {
-                Text(price).font(.title3).foregroundStyle(style.primaryText.color).lineLimit(1).layoutPriority(1)
+                Text(price).font(.title3).foregroundStyle(item.stage.isSold ? style.accentText.color : style.primaryText.color).lineLimit(1).layoutPriority(1)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([content.title, price, line.text].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", "))
@@ -297,7 +315,7 @@ struct WareThumb: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
             .accessibilityHidden(true)
             .task(id: data.map { ThumbCache.key($0, pixels: side) }) {
                 guard let data else { return }
@@ -306,43 +324,68 @@ struct WareThumb: View {
     }
 }
 
-/// Leerer Start: ein leeres Schaufenster, das zur Kamera führt.
+/// Leerer Start: ein Beispielfoto mit Preis zeigt in einer Sekunde, was herauskommt; das Wort „Beispiel“ hält es ehrlich. Ein Tipp aufs
+/// Foto öffnet ebenfalls die Kamera.
 struct EmptyShowcase: View {
     let onScan: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let style = SurfaceStyle.current
-        let cut = PhotoCornerRule.cut(Money.format(0), kind: .hero, frame: CGSize(width: 360, height: StartLayout.heroHeight))
-        let large = typeSize.isAccessibilitySize
-        VStack(alignment: .leading, spacing: 16) {
-            Button(action: onScan) {
-                PhotoCornerShape(cut: large ? .zero : cut?.size ?? .zero, outer: 32, inner: 24)
-                    .fill(style.secondaryButtonFill.color)
-                    .frame(height: StartLayout.heroHeight)
-                    .overlay {
-                        Image(systemName: "camera").font(.system(size: 44, weight: .light)).foregroundStyle(style.primaryText.color)
-                    }
-                    .overlay(alignment: .bottomTrailing) {
-                        if !large, let cut {
-                            Text(Money.format(0)).font(.system(size: cut.font)).tracking(-0.035 * cut.font)
-                                .foregroundStyle(style.secondaryText.color)
-                                .frame(width: cut.size.width, height: cut.size.height)
-                        }
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                PhotoCorner(data: SamplePhoto.data("demo-photo"), label: Money.format(30), kind: .draft,
+                            height: typeSize.isAccessibilitySize ? LargePhoto.limit : StartLayout.exampleHeight(PhoneSize.size), note: T("corner.example"))
             }
             .buttonStyle(.plain)
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
             .accessibilityLabel(T("stack.scan.first"))
             .accessibilityIdentifier("emptyShowcase")
-            VStack(alignment: .leading, spacing: 6) {
+            .padding(.horizontal, 12)
+            VStack(alignment: .leading, spacing: 7) {
                 Text(T("show.empty.title")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("show.empty.body")).font(.body).foregroundStyle(style.secondaryText.color)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
+            .padding(.horizontal, 20)
+            .padding(.top, 17)
         }
-        .padding(.horizontal, 12)
+    }
+}
+
+/// Fuß des leeren Starts: wie viele Teile gratis sind und der eine Knopf.
+struct EmptyStartBar: View {
+    /// `nil`: Zugang ist frei, dann steht hier nichts.
+    let freeLeft: Int?
+    let onScan: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        BottomArea {
+            if let freeLeft {
+                Text(T("stack.free", freeLeft)).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+            }
+            Button {
+                Haptics.tap()
+                onScan()
+            } label: {
+                HStack(spacing: 10) {
+                    if !typeSize.isAccessibilitySize { Image(systemName: "camera").font(.system(size: 19, weight: .medium)).accessibilityHidden(true) }
+                    ButtonText(T("stack.scan.first"), short: NewSurface.isOn ? T("scan.button.new") : T("scan.button"))
+                }
+            }
+            .buttonStyle(SurfacePrimaryButtonStyle())
+            .accessibilityHint(T("ww277.create.hint"))
+            .accessibilityIdentifier("createListing")
+        }
     }
 }
 
@@ -396,6 +439,7 @@ struct StartBar: View {
                     .foregroundStyle(style.onAccent.color)
                     .frame(width: 64, height: 64)
                     .background(style.accentFill.color, in: Circle())
+                    .padding(.vertical, -4)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("scan.title"))
@@ -404,7 +448,7 @@ struct StartBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
-        .padding(.bottom, 6)
+        .padding(.bottom, PhoneSize.hasHomeBar && !focused ? 0 : 12)
         .background { BarGround() }
     }
 }
@@ -435,16 +479,16 @@ struct SoldHeader: View {
                 }
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    BigNumber(text: Money.format(result.revenue, currency: currency.code), size: 56)
+                    BigNumber(text: Money.exact(result.revenue, currency: currency.code), size: 56)
                     if !typeSize.isAccessibilitySize { SoldCaption(period: period) }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityLabel(Money.format(result.revenue, currency: currency.code) + " " + Self.caption(period))
+            .accessibilityLabel(Money.exact(result.revenue, currency: currency.code) + " " + Self.caption(period))
             .accessibilityHint(T("earn.period.title"))
             if result.profitCount > 0 {
-                Text(T("earn.period.profit") + " " + Money.format(result.profit, currency: currency.code))
+                Text(T("earn.period.profit") + " " + Money.exact(result.profit, currency: currency.code))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
             }
             if currency.isMixed {

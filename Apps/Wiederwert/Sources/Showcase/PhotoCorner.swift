@@ -6,58 +6,67 @@ import PhotoCore
 // steht genau eine Angabe (Preis oder Name der Börse). Einziger Baustein dafür auf allen Seiten. Passt die Angabe nicht in die
 // Ecke, ist die Schrift sehr groß oder läge die Ecke auf der Ware, bleibt das Foto ganz und die Angabe steht darunter.
 
-/// Wo die Ecke verwendet wird: Maße nach Entwurf und Urteil (Außenradius 32, innen 24; kleine Kacheln 22/16).
+/// Wo die Ecke verwendet wird: Maße nach Entwurf (Außenradius 32, innen 24; kleine Kacheln 22/16).
 enum PhotoCornerKind: CaseIterable {
-    case tile, hero, draft, price, market
+    /// Kachel, großes Teil auf Start und Fahrplan, Seite eines Teils, Preisseite, Börsenname, Verkauf eintragen, Augenblick des
+    /// Verkaufs, Bezahlseite.
+    case tile, hero, draft, price, market, sale, moment, pay
 
     /// Größte und kleinste Schrift der Angabe.
-    var fontSizes: ClosedRange<CGFloat> {
+    var fontSizes: ClosedRange<CGFloat> { sizes(width: 393) }
+
+    func sizes(width: CGFloat) -> ClosedRange<CGFloat> {
+        let narrow = width < 360
         switch self {
-        case .tile: return 19...24
-        case .hero: return 34...44
-        case .draft: return 40...56
-        case .price: return 60...88
-        case .market: return 26...44
+        case .tile: return 17...23
+        case .hero: return 28...44
+        case .draft: return 32...(narrow ? 44 : 56)
+        case .price: return 34...(narrow ? 64 : width < 390 ? 80 : 88)
+        case .market: return 24...38
+        case .sale: return 34...(narrow ? 52 : 64)
+        case .moment: return 34...(narrow ? 60 : 72)
+        case .pay: return 13...19
         }
     }
     var weight: UIFont.Weight {
         switch self {
-        case .tile, .hero: return .regular
-        case .draft, .price: return .light
+        case .tile, .hero, .pay: return .regular
+        case .draft, .price, .sale, .moment: return .light
         case .market: return .semibold
         }
     }
-    /// Preis-Ecke höchstens 40 % der Breite und 20 % der Höhe. Zwei Seiten zeigen Größeres: Auf der Preisseite ist die Zahl
-    /// selbst der Inhalt (88 pt passen nie in 40 %), beim Veröffentlichen steht ein Name statt eines Preises.
+    /// Höchstens gut die halbe Breite; nur der Name einer Börse und die kleinen Kacheln dürfen mehr. Oben bleibt Platz für den runden Knopf.
     var limit: CGSize {
         switch self {
-        case .tile, .hero, .draft: return CGSize(width: 0.40, height: 0.20)
-        case .price: return CGSize(width: 0.64, height: 0.32)
-        case .market: return CGSize(width: 0.64, height: 0.20)
+        case .tile, .pay: return CGSize(width: 0.68, height: 0.5)
+        case .hero, .draft, .price, .sale, .moment: return CGSize(width: 0.55, height: 0.58)
+        case .market: return CGSize(width: 0.76, height: 0.58)
         }
     }
-    var outerRadius: CGFloat { self == .tile ? 22 : 32 }
-    var innerRadius: CGFloat { self == .tile ? 16 : 24 }
+    private var isSmall: Bool { self == .tile || self == .pay }
+    var outerRadius: CGFloat { isSmall ? 22 : 32 }
+    var innerRadius: CGFloat { isSmall ? 16 : 24 }
     /// Luft um die Angabe: links zur Rundung, rechts zum Rand, oben.
     var padding: (leading: CGFloat, trailing: CGFloat, top: CGFloat) {
         switch self {
-        case .tile: return (12, 4, 7)
-        case .hero: return (18, 6, 11)
-        case .draft, .market: return (22, 8, 13)
-        case .price: return (26, 8, 16)
+        case .tile: return (12, 8, 13)
+        case .pay: return (10, 8, 11)
+        case .hero: return (18, 8, 16)
+        case .draft, .market, .price, .sale, .moment: return (22, 8, 18)
         }
     }
     /// Schrift, wenn die Angabe unter dem Foto steht.
     var belowSize: CGFloat {
         switch self {
-        case .tile: return 24
+        case .tile, .pay: return 23
         case .hero, .market: return 36
-        case .draft: return 44
-        case .price: return 88
+        case .draft, .sale: return 44
+        case .moment: return 60
+        case .price: return 80
         }
     }
     /// Breite, für die das Bild geladen wird.
-    var points: CGFloat { self == .tile ? 220 : 420 }
+    var points: CGFloat { isSmall ? 220 : 420 }
 }
 
 /// Ergebnis der Rechnung: Ecke mit Größe und Schrift oder `cut == nil` (Angabe unter dem Foto), dazu der Bildausschnitt.
@@ -82,28 +91,43 @@ enum PhotoCornerRule {
         return CGSize(width: width.rounded(.up), height: font.lineHeight)
     }
 
+    /// Zweite Zeile („Vorschlag“ und Stift): Größe, Zeilenhöhe, Luft darüber.
+    static let noteSize: CGFloat = 13
+    static let noteHeight: CGFloat = 16
+    static let noteGap: CGFloat = 9
+    static let pencil: CGFloat = 17
+
+    /// Höhe der Ziffern über der Grundlinie; bei Namen dazu die Unterlängen.
+    static func digits(_ size: CGFloat, kind: PhotoCornerKind) -> CGFloat {
+        let font = UIFont.systemFont(ofSize: size, weight: kind.weight)
+        return (font.capHeight + (kind == .market ? 0.2 * size : 0)).rounded(.up)
+    }
+
     /// Platzbedarf der Angabe bei der größten Schrift, die in die Grenzen passt; `nil` = passt nicht.
-    static func cut(_ label: String, kind: PhotoCornerKind, frame: CGSize) -> (size: CGSize, font: CGFloat)? {
+    static func cut(_ label: String, kind: PhotoCornerKind, frame: CGSize, note: String? = nil, editable: Bool = false) -> (size: CGSize, font: CGFloat)? {
         let limit = CGSize(width: frame.width * kind.limit.width, height: frame.height * kind.limit.height)
         let pad = kind.padding
-        var font = kind.fontSizes.upperBound
-        while font >= kind.fontSizes.lowerBound {
-            let text = measure(label, size: font, weight: kind.weight)
-            // Zeilenhöhe ohne die Luft unter der Grundlinie: Ziffern sitzen auf der Unterkante des Fotos.
-            let size = CGSize(width: text.width + pad.leading + pad.trailing, height: (text.height * 0.82 + pad.top).rounded(.up))
+        let sizes = kind.sizes(width: frame.width + 24)
+        let second = note.map { measure($0, size: noteSize, weight: .regular).width + (editable ? pencil : 0) } ?? 0
+        var font = sizes.upperBound
+        while font >= sizes.lowerBound {
+            let text = measure(label, size: font, weight: kind.weight).width
+            // Die Ziffern sitzen auf der Unterkante des Fotos, mit zweiter Zeile diese.
+            let height = pad.top + digits(font, kind: kind) + (note == nil ? 0 : noteGap + noteHeight)
+            let size = CGSize(width: max(text, second) + pad.leading + pad.trailing, height: height)
             if size.width <= limit.width, size.height <= limit.height { return (size, font) }
             font -= 1
         }
         return nil
     }
 
-    static func place(_ label: String?, kind: PhotoCornerKind, frame: CGSize, photo: CGSize?, map: PhotoMap?,
-                      whole: Bool = false, largeType: Bool = false) -> PhotoCornerPlacement {
+    static func place(_ label: String?, kind: PhotoCornerKind, frame: CGSize, photo: CGSize?, map: PhotoMap?, note: String? = nil,
+                      editable: Bool = false, whole: Bool = false, largeType: Bool = false) -> PhotoCornerPlacement {
         let below = PhotoCornerPlacement(cut: nil, fontSize: kind.belowSize, focus: standard, zoom: 1)
         guard let label, !label.isEmpty, !largeType, frame.width > 0, frame.height > 0,
-              let fit = cut(label, kind: kind, frame: frame) else { return below }
+              let fit = cut(label, kind: kind, frame: frame, note: note, editable: editable) else { return below }
         var placed = PhotoCornerPlacement(cut: fit.size, fontSize: fit.font, focus: standard, zoom: 1)
-        // Ganz gezeigte Ware steht über der Ecke (siehe `PhotoCorner`), Fotos ohne Karte bleiben beim üblichen Ausschnitt.
+        // Möbel und Geräte behalten die Ecke immer, Fotos ohne Karte bleiben beim üblichen Ausschnitt.
         guard !whole, let photo, photo.width > 0, photo.height > 0, let map else { return placed }
 
         struct Option { let focus: CGPoint; let zoom: CGFloat; let clear: Bool; let kept: Double }
@@ -188,63 +212,83 @@ struct PhotoCornerShape: Shape {
     }
 }
 
+/// Die Ecke als Eingabefeld: der Betrag wird direkt dort getippt, die ganze Ecke samt zweiter Zeile setzt den Cursor.
+struct CornerEntry {
+    /// `TextField` mit Tastatur, Fokus und Name für VoiceOver; Schrift und Farbe kommen aus der Ecke.
+    let field: AnyView
+    let symbol: String
+    let onTap: () -> Void
+
+    /// Was in der Ecke steht (für die Rechnung ihrer Größe).
+    static func label(_ text: String, symbol: String) -> String { (text.isEmpty ? "0" : text) + " " + symbol }
+}
+
+/// Betrag zum Tippen mit Währung, groß und leicht.
+struct AmountEntry: View {
+    let entry: CornerEntry
+    let size: CGFloat
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        HStack(alignment: .firstTextBaseline, spacing: size * 0.18) {
+            entry.field.fixedSize().tint(style.accentText.color)
+            Text(entry.symbol).fixedSize().accessibilityHidden(true)
+        }
+        .font(.system(size: size, weight: .light))
+        .foregroundStyle(style.primaryText.color)
+        .lineLimit(1)
+    }
+}
+
 /// Foto mit Preis-Ecke. `onPhoto`/`onLabel` machen Foto bzw. Angabe antippbar (beide mit eigenem Namen für VoiceOver); ohne sie
 /// ist der Baustein nur Bild und der Aufrufer beschreibt ihn.
 struct PhotoCorner: View {
     let data: Data?
     let label: String?
     let kind: PhotoCornerKind
-    let height: CGFloat
+    /// `nil`: füllt die angebotene Höhe (`FoldPage`).
+    var height: CGFloat? = nil
     var shape: ItemShape = .wearable
-    var onPhoto: (() -> Void)? = nil
-    var onLabel: (() -> Void)? = nil
-    /// Verkauf: Die Angabe löst sich aus der Ecke und gleitet hinunter, das Foto wächst zur vollen Form zusammen.
-    var closes = false
+    /// Was für ein Betrag es ist („Vorschlag“, „Verhandelbar“, „Verlangt“).
+    var note: String? = nil
+    /// Mit Stift: Ein Tipp auf die ganze Ecke ändert die Angabe.
+    var editable = false
+    /// Verkauft: die Zahl in Orchidee.
+    var sold = false
     /// Angabe in Nebenschrift-Grau (z. B. „– €“, solange nichts erkannt ist).
     var quiet = false
+    /// Hochformat ganz zeigen, wenn ein Zuschnitt das Teil zerstört (Seite eines Möbelstücks); die Angabe steht dann rechts daneben.
+    var whole = false
+    var onPhoto: (() -> Void)? = nil
+    var onLabel: (() -> Void)? = nil
+    /// Der Betrag wird in der Ecke selbst getippt.
+    var entry: CornerEntry? = nil
+    /// Augenblick des Verkaufs: 0 = die Angabe sitzt in der Ecke, 1 = sie hängt als loses Schild darüber.
+    var lift: CGFloat = 0
     /// Was VoiceOver zur Angabe sagt (z. B. „Preis 30 €, Vorschlag“).
     var spokenLabel: String? = nil
     /// Meldet ein zu dunkles oder unscharfes Foto (für die Zeile darunter).
     var onWeakness: ((PhotoWeakness?) -> Void)? = nil
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 0
+    /// Ganze Fläche des Bausteins und die des Fotos (kleiner, wenn die Angabe darunter steht).
+    @State private var outer: CGSize = .zero
+    @State private var inner: CGSize = .zero
     @State private var loaded: PhotoLook?
 
     private var look: PhotoLook? { data.flatMap { PhotoLook.cached(for: $0, points: kind.points) } ?? loaded }
 
+    /// Hochformat unter diesem Verhältnis (Breite zu Höhe) wird nicht beschnitten.
+    static let portrait: CGFloat = 0.8
+    static func isPortrait(_ data: Data?, shape: ItemShape) -> Bool? {
+        guard shape.showsWhole, let data else { return false }
+        return PhotoLook.cached(for: data, points: PhotoCornerKind.draft.points).map { $0.image.size.width < portrait * $0.image.size.height }
+    }
+
     var body: some View {
         let look = data == nil ? nil : self.look
-        let frame = CGSize(width: width, height: height)
-        let place = PhotoCornerRule.place(label, kind: kind, frame: frame, photo: look?.image.size, map: look?.map,
-                                          whole: shape.showsWhole, largeType: typeSize.isAccessibilitySize)
-        let outline = PhotoCornerShape(cut: closes ? .zero : place.cut ?? .zero, outer: kind.outerRadius, inner: kind.innerRadius)
-        VStack(alignment: .leading, spacing: 4) {
-            Color.clear
-                .frame(maxWidth: .infinity).frame(height: height)
-                .overlay { picture(look, place: place, frame: frame) }
-                .clipShape(outline)
-                .contentShape(outline)
-                .overlay { tapArea(outline, action: onPhoto, label: T("form.photos.title"), hint: T("form.photo.enlarge")) }
-                .overlay(alignment: .bottomTrailing) {
-                    if let label, let cut = place.cut {
-                        button(text(label, size: place.fontSize)
-                            .padding(.leading, kind.padding.leading).padding(.trailing, kind.padding.trailing)
-                            .padding(.top, kind.padding.top * 0.6)
-                            .frame(width: cut.width, height: cut.height))
-                            .offset(y: closes ? 150 : 0)
-                            .opacity(closes ? 0 : 1)
-                    }
-                }
-                .background {
-                    GeometryReader { proxy in
-                        Color.clear.onAppear { width = proxy.size.width }
-                            .onChange(of: proxy.size.width) { _, new in width = new }
-                    }
-                }
-            if let label, place.cut == nil, width > 0, !closes {
-                button(text(label, size: place.fontSize).frame(minHeight: 44, alignment: .leading)).padding(.leading, 10)
-            }
+        Group {
+            if whole, let look, !typeSize.isAccessibilitySize { beside(look) } else { filled(look) }
         }
         .task(id: data.map { ThumbCache.key($0, pixels: kind.points) }) {
             guard let data else { loaded = nil; return }
@@ -253,24 +297,128 @@ struct PhotoCorner: View {
         }
     }
 
-    @ViewBuilder
-    private func picture(_ look: PhotoLook?, place: PhotoCornerPlacement, frame: CGSize) -> some View {
-        let style = SurfaceStyle.current
-        if let look, frame.width > 0 {
-            if shape.showsWhole {
-                // Möbel und Geräte ganz: eingepasst auf ruhigem Grund, die Ecke bleibt frei.
-                style.secondaryButtonFill.color
-                Image(uiImage: look.image).resizable().scaledToFit()
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .padding(.horizontal, 12).padding(.top, 12)
-                    .padding(.bottom, (place.cut?.height ?? 0) + 12)
-            } else {
-                let size = PhotoCornerRule.scaled(frame: frame, photo: look.image.size, zoom: place.zoom)
-                Image(uiImage: look.image).resizable()
-                    .frame(width: size.width, height: size.height)
-                    .position(x: size.width / 2 - (size.width - frame.width) * place.focus.x,
-                              y: size.height / 2 - (size.height - frame.height) * place.focus.y)
+    private func filled(_ look: PhotoLook?) -> some View {
+        // Entschieden wird an der ganzen Fläche, sonst spränge die Angabe hin und her, wenn sie dem Foto Platz nimmt.
+        let frame = CGSize(width: inner.width, height: height ?? outer.height)
+        let place = PhotoCornerRule.place(label, kind: kind, frame: frame, photo: look?.image.size, map: look?.map, note: note, editable: editable,
+                                          whole: shape.showsWhole || entry != nil, largeType: typeSize.isAccessibilitySize)
+        let outline = PhotoCornerShape(cut: place.cut ?? .zero, outer: kind.outerRadius, inner: kind.innerRadius)
+        return VStack(alignment: .leading, spacing: 4) {
+            Color.clear
+                .frame(maxWidth: .infinity, maxHeight: height == nil ? CGFloat.infinity : nil)
+                .frame(height: height)
+                .overlay { picture(look, place: place) }
+                .clipShape(outline)
+                .contentShape(outline)
+                .overlay { tapArea(outline) }
+                .overlay(alignment: .bottomTrailing) {
+                    if let label, let cut = place.cut { corner(label, size: place.fontSize, cut: cut) }
+                }
+                .onSize { inner = $0 }
+            if let label, place.cut == nil, inner.width > 0 { below(label, size: place.fontSize) }
+        }
+        .onSize { outer = $0 }
+    }
+
+    // MARK: Angabe
+
+    private func corner(_ label: String, size: CGFloat, cut: CGSize) -> some View {
+        let raised = lift > 0
+        return button(
+            stack(label, size: size)
+                .padding(.trailing, kind.padding.trailing)
+                .frame(width: entry == nil ? cut.width : max(cut.width, 120), height: entry == nil ? cut.height : max(cut.height, 80), alignment: .bottomTrailing)
+        )
+        .background {
+            if raised {
+                RoundedRectangle(cornerRadius: 18, style: .continuous).fill(SurfaceStyle.current.background.color)
+                    .shadow(color: .black.opacity(0.2 * lift), radius: 14, y: 10)
             }
+        }
+        .rotationEffect(.degrees(-7 * lift), anchor: .topTrailing)
+        .offset(y: 14 * lift)
+    }
+
+    private func stack(_ label: String, size: CGFloat) -> some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            Group {
+                if let entry { AmountEntry(entry: entry, size: size) } else { text(label, size: size).fixedSize() }
+            }
+                .alignmentGuide(.bottom) { $0[.lastTextBaseline] }
+                .frame(height: PhotoCornerRule.digits(size, kind: kind) - (kind == .market ? 0.2 * size : 0), alignment: .bottom)
+                .padding(.bottom, kind == .market ? 0.2 * size : 0)
+            if note != nil { noteLine.frame(height: PhotoCornerRule.noteHeight).padding(.top, PhotoCornerRule.noteGap) }
+        }
+    }
+
+    private var noteLine: some View {
+        let style = SurfaceStyle.current
+        return HStack(spacing: 4) {
+            Text(note ?? "").font(.system(size: PhotoCornerRule.noteSize)).foregroundStyle(style.secondaryText.color).fixedSize()
+            if editable { Image(systemName: "pencil").font(.system(size: PhotoCornerRule.noteSize)).foregroundStyle(style.accentText.color) }
+        }
+    }
+
+    /// Angabe unter dem Foto: sehr große Schrift, zu lang für die Ecke oder die Ware läge darunter.
+    private func below(_ label: String, size: CGFloat) -> some View {
+        let style = SurfaceStyle.current
+        return button(
+            VStack(alignment: .leading, spacing: 2) {
+                if let entry { AmountEntry(entry: entry, size: min(size, 56)) } else { text(label, size: size) }
+                if let note {
+                    HStack(spacing: 6) {
+                        Text(note).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
+                        if editable { Image(systemName: "pencil").foregroundStyle(style.accentText.color) }
+                    }
+                    .font(.footnote)
+                }
+            }
+            .frame(minHeight: 44, alignment: .leading)
+        )
+        .padding(.leading, 8)
+    }
+
+    private func text(_ label: String, size: CGFloat) -> some View {
+        // Bei Bedienungshilfen-Schrift wächst die Angabe mit; dann steht sie immer unter dem Foto.
+        let large = typeSize.isAccessibilitySize
+        let style = SurfaceStyle.current
+        let font: Font = large ? .largeTitle.weight(Font.Weight(kind.weight)) : .system(size: size, weight: Font.Weight(kind.weight))
+        // Betrag und Börsenname sind je ein Wort: lieber etwas kleiner als mitten im Wort getrennt.
+        return Text(verbatim: label)
+            .font(font)
+            .tracking(large ? 0 : -0.035 * size)
+            .foregroundStyle(sold ? style.accentText.color : quiet ? style.secondaryText.color : style.primaryText.color)
+            .lineLimit(1)
+            .minimumScaleFactor(large ? 0.5 : 0.6)
+    }
+
+    @ViewBuilder
+    private func button<Content: View>(_ content: Content) -> some View {
+        let spoken = spokenLabel ?? [label, note].compactMap { $0 }.joined(separator: ", ")
+        if let entry {
+            content.contentShape(Rectangle()).onTapGesture(perform: entry.onTap)
+        } else if let onLabel {
+            Button(action: onLabel) { content.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(spoken)
+                .accessibilityHint(editable ? T("corner.hint") : "")
+                .accessibilityIdentifier("cornerLabel")
+        } else {
+            content.accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+        }
+    }
+
+    // MARK: Foto
+
+    @ViewBuilder
+    private func picture(_ look: PhotoLook?, place: PhotoCornerPlacement) -> some View {
+        let style = SurfaceStyle.current
+        if let look, inner.width > 0, inner.height > 0 {
+            let size = PhotoCornerRule.scaled(frame: inner, photo: look.image.size, zoom: place.zoom)
+            Image(uiImage: look.image).resizable()
+                .frame(width: size.width, height: size.height)
+                .position(x: size.width / 2 - (size.width - inner.width) * place.focus.x,
+                          y: size.height / 2 - (size.height - inner.height) * place.focus.y)
         } else {
             style.secondaryButtonFill.color
             if data == nil {
@@ -279,38 +427,54 @@ struct PhotoCorner: View {
         }
     }
 
-    private func text(_ label: String, size: CGFloat) -> some View {
-        // Bei Bedienungshilfen-Schrift wächst die Angabe mit; dann steht sie immer unter dem Foto.
-        let large = typeSize.isAccessibilitySize
-        let font: Font = large ? .largeTitle.weight(Font.Weight(kind.weight)) : .system(size: size, weight: Font.Weight(kind.weight))
-        // Betrag und Börsenname sind je ein Wort: lieber etwas kleiner als mitten im Wort getrennt.
-        return Text(verbatim: label)
-            .font(font)
-            .tracking(large ? 0 : -0.035 * size)
-            .foregroundStyle(quiet ? SurfaceStyle.current.secondaryText.color : SurfaceStyle.current.primaryText.color)
-            .lineLimit(1)
-            .minimumScaleFactor(large ? 0.5 : 0.6)
+    /// Hochformat unbeschnitten, die Angabe rechts daneben auf der Unterkante des Fotos.
+    private func beside(_ look: PhotoLook) -> some View {
+        let outline = RoundedRectangle(cornerRadius: 32, style: .continuous)
+        let width = outer.height * look.image.size.width / max(look.image.size.height, 1)
+        let room = outer.width - width - 12 - kind.padding.trailing
+        return HStack(alignment: .bottom, spacing: 12) {
+            Color.clear
+                .frame(width: max(width, 1))
+                .frame(maxHeight: .infinity)
+                .overlay { Image(uiImage: look.image).resizable() }
+                .clipShape(outline)
+                .contentShape(outline)
+                .overlay { tapArea(PhotoCornerShape(outer: 32, inner: 24)) }
+            Spacer(minLength: 0)
+            if let label, outer.width > 0 {
+                button(stack(label, size: Self.besideSize(label, room: room))).padding(.trailing, kind.padding.trailing)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .onSize { outer = $0 }
+    }
+
+    /// Schrift neben dem Foto: 56, ab vier Ziffern 32, auf kleinen iPhones 44; nie breiter als der Platz.
+    static func besideSize(_ label: String, room: CGFloat) -> CGFloat {
+        var size: CGFloat = label.filter(\.isNumber).count >= 4 ? 32 : PhoneSize.isShort ? 44 : 56
+        while size > 20, PhotoCornerRule.measure(label, size: size, weight: .light).width > room { size -= 1 }
+        return size
     }
 
     @ViewBuilder
-    private func button<Content: View>(_ content: Content) -> some View {
-        if let onLabel {
-            Button(action: onLabel) { content.contentShape(Rectangle()) }
+    private func tapArea(_ outline: PhotoCornerShape) -> some View {
+        if let onPhoto {
+            Button(action: onPhoto) { Color.clear.contentShape(outline) }
                 .buttonStyle(.plain)
-                .accessibilityLabel(spokenLabel ?? label ?? "")
-                .accessibilityIdentifier("cornerLabel")
-        } else {
-            content.accessibilityLabel(spokenLabel ?? label ?? "")
+                .accessibilityLabel(T("form.photos.title"))
+                .accessibilityHint(T("form.photo.enlarge"))
         }
     }
+}
 
-    @ViewBuilder
-    private func tapArea(_ outline: PhotoCornerShape, action: (() -> Void)?, label: String, hint: String) -> some View {
-        if let action {
-            Button(action: action) { Color.clear.contentShape(outline) }
-                .buttonStyle(.plain)
-                .accessibilityLabel(label)
-                .accessibilityHint(hint)
+extension View {
+    /// Meldet die Größe dieser Ansicht, auch nach jeder Änderung.
+    func onSize(_ action: @escaping (CGSize) -> Void) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.onAppear { action(proxy.size) }
+                    .onChange(of: proxy.size) { _, new in action(new) }
+            }
         }
     }
 }

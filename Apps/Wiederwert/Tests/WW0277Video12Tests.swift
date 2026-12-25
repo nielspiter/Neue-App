@@ -202,7 +202,7 @@ final class WW0277Video12Tests: XCTestCase {
         XCTAssertTrue(profile.contains("if !Video12Archive.hides(.profileShipping) {"))
         let setup = try source("Sources/Views/BoerseSetupView.swift")
         XCTAssertTrue(setup.contains("if showsShipMode, setup.ships == true {"))
-        XCTAssertTrue(setup.contains("if !zipBoersen.isEmpty, showsOnceBlock {"))
+        XCTAssertTrue(setup.contains("if showsZip { zipField }"))
         let views = try source("Sources/Views/Video12Views.swift")
         XCTAssertFalse(views.contains("SecureField"), "keine Passwort-Abfrage für Börsen")
         XCTAssertTrue(views.contains("EbayConnectCard()"), "eBay über den bisherigen Weg (Anmeldung bei eBay)")

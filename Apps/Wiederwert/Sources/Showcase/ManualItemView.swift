@@ -22,7 +22,7 @@ struct ManualItemView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 20) {
                     photoRow
                     field(T("boerse.field.title")) {
                         TextField(T("boerse.field.title"), text: $draft.title, prompt: Text(verbatim: ""), axis: .vertical)
@@ -46,21 +46,17 @@ struct ManualItemView: View {
                             Text(verbatim: BoerseCountry.current == .ch ? "CHF" : "€").accessibilityHidden(true)
                         }
                     }
-                    Text(T("manual.note")).font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
-                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .padding(.top, 10)
+                .padding(.bottom, 24)
             }
+            .scrollIndicatorsFlash(onAppear: true)
             .scrollDismissesKeyboard(.interactively)
             .pageGround()
             .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
-            .navigationTitle(T("manual.title"))
-            .navigationBarTitleDisplayMode(.inline)
+            .pageBar(T("manual.title"), closes: true, sheet: true) { if draft.isEmpty { dismiss() } else { confirmClose = true } }
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Group { Button(T("common.close")) { if draft.isEmpty { dismiss() } else { confirmClose = true } } }.barInk()
-                }
                 ToolbarItem(placement: .keyboard) { Group { Button(T("common.done")) { focused = false } }.barInk() }
             }
             .confirmationDialog(T("manual.close.title"), isPresented: $confirmClose, titleVisibility: .visible) {
@@ -68,6 +64,7 @@ struct ManualItemView: View {
                 Button(T("common.cancel"), role: .cancel) {}
             }
         }
+        .shotFrame(sheet: true)
         .interactiveDismissDisabled(!draft.isEmpty)
         .fullScreenCover(isPresented: $showsCamera) {
             RetakeCamera { image in add([image]) }.ignoresSafeArea()
@@ -105,29 +102,26 @@ struct ManualItemView: View {
 
     private var photoRow: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !draft.photos.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 10) {
-                        ForEach(Array(draft.photos.enumerated()), id: \.offset) { index, image in photo(image, index: index) }
-                    }
-                    .padding(.horizontal, 20)
+            if draft.photos.count == 1, !typeSize.isAccessibilitySize {
+                // Ein Foto: links das Bild, rechts die zwei Knöpfe untereinander.
+                HStack(alignment: .top, spacing: 12) {
+                    photo(draft.photos[0], index: 0)
+                    VStack(spacing: 8) { sources(height: 44) }
                 }
-                .padding(.horizontal, -20)
-            }
-            if draft.photos.count < ItemPhotos.maxPhotos {
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                                          : AnyLayout(HStackLayout(spacing: 10))
-                layout {
-                    if RetakeCamera.isAvailable {
-                        Button { showsCamera = true } label: { sourceLabel(T("flow.step.photos.action"), "camera") }
+            } else {
+                if !draft.photos.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 10) {
+                            ForEach(Array(draft.photos.enumerated()), id: \.offset) { index, image in photo(image, index: index) }
+                        }
+                        .padding(.horizontal, 20)
                     }
-                    PhotosPicker(selection: $picked, maxSelectionCount: ItemPhotos.maxPhotos - draft.photos.count, matching: .images) {
-                        sourceLabel(T("manual.photos.library"), "photo.on.rectangle")
-                    }
-                    .disabled(loading)
-                    .accessibilityIdentifier("manualLibrary")
+                    .padding(.horizontal, -20)
                 }
-                .buttonStyle(.plain)
+                if draft.photos.count < ItemPhotos.maxPhotos {
+                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                    layout { sources(height: 48) }
+                }
             }
             if loading { ProgressView().accessibilityLabel(T("photos.loading")) }
             if failed > 0 {
@@ -137,17 +131,33 @@ struct ManualItemView: View {
         }
     }
 
+    @ViewBuilder
+    private func sources(height: CGFloat) -> some View {
+        Group {
+            if RetakeCamera.isAvailable {
+                Button { showsCamera = true } label: { sourceLabel(T("flow.step.photos.action"), "camera", height: height) }
+            }
+            PhotosPicker(selection: $picked, maxSelectionCount: ItemPhotos.maxPhotos - draft.photos.count, matching: .images) {
+                sourceLabel(T("manual.photos.library"), "photo.on.rectangle", height: height)
+            }
+            .disabled(loading)
+            .accessibilityIdentifier("manualLibrary")
+        }
+        .buttonStyle(.plain)
+    }
+
     private func photo(_ image: UIImage, index: Int) -> some View {
         Image(uiImage: image).resizable().scaledToFill()
-            .frame(width: 132, height: 132)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .frame(width: 96, height: 96)
+            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Button { draft.photos.remove(at: index) } label: {
                     Image(systemName: "xmark").font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(SurfaceStyle.current.primaryText.color)
                         .frame(width: 28, height: 28)
                         .background(SurfaceStyle.current.floating.color, in: Circle())
-                        .frame(width: 44, height: 44)
+                        .padding(4)
+                        .frame(width: 44, height: 44, alignment: .topTrailing)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -157,17 +167,17 @@ struct ManualItemView: View {
             .accessibilityLabel(T("photos.a11y", index + 1))
     }
 
-    private func sourceLabel(_ title: String, _ symbol: String) -> some View {
+    private func sourceLabel(_ title: String, _ symbol: String, height: CGFloat) -> some View {
         let style = SurfaceStyle.current
         return HStack(spacing: 8) {
             Image(systemName: symbol).accessibilityHidden(true)
             Text(title).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         }
-        .font(.body.weight(.medium))
+        .font(PhoneSize.isNarrow ? Font.subheadline.weight(.medium) : .body.weight(.medium))
         .foregroundStyle(style.primaryText.color)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .frame(minHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: height)
         .background(style.secondaryButtonFill.color, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
         .contentShape(Rectangle())
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -188,11 +198,10 @@ struct ManualItemView: View {
     }
 
     private var grades: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(FlowLayout(spacing: 8))
-        return VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 8) {
             Text(T("boerse.field.condition")).font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
                 .accessibilityAddTraits(.isHeader)
-            layout {
+            ChipFlow {
                 ForEach(FactPick.grades, id: \.self) { grade in
                     ChoiceChip(label: FactPick.gradeTitle(grade), on: draft.grade == grade) { draft.grade = grade }
                 }
@@ -205,9 +214,14 @@ struct ManualItemView: View {
     private var bottom: some View {
         let missing = draft.missing
         return BottomArea {
-            if !missing.isEmpty, !draft.isEmpty {
+            if draft.isEmpty {
+                Text(T("manual.note")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.bottom, 6)
+            } else if !missing.isEmpty {
                 Text(T("ww277.offer.missing", missing.map(ManualItem.name).joined(separator: ", ")))
-                    .font(.subheadline).foregroundStyle(SurfaceStyle.current.accentText.color)
+                    .font(.footnote).foregroundStyle(SurfaceStyle.current.accentText.color)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.bottom, 4)

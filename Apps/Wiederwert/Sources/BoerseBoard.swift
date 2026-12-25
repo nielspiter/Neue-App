@@ -39,11 +39,12 @@ enum BoerseBoard {
     /// Eine Regel für Tafel und Menü-Schwelle (WW-0174): nicht verkauft und mit brauchbarer Auswertung.
     static func isEligible(sold: Bool, usable: Bool) -> Bool { !sold && usable }
 
-    /// Vorauswahl: jede gewählte Börse, bei der das Teil noch nicht als eingestellt abgehakt ist.
+    /// Vorauswahl: jede gewählte Börse, bei der das Teil noch nicht als eingestellt abgehakt ist und auch nicht vielleicht schon steht
+    /// (`Video12Offer.mayBeOnline`, H1): Übergebenes stellt der Nutzer nur bewusst noch einmal ein, nach der Warnung.
     static func preselected(items: [ClosetItem], boersen: [Boerse.ID]) -> Set<BoardCell> {
         var cells = Set<BoardCell>()
         for item in items {
-            for id in boersen where !item.isAlreadyOn(id) { cells.insert(BoardCell(itemID: item.id, boerse: id)) }
+            for id in boersen where !item.isAlreadyOn(id) && !Video12Offer.mayBeOnline(item, on: id) { cells.insert(BoardCell(itemID: item.id, boerse: id)) }
         }
         return cells
     }
@@ -56,7 +57,7 @@ enum BoerseBoard {
 
     /// Ganze Zeile (ein Teil) an oder aus; schon eingestellte Börsen bleiben unberührt.
     static func toggledRow(_ cells: Set<BoardCell>, item: ClosetItem, boersen: [Boerse.ID]) -> Set<BoardCell> {
-        let row = boersen.filter { !item.isAlreadyOn($0) }.map { BoardCell(itemID: item.id, boerse: $0) }
+        let row = boersen.filter { !item.isAlreadyOn($0) && !Video12Offer.mayBeOnline(item, on: $0) }.map { BoardCell(itemID: item.id, boerse: $0) }
         let allOn = row.allSatisfy(cells.contains)
         var copy = cells
         for cell in row { if allOn { copy.remove(cell) } else { copy.insert(cell) } }
@@ -71,6 +72,17 @@ enum BoerseBoard {
                 let cell = BoardCell(itemID: item.id, boerse: id)
                 return cells.contains(cell) && !item.isAlreadyOn(id) ? cell : nil
             }
+        }
+    }
+
+    /// Vor dem Veröffentlichen: je Paar ein Inserat, wo noch keines ist (vorhandene behalten ihre eigenen Werte und ihren Stand), und der
+    /// angezeigte Preis gilt, wie beim Knopf „Inserat erstellen“.
+    static func prepare(_ queue: [BoardCell], items: [ClosetItem], showPrice: Bool, now: Date) {
+        for item in items {
+            let boersen = queue.filter { $0.itemID == item.id }.map(\.boerse)
+            guard !boersen.isEmpty else { continue }
+            Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
+            Video12Offer.create(on: item, boersen: boersen, now: now)
         }
     }
 
@@ -93,6 +105,13 @@ extension ClosetItem {
         if let status = listing(on: id)?.status, status == .listed || status == .sold { return true }
         let noRecord = listedBoersen.isEmpty && listings.isEmpty
         return noRecord && stage >= .listed && marketplace == id.rawValue
+    }
+
+    /// Eigener Preis im Inserat dieser Börse, wenn er vom Preis des Teils abweicht (steht auf der Tafel im Knopf der Börse).
+    func ownPrice(on id: Boerse.ID) -> Double? {
+        guard let text = draft(on: id)?.overrides[BoerseField.price.rawValue], let price = Selling.parsePrice(text),
+              price != askingPrice || Selling.priceUnconfirmed(self) else { return nil }
+        return price
     }
 }
 

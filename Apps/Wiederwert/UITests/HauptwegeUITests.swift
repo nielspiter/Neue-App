@@ -157,21 +157,20 @@ final class HauptwegeUITests: XCTestCase {
         XCTAssertTrue(button(startingWith: "Weiter (3)").waitForExistence(timeout: 10), "Nicht alle drei Teile vorgewählt. \(visibleButtons())")
         try tapButton("Weiter (", taps: &board)
         XCTAssertTrue(app.staticTexts["Wo einstellen?"].waitForExistence(timeout: 10), "Häkchen-Tafel nicht offen. \(visibleButtons())")
-        XCTAssertTrue(app.staticTexts["Kleinanzeigen: schon eingestellt"].waitForExistence(timeout: 5),
-                      "Abgehaktes Teil nicht als „schon eingestellt“ auf der Tafel")
+        XCTAssertTrue(app.staticTexts["Kleinanzeigen: online"].waitForExistence(timeout: 5),
+                      "Abgehaktes Teil nicht als „online“ auf der Tafel")
         shot("privat-haken-tafel")
-        let create = button(startingWith: "Inserate erstellen (")
-        XCTAssertTrue(create.waitForExistence(timeout: 5), "Kein „Inserate erstellen“. \(visibleButtons())")
+        let create = button(startingWith: "Veröffentlichen (")
+        XCTAssertTrue(create.waitForExistence(timeout: 5), "Kein „Veröffentlichen“. \(visibleButtons())")
         let total = Int(create.label.filter(\.isNumber)) ?? 0
         XCTAssertGreaterThan(total, 0, "Tafel ohne vorgewählte Felder: \(create.label)")
-        try tapButton("Inserate erstellen (", taps: &board)
-        // Durchlauf: je Inserat die Einstell-Hilfe mit „Inserat k von n“, dann weiter.
+        try tapButton("Veröffentlichen (", taps: &board)
+        // Seit Runde 6: erst fehlende Angaben (hier alle übersprungen), dann dieselbe Reihe wie überall.
         var steps: [String] = []
-        for k in 1...max(total, 1) {
-            XCTAssertTrue(app.staticTexts["Inserat \(k) von \(total)"].waitForExistence(timeout: 10),
-                          "Fortschritt „Inserat \(k) von \(total)“ fehlt. \(visibleButtons())")
-            if k < total { try tapButton("Weiter zum nächsten", taps: &steps) } else { try tapButton("Fertig", taps: &steps) }
-        }
+        while app.buttons["missingSkip"].firstMatch.waitForExistence(timeout: 3) { app.buttons["missingSkip"].firstMatch.tap() }
+        XCTAssertTrue(app.buttons["closePublish"].firstMatch.waitForExistence(timeout: 10), "Reihe „Veröffentlichen“ nicht offen. \(visibleButtons())")
+        app.buttons["closePublish"].firstMatch.tap()
+        steps.append("closePublish")
         XCTAssertTrue(app.buttons["Mehr"].waitForExistence(timeout: 10), "Nach „Fertig“ nicht zurück im Stapel. \(visibleButtons())")
         report("TafelDurchlauf", board + steps, limit: 3 + total + 1,
                note: "\(total) Inserate; Kleinanzeigen bei Teil 1 als „schon eingestellt“")

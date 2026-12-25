@@ -29,11 +29,13 @@ final class WW0191RemembersChoiceTests: XCTestCase {
         defaults.removePersistentDomain(forName: suite)
     }
 
-    func testTafelSetztRemembersChoiceAus() throws {
-        // Quelltext-Prüfung: Die Tafel öffnet die Einstell-Hilfe mit `remembersChoice: false`.
+    func testTafelFuehrtNichtMehrInDieEinstellHilfe() throws {
+        // Quelltext-Prüfung (Runde 6, H1): Die Tafel öffnet dieselbe Reihe wie überall, nicht mehr die Einstell-Hilfe; die eigene Wahl
+        // der Börse bleibt so auf jeden Fall unberührt.
         let file = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Sources/Views/BoerseBoardSheet.swift")
         guard let source = try? String(contentsOf: file, encoding: .utf8) else { throw XCTSkip("Quelltext nicht lesbar") }
-        XCTAssertTrue(source.contains("remembersChoice: false"))
+        XCTAssertFalse(source.contains("BoerseAssistantView("))
+        XCTAssertTrue(source.contains("OfferPublishSheet(queue:"))
     }
 }

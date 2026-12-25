@@ -16,12 +16,19 @@ final class PhotoCornerTests: XCTestCase {
         return PhotoMap(luma: mask.map { $0 ? 0.2 : 0.8 }, ware: mask)
     }
 
-    func testCutStaysWithinFortyByTwentyPercent() throws {
-        for (kind, frame) in [(PhotoCornerKind.hero, hero), (.tile, tile), (.draft, CGSize(width: 369, height: 414))] {
-            let cut = try XCTUnwrap(PhotoCornerRule.cut("30 €", kind: kind, frame: frame), "\(kind)")
-            XCTAssertLessThanOrEqual(cut.size.width, frame.width * 0.4)
-            XCTAssertLessThanOrEqual(cut.size.height, frame.height * 0.2)
+    /// Runde 6: Mit der zweiten Zeile und größeren Ziffern höchstens gut die halbe Breite; ein kurzer Betrag bleibt weit darunter.
+    func testCutStaysWithinItsLimit() throws {
+        for (kind, frame) in [(PhotoCornerKind.hero, hero), (.tile, tile), (.draft, CGSize(width: 369, height: 414)), (.price, CGSize(width: 369, height: 420))] {
+            let cut = try XCTUnwrap(PhotoCornerRule.cut("30 €", kind: kind, frame: frame, note: "Vorschlag", editable: true), "\(kind)")
+            XCTAssertLessThanOrEqual(cut.size.width, frame.width * 0.55)
+            XCTAssertLessThanOrEqual(cut.size.height, frame.height * 0.45)
+            let plain = try XCTUnwrap(PhotoCornerRule.cut("30 €", kind: kind, frame: frame))
+            XCTAssertEqual(cut.size.height - plain.size.height, PhotoCornerRule.noteGap + PhotoCornerRule.noteHeight, accuracy: 0.5, "zweite Zeile darunter")
         }
+        // Lange Beträge werden kleiner gesetzt, bis sie passen.
+        let long = try XCTUnwrap(PhotoCornerRule.cut("12.990 €", kind: .draft, frame: CGSize(width: 320, height: 200)))
+        XCTAssertLessThan(long.font, 44)
+        XCTAssertLessThanOrEqual(long.size.width, 320 * 0.55)
     }
 
     func testLongPriceGoesBelowThePhoto() {

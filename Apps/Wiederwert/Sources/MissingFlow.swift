@@ -90,6 +90,23 @@ enum MissingFlow {
         .filter { !asked.contains($0.id) }
     }
 
+    /// Die eine Zahl auf allen Seiten: verschiedene Angaben je Teil, gleich viele wie Fragen in „Fehlendes ergänzen“.
+    static func count(_ cells: [BoardCell], items: [ClosetItem], showPrice: Bool) -> Int {
+        questions(cells, items: items, showPrice: showPrice).count
+    }
+
+    /// Dieselbe Zahl, bevor es die Inserate gibt: gerechnet an einer Kopie des Teils, wie es nach dem Tipp auf den Knopf aussieht
+    /// (`decision` ist dann der Preis, auch der vorgeschlagene).
+    static func countBefore(_ analysis: ResaleAnalysis, confirmed: Set<String>, shipping: ShippingSelection, decision: PriceDecision?,
+                            boersen: [Boerse.ID], showPrice: Bool) -> Int {
+        guard !boersen.isEmpty else { return 0 }
+        let copy = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
+        copy.confirmedFacts = confirmed
+        copy.shippingSelection = shipping
+        if let decision { PriceStep.apply(decision, to: copy) }
+        return count(Video12Offer.matrix(items: [copy.id], boersen: boersen), items: [copy], showPrice: showPrice)
+    }
+
     /// Antwort speichern. Was zum Teil gehört (Größe, Preis, Zustand, Paket), steht am Teil und gilt für jede Börse in ihren Worten;
     /// der Rest nur in den Inseraten, denen es fehlte.
     static func save(_ answer: MissingAnswer, for question: MissingQuestion, item: ClosetItem, showPrice: Bool, now: Date = .now) {

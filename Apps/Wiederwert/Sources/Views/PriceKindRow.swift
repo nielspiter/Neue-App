@@ -18,7 +18,7 @@ struct PriceKindRow: View {
                 set: { onSelect($0) }
             )) {
                 ForEach(PriceKind.withAmount) { kind in
-                    Text(kind.label).tag(Optional(kind))
+                    Text(kind.shownLabel).tag(Optional(kind))
                 }
             }
             .adaptiveSegments()

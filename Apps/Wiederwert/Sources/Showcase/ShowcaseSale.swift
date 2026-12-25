@@ -24,9 +24,9 @@ struct SaleTotal: Equatable {
     var caption: String { SoldHeader.caption(.month, now: month) }
 }
 
-/// Der Augenblick des Verkaufs, Regel „Ecke“: Offen heißt, im Teil steckt noch Geld; verkauft schließt sie sich. Der Preis löst sich
-/// aus der Ecke und gleitet hinunter, das Foto wächst zur vollen Form zusammen, darunter zählt die Summe des Monats hoch. Mit
-/// „Bewegung reduzieren“ sofort das Endbild.
+/// Der Augenblick des Verkaufs: Der Betrag löst sich als Schild aus der Ecke, kippt und rastet wieder ein; dabei wird er vom Preis zum
+/// Erlös (Orchidee), und die Summe des Monats zählt hoch. Einmal 0,5 Sekunden, dann erscheint „Weiter“; nichts schließt von selbst.
+/// Mit „Bewegung reduzieren“ und VoiceOver sofort das Endbild.
 struct SoldMoment: View {
     let photo: Data?
     let title: String
@@ -38,15 +38,18 @@ struct SoldMoment: View {
     var shape: ItemShape = .wearable
     let onEnd: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var shown: Double?
-    @State private var closed = false
-    @State private var leaving = false
+    @State private var lift: CGFloat = 0
+    @State private var earned = false
+    @State private var showsNext = false
 
-    /// Schließen und Zählen je 0,6 Sekunden, danach steht das Endbild lange genug zum Lesen.
-    static let count: Double = 0.6
-    static let hold: Double = 1.6
-    static let steps = 12
+    /// Lösen und Einrasten in Sekunden, dann eine kurze Ruhe bis zum Knopf.
+    static let rise: Double = 0.2
+    static let snap: Double = 0.3
+    static let rest: Double = 0.6
+    static let steps = 10
 
     /// Zwischenstände von einem Betrag zum anderen, der letzte ist genau das Ziel (reine Rechnung, testbar).
     static func values(from start: Double, to end: Double, steps: Int = SoldMoment.steps) -> [Double] {
@@ -61,81 +64,93 @@ struct SoldMoment: View {
         market.isEmpty ? title : T("show.sold.at", title, market)
     }
 
-    private func text(_ value: Double, _ currency: String) -> String { Money.format(value, currency: currency, cents: value != value.rounded()) }
-
     var body: some View {
         let style = SurfaceStyle.current
         let large = typeSize.isAccessibilitySize
-        GeometryReader { proxy in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PhotoCorner(data: photo, label: text(sold, currency), kind: .draft,
-                                height: large ? LargePhoto.height(in: proxy.size.height) : min(395, proxy.size.height * 0.52), shape: shape, closes: closed)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("stack.filter.sold")).font(.title.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                        Text(Self.caption(title: title, market: market)).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .lineLimit(2)
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 20)
-                    .padding(.horizontal, 10)
-                    VStack(alignment: .leading, spacing: 0) {
-                        BigNumber(text: text(shown ?? total.before, total.currency), size: 56)
-                        Text(total.caption).font(.subheadline).foregroundStyle(style.secondaryText.color)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .padding(.top, large ? 16 : 40)
-                    .padding(.horizontal, 10)
-                }
+        FoldPage(range: 200...600, ownHeight: large) {
+            PhotoCorner(data: photo, label: Money.exact(sold, currency: currency), kind: .moment, height: large ? LargePhoto.limit : nil,
+                        shape: shape, sold: earned, lift: lift)
                 .padding(.horizontal, 12)
-                .padding(.top, 4)
+        } fold: {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("stack.filter.sold")).font(.largeTitle.weight(.semibold)).foregroundStyle(style.primaryText.color)
+                    .accessibilityAddTraits(.isHeader)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(Self.caption(title: title, market: market)).lineLimit(3)
+                    Text(Money.exact(shown ?? total.before, currency: total.currency) + " " + total.caption).monospacedDigit()
+                }
+                .font(.body).foregroundStyle(style.secondaryText.color)
             }
-            .scrollDisabled(true)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
+            .padding(.bottom, 20)
+        } rest: {
+            EmptyView()
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            // Der Platz des Knopfs ist von Anfang an frei, nichts springt.
+            BottomArea {
+                Button { Haptics.tick(); onEnd() } label: { ButtonText(T("missing.next")) }
+                    .buttonStyle(SurfacePrimaryButtonStyle())
+                    .accessibilityIdentifier("soldNext")
+            }
+            .opacity(showsNext ? 1 : 0)
+            .allowsHitTesting(showsNext)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .background(style.background.color.ignoresSafeArea())
-        .opacity(leaving ? 0 : 1)
-        .accessibilityHidden(true)
         .task { await play() }
     }
 
     private func play() async {
-        let still = UserDefaults.standard.bool(forKey: "shotSoldMoment")
-        guard !reduceMotion, !still else {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: "shotSoldLift") {
+            // Nur für Belegbilder: mitten in der Bewegung, der Knopf ist noch nicht da.
             shown = total.after
-            closed = true
-            if !still { await finish() }
+            earned = true
+            lift = 1
             return
         }
-        try? await Task.sleep(for: .milliseconds(450))
-        withAnimation(.easeInOut(duration: Self.count)) { closed = true }
-        // Die Summe beginnt zu zählen, wenn der Preis unten ankommt.
-        try? await Task.sleep(for: .seconds(Self.count * 0.7))
-        for value in Self.values(from: total.before, to: total.after) {
-            shown = value
-            try? await Task.sleep(for: .seconds(Self.count / Double(Self.steps)))
+        guard !reduceMotion, !voiceOver, !defaults.bool(forKey: "shotSoldMoment") else {
+            shown = total.after
+            earned = true
+            showsNext = true
+            return
         }
-        await finish()
+        // Das Blatt „Für wie viel …“ gleitet noch hinaus.
+        try? await Task.sleep(for: .milliseconds(450))
+        Task { await countUp() }
+        withAnimation(.easeOut(duration: Self.rise)) {
+            lift = 1
+            earned = true
+        }
+        try? await Task.sleep(for: .seconds(Self.rise))
+        withAnimation(.spring(response: Self.snap, dampingFraction: 0.6)) { lift = 0 }
+        try? await Task.sleep(for: .seconds(Self.snap))
+        Haptics.success()
+        try? await Task.sleep(for: .seconds(Self.rest))
+        withAnimation(.easeInOut(duration: 0.2)) { showsNext = true }
     }
 
-    private func finish() async {
-        try? await Task.sleep(for: .seconds(Self.hold))
-        withAnimation(.easeInOut(duration: reduceMotion ? 0.2 : 0.4)) { leaving = true }
-        try? await Task.sleep(for: .milliseconds(420))
-        onEnd()
+    private func countUp() async {
+        for value in Self.values(from: total.before, to: total.after) {
+            shown = value
+            try? await Task.sleep(for: .seconds((Self.rise + Self.snap) / Double(Self.steps)))
+        }
     }
 }
 
 /// Schritte bis verkauft: runde Punkte, die mit der Schrift wachsen und mittig zur ersten Textzeile stehen, der aktuelle betont.
 struct PlanSteps: View {
     let steps: [RoadmapStep]
-    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 22
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 24
     /// Halbe Höhe der Großbuchstaben: So weit liegt die Mitte einer Zeile über ihrer Grundlinie.
     @ScaledMetric(relativeTo: .body) private var middle: CGFloat = 6
 
     var body: some View {
         let style = SurfaceStyle.current
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 16) {
             ForEach(steps) { step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     ZStack {
@@ -149,7 +164,7 @@ struct PlanSteps: View {
                     .frame(width: side, height: side)
                     .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
                     .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(step.title).font(.body.weight(step.state == .current ? .semibold : .regular))
                             .foregroundStyle(step.state == .upcoming ? style.secondaryText.color : style.primaryText.color)
                         if step.state == .current {
@@ -163,6 +178,5 @@ struct PlanSteps: View {
                 .accessibilityAddTraits(step.state == .current ? .isSelected : [])
             }
         }
-        .padding(.vertical, 8)
     }
 }

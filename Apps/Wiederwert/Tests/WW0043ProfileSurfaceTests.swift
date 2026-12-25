@@ -4,8 +4,6 @@ import SwiftUI
 
 /// Paket WW-0043: Profil-Zeilen von Wiederwert in beiden Zuständen des Schalters. Aus = bisherige Werte, ein = Werte der nahen Fassung.
 final class WW0043ProfileSurfaceTests: XCTestCase {
-    private let style = SurfaceStyle.current
-
     func testOffKeepsLegacyValues() {
         XCTAssertNil(ProfileSurface.rowVerticalInset(on: false))
         XCTAssertNil(ProfileSurface.rowHorizontalInset(on: false))
@@ -15,10 +13,10 @@ final class WW0043ProfileSurfaceTests: XCTestCase {
     }
 
     func testOnUsesSurfaceStyleValues() {
-        XCTAssertEqual(ProfileSurface.rowVerticalInset(on: true), style.spacing.cozy)
-        XCTAssertEqual(ProfileSurface.rowHorizontalInset(on: true), style.spacing.m)
+        XCTAssertEqual(ProfileSurface.rowVerticalInset(on: true), 4)
+        XCTAssertEqual(ProfileSurface.rowHorizontalInset(on: true), 20)
         XCTAssertEqual(ProfileSurface.titleFont(on: true), .body)
-        XCTAssertEqual(ProfileSurface.noteSpacing(on: true), style.spacing.s)
+        XCTAssertEqual(ProfileSurface.noteSpacing(on: true), 0)
         // WW-0060 (Leitfaden Frage 15): Erklärzeile in der Rolle „Zusatz“ (13), nicht 15.
         XCTAssertEqual(ProfileSurface.noteFont(on: true), .footnote)
     }

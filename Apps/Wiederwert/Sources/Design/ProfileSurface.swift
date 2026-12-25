@@ -7,15 +7,14 @@ import SwiftUI
 
 /// Reine Maße der Profil-Zeilen, je Zustand des Schalters (testbar ohne Oberfläche).
 enum ProfileSurface {
-    /// Innenabstand oben und unten je Zeile: bisher `nil` (Standard der Liste), neu die kleine Stufe plus halbe Stufe (12).
-    static func rowVerticalInset(on: Bool) -> CGFloat? { on ? SurfaceStyle.current.spacing.cozy : nil }
+    /// Innenabstand oben und unten je Zeile: bisher `nil` (Standard der Liste), neu 4 um den 44 pt hohen Inhalt.
+    static func rowVerticalInset(on: Bool) -> CGFloat? { on ? 4 : nil }
 
-    /// Innenabstand links und rechts je Zeile: bisher `nil`, neu die mittlere Stufe.
-    static func rowHorizontalInset(on: Bool) -> CGFloat? { on ? SurfaceStyle.current.spacing.m : nil }
-
+    /// Innenabstand links und rechts je Zeile: bisher `nil`, neu der Seitenrand.
+    static func rowHorizontalInset(on: Bool) -> CGFloat? { on ? 20 : nil }
 
     /// Abstand zwischen Titel und Erklärzeile: bisher 4, neu die kleine Stufe.
-    static func noteSpacing(on: Bool) -> CGFloat { on ? SurfaceStyle.current.spacing.s : 4 }
+    static func noteSpacing(on: Bool) -> CGFloat { on ? 0 : 4 }
 
     /// Schrift der Zeilen: bisher Standard (`nil`), neu groß (`.body`, wächst mit der Schriftgröße des Geräts).
     static func titleFont(on: Bool) -> Font? { on ? .body : nil }
@@ -35,11 +34,11 @@ private struct ProfileRowModifier: ViewModifier {
             let style = SurfaceStyle.current
             content
                 .font(ProfileSurface.titleFont(on: true))
+                .foregroundStyle(style.primaryText.color)
                 .tint(style.toggleOn.color)
-                .listRowInsets(EdgeInsets(
-                    top: style.spacing.cozy, leading: style.spacing.m,
-                    bottom: style.spacing.cozy, trailing: style.spacing.m))
-                .listRowBackground(style.groupedRow.color)
+                .frame(minHeight: 44)
+                .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
+                .listRowBackground(Color.clear)
                 .listRowSeparatorTint(style.cardBorder.color)
         } else {
             content
@@ -50,6 +49,34 @@ private struct ProfileRowModifier: ViewModifier {
 extension View {
     /// Zeile im Profil: bisher unverändert, in der nahen Fassung Karte, Abstände und große Schrift.
     func profileRow() -> some View { modifier(ProfileRowModifier()) }
+}
+
+/// Überschrift eines Abschnitts im Profil: 17 halbfett in Tinte statt der grauen Listen-Überschrift; Fußzeile 13.
+struct ProfileHeader: View {
+    let title: String
+
+    var body: some View {
+        if NewSurface.isOn {
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color).textCase(nil)
+                .listRowInsets(EdgeInsets(top: 12, leading: 20, bottom: 6, trailing: 20))
+        } else {
+            Text(title).foregroundStyle(Color.quietText)
+        }
+    }
+}
+
+struct ProfileFooter: View {
+    let text: String
+
+    var body: some View {
+        if NewSurface.isOn {
+            Text(text).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .listRowInsets(EdgeInsets(top: 10, leading: 20, bottom: 12, trailing: 20))
+        } else {
+            Text(text)
+        }
+    }
 }
 
 /// Titel mit Erklärzeile für einen Schalter im Profil.

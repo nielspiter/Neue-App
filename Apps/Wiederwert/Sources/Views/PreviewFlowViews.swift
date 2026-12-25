@@ -66,7 +66,7 @@ struct AdReviewListSheet: View {
             }
             .navigationTitle(T("ads.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { dismiss() } label: { BarCloseLabel(T("common.close")) } }.barInk() }
             }
         }
     }
@@ -175,6 +175,7 @@ struct AdReviewView: View {
                 rememberAsDefault = true
                 editing = field
             }
+            .subpageBar(Boerse.find(id).name)
         } else {
         List {
             Section {
@@ -263,7 +264,7 @@ struct AdReviewView: View {
         }
         }
         }
-        .toolbar(.visible, for: .navigationBar)
+        .toolbar(NewSurface.isOn && only && onConfirmed == nil ? .hidden : .visible, for: .navigationBar)
         .navigationTitle(NewSurface.isOn && only ? Boerse.find(id).name : Selling.safeTitle(of: item))
         .navigationBarTitleDisplayMode(NewSurface.isOn && only ? .inline : .automatic)
         .sheet(item: $editing) { field in
@@ -289,7 +290,7 @@ struct AdReviewView: View {
                 }
                 .navigationTitle(BoerseAssistant.fieldName(field))
                 .toolbar {
-                    ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.cancel")) { editing = nil } }.barInk() }
+                    ToolbarItem(placement: .cancellationAction) { Group { Button { editing = nil } label: { BarCloseLabel(T("common.cancel")) } }.barInk() }
                     ToolbarItem(placement: .confirmationAction) {
                         Group {
                             Button(T("prefs.save")) {
@@ -344,18 +345,26 @@ struct AdFieldList: View {
                     RowLine()
                 }
                 ForEach(shown) { step in
-                    row(BoerseAssistant.fieldName(step.field), value: step.value, open: false) { onEdit(step.field, step.value) }
+                    row(BoerseAssistant.fieldName(step.field), value: shownValue(step), open: false) { onEdit(step.field, step.value) }
                         .accessibilityIdentifier("adField." + step.field.rawValue)
-                    if step.id != shown.last?.id { RowLine() }
+                    RowLine()
                 }
                 Text(T("show.fields.note", boerse.name)).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 20)
+                    .padding(.top, 12)
             }
             .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
         }
         .pageGround()
+    }
+
+    /// Die Preisart heißt überall „Verhandelbar“; „VB“ steht nur im Formular der Börse.
+    private func shownValue(_ step: BoerseStep) -> String {
+        guard step.field == .priceKind else { return step.value }
+        let same = step.value == PriceKind.negotiable.label || step.value == boerse.words.priceWord(.negotiable)
+        return same ? PriceKind.negotiable.shownLabel : step.value
     }
 
     /// Kurze Werte rechts, lange (Beschreibung) unter dem Namen, höchstens vier Zeilen.
@@ -365,7 +374,7 @@ struct AdFieldList: View {
         Button(action: action) {
             if value.count > 40 {
                 HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text(title).font(.body).foregroundStyle(style.primaryText.color)
                         Text(value).font(.subheadline).foregroundStyle(style.secondaryText.color).lineLimit(4)
                     }
@@ -574,7 +583,7 @@ struct HandOverQueueSheet: View {
             }
             .navigationTitle(T("handover.queue.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { dismiss() } label: { BarCloseLabel(T("common.close")) } }.barInk() }
             }
         }
         .onAppear {
@@ -612,7 +621,7 @@ struct WithoutAnalysisSheet: View {
             }
             .navigationTitle(T("withoutAnalysis.title"))
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Group { Button(T("common.close")) { dismiss() } }.barInk() }
+                ToolbarItem(placement: .cancellationAction) { Group { Button { dismiss() } label: { BarCloseLabel(T("common.close")) } }.barInk() }
             }
         }
     }
