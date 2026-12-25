@@ -1,5 +1,15 @@
 # TensiNote, Entwurf „neun“, Runde 3
-## Runde 5 (Ursachen, zweite Geräteprüfung): gilt vor allem darunter
+## Runde 6 (Ursachen, dritte Geräteprüfung): gilt vor allem darunter
+Stand davor: `arbeit/runde5/`.
+1. **Himbeere = genau die Strecke zwischen Wert und Ziellinie**, oben und unten, maßstäblich (mindestens 3). Unten hängt das Stück am Balkenende und endet an der Linie. Außen rund, an der Fuge gerade, volle Breite; die Fuge liegt im Balken. Überall gleich, auch PDF und Kreis.
+2. **Messwoche:** Kreis 353 im Seitenrand; Mitte = Gehäuse des Messgeräts mit Mittel und Urteil; darunter „6 von 7 Morgen im Ziel“, „7 von 7 Abenden im Ziel“ (Satz und Legende zugleich), dann die rote Legende.
+3. **Kleiner Kreis auf Heute:** Tage außen, Mitte „10“ über „von 28“ (nicht „10/28“: das läse sich wie ein Blutdruck).
+4. **Heute:** eine Zeile „Morgens im Mittel, Puls 69“ in 17. Rote Legende weg, dafür 135/85 an den Linien der Woche und der Wert über früheren Tagen außerhalb des Ziels.
+5. **Leer:** nur noch der leere Kreis, darunter der erste Schritt. Umriss mit „Oben/Unten“ entfällt.
+6. **Bericht:** „mmHg“ beim Namen, „Das PDF ist gratis“ nur noch auf der Bezahlseite. **Bezahlseite:** Urteilswörter über den Spalten entfallen, mehr Abstand; größte Schrift: ein Satz Nutzen vor den Preisen.
+7. **Größte Schrift:** „mmHg“ an beiden Zahlen 28, gleiche Kante; Zahlen 128. **Einstellungen:** „aus“ ohne Zeichen.
+
+## Runde 5 (Ursachen, zweite Geräteprüfung)
 Stand davor: `arbeit/runde4/`.
 1. **Heute:** der neueste Strich groß auf seiner Skala („unter 135“, „unter 85“), links die zwei Zahlen untereinander mit Name und mmHg, wie beim Eintragen. Puls in der Zeile unter dem Urteil. Die Woche flach, ohne Zahlen über den Strichen und ohne Grenzzahlen rechts.
 2. **Zu hoch:** Pfeil nach oben neben jeder Zahl, die nicht im Ziel ist, auch neben der unteren. Unten ist das rote Zeichen das Strichende, kein Punkt. Legende überall: „Nicht im Ziel: oben ab 135 oder unten ab 85“ (Zahlen aus dem eigenen Ziel).
