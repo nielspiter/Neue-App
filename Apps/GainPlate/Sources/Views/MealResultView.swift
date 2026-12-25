@@ -62,7 +62,8 @@ struct MealResultView: View {
     @State private var showsItems = false
     /// Auf jener Seite „Zutat ergänzen“ gewählt: das Blatt öffnet sich, sobald sie zu ist.
     @State private var addsAfterItems = false
-    static let photoHeight: CGFloat = 210
+    /// So hoch, dass die Zeile zum Restbedarf darunter noch über dem Auslauf steht.
+    static let photoHeight: CGFloat = 192
     /// Weicher Auslauf über dem festen Knopf.
     static let footFade: CGFloat = 24
     /// Der Tagesteller ragt rechts so weit über die Oberkante des Blatts.
@@ -356,7 +357,7 @@ struct MealResultView: View {
 
     private var sheetBody: some View {
         let hasPlate: Bool = sheetPlateDay != nil
-        return VStack(alignment: .leading, spacing: 24) {
+        return VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 24 : 18) {
             VStack(alignment: .leading, spacing: 8) {
                 TextField(T("result.name"), text: $name, axis: .vertical)
                     .font(.title2.weight(.semibold))
@@ -384,7 +385,8 @@ struct MealResultView: View {
             // GP-0380: Die Folge für den Tag rollt mit; der Fuß bleibt niedrig, damit die Frage darüber ganz zu sehen ist.
             if let after = afterLine {
                 Text(after)
-                    .font(typeSize.isAccessibilitySize ? .body : .subheadline)
+                    // Klein genug für eine Zeile, auch auf dem kleinen iPhone.
+                    .font(typeSize.isAccessibilitySize ? .body : .footnote)
                     .foregroundColor(SurfaceStyle.current.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
             }

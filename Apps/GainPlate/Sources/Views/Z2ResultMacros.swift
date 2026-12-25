@@ -36,6 +36,7 @@ struct Z2ResultMacros: View {
             .font(.subheadline)
             .monospacedDigit()
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
             .fixedSize()
     }
 
