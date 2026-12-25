@@ -180,6 +180,9 @@ struct LiftDetailView: View {
         return lift.measure == .time ? SetText.time(reps) : "\(reps)"
     }
 
+    /// Platz für die Datumszeile unter der Linie.
+    private var dateRoom: CGFloat { typeSize.isAccessibilitySize ? 52 : 24 }
+
     /// Linie über alle Trainings; für lange Zeiträume und für Übungen ohne Gewicht.
     private func chart(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)], marksLast: Bool = false) -> some View {
         let unit = WeightUnit.current
@@ -207,13 +210,25 @@ struct LiftDetailView: View {
                     AxisValueLabel().font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
                 }
             }
-            .chartXAxis {
-                AxisMarks(values: marked) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated).locale(AppLanguage.locale), centered: false, anchor: .top)
-                        .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+            // Eigene Beschriftung: Die Achse des Systems rückt das Datum neben den Punkt und lässt das letzte weg.
+            .chartXAxis(.hidden)
+            .chartOverlay { chart in
+                GeometryReader { space in
+                    if let plot = chart.plotFrame.map({ space[$0] }) {
+                        ForEach(marked, id: \.self) { day in
+                            if let x = chart.position(forX: day) {
+                                Text(day.formatted(.dateTime.day().month(.abbreviated).locale(AppLanguage.locale)))
+                                    .font(Brand.font(.footnote)).foregroundStyle(Brand.muted)
+                                    .fixedSize()
+                                    .position(x: plot.minX + x, y: plot.maxY + dateRoom / 2)
+                            }
+                        }
+                    }
                 }
+                .allowsHitTesting(false)
             }
-            .frame(height: 180)
+            .frame(height: 180 - dateRoom)
+            .padding(.bottom, dateRoom)
             .accessibilityLabel(T("liftpage.chart.a11y", points.count))
         }
     }
