@@ -132,16 +132,6 @@ enum ExampleBody {
         return path
     }
 
-    static func collarbones(_ place: (CGPoint) -> CGPoint) -> Path {
-        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
-        var path = Path()
-        path.move(to: at(-0.028, 0.171))
-        path.addCurve(to: at(-0.005, 0.181), control1: at(-0.014, 0.172), control2: at(-0.008, 0.176))
-        path.move(to: at(0.03, 0.172))
-        path.addCurve(to: at(0.006, 0.182), control1: at(0.016, 0.173), control2: at(0.009, 0.177))
-        return path
-    }
-
     /// Kurze Hose, Haare und Schuhe für das Beispielfoto.
     private static func shorts(_ place: (CGPoint) -> CGPoint) -> Path {
         polygon([(-0.112, 0.462), (0.115, 0.462), (0.115, 0.662), (0, 0.655), (-0.115, 0.662)], place)

@@ -362,7 +362,7 @@
 "legend.wider" = "Blau: breiter";
 "legend.narrower" = "Schraffiert: schmaler";
 "welcome.continue" = "Weiter";
-"welcome.foot" = "Gezeichnetes Beispiel. Ab 18, kein Konto nötig.";
+"welcome.foot" = "Beispielpersonen, mit KI erzeugt. Ab 18, ohne Konto.";
 "home.next" = "Nächstes Foto in\U00A0%d\U00A0Tagen.";
 "home.next.one" = "Nächstes Foto morgen.";
 "home.until" = "Bis dahin trainieren";

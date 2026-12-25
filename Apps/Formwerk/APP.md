@@ -59,7 +59,8 @@
 - Rechtliche Prüfung der Einwilligung (Körperfotos, DSGVO Art. 9) und Markenrecherche zum Namen.
 
 ## Fotos vor dem Store
-In der App stecken keine Fotos. Alle Figuren und der Raum in den Bildschirmfotos sind gezeichnet und so beschriftet. Für den Store fehlen:
+Der Einstieg zeigt zwei mit KI erzeugte Beispielpersonen (siehe `BILDNACHWEISE.md`), so beschriftet. Alle übrigen Figuren und der Raum in den
+Bildschirmfotos sind gezeichnet. Für den Store fehlen:
 - leerer, heller Raum mit freier Wand, vom angelehnten iPhone aus aufgenommen (Kamera-Seite)
 - dieselbe erwachsene Person (30 oder älter) zweimal von vorn, 6 bis 12 Wochen Abstand, eng anliegende Sportkleidung, mit schriftlicher
   Freigabe (Ergebnis und Vergleich)

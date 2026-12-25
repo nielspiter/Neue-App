@@ -1,15 +1,14 @@
 import SwiftUI
 import PhotoCore
 
-/// Allererste Seite: ein gezeichneter Oberkörper im Trägerhemd mit den zwei Zeichen der App, ein Satz, ein Knopf.
+/// Allererste Seite: zwei Beispielpersonen, das iPhone zeichnet ihre Körperlinie ins Foto. Ein Satz, ein Knopf.
 struct WelcomeView: View {
     static let key = "formwerk.welcomed"
 
     @Environment(\.dynamicTypeSize) private var typeSize
     let onContinue: () -> Void
 
-    private let first = ExampleBody.curve(.init(waist: 0.0055))
-    private let newest = ExampleBody.curve(.init(shoulders: 0.0052))
+    private let people = ExamplePerson.pictures
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -17,14 +16,12 @@ struct WelcomeView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    figure(width: geo.size.width, height: isLarge ? 230 : min(max(geo.size.height - 196, 260), 470))
+                    figure(width: geo.size.width, height: isLarge ? 230 : min(max(geo.size.height - 212, 260), 470))
+                        .padding(.top, 8)
                     VStack(alignment: .leading, spacing: 12) {
                         PageTitle(T("welcome.title"))
                         Text(T("welcome.text")).font(.body).foregroundStyle(Ink.text)
-                        if isLarge {
-                            legend
-                            foot
-                        }
+                        if isLarge { foot }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 640, alignment: .leading)
@@ -52,30 +49,17 @@ struct WelcomeView: View {
         .background(Ink.ground.ignoresSafeArea())
     }
 
+    /// Zwei ganze Personen nebeneinander, nie größer als die Seite breit ist. Keine Zahl und kein Vergleich im Bild.
     private func figure(width: CGFloat, height: CGFloat) -> some View {
-        GapFigure(first: first, newest: newest, sides: LineGap.Sides(shoulders: .wider, waist: .narrower),
-                  place: FigurePlace(height: 1180, axisX: width / 2, crownY: isLarge ? -150 : -88), lineWidth: 2.6, wearsShirt: true)
-            .frame(width: width, height: height)
-            .fadesOut(top: 44, bottom: 90)
-            .overlay(alignment: .top) {
-                if !isLarge {
-                    legend
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.75)
-                        .frame(maxWidth: 196)
-                        .padding(.top, 176)
-                        // Die zwei Zeichen stehen auf dem Hemd und müssen zwischen die Arme passen.
-                        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                }
+        let gap: CGFloat = 8
+        let tall = min(height, (width - 2 * FormLayout.margin - gap) / 2 / ExamplePerson.aspect)
+        return HStack(spacing: gap) {
+            ForEach(people.indices, id: \.self) { index in
+                PhotoWithContour(image: people[index].image, outline: people[index].outline)
+                    .frame(width: tall * ExamplePerson.aspect, height: tall)
             }
-    }
-
-    private var legend: some View {
-        VStack(alignment: isLarge ? .leading : .center, spacing: 2) {
-            Text(T("legend.wider")).foregroundStyle(Ink.gapText)
-            Text(T("legend.narrower")).foregroundStyle(Ink.text)
         }
-        .font(.subheadline.weight(.semibold))
+        .frame(width: width, height: tall)
     }
 
     private var foot: some View {

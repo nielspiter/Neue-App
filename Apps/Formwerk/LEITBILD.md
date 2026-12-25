@@ -11,7 +11,10 @@ schwarz, im Dunkeln hell. Bei „gleich“, bei ungleichen Aufnahmen und beim er
 56 Punkte hoch, höchstens ein schwarzer je Seite. Listen sind Zeilen mit feiner Linie. Schrift ist die Systemschrift, Überschriften sind
 kurze Sätze mit Punkt.
 
-**Beispiel-Figur:** ein Mensch, keine Schablone: ungleiche Schultern und Arme, Trägerhemd, kein Gesicht. Kleidung nur bei gezeichneten
+**Beispielpersonen:** Der Einstieg zeigt zwei gewöhnliche Menschen in Sportkleidung (Fotos mit KI erzeugt, so beschriftet) mit ihrer Körperlinie:
+kein Vorher und Nachher, keine Zahl, keine Bewertung.
+
+**Beispiel-Figur** (sonst): ungleiche Schultern und Arme, kein Gesicht. Kleidung nur bei gezeichneten
 Beispielen; über die Linie eines Nutzers wird nie etwas dazugezeichnet.
 
 **Sprache:** Überschriften sprechen von Schultern und Terminen, nie von Taille, Gewicht oder Körperfett. Kein Lob und kein Tadel für den Körper.

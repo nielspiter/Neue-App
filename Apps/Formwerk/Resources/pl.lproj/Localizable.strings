@@ -362,7 +362,7 @@
 "legend.wider" = "Niebieski: szerzej";
 "legend.narrower" = "Kreskowany: węziej";
 "welcome.continue" = "Dalej";
-"welcome.foot" = "Rysowany przykład. Od 18 lat, bez konta.";
+"welcome.foot" = "Dwie przykładowe osoby, stworzone przez AI. Od 18 lat, bez konta.";
 "home.next" = "Następne zdjęcie za\U00A0%d\U00A0dni.";
 "home.next.one" = "Następne zdjęcie jutro.";
 "home.until" = "Do tego czasu ćwicz";

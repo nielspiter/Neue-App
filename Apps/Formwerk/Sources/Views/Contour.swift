@@ -174,16 +174,6 @@ private struct HatchShape: Shape {
     }
 }
 
-/// Trägerhemd und Schlüsselbeine, nur für gezeichnete Beispiele. Über die Linie eines Nutzers wird nichts dazugezeichnet.
-private struct ShirtShape: Shape {
-    let place: FigurePlace
-    var isCollar = false
-
-    func path(in rect: CGRect) -> Path {
-        isCollar ? ExampleBody.collarbones(place.point) : ExampleBody.shirt(place.point)
-    }
-}
-
 /// Markenzeichen: Körperfläche, erste Linie grau, neueste schwarz. Breiter ist blau gefüllt, schmaler schraffiert.
 struct GapFigure: View {
     /// Leer = nur eine Linie, kein Vergleich.
@@ -199,15 +189,12 @@ struct GapFigure: View {
     var gapColor: Color = Ink.gap
     /// Über einem Foto bleibt der Körper frei.
     var fillsBody = true
-    /// Mit Trägerhemd: nur bei gezeichneten Beispielen.
-    var wearsShirt = false
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
 
     var body: some View {
         ZStack {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
-            if wearsShirt { shirt }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
                 GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
                 FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
@@ -219,15 +206,6 @@ struct GapFigure: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private var shirt: some View {
-        ZStack {
-            ShirtShape(place: place).fill(Ink.bodyDeep)
-            ShirtShape(place: place).stroke(Ink.lineOld, lineWidth: 1.4)
-            ShirtShape(place: place, isCollar: true).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
-        }
-        .clipShape(FigureShape(from: first, to: newest, place: place, part: part))
     }
 }
 

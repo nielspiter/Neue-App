@@ -15,7 +15,6 @@ enum Ink {
     static let soft = dynamic(0xF1F3F7, 0x1B1D25)
     /// Körperfläche hinter der Linie.
     static let body = dynamic(0xF3F5F9, 0x17181F)
-    static let bodyDeep = dynamic(0xE9ECF3, 0x22242E)
     /// Erste Körperlinie, offene Kreise.
     static let lineOld = dynamic(0xA4ACBB, 0x626A7C)
     static let gap = dynamic(0x3D3DF5, 0x7C7CFF)

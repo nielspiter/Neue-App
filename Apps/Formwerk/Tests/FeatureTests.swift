@@ -112,6 +112,18 @@ final class FeatureTests: XCTestCase {
         XCTAssertEqual(AppRecipe.badges.count, Set(AppRecipe.badges.map(\.id)).count)
     }
 
+    /// Beispielpersonen auf dem Einstieg: Foto und vermessene Linie gehören zusammen.
+    func testExamplePeopleHaveMatchingLines() throws {
+        for person in ExamplePerson.allCases {
+            let picture = try XCTUnwrap(person.picture, person.rawValue)
+            let aspect = Double(picture.image.size.width / picture.image.size.height)
+            XCTAssertEqual(aspect, Double(ExamplePerson.aspect), accuracy: 0.001)
+            XCTAssertEqual(picture.outline.aspect, aspect, accuracy: 0.001)
+            XCTAssertEqual(picture.outline.points.count, BodyOutline.pointCount)
+            XCTAssertTrue(picture.outline.points.allSatisfy { $0.x > 0 && Double($0.x) < aspect && $0.y > 0 && $0.y < 1 })
+        }
+    }
+
     func testFirstPageStandsOutsideOfTheQuestionnaire() {
         // Die erste Seite gehört der App (`WelcomeView`); der Fragebogen beginnt mit dem Ziel.
         XCTAssertEqual(AppRecipe.questions.first?.id, "goal")

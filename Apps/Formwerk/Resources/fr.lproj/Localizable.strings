@@ -362,7 +362,7 @@
 "legend.wider" = "Bleu : plus large";
 "legend.narrower" = "Hachuré : plus étroit";
 "welcome.continue" = "Continuer";
-"welcome.foot" = "Exemple dessiné. Dès 18 ans, sans compte.";
+"welcome.foot" = "Deux personnes d’exemple, créées par IA. Dès 18 ans, sans compte.";
 "home.next" = "Prochaine photo dans\U00A0%d\U00A0jours.";
 "home.next.one" = "Prochaine photo demain.";
 "home.until" = "D'ici là, à travailler";
