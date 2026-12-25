@@ -112,7 +112,7 @@ struct MeScreen: View {
                 .padding(.horizontal, -20)
         } else if typeSize.isAccessibilitySize {
             // Der Name gehört sichtbar zu seiner Zahl darüber: innen eng, zwischen den Übungen weit.
-            VStack(alignment: .leading, spacing: 24) {
+            VStack(alignment: .leading, spacing: 16) {
                 ForEach(shown) { LiftTile(item: $0, custom: custom, size: 36, alignment: .leading) }
             }
         } else {
@@ -127,12 +127,14 @@ struct MeScreen: View {
     /// Gehört zu den Bestwerten darüber: dieselben Übungen, nur alle.
     private var lifts: some View {
         let used = Set(workouts.flatMap { $0.entries.map(\.liftID) }).count
+        let isLarge = typeSize.isAccessibilitySize
         return NavigationLink { LiftsListScreen() } label: {
-            RegisterRow(title: T("me.lifts.all"), value: used > 0 ? T("me.lifts.used", used) : "")
+            // Sehr große Schrift: ohne die Zahl, damit die Zeile samt Pfeil ganz über der Menüleiste steht.
+            RegisterRow(title: T("me.lifts.all"), value: used > 0 && !isLarge ? T("me.lifts.used", used) : "")
         }
         .buttonStyle(.plain)
-        // Sehr große Schrift: Abstand, sonst liest sich die Zeile wie eine weitere Übung.
-        .padding(.top, typeSize.isAccessibilitySize ? 24 : 0)
+        // Etwas Abstand, sonst liest sich die Zeile wie eine weitere Übung.
+        .padding(.top, isLarge ? 6 : 0)
     }
 
     private var results: some View {

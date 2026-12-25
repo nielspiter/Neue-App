@@ -136,15 +136,6 @@ struct TrainingScreen: View {
                         Text(more)
                             .font(Brand.action)
                             .foregroundStyle(Brand.accent)
-                        Text(T("more.than.last"))
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                    }
-                    if let side = item.side {
-                        Text(side)
-                            .font(Brand.font(.body))
-                            .foregroundStyle(Brand.muted)
-                            .padding(.top, 10)
                     }
                 }
                 .fixedSize(horizontal: false, vertical: true)
@@ -152,6 +143,8 @@ struct TrainingScreen: View {
                 .containerRelativeFrame(.horizontal, alignment: .leading) { width, _ in width * 0.455 }
                 .padding(.leading, 20)
                 .accessibilityElement(children: .combine)
+                // Einmal reicht zu sehen: Das Bild zeigt die neue Scheibe, der Satz dazu wird nur vorgelesen.
+                .accessibilityHint(item.side ?? "")
                 Spacer(minLength: 0)
             }
         }
@@ -228,9 +221,6 @@ struct TrainingScreen: View {
                             Text(more)
                                 .font(Brand.font(.body, weight: .medium))
                                 .foregroundStyle(Brand.accent)
-                            Text(T("more.than.last"))
-                                .font(Brand.font(.body))
-                                .foregroundStyle(Brand.muted)
                         }
                     }
                     .fixedSize(horizontal: false, vertical: true)

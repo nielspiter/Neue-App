@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Fragebogen: eine Frage je Seite, darunter die Antworten als große Felder; ist die Antwort eine Zahl, steht die Zahl groß im Kreis. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
+/// Fragebogen: eine Frage je Seite, darunter die Antworten als große Felder; bei den Trainingstagen füllt die Antwort die Kreise der Woche. Nach jeder Frage wird gespeichert, ohne Geburtsjahr und unter 16 geht es nie weiter.
 struct QuestionsView: View {
     static let indexKey = "setfolio.question"
 
@@ -196,38 +196,58 @@ struct QuestionsView: View {
         }
     }
 
-    /// „Wie oft pro Woche?“: vier große Zahlen, darunter die gewählte Antwort in Worten.
+    /// „Wie oft pro Woche?“: die Woche wie im Verlauf, mit so vielen Haken wie gewählt; darunter die vier Zahlen zum Tippen.
     private func numbers(_ options: [OnboardingOption]) -> some View {
-        let chosen = options.first { $0.id == answers[question.id] }
-        return VStack(spacing: 22) {
-            HStack(spacing: 0) {
+        let chosen = answers[question.id]
+        return VStack(spacing: 0) {
+            WeekRow(days: Self.exampleWeek(times: chosen.flatMap { Int($0) } ?? 0), marksToday: false)
+                .accessibilityHidden(true)
+            // Ohne Antwort bleibt die Zeile leer stehen, damit beim Tippen nichts springt.
+            Text(chosen == nil ? " " : T("q.sessions.example"))
+                .font(Brand.font(.body))
+                .foregroundStyle(Brand.muted)
+                .multilineTextAlignment(.center)
+                .padding(.top, 14)
+            HStack(spacing: 10) {
                 ForEach(options) { option in
-                    let isOn = option.id == chosen?.id
-                    if option.id != options.first?.id { Spacer(minLength: 6) }
+                    let isOn = option.id == chosen
                     Button {
                         Haptics.tick()
                         answers[question.id] = option.id
                     } label: {
                         Text(option.id == options.last?.id ? option.id + "+" : option.id)
-                            .font(Brand.bigFixed(40))
-                            .foregroundStyle(isOn ? Brand.onInk : Brand.ink)
-                            .frame(width: 78, height: 78)
-                            .background(isOn ? Brand.ink : Brand.surface2, in: Circle())
-                            .contentShape(Circle())
+                            .font(Brand.bigFixed(36))
+                            .foregroundStyle(Brand.ink)
+                            .frame(maxWidth: .infinity, minHeight: 72)
+                            .choiceSurface(isOn, radius: 24)
+                            .contentShape(RoundedRectangle(cornerRadius: 24))
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(option.title)
                     .accessibilityAddTraits(isOn ? .isSelected : [])
                 }
             }
-            // Ohne Antwort bleibt die Zeile leer stehen, damit beim Tippen nichts springt.
-            Text(chosen?.title ?? " ")
-                .font(Brand.action)
-                .foregroundStyle(Brand.ink)
-                .accessibilityHidden(true)
+            .padding(.top, 44)
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 72)
+        .padding(.top, 44)
+    }
+
+    /// Diese Woche mit gleichmäßig verteilten Trainingstagen: 2 = Montag und Donnerstag, 3 = Montag, Mittwoch, Freitag, ab 5 Montag bis Freitag.
+    static func exampleWeek(times: Int, now: Date = .now, calendar: Calendar = .current) -> [LogMath.DayMark] {
+        // Zählung des Kalenders: 1 = Sonntag, 2 = Montag.
+        let weekdays: Set<Int>
+        switch times {
+        case ..<1: weekdays = []
+        case 1: weekdays = [2]
+        case 2: weekdays = [2, 5]
+        case 3: weekdays = [2, 4, 6]
+        case 4: weekdays = [2, 3, 5, 6]
+        default: weekdays = [2, 3, 4, 5, 6]
+        }
+        return LogMath.weekDays([], now: now, calendar: calendar).map { mark in
+            LogMath.DayMark(day: mark.day, trained: weekdays.contains(calendar.component(.weekday, from: mark.day)))
+        }
     }
 
     private var footer: some View {

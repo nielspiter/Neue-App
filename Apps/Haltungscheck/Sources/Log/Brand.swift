@@ -33,9 +33,13 @@ enum Brand {
     static let line = adaptive(light: 0xE3E8EF, dark: 0x2A323D)
     /// Felder, runde Tasten, Antworten.
     static let surface2 = adaptive(light: 0xEBEFF5, dark: 0x222A35)
-    /// Figur im Technik-Bild: eine einzige ruhige Form im Licht der Hantel, oben heller, unten dunkler; die hinteren Glieder flach.
-    static let figureTop = adaptive(light: 0xD3D9E0, dark: 0x667385)
-    static let figureBottom = adaptive(light: 0xA7B0BD, dark: 0x3C4653)
+    /// Gezeichneter Mensch: die Haut im Licht der Hantel, oben heller, unten dunkler; Hose und hintere Glieder flach.
+    static let figureTop = adaptive(light: 0xD9DEE5, dark: 0x8A97A8)
+    static let figureBottom = adaptive(light: 0xB9C2CD, dark: 0x566273)
+    static let figureCloth = adaptive(light: 0x939EAD, dark: 0x465260)
+    static let figureBack = adaptive(light: 0xA9B3C0, dark: 0x36404D)
+    /// Nur für den Muskel, der in der Übung vor allem arbeitet, und den Punkt vor seinem Namen.
+    static let muscle = adaptive(light: 0x3E6FD8, dark: 0x8DB2FF)
     static let corner: CGFloat = 24
 
     private static func adaptive(light: UInt32, dark: UInt32) -> Color {
@@ -137,7 +141,7 @@ enum Brand {
         return .custom(Face.outfitSemiBold.rawValue, fixedSize: size)
     }
 
-    /// Schrift des Hauptknopfs: 19 Medium.
+    /// Kräftige Zeile neben einer großen Zahl („5 kg mehr“): 19 Medium.
     static var action: Font {
         guard Face.outfitMedium.isAvailable else { return .system(size: 19, weight: .medium) }
         return .custom(Face.outfitMedium.rawValue, size: 19, relativeTo: .headline)

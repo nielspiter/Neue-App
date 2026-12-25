@@ -26,6 +26,17 @@ enum TargetLimb {
         PosePoint(x: min(max(pivot.x + (end.x - pivot.x) * factor, 0), 1), y: min(max(pivot.y + (end.y - pivot.y) * factor, 0), 1))
     }
 
+    /// Ab hier ist die Ziellinie frei vom roten Glied daneben (`gap` zwischen den Mitten); vorher schnitte es sie an.
+    /// Höchstens 60 % des Weges, damit auch bei wenigen Grad genug Linie bleibt.
+    static func clear(_ pivot: CGPoint, end: CGPoint, now: CGPoint, gap: CGFloat = 7) -> CGPoint {
+        let length = hypot(end.x - pivot.x, end.y - pivot.y)
+        let other = hypot(now.x - pivot.x, now.y - pivot.y)
+        guard length > 0, other > 0 else { return pivot }
+        let across = abs((end.x - pivot.x) * (now.y - pivot.y) - (end.y - pivot.y) * (now.x - pivot.x)) / (length * other)
+        let share = min(max(gap / max(across, 0.001), 14) / length, 0.6)
+        return CGPoint(x: pivot.x + (end.x - pivot.x) * share, y: pivot.y + (end.y - pivot.y) * share)
+    }
+
     /// Bogen am Gelenk vom jetzigen Winkel zum Ziel, immer auf dem kurzen Weg. Punkte im Bild.
     static func arc(center: CGPoint, from: CGPoint, to: CGPoint, radius: CGFloat, parts: Int = 12) -> [CGPoint] {
         let start = atan2(from.y - center.y, from.x - center.x)
@@ -180,7 +191,7 @@ struct TechniqueStage: View {
                 context.fill(wedge, with: .color(Brand.miss.opacity(0.22)))
             }
             var line = Path()
-            line.move(to: pivot)
+            line.move(to: TargetLimb.clear(pivot, end: end, now: spot(goal.now)))
             line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))
             if !drawn {
                 context.stroke(line, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: 8, lineCap: .round))

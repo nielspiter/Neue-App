@@ -118,8 +118,13 @@ struct TrainedLift: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             if showsImage {
-                LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .alone)
-                    .frame(width: 180, height: 140)
+                // Der Mensch in der Übung wie auf ihrer Seite; ohne gezeichnete Figur das Gerät.
+                if let figure = BodyFigure.key(item.liftID) {
+                    BodyFigureView(figure: figure).frame(width: 160, height: 156)
+                } else {
+                    LiftImage(lift: lift, kg: item.kg, previous: item.before, place: .alone)
+                        .frame(width: 180, height: 140)
+                }
             }
         }
         .contentShape(Rectangle())

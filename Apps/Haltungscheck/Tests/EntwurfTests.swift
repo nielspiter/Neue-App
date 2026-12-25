@@ -218,6 +218,42 @@ final class EntwurfTests: XCTestCase {
         }
     }
 
+    /// Jede Übung mit Bewegungsbild gibt es in der Bibliothek, der blaue Muskel ist ihr Hauptmuskel, und die Hände halten die Last.
+    func testMotionFitsTheExercise() throws {
+        let ids = ["squat", "deadlift", "bench_press", "barbell_row", "overhead_press", "lunge", "push_up", "plank", "lat_pulldown"]
+        for id in ids {
+            let poses = BodyFigure.motion(id)
+            XCTAssertEqual(poses.count, id == "plank" ? 1 : 2, id)
+            let lift = try XCTUnwrap(ExerciseLibrary.exercise(id: id), id)
+            for pose in poses {
+                XCTAssertEqual(pose.muscle, lift.primary, id)
+                XCTAssertEqual(pose.hip.distance(pose.knee), BodyFigure.thigh, accuracy: 0.001, id)
+                if pose.load == .none {
+                    XCTAssertLessThan(pose.hand.y, 0.05, id)
+                } else {
+                    XCTAssertLessThan(pose.hand.distance(pose.grip), 0.001, id)
+                }
+            }
+        }
+        XCTAssertTrue(BodyFigure.motion("leg_press").isEmpty)
+        XCTAssertNil(BodyFigure.key("leg_press"))
+        XCTAssertNil(BodyFigure.standard(.squat).muscle, "im Technik-Check zählt nur der Winkel")
+    }
+
+    /// Die Ziellinie beginnt erst, wo sie das rote Glied nicht mehr berührt.
+    func testGoalLineStaysClearOfTheLimb() {
+        let start = TargetLimb.clear(.zero, end: CGPoint(x: 100, y: 0), now: CGPoint(x: 80, y: 60), gap: 6)
+        XCTAssertEqual(start.x, 14, accuracy: 0.01)
+        let narrow = TargetLimb.clear(.zero, end: CGPoint(x: 100, y: 0), now: CGPoint(x: 100, y: 5), gap: 7)
+        XCTAssertEqual(narrow.x, 60, accuracy: 0.01)
+    }
+
+    func testExampleWeekHasAsManyDaysAsChosen() {
+        for times in 0...5 {
+            XCTAssertEqual(QuestionsView.exampleWeek(times: times).filter(\.trained).count, times)
+        }
+    }
+
     // MARK: Runde 2
 
     /// Unter der Skala steht der Zielbereich, an den Enden der Skala nur die eine Grenze.

@@ -53,7 +53,7 @@ struct WordTabs<Item: Hashable & Identifiable>: View {
 }
 
 /// Übungs-Seite mit den Bereichen Übersicht, Verlauf, Technik und Rekorde. Die Übersicht zeigt das Gewicht vom letzten Mal
-/// mit seinem Bild und darunter die Linie über alle Trainings.
+/// neben einem Menschen in der Übung und darunter die Linie über alle Trainings.
 struct LiftDetailView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TechniqueLauncher.self) private var launcher
@@ -98,12 +98,12 @@ struct LiftDetailView: View {
     }
 
     private func checkButton(_ exercise: Exercise) -> some View {
-        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(MainButtonStyle())
+        Button(T("liftpage.tech.cta")) { checkAgain(exercise) }.buttonStyle(SoftButtonStyle())
     }
 
     // MARK: Übersicht
 
-    /// Das Gewicht vom letzten Mal groß mit seinem Bild, darunter die Linie über alle Trainings, dann „So geht’s“.
+    /// Das Gewicht vom letzten Mal groß neben der Übung, darunter die Linie über alle Trainings, dann „So geht’s“.
     @ViewBuilder
     private var overview: some View {
         let points = LogMath.bestPerWorkout(liftID: liftID, in: workouts)
@@ -123,12 +123,14 @@ struct LiftDetailView: View {
         } else if lift.measure == .weightReps, points.contains(where: { $0.kg > 0 }) {
             weights(points.filter { $0.kg > 0 })
         } else {
-            VStack(alignment: .leading, spacing: 2) {
-                NumberUnit(value: bestReps(points), unit: lift.measure == .time ? "" : T("set.col.reps"), size: 84)
-                Text(chartTitle).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+            stage(kg: nil, before: nil) {
+                VStack(alignment: .leading, spacing: 2) {
+                    NumberUnit(value: bestReps(points), unit: lift.measure == .time ? "" : T("set.col.reps"), size: 84)
+                    Text(chartTitle).font(Brand.font(.body)).foregroundStyle(Brand.muted)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
             if points.count > 1 { chart(points) }
         }
         if let last = mine.first, let best = LogMath.bestSet(LogMath.doneSets(of: liftID, in: last)) {
@@ -137,25 +139,69 @@ struct LiftDetailView: View {
                 .foregroundStyle(Brand.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        // Der Knopf rollt mit: Die Seite ist zum Lesen, ein fester Fuß schnitte die Anleitung an.
+        // Ein leiser Knopf, der mitrollt: Die Seite ist zum Lesen, die Hauptsache sind Gewicht und Übung oben.
         if let exercise = lift.technique { checkButton(exercise) }
         if !lift.isCustom, let howTo = ExerciseHowTo.forLift(liftID) {
             howToCard(howTo)
         }
-        Text(lift.muscle.title + ", " + lift.equipment.title)
-            .font(Brand.font(.subheadline))
-            .foregroundStyle(Brand.muted)
-            .padding(.top, 4)
+        // Mit Figur steht der Muskel schon bei ihr.
+        if BodyFigure.key(liftID) == nil {
+            Text(lift.muscle.title + ", " + lift.equipment.title)
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.muted)
+                .padding(.top, 4)
+        } else if points.isEmpty {
+            muscleName
+        }
     }
 
-    /// Das letzte Training groß neben seinem Bild. Orange ist nur der letzte Punkt der Linie, und nur wenn es mehr war als je zuvor.
+    /// Der Muskel, der arbeitet, mit dem Punkt in der Farbe, die er in der Figur trägt.
+    private var muscleName: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Circle().fill(Brand.muscle).frame(width: 10, height: 10)
+            Text(lift.muscle.title)
+                .font(Brand.font(.subheadline))
+                .foregroundStyle(Brand.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Gewicht links, rechts der Mensch in der Übung; beide stehen auf einer Bodenlinie. Ohne gezeichnete Figur steht dort das Gerät.
+    @ViewBuilder
+    private func stage<Number: View>(kg: Double?, before: Double?, @ViewBuilder number: () -> Number) -> some View {
+        if let figure = BodyFigure.key(liftID) {
+            VStack(alignment: .leading, spacing: 12) {
+                AdaptiveStack(spacing: 8, vertical: .bottom) {
+                    number()
+                        .padding(.bottom, 14)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    BodyFigureView(figure: figure, showsFloor: false)
+                        // Liegende Haltungen brauchen weniger Höhe, sonst stünde über der Zahl ein Loch.
+                        .frame(width: 186, height: min(max(186 / BodyFigure.aspect([figure]) + 5, 100), 214))
+                }
+                .overlay(alignment: .bottom) { Rectangle().fill(Brand.oldArc).frame(height: 2) }
+                muscleName
+            }
+        } else {
+            AdaptiveStack(spacing: 8, vertical: .center) {
+                number().frame(maxWidth: .infinity, alignment: .leading)
+                if let kg {
+                    ArrivingImage(lift: lift, kg: kg, previous: before, place: .alone)
+                        .frame(width: 180, height: 140)
+                }
+            }
+        }
+    }
+
+    /// Das letzte Training groß neben der Übung. Orange ist nur der letzte Punkt der Linie, und nur wenn es mehr war als je zuvor.
     @ViewBuilder
     private func weights(_ points: [(date: Date, kg: Double, oneRepMax: Double, reps: Int)]) -> some View {
         if let last = points.last {
             let unit = WeightUnit.current
             let before = points.dropLast().map(\.kg).max()
             let isMore = before.map { last.kg > $0 + 0.01 } ?? false
-            AdaptiveStack(spacing: 8, vertical: .center) {
+            stage(kg: last.kg, before: before) {
                 VStack(alignment: .leading, spacing: 0) {
                     NumberUnit(value: unit.number(last.kg), unit: unit.symbol, size: 84)
                     if isMore, let before {
@@ -166,10 +212,7 @@ struct LiftDetailView: View {
                         Text(last.date.dayMonth).font(Brand.font(.body)).foregroundStyle(Brand.muted)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                ArrivingImage(lift: lift, kg: last.kg, previous: before, place: .alone)
-                    .frame(width: 180, height: 140)
             }
             if points.count > 1 { chart(points, marksLast: isMore) }
         }
@@ -245,6 +288,8 @@ struct LiftDetailView: View {
     private func howToCard(_ howTo: ExerciseHowTo) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             SectionTitle(T("liftpage.howto.title"))
+            let poses = BodyFigure.motion(liftID)
+            if poses.count > 1 { MotionPair(poses: poses) }
             ForEach(Array(howTo.steps.enumerated()), id: \.offset) { index, step in
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Text(verbatim: "\(index + 1)")

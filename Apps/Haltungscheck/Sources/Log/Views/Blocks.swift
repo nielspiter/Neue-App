@@ -3,20 +3,20 @@ import PhotoCore
 
 // Gemeinsame Bausteine aller Seiten: Hauptknopf, Zweitknopf, große Zahl mit Einheit, Seitentitel, Unterseite.
 
-/// Der eine dunkle Hauptknopf einer Seite: Kapsel, 58 hoch.
+/// Der eine dunkle Hauptknopf einer Seite: Kapsel, 52 hoch, damit er nicht schwerer wirkt als die Zahl darüber.
 struct MainButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Brand.action)
+            .font(Brand.font(.headline, weight: .medium))
             // Gesperrt: graue Fläche mit dunkler Schrift, damit das Wort lesbar bleibt.
             .foregroundStyle(isEnabled ? Brand.onInk : Brand.muted)
             .multilineTextAlignment(.center)
-            .padding(.vertical, 8)
+            .padding(.vertical, 6)
             .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, minHeight: 58)
+            .frame(maxWidth: .infinity, minHeight: 52)
             .background(isEnabled ? Brand.ink : Brand.surface2, in: RoundedRectangle(cornerRadius: 36, style: .continuous))
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.82 : 1)

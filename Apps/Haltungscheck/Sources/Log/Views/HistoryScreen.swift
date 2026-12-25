@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Reiter „Verlauf“: oben die laufende Woche mit ihren sieben Tagen, darunter die Trainings, neueste zuerst. Jede Zeile zeigt
-/// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs, bei einem neuen Bestgewicht mit Bild. „Nachtragen“ legt ein vergessenes Training an.
+/// die ersten zwei Übungen des Tages mit Gewicht und Zuwachs, nur das neueste Training mit Bild. „Nachtragen“ legt ein vergessenes Training an.
 struct HistoryScreen: View {
     @Environment(WorkoutSession.self) private var session
     @Environment(PlanStore.self) private var planStore
@@ -59,7 +59,8 @@ struct HistoryScreen: View {
                         ForEach(month.workouts) { workout in
                             if !month.isCurrent || workout.id != month.workouts.first?.id { Hairline() }
                             NavigationLink(value: workout.id) {
-                                TimelineRow(workout: workout, lifted: lifted[workout.id] ?? [], custom: custom)
+                                TimelineRow(workout: workout, lifted: lifted[workout.id] ?? [], custom: custom,
+                                            isLatest: workout.id == workouts.first?.id)
                             }
                             .buttonStyle(.plain)
                         }
@@ -154,6 +155,8 @@ struct WeekRow: View {
     let days: [LogMath.DayMark]
     var done = 0
     var goal = 0
+    /// Im Fragebogen ist die Woche nur ein Beispiel, dort sticht heute nicht heraus.
+    var marksToday = true
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -169,7 +172,7 @@ struct WeekRow: View {
     }
 
     private func day(_ mark: LogMath.DayMark) -> some View {
-        let isToday = Calendar.current.isDateInToday(mark.day)
+        let isToday = marksToday && Calendar.current.isDateInToday(mark.day)
         return VStack(spacing: 6) {
             Text(mark.day.formatted(.dateTime.weekday(.abbreviated).locale(AppLanguage.locale)))
                 .font(Brand.font(.subheadline, weight: isToday ? .medium : .regular))
@@ -200,8 +203,8 @@ struct WeekRow: View {
 }
 
 /// Zeile im Verlauf: Name und Tag, darunter die ersten zwei Übungen, wie sie an dem Tag dran waren, dann die Namen der übrigen.
-/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Ein Bild gibt es nur bei einem neuen
-/// Bestgewicht, dafür groß; die Übung dazu steht kräftiger.
+/// Immer dieselbe Auswahl, damit zwei gleiche Trainingstage gleich aussehen. Ein Bild trägt nur das neueste
+/// Training: das neue Bestgewicht, sonst die erste Übung. Ältere sind ruhiger Text, ein Bestgewicht dort steht kräftiger.
 struct TimelineRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Spalten für Gewicht und Zuwachs; sie wachsen mit der Schrift.
@@ -210,13 +213,14 @@ struct TimelineRow: View {
     let workout: Workout
     let lifted: [LiftLoad.Lifted]
     var custom: [CustomLift] = []
+    var isLatest = false
 
     /// So viele Übungen stehen mit Gewicht in der Zeile, der Rest nur mit Namen.
     static let shown = 2
 
     static func picked(_ lifted: [LiftLoad.Lifted]) -> [LiftLoad.Lifted] { Array(lifted.prefix(shown)) }
 
-    /// Die eine Übung mit Bild: die erste der gezeigten mit einem neuen Bestgewicht. Sonst bleibt die Zeile ohne Bild.
+    /// Die Übung, die kräftiger steht: die erste der gezeigten mit einem neuen Bestgewicht.
     static func pictured(_ lifted: [LiftLoad.Lifted]) -> LiftLoad.Lifted? { picked(lifted).first(where: \.isMore) }
 
     /// „dazu Rudern und Unterarmstütz“, ab drei weiteren „dazu Rudern und 2 weitere“; nichts, wenn alle dastehen.
@@ -260,13 +264,10 @@ struct TimelineRow: View {
                 also(Self.others(entries, lifted: lifted))
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            if !isLarge, let record {
+            if isLatest, !isLarge, let shown = record ?? lifted.first {
                 // Neue Scheiben orange wie überall, damit dasselbe Gewicht auf jeder Seite gleich beladen aussieht.
-                LiftImage(lift: lift(record), kg: record.kg, previous: record.before, place: .row)
-                    .frame(width: 120, height: 120)
-                    // Es darf in den Rand und in die Luft über und unter der Zeile ragen, damit der Text seine Breite behält.
-                    .padding(.vertical, -12)
-                    .padding(.trailing, -16)
+                LiftImage(lift: lift(shown), kg: shown.kg, previous: shown.before, place: .row)
+                    .frame(width: 104, height: 104)
             }
         }
         .padding(.top, 21)

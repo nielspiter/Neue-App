@@ -194,6 +194,7 @@
 "q.sessions.3" = "3 volte";
 "q.sessions.4" = "4 volte";
 "q.sessions.5" = "5 volte o più";
+"q.sessions.example" = "Per esempio in questi giorni";
 "q.pain.title" = "Senti dolore quando ti muovi?";
 "q.pain.sub" = "In caso di dolore, consulta prima un medico. Setfolio non sostituisce una visita.";
 "q.pain.no" = "No";
@@ -439,6 +440,8 @@
 "liftpage.tech.video" = "I video vengono analizzati solo sul tuo iPhone e sono sempre gratis.";
 "liftpage.technique.hint" = "Controlla la tecnica di questo esercizio";
 "liftpage.howto.title" = "Come si fa";
+"liftpage.howto.start" = "Inizio";
+"liftpage.howto.end" = "Fine";
 "liftpage.howto.mistake" = "Errore comune";
 "liftpage.howto.safety" = "Attenzione";
 "liftpage.title" = "Sezione";
@@ -883,7 +886,6 @@
 /* Meisterentwurf: eine Hantel in echt */
 "common.today" = "Oggi";
 "history.add" = "Aggiungi";
-"more.than.last" = "rispetto all’ultima volta";
 "paywall.row.notrial" = "senza prova gratuita";
 "set.log" = "Registra serie";
 "set.log.short" = "Registra";
