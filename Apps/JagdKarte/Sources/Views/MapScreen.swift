@@ -290,7 +290,7 @@ struct MapScreen: View {
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
             .overlay {
                 // Namen, die Apple am Bildrand abschneidet, laufen weich aus. Unten bleibt Apples Angabe frei.
-                if kind == .standard, !isAiming { EdgeFade().padding(.bottom, mapBottom + (big ? 74 : 40)) }
+                if kind == .standard, !isAiming { EdgeFade(softBottom: true).padding(.bottom, mapBottom + (big ? 74 : 40)) }
             }
             .overlay {
                 if isAiming { Crosshair().allowsHitTesting(false) }
@@ -343,11 +343,42 @@ struct MapScreen: View {
         let grounds = reviere.map(\.boundary).filter { $0.count >= 3 }
         guard kind == .standard, !isAiming, let first = grounds.first?.first else { return nil }
         let holes = grounds.map { points -> MKPolygon in
-            let corners = points.map(\.clCoordinate)
-            return MKPolygon(coordinates: corners, count: corners.count)
+            let corners = Self.widened(points, by: borderHalf(points))
+            return MKPolygon(points: corners, count: corners.count)
         }
         let outer = Self.surroundings(first)
         return MKPolygon(coordinates: outer, count: outer.count, interiorPolygons: holes)
+    }
+
+    /// Gut die halbe Breite der Grenzlinie in Kartenpunkten bei der jetzigen Größe. Grob gestuft, damit nicht jeder Zoom einen neuen Schleier baut.
+    private func borderHalf(_ points: [Coord]) -> Double {
+        let lats = points.map(\.lat), height = (lats.max() ?? 0) - (lats.min() ?? 0)
+        // Vor der ersten Kameramessung gilt die Größe des Reviers.
+        let shown = min(span, height * 2.5)
+        guard shown > 0, mapSize.height > 0, let c = points.first?.clCoordinate else { return 0 }
+        let meters = shown * 111_000 / mapSize.height * 1.9
+        return pow(1.2, (log(meters) / log(1.2)).rounded()) * MKMapPointsPerMeterAtLatitude(c.latitude)
+    }
+
+    /// Umriss, dessen Kanten um `d` nach außen rücken: Der Schleier beginnt erst neben der Grenzlinie. Die Karte ordnet beide nicht verlässlich,
+    /// und läge er obenauf, wäre die äußere Hälfte der Linie grau.
+    static func widened(_ border: [Coord], by d: Double) -> [MKMapPoint] {
+        let p = border.map { MKMapPoint($0.clCoordinate) }
+        guard d > 0, p.count >= 3 else { return p }
+        let area = p.indices.reduce(0.0) { $0 + p[$1].x * p[($1 + 1) % p.count].y - p[($1 + 1) % p.count].x * p[$1].y }
+        let side = area > 0 ? 1.0 : -1.0
+        func outward(_ a: MKMapPoint, _ b: MKMapPoint) -> (x: Double, y: Double)? {
+            let dx = b.x - a.x, dy = b.y - a.y, length = hypot(dx, dy)
+            return length > 0 ? (dy / length * side, -dx / length * side) : nil
+        }
+        return p.indices.map { i in
+            let here = p[i]
+            guard let m = outward(p[(i + p.count - 1) % p.count], here) ?? outward(here, p[(i + 1) % p.count]),
+                  let n = outward(here, p[(i + 1) % p.count]) ?? Optional(m) else { return here }
+            // Spitze Ecken höchstens doppelt so weit, sonst stünde dort ein heller Zacken.
+            let share = max(0.5, 1 + m.x * n.x + m.y * n.y)
+            return MKMapPoint(x: here.x + (m.x + n.x) / share * d, y: here.y + (m.y + n.y) / share * d)
+        }
     }
 
     /// Dieselbe Fläche ohne Aussparung, für den Nachtton der Karte.

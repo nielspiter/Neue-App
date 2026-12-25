@@ -236,9 +236,10 @@ struct LogView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Drei häufigste Arten einzeln, der Rest als „Andere“. Tipp filtert, zweiter Tipp zeigt wieder alles.
+    /// Drei häufigste Arten einzeln, der Rest als „Andere“; eine einzelne vierte Art heißt bei ihrem Namen. Tipp filtert, zweiter Tipp zeigt wieder alles.
     @ViewBuilder private func legend(_ ranks: [SpeciesCount]) -> some View {
-        ForEach(ranks.prefix(3)) { item in
+        let named = ranks.count == 4 ? 4 : 3
+        ForEach(ranks.prefix(named)) { item in
             let isOn = filter == item.species
             Button { Haptics.tick(); filter = isOn ? nil : item.species } label: {
                 legendRow(item.species, title: item.species.title, count: item.count)
@@ -247,7 +248,7 @@ struct LogView: View {
             .buttonStyle(.plain)
             .accessibilityAddTraits(isOn ? .isSelected : [])
         }
-        let rest = ranks.dropFirst(3).reduce(0) { $0 + $1.count }
+        let rest = ranks.dropFirst(named).reduce(0) { $0 + $1.count }
         if rest > 0 { legendRow(.sonstige, title: T("log.others"), count: rest) }
     }
 

@@ -580,11 +580,20 @@ enum NameLayout {
 
 /// Weicher Rand links und rechts auf Kartenbildern: Dort schneidet Apple Orts- und Flussnamen ab.
 struct EdgeFade: View {
+    /// Läuft auch nach unten aus, wo er vor Apples Angabe endet.
+    var softBottom = false
+
     var body: some View {
         HStack(spacing: 0) {
             LinearGradient(colors: [AppRecipe.page, AppRecipe.page.opacity(0)], startPoint: .leading, endPoint: .trailing).frame(width: 24)
             Spacer(minLength: 0)
             LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .leading, endPoint: .trailing).frame(width: 24)
+        }
+        .mask {
+            VStack(spacing: 0) {
+                Color.black
+                if softBottom { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 72) }
+            }
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
