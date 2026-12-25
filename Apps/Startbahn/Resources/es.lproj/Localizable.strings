@@ -318,7 +318,7 @@
 "remind.on" = "Activar";
 "conn.tight" = "Justo: %@ de margen";
 "conn.planned" = "Previsto justo";
-"conn.plannedBy" = ", %1$@ bajo la referencia de %2$d min";
+"conn.plannedBy" = ", %1$@ bajo la referencia de %2$d min";
 "conn.plannedOK" = "La aerolínea puede calcular menos.";
 "conn.guide" = "Referencia";
 "conn.estimated" = "Llegada estimada";
@@ -357,8 +357,8 @@
 "manual.sameAirport" = "«De» y «A» son iguales.";
 "action.choose" = "Elegir";
 "scan.photoOK" = "Basta una foto o captura de la tarjeta de embarque.";
-"rights.possible" = "Posible por %d vuelos, por persona";
-"rights.possible.one" = "Posible por 1 vuelo, por persona";
+"rights.possible" = "Posible por %d casos, por persona";
+"rights.possible.one" = "Posible por 1 caso, por persona";
 "rights.causeOpen" = "motivo pendiente";
 "rights.byCause" = "según el motivo, por persona";
 "rights.none.title" = "Nada pendiente ahora";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "perdido";
-"conn.guideValue" = "referencia de %d min";
+"conn.guideValue" = "referencia de %d min";
 "conn.guideText" = "Una suposición de Avinota, no un dato del aeropuerto. Su aerolínea puede vender conexiones más cortas.";
 "conn.guideWhy" = "Explicar la referencia";
 "conn.goneLanded" = "%@ ya debía haber salido";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Pregunte ahora a la aerolínea por otro vuelo.";
 "steps.first" = "Pregunte primero a la aerolínea.";
 "rights.bookingQuestion" = "¿Todos los vuelos en una reserva?";
-"rights.bookingText" = "Con una sola reserva cuenta todo el viaje (hasta %@); si no, cada vuelo por separado. Suele tener un código de reserva común.";
+"rights.bookingText" = "Entonces cuenta todo el viaje (hasta %@); si no, cada vuelo por separado. Suelen tener el mismo código.";
 "rights.bookingAsk" = "Indicar la reserva";
 "rights.booking" = "Una sola reserva";
 "rights.booking.yes" = "Sí, una reserva";
 "rights.booking.no" = "No, reservas separadas";
-"rights.trip" = "Calculado para todo el viaje, porque indicó una sola reserva.";
+"rights.trip" = "Por todo el viaje, una sola reserva según usted.";
 "rights.head.before" = "Solo cuenta la llegada";
 "rights.estimatePlan" = "Estimado %@ más tarde, según las horas introducidas. Para el dinero cuenta la llegada real al destino final.";
 "rights.afterLanding" = "tras aterrizar";

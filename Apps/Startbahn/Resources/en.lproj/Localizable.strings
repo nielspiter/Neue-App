@@ -357,8 +357,8 @@
 "manual.sameAirport" = "“From” and “To” are the same.";
 "action.choose" = "Choose";
 "scan.photoOK" = "A photo or screenshot of the boarding pass is enough.";
-"rights.possible" = "Possible from %d flights, per person";
-"rights.possible.one" = "Possible from 1 flight, per person";
+"rights.possible" = "Possible from %d cases, per person";
+"rights.possible.one" = "Possible from 1 case, per person";
 "rights.causeOpen" = "reason still open";
 "rights.byCause" = "depending on the reason, per person";
 "rights.none.title" = "Nothing open right now";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "missed";
-"conn.guideValue" = "%d min guide";
+"conn.guideValue" = "%d min guide";
 "conn.guideText" = "An assumption made by Avinota, not an airport figure. Your airline may also sell shorter connections.";
 "conn.guideWhy" = "Explain the guide";
 "conn.goneLanded" = "%@ was due to have left";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Ask the airline about rebooking now.";
 "steps.first" = "Ask the airline first.";
 "rights.bookingQuestion" = "All flights in one booking?";
-"rights.bookingText" = "With one booking the whole trip to %@ counts, otherwise each flight on its own. You can usually tell by a shared booking code.";
+"rights.bookingText" = "If so, the whole trip to %@ counts, otherwise each flight on its own. Usually all share one booking code.";
 "rights.bookingAsk" = "State booking";
 "rights.booking" = "One booking";
 "rights.booking.yes" = "Yes, one booking";
 "rights.booking.no" = "No, booked separately";
-"rights.trip" = "Worked out for the whole trip because you said it was one booking.";
+"rights.trip" = "For the whole trip, one booking as you stated.";
 "rights.head.before" = "Only the arrival counts";
 "rights.estimatePlan" = "Estimated %@ later, from the times entered. Only the real arrival at the final destination counts for money.";
 "rights.afterLanding" = "after landing";

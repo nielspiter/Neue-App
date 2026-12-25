@@ -357,8 +357,8 @@
 "manual.sameAirport" = "„Von“ und „Nach“ sind gleich.";
 "action.choose" = "Wählen";
 "scan.photoOK" = "Ein Foto oder Bildschirmfoto der Bordkarte genügt.";
-"rights.possible" = "Aus %d Flügen möglich, pro Person";
-"rights.possible.one" = "Aus 1 Flug möglich, pro Person";
+"rights.possible" = "Aus %d Fällen möglich, pro Person";
+"rights.possible.one" = "Aus 1 Fall möglich, pro Person";
 "rights.causeOpen" = "Grund noch offen";
 "rights.byCause" = "je nach Grund, pro Person";
 "rights.none.title" = "Gerade nichts offen";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "verpasst";
-"conn.guideValue" = "Richtwert %d min";
+"conn.guideValue" = "Richtwert %d min";
 "conn.guideText" = "Eine Annahme von Avinota, kein Wert des Flughafens. Ihre Airline kann auch kürzere Umstiege verkaufen.";
 "conn.guideWhy" = "Richtwert erklären";
 "conn.goneLanded" = "%@ ist laut Plan schon weg";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Fragen Sie jetzt die Airline nach einer Umbuchung.";
 "steps.first" = "Fragen Sie zuerst die Airline.";
 "rights.bookingQuestion" = "Alle Flüge in einer Buchung?";
-"rights.bookingText" = "Bei einer Buchung zählt die ganze Reise bis %@, sonst jeder Flug für sich. Meist erkennen Sie sie am gemeinsamen Buchungscode.";
+"rights.bookingText" = "Dann zählt die ganze Reise bis %@, sonst jeder Flug für sich. Meist haben alle denselben Buchungscode.";
 "rights.bookingAsk" = "Buchung angeben";
 "rights.booking" = "Eine Buchung";
 "rights.booking.yes" = "Ja, eine Buchung";
 "rights.booking.no" = "Nein, getrennt gebucht";
-"rights.trip" = "Gerechnet für die ganze Reise, weil es laut Ihrer Angabe eine Buchung war.";
+"rights.trip" = "Für die ganze Reise, laut Ihrer Angabe eine Buchung.";
 "rights.head.before" = "Erst die Ankunft zählt";
 "rights.estimatePlan" = "Geschätzt %@ später, nach den eingetragenen Zeiten. Für Geld zählt die echte Ankunft am letzten Ziel.";
 "rights.afterLanding" = "nach der Landung";

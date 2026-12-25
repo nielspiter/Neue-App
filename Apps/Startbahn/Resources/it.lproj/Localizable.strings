@@ -318,7 +318,7 @@
 "remind.on" = "Attiva";
 "conn.tight" = "Giusto: %@ di margine";
 "conn.planned" = "Previsto stretto";
-"conn.plannedBy" = ", %1$@ sotto il riferimento di %2$d min";
+"conn.plannedBy" = ", %1$@ sotto il riferimento di %2$d min";
 "conn.plannedOK" = "La compagnia può calcolare meno.";
 "conn.guide" = "Indicativo";
 "conn.estimated" = "Arrivo stimato";
@@ -357,8 +357,8 @@
 "manual.sameAirport" = "«Da» e «A» sono uguali.";
 "action.choose" = "Scegli";
 "scan.photoOK" = "Basta una foto o uno screenshot della carta d’imbarco.";
-"rights.possible" = "Possibile per %d voli, a persona";
-"rights.possible.one" = "Possibile per 1 volo, a persona";
+"rights.possible" = "Possibile per %d casi, a persona";
+"rights.possible.one" = "Possibile per 1 caso, a persona";
 "rights.causeOpen" = "motivo da chiarire";
 "rights.byCause" = "a seconda del motivo, a persona";
 "rights.none.title" = "Niente in sospeso";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "perso";
-"conn.guideValue" = "riferimento di %d min";
+"conn.guideValue" = "riferimento di %d min";
 "conn.guideText" = "Un’ipotesi di Avinota, non un dato dell’aeroporto. La compagnia può vendere anche coincidenze più brevi.";
 "conn.guideWhy" = "Spiega il riferimento";
 "conn.goneLanded" = "%@ doveva essere già partito";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Chieda ora alla compagnia un altro volo.";
 "steps.first" = "Chieda prima alla compagnia.";
 "rights.bookingQuestion" = "Tutti i voli in una prenotazione?";
-"rights.bookingText" = "Con una prenotazione unica conta tutto il viaggio (fino a %@), altrimenti ogni volo da solo. Di solito il codice di prenotazione è lo stesso.";
+"rights.bookingText" = "In tal caso conta tutto il viaggio (fino a %@), altrimenti ogni volo da solo. Di solito il codice è lo stesso.";
 "rights.bookingAsk" = "Indicare la prenotazione";
 "rights.booking" = "Prenotazione unica";
 "rights.booking.yes" = "Sì, una prenotazione";
 "rights.booking.no" = "No, prenotati a parte";
-"rights.trip" = "Calcolato per tutto il viaggio, perché ha indicato una prenotazione unica.";
+"rights.trip" = "Per tutto il viaggio, prenotazione unica come indicato.";
 "rights.head.before" = "Conta solo l’arrivo";
 "rights.estimatePlan" = "Stimato %@ dopo, dagli orari inseriti. Per l’indennizzo conta l’arrivo reale alla destinazione finale.";
 "rights.afterLanding" = "dopo l’atterraggio";

@@ -318,7 +318,7 @@
 "remind.on" = "Włącz";
 "conn.tight" = "Krótko: %@ zapasu";
 "conn.planned" = "Krótko w planie";
-"conn.plannedBy" = ", %1$@ poniżej (orientacyjne %2$d min)";
+"conn.plannedBy" = ", %1$@ poniżej (orientacyjne %2$d min)";
 "conn.plannedOK" = "Linia może liczyć krócej.";
 "conn.guide" = "Orientac.";
 "conn.estimated" = "Przylot szacowany";
@@ -357,8 +357,8 @@
 "manual.sameAirport" = "„Z” i „Do” są takie same.";
 "action.choose" = "Wybierz";
 "scan.photoOK" = "Wystarczy zdjęcie lub zrzut ekranu karty pokładowej.";
-"rights.possible" = "Możliwe, loty: %d, na osobę";
-"rights.possible.one" = "Możliwe, 1 lot, na osobę";
+"rights.possible" = "Możliwe z %d spraw, na osobę";
+"rights.possible.one" = "Możliwe z 1 sprawy, na osobę";
 "rights.causeOpen" = "przyczyna nieznana";
 "rights.byCause" = "zależnie od przyczyny, na osobę";
 "rights.none.title" = "Nic do odzyskania";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "stracony";
-"conn.guideValue" = "orientacyjne %d min";
+"conn.guideValue" = "orientacyjne %d min";
 "conn.guideText" = "Założenie Avinoty, a nie dane lotniska. Linia może sprzedawać też krótsze przesiadki.";
 "conn.guideWhy" = "Wyjaśnij wartość";
 "conn.goneLanded" = "%@ według planu już odleciał";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Zapytaj teraz linię o zmianę lotu.";
 "steps.first" = "Najpierw zapytaj linię.";
 "rights.bookingQuestion" = "Wszystkie loty w jednej rezerwacji?";
-"rights.bookingText" = "Przy jednej rezerwacji liczy się cała podróż (cel: %@), inaczej każdy lot osobno. Zwykle poznasz ją po wspólnym kodzie rezerwacji.";
+"rights.bookingText" = "Wtedy liczy się cała podróż (cel: %@), inaczej każdy lot osobno. Zwykle kod rezerwacji jest ten sam.";
 "rights.bookingAsk" = "Podaj rezerwację";
 "rights.booking" = "Jedna rezerwacja";
 "rights.booking.yes" = "Tak, jedna rezerwacja";
 "rights.booking.no" = "Nie, osobne rezerwacje";
-"rights.trip" = "Obliczono dla całej podróży, bo podano jedną rezerwację.";
+"rights.trip" = "Za całą podróż, według Ciebie jedna rezerwacja.";
 "rights.head.before" = "Liczy się dopiero przylot";
 "rights.estimatePlan" = "Szacunkowo %@ później, według wpisanych godzin. Liczy się faktyczny przylot do celu podróży.";
 "rights.afterLanding" = "po lądowaniu";

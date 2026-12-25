@@ -357,8 +357,8 @@
 "manual.sameAirport" = "« De » et « Vers » sont identiques.";
 "action.choose" = "Choisir";
 "scan.photoOK" = "Une photo ou capture d’écran de la carte suffit.";
-"rights.possible" = "Possible pour %d vols, par personne";
-"rights.possible.one" = "Possible pour 1 vol, par personne";
+"rights.possible" = "Possible pour %d dossiers, par personne";
+"rights.possible.one" = "Possible pour 1 dossier, par personne";
 "rights.causeOpen" = "cause à préciser";
 "rights.byCause" = "selon la cause, par personne";
 "rights.none.title" = "Rien en attente";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "manqué";
-"conn.guideValue" = "repère de %d min";
+"conn.guideValue" = "repère de %d min";
 "conn.guideText" = "Une hypothèse d’Avinota, pas une donnée de l’aéroport. Votre compagnie peut vendre des correspondances plus courtes.";
 "conn.guideWhy" = "Expliquer le repère";
 "conn.goneLanded" = "%@ devait déjà être parti";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Demandez maintenant un autre vol à la compagnie.";
 "steps.first" = "Demandez d’abord à la compagnie.";
 "rights.bookingQuestion" = "Tous les vols dans une réservation ?";
-"rights.bookingText" = "Avec une seule réservation, tout le voyage compte (jusqu’à %@), sinon chaque vol séparément. Le code de réservation est alors souvent commun.";
+"rights.bookingText" = "Dans ce cas, tout le voyage compte (jusqu’à %@), sinon chaque vol à part. Le code de réservation est alors souvent le même.";
 "rights.bookingAsk" = "Préciser la réservation";
 "rights.booking" = "Une seule réservation";
 "rights.booking.yes" = "Oui, une réservation";
 "rights.booking.no" = "Non, réservés séparément";
-"rights.trip" = "Calculé pour tout le voyage, car vous avez indiqué une seule réservation.";
+"rights.trip" = "Pour tout le voyage, une seule réservation selon vous.";
 "rights.head.before" = "Seule l’arrivée compte";
 "rights.estimatePlan" = "Estimé %@ plus tard, d’après les horaires saisis. Seule l’arrivée réelle à la destination finale compte.";
 "rights.afterLanding" = "après l’arrivée";

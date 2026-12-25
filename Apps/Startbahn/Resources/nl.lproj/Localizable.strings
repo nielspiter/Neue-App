@@ -357,8 +357,8 @@
 "manual.sameAirport" = "‘Van’ en ‘Naar’ zijn gelijk.";
 "action.choose" = "Kiezen";
 "scan.photoOK" = "Een foto of schermafbeelding van de instapkaart is genoeg.";
-"rights.possible" = "Mogelijk voor %d vluchten, per persoon";
-"rights.possible.one" = "Mogelijk voor 1 vlucht, per persoon";
+"rights.possible" = "Mogelijk uit %d gevallen, per persoon";
+"rights.possible.one" = "Mogelijk uit 1 geval, per persoon";
 "rights.causeOpen" = "reden nog open";
 "rights.byCause" = "afhankelijk van de reden, per persoon";
 "rights.none.title" = "Nu niets open";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "gemist";
-"conn.guideValue" = "richtwaarde %d min";
+"conn.guideValue" = "richtwaarde %d min";
 "conn.guideText" = "Een aanname van Avinota, geen waarde van de luchthaven. Uw airline kan ook kortere overstappen verkopen.";
 "conn.guideWhy" = "Richtwaarde uitleggen";
 "conn.goneLanded" = "%@ is volgens schema al weg";
@@ -425,12 +425,12 @@
 "conn.goneAskNow" = "Vraag de airline nu naar een omboeking.";
 "steps.first" = "Vraag het eerst aan de airline.";
 "rights.bookingQuestion" = "Alle vluchten in één boeking?";
-"rights.bookingText" = "Bij één boeking telt de hele reis tot %@, anders elke vlucht apart. Meestal herkent u die aan dezelfde boekingscode.";
+"rights.bookingText" = "Dan telt de hele reis tot %@, anders elke vlucht apart. Meestal is de boekingscode dezelfde.";
 "rights.bookingAsk" = "Boeking opgeven";
 "rights.booking" = "Eén boeking";
 "rights.booking.yes" = "Ja, één boeking";
 "rights.booking.no" = "Nee, apart geboekt";
-"rights.trip" = "Berekend voor de hele reis, omdat het volgens u één boeking was.";
+"rights.trip" = "Voor de hele reis, volgens u één boeking.";
 "rights.head.before" = "Alleen de aankomst telt";
 "rights.estimatePlan" = "Geschat %@ later, uit de ingevulde tijden. Voor geld telt de echte aankomst op de eindbestemming.";
 "rights.afterLanding" = "na de landing";

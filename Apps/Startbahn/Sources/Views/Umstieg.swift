@@ -74,7 +74,7 @@ struct ConnectionStrip: View {
             .accessibilityIdentifier("connectingFlight")
             main.padding(.top, 16)
             // Bei größter Schrift kommt der Knopf zuerst, damit er ohne Rollen da ist.
-            if big { ask.fixedSize(horizontal: false, vertical: true).padding(.top, 24) }
+            if big { ask.fixedSize(horizontal: false, vertical: true).padding(.top, 40) }
         }
     }
 
@@ -107,11 +107,21 @@ struct ConnectionStrip: View {
         }
     }
 
+    /// Bei größter Schrift steht der Knopf vor dem Balken, damit er ohne Rollen da ist.
+    private var early: Bool { big && connection.buffer == .short }
+
     private var strip: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if early {
+                Text(title).schrift(.t17b).foregroundStyle(Palette.ink)
+                red(Self.words(connection).strong).padding(.top, 4)
+                main.padding(.top, 16).padding(.bottom, 40)
+            }
             VStack(alignment: .leading, spacing: 0) {
-                head
-                if connection.buffer == .short { red(Self.words(connection).strong).padding(.top, 4) } else { verdict.padding(.top, 4) }
+                if early { Text(connection.gapMinutes.hoursMinutes).schrift(.t17b).foregroundStyle(Palette.ink) } else {
+                    head
+                    if connection.buffer == .short { red(Self.words(connection).strong).padding(.top, 4) } else { verdict.padding(.top, 4) }
+                }
                 Group { if isShort { shortBar } else { reserveBar } }.padding(.top, 8)
             }
             .accessibilityElement(children: .ignore)
@@ -120,9 +130,10 @@ struct ConnectionStrip: View {
             ends
             if connection.buffer == .planned { Note(text: T("conn.plannedOK"), top: 8).accessibilityHidden(true) }
             if let hurry = hurry {
-                Text(hurry).schrift(connection.buffer == .short ? .t17 : .t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                Text(hurry).schrift(connection.buffer == .short ? .t17 : .t15).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, connection.buffer == .short ? 12 : 8)
             }
-            if connection.buffer == .short { main.padding(.top, 16) }
+            if connection.buffer == .short, !early { main.padding(.top, 16) }
         }
     }
 

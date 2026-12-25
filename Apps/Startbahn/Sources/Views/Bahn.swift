@@ -336,7 +336,8 @@ struct DepartureRunway: View {
             return [TimeRow(word: ends.from.code, time: ends.from.clock, strong: false), TimeRow(word: ends.to.code, time: ends.to.clock, strong: true)]
         }
         let next = day.next(now).kind
-        let all = day.stops + [TravelDay.Stop(kind: .departure, at: day.departure)]
+        // Im Flug nennt die Bordkarte darüber den Abflug schon.
+        let all = day.stops + (ends == nil ? [] : [TravelDay.Stop(kind: .departure, at: day.departure)])
         return all.filter { !onlyAhead || now < $0.at.addingTimeInterval(60) }.map { s in
             TimeRow(word: Self.word(s.kind), time: Self.clock(s.at, day: day, now: now, in: zone), strong: s.kind == next)
         }
