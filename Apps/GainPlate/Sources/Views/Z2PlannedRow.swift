@@ -14,7 +14,7 @@ struct Z2PlannedRow: View {
 
     var body: some View {
         Z2XxlStack(alignment: .center, spacing: style.spacing.s) {
-            Z2XxlStack(spacing: 14) {
+            Z2XxlStack(spacing: style.spacing.m) {
             Z2FoodImage(data: occurrence.item.photo,
                         kcal: showsNumbers && occurrence.item.hasValues ? occurrence.item.kcal : nil)
             VStack(alignment: .leading, spacing: 2) {
@@ -35,7 +35,7 @@ struct Z2PlannedRow: View {
                     Text(T("gp370.planned.eat"))
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(style.accentTint.color)
-                        .padding(.horizontal, 14)
+                        .padding(.horizontal, style.spacing.m)
                         .frame(minWidth: 44, minHeight: 44)
                         .background(Z2PlateTone.accentSoft.color, in: Capsule())
                         .contentShape(Capsule())

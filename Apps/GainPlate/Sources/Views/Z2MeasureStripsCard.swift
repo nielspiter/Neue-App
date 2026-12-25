@@ -163,7 +163,7 @@ struct Z2MeasureStripsCard: View {
                             .offset(x: min(max(width * tick - 1, 0), max(width - 2, 0)))
                     }
                     if !scale.fills {
-                        RoundedRectangle(cornerRadius: 1.5, style: .continuous)
+                        Capsule()
                             .fill(style.kcalAccent.color)
                             .frame(width: 3, height: 16)
                             .padding(.horizontal, 2)

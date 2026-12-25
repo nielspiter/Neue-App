@@ -179,9 +179,9 @@ struct Z2MacroInfoCard: View {
     static let guideShare: Double = 0.75
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: style.spacing.s) {
             // GP-0370 (D1): drei schmale Spalten nebeneinander; bei Bedienungshilfen-Schriftgrößen untereinander.
-            Z2XxlStack(alignment: .top, spacing: 18) {
+            Z2XxlStack(alignment: .top, spacing: style.spacing.m) {
                 ForEach(style.macroOrder, id: \.self) { macro in
                     column(macro)
                 }

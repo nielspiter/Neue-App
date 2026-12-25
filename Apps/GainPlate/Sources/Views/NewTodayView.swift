@@ -462,7 +462,7 @@ struct NewTodayView: View {
                 .id(Z2StoreShots.plannedScrollID)
                 .font(.title3.weight(.semibold))
                 .foregroundColor(style.primaryText.color)
-                .padding(.top, 20)
+                .padding(.top, style.sectionSpacing)
                 .accessibilityAddTraits(.isHeader)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
             ForEach(plannedToday) { occurrence in
@@ -944,7 +944,7 @@ struct NewTodayView: View {
         let side: CGFloat = large ? 88 : 42
         let future: Bool = d > .now && !today
         let shown: Z2DayMark? = dayMarks([d], withPlates: true, rings: [mark])[Calendar.current.startOfDay(for: d)]
-        return VStack(spacing: 6) {
+        return VStack(spacing: style.spacing.s) {
             Text(NewTodayWeek.weekdayLabel(d) + "\u{00A0}" + d.formatted(.dateTime.day()))
                 .font(.footnote.weight(selected ? .semibold : .regular))
                 .lineLimit(1)
@@ -1629,7 +1629,7 @@ struct NewTodayView: View {
     private func mealRow(_ meal: Meal, isFirst: Bool, isLast: Bool) -> some View {
         // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
         Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
-            Z2XxlStack(spacing: 14) {
+            Z2XxlStack(spacing: style.spacing.m) {
                 Z2FoodImage(data: meal.photo, kcal: rowsShowNumbers ? meal.kcal : nil)
                 VStack(alignment: .leading, spacing: 2) {
                     Z2WholeWords.text(NewTodayRows.displayName(meal.name, date: meal.date))

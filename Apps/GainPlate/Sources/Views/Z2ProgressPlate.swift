@@ -93,7 +93,7 @@ struct Z2WeightHeadline: View {
         PointMark(x: .value("Tag", point.date), y: .value("kg", Units.displayMass(point.kg)))
             .foregroundStyle(style.kcalAccent.color)
             .symbolSize(alignment == .trailing ? 90 : 30)
-            .annotation(position: .top, alignment: alignment, spacing: 6) {
+            .annotation(position: .top, alignment: alignment, spacing: style.spacing.s) {
                 Text(Units.massText(point.kg))
                     .font(.subheadline.weight(.medium))
                     .foregroundColor(style.primaryText.color)

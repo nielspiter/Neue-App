@@ -29,11 +29,11 @@ struct Z2BigNumber: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
+            HStack(alignment: .firstTextBaseline, spacing: style.spacing.s) {
                 figure.fixedSize()
                 Text(words).fixedSize()
             }
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
+            HStack(alignment: .lastTextBaseline, spacing: style.spacing.s) {
                 figure.fixedSize()
                 Text(words).lineLimit(2).frame(minWidth: 120, alignment: .leading)
             }
@@ -81,11 +81,18 @@ struct Z2Segments<Value: Hashable>: View {
                     .background(Z2PlateTone.track.color, in: RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous))
             } else {
                 HStack(spacing: 0) { ForEach(items) { option($0) } }
-                    .padding(3)
+                    .padding(2)
                     .background(Z2PlateTone.track.color, in: Capsule())
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// Form des gewählten Felds: Kapsel wie der Umschalter; untereinander gleichlaufend mit der Ecke des Umschalters.
+    private var chosenShape: AnyShape {
+        typeSize.isAccessibilitySize
+            ? AnyShape(RoundedRectangle(cornerRadius: style.cardRadius - style.spacing.xs, style: .continuous))
+            : AnyShape(Capsule())
     }
 
     private func option(_ item: Item) -> some View {
@@ -96,13 +103,13 @@ struct Z2Segments<Value: Hashable>: View {
                 .foregroundColor(chosen ? style.primaryText.color : style.secondaryText.color)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.75)
-                .padding(.horizontal, 6)
-                .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 60 : 38)
+                .padding(.horizontal, style.spacing.xs)
+                .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 60 : 40)
                 .background {
                     if chosen {
-                        RoundedRectangle(cornerRadius: 19, style: .continuous)
+                        chosenShape
                             .fill(style.card.color)
-                            .shadow(color: Color.black.opacity(0.08), radius: 2, x: 0, y: 1)
+                            .shadow(color: Z2PlateTone.shade.color.opacity(0.08), radius: 2, x: 0, y: 1)
                     }
                 }
                 .contentShape(Rectangle())
@@ -119,7 +126,8 @@ struct Z2RoundIcon: View {
 
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 17, weight: .semibold))
+            .font(.body.weight(.semibold))
+            .dynamicTypeSize(.large) // 17 pt, der Kreis bleibt 44
             .foregroundColor(SurfaceStyle.current.primaryText.color)
             .frame(width: 44, height: 44)
             .background(SurfaceStyle.current.card.color, in: Circle())
@@ -221,7 +229,7 @@ struct SurfaceListSegment: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .padding(.vertical, 10)
+            .padding(.vertical, SurfaceStyle.current.spacing.s)
             .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
             .overlay(alignment: .bottom) {
                 if !isLast {
@@ -239,8 +247,8 @@ extension View {
 
     /// Fester Fuß einer Seite: deckender Grund mit klarer Oberkante, nie ein Verlauf über Text.
     func surfaceFooter() -> some View {
-        padding(.horizontal, 20)
-            .padding(.vertical, 12)
+        padding(.horizontal, SurfaceStyle.current.pageMargin)
+            .padding(.vertical, SurfaceStyle.current.footerPadding)
             .frame(maxWidth: .infinity)
             .background(alignment: .top) {
                 SurfaceStyle.current.background.color

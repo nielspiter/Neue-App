@@ -214,7 +214,7 @@ struct NewProgressView: View {
                     }
                     } // Ende der bisherigen Seite (Archiv „Bisherige Fortschritt-Seite“).
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, style.pageMargin)
                 .padding(.vertical, style.spacing.m)
                 .gpReadableWidth()
             }

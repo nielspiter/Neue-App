@@ -117,6 +117,13 @@ struct SurfaceStyle: Equatable {
     /// GP-0356: Akzent für Auswahl (Menüleiste, Schalter, Zeichen). `nil` = wie bisher die Textfarbe.
     var tint: SurfaceColor? = nil
 
+    /// GP-0374: Rand jeder Hauptseite und ihrer festen Fußleiste, links und rechts.
+    var pageMargin: CGFloat = 20
+    /// GP-0374: Luft zwischen zwei Blöcken derselben Seite (Zahl und Teller, Monate im Jahr), zwischen `spacing.m` und `spacing.l`.
+    var sectionSpacing: CGFloat = 20
+    /// GP-0374: Luft über und unter dem Knopf einer festen Fußleiste.
+    var footerPadding: CGFloat = 12
+
     /// Wirksame Akzentfarbe (Auswahl in der Menüleiste, Zeichen in der Kopfzeile).
     var accentTint: SurfaceColor { tint ?? primaryText }
 
@@ -237,7 +244,9 @@ struct SurfaceStyle: Equatable {
         macroOrder: stage1.macroOrder,
         numberDesign: .rounded,
         fatRingTrackOpacity: stage1.fatRingTrackOpacity,
-        destructiveText: stage2.destructiveText
+        destructiveText: stage2.destructiveText,
+        sectionSpacing: 22,
+        footerPadding: 14
     )
 
     /// GP-0318 „Hafer und Tanne“ (Satz B; Werte und Kontraste docs/auftraege/gainplate-soll-video-2026-12-09.md auf
@@ -410,6 +419,8 @@ enum Z2PlateTone {
     static let pieceSmall = SurfaceColor(light: 0xAFC0F7, dark: 0x5A72C8)
     static let dash = SurfaceColor(light: 0x8D98B0, dark: 0x7C88A5)
     static let accentSoft = SurfaceColor(light: 0xE9EEFD, dark: 0x222C4D)
+    /// Schlagschatten (Teller, gewähltes Feld im Umschalter); die Deckkraft steht an der Stelle.
+    static let shade = SurfaceColor(light: 0x172246, dark: 0x000000)
 }
 
 extension View {

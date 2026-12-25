@@ -196,7 +196,7 @@ struct Z2PlusSheetContent: View {
                 .accessibilityHint(T(Stage2Wording.key(NewEntryChoice.barcode.detailKey)))
             }
         }
-        .background(style.card.color, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.buttonRadius, style: .continuous))
     }
 
     private func heading(_ text: String) -> some View {
@@ -251,7 +251,7 @@ struct Z2PlusSheetContent: View {
                     Text(T("pay5.mark"))
                         .font(.footnote.weight(.semibold))
                         .foregroundColor(style.kcalAccent.color)
-                        .padding(.horizontal, 10)
+                        .padding(.horizontal, style.spacing.s)
                         .padding(.vertical, style.spacing.xs)
                         .background(Z2PlateTone.accentSoft.color, in: Capsule())
                         .fixedSize()

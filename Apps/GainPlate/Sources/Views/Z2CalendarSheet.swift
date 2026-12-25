@@ -185,7 +185,7 @@ struct Z2CalendarPanel: View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
         let sum = counts(all, info)
         return VStack(alignment: .leading, spacing: style.spacing.m) {
-            LazyVGrid(columns: columns, spacing: 6) {
+            LazyVGrid(columns: columns, spacing: style.spacing.s) {
                 ForEach(NewTodayWeek.stripDays(containing: anchor, stage2: true), id: \.self) { d in
                     Text(NewTodayWeek.weekdayLabel(d))
                         .font(.caption)
@@ -259,8 +259,8 @@ struct Z2CalendarPanel: View {
         let perRow: Int = typeSize.isAccessibilitySize ? 1 : (wide ? 2 : 3)
         let columns = Array(repeating: GridItem(.flexible(), spacing: wide ? 28 : 16, alignment: .top), count: perRow)
         let sum = counts(all, info)
-        return VStack(alignment: .leading, spacing: 20) {
-            LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+        return VStack(alignment: .leading, spacing: style.sectionSpacing) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: style.sectionSpacing) {
                 ForEach(months, id: \.self) { month in
                     dotsMonth(month, info: info, dot: wide ? 16 : 9)
                 }
@@ -283,7 +283,7 @@ struct Z2CalendarPanel: View {
         return Button {
             Z2Motion.change { anchor = month; zoom = .month }
         } label: {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: style.spacing.s) {
                 Text(month.formatted(.dateTime.month(.wide)))
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(isCurrent ? style.accentTint.color : style.primaryText.color)

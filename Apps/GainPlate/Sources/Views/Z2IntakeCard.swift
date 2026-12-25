@@ -21,7 +21,7 @@ struct Z2IntakeCard: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: style.sectionSpacing) {
             VStack(alignment: .leading, spacing: 2) {
                 Z2BigNumber(number: Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–",
                             words: Z2Units.sentence(Z2Intake.plateLabelKey(shown)))
@@ -60,7 +60,9 @@ struct Z2IntakeCard: View {
                 Z2PlateRing(plate: plate, side: Z2PlateDayView.side(isAccessibilitySize: false), showsWords: true)
                 VStack(spacing: style.spacing.s) {
                     Image(systemName: "camera")
-                        .font(.system(size: 40, weight: .light))
+                        .font(.largeTitle.weight(.light))
+                        .imageScale(.large)
+                        .dynamicTypeSize(.large) // feste Größe auf dem Teller, wie der Teller selbst
                         .frame(height: 44)
                     Text(T("gp374.first.plate"))
                         .font(.headline)

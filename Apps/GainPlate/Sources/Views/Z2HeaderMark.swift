@@ -42,7 +42,7 @@ struct Z2AppMark: View {
 
     private func bar(x: CGFloat, width: CGFloat) -> Path {
         let unit: CGFloat = side / 1024
-        return Path(roundedRect: CGRect(x: x * unit, y: 720 * unit, width: width * unit, height: 84 * unit), cornerRadius: 42 * unit)
+        return Capsule().path(in: CGRect(x: x * unit, y: 720 * unit, width: width * unit, height: 84 * unit))
     }
 
     private struct Letter: Shape {

@@ -55,7 +55,7 @@ struct Z2PlateRing: View {
         } else {
             Circle()
                 .fill(Z2PlateTone.porcelain.color)
-                .shadow(color: Color.black.opacity(side >= 160 ? 0.1 : 0), radius: 14, x: 0, y: 9)
+                .shadow(color: Z2PlateTone.shade.color.opacity(side >= 160 ? 0.1 : 0), radius: 14, x: 0, y: 9)
             Circle()
                 .fill(Z2PlateTone.well.color)
                 .frame(width: food * 2 + 3, height: food * 2 + 3)
@@ -80,7 +80,8 @@ struct Z2PlateRing: View {
                 form.fill((isSmall ? Z2PlateTone.pieceSmall : Z2PlateTone.piece).color)
                 if showsWords, let word = Self.word(for: segment, side: side) {
                     Text(verbatim: word.text)
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(.footnote.weight(.semibold))
+                        .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                         .foregroundColor(style.primaryText.color)
                         .fixedSize()
                         .position(word.center)
@@ -117,7 +118,8 @@ struct Z2PlateRing: View {
                 form.stroke(Z2PlateTone.dash.color, style: StrokeStyle(lineWidth: 1.6, lineJoin: .round, dash: [5, 5]))
                 if showsWords, segment.length * 360 >= 60 {
                     Text(T("gp374.plate.planned"))
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.subheadline.weight(.medium))
+                        .dynamicTypeSize(.large) // 15 pt, das Stück wächst nicht mit
                         .foregroundColor(style.primaryText.color)
                         .fixedSize()
                         .position(Self.point(turn: segment.middle, distance: food * 0.6, middle: food))
@@ -178,7 +180,8 @@ struct Z2PlateRing: View {
             let half: Double = Double(Self.width(of: word)) / 2 + 9
             let turn: Double = start - half / (2 * .pi * Double(side / 2 * 0.91))
             Text(verbatim: word)
-                .font(.system(size: 13, weight: .semibold))
+                .font(.footnote.weight(.semibold))
+                .dynamicTypeSize(.large) // 13 pt, passend zu `width(of:)`
                 .foregroundColor(style.balanceGood.color)
                 .fixedSize()
                 .position(Self.point(turn: turn, distance: side / 2 * 0.91, middle: side / 2))

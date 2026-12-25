@@ -264,10 +264,10 @@ struct Z2MealsTabView: View {
             }
         }
         .font(.body)
-        .padding(.leading, 18)
+        .padding(.leading, style.spacing.m)
         .padding(.trailing, style.spacing.s)
         .frame(minHeight: 52)
-        .background(style.card.color, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .background(style.card.color, in: RoundedRectangle(cornerRadius: style.buttonRadius, style: .continuous))
     }
 
     /// Gemerktes, das noch nie gegessen wurde: es hat keine Tageszeit und steht deshalb unter den Tageszeiten.

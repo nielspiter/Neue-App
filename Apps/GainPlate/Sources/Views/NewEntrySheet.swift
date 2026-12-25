@@ -70,8 +70,8 @@ struct NewEntrySheet: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 20)
+        .padding(.horizontal, style.pageMargin)
+        .padding(.top, style.pageMargin)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(style.background.color)
         .presentationDetents([.large])

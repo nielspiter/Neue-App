@@ -98,11 +98,13 @@ struct Z2KcalBandWeekCard: View {
 
     private func height(_ value: Double) -> CGFloat { Self.barsHeight * CGFloat(min(max(value / scaleMax, 0), 1)) }
 
-    /// Der Zielbereich als EIN Band hinter allen Säulen.
+    /// Der Zielbereich als EIN Band hinter allen Säulen, oben und unten mit einer Kante in voller Farbe.
     private var band: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
+        Rectangle()
             .fill(Z2PlateTone.range.color.opacity(0.45))
             .frame(height: max(height(range.high) - height(range.low), 4))
+            .overlay(alignment: .top) { Rectangle().fill(style.balanceGood.color).frame(height: 1.5) }
+            .overlay(alignment: .bottom) { Rectangle().fill(style.balanceGood.color).frame(height: 1.5) }
             .padding(.top, Self.barsHeight - height(range.high))
             .accessibilityHidden(true)
     }
@@ -113,10 +115,10 @@ struct Z2KcalBandWeekCard: View {
 
     private func column(_ day: NewProgressSummary.DayBar, position: Z2TargetRange.Position?) -> some View {
         VStack(spacing: 0) {
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: GPRadius.tag, style: .continuous)
                 .fill(style.kcalAccent.color.opacity(day.isToday ? 0.45 : 1))
                 .frame(height: day.hasEntries ? max(height(day.shownEaten), 4) : 0)
-                .padding(.horizontal, 6)
+                .padding(.horizontal, style.spacing.s)
                 .frame(height: Self.barsHeight, alignment: .bottom)
             Text(name(day))
                 .font(.footnote.weight(day.isToday ? .semibold : .regular))
@@ -290,7 +292,7 @@ struct Z2MonthLevelsCard: View {
                 .foregroundColor(isToday ? style.kcalAccent.color : (isFuture ? style.secondaryText.color : style.primaryText.color))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(6)
+                .padding(style.spacing.xs)
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
