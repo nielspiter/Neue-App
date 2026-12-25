@@ -189,7 +189,7 @@ struct ArchiveView: View {
     }
 
     @ViewBuilder private var recentList: some View {
-        let recent = Array(store.docs.sorted { $0.created > $1.created }.prefix(3))
+        let recent = Array(store.docs.sorted { $0.created > $1.created }.prefix(isLarge ? 3 : 2))
         SectionLabel(title: T("archive.recent")).padding(.top, 26)
         if isLarge {
             ForEach(Array(recent.enumerated()), id: \.element.id) { i, doc in
@@ -197,13 +197,15 @@ struct ArchiveView: View {
                     .overlay(alignment: .top) { if i > 0 { Hairline() } }
             }
         } else {
+            // Zwei Spalten wie in der Mappe: In drei müssten lange Namen kleiner werden als ihre Nachbarn.
+            let width = ((Typo.contentWidth - 17) / 2).rounded(.down)
+            let font = Typo.inColumn(recent.map(\.title), 17, .medium, columns: 2)
             HStack(alignment: .top, spacing: 17) {
                 ForEach(recent) { doc in
-                    let width = (Typo.contentWidth - 34) / 3
                     Button { nav.openDoc = doc } label: {
                         VStack(alignment: .leading, spacing: 8) {
-                            PageMini(url: store.pdfURL(for: doc), width: width, radius: 4)
-                            Text(doc.title).font(Typo.inColumn(doc.title, 15, .medium, columns: 3)).foregroundStyle(Palette.ink)
+                            PageMini(url: store.pdfURL(for: doc), width: width, radius: 5)
+                            Text(doc.title).font(font).foregroundStyle(Palette.ink)
                                 .lineLimit(3)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .multilineTextAlignment(.leading)
@@ -264,9 +266,6 @@ struct FirstPaper: View {
 struct NextDeadline: View {
     let doc: Doc
     let today: Date
-    var dateSize: CGFloat = 70
-    /// In „Fristen“ steht der Satz zu den Erinnerungen schon oben für alle.
-    var hasReminder = true
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -298,7 +297,7 @@ struct NextDeadline: View {
                 }
                 .accessibilityAction(named: d.kind.doneTitle) { store.finish(doc) }
                 .accessibilityAction(named: T("doc.editDeadline"), onEdit)
-                if hasReminder { ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 14) }
+                ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 14)
             }
         }
     }
@@ -313,7 +312,7 @@ struct NextDeadline: View {
         let isLarge = typeSize.isAccessibilitySize
         let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
         return layout {
-            BigText(text: d.date.shortDay, size: dateSize, limit: 94, width: isLarge ? nil : Typo.contentWidth - 118,
+            BigText(text: d.date.shortDay, size: 70, limit: 94, width: isLarge ? nil : Typo.contentWidth - 118,
                     color: isUrgent(days) ? Palette.warn : Palette.ink)
             if !isLarge { Spacer(minLength: 0) }
             Text(daysLeftText(days)).font(Typo.text(16)).foregroundStyle(Palette.quiet)

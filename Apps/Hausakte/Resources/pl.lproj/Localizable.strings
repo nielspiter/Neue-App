@@ -263,6 +263,10 @@
 "lead.months.few" = "%d miesiące wcześniej";
 "deadline.inspection.short" = "do";
 "deadline.warrantyEnd.short" = "do";
+"deadline.expires.list" = "koniec ważności";
+"deadline.cancelBy.list" = "wypowiedzenie";
+"deadline.inspection.list" = "przegląd";
+"deadline.warrantyEnd.list" = "koniec gwarancji";
 "folder.empty" = "Jeszcze pusta";
 "folder.complete" = "Kompletna";
 "folder.deadlines" = "Brakuje %d terminów";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "minął %d dni temu";
 "doc.daysAgo.one" = "minął %d dzień temu";
 "doc.daysAgo.few" = "minął %d dni temu";
-"days.left" = "pozostało %d dni";
-"days.left.one" = "pozostał %d dzień";
-"days.left.few" = "pozostały %d dni";
+"days.left" = "pozostało %d dni";
+"days.left.one" = "pozostał %d dzień";
+"days.left.few" = "pozostały %d dni";
 "me.papers" = "%d dokumentów";
 "me.papers.one" = "%d dokument";
 "me.papers.few" = "%d dokumenty";
@@ -305,7 +309,7 @@
 "import.failed" = "Nie można zaimportować. Obsługiwane są pliki PDF i obrazy.";
 "deadline.enter" = "Uzupełnij";
 "deadline.notFound" = "Nie wykryto terminu. Proszę podać datę.";
-"deadline.setCancelled" = "Umowa wypowiedziana";
+"deadline.setCancelled" = "Oznacz jako wypowiedziane";
 "deadline.setDone" = "Oznacz jako załatwione";
 "deadline.cancelledOn" = "Wypowiedziano %@";
 "deadline.doneOn" = "Załatwiono %@";

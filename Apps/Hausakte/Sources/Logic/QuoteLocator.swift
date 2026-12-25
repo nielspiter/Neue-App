@@ -1,5 +1,6 @@
 import UIKit
 import PDFKit
+import Accelerate
 
 /// Woher ein Papier kommt: abgelegt (Datei) oder noch auf der Ablegen-Seite.
 enum PaperSource {
@@ -43,8 +44,9 @@ struct SheetGeometry: Equatable, Sendable {
         let above = Int(line.minY.rounded(.down)) - 1, below = Int(line.maxY.rounded(.up))
         let top = reach.map { above - $0 }.first { blank.indices.contains($0) && blank[$0] }
         let bottom = reach.map { below + $0 }.first { blank.indices.contains($0) && blank[$0] }
-        cutTop = top.map { CGFloat($0) } ?? max(0, line.minY - 2)
-        cutBottom = bottom.map { CGFloat($0) } ?? min(height, line.maxY + 1)
+        // Einen Punkt Abstand zur Fundstelle, wo Platz ist: Sonst bleibt beim Verkleinern ein Hauch ihrer Unterlängen am Rand stehen.
+        cutTop = top.map { CGFloat(blank.indices.contains($0 - 1) && blank[$0 - 1] ? $0 - 1 : $0) } ?? max(0, line.minY - 2)
+        cutBottom = bottom.map { CGFloat(blank.indices.contains($0 + 1) && blank[$0 + 1] ? $0 + 1 : $0) } ?? min(height, line.maxY + 2)
     }
 
     /// Nächste leere Zeile in der Nähe, damit kein Ausschnitt mitten durch Schrift geht.
@@ -58,19 +60,31 @@ struct SheetGeometry: Equatable, Sendable {
         return y
     }
 
-    /// Wie `snapped`, aber möglichst mitten in der Lücke: Oben und unten am Ausschnitt klebt dann keine Zeile an der Kante.
+    /// Wie `snapped`, aber dort, wo in der Nähe am meisten Luft ist, also mitten in der Lücke: Oben und unten am Ausschnitt klebt dann
+    /// keine Zeile an der Kante.
     func airy(_ y: CGFloat, within reach: Int = 16) -> CGFloat {
         guard y > 0 else { return 0 }
         guard y < height else { return height }
         let start = Int(y)
-        for air in [8, 5, 3] {
-            for step in 0...reach {
-                for row in [start + step, start - step] where blank.indices.contains(row) {
-                    if ((row - air)...(row + air)).allSatisfy({ !blank.indices.contains($0) || blank[$0] }) { return CGFloat(row) }
-                }
+        var best: (row: Int, air: Int)?
+        for step in 0...reach {
+            for row in [start + step, start - step] where blank.indices.contains(row) && blank[row] {
+                let air = clearance(row)
+                if air > (best?.air ?? -1) { best = (row, air) }
             }
         }
-        return snapped(y, within: reach)
+        return best.map { CGFloat($0.row) } ?? y
+    }
+
+    /// Leere Zeilen auf beiden Seiten, höchstens zwölf.
+    private func clearance(_ row: Int) -> Int {
+        var air = 0
+        while air < 12 {
+            let next = [row - air - 1, row + air + 1]
+            guard next.allSatisfy({ !blank.indices.contains($0) || blank[$0] }) else { break }
+            air += 1
+        }
+        return air
     }
 }
 
@@ -151,7 +165,7 @@ enum QuoteLocator {
         guard let part = cg.cropping(to: pixels) else { return nil }
         let sheet = SheetGeometry(height: height, line: line, blank: blankRows(full))
         // Neu zeichnen, damit nicht die ganze große Seite im Speicher bleibt.
-        return Found(page: scaled(full, width: 1060), line: scaled(UIImage(cgImage: part), width: CGFloat(part.width)),
+        return Found(page: scaled(full, width: 1060), line: whitened(UIImage(cgImage: part)),
                      rows: shown.count, sheet: sheet)
     }
 
@@ -181,26 +195,97 @@ enum QuoteLocator {
         return UIGraphicsImageRenderer(size: size, format: format).image { _ in image.draw(in: CGRect(origin: .zero, size: size)) }
     }
 
-    /// Je Papierpunkt: Ist die Zeile einfarbig, also ohne Schrift?
+    /// Je Papierpunkt: Ist die Zeile einfarbig, also ohne Schrift? Gemessen wird fein, denn eine einzelne Unterlänge ist nur einen
+    /// Punkt breit und ginge in einem kleinen Bild unter.
     static func blankRows(_ page: UIImage) -> [Bool] {
-        guard let cg = page.cgImage, page.size.width > 0 else { return [] }
-        let cols = 298, rows = max(1, Int((SheetGeometry.width * page.size.height / page.size.width).rounded()))
-        var gray = [UInt8](repeating: 255, count: cols * rows)
+        guard let cg = page.cgImage, cg.width > 0, cg.height > 0 else { return [] }
+        let cols = min(cg.width, 1190)
+        let lines = max(1, Int((CGFloat(cg.height) * CGFloat(cols) / CGFloat(cg.width)).rounded()))
+        var gray = [UInt8](repeating: 255, count: cols * lines)
         let drawn: Bool = gray.withUnsafeMutableBytes { buffer in
-            guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols,
+            guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: lines, bitsPerComponent: 8, bytesPerRow: cols,
                                       space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
-            ctx.interpolationQuality = .medium
-            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
+            ctx.interpolationQuality = .high
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: lines))
             return true
         }
         guard drawn else { return [] }
-        return (0..<rows).map { row in
-            var low: UInt8 = 255, high: UInt8 = 0
-            for value in gray[(row * cols)..<((row + 1) * cols)] {
-                low = min(low, value)
-                high = max(high, value)
+        var spread = [Float](repeating: 0, count: lines)
+        var line = [Float](repeating: 0, count: cols)
+        gray.withUnsafeBufferPointer { pixels in
+            guard let base = pixels.baseAddress else { return }
+            for y in 0..<lines {
+                var low: Float = 0, high: Float = 0
+                vDSP_vfltu8(base + y * cols, 1, &line, 1, vDSP_Length(cols))
+                vDSP_minv(line, 1, &low, vDSP_Length(cols))
+                vDSP_maxv(line, 1, &high, vDSP_Length(cols))
+                spread[y] = high - low
             }
-            return high - low < 16
+        }
+        return blank(spread, rows: max(1, Int((SheetGeometry.width * CGFloat(lines) / CGFloat(cols)).rounded())))
+    }
+
+    /// `spread`: Unterschied zwischen hellster und dunkelster Stelle je Bildzeile. Auf Fotos mit Schatten oder Rauschen ist keine Zeile
+    /// ganz einfarbig; dann gilt eine höhere Grenze, bis Lücken zu sehen sind.
+    static func blank(_ spread: [Float], rows: Int) -> [Bool] {
+        guard !spread.isEmpty, rows > 0 else { return [] }
+        let step = Double(spread.count) / Double(rows)
+        let widest: [Float] = (0..<rows).map { row in
+            let from = min(Int(Double(row) * step), spread.count - 1)
+            let to = min(max(from + 1, Int((Double(row + 1) * step).rounded(.up))), spread.count)
+            return spread[from..<to].max() ?? 0
+        }
+        var out: [Bool] = []
+        for limit: Float in [16, 32, 56] {
+            out = widest.map { $0 < limit }
+            if out.filter({ $0 }).count * 10 >= rows { break }
+        }
+        return out
+    }
+
+    /// Farbiges Papier (Fahrzeugschein, Reisepass) wird im Ausschnitt weiß: Sonst steht hinter der Schrift ein grauer Kasten auf dem
+    /// Violett der Klammer. Dunkler Grund mit heller Schrift bleibt, wie er ist.
+    static func whitened(_ image: UIImage) -> UIImage {
+        guard let ground = ground(of: image), let darkest = ground.min(), darkest > 0.6 else { return scaled(image, width: image.size.width) }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        format.preferredRange = .standard
+        let area = CGRect(origin: .zero, size: image.size)
+        return UIGraphicsImageRenderer(size: image.size, format: format).image { ctx in
+            image.draw(in: area)
+            guard darkest < 0.99 else { return }
+            // „Farbig abwedeln“ teilt jede Farbe durch die des Grunds.
+            let lift = ground.map { 1 - $0 * 0.98 }
+            ctx.cgContext.setBlendMode(.colorDodge)
+            ctx.cgContext.setFillColor(UIColor(red: lift[0], green: lift[1], blue: lift[2], alpha: 1).cgColor)
+            ctx.cgContext.fill(area)
+        }
+    }
+
+    /// Farbe des Grunds (0…1 je Rot, Grün, Blau): der mittlere Wert, denn Schrift bedeckt weniger als die Hälfte.
+    private static func ground(of image: UIImage) -> [CGFloat]? {
+        guard let cg = image.cgImage, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
+        let cols = min(cg.width, 600), rows = min(cg.height, 40)
+        guard cols > 0, rows > 0 else { return nil }
+        var pixels = [UInt8](repeating: 255, count: cols * rows * 4)
+        let drawn: Bool = pixels.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols * 4,
+                                      space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return false }
+            ctx.interpolationQuality = .none
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
+            return true
+        }
+        guard drawn else { return nil }
+        return (0..<3).map { channel in
+            var counts = [Int](repeating: 0, count: 256)
+            for i in stride(from: channel, to: pixels.count, by: 4) { counts[Int(pixels[i])] += 1 }
+            var value = 0, seen = counts[0]
+            while seen * 2 < cols * rows, value < 255 {
+                value += 1
+                seen += counts[value]
+            }
+            return CGFloat(value) / 255
         }
     }
 

@@ -263,6 +263,10 @@
 "lead.months.few" = "%d mesi prima";
 "deadline.inspection.short" = "entro";
 "deadline.warrantyEnd.short" = "fino al";
+"deadline.expires.list" = "scadenza";
+"deadline.cancelBy.list" = "disdetta possibile";
+"deadline.inspection.list" = "revisione";
+"deadline.warrantyEnd.list" = "fine garanzia";
 "folder.empty" = "Ancora vuota";
 "folder.complete" = "Completa";
 "folder.deadlines" = "Mancano %d scadenze";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "scaduta da %d giorni";
 "doc.daysAgo.one" = "scaduta da %d giorno";
 "doc.daysAgo.few" = "scaduta da %d giorni";
-"days.left" = "mancano %d giorni";
-"days.left.one" = "manca %d giorno";
-"days.left.few" = "mancano %d giorni";
+"days.left" = "mancano %d giorni";
+"days.left.one" = "manca %d giorno";
+"days.left.few" = "mancano %d giorni";
 "me.papers" = "%d documenti";
 "me.papers.one" = "%d documento";
 "me.papers.few" = "%d documenti";
@@ -305,7 +309,7 @@
 "import.failed" = "Importazione non riuscita. Sono supportati PDF e immagini.";
 "deadline.enter" = "Inserisci";
 "deadline.notFound" = "Nessuna scadenza rilevata. Inserire la data.";
-"deadline.setCancelled" = "Disdetta inviata";
+"deadline.setCancelled" = "Segna come disdetto";
 "deadline.setDone" = "Segna come fatto";
 "deadline.cancelledOn" = "Disdetto il %@";
 "deadline.doneOn" = "Fatto il %@";

@@ -263,6 +263,10 @@
 "lead.months.few" = "%d meses antes";
 "deadline.inspection.short" = "a más tardar el";
 "deadline.warrantyEnd.short" = "hasta";
+"deadline.expires.list" = "caducidad";
+"deadline.cancelBy.list" = "cancelable";
+"deadline.inspection.list" = "inspección";
+"deadline.warrantyEnd.list" = "fin de la garantía";
 "folder.empty" = "Todavía vacía";
 "folder.complete" = "Completa";
 "folder.deadlines" = "Faltan %d plazos";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "venció hace %d días";
 "doc.daysAgo.one" = "venció hace %d día";
 "doc.daysAgo.few" = "venció hace %d días";
-"days.left" = "quedan %d días";
-"days.left.one" = "queda %d día";
-"days.left.few" = "quedan %d días";
+"days.left" = "quedan %d días";
+"days.left.one" = "queda %d día";
+"days.left.few" = "quedan %d días";
 "me.papers" = "%d documentos";
 "me.papers.one" = "%d documento";
 "me.papers.few" = "%d documentos";
@@ -305,7 +309,7 @@
 "import.failed" = "No se puede importar. Se admiten PDF e imágenes.";
 "deadline.enter" = "Introducir";
 "deadline.notFound" = "Plazo no reconocido. Introdúzcalo, por favor.";
-"deadline.setCancelled" = "Ya está cancelado";
+"deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como hecho";
 "deadline.cancelledOn" = "Cancelado el %@";
 "deadline.doneOn" = "Hecho el %@";

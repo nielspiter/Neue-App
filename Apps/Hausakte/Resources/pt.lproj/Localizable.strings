@@ -263,6 +263,10 @@
 "lead.months.few" = "%d meses antes";
 "deadline.inspection.short" = "até";
 "deadline.warrantyEnd.short" = "até";
+"deadline.expires.list" = "fim da validade";
+"deadline.cancelBy.list" = "cancelável";
+"deadline.inspection.list" = "inspeção";
+"deadline.warrantyEnd.list" = "fim da garantia";
 "folder.empty" = "Ainda vazia";
 "folder.complete" = "Completa";
 "folder.deadlines" = "Faltam %d prazos";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "terminou há %d dias";
 "doc.daysAgo.one" = "terminou há %d dia";
 "doc.daysAgo.few" = "terminou há %d dias";
-"days.left" = "faltam %d dias";
-"days.left.one" = "falta %d dia";
-"days.left.few" = "faltam %d dias";
+"days.left" = "faltam %d dias";
+"days.left.one" = "falta %d dia";
+"days.left.few" = "faltam %d dias";
 "me.papers" = "%d documentos";
 "me.papers.one" = "%d documento";
 "me.papers.few" = "%d documentos";
@@ -305,7 +309,7 @@
 "import.failed" = "Não é possível importar. São aceites PDF e imagens.";
 "deadline.enter" = "Introduzir";
 "deadline.notFound" = "Prazo não detetado. Introduza a data.";
-"deadline.setCancelled" = "Já está cancelado";
+"deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como tratado";
 "deadline.cancelledOn" = "Cancelado em %@";
 "deadline.doneOn" = "Tratado em %@";

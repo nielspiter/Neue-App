@@ -263,6 +263,10 @@
 "lead.months.few" = "%d maanden vooraf";
 "deadline.inspection.short" = "uiterlijk op";
 "deadline.warrantyEnd.short" = "tot en met";
+"deadline.expires.list" = "vervalt";
+"deadline.cancelBy.list" = "opzegbaar";
+"deadline.inspection.list" = "keuring";
+"deadline.warrantyEnd.list" = "einde garantie";
 "folder.empty" = "Nog leeg";
 "folder.complete" = "Compleet";
 "folder.deadlines" = "%d termijnen ontbreken";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "%d dagen geleden verstreken";
 "doc.daysAgo.one" = "%d dag geleden verstreken";
 "doc.daysAgo.few" = "%d dagen geleden verstreken";
-"days.left" = "nog %d dagen";
-"days.left.one" = "nog %d dag";
-"days.left.few" = "nog %d dagen";
+"days.left" = "nog %d dagen";
+"days.left.one" = "nog %d dag";
+"days.left.few" = "nog %d dagen";
 "me.papers" = "%d documenten";
 "me.papers.one" = "%d document";
 "me.papers.few" = "%d documenten";
@@ -305,7 +309,7 @@
 "import.failed" = "Importeren lukt niet. Pdf’s en afbeeldingen zijn mogelijk.";
 "deadline.enter" = "Invullen";
 "deadline.notFound" = "Geen termijn gevonden. Vul de datum in.";
-"deadline.setCancelled" = "Is opgezegd";
+"deadline.setCancelled" = "Markeren als opgezegd";
 "deadline.setDone" = "Markeren als afgehandeld";
 "deadline.cancelledOn" = "Opgezegd op %@";
 "deadline.doneOn" = "Afgehandeld op %@";

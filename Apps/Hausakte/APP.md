@@ -12,6 +12,6 @@ Gestaltung seit 25.12.2026, Entwurf „Klammer“: kühler heller Grund, darauf 
 vergrößert in der violetten Klammer, darunter das Datum groß mit Rechenweg („3 Monate vor dem 31.03.2028“). Violett heißt lesen (Klammer, Scannen), Rot
 nur Fristen, der Hauptknopf ist dunkel. Was in einer Mappe fehlt, ist ein leerer Platz. Farben in `Recipe.swift` (`Palette`), Bausteine in
 `Views/Brand.swift` und `Views/Paper.swift`, Suche der Fundstelle in `Logic/QuoteLocator.swift`.
-Funktionen dazu: Namensfrage mit beiden Lesarten, „Ist gekündigt“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
+Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
 Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Datum fest 11.01.2027), ersetzt bei jedem Start die alte.
 Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

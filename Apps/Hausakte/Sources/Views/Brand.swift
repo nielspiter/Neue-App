@@ -94,6 +94,12 @@ enum Typo {
         return fixed(fittingSize(text, scaled(size, .body), weight, width: max(width, 60)), weight)
     }
 
+    /// Eine Größe für alle Titel einer Reihe: die, in der auch das längste Wort passt.
+    @MainActor
+    static func inColumn(_ texts: [String], _ size: CGFloat, _ weight: Font.Weight = .semibold, columns: Int) -> Font {
+        inColumn(texts.joined(separator: " "), size, weight, columns: columns)
+    }
+
     static func fittingSize(_ text: String, _ size: CGFloat, _ weight: Font.Weight, width: CGFloat) -> CGFloat {
         let font = uiFont(size, weight)
         let words = text.split { $0.isWhitespace }.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }

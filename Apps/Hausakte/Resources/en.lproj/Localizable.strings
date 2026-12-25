@@ -263,6 +263,10 @@
 "lead.months.few" = "%d months before";
 "deadline.inspection.short" = "due";
 "deadline.warrantyEnd.short" = "ends";
+"deadline.expires.list" = "expires";
+"deadline.cancelBy.list" = "can be cancelled";
+"deadline.inspection.list" = "due";
+"deadline.warrantyEnd.list" = "ends";
 "folder.empty" = "Empty so far";
 "folder.complete" = "Complete";
 "folder.deadlines" = "%d deadlines missing";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "passed %d days ago";
 "doc.daysAgo.one" = "passed %d day ago";
 "doc.daysAgo.few" = "passed %d days ago";
-"days.left" = "%d days left";
-"days.left.one" = "%d day left";
-"days.left.few" = "%d days left";
+"days.left" = "%d days left";
+"days.left.one" = "%d day left";
+"days.left.few" = "%d days left";
 "me.papers" = "%d documents";
 "me.papers.one" = "%d document";
 "me.papers.few" = "%d documents";
@@ -305,7 +309,7 @@
 "import.failed" = "This can’t be imported. PDFs and images are supported.";
 "deadline.enter" = "Enter";
 "deadline.notFound" = "No deadline found. Please enter one.";
-"deadline.setCancelled" = "I have cancelled";
+"deadline.setCancelled" = "Mark as cancelled";
 "deadline.setDone" = "Mark as done";
 "deadline.cancelledOn" = "Cancelled on %@";
 "deadline.doneOn" = "Done on %@";

@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“: zuerst die nächste groß mit ihrer Stelle im Papier, dann eine ruhige Zeitliste nach Jahren, je Zeile das Datum, das Papier und seine echte Seite mit der hinterlegten Stelle.
-/// Abgelaufenes steht oben, fehlende Fristen ehrlich darunter, Erledigtes zugeklappt am Ende (SOLL.md P6).
+/// „Fristen“: die Zeitübersicht. Oben, was noch zu tun ist (Abgelaufenes und Papiere, denen eine Frist fehlt), dann alle Fristen nach
+/// Jahren, je Zeile das Datum, das Papier und seine echte Seite mit der hinterlegten Stelle, Erledigtes zugeklappt am Ende (SOLL.md P6).
+/// Die nächste Frist groß mit ihrer Fundstelle steht nur auf dem Start.
 struct DeadlinesView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -18,23 +19,19 @@ struct DeadlinesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHeader(title: T("tab.deadlines"))
-                if !upcoming.isEmpty { ReminderLine(text: remindSentence(upcoming)).padding(.top, 2) }
                 if !overdue.isEmpty { overdueList(overdue) }
+                missingList
+                if !upcoming.isEmpty { ReminderLine(text: remindSentence(upcoming)).padding(.top, store.missingDeadlines.isEmpty ? 2 : 16) }
                 if upcoming.isEmpty {
                     Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("deadlines.empty") : T("deadlines.noneUpcoming"))
                         .font(Typo.text(16)).foregroundStyle(Palette.quiet)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 20)
                 }
-                if !isLarge, let next = upcoming.first {
-                    NextDeadline(doc: next, today: nav.today, dateSize: 54, hasReminder: false) { editing = next }.padding(.top, 22)
-                }
-                // Bei sehr großer Schrift stehen alle Fristen gleich kompakt untereinander.
-                ForEach(DeadlineYear.groups(isLarge ? upcoming : Array(upcoming.dropFirst()))) { group in
-                    head(String(group.year)).padding(.top, 20)
+                ForEach(DeadlineYear.groups(upcoming)) { group in
+                    head(String(group.year)).padding(.top, 16)
                     rows(group.docs)
                 }
-                missingList
                 doneList
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -44,10 +41,14 @@ struct DeadlinesView: View {
         .deadlineEditor($editing)
     }
 
-    /// Gezählt wird nur, was wirklich geplant ist.
+    /// Gezählt wird nur, was wirklich geplant ist. Papiere ohne Frist zählen mit: „Zu allen“ wäre sonst eine falsche Beruhigung.
     private func remindSentence(_ docs: [Doc]) -> String {
         let active = ReminderPlanner.activeCount(docs: docs, status: .on, ledger: ReminderPlanner.ledger())
-        return active == docs.count ? T("deadlines.allRemind", count: docs.count) : T("deadlines.someRemind", active, docs.count)
+        return Self.remindSentence(active: active, dated: docs.count, missing: store.missingDeadlines.count)
+    }
+
+    static func remindSentence(active: Int, dated: Int, missing: Int) -> String {
+        active == dated && missing == 0 ? T("deadlines.allRemind", count: dated) : T("deadlines.someRemind", active, dated + missing)
     }
 
     private func head(_ title: String) -> some View {
@@ -84,10 +85,11 @@ struct DeadlinesView: View {
     /// Nicht erkannt: eintragen oder „Hat keine Frist“.
     @ViewBuilder private var missingList: some View {
         let missing = store.missingDeadlines
-        ForEach(missing) { doc in
-            Hairline().padding(.top, doc.id == missing.first?.id ? 4 : 0)
+        ForEach(Array(missing.enumerated()), id: \.element.id) { i, doc in
             MissingDeadlineRow(doc: doc) { editing = doc }
+                .overlay(alignment: .top) { if i > 0 { Hairline() } }
         }
+        if !missing.isEmpty { Hairline() }
     }
 
     /// Abgehakt, zugeklappt; jede Frist lässt sich zurückholen.
@@ -261,7 +263,7 @@ struct DeadlineRow: View {
     }
 
     @ViewBuilder private func detail(_ d: Deadline, _ days: Int) -> some View {
-        Text(d.kind.shortLabel + ", " + daysLeftText(days)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+        Text(d.kind.listLabel + ", " + daysLeftText(days)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
         // Unklar gelesen: Das steht auch in der Liste, nicht erst auf dem Papier.
         if d.certainty == .likely {
             Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
@@ -288,7 +290,7 @@ private struct DeadlineActions: ViewModifier {
 }
 
 extension Deadline.Kind {
-    /// Hauptknopf auf dem Papier: „Ist gekündigt“ bei Verträgen, sonst „Als erledigt markieren“.
+    /// Hauptknopf auf dem Papier: „Als gekündigt markieren“ bei Verträgen, sonst „Als erledigt markieren“.
     var doneTitle: String { self == .cancelBy ? T("deadline.setCancelled") : T("deadline.setDone") }
 }
 

@@ -3,7 +3,7 @@ import PDFKit
 import PhotoCore
 
 /// Ein Papier: Titel, die ganze Seite mit der Fundstelle in der Klammer, darunter die Frist mit Rechenweg und Erinnerung, dann die
-/// Angaben zum Ändern. Hauptknopf ist, was als Nächstes zu tun ist: „Ist gekündigt“ oder „Als erledigt markieren“, ohne offene Frist
+/// Angaben zum Ändern. Hauptknopf ist, was als Nächstes zu tun ist: „Als gekündigt markieren“ oder „Als erledigt markieren“, ohne offene Frist
 /// „Als PDF teilen“. Kein Wasserzeichen.
 struct DocumentView: View {
     let docID: UUID

@@ -1548,4 +1548,84 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertNil(store.hit(in: doc, for: "Vollmacht"), "steht nur im Titel")
         XCTAssertNil(store.hit(in: doc, for: "  "))
     }
+
+    /// Am Gerät blieben unter dem Streifen Striche der verdeckten Zeile stehen: Der Schnitt liegt jetzt frei unter allen Unterlängen.
+    func testNothingOfTheLineIsLeftAtTheCut() async throws {
+        for paper in [DemoPaper.Kind.contents, .liability, .electricity] {
+            let quote = try XCTUnwrap(DemoPaper.quote(paper))
+            let hit = await QuoteLocator.find(.draft(DemoPaper.pdf(paper)), quote: quote, page: 1)
+            let sheet = try XCTUnwrap(hit).sheet
+            XCTAssertTrue(sheet.blank[Int(sheet.cutBottom)] && sheet.blank[Int(sheet.cutBottom) - 1], quote)
+            XCTAssertTrue(sheet.blank[Int(sheet.cutTop) - 1], quote)
+            XCTAssertGreaterThanOrEqual(sheet.cutBottom, sheet.line.maxY - 1, quote)
+        }
+    }
+
+    /// Eine einzelne Unterlänge ist nur einen Punkt breit und zählt trotzdem als Schrift.
+    func testThinStrokesAreNotBlank() {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let page = UIGraphicsImageRenderer(size: CGSize(width: 2000, height: 1000), format: format).image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 2000, height: 1000))
+            UIColor(white: 0.36, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 903, y: 500, width: 3, height: 40))
+        }
+        let blank = QuoteLocator.blankRows(page)
+        XCTAssertEqual(blank.count, 298)
+        XCTAssertFalse(blank[155])
+        XCTAssertTrue(blank[140] && blank[170])
+    }
+
+    /// Fotos mit Rauschen: Lücken werden auch dann gefunden, wenn keine Zeile ganz einfarbig ist.
+    func testNoisyPagesStillHaveGaps() {
+        let spread: [Float] = (0..<200).map { $0 % 20 < 10 ? 150 : 25 }
+        let blank = QuoteLocator.blank(spread, rows: 100)
+        XCTAssertFalse(blank[2])
+        XCTAssertTrue(blank[7])
+    }
+
+    /// Hinter „Tobias Berger“ stand ein grauer Kasten: Der Grund farbiger Papiere wird im Ausschnitt weiß, die Schrift bleibt dunkel.
+    func testColouredPaperTurnsWhite() throws {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let line = UIGraphicsImageRenderer(size: CGSize(width: 300, height: 40), format: format).image { ctx in
+            UIColor(red: 0.91, green: 0.95, blue: 0.93, alpha: 1).setFill()
+            ctx.fill(CGRect(x: 0, y: 0, width: 300, height: 40))
+            UIColor.black.setFill()
+            ctx.fill(CGRect(x: 20, y: 10, width: 40, height: 20))
+        }
+        let clean = try XCTUnwrap(QuoteLocator.whitened(line).cgImage)
+        var pixels = [UInt8](repeating: 0, count: 300 * 40)
+        pixels.withUnsafeMutableBytes { buffer in
+            CGContext(data: buffer.baseAddress, width: 300, height: 40, bitsPerComponent: 8, bytesPerRow: 300,
+                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue)?
+                .draw(clean, in: CGRect(x: 0, y: 0, width: 300, height: 40))
+        }
+        XCTAssertGreaterThan(pixels[20 * 300 + 200], 250)
+        XCTAssertLessThan(pixels[20 * 300 + 40], 20)
+    }
+
+    /// Solange einem Papier die Frist fehlt, heißt es nie „Zu allen“.
+    func testReminderSentenceCountsMissingDeadlines() {
+        XCTAssertEqual(DeadlinesView.remindSentence(active: 5, dated: 5, missing: 0), T("deadlines.allRemind", count: 5))
+        XCTAssertEqual(DeadlinesView.remindSentence(active: 5, dated: 5, missing: 1), T("deadlines.someRemind", 5, 6))
+        XCTAssertEqual(DeadlinesView.remindSentence(active: 3, dated: 5, missing: 0), T("deadlines.someRemind", 3, 5))
+    }
+
+    /// „6 6 Seiten“: Ein Schlüssel in `.stringsdict` überstimmt denselben in `.strings`. Keiner darf in beiden stehen.
+    func testNoKeyLivesInBothTables() throws {
+        for code in AppLang.codes {
+            let folder = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
+            let strings = try XCTUnwrap(NSDictionary(contentsOfFile: folder + "/Localizable.strings"), code)
+            let plurals = NSDictionary(contentsOfFile: folder + "/Localizable.stringsdict") ?? [:]
+            let both = Set(strings.allKeys.compactMap { $0 as? String }).intersection(plurals.allKeys.compactMap { $0 as? String })
+            XCTAssertEqual(both, [], code)
+        }
+        inEveryLanguage { code in
+            XCTAssertFalse(T("emergency.pages", count: 6).contains("6"), code + ": Die Zahl steht schon davor")
+        }
+    }
 }

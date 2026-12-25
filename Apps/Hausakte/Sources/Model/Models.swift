@@ -143,6 +143,17 @@ struct Deadline: Codable, Hashable, Sendable {
             }
         }
 
+        /// Steht ohne Datum dahinter („…, noch 67 Tage“) und endet deshalb nie auf „bis“ oder „do“.
+        var listLabel: String {
+            switch self {
+            case .expires: return T("deadline.expires.list")
+            case .cancelBy: return T("deadline.cancelBy.list")
+            case .contractEnd: return T("deadline.contractEnd")
+            case .inspection: return T("deadline.inspection.list")
+            case .warrantyEnd: return T("deadline.warrantyEnd.list")
+            }
+        }
+
         /// Wie viele Tage vorher erinnert wird (Vorschlag, änderbar).
         var defaultLeadDays: Int {
             switch self {

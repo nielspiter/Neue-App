@@ -263,6 +263,10 @@
 "lead.months.few" = "%d Monate vorher";
 "deadline.inspection.short" = "fällig";
 "deadline.warrantyEnd.short" = "endet";
+"deadline.expires.list" = "läuft ab";
+"deadline.cancelBy.list" = "kündbar";
+"deadline.inspection.list" = "fällig";
+"deadline.warrantyEnd.list" = "endet";
 "folder.empty" = "Noch leer";
 "folder.complete" = "Vollständig";
 "folder.deadlines" = "%d Fristen fehlen";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "vor %d Tagen abgelaufen";
 "doc.daysAgo.one" = "vor %d Tag abgelaufen";
 "doc.daysAgo.few" = "vor %d Tagen abgelaufen";
-"days.left" = "noch %d Tage";
-"days.left.one" = "noch %d Tag";
-"days.left.few" = "noch %d Tage";
+"days.left" = "noch %d Tage";
+"days.left.one" = "noch %d Tag";
+"days.left.few" = "noch %d Tage";
 "me.papers" = "%d Papiere";
 "me.papers.one" = "%d Papier";
 "me.papers.few" = "%d Papiere";
@@ -305,7 +309,7 @@
 "import.failed" = "Das lässt sich nicht importieren. Möglich sind PDFs und Bilder.";
 "deadline.enter" = "Eintragen";
 "deadline.notFound" = "Keine Frist erkannt. Bitte eintragen.";
-"deadline.setCancelled" = "Ist gekündigt";
+"deadline.setCancelled" = "Als gekündigt markieren";
 "deadline.setDone" = "Als erledigt markieren";
 "deadline.cancelledOn" = "Gekündigt am %@";
 "deadline.doneOn" = "Erledigt am %@";

@@ -263,6 +263,10 @@
 "lead.months.few" = "%d mois avant";
 "deadline.inspection.short" = "au plus tard le";
 "deadline.warrantyEnd.short" = "jusqu’au";
+"deadline.expires.list" = "expiration";
+"deadline.cancelBy.list" = "résiliable";
+"deadline.inspection.list" = "contrôle";
+"deadline.warrantyEnd.list" = "fin de garantie";
 "folder.empty" = "Encore vide";
 "folder.complete" = "Complet";
 "folder.deadlines" = "%d échéances manquantes";
@@ -276,9 +280,9 @@
 "doc.daysAgo" = "dépassée depuis %d jours";
 "doc.daysAgo.one" = "dépassée depuis %d jour";
 "doc.daysAgo.few" = "dépassée depuis %d jours";
-"days.left" = "encore %d jours";
-"days.left.one" = "encore %d jour";
-"days.left.few" = "encore %d jours";
+"days.left" = "encore %d jours";
+"days.left.one" = "encore %d jour";
+"days.left.few" = "encore %d jours";
 "me.papers" = "%d documents";
 "me.papers.one" = "%d document";
 "me.papers.few" = "%d documents";
@@ -305,7 +309,7 @@
 "import.failed" = "Importation impossible. Seuls les PDF et les images sont acceptés.";
 "deadline.enter" = "Saisir";
 "deadline.notFound" = "Échéance non reconnue. Veuillez la saisir.";
-"deadline.setCancelled" = "C’est résilié";
+"deadline.setCancelled" = "Marquer comme résilié";
 "deadline.setDone" = "Marquer comme fait";
 "deadline.cancelledOn" = "Résilié le %@";
 "deadline.doneOn" = "Fait le %@";
