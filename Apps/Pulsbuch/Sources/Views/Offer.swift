@@ -102,8 +102,8 @@ struct OfferView: View {
                 FittingPage(sizes: [1.9, 1.5, 1.1], isPinned: isLarge) { unit in
                     VStack(alignment: .leading, spacing: isLarge ? 28 : Self.gap(unit)) {
                         if isLarge {
-                            // Größte Schrift: erst was Premium ist, dann Preis und Bedingungen, dann das Bild. Unten bleibt nur der Knopf fest.
-                            title; benefits; plans; terms; picture(1.9)
+                            // Größte Schrift: Der Preis steht im ersten Ausschnitt, dann Bedingungen, was Premium ist und das Bild. Unten bleibt nur der Knopf fest.
+                            title; plans; terms; benefits; picture(1.9)
                             linkRows.id("end")
                         } else {
                             picture(unit); benefits; plans; terms

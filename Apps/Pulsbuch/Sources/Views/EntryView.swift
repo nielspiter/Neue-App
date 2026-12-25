@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Kernablauf „Wert eintragen“ auf einer ruhigen Seite: drei Zahlen untereinander, rechts die Skala mit den eigenen Zielen, auf der
-/// ein Strich wächst, sobald oberer und unterer Wert stehen. Beim Tippen steht kein Urteil da, nur die Lage zum Ziel.
+/// ein Strich wächst, sobald oberer und unterer Wert stehen. Erst dann wird eine Zahl, die nicht im Ziel ist, Himbeere, wie überall.
 /// Nach jeder Zahl geht es von selbst weiter.
 /// Zeit, Arm und Haltung stehen als eine Zeile da; alles Weitere hinter „Ändern“.
 /// Ziel: 3 Zahlen + 1 Tipp bis gespeichert.
@@ -280,7 +280,14 @@ struct EntryView: View {
         return pulse.isEmpty ? T("entry.optional") : T("value.pulse.unit")
     }
 
-    private func color(_ field: Field) -> Color { active == field && replaces ? Praxis.mute : Praxis.ink }
+    /// Himbeere heißt überall dasselbe: Diese Zahl ist nicht im Ziel. Solange noch getippt wird oder ohne Ziel bleibt sie dunkel.
+    private func color(_ field: Field) -> Color {
+        if active == field && replaces { return Praxis.mute }
+        guard let target = people.active.target, let entered else { return Praxis.ink }
+        let check = target.check(entered)
+        let isOver = field == .systolic ? check.isUpperOver : (field == .diastolic && check.isLowerOver)
+        return isOver ? Praxis.over : Praxis.ink
+    }
 
     /// „Oben“ und „Unten“ beginnen auf derselben Höhe, hinter der breiteren der beiden Zahlen.
     private func nameColumn(_ size: CGFloat, width: CGFloat) -> CGFloat {

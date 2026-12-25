@@ -354,6 +354,8 @@ final class PulsbuchTests: XCTestCase {
         // Tagsüber gehört eine einzelne Messung zu keinem Paar.
         let noon = try XCTUnwrap(Insights.newestSitting([r(14, 13, 130, 80)], calendar: calendar))
         XCTAssertEqual(TodayView.countText(noon), "")
+        XCTAssertEqual(TodayView.details(two), [TN("today.meanof", 2), T("today.pulse", 69)])
+        XCTAssertEqual(TodayView.details(one), [T("count.readings.of", 1, 2)])
         // Heute heißt „Heute“, eine alte Messung nennt den Tag.
         XCTAssertTrue(TodayView.when(two, now: date(15, 9), calendar: calendar).hasPrefix(date(14, 8).weekdayDay))
         let time = date(13, 7).shown(date: .omitted, time: .shortened)
@@ -637,6 +639,29 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertEqual(Insights.weekCount(columns), 3)
         XCTAssertEqual(Insights.weekGoal, 28)
         XCTAssertEqual(Insights.firstWeek(now: date(14, 9), calendar: calendar).first?.day, date(14, 0))
+    }
+
+    /// Der Kreis auf „Heute“ beginnt am Tag der ersten Messung, füllt sich und macht nach sieben Tagen den letzten sieben Platz.
+    func testFirstWeekGrowsFromDayOne() throws {
+        let empty = try XCTUnwrap(Insights.firstWeekColumns([], now: date(8, 9), calendar: calendar))
+        XCTAssertEqual(empty.map(\.day), (8...14).map { date($0, 0) })
+        XCTAssertEqual(Insights.weekCount(empty), 0)
+        let readings = [r(8, 19, 130, 80), r(9, 7, 131, 81), r(9, 13, 128, 79), r(9, 19, 129, 80)]
+        let second = try XCTUnwrap(Insights.firstWeekColumns(readings, now: date(9, 20), calendar: calendar))
+        XCTAssertEqual(second.first?.day, date(8, 0))
+        XCTAssertEqual(Insights.weekCount(second), 3, "Gezählt wird nur morgens und abends")
+        XCTAssertNotNil(Insights.firstWeekColumns(readings, now: date(14, 23), calendar: calendar))
+        XCTAssertNil(Insights.firstWeekColumns(readings, now: date(15, 0), calendar: calendar))
+    }
+
+    /// Der Strich von heute ist immer größer als die Woche darunter, auf jedem iPhone.
+    @MainActor
+    func testTodayComesFirst() {
+        for page in stride(from: CGFloat(300), through: 900, by: 20) {
+            let plan = TodayView.heights(page)
+            XCTAssertGreaterThan(plan.hero, plan.week)
+            if page >= 424 { XCTAssertLessThanOrEqual(plan.hero + plan.week + 248, page + 0.01) }
+        }
     }
 
     func testFullWeekEnd() throws {

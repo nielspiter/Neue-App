@@ -16,7 +16,7 @@ z1-heute-nicht-im-ziel -shotStage 2 -seedDemo YES -shotNow 2026-12-09T07:45:00
 z6-heute-nach-erster-messung -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:31:12
 z7-eintragen-sehr-hoher-wert -shotStage 2 -seedDemo YES -shotNow 2026-12-10T19:30:30 -shotOpen entry -shotEntry 184/112/88
 z9-verlauf-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab history -shotOpen day
-z10-vergleich -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -shotLong YES -startTab report -shotOpen compare
+z12-heute-dritter-tag -shotStage 2 -seedDemo YES -shotNow 2026-12-05T09:41:00
 z11-einstellungen -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -startTab me
 # Größte Schrift
 09-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotNow 2026-12-10T09:41:00 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

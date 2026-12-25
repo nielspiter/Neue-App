@@ -105,7 +105,7 @@
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
 "history.single" = "%1$d of %2$d not in target";
-"legend.over" = "Not in target: from %1$d or from %2$d";
+"legend.over" = "Not in target: upper from %1$d or lower from %2$d";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";
 "me.data" = "Data and privacy";
 "me.delete" = "Delete all data";
@@ -289,7 +289,7 @@
 "next.today.morning" = "Next reading this morning";
 "next.tomorrow" = "Next reading tomorrow, %@";
 "next.tomorrow.morning" = "Next reading tomorrow morning";
-"paywall.includes" = "Premium: this comparison, charts from 90 days up and several people.";
+"paywall.includes" = "Premium: compare periods, charts from 90 days up, several people.";
 "report.avg.every" = "Average of all readings";
 "report.born" = "Date of birth";
 "report.days.few" = "%1$d of %2$d days\nin target";

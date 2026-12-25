@@ -103,7 +103,7 @@ Funktionen und Menüführung wie SmartBP in den Kernfunktionen, eigenes Aussehen
 Eintragen als ein Knopf auf Heute, Einstellungen oben rechts. Verglichen wird nur mit dem eigenen Ziel, zwei Obergrenzen („Im Ziel“ /
 „Nicht im Ziel“), ohne Stufen, Ampel, Lob oder Tadel. Puls ist freiwillig. Leitlinien-Farben und Foto-Ablesen sind nicht gebaut.
 Eine Zeichnung für alles: ein Strich je Tageszeit, auf Heute, beim Eintragen (mit Skala), im Bericht und im PDF. Himbeere ist nur der Abstand zum Ziel:
-oben das Stück über der Linie, unten Punkt und Strecke bis zur Linie. Die volle Messwoche ist ein geschlossener Kreis aus denselben Strichen (`WeekRing`). Das PDF ist für
+oben das Stück über der Linie, unten das Strichende. Heute zeigt den neuesten Strich groß neben seinen zwei Zahlen, die Woche flach darunter. Die Messwoche ist ein Kreis aus denselben Strichen (`WeekRing`), der sich ab dem ersten Tag auf Heute füllt. Das PDF ist für
 jeden Zeitraum gratis; Bericht und Bezahlseite sagen das mit denselben Worten.
 
 ## 4. Nie ähnlich (Apple 4.1)

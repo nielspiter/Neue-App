@@ -283,6 +283,18 @@ enum Insights {
         }
     }
 
+    /// Die erste Messwoche, vom Tag der ersten Messung an sieben Tage, nur morgens und abends. Vor der ersten Messung beginnt sie heute.
+    /// `nil` = Sie ist vorbei, dann gelten die letzten sieben Tage.
+    static func firstWeekColumns(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> [WeekColumn]? {
+        let start = min(readings.map(\.date).min() ?? now, now)
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: now)).day ?? 0
+        guard days < 7 else { return nil }
+        let counted = readings.filter { $0.daypart == .morning || $0.daypart == .evening }.sorted { $0.date < $1.date }
+        return firstWeek(now: start, calendar: calendar).map { column in
+            WeekColumn(day: column.day, readings: counted.filter { calendar.isDate($0.date, inSameDayAs: column.day) })
+        }
+    }
+
     /// Letzter Tag einer vollen Messwoche (sieben Tage am Stück morgens und abends gemessen): heute, sonst gestern. `nil` = nicht voll.
     static func fullWeekEnd(_ readings: [ReadingValue], now: Date = AppClock.now, calendar: Calendar = .current) -> Date? {
         [0, 1].compactMap { calendar.date(byAdding: .day, value: -$0, to: now) }.first { end in

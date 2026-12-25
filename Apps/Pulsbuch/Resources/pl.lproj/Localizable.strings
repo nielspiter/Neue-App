@@ -105,7 +105,7 @@
 "history.nothing" = "brak pomiaru";
 "history.open" = "Pokazuje wszystkie pomiary z tego dnia";
 "history.single" = "%1$d z %2$d poza celem";
-"legend.over" = "Poza celem: od %1$d lub od %2$d";
+"legend.over" = "Poza celem: górne od %1$d lub dolne od %2$d";
 "me.backup" = "Przy zmianie iPhone’a pomiary przechodzą z kopią zapasową iPhone’a. Eksport pozwala zachować osobną kopię.";
 "me.data" = "Dane i prywatność";
 "me.delete" = "Usuń wszystkie dane";
@@ -289,7 +289,7 @@
 "next.today.morning" = "Następny pomiar dziś rano";
 "next.tomorrow" = "Następny pomiar jutro, %@";
 "next.tomorrow.morning" = "Następny pomiar jutro rano";
-"paywall.includes" = "Premium: to porównanie, wykres od 90 dni i kilka osób.";
+"paywall.includes" = "Premium: porównywanie okresów, wykres od 90 dni, kilka osób.";
 "report.avg.every" = "Średnia ze wszystkich pomiarów";
 "report.born" = "Data urodzenia";
 "report.days.few" = "%1$d z %2$d dni\nw celu";

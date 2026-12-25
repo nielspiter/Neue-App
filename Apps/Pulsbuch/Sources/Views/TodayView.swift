@@ -3,8 +3,9 @@ import UIKit
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre Zahlen mit Namen, die letzten sieben Tage und die
-/// nächste Messung. Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
+/// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
+/// Darunter flach die letzten sieben Tage; in der ersten Woche stattdessen der Kreis der Messwoche, der sich ab dem ersten Tag füllt.
+/// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
 struct TodayView: View {
     let readings: [Reading]
@@ -55,7 +56,7 @@ struct TodayView: View {
                 .defaultScrollAnchor(Self.anchor)
                 // Nur wo die Seite rollt, trennt eine Linie sie vom festen Knopf.
                 .overlay(alignment: .bottom) {
-                    if isLarge || geo.size.height < Self.smallest + Self.aroundWeek { Rectangle().fill(Praxis.line).frame(height: 1) }
+                    if isLarge || geo.size.height < Self.around + Self.leastHero + Self.leastWeek { Rectangle().fill(Praxis.line).frame(height: 1) }
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
@@ -76,14 +77,19 @@ struct TodayView: View {
         return nil
     }
 
-    /// Alles auf der Seite außer den Strichen der Woche: Urteil, Zeile zur Messung, Zahlen, Legende und Abstände.
-    private static let aroundWeek: CGFloat = 336
-    private static let smallest: CGFloat = 96
+    /// Alles auf der Seite außer dem großen Strich und den Strichen der Woche: Urteil, Zeile zur Messung, Legende und Abstände.
+    private static let around: CGFloat = 248
+    private static let leastHero: CGFloat = 120
+    private static let leastWeek: CGFloat = 56
     /// Der Block „Zweite Messung in“ mit seinem Abstand.
-    private static let pause: CGFloat = 150
+    private static let pause: CGFloat = 178
 
-    /// Höhe der Striche: so viel, dass die Seite ohne Rollen passt.
-    private func field(_ page: CGFloat) -> CGFloat { min(max(page - Self.aroundWeek, Self.smallest), 208) }
+    /// Höhe des großen Strichs und der Woche: so viel, dass die Seite ohne Rollen passt. Der Strich von heute bekommt immer mehr.
+    static func heights(_ page: CGFloat) -> (hero: CGFloat, week: CGFloat) {
+        let room = page - around
+        let week = min(max(room * 0.32, leastWeek), 104)
+        return (min(max(room - week, leastHero), 200), week)
+    }
 
     /// Geprüft wird jede einzelne Messung, nie das Mittel, das groß auf der Seite steht.
     private func urgent(now: Date) -> ReadingValue? {
@@ -92,25 +98,29 @@ struct TodayView: View {
 
     private func page(now: Date, due: Date?, urgent: ReadingValue?, next: String?, size: CGSize) -> some View {
         let sitting = Insights.newestSitting(readings.map(\.value))
+        // Läuft die Pause, bleibt die Woche nur stehen, wenn sie ohne Rollen darunter passt.
+        let left = due == nil ? size.height : size.height - Self.pause
+        let plan = Self.heights(left)
+        let fits = left >= Self.around + Self.leastHero + Self.leastWeek
+        let hero = urgent != nil ? 132 : (due == nil || fits ? plan.hero : Self.heights(size.height).hero)
         return VStack(alignment: .leading, spacing: 0) {
             if let sitting {
-                result(sitting, now: now, width: size.width - 2 * Praxis.gutter)
+                result(sitting, now: now, height: hero)
             } else {
                 empty.padding(.top, 20)
             }
             if let urgent {
-                VeryHighNotice(value: urgent.pressure).padding(.top, 28)
+                VeryHighNotice(value: urgent.pressure).padding(.top, isLarge ? 28 : 20)
             } else if let due {
-                SecondReadingBlock(due: due).padding(.top, isLarge ? 36 : 28)
-                // Die Woche bleibt darunter stehen, wenn sie ohne Rollen passt.
-                if !isLarge, size.height - Self.aroundWeek - Self.pause >= Self.smallest {
+                SecondReadingBlock(due: due).padding(.top, isLarge ? 36 : 24)
+                if !isLarge, fits {
                     Spacer(minLength: 20)
-                    week(sitting, now: now, height: field(size.height - Self.pause))
+                    week(now: now, height: plan.week)
                 }
             } else {
                 Spacer(minLength: isLarge ? 28 : 20)
                 if let next { nextLine(next).padding(.bottom, 28) }
-                week(sitting, now: now, height: isLarge ? 180 : field(size.height))
+                week(now: now, height: isLarge ? 150 : plan.week)
                 Spacer(minLength: 0)
             }
         }
@@ -120,18 +130,18 @@ struct TodayView: View {
 
     // MARK: Neueste Tageszeit
 
-    /// Zuerst das Urteil für beide Werte, dann von wann sie sind, dann „133 Oben“, „84 Unten“ und der Puls.
+    /// Zuerst das Urteil für beide Werte, dann von wann sie sind, dann die zwei Zahlen groß neben ihrem Strich.
     @ViewBuilder
-    private func result(_ sitting: Insights.Sitting, now: Date, width: CGFloat) -> some View {
-        if isLarge { large(sitting, now: now) } else { normal(sitting, now: now, width: width) }
+    private func result(_ sitting: Insights.Sitting, now: Date, height: CGFloat) -> some View {
+        if isLarge { large(sitting, now: now) } else { normal(sitting, now: now, height: height) }
     }
 
-    private func normal(_ sitting: Insights.Sitting, now: Date, width: CGFloat) -> some View {
+    private func normal(_ sitting: Insights.Sitting, now: Date, height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 28).padding(.top, 6) }
-            when(sitting, now: now, count: Self.countText(sitting)).padding(.top, 4)
-            MeasureRow(mean: sitting.mean, target: target, width: width)
-                .padding(.top, 20)
+            when(sitting, now: now, details: Self.details(sitting)).padding(.top, 4)
+            MeasureFigure(mean: sitting.mean, part: sitting.part, target: target, height: height, progress: grown)
+                .padding(.top, 22)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Spoken.mean(sitting.mean, target: target, meta: Self.unitText(sitting)))
                 .accessibilityIdentifier("today.value")
@@ -140,28 +150,39 @@ struct TodayView: View {
 
     /// Größte Schrift: dieselbe Reihenfolge, die Zahlen untereinander neben ihrem Strich mit beiden Grenzen, danach jede Angabe in ihrer Zeile.
     private func large(_ sitting: Insights.Sitting, now: Date) -> some View {
-        let count = Self.countText(sitting)
+        let details = Self.details(sitting)
         return VStack(alignment: .leading, spacing: 10) {
             if let target { GoalSentence(isUnder: target.check(sitting.mean).isUnder, base: 22) }
             LargeMeasure(mean: sitting.mean, part: sitting.part, target: target, progress: grown)
                 .accessibilityIdentifier("today.value")
             VStack(alignment: .leading, spacing: 3) {
-                when(sitting, now: now, count: "")
-                Text(Self.unitText(sitting, separator: "\n") + (count.isEmpty ? "" : "\n" + count))
-                    .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                when(sitting, now: now, details: [])
+                if !details.isEmpty {
+                    Text(details.joined(separator: "\n"))
+                        .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .padding(.top, 16)
     }
 
-    /// „Morgens, Mittel aus 2 Messungen“
-    private func when(_ sitting: Insights.Sitting, now: Date, count: String) -> some View {
-        let lead = Text(Self.when(sitting, now: now)).font(Praxis.text(17, .semibold)).foregroundColor(Praxis.ink)
-        let rest = Text(count.isEmpty ? "" : ", " + count).font(Praxis.text(17)).foregroundColor(Praxis.mute)
+    /// „Morgens, Mittel aus 2 Messungen, Puls 69“
+    private func when(_ sitting: Insights.Sitting, now: Date, details: [String]) -> some View {
+        let lead = Text(Self.when(sitting, now: now)).font(caption(.semibold)).foregroundColor(Praxis.ink)
+        let rest = Text(details.map { ", " + $0 }.joined()).font(caption(.regular)).foregroundColor(Praxis.mute)
         return (lead + rest)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("today.caption")
+    }
+
+    private func caption(_ weight: Praxis.Weight) -> Font {
+        isLarge ? Praxis.text(17, weight) : Praxis.text(15, weight, relativeTo: .footnote)
+    }
+
+    /// Aus wie vielen Messungen und welcher Puls.
+    static func details(_ sitting: Insights.Sitting) -> [String] {
+        [countText(sitting), sitting.mean.pulse > 0 ? T("today.pulse", sitting.mean.pulse) : ""].filter { !$0.isEmpty }
     }
 
     /// „Mittel aus 2 Messungen“ oder „1 von 2 Messungen“. Tagsüber und nachts gehört eine einzelne Messung zu keinem Paar.
@@ -172,8 +193,8 @@ struct TodayView: View {
     }
 
     /// „mmHg, Puls 69“
-    static func unitText(_ sitting: Insights.Sitting, separator: String = ", ") -> String {
-        sitting.mean.pulse > 0 ? "mmHg" + separator + T("today.pulse", sitting.mean.pulse) : "mmHg"
+    static func unitText(_ sitting: Insights.Sitting) -> String {
+        sitting.mean.pulse > 0 ? "mmHg, " + T("today.pulse", sitting.mean.pulse) : "mmHg"
     }
 
     /// Heute „Morgens“, sonst mit Datum. Sonst sähe eine alte Messung wie eine von heute aus.
@@ -191,7 +212,7 @@ struct TodayView: View {
     }
 
     private var empty: some View {
-        EmptyColumn(height: 230) {
+        EmptyColumn(height: 200) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("today.empty.title")).font(Praxis.text(26, .semibold, relativeTo: .title2, max: 38)).foregroundStyle(Praxis.ink)
                 Text(T("today.empty.message")).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
@@ -209,24 +230,66 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
-    private func week(_ sitting: Insights.Sitting?, now: Date, height: CGFloat) -> some View {
+    /// Genau eine Zeichnung: in der ersten Woche der Kreis, danach die letzten sieben Tage.
+    @ViewBuilder
+    private func week(now: Date, height: CGFloat) -> some View {
         let values = readings.map(\.value)
-        let isEmpty = values.isEmpty
+        if let columns = Insights.firstWeekColumns(values, now: now) {
+            firstWeek(columns, now: now, side: isLarge ? 240 : min(height + 66, 184))
+        } else {
+            lastDays(values, now: now, height: height)
+        }
+    }
+
+    /// Bei normaler Schrift erklären sich die sieben Tage selbst: Der letzte ist heute und steht kräftig.
+    private func lastDays(_ values: [ReadingValue], now: Date, height: CGFloat) -> some View {
         let days = Insights.week(values, now: now)
-        let columns = isEmpty ? Insights.firstWeek(now: now) : Insights.weekColumns(values, now: now)
-        // Bei normaler Schrift erklären sich die sieben Tage selbst: Der letzte ist heute und steht kräftig.
+        let columns = Insights.weekColumns(values, now: now)
         return VStack(alignment: .leading, spacing: 0) {
-            if isEmpty || isLarge {
-                Text(isEmpty ? T("week.first") : T("week.title")).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.bottom, isEmpty ? 0 : 16)
-            }
-            WeekStrokes(days: columns, height: isEmpty ? 48 : height, target: isEmpty ? nil : target, accent: sitting?.part, now: now, progress: grown)
+            if isLarge { weekTitle(T("week.title")).padding(.bottom, 16) }
+            WeekStrokes(days: columns, height: height, target: target, now: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", days.filter { $0.morning > 0 }.count, days.filter { $0.evening > 0 }.count))
             StrokeLegend(columns, target: target).padding(.top, 12)
         }
+    }
+
+    /// Derselbe Kreis wie am Ende der Messwoche. Er füllt sich ab dem ersten Tag, daneben steht, wie viele der 28 Messungen da sind.
+    private func firstWeek(_ columns: [WeekColumn], now: Date, side: CGFloat) -> some View {
+        let missed = StrokeLegend(columns, target: target).missed
+        let ring = WeekRing(days: columns, target: target, now: now, side: side, showsDays: false).accessibilityHidden(true)
+        return VStack(alignment: .leading, spacing: isLarge ? 12 : 8) {
+            if isLarge {
+                firstWeekText(columns)
+                ring.padding(.vertical, 8)
+                PartKey(part: .morning)
+                PartKey(part: .evening)
+            } else {
+                HStack(spacing: 18) {
+                    ring
+                    VStack(alignment: .leading, spacing: 4) {
+                        firstWeekText(columns).padding(.bottom, 8)
+                        PartKey(part: .morning)
+                        PartKey(part: .evening)
+                    }
+                }
+            }
+            if let missed { OverKey(target: missed) }
+        }
+    }
+
+    private func firstWeekText(_ columns: [WeekColumn]) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            weekTitle(T("week.first"))
+            Text(T("count.readings.of", Insights.weekCount(columns), Insights.weekGoal)).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func weekTitle(_ text: String) -> some View {
+        Text(text).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
     }
 
     // MARK: Was als Nächstes kommt
@@ -272,60 +335,6 @@ struct TodayView: View {
                 .buttonStyle(ActionButtonStyle(isShort: isLarge))
                 .accessibilityLabel(T("entry.add"))
                 .accessibilityIdentifier("today.add")
-        }
-    }
-}
-
-/// Oberer und unterer Wert groß, der Puls klein daneben, unter jeder Zahl ihr Name. Passt die Reihe nicht, werden die Zahlen kleiner.
-struct MeasureRow: View {
-    let mean: Average
-    let target: TargetRange?
-    let width: CGFloat
-
-    private static let gap: CGFloat = 24
-
-    private struct Item: Identifiable {
-        let id: Int
-        let value: Int
-        let name: String
-        let isOver: Bool
-        /// Anteil an der großen Zahl.
-        var share: CGFloat = 1
-    }
-
-    private var items: [Item] {
-        let shown = mean.shown(target)
-        let check = target?.check(mean) ?? TargetCheck()
-        var found = [Item(id: 0, value: shown.systolic, name: T("value.top") + ", mmHg", isOver: check.isUpperOver),
-                     Item(id: 1, value: shown.diastolic, name: T("value.bottom") + ", mmHg", isOver: check.isLowerOver)]
-        if mean.pulse > 0 { found.append(Item(id: 2, value: mean.pulse, name: T("value.pulse"), isOver: false, share: 0.5)) }
-        return found
-    }
-
-    /// Größte Zahlen bis 84, mit denen alle Spalten nebeneinander passen.
-    private func size(_ items: [Item], label: CGFloat, room: CGFloat) -> CGFloat {
-        func needed(_ size: CGFloat) -> CGFloat {
-            items.map { max(InkMetrics("\($0.value)", size: size * $0.share).width, Praxis.width($0.name, label)) }.reduce(0, +)
-        }
-        var size: CGFloat = 84
-        while size > 44, needed(size) > room { size -= 4 }
-        return size
-    }
-
-    var body: some View {
-        let items = self.items
-        let room = width - Self.gap * CGFloat(items.count - 1)
-        let wanted = Praxis.size(15, relativeTo: .footnote)
-        let names = items.map { Praxis.width($0.name, wanted) }.reduce(0, +)
-        let label = names > room ? wanted * room / names : wanted
-        let size = self.size(items, label: label, room: room)
-        HStack(alignment: .bottom, spacing: Self.gap) {
-            ForEach(items) { item in
-                VStack(alignment: .leading, spacing: 9) {
-                    InkNumber(item.value, size: size * item.share, isOver: item.isOver)
-                    Text(item.name).font(.system(size: label)).foregroundStyle(Praxis.mute).lineLimit(1).fixedSize()
-                }
-            }
         }
     }
 }

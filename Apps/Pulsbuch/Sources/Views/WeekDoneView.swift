@@ -29,7 +29,7 @@ struct WeekDoneView: View {
             .padding(.horizontal, Praxis.gutter)
             .padding(.top, 6)
             .padding(.bottom, 8)
-            FittingPage(sizes: [353, 316, 272]) { side in
+            FittingPage(sizes: [393, 344, 288]) { side in
                 page(columns, side: side)
             } foot: {
                 Button(T("week.report"), action: onReport)
@@ -68,12 +68,15 @@ struct WeekDoneView: View {
         // Gerechnet wird mit denselben Messungen, die im Kreis stehen: morgens und abends.
         let shown = columns.map { day in WeekColumn(day: day.day, readings: day.readings.filter { $0.daypart == .morning || $0.daypart == .evening }) }
         let mean = Insights.average(shown.flatMap(\.readings))
+        // Der Kreis reicht bis an die Ränder, auch auf schmalen iPhones aber nicht darüber hinaus.
+        let full = min(side, UIScreen.main.bounds.width)
         return VStack(alignment: .leading, spacing: 0) {
             if isLarge { title.padding(.bottom, 12) }
             Spacer(minLength: 8)
-            WeekRing(days: shown, target: target, lastDay: lastDay, side: side, showsDays: !isLarge, progress: progress)
-                .overlay { if !isLarge, let mean { center(mean, scale: side / WeekRing.base) } }
+            WeekRing(days: shown, target: target, now: lastDay, side: full, showsDays: !isLarge, progress: progress)
+                .overlay { if !isLarge, let mean { center(mean, scale: full / WeekRing.base) } }
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, -Praxis.gutter)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(mean.map { Spoken.mean($0, target: target) } ?? "–")
             Spacer(minLength: 12)
@@ -81,7 +84,6 @@ struct WeekDoneView: View {
             Text(Self.sentence(columns).withoutWidow).font(Praxis.text(17)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
-            StrokeLegend(shown, target: target).padding(.top, 12)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Praxis.gutter)
@@ -92,7 +94,7 @@ struct WeekDoneView: View {
     private func center(_ mean: Average, scale: CGFloat) -> some View {
         let shown = mean.shown(target)
         return VStack(spacing: 10) {
-            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 46 * scale, width: 124 * scale), check: target?.check(mean) ?? TargetCheck())
+            InkNumber(shown, size: InkMetrics.fitting([shown.text], size: 54 * scale, width: 146 * scale), check: target?.check(mean) ?? TargetCheck())
             Text(verbatim: "mmHg").font(.system(size: 15)).foregroundStyle(Praxis.mute)
         }
         .offset(y: 6)
@@ -135,8 +137,10 @@ struct WeekDoneView: View {
 struct WeekRing: View, Animatable {
     let days: [WeekColumn]
     let target: TargetRange?
-    let lastDay: Date
+    /// Was danach kommt, ist noch offen.
+    let now: Date
     let side: CGFloat
+    /// Ohne Namen der Tage ist der Kreis klein, wie auf „Heute“: Striche, Umrisse und Punkte sind im Verhältnis kräftiger.
     var showsDays = true
     /// 0 bis 1: Die Striche wachsen einer nach dem anderen von innen nach außen.
     var progress: CGFloat = 1
@@ -147,11 +151,11 @@ struct WeekRing: View, Animatable {
     }
 
     /// Seitenlänge, für die alle Maße gelten.
-    static let base: CGFloat = 368
-    private static let inner: CGFloat = 78
-    private static let outer: CGFloat = 152
-    private static let names: CGFloat = 172
-    private static let bar: CGFloat = 19
+    static let base: CGFloat = 388
+    private static let inner: CGFloat = 88
+    private static let names: CGFloat = 181
+    private var outer: CGFloat { showsDays ? 162 : 184 }
+    private var bar: CGFloat { showsDays ? 21 : 23 }
     static let places = 14
     private static let stagger = 0.09
     private static let single = 0.5
@@ -204,7 +208,7 @@ struct WeekRing: View, Animatable {
             field.scaleBy(x: side / Self.base, y: side / Self.base)
             field.translateBy(x: Self.base / 2, y: Self.base / 2)
             func radius(_ value: Double) -> CGFloat {
-                Self.inner + CGFloat((value - range.low) / (range.high - range.low)) * (Self.outer - Self.inner)
+                Self.inner + CGFloat((value - range.low) / (range.high - range.low)) * (outer - Self.inner)
             }
             for goal in target.map({ [$0.systolicBelow, $0.diastolicBelow] }) ?? [] {
                 drawGoal(radius(Double(goal)), in: field)
@@ -219,36 +223,38 @@ struct WeekRing: View, Animatable {
         let circle = Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius))
         // Abstand so, dass die Punkte im Kreis aufgehen.
         let length = 2 * CGFloat.pi * radius
-        let gap = length / max((length / 6).rounded(), 1)
-        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0.1, gap - 0.1]))
+        let gap = length / max((length / (showsDays ? 6 : 12)).rounded(), 1)
+        context.stroke(circle, with: .color(Praxis.goal), style: StrokeStyle(lineWidth: showsDays ? 2 : 4, lineCap: .round, dash: [0.1, gap - 0.1]))
     }
 
     private func drawSlot(_ slot: Slot, radius: (Double) -> CGFloat, in context: GraphicsContext) {
         var turned = context
         turned.rotate(by: .degrees(slot.angle))
         guard let mean = slot.mean else {
-            return drawGap(isOpen: Insights.isOpen(slot.part, on: slot.day, now: lastDay), in: turned)
+            return drawGap(isOpen: Insights.isOpen(slot.part, on: slot.day, now: now), in: turned)
         }
         let grown = Self.growth(progress, place: slot.index)
         guard grown > 0 else { return }
-        let span = BarSpan(mean, width: Self.bar, target: target) { -radius($0) }
-        guard grown < 1 else { return turned.fillStroke(span, x: -Self.bar / 2, part: slot.part) }
-        let length = max(span.height * grown, Self.bar)
-        let rect = CGRect(x: -Self.bar / 2, y: span.top + span.height - length, width: Self.bar, height: length)
-        turned.fill(Path(roundedRect: rect, cornerRadius: Self.bar / 2), with: .color(slot.part.color))
+        let span = BarSpan(mean, width: bar, target: target) { -radius($0) }
+        guard grown < 1 else { return turned.fillStroke(span, x: -bar / 2, part: slot.part) }
+        let length = max(span.height * grown, bar)
+        let rect = CGRect(x: -bar / 2, y: span.top + span.height - length, width: bar, height: length)
+        turned.fill(Path(roundedRect: rect, cornerRadius: bar / 2), with: .color(slot.part.color))
     }
 
     private func drawGap(isOpen: Bool, in context: GraphicsContext) {
-        let middle = (Self.inner + Self.outer) / 2
+        let middle = (Self.inner + outer) / 2
         if isOpen {
-            let width: CGFloat = 11
-            let rect = CGRect(x: -width / 2, y: -middle - GhostBar.open / 2, width: width, height: GhostBar.open)
-            context.stroke(Path(roundedRect: rect, cornerRadius: width / 2), with: .color(Praxis.dusk), style: Praxis.ghost)
+            let size = showsDays ? CGSize(width: 11, height: GhostBar.open) : CGSize(width: 16, height: 2 * GhostBar.open)
+            let rect = CGRect(x: -size.width / 2, y: -middle - size.height / 2, width: size.width, height: size.height)
+            context.stroke(Path(roundedRect: rect, cornerRadius: size.width / 2), with: .color(Praxis.dusk),
+                           style: StrokeStyle(lineWidth: showsDays ? 1.5 : 3))
         } else {
+            let half: CGFloat = showsDays ? 5 : 8
             var path = Path()
-            path.move(to: CGPoint(x: -5, y: -middle))
-            path.addLine(to: CGPoint(x: 5, y: -middle))
-            context.stroke(path, with: .color(Praxis.rest), style: StrokeStyle(lineWidth: 2.4, lineCap: .round))
+            path.move(to: CGPoint(x: -half, y: -middle))
+            path.addLine(to: CGPoint(x: half, y: -middle))
+            context.stroke(path, with: .color(Praxis.rest), style: StrokeStyle(lineWidth: showsDays ? 2.4 : 4, lineCap: .round))
         }
     }
 

@@ -105,7 +105,7 @@
 "history.nothing" = "geen meting";
 "history.open" = "Toont alle metingen van deze dag";
 "history.single" = "%1$d van %2$d buiten doel";
-"legend.over" = "Buiten doel: vanaf %1$d of vanaf %2$d";
+"legend.over" = "Buiten doel: boven vanaf %1$d of onder vanaf %2$d";
 "me.backup" = "Bij een nieuwe iPhone gaan uw metingen mee met de reservekopie van de iPhone. Met de export bewaart u een aparte kopie.";
 "me.data" = "Gegevens en privacy";
 "me.delete" = "Alle gegevens verwijderen";
@@ -289,7 +289,7 @@
 "next.today.morning" = "Volgende meting vanochtend";
 "next.tomorrow" = "Volgende meting morgen, %@";
 "next.tomorrow.morning" = "Volgende meting morgenochtend";
-"paywall.includes" = "Premium: deze vergelijking, de grafiek vanaf 90 dagen en meerdere personen.";
+"paywall.includes" = "Premium: perioden vergelijken, grafiek vanaf 90 dagen, meerdere personen.";
 "report.avg.every" = "Gemiddelde van alle metingen";
 "report.born" = "Geboortedatum";
 "report.days.few" = "%1$d van %2$d dagen\nbinnen doel";
