@@ -1,0 +1,180 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><title>Formwerk</title><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#D9DDE5;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+#all{display:flex;flex-wrap:wrap;gap:28px;padding:28px}
+.s{--bg:#fff;--ink:#0E1116;--onink:#fff;--mute:#5A6170;--line:#E6E9EF;--soft:#F1F3F7;--old:#A4ACBB;--body:#F3F5F9;--body2:#E9ECF3;--a:#3D3DF5;--at:#3D3DF5;
+width:393px;height:852px;background:var(--bg);color:var(--ink);position:relative;overflow:hidden;font-size:17px;line-height:22px}
+.dark{--bg:#0B0B0F;--ink:#F3F4F7;--onink:#0E1116;--mute:#A3A9B8;--line:#262934;--soft:#1B1D25;--old:#626A7C;--body:#17181F;--body2:#22242E;--a:#7C7CFF;--at:#9A9AFF}
+.st{position:absolute;inset:0 0 auto;height:54px;padding:18px 24px 0 48px;font-weight:600;display:flex;justify-content:space-between;z-index:5;font-size:17px;line-height:22px}
+.st i{position:absolute;left:134px;top:11px;width:125px;height:37px;border-radius:19px;background:#000}.st svg{margin-top:4px}.dark .st i{background:#000}
+.hi{position:absolute;left:127px;bottom:8px;width:139px;height:5px;border-radius:3px;background:var(--ink);z-index:6}
+.ab{position:absolute;left:24px;right:24px}.bg{position:absolute;left:0;top:0}
+svg{display:block;overflow:visible;flex:none}svg text{font-family:Inter}svg text.d,.d{font-family:'Inter Display',Inter}
+h1{font-family:'Inter Display',Inter;font-weight:600;font-size:34px;line-height:40px;letter-spacing:-.7px}
+h2{font-family:'Inter Display',Inter;font-weight:600;font-size:20px;line-height:25px;letter-spacing:-.2px}
+b{font-weight:600}.m{color:var(--mute)}.a{color:var(--at)}.t15{font-size:15px;line-height:20px}.t13{font-size:13px;line-height:18px}
+.btn{height:56px;border-radius:28px;background:var(--ink);color:var(--onink);font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;flex:1}
+.btn.so{background:var(--soft);color:var(--ink)}
+.rb{width:44px;height:44px;border-radius:22px;background:var(--soft);display:flex;align-items:center;justify-content:center;flex:none}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;position:relative}.row+.row{border-top:1px solid var(--line)}.row .v{margin-left:auto;color:var(--mute);display:flex;align-items:center;gap:8px}
+.ra{width:24px;height:24px;border-radius:12px;border:1.8px solid var(--old);flex:none}.ra.on{border:7.5px solid var(--ink)}
+.tabs{position:absolute;left:0;right:0;bottom:0;height:83px;border-top:1px solid var(--line);background:var(--bg);display:flex;padding:9px 6px 0;z-index:4}
+.tabs div{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:13px;font-weight:500;color:var(--mute)}.tabs .on{color:var(--ink);font-weight:600}
+.sg{display:flex;background:var(--soft);border-radius:12px;padding:3px;height:40px}.sg div{flex:1;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--mute);border-radius:9px}.sg .on{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(14,17,22,.12)}
+.sw{width:51px;height:31px;border-radius:16px;background:var(--line);position:relative;flex:none}.sw:after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}.sw.on{background:var(--ink)}.sw.on:after{left:22px}
+.dark .sw.on:after{background:#0E1116}
+#all{width:2133px}</style><body><div id="all"></div><script>const nb='\u00a0';
+// Halbe Körperlinie rechts, Scheitel → Hand → Achsel → Fuß → Schritt. [x,y] in Körperhöhen
+const OUT=[[.004,0],[.022,.003],[.036,.013],[.0435,.031],[.0445,.05],[.0475,.056],[.0485,.066],[.0455,.078],[.0425,.083],[.0395,.097],[.0345,.111],[.034,.126],[.0385,.138],[.052,.1485],[.071,.156],[.092,.162],[.110,.1695],[.1235,.181],[.1318,.196],[.1365,.214],[.1382,.233],[.1378,.252],[.1378,.272],[.1408,.294],[.1448,.316],[.1482,.336],[.152,.354],[.1585,.376],[.1645,.4],[.1685,.426],[.1715,.45],[.176,.468],[.184,.482],[.1895,.5],[.19,.522],[.1855,.54],[.179,.545],[.1755,.534],[.173,.52],[.1665,.51],[.1625,.497],[.1625,.478],[.1595,.455],[.1505,.424],[.1395,.394],[.1295,.366],[.1215,.338],[.1145,.31],[.1085,.284],[.1035,.26],[.1005,.247]];
+const IN=[[.0985,.2495],[.0985,.262],[.0978,.282],[.0955,.304],[.0915,.327],[.0872,.35],[.0842,.373],[.0838,.395],[.0868,.418],[.0918,.442],[.0968,.468],[.1005,.497],[.1025,.53],[.1022,.565],[.0992,.605],[.0938,.648],[.0925,.659],[.0915,.666],[.0878,.688],[.0838,.718],[.0832,.742],[.0862,.768],[.0885,.798],[.086,.834],[.0785,.874],[.07,.912],[.0668,.94],[.072,.962],[.085,.98],[.089,.991],[.08,.999],[.06,1],[.047,.992],[.043,.972],[.044,.945],[.043,.91],[.0405,.872],[.0395,.832],[.0425,.795],[.0425,.757],[.0395,.724],[.0345,.69],[.0275,.645],[.0185,.6],[.0105,.568],[.002,.55]];
+for(const A of [OUT,IN])for(let k=0;k<2;k++){const c=A.map(p=>[...p]);A.forEach((p,i)=>{if(i&&i<A.length-1&&((p[1]>.262&&p[1]<.47)||(p[1]>.07&&p[1]<.115)))for(const j of [0,1])p[j]=(c[i-1][j]+2*c[i][j]+c[i+1][j])/4})}
+const bump=(y,c,a,b)=>Math.exp(-Math.pow((y-c)/(y<c?a:b),2));
+function side(v,sg){const as=sg<0?{a:.004,k:.9985}:{a:0,k:1};
+ const o=OUT.map(([x,y])=>{let d=0;if(y>.145&&y<.36&&x>.05)d=v.s*bump(y,.215,.03,.06)*Math.min(1,(x-.05)/.05)*(x<.1&&y>.245?0:1);
+   if(y>.24&&x<.13&&OUT.findIndex(q=>q[0]==x&&q[1]==y)>41)d=0; return [sg*(x+d+(y>.3?as.a*(y-.3)*2:0)),y*as.k+(y>.14&&y<.3&&sg<0?.0015:0)]});
+ const i=IN.map(([x,y])=>[sg*(x+(y<.54?v.w*bump(y,.378,.062,.055):0)),y]);
+ return sg>0?[...o,...i]:[...o,...i].reverse()}
+const LINES={a:{s:0,w:.0055},b:{s:.002,w:.003},c:{s:.0052,w:0}};
+// Mensch statt Schablone: eine Schulter tiefer, Kopf leicht geneigt, Muskeln und Ellenbogen je Seite verschieden, Hosensaum
+const bell=(y,c,w)=>Math.exp(-Math.pow((y-c)/w,2)),ramp=(y,a,b)=>{const t=Math.max(0,Math.min(1,(y-a)/(b-a)));return t*t*(3-2*t)};
+function human([x,y],k,sg){const f=sg>0?1:.8,h=sg>0?0:.008;let d=0;
+ if(k=='o')d=f*(.003*bell(y,.258+h,.022)-.0045*bell(y,.312+h,.018)+.0045*bell(y,.392+h,.03)-.003*bell(y,.462+h,.014));
+ if(k=='a')d=f*(-.004*bell(y,.325+h,.026)+.003*bell(y,.372+h,.014)-.0035*bell(y,.41+h,.022));
+ if(k=='t')d=f*(.0035*bell(y,.285+h,.02)-.002*bell(y,.325+h,.012)+.0025*bell(y,.475,.016))+(y>.55&&y<.662&&Math.abs(x)>.05?.006:0);
+ if(k!='t'&&y>.24)d+=(sg<0?.012:-.002)*ramp(y,.26,.44)-(sg<0?.016:0)*ramp(y,.40,.52);
+ let X=x+sg*d,Y=y;
+ Y+=.05*x*(y>.13&&y<.5?1-ramp(y,.3,.5):0)*ramp(y,.12,.17);
+ if(y<.13){X+=-.002*(1-ramp(y,.06,.13))} X+=.001*ramp(y,.3,.5)*(1-ramp(y,.62,.95));
+ return [X,Y]}
+function pts(v){const kind=i=>i<42?'o':i<OUT.length?'a':'t',n=OUT.length+IN.length;const r=side(v,1).map((p,i)=>human(p,kind(i),1)),l=side(v,-1).map((p,i)=>human(p,kind(n-1-i),-1));return [...r,...l]}
+// Catmull-Rom → Bézier. cx = Körpermitte, ty = Scheitel, H = Körperhöhe
+function dOf(p,cx,ty,H,closed=true){const q=p.map(([x,y])=>[cx+x*H,ty+y*H]),n=q.length,g=i=>closed?q[(i+n)%n]:q[Math.max(0,Math.min(n-1,i))];const f=z=>+z.toFixed(2);
+ let s=`M${f(q[0][0])} ${f(q[0][1])}`;for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);s+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(d[0]-b[0])/6)} ${f(c[1]-(d[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}return s+(closed?'Z':'')}
+const body=(k,cx,ty,H)=>dOf(pts(LINES[k]),cx,ty,H);
+// Figur: Unterschied (blau) zwischen erster und neuester Linie, erste Linie grau, neueste kräftig
+const seg=(P,y,part,r)=>{let b=null;for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=y)==(q[1]<=y))continue;const x=p[0]+(q[0]-p[0])*(y-p[1])/(q[1]-p[1]);if(r?x<=0:x>=0)continue;if(b===null||(part=='s'?Math.abs(x)>Math.abs(b):Math.abs(x)<Math.abs(b)))b=x}return b};
+// Breiter = volle blaue Fläche. Schmaler = schraffierte Fläche in Schriftfarbe. Zwei Zeichen, zwei Bedeutungen.
+function gapFill(from,to,cx,ty,H){const A=pts(LINES[from]),C=pts(LINES[to]);let o='';for(const r of [0,1]){const f=[],g=[];for(let y=.16;y<=.34;y+=.004){const a=seg(A,y,'s',r),c=seg(C,y,'s',r);if(a===null||c===null)continue;f.push([cx+a*H,ty+y*H]);g.push([cx+(Math.abs(c)>Math.abs(a)?c:a)*H,ty+y*H])}
+ o+=`<path d="M${f.concat(g.reverse()).map(q=>q.map(z=>z.toFixed(1)).join(' ')).join('L')}Z" fill="var(--a)"/>`;let h='';for(let py=ty+.30*H;py<ty+.47*H;py+=4.5){const y=(py-ty)/H,a=seg(A,y,'w',r),c=seg(C,y+2.5/H,'w',r);if(a===null||c===null||(Math.abs(a)-Math.abs(c))*H<1.2)continue;h+=`M${(cx+a*H).toFixed(1)} ${py.toFixed(1)}L${(cx+c*H).toFixed(1)} ${(py+2.5).toFixed(1)}`}o+=`<path d="${h}" stroke="var(--ink)" stroke-width="1.2" fill="none"/>`}return o}
+function figure(o){const{cx,ty,H,from='a',to='c',lw=2.6,old=1.4,fill='none',ink='var(--ink)',gap=true,wear=''}=o;const A=body(from,cx,ty,H),C=body(to,cx,ty,H);
+ return `<path d="${C}" fill="${fill}"/>`+wear+(gap?`<path d="${A}" fill="none" stroke="var(--old)" stroke-width="${old}"/>`+gapFill(from,to,cx,ty,H):'')+`<path d="${C}" fill="none" stroke="${ink}" stroke-width="${lw}" stroke-linejoin="round"/>`}
+// Trägerhemd (nur im gezeichneten Beispiel)
+function shirt(k,cx,ty,H){const q=(x,y)=>`${(cx+x*H).toFixed(1)} ${(ty+y*H).toFixed(1)}`;const i='sh'+(++uid);const d=`M${q(-.074,.13)}C${q(-.072,.2)} ${q(-.082,.235)} ${q(-.105,.262)}L${q(-.125,.6)}L${q(.125,.6)}L${q(.105,.258)}C${q(.082,.235)} ${q(.072,.2)} ${q(.074,.13)}L${q(.043,.13)}C${q(.042,.2)} ${q(.024,.214)} ${q(0,.214)}C${q(-.024,.214)} ${q(-.042,.2)} ${q(-.043,.13)}Z`;
+ return `<defs><clipPath id="${i}"><path d="${body(k,cx,ty,H)}"/></clipPath></defs><g clip-path="url(#${i})"><path d="${d}" fill="var(--body2)" stroke="var(--old)" stroke-width="1.4"/><path d="M${q(-.028,.171)}C${q(-.014,.172)} ${q(-.008,.176)} ${q(-.005,.181)}M${q(.03,.172)}C${q(.016,.173)} ${q(.009,.177)} ${q(.006,.182)}" fill="none" stroke="var(--old)" stroke-width="1.6" stroke-linecap="round"/></g>`}
+const svg=(w,h,c,st='',vb)=>`<svg width="${w}" height="${h}" viewBox="${vb||`0 0 ${w} ${h}`}" style="${st}">${c}</svg>`;
+let uid=0;
+function fade(w,h,c,{t=0,b=0}={}){const i='f'+(++uid);return `<defs><linearGradient id="${i}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${t?0:1}"/><stop offset="${t/h}" stop-color="#fff"/><stop offset="${1-b/h}" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="${b?0:1}"/></linearGradient><mask id="${i}" maskUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><rect width="${w}" height="${h}" fill="url(#${i}g)"/></mask></defs><g mask="url(#${i})">${c}</g>`}
+const T=(x,y,s,t,o={})=>`<text x="${x}" y="${y}" font-size="${s}" font-weight="${o.w||400}" text-anchor="${o.a||'start'}" fill="${o.f||'var(--ink)'}" ${s>=20?'class="d"':''} ${o.ls?`letter-spacing="${o.ls}"`:''}>${t}</text>`;
+const L=(p,o='')=>`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="var(--ink)" stroke-width="1" ${o}/>`;
+const I={x:'<path d="M5 5l12 12M17 5L5 17"/>',cam:'<path d="M3 8.5A2.5 2.5 0 015.5 6h1.7l1.3-2h5l1.3 2h1.7A2.5 2.5 0 0119 8.5v7a2.5 2.5 0 01-2.5 2.5h-11A2.5 2.5 0 013 15.5z"/><circle cx="11" cy="11.7" r="3.4"/>',chev:'<path d="M8.5 5l6 6-6 6"/>',down:'<path d="M5.5 8.5l5.5 5.5 5.5-5.5"/>',check:'<path d="M5 11.5l4 4 8.5-9"/>',photo:'<rect x="3" y="4" width="16" height="14" rx="2.5"/><path d="M3.5 15l4.5-4.5 4 4 2.5-2.5 4 3.5"/><circle cx="13.7" cy="8.2" r="1.2"/>',flip:'<path d="M4 9.5a7.2 7.2 0 0112.6-3.3L18 8M18 4v4h-4M18 12.5A7.2 7.2 0 015.4 15.8L4 14M4 18v-4h4"/>',
+ home:'<path d="M3.5 10L11 3.8l7.5 6.2v7.2a1.3 1.3 0 01-1.3 1.3H4.8a1.3 1.3 0 01-1.3-1.3z"/>',cmp:'<path d="M8.6 3c.2 3-3.6 3.6-3.6 8s2.6 4.6 2.4 8M13.8 3c.2 3 4 3.6 4 8s-2.6 4.6-2.4 8"/>',time:'<path d="M3 17.5h16M5 17.5v-3M9 17.5v-6M13 17.5v-8.5M17 17.5V5"/>',me:'<circle cx="11" cy="7.2" r="3.6"/><path d="M3.8 18.8c.6-4 3.4-6 7.2-6s6.600 2 7.200 6"/>',lock:'<rect x="4.500" y="9.500" width="13" height="9" rx="2.200"/><path d="M7.500 9.500V7a3.500 3.500 0 017 0v2.500"/>'};
+const ic=(n,s=22,w=1.8,c='currentColor')=>`<svg width="${s}" height="${s}" viewBox="0 0 22 22" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${I[n]}</svg>`;
+const status=(t='9:41')=>`<div class="st"><span>${t}</span><i></i><svg width="68" height="14" viewBox="0 0 68 14" fill="currentColor"><rect x="0" y="8" width="3" height="5" rx="1"/><rect x="5" y="5.500" width="3" height="7.500" rx="1"/><rect x="10" y="3" width="3" height="10" rx="1"/><rect x="15" y="0.500" width="3" height="12.500" rx="1"/><path d="M31 2.500c2.700 0 5.100 1 7 2.800l-1.400 1.500A8 8 0 0031 4.600a8 8 0 00-5.600 2.200L24 5.300a10 10 0 017-2.800zm0 4c1.600 0 3.100.6 4.200 1.700L33.700 9.700a3.900 3.900 0 00-5.400 0l-1.500-1.500A6 6 0 0131 6.500zm0 3.900l1.900 1-1.900 2-1.900-2z"/><rect x="43.600" y="1.100" width="20.800" height="11.300" rx="3.400" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="45.200" y="2.700" width="17.600" height="8.100" rx="2"/><path d="M65.600 5v3.600c.9-.2 1.500-.9 1.500-1.800s-.6-1.600-1.500-1.800z" fill-opacity=".45"/></svg></div>`;
+const hi='<div class="hi"></div>';
+const tabs=a=>`<div class="tabs">${[['home','Start'],['cmp','Vergleich'],['time','Verlauf'],['me','Ich']].map(([i,t])=>`<div class="${a==t?'on':''}">${ic(i,24,a==t?2.1:1.7)}${t}</div>`).join('')}</div>`;
+if(typeof module!='undefined')module.exports={};
+
+// Gezeichnetes Beispielfoto: Haare, Trägerhemd, kurze Hose, Schuhe, kein Gesicht
+function person(k,cx,ty,H){const q=(x,y)=>`${(cx+x*H).toFixed(1)} ${(ty+y*H).toFixed(1)}`,i='pe'+(++uid),b=body(k,cx,ty,H);
+ const shirtD=`M${q(-.074,.13)}C${q(-.072,.2)} ${q(-.082,.235)} ${q(-.105,.262)}L${q(-.112,.47)}L${q(.112,.47)}L${q(.105,.258)}C${q(.082,.235)} ${q(.072,.2)} ${q(.074,.13)}L${q(.043,.13)}C${q(.042,.2)} ${q(.024,.214)} ${q(0,.214)}C${q(-.024,.214)} ${q(-.042,.2)} ${q(-.043,.13)}Z`;
+ const pants=`M${q(-.112,.462)}L${q(.115,.462)}L${q(.115,.662)}L${q(0,.655)}L${q(-.115,.662)}Z`,hair=`M${q(-.08,-.02)}L${q(.07,-.02)}L${q(.06,.052)}L${q(.034,.046)}C${q(.03,.026)} ${q(-.02,.018)} ${q(-.042,.05)}L${q(-.07,.052)}Z`,shoes=`M${q(-.12,.955)}L${q(.12,.955)}L${q(.12,1.01)}L${q(-.12,1.01)}Z`;
+ // Hände hängen vor der Hose: nur der Rumpf wird bedeckt
+ return `<defs><clipPath id="${i}"><path d="${b}"/></clipPath></defs><path d="${b}" fill="#C99A7E"/><g clip-path="url(#${i})"><path d="${pants}" fill="#2B313C"/><path d="${shirtD}" fill="#5F6E86"/><path d="${hair}" fill="#3A2E28"/><path d="${shoes}" fill="#F4F5F7"/></g>`}
+
+const S=[];const at=(x,y,w,h,extra='')=>`<div style="position:absolute;left:${x}px;top:${y}px;${w?`width:${w}px;`:''}${extra}">${h}</div>`;
+const BF='var(--body)';
+// Offene Schulterkurve (nur Außenseite) für den Verlauf
+const outer=(k)=>side(LINES[k],1).slice(0,OUT.length).filter(([x,y])=>y>.166&&y<.35&&x>.08).slice(0,10);
+function arc(k,px,ty,H){const cx=px-.1427*H,A=outer('a'),C=outer(k),a=dOf(A,cx,ty,H,false),c=dOf(C,cx,ty,H,false),rev=dOf([...A].reverse(),cx,ty,H,false).replace('M','L');
+ const g='ag'+(++uid),x1=cx+.152*H,x0=cx+C[0][0]*H;const last=C[C.length-1],first=C[0];
+ return `<defs><linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="${x0}" x2="${x1-12}" y1="0" y2="0"><stop offset="0" stop-color="var(--body)" stop-opacity="0"/><stop offset="1" stop-color="var(--body2)"/></linearGradient></defs><path d="${c}L${x0} ${ty+last[1]*H}L${x0} ${ty+first[1]*H}Z" fill="url(#${g})"/>`+(k=='c'?`<path d="${c}${rev}Z" fill="var(--a)"/><path d="${a}" fill="none" stroke="var(--old)" stroke-width="1.4"/>`:'')+`<path d="${c}" fill="none" stroke="var(--ink)" stroke-width="2.8" stroke-linecap="round"/>`}
+// 01 Einstieg
+S.push(['01-einstieg','','9:41',
+ svg(393,470,fade(393,470,figure({cx:196.5,ty:-88,H:1180,fill:BF,lw:2.4,wear:shirt('c',196.5,-88,1180)}),{t:46,b:90}),'position:absolute;top:58px;left:0')+
+ at(100,232,193,`<div class="t15" style="text-align:center;font-weight:600"><span class="a">Blau: breiter.</span><br>Schraffiert: schmaler.</div>`)+
+ `<div class="ab" style="top:548px"><h1>Sieh, was sich<br>verändert.</h1><div style="margin-top:12px">Alle paar Wochen ein Foto. Dein iPhone zeichnet deine Körperlinie und legt sie über die erste.</div></div>`+
+ `<div class="ab" style="bottom:66px"><div class="btn">Weiter</div></div><div class="ab t13 m" style="bottom:36px;text-align:center">Gezeichnetes Beispiel. Ab 18, kein Konto nötig.</div>`]);
+// 02 Start
+const tally=(on,n)=>Array.from({length:n},(_,i)=>`<i style="width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;${i<on.length?'background:var(--ink);color:var(--onink)':'border:1.8px solid var(--old)'}">${i<on.length?ic('check',18,2.4):''}</i>`).join('');
+const startPic=svg(393,560,fade(393,560,figure({cx:402,ty:-92,H:1420,fill:BF}),{t:40,b:90}),'position:absolute;top:56px;left:0');
+const start=startPic+
+ `<div class="ab" style="top:68px"><h1>Nächstes Foto<br>in 12 Tagen.</h1><div class="m" style="margin-top:8px">Mittwoch, 6. Januar</div></div>`+
+ at(24,268,170,`<div class="t15" style="font-weight:600">Bis dahin trainieren</div>`)+at(222,232,90,`<div class="t13 m"><b class="t15 a">+3${nb}%</b><br>breiter</div>`)+at(302,430,90,`<div class="t13 m"><b class="t15" style="color:var(--ink)">−6${nb}%</b><br>schmaler</div>`)+
+ at(24,300,170,`<b>Schultern</b><div class="t15 m">Seitheben<br>Schulterdrücken</div>`)+
+ at(24,398,170,`<b>Rumpf</b><div class="t15 m">Unterarmstütz<br>Hängendes<br>Beinheben</div>`)+
+ at(24,560,170,`<div class="t13 m">Seit dem<br>11. November</div>`)+
+ `<div class="ab" style="top:632px;display:flex;align-items:center;justify-content:space-between"><div><b>Training diese Woche</b><div class="t15 m">2 von 4 Einheiten</div></div><div style="display:flex;gap:8px">${tally([1,1],4)}</div></div>`+
+ `<div class="ab" style="bottom:97px;display:flex;gap:10px"><div class="btn">Einheit erledigt</div><div class="btn so" style="flex:0 0 104px">${ic('cam')}Foto</div></div>`+tabs('Start');
+S.push(['02-start','','9:41',start]);
+// 03 Kamera
+{const room=`<defs><linearGradient id="wa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EEF0F3"/><stop offset="1" stop-color="#CDD2DA"/></linearGradient><linearGradient id="bo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9AFBA"/><stop offset="1" stop-color="#C6CAD2"/></linearGradient></defs><rect width="361" height="481" fill="url(#wa)"/><rect y="352" width="361" height="129" fill="url(#bo)"/><rect y="345" width="361" height="8" fill="#F7F8FA"/><path d="M36 0V262H-20V0Z" fill="#F9FAFC"/><path d="M36 0V262H-20" fill="none" stroke="#B9BFC9" stroke-width="3"/>`;const W=361,HH=481,H=HH*.86,cx=W/2,ty=HH*.075,b=body('c',cx,ty,H);
+S.push(['03-kamera','','7:10',
+ `<div class="ab" style="top:62px;display:flex;justify-content:space-between;align-items:flex-start"><h1 style="font-size:28px;line-height:34px">Stell dich in<br>deine letzte Linie.</h1><div class="rb">${ic('x',20,2)}</div></div>`+
+ `<div style="position:absolute;left:16px;top:146px;width:${W}px;height:${HH}px;border-radius:24px;overflow:hidden">${svg(W,HH,`<defs><clipPath id="kk"><path d="${b}"/></clipPath></defs>${room}<rect width="${W}" height="${HH}" fill="#0B0D14" opacity=".52"/><g clip-path="url(#kk)">${room}</g><path d="${b}" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`)}<div style="position:absolute;right:12px;top:12px;height:36px;border-radius:18px;padding:0 14px;background:rgba(11,13,20,.62);color:#fff;display:flex;align-items:center" class="t13"><b>Linie ausblenden</b></div></div>`+
+ `<div class="ab t15 m" style="top:639px;text-align:center">Ganzer Körper im Bild, Arme leicht zur Seite.</div>`+
+ `<div class="ab" style="top:672px;padding:0 24px"><div class="sg"><div>Sofort</div><div>3 s</div><div class="on">10 s</div></div></div>`+
+ `<div class="ab" style="top:728px;display:flex;align-items:center;justify-content:space-between"><div style="width:84px;text-align:center" class="t13"><div style="display:flex;justify-content:center;margin-bottom:4px">${ic('photo',26,1.7)}</div>Mediathek</div><div style="width:76px;height:76px;border-radius:38px;border:4px solid var(--ink);padding:5px"><div style="height:100%;border-radius:50%;background:var(--ink)"></div></div><div style="width:84px;text-align:center" class="t13"><div style="display:flex;justify-content:center;margin-bottom:4px">${ic('flip',26,1.7)}</div>Wechseln</div></div>`])}
+// 04 Ergebnis
+S.push(['04-ergebnis','','7:12',
+ svg(393,432,fade(393,432,figure({cx:-14,ty:-330,H:2480,fill:BF,lw:3.4,old:1.6}),{t:44,b:90}),'position:absolute;top:54px;left:0')+
+ `<div style="position:absolute;right:24px;top:62px;width:72px;height:96px;border-radius:16px;overflow:hidden;background:#DBE0E8">${svg(72,96,person('c',36,7,82))}</div><div class="t13 m" style="position:absolute;right:24px;top:162px;width:72px;text-align:center">Foto</div>`+
+ `<div class="ab" style="top:236px"><div class="d" style="font-size:92px;line-height:92px;font-weight:300;letter-spacing:-4px;margin-left:-5px">+3${nb}%</div><h2>Deine Schultern<br>sind breiter.</h2></div>`+
+ `<div class="ab t15 m" style="top:388px">Seit dem 11. November</div>`+
+ `<div class="ab" style="top:486px"><div class="row" style="min-height:46px"><span>Taille</span><span class="v"><b style="color:var(--ink)">−6${nb}%</b>schmaler</span></div>`+
+ `<div class="row" style="min-height:46px"><span>Körperfett</span><span class="v">19–23${nb}% → <b style="color:var(--ink);margin-left:-3px">16–20${nb}%</b></span></div>`+
+ `<div class="row" style="min-height:46px"><span>Als Nächstes trainieren</span><b class="v" style="color:var(--ink)">Schultern, Rumpf</b></div>`+
+ `<div class="row" style="min-height:46px"><span>Übungen und alle Muskeln</span><span class="v">${ic('down',20,2)}</span></div></div>`+
+ `<div class="ab t13 m" style="top:676px">Haltung und Abstand ändern die Breite etwas mit.<br>Körperfett: KI-Schätzung, mittel sicher.<br>Keine medizinische Beratung.</div>`+
+ `<div class="ab" style="bottom:42px;display:flex;gap:10px"><div class="btn so" style="flex:0 0 130px">Verwerfen</div><div class="btn">Speichern</div></div>`]);
+// 05 Verlauf
+{const x=d=>74+d*4.86,H=1480,ty=-214;const lab=(d,a,b,c='')=>`<div style="position:absolute;left:${x(d)-40}px;top:438px;width:80px;text-align:center" class="t13 ${c}"><b>${a}</b><br>${b}</div>`;
+S.push(['05-verlauf','','9:41',
+ `<div class="ab" style="top:68px"><h1>Deine Schultern<br>sind 3 % breiter.</h1></div>`+
+ svg(393,280,arc('a',x(0),ty,H)+arc('b',x(14),ty,H)+arc('c',x(42),ty,H)+`<path d="M24 292H369" stroke="var(--line)" stroke-width="1.5"/>`+[0,14,42].map(d=>`<circle cx="${x(d)}" cy="292" r="4.500" fill="var(--ink)"/>`).join('')+`<circle cx="${x(28)}" cy="292" r="4" fill="var(--bg)" stroke="var(--old)" stroke-width="1.600"/><circle cx="${x(56)}" cy="292" r="4" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.800"/>`,'position:absolute;top:132px;left:0')+
+ lab(0,'11. Nov.','Start')+lab(14,'25. Nov.','gleich')+lab(28,'9. Dez.','kein Foto','m')+lab(42,'23. Dez.','<b class="a">+3 %</b>')+lab(56,'6. Jan.','geplant','m')+
+ `<div class="ab" style="top:488px;display:flex;justify-content:space-between;align-items:center"><div style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:20px;height:40px;padding:0 12px 0 16px"><b class="t15">Schultern</b>${ic('down',18,2.2)}</div><span class="t15 m">Woche 7 von 12</span></div>`+
+ `<div class="ab" style="top:542px">${[['23. Dezember','Körperfett 16–20 %'],['25. November','ohne KI gespeichert'],['11. November','Körperfett 19–23 %']].map(([a,b])=>`<div class="row" style="min-height:50px"><span>${a}</span><span class="v t15">${b}${ic('chev',16,2)}</span></div>`).join('')}</div>`+
+ `<div class="ab" style="bottom:95px"><div class="btn so" style="height:52px">Gewicht oder Taille eintragen</div></div>`+tabs('Verlauf')])}
+// 06 Bezahlseite
+{const H=860,cx=92,ty=-122;const lab=(y,x2,a,b)=>L([[240,y-6],[x2,y-6]])+`<text x="248" y="${y}" font-size="17" font-weight="600" fill="var(--ink)">${a}</text>`+T(248,y+21,15,b,{f:'var(--mute)'});
+S.push(['06-bezahlseite','','9:41',
+ `<div style="position:absolute;right:24px;top:62px"><div class="rb">${ic('x',20,2)}</div></div>`+
+ `<div class="ab" style="top:62px"><h1 style="font-size:28px;line-height:34px">Nach jedem Foto<br>wissen, was dran ist.</h1><div class="t15 m" style="margin-top:6px">Jedes Foto auswerten, ohne Limit</div></div>`+
+ svg(393,292,fade(393,292,figure({cx,ty,H,fill:BF,lw:2.2,old:1.2}),{t:20,b:60})+lab(80,218,'Schultern','Seitheben')+lab(208,172,'Rumpf','Unterarmstütz'),'position:absolute;top:164px;left:0')+
+ `<div class="ab t13 m" style="top:448px;">Beispiel: deine Auswertung vom 23. Dezember</div>`+
+ `<div class="ab" style="top:466px"><div class="row" style="min-height:62px"><div class="ra on"></div><div><b>Jährlich</b><div class="t13 m">3,33 € im Monat</div></div><div style="margin-left:auto;text-align:right"><b>39,99 € pro Jahr</b><div class="t13 m">7 Tage gratis</div></div></div>`+
+ `<div class="row" style="min-height:52px"><div class="ra"></div><b style="font-weight:400">Monatlich</b><b style="margin-left:auto;font-weight:400">9,99 € pro Monat</b></div></div>`+
+ `<div class="ab" style="top:594px"><div class="btn">7 Tage gratis testen</div></div>`+
+ `<div class="ab t13 m" style="top:662px">Erste Abbuchung am 1. Januar 2027: 39,99 € pro Jahr. Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.</div>`+
+ `<div class="ab t15" style="top:734px">Ohne Abo gratis: Fotos, Linie, Vergleich</div>`+
+ `<div class="ab t13" style="bottom:36px;display:flex;justify-content:space-between"><span>Käufe wiederherstellen</span><span>Bedingungen</span><span>Datenschutz</span></div>`]);
+S.push(['06d-bezahlseite-groesste-schrift','','9:41',
+ `<div style="position:absolute;right:24px;top:62px"><div class="rb">${ic('x',20,2)}</div></div>`+
+ `<div class="ab" style="top:62px;font-size:44px;line-height:51px;letter-spacing:-1.2px;font-weight:600;right:76px"><span class="d">Nach jedem Foto wissen, was dran ist.</span></div>`+
+ `<div class="ab" style="top:392px;display:flex;gap:12px"><div class="ra on" style="margin-top:12px"></div><div style="font-size:40px;line-height:48px"><b>Jährlich</b><br>39,99 € pro Jahr</div></div>`+
+ `<div style="position:absolute;left:0;right:0;bottom:0;background:var(--bg);padding:14px 24px 34px;border-top:1px solid var(--line)"><div style="font-size:28px;line-height:34px;margin-bottom:10px">39,99 € pro Jahr</div><div class="btn" style="height:72px;border-radius:36px;font-size:28px">7 Tage gratis testen</div></div>`])}
+// 07 größte Schrift: Datum unter dem Titel, beide Knöpfe rollen mit
+S.push(['07-start-groesste-schrift','','9:41',
+ `<div class="ab" style="top:66px;font-size:50px;line-height:57px;letter-spacing:-1.5px;font-weight:600"><span class="d">Nächstes<br>Foto in<br>12 Tagen.</span></div>`+
+ `<div class="ab m" style="top:246px;font-size:36px;line-height:42px;letter-spacing:-.8px">Mittwoch, 6. Januar</div>`+
+ `<div class="ab" style="top:308px"><div class="btn" style="height:76px;border-radius:38px;font-size:33px">Einheit erledigt</div></div>`+
+ `<div class="ab" style="top:394px"><div class="btn so" style="height:76px;border-radius:38px;font-size:33px">${ic('cam',34)}Foto</div></div>`+
+ svg(393,120,fade(393,120,figure({cx:420,ty:-166,H:1100,fill:BF,lw:2.6}),{t:20,b:40}),'position:absolute;top:484px;left:0')+
+ `<div class="ab" style="top:612px;font-size:40px;line-height:48px;letter-spacing:-1px;font-weight:600">Bis dahin<br>trainieren</div>`+
+ `<div class="ab" style="top:716px;font-size:50px;line-height:60px;letter-spacing:-1.4px"><b>Schultern</b></div>`+tabs('Start')]);
+S.push(['08-start-dunkel','dark','9:41',start]);
+// 09 Vergleich
+{const H=880,cx=196.5,ty=6,sp=(y,hw,a,b,c,bl)=>L([[cx-hw*H,ty+y*H],[cx+hw*H,ty+y*H]],'stroke-opacity=".45" stroke-dasharray="2 3"')+`<rect x="${cx-44}" y="${ty+y*H-24}" width="88" height="66" fill="${BF}"/>`+T(cx,ty+y*H-4,15,a,{a:'middle',f:'var(--mute)'})+T(cx,ty+y*H+19,22,b,{a:'middle',w:600,f:bl?'var(--at)':0})+T(cx,ty+y*H+37,13,c,{a:'middle',f:'var(--mute)'});
+const X=f=>37+f*319;
+S.push(['09-vergleich','','9:41',
+ `<div class="ab" style="top:62px"><div class="sg"><div class="on">Linie</div><div>Schieber</div><div>Zwei Fotos</div></div></div>`+
+ svg(393,478,fade(393,478,figure({cx,ty,H,fill:BF,lw:2.1}),{b:60})+sp(.215,.13,'Schultern','+3 %','breiter',1)+sp(.375,.079,'Taille','−6 %','schmaler'),'position:absolute;top:112px;left:0')+
+ svg(393,60,`<path d="M${X(0)} 20H${X(1)}" stroke="var(--old)" stroke-width="2"/>`+[0,1/3].map(f=>`<circle cx="${X(f)}" cy="20" r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>`).join('')+`<circle cx="${X(1)}" cy="20" r="14" fill="var(--ink)"/>`+T(24,52,15,'11. Nov.')+T(X(1/3),52,15,'25. Nov.',{a:'middle'})+T(369,52,15,'23. Dez.',{a:'end',w:600}),'position:absolute;top:612px;left:0')+
+ `<div class="ab t15 m" style="top:678px;text-align:center">Seit dem 11. November. Zieh am Punkt.</div>`+
+ `<div class="ab" style="bottom:93px"><div class="btn so" style="height:50px">Vergleich teilen</div></div>`+tabs('Vergleich')])}
+// 10 Ich
+{const r=(a,v)=>`<div class="row" style="min-height:50px"><span>${a}</span>${v}</div>`,c=t=>`<span class="v t15">${t}${ic('chev',16,2)}</span>`,s=o=>`<span style="margin-left:auto" class="sw ${o?'on':''}"></span>`;
+S.push(['10-ich','','9:41',
+ svg(393,230,fade(393,230,figure({cx:275,ty:16,H:640,fill:BF,lw:2.8,gap:false}),{b:70}),'position:absolute;top:50px;left:0')+
+ `<div class="ab" style="top:70px"><h1>Deine Linie<br>gehört dir.</h1><div class="t15 m" style="margin-top:8px;">Zur KI geht ein<br>Foto nur, wenn du<br>es auswerten lässt.</div></div>`+
+ `<div class="ab" style="top:284px">${r('Mit Face ID sperren',s(1))}${r('In iPhone-Sicherung aufnehmen',s(0))}${r('Zahlen ausblenden',s(0))}${r('An das nächste Foto erinnern',s(1))}${r('Foto-Abstand',c('alle 2 Wochen'))}${r('Training pro Woche',c('4-mal'))}${r('Hilfe bei Essen und Körperbild',c(''))}${r('Premium',c('39,99 € pro Jahr'))}${r('Sprache, Export, Rechtliches',c(''))}</div>`+tabs('Ich')])}
+
+document.getElementById('all').innerHTML=S.map(([n,c,t,h])=>'<div class="s '+c+'" id="p'+n+'">'+status(t)+h+hi+'</div>').join('')</script></body></html>
