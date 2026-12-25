@@ -317,7 +317,15 @@ struct KWPage<Content: View, Dock: View>: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !rolls { dock.kwBottomBar() }
+            if !rolls {
+                dock.kwBottomBar().overlay(alignment: .top) {
+                    // Sehr große Schrift: Der Text läuft über der festen Leiste weich aus, statt mitten in der Zeile abzubrechen.
+                    if typeSize.isAccessibilitySize {
+                        LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
+                    }
+                }
+            }
         }
         .kwScreen(isRolled: isRolled, isOpen: lift > 0)
     }

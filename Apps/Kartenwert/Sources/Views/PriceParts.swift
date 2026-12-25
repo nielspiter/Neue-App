@@ -94,7 +94,8 @@ struct PriceBlock: View {
 
     /// „Marktpreis, Quelle, Stand …“ in einer Zeile. Dass der Zustand nicht eingerechnet ist, steht einmal: beim Zustand.
     private func sourceLine(_ quote: LiveQuote) -> some View {
-        let word = T("price.market.word")
+        // Hier beginnt das Wort die Zeile, darum groß („Prix du marché“).
+        let small = T("price.market.word"), word = small.prefix(1).uppercased() + small.dropFirst()
         // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
         let line = Text(word).foregroundColor(KWStyle.fg)
             + (Text(verbatim: ", " + quote.stamp + "\u{00A0}") + Text(Image(systemName: "chevron.right")).fontWeight(.semibold)).foregroundColor(KWStyle.mute)
@@ -515,7 +516,9 @@ struct ValueHistoryChart: View {
     private func mover(_ move: Valuation.Move, size: CGFloat, height: CGFloat?, column: CGFloat?) -> some View {
         let isLarge = height == nil
         let layout = isLarge ? AnyLayout(HStackLayout(alignment: .center, spacing: 18)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-        let name = Self.names([move.card]), room = KWStyle.narrowest - 114
+        // Unter dem Bild steht der Name allein, damit alle gleich groß sind; die Anzahl steht leise neben dem Betrag.
+        let name = isLarge ? Self.names([move.card]) : move.card.name, room = KWStyle.narrowest - 114
+        let count = isLarge || move.card.pieces < 2 ? "" : "  \(move.card.pieces)×"
         return layout {
             GrowthCard(photo: move.card.photo, name: move.card.name, now: move.now, before: move.before, width: size)
                 .frame(width: isLarge ? 96 : size, height: height, alignment: .bottomLeading)
@@ -526,8 +529,8 @@ struct ValueHistoryChart: View {
                     .lineLimit(isLarge ? nil : 1)
                     .minimumScaleFactor(0.7)
                     .multilineTextAlignment(.leading)
-                Text(signedMoney(move.change, currency: "EUR"))
-                    .font(KWStyle.price(17, relativeTo: .headline)).foregroundStyle(KWStyle.fg)
+                (Text(signedMoney(move.change, currency: "EUR")).font(KWStyle.price(17, relativeTo: .headline)).foregroundColor(KWStyle.fg)
+                    + Text(verbatim: count).font(KWStyle.body(13, relativeTo: .footnote)).foregroundColor(KWStyle.mute))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

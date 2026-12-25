@@ -299,7 +299,9 @@ struct CardPaywall: View {
 
     /// Sehr große Schrift: Auswahl, Zeitraum und Betrag in einer Zeile, darunter was dazugehört. Höchstens 32 und 26 groß.
     private func largePlan(_ offer: Offer, isOn: Bool) -> some View {
-        let detail = [periodLine(offer), trialLine(offer) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
+        // „7 Tage gratis“ bleibt zusammen.
+        let trial = (trialLine(offer) ?? "").replacingOccurrences(of: " ", with: "\u{00A0}")
+        let detail = [periodLine(offer), trial].filter { !$0.isEmpty }.joined(separator: ", ")
         let titleSize = min(KWStyle.scaled(17, .body), 32), detailSize = min(KWStyle.scaled(15, .subheadline), 26)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 12) {
@@ -362,7 +364,8 @@ struct CardPaywall: View {
         // In sehr großer Schrift passt oft nur ein Wort in die Zeile; dort bricht der Text frei um.
         // Sonst bekommt die letzte Zeile gut ein Drittel des Satzes, damit kein Wort allein steht.
         Text(isLarge ? text : keepTogether(text, tail: max(14, text.count * 2 / 5)))
-            .font(isLarge ? KWStyle.body(15, relativeTo: .subheadline, fitting: text) : KWStyle.body(13, relativeTo: .footnote))
+            // Nie größer als die Tarifnamen darüber.
+            .font(isLarge ? .system(size: KWStyle.fitted(text, size: min(KWStyle.scaled(15, .subheadline), 32), width: KWStyle.narrowest)) : KWStyle.body(13, relativeTo: .footnote))
             .foregroundStyle(KWStyle.mute)
             .fixedSize(horizontal: false, vertical: true)
     }
