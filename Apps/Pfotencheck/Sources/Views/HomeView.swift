@@ -82,7 +82,9 @@ struct HomeView: View {
         let step = NextStep.of(mine, concerns: concerns, species: pet.species)
         let now = moment(pet, checks: mine, step: step)
         return GeometryReader { geo in
-            let height: CGFloat = isLarge ? 249 : min(441, max(250, geo.size.height - 270))
+            // Ein langer Titel (Französisch) braucht zwei Zeilen: Dann ist das Bild niedriger, und beide Knöpfe bleiben über der Leiste.
+            let room: CGFloat = now.title.count > 28 ? 330 : 270
+            let height: CGFloat = isLarge ? 249 : min(441, max(250, geo.size.height - room))
             let size = CGSize(width: geo.size.width, height: height)
             let tagged = tagFits(pet, now: now, size: size)
             ScrollView {

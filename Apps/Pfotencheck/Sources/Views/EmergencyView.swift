@@ -175,6 +175,7 @@ struct SignMap: View {
                     LinkLine(from: CGPoint(x: x + (sign.isLeft ? 4 : -4), y: y), to: ring, endGap: 15, color: Palette.alarm)
                     SpotRing(color: Palette.alarm, diameter: 24, width: 4).position(ring)
                     Text(T("sign.\(sign.id)")).font(AppFont.text(.subheadline, .semibold)).foregroundStyle(Palette.ink)
+                        .typesettingLanguage(Locale.Language(identifier: "und"))  // ganze Wörter statt „har-ter“
                         .lineLimit(4)
                         .minimumScaleFactor(0.75)
                         .multilineTextAlignment(sign.isLeft ? .trailing : .leading)

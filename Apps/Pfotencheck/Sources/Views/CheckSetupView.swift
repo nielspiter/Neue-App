@@ -441,6 +441,8 @@ struct CheckSetupView: View {
     private var emergencyStep: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(T("setup.emergency.title")).font(AppFont.text(.largeTitle, .bold)).foregroundStyle(Palette.alarm)
+                // Kein Trennstrich mitten in „Tierarzt“.
+                .typesettingLanguage(Locale.Language(identifier: "und"))
                 .accessibilityAddTraits(.isHeader)
                 .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             Text(T("setup.emergency.sub")).font(AppFont.body).foregroundStyle(Palette.ink)

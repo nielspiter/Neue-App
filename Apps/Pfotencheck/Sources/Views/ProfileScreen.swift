@@ -206,6 +206,7 @@ struct ProfileScreen: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .tint(Palette.dynamic(0x1467C8, 0x3B82D6))
+        .padding(.trailing, 2)  // der Schalter zeichnet sonst über das Ende der Linie
         .padding(.vertical, 8)
         .frame(minHeight: 52)
     }
