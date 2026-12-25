@@ -9,7 +9,7 @@ struct HaarbildApp: App {
     @State private var badges: BadgeStore
     /// Sprachauswahl unter „Ich“: Der Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
-    /// Stand des Einstiegs, wie ihn der Kern speichert (0 = Fragebogen).
+    /// Stand des Einstiegs, wie ihn der Kern speichert (0 = Fragebogen, 1 = Plan).
     @AppStorage("core.stage") private var stage = 0
     @State private var showsWelcome = !UserDefaults.standard.bool(forKey: Welcome.seenKey)
 
@@ -23,6 +23,14 @@ struct HaarbildApp: App {
         HairWidget.shareLanguage(AppLang.choice)
     }
 
+    /// Antworten werden zum Plan. Wer den Fragebogen wiederholt, behält Beginn, Rhythmus und übernommene Vorschläge.
+    @MainActor private func adopt(_ answers: OnboardingAnswers) {
+        let fresh = HairPlan.make(from: answers)
+        let plan = planStore.plan.map(fresh.keeping) ?? fresh
+        planStore.plan = plan
+        core.paywall = AppRecipe.paywall(plan: plan)
+    }
+
     var body: some Scene {
         WindowGroup {
             Group {
@@ -31,17 +39,18 @@ struct HaarbildApp: App {
                         UserDefaults.standard.set(true, forKey: Welcome.seenKey)
                         withAnimation(.easeInOut) { showsWelcome = false }
                     }
+                } else if stage == 0 {
+                    // Eigene Fragen-Seiten statt der des Kerns: Bereiche als Fotostreifen. Danach übernimmt der Kern.
+                    HairQuestions(questions: AppRecipe.questions) { answers in
+                        OnboardingStore.save(answers)
+                        adopt(answers)
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,
                         finishTitle: T("q.finish"),
-                        onAnswers: { answers in
-                            let fresh = HairPlan.make(from: answers)
-                            // Wer den Fragebogen wiederholt, behält Beginn, Rhythmus und übernommene Vorschläge.
-                            let plan = planStore.plan.map(fresh.keeping) ?? fresh
-                            planStore.plan = plan
-                            core.paywall = AppRecipe.paywall(plan: plan)
-                        },
+                        onAnswers: adopt,
                         plan: { _, next in
                             PlanRevealView(onContinue: next)
                         },

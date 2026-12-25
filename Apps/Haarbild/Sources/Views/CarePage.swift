@@ -1,0 +1,143 @@
+import SwiftUI
+import SwiftData
+import PhotoCore
+
+/// Pflege: was zwischen den Fotos abgehakt wurde, die Schritte der Routine und der eigene Stand.
+struct CarePage: View {
+    @Environment(PlanStore.self) private var planStore
+
+    private static let rowInsets = EdgeInsets(top: 12, leading: Ink.margin, bottom: 12, trailing: Ink.margin)
+
+    var body: some View {
+        List {
+            if let plan = planStore.plan {
+                Section {
+                    CareBand(plan: plan)
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                    Text(T("profile.routine")).sectionTitle()
+                        .listRowInsets(EdgeInsets(top: 24, leading: Ink.margin, bottom: 6, trailing: Ink.margin))
+                        .listRowSeparator(.hidden)
+                    ForEach(plan.routine) { item in
+                        PairRow(title: item.shownTitle, value: item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek), line: false)
+                            .listRowInsets(Self.rowInsets)
+                    }
+                    .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
+                    Button(T("profile.routine.reset")) {
+                        planStore.plan?.routine = HairPlan.baseRoutine(hairType: plan.hairType, washes: plan.washesPerWeek,
+                                                                      concern: plan.concern, currentCare: plan.currentCare, sex: plan.sex)
+                    }
+                    .fontWeight(.medium)
+                    .listRowInsets(Self.rowInsets)
+                } footer: {
+                    Text(T("profile.routine.footer")).font(.footnote).foregroundStyle(Ink.muted)
+                }
+                .listRowBackground(Ink.page)
+            }
+            Section {
+                NavigationLink { ProgressPage() } label: { Text(T("progress.title")) }
+                    .listRowInsets(Self.rowInsets)
+            }
+            .listRowBackground(Ink.page)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .foregroundStyle(Ink.text)
+        .background(Ink.page.ignoresSafeArea())
+        .navigationTitle(T("profile.care"))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+}
+
+/// Die Fotos der letzten Termine, unter jedem die Zahl der Schritte seit dem Foto davor. So steht neben jedem Vergleich,
+/// was in dieser Zeit gemacht wurde. Eine Wirkung wird damit nicht behauptet.
+struct CareBand: View {
+    let plan: HairPlan
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Query(sort: \HairCheck.date) private var checks: [HairCheck]
+    @Query private var logs: [CareLog]
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    /// Eine Spalte: Tag, Foto und Zahl.
+    private struct Column: Identifiable {
+        let id: Int
+        let day: String
+        let count: String
+        let isNewest: Bool
+    }
+
+    private var places: [HairCheck] { HairMath.perPlace(checks.filter(\.countsForTrend), plan: plan) }
+
+    private func columns(_ all: [HairCheck], _ band: [HairCheck], now: Date) -> [Column] {
+        var result: [Column] = []
+        for (index, check) in band.enumerated() {
+            let position = all.count - band.count + index
+            var count = T("care.strip.start")
+            if position > 0 {
+                count = T("profile.care.steps", HairMath.careCount(logs, from: all[position - 1].date, to: check.date))
+            }
+            result.append(Column(id: index, day: check.date.shortDay, count: count, isNewest: index == band.count - 1))
+        }
+        if let last = band.last {
+            let next = plan.nextCheck(after: HairMath.lastCheck(checks)?.date)
+            let day = HairMath.daysUntil(next, now: now) <= 0 ? now.shortDay : next.shortDay
+            result.append(Column(id: band.count, day: day, count: T("care.strip.now", sinceLast(last, now: now)), isNewest: false))
+        }
+        return result
+    }
+
+    private func sinceLast(_ check: HairCheck, now: Date) -> Int { HairMath.careCount(logs, from: check.date, to: now) }
+
+    var body: some View {
+        let now = CoreClock.now
+        let all = places
+        let band = Array(all.suffix(3))
+        VStack(alignment: .leading, spacing: 0) {
+            if let last = band.last {
+                Text(T("care.since", sinceLast(last, now: now))).headline().padding(.horizontal, Ink.margin)
+                let shown = columns(all, band, now: now)
+                if isLarge {
+                    strip(band).padding(.top, 16)
+                    ForEach(shown) { column in
+                        PairRow(title: column.day, value: column.count, line: false).padding(.horizontal, Ink.margin).padding(.top, 10)
+                    }
+                } else {
+                    labels(shown, \.day, muted: true).padding(.top, 16)
+                    strip(band).padding(.top, 7)
+                    labels(shown, \.count, muted: false).padding(.top, 8)
+                }
+                Text(T("care.strip.note")).font(.subheadline).foregroundStyle(Ink.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, Ink.margin)
+                    .padding(.top, 12)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+    }
+
+    private func strip(_ band: [HairCheck]) -> some View {
+        let wanted = plan.focusZone
+        let zone: HairZone = band.contains { $0.zonePhoto(wanted) != nil } ? wanted : .hairline
+        let images: [UIImage?] = band.map { $0.zoneImage(zone) } + [nil]
+        return StripBand(images: images, zone: zone, height: 160)
+    }
+
+    private func labels(_ columns: [Column], _ text: KeyPath<Column, String>, muted: Bool) -> some View {
+        HStack(spacing: 2) {
+            ForEach(columns) { column in
+                Text(column[keyPath: text])
+                    .fontWeight(column.isNewest && muted ? .semibold : .regular)
+                    .foregroundStyle(muted && !column.isNewest ? Ink.muted : Ink.text)
+                    .padding(.leading, column.id == 0 ? Ink.margin : 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .font(.subheadline)
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+}

@@ -124,6 +124,8 @@ struct CheckDetailView: View {
     private func sentence(_ story: HairMath.Story) -> String? {
         guard let before = story.previousDate else { return nil }
         switch story.verdict {
+        case .thinner where HairMath.isTooSoon(last: before, now: check.date): return T("result.soon")
+        case .denser where HairMath.isTooSoon(last: before, now: check.date): return T("result.soon")
         case .thinner: return T("result.thinner", before.dayMonth)
         case .denser: return T("result.denser", before.dayMonth)
         case .unchanged: return HairWords.apart(before, check.date)

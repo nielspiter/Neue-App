@@ -102,6 +102,12 @@ struct HairPlan: Codable, Equatable {
         return plan
     }
 
+    /// Nummer des Termins, zu dem ein Check an diesem Tag zählt (0 = Start): ab einer Woche vorher, wie `window(of:in:)`.
+    func place(of date: Date, calendar: Calendar = .current) -> Int {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: startDate), to: calendar.startOfDay(for: date)).day ?? 0
+        return Int((Double(days + 7) / Double(max(rhythmWeeks, 1) * 7)).rounded(.down))
+    }
+
     func nextCheck(after last: Date?) -> Date {
         guard let last else { return startDate }
         return Calendar.current.date(byAdding: .day, value: rhythmWeeks * 7, to: last) ?? last
@@ -443,6 +449,30 @@ enum HairMath {
             return logs.count(for: item.id, inWeekOf: now) < item.timesPerWeek ? 1 : 2
         }
         return routine.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
+    }
+
+    /// Ein Streifen je Termin: Mehrere Checks zum selben Termin (Gegenprobe) füllen einen Platz, es zählt der neueste.
+    /// Dieselbe Einteilung wie `HalfYear`, damit Heute, Vergleich, Ich und Bezahlseite gleich zählen.
+    /// - Parameter trend: Checks, die für den Verlauf zählen, älteste zuerst.
+    static func perPlace(_ trend: [HairCheck], plan: HairPlan?) -> [HairCheck] {
+        guard let plan else { return trend }
+        var result: [HairCheck] = []
+        for check in trend {
+            if let last = result.last, plan.place(of: last.date) == plan.place(of: check.date) { result.removeLast() }
+            result.append(check)
+        }
+        return result
+    }
+
+    /// Streifen zum Zeigen. Gibt es erst einen Termin, stehen Startbild und Gegenprobe nebeneinander.
+    static func strips(_ trend: [HairCheck], plan: HairPlan?) -> [HairCheck] {
+        let places = perPlace(trend, plan: plan)
+        return places.count > 1 ? places : trend
+    }
+
+    /// Abgehakte Schritte zwischen zwei Fotos (von einschließlich, bis ausschließlich).
+    static func careCount(_ logs: [CareLog], from start: Date, to end: Date) -> Int {
+        logs.filter { $0.date >= start && $0.date < end }.count
     }
 
     static func daysUntil(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> Int {

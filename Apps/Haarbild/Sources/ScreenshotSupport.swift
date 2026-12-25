@@ -50,6 +50,12 @@ enum ScreenshotSupport {
     /// Der Ansatz war früher deutlich dichter (`-seedThinner YES`): Das Ergebnis meldet dann eine Veränderung.
     private static var thinner: Bool { UserDefaults.standard.bool(forKey: "seedThinner") }
 
+    /// Verbrauchte Gratis-Checks passend zu den Beispieldaten; sonst `nil` (dann gilt der echte Zähler).
+    static var sampleFreeUsed: Int? {
+        if isSeeding { return startOnly ? 1 : AppRecipe.freeChecks }
+        return isEmptyShot ? 0 : nil
+    }
+
     /// Je Start nur einmal vorbereiten (die Funktion wird von zwei Seiten gerufen).
     private static var didSeed = false
 
@@ -129,8 +135,8 @@ enum ScreenshotSupport {
         }
         if let lastAnalysis { plan.adopt(lastAnalysis.carePlan) }
         planStore.plan = plan
-        // Pflege der letzten Tage abgehakt (heute noch nicht alles).
-        for day in 0...(startOnly ? 2 : 9) {
+        // Pflege seit dem Startbild abgehakt, mit einzelnen Lücken (heute noch nicht alles).
+        for day in 0...(startOnly ? 2 : 57) where day < 10 || day % 9 != 4 {
             let date = calendar.date(byAdding: .day, value: -day, to: .now) ?? .now
             for item in plan.routine where item.isDaily && (day > 0 || item.id == "massage") {
                 context.insert(CareLog(date: date, itemID: item.id))

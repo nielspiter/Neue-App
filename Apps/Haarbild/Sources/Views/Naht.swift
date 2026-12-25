@@ -464,13 +464,15 @@ struct StripDates: View {
     var body: some View {
         HStack(alignment: .top, spacing: 2) {
             ForEach(dates.indices, id: \.self) { index in
-                VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(dates[index].formatted(.dateTime.day().locale(AppLang.locale)))
                     Text(dates[index].formatted(.dateTime.month(.abbreviated).locale(AppLang.locale)))
                 }
                 .fontWeight(index == newest ? .semibold : .regular)
                 .foregroundStyle(index == newest ? Ink.text : Ink.muted)
-                .frame(maxWidth: .infinity)
+                // Links bündig wie die Tage auf „Heute“; der erste Tag steht auf dem Seitenrand.
+                .padding(.leading, index == 0 ? Ink.margin : 6)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .font(.footnote)

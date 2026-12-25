@@ -21,6 +21,8 @@ struct TimelineScreen: View {
     private var isLarge: Bool { typeSize.isAccessibilitySize }
     /// Checks, die für den Verlauf zählen, älteste zuerst.
     private var trend: [HairCheck] { checks.filter(\.countsForTrend) }
+    /// Ein Streifen je Termin, wie auf „Heute“.
+    private var strips: [HairCheck] { HairMath.strips(trend, plan: planStore.plan) }
     private var canCompare: Bool { HairZone.allCases.contains { HairMath.comparePair(checks, zone: $0) != nil } }
 
     var body: some View {
@@ -80,14 +82,14 @@ struct TimelineScreen: View {
 
     /// Der ganze Zeitraum, ältester gegen neuesten Check: So fällt auch auf, was sich in kleinen Schritten verändert.
     private var title: String {
-        guard let first = trend.first, let last = trend.last else { return T("timeline.empty.title") }
+        guard let first = strips.first, let last = strips.last else { return T("timeline.empty.title") }
         guard first !== last, let analysis = last.analysis else { return T("today.start.title") }
         return HairWords.overall(HairMath.change(from: first.analysis, to: analysis), from: first.date, to: last.date)
     }
 
     /// Drei Spalten, neueste rechts. Solange es weniger Checks gibt, bleiben die Plätze rechts leer.
     private var columns: [HairCheck?] {
-        let last: [HairCheck?] = trend.suffix(3).map { $0 }
+        let last: [HairCheck?] = strips.suffix(3).map { $0 }
         return last + Array(repeating: nil, count: 3 - last.count)
     }
 
@@ -112,8 +114,8 @@ struct TimelineScreen: View {
             ForEach(HairZone.allCases) { zone in
                 PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true)
                     .padding(.horizontal, Ink.margin)
-                    .padding(.top, 7)
-                    .padding(.bottom, 4)
+                    .padding(.top, zone == .hairline ? 14 : 9)
+                    .padding(.bottom, 5)
                 HStack(spacing: 2) {
                     ForEach(columns.indices, id: \.self) { index in
                         cell(columns[index], zone: zone, isNewest: index == newest && index > 0)

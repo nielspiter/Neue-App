@@ -299,6 +299,44 @@ final class VerlaufTests: XCTestCase {
         withExtendedLifetime(container) {}
     }
 
+    /// Eine Gegenprobe nach wenigen Tagen füllt keinen neuen Termin: Streifen und „x von 7“ zählen gleich.
+    func testStripsCountLikeTheHalfYear() throws {
+        let (container, context) = try store()
+        let p = plan(start: day(-58))
+        let first = check(-58), probe = check(-54), second = check(-30), third = check(-2)
+        [first, probe, second, third].forEach { context.insert($0) }
+        let places = HairMath.perPlace([first, probe, second, third], plan: p)
+        XCTAssertEqual(places.map(\.id), [probe.id, second.id, third.id])
+        XCTAssertEqual(places.count, HalfYear(plan: p, checks: [first, probe, second, third], now: .now).done)
+        XCTAssertEqual(HairMath.strips([first, probe], plan: p).count, 2, "vor dem zweiten Termin stehen beide Fotos da")
+        XCTAssertEqual(HairMath.perPlace([first, probe], plan: nil).count, 2)
+        withExtendedLifetime(container) {}
+    }
+
+    func testPlaceBeginsOneWeekBeforeTheDate() {
+        let p = plan(start: day(0))
+        XCTAssertEqual([0, 20, 21, 28, 48, 49].map { p.place(of: day($0)) }, [0, 0, 1, 1, 1, 2])
+    }
+
+    func testCareIsCountedFromPhotoToPhoto() throws {
+        let (container, context) = try store()
+        let logs = [-10, -5, -5, -1].map { CareLog(date: day($0), itemID: "a") }
+        logs.forEach { context.insert($0) }
+        XCTAssertEqual(HairMath.careCount(logs, from: day(-11), to: day(-3)), 3)
+        XCTAssertEqual(HairMath.careCount(logs, from: day(-3), to: day(0)), 1)
+        withExtendedLifetime(container) {}
+    }
+
+    // MARK: Fragen
+
+    func testNothingYetReplacesOtherAnswers() {
+        let options = [OnboardingOption("a", title: "A"), OnboardingOption("b", title: "B"), OnboardingOption("n", title: "N", isExclusive: true)]
+        XCTAssertEqual(HairQuestions.toggled(options[1], in: options, chosen: ["a"]), "a,b")
+        XCTAssertEqual(HairQuestions.toggled(options[2], in: options, chosen: ["a", "b"]), "n")
+        XCTAssertEqual(HairQuestions.toggled(options[0], in: options, chosen: ["n"]), "a")
+        XCTAssertNil(HairQuestions.toggled(options[0], in: options, chosen: ["a"]))
+    }
+
     func testMissedDatesAreNotOpenAnyMore() {
         // Termine heute vor 8 und vor 4 Wochen, heute und später: Die ersten beiden sind vorbei.
         XCTAssertEqual(HalfYear(plan: plan(start: day(-56)), checks: [], now: .now).open, 5)
@@ -452,7 +490,8 @@ final class VerlaufTests: XCTestCase {
         XCTAssertEqual(T("tab.today"), "Heute")
         XCTAssertEqual(T("timeline.weeks", 1), "Dazwischen liegt 1 Woche.")
         XCTAssertEqual(T("timeline.weeks", 4), "Dazwischen liegen 4 Wochen.")
-        XCTAssertEqual(T("today.free", 1), "Gratis-Checks übrig: 1", "ohne eigene Einzahl bleibt der Text")
+        XCTAssertEqual(T("today.all", 1), "Alle 1", "ohne eigene Einzahl bleibt der Text")
+        XCTAssertEqual(T("free.count", 1, 3), "1 von 3 Gratis-Checks")
         let wash = HairPlan.baseRoutine(hairType: "straight", washes: 1, concern: "top", currentCare: [], sex: .male)
         AppLang.choose("en")
         XCTAssertEqual(wash.first?.shownTitle, "Scalp massage", "die Grund-Routine folgt der Sprache")

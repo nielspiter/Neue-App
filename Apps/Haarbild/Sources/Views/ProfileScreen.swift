@@ -63,7 +63,7 @@ struct ProfileScreen: View {
 
     private func head(_ plan: HairPlan) -> some View {
         let half = HalfYear(plan: plan, checks: checks, now: now)
-        let zone = half.zone(preferring: .crown)
+        let zone = half.zone(preferring: plan.focusZone)
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(T("profile.title")).headline()
@@ -72,72 +72,97 @@ struct ProfileScreen: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, Ink.margin)
-            StripBand(images: half.images(zone), zone: zone, height: 120).padding(.top, 14)
+            StripBand(images: half.images(zone), zone: zone, height: 132).padding(.top, 14)
+            StripDates(dates: half.dates, newest: half.checks.lastIndex { $0 != nil }).padding(.top, 7)
         }
     }
 
     // MARK: Zeilen
 
-    @ViewBuilder private var rows: some View {
-        VStack(spacing: 0) {
-            if let plan = planStore.plan {
-                Menu {
-                    Picker(T("profile.rhythm"), selection: Binding(
-                        get: { plan.rhythmWeeks },
-                        set: { planStore.plan?.rhythmWeeks = $0 }
-                    )) {
-                        ForEach([4, 6, 8], id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
-                    }
-                } label: {
-                    LinkRow(title: T("profile.rhythm"), value: T("profile.rhythm.weeks", plan.rhythmWeeks), symbol: "chevron.up.chevron.down", line: false)
-                }
-                .accessibilityIdentifier("profile.rhythm")
-                NavigationLink(value: Page.care) {
-                    LinkRow(title: T("profile.care"), value: T("profile.care.steps", plan.routine.count))
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("profile.care")
+    /// Drei Gruppen: was den Takt bestimmt, was man mitnimmt oder bezahlt, die App selbst.
+    private var rows: some View {
+        VStack(spacing: 26) {
+            VStack(spacing: 0) {
+                if let plan = planStore.plan { rhythmRow(plan) }
+                toggle(T("profile.rem.check"), isOn: $checkReminder)
+                    .onChange(of: checkReminder) { _, on in Task { await update(asking: on) } }
+                if let plan = planStore.plan { careRow(plan) }
+                careToggle
+                blockedNote
+                Hairline()
             }
-            reminders
-            ReportRow(value: "PDF")
-            Button {
-                // Mit Abo führt die Zeile zum Verwalten und Kündigen, sonst zur Bezahlseite.
-                if core.purchases.hasAccess { path = [.data] } else { core.isPaywallPresented = true }
-            } label: {
-                LinkRow(title: T("profile.plan"), value: planValue)
+            VStack(spacing: 0) {
+                ReportRow(value: "PDF")
+                planRow
+                Hairline()
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("profile.plan")
-            Menu {
-                Picker(T("profile.language"), selection: Binding(get: { language }, set: { AppLang.choose($0) })) {
-                    Text(T("profile.language.system")).tag("")
-                    ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
-                }
-            } label: {
-                LinkRow(title: T("profile.language"),
-                        value: AppLang.codes.contains(language) ? AppLang.nativeName(language) : T("profile.language.system"),
-                        symbol: "chevron.up.chevron.down")
+            VStack(spacing: 0) {
+                languageRow
+                Button { OnboardingStore.reset() } label: { LinkRow(title: T("profile.redo")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("profile.redo")
+                NavigationLink(value: Page.data) { LinkRow(title: T("profile.data")) }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("profile.data")
+                Hairline()
             }
-            .accessibilityIdentifier("profile.language")
-            Button { OnboardingStore.reset() } label: { LinkRow(title: T("profile.redo")) }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("profile.redo")
-            NavigationLink(value: Page.data) { LinkRow(title: T("profile.data")) }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("profile.data")
-            Hairline()
         }
+    }
+
+    private func rhythmRow(_ plan: HairPlan) -> some View {
+        Menu {
+            Picker(T("profile.rhythm"), selection: Binding(
+                get: { plan.rhythmWeeks },
+                set: { planStore.plan?.rhythmWeeks = $0 }
+            )) {
+                ForEach([4, 6, 8], id: \.self) { Text(T("profile.rhythm.weeks", $0)).tag($0) }
+            }
+        } label: {
+            LinkRow(title: T("profile.rhythm"), value: T("profile.rhythm.weeks", plan.rhythmWeeks), symbol: "chevron.up.chevron.down", line: false)
+        }
+        .accessibilityIdentifier("profile.rhythm")
+    }
+
+    private func careRow(_ plan: HairPlan) -> some View {
+        NavigationLink(value: Page.care) {
+            LinkRow(title: T("profile.care"), value: T("profile.care.steps", plan.routine.count))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.care")
+    }
+
+    private var planRow: some View {
+        Button {
+            // Mit Abo führt die Zeile zum Verwalten und Kündigen, sonst zur Bezahlseite.
+            if core.purchases.hasAccess { path = [.data] } else { core.isPaywallPresented = true }
+        } label: {
+            LinkRow(title: T("profile.plan"), value: planValue)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("profile.plan")
+    }
+
+    private var languageRow: some View {
+        Menu {
+            Picker(T("profile.language"), selection: Binding(get: { language }, set: { AppLang.choose($0) })) {
+                Text(T("profile.language.system")).tag("")
+                ForEach(AppLang.codes, id: \.self) { Text(AppLang.nativeName($0)).tag($0) }
+            }
+        } label: {
+            LinkRow(title: T("profile.language"),
+                    value: AppLang.codes.contains(language) ? AppLang.nativeName(language) : T("profile.language.system"),
+                    symbol: "chevron.up.chevron.down")
+        }
+        .accessibilityIdentifier("profile.language")
     }
 
     private var planValue: String {
         if core.purchases.hasAccess { return T("profile.plan.active") }
-        // Wie viele noch frei sind, nicht wie viele gemacht: Oben steht schon, wie viele Checks es insgesamt gibt.
-        return T("today.free", core.gate.freeScansLeft)
+        // Gemachte von allen, wie oben beim halben Jahr.
+        return T("free.count", AppRecipe.freeUsed(core), core.gate.freeScans)
     }
 
-    @ViewBuilder private var reminders: some View {
-        toggle(T("profile.rem.check"), isOn: $checkReminder)
-            .onChange(of: checkReminder) { _, on in Task { await update(asking: on) } }
+    @ViewBuilder private var careToggle: some View {
         toggle(T("profile.rem.care"), isOn: $careReminder)
             .onChange(of: careReminder) { _, on in Task { await update(asking: on) } }
         if careReminder {
@@ -146,6 +171,9 @@ struct ProfileScreen: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 14)
         }
+    }
+
+    @ViewBuilder private var blockedNote: some View {
         if notificationsBlocked, checkReminder || careReminder {
             VStack(alignment: .leading, spacing: 0) {
                 Hairline()
@@ -224,50 +252,6 @@ enum LocalData {
     }
 }
 
-/// Pflege: die Schritte der Routine und der eigene Stand.
-struct CarePage: View {
-    @Environment(PlanStore.self) private var planStore
-
-    var body: some View {
-        List {
-            if let plan = planStore.plan {
-                Section {
-                    ForEach(plan.routine) { item in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.shownTitle)
-                            Text(item.isDaily ? T("care.daily") : T("care.perWeek", item.timesPerWeek))
-                                .font(.subheadline).foregroundStyle(Ink.muted)
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    .onDelete { offsets in planStore.plan?.routine.remove(atOffsets: offsets) }
-                    Button(T("profile.routine.reset")) {
-                        planStore.plan?.routine = HairPlan.baseRoutine(hairType: plan.hairType, washes: plan.washesPerWeek,
-                                                                      concern: plan.concern, currentCare: plan.currentCare, sex: plan.sex)
-                    }
-                    .fontWeight(.medium)
-                } header: {
-                    Text(T("profile.routine"))
-                } footer: {
-                    Text(T("profile.routine.footer")).font(.footnote).foregroundStyle(Ink.muted)
-                }
-                .listRowBackground(Ink.page)
-            }
-            Section {
-                NavigationLink { ProgressPage() } label: { Text(T("progress.title")) }
-            }
-            .listRowBackground(Ink.page)
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .foregroundStyle(Ink.text)
-        .background(Ink.page.ignoresSafeArea())
-        .navigationTitle(T("profile.care"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-    }
-}
-
 /// Eigener Stand: drei Zahlen und die Abzeichen als schlichte Liste.
 struct ProgressPage: View {
     @Environment(PlanStore.self) private var planStore
@@ -278,7 +262,10 @@ struct ProgressPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                PairRow(title: T("progress.checks"), value: "\(checks.filter { !$0.isImported }.count)")
+                if let plan = planStore.plan {
+                    let half = HalfYear(plan: plan, checks: checks, now: CoreClock.now)
+                    PairRow(title: T("progress.checks"), value: T("count.of", half.done, half.dates.count))
+                }
                 PairRow(title: T("progress.streak"), value: T("progress.days", Streaks.compute(dates: logs.map(\.date)).best))
                 if let plan = planStore.plan {
                     PairRow(title: T("progress.since"), value: plan.startDate.mediumDay)

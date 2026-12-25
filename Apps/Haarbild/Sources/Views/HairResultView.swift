@@ -144,6 +144,7 @@ struct HairResultView: View {
                                 .frame(height: min(352, total * (isLarge ? 0.38 : 0.415)))
                             VStack(alignment: .leading, spacing: 0) {
                                 answer(story)
+                                if isLarge { actions.padding(.top, 20) }
                                 if analysis.hasZones {
                                     ZoneTiles(tiles: tiles(story), selection: Binding(get: { zone }, set: { picked = $0 }))
                                         .padding(.top, 20)
@@ -158,7 +159,6 @@ struct HairResultView: View {
                                 Text((isDemo ? T("result.demo") + " " : "") + T("result.short")).font(.footnote).foregroundStyle(Ink.muted)
                                     .fixedSize(horizontal: false, vertical: true)
                                     .padding(.top, 14)
-                                if isLarge { actions.padding(.top, 20) }
                                 details(story).padding(.top, 32).id("details")
                             }
                             .padding(.horizontal, Ink.margin)
@@ -212,6 +212,9 @@ struct HairResultView: View {
         guard analysis.hasZones else { return nil }
         guard let before = story.previousDate else { return T("result.first") }
         switch story.verdict {
+        // Nach wenigen Tagen (Gegenprobe) sagt ein Unterschied mehr über die Aufnahme als über das Haar.
+        case .thinner where HairMath.isTooSoon(last: before, now: resultDate): return T("result.soon")
+        case .denser where HairMath.isTooSoon(last: before, now: resultDate): return T("result.soon")
         case .thinner: return T("result.thinner", before.dayMonth)
         case .denser: return T("result.denser", before.dayMonth)
         case .notComparable: return analysis.comparableNote.isEmpty ? T("result.compare.d") : analysis.comparableNote

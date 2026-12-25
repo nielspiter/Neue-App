@@ -163,12 +163,12 @@ struct HairPaywall: View {
         guard let half, half.open > 0, let end = half.dates.last else { return T("paywall.headline") }
         // Polnisch braucht den Monat im zweiten Fall, den liefert iOS nur zusammen mit dem Tag.
         let until = AppLang.current == "pl" ? end.dayMonth : end.formatted(.dateTime.month(.wide).locale(AppLang.locale))
-        return half.open == 1 ? T("paywall.title.last", until) : T("paywall.title", HairWords.number(half.open), until)
+        return half.open == 1 ? T("paywall.title.last", until) : T("paywall.title", "\(half.open)", until)
     }
 
     private var offerText: String {
-        let left = core.gate.freeScansLeft
-        return left > 0 ? T("paywall.left", left) : T("paywall.used", HairWords.number(core.gate.freeScans))
+        let left = core.gate.freeScans - AppRecipe.freeUsed(core)
+        return left > 0 ? T("paywall.left", left) : T("paywall.used", "\(core.gate.freeScans)")
     }
 
     /// Alle Termine des Halbjahres. Ohne eigenen Check stehen gezeichnete Bilder da, als Beispiel gekennzeichnet.

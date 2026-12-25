@@ -12,7 +12,7 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
 | Proxy-ID | `hair` (`proxy/src/recipes/hair.ts`) |
 | Abos | `haarbild.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `haarbild.premium.monthly` (7,99 €). Bewusst kein Wochen-Abo (Haar ändert sich über Monate) |
 | Gratis | 3 Haar-Checks; Verlauf, Vergleich und Bericht bleiben immer frei |
-| Aufbau | flache Leiste mit drei Wörtern (Heute, Vergleich, Ich), Einstieg mit der Naht, Fragebogen mit Zähler, Plan auf einer Seite, eigene Bezahlseite `HairPaywall`, Kamera ohne Rahmen mit dem halben alten Foto, eine Schrift ohne Serifen, keine Karten, kein Verlauf als Schmuck |
+| Aufbau | flache Leiste mit drei Wörtern (Heute, Vergleich, Ich), Einstieg mit der Naht, eigener Fragebogen (`HairQuestions`) mit Fotostreifen zum Antippen, Plan auf einer Seite, eigene Bezahlseite `HairPaywall`, Kamera ohne Rahmen mit dem halben alten Foto, eine Schrift ohne Serifen, keine Karten, kein Verlauf als Schmuck |
 | Farben | Seite `#FFFFFF` (dunkel `#0F1013`), Schrift und Knopf `#17181C` (dunkel `#F2F3F5`), Hellblau `#00A3E0` (dunkel `#3DBCEF`) nur für „hier beginnt das neueste Foto“. Regeln in `LEITBILD.md` |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL, Umschalter unter „Ich“. Texte nur in `tools/texte_a.py` und `tools/texte_b.py` ändern, dann `python3 tools/texte.py` |
 
@@ -21,6 +21,11 @@ pflegen wollen, ohne jeden Tag im Spiegel zu suchen.
   Ziehen. Einstieg, Kamera, Ergebnis, Vergleich und Detailseite (`Sources/Views/Naht.swift`). Aus vielen Fotos wird ein Streifen je Check:
   Heute, Termine, Ich und Bezahlseite. Naht und Streifen gibt es nur für Checks, die für den Verlauf zählen; sonst stehen zwei Fotos mit
   Abstand da und der Satz „Nicht vergleichbar“.
+- **Eine Zählweise:** Ein Check füllt einen Platz im halben Jahr („3 von 7“). Mehrere Checks zum selben Termin zählen einmal
+  (`HairMath.perPlace`, gleich mit `HalfYear`); Gratis-Checks stehen in derselben Form da („3 von 3“).
+- **Nutzen zwischen den Terminen:** Mit nur einem Startbild bietet „Heute“ an, ein älteres Foto aus der Mediathek danebenzulegen (gratis,
+  ohne Auswertung). Mit Abo, auch in den Gratis-Tagen, dazu eine Gegenprobe: Sie zeigt, ob Licht und Winkel gleich sind.
+- **Pflege von Foto zu Foto:** Unter „Ich“, Pflege stehen je Foto die seit dem vorigen abgehakten Schritte, ohne Aussage zur Wirkung.
 - **Gleiche Aufnahme:** Vor der Kamera stehen die Fotos vom letzten Mal und vier Regeln. In der Kamera steht links die Hälfte des
   letzten Fotos, rechts läuft das Kamerabild (`SeamTemplate`); beim ersten Mal hilft ein gezeichneter Umriss (`HeadOutline`). Die
   Wasserwaage sagt, wohin man drehen soll.
@@ -85,7 +90,8 @@ Gesicht, 3:4 hochkant, mindestens 1200 × 1600, Tageslicht von vorn, trockenes H
 ## Offene Punkte
 - Preise: Die App zeigt immer die Preise von Apple. Vorschlag oben 34,99 € und 7,99 €; auf Bildschirmfotos ohne Apple-Antwort stehen
   die Beispielpreise des Kerns (29,99 € und 4,99 €). Der Inhaber legt sie in App Store Connect fest.
-- 7 Gratis-Tage enthalten beim Takt von 4 Wochen oft keinen fälligen Check. Entscheidung des Inhabers.
+- 7 Gratis-Tage enthalten beim Takt von 4 Wochen oft keinen fälligen Check. Aufgefangen durch älteres Foto und Gegenprobe; ob Länge und
+  Preis so bleiben, entscheidet der Inhaber.
 - Name „Haarbild“ ist ein Arbeitsname (Markenrecherche vor dem Start).
 - App-Store-Einstufung 18+ und Fragebogen „Medizinische Informationen“ in App Store Connect.
 - Datenschutzseite: Name und Anschrift eintragen (`docs/haarbild/privacy.html`). Kopffotos können Gesundheitsdaten

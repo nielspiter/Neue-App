@@ -40,6 +40,12 @@ enum AppRecipe {
 
     static let freeChecks = 3
 
+    /// Gemachte Gratis-Checks, gezählt wie alles andere: „2 von 3“.
+    @MainActor
+    static func freeUsed(_ core: CoreServices) -> Int {
+        ScreenshotSupport.sampleFreeUsed ?? min(core.gate.freeScansUsed, core.gate.freeScans)
+    }
+
     static let config = AppConfig(
         id: appID,
         displayName: "Haarbild",
@@ -171,9 +177,9 @@ enum AppRecipe {
             OnboardingQuestion(
                 id: "sex", title: T("q.sex.title"), subtitle: T("q.sex.sub"),
                 kind: .choice([
-                    OnboardingOption("male", title: T("q.sex.male")),
-                    OnboardingOption("female", title: T("q.sex.female")),
-                    OnboardingOption("other", title: T("q.sex.other"))
+                    OnboardingOption("male", title: T("q.sex.male"), subtitle: T("q.sex.male.sub")),
+                    OnboardingOption("female", title: T("q.sex.female"), subtitle: T("q.sex.female.sub")),
+                    OnboardingOption("other", title: T("q.sex.other"), subtitle: T("q.sex.other.sub"))
                 ])
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.birth.title"), subtitle: T("q.birth.sub"), kind: .birthYear),

@@ -6,6 +6,7 @@ weiter, ist kein Unterschied zu sehen. Springt der Ansatz, ist er gewandert.
 - Aus zwei Fotos wird die **Naht**: links alt, rechts neu (Einstieg, Kamera, Ergebnis, Vergleich, Detailseite).
 - Aus vielen Fotos wird **ein Streifen je Check**: gleich breit, gleicher Ausschnitt (Heute, Termine, Ich, Bezahlseite). Leere Plätze sind
   Checks, die es noch nicht gibt.
+- **Die Stelle** wählt man in den Fragen am selben Streifen; unter „Pflege“ steht unter jedem Streifen, was seit dem Foto davor getan wurde.
 - Darüber steht ein Satz mit dem Urteil. Das Bild belegt ihn.
 
 ## Farbe

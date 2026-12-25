@@ -7,10 +7,14 @@ light
 01-einstieg -shotStage 0 -haarbild.welcomed NO
 frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0
 frage-2 -shotStage 0 -haarbild.welcomed YES -shotQuestion 1
+frage-7 -shotStage 0 -haarbild.welcomed YES -shotQuestion 6
+gross-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+pl-frage-1 -shotStage 0 -haarbild.welcomed YES -shotQuestion 0 -app.language pl
 heute-leer -shotStage 2 -seedEmpty YES -startTab today
 verlauf-leer -shotStage 2 -seedEmpty YES -startTab timeline
 bezahlseite-leer -shotStage 2 -seedEmpty YES -showPaywall YES
 z3-heute-startbild -shotStage 2 -seedDemo YES -seedStart YES -startTab today
+heute-gratiswoche -shotStage 2 -seedDemo YES -seedStart YES -startTab today -core.devUnlock YES
 
 # Entwurf
 plan -shotStage 1 -seedDemo YES
@@ -34,6 +38,8 @@ gross-ich -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCa
 gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Andere Sprachen, die engsten Seiten
+pl-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage care -app.language pl
+gross-pflege -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage care -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 fr-einstieg -shotStage 0 -haarbild.welcomed NO -app.language fr
 fr-heute -shotStage 2 -seedDemo YES -startTab today -app.language fr
 fr-verlauf -shotStage 2 -seedDemo YES -startTab timeline -app.language fr

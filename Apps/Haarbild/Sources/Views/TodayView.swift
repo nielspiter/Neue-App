@@ -14,6 +14,8 @@ struct TodayView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var openStep: String?
     @State private var showsAllSteps = false
+    @State private var showImport = false
+    @State private var showCompare = false
 
     let now: Date
     let onCheck: () -> Void
@@ -36,8 +38,26 @@ struct TodayView: View {
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    /// Die letzten drei Checks, die für den Verlauf zählen, ältester zuerst.
-    private var band: [HairCheck] { Array(checks.filter(\.countsForTrend).prefix(3).reversed()) }
+    /// Checks, die für den Verlauf zählen, ältester zuerst.
+    private var trend: [HairCheck] { Array(checks.filter(\.countsForTrend).reversed()) }
+
+    /// Der neueste Check liegt nur Tage hinter dem vorigen: Er prüft Licht und Winkel und füllt keinen neuen Termin.
+    private var isProbe: Bool {
+        guard let latest, latest.countsForTrend, let before = HairMath.previousReliable(before: latest, in: checks) else { return false }
+        return HairMath.isTooSoon(last: before.date, now: latest.date)
+    }
+
+    /// Die letzten drei Termine; nach einer Gegenprobe die beiden Fotos, um die es geht.
+    private var band: [HairCheck] {
+        isProbe ? Array(trend.suffix(2)) : Array(HairMath.strips(trend, plan: plan).suffix(3))
+    }
+
+    /// Bis der nächste Check fällig ist, gibt es mit dem Startbild allein nichts zu vergleichen. Ein älteres Foto aus der
+    /// Mediathek schließt diese Lücke am ersten Tag, kostet nichts und wird nicht verschickt.
+    private var wantsOlderPhoto: Bool { checks.count == 1 && latest != nil && !isDue }
+    private var canCompareOlder: Bool {
+        checks.contains(where: \.isImported) && HairZone.allCases.contains { HairMath.comparePair(checks, zone: $0) != nil }
+    }
 
     /// Bereich aus dem Fragebogen, sonst der Ansatz (das einzige Pflichtfoto).
     private var zone: HairZone {
@@ -56,6 +76,7 @@ struct TodayView: View {
                     }
                     .padding(.horizontal, Ink.margin)
                     strips.padding(.top, 16)
+                    if isLarge { mainButton.padding(.horizontal, Ink.margin).padding(.top, 16) }
                     VStack(alignment: .leading, spacing: 0) {
                         Text(bandText).font(isLarge ? .body : .subheadline).foregroundStyle(isLarge ? Ink.text : Ink.muted)
                             .fixedSize(horizontal: false, vertical: true)
@@ -65,10 +86,14 @@ struct TodayView: View {
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.top, 12)
                         }
+                        if offersProbe {
+                            Button(action: onCheck) { LinkRow(title: T("today.probe"), line: false) }
+                                .buttonStyle(.plain)
+                                .accessibilityIdentifier("today.probe")
+                        }
                         doctorNote.padding(.top, 24)
                         routineList.padding(.top, 24).id("care")
                         if isLarge {
-                            mainButton.padding(.top, 20)
                             if latest != nil, !isDue {
                                 Button(T("today.new", daysLeft), action: onCheck)
                                     .buttonStyle(InkTextButton())
@@ -76,14 +101,15 @@ struct TodayView: View {
                                     .accessibilityIdentifier("today.check")
                             }
                         }
-                        if !core.purchases.hasAccess {
-                            Text(T("today.free", core.gate.freeScansLeft)).font(.subheadline).foregroundStyle(Ink.muted)
+                        // Nur wenn gleich einer verbraucht wird; sonst steht der Stand unter „Ich“.
+                        if !core.purchases.hasAccess, isDue {
+                            Text(T("free.count", AppRecipe.freeUsed(core), core.gate.freeScans)).font(.subheadline).foregroundStyle(Ink.muted)
                                 .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 72)
+                                .padding(.top, 24)
                         }
                         Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 14)
+                            .padding(.top, 24)
                     }
                     .padding(.horizontal, Ink.margin)
                 }
@@ -107,6 +133,10 @@ struct TodayView: View {
             }
         }
         .inkPage()
+        .sheet(isPresented: $showImport, onDismiss: { if canCompareOlder { showCompare = true } }) {
+            ImportPhotosSheet().presentationBackground(Ink.page)
+        }
+        .fullScreenCover(isPresented: $showCompare) { ComparePage() }
         .onChange(of: widgetValues, initial: true) { _, values in values?.write(to: HairWidget.store) }
         // Am neuen Tag steht im Widget sonst noch der Stand von gestern.
         .onChange(of: now) { _, _ in widgetValues?.write(to: HairWidget.store) }
@@ -124,7 +154,7 @@ struct TodayView: View {
         let images = band.map { $0.zoneImage(zone) }
         if isLarge {
             if !images.isEmpty {
-                Button(action: onCompare) { StripBand(images: images, zone: zone, height: 236).contentShape(Rectangle()) }
+                Button(action: onCompare) { StripBand(images: images, zone: zone, height: 150).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .accessibilityLabel(stripsLabel)
             }
@@ -203,7 +233,8 @@ struct TodayView: View {
         guard let first = band.first, let last = band.last else {
             return latest == nil ? T("today.first.d") : T("today.noband")
         }
-        if first === last { return T("today.start.d") }
+        if first === last { return wantsOlderPhoto ? T("today.older.d") : T("today.start.d") }
+        if isProbe { return T("today.probe.d") }
         return isLarge ? T("today.range", first.date.shortDay, last.date.shortDay) : T("today.strips.\(zone.rawValue)")
     }
 
@@ -218,15 +249,22 @@ struct TodayView: View {
     // MARK: Nächster Schritt
 
     private var mainButton: some View {
-        Button(mainTitle, action: isDue ? onCheck : onCompare)
+        Button(mainTitle, action: mainAction)
             .buttonStyle(InkButton())
-            .accessibilityIdentifier(isDue ? "today.check" : "today.compare")
+            .accessibilityIdentifier(isDue ? "today.check" : wantsOlderPhoto ? "today.older" : "today.compare")
     }
+
+    private func mainAction() {
+        if isDue { onCheck() } else if wantsOlderPhoto { showImport = true } else if trend.count < 2, canCompareOlder { showCompare = true } else { onCompare() }
+    }
+
+    /// Eine Gegenprobe kostet ohne Abo einen Gratis-Check, deshalb steht sie nur mit Abo (auch in den Gratis-Tagen) da.
+    private var offersProbe: Bool { core.purchases.hasAccess && latest?.countsForTrend == true && !isDue && !isProbe }
 
     private var mainTitle: String {
         if latest == nil { return T("today.first.cta") }
         if isDue { return T("today.due.cta") }
-        if checks.count < 2 { return T("today.open") }
+        if wantsOlderPhoto { return T("today.older") }
         return isLarge ? T("today.compare.short") : T("today.compare")
     }
 
