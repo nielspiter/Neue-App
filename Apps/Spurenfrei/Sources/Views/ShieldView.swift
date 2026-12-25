@@ -175,7 +175,7 @@ struct ShieldView: View {
                 if due > 0 {
                     HairLine()
                     Button(action: onShowShelf) {
-                        RowLabel(due == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due)) { Text(T("home.recheck.sub")) }
+                        RowLabel(due == 1 ? T("home.recheck.title.one") : T("home.recheck.title", due)) { Text(T(due == 1 ? "home.recheck.sub.one" : "home.recheck.sub")) }
                     }
                     .buttonStyle(.plain)
                 }

@@ -104,6 +104,7 @@
 "home.emergency.title" = "For emergencies";
 "home.emergency.body" = "Carry your emergency medication. In the EU you reach emergency services at 112.";
 "home.recheck.title.one" = "Check 1 product again";
+"home.recheck.sub.one" = "You checked it over three months ago. Recipes change.";
 "home.avoid" = "I avoid";
 "home.scan" = "Photograph ingredients";
 "home.scan.short" = "Check";

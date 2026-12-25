@@ -104,6 +104,7 @@
 "home.emergency.title" = "Für den Notfall";
 "home.emergency.body" = "Notfall-Medikamente dabeihaben. In der EU erreichst du den Rettungsdienst unter 112.";
 "home.recheck.title.one" = "1 Produkt erneut prüfen";
+"home.recheck.sub.one" = "Du hast es vor über drei Monaten geprüft. Rezepturen ändern sich.";
 "home.avoid" = "Das meide ich";
 "home.scan" = "Zutatenliste fotografieren";
 "home.scan.short" = "Prüfen";
