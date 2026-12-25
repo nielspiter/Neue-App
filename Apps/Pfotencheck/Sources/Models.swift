@@ -1,3 +1,4 @@
+import CoreGraphics
 import Foundation
 import SwiftData
 import PhotoCore
@@ -57,6 +58,11 @@ struct BodyCondition: Codable, Equatable {
     /// 1 bis 9 (4 bis 5 ideal), 0 = nicht beurteilt.
     var score: Int
     var summary: String
+
+    /// Die Skala 1 bis 9 gibt es für Hund und Katze (WSAVA); bei anderen Tieren und bei Werten außerhalb zeigt die App nichts.
+    func valid(for species: Species) -> Int {
+        (species == .dog || species == .cat) && (1...9).contains(score) ? score : 0
+    }
 }
 
 // MARK: - Feste Auswahl
@@ -83,17 +89,6 @@ enum Species: String, CaseIterable, Identifiable {
     case dog, cat, rabbit, small_pet, bird, other
     var id: String { rawValue }
 
-    var symbol: String {
-        switch self {
-        case .dog: return "dog.fill"
-        case .cat: return "cat.fill"
-        case .rabbit: return "hare.fill"
-        case .small_pet: return "pawprint.circle.fill"
-        case .bird: return "bird.fill"
-        case .other: return "pawprint.fill"
-        }
-    }
-
     /// Kaninchen, Kleintiere und Vögel verbergen Schmerzen und werden schneller ernsthaft krank.
     var isFragile: Bool { self == .rabbit || self == .small_pet || self == .bird }
 
@@ -109,20 +104,16 @@ enum BodyArea: String, CaseIterable, Identifiable {
     case skin, eye, ear, mouth, coat, figure, paw, other
     var id: String { rawValue }
 
-    var symbol: String {
-        switch self {
-        case .skin: return "bandage.fill"
-        case .eye: return "eye.fill"
-        case .ear: return "ear.fill"
-        case .mouth: return "mouth.fill"
-        case .coat: return "comb.fill"
-        case .figure: return "scalemass.fill"
-        case .paw: return "pawprint.fill"
-        case .other: return "questionmark.circle.fill"
-        }
-    }
-
     init(raw: String?) { self = BodyArea(rawValue: raw ?? "") ?? .other }
+}
+
+/// Fellfarbe für die gezeichnete Figur, damit sie dem eigenen Tier ähnelt.
+enum Coat: String, CaseIterable, Identifiable {
+    case white, cream, ginger, brown, grey, black
+    var id: String { rawValue }
+    var title: String { T("coat.\(rawValue)") }
+    var isDark: Bool { self == .brown || self == .black }
+    init(raw: String?) { self = Coat(rawValue: raw ?? "") ?? .white }
 }
 
 // MARK: - Gespeicherte Daten (nur auf dem iPhone)
@@ -142,6 +133,8 @@ final class Pet {
     var conditions: String = ""
     /// Monatsblick „Wie geht es …?“ (Appetit, Trinken, Energie, Gewicht), neueste zuletzt.
     var checkInsData: Data?
+    /// Fellfarbe der gezeichneten Figur.
+    var coatRaw: String = "white"
 
     init(name: String, species: Species, ageGroup: AgeGroup, lastCheckup: Date? = nil) {
         self.name = name
@@ -152,10 +145,34 @@ final class Pet {
 
     var species: Species { Species(raw: speciesRaw) }
     var ageGroup: AgeGroup { AgeGroup(raw: ageGroupRaw) }
+    var coat: Coat { Coat(raw: coatRaw) }
 
     var checkIns: [CheckIn] {
         get { checkInsData.flatMap { try? JSONDecoder().decode([CheckIn].self, from: $0) } ?? [] }
         set { checkInsData = try? JSONEncoder().encode(Array(newValue.suffix(36))) }
+    }
+}
+
+/// Gewicht aus dem Textfeld. Der Text wird erst beim Sichern gelesen; so geht nichts verloren, wenn die Tastatur noch offen ist.
+enum Weight {
+    /// Für Anzeige und Textfeld: Ein Hamster mit 40 Gramm steht als „0,04“ da, nie als „0“.
+    static func text(_ kilos: Double) -> String {
+        kilos.formatted(.number.precision(.fractionLength(0...decimals(kilos))).grouping(.never).locale(AppLang.locale))
+    }
+
+    /// Für die Auswertung, immer mit Punkt.
+    static func plain(_ kilos: Double) -> String {
+        String(format: "%.\(decimals(kilos))f", locale: Locale(identifier: "en_US_POSIX"), kilos)
+    }
+
+    private static func decimals(_ kilos: Double) -> Int { kilos < 1 ? 3 : (kilos < 10 ? 2 : 1) }
+
+    /// „12,5“ und „12.5“, auch mit „kg“ dahinter. Unmögliche Werte (unter 5 Gramm, über 200 kg, Text) sind `nil`.
+    static func parse(_ text: String) -> Double? {
+        let plain = text.lowercased().replacingOccurrences(of: "kg", with: "").replacingOccurrences(of: ",", with: ".")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let value = Double(plain), value.isFinite, value >= 0.005, value <= 200 else { return nil }
+        return value
     }
 }
 
@@ -180,19 +197,41 @@ enum MonthlyCheck {
     }
 
     /// Auffälligkeiten als Text-Schlüssel, die wichtigste zuerst. Leer = nichts Auffälliges.
-    static func findings(_ checkIns: [CheckIn]) -> [String] {
+    /// `fragile`: Kaninchen, Kleintiere und Vögel; weniger Appetit ist bei ihnen sofort ein Grund anzurufen.
+    static func findings(_ checkIns: [CheckIn], fragile: Bool = false) -> [String] {
         guard let latest = checkIns.last else { return [] }
         let previous = checkIns.dropLast().last
         var result: [String] = []
+        if fragile, latest.appetite == "less" { return ["checkin.find.fragile"] + weightFindings(checkIns) }
+        if latest.appetite == "less", latest.energy == "calmer" { result.append("checkin.find.both") }
         if latest.drinking == "more" { result.append("checkin.find.drinking") }
         if latest.appetite == "less", previous?.appetite == "less" { result.append("checkin.find.appetite") }
         if latest.energy == "calmer", previous?.energy == "calmer" { result.append("checkin.find.energy") }
+        return result + weightFindings(checkIns)
+    }
+
+    private static func weightFindings(_ checkIns: [CheckIn]) -> [String] {
+        guard let latest = checkIns.last else { return [] }
         if latest.weightKg > 0,
            let before = checkIns.dropLast().last(where: { $0.weightKg > 0 })?.weightKg,
            abs(latest.weightKg - before) / before >= 0.1 {
-            result.append(latest.weightKg < before ? "checkin.find.weightDown" : "checkin.find.weightUp")
+            return [latest.weightKg < before ? "checkin.find.weightDown" : "checkin.find.weightUp"]
         }
-        return result
+        return []
+    }
+
+    /// Neue Antwort anhängen. Ist die letzte keine drei Wochen her, ersetzt sie diese: Zweimal am selben Tag geantwortet
+    /// ist kein „zwei Monate in Folge“. Ein früher gewogenes Gewicht bleibt dabei erhalten.
+    static func adding(_ entry: CheckIn, to checkIns: [CheckIn]) -> [CheckIn] {
+        guard let last = checkIns.last, entry.date.timeIntervalSince(last.date) < 21 * 24 * 3600 else { return checkIns + [entry] }
+        var new = entry
+        if new.weightKg == 0 { new.weightKg = last.weightKg }
+        return Array(checkIns.dropLast()) + [new]
+    }
+
+    /// Nächster Monatsblick: 30 Tage nach dem letzten, beim neuen Tier nach einer Woche.
+    static func nextDue(_ checkIns: [CheckIn], petCreated: Date) -> Date {
+        checkIns.last?.date.addingTimeInterval(interval) ?? petCreated.addingTimeInterval(7 * 24 * 3600)
     }
 }
 
@@ -217,6 +256,16 @@ final class HealthCheck {
     var generalRaw: String = ""
     /// Angekreuzte Warnzeichen, kommagetrennt.
     var flagsRaw: String = ""
+    /// Stelle am Tier: Seite ("left", "right", leer) und Punkt auf der Körperlinie (-1 = keiner).
+    var sideRaw: String = ""
+    var spotX: Double = -1
+    var spotY: Double = -1
+    /// Dies ist das Kontrollfoto zu einem früheren Check.
+    var followUpOfID: UUID?
+    /// Ein neueres Kontrollfoto hat diesen Check abgelöst.
+    var superseded: Bool = false
+    /// Der Nutzer möchte an das Kontrollfoto erinnert werden.
+    var wantsReminder: Bool = false
 
     init(date: Date = .now, pet: Pet?, area: BodyArea, urgency: Urgency, analysis: PetCheckAnalysis, photo: Data?) {
         self.date = date
@@ -225,7 +274,7 @@ final class HealthCheck {
         self.areaRaw = area.rawValue
         self.urgencyRaw = urgency.rawValue
         self.headline = analysis.headline
-        self.bodyScore = analysis.bodyCondition.score
+        self.bodyScore = analysis.bodyCondition.valid(for: pet?.species ?? .other)
         self.followUpDate = Triage.followUpDate(from: date, days: analysis.followUpDays, urgency: urgency)
         self.analysisData = try? JSONEncoder().encode(analysis)
         self.photo = photo
@@ -237,8 +286,26 @@ final class HealthCheck {
         analysisData.flatMap { try? JSONDecoder().decode(PetCheckAnalysis.self, from: $0) }
     }
 
+    var side: BodySide? { BodySide(rawValue: sideRaw) }
+    var spot: CGPoint? { spotX >= 0 && spotY >= 0 ? CGPoint(x: spotX, y: spotY) : nil }
+    var spotKey: SpotKey { SpotKey(id: id, followUpOf: followUpOfID, area: area, side: side, point: spot) }
+
+    func place(_ session: CheckSession) {
+        sideRaw = session.side?.rawValue ?? ""
+        spotX = session.spot.map { Double($0.x) } ?? -1
+        spotY = session.spot.map { Double($0.y) } ?? -1
+        followUpOfID = session.followUpOf
+    }
+
+    /// Kontrollfoto heute oder früher fällig (ganzer Kalendertag).
+    func isFollowUpDue(now: Date = .now) -> Bool {
+        guard let followUpDate, !followUpDone, !superseded else { return false }
+        return Dates.days(from: now, to: followUpDate) <= 0
+    }
+
     /// Noch etwas zu tun: Kontrollfoto offen oder Tierarzt empfohlen und noch nicht erledigt.
     var isOpen: Bool {
+        if superseded { return false }
         if urgency >= .soon && !vetVisited { return true }
         return followUpDate != nil && !followUpDone
     }

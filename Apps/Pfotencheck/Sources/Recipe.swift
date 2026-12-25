@@ -5,70 +5,106 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "pethealth"
 
-    static let theme = Theme(
-        accent: Color(hex: 0x1D7FD8),
-        accentSecondary: Color(hex: 0x46C2E8),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 24,
-        scanSymbol: "stethoscope",
-        surface: .filled,
-        buttonShape: .capsule,
-        buttonFill: .solid,
-        backdrop: .tinted,
-        headingWeight: .bold,
-        layout: LayoutVariants(
-            shell: .dock,
-            onboardingProgress: .segments,
-            onboardingOptions: .tiles,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .rings,
-            captureFrame: .rounded,
-            roadmap: .timeline
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Palette.action,
+            accentSecondary: Palette.action,
+            onAccent: Palette.onAction,
+            fontDesign: .rounded,
+            cornerRadius: 18,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .bold,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .segments,
+                onboardingOptions: .rows,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .calm,
+                captureFrame: .rounded,
+                roadmap: .timeline,
+                consent: .hairline,
+                profile: .list
+            )
         )
-    )
+        theme.page = Palette.page
+        return theme
+    }()
 
-    static let config = AppConfig(
-        id: appID,
-        displayName: "Pfotencheck",
-        theme: theme,
-        freeScans: 3,
-        subscriptions: SubscriptionConfig(
-            yearlyID: "pfotencheck.premium.yearly",
-            monthlyID: "pfotencheck.premium.monthly",
-            trialDays: 7
-        ),
-        legal: LegalLinks(
-            privacy: URL(string: "https://nielspiter.github.io/Neue-App/pfotencheck/privacy.html")!,
-            terms: LegalLinks.appleStandardTerms,
-            support: URL(string: "https://nielspiter.github.io/Neue-App/pfotencheck/support.html")
-        ),
-        minimumAge: nil,
-        showsEatingDisorderHelp: false,
-        // Der Hinweis des Kerns spricht von Ärzten für Menschen; die App zeigt einen eigenen Tierarzt-Hinweis.
-        showsMedicalDisclaimer: false
-    )
+    /// Neu berechnet bei jedem Sprachwechsel (die Texte des Kerns kommen aus `texts`).
+    static var config: AppConfig {
+        AppConfig(
+            id: appID,
+            displayName: "Pfotencheck",
+            theme: theme,
+            freeScans: 3,
+            subscriptions: SubscriptionConfig(
+                yearlyID: "pfotencheck.premium.yearly",
+                monthlyID: "pfotencheck.premium.monthly",
+                trialDays: 7,
+                sampleYearlyPrice: 35.99,
+                sampleMonthlyPrice: 4.49
+            ),
+            legal: LegalLinks(
+                privacy: URL(string: "https://nielspiter.github.io/Neue-App/pfotencheck/privacy.html")!,
+                terms: LegalLinks.appleStandardTerms,
+                support: supportURL
+            ),
+            minimumAge: nil,
+            showsEatingDisorderHelp: false,
+            // Der Hinweis des Kerns spricht von Ärzten für Menschen; die App zeigt einen eigenen Tierarzt-Hinweis.
+            showsMedicalDisclaimer: false,
+            texts: KernTexts.own()
+        )
+    }
 
-    static let paywall = PaywallContent(
-        headline: T("paywall.headline"),
-        subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "stethoscope", text: T("paywall.b.checks"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "arrow.triangle.2.circlepath.camera.fill", text: T("paywall.b.followup"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "folder.fill.badge.plus", text: T("paywall.b.record"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cross.case.fill", text: T("paywall.b.emergency"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "pawprint.2.fill", text: T("paywall.b.allpets"), freeValue: "✓")
-        ],
-        symbol: "pawprint.fill"
-    )
+    static let supportURL = URL(string: "https://nielspiter.github.io/Neue-App/pfotencheck/support.html")!
+
+    static var paywall: PaywallContent {
+        PaywallContent(
+            headline: T("paywall.headline"),
+            subheadline: T("paywall.sub"),
+            benefits: [
+                PaywallBenefit(systemImage: "camera", text: T("paywall.b.checks")),
+                PaywallBenefit(systemImage: "fork.knife", text: T("paywall.b.food")),
+                PaywallBenefit(systemImage: "pawprint", text: T("paywall.b.allpets"))
+            ],
+            symbol: "pawprint",
+            freeNote: T("paywall.free")
+        )
+    }
+
+    /// Alle Dienste in der gewählten Sprache; beim Sprachwechsel neu erzeugt.
+    @MainActor
+    static func services() -> CoreServices {
+        let config = Self.config
+        CoreText.apply(language: AppLang.current, overrides: config.texts)
+        let demo = AppLang.bundle.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
+        return CoreServices(config: config, paywall: paywall, demoResult: demo)
+    }
+
+    /// „Darf mein Tier das?“ mit Foto: gleicher Ablauf wie jeder Check (Zustimmung, Foto-Prüfung, Fehlerseite), anderes Rezept.
+    static func foodConfig(context: [String: String]) -> ScanFlowConfig {
+        ScanFlowConfig(
+            title: T("food.camera"),
+            tips: [T("food.tip.near"), T("scan.tip.light")],
+            analyzingSteps: [T("food.reading"), T("food.step.list")],
+            recipeID: FoodChecker.recipeID,
+            sendsFineDetail: true,
+            context: { context }
+        )
+    }
 
     static func scanConfig(session: CheckSession, pet: Pet?, previous: HealthCheck?) -> ScanFlowConfig {
         let area = session.area
+        let species = pet?.species ?? .other
         return ScanFlowConfig(
-            title: T("scan.title.\(area.rawValue)"),
-            tips: [T("scan.tip.\(area.rawValue)"), T("scan.tip.light"), T("scan.tip.calm")],
+            title: T("scan.title", Spots.areaName(area, species)),
+            tips: [T(species == .bird && [.coat, .mouth, .paw].contains(area) ? "scan.tip.bird" : "scan.tip.\(area.rawValue)"), T("scan.tip.light"), T("scan.tip.calm")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             extraShots: area == .figure
@@ -77,29 +113,38 @@ enum AppRecipe {
                     ExtraShot(title: T("scan.extra.close"), hint: T("scan.extra.close.hint")),
                     ExtraShot(title: T("scan.extra.compare"), hint: T("scan.extra.compare.hint"))
                 ],
-            // Kontrollfoto zu einem früheren Check: immer frei, auch nach den Gratis-Checks (Bezahlseite verspricht das).
-            isFreeOfCharge: session.followUpOf != nil,
+            // Kontrollfotos und Fotos bei Warnzeichen: immer frei, auch nach den Gratis-Checks (Bezahlseite verspricht das).
+            isFreeOfCharge: Triage.isFree(session),
             context: {
                 var context: [String: String] = ["area": area.rawValue, "since": since(session.since), "general": general(session.general)]
                 if let pet {
                     context["species"] = pet.species.rawValue.replacingOccurrences(of: "_", with: " ")
                     context["age_group"] = ageText(pet.ageGroup)
                     // Der Name des Tiers bleibt auf dem iPhone: die KI braucht ihn nicht.
-                    if pet.weightKg > 0 { context["weight_kg"] = String(format: "%.1f", pet.weightKg) }
+                    if pet.weightKg > 0 { context["weight_kg"] = Weight.plain(pet.weightKg) }
                     let conditions = pet.conditions.trimmingCharacters(in: .whitespacesAndNewlines)
                     if !conditions.isEmpty { context["conditions"] = String(conditions.prefix(200)) }
                 }
                 if !session.flags.isEmpty {
-                    context["signs"] = session.flags.sorted().map { $0.replacingOccurrences(of: "_", with: " ") }.joined(separator: ", ")
+                    context["signs"] = session.flags.sorted().map { signs[$0] ?? $0 }.joined(separator: "; ")
                 }
                 if let previous {
-                    let days = Calendar.current.dateComponents([.day], from: previous.date, to: .now).day ?? 0
+                    let days = Dates.days(from: previous.date)
                     context["previous"] = "\(days) days ago: \(previous.headline) (urgency \(previous.urgencyRaw))"
                 }
                 return context
             }
         )
     }
+
+    /// Angekreuzte Warnzeichen in Worten für die KI.
+    static let signs: [String: String] = [
+        "breathing": "trouble breathing", "collapse": "collapsed, cannot stand or has a seizure", "bleeding": "heavy bleeding, deep wound or bite",
+        "poison": "may have eaten something toxic", "eye_injury": "injured, bulging or suddenly cloudy eye", "heat": "overheated",
+        "urine": "strains but cannot urinate", "fracture": "suddenly cannot use a leg", "vomit": "vomiting or diarrhea more than twice in 24 hours",
+        "belly": "swollen hard belly or unproductive retching", "cat_food": "has not eaten for more than a day",
+        "rabbit_food": "has not eaten for hours or passes no droppings", "bird_fluffed": "sits fluffed up on the cage floor"
+    ]
 
     private static func since(_ raw: String) -> String {
         switch raw {
@@ -125,53 +170,49 @@ enum AppRecipe {
         }
     }
 
-    static let badges: [Badge] = [
+    static var badges: [Badge] { [
         Badge(id: "first_check", title: T("badge.first_check"), detail: T("badge.first_check.d"), systemImage: "stethoscope"),
         Badge(id: "follow_up", title: T("badge.follow_up"), detail: T("badge.follow_up.d"), systemImage: "arrow.triangle.2.circlepath.camera.fill"),
         Badge(id: "all_round", title: T("badge.all_round"), detail: T("badge.all_round.d"), systemImage: "checkmark.seal.fill"),
         Badge(id: "checkup", title: T("badge.checkup"), detail: T("badge.checkup.d"), systemImage: "cross.case.fill"),
         Badge(id: "checks_10", title: T("badge.checks_10"), detail: T("badge.checks_10.d"), systemImage: "folder.fill"),
         Badge(id: "family", title: T("badge.family"), detail: T("badge.family.d"), systemImage: "pawprint.fill")
-    ]
+    ] }
 
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "pawprint.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                kind: .info(systemImage: "pawprint", bullets: [])
             ),
             OnboardingQuestion(
                 id: "species", title: T("q.species.title"),
-                kind: .choice(Species.allCases.map { OnboardingOption($0.rawValue, title: T("species.\($0.rawValue)"), systemImage: $0.symbol) })
+                kind: .choice(Species.allCases.map { OnboardingOption($0.rawValue, title: T("species.\($0.rawValue)")) })
             ),
             OnboardingQuestion(
                 id: "age", title: T("q.age.title"),
                 kind: .choice([
-                    OnboardingOption("young", title: T("age.young"), subtitle: T("age.young.sub"), systemImage: "sparkles"),
-                    OnboardingOption("adult", title: T("age.adult"), subtitle: T("age.adult.sub"), systemImage: "heart.fill"),
-                    OnboardingOption("senior", title: T("age.senior"), subtitle: T("age.senior.sub"), systemImage: "leaf.fill")
+                    OnboardingOption("young", title: T("age.young"), subtitle: T("age.young.sub")),
+                    OnboardingOption("adult", title: T("age.adult")),
+                    OnboardingOption("senior", title: T("age.senior"), subtitle: T("age.senior.sub"))
                 ])
             ),
             OnboardingQuestion(
-                id: "concerns", title: T("q.concerns.title"), subtitle: T("q.concerns.sub"),
+                id: "concerns", title: T("q.concerns.title"),
                 kind: .multiChoice(
                     [BodyArea.skin, .eye, .ear, .mouth, .coat, .figure, .paw].map {
-                        OnboardingOption($0.rawValue, title: T("area.\($0.rawValue)"), systemImage: $0.symbol)
-                    } + [OnboardingOption("none", title: T("q.concerns.none"), systemImage: "checkmark.shield.fill")]
+                        OnboardingOption($0.rawValue, title: T("area.\($0.rawValue)"))
+                    } + [OnboardingOption("none", title: T("q.concerns.none"))]
                 )
             ),
             OnboardingQuestion(
                 id: "checkup", title: T("q.checkup.title"), subtitle: T("q.checkup.sub"),
                 kind: .choice([
-                    OnboardingOption("lt6", title: T("q.checkup.lt6"), systemImage: "calendar"),
-                    OnboardingOption("lt12", title: T("q.checkup.lt12"), systemImage: "calendar.badge.clock"),
-                    OnboardingOption("gt12", title: T("q.checkup.gt12"), systemImage: "calendar.badge.exclamationmark"),
-                    OnboardingOption("unknown", title: T("q.checkup.unknown"), systemImage: "questionmark.circle")
+                    OnboardingOption("lt6", title: T("q.checkup.lt6")),
+                    OnboardingOption("lt12", title: T("q.checkup.lt12")),
+                    OnboardingOption("gt12", title: T("q.checkup.gt12")),
+                    OnboardingOption("unknown", title: T("q.checkup.unknown"))
                 ])
-            ),
-            OnboardingQuestion(
-                id: "safety", title: T("q.safety.title"), subtitle: T("q.safety.sub"),
-                kind: .info(systemImage: "cross.case.fill", bullets: [T("q.safety.b1"), T("q.safety.b2"), T("q.safety.b3")])
             )
         ]
     }

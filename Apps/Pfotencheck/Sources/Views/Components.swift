@@ -1,113 +1,59 @@
 import SwiftUI
+import SwiftData
 import PhotoCore
 
-extension Urgency {
-    var color: Color {
-        switch self {
-        case .emergency: return Color(hex: 0xE5383B)
-        case .today: return Color(hex: 0xF07C1E)
-        case .soon: return Color(hex: 0xD9A400)
-        case .watch: return Color(hex: 0x2BA86A)
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .emergency: return "light.beacon.max.fill"
-        case .today: return "clock.badge.exclamationmark.fill"
-        case .soon: return "calendar.badge.clock"
-        case .watch: return "eye.fill"
-        }
-    }
-
-    var title: String { T("urgency.\(rawValue)") }
-    var short: String { T("urgency.\(rawValue).short") }
-    var advice: String { T("urgency.\(rawValue).advice") }
-}
-
-/// Die "Ampel" mit vier Stufen. Die aktuelle Stufe ist hervorgehoben.
+/// Vier Stufen nebeneinander, die aktuelle gefüllt. Bei großer Schrift stehen die Wörter untereinander.
 struct UrgencyScale: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     let level: Urgency
 
     var body: some View {
-        HStack(spacing: 6) {
-            ForEach(Urgency.allCases, id: \.self) { step in
-                VStack(spacing: 6) {
-                    Capsule()
-                        .fill(step == level ? step.color : step.color.opacity(0.22))
-                        .frame(height: step == level ? 10 : 6)
-                    Text(step.short)
-                        .font(.system(size: 10.5, weight: step == level ? .bold : .medium, design: theme.fontDesign))
-                        .foregroundStyle(step == level ? step.color : .secondary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(Urgency.allCases, id: \.self) { step in
+                        HStack(alignment: .firstTextBaseline, spacing: 10) {
+                            Circle().fill(step == level ? step.color : Palette.line).frame(width: 14, height: 14)
+                            word(step)
+                        }
+                    }
                 }
-                .frame(maxWidth: .infinity)
+            } else {
+                HStack(alignment: .top, spacing: 6) {
+                    ForEach(Urgency.allCases, id: \.self) { step in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Capsule().fill(step == level ? step.color : Palette.line).frame(height: 6)
+                            word(step)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
             }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("urgency.a11y", level.title))
     }
-}
 
-/// Kleines Abzeichen mit Farbe und Text der Dringlichkeit.
-struct UrgencyBadge: View {
-    @Environment(\.theme) private var theme
-    let level: Urgency
-
-    var body: some View {
-        Label(level.short, systemImage: level.symbol)
-            .font(theme.font(.caption, weight: .bold))
-            .foregroundStyle(level.color)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(level.color.opacity(0.14), in: Capsule())
+    private func word(_ step: Urgency) -> some View {
+        Text(step.short)
+            .font(AppFont.rounded(.footnote, step == level ? .bold : .regular))
+            .foregroundStyle(step == level ? Palette.ink : Palette.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
     }
 }
 
-/// Rundes Bild eines Tiers: Symbol der Tierart in der Akzentfarbe.
-struct PetAvatar: View {
-    @Environment(\.theme) private var theme
-    let species: Species
-    var size: CGFloat = 56
-    var status: Urgency?
-
-    var body: some View {
-        ZStack {
-            Circle().fill(theme.accent.opacity(0.14))
-            Image(systemName: species.symbol)
-                .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundStyle(theme.accent)
-        }
-        .frame(width: size, height: size)
-        .overlay(alignment: .bottomTrailing) {
-            if let status {
-                Circle()
-                    .fill(status.color)
-                    .frame(width: size * 0.26, height: size * 0.26)
-                    .overlay(Circle().stroke(Color(uiColor: .systemBackground), lineWidth: 2.5))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// Foto eines Checks oder ein Platzhalter mit dem Symbol des Körperbereichs.
+/// Foto eines Checks; ohne Foto der Punkt der Stufe auf dem zarten Blau.
 struct CheckThumb: View {
-    @Environment(\.theme) private var theme
     let check: HealthCheck
-    var size: CGFloat = 56
+    var size: CGFloat = 68
 
     var body: some View {
         Group {
             if let data = check.photo, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                ZStack {
-                    check.urgency.color.opacity(0.14)
-                    Image(systemName: check.area.symbol).foregroundStyle(check.urgency.color)
-                }
+                Palette.field.overlay { UrgencyDot(level: check.urgency) }
             }
         }
         .frame(width: size, height: size)
@@ -116,103 +62,137 @@ struct CheckThumb: View {
     }
 }
 
-/// Eine Zeile im Verlauf.
-struct CheckRow: View {
-    @Environment(\.theme) private var theme
-    let check: HealthCheck
-    var showPet = true
-
-    var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 14) {
-                CheckThumb(check: check)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(check.headline).font(theme.font(.subheadline, weight: .semibold)).lineLimit(2)
-                    Text(meta).font(.caption).foregroundStyle(.secondary)
-                    UrgencyBadge(level: check.urgency)
-                }
-                Spacer(minLength: 0)
-                if check.isOpen {
-                    Image(systemName: "circle.dashed").foregroundStyle(check.urgency.color)
-                        .accessibilityLabel(T("history.open"))
-                } else {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(theme.accent)
-                        .accessibilityLabel(T("history.done"))
-                }
-            }
-        }
-    }
-
-    private var meta: String {
-        let date = check.date.formatted(.dateTime.day().month(.abbreviated))
-        let area = T("area.\(check.areaRaw)")
-        return showPet && !check.petName.isEmpty ? "\(check.petName) · \(area) · \(date)" : "\(area) · \(date)"
-    }
-}
-
 /// Eigener Hinweis: ersetzt keinen Tierarzt.
 struct VetDisclaimer: View {
-    @Environment(\.theme) private var theme
-
     var body: some View {
-        Label(T("disclaimer.vet"), systemImage: "info.circle")
-            .font(theme.font(.footnote))
-            .foregroundStyle(.secondary)
+        Text(T("disclaimer.vet"))
+            .font(AppFont.rounded(.footnote))
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
-/// Knöpfe für den Notfall: eigene Praxis anrufen, Notdienst in der Nähe suchen.
+/// Die Namen der Tiere als große Überschrift; der gewählte dunkel, die anderen blass.
+struct PetTabs: View {
+    let pets: [Pet]
+    let selected: UUID?
+    let onSelect: (Pet) -> Void
+    var onAdd: (() -> Void)?
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .firstTextBaseline, spacing: 18) {
+                ForEach(pets) { pet in
+                    let isOn = pet.id == selected
+                    Button {
+                        Haptics.tick()
+                        onSelect(pet)
+                    } label: {
+                        Text(pet.displayName)
+                            .font(AppFont.rounded(.largeTitle, .bold))
+                            .foregroundStyle(isOn ? Palette.ink : Palette.muted.opacity(0.75))
+                            .lineLimit(1)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(isOn ? [.isSelected, .isHeader] : [])
+                }
+                if let onAdd {
+                    Button(action: onAdd) {
+                        Image(systemName: "plus")
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(Palette.action)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("pet.add"))
+                    .accessibilityIdentifier("pet.add")
+                }
+            }
+            .padding(.horizontal, 24)
+        }
+        // Namen sind Überschriften: ab hier bricht oder verschluckt größere Schrift nur noch Buchstaben.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+}
+
+extension Pet {
+    var displayName: String { name.isEmpty ? T("species.\(speciesRaw)") : name }
+
+    /// Punkte aller Stellen auf der Körperlinie, eine je Stelle.
+    func marks(_ groups: [SpotGroup]) -> [BodyMark] {
+        groups.filter { $0.latest.area != .figure }.map { group in
+            let check = group.relevant
+            let point = check.spot ?? Spots.anchor(check.area, species)
+            let name = Spots.name(area: check.area, side: check.side, point: check.spot, species: species)
+            return BodyMark(id: group.id.uuidString, point: point, kind: .finding(group.urgency), label: "\(name), \(group.urgency.short)")
+        }
+    }
+}
+
+/// Zwei große Knöpfe für den Notfall: eigene Praxis und Notdienst in der Nähe. Der sicherste Weg ist gefüllt.
 struct EmergencyActions: View {
-    @Environment(\.theme) private var theme
     @Environment(\.openURL) private var openURL
-    @AppStorage("pfote.vetPhone") private var vetPhone = ""
-    @AppStorage("pfote.vetName") private var vetName = ""
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @AppStorage(Contact.nameKey) private var vetName = ""
 
     var body: some View {
         VStack(spacing: 10) {
             if let url = Contact.phoneURL(vetPhone) {
                 Button { openURL(url) } label: {
-                    Label(vetName.isEmpty ? T("emergency.callVet") : T("emergency.callNamed", vetName), systemImage: "phone.fill")
-                        .frame(maxWidth: .infinity)
+                    Text(vetName.isEmpty ? T("emergency.callVet") : T("emergency.callNamed", vetName))
                 }
-                .buttonStyle(EmergencyButtonStyle())
+                .buttonStyle(AlarmButtonStyle())
+                Button { openURL(Contact.emergencyMapURL) } label: { Text(T("emergency.find")) }
+                    .buttonStyle(AlarmButtonStyle(filled: false))
+            } else {
+                Button { openURL(Contact.emergencyMapURL) } label: { Text(T("emergency.find")) }
+                    .buttonStyle(AlarmButtonStyle())
             }
-            Button { openURL(Contact.emergencyMapURL) } label: {
-                Label(T("emergency.find"), systemImage: "map.fill").frame(maxWidth: .infinity)
-            }
-            .buttonStyle(EmergencyButtonStyle(filled: Contact.phoneURL(vetPhone) == nil))
         }
     }
 }
 
-struct EmergencyButtonStyle: ButtonStyle {
-    @Environment(\.theme) private var theme
-    var filled = true
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(theme.font(.headline, weight: .bold))
-            .foregroundStyle(filled ? .white : Urgency.emergency.color)
-            .padding(.vertical, 16)
-            .background(
-                filled ? AnyShapeStyle(Urgency.emergency.color) : AnyShapeStyle(Urgency.emergency.color.opacity(0.12)),
-                in: Capsule()
-            )
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.spring(response: 0.25), value: configuration.isPressed)
-    }
-}
-
 enum Contact {
+    static let phoneKey = "pfote.vetPhone"
+    static let nameKey = "pfote.vetName"
+
+    /// Nur Ziffern und ein führendes Plus. „+49 (0) 221 …“ verliert die eingeklammerte Null, sonst klingelt es nirgends.
+    static func clean(_ raw: String) -> String {
+        var text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.hasPrefix("+") || text.hasPrefix("00") { text = text.replacingOccurrences(of: "(0)", with: "") }
+        let digits = text.filter { $0.isASCII && $0.isNumber }
+        return (text.hasPrefix("+") ? "+" : "") + digits
+    }
+
     static func phoneURL(_ raw: String) -> URL? {
-        let digits = raw.filter { $0.isNumber || $0 == "+" }
-        guard digits.count >= 5 else { return nil }
-        return URL(string: "tel:" + digits)
+        let number = clean(raw)
+        guard number.count >= 5 else { return nil }
+        return URL(string: "tel:" + number)
     }
 
     /// Karten-App mit der Suche nach einem tierärztlichen Notdienst in der Nähe.
-    static var emergencyMapURL: URL {
-        let query = T("emergency.mapQuery").addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "vet"
-        return URL(string: "https://maps.apple.com/?q=\(query)")!
+    static var emergencyMapURL: URL { mapURL(T("emergency.mapQuery")) }
+    static var practiceMapURL: URL { mapURL(T("vet.mapQuery")) }
+
+    private static func mapURL(_ query: String) -> URL {
+        var parts = URLComponents(string: "https://maps.apple.com/")
+        parts?.queryItems = [URLQueryItem(name: "q", value: query)]
+        return parts?.url ?? URL(string: "https://maps.apple.com/")!
+    }
+}
+
+/// Quelle unter einem Fachabschnitt.
+struct SourceLink: View {
+    let title: String
+    let url: URL
+
+    var body: some View {
+        Link(destination: url) {
+            Text(title).underline().font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44, alignment: .leading)
+        }
     }
 }

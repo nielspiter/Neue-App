@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Haverkoekjes met rozijnen",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "havervlokken",
+    "tarwebloem",
+    "suiker",
+    "rozijnen",
+    "boter",
+    "zout"
+  ],
+  "dangers": [
+    {
+      "ingredient": "rozijnen",
+      "why": "Rozijnen kunnen de nieren van een hond beschadigen.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "De koekjes bevatten rozijnen.",
+  "note": ""
+}

@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "The patch is small, dry and not open. If it stays, have it looked at in the next few days.",
+  "headline": "Red, slightly flaky patch on the flank",
+  "observations": [
+    "A pink patch about the size of a coin with short, thin fur.",
+    "Fine pale flakes at the edge, nothing open or wet.",
+    "No swelling visible."
+  ],
+  "possible_causes": [
+    {
+      "name": "Skin irritated by scratching or licking",
+      "likelihood": "likely",
+      "explanation": "Often follows itching, for example from fleas or dry skin."
+    },
+    {
+      "name": "Allergy",
+      "likelihood": "possible",
+      "explanation": "Food or surroundings can irritate the skin in single spots."
+    },
+    {
+      "name": "Fungi or bacteria",
+      "likelihood": "less_likely",
+      "explanation": "Looks similar but can only be confirmed at the vet’s."
+    }
+  ],
+  "warning_signs": [
+    "The patch becomes wet, oozes pus or smells.",
+    "It grows quickly or new ones appear.",
+    "Your dog licks constantly or seems listless."
+  ],
+  "until_vet": [
+    "Prevent licking and scratching, for example with a body suit or cone.",
+    "Keep the patch clean and dry and don’t put anything on it."
+  ],
+  "vet_questions": [
+    "How long has the patch been there, and does he scratch more often?",
+    "Has there been new food, a new shampoo or long grass?",
+    "Does it make sense to test the skin?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "A photo doesn’t show itching or pain."
+}

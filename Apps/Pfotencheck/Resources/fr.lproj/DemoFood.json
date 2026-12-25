@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Biscuits à l’avoine et aux raisins secs",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "flocons d’avoine",
+    "farine de blé",
+    "sucre",
+    "raisins secs",
+    "beurre",
+    "sel"
+  ],
+  "dangers": [
+    {
+      "ingredient": "raisins secs",
+      "why": "Les raisins secs peuvent abîmer les reins du chien.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "Les biscuits contiennent des raisins secs.",
+  "note": ""
+}

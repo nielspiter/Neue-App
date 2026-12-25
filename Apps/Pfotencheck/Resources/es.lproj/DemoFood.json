@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Galletas de avena con pasas",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "copos de avena",
+    "harina de trigo",
+    "azúcar",
+    "pasas",
+    "mantequilla",
+    "sal"
+  ],
+  "dangers": [
+    {
+      "ingredient": "pasas",
+      "why": "Las pasas pueden dañar los riñones del perro.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "Las galletas llevan pasas.",
+  "note": ""
+}

@@ -2,103 +2,148 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Tiere, eigene Tierarztpraxis, Erinnerung, dazu die gemeinsamen Einstellungen.
+/// Profil: Tiere, eigene Tierarztpraxis, Erinnerungen, Sprache, dazu die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
-    @AppStorage("pfote.reminder") private var reminder = false
-    @AppStorage("pfote.vetPhone") private var vetPhone = ""
-    @AppStorage("pfote.vetName") private var vetName = ""
+    @AppStorage(CareReminders.weeklyKey) private var weekly = false
+    @AppStorage(CareReminders.monthlyKey) private var monthly = false
+    @AppStorage(CareReminders.checkupKey) private var checkup = false
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @AppStorage(Contact.nameKey) private var vetName = ""
+    @AppStorage(AppLang.key) private var language = ""
     @State private var editing: Pet?
+    @State private var deleting: Pet?
     @State private var showAdd = false
     @State private var showVet = false
+    @State private var refused = false
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
-                Section {
-                    ForEach(pets) { pet in
-                        Button { editing = pet } label: {
-                            HStack(spacing: 12) {
-                                PetAvatar(species: pet.species, size: 36)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(pet.name).foregroundStyle(.primary)
-                                    Text("\(T("species.\(pet.speciesRaw)")) · \(T("age.\(pet.ageGroupRaw)"))")
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                        }
-                    }
-                    .onDelete(perform: deletePets)
-                    Button { showAdd = true } label: { Label(T("pet.add"), systemImage: "plus") }
-                } header: {
-                    Text(T("profile.pets"))
-                }
-                Section {
-                    Button { showVet = true } label: {
-                        HStack {
-                            Label(vetName.isEmpty ? T("vet.title") : vetName, systemImage: "cross.case")
-                            Spacer()
-                            Text(vetPhone.isEmpty ? T("vet.none") : vetPhone).foregroundStyle(.secondary)
-                        }
-                    }
-                    Toggle(T("profile.reminder"), isOn: $reminder)
-                        .onChange(of: reminder) { _, on in
-                            Task {
-                                Reminders.cancel(["pfote.weekly"])
-                                guard on else { return }
-                                if await Reminders.requestPermission() {
-                                    // Sonntag, 10 Uhr: kurzer Rundum-Blick.
-                                    await Reminders.scheduleWeekly(id: "pfote.weekly", weekday: 1, hour: 10, title: "Pfotencheck", body: T("rem.weekly"))
-                                } else {
-                                    reminder = false
-                                }
-                            }
-                        }
-                    Button(T("profile.redo")) { OnboardingStore.reset() }
-                } header: {
-                    Text(T("profile.care"))
-                }
-                Section {
-                    VetDisclaimer()
-                } header: {
-                    Text(T("profile.notice"))
-                }
+            CoreSettingsView(appSectionFirst: true, onDeleteAllData: { PetStore.deleteEverything(context: context, badges: badges) }) {
+                petSection
+                careSection
+                languageSection
             }
             .navigationTitle(T("tab.profile"))
             .sheet(item: $editing) { PetEditor(pet: $0) }
             .sheet(isPresented: $showAdd) { PetEditor(pet: nil) }
             .sheet(isPresented: $showVet) { VetContactEditor() }
-        }
-    }
-
-    private func deletePets(_ offsets: IndexSet) {
-        for index in offsets {
-            let pet = pets[index]
-            let id: UUID? = pet.id
-            let related = (try? context.fetch(FetchDescriptor<HealthCheck>(predicate: #Predicate { $0.petID == id }))) ?? []
-            related.forEach {
-                FollowUpReminder.cancel(for: $0)
-                context.delete($0)
+            .confirmationDialog(T("pet.delete.confirm", deleting?.displayName ?? ""),
+                                isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible) {
+                Button(T("pet.delete"), role: .destructive) {
+                    let pet = deleting
+                    deleting = nil
+                    if let pet { PetStore.delete(pet, context: context) }
+                }
+                Button(T("common.cancel"), role: .cancel) { deleting = nil }
+            } message: {
+                Text(T("pet.delete.message"))
             }
-            context.delete(pet)
+            .alert(T("rem.denied.title"), isPresented: $refused) {
+                Button(T("rem.settings")) {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                Button(T("common.close"), role: .cancel) {}
+            } message: {
+                Text(T("rem.denied"))
+            }
         }
-        try? context.save()
     }
 
-    private func deleteAll() {
-        let all = (try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []
-        all.forEach { FollowUpReminder.cancel(for: $0) }
-        try? context.delete(model: HealthCheck.self)
-        try? context.delete(model: Pet.self)
-        try? context.save()
-        badges.reset()
-        reminder = false
-        vetPhone = ""
-        vetName = ""
-        Reminders.cancel(["pfote.weekly"])
-        UserDefaults.standard.removeObject(forKey: "pfote.selectedPet")
+    private var petSection: some View {
+        Section {
+            ForEach(pets) { pet in
+                Button { editing = pet } label: {
+                    HStack(spacing: 14) {
+                        BodyFigure(species: pet.species, coat: pet.coat).frame(width: 58)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(pet.displayName).font(AppFont.strong).foregroundStyle(Palette.ink)
+                            Text("\(T("species.\(pet.speciesRaw)")), \(T("age.\(pet.ageGroupRaw)"))")
+                                .font(AppFont.small).foregroundStyle(Palette.muted)
+                        }
+                    }
+                }
+                .swipeActions {
+                    // Erst fragen: Mit dem Tier geht seine ganze Akte.
+                    Button(T("pet.delete.short")) { deleting = pet }.tint(Palette.alarm)
+                }
+            }
+            Button(T("pet.add")) { showAdd = true }
+        } header: {
+            Text(T("profile.pets"))
+        }
+    }
+
+    private var careSection: some View {
+        Section {
+            Button { showVet = true } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(vetName.isEmpty ? T("vet.title") : vetName).foregroundStyle(Palette.ink)
+                    Text(vetPhone.isEmpty ? T("vet.none") : vetPhone).font(AppFont.small).foregroundStyle(Palette.muted)
+                }
+            }
+            reminder(T("profile.reminder"), isOn: $weekly)
+            reminder(T("profile.reminder.monthly"), isOn: $monthly)
+            reminder(T("profile.reminder.checkup"), isOn: $checkup)
+            NavigationLink { BadgePage() } label: { Text(T("progress.badges")) }
+        } header: {
+            Text(T("profile.care"))
+        } footer: {
+            Text(T("profile.care.footer"))
+        }
+    }
+
+    private var languageSection: some View {
+        Section {
+            Picker(T("profile.language"), selection: $language) {
+                Text(T("profile.language.device")).tag("")
+                ForEach(AppLang.codes, id: \.self) { code in
+                    Text(verbatim: AppLang.nativeName(code)).tag(code)
+                }
+            }
+            .accessibilityIdentifier("profile.language")
+        }
+    }
+
+    /// Schalter, der erst beim Einschalten um Erlaubnis fragt und bei einem Nein ehrlich wieder ausgeht.
+    private func reminder(_ title: String, isOn: Binding<Bool>) -> some View {
+        Toggle(title, isOn: Binding(get: { isOn.wrappedValue }, set: { on in
+            isOn.wrappedValue = on
+            Task { @MainActor in
+                if on {
+                    let allowed = await Reminders.requestPermission()
+                    if !allowed {
+                        isOn.wrappedValue = false
+                        refused = true
+                    }
+                }
+                CareReminders.refresh(context)
+            }
+        }))
+    }
+}
+
+/// Abzeichen als ruhige Liste: was geschafft ist, mit Datum, und was noch kommt.
+struct BadgePage: View {
+    @Environment(BadgeStore.self) private var badges
+
+    var body: some View {
+        List(badges.all) { badge in
+            let date = badges.unlocked[badge.id]
+            VStack(alignment: .leading, spacing: 3) {
+                Text(badge.title).font(AppFont.strong).foregroundStyle(date == nil ? Palette.muted : Palette.ink)
+                Text(badge.detail).font(AppFont.small).foregroundStyle(Palette.muted)
+                Text(date.map { T("badge.since", Dates.medium($0)) } ?? T("badge.open"))
+                    .font(AppFont.rounded(.footnote, .semibold)).foregroundStyle(date == nil ? Palette.muted : Palette.action)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 4)
+        }
+        .navigationTitle(T("progress.badges"))
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

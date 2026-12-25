@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "La zone est petite, sèche et non ouverte. Si elle persiste, faites-la examiner dans les prochains jours.",
+  "headline": "Zone rouge et légèrement squameuse sur le flanc",
+  "observations": [
+    "Zone rosée de la taille d’une pièce, avec des poils courts et clairsemés.",
+    "Fines pellicules claires au bord, rien d’ouvert ni d’humide.",
+    "Aucun gonflement visible."
+  ],
+  "possible_causes": [
+    {
+      "name": "Peau irritée par le grattage ou le léchage",
+      "likelihood": "likely",
+      "explanation": "Suit souvent des démangeaisons, par exemple dues aux puces ou à une peau sèche."
+    },
+    {
+      "name": "Allergie",
+      "likelihood": "possible",
+      "explanation": "L’alimentation ou l’environnement peuvent irriter la peau par endroits."
+    },
+    {
+      "name": "Champignons ou bactéries",
+      "likelihood": "less_likely",
+      "explanation": "L’aspect est proche, seul le vétérinaire peut le confirmer."
+    }
+  ],
+  "warning_signs": [
+    "La zone devient humide, suppure ou sent mauvais.",
+    "Elle s’étend vite ou d’autres apparaissent.",
+    "Votre chien se lèche sans arrêt ou semble abattu."
+  ],
+  "until_vet": [
+    "Empêchez le léchage et le grattage, par exemple avec un body ou une collerette.",
+    "Gardez la zone propre et sèche, sans rien appliquer."
+  ],
+  "vet_questions": [
+    "Depuis quand la zone est-elle là, et se gratte-t-il plus souvent ?",
+    "Y a-t-il eu un nouvel aliment, un nouveau shampoing ou des herbes hautes ?",
+    "Un examen de la peau est-il utile ?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Une photo ne montre ni démangeaison ni douleur."
+}

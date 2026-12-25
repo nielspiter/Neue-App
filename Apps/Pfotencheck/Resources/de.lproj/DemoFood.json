@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Haferkekse mit Rosinen",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "Haferflocken",
+    "Weizenmehl",
+    "Zucker",
+    "Rosinen",
+    "Butter",
+    "Salz"
+  ],
+  "dangers": [
+    {
+      "ingredient": "Rosinen",
+      "why": "Rosinen können bei Hunden die Nieren schädigen.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "Die Kekse enthalten Rosinen.",
+  "note": ""
+}

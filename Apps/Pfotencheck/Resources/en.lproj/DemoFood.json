@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Oat cookies with raisins",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "rolled oats",
+    "wheat flour",
+    "sugar",
+    "raisins",
+    "butter",
+    "salt"
+  ],
+  "dangers": [
+    {
+      "ingredient": "raisins",
+      "why": "Raisins can damage a dog’s kidneys.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "The cookies contain raisins.",
+  "note": ""
+}

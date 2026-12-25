@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "Die Stelle ist klein, trocken und nicht offen. Bleibt sie, sollte sie sich in den nächsten Tagen jemand ansehen.",
+  "headline": "Gerötete, leicht schuppige Stelle an der Flanke",
+  "observations": [
+    "Etwa münzgroße, rosa gerötete Stelle mit kurzem, dünnem Fell.",
+    "Am Rand feine helle Schuppen, nichts ist offen oder nass.",
+    "Keine Schwellung zu sehen."
+  ],
+  "possible_causes": [
+    {
+      "name": "Gereizte Haut durch Kratzen oder Lecken",
+      "likelihood": "likely",
+      "explanation": "Kommt oft nach Juckreiz vor, zum Beispiel durch Flöhe oder trockene Haut."
+    },
+    {
+      "name": "Allergie",
+      "likelihood": "possible",
+      "explanation": "Futter oder Umwelt können die Haut an einzelnen Stellen reizen."
+    },
+    {
+      "name": "Pilze oder Bakterien",
+      "likelihood": "less_likely",
+      "explanation": "Sieht ähnlich aus, lässt sich aber nur in der Praxis sicher feststellen."
+    }
+  ],
+  "warning_signs": [
+    "Die Stelle wird nass, eitert oder riecht.",
+    "Sie wird schnell größer oder es kommen neue dazu.",
+    "Dein Hund leckt ununterbrochen oder wirkt matt."
+  ],
+  "until_vet": [
+    "Verhindere Lecken und Kratzen, zum Beispiel mit einem Body oder Halskragen.",
+    "Halte die Stelle sauber und trocken und trage nichts auf."
+  ],
+  "vet_questions": [
+    "Seit wann ist die Stelle da, und kratzt er sich öfter?",
+    "Gab es neues Futter, ein neues Shampoo oder hohes Gras?",
+    "Ist eine Untersuchung der Haut sinnvoll?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Juckreiz und Schmerz zeigt ein Foto nicht."
+}

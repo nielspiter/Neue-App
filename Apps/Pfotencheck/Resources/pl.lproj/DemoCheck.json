@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "Miejsce jest małe, suche i nie ma rany. Jeśli nie zniknie, niech ktoś je obejrzy w najbliższych dniach.",
+  "headline": "Zaczerwienione, lekko łuszczące się miejsce na boku",
+  "observations": [
+    "Różowe miejsce wielkości monety, z krótką, rzadką sierścią.",
+    "Na brzegu drobne jasne łuski, nic nie jest otwarte ani mokre.",
+    "Nie widać obrzęku."
+  ],
+  "possible_causes": [
+    {
+      "name": "Skóra podrażniona drapaniem lub lizaniem",
+      "likelihood": "likely",
+      "explanation": "Często pojawia się po świądzie, na przykład przez pchły lub suchą skórę."
+    },
+    {
+      "name": "Alergia",
+      "likelihood": "possible",
+      "explanation": "Karma lub otoczenie mogą miejscami podrażniać skórę."
+    },
+    {
+      "name": "Grzyby lub bakterie",
+      "likelihood": "less_likely",
+      "explanation": "Wygląda podobnie, ale pewność da tylko badanie w lecznicy."
+    }
+  ],
+  "warning_signs": [
+    "Miejsce robi się mokre, ropieje lub pachnie.",
+    "Szybko się powiększa lub pojawiają się nowe.",
+    "Pies ciągle się liże lub jest osowiały."
+  ],
+  "until_vet": [
+    "Nie pozwól lizać ani drapać, pomoże ubranko lub kołnierz.",
+    "Utrzymuj miejsce czyste i suche, niczym go nie smaruj."
+  ],
+  "vet_questions": [
+    "Od kiedy jest to miejsce i czy pies częściej się drapie?",
+    "Czy była nowa karma, nowy szampon lub wysoka trawa?",
+    "Czy warto zbadać skórę?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Zdjęcie nie pokazuje świądu ani bólu."
+}

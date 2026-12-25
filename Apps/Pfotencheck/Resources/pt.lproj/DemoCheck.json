@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "A zona é pequena, seca e não está aberta. Se continuar, deve ser vista nos próximos dias.",
+  "headline": "Zona vermelha e ligeiramente escamosa no flanco",
+  "observations": [
+    "Zona rosada do tamanho de uma moeda, com pelo curto e ralo.",
+    "Escamas finas e claras na borda, nada aberto nem húmido.",
+    "Não se vê inchaço."
+  ],
+  "possible_causes": [
+    {
+      "name": "Pele irritada por coçar ou lamber",
+      "likelihood": "likely",
+      "explanation": "Costuma surgir depois da comichão, por exemplo por pulgas ou pele seca."
+    },
+    {
+      "name": "Alergia",
+      "likelihood": "possible",
+      "explanation": "A comida ou o ambiente podem irritar a pele em certos pontos."
+    },
+    {
+      "name": "Fungos ou bactérias",
+      "likelihood": "less_likely",
+      "explanation": "É parecido, mas só o veterinário pode confirmar."
+    }
+  ],
+  "warning_signs": [
+    "A zona fica húmida, com pus ou com cheiro.",
+    "Cresce depressa ou aparecem outras.",
+    "O cão lambe-se sem parar ou parece abatido."
+  ],
+  "until_vet": [
+    "Evite que lamba ou coce, por exemplo com um body ou um colar.",
+    "Mantenha a zona limpa e seca e não aplique nada."
+  ],
+  "vet_questions": [
+    "Desde quando existe a zona e coça-se mais vezes?",
+    "Houve comida nova, um champô novo ou erva alta?",
+    "Faz sentido um exame à pele?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Uma fotografia não mostra comichão nem dor."
+}

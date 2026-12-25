@@ -2,19 +2,20 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kurz-Abfrage vor dem Foto: welches Tier, welcher Bereich, Warnzeichen, Allgemeinzustand.
+/// Kurz-Abfrage vor dem Foto, eine Frage je Seite: wo, Warnzeichen, Allgemeinzustand.
 /// Warnzeichen führen sofort zur Notfall-Seite, ohne auf eine Auswertung zu warten.
 struct CheckSetupView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @AppStorage("pfote.selectedPet") private var selectedRaw = ""
 
     let request: SetupRequest
     let onStart: (CheckSession) -> Void
     let onCancel: () -> Void
 
-    enum Step { case what, how, emergency }
+    enum Step: String { case what, flags, general, emergency }
 
     @State private var step: Step = .what
     @State private var session = CheckSession()
@@ -24,278 +25,272 @@ struct CheckSetupView: View {
 
     private var selectedPet: Pet? { pets.first { $0.id == session.petID } }
     private var species: Species { selectedPet?.species ?? newSpecies }
+    /// Beim Kontrollfoto stehen Tier und Stelle fest.
+    private var isFollowUp: Bool { session.followUpOf != nil }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 24) {
                     switch step {
                     case .what: whatStep
-                    case .how: howStep
+                    case .flags: flagsStep
+                    case .general: generalStep
                     case .emergency: emergencyStep
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 8)
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
                 .padding(.bottom, 24)
-                .animation(.spring(response: 0.4, dampingFraction: 0.85), value: step)
             }
-            .screenBackground()
-            .safeAreaInset(edge: .bottom) { bottomBar }
+            // Jede Seite beginnt oben.
+            .id(step)
+            .background(Palette.page.ignoresSafeArea())
+            .bottomAction { bottomButton }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    if step == .what {
+                    if step == .what || (step == .flags && isFollowUp) {
                         Button(T("common.cancel"), action: onCancel)
                     } else {
-                        Button {
-                            withAnimation { step = step == .emergency ? .how : .what }
-                        } label: {
-                            Label(T("common.back"), systemImage: "chevron.left")
-                        }
+                        Button(T("common.back"), action: back)
                     }
-                }
-                ToolbarItem(placement: .principal) {
-                    Text(T("check.new")).font(theme.font(.headline, weight: .semibold))
                 }
             }
         }
+        .interactiveDismissDisabled(step != .what)
         .onAppear(perform: load)
     }
 
     private func load() {
         guard !didLoad else { return }
         didLoad = true
-        session.petID = request.petID ?? pets.first?.id
+        session.petID = request.petID ?? pets.first { $0.id.uuidString == selectedRaw }?.id ?? pets.first?.id
         if let area = request.area { session.area = area }
+        session.side = request.side
+        session.spot = request.spot
         session.followUpOf = request.followUpOf
+        if isFollowUp { step = .flags }
+        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`.
+        if let raw = UserDefaults.standard.string(forKey: "shotSetup"), let shot = Step(rawValue: raw) {
+            step = shot
+            if shot == .emergency { session.flags = ["breathing"] }
+        }
     }
 
-    // MARK: Schritt 1: Wer und was?
+    private func go(_ next: Step) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { step = next }
+    }
+
+    private func back() {
+        switch step {
+        case .what: onCancel()
+        case .flags: go(.what)
+        case .general, .emergency: go(.flags)
+        }
+    }
+
+    // MARK: Seite 1, wo?
 
     @ViewBuilder
     private var whatStep: some View {
         header(T("setup.what.title"), T("setup.what.sub"))
         if pets.isEmpty {
-            Card {
-                VStack(alignment: .leading, spacing: 12) {
-                    TextField(T("pet.namePlaceholder"), text: $newName)
-                        .font(theme.font(.title3, weight: .semibold))
-                        .textInputAutocapitalization(.words)
-                    FlowLayout(spacing: 8) {
-                        ForEach(Species.allCases) { item in
-                            choiceChip(T("species.\(item.rawValue)"), symbol: item.symbol, selected: newSpecies == item) {
-                                newSpecies = item
-                            }
-                        }
-                    }
-                }
+            VStack(alignment: .leading, spacing: 14) {
+                TextField(T("pet.namePlaceholder"), text: $newName)
+                    .font(AppFont.rounded(.title2, .semibold))
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.done)
+                    .padding(.vertical, 8)
+                    .overlay(alignment: .bottom) { Hairline() }
+                WordQuestion(title: T("pet.species"),
+                             options: Species.allCases.map { WordOption(id: $0.rawValue, title: T("species.\($0.rawValue)")) },
+                             selection: Binding(get: { newSpecies.rawValue }, set: { newSpecies = Species(raw: $0); animalChanged() }))
             }
-        } else {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    ForEach(pets) { pet in
-                        Button {
-                            Haptics.tick()
-                            session.petID = pet.id
-                        } label: {
-                            VStack(spacing: 6) {
-                                PetAvatar(species: pet.species, size: 58)
-                                Text(pet.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                            }
-                            .frame(width: 92)
-                            .padding(.vertical, 12)
-                            .cardSurface(selected: session.petID == pet.id)
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityAddTraits(session.petID == pet.id ? .isSelected : [])
+        } else if pets.count > 1 {
+            FlowLayout(spacing: 8) {
+                ForEach(pets) { pet in
+                    WordChip(title: pet.displayName, selected: session.petID == pet.id) {
+                        session.petID = pet.id
+                        animalChanged()
                     }
                 }
-                .padding(2)
             }
         }
 
-        SectionHeader(T("setup.area"))
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
-            ForEach(BodyArea.allCases) { area in
-                Button {
-                    Haptics.tick()
-                    session.area = area
-                } label: {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Image(systemName: area.symbol)
-                            .font(.title3)
-                            .foregroundStyle(session.area == area ? theme.onAccent : theme.accent)
-                            .frame(width: 40, height: 40)
-                            .background(session.area == area ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Circle())
-                        Text(T("area.\(area.rawValue)")).font(theme.font(.headline, weight: .semibold))
-                        Text(T("area.\(area.rawValue).hint")).font(.caption).foregroundStyle(.secondary)
-                            .lineLimit(2, reservesSpace: true)
+        BodyFigure(species: species, coat: selectedPet?.coat ?? .white, marks: marks, onTap: tap)
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+            .background(Palette.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+
+        VStack(alignment: .leading, spacing: 12) {
+            Text(Spots.name(area: session.area, side: session.side, point: session.spot, species: species))
+                .font(AppFont.section).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.updatesFrequently)
+            FlowLayout(spacing: 8) {
+                ForEach(BodyArea.allCases) { area in
+                    WordChip(title: Spots.areaName(area, species), selected: session.area == area) {
+                        guard session.area != area else { return }
+                        session.area = area
+                        session.spot = nil
+                        if !Spots.hasSide(area) { session.side = nil }
                     }
-                    .padding(14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .cardSurface(selected: session.area == area)
                 }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(session.area == area ? .isSelected : [])
+            }
+            Text(T(species == .bird && session.area == .coat ? "area.coat.bird.hint" : "area.\(session.area.rawValue).hint"))
+                .font(AppFont.small).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+
+        if Spots.hasSide(session.area) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(T("side.title")).font(AppFont.strong).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                FlowLayout(spacing: 8) {
+                    ForEach(BodySide.allCases) { side in
+                        WordChip(title: side.title, selected: session.side == side) {
+                            session.side = session.side == side ? nil : side
+                        }
+                    }
+                }
             }
         }
     }
 
-    // MARK: Schritt 2: Wie geht es dem Tier?
+    /// Anderes Tier: Punkt und Warnzeichen gehören zur Tierart und beginnen von vorn.
+    private func animalChanged() {
+        session.spot = nil
+        session.flags = []
+    }
+
+    private var marks: [BodyMark] {
+        var all: [BodyMark] = []
+        if species != .other {
+            for area in [BodyArea.eye, .ear, .mouth, .paw] where area != session.area {
+                all.append(BodyMark(id: area.rawValue, point: Spots.anchor(area, species), kind: .target))
+            }
+        }
+        if session.area != .figure {
+            all.append(BodyMark(id: "chosen", point: session.spot ?? Spots.anchor(session.area, species), kind: .chosen))
+        }
+        return all
+    }
+
+    private func tap(_ point: CGPoint) {
+        Haptics.tick()
+        let hit = Spots.hit(point, species: species, current: session.area)
+        session.area = hit.area
+        session.spot = Spots.isFree(hit.area) ? hit.point : nil
+        if !Spots.hasSide(hit.area) { session.side = nil }
+    }
+
+    // MARK: Seite 2, Warnzeichen
 
     @ViewBuilder
-    private var howStep: some View {
+    private var flagsStep: some View {
         header(T("setup.flags.title"), T("setup.flags.sub"))
-        Card(padding: 6) {
-            VStack(spacing: 0) {
-                ForEach(Triage.redFlags(for: species)) { flag in
-                    Button {
-                        Haptics.tick()
-                        if session.flags.contains(flag.id) { session.flags.remove(flag.id) } else { session.flags.insert(flag.id) }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: flag.systemImage)
-                                .foregroundStyle(Urgency.emergency.color)
-                                .frame(width: 28)
-                            Text(flag.title).font(theme.font(.subheadline)).multilineTextAlignment(.leading)
-                            Spacer(minLength: 8)
-                            Image(systemName: session.flags.contains(flag.id) ? "checkmark.circle.fill" : "circle")
+        VStack(spacing: 0) {
+            ForEach(Triage.redFlags(for: species)) { flag in
+                let isOn = session.flags.contains(flag.id)
+                Button {
+                    Haptics.tick()
+                    if isOn { session.flags.remove(flag.id) } else { session.flags.insert(flag.id) }
+                } label: {
+                    VStack(spacing: 0) {
+                        Hairline()
+                        HStack(alignment: .firstTextBaseline, spacing: 14) {
+                            Text(flag.title)
+                                .font(AppFont.rounded(.body, isOn ? .semibold : .regular))
+                                .foregroundStyle(isOn ? Palette.alarm : Palette.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                            Image(systemName: isOn ? "checkmark.square.fill" : "square")
                                 .font(.title3)
-                                .foregroundStyle(session.flags.contains(flag.id) ? Urgency.emergency.color : Color.secondary.opacity(0.5))
+                                .foregroundStyle(isOn ? Palette.alarm : Palette.muted)
+                                .accessibilityHidden(true)
                         }
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 11)
+                        .padding(.vertical, 13)
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(session.flags.contains(flag.id) ? .isSelected : [])
                 }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
             }
         }
-
-        SectionHeader(T("setup.general"))
-        segmented([("normal", T("general.normal")), ("quiet", T("general.quiet")), ("ill", T("general.ill"))], value: $session.general)
-        SectionHeader(T("setup.since"))
-        segmented([("today", T("since.today")), ("days", T("since.days")), ("week", T("since.week"))], value: $session.since)
     }
 
-    // MARK: Schritt 3: Notfall
+    // MARK: Seite 3, wie wirkt es sonst?
+
+    @ViewBuilder
+    private var generalStep: some View {
+        WordQuestion(title: T("setup.general"), options: options(["normal", "quiet", "ill"], prefix: "general."), selection: $session.general)
+        WordQuestion(title: T("setup.since"), options: options(["today", "days", "week"], prefix: "since."), selection: $session.since)
+        if Triage.floor(session: session, species: species, ageGroup: selectedPet?.ageGroup ?? .adult) >= .today {
+            Text(T("setup.general.call")).font(AppFont.strong).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func options(_ values: [String], prefix: String) -> [WordOption] {
+        values.map { WordOption(id: $0, title: T(prefix + $0)) }
+    }
+
+    // MARK: Notfall
 
     @ViewBuilder
     private var emergencyStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Image(systemName: Urgency.emergency.symbol)
-                .font(.system(size: 44, weight: .bold))
-                .foregroundStyle(Urgency.emergency.color)
-                .symbolEffect(.pulse)
-            Text(T("setup.emergency.title")).font(theme.heading(.title))
-            Text(T("setup.emergency.sub")).font(theme.font(.body)).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 10) {
+            Text(T("setup.emergency.title")).font(AppFont.rounded(.largeTitle, .bold)).foregroundStyle(Palette.alarm)
+                .accessibilityAddTraits(.isHeader)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            Text(T("setup.emergency.sub")).font(AppFont.body).foregroundStyle(Palette.ink)
         }
-        .padding(.top, 8)
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("setup.emergency.youSaid")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                ForEach(Triage.redFlags(for: species).filter { session.flags.contains($0.id) }) { flag in
-                    Label(flag.title, systemImage: flag.systemImage)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .foregroundStyle(Urgency.emergency.color)
-                }
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
         EmergencyActions()
-        SectionHeader(T("emergency.onTheWay"))
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                ForEach(1...4, id: \.self) { index in
-                    Label(T("emergency.way.\(index)"), systemImage: "checkmark")
-                        .font(theme.font(.subheadline))
-                }
-            }
+        TextSection(title: T("setup.emergency.youSaid")) {
+            Sentences(items: Triage.redFlags(for: species).filter { session.flags.contains($0.id) }.map(\.title))
+        }
+        TextSection(title: T("emergency.onTheWay")) {
+            Sentences(items: (1...4).map { T("emergency.way.\($0)") })
         }
     }
 
-    // MARK: Knopfleiste unten
+    // MARK: Knopf unten
 
-    private var bottomBar: some View {
-        VStack(spacing: 8) {
-            switch step {
-            case .what:
-                Button(T("setup.next")) {
-                    ensurePet()
-                    withAnimation { step = .how }
-                }
-                .buttonStyle(.primary)
-            case .how:
-                if session.flags.isEmpty {
-                    Button {
-                        onStart(session)
-                    } label: {
-                        Label(T("setup.toPhoto"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
-                } else {
-                    Button(T("setup.emergency.button")) {
-                        Haptics.warning()
-                        withAnimation { step = .emergency }
-                    }
-                    .buttonStyle(EmergencyButtonStyle())
-                }
-            case .emergency:
-                Button(T("setup.emergency.photo")) { onStart(session) }
-                    .buttonStyle(.secondary)
+    @ViewBuilder
+    private var bottomButton: some View {
+        switch step {
+        case .what:
+            Button(T("setup.next")) {
+                ensurePet()
+                go(.flags)
             }
+            .buttonStyle(.primary)
+        case .flags:
+            if session.flags.isEmpty {
+                Button(T("setup.flags.none")) { go(.general) }.buttonStyle(.primary)
+            } else {
+                Button(T("setup.emergency.button")) {
+                    Haptics.warning()
+                    go(.emergency)
+                }
+                .buttonStyle(AlarmButtonStyle())
+            }
+        case .general:
+            Button(T("setup.toPhoto")) { onStart(session) }.buttonStyle(.primary)
+        case .emergency:
+            Button(T("setup.emergency.photo")) { onStart(session) }.buttonStyle(QuietButtonStyle())
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
-
-    // MARK: Hilfen
 
     private func header(_ title: String, _ sub: String) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(title).font(theme.heading(.title2))
-            Text(sub).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(AppFont.title).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
+            Text(sub).font(AppFont.body).foregroundStyle(Palette.muted)
         }
-    }
-
-    private func choiceChip(_ title: String, symbol: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label(title, systemImage: symbol)
-                .font(theme.font(.subheadline, weight: .semibold))
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .foregroundStyle(selected ? theme.onAccent : theme.accent)
-                .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.12)), in: Capsule())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func segmented(_ options: [(String, String)], value: Binding<String>) -> some View {
-        HStack(spacing: 8) {
-            ForEach(options.indices, id: \.self) { index in
-                let option = options[index]
-                let selected = value.wrappedValue == option.0
-                Button {
-                    Haptics.tick()
-                    value.wrappedValue = option.0
-                } label: {
-                    Text(option.1)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.8)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .padding(.horizontal, 6)
-                        .foregroundStyle(selected ? theme.onAccent : .primary)
-                        .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(Color.cardBackground),
-                                    in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? .isSelected : [])
-            }
-        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Ohne angelegtes Tier wird es hier angelegt (Name darf leer bleiben).
@@ -305,6 +300,7 @@ struct CheckSetupView: View {
         let pet = Pet(name: name.isEmpty ? T("species.\(newSpecies.rawValue)") : name, species: newSpecies, ageGroup: .adult)
         context.insert(pet)
         try? context.save()
+        selectedRaw = pet.id.uuidString
         session.petID = pet.id
         Achievements.evaluate(context: context, badges: badges)
     }

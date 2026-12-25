@@ -2,246 +2,257 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: deine Tiere, ihr Zustand auf einen Blick und genau ein nächster Schritt.
+/// Start: das Tier als Linie mit den Stellen, um die es geht, ein Satz dazu und genau ein nächster Schritt.
 struct HomeView: View {
-    @Environment(\.theme) private var theme
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
     @AppStorage("pfote.selectedPet") private var selectedRaw = ""
-    @State private var showAddPet = false
-    @State private var monthlyPet: Pet?
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @State private var sheet: HomeSheet?
+    @State private var opened: HealthCheck?
+    @State private var askCheckup = false
 
     let onCheck: (SetupRequest) -> Void
 
+    enum HomeSheet: String, Identifiable {
+        case addPet, food, monthly
+        var id: String { rawValue }
+    }
+
     private var pet: Pet? { pets.first { $0.id.uuidString == selectedRaw } ?? pets.first }
-    private var petChecks: [HealthCheck] { checks.filter { $0.petID == pet?.id } }
-    private var openChecks: [HealthCheck] { petChecks.filter(\.isOpen) }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    petStrip
-                    if let pet {
-                        statusCard(pet)
-                        nextStep(pet)
-                        checkupCard(pet)
-                        monthlyCard(pet)
-                        if !petChecks.isEmpty {
-                            SectionHeader(T("home.recent"), trailing: "\(petChecks.count)")
-                            ForEach(petChecks.prefix(3)) { check in
-                                NavigationLink { CheckDetailView(check: check, onCheck: onCheck) } label: { CheckRow(check: check, showPet: false) }
-                                    .buttonStyle(.plain)
-                            }
-                        }
-                    } else {
-                        EmptyStateView(systemImage: "pawprint.fill", title: T("home.noPet.title"), message: T("home.noPet.body"),
-                                       actionTitle: T("pet.add"), action: { showAddPet = true })
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .screenBackground()
-            .navigationTitle(pet.map { T("home.title", $0.name) } ?? T("tab.home"))
-            .sheet(isPresented: $showAddPet) { PetEditor(pet: nil) }
-            .sheet(item: $monthlyPet) { MonthlyCheckView(pet: $0) }
-            .onAppear { if UserDefaults.standard.bool(forKey: "shotMonthly"), monthlyPet == nil { monthlyPet = pet } }
-        }
-    }
-
-    // MARK: Tiere oben
-
-    private var petStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 14) {
-                ForEach(pets) { item in
-                    let status = checks.first { $0.petID == item.id && $0.isOpen }?.urgency
-                    Button {
-                        Haptics.tick()
-                        selectedRaw = item.id.uuidString
-                    } label: {
-                        VStack(spacing: 6) {
-                            PetAvatar(species: item.species, size: 60, status: status ?? .watch)
-                                .overlay(Circle().stroke(item.id == pet?.id ? theme.accent : .clear, lineWidth: 2.5).padding(-4))
-                            Text(item.name)
-                                .font(theme.font(.caption, weight: item.id == pet?.id ? .bold : .medium))
-                                .lineLimit(1)
-                        }
-                        .frame(width: 74)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(item.name)
-                    .accessibilityAddTraits(item.id == pet?.id ? .isSelected : [])
-                }
-                Button { showAddPet = true } label: {
-                    VStack(spacing: 6) {
-                        Image(systemName: "plus")
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(theme.accent)
-                            .frame(width: 60, height: 60)
-                            .overlay(Circle().strokeBorder(theme.accent.opacity(0.4), style: StrokeStyle(lineWidth: 2, dash: [5, 4])))
-                        Text(T("pet.add.short")).font(theme.font(.caption)).foregroundStyle(.secondary)
-                    }
-                    .frame(width: 74)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("pet.add"))
-            }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 4)
-        }
-    }
-
-    // MARK: Zustand
-
-    private func statusCard(_ pet: Pet) -> some View {
-        let worst = openChecks.map(\.urgency).max()
-        let level = worst ?? .watch
-        return Card(padding: 20) {
-            HStack(spacing: 16) {
-                ZStack {
-                    Circle().fill(level.color.opacity(0.14))
-                    Image(systemName: worst == nil ? "heart.fill" : level.symbol)
-                        .font(.system(size: 30, weight: .semibold))
-                        .foregroundStyle(level.color)
-                }
-                .frame(width: 72, height: 72)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(worst == nil ? T("home.status.ok") : T("home.status.open", openChecks.count))
-                        .font(theme.heading(.headline))
-                    Text(worst == nil ? statusOkDetail(pet) : level.advice)
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                    if !core.purchases.hasAccess {
-                        InfoPill(T("home.free", core.gate.freeScansLeft), systemImage: "camera", tint: theme.accent)
-                            .padding(.top, 2)
-                    }
-                }
-            }
-        }
-    }
-
-    private func statusOkDetail(_ pet: Pet) -> String {
-        guard let last = petChecks.first else { return T("home.status.first") }
-        let days = Calendar.current.dateComponents([.day], from: last.date, to: .now).day ?? 0
-        return days == 0 ? T("home.status.lastToday") : T("home.status.last", days)
-    }
-
-    // MARK: Nächster Schritt
-
-    @ViewBuilder
-    private func nextStep(_ pet: Pet) -> some View {
-        let today = Calendar.current.startOfDay(for: .now)
-        let vetOpen = openChecks.first { $0.urgency >= .today && !$0.vetVisited }
-        let followDue = petChecks.first { !$0.followUpDone && ($0.followUpDate.map { Calendar.current.startOfDay(for: $0) <= today } ?? false) }
-        let nextCheckup = Triage.nextCheckup(last: pet.lastCheckup, ageGroup: pet.ageGroup)
-
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("next.label")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                if let vetOpen {
-                    Text(T("next.vet", T("area.\(vetOpen.areaRaw)"))).font(theme.heading(.headline))
-                    Text(vetOpen.urgency.advice).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    if vetOpen.urgency == .emergency { EmergencyActions() }
-                    Button {
-                        vetOpen.vetVisited = true
-                        try? context.save()
-                        Haptics.success()
-                    } label: { Label(T("next.vet.done"), systemImage: "checkmark") }
-                    .buttonStyle(.secondary)
-                } else if let followDue {
-                    Text(T("next.follow", T("area.\(followDue.areaRaw)"))).font(theme.heading(.headline))
-                    Text(T("next.follow.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button {
-                        onCheck(SetupRequest(petID: pet.id, area: followDue.area, followUpOf: followDue.id))
-                    } label: { Label(T("plan.follow.action"), systemImage: "arrow.triangle.2.circlepath.camera.fill") }
-                    .buttonStyle(.primary)
-                } else if nextCheckup == nil || (nextCheckup ?? .distantFuture) <= .now {
-                    Text(T("next.checkup", pet.name)).font(theme.heading(.headline))
-                    Text(T("next.checkup.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button {
-                        markCheckup(pet)
-                    } label: { Label(T("checkup.done"), systemImage: "checkmark") }
-                    .buttonStyle(.secondary)
+                if let pet {
+                    page(pet)
                 } else {
-                    let area = suggestedArea(pet)
-                    Text(T("next.round", T("area.\(area.rawValue)"))).font(theme.heading(.headline))
-                    Text(T("next.round.d")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                    Button {
-                        onCheck(SetupRequest(petID: pet.id, area: area))
-                    } label: { Label(T("next.round.action", T("area.\(area.rawValue)")), systemImage: "camera.fill") }
-                    .buttonStyle(.primary)
+                    empty
                 }
+            }
+            .paper(top: pet == nil ? Palette.page : Palette.field)
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(item: $opened) { CheckDetailView(check: $0, onCheck: onCheck) }
+            .sheet(item: $sheet) { item in
+                switch item {
+                case .addPet: PetEditor(pet: nil)
+                case .food: FoodCheckView(petID: pet?.id)
+                case .monthly: if let pet { MonthlyCheckView(pet: pet) }
+                }
+            }
+            .onAppear {
+                if UserDefaults.standard.bool(forKey: "shotMonthly") { sheet = .monthly }
+                if UserDefaults.standard.bool(forKey: "shotFood") { sheet = .food }
             }
         }
     }
 
-    /// Bereich, der am längsten nicht angesehen wurde; Sorgen-Bereiche aus dem Fragebogen zuerst.
-    private func suggestedArea(_ pet: Pet) -> BodyArea {
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            FigureField(maxWidth: 260) { BodyFigure(species: .dog, coat: .cream) }
+                .padding(.top, 60)
+                .background(Palette.field)
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("home.noPet.title")).font(AppFont.title).foregroundStyle(Palette.ink)
+                Text(T("home.noPet.body")).font(AppFont.body).foregroundStyle(Palette.muted)
+                Button(T("pet.add")) { sheet = .addPet }.buttonStyle(.primary)
+                foodRow(nil)
+            }
+            .padding(.horizontal, 24)
+        }
+        .padding(.bottom, 24)
+    }
+
+    private func page(_ pet: Pet) -> some View {
+        let mine = checks.filter { $0.petID == pet.id }
+        let groups = SpotGroup.make(mine)
         let concerns = OnboardingStore.load().list("concerns").compactMap { BodyArea(rawValue: $0) }
-        let rotation = concerns + [BodyArea.coat, .eye, .ear, .mouth, .skin, .paw, .figure].filter { !concerns.contains($0) }
-        let lastSeen: (BodyArea) -> Date = { area in petChecks.first { $0.areaRaw == area.rawValue }?.date ?? .distantPast }
-        return rotation.min { lastSeen($0) < lastSeen($1) } ?? .coat
-    }
-
-    // MARK: Vorsorge
-
-    private func checkupCard(_ pet: Pet) -> some View {
-        let next = Triage.nextCheckup(last: pet.lastCheckup, ageGroup: pet.ageGroup)
-        return Card {
-            HStack(spacing: 14) {
-                Image(systemName: "cross.case.fill")
-                    .font(.title2)
-                    .foregroundStyle(theme.accent)
-                    .frame(width: 44, height: 44)
-                    .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T("checkup.title")).font(theme.font(.subheadline, weight: .semibold))
-                    Text(checkupText(next)).font(.caption).foregroundStyle(.secondary)
+        let step = NextStep.of(mine, concerns: concerns, species: pet.species)
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 6) {
+                PetTabs(pets: pets, selected: pet.id, onSelect: { selectedRaw = $0.id.uuidString }, onAdd: { sheet = .addPet })
+                    .padding(.top, 10)
+                FigureField {
+                    BodyFigure(species: pet.species, coat: pet.coat, marks: marks(pet, groups: groups, step: step),
+                               onMark: { mark in opened = groups.first { $0.id.uuidString == mark.id }?.relevant },
+                               onTap: { startAt($0, pet: pet) })
                 }
-                Spacer(minLength: 0)
             }
+            .background(Palette.field)
+            VStack(alignment: .leading, spacing: 0) {
+                now(pet, checks: mine, step: step)
+                    .padding(.top, 22)
+                    .padding(.bottom, 26)
+                rows(pet)
+            }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
         }
     }
 
-    /// Monatsblick: fällig als Einladung, sonst Auffälligkeiten des letzten Mals (falls es welche gab).
+    private func marks(_ pet: Pet, groups: [SpotGroup], step: NextStep) -> [BodyMark] {
+        var all = pet.marks(groups)
+        if case .look(let area) = step, area != .figure {
+            all.append(BodyMark(id: "due", point: Spots.anchor(area, pet.species), kind: .due))
+        }
+        return all
+    }
+
+    /// Tippen auf das Tier: genau dort beginnt der neue Check.
+    private func startAt(_ point: CGPoint, pet: Pet) {
+        Haptics.tick()
+        let hit = Spots.hit(point, species: pet.species, current: .skin)
+        onCheck(SetupRequest(petID: pet.id, area: hit.area, spot: Spots.isFree(hit.area) ? hit.point : nil))
+    }
+
+    // MARK: Jetzt
+
     @ViewBuilder
-    private func monthlyCard(_ pet: Pet) -> some View {
-        let checkIns = pet.checkIns
-        let findings = MonthlyCheck.findings(checkIns)
-        if MonthlyCheck.isDue(checkIns, petCreated: pet.createdAt) || !findings.isEmpty {
-            Button { monthlyPet = pet } label: {
-                Card {
-                    HStack(spacing: 14) {
-                        Image(systemName: findings.isEmpty ? "calendar.badge.checkmark" : "exclamationmark.circle.fill")
-                            .font(.title2)
-                            .foregroundStyle(findings.isEmpty ? theme.accent : Urgency.soon.color)
-                            .frame(width: 44, height: 44)
-                            .background(theme.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(T("checkin.title", pet.name.isEmpty ? T("pet.yours") : pet.name))
-                                .font(theme.font(.subheadline, weight: .semibold))
-                            Text(findings.isEmpty ? T("checkin.invite") : T(findings[0]))
-                                .font(.caption).foregroundStyle(.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").foregroundStyle(.tertiary)
+    private func now(_ pet: Pet, checks: [HealthCheck], step: NextStep) -> some View {
+        switch step {
+        case .vet(let id):
+            if let check = checks.first(where: { $0.id == id }) {
+                statement(check, title: check.urgency.title, detail: check.urgency.advice, pet: pet) {
+                    if check.urgency == .emergency {
+                        EmergencyActions()
+                    } else if let url = Contact.phoneURL(vetPhone) {
+                        Button(T("emergency.callVet")) { openURL(url) }.buttonStyle(.primary)
+                    } else {
+                        Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.primary)
                     }
+                    Button(T("next.vet.done")) { markVet(check) }.buttonStyle(QuietButtonStyle())
                 }
+            }
+        case .followUp(let id):
+            if let check = checks.first(where: { $0.id == id }) {
+                statement(check, title: T("next.follow"), detail: T("next.follow.d"), pet: pet) {
+                    Button(T("plan.follow.action")) { onCheck(SetupRequest(followUp: check)) }.buttonStyle(.primary)
+                }
+            }
+        case .appointment(let id):
+            if let check = checks.first(where: { $0.id == id }) {
+                statement(check, title: check.urgency.title, detail: appointmentDetail(check), pet: pet) {
+                    Button(T("plan.follow.action")) { onCheck(SetupRequest(followUp: check)) }.buttonStyle(.primary)
+                    Button(T("next.vet.done")) { markVet(check) }.buttonStyle(QuietButtonStyle())
+                }
+            }
+        case .look(let area):
+            look(area, pet: pet, checks: checks)
+        }
+    }
+
+    private func appointmentDetail(_ check: HealthCheck) -> String {
+        guard let date = check.followUpDate, !check.followUpDone else { return check.urgency.advice }
+        return check.urgency.advice + " " + T("plan.follow", Dates.weekday(date)) + "."
+    }
+
+    private func statement<Actions: View>(_ check: HealthCheck, title: String, detail: String, pet: Pet,
+                                          @ViewBuilder actions: () -> Actions) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Button { opened = check } label: {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(Spots.name(area: check.area, side: check.side, point: check.spot, species: pet.species))
+                        .font(AppFont.small).foregroundStyle(Palette.muted)
+                    DotLine(level: check.urgency, text: title, font: AppFont.rounded(.title2, .bold))
+                    Text(check.headline).font(AppFont.body).foregroundStyle(Palette.ink)
+                    Text(detail).font(AppFont.small).foregroundStyle(Palette.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityHint(T("home.open.hint"))
+            VStack(spacing: 6) { actions() }
+            freeLeft
         }
     }
 
-    private func checkupText(_ next: Date?) -> String {
-        guard let next else { return T("checkup.unknown") }
+    private func look(_ area: BodyArea, pet: Pet, checks: [HealthCheck]) -> some View {
+        let waiting = checks.first { $0.isOpen && $0.followUpDate != nil && !$0.followUpDone }
+        let name = Spots.areaName(area, pet.species)
+        return VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 6) {
+                if let waiting, let date = waiting.followUpDate {
+                    DotLine(level: waiting.urgency, text: T("plan.follow", Dates.weekday(date)), font: AppFont.rounded(.title2, .bold))
+                    Text(waiting.headline).font(AppFont.body).foregroundStyle(Palette.ink)
+                } else {
+                    Text(checks.isEmpty ? T("home.first.title") : T("home.status.ok"))
+                        .font(AppFont.rounded(.title2, .bold)).foregroundStyle(Palette.ink)
+                }
+                Text(checks.isEmpty ? T("home.first.body") : T("next.round.d", name)).font(AppFont.small).foregroundStyle(Palette.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            Button(T("next.round.action", name)) { onCheck(SetupRequest(petID: pet.id, area: area)) }
+                .buttonStyle(.primary)
+            freeLeft
+        }
+    }
+
+    @ViewBuilder
+    private var freeLeft: some View {
+        if !core.purchases.hasAccess {
+            Text(T("home.free", core.gate.freeScansLeft))
+                .font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Weiteres
+
+    private func rows(_ pet: Pet) -> some View {
+        VStack(spacing: 0) {
+            foodRow(pet)
+            Button { askCheckup = true } label: {
+                LinkRow(title: T("checkup.title"), detail: checkupText(pet))
+            }
+            .buttonStyle(.plain)
+            .confirmationDialog(T("checkup.ask", pet.displayName), isPresented: $askCheckup, titleVisibility: .visible) {
+                Button(T("checkup.done")) { markCheckup(pet) }
+                Button(T("vet.find")) { openURL(Contact.practiceMapURL) }
+                Button(T("common.cancel"), role: .cancel) {}
+            }
+            Button { sheet = .monthly } label: {
+                LinkRow(title: T("checkin.row"), detail: monthlyText(pet))
+            }
+            .buttonStyle(.plain)
+            Hairline()
+        }
+    }
+
+    private func foodRow(_ pet: Pet?) -> some View {
+        Button { sheet = .food } label: {
+            LinkRow(title: T("food.title"), detail: T("food.entry"))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.food")
+    }
+
+    private func checkupText(_ pet: Pet) -> String {
+        guard let next = Triage.nextCheckup(last: pet.lastCheckup, ageGroup: pet.ageGroup) else { return T("checkup.unknown") }
         if next <= .now { return T("checkup.due") }
-        return T("checkup.next", next.formatted(.dateTime.month(.wide).year()))
+        return T("checkup.next", Dates.month(next))
+    }
+
+    private func monthlyText(_ pet: Pet) -> String {
+        let entries = pet.checkIns
+        if MonthlyCheck.isDue(entries, petCreated: pet.createdAt) { return T("checkin.invite") }
+        if let finding = MonthlyCheck.findings(entries, fragile: pet.species.isFragile).first { return T(finding) }
+        guard let last = entries.last else { return T("checkin.invite") }
+        return T("checkin.last", Dates.medium(last.date))
+    }
+
+    private func markVet(_ check: HealthCheck) {
+        check.vetVisited = true
+        try? context.save()
+        Haptics.success()
+        CareReminders.refresh(context)
+        Achievements.evaluate(context: context, badges: badges)
     }
 
     private func markCheckup(_ pet: Pet) {
@@ -249,6 +260,7 @@ struct HomeView: View {
         try? context.save()
         Haptics.success()
         core.notePositiveMoment()
+        CareReminders.refresh(context)
         Achievements.evaluate(context: context, badges: badges)
     }
 }

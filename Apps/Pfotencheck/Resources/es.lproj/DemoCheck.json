@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "La zona es pequeña, seca y no está abierta. Si sigue ahí, conviene que la vean en los próximos días.",
+  "headline": "Zona roja y algo descamada en el costado",
+  "observations": [
+    "Zona rosada del tamaño de una moneda, con pelo corto y escaso.",
+    "Escamas finas y claras en el borde, nada abierto ni húmedo.",
+    "No se ve hinchazón."
+  ],
+  "possible_causes": [
+    {
+      "name": "Piel irritada por rascarse o lamerse",
+      "likelihood": "likely",
+      "explanation": "Suele venir después del picor, por ejemplo por pulgas o piel seca."
+    },
+    {
+      "name": "Alergia",
+      "likelihood": "possible",
+      "explanation": "La comida o el entorno pueden irritar la piel en algunos puntos."
+    },
+    {
+      "name": "Hongos o bacterias",
+      "likelihood": "less_likely",
+      "explanation": "Se parece, pero solo el veterinario puede confirmarlo."
+    }
+  ],
+  "warning_signs": [
+    "La zona se humedece, supura o huele.",
+    "Crece deprisa o aparecen otras.",
+    "Tu perro se lame sin parar o está decaído."
+  ],
+  "until_vet": [
+    "Evita que se lama o se rasque, por ejemplo con un body o un collar isabelino.",
+    "Mantén la zona limpia y seca y no apliques nada."
+  ],
+  "vet_questions": [
+    "¿Desde cuándo está la zona y se rasca más a menudo?",
+    "¿Ha habido comida nueva, un champú nuevo o hierba alta?",
+    "¿Tiene sentido hacer una prueba de la piel?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Una foto no muestra el picor ni el dolor."
+}

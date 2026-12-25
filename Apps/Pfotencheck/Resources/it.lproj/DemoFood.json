@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Biscotti d’avena con uvetta",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "fiocchi d’avena",
+    "farina di frumento",
+    "zucchero",
+    "uvetta",
+    "burro",
+    "sale"
+  ],
+  "dangers": [
+    {
+      "ingredient": "uvetta",
+      "why": "L’uvetta può danneggiare i reni del cane.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "I biscotti contengono uvetta.",
+  "note": ""
+}

@@ -11,10 +11,12 @@ ob etwas harmlos ist oder in die Praxis gehört.
 |---|---|
 | Bundle-ID | `com.nielspiter.pfotencheck` |
 | Proxy-ID | `pethealth` (`proxy/src/recipes/pethealth.ts`) |
-| Abos | `pfotencheck.premium.yearly` (Vorschlag 34,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (6,99 €) (Wochenabo seit Runde 1 entfernt, Messlatte F5) |
-| Gratis | 3 Foto-Checks; Notfall-Bereich, Akte, Kontrollfotos-Ansicht und Praxis-Bericht immer frei |
-| Aufbau (Zeile „Haustier-Gesundheit“ in `docs/VARIANTEN.md`) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten mit Kacheln und mittig, Fragen → Plan → App, Bezahlseite als Vergleichstabelle, Analyse mit Ringen, runder Kamerarahmen, Fahrplan als Zeitleiste, gefüllte Karten, Kapsel-Knöpfe einfarbig, getönter Hintergrund, runde Schrift fett |
-| Farben | Blau `#1D7FD8`, Himmelblau `#46C2E8`; Ampel-Farben rot, orange, gelb, grün für die Dringlichkeit |
+| Abos | `pfotencheck.premium.yearly` (Vorschlag 35,99 €, 7 Tage gratis), `pfotencheck.premium.monthly` (4,49 €), siehe `docs/PREISE.md` |
+| Gratis | 3 Foto-Checks. Immer frei: Kontrollfotos, Fotos bei angekreuztem Warnzeichen, Notfall-Bereich, Gift-Liste zum Eintippen, Akte, Monatsblick, Praxis-Bericht |
+| Sprachen | DE EN FR ES IT PT NL PL, Umschalter im Profil (`Sources/L10n.swift`); Texte nur über `tools/texte.py`, Beispielantworten über `tools/beispiele.py` ändern |
+| Motiv | Die Körperlinie des eigenen Tiers (Hund, Katze, Kaninchen, Kleintier, Vogel) in seiner Fellfarbe. Punkte zeigen, wo etwas war und wie dringend es ist. Antippen wählt die Stelle. Erzeugt mit `tools/koerperlinien.py` |
+| Aufbau | Vier Bereiche in der Systemleiste (Start, Akte, Notfall rot, Profil). Start: Körperlinie und genau ein nächster Schritt. Akte: Stellen statt Einzelfotos, mit Verlauf. Flächen statt Karten |
+| Farben | Blau `#1467C8` (dunkel `#7DB8FF`), warmes Papier; Rot, Orange, Gelb, Grün nur für die Dringlichkeit, immer mit Wort |
 | Datenschutz | `docs/pfotencheck/privacy.html`, `docs/pfotencheck/support.html` |
 
 ## Eigener Nutzen (anders als die anderen Apps)
@@ -28,6 +30,9 @@ ob etwas harmlos ist oder in die Praxis gehört.
 - **Kontrollfoto** nach einigen Tagen mit Erinnerung und Vergleich vorher/nachher.
 - **Gesundheits-Akte** je Tier (mehrere Tiere), Notizen „Was hat die Praxis gesagt?“, Figur-Verlauf,
   **Bericht für die Praxis** zum Teilen.
+- **„Darf mein Tier das?“:** Eintippen prüft gegen die feste Gift-Liste (ohne Netz, 13 Gifte, acht Sprachen), ein Foto liest zusätzlich die
+  Zutaten. Die Liste kann das Urteil nur verschärfen.
+- **Monatsblick:** Appetit, Trinken, Energie, Gewicht im Vergleich mit den eigenen früheren Antworten.
 - **Notfall-Bereich** immer frei: eigene Praxis anrufen (Nummer nur auf dem iPhone), Notdienst in der Nähe über Karten,
   Warnzeichen je Tierart, Tipps für den Weg.
 - Vorsorge-Erinnerung (jährlich, Senioren halbjährlich) und wöchentlicher Rundum-Check.
@@ -42,28 +47,34 @@ ob etwas harmlos ist oder in die Praxis gehört.
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Pfotencheck“ ist ein Arbeitsname.
 - Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
-- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+- App-ID, App in App Store Connect und die zwei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
 - Vor dem Start: Einschätzungen mit echten Fotos testen; ideal wäre ein kurzer Blick einer Tierärztin auf die
-  Warnzeichen-Liste (`Sources/Triage.swift`, Texte `flag.*`).
+  Warnzeichen-Liste (`Sources/Triage.swift`, Texte `flag.*`) und die Gift-Liste (`Sources/FoodSafety.swift`).
+
+## Quellen der festen Regeln (Stand 24.12.2026)
+- Warnzeichen: AVMA „13 animal emergencies“; Kaninchen: PDSA, Rabbit Welfare Association; Vögel: MSD Veterinary Manual.
+- Gifte: ASPCA „People foods to avoid feeding your pets“, AVMA „Household hazards“, FDA (Lilien).
+- Körperzustand 1 bis 9 nur bei Hund und Katze (WSAVA-Skala, MSD Veterinary Manual).
+- Hitzschlag erst kühlen, dann fahren: Hall u. a. 2023, PMC10385239.
 
 ## Wünsche an den Kern
 - Erledigt: einmalige Erinnerung (`Reminders.scheduleOnce`) wird für das Kontrollfoto genutzt.
 - `ScanFlowConfig` mit einem Schritt vor der Kamera (Kurz-Abfrage); die App löst das über ein eigenes Blatt vor dem Ablauf.
 
-## Datenblatt (Messlatte 3.0, Stand 2026-11-28, Code-Stand Zweig claude/project-thread-op1qxc)
+## Datenblatt (Messlatte 3.0, Stand 2026-12-25)
 
 Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angaben übertragen:
 
 | Wann | Feld | An wen | Wozu |
 | --- | --- | --- | --- |
 | Je Auswertung | 1 bis 3 Fotos des Tiers | Proxy → KI-Dienst (OpenAI) | Orientierung |
-| Je Auswertung | Körperbereich (`area`), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
-| Je Auswertung, wenn angekreuzt | Warnzeichen (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
+| Je Auswertung | Körperbereich (`area`; Seite und Punkt auf der Körperlinie bleiben auf dem iPhone), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
+| Je Auswertung, wenn angekreuzt | Warnzeichen als englische Stichworte (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
 | Je Auswertung, wenn ein Tier angelegt ist | Tierart (`species`), Altersgruppe (`age_group`), Gewicht (`weight_kg`), Vorerkrankungen (`conditions`, freier Text, höchstens 200 Zeichen) | Proxy → KI-Dienst | Einordnung. **Nicht** gesendet: Name des Tiers (seit Runde 1) |
 | Nur beim Kontrollfoto | Früherer Befund: vor wie vielen Tagen, Überschrift, Stufe (`previous`) | Proxy → KI-Dienst | Vergleich. **Kann das Urteil färben** (Anker): offen, ob nur „vorher-Foto vorhanden“ gesendet werden soll; Prüfung im Freigabetest mit und ohne `previous` |
 | Je Auswertung, wenn eingetragen | Freie Notiz (`description`) | Proxy → KI-Dienst | Zusatzinfo |
 | Nur bei „Darf mein Tier das?“ mit Foto | 1 Foto des Etiketts, Lebensmittels oder der Pflanze, Tierart (`species`), Gewicht (`weight_kg`), „schon gefressen“ (`ate_already`), eingetippter Text (`description`) | Proxy (Rezept `petfood`) → KI-Dienst | Zutaten lesen, Giftiges nennen. Eintippen allein bleibt auf dem iPhone (feste Gift-Liste); nichts davon wird gespeichert |
-| Immer (Kern) | App-Kennung, Sprache des iPhones, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
+| Immer (Kern) | App-Kennung, gewählte Sprache der App, Land der Region | Proxy (Cloudflare) → KI-Dienst | Wählt Rezept, Sprache und Preisland |
 | Immer (Kern) | Zufällige Geräte-Kennung (`X-Device-Id`), App-Schlüssel | nur Proxy, nicht an den KI-Dienst | Schutz vor Missbrauch (Anfragen je Gerät begrenzt) |
 
 Wann: nur nach der Zustimmung (Kern-Runde 1, A21), je Auswertung einmal. Nicht übertragen: Name, Standort, Kontakte,

@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "De plek is klein, droog en niet open. Blijft hij, laat er dan de komende dagen iemand naar kijken.",
+  "headline": "Rode, licht schilferige plek op de flank",
+  "observations": [
+    "Roze plek ter grootte van een munt, met kort, dun haar.",
+    "Fijne lichte schilfers aan de rand, niets open of nat.",
+    "Geen zwelling te zien."
+  ],
+  "possible_causes": [
+    {
+      "name": "Huid geïrriteerd door krabben of likken",
+      "likelihood": "likely",
+      "explanation": "Komt vaak na jeuk, bijvoorbeeld door vlooien of droge huid."
+    },
+    {
+      "name": "Allergie",
+      "likelihood": "possible",
+      "explanation": "Voer of omgeving kan de huid op enkele plekken irriteren."
+    },
+    {
+      "name": "Schimmels of bacteriën",
+      "likelihood": "less_likely",
+      "explanation": "Ziet er hetzelfde uit, maar alleen de dierenarts kan het vaststellen."
+    }
+  ],
+  "warning_signs": [
+    "De plek wordt nat, ettert of ruikt.",
+    "Hij wordt snel groter of er komen nieuwe bij.",
+    "Je hond likt voortdurend of lijkt futloos."
+  ],
+  "until_vet": [
+    "Voorkom likken en krabben, bijvoorbeeld met een pakje of een kap.",
+    "Houd de plek schoon en droog en smeer er niets op."
+  ],
+  "vet_questions": [
+    "Sinds wanneer zit de plek er, en krabt hij vaker?",
+    "Was er nieuw voer, een nieuwe shampoo of hoog gras?",
+    "Is een onderzoek van de huid zinvol?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Jeuk en pijn zie je niet op een foto."
+}

@@ -2,107 +2,113 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Monatsblick „Wie geht es …?“: drei Fragen zum Antippen, optional das Gewicht. Bleibt auf dem iPhone.
+/// Monatsblick: drei Fragen zum Antippen, auf Wunsch das Gewicht. Bleibt auf dem iPhone.
 struct MonthlyCheckView: View {
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @Environment(\.openURL) private var openURL
     @Bindable var pet: Pet
 
     @State private var appetite = "normal"
     @State private var drinking = "normal"
     @State private var energy = "normal"
-    @State private var weight: Double?
+    @State private var weight = ""
     @State private var saved: [String]?
+
+    /// Leer ist erlaubt; ein unmögliches Gewicht wird gesagt statt still verworfen.
+    private var weightIsUsable: Bool { weight.trimmingCharacters(in: .whitespaces).isEmpty || Weight.parse(weight) != nil }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 18) {
-                    if let saved {
-                        resultCard(saved)
-                    } else {
-                        Text(T("checkin.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        question(T("checkin.appetite"), values: ["less", "normal", "more"], prefix: "checkin.amount.", selection: $appetite)
-                        question(T("checkin.drinking"), values: ["less", "normal", "more"], prefix: "checkin.amount.", selection: $drinking)
-                        question(T("checkin.energy"), values: ["calmer", "normal", "restless"], prefix: "checkin.energy.", selection: $energy)
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(T("checkin.weight")).font(theme.font(.headline))
-                            TextField(pet.weightKg > 0 ? String(format: "%.1f kg", pet.weightKg) : T("checkin.weight.placeholder"),
-                                      value: $weight, format: .number)
-                                .keyboardType(.decimalPad)
-                                .padding(12)
-                                .background(theme.accent.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                        }
-                        Button(T("checkin.save"), action: save).buttonStyle(.primary)
-                    }
+                VStack(alignment: .leading, spacing: 28) {
+                    if let saved { outcome(saved) } else { questions }
                 }
-                .padding(20)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("checkin.title", pet.name.isEmpty ? T("pet.yours") : pet.name))
+            .scrollDismissesKeyboard(.interactively)
+            .background(Palette.page.ignoresSafeArea())
+            .bottomAction {
+                if saved == nil {
+                    Button(T("checkin.save"), action: save).buttonStyle(.primary).disabled(!weightIsUsable)
+                } else {
+                    Button(T("common.close")) { dismiss() }.buttonStyle(.primary)
+                }
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(saved == nil ? T("common.cancel") : T("common.close")) { dismiss() }
+                }
             }
         }
-        .presentationDetents([.large])
     }
 
-    private func question(_ title: String, values: [String], prefix: String, selection: Binding<String>) -> some View {
+    @ViewBuilder
+    private var questions: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(theme.font(.headline))
-            HStack(spacing: 8) {
-                ForEach(values, id: \.self) { value in
-                    let selected = selection.wrappedValue == value
-                    Button {
-                        Haptics.tick()
-                        selection.wrappedValue = value
-                    } label: {
-                        Text(T(prefix + value))
-                            .font(theme.font(.subheadline, weight: selected ? .semibold : .regular))
-                            .frame(maxWidth: .infinity, minHeight: 44)
-                            .foregroundStyle(selected ? theme.onAccent : .primary)
-                            .background(selected ? AnyShapeStyle(theme.accent) : AnyShapeStyle(theme.accent.opacity(0.08)),
-                                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
+            Text(T("checkin.title", pet.displayName)).font(AppFont.title).foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            Text(T("checkin.sub")).font(AppFont.body).foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        WordQuestion(title: T("checkin.appetite"), options: options(["less", "normal", "more"], prefix: "checkin.amount."), selection: $appetite)
+        WordQuestion(title: T("checkin.drinking"), options: options(["less", "normal", "more"], prefix: "checkin.amount."), selection: $drinking)
+        WordQuestion(title: T("checkin.energy"), options: options(["calmer", "normal", "restless"], prefix: "checkin.energy."), selection: $energy)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(T("checkin.weight")).font(AppFont.section).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                TextField(pet.weightKg > 0 ? Weight.text(pet.weightKg) : T("pet.weight.placeholder"), text: $weight)
+                    .keyboardType(.decimalPad)
+                    .font(AppFont.rounded(.title3))
+                Text(verbatim: "kg").font(AppFont.rounded(.title3)).foregroundStyle(Palette.muted)
+            }
+            .padding(.vertical, 10)
+            .overlay(alignment: .bottom) { Rectangle().fill(weightIsUsable ? Palette.muted : Palette.alarm).frame(height: 1) }
+            if !weightIsUsable {
+                Text(T("pet.weight.invalid")).font(AppFont.small).foregroundStyle(Palette.alarm)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
 
-    private func resultCard(_ findings: [String]) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                if findings.isEmpty {
-                    Label(T("checkin.allGood"), systemImage: "checkmark.seal.fill")
-                        .font(theme.heading(.title3)).foregroundStyle(.green)
-                } else {
-                    Label(T("checkin.noticed"), systemImage: "exclamationmark.circle.fill")
-                        .font(theme.heading(.title3)).foregroundStyle(Urgency.soon.color)
-                    ForEach(findings, id: \.self) { key in
-                        Label(T(key), systemImage: "circle.fill")
-                            .font(theme.font(.subheadline))
-                            .labelStyle(BulletLabelStyle(color: Urgency.soon.color))
-                    }
-                    Text(T("checkin.noticed.next")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button(T("common.close")) { dismiss() }.buttonStyle(.primary)
+    private func options(_ values: [String], prefix: String) -> [WordOption] {
+        values.map { WordOption(id: $0, title: T(prefix + $0)) }
+    }
+
+    @ViewBuilder
+    private func outcome(_ findings: [String]) -> some View {
+        Text(findings.isEmpty ? T("checkin.allGood") : T("checkin.noticed")).font(AppFont.title).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+        if findings.isEmpty {
+            Text(T("checkin.allGood.body")).font(AppFont.body).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        } else {
+            Sentences(items: findings.map { T($0) })
+            Text(T(findings.contains("checkin.find.fragile") ? "checkin.noticed.now" : "checkin.noticed.next"))
+                .font(AppFont.strong).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let url = Contact.phoneURL(vetPhone) {
+                Button(T("emergency.callVet")) { openURL(url) }.buttonStyle(.secondary)
+            } else {
+                Button(T("vet.find")) { openURL(Contact.practiceMapURL) }.buttonStyle(.secondary)
             }
         }
     }
 
     private func save() {
-        let entry = CheckIn(date: .now, appetite: appetite, drinking: drinking, energy: energy, weightKg: weight ?? 0)
-        var all = pet.checkIns
-        all.append(entry)
+        let kilos = Weight.parse(weight) ?? 0
+        let entry = CheckIn(date: .now, appetite: appetite, drinking: drinking, energy: energy, weightKg: kilos)
+        let all = MonthlyCheck.adding(entry, to: pet.checkIns)
         pet.checkIns = all
-        if let weight, weight > 0 { pet.weightKg = weight }
+        if kilos > 0 { pet.weightKg = kilos }
         try? context.save()
+        CareReminders.refresh(context)
         Haptics.success()
-        withAnimation { saved = MonthlyCheck.findings(all) }
+        withAnimation(.easeOut(duration: 0.2)) { saved = MonthlyCheck.findings(all, fragile: pet.species.isFragile) }
     }
 }

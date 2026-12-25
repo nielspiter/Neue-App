@@ -1,9 +1,9 @@
+import CoreGraphics
 import Foundation
 
 /// Ein Warnzeichen, bei dem man nicht auf ein Foto wartet, sondern sofort zum Tierarzt fährt.
 struct RedFlag: Identifiable, Hashable {
     let id: String
-    let systemImage: String
     var title: String { T("flag.\(id)") }
 }
 
@@ -11,6 +11,9 @@ struct RedFlag: Identifiable, Hashable {
 struct CheckSession: Equatable {
     var petID: UUID?
     var area: BodyArea = .skin
+    /// Seite und Punkt auf der Körperlinie; beides bleibt auf dem iPhone.
+    var side: BodySide?
+    var spot: CGPoint?
     /// "today", "days", "week"
     var since: String = "days"
     /// "normal", "quiet", "ill"
@@ -23,29 +26,26 @@ struct CheckSession: Equatable {
 /// Sicherheitsregeln der App. Sie gelten zusätzlich zur Einschätzung der KI und können sie nur
 /// dringender machen, nie harmloser.
 enum Triage {
+    /// Quellen, Stand 24.12.2026: AVMA „13 animal emergencies that require immediate veterinary consultation and/or care“;
+    /// Kaninchen: PDSA „Reduced appetite in a rabbit“ und Rabbit Welfare Association „Recognising emergencies“;
+    /// Vögel: MSD Veterinary Manual „Signs of illness in pet birds“. Tierärztliche Durchsicht steht aus.
+    static let sourceURL = URL(string: "https://www.avma.org/resources/pet-owners/emergencycare")!
+
     static func redFlags(for species: Species) -> [RedFlag] {
-        var flags = [
-            RedFlag(id: "breathing", systemImage: "lungs.fill"),
-            RedFlag(id: "collapse", systemImage: "bolt.heart.fill"),
-            RedFlag(id: "bleeding", systemImage: "drop.fill"),
-            RedFlag(id: "poison", systemImage: "exclamationmark.triangle.fill"),
-            RedFlag(id: "eye_injury", systemImage: "eye.trianglebadge.exclamationmark.fill"),
-            RedFlag(id: "heat", systemImage: "thermometer.sun.fill"),
-            RedFlag(id: "urine", systemImage: "drop.triangle.fill")
-        ]
+        var ids = ["breathing", "collapse", "bleeding", "poison", "eye_injury", "heat", "urine", "fracture", "vomit"]
         switch species {
         case .dog:
-            flags.insert(RedFlag(id: "belly", systemImage: "circle.circle.fill"), at: 3)
+            ids.insert("belly", at: 3)
         case .cat:
-            flags.append(RedFlag(id: "cat_food", systemImage: "fork.knife"))
+            ids.insert("cat_food", at: 6)
         case .rabbit, .small_pet:
-            flags.append(RedFlag(id: "rabbit_food", systemImage: "fork.knife"))
+            ids.insert("rabbit_food", at: 0)
         case .bird:
-            flags.append(RedFlag(id: "bird_fluffed", systemImage: "wind"))
+            ids.insert("bird_fluffed", at: 0)
         case .other:
             break
         }
-        return flags
+        return ids.map { RedFlag(id: $0) }
     }
 
     /// Mindest-Dringlichkeit aus den eigenen Angaben, unabhängig vom Foto.
@@ -94,8 +94,20 @@ enum Triage {
         }
     }
 
+    /// Wurde die Stufe wegen der eigenen Angaben angehoben (und nicht nur wegen eines schlechten Fotos)?
+    static func raisedByAnswers(analysis: PetCheckAnalysis, floor: Urgency) -> Bool {
+        floor > Urgency(raw: analysis.urgency) && floor == finalUrgency(analysis: analysis, floor: floor)
+    }
+
+    /// Kontrollfotos und Fotos bei einem Warnzeichen sind immer frei: Im Notfall kommt nie eine Bezahlseite.
+    static func isFree(_ session: CheckSession) -> Bool { session.followUpOf != nil || !session.flags.isEmpty }
+
+    /// Löst ein neuer Check den früheren ab? Eine Empfehlung „heute“ oder „sofort“ bleibt offen, bis das Tier beim
+    /// Tierarzt war; ein harmloseres Foto hebt sie nicht auf.
+    static func supersedes(earlier: Urgency, vetVisited: Bool) -> Bool { earlier < .today || vetVisited }
+
     /// Zählt diese Auswertung als Gratis-Check? Nicht bei unbrauchbarem Foto und nicht beim Kontrollfoto,
-    /// sonst stimmt die Tabelle der Bezahlseite ("Kontrollfotos inklusive") nicht.
+    /// sonst stimmt der Satz der Bezahlseite ("Kontrollfotos bleiben frei") nicht.
     static func countsAsCheck(_ analysis: PetCheckAnalysis, isFollowUp: Bool) -> Bool {
         analysis.isUsable && analysis.photoQuality != "poor" && !isFollowUp
     }
@@ -110,20 +122,38 @@ enum Triage {
         return parts.joined(separator: " · ")
     }
 
+    /// Eine Zeile je Monatsblick für die Praxis, z. B. „12. Dez. 2026: Appetit weniger, Trinken wie sonst …“.
+    static func checkInText(_ entry: CheckIn) -> String {
+        var parts = [
+            T("checkin.appetite") + ": " + T("checkin.amount.\(entry.appetite)"),
+            T("checkin.drinking") + ": " + T("checkin.amount.\(entry.drinking)"),
+            T("checkin.energy") + ": " + T("checkin.energy.\(entry.energy)")
+        ]
+        if entry.weightKg > 0 { parts.append(Weight.text(entry.weightKg) + " kg") }
+        return Dates.medium(entry.date) + " · " + parts.joined(separator: ", ")
+    }
+
     /// Text zum Teilen mit der Tierarztpraxis.
-    static func vetReport(petName: String, speciesName: String, checks: [HealthCheck]) -> String {
-        let dateStyle = Date.FormatStyle(date: .abbreviated, time: .omitted)
-        var lines = [T("report.title", petName, speciesName), ""]
+    static func vetReport(pet: Pet, checks: [HealthCheck]) -> String {
+        var lines = [T("report.title", pet.name, T("species.\(pet.speciesRaw)"))]
+        if pet.weightKg > 0 { lines.append(T("report.weight", Weight.text(pet.weightKg))) }
+        if !pet.conditions.isEmpty { lines.append(T("report.conditions", pet.conditions)) }
+        lines.append("")
         for check in checks.sorted(by: { $0.date > $1.date }) {
-            lines.append("• \(check.date.formatted(dateStyle)) · \(T("area.\(check.areaRaw)")) · \(T("urgency.\(check.urgencyRaw).short"))")
+            let place = Spots.name(area: check.area, side: check.side, point: check.spot, species: pet.species)
+            lines.append("• \(Dates.medium(check.date)) · \(place) · \(check.urgency.short)")
             lines.append("  \(check.headline)")
             let answers = answersText(since: check.sinceRaw, general: check.generalRaw, flags: check.flagsRaw)
             if !answers.isEmpty { lines.append("  " + answers) }
-            if let analysis = check.analysis {
-                for observation in analysis.observations { lines.append("  – \(observation)") }
-            }
+            for observation in check.analysis?.observations ?? [] { lines.append("  – \(observation)") }
             if check.bodyScore > 0 { lines.append("  " + T("report.body", check.bodyScore)) }
             if !check.note.isEmpty { lines.append("  " + T("report.note", check.note)) }
+        }
+        let checkIns = pet.checkIns
+        if !checkIns.isEmpty {
+            lines.append("")
+            lines.append(T("report.monthly"))
+            for entry in checkIns.suffix(6).reversed() { lines.append("• " + checkInText(entry)) }
         }
         lines.append("")
         lines.append(T("report.footer"))

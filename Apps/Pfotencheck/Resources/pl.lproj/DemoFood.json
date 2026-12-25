@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Ciastka owsiane z rodzynkami",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "płatki owsiane",
+    "mąka pszenna",
+    "cukier",
+    "rodzynki",
+    "masło",
+    "sól"
+  ],
+  "dangers": [
+    {
+      "ingredient": "rodzynki",
+      "why": "Rodzynki mogą uszkodzić nerki psa.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "Ciastka zawierają rodzynki.",
+  "note": ""
+}

@@ -1,0 +1,53 @@
+{
+  "is_animal": true,
+  "species_seen": "dog",
+  "area_seen": "skin",
+  "photo_quality": "good",
+  "urgency": "soon",
+  "urgency_reason": "La zona è piccola, asciutta e non aperta. Se resta, falla vedere nei prossimi giorni.",
+  "headline": "Zona arrossata e un po’ squamosa sul fianco",
+  "observations": [
+    "Zona rosata grande come una moneta, con pelo corto e rado.",
+    "Squame sottili e chiare sul bordo, niente di aperto o umido.",
+    "Nessun gonfiore visibile."
+  ],
+  "possible_causes": [
+    {
+      "name": "Pelle irritata da graffi o leccamenti",
+      "likelihood": "likely",
+      "explanation": "Spesso segue il prurito, per esempio per pulci o pelle secca."
+    },
+    {
+      "name": "Allergia",
+      "likelihood": "possible",
+      "explanation": "Cibo o ambiente possono irritare la pelle in singoli punti."
+    },
+    {
+      "name": "Funghi o batteri",
+      "likelihood": "less_likely",
+      "explanation": "L’aspetto è simile, ma solo il veterinario può confermarlo."
+    }
+  ],
+  "warning_signs": [
+    "La zona diventa umida, fa pus o ha cattivo odore.",
+    "Si allarga in fretta o ne compaiono altre.",
+    "Il cane si lecca di continuo o sembra abbattuto."
+  ],
+  "until_vet": [
+    "Evita che si lecchi o si gratti, per esempio con un body o un collare.",
+    "Tieni la zona pulita e asciutta e non applicare nulla."
+  ],
+  "vet_questions": [
+    "Da quando c’è la zona e si gratta più spesso?",
+    "C’è stato cibo nuovo, uno shampoo nuovo o erba alta?",
+    "Ha senso un esame della pelle?"
+  ],
+  "follow_up_days": 3,
+  "body_condition": {
+    "score": 0,
+    "summary": ""
+  },
+  "note": "",
+  "confidence": "medium",
+  "confidence_reason": "Una foto non mostra prurito né dolore."
+}

@@ -33,10 +33,10 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: de
-        CFBundleLocalizations: [de, en]
+        CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSCameraUsageDescription: "Pfotencheck fotografiert dein Tier, damit du einschätzen kannst, ob es zum Tierarzt muss, und fotografiert Etiketten, um Futter auf Giftiges zu prüfen."
+        NSCameraUsageDescription: "Pfotencheck fotografiert dein Tier, um einzuschätzen, wie dringend ein Tierarzt nötig ist, und Etiketten, um Futter auf Giftiges zu prüfen."
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)

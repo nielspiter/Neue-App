@@ -1,15 +1,59 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-tierart -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1
-3-start -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-akte -shotStage 2 -seedDemo YES -startTab history
-6-notfall -shotStage 2 -seedDemo YES -startTab emergency
-6-darf-es-das -shotStage 2 -seedDemo YES -startTab emergency -shotFood YES
-6-monatsblick -shotStage 2 -seedDemo YES -startTab home -shotMonthly YES
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+1-fragebogen -shotStage 0 -app.language de
+1-fragebogen-tierart -shotStage 0 -shotQuestion 1 -app.language de
+1-fragebogen-sorgen -shotStage 0 -shotQuestion 3 -app.language de
+2-tier-anlegen -shotStage 1 -app.language de
+3-start -shotStage 2 -seedDemo YES -app.language de
+3-start-leer -shotStage 2 -seedEmpty YES -app.language de
+4-stelle-waehlen -shotStage 2 -seedDemo YES -shotSetup what -app.language de
+4-warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language de
+4-wie-geht-es -shotStage 2 -seedDemo YES -shotSetup general -app.language de
+4-sofort-los -shotStage 2 -seedDemo YES -shotSetup emergency -app.language de
+4-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES -app.language de
+5-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de
+6-akte -shotStage 2 -seedDemo YES -startTab history -app.language de
+6-akte-leer -shotStage 2 -seedEmpty YES -startTab history -app.language de
+6-check -shotStage 2 -seedDemo YES -startTab history -shotDetail YES -app.language de
+7-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de
+7-darf-es-das -shotStage 2 -seedDemo YES -startTab home -shotFood YES -app.language de
+7-monatsblick -shotStage 2 -seedDemo YES -startTab home -shotMonthly YES -app.language de
+8-profil -shotStage 2 -seedDemo YES -startTab profile -app.language de
+8-profil-abo -shotStage 2 -seedDemo YES -startTab profile -shotScrollTo subscription -app.language de
+9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language de
+
 dark
-9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
+dunkel-fragebogen -shotStage 0 -app.language de
+dunkel-start -shotStage 2 -seedDemo YES -app.language de
+dunkel-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language de
+dunkel-sofort-los -shotStage 2 -seedDemo YES -shotSetup emergency -app.language de
+dunkel-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de
+dunkel-akte -shotStage 2 -seedDemo YES -startTab history -app.language de
+dunkel-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de
+dunkel-darf-es-das -shotStage 2 -seedDemo YES -startTab home -shotFood YES -app.language de
+dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language de
+light
+
+# Größte Schrift der Bedienungshilfen.
+gross-fragebogen -shotStage 0 -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-start -shotStage 2 -seedDemo YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-stelle -shotStage 2 -seedDemo YES -shotSetup what -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-warnzeichen -shotStage 2 -seedDemo YES -shotSetup flags -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-akte -shotStage 2 -seedDemo YES -startTab history -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-notfall -shotStage 2 -seedDemo YES -startTab emergency -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language de -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+
+# Andere Sprachen (Umschalter der App per Startargument).
+en-fragebogen -shotStage 0 -app.language en
+en-start -shotStage 2 -seedEmpty YES -seedDemo YES -app.language en
+en-warnzeichen -shotStage 2 -seedEmpty YES -seedDemo YES -shotSetup flags -app.language en
+en-ergebnis -shotStage 2 -seedEmpty YES -seedDemo YES -shotScan YES -app.language en
+en-notfall -shotStage 2 -seedEmpty YES -seedDemo YES -startTab emergency -app.language en
+en-bezahlseite -shotStage 2 -seedEmpty YES -seedDemo YES -showPaywall YES -app.language en
+pl-fragebogen -shotStage 0 -app.language pl
+pl-start -shotStage 2 -seedEmpty YES -seedDemo YES -app.language pl
+pl-warnzeichen -shotStage 2 -seedEmpty YES -seedDemo YES -shotSetup flags -app.language pl
+pl-ergebnis -shotStage 2 -seedEmpty YES -seedDemo YES -shotScan YES -app.language pl
+pl-notfall -shotStage 2 -seedEmpty YES -seedDemo YES -startTab emergency -app.language pl
+pl-bezahlseite -shotStage 2 -seedEmpty YES -seedDemo YES -showPaywall YES -app.language pl
+fr-start -shotStage 2 -seedEmpty YES -seedDemo YES -app.language fr

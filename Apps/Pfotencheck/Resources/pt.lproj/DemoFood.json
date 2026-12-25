@@ -1,0 +1,23 @@
+{
+  "is_readable": true,
+  "product": "Bolachas de aveia com passas",
+  "item_type": "human_food",
+  "ingredients_read": [
+    "flocos de aveia",
+    "farinha de trigo",
+    "açúcar",
+    "passas",
+    "manteiga",
+    "sal"
+  ],
+  "dangers": [
+    {
+      "ingredient": "passas",
+      "why": "As passas podem afetar os rins do cão.",
+      "urgency": "emergency"
+    }
+  ],
+  "verdict": "dangerous",
+  "summary": "As bolachas contêm passas.",
+  "note": ""
+}

@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 import PhotoCore
 
 struct RootView: View {
@@ -9,102 +10,135 @@ struct RootView: View {
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
     @Query(sort: \HealthCheck.date, order: .reverse) private var checks: [HealthCheck]
 
-    @State private var tab = "home"
+    /// Liegt in der App, damit ein Sprachwechsel im Profil nicht auf Start zurückspringt.
+    @Binding var tab: String
     @State private var setup: SetupRequest?
     @State private var session = CheckSession()
+    /// Die Kamera öffnet erst, wenn das Blatt mit den Fragen ganz zu ist.
+    @State private var startAfterSetup = false
     @State private var showScan = false
-    /// Früherer Check desselben Bereichs, beim Start festgehalten (der neue Check soll sich nicht selbst vergleichen).
+    /// Früherer Check derselben Stelle, beim Start festgehalten (der neue Check soll sich nicht selbst vergleichen).
     @State private var previous: HealthCheck?
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "pawprint") {
-                    HomeView(onCheck: { startSetup($0) })
-                },
-                ShellTab(id: "history", title: T("tab.history"), systemImage: "folder") {
-                    HistoryView(onCheck: { startSetup($0) })
-                },
-                ShellTab(id: "emergency", title: T("tab.emergency"), systemImage: "cross.case") {
-                    EmergencyView()
-                },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
-                    ProfileScreen()
-                }
-            ],
-            selection: $tab,
-            scanLabel: T("check.new"),
-            onScan: { startSetup(SetupRequest()) }
-        )
-        .badgeCelebration(store: badges)
+        TabView(selection: $tab) {
+            HomeView(onCheck: { setup = $0 })
+                .tabItem { Label(T("tab.home"), systemImage: "pawprint") }
+                .tag("home")
+            HistoryView(onCheck: { setup = $0 })
+                .tabItem { Label(T("tab.history"), systemImage: "folder") }
+                .tag("history")
+            EmergencyView()
+                .tabItem { Label { Text(T("tab.emergency")) } icon: { Image(uiImage: Self.emergencyIcon) } }
+                .tag("emergency")
+            ProfileScreen()
+                .tabItem { Label(T("tab.profile"), systemImage: "person") }
+                .tag("profile")
+        }
         .onAppear {
             if let start = ScreenshotSupport.prepare(context: context, badges: badges) { tab = start }
+            if !ScreenshotSupport.isRunning { CareReminders.refresh(context) }
+            openSetupForShot()
         }
-        .sheet(item: $setup) { request in
+        .sheet(item: $setup, onDismiss: {
+            guard startAfterSetup else { return }
+            startAfterSetup = false
+            showScan = true
+        }) { request in
             CheckSetupView(request: request, onStart: { prepared in
-                setup = nil
                 session = prepared
                 previous = previousCheck(for: prepared)
-                // Kurz warten, bis das Blatt geschlossen ist, dann die Kamera öffnen.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { showScan = true }
+                startAfterSetup = true
+                setup = nil
             }, onCancel: { setup = nil })
         }
-        .fullScreenCover(isPresented: $showScan) {
-            ScanFlowView<PetCheckAnalysis, CheckResultView>(
-                config: AppRecipe.scanConfig(session: session, pet: pet(for: session), previous: previous),
-                // Unbrauchbare Fotos und Kontrollfotos zu einem früheren Check zählen nicht als Gratis-Check.
-                countsAsScan: { Triage.countsAsCheck($0, isFollowUp: session.followUpOf != nil) },
-                onClose: { showScan = false }
-            ) { scan in
-                CheckResultView(
-                    images: ScreenshotSupport.shotImages ?? scan.images,
-                    analysis: scan.output,
-                    session: session,
-                    pet: pet(for: session),
-                    previous: previous,
-                    isDemo: scan.isDemo,
-                    onRetake: scan.retake,
-                    onDone: { goToHistory in
-                        if goToHistory { tab = "history" }
-                        scan.close()
-                    }
-                )
-            }
-        }
-        .reviewPrompt(core: core, isBusy: showScan || setup != nil)
+        .fullScreenCover(isPresented: $showScan) { scanFlow }
+        // Keine Frage nach einer Bewertung, solange ein Tier dringend zum Tierarzt soll.
+        .reviewPrompt(core: core, isBusy: showScan || setup != nil || checks.contains { $0.isOpen && $0.urgency >= .today })
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false
             // Für Bildschirmfotos: Beispiel-Check direkt zeigen, sonst erst die Kurz-Abfrage.
             if UserDefaults.standard.bool(forKey: "shotScan") {
-                session = CheckSession(petID: pets.first?.id, area: .skin)
+                session = CheckSession(petID: pets.first?.id, area: .skin, side: .left, spot: CGPoint(x: 206, y: 118))
                 previous = nil
                 showScan = true
             } else {
-                startSetup(SetupRequest())
+                setup = SetupRequest()
             }
         }
     }
 
-    private func startSetup(_ request: SetupRequest) {
-        setup = request
+    private var scanFlow: some View {
+        ScanFlowView<PetCheckAnalysis, CheckResultView>(
+            config: AppRecipe.scanConfig(session: session, pet: pet(for: session), previous: previous),
+            // Unbrauchbare Fotos, Kontrollfotos und Fotos bei Warnzeichen zählen nicht als Gratis-Check.
+            countsAsScan: { Triage.countsAsCheck($0, isFollowUp: Triage.isFree(session)) },
+            onClose: { showScan = false }
+        ) { scan in
+            CheckResultView(
+                images: ScreenshotSupport.shotImages ?? scan.images,
+                analysis: scan.output,
+                session: session,
+                pet: pet(for: session),
+                previous: previous,
+                isDemo: scan.isDemo,
+                onRetake: scan.retake,
+                onDone: { goToHistory in
+                    if goToHistory { tab = "history" }
+                    scan.close()
+                }
+            )
+        }
     }
+
+    /// Rotes Kreuz in der Leiste: findet man auch ohne zu lesen.
+    private static let emergencyIcon: UIImage = {
+        let symbol = UIImage(systemName: "cross.case.fill") ?? UIImage()
+        return symbol.withTintColor(Palette.uiDynamic(0xCC2B2B, 0xFF6F68), renderingMode: .alwaysOriginal)
+    }()
 
     private func pet(for session: CheckSession) -> Pet? {
         pets.first { $0.id == session.petID } ?? (session.petID == nil ? pets.first : nil)
     }
 
-    /// Letzter Check desselben Bereichs beim selben Tier, für den Vergleich.
+    /// Der Check, zu dem dieses Kontrollfoto gehört, sonst der letzte an derselben Stelle.
     private func previousCheck(for session: CheckSession) -> HealthCheck? {
-        checks.first { $0.petID == session.petID && $0.areaRaw == session.area.rawValue }
+        if let original = session.followUpOf { return checks.first { $0.id == original } }
+        let key = SpotKey(id: UUID(), followUpOf: nil, area: session.area, side: session.side, point: session.spot)
+        return checks.first { $0.petID == session.petID && Spots.same($0.spotKey, key) }
+    }
+
+    /// Bildschirmfotos der Kurz-Abfrage: `-shotSetup what|flags|general|emergency`.
+    private func openSetupForShot() {
+        guard UserDefaults.standard.string(forKey: "shotSetup") != nil, setup == nil else { return }
+        setup = SetupRequest(area: .skin, side: .left, spot: CGPoint(x: 206, y: 118))
     }
 }
 
-/// Womit die Kurz-Abfrage startet (z. B. ein Kontrollfoto für einen bestimmten Bereich).
+/// Womit die Kurz-Abfrage startet (z. B. ein Kontrollfoto für eine bestimmte Stelle).
 struct SetupRequest: Identifiable {
     let id = UUID()
     var petID: UUID?
     var area: BodyArea?
+    var side: BodySide?
+    var spot: CGPoint?
     /// Kontrollfoto zu diesem Check.
     var followUpOf: UUID?
+
+    init(petID: UUID? = nil, area: BodyArea? = nil, side: BodySide? = nil, spot: CGPoint? = nil) {
+        self.petID = petID
+        self.area = area
+        self.side = side
+        self.spot = spot
+    }
+
+    /// Kontrollfoto: Tier und Stelle stehen schon fest.
+    init(followUp check: HealthCheck) {
+        petID = check.petID
+        area = check.area
+        side = check.side
+        spot = check.spot
+        followUpOf = check.id
+    }
 }

@@ -6,10 +6,12 @@ import PhotoCore
 struct PfotencheckApp: App {
     @State private var core: CoreServices
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
+    @State private var tab = "home"
+    /// Sprachauswahl im Profil: Ein Wechsel zeichnet die ganze App neu, ohne Neustart.
+    @AppStorage(AppLang.key) private var language = ""
 
-    init() {
-        let demo = Bundle.main.url(forResource: "DemoCheck", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
+    @MainActor init() {
+        _core = State(initialValue: AppRecipe.services())
     }
 
     var body: some Scene {
@@ -21,13 +23,69 @@ struct PfotencheckApp: App {
                 plan: { answers, next in
                     PetSetupView(answers: answers, onContinue: next)
                 },
-                main: { RootView() }
+                main: { RootView(tab: $tab) }
             )
             .environment(core)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeFigure()))
+            .environment(\.paywallHero, AnyView(PaywallFigure()))
+            .environment(\.locale, AppLang.locale)
+            .id(language)
+            .onChange(of: language) { _, new in
+                // Auch Fenster von iOS (Kauf, Kamera-Frage) folgen ab dem nächsten Start der gewählten Sprache.
+                if new.isEmpty {
+                    UserDefaults.standard.removeObject(forKey: "AppleLanguages")
+                } else {
+                    UserDefaults.standard.set([new], forKey: "AppleLanguages")
+                }
+                // Der Kern liest seine Texte nur beim Anlegen: Dienste mit den Texten der neuen Sprache neu erzeugen.
+                core = AppRecipe.services()
+                badges = BadgeStore(badges: AppRecipe.badges)
+            }
         }
         .modelContainer(for: [Pet.self, HealthCheck.self])
+    }
+}
+
+/// Begrüßung: ein Hund mit drei Stellen in drei Stufen und den Wörtern dazu. Zeigt, was die App tut, ohne es zu erklären.
+struct WelcomeFigure: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            BodyFigure(species: .dog, coat: .ginger, marks: [
+                BodyMark(id: "ear", point: Spots.anchor(.ear, .dog), kind: .finding(.watch)),
+                BodyMark(id: "skin", point: Spots.anchor(.skin, .dog), kind: .finding(.soon)),
+                BodyMark(id: "paw", point: Spots.anchor(.paw, .dog), kind: .finding(.today))
+            ])
+            .padding(.horizontal, 18)
+            .padding(.top, 22)
+            .background(Palette.field, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            VStack(alignment: .leading, spacing: 10) {
+                DotLine(level: .watch, text: T("welcome.ear"))
+                DotLine(level: .soon, text: T("welcome.skin"))
+                DotLine(level: .today, text: T("welcome.paw"))
+            }
+            Text(T("welcome.privacy")).font(AppFont.rounded(.footnote)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Bezahlseite: das eigene Tier mit den Stellen, die man im Blick behält.
+struct PaywallFigure: View {
+    @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @AppStorage("pfote.selectedPet") private var selectedRaw = ""
+
+    var body: some View {
+        let pet = pets.first { $0.id.uuidString == selectedRaw } ?? pets.first
+        let species = pet?.species ?? .dog
+        BodyFigure(species: species, coat: pet?.coat ?? .ginger, marks: [
+            BodyMark(id: "ear", point: Spots.anchor(.ear, species), kind: .finding(.watch)),
+            BodyMark(id: "skin", point: Spots.anchor(.skin, species), kind: .finding(.soon)),
+            BodyMark(id: "paw", point: Spots.anchor(.paw, species), kind: .finding(.watch))
+        ])
+        .frame(maxWidth: 200)
     }
 }
 
@@ -38,7 +96,7 @@ enum Achievements {
         let checks = (try? context.fetch(FetchDescriptor<HealthCheck>())) ?? []
         let pets = (try? context.fetch(FetchDescriptor<Pet>())) ?? []
         badges.evaluate("first_check", when: !checks.isEmpty)
-        badges.evaluate("follow_up", when: checks.contains { $0.followUpDone })
+        badges.evaluate("follow_up", when: checks.contains { $0.followUpOfID != nil || $0.followUpDone })
         let allRound = pets.contains { pet in Set(checks.filter { $0.petID == pet.id }.map(\.areaRaw)).count >= 4 }
         badges.evaluate("all_round", when: allRound)
         badges.evaluate("checkup", when: pets.contains { pet in
@@ -47,28 +105,7 @@ enum Achievements {
         })
         badges.evaluate("checks_10", when: checks.count >= 10)
         badges.evaluate("family", when: pets.count >= 2)
+        // Keine Feier über einem Ergebnis: Die Abzeichen stehen still im Profil.
+        badges.justUnlocked = nil
     }
-}
-
-/// Einmalige Erinnerung an ein Kontrollfoto (lokal auf dem iPhone).
-enum FollowUpReminder {
-    static func schedule(for check: HealthCheck) {
-        // Bei automatischen Bildschirmfotos keine Mitteilungs-Abfrage (sie bliebe über allen Fotos stehen).
-        let defaults = UserDefaults.standard
-        guard !defaults.bool(forKey: "shotScan"), !defaults.bool(forKey: "seedDemo") else { return }
-        guard let followUp = check.followUpDate,
-              let date = Calendar.current.date(bySettingHour: 18, minute: 0, second: 0, of: followUp), date > .now else { return }
-        let body = T("rem.followup", check.petName.isEmpty ? T("pet.yours") : check.petName, T("area.\(check.areaRaw)"))
-        let identifier = id(check)
-        Task {
-            guard await Reminders.requestPermission() else { return }
-            await Reminders.scheduleOnce(id: identifier, at: date, title: "Pfotencheck", body: body)
-        }
-    }
-
-    static func cancel(for check: HealthCheck) {
-        Reminders.cancel([id(check)])
-    }
-
-    private static func id(_ check: HealthCheck) -> String { "pfote.followup.\(check.id.uuidString)" }
 }

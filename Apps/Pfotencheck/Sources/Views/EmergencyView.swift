@@ -2,110 +2,82 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Notfall-Bereich: immer frei, ohne Abo und ohne Foto. Warnzeichen je Tierart, Praxis anrufen, Notdienst finden.
+/// Notfall: zuerst die zwei Knöpfe, dann die Warnzeichen. Immer frei, ohne Abo, ohne Foto, ohne Netz lesbar.
 struct EmergencyView: View {
-    @Environment(\.theme) private var theme
     @Query(sort: \Pet.createdAt) private var pets: [Pet]
+    @AppStorage("pfote.selectedPet") private var selectedRaw = ""
     @State private var species: Species?
-    @State private var showFood = false
 
-    private var shown: Species { species ?? pets.first?.species ?? .dog }
+    private var shown: Species {
+        species ?? (pets.first { $0.id.uuidString == selectedRaw } ?? pets.first)?.species ?? .dog
+    }
 
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 28) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Label(T("emergency.headline"), systemImage: "light.beacon.max.fill")
-                            .font(theme.heading(.title3))
-                            .foregroundStyle(Urgency.emergency.color)
-                        Text(T("emergency.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary)
+                        Text(T("emergency.headline")).font(AppFont.rounded(.largeTitle, .bold)).foregroundStyle(Palette.ink)
+                            .accessibilityAddTraits(.isHeader)
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        Text(T("emergency.sub")).font(AppFont.body).foregroundStyle(Palette.muted)
                     }
-                    .padding(18)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Urgency.emergency.color.opacity(0.10), in: RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-
-                    EmergencyActions()
-                    VetContactHint()
-
-                    Button { showFood = true } label: {
-                        Card {
-                            HStack(spacing: 14) {
-                                Image(systemName: "fork.knife.circle.fill")
-                                    .font(.largeTitle)
-                                    .foregroundStyle(theme.accent)
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text(T("food.title")).font(theme.font(.headline, weight: .semibold))
-                                    Text(T("food.entry")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-                                        .fixedSize(horizontal: false, vertical: true)
-                                }
-                                Spacer(minLength: 0)
-                                Image(systemName: "chevron.right").foregroundStyle(.tertiary)
-                            }
-                        }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
+                    VStack(spacing: 6) {
+                        EmergencyActions()
+                        VetContactHint()
                     }
-                    .buttonStyle(.plain)
-
-                    SectionHeader(T("emergency.signs"))
-                    Picker(T("emergency.species"), selection: Binding(get: { shown }, set: { species = $0 })) {
-                        ForEach(Species.allCases) { item in
-                            Text(T("species.\(item.rawValue)")).tag(item)
-                        }
+                    signs
+                    TextSection(title: T("emergency.onTheWay")) {
+                        Sentences(items: (1...4).map { T("emergency.way.\($0)") })
                     }
-                    .pickerStyle(.menu)
-                    .tint(theme.accent)
-                    Card(padding: 6) {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(Triage.redFlags(for: shown)) { flag in
-                                HStack(spacing: 12) {
-                                    Image(systemName: flag.systemImage)
-                                        .foregroundStyle(Urgency.emergency.color)
-                                        .frame(width: 28)
-                                    Text(flag.title).font(theme.font(.subheadline))
-                                    Spacer(minLength: 0)
-                                }
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 10)
-                            }
-                        }
+                    VStack(alignment: .leading, spacing: 4) {
+                        VetDisclaimer()
+                        SourceLink(title: T("emergency.source"), url: Triage.sourceURL)
                     }
-
-                    SectionHeader(T("emergency.onTheWay"))
-                    Card {
-                        VStack(alignment: .leading, spacing: 10) {
-                            ForEach(1...4, id: \.self) { index in
-                                Label(T("emergency.way.\(index)"), systemImage: "checkmark")
-                                    .font(theme.font(.subheadline))
-                            }
-                        }
-                    }
-                    VetDisclaimer()
                 }
-                .padding(.horizontal, 20)
+                .padding(.horizontal, 24)
                 .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.emergency"))
-            .sheet(isPresented: $showFood) { FoodCheckView() }
-            .onAppear { if UserDefaults.standard.bool(forKey: "shotFood") { showFood = true } }
+            .paper()
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var signs: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("emergency.signs")).font(AppFont.section).foregroundStyle(Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            FlowLayout(spacing: 8) {
+                ForEach(Species.allCases) { item in
+                    WordChip(title: T("species.\(item.rawValue)"), selected: item == shown) { species = item }
+                }
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Triage.redFlags(for: shown)) { flag in
+                    Hairline()
+                    Text(flag.title).font(AppFont.body).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, 12)
+                }
+            }
+            .padding(.top, 4)
         }
     }
 }
 
-/// Hinweis, die eigene Praxis zu hinterlegen, solange keine Nummer gespeichert ist.
+/// Eigene Praxis hinterlegen, solange keine brauchbare Nummer gespeichert ist.
 struct VetContactHint: View {
-    @Environment(\.theme) private var theme
-    @AppStorage("pfote.vetPhone") private var vetPhone = ""
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
     @State private var showEditor = false
 
     var body: some View {
         if Contact.phoneURL(vetPhone) == nil {
-            Button { showEditor = true } label: {
-                Label(T("emergency.addVet"), systemImage: "plus.circle.fill")
-                    .font(theme.font(.subheadline, weight: .semibold))
-            }
-            .tint(theme.accent)
-            .sheet(isPresented: $showEditor) { VetContactEditor() }
+            Button(T("emergency.addVet")) { showEditor = true }
+                .buttonStyle(QuietButtonStyle())
+                .sheet(isPresented: $showEditor) { VetContactEditor() }
         }
     }
 }
@@ -113,10 +85,13 @@ struct VetContactHint: View {
 /// Name und Telefonnummer der eigenen Tierarztpraxis (nur auf dem iPhone gespeichert).
 struct VetContactEditor: View {
     @Environment(\.dismiss) private var dismiss
-    @AppStorage("pfote.vetPhone") private var vetPhone = ""
-    @AppStorage("pfote.vetName") private var vetName = ""
+    @AppStorage(Contact.phoneKey) private var vetPhone = ""
+    @AppStorage(Contact.nameKey) private var vetName = ""
     @State private var name = ""
     @State private var phone = ""
+
+    /// Leer ist erlaubt (Nummer entfernen), eine unbrauchbare Nummer nicht: Sie fällt sonst erst im Notfall auf.
+    private var isUsable: Bool { phone.trimmingCharacters(in: .whitespaces).isEmpty || Contact.phoneURL(phone) != nil }
 
     var body: some View {
         NavigationStack {
@@ -128,7 +103,7 @@ struct VetContactEditor: View {
                         .keyboardType(.phonePad)
                         .textContentType(.telephoneNumber)
                 } footer: {
-                    Text(T("vet.footer"))
+                    Text(isUsable ? T("vet.footer") : T("vet.invalid"))
                 }
             }
             .navigationTitle(T("vet.title"))
@@ -141,6 +116,7 @@ struct VetContactEditor: View {
                         vetPhone = phone.trimmingCharacters(in: .whitespaces)
                         dismiss()
                     }
+                    .disabled(!isUsable)
                 }
             }
             .onAppear {
@@ -148,6 +124,6 @@ struct VetContactEditor: View {
                 phone = vetPhone
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
     }
 }

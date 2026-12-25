@@ -2,62 +2,100 @@ import Foundation
 import PhotoCore
 
 /// Feste Gift-Liste auf dem iPhone. Sie schlägt an, auch wenn die KI etwas übersieht, und funktioniert ohne Netz.
-/// Quelle: allgemein anerkannte tiermedizinische Warnlisten (u. a. ASPCA Animal Poison Control, Giftnotruf-Merkblätter);
-/// tierärztliche Prüfung steht aus (Soll, Punkt „Notfall-Liste prüfen lassen“).
+/// Quellen, Stand 24.12.2026: ASPCA Animal Poison Control „People foods to avoid feeding your pets“, AVMA „Household hazards“
+/// (Lilien, Frostschutz, Köder, Schmerzmittel, Tabak), FDA zu Lilien. Tierärztliche Durchsicht steht aus.
 struct Toxin: Identifiable, Equatable {
     let id: String
-    /// Kleingeschriebene Suchwörter (Deutsch und Englisch). Ab 5 Zeichen genügt ein Teilwort, kürzere müssen ganz passen.
-    let keywords: [String]
     let species: Set<Species>
-    let urgency: Urgency
+    /// Dringlichkeit, wenn das Tier davon gefressen hat. AVMA und ASPCA raten bei Verdacht auf Vergiftung immer: sofort anrufen.
+    var urgency: Urgency { .emergency }
 
     var title: String { T("toxin.\(id)") }
     var why: String { T("toxin.\(id).why") }
 }
 
 enum FoodSafety {
-    private static let mammals: Set<Species> = [.dog, .cat, .rabbit, .small_pet, .other]
+    static let sourceURL = URL(string: "https://www.aspca.org/pet-care/aspca-poison-control/people-foods-avoid-feeding-your-pets")!
+
     private static let all: Set<Species> = Set(Species.allCases)
 
     static let toxins: [Toxin] = [
-        Toxin(id: "xylitol", keywords: ["xylit", "birkenzucker", "e967", "e 967"], species: [.dog, .other], urgency: .emergency),
-        Toxin(id: "grapes", keywords: ["traube", "rosine", "sultanine", "korinthe", "grape", "raisin", "sultana", "currant"],
-              species: [.dog, .cat, .other], urgency: .emergency),
-        Toxin(id: "chocolate", keywords: ["schokolade", "kakao", "chocolate", "cocoa", "theobromin"], species: all, urgency: .today),
-        Toxin(id: "onion", keywords: ["zwiebel", "knoblauch", "lauch", "porree", "bärlauch", "onion", "garlic", "leek", "chive"],
-              species: all, urgency: .today),
-        Toxin(id: "macadamia", keywords: ["macadamia"], species: [.dog, .other], urgency: .today),
-        Toxin(id: "lily", keywords: ["lilie", "lily", "lilies", "taglilie"], species: [.cat], urgency: .emergency),
-        Toxin(id: "avocado", keywords: ["avocado", "persin"], species: [.bird, .rabbit, .small_pet], urgency: .emergency),
-        Toxin(id: "caffeine", keywords: ["kaffee", "koffein", "coffee", "caffeine", "guarana"], species: all, urgency: .today),
-        Toxin(id: "alcohol", keywords: ["alkohol", "alcohol", "ethanol", "bier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine", "rum", "likör", "liqueur", "schnaps"],
-              species: all, urgency: .emergency),
-        Toxin(id: "painkiller", keywords: ["paracetamol", "ibuprofen", "acetaminophen", "diclofenac", "aspirin", "acetylsalicyl"],
-              species: mammals.union([.bird]), urgency: .emergency)
+        Toxin(id: "xylitol", species: [.dog, .cat, .small_pet, .other]),
+        Toxin(id: "grapes", species: [.dog, .cat, .other]),
+        Toxin(id: "chocolate", species: all),
+        Toxin(id: "onion", species: all),
+        Toxin(id: "macadamia", species: [.dog, .other]),
+        Toxin(id: "lily", species: [.cat, .other]),
+        Toxin(id: "avocado", species: [.bird, .rabbit, .small_pet, .other]),
+        Toxin(id: "caffeine", species: all),
+        Toxin(id: "alcohol", species: all),
+        Toxin(id: "painkiller", species: all),
+        Toxin(id: "bait", species: all),
+        Toxin(id: "antifreeze", species: all),
+        Toxin(id: "nicotine", species: all)
+    ]
+
+    /// Kleingeschriebene Suchwörter in den acht Sprachen der App. Ab 5 Zeichen genügt ein Teilwort, kürzere müssen ganz passen;
+    /// mit Leerzeichen wird die ganze Zeile durchsucht.
+    static let keywords: [String: [String]] = [
+        "xylitol": ["xylit", "xilit", "ksylit", "birkenzucker", "birch sugar", "sucre de bouleau", "azúcar de abedul", "zucchero di betulla",
+                    "açúcar de bétula", "berkensuiker", "cukier brzozowy", "e967", "e 967"],
+        "grapes": ["traube", "rosine", "sultanin", "korinth", "grape", "raisin", "sultana", "currant", "pasas", "uva", "uvas", "uvetta",
+                   "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan"],
+        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin"],
+        "onion": ["zwiebel", "knoblauch", "lauch", "porree", "onion", "garlic", "leek", "leeks", "chive", "shallot", "schalotte", "oignon",
+                  "ail", "ails", "poireau", "ciboulette", "échalote", "cebolla", "ajo", "ajos", "puerro", "cebollino", "cipoll", "aglio",
+                  "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior"],
+        "macadamia": ["macadamia", "makadamia", "macadâmia"],
+        "lily": ["lilie", "lily", "lilies", "lys", "lirio", "azucena", "giglio", "gigli", "lírio", "lelie", "lilia", "lilium", "hemerocallis"],
+        "avocado": ["avocado", "avocat", "aguacate", "abacate", "awokado", "persin"],
+        "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
+                     "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
+                     "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola"],
+        "alcohol": ["alkohol", "alcohol", "alcool", "álcool", "alcol", "ethanol", "bier", "wein", "rotwein", "weißwein", "weisswein", "sekt", "beer", "wine",
+                    "rum", "likör", "liqueur", "schnaps", "vodka", "wodka", "wódka", "whisky", "whiskey", "vin", "bière", "vino", "cerveza",
+                    "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
+                    "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe"],
+        "painkiller": ["schmerzmittel", "painkiller", "antidouleur", "analgésico", "antidolorific", "pijnstiller", "przeciwbólow", "paracetamol", "paracétamol", "ibuprof", "acetaminophen", "diclofenac", "diklofenak", "naprox", "aspirin", "aspiryn",
+                       "acetylsal", "tachipirin", "doliprane"],
+        "bait": ["schneckengift", "slug poison", "gift gegen", "poison contre", "veleno per", "gif tegen", "rattengift", "mäusegift", "giftköder", "rodentizid", "rat poison", "mouse poison", "rodenticide", "mort aux rats", "raticid",
+                 "veneno para ratas", "matarratas", "topicid", "veneno para ratos", "rattengif", "muizengif", "trutka", "trutkę", "schneckenkorn",
+                 "slug pellet", "slug bait", "anti limaces", "antilimaces", "lumachicida", "slakkenkorrel", "metaldehyd", "métaldéhyde", "metaldeide", "metaldeído"],
+        "antifreeze": ["frostschutz", "antifreeze", "antigel", "anticongelant", "antigelo", "antivries", "płyn chłodnic", "przeciw zamarzaniu", "borygo",
+                       "ethylenglyk", "ethylene glyc", "éthylène glyc", "etilenglic", "glikol etylenowy"],
+        "nicotine": ["nikotin", "nicotin", "nikotyn", "tabak", "tobacco", "tabac", "tabaco", "tabacco", "tytoń", "zigarette", "cigar", "sigarett",
+                     "papieros"]
+    ]
+
+    /// Wörter, die nur in einer Sprache giftig sind und in einer anderen etwas Harmloses heißen („por“, „look“).
+    private static let localKeywords: [String: [String: [String]]] = [
+        "pl": ["onion": ["por", "pory", "pora"]],
+        "nl": ["onion": ["ui", "look"], "grapes": ["krent"]],
+        "es": ["grapes": ["pasa"]],
+        "it": ["grapes": ["uva passa"]]
     ]
 
     /// Wortanfänge, die ein Suchwort enthalten, aber etwas anderes meinen (Traubenzucker ist Glukose).
-    private static let exceptions = ["grapefruit", "zwiebelmuster", "traubenzucker", "traubenkern", "grapeseed"]
+    private static let exceptions = ["grapefruit", "grapeseed", "traubenkern", "zwiebelmuster", "schlauch", "archive", "traubenzucker", "druivensuiker", "blackcurrant", "redcurrant", "koffeinfrei"]
 
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
-    static func matches(in texts: [String], species: Species) -> [Toxin] {
-        let tokens = texts
-            .joined(separator: " ")
-            .lowercased()
+    static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {
+        let joined = texts.joined(separator: " ").lowercased()
+        let tokens = joined
             .components(separatedBy: CharacterSet.letters.union(.decimalDigits).inverted)
             .filter { token in !token.isEmpty && !exceptions.contains { token.hasPrefix($0) } }
-        // „E 967“ steht oft getrennt; Zahlenfolgen zusätzlich zusammengesetzt prüfen.
-        let joined = texts.joined(separator: " ").lowercased()
-        return toxins
-            .filter { $0.species.contains(species) }
-            .filter { toxin in
-                toxin.keywords.contains { keyword in
-                    if keyword.contains(" ") { return joined.contains(keyword) }
-                    if keyword.count >= 5 { return tokens.contains { $0.contains(keyword) } }
-                    return tokens.contains(keyword)
-                }
+        // „E 967“ und „E-967“ stehen oft getrennt: für Suchwörter mit Leerzeichen die ganze Zeile mit einfachen Leerzeichen.
+        let line = " " + tokens.joined(separator: " ") + " "
+        let local = localKeywords[language] ?? [:]
+        return toxins.filter { toxin in
+            guard toxin.species.contains(species) else { return false }
+            let words = (keywords[toxin.id] ?? []) + (local[toxin.id] ?? [])
+            return words.contains { word in
+                if word.contains(" ") { return line.contains(" " + word) }
+                if word.count >= 5 { return tokens.contains { $0.contains(word) } }
+                return tokens.contains(word)
             }
-            .sorted { $0.urgency > $1.urgency }
+        }
     }
 }
 
@@ -100,8 +138,17 @@ struct FoodCheckResult: Codable, Equatable {
 struct FoodVerdict: Equatable {
     enum Level: Int, Comparable {
         case fine, unclear, caution, dangerous
+        /// Auch als Text-Schlüssel benutzt.
+        var name: String {
+            switch self {
+            case .fine: return "fine"
+            case .unclear: return "unclear"
+            case .caution: return "caution"
+            case .dangerous: return "dangerous"
+            }
+        }
         static func < (lhs: Level, rhs: Level) -> Bool { lhs.rawValue < rhs.rawValue }
-        var title: String { T("food.verdict.\(self)") }
+        var title: String { T("food.verdict.\(name)") }
     }
 
     var level: Level
@@ -123,8 +170,9 @@ struct FoodVerdict: Equatable {
             case "dangerous": level = .dangerous
             default: level = .unclear
             }
-            urgency = result.dangers.map { Urgency(raw: $0.urgency) }.max()
-            if urgency == .soon { urgency = .watch }
+            // Nennt die Antwort eine Gefahr, kann das Urteil nicht „nichts gefunden“ heißen; unbekannte Stufen gelten als „heute“.
+            if !result.dangers.isEmpty { level = max(level, .caution) }
+            urgency = result.dangers.map { Urgency(rawValue: $0.urgency) ?? .today }.max()
         } else if !typed.trimmingCharacters(in: .whitespaces).isEmpty {
             // Nur eingetippt, ohne KI: Die Liste kennt nur Gifte, nicht „unbedenklich“.
             level = .unclear
@@ -139,14 +187,17 @@ struct FoodVerdict: Equatable {
 }
 
 enum FoodChecker {
-    static var client: AnalysisClient {
-        AnalysisClient(appID: "petfood", proxy: AppRecipe.config.proxy,
-                       demoResult: Bundle.main.url(forResource: "DemoFood", withExtension: "json").flatMap { try? Data(contentsOf: $0) })
+    static let recipeID = "petfood"
+
+    /// Beispiel-Antwort, solange die Auswertung nicht eingerichtet ist (Demo-Modus und Bildschirmfotos).
+    static func demo() -> FoodCheckResult? {
+        guard let url = AppLang.bundle.url(forResource: "DemoFood", withExtension: "json"), let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(FoodCheckResult.self, from: data)
     }
 
     static func context(species: Species, weightKg: Double, ateAlready: Bool, description: String) -> [String: String] {
         var context: [String: String] = ["species": species.rawValue, "ate_already": ateAlready ? "yes" : "no"]
-        if weightKg > 0 { context["weight_kg"] = String(format: "%.1f", weightKg) }
+        if weightKg > 0 { context["weight_kg"] = Weight.plain(weightKg) }
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
         if !text.isEmpty { context["description"] = text }
         return context
