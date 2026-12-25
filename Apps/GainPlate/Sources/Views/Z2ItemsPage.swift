@@ -73,9 +73,11 @@ struct Z2ItemsPage: View {
                 .clipped()
                 // Die Uhrzeit bleibt auf jedem Foto lesbar.
                 .overlay(alignment: .top) {
-                    LinearGradient(colors: [style.background.color.opacity(0.7), style.background.color.opacity(0)],
+                    LinearGradient(stops: [.init(color: style.background.color.opacity(0.92), location: 0),
+                                           .init(color: style.background.color.opacity(0.8), location: 0.6),
+                                           .init(color: style.background.color.opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 64)
+                        .frame(height: 76)
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
                 .ignoresSafeArea(edges: .top)

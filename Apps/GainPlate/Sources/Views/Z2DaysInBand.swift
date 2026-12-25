@@ -77,7 +77,7 @@ struct Z2DaysInBand: View {
         VStack(spacing: style.spacing.s) {
             GeometryReader { geo in
                 let width: CGFloat = geo.size.width
-                let week: CGFloat = width / 3
+                let week: CGFloat = (width - Self.limitRoom) / 3
                 let top: CGFloat = y(range.high, axis)
                 let bottom: CGFloat = y(range.low, axis)
                 ZStack(alignment: .topLeading) {
@@ -102,6 +102,7 @@ struct Z2DaysInBand: View {
                 weekName("gp376.weeks.last")
                 weekName("gp376.weeks.this", isNow: true)
             }
+            .padding(.trailing, Self.limitRoom)
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityHidden(true)
@@ -112,12 +113,9 @@ struct Z2DaysInBand: View {
         style.spacing.s + CGFloat(axis.share(value)) * (Self.chartHeight - 2 * style.spacing.s)
     }
 
-    /// Jede Woche ein Drittel; in der laufenden bleibt rechts Platz für die Grenzwerte.
+    /// Alle Wochen gleich breit; rechts daneben bleibt Platz für die Grenzwerte.
     private func x(_ index: Int, width: CGFloat) -> CGFloat {
-        let week: CGFloat = width / 3
-        let number: Int = index / 7
-        let room: CGFloat = number >= 2 ? week - Self.limitRoom : week
-        return week * CGFloat(number) + room * (CGFloat(index % 7) + 0.5) / 7
+        (width - Self.limitRoom) * (CGFloat(index) + 0.5) / 21
     }
 
     private func limits(width: CGFloat, top: CGFloat, bottom: CGFloat) -> some View {

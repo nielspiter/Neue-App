@@ -297,10 +297,11 @@ struct MealResultView: View {
                 .clipped()
                 // Uhrzeit und Akku bleiben auf jedem Foto lesbar.
                 .overlay(alignment: .top) {
-                    LinearGradient(colors: [SurfaceStyle.current.background.color.opacity(0.7),
-                                            SurfaceStyle.current.background.color.opacity(0)],
+                    LinearGradient(stops: [.init(color: SurfaceStyle.current.background.color.opacity(0.92), location: 0),
+                                           .init(color: SurfaceStyle.current.background.color.opacity(0.8), location: 0.6),
+                                           .init(color: SurfaceStyle.current.background.color.opacity(0), location: 1)],
                                    startPoint: .top, endPoint: .bottom)
-                        .frame(height: 64)
+                        .frame(height: 76)
                 }
                 // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
                 .allowsHitTesting(false)
@@ -728,6 +729,8 @@ struct MealResultView: View {
             Spacer(minLength: 8)
             if usesSheet {
                 BookingHeader(isCapsule: true)
+                    // Zwischen den beiden Knöpfen bleibt sonst kein Platz für das ganze Wort.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 Spacer(minLength: 8)
             }
             moreMenu

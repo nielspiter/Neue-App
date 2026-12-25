@@ -182,7 +182,8 @@ struct Z2CalendarPanel: View {
         let grid: [Date?] = Z2MonthDots.grid(month: anchor, calendar: cal)
         let all: [Date] = grid.compactMap { $0 }
         let info: [Date: Z2DayMark] = marks(all, true)
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
+        // Oben bündig: Tage ohne Teller stehen auf derselben Höhe wie ihre Nachbarn.
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top), count: 7)
         let sum = counts(all, info)
         return VStack(alignment: .leading, spacing: style.spacing.m) {
             LazyVGrid(columns: columns, spacing: style.spacing.s) {

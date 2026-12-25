@@ -40,7 +40,8 @@ struct Z2BigNumber: View {
                 label.lineLimit(2).frame(minWidth: 120, alignment: .leading)
             }
             VStack(alignment: .leading, spacing: 0) {
-                figure
+                // Ohne feste Höhe schrumpfte die Zahl bei großer Schrift unter ihre Worte.
+                figure.fixedSize(horizontal: false, vertical: true)
                 label.fixedSize(horizontal: false, vertical: true)
             }
         }

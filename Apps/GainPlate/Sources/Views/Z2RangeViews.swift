@@ -224,11 +224,15 @@ struct Z2MacroInfoCard: View {
         let eaten: Double = summary.eatenAmount(macro)
         let guide: Double? = summary.targetAmount(macro).flatMap { $0 > 0 ? $0 : nil }
         return VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Text(title(macro))
-                .font(.subheadline)
-                .foregroundColor(style.secondaryText.color)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                .minimumScaleFactor(0.7)
+            // Ein langes Wort wird kleiner, seine Zeile bleibt so hoch wie die der Nachbarn.
+            ZStack(alignment: .leading) {
+                Text(verbatim: "X").hidden()
+                Text(title(macro))
+                    .foregroundColor(style.secondaryText.color)
+                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                    .minimumScaleFactor(0.7)
+            }
+            .font(.subheadline)
             amount(eaten, guide: guide)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .minimumScaleFactor(0.7)
