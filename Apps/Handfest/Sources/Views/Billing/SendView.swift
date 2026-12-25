@@ -231,9 +231,9 @@ struct SendView: View {
 
     /// So hoch, dass Positionen und Summe einer kurzen Rechnung im Bild sind und in jeder Sprache der Schalter für die XRechnung ganz
     /// über dem festen Knopf steht.
-    private static let sheetHeight: CGFloat = 264
+    private static let sheetHeight: CGFloat = 275
     /// So viel vom leeren oberen Rand des Papiers bleibt weg.
-    private static let sheetLift: CGFloat = 13
+    private static let sheetLift: CGFloat = 22
 
     private static func firstPage(_ url: URL) -> UIImage? {
         PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: 1_190, height: 1_684), for: .mediaBox)
