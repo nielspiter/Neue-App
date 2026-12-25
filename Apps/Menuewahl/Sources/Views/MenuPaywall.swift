@@ -191,7 +191,8 @@ struct MenuPaywall: View {
             selectedID = offer.id
         } label: {
             HStack(alignment: isLarge ? .top : .center, spacing: 14) {
-                Wahlkreis(an: isOn)
+                // Größte Schrift: Der Kreis steht auf Höhe des Namens, nicht darüber.
+                Wahlkreis(an: isOn).padding(.top, isLarge ? 16 : 0)
                 if isLarge {
                     VStack(alignment: .leading, spacing: 2) {
                         name(offer)
@@ -253,6 +254,8 @@ struct MenuPaywall: View {
                     Text(offer.trialDays > 0 ? T("paywall.cta.trial", offer.trialDays) : T("paywall.cta.start"))
                         .lineLimit(2)
                         .minimumScaleFactor(0.5)
+                        .multilineTextAlignment(.center)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 }
             }
             .buttonStyle(.primary)

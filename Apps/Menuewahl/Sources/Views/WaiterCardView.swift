@@ -86,7 +86,13 @@ struct WaiterCardView: View {
                 .opacity(aufgeklappt || wenigBewegung ? 1 : 0)
                 .accessibilitySortPriority(1)
             ownText
+                // Auch in größter Schrift ohne getrennte Wörter; was nicht passt, läuft weich aus und rollt.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .frame(height: hoehe - oben)
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [.white.opacity(0), .white], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 20).allowsHitTesting(false).accessibilityHidden(true)
+                }
                 .accessibilitySortPriority(2)
         }
         .foregroundStyle(Farbe.schwarz)

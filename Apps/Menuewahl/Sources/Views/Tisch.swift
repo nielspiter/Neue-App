@@ -184,11 +184,16 @@ struct Tellertext: View {
     /// Größte Schrift bis `groesse`, bei der das längste Wort in die Breite passt.
     static func passend(_ text: String, groesse: CGFloat, breite: CGFloat) -> CGFloat {
         guard groesse > 0, breite > 0 else { return max(groesse, 1) }
-        let schrift = UIFont.systemFont(ofSize: groesse, weight: .semibold)
-        let laengstes = text.components(separatedBy: .whitespacesAndNewlines)
-            .map { ($0 as NSString).size(withAttributes: [.font: schrift]).width }
-            .max() ?? 0
-        return laengstes > breite ? groesse * breite / laengstes * 0.98 : groesse
+        let worte = text.components(separatedBy: .whitespacesAndNewlines)
+        var ergebnis = groesse
+        // Kleine Systemschrift läuft weiter als große: nach dem Verkleinern noch einmal messen.
+        for _ in 0..<4 {
+            let schrift = UIFont.systemFont(ofSize: ergebnis, weight: .semibold)
+            let laengstes = worte.map { ($0 as NSString).size(withAttributes: [.font: schrift]).width }.max() ?? 0
+            guard laengstes > breite else { break }
+            ergebnis *= breite / laengstes * 0.98
+        }
+        return ergebnis
     }
 }
 
