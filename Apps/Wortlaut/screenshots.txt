@@ -4,9 +4,9 @@ light
 02-einstieg -shotStage 0
 02-einstieg-nutzung -shotStage 0 -shotQuestion 1
 03-vor-der-abfrage -shotStage 0 -shotQuestion 2
-14-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-08
-04-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES
-16-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES
+14-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17
+04-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
+16-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
 01-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 05-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
 06-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
@@ -22,10 +22,10 @@ dark
 17-start-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
 light
 18-abschrift-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-bezahlseite-gross-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-gross-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Weitere Zustände, die echte Nutzer sehen
-03-eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotQuestions YES
+03-eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotQuestions YES
 01-start-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2
 01-start-gerettet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue done
 01-start-sprachpaket -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotPack YES
@@ -51,14 +51,14 @@ light
 05-aufnahme-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
 09-wer-spricht-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -wortlaut.appLanguage pl -wortlaut.language pl-PL
 15-ich-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
-16-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-16-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+16-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+16-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
 # Größte Schrift
 gross-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-vor-der-abfrage -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -69,13 +69,13 @@ gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferr
 gross-start-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
 dark
 dunkel-einstieg -shotStage 0
-dunkel-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES
+dunkel-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -shotConsent YES
 dunkel-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
 dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 456 -shotPlaying YES
 dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
 dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag
 dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
-dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES
+dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -showPaywall YES
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne
 # Namen, damit kein Bild eine automatische Sprecher-Erkennung nahelegt; Namen vergibt man von Hand.

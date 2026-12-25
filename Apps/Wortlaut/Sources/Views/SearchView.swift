@@ -69,7 +69,7 @@ struct SearchView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .keepsWordsWhole()
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(group.day).font(.subheadline).foregroundStyle(P.muted)
+            Text(group.day).font(.subheadline).foregroundStyle(P.muted).quietText()
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
@@ -236,7 +236,7 @@ struct HitBand: View {
 
     var body: some View {
         let times = group.hits.map(\.time)
-        let layout = BandLayout(group.band, focus: times)
+        let layout = BandLayout(group.band)
         ConversationBand(band: group.band, hits: times)
             .overlay {
                 GeometryReader { geo in

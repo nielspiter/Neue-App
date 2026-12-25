@@ -42,6 +42,7 @@ struct RecordView: View {
         .padding(.horizontal, AppRecipe.margin)
         .padding(.top, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .pageText()
         .background(P.paper.ignoresSafeArea())
         .task { await recorder.start() }
         .confirmationDialog(T("rec.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {

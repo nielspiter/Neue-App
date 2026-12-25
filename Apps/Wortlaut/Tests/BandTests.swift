@@ -44,18 +44,70 @@ final class BandTests: XCTestCase {
         XCTAssertTrue(BandLayout(band([(0, 100, .me)], duration: 100, holes: [Band.Hole(start: 20, end: 30)])).cuts.isEmpty)
     }
 
-    func testVeryShortPiecesDisappearButNotAtThePointer() {
+    /// Ein kurzer Einwurf geht nicht im längeren Nachbarn unter.
+    func testEvenOneShortTurnIsVisible() {
         let talk = band([(0, 300, .first), (300, 303, .me), (303, 600, .first)], duration: 600)
-        XCTAssertEqual(Set(BandLayout(talk).runs.map(\.voice)), [.first])
-        XCTAssertTrue(BandLayout(talk, focus: [301]).runs.contains { $0.voice == .me }, "Unter dem Zeiger steht, wer wirklich spricht")
+        let mine = BandLayout(talk).runs.filter { $0.voice == .me }
+        XCTAssertEqual(mine.count, 1)
+        XCTAssertEqual(mine.first?.from, 45, "Genau dort, wo er gesprochen wurde")
+    }
+
+    /// Schnelle Wechsel: Beide Stimmen bleiben zu sehen, die Redeanteile stimmen, und nie steht dort jemand, der nicht spricht.
+    func testQuickTurnsKeepTheirShares() {
+        var spans: [(Double, Double, Band.Voice)] = []
+        for start in stride(from: 0.0, to: 800, by: 20) { spans += [(start, start + 14, .first), (start + 14, start + 20, .me)] }
+        let runs = BandLayout(band(spans, duration: 800)).runs
+        func fields(_ voice: Band.Voice) -> Double { Double(runs.filter { $0.voice == voice }.reduce(0) { $0 + $1.to - $1.from }) }
+        XCTAssertEqual(fields(.first) / (fields(.first) + fields(.me)), 0.7, accuracy: 0.05)
+        XCTAssertGreaterThan(runs.count, 40)
+        let width = 800.0 / Double(BandLayout.fullFields)
+        for run in runs {
+            for field in run.from..<run.to {
+                let from = Double(field) * width, to = from + width
+                XCTAssertTrue(spans.contains { $0.2 == run.voice && $0.0 < to && $0.1 > from }, "Feld \(field)")
+            }
+        }
+    }
+
+    /// Ein Streifen für alle Seiten: Start, Suche, Abschrift und „Wer spricht?“ rechnen ihn aus denselben Absätzen, und er beginnt
+    /// überall mit der Stimme, die zuerst spricht, auch in der Kurzfassung (Ordner, Ich).
+    func testOneConversationLooksTheSameEverywhere() {
+        let segments = DemoData.appointment()
+        let conversation = Conversation(title: "a", duration: 1_122, segments: segments)
+        conversation.gaps = [Gap(kind: .interruption, start: 768, missing: 120)]
+        let whole = BandLayout(BandCache.band(for: conversation))
+        XCTAssertEqual(whole, BandLayout(Band.make(segments: conversation.segments, duration: 1_122, gaps: conversation.gaps)))
+        var picker = BandCache.band(for: conversation)
+        picker.spans = Band.spans(of: conversation.segments)
+        XCTAssertEqual(whole, BandLayout(picker))
+        XCTAssertEqual(whole.runs.first?.voice, .first)
+        // Die ersten neun Minuten sind ein Gespräch, kein durchgehender Balken.
+        let early = whole.runs.filter { Double($0.to) / Double(whole.fields) <= whole.position(of: 540) }
+        XCTAssertGreaterThanOrEqual(early.filter { $0.voice == .me }.count, 5)
+        XCTAssertTrue(whole.runs.allSatisfy { $0.to - $0.from <= 8 })
+        for width in [40.0, 70, 120, 353] {
+            let short = BandLayout.short(BandCache.band(for: conversation), width: width)
+            XCTAssertEqual(short.runs.first?.voice, .first, "\(width)")
+            XCTAssertTrue(short.runs.contains { $0.voice == .me }, "\(width)")
+            XCTAssertTrue(short.cuts.isEmpty)
+        }
+    }
+
+    func testLegendNamesEveryoneOnce() {
+        let segments = ["Dr. Brandt", Speaker.me, "Dr. Brandt", nil, "Frau Köhler"].enumerated().map {
+            Segment(start: Double($0.offset), end: Double($0.offset + 1), text: "a", speaker: $0.element)
+        }
+        XCTAssertEqual(Band.people(in: segments), [Band.Person(name: "Dr. Brandt", voice: .first), Band.Person(name: Speaker.me, voice: .me),
+                                                   Band.Person(name: "Frau Köhler", voice: .third)])
     }
 
     func testManyParagraphsStayCalmAndInside() {
         let spans = turns(400, first: 9, second: 9)
         let runs = BandLayout(band(spans, duration: 4_000)).runs
         XCTAssertFalse(runs.isEmpty)
-        XCTAssertTrue(runs.allSatisfy { $0.from >= 0 && $0.to <= 60 && $0.to - $0.from >= 2 })
+        XCTAssertTrue(runs.allSatisfy { $0.from >= 0 && $0.to <= BandLayout.fullFields && $0.to - $0.from >= 2 })
         XCTAssertTrue(zip(runs, runs.dropFirst()).allSatisfy { $0.to <= $1.from })
+        XCTAssertEqual(Set(runs.map(\.voice)), [.first, .me])
     }
 
     func testEmptyBandIsHarmless() {
@@ -65,15 +117,16 @@ final class BandTests: XCTestCase {
         XCTAssertEqual(layout.time(at: 0.5), 0)
     }
 
-    func testShortBandFillsItsWidth() {
-        let spans = turns(40, first: 9, second: 3)
-        for width in [8.0, 30, 90, 300] {
-            let pieces = band(spans, duration: 400).short(width: width)
-            let total = pieces.reduce(0) { $0 + $1.width } + Double(pieces.count - 1) * 2
-            XCTAssertEqual(total, width, accuracy: 0.1, "\(width)")
-            XCTAssertTrue(pieces.allSatisfy { $0.width >= 4.99 })
+    func testShortBandStaysInsideAtEveryWidth() {
+        let talk = band(turns(40, first: 9, second: 9), duration: 400, holes: [Band.Hole(start: 200, end: 200)])
+        for width in [1.0, 8, 30, 90, 300] {
+            let layout = BandLayout.short(talk, width: width)
+            XCTAssertEqual(layout.fields, max(1, Int((width / 4).rounded())))
+            XCTAssertEqual(layout.runs.first?.from, 0, "\(width)")
+            XCTAssertEqual(layout.runs.last?.to, layout.fields, "\(width)")
+            XCTAssertTrue(zip(layout.runs, layout.runs.dropFirst()).allSatisfy { $0.to <= $1.from })
         }
-        XCTAssertEqual(band([], duration: 10).short(width: 20).map(\.voice), [.unknown])
+        XCTAssertTrue(BandLayout.short(band([], duration: 10), width: 20).runs.isEmpty)
     }
 
     func testRecordingScaleGrows() {
@@ -94,6 +147,8 @@ final class PlacesTests: XCTestCase {
         XCTAssertEqual(SummaryLine.time(of: "Eisenwert im Januar kontrollieren", in: segments), 9)
         XCTAssertNil(SummaryLine.time(of: "Termin beim Zahnarzt vereinbaren", in: segments), "Lieber keine Stelle als eine falsche")
         XCTAssertNil(SummaryLine.time(of: "Eisenwert im Januar kontrollieren", in: segments + [segments[1]]), "Zwei gleich gute Stellen")
+        XCTAssertEqual(SummaryLine.times(of: "• Morgens ein Glas Wasser trinken\n• Eisenwert im Januar\nEisenwert im Januar kontrollieren", in: segments),
+                       [9, 30], "Marken im Abspieler: der Zeit nach, jede einmal")
     }
 
     /// Die Uhrzeit einer Lücke zählt frühere Unterbrechungen mit.

@@ -18,6 +18,8 @@ struct WelcomeView: View {
     @State private var isAsking = false
 
     private typealias P = AppRecipe.Palette
+    /// Der Streifen ist hier das Bild der Seite.
+    private static let lane: CGFloat = 24
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -38,6 +40,7 @@ struct WelcomeView: View {
             .id(step)
             footer
         }
+        .pageText()
         .background(P.paper.ignoresSafeArea())
     }
 
@@ -70,7 +73,8 @@ struct WelcomeView: View {
             ForEach(Array(DemoData.lines("demo.1").prefix(2).enumerated()), id: \.offset) { index, line in
                 VStack(alignment: .leading, spacing: 3) {
                     VoiceLine(name: line.speaker ?? "", time: index == 0 ? 0 : 9)
-                    Text(line.text).font(.body).foregroundStyle(P.ink)
+                    Text(line.text).font(AppRecipe.Typo.gantari(20, .regular, relativeTo: .title3)).foregroundStyle(P.ink)
+                        .quietText()
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -92,7 +96,7 @@ struct WelcomeView: View {
     /// Der Streifen füllt sich, wie er später bei jeder Aufnahme entsteht; danach erscheinen die Wörter dazu.
     private var sampleStrip: some View {
         let band = ConversationBand.sample
-        return ConversationBand(band: band, lane: 16)
+        return ConversationBand(band: band, lane: Self.lane)
             .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
             .padding(.vertical, 33)
             .overlay {
@@ -118,8 +122,8 @@ struct WelcomeView: View {
         let layout = BandLayout(band)
         func place(_ time: Double) -> CGFloat { width * layout.position(of: time) }
         let flag = place(band.marks.first ?? 0)
-        // Oberkante des Streifens (mit Fähnchen) liegt bei 33, die Spuren sind je 16 hoch.
-        let lanes = 33 + ConversationBand.flagHeight, below = lanes + 34
+        // Oberkante des Streifens (mit Fähnchen) liegt bei 33, die Spuren sind je `lane` hoch.
+        let lanes = 33 + ConversationBand.flagHeight, below = lanes + Self.lane * 2 + 2
         return ZStack(alignment: .topLeading) {
             tick(x: 6, from: 19, to: lanes)
             Text(DemoData.lines("demo.1").first?.speaker ?? "").fontWeight(.semibold)

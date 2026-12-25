@@ -103,6 +103,11 @@ final class AssemblerTests: XCTestCase {
                        ["Frau Berger", "Ich", "Frau Berger", "Ich"])
         XCTAssertEqual(SpeakerScope.assign("Max", to: segments[1].id, scope: .sameName, in: segments).map(\.speaker), [nil, "Max", nil, "Max"])
         XCTAssertEqual(SpeakerScope.assign("Max", to: segments[2].id, scope: .one, in: segments).map(\.speaker), [nil, "Ich", "Max", "Ich"])
+        // Das Angebot nach dem ersten Namen nennt genau die Absätze, die es ändern würde.
+        XCTAssertEqual(SpeakerScope.others(of: segments[0].id, scope: .unnamedAfter, in: segments), 1)
+        XCTAssertEqual(SpeakerScope.others(of: segments[1].id, scope: .sameName, in: segments), 1)
+        XCTAssertEqual(SpeakerScope.others(of: segments[0].id, scope: .sameName, in: segments), 0)
+        XCTAssertEqual(SpeakerScope.others(of: segments[2].id, scope: .one, in: segments), 0)
     }
 
     // P8: Untertitel höchstens 84 Zeichen und 7 Sekunden, ohne Textverlust.

@@ -12,6 +12,11 @@ struct Band: Equatable {
         var voice: Voice
     }
 
+    struct Person: Equatable {
+        var name: String
+        var voice: Voice
+    }
+
     /// Zusammenhängendes Stück aus `from..<to` Rasterfeldern.
     struct Run: Equatable {
         var from: Int
@@ -31,11 +36,27 @@ struct Band: Equatable {
     var holes: [Hole] = []
 
     static func make(segments: [Segment], duration: Double, gaps: [Gap] = []) -> Band {
-        let voices = voices(in: segments)
-        return Band(spans: segments.map { Span(start: $0.start, end: $0.end, voice: voice(of: $0, in: voices)) },
+        Band(spans: spans(of: segments),
                     marks: segments.filter(\.marked).map(\.start),
                     duration: max(duration, segments.last?.end ?? 0, 1),
                     holes: gaps.filter { $0.kind != .crash }.map { Hole(start: $0.start, end: $0.end) })
+    }
+
+    /// Je Absatz ein Stück. Einzige Quelle des Streifens auf allen Seiten.
+    static func spans(of segments: [Segment]) -> [Span] {
+        let voices = voices(in: segments)
+        return segments.map { Span(start: $0.start, end: $0.end, voice: voice(of: $0, in: voices)) }
+    }
+
+    /// Alle Personen mit Namen in der Reihenfolge ihres Auftretens (für die Legende).
+    static func people(in segments: [Segment]) -> [Person] {
+        let voices = voices(in: segments)
+        var result: [Person] = []
+        for segment in segments {
+            guard let name = segment.speaker, let voice = voices[name], !result.contains(where: { $0.name == name }) else { continue }
+            result.append(Person(name: name, voice: voice))
+        }
+        return result
     }
 
     /// Absätze ohne Namen liegen grau auf der Mittellinie, bis jemand sie benennt.
@@ -63,9 +84,12 @@ struct Band: Equatable {
     }
 }
 
-/// Verteilt ein Gespräch auf gleich breite Felder. Jedes Feld bekommt die Stimme, die darin am längsten spricht; ganz kurze
-/// Stücke gehen im längeren Nachbarn auf, damit der Streifen auch bei Hunderten Absätzen ruhig bleibt. Wo der Ton fehlt,
-/// liegt eine eigene kurze Strecke. Zeichnen, Zeiger, Fähnchen und Ziehen benutzen dieselbe Umrechnung.
+/// Verteilt ein Gespräch auf gleich breite Felder. Jedes Feld zeigt eine Stimme, die darin wirklich spricht. Sprechen mehrere,
+/// kommt die dran, die bisher am meisten zu kurz kam: So bleiben auch schnelle Wechsel als Hin und Her zu sehen, und die
+/// Redeanteile stimmen. Wo der Ton fehlt, liegt eine eigene kurze Strecke.
+///
+/// Gerechnet wird nur aus den Absätzen, nie aus Zeiger oder Fundstellen: Dasselbe Gespräch sieht deshalb auf jeder Seite
+/// gleich aus. Zeichnen, Zeiger, Fähnchen und Ziehen benutzen dieselbe Umrechnung.
 struct BandLayout: Equatable {
     /// Zusammenhängender Ton zwischen zwei Schnitten.
     private struct Section: Equatable {
@@ -75,24 +99,30 @@ struct BandLayout: Equatable {
         var to: Int
     }
 
+    /// Felder eines Streifens in voller Breite, rund 4 Punkt je Feld.
+    static let fullFields = 90
+
     let fields: Int
     private(set) var runs: [Band.Run] = []
     /// Strecken, in denen der Ton fehlt (Felder).
     private(set) var cuts: [Range<Int>] = []
     private var sections: [Section] = []
 
-    /// `focus`: Zeiten, an denen auf jeden Fall die Stimme zu sehen ist, die dort wirklich spricht (Zeiger, Fundstellen).
-    init(_ band: Band, fields: Int = 60, focus: [Double] = []) {
+    init(_ band: Band, fields: Int = BandLayout.fullFields) {
         self.fields = max(1, fields)
         guard band.duration > 0, fields > 0 else { return }
         place(band)
-        for section in sections where section.to > section.from { runs += Self.runs(of: section, in: band, focus: focus) }
+        // Mehr Wechsel als Felder (stundenlange Gespräche): doppelt so breite Stücke, damit der Streifen lesbar bleibt.
+        let size = fields >= 60 && Self.turns(in: band) > fields ? 2 : 1
+        var cells = sections.filter { $0.to > $0.from }.flatMap { Self.cells(of: $0, in: band, size: size) }
+        Self.showEveryVoice(in: &cells)
+        runs = Self.runs(from: cells)
     }
 
     /// Legt die Schnitte auf ganze Felder; der Ton teilt sich den Rest.
     private mutating func place(_ band: Band) {
         let times = band.holes.filter { $0.end - $0.start < 0.01 && $0.start <= band.duration + 1 }.map { min($0.start, band.duration) }.sorted()
-        let wanted = max(1, min(3, 15 / max(1, times.count)))
+        let wanted = max(1, min(4, 20 / max(1, times.count)))
         // Schnitte, die auf dasselbe Feld fallen, sind im Streifen einer.
         var places: [(time: Double, field: Int)] = []
         let rough = Double(fields - min(times.count * wanted, fields / 2))
@@ -131,140 +161,112 @@ struct BandLayout: Equatable {
         return section.start + part * (section.end - section.start)
     }
 
-    // MARK: Glätten
+    // MARK: Felder
 
-    private struct Piece {
-        var length: Int
-        /// `nil` = hier spricht niemand.
+    private struct Cell {
+        var from: Int
+        var to: Int
+        /// `nil` = hier spricht überwiegend niemand.
         var voice: Band.Voice?
-        /// Absätze ohne Namen bleiben getrennt, damit man auch dann ein Gespräch sieht.
-        var paragraph: Int
-        var isFixed = false
-
-        func isSame(as other: Piece) -> Bool { voice == other.voice && paragraph == other.paragraph }
+        /// Absatz ohne Namen, der hier am längsten spricht; so bleiben sie getrennt, und man sieht auch dann ein Gespräch.
+        var paragraph = -1
+        /// Wer hier zuerst spricht.
+        var starter: Band.Voice?
+        /// Redezeit je Stimme.
+        var times: [Band.Voice: Double] = [:]
+        /// Redezeit je Absatz ohne Namen.
+        var unnamed: [Int: Double] = [:]
     }
 
-    private static func runs(of section: Section, in band: Band, focus: [Double]) -> [Band.Run] {
+    private static func turns(in band: Band) -> Int {
+        zip(band.spans, band.spans.dropFirst()).reduce(1) { $0 + ($1.0.voice != $1.1.voice || $1.0.voice == .unknown ? 1 : 0) }
+    }
+
+    private static func cells(of section: Section, in band: Band, size: Int) -> [Cell] {
         let count = section.to - section.from
         let width = (section.end - section.start) / Double(count)
         guard width > 0 else { return [] }
-        var cells = Self.cells(count: count, start: section.start, width: width, spans: band.spans)
-        for time in focus where time >= section.start && time < section.end {
-            guard let index = band.spans.lastIndex(where: { $0.start <= time && time < $0.end }) else { continue }
-            let span = band.spans[index]
-            let field = min(count - 1, Int((time - section.start) / width))
-            // Zwei Felder, damit das Stück neben dem Zeiger zu erkennen ist.
-            let second = field + 1 < count ? field + 1 : max(0, field - 1)
-            for place in [field, second] {
-                cells[place] = Piece(length: 1, voice: span.voice, paragraph: span.voice == .unknown ? index : -1, isFixed: true)
+        // Bleibt ein Feld übrig, gehört es zum letzten Stück.
+        let total = max(1, count / size)
+        var cells: [Cell] = (0..<total).map { index in
+            Cell(from: section.from + index * size, to: index == total - 1 ? section.to : section.from + (index + 1) * size)
+        }
+        for (index, span) in band.spans.enumerated() where span.end > section.start && span.start < section.end && span.end > span.start {
+            let first = min(total - 1, max(0, Int((span.start - section.start) / width) / size))
+            let last = min(total - 1, max(first, Int((span.end - section.start) / width) / size))
+            for place in first...last {
+                let start = section.start + Double(cells[place].from - section.from) * width
+                let end = section.start + Double(cells[place].to - section.from) * width
+                let time = min(span.end, end) - max(span.start, start)
+                guard time > 0 else { continue }
+                if cells[place].starter == nil { cells[place].starter = span.voice }
+                cells[place].times[span.voice, default: 0] += time
+                if span.voice == .unknown { cells[place].unnamed[index, default: 0] += time }
             }
         }
-        var pieces = joined(cells)
-        smooth(&pieces, minimum: 2)
-        if pieces.filter({ $0.voice != nil }).count > 20 { smooth(&pieces, minimum: 3) }
+        // Guthaben: Redezeit, die eine Stimme hatte, ohne schon ein Feld dafür bekommen zu haben.
+        var credit: [Band.Voice: Double] = [:]
+        for place in cells.indices {
+            let times = cells[place].times
+            let spoken = times.values.reduce(0, +)
+            guard spoken >= Double(cells[place].to - cells[place].from) * width * 0.4 else { continue }
+            // Am Anfang steht, wer beginnt, auch wenn das Feld breit ist (Kurzfassung).
+            var best = credit.isEmpty ? cells[place].starter : nil
+            let isOpening = best != nil
+            for (voice, time) in times { credit[voice, default: 0] += time }
+            for voice in Band.Voice.allCases where times[voice] != nil && !isOpening {
+                if let current = best, credit[voice, default: 0] <= credit[current, default: 0] + 0.000_001 { continue }
+                best = voice
+            }
+            guard let winner = best else { continue }
+            credit[winner, default: 0] -= spoken
+            show(winner, in: &cells[place])
+        }
+        return cells
+    }
+
+    private static func show(_ voice: Band.Voice, in cell: inout Cell) {
+        cell.voice = voice
+        guard voice == .unknown else { cell.paragraph = -1; return }
+        cell.paragraph = cell.unnamed.max { $0.value == $1.value ? $0.key < $1.key : $0.value < $1.value }?.key ?? -1
+    }
+
+    /// Wer auch nur einmal kurz spricht, hat mindestens ein Feld, und zwar dort, wo er am längsten spricht.
+    private static func showEveryVoice(in cells: inout [Cell]) {
+        for voice in Band.Voice.allCases where !cells.contains(where: { $0.voice == voice }) {
+            var best: (place: Int, time: Double)?
+            for (place, cell) in cells.enumerated() {
+                guard let time = cell.times[voice], time > (best?.time ?? 0) else { continue }
+                // Niemandem das einzige Feld wegnehmen.
+                if let other = cell.voice, cells.filter({ $0.voice == other }).count < 2 { continue }
+                best = (place, time)
+            }
+            if let best { show(voice, in: &cells[best.place]) }
+        }
+    }
+
+    private static func runs(from cells: [Cell]) -> [Band.Run] {
         var result: [Band.Run] = []
-        var at = section.from
-        for piece in pieces {
-            if let voice = piece.voice { result.append(Band.Run(from: at, to: at + piece.length, voice: voice)) }
-            at += piece.length
+        var paragraph = -1
+        for cell in cells {
+            guard let voice = cell.voice else { continue }
+            if let last = result.last, last.to == cell.from, last.voice == voice,
+               paragraph == cell.paragraph || last.to - last.from < 2 {
+                result[result.count - 1].to = cell.to
+            } else {
+                result.append(Band.Run(from: cell.from, to: cell.to, voice: voice))
+            }
+            paragraph = cell.paragraph
         }
         return result
-    }
-
-    /// Je Feld die Stimme mit der meisten Redezeit; Felder, in denen überwiegend niemand spricht, bleiben leer.
-    private static func cells(count: Int, start: Double, width: Double, spans: [Band.Span]) -> [Piece] {
-        var time = [[Int: Double]](repeating: [:], count: count)
-        // Benannte Stimmen zählen zusammen (-1, -2, …), Absätze ohne Namen jeder für sich (0, 1, …).
-        for (index, span) in spans.enumerated() where span.end > start && span.start < start + width * Double(count) && span.end > span.start {
-            let key = span.voice == .unknown ? index : -1 - span.voice.rawValue
-            let first = min(count - 1, max(0, Int((span.start - start) / width)))
-            let last = min(count - 1, max(first, Int((span.end - start) / width)))
-            for field in first...last {
-                let from = max(span.start, start + Double(field) * width), to = min(span.end, start + Double(field + 1) * width)
-                if to > from { time[field][key, default: 0] += to - from }
-            }
-        }
-        return time.map { shares in
-            guard shares.values.reduce(0, +) >= width * 0.4,
-                  let best = shares.max(by: { $0.value == $1.value ? $0.key < $1.key : $0.value < $1.value }) else {
-                return Piece(length: 1, voice: nil, paragraph: -1)
-            }
-            guard best.key < 0 else { return Piece(length: 1, voice: .unknown, paragraph: best.key) }
-            return Piece(length: 1, voice: Band.Voice(rawValue: -1 - best.key), paragraph: -1)
-        }
-    }
-
-    private static func joined(_ pieces: [Piece]) -> [Piece] {
-        var result: [Piece] = []
-        for piece in pieces {
-            if let last = result.last, last.isSame(as: piece) {
-                result[result.count - 1].length += piece.length
-                result[result.count - 1].isFixed = last.isFixed || piece.isFixed
-            } else {
-                result.append(piece)
-            }
-        }
-        return result
-    }
-
-    /// Das kürzeste Stück geht im längeren Nachbarn auf, bis keins mehr zu kurz ist. Steht es allein, wird es breiter.
-    private static func smooth(_ pieces: inout [Piece], minimum: Int) {
-        while true {
-            let short = pieces.indices.filter { pieces[$0].voice != nil && !pieces[$0].isFixed && pieces[$0].length < minimum }
-            guard let index = short.min(by: { pieces[$0].length < pieces[$1].length }) else { return }
-            let around = [index - 1, index + 1].filter { pieces.indices.contains($0) }
-            if let host = around.filter({ pieces[$0].voice != nil }).max(by: { pieces[$0].length < pieces[$1].length }) {
-                pieces[index].voice = pieces[host].voice
-                pieces[index].paragraph = pieces[host].paragraph
-            } else if let pause = around.filter({ pieces[$0].length > 1 }).max(by: { pieces[$0].length < pieces[$1].length }) {
-                pieces[pause].length -= 1
-                pieces[index].length += 1
-            } else {
-                pieces[index].isFixed = true
-            }
-            pieces = joined(pieces)
-        }
     }
 }
 
-extension Band {
-    /// Kurzfassung für schmale Streifen (Ordner, Ich): Breiten der Stücke in Punkten, zusammen mit den Fugen genau `width`.
-    /// Reihenfolge und Redeanteile bleiben, es gibt höchstens ein Wechselpaar je 26 Punkt und kein Stück unter 5.
-    func short(width: Double, joint: Double = 2) -> [(voice: Voice, width: Double)] {
-        var pieces: [(voice: Voice, width: Double)] = []
-        func add(_ voice: Voice, _ length: Double) {
-            if let last = pieces.last, last.voice == voice { pieces[pieces.count - 1].width += length } else { pieces.append((voice, length)) }
-        }
-        for span in spans where span.end > span.start { add(span.voice, span.end - span.start) }
-        guard !pieces.isEmpty, width > 0 else { return [(.unknown, max(0, width))] }
-        let limit = max(1, Int(width / 26) * 2)
-        while pieces.count > limit {
-            // Das kürzeste Stück wandert zur nächsten Stelle derselben Stimme; kommt sie nur einmal vor, bleibt sie stehen.
-            let movable = pieces.indices.filter { index in pieces.indices.contains { $0 != index && pieces[$0].voice == pieces[index].voice } }
-            guard let index = movable.min(by: { pieces[$0].width < pieces[$1].width }) else { break }
-            let voice = pieces[index].voice
-            let targets = pieces.indices.filter { $0 != index && pieces[$0].voice == voice }
-            guard let target = targets.min(by: { abs($0 - index) < abs($1 - index) }) else { break }
-            pieces[target].width += pieces[index].width
-            pieces.remove(at: index)
-            let rest = pieces
-            pieces = []
-            for piece in rest { add(piece.voice, piece.width) }
-        }
-        // Zu schmal für alle Stimmen: die mit der meisten Redezeit.
-        let room = width - Double(pieces.count - 1) * joint
-        guard room >= Double(pieces.count) * 5 else {
-            return [(pieces.max { $0.width < $1.width }?.voice ?? .unknown, width)]
-        }
-        let total = pieces.reduce(0) { $0 + $1.width }
-        var result = pieces.map { (voice: $0.voice, width: max(5, $0.width / total * room)) }
-        // Was die kleinsten dazubekommen, geben die übrigen im selben Verhältnis ab.
-        for _ in 0..<4 {
-            let excess = result.reduce(0) { $0 + $1.width } - room
-            let large = result.filter { $0.width > 5.01 }.reduce(0) { $0 + $1.width - 5 }
-            guard excess > 0.01, large > 0 else { break }
-            result = result.map { (voice: $0.voice, width: $0.width > 5.01 ? max(5, $0.width - excess * ($0.width - 5) / large) : 5) }
-        }
-        return result
+extension BandLayout {
+    /// Kurzer Streifen (Ordner, Ich): dieselbe Rechnung mit gleich breiten, nur entsprechend weniger Feldern, ohne Schnitte.
+    static func short(_ band: Band, width: Double) -> BandLayout {
+        var whole = band
+        whole.holes = []
+        return BandLayout(whole, fields: max(1, Int((width / 4).rounded())))
     }
 }

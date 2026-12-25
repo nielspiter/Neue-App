@@ -30,7 +30,7 @@ struct RootView: View {
 
     var body: some View {
         NavigationStack(path: $path) {
-            AppShell(selection: $tab, onRecord: startRecording) { page($0) }
+            AppShell(selection: $tab, onRecord: startRecording) { page($0).pageText() }
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
                 .navigationDestination(for: SearchTarget.self) { target in
@@ -39,17 +39,20 @@ struct RootView: View {
                     }
                 }
                 .navigationDestination(for: Folder.self) { folder in
-                    ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id })
+                    ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id }).pageText()
                 }
                 .navigationDestination(for: FolderFilter.self) { _ in
-                    ConversationList(title: T("folders.none"), items: conversations.filter { $0.folder == nil })
+                    ConversationList(title: T("folders.none"), items: conversations.filter { $0.folder == nil }).pageText()
                 }
                 .navigationDestination(for: Route.self) { route in
-                    switch route {
-                    case .dataSheet: DataSheetView()
-                    case .recognitionLanguage: RecognitionLanguageView()
-                    case .sharing: ExportSettingsView()
+                    Group {
+                        switch route {
+                        case .dataSheet: DataSheetView()
+                        case .recognitionLanguage: RecognitionLanguageView()
+                        case .sharing: ExportSettingsView()
+                        }
                     }
+                    .pageText()
                 }
         }
         .tint(AppRecipe.Palette.brick)

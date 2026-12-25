@@ -318,7 +318,6 @@
 "rec.halt.stop" = "Termina e salva";
 "rec.halt.resume" = "Continua a registrare";
 "speaker.position" = "Paragrafo %d di %d";
-"speaker.onlyThis" = "Solo per questo paragrafo";
 "speaker.rest.one" = "Anche per il paragrafo seguente";
 "speaker.rest" = "Anche per i %d paragrafi seguenti";
 "speaker.skip" = "Salta";
@@ -337,9 +336,8 @@
 "me.sent.none" = "Nulla di inviato";
 "me.backup" = "Solo il backup del Suo iPhone, ad esempio iCloud, contiene anche audio e testo.";
 "me.datasheet.open" = "Vedi la scheda dei dati";
-"plus.v.talks" = "senza limiti invece di %d a settimana";
-"plus.v.folders" = "quante vuole invece di %d";
-"plus.v.share" = "anche come PDF e sottotitoli";
-"plus.v.summary" = "con Apple Intelligence, da iOS 26";
+"plus.s.talks" = "Tutte le conversazioni che vuole invece di %d a settimana.";
+"plus.s.folders" = "Tutte le cartelle che vuole invece di %d, condivisione anche come PDF e sottotitoli.";
+"plus.s.summary" = "Riepiloghi con Apple Intelligence, da iOS 26.";
 "plus.noTrial" = "senza giorni gratis";
 "plus.fine.trial.monthly" = "Primo addebito il %1$@: %2$@. Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima.";

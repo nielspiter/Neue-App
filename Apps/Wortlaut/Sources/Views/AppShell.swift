@@ -43,8 +43,8 @@ struct AppShell<Content: View>: View {
 
     private typealias P = AppRecipe.Palette
     private static var height: CGFloat { 60 }
-    /// So weit reicht der weiche Übergang über die Leiste.
-    private static var fade: CGFloat { 14 }
+    /// Abstand der Knöpfe zur Oberkante der Leiste. Sie ist deckend, mit einer Haarlinie: Darüber steht nie eine blasse halbe Zeile.
+    private static var head: CGFloat { 10 }
 
     var body: some View {
         let gap = ScreenEdge.gap(27)
@@ -54,7 +54,7 @@ struct AppShell<Content: View>: View {
                     content(tab)
                         // Platz für die Leiste, damit das Ende jeder Liste erreichbar bleibt.
                         .safeAreaInset(edge: .bottom, spacing: 0) {
-                            Color.clear.frame(height: max(0, Self.height + gap + Self.fade)).allowsHitTesting(false)
+                            Color.clear.frame(height: max(0, Self.height + gap + Self.head)).allowsHitTesting(false)
                         }
                         .tag(tab.rawValue)
                         .toolbar(.hidden, for: .tabBar)
@@ -62,11 +62,11 @@ struct AppShell<Content: View>: View {
             }
             bar
                 .padding(.horizontal, 16)
-                .padding(.top, Self.fade)
+                .padding(.top, Self.head)
                 .padding(.bottom, gap)
                 .background {
                     VStack(spacing: 0) {
-                        LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom).frame(height: Self.fade)
+                        Rectangle().fill(P.line).frame(height: 1)
                         P.paper
                     }
                     .ignoresSafeArea(edges: .bottom)

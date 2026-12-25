@@ -190,6 +190,13 @@ extension View {
     /// Kleinere Überschriften wachsen nur so weit, dass lange Wörter („Eisentabletten“) in eine Zeile passen.
     func keepsWordsWhole() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
 
+    /// Obergrenze ganzer Seiten: Fließtext wächst bis zum Doppelten, die Überschriften bleiben dabei größer als er.
+    /// (Der Text der Abschrift wächst noch eine Stufe weiter.)
+    func pageText() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility2) }
+
+    /// Nebenangaben wachsen langsamer als der Text, zu dem sie gehören.
+    func quietText() -> some View { dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+
     /// Zeichen in einem festen Feld wachsen nur bis zu dessen Rand, sonst lägen sie auf dem Text daneben.
     func iconSize() -> some View { dynamicTypeSize(...DynamicTypeSize.xxLarge) }
 

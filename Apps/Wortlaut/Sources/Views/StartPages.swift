@@ -95,6 +95,7 @@ struct QuestionsPage: View {
             .padding(.horizontal, AppRecipe.margin)
             .padding(.bottom, ScreenEdge.gap(46))
         }
+        .pageText()
         .background(P.paper.ignoresSafeArea())
     }
 }
@@ -107,7 +108,10 @@ struct PageTitle: View {
         Text(text)
             .font(AppRecipe.Typo.gantari(36, .semibold, relativeTo: .largeTitle))
             .foregroundStyle(AppRecipe.Palette.ink)
-            .bigTitle()
+            .fixedSize(horizontal: false, vertical: true)
+            // Schon in der Grundgröße groß: So bleibt auch „automaticamente“ in einer Zeile, und der Titel ist größer als der Text.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -143,6 +147,7 @@ struct ConsentSheet: View {
             .padding(.top, 8)
             .padding(.bottom, 4)
         }
+        .pageText()
         .onPreferenceChange(HeightKey.self) { height = max(396, $0 + 160) }
         .background(P.paper.ignoresSafeArea())
         .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(height)])
@@ -159,7 +164,7 @@ struct ConsentSheet: View {
             Text(AppLanguageChoice.quoted(T("q.consent.phrase")))
                 .font(AppRecipe.Typo.gantari(22, .regular, relativeTo: .title2)).foregroundStyle(P.ink)
                 .lineSpacing(3)
-                .keepsWordsWhole()
+                .quietText()
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.leading, 15)
                 .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 1.5).fill(P.voice2).frame(width: 3).padding(.vertical, 4) }

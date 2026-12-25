@@ -79,8 +79,8 @@ struct PlusPlan: Identifiable {
 /// Bezahlseite von Fonotinta. Eigene Seite statt der des Kerns: Deren Texte und Datumsangaben folgen immer dem iPhone,
 /// hier gilt die in der App gewählte Sprache. Käufe laufen weiter über `core.purchases`.
 ///
-/// Oben das Band der Gratis-Tage: Kopiertinte bis zum Tag der ersten Abbuchung, danach dunkel. Darunter vier Zeilen: was, und
-/// was sich gegenüber gratis ändert. Bei gewähltem Monatstarif ohne Gratis-Tage gibt es weder Band noch Erinnerung.
+/// Oben das Band der Gratis-Tage: Kopiertinte bis zum Tag der ersten Abbuchung, danach dunkel. Darunter drei Sätze: was sich
+/// gegenüber gratis ändert. Bei gewähltem Monatstarif ohne Gratis-Tage gibt es weder Band noch Erinnerung.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
 /// Der Tag der ersten Abbuchung steht unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
@@ -104,10 +104,12 @@ struct PlusView: View {
             closeButton
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, AppRecipe.margin)
+                // Klare Kante: Beim Blättern endet der Text an dieser Linie, nicht unter dem Kreuz.
+                .overlay(alignment: .bottom) { if scrollsAll { edge } }
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(text: T("plus.title")).padding(.top, 4)
-                    if !typeSize.isAccessibilitySize { hero.padding(.top, 26) }
+                    if !typeSize.isAccessibilitySize { hero.padding(.top, 20) }
                     if scrollsAll {
                         planList.padding(.top, 20)
                         finePrint.padding(.top, 18)
@@ -117,7 +119,7 @@ struct PlusView: View {
                         Rectangle().fill(P.line).frame(height: 1).padding(.top, 20)
                         links
                     } else {
-                        benefits.padding(.top, 24)
+                        benefits.padding(.top, 20)
                         // Nur wenn die Mitteilung noch eine Erlaubnis braucht; sonst genügt die Angabe am Band.
                         if reminder == .ifAllowed { reminderNote.padding(.top, 14) }
                     }
@@ -130,6 +132,7 @@ struct PlusView: View {
             .defaultScrollAnchor(startsAtEnd ? .bottom : nil)
             buyBar
         }
+        .pageText()
         .background(P.paper.ignoresSafeArea())
         .task { await purchases.loadProducts() }
         .task { if showsSamples { reminder = .sure } else { reminder = await Self.reminderPromise() } }
@@ -178,29 +181,22 @@ struct PlusView: View {
         }
     }
 
-    /// Links was, rechts der Unterschied zu gratis.
+    /// Drei Sätze: was sich gegenüber gratis ändert.
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: scrollsAll ? 18 : 14) {
-            benefit(T("tab.home"), T("plus.v.talks", Allowance.freePerWeek))
-            benefit(T("folders.title"), T("plus.v.folders", 2))
-            benefit(T("me.export"), T("plus.v.share"))
-            benefit(T("transcript.tab.summary"), T("plus.v.summary"))
+        VStack(alignment: .leading, spacing: scrollsAll ? 16 : 10) {
+            benefit(T("plus.s.talks", Allowance.freePerWeek))
+            benefit(T("plus.s.folders", 2))
+            benefit(T("plus.s.summary"))
         }
     }
 
-    private func benefit(_ title: String, _ detail: String) -> some View {
-        let layout = scrollsAll ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return layout {
-            Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
-                .keepsWordsWhole()
-                .layoutPriority(1)
-            Text(detail).font(.subheadline).foregroundStyle(P.muted)
-                .multilineTextAlignment(scrollsAll ? .leading : .trailing)
-                .frame(maxWidth: .infinity, alignment: scrollsAll ? .leading : .trailing)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
+    private func benefit(_ text: String) -> some View {
+        Text(text).font(scrollsAll ? .body : .subheadline).foregroundStyle(P.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private var edge: some View { Rectangle().fill(P.line).frame(height: 1) }
 
     @ViewBuilder
     private var planList: some View {
@@ -314,14 +310,11 @@ struct PlusView: View {
             }
         }
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.top, 8)
+        .padding(.top, 12)
         .padding(.bottom, scrollsAll ? ScreenEdge.gap(38) : 0)
-        // Deckende Fläche mit kurzem Übergang: Über dem Knopf steht nie eine halbe Zeile.
+        // Deckende Fläche mit klarer Oberkante, kein Verlauf über dem Text.
         .background(P.paper)
-        .overlay(alignment: .top) {
-            LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 10).offset(y: -10).allowsHitTesting(false)
-        }
+        .overlay(alignment: .top) { edge }
     }
 
     @ViewBuilder

@@ -4,7 +4,7 @@ import PhotoCore
 /// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Die anderen stehen über der Mittellinie,
 /// „Ich“ darunter, grau in der Mitte, wer noch keinen Namen hat; so liest man es auch ohne Farben. Er füllt immer die
 /// volle Breite. Fähnchen: markierte Stellen. In der Abschrift wandert ein Zeiger mit, in der Suche tragen die Fundstellen
-/// einen Ring.
+/// einen Ring. Beides liegt nur darüber: Die Stücke sind für ein Gespräch überall dieselben (`BandLayout`).
 struct ConversationBand: View {
     let band: Band
     /// Zeigerstelle in Sekunden; `nil` = kein Zeiger.
@@ -29,7 +29,7 @@ struct ConversationBand: View {
     private var bottom: CGFloat { !hits.isEmpty ? Self.hitMargin : pointer == nil ? 0 : 4 }
 
     var body: some View {
-        let layout = BandLayout(band, focus: hits + [pointer].compactMap { $0 })
+        let layout = BandLayout(band)
         Canvas { context, size in
             draw(layout, in: context, size: size)
         }
@@ -47,11 +47,7 @@ struct ConversationBand: View {
         }
         for spot in spots { context.fill(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.marker)) }
 
-        for run in layout.runs {
-            let width = max(2, CGFloat(run.to - run.from) * step - 2)
-            let rect = CGRect(x: CGFloat(run.from) * step, y: Self.laneTop(run.voice, lane: lane, middle: middle), width: width, height: lane)
-            context.fill(Path(roundedRect: rect, cornerRadius: min(lane > 14 ? 4 : 3, width / 2)), with: .color(Self.color(run.voice)))
-        }
+        Self.drawRuns(layout, in: context, step: step, lane: lane, middle: middle)
         drawEmptyPlaces(layout, in: context, width: size.width)
         for cut in layout.cuts {
             let from = CGFloat(cut.lowerBound) * step, to = CGFloat(cut.upperBound) * step - 2
@@ -60,6 +56,21 @@ struct ConversationBand: View {
         }
         for spot in spots { context.stroke(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.brick), lineWidth: 1.2) }
         drawFlagsAndPointer(layout, in: context, size: size, middle: middle)
+    }
+
+    /// Die Stücke; gemeinsam für den vollen und den kurzen Streifen. Folgt in derselben Spur gleich das nächste, ist die Fuge breiter.
+    static func drawRuns(_ layout: BandLayout, in context: GraphicsContext, step: CGFloat, lane: CGFloat, middle: CGFloat) {
+        for (index, run) in layout.runs.enumerated() {
+            let top = laneTop(run.voice, lane: lane, middle: middle)
+            var joint: CGFloat = 1
+            if index + 1 < layout.runs.count {
+                let next = layout.runs[index + 1]
+                if next.from == run.to, laneTop(next.voice, lane: lane, middle: middle) == top { joint = 2 }
+            }
+            let width = max(1.5, CGFloat(run.to - run.from) * step - joint)
+            let rect = CGRect(x: CGFloat(run.from) * step, y: top, width: width, height: lane)
+            context.fill(Path(roundedRect: rect, cornerRadius: min(lane > 14 ? 4 : 3, width / 2)), with: .color(color(run.voice)))
+        }
     }
 
     /// Ton ohne Text: ein leerer Rahmen.
@@ -139,6 +150,44 @@ struct FlagMark: Shape {
     }
 }
 
+/// Wer welche Farbe hat: ein Stück des Streifens in seiner Spur (die anderen oben, Ich unten), daneben der Name.
+struct BandLegend: View {
+    let people: [Band.Person]
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        ChipLayout(spacing: 14, rowSpacing: 2) {
+            ForEach(groups, id: \.voice) { group in
+                HStack(spacing: 6) {
+                    RoundedRectangle(cornerRadius: 2.5).fill(ConversationBand.color(group.voice))
+                        .frame(width: 14, height: 7)
+                        .offset(y: group.voice == .me ? 3 : -3)
+                    Text(group.names).font(.footnote).foregroundStyle(P.ink)
+                        .multilineTextAlignment(.leading)
+                }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        // Die Namen stehen auch an jedem Absatz.
+        .accessibilityHidden(true)
+    }
+
+    private struct Group {
+        let voice: Band.Voice
+        let names: String
+    }
+
+    /// Weitere Personen teilen sich den zweiten Ton, also stehen ihre Namen zusammen.
+    private var groups: [Group] {
+        var result: [Group] = []
+        for voice in [Band.Voice.first, .third, .me] {
+            let names = people.filter { $0.voice == voice }.map { Speaker.display($0.name) }
+            if !names.isEmpty { result.append(Group(voice: voice, names: names.joined(separator: ", "))) }
+        }
+        return result
+    }
+}
+
 /// Kurzer Streifen eines Gesprächs (Ordner, Ich): Seine Länge steht für die Dauer, ohne Fähnchen und Schnitte.
 struct ShortBand: View {
     /// `nil` = mehrere ältere Gespräche zusammen, als graues Stück.
@@ -155,12 +204,8 @@ struct ShortBand: View {
                 return
             }
             context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(AppRecipe.Palette.line))
-            var x: CGFloat = 0
-            for piece in band.short(width: size.width) {
-                let rect = CGRect(x: x, y: ConversationBand.laneTop(piece.voice, lane: lane, middle: middle), width: piece.width, height: lane)
-                context.fill(Path(roundedRect: rect, cornerRadius: min(3, piece.width / 2)), with: .color(ConversationBand.color(piece.voice)))
-                x += piece.width + 2
-            }
+            let layout = BandLayout.short(band, width: size.width)
+            ConversationBand.drawRuns(layout, in: context, step: size.width / CGFloat(layout.fields), lane: lane, middle: middle)
         }
         .frame(width: max(5, width), height: lane * 2 + 2)
         .accessibilityHidden(true)
@@ -259,6 +304,7 @@ enum BandCache {
         let duration: Double
         let band: Band
         let quote: String?
+        let people: [Band.Person]
     }
 
     private static var stored: [UUID: Entry] = [:]
@@ -271,6 +317,8 @@ enum BandCache {
     /// Der erste Satz, den der Nutzer selbst markiert hat.
     static func quote(for conversation: Conversation) -> String? { entry(for: conversation).quote }
 
+    static func people(for conversation: Conversation) -> [Band.Person] { entry(for: conversation).people }
+
     private static func entry(for conversation: Conversation) -> Entry {
         if let hit = stored[conversation.id], hit.data == conversation.segmentsData, hit.gaps == conversation.gapsData, hit.duration == conversation.duration {
             return hit
@@ -278,7 +326,8 @@ enum BandCache {
         let segments = conversation.segments
         let entry = Entry(data: conversation.segmentsData, gaps: conversation.gapsData, duration: conversation.duration,
                           band: Band.make(segments: segments, duration: conversation.duration, gaps: conversation.gaps),
-                          quote: segments.first { $0.marked && $0.text.count >= 15 }?.text)
+                          quote: segments.first { $0.marked && $0.text.count >= 15 }?.text,
+                          people: Band.people(in: segments))
         stored[conversation.id] = entry
         return entry
     }
@@ -292,6 +341,8 @@ struct ConversationRow: View {
     /// Im Ordner fehlt die Überschrift mit dem Tag; dann steht er in der Zeile.
     var showsDay = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// Das Fähnchen vor dem Satz wächst mit der Schrift.
+    @ScaledMetric(relativeTo: .body) private var flagWidth: CGFloat = 11
     private typealias P = AppRecipe.Palette
 
     var body: some View {
@@ -299,12 +350,17 @@ struct ConversationRow: View {
             heading
             Text(meta).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
+                .quietText()
                 .padding(.top, 2)
             ConversationBand(band: BandCache.band(for: conversation), lane: isNewest ? 9 : 7, flagScale: isNewest ? 1 : 0.8)
                 .padding(.top, 5)
+            if isNewest {
+                let people = BandCache.people(for: conversation)
+                if !people.isEmpty { BandLegend(people: people).padding(.top, 8) }
+            }
             if isNewest, let quote = BandCache.quote(for: conversation) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    FlagMark().fill(P.ink).frame(width: 11, height: 15)
+                    FlagMark().fill(P.ink).frame(width: min(flagWidth, 22), height: min(flagWidth, 22) * 15 / 11)
                         .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
                     Text(AppLanguageChoice.quoted(TranscriptSearch.opening(quote, limit: 110)))
                         .font(.body).foregroundStyle(P.ink)

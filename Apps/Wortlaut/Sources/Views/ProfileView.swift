@@ -5,7 +5,7 @@ import StoreKit
 import PhotoCore
 
 /// Ich: groß die Dauer aller Gespräche, darunter alle als ein Streifen, der belegte Speicher und „Nichts gesendet“. Dann eine
-/// flache Liste: Abo, Sprachen, Teilen, die Frage nach dem Einverständnis, Rechtliches und ganz unten Löschen.
+/// kurze Liste: Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
@@ -148,23 +148,38 @@ struct ProfileView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         .tint(P.brick)
+        // Der Schalter des Systems zeichnet rechts wenige Punkte über seinen Rahmen hinaus.
+        .padding(.trailing, 4)
         .padding(.vertical, 12)
         .frame(minHeight: 66)
         .overlay(alignment: .bottom) { line }
         .plainRow()
-        row(T("me.restore"), symbol: nil) {
-            Task { restoreMessage = PlusPlan.restoreMessage(await core.purchases.restorePurchases()) }
-        }
         smallPrint(T("me.consent.footer"))
     }
 
+    /// Selten gebraucht, deshalb als Wörter statt als vier weitere Zeilen.
     @ViewBuilder private var legal: some View {
-        row(T("me.privacy"), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
-        row(T("me.terms"), symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
-        if let support = core.config.legal.support {
-            row(T("me.support"), symbol: "arrow.up.right") { openURL(support) }
+        ChipLayout(spacing: 22, rowSpacing: 0) {
+            word(T("me.restore")) {
+                Task { restoreMessage = PlusPlan.restoreMessage(await core.purchases.restorePurchases()) }
+            }
+            if let support = core.config.legal.support { word(T("me.support")) { openURL(support) } }
+            word(T("me.privacy")) { openURL(core.config.legal.privacy) }
+            word(T("me.terms")) { openURL(core.config.legal.terms) }
         }
+        .plainRow()
         smallPrint(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+    }
+
+    private func word(_ title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        // Mehrere Knöpfe in einer Listenzeile: Ohne eigenen Stil löste jeder Tipp alle aus.
+        .buttonStyle(.plain)
     }
 
     private func row(_ title: String, detail: String? = nil, symbol: String? = "chevron.right", value: String? = nil,

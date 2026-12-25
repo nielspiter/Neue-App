@@ -318,7 +318,6 @@
 "rec.halt.stop" = "Stoppen en bewaren";
 "rec.halt.resume" = "Verder opnemen";
 "speaker.position" = "Alinea %d van %d";
-"speaker.onlyThis" = "Alleen voor deze alinea";
 "speaker.rest.one" = "Ook voor de alinea erna";
 "speaker.rest" = "Ook voor de %d alinea’s erna";
 "speaker.skip" = "Overslaan";
@@ -337,9 +336,8 @@
 "me.sent.none" = "Niets verstuurd";
 "me.backup" = "Alleen uw eigen iPhone-reservekopie, zoals iCloud, bevat ook geluid en tekst.";
 "me.datasheet.open" = "Gegevensblad bekijken";
-"plus.v.talks" = "onbeperkt in plaats van %d per week";
-"plus.v.folders" = "zoveel u wilt in plaats van %d";
-"plus.v.share" = "ook als pdf en ondertitels";
-"plus.v.summary" = "met Apple Intelligence, vanaf iOS 26";
+"plus.s.talks" = "Zoveel gesprekken als u wilt in plaats van %d per week.";
+"plus.s.folders" = "Zoveel mappen als u wilt in plaats van %d, delen ook als pdf en ondertitels.";
+"plus.s.summary" = "Samenvattingen met Apple Intelligence, vanaf iOS 26.";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.fine.trial.monthly" = "Eerste afschrijving op %1$@: %2$@. Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";

@@ -56,6 +56,18 @@ enum SpeakerScope: Equatable {
     /// Diesen und alle folgenden Absätze ohne Namen.
     case unnamedAfter
 
+    /// Wie viele weitere Absätze außer diesem betroffen wären.
+    static func others(of id: UUID, scope: SpeakerScope, in segments: [Segment]) -> Int {
+        guard let index = segments.firstIndex(where: { $0.id == id }) else { return 0 }
+        switch scope {
+        case .one: return 0
+        case .sameName:
+            guard let name = segments[index].speaker, !name.isEmpty else { return 0 }
+            return segments.filter { $0.speaker == name }.count - 1
+        case .unnamedAfter: return segments.dropFirst(index + 1).filter { ($0.speaker ?? "").isEmpty }.count
+        }
+    }
+
     static func assign(_ name: String?, to id: UUID, scope: SpeakerScope, in segments: [Segment]) -> [Segment] {
         guard let index = segments.firstIndex(where: { $0.id == id }) else { return segments }
         var result = segments
