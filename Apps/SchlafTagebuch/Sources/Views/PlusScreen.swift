@@ -175,6 +175,7 @@ struct PlusScreen: View {
             }
         }
         .padding(.horizontal, Metrics.side)
+        .padding(.vertical, isBig ? 6 : 0)
         .background(Palette.ground)
         // Klare Kante, an der gerollter Text endet.
         .overlay(alignment: .bottom) { if isBig { Hairline() } }

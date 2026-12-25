@@ -196,14 +196,17 @@ struct TimeWheel: View {
         HStack(spacing: 0) {
             DigitWheel(count: 24, value: $hour, label: T("wheel.hour"), spoken: SleepMath.clockLabel(minutesOfDay: hour * 60), size: size) { Self.hourText($0, twelve: twelve) }
             Text(":").font(.system(size: size, weight: .light)).foregroundStyle(Palette.ink)
+                // Die Ziffern stehen rechts in ihrer Spalte: Der Doppelpunkt rückt in die Mitte der Lücke.
                 .frame(width: size * 0.34)
+                .offset(x: size * 0.045)
                 .offset(y: -size * 0.06)
                 .accessibilityHidden(true)
             DigitWheel(count: 60, value: $minute, label: T("wheel.minute"), spoken: String(minute), size: size) { String(format: "%02d", $0) }
             if twelve { halves.padding(.leading, 12) }
         }
-        // Einstellige Stunden stehen rechts in ihrer Spalte: etwas nach links, damit „7:00“ in der Mitte ruht.
-        .offset(x: twelve ? 0 : -size * 0.16)
+        // Einstellige Stunden stehen rechts in ihrer Spalte: weiter nach links, damit „7:00“ wie „23:15“ in der Mitte ruht.
+        .offset(x: twelve ? 0 : -size * (hour < 10 ? 0.33 : 0.03))
+        .animation(.easeOut(duration: 0.2), value: hour < 10)
         .frame(maxWidth: .infinity)
         .environment(\.layoutDirection, .leftToRight)
     }

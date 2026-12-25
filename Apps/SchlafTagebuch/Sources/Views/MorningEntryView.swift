@@ -390,6 +390,7 @@ struct BedtimeQuestion: View {
     private func clock(_ date: Date) -> String { date.local(date: .omitted, time: .shortened) }
 
     var body: some View {
+        GeometryReader { page in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
@@ -403,16 +404,21 @@ struct BedtimeQuestion: View {
                 Text(T("bed.ask.sub")).font(Typo.text(17)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 8)
-                TimeWheel(hour: $hour, minute: $minute).padding(.top, 24)
-                PlanLine(arcs: 0) { EmptyView() }.padding(.top, 20)
+                Spacer(minLength: 24)
+                TimeWheel(hour: $hour, minute: $minute)
+                Spacer(minLength: 20)
+                PlanLine(arcs: 0) { EmptyView() }
                 times.padding(.top, 10)
+                Spacer(minLength: 0)
                 InlineAction { next.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
             .padding(.top, 12)
             .padding(.bottom, 20)
+            .frame(minHeight: typeSize.isAccessibilitySize ? nil : page.size.height, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
+        }
         .bottomAction { next }
         .nachtBackground()
         .nachtSheet()

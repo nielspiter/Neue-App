@@ -131,7 +131,7 @@ struct TrendView: View {
         let lead = range != .week && hasAccess ? Self.lead(SleepMath.comparisons(facts)) : nil
         VStack(alignment: .leading, spacing: 0) {
             if let lead { leading(lead).padding(.bottom, 34) }
-            PageTitle(statement.text, size: lead == nil ? 28 : 21)
+            PageTitle(Self.broken(statement.text), size: lead == nil ? 28 : 21)
             suns(facts).padding(.top, 24)
             if range == .month { SunLegend().padding(.top, 28) }
             if let count = statement.compared { footnote(T("trend.say.note", count)).padding(.top, range == .month ? 12 : 20) }
@@ -146,9 +146,15 @@ struct TrendView: View {
         return clear.first { $0.withNote > $0.withoutNote } ?? clear.first
     }
 
+    /// Nach dem Doppelpunkt beginnt eine neue Zeile: oben worum es geht, darunter die Aussage.
+    static func broken(_ title: String) -> String {
+        guard let colon = title.range(of: ": ") else { return title }
+        return title.replacingCharacters(in: colon, with: ":\n")
+    }
+
     private func leading(_ item: SleepMath.NoteComparison) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(T(item.withNote > item.withoutNote ? "trend.note.better" : "trend.note.worse", item.note.title), size: 28)
+            PageTitle(Self.broken(T(item.withNote > item.withoutNote ? "trend.note.better" : "trend.note.worse", item.note.title)), size: 28)
             PaywallSuns(item: item, radius: 74, with: T("trend.compare.on"), without: T("trend.compare.off")).padding(.top, 20)
             footnote(T("trend.compare.nights", item.nightsWith, item.nightsWithout) + ". " + T("trend.compare.note")).padding(.top, 12)
         }

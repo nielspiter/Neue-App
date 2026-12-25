@@ -293,7 +293,7 @@
 "trend.locked.button" = "Bekijk Tintono Plus";
 "trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.locked.title.all" = "Alle maanden met Tintono Plus";
-"trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";
+"trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";
 "trend.note.better" = "%@: ’s ochtends ging het beter.";
 "trend.note.worse" = "%@: ’s ochtends ging het slechter.";
 "trend.say.early" = "Voor middernacht in bed: ’s ochtends ging het beter.";

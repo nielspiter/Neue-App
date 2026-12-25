@@ -31,6 +31,8 @@ struct AlarmPage: View {
 
     var body: some View {
         NavigationStack(path: $path) {
+            // Freier Platz verteilt sich zwischen den Teilen, statt sich über dem Knopf zu sammeln.
+            GeometryReader { page in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 12) {
@@ -40,20 +42,24 @@ struct AlarmPage: View {
                     }
                     .padding(.top, 4)
                     PageTitle(T("q.wake.title"), size: 26).padding(.top, 18)
-                    TimeWheel(hour: $draft.hour, minute: $draft.minute).padding(.top, 20)
-                    LouderEditor(alarmMinutes: draft.minutesOfDay, window: $draft.window).padding(.top, 20)
+                    Spacer(minLength: 20)
+                    TimeWheel(hour: $draft.hour, minute: $draft.minute)
+                    Spacer(minLength: 20)
+                    LouderEditor(alarmMinutes: draft.minutesOfDay, window: $draft.window)
+                    Spacer(minLength: 10)
                     NavigationLink(value: Page.sound) {
                         ListRow(T("settings.sound"), (AlarmSound(rawValue: draft.sound) ?? .bells).title, height: 56)
                     }
                     .buttonStyle(.plain)
-                    .padding(.top, 10)
                     InlineAction { actions.padding(.top, 16) }
                 }
                 .padding(.horizontal, Metrics.side)
                 .padding(.bottom, 12)
+                .frame(minHeight: isBig ? nil : page.size.height, alignment: .top)
             }
             .shotScroll()
             .scrollBounceBehavior(.basedOnSize)
+            }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !isBig {
                     actions

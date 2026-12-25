@@ -154,6 +154,8 @@ struct DiaryView: View {
                 Text(detail(night)).font(Typo.scaled(14, weight: .regular)).monospacedDigit().foregroundStyle(Palette.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    // Beginnt genau unter der Zeitachse.
+                    .padding(.leading, night.bedtimeIsOpen ? 0 : 5)
             }
             if night.bedtimeIsOpen {
                 Spacer(minLength: 0)
@@ -162,7 +164,12 @@ struct DiaryView: View {
                 // Das Wort zur Höhe der Sonne.
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(duration(night)).font(Typo.scaled(17, weight: .semibold, limit: 24)).monospacedDigit()
-                    Text(Feeling.title(night.feeling)).font(Typo.scaled(14, weight: .regular)).foregroundStyle(Palette.muted)
+                    // Platz für das längste Wort: So ist die Zeitachse in jeder Zeile gleich lang.
+                    ZStack(alignment: .trailing) {
+                        ForEach(Array(Feeling.range), id: \.self) { Text(Feeling.title($0)).hidden() }
+                        Text(Feeling.title(night.feeling))
+                    }
+                    .font(Typo.scaled(14, weight: .regular)).foregroundStyle(Palette.muted)
                 }
                 .fixedSize()
             }

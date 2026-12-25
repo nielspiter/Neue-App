@@ -293,7 +293,7 @@
 "trend.locked.button" = "Ver o Tintono Plus";
 "trend.locked.title" = "30 dias com o Tintono Plus";
 "trend.locked.title.all" = "Todos os meses com o Tintono Plus";
-"trend.locked.yours" = "Sóis cinzentos: registos mais antigos do seu diário (%d).";
+"trend.locked.yours" = "Sóis cinzentos: registos mais antigos do seu diário (%d).";
 "trend.note.better" = "%@: manhãs melhores.";
 "trend.note.worse" = "%@: manhãs piores.";
 "trend.say.early" = "Na cama antes da meia-noite: manhãs melhores.";

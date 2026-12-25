@@ -247,7 +247,7 @@ struct NightLine: View {
                 .frame(width: 9, height: 9)
                 .offset(x: from - 4.5, y: base - 4.5)
             SunDisc(visible: isDrawn ? SunShape.visible(Double(feeling)) : 0, radius: radius, tint: isExample ? Palette.quiet : nil)
-                .offset(x: to - radius, y: base - 3 - radius * 2)
+                .offset(x: to - radius, y: base - 1 - radius * 2)
         }
         .frame(height: radius * 2 + 10)
         .environment(\.layoutDirection, .leftToRight)
@@ -314,9 +314,12 @@ struct SunRows: View {
     }
 
     private func date(_ item: SunItem, withMonth: Bool) -> some View {
-        let style: Date.FormatStyle = withMonth ? .dateTime.day().month(.defaultDigits) : .dateTime.day()
-        return Text(item.day.local(style))
-            .font(Typo.scaled(withMonth ? 12.5 : 14, weight: .regular, limit: 30)).monospacedDigit().foregroundStyle(Palette.muted)
+        // Alle Tage gleich groß; der Monat steht nur beim ersten Tag klein darunter.
+        VStack(spacing: 0) {
+            Text(item.day.local(.dateTime.day(.defaultDigits))).font(Typo.scaled(14, weight: .regular, limit: 30)).monospacedDigit()
+            if withMonth { Text(item.day.local(.dateTime.month(.abbreviated))).font(Typo.scaled(12, weight: .regular, limit: 24)) }
+        }
+            .foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.7)
             .accessibilityHidden(true)
     }
@@ -331,7 +334,7 @@ struct SunRows: View {
                 }
                 gaps(items.count)
             }
-            .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 1) }
+            .overlay(alignment: .bottom) { Capsule().fill(Palette.skyline).frame(height: 2).offset(y: 0.5) }
             .accessibilityHidden(!isDense)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(items) { item in
@@ -504,10 +507,16 @@ struct PlanOverview: View {
 
     private func clock(_ minutes: Int) -> String { SleepMath.clockLabel(minutesOfDay: minutes) }
 
+    /// Steht allein wie „Weckzeit“ daneben, darum groß.
+    private var bedTitle: String {
+        let title = T("plan.short.bed")
+        return title.prefix(1).uppercased() + title.dropFirst()
+    }
+
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 0) {
-                row(T("plan.short.bed"), clock(bedtime), onBed)
+                row(bedTitle, clock(bedtime), onBed)
                 row(T("plan.short.wake"), clock(wake), onWake)
                 VStack(alignment: .leading, spacing: 2) { needText }.padding(.vertical, 12)
             }
@@ -518,7 +527,7 @@ struct PlanOverview: View {
                         .lineLimit(1).minimumScaleFactor(0.6)
                 }
                 HStack(alignment: .top, spacing: 16) {
-                    entry(clock(bedtime), T("plan.short.bed"), .leading, onBed)
+                    entry(clock(bedtime), bedTitle, .leading, onBed)
                     Spacer(minLength: 0)
                     entry(clock(wake), T("plan.short.wake"), .trailing, onWake)
                 }

@@ -293,7 +293,7 @@
 "trend.locked.button" = "Zobacz Tintono Plus";
 "trend.locked.title" = "30 dni z Tintono Plus";
 "trend.locked.title.all" = "Wszystkie miesiące z Tintono Plus";
-"trend.locked.yours" = "Szare słońca: starsze wpisy z twojego dziennika (%d).";
+"trend.locked.yours" = "Szare słońca: starsze wpisy z twojego dziennika (%d).";
 "trend.note.better" = "%@: rano było lepiej.";
 "trend.note.worse" = "%@: rano było gorzej.";
 "trend.say.early" = "W łóżku przed północą: rano było lepiej.";
