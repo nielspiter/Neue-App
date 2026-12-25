@@ -119,8 +119,9 @@ struct FridgeView: View {
             Text(T("fridge.hint")).font(.footnote).foregroundStyle(Kante.grau)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, Kante.rand)
-                .padding(.top, 14)
-            addButton
+                .padding(.top, 10)
+            // Rückt an den Hinweis, damit unten Luft bis zur Leiste bleibt; die Tippfläche bleibt 48 Punkt hoch.
+            addButton.padding(.top, isLarge ? 0 : -8)
             if isLarge, let next, let idea = next.idea {
                 recipeLine(idea).padding(.horizontal, Kante.rand).padding(.top, 16)
                 photoButton.padding(.horizontal, Kante.rand).padding(.top, 16)
@@ -166,6 +167,7 @@ struct FridgeView: View {
             .padding(.bottom, 12)
         }
         .background(Kante.grund)
+        .weicherRand(isLarge)
     }
 
     private func recipeLine(_ idea: RecipeIdea) -> some View {

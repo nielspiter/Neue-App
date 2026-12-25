@@ -197,3 +197,15 @@ struct RunderKnopf: View {
 struct Linie: View {
     var body: some View { Kante.linie.frame(height: 1).accessibilityHidden(true) }
 }
+
+extension View {
+    /// Größte Schrift: Der Text läuft weich unter die feste Leiste, statt mitten in der Zeile abzubrechen.
+    func weicherRand(_ an: Bool) -> some View {
+        overlay(alignment: .top) {
+            if an {
+                LinearGradient(colors: [Kante.grund.opacity(0), Kante.grund], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 28).offset(y: -28).allowsHitTesting(false).accessibilityHidden(true)
+            }
+        }
+    }
+}

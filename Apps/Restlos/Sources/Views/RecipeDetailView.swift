@@ -214,7 +214,8 @@ struct RecipeDetailView: View {
         let text = idea.steps.indices.contains(step) ? idea.steps[step] : ""
         let isLast = step >= idea.steps.count - 1
         let platz = Kante.breite - 2 * Kante.rand
-        let size = Kante.passend(text, min(stepSize, 72), platz: platz)
+        // Ein langer Schritt bleibt auch in größter Schrift möglichst ganz im Bild.
+        let size = Kante.passend(text, min(stepSize, isLarge && text.count > 45 ? 48 : 72), platz: platz)
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 12) {
@@ -253,6 +254,7 @@ struct RecipeDetailView: View {
                 .padding(.horizontal, Kante.rand)
                 .padding(.vertical, 12)
                 .background(Kante.grund)
+                .weicherRand(isLarge)
         }
     }
 

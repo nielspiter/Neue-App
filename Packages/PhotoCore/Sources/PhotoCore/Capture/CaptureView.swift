@@ -116,6 +116,8 @@ struct CaptureView: View {
             camera.start()
             // Ein schon geschriebener Zusatz (z. B. nach „Neues Foto") bleibt sichtbar, statt unbemerkt mitzugehen.
             if !userDescription.isEmpty { showsOptions = true }
+            // Nur für Bildschirmfotos: `-shotCameraOptions YES` zeigt die Kamera mit offenen Optionen.
+            if UserDefaults.standard.bool(forKey: "shotCameraOptions") { showsOptions = true }
         }
         .onDisappear { camera.stop() }
         .task {
@@ -178,11 +180,20 @@ struct CaptureView: View {
             cameraMessage {
                 Image(systemName: "camera.fill").font(.system(size: 40))
                 Text(L("capture.denied")).multilineTextAlignment(.center)
-                Button(L("capture.openSettings")) {
+                // Weiß auf dunkel: Der Knopf der App nimmt deren Farbe, und eine schwarze wäre hier unsichtbar.
+                Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Text(L("capture.openSettings"))
+                        .font(theme.font(.headline, weight: .semibold))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: 260, minHeight: 50)
+                        .background(Self.control, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(.secondary)
-                .frame(maxWidth: 260)
+                .buttonStyle(.plain)
                 // Ohne Kamera bleibt ein anderer Weg erreichbar (Leitfaden A6).
                 if let alternateEntry {
                     Button(alternateEntry.title) { alternateEntry.action() }
@@ -311,7 +322,9 @@ struct CaptureView: View {
                 }
                 hint(tips[tipIndex])
                     .id(tipIndex)
-                    .transition(.opacity)
+                    // Erst geht der alte Tipp, dann kommt der neue: Nie stehen zwei Sätze übereinander.
+                    .transition(.asymmetric(insertion: .opacity.animation(.easeIn(duration: 0.25).delay(0.25)),
+                                            removal: .opacity.animation(.easeOut(duration: 0.2))))
             }
         }
     }
@@ -477,6 +490,8 @@ struct CaptureView: View {
             .padding(.vertical, 4)
             .background(Self.scrim, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .padding(.horizontal, 18)
+            // Ganz im Bild statt mitten in der letzten Zeile abgeschnitten.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     private func hint(_ text: String) -> some View {

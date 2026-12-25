@@ -104,6 +104,7 @@ struct FridgeResultView: View {
             .padding(.horizontal, Kante.rand)
             .padding(.vertical, 12)
             .background(Kante.grund)
+            .weicherRand(isLarge)
             .overlay(alignment: .top) { if isLarge { Linie() } }
     }
 

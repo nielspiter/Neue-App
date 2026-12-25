@@ -140,6 +140,7 @@ struct RestlosPaywall: View {
             .padding(.horizontal, Kante.rand)
             .padding(.vertical, 12)
             .background(Kante.grund)
+            .weicherRand(true)
             .overlay(alignment: .top) { Linie() }
         }
     }
