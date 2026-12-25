@@ -373,7 +373,15 @@ struct KnopfLeiste<Content: View>: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Inv.paper.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) { if linie { Rectangle().fill(Inv.line).frame(height: 1) } }
+            .overlay(alignment: .top) {
+                if linie {
+                    Rectangle().fill(Inv.line).frame(height: 1)
+                } else {
+                    // Ohne Linie läuft die Seite weich aus statt mitten durch die Schrift abzubrechen.
+                    LinearGradient(colors: [Inv.paper.opacity(0), Inv.paper], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 24).offset(y: -24).allowsHitTesting(false)
+                }
+            }
     }
 }
 

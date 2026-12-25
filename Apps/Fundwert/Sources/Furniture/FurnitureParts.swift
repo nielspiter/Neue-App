@@ -4,14 +4,20 @@ import PhotoCore
 /// Herkunft in Worten mit Statuspunkt: Original, Nachbau, im Stil von, unklar.
 struct AttributionLine: View {
     let attribution: String
+    /// Stilname der Einschätzung; „Im Stil von“ allein bräche mitten im Satz ab.
+    var style = ""
+
+    private var words: String {
+        known == "in_the_style_of" && !style.isEmpty ? T("mw.result.styleOf", style) : T("mw.attribution.\(known)")
+    }
 
     private var known: String {
         ["original", "licensed_reissue", "later_copy", "in_the_style_of"].contains(attribution) ? attribution : "unknown"
     }
 
     var body: some View {
-        StatusPunkt(text: T("mw.attribution.\(known)"), color: known == "original" || known == "licensed_reissue" ? Inv.good : Inv.warn)
-            .accessibilityLabel(T("mw.result.stamp.a11y", T("mw.attribution.\(known)")))
+        StatusPunkt(text: words, color: known == "original" || known == "licensed_reissue" ? Inv.good : Inv.warn)
+            .accessibilityLabel(T("mw.result.stamp.a11y", words))
     }
 }
 
@@ -95,7 +101,7 @@ struct DecisionCard: View {
                     if plan != .asIs {
                         Text(T("vitrine.if", plan.title)).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                     }
-                    AttributionLine(attribution: analysis.attribution)
+                    AttributionLine(attribution: analysis.attribution, style: analysis.piece.style)
                     Text(T("result.hint.short")).font(InvFont.text(15, relativeTo: .subheadline)).foregroundStyle(Inv.blue)
                 }
                 .fixedSize(horizontal: false, vertical: true)
