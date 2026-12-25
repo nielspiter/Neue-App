@@ -17,7 +17,7 @@ struct PlanLine: Identifiable, Equatable {
     func terms(now: Date) -> String {
         guard trialDays > 0 else { return T("paywall.terms.today", priceText) }
         let charge = Calendar.current.date(byAdding: .day, value: trialDays, to: now) ?? now
-        let day = charge.formatted(.dateTime.day().month(.wide).year())
+        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(AppLocale.current))
         return T("paywall.terms.trial", day, priceText)
     }
 }
@@ -48,7 +48,7 @@ struct RasenPaywall: View {
         #endif
     }
 
-    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR")) }
+    private static func sample(_ value: Double) -> String { value.formatted(.currency(code: "EUR").locale(AppLocale.current)) }
 
     private var offers: [PlanLine] {
         let purchases = core.purchases
@@ -61,13 +61,15 @@ struct RasenPaywall: View {
                          trialDays: 0)
             ]
         }
+        // Betrag und Währung von Apple, geschrieben wie in der Sprache der App.
+        func text(_ amount: Decimal, _ product: Product) -> String { amount.formatted(product.priceFormatStyle.locale(AppLocale.current)) }
         var list: [PlanLine] = []
         if let yearly = purchases.yearly {
-            list.append(PlanLine(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                 perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+            list.append(PlanLine(id: yearly.id, isYearly: true, price: text(yearly.price, yearly),
+                                 perMonth: text(yearly.price / 12, yearly), trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(PlanLine(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            list.append(PlanLine(id: monthly.id, isYearly: false, price: text(monthly.price, monthly), perMonth: nil,
                                  trialDays: purchases.trialDays(for: monthly)))
         }
         return list
@@ -109,8 +111,7 @@ struct RasenPaywall: View {
             closeButton
         }
         .padding(.top, 4)
-        AheadField(count: monthsAhead, month: Heute.month).padding(.top, 12)
-        example.padding(.top, 12)
+        example.padding(.top, 14)
         plans.padding(.top, 10)
         buyButton.padding(.top, 14)
         finePrint.padding(.top, 10)
@@ -140,8 +141,7 @@ struct RasenPaywall: View {
         finePrint.padding(.top, 14)
         plans.padding(.top, 20)
         freeNote.padding(.top, 14)
-        AheadField(count: monthsAhead, month: Heute.month).padding(.top, 20)
-        example.padding(.top, 14)
+        example.padding(.top, 20)
         VStack(alignment: .leading, spacing: 0) {
             restoreLink
             termsLink
@@ -150,9 +150,6 @@ struct RasenPaywall: View {
         .padding(.top, 12)
     }
 
-    /// So viele Monate deckt der gewählte Zeitraum ab.
-    private var monthsAhead: Int { selected?.isYearly == false ? 1 : 12 }
-
     private var closeButton: some View {
         RoundButton(symbol: "xmark", label: T("common.close"), action: onClose)
             .accessibilityIdentifier("paywall.close")
@@ -160,18 +157,15 @@ struct RasenPaywall: View {
 
     /// Ein Befund, wie ihn jede Prüfung bringt; Foto und Zahlen sind als Beispiel gekennzeichnet.
     private var example: some View {
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
-        let text = T("paywall.example.text", Calculator.format(.seedRepair, total: 200))
-        return layout {
-            ExamplePhoto()
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("welcome.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                Text(text).font(.subheadline).foregroundStyle(Rasen.mute)
-            }
+        let text = T("paywall.example.text", Calculator.format(.seedRepair, total: 200).replacingOccurrences(of: " ", with: "\u{00A0}"))
+        return VStack(alignment: .leading, spacing: 0) {
+            WidePhoto(data: DemoPhoto.data("demo-scan"), height: 128, showsExample: true).padding(.bottom, 10)
+            Text(T("paywall.example.title")).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+            Text(text).font(.subheadline).foregroundStyle(Rasen.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(T("example")): \(T("welcome.example.title")). \(text)")
+        .accessibilityLabel("\(T("example")): \(T("paywall.example.title")). \(text)")
     }
 
     /// Was ohne Abo gratis bleibt.

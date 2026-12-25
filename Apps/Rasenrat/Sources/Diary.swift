@@ -280,7 +280,7 @@ struct Backup: Codable, Equatable {
 /// Der Befund zum Weitergeben (Nachbar, Gärtner, Notiz). Ohne Foto, ohne Mengen, ohne Mittel.
 enum FindingText {
     static func make(_ analysis: LawnAnalysis, date: Date, spot: String) -> String {
-        var lines = [T("share.finding.title", date.formatted(date: .abbreviated, time: .omitted))]
+        var lines = [T("share.finding.title", date.shortDay)]
         if !spot.isEmpty { lines.append(T("share.finding.spot", spot)) }
         lines.append("")
         lines.append(analysis.headline)

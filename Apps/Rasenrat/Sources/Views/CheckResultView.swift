@@ -219,6 +219,8 @@ struct HelpNow {
     struct Line {
         let text: String
         let amount: String
+        /// Was vorher stimmen muss; steht vor der Zeile, nicht als Notiz danach.
+        var condition: String?
     }
 
     let step: MainStep
@@ -242,11 +244,15 @@ struct HelpNow {
         let lines = advice.lines.map { line -> Line in
             switch line {
             case .prepare(let key): return Line(text: T(key), amount: "")
-            case .step(let shade): return Line(text: T(shade ? "advice.overseed.shade" : step.task.titleKey), amount: plan?.text ?? "")
+            case .step(let shade):
+                return Line(text: T(shade ? "advice.overseed.shade" : step.task.titleKey), amount: plan?.text ?? "",
+                            condition: shade ? T("advice.sun.if") : nil)
             }
         }
         let target = now + step.monthsAway
-        return HelpNow(step: step, lines: lines, note: advice.note.map { T($0) },
+        // Die Sonnenstunden stehen schon als Bedingung vor dem Nachsäen.
+        let note = advice.note == "advice.sun" ? nil : advice.note.map { T($0) }
+        return HelpNow(step: step, lines: lines, note: note,
                        month: (target - 1) % 12 + 1, year: target > 12 ? Heute.year + 1 : Heute.year)
     }
 }
@@ -329,6 +335,12 @@ struct FindingBody: View {
                 SectionTitle(help.title)
                 ForEach(Array(help.lines.enumerated()), id: \.offset) { index, line in
                     if index > 0 { Hairline() }
+                    if let condition = line.condition {
+                        Text(condition).font(.body).foregroundStyle(Rasen.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, 26)
+                            .padding(.top, 8)
+                    }
                     NumberedRow(number: index + 1, text: line.text, value: line.amount)
                 }
                 if let note = help.note { mute(note).padding(.top, 8) }
@@ -466,7 +478,7 @@ struct CheckDetailView: View {
                 .padding(.vertical, 12)
             }
         }
-        .rasenSubpage(check.date.formatted(date: .abbreviated, time: .omitted))
+        .rasenSubpage(check.date.shortDay)
         .toolbar {
             if let analysis = check.analysis {
                 ToolbarItem(placement: .primaryAction) {

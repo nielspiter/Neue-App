@@ -114,7 +114,7 @@ final class RasenratTests: XCTestCase {
         XCTAssertEqual(a, b)
         XCTAssertEqual(a.total, 3750)
         XCTAssertFalse(a.warns)
-        XCTAssertEqual(Calculator.format(.fertilizer, total: a.total), 3.75.formatted(.number.precision(.fractionLength(1))) + " kg")
+        XCTAssertEqual(Calculator.format(.fertilizer, total: a.total), 3.75.formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current)) + " kg")
         XCTAssertTrue(Calculator.compute(.fertilizer, perSquareMeter: 60, area: 150).warns)
         XCTAssertTrue(Calculator.compute(.lime, perSquareMeter: 300, area: 50).warns)
         XCTAssertEqual(Calculator.format(.seedRepair, total: 400), "400 g")

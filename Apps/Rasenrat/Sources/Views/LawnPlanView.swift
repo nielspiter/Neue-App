@@ -28,7 +28,8 @@ struct LawnPlanView: View {
                     .font(.body).foregroundStyle(Rasen.mute)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
-                YearField(current: Heute.month, progress: CGFloat(agenda.progress), shares: YearShares.make(tasks: tasks, marks: [], year: Heute.year),
+                YearField(current: Heute.month, progress: CGFloat(agenda.progress), shares: YearShares.make(tasks: tasks, marks: [], year: Heute.year, first: Heute.month),
+                          first: Heute.month,
                           height: isLarge ? 130 : 190, wide: 72, deck: isLarge ? 48 : 58)
                     .accessibilityHidden(true)
                     .padding(.top, 14)
@@ -85,8 +86,12 @@ struct LawnPlanView: View {
 /// Monat links, seine offenen Schritte rechts untereinander.
 struct MonthRow: View {
     let line: MonthLine
+    /// Namen der Arbeiten, wenn sie nach einem Befund genauer sind als die Schritte („Moos ausrechen“).
+    var titles: [String]?
     var showsChevron = true
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var names: [String] { titles ?? line.tasks.map { T($0.titleKey) } }
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize
@@ -98,7 +103,7 @@ struct MonthRow: View {
                     .lineLimit(1).minimumScaleFactor(0.7)
                     .frame(width: typeSize.isAccessibilitySize ? nil : 104, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(line.tasks) { task in Text(T(task.titleKey)).font(.body).foregroundStyle(Rasen.ink) }
+                    ForEach(names, id: \.self) { name in Text(name).font(.body).foregroundStyle(Rasen.ink) }
                     if line.tasks.isEmpty { Text(T("calendar.pause")).font(.body).foregroundStyle(Rasen.mute) }
                 }
                 .fixedSize(horizontal: false, vertical: true)

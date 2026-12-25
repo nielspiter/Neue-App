@@ -160,7 +160,7 @@ struct WeedDetailView: View {
     }
 
     private var seen: String {
-        let day = find.lastSeen.formatted(date: .abbreviated, time: .omitted)
+        let day = find.lastSeen.shortDay
         return find.count == 1 ? T("weeds.seen.one", day) : T("weeds.seen", find.count, day)
     }
 }

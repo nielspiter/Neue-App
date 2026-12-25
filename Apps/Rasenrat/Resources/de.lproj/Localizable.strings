@@ -201,10 +201,10 @@
 "share.title" = "Mein Rasenplan %@";
 "share.sub" = "%1$d m² · %2$@";
 "calc.title" = "Mengenrechner";
-"calc.sub" = "Gratis und ohne Foto. Gerechnet auf deinem iPhone.";
+"calc.sub" = "Gratis und ohne Foto.";
 "calc.area" = "Fläche";
 "calc.per" = "Menge je m²";
-"calc.per.footer" = "Voreingestellt ist ein üblicher Richtwert (%1$d %2$@), keine geprüfte Quelle. Die Angabe auf deiner Packung geht vor: stell sie hier ein.";
+"calc.per.footer" = "Üblich sind %1$d %2$@, ohne geprüfte Quelle. Deine Packung geht vor, ihr Wert gilt dann auch im Plan.";
 "calc.total" = "Du brauchst";
 "calc.unit.grams" = "g/m²";
 "calc.unit.water" = "l/m² pro Woche";
@@ -258,7 +258,6 @@
 "diary.kind.feed" = "Gedüngt";
 "diary.kind.seed" = "Nachgesät";
 "diary.kind.other" = "Notiz";
-"calc.per.remember" = "Deinen Wert merkt sich die App für Plan und Hauptschritt.";
 "backup.section" = "Sicherung";
 "backup.make" = "Sicherung erstellen";
 "backup.share" = "Sicherung sichern oder teilen";
@@ -335,7 +334,7 @@
 "profile.area.ask" = "Wie viele Quadratmeter?";
 "profile.area.more" = "Mehr Fläche";
 "profile.area.less" = "Weniger Fläche";
-"paywall.example.text" = "Wohl zu wenig Licht. Moos ausrechen, dann %@ Schattenrasen nachsäen.";
+"paywall.example.text" = "Wohl zu wenig Licht.\nMoos ausrechen, dann %@ Schattenrasen nachsäen.";
 "paywall.free" = "Kalender, Mengen und Nachfotos bleiben gratis.";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";
@@ -373,6 +372,9 @@
 "care.shade_cut.now" = "Jetzt Licht schaffen";
 "demo.file" = "DemoLawn";
 "calendar.legend" = "Gemäht ist gemacht. Grau ist vorbei und nicht abgehakt.";
-"home.then" = "Dann %@";
-"home.markAll" = "Alles erledigt";
 "home.onArea" = "auf %d m²";
+"paywall.example.title" = "Moos und kahle Erde am Zaun";
+"calendar.legend.start" = "Hell sind die Monate vor deinem Start.";
+"advice.sun.if" = "Nur ab vier Sonnenstunden am Tag:";
+"care.rake" = "Moos ausrechen";
+"care.loosen" = "Verdichteten Boden lockern";

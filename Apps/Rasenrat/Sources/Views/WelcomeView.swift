@@ -22,6 +22,9 @@ struct AppRoot: View {
                     plan: { answers, next in LawnPlanView(answers: answers, onContinue: next) },
                     main: { RootView() }
                 )
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    if stage == 0 { QuestionStrip(count: AppRecipe.questions.count) }
+                }
                 .transition(.opacity)
             }
         }
@@ -36,6 +39,30 @@ struct AppRoot: View {
         let defaults = UserDefaults.standard
         guard defaults.string(forKey: "shotStage") == "0" else { return }
         defaults.set(defaults.object(forKey: "shotQuestion") != nil, forKey: seenKey)
+    }
+}
+
+/// Über dem Fragebogen: Mit jeder beantworteten Frage mäht der Mäher ein Stück weiter. Die Zahl dazu („3 von 6“) schreibt der Kern.
+struct QuestionStrip: View {
+    let count: Int
+    /// Schlüssel wie im Kern: die Frage, bei der man gerade ist.
+    @AppStorage("core.onboarding.index") private var savedIndex = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var index: Int {
+        // Nur für Bildschirmfotos (`-shotQuestion 2`).
+        let shot = UserDefaults.standard.integer(forKey: "shotQuestion")
+        return min(max(savedIndex, shot, 0), count - 1)
+    }
+
+    var body: some View {
+        // Bei größter Schrift gehört der Platz den Antworten.
+        if !typeSize.isAccessibilitySize {
+            StripView(height: 72, progress: CGFloat(index + 1) / CGFloat(count + 1))
+                .animation(reduceMotion ? nil : .easeInOut(duration: 0.7), value: index)
+                .background(Rasen.bg)
+        }
     }
 }
 

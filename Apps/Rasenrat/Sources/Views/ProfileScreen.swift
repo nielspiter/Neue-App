@@ -184,6 +184,7 @@ struct ProfileScreen: View {
         PackValue.reset()
         SpotArea.reset()
         UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
+        FirstUse.set(Heute.now)
         backupURL = nil
         try? context.save()
         badges.reset()
@@ -225,6 +226,7 @@ enum ScreenshotSupport {
         PackValue.reset()
         SpotArea.reset()
         UserDefaults.standard.removeObject(forKey: StepPlan.wholeKey)
+        FirstUse.set(Heute.now)
         OnboardingStore.save(OnboardingAnswers(values: DemoYear.answers))
     }
 }
@@ -243,6 +245,8 @@ enum DemoYear {
 
     static func insert(_ demo: LawnAnalysis, into context: ModelContext) {
         let year = Heute.year
+        // Das Beispieljahr läuft seit Januar.
+        FirstUse.set(day(year, 1, 1))
         add(demo, spot: T("demo.spot"), photo: "demo-scan", date: day(year, 9, 9), mode: .lawn, to: context)
         for (index, sample) in [(photo: "demo-klee", month: 8, day: 21), (photo: "demo-loewenzahn", month: 9, day: 4)].enumerated()
         // Ohne echtes Foto kein Beispiel: `demo-klee.jpg` fehlt noch (APP.md, „Fotos vor dem Store“).

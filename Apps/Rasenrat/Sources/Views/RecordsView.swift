@@ -51,7 +51,7 @@ struct FindingsView: View {
                 if check.id != checks.first?.id { Hairline() }
                 NavigationLink(value: Route.check(check.id)) {
                     PhotoRow(photo: check.photo, title: check.headline.isEmpty ? T("home.history.untitled") : check.headline,
-                             detail: [check.date.formatted(date: .abbreviated, time: .omitted), check.spot].filter { !$0.isEmpty }.joined(separator: ", "))
+                             detail: [check.date.shortDay, check.spot].filter { !$0.isEmpty }.joined(separator: ", "))
                 }
                 .buttonStyle(.plain)
                 .contextMenu {
@@ -123,7 +123,7 @@ struct SpotDetailView: View {
                     ForEach(all.reversed()) { check in
                         if check.id != all.last?.id { Hairline() }
                         NavigationLink(value: Route.check(check.id)) {
-                            PhotoRow(photo: check.photo, title: check.date.formatted(date: .abbreviated, time: .omitted), detail: check.headline)
+                            PhotoRow(photo: check.photo, title: check.date.shortDay, detail: check.headline)
                         }
                         .buttonStyle(.plain)
                     }
@@ -150,7 +150,7 @@ struct SpotDetailView: View {
             WidePhoto(data: check.photo, height: 190)
             VStack(alignment: .leading, spacing: 0) {
                 if !label.isEmpty { Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink) }
-                Text(check.date.formatted(date: .abbreviated, time: .omitted)).font(.subheadline).foregroundStyle(Rasen.mute)
+                Text(check.date.shortDay).font(.subheadline).foregroundStyle(Rasen.mute)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -222,7 +222,7 @@ struct DiaryView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(item.title).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
                 if !item.note.isEmpty { Text(item.note).font(.subheadline).foregroundStyle(Rasen.ink) }
-                Text(item.date.formatted(date: .abbreviated, time: .omitted)).font(.subheadline).foregroundStyle(Rasen.mute)
+                Text(item.date.shortDay).font(.subheadline).foregroundStyle(Rasen.mute)
             }
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)

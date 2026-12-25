@@ -107,6 +107,40 @@ final class StepLogicTests: XCTestCase {
         XCTAssertEqual(StepWords.make(overseed, advice: plain), StepWords(title: "care.overseed.now", after: []))
     }
 
+    /// Startseite und Kalender: erst Moos ausrechen, dann nachsäen, jeder Schritt mit eigenem Haken.
+    func testFindingSplitsSeedingIntoTwoSteps() throws {
+        let analysis = try demo()
+        let sunny = profile(["sun": "sunny"])
+        let step = try XCTUnwrap(MainStep.make(analysis: analysis, profile: sunny, month: 9, southern: false))
+        let advice = Advice.make(analysis, step: step, profile: sunny)
+        let open = WorkStep.make(step.task, advice: advice, isDone: false, donePreps: [])
+        XCTAssertEqual(open.map(\.titleKey), ["advice.rake", "advice.overseed.shade"])
+        XCTAssertEqual(open.map(\.isDone), [false, false])
+        XCTAssertEqual(Set(open.map(\.id)).count, 2)
+        let raked = WorkStep.make(step.task, advice: advice, isDone: false, donePreps: ["advice.rake"])
+        XCTAssertEqual(raked.map(\.isDone), [true, false])
+        XCTAssertEqual(WorkStep.make(overseed, advice: nil, isDone: true, donePreps: []).map(\.titleKey), ["care.overseed"])
+
+        let key = PrepWork.markKey("advice.rake", for: overseed, year: 2027, month: 9)
+        XCTAssertEqual(key, "rake-w1-2027")
+        XCTAssertTrue(PrepWork.isPrep(key))
+        XCTAssertFalse(PrepWork.isPrep("overseed-w1-2027"))
+        for name in PrepWork.names.values { XCTAssertNotEqual(T("care.\(name)"), "care.\(name)") }
+    }
+
+    /// Wer im September anfängt, hat von Januar bis August nichts versäumt.
+    func testMonthsBeforeStartAreNotMissed() throws {
+        let start = try XCTUnwrap(Heute.date("2027-09-11"))
+        XCTAssertEqual(YearShares.firstMonth(start: start, year: 2027, current: 9), 9)
+        XCTAssertEqual(YearShares.firstMonth(start: start, year: 2027, current: 8), 8)
+        XCTAssertEqual(YearShares.firstMonth(start: start, year: 2028, current: 3), 1)
+        let shares = YearShares.make(tasks: [overseed], marks: ["overseed-2027"], year: 2027, first: 9)
+        XCTAssertEqual(shares[0], 0, "Ohne Arbeit vor dem Start: leer, nicht gemäht")
+        XCTAssertEqual(shares[3], 1, "Nachträglich Abgehaktes zählt")
+        XCTAssertFalse(YearShares.hasMissed(shares, before: 9, first: 9))
+        XCTAssertTrue(YearShares.hasMissed(shares, before: 9))
+    }
+
     func testAgendaWithoutWorkIsFullyMown() {
         let agenda = MonthAgenda.make(month: 7, year: 2027, tasks: [overseed], marks: [], preferred: nil)
         XCTAssertNil(agenda.now)
@@ -196,6 +230,16 @@ final class StepLogicTests: XCTestCase {
         var backup = Backup()
         backup.spotAreas = ["am zaun": 4]
         XCTAssertEqual(try Backup.decode(Backup.encoder.encode(backup)).spotAreas, ["am zaun": 4])
+    }
+
+    /// Früher stand in der englischen App auf einem deutschen iPhone „18. September 2027“ und „29,99 €“.
+    func testDatesAndPricesFollowAppLanguage() {
+        XCTAssertEqual(AppLocale.make(language: "en", region: "DE").identifier, "en_GB")
+        XCTAssertEqual(AppLocale.make(language: "en", region: "US").identifier, "en_US")
+        XCTAssertEqual(AppLocale.make(language: "de", region: "AT").identifier, "de_AT")
+        XCTAssertEqual(AppLocale.make(language: "de", region: nil).identifier, "de_DE")
+        let english = AppLocale.make(language: "en", region: "DE")
+        XCTAssertEqual((29.99).formatted(.currency(code: "EUR").locale(english)), "€29.99")
     }
 
     func testTermsNameDayAndPrice() throws {

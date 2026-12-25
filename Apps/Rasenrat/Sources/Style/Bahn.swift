@@ -73,10 +73,8 @@ struct GrassSpec: Hashable {
         /// Waagerechte Bahn über die ganze Breite.
         case strip(GrassKind)
         /// Zwölf Bahnen; `current` 13 = ganzes Jahr gemäht. `shares` = gemähter Anteil je Monat (0…1);
-        /// leer = alles Vergangene gemäht, alles Kommende hoch.
-        case year(current: Int, progress: CGFloat, wide: CGFloat, shares: [CGFloat] = [])
-        /// Die nächsten zwölf Monate, davon die ersten n als Rasen, der Rest leer.
-        case ahead(Int)
+        /// leer = alles Vergangene gemäht, alles Kommende hoch. Monate vor `first` (erster Start) bleiben leere Flächen.
+        case year(current: Int, progress: CGFloat, wide: CGFloat, shares: [CGFloat] = [], first: Int = 1)
     }
 
     let shape: Shape
@@ -116,14 +114,12 @@ enum GrassPainter {
             let inset: CGFloat = 12
             piece(c, CGRect(x: inset, y: -10, width: h - 2 * inset, height: w + 24), kind, seed: kind.isLong ? 6 : 5, k: k, night: night, ears: kind == .tall ? 1300 : 0)
             c.restoreGState()
-        case .year(let current, let progress, let wide, let shares):
-            year(c, w, h - 8, current: current, progress: progress, wide: wide, shares: shares, k: k, night: night)
-        case .ahead(let count):
-            ahead(c, w, h, count: count, k: k, night: night)
+        case .year(let current, let progress, let wide, let shares, let first):
+            year(c, w, h - 8, current: current, progress: progress, wide: wide, shares: shares, first: first, k: k, night: night)
         }
     }
 
-    private static func year(_ c: CGContext, _ w: CGFloat, _ h: CGFloat, current: Int, progress: CGFloat, wide: CGFloat, shares: [CGFloat], k: CGFloat, night: Bool) {
+    private static func year(_ c: CGContext, _ w: CGFloat, _ h: CGFloat, current: Int, progress: CGFloat, wide: CGFloat, shares: [CGFloat], first: Int, k: CGFloat, night: Bool) {
         let lanes = YearGeometry.lanes(width: w, current: current, wide: wide)
         let y: CGFloat = 4
         for month in stride(from: 12, through: 1, by: -1) where month != current {
@@ -133,7 +129,12 @@ enum GrassPainter {
             let cut = h * share
             // Grund auch unter der Fuge, damit zwischen den Bahnen kein Weiß durchscheint.
             let ground = CGRect(x: lane.x + 1, y: y, width: lane.width + (month < 12 ? YearGeometry.gap : -2), height: h)
-            if share < 1 {
+            if share < 1, month < first {
+                // Vor dem ersten Start: weder gemacht noch versäumt.
+                let top: CGFloat = share > 0 ? cut : 6
+                c.setFillColor(Rasen.ui(night ? 0x1B1E23 : 0xEEF0F3).cgColor)
+                c.fill(CGRect(x: lane.x + 1, y: y + top, width: max(lane.width - 2, 0), height: max(h - top - 6, 0)))
+            } else if share < 1 {
                 let rest: GrassKind = isPast ? .faded : .tall
                 let top: CGFloat = share > 0 ? cut : 6
                 fill(c, ground, from: top + 6, to: h - 6, isPast ? (night ? 0x2B312B : 0xB9C1B2) : (night ? 0x2F5F10 : 0x6FAE33))
@@ -158,18 +159,6 @@ enum GrassPainter {
         guard to > from else { return }
         c.setFillColor(Rasen.ui(color).cgColor)
         c.fill(CGRect(x: rect.minX, y: rect.minY + from, width: rect.width, height: to - from))
-    }
-
-    private static func ahead(_ c: CGContext, _ w: CGFloat, _ h: CGFloat, count: Int, k: CGFloat, night: Bool) {
-        let lanes = YearGeometry.lanes(width: w, current: 13, wide: 0)
-        for (index, lane) in lanes.enumerated() {
-            if index < count {
-                piece(c, CGRect(x: lane.x, y: 6, width: lane.width, height: h - 12), .tall, seed: index + 3, k: k, night: night, ears: 1400)
-            } else {
-                c.setFillColor(Rasen.ui(night ? 0x1B1E23 : 0xEEF0F3).cgColor)
-                c.fill(CGRect(x: lane.x + 1, y: 12, width: max(lane.width - 2, 0), height: max(h - 20, 0)))
-            }
-        }
     }
 
     /// Ein Stück Bahn, senkrecht. `k` = Maßstab der Halme, `ears` = Fläche je Ähre im hohen Gras.
@@ -337,8 +326,8 @@ struct StripView: View {
     let height: CGFloat
     /// Anteil der Fahrt (0…1); `nil` = ganz gemäht, ohne Mäher.
     var progress: CGFloat?
-    /// Was hinter der gemähten Strecke steht.
-    var rest: GrassKind = .tall
+    /// Was hinter der gemähten Strecke steht; `nil` = leere Fläche (vor dem ersten Start).
+    var rest: GrassKind? = .tall
     /// Der Mäher steht nur dort, wo gerade gearbeitet wird.
     var showsMower = true
 
@@ -349,7 +338,7 @@ struct StripView: View {
                 GrassImage(shape: .strip(.dark), width: w, height: height, blade: 1.4)
                 if let progress {
                     let x = w * progress
-                    GrassImage(shape: .strip(rest), width: w, height: height, blade: 1.4)
+                    restImage(width: w)
                         .mask(alignment: .leading) {
                             HStack(spacing: 0) {
                                 // Klare Schnittkante wie im Rasenjahr, kein Verlauf von Grün zu Grau.
@@ -368,6 +357,18 @@ struct StripView: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
+
+    @ViewBuilder private func restImage(width: CGFloat) -> some View {
+        if let rest {
+            GrassImage(shape: .strip(rest), width: width, height: height, blade: 1.4)
+        } else {
+            ZStack {
+                Rasen.bg
+                Rasen.empty.padding(.vertical, 12)
+            }
+            .frame(width: max(width, 0), height: height)
+        }
+    }
 }
 
 /// Das Rasenjahr: zwölf Bahnen, die des laufenden Monats breit und mit Mäher, darunter die Monate.
@@ -378,6 +379,8 @@ struct YearField: View {
     var progress: CGFloat = 0.5
     /// Gemähter Anteil je Monat; leer = alles Vergangene gemäht.
     var shares: [CGFloat] = []
+    /// Erster Monat mit der App; davor sind die Bahnen leer.
+    var first: Int = 1
     let height: CGFloat
     var wide: CGFloat = 72
     var deck: CGFloat = 58
@@ -410,7 +413,7 @@ struct YearField: View {
     }
 
     private var shape: GrassSpec.Shape {
-        .year(current: current, progress: Self.rounded(progress), wide: wide, shares: shares.map(Self.rounded))
+        .year(current: current, progress: Self.rounded(progress), wide: wide, shares: shares.map(Self.rounded), first: first)
     }
 
     private static func rounded(_ value: CGFloat) -> CGFloat { (value * 100).rounded() / 100 }
@@ -440,35 +443,6 @@ struct YearField: View {
         }
         .frame(height: 18)
         .dynamicTypeSize(...DynamicTypeSize.large)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Die nächsten zwölf Monate als Bahnen: so viele, wie ein Abo-Zeitraum abdeckt, sind Rasen.
-struct AheadField: View {
-    /// 12 beim Jahresabo, 1 beim Monatsabo.
-    let count: Int
-    let month: Int
-    var height: CGFloat = 84
-
-    var body: some View {
-        VStack(spacing: 4) {
-            GeometryReader { proxy in
-                GrassImage(shape: .ahead(count), width: proxy.size.width, height: height, blade: 0.9)
-            }
-            .frame(height: height)
-            HStack(spacing: YearGeometry.gap) {
-                ForEach(0..<12, id: \.self) { offset in
-                    Text(MonthName.letter((month - 1 + offset) % 12 + 1))
-                        .font(.caption.weight(.medium))
-                        .foregroundStyle(offset < count ? Rasen.ink : Rasen.mute)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(height: 18)
-            .dynamicTypeSize(...DynamicTypeSize.large)
-        }
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

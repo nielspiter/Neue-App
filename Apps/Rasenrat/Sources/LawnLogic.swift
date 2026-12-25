@@ -78,7 +78,7 @@ enum Calculator {
     /// Zahl und Einheit getrennt, für die große Anzeige.
     static func parts(_ material: Material, total: Double) -> (value: String, unit: String) {
         if material.isWater { return ("\(Int(total))", "l") }
-        if total >= 1000 { return ((total / 1000).formatted(.number.precision(.fractionLength(1))), "kg") }
+        if total >= 1000 { return ((total / 1000).formatted(.number.precision(.fractionLength(1)).locale(AppLocale.current)), "kg") }
         return ("\(Int(total))", "g")
     }
 }

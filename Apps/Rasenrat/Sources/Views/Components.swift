@@ -88,7 +88,7 @@ struct TraitHistory: View {
             HStack(spacing: 8) {
                 Color.clear.frame(width: 84, height: 1)
                 ForEach(columns) { column in
-                    Text(column.date.formatted(.dateTime.day().month(.abbreviated)))
+                    Text(column.date.formatted(.dateTime.day().month(.abbreviated).locale(AppLocale.current)))
                         .font(.caption).foregroundStyle(Rasen.mute)
                         .lineLimit(1).minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
@@ -268,6 +268,12 @@ extension String {
 enum MonthName {
     private static func pick(_ symbols: [String], _ month: Int) -> String { symbols[max(0, min(11, month - 1))].capitalizedFirst }
 
-    static func long(_ month: Int) -> String { pick(Calendar.current.standaloneMonthSymbols, month) }
-    static func letter(_ month: Int) -> String { pick(Calendar.current.veryShortStandaloneMonthSymbols, month) }
+    private static let calendar: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.locale = AppLocale.current
+        return calendar
+    }()
+
+    static func long(_ month: Int) -> String { pick(calendar.standaloneMonthSymbols, month) }
+    static func letter(_ month: Int) -> String { pick(calendar.veryShortStandaloneMonthSymbols, month) }
 }

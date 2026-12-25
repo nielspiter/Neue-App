@@ -13,7 +13,9 @@ enum MonthSpan {
                 parts += run.map(MonthName.long)
             }
         }
-        return parts.formatted(.list(type: .and))
+        let list = ListFormatter()
+        list.locale = AppLocale.current
+        return list.string(from: parts) ?? parts.joined(separator: ", ")
     }
 }
 
@@ -42,17 +44,27 @@ struct MonthAgenda: Equatable {
 
 /// Wie viel von jeder Monatsbahn gemäht ist: der Anteil der abgehakten Schritte. Ohne Schritte ist nichts offen.
 enum YearShares {
-    static func make(tasks: [CareTask], marks: Set<String>, year: Int) -> [CGFloat] {
+    /// - Parameter first: erster Monat mit der App; davor zählt nur, was abgehakt ist.
+    static func make(tasks: [CareTask], marks: Set<String>, year: Int, first: Int = 1) -> [CGFloat] {
         (1...12).map { month -> CGFloat in
             let current = CareCalendar.tasks(in: month, of: tasks)
-            guard !current.isEmpty else { return 1 }
+            guard !current.isEmpty else { return month < first ? 0 : 1 }
             let done = current.filter { CareCalendar.isDone($0, marks: marks, year: year, month: month) }.count
             return CGFloat(done) / CGFloat(current.count)
         }
     }
 
-    /// Ein vergangener Monat hat noch offene Schritte.
-    static func hasMissed(_ shares: [CGFloat], before month: Int) -> Bool { shares.prefix(max(month - 1, 0)).contains { $0 < 1 } }
+    /// Ein vergangener Monat hat noch offene Schritte. Monate vor dem Start zählen nicht.
+    static func hasMissed(_ shares: [CGFloat], before month: Int, first: Int = 1) -> Bool {
+        shares.prefix(max(month - 1, 0)).dropFirst(max(first - 1, 0)).contains { $0 < 1 }
+    }
+
+    /// Erster Monat dieses Jahres, in dem es die App schon gab (1 = das ganze Jahr), höchstens der laufende.
+    static func firstMonth(start: Date, year: Int, current: Int, calendar: Calendar = .current) -> Int {
+        let day = calendar.dateComponents([.year, .month], from: start)
+        guard let startYear = day.year, let month = day.month, startYear >= year else { return 1 }
+        return startYear == year ? min(month, current) : current
+    }
 }
 
 /// Worte für den jetzigen Schritt auf der Startseite. Gibt es einen Befund dazu, steht dessen erster Schritt oben („Moos ausrechen“).
@@ -73,6 +85,41 @@ struct StepWords: Equatable {
         guard let first = keys.first, first != task.titleKey else { return StepWords(title: task.nowKey, after: []) }
         return StepWords(title: first, after: Array(keys.dropFirst()))
     }
+}
+
+/// Eine Arbeit zum Abhaken. Aus dem Nachsäen werden nach einem Befund zwei: „Moos ausrechen“, dann „Schattenrasen nachsäen“.
+/// Startseite und Kalender nehmen beide diese Liste und nennen deshalb dieselben Arbeiten.
+struct WorkStep: Identifiable, Equatable {
+    let task: CareTask
+    /// Text-Schlüssel.
+    let titleKey: String
+    /// Vorarbeit aus dem Rat („advice.rake“); `nil` = der Kalender-Schritt selbst.
+    let prep: String?
+    let isDone: Bool
+
+    var id: String { task.id + (prep ?? "") }
+
+    static func make(_ task: CareTask, advice: Advice?, isDone: Bool, donePreps: Set<String>) -> [WorkStep] {
+        guard let advice else { return [WorkStep(task: task, titleKey: task.titleKey, prep: nil, isDone: isDone)] }
+        return advice.lines.map { line -> WorkStep in
+            switch line {
+            case .prepare(let key): return WorkStep(task: task, titleKey: key, prep: key, isDone: donePreps.contains(key))
+            case .step(let shade): return WorkStep(task: task, titleKey: shade ? "advice.overseed.shade" : task.titleKey, prep: nil, isDone: isDone)
+            }
+        }
+    }
+}
+
+/// Haken für Vorarbeiten, je Zeitfenster des Schritts, zu dem sie gehören („rake-w1-2027“).
+enum PrepWork {
+    /// Text-Schlüssel des Rats und Name im Haken; der Name steht als „care.<Name>“ im Tagebuch.
+    static let names = ["advice.rake": "rake", "advice.loosen": "loosen"]
+
+    static func markKey(_ prep: String, for task: CareTask, year: Int, month: Int) -> String {
+        CareMark.key(names[prep] ?? prep, year, window: CareCalendar.windowIndex(task.months, month: month))
+    }
+
+    static func isPrep(_ markKey: String) -> Bool { names.values.contains(CareMark.taskID(of: markKey)) }
 }
 
 /// Ein Monat in der Liste unter dem Rasenjahr.

@@ -30,3 +30,19 @@ enum Stand {
         UserDefaults.standard.set(UserDefaults.standard.integer(forKey: key) + 1, forKey: key)
     }
 }
+
+/// Erster Tag mit der App. Monate davor sind im Rasenjahr leer, nicht „versäumt“.
+enum FirstUse {
+    static let key = "rasen.firstUse"
+
+    static var date: Date {
+        let seconds = UserDefaults.standard.double(forKey: key)
+        return seconds > 0 ? Date(timeIntervalSince1970: seconds) : Heute.now
+    }
+
+    static func markIfNeeded() {
+        if UserDefaults.standard.double(forKey: key) <= 0 { set(Heute.now) }
+    }
+
+    static func set(_ date: Date) { UserDefaults.standard.set(date.timeIntervalSince1970, forKey: key) }
+}

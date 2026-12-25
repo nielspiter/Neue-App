@@ -11,6 +11,8 @@ enum Rasen {
     static let mute = dynamic(0x626872, 0xA3A9B3)
     static let line = dynamic(0xE8EAEE, 0x25282E)
     static let soft = dynamic(0xF3F5F7, 0x1B1E23)
+    /// Leere Bahn: Monat vor dem ersten Start.
+    static let empty = dynamic(0xEEF0F3, 0x1B1E23)
     static let quiet = dynamic(0xA7ADB7, 0x5C626D)
     static let halm = dynamic(0x4F9120, 0x9ACF5B)
     /// Warnung bei zu viel (Schrift, Kontrast über 4,5).

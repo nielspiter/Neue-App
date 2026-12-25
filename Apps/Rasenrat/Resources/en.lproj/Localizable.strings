@@ -201,10 +201,10 @@
 "share.title" = "My lawn plan %@";
 "share.sub" = "%1$d m² · %2$@";
 "calc.title" = "Amount calculator";
-"calc.sub" = "Free and without a photo. Calculated on your iPhone.";
+"calc.sub" = "Free and without a photo.";
 "calc.area" = "Area";
 "calc.per" = "Amount per m²";
-"calc.per.footer" = "Preset is a typical guide value (%1$d %2$@), not a verified source. Your pack instructions come first: set them here.";
+"calc.per.footer" = "%1$d %2$@ is common, not from a verified source. Your pack comes first; its value then applies to your plan too.";
 "calc.total" = "You need";
 "calc.unit.grams" = "g/m²";
 "calc.unit.water" = "l/m² a week";
@@ -258,7 +258,6 @@
 "diary.kind.feed" = "Fed";
 "diary.kind.seed" = "Overseeded";
 "diary.kind.other" = "Note";
-"calc.per.remember" = "The app remembers your value for the plan and the main step.";
 "backup.section" = "Backup";
 "backup.make" = "Create backup";
 "backup.share" = "Save or share backup";
@@ -335,7 +334,7 @@
 "profile.area.ask" = "How many square metres?";
 "profile.area.more" = "Larger area";
 "profile.area.less" = "Smaller area";
-"paywall.example.text" = "Probably too little light. Rake out the moss, then sow %@ of shade grass.";
+"paywall.example.text" = "Probably too little light.\nRake out the moss, then sow %@ of shade grass.";
 "paywall.free" = "Calendar, amounts and follow-up photos stay free.";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
@@ -373,6 +372,9 @@
 "care.shade_cut.now" = "Let in light now";
 "demo.file" = "DemoLawnEN";
 "calendar.legend" = "Mown is done. Grey is past and not ticked off.";
-"home.then" = "Then: %@";
-"home.markAll" = "All done";
 "home.onArea" = "on %d m²";
+"paywall.example.title" = "Moss and bare soil by the fence";
+"calendar.legend.start" = "Pale stripes are the months before you started.";
+"advice.sun.if" = "Only with four or more hours of sun a day:";
+"care.rake" = "Rake out the moss";
+"care.loosen" = "Loosen the compacted soil";

@@ -9,6 +9,7 @@ struct RasenratApp: App {
 
     init() {
         AppRoot.prepareForShots()
+        FirstUse.markIfNeeded()
         let demo = DemoPhoto.resultJSON
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }
@@ -19,6 +20,7 @@ struct RasenratApp: App {
                 .environment(core)
                 .environment(badges)
                 .environment(\.theme, AppRecipe.theme)
+                .environment(\.locale, AppLocale.current)
                 // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
                 .environment(\.paywallPage, { close in AnyView(RasenPaywall(onClose: close)) })
         }
@@ -38,7 +40,7 @@ enum Achievements {
         badges.evaluate("spot", when: Spots.names(checks).contains { Spots.checks($0, in: checks).count >= 2 })
         badges.evaluate("all_good", when: checks.contains { $0.countsForTraits && ($0.analysis?.traits.allGood ?? false) })
         let year = Heute.year
-        badges.evaluate("season", when: marks.filter { $0.key.hasSuffix("-\(year)") }.count >= 6)
+        badges.evaluate("season", when: marks.filter { $0.key.hasSuffix("-\(year)") && !PrepWork.isPrep($0.key) }.count >= 6)
     }
 }
 

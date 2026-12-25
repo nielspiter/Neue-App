@@ -20,7 +20,7 @@ enum AppRecipe {
             headingWeight: .semibold,
             layout: LayoutVariants(
                 shell: .classic,
-                onboardingProgress: .segments,
+                onboardingProgress: .counter,
                 onboardingOptions: .rows,
                 onboardingCentered: false,
                 entry: .planThenMain,

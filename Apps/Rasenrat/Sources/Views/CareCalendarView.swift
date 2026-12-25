@@ -9,6 +9,7 @@ struct CareCalendarView: View {
     @Query private var marks: [CareMark]
     @Query(sort: \DiaryEntry.date, order: .reverse) private var entries: [DiaryEntry]
     @AppStorage(Stand.key) private var stand = 0
+    @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
     let onScan: (CheckMode, String) -> Void
 
     @State private var path: [Route] = []
@@ -47,13 +48,13 @@ struct CareCalendarView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(book)
-                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, height: isLarge ? 150 : 212,
+                YearField(current: book.month, progress: CGFloat(book.agenda.progress), shares: shares, first: book.firstMonth, height: isLarge ? 150 : 212,
                           wide: 72, deck: isLarge ? 48 : 58,
                           onMonth: { path.append(.month($0, year: book.year)) },
                           label: { laneLabel($0, book) })
                     .padding(.top, 12)
-                if YearShares.hasMissed(shares, before: book.month) {
-                    Text(T("calendar.legend")).font(.footnote).foregroundStyle(Rasen.mute)
+                if let legend = self.legend(book, shares) {
+                    Text(legend).font(.footnote).foregroundStyle(Rasen.mute)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 2)
                 }
@@ -68,6 +69,14 @@ struct CareCalendarView: View {
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
+    }
+
+    /// Erklärt nur, was im Bild auch zu sehen ist.
+    private func legend(_ book: LawnBook, _ shares: [CGFloat]) -> String? {
+        var parts: [String] = []
+        if YearShares.hasMissed(shares, before: book.month, first: book.firstMonth) { parts.append(T("calendar.legend")) }
+        if book.firstMonth > 1 { parts.append(T("calendar.legend.start")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " ")
     }
 
     private func header(_ book: LawnBook) -> some View {
@@ -91,7 +100,8 @@ struct CareCalendarView: View {
         let tasks = CareCalendar.tasks(in: month, of: book.tasks)
         guard !tasks.isEmpty else { return "\(MonthName.long(month)): \(T("calendar.pause"))" }
         let done = tasks.filter { CareCalendar.isDone($0, marks: book.markKeys, year: book.year, month: month) }.count
-        return "\(MonthName.long(month)): \(tasks.map { T($0.titleKey) }.joined(separator: ", ")). \(T("calendar.year.d", done, tasks.count))"
+        let titles = book.titles(tasks, month: month, year: book.year, wholeLawn: seedsWholeLawn, openOnly: false)
+        return "\(MonthName.long(month)): \(titles.joined(separator: ", ")). \(T("calendar.year.d", done, tasks.count))"
     }
 
     private func months(_ book: LawnBook) -> some View {
@@ -99,7 +109,9 @@ struct CareCalendarView: View {
         return VStack(spacing: 0) {
             ForEach(lines) { line in
                 if line.id != lines.first?.id { Hairline() }
-                NavigationLink(value: Route.month(line.month, year: line.year)) { MonthRow(line: line) }.buttonStyle(.plain)
+                NavigationLink(value: Route.month(line.month, year: line.year)) {
+                    MonthRow(line: line, titles: book.titles(line.tasks, month: line.month, year: line.year, wholeLawn: seedsWholeLawn, openOnly: true))
+                }.buttonStyle(.plain)
             }
         }
     }
@@ -156,6 +168,7 @@ struct YearListView: View {
     @Query(sort: \LawnCheck.date, order: .reverse) private var checks: [LawnCheck]
     @Query private var marks: [CareMark]
     @AppStorage(Stand.key) private var stand = 0
+    @AppStorage(StepPlan.wholeKey) private var seedsWholeLawn = false
 
     var body: some View {
         let book = LawnBook(checks: checks, marks: marks, stand: stand)
@@ -164,7 +177,7 @@ struct YearListView: View {
                 ForEach(1...12, id: \.self) { month in
                     if month > 1 { Hairline() }
                     NavigationLink(value: Route.month(month, year: book.year)) {
-                        MonthRow(line: MonthLine(month: month, year: book.year, tasks: CareCalendar.tasks(in: month, of: book.tasks)))
+                        row(month, book)
                     }
                     .buttonStyle(.plain)
                 }
@@ -173,6 +186,12 @@ struct YearListView: View {
             .padding(.vertical, 12)
         }
         .rasenSubpage(T("calendar.year", String(book.year)))
+    }
+
+    private func row(_ month: Int, _ book: LawnBook) -> some View {
+        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
+        return MonthRow(line: MonthLine(month: month, year: book.year, tasks: tasks),
+                        titles: book.titles(tasks, month: month, year: book.year, wholeLawn: seedsWholeLawn, openOnly: false))
     }
 }
 
@@ -189,18 +208,19 @@ struct MonthView: View {
 
     var body: some View {
         let book = LawnBook(checks: checks, marks: marks, stand: stand)
-        let tasks = CareCalendar.tasks(in: month, of: book.tasks)
+        let steps = CareCalendar.tasks(in: month, of: book.tasks)
+            .flatMap { book.steps($0, month: month, year: year, wholeLawn: seedsWholeLawn) }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                StripView(height: 96, progress: progress(tasks, book), rest: isPast ? .faded : .tall, showsMower: isNow).padding(.horizontal, -Rasen.margin)
+                StripView(height: 96, progress: progress(steps, book), rest: rest(book), showsMower: isNow).padding(.horizontal, -Rasen.margin)
                 TitleText(MonthName.long(month)).padding(.top, 14)
-                if tasks.isEmpty {
+                if steps.isEmpty {
                     Text(T("calendar.rest")).font(.body).foregroundStyle(Rasen.mute).padding(.top, 6)
                 }
                 VStack(spacing: 0) {
-                    ForEach(tasks) { task in
-                        if task.id != tasks.first?.id { Hairline() }
-                        row(task, book)
+                    ForEach(steps) { step in
+                        if step.id != steps.first?.id { Hairline() }
+                        row(step, book)
                     }
                 }
                 .padding(.top, 8)
@@ -212,26 +232,32 @@ struct MonthView: View {
         .rasenSubpage(String(year))
     }
 
-    private func isDone(_ task: CareTask, _ book: LawnBook) -> Bool {
-        CareCalendar.isDone(task, marks: book.markKeys, year: year, month: month)
-    }
-
     /// `nil` = nichts mehr offen, die Bahn ist ganz gemäht.
-    private func progress(_ tasks: [CareTask], _ book: LawnBook) -> CGFloat? {
-        let done = tasks.filter { isDone($0, book) }.count
-        guard done < tasks.count else { return nil }
-        let share = CGFloat(done) / CGFloat(tasks.count)
+    private func progress(_ steps: [WorkStep], _ book: LawnBook) -> CGFloat? {
+        if steps.isEmpty, isBeforeStart(book) { return 0 }
+        let done = steps.filter(\.isDone).count
+        guard done < steps.count else { return nil }
+        let share = CGFloat(done) / CGFloat(steps.count)
         return isNow ? 0.25 + 0.5 * share : share
     }
 
     private var isNow: Bool { year == Heute.year && month == Heute.month }
     private var isPast: Bool { (year, month) < (Heute.year, Heute.month) }
 
-    private func row(_ task: CareTask, _ book: LawnBook) -> some View {
-        let done = isDone(task, book)
+    private func isBeforeStart(_ book: LawnBook) -> Bool { year == book.year && month < book.firstMonth }
+
+    /// Vor dem ersten Start leer, vorbei grau, sonst hoch.
+    private func rest(_ book: LawnBook) -> GrassKind? {
+        if isBeforeStart(book) { return nil }
+        return isPast ? .faded : .tall
+    }
+
+    private func row(_ step: WorkStep, _ book: LawnBook) -> some View {
+        let task = step.task
+        let done = step.isDone
         return HStack(spacing: 8) {
             Button {
-                CareMarks.set(task, done: !done, month: month, year: year, marks: marks, context: context, badges: badges)
+                CareMarks.set(step, done: !done, month: month, year: year, marks: marks, context: context, badges: badges)
             } label: {
                 Image(systemName: done ? "checkmark" : "circle")
                     .font(.title3.weight(done ? .semibold : .regular))
@@ -241,12 +267,12 @@ struct MonthView: View {
             }
             .buttonStyle(.plain)
             .padding(.leading, -10)
-            .accessibilityLabel(done ? T("step.undo") : T("step.markDone", T(task.titleKey)))
+            .accessibilityLabel(done ? T("step.undo") : T("step.markDone", T(step.titleKey)))
             NavigationLink(value: Route.step(task.id, month: month, year: year)) {
                 HStack(spacing: 8) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(T(task.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
-                        Text(detail(task, book)).font(.subheadline).foregroundStyle(Rasen.mute)
+                        Text(T(step.titleKey)).font(.body.weight(.semibold)).foregroundStyle(Rasen.ink)
+                        if step.prep == nil { Text(detail(task, book)).font(.subheadline).foregroundStyle(Rasen.mute) }
                     }
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -302,13 +328,11 @@ struct CalculatorView: View {
                     stepper(T("calc.area"), "\(Int(area)) m²", value: $area, range: 5...20_000, step: area >= 500 ? 50 : 5)
                     Hairline()
                     stepper(T("calc.per"), "\(Int(perSquareMeter)) \(unit)", value: $perSquareMeter, range: material.range, step: material.step)
+                    note(T("calc.per.footer", Int(material.perSquareMeter), unit), color: Rasen.mute).padding(.bottom, 12)
                     Hairline()
-                    VStack(alignment: .leading, spacing: 8) {
-                        note(T("calc.hint.\(material.rawValue)"), color: Rasen.ink)
-                        note(T("calc.per.footer", Int(material.perSquareMeter), unit) + " " + T("calc.per.remember"), color: Rasen.mute)
-                        note(T("calendar.source", CareCalendar.tableVersion), color: Rasen.mute)
-                    }
-                    .padding(.top, 14)
+                    Text(T("calc.hint.\(material.rawValue)")).font(.body).foregroundStyle(Rasen.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
                 }
                 .padding(.horizontal, Rasen.margin)
                 .padding(.bottom, 24)
