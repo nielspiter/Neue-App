@@ -36,6 +36,8 @@ struct TodayView: View {
                     } else {
                         VStack(alignment: .leading, spacing: 18) {
                             PageTitle(text: T("tab.today"))
+                            // Zeigt schon, worum es geht: der Mond von heute und die Stelle, die noch fehlt.
+                            WelcomeDome().padding(.horizontal, -Ink.gutter)
                             SetupCard(onSetup: onSetup)
                         }
                         .padding(.horizontal, Ink.gutter)
@@ -83,12 +85,12 @@ struct TodayView: View {
         .padding(.top, 8)
         if let lead = reading.lead, let place, let item = TransitProof(hit: lead, natal: natal, reference: reading.reference) {
             AngleDome(scene: AngleScene(proof: item, place: place), year: DateText.year(birth))
-                .padding(.top, big ? 10 : 26)
+                .padding(.top, big ? 10 : 18)
         }
         VStack(alignment: .leading, spacing: 0) {
             reason(reading, natal: natal)
-            hints(reading).padding(.top, big ? 8 : 14)
-            InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto).padding(.top, 20)
+            hints(reading).padding(.top, big ? 8 : 4)
+            InkButton(title: T("today.diary.photo"), systemImage: "camera", action: onPhoto).padding(.top, big ? 20 : 2)
             InkLink(title: T("today.diary.text"), action: onText).frame(maxWidth: .infinity).padding(.top, 2)
             DiaryTeaser(onOpen: onOpenDiary).padding(.top, 20)
             transits(reading, natal: natal).padding(.top, 16)

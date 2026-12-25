@@ -210,7 +210,7 @@ struct ProfileScreen: View {
                         .accessibilityLabel(T("profile.reminder.hour"))
                         .accessibilityValue(hourText(reminderHour))
                     }
-                    Toggle(T("profile.reminder"), isOn: reminderBinding).labelsHidden().tint(Ink.midnight).disabled(birth == nil)
+                    Toggle(T("profile.reminder"), isOn: reminderBinding).labelsHidden().tint(Ink.midnight).disabled(birth == nil).padding(.trailing, 2)
                 }
             }
             .frame(minHeight: 50)

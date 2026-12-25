@@ -51,7 +51,7 @@ struct DiaryEntrySheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if let image { DiaryPhoto(image: image, height: 214) }
+                if let image { DiaryPhoto(image: image, height: 194) }
                 if let reading { seen(reading).padding(.top, 10) }
                 Headline(text: T("diary.mood")).padding(.top, image == nil ? 4 : 18)
                 MoodPicker(mood: $mood).padding(.top, 14)
@@ -446,7 +446,9 @@ struct DiaryScreen: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     title.padding(.horizontal, Ink.gutter)
-                    if let birth { DiaryDisc(entries: entries, birth: birth).padding(.top, 14) }
+                    if let birth { DiaryDisc(entries: entries, birth: birth).padding(.top, 14) } else if entries.isEmpty {
+                        MonthDisc(dots: [], spoken: "").accessibilityHidden(true).padding(.top, 14).padding(.bottom, 20)
+                    }
                     if entries.isEmpty {
                         empty.padding(.horizontal, Ink.gutter)
                     } else {

@@ -94,7 +94,7 @@ struct SkyScreen: View {
         let sights = SkyRow.sights(rows, moonLit: look.illuminated)
         let below = rows.filter { !$0.isUp }
         return VStack(alignment: .leading, spacing: 0) {
-            head(place, now: now, look: look).padding(.top, status + 8).background(Ink.sky)
+            head(place, now: now, look: look).padding(.top, max(0, status - 2)).background(Ink.sky)
             SkyPanorama(rows: rows, sights: sights, look: look, isSouthern: place.latitude < 0)
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows.filter(\.isUp)) { row($0, sight: sights[$0.body]) }

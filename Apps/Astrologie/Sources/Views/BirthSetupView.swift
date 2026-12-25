@@ -75,6 +75,8 @@ struct BirthForm: View {
             } footer: {
                 Text(T("birth.name.footer"))
             }
+            // Helle Fläche wie beim Satz im Tagebuch: Ohne sie wirkten Name und Ort wie blasser Text, nicht wie Felder.
+            .listRowBackground(Ink.card)
             Section {
                 DatePicker(T("birth.date"), selection: $draft.day, in: ...Date.now, displayedComponents: .date)
                 Toggle(T(needsPlace ? "birth.time.known" : "birth.time.known.other"), isOn: $draft.timeKnown)
@@ -91,6 +93,7 @@ struct BirthForm: View {
                     Text(T(draft.timeKnown ? "birth.time.footer" : "birth.time.unknown"))
                 }
             }
+            .listRowBackground(Ink.card)
             PlaceSection(place: $draft.place, footer: T(needsPlace || draft.timeKnown ? "birth.place.footer" : "birth.place.optional"))
             Section {
                 Text(note).font(InkFont.small()).foregroundStyle(Ink.mute)
@@ -100,6 +103,8 @@ struct BirthForm: View {
             .listRowSeparator(.hidden)
         }
         .scrollContentBackground(.hidden)
+        .contentMargins(.horizontal, Ink.gutter, for: .scrollContent)
+        .contentMargins(.top, 16, for: .scrollContent)
         .dynamicTypeSize(...InkFont.largest)
         .environment(\.locale, AspektaLanguage.locale)
         // Datum und Uhrzeit sind Wanduhr-Angaben (siehe `BirthDraft`), unabhängig von Kalender und Zeitzone des iPhones.
@@ -225,6 +230,7 @@ struct PlaceSection: View {
         } footer: {
             Text(footer)
         }
+        .listRowBackground(Ink.card)
         // Kurz warten, bis das Tippen aufhört: weniger Anfragen, keine überholten Ergebnisse.
         .task(id: query) {
             guard place == nil, query.count >= 3 else { return }

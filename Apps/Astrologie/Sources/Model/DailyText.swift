@@ -176,7 +176,11 @@ struct PatternReport: Equatable, Sendable {
     static func days(from entries: [(date: Date, mood: Int)], calendar: Calendar = .current, transits: (Date) -> [String]) -> [Day] {
         let groups = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.date) }
         return groups.keys.sorted().map { start in
-            day(moods: (groups[start] ?? []).map(\.mood), transits: transits(start))
+            let list = groups[start] ?? []
+            var result = day(moods: list.map(\.mood), transits: transits(start))
+            // Wie bei den Einträgen mit Zeitzone: der Zeitpunkt des ersten Eintrags.
+            result.date = list.first?.date
+            return result
         }
     }
 
