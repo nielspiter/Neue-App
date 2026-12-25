@@ -68,7 +68,8 @@ struct HomeView: View {
 
     @ViewBuilder private var freeLeft: some View {
         if !core.purchases.hasAccess {
-            Text(T("home.free", ScreenshotSupport.freeLeft(core.gate.freeScansLeft))).sized(15).foregroundStyle(Color.subtleText).wraps()
+            let left = ScreenshotSupport.freeLeft(core.gate.freeScansLeft)
+            Text(left == 0 ? T("home.free.none") : T("home.free", left)).sized(15).foregroundStyle(Color.subtleText).wraps()
         }
     }
 
@@ -239,7 +240,7 @@ struct HomeView: View {
                 // Beide in einer Zeile; in Sprachen mit langen Wörtern untereinander.
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(action: onScan).fixedSize() }
-                    VStack(spacing: 6) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
+                    VStack(spacing: 8) { jobButton(job, latest, analysis); ScanSideButton(wide: true, action: onScan) }
                 }
             }
         } else {

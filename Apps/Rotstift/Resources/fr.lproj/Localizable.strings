@@ -34,7 +34,7 @@
 "scan.tip.1" = "Page entière, bien droite vue d'en haut, bien éclairée";
 "scan.tip.2" = "Margino cherche le nom et la classe et les masque. Vérifiez dans l'aperçu que tout est caché";
 "scan.tip.3" = "Plusieurs pages ? Continuez simplement à photographier";
-"scan.describe" = "Facultatif : une remarque, p. ex. « seulement exercices 2 à 5 »";
+"scan.describe" = "Remarque : « seulement ex. 2 »";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
 "scan.page.hint" = "Photographiez la page suivante ou touchez Terminé";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "Encore %d gratuites";
+"home.free.none" = "Gratuites épuisées";
 "home.first.body" = "Photographie un devoir. Margino marque là où ça coince et pose une question.";
 "home.privacy" = "Pour l’analyse, la photo part chez %@. Avant, ton iPhone cherche le nom et la classe en haut de la feuille et les masque. Vérifie dans l’aperçu que tout est bien caché.";
 "next.discuss" = "Regarder le devoir ensemble";

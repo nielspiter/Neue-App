@@ -134,6 +134,8 @@ struct PremiumPage: View {
                 charge(selected)
                 buyButton(selected)
             }
+            // Abbuchung und Knopf bleiben stehen, aber so groß, dass darüber beide Preise zu sehen sind.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, Raster.side)
             .padding(.vertical, 12)
             .background(Color.ground)

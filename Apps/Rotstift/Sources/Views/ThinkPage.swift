@@ -257,7 +257,8 @@ struct ThinkPage: View {
     @ViewBuilder private var buttons: some View {
         if let side = state.side {
             if typeSize.isLarge {
-                stacked(side)
+                // Beide Knöpfe passen ganz unter das Feld.
+                stacked(side).dynamicTypeSize(...DynamicTypeSize.accessibility1)
             } else {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 10) {

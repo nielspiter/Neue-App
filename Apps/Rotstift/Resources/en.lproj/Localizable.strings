@@ -34,7 +34,7 @@
 "scan.tip.1" = "Whole page straight from above, in good light";
 "scan.tip.2" = "Margino looks for name and class and blacks them out. Check the preview to make sure everything is covered";
 "scan.tip.3" = "Several pages? Just keep taking photos";
-"scan.describe" = "Optional: a note, e.g. \"only tasks 2 to 5\"";
+"scan.describe" = "Note, e.g. \"only task 2\"";
 "scan.page.2" = "Page 2";
 "scan.page.3" = "Page 3";
 "scan.page.hint" = "Photograph the next page or tap done";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "%d free left";
+"home.free.none" = "No free ones left";
 "home.first.body" = "Photograph some homework. Margino marks where it goes wrong and asks a question about it.";
 "home.privacy" = "For the check, the photo goes to %@. Before that, your iPhone looks for name and class at the top of the sheet and blacks them out. Check the preview to make sure everything is covered.";
 "next.discuss" = "Look at the work together";

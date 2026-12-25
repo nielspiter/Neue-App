@@ -208,6 +208,8 @@ private struct DoneWorkCard: View {
             .padding(.top, 4)
         }
         .multilineTextAlignment(.leading)
+        // Bei sehr großer Schrift steht nur eine Karte in der Reihe: linksbündig wie die Überschrift.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }

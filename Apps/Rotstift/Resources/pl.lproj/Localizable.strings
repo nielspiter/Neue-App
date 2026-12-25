@@ -34,7 +34,7 @@
 "scan.tip.1" = "Cała strona prosto z góry, dobrze oświetlona";
 "scan.tip.2" = "Margino szuka imienia i klasy i je zaczernia. Sprawdź na podglądzie, czy wszystko jest zakryte";
 "scan.tip.3" = "Kilka stron? Potem po prostu fotografuj dalej";
-"scan.describe" = "Opcjonalnie: uwaga, np. „tylko zadania 2 do 5”";
+"scan.describe" = "Uwaga, np. „tylko zadanie 2”";
 "scan.page.2" = "Strona 2";
 "scan.page.3" = "Strona 3";
 "scan.page.hint" = "Sfotografuj następną stronę albo stuknij Gotowe";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "Jeszcze %d za darmo";
+"home.free.none" = "Darmowe zużyte";
 "home.first.body" = "Sfotografuj zadanie domowe. Margino zaznacza, gdzie jest błąd, i zadaje pytanie.";
 "home.privacy" = "Do sprawdzenia zdjęcie trafia do %@. Wcześniej twój iPhone szuka na górze kartki imienia i klasy i je zaczernia. Sprawdź w podglądzie, czy wszystko jest zakryte.";
 "next.discuss" = "Obejrzyjcie pracę razem";

@@ -490,7 +490,7 @@ struct SheetPage: View {
         return ZStack(alignment: .leading) {
             VStack(spacing: 0) {
                 Color.ground.frame(height: solid)
-                LinearGradient(colors: [Color.ground, clear], startPoint: .top, endPoint: .bottom).frame(height: soft)
+                LinearGradient(colors: [Color.ground, clear], startPoint: .top, endPoint: .bottom).frame(height: min(soft, 5))
                 Spacer(minLength: 0)
                 LinearGradient(colors: [clear, Color.ground], startPoint: .top, endPoint: .bottom).frame(height: soft)
                 Color.ground.frame(height: solid)
@@ -1139,6 +1139,7 @@ struct WelcomeHero: View {
             }
             MarginRow(vertical: 10) {
                 Text(T("q.welcome.b3")).sized(13).foregroundStyle(Color.subtleText).wraps()
+                    .padding(.horizontal, 4) // bündig mit Titel und Knopf (24)
             }
         }
         .padding(.bottom, 12)

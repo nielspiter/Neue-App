@@ -582,6 +582,8 @@ struct ScanButton: View {
 struct ScanSideButton: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var compact = false
+    /// Unter dem Hauptknopf: gleich breit wie er.
+    var wide = false
     let action: () -> Void
 
     var body: some View {
@@ -593,7 +595,7 @@ struct ScanSideButton: View {
             }
             .foregroundStyle(Color.ink)
             .padding(.horizontal, compact ? 16 : 18)
-            .frame(maxWidth: large && !compact ? .infinity : nil, minHeight: compact ? 44 : large ? 80 : 56)
+            .frame(maxWidth: wide || large && !compact ? .infinity : nil, minHeight: compact ? 44 : large ? 80 : 56)
             .background(Color.surface, in: Capsule())
             .contentShape(Capsule())
         }

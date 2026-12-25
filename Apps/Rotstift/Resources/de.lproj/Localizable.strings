@@ -34,7 +34,7 @@
 "scan.tip.1" = "Ganze Seite gerade von oben, gut beleuchtet";
 "scan.tip.2" = "Margino sucht Name und Klasse und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist";
 "scan.tip.3" = "Mehrere Seiten? Danach einfach weiter fotografieren";
-"scan.describe" = "Optional: Hinweis, z. B. „nur Aufgabe 2 bis 5“";
+"scan.describe" = "Hinweis, z. B. „nur Aufgabe 2“";
 "scan.page.2" = "Seite 2";
 "scan.page.3" = "Seite 3";
 "scan.page.hint" = "Nächste Seite fotografieren oder fertig tippen";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "Noch %d gratis";
+"home.free.none" = "Gratis verbraucht";
 "home.first.body" = "Fotografiere eine Hausaufgabe. Margino markiert, wo es hakt, und stellt dazu eine Frage.";
 "home.privacy" = "Zur Auswertung geht das Foto an %@. Vorher sucht dein iPhone oben auf dem Blatt nach Name und Klasse und schwärzt sie. Schau in der Vorschau nach, ob alles verdeckt ist.";
 "next.discuss" = "Arbeit gemeinsam ansehen";

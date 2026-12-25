@@ -34,7 +34,7 @@
 "scan.tip.1" = "Hele pagina recht van boven, goed belicht";
 "scan.tip.2" = "Margino zoekt naam en klas en maakt ze zwart. Kijk in het voorbeeld of alles bedekt is";
 "scan.tip.3" = "Meerdere pagina's? Daarna gewoon verder fotograferen";
-"scan.describe" = "Optioneel: opmerking, bijv. “alleen opdracht 2 tot 5”";
+"scan.describe" = "Opmerking: “alleen opdracht 2”";
 "scan.page.2" = "Pagina 2";
 "scan.page.3" = "Pagina 3";
 "scan.page.hint" = "Volgende pagina fotograferen of tik op klaar";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "Nog %d gratis";
+"home.free.none" = "Gratis op";
 "home.first.body" = "Fotografeer huiswerk. Margino markeert waar het misgaat en stelt er een vraag over.";
 "home.privacy" = "Voor de controle gaat de foto naar %@. Eerst zoekt je iPhone boven aan het blad naar naam en klas en maakt die zwart. Kijk in het voorbeeld of alles afgedekt is.";
 "next.discuss" = "Werk samen bekijken";

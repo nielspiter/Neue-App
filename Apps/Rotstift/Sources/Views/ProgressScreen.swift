@@ -103,7 +103,7 @@ struct ProgressScreen: View {
         if !items.isEmpty {
             MarginRow(vertical: 6) { BlockTitle(T("progress.recurring")) }.padding(.top, 12)
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                MarginRow(.label("\(item.works)×", current: true), vertical: 6) {
+                MarginRow(vertical: 6) {
                     NavigationLink(value: Route.collection(subjectFilter)) {
                         MarginLinkLabel(title: item.text, detail: T("progress.recurring.works", item.works))
                     }

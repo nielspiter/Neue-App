@@ -34,7 +34,7 @@
 "scan.tip.1" = "Página inteira, direita, de cima, bem iluminada";
 "scan.tip.2" = "O Margino procura o nome e a turma e tapa-os. Vê na pré-visualização se está tudo coberto";
 "scan.tip.3" = "Várias páginas? Continua simplesmente a fotografar";
-"scan.describe" = "Opcional: nota, p. ex. «só exercícios 2 a 5»";
+"scan.describe" = "Nota, p. ex. «só exercício 2»";
 "scan.page.2" = "Página 2";
 "scan.page.3" = "Página 3";
 "scan.page.hint" = "Fotografa a página seguinte ou toca em Concluído";
@@ -148,6 +148,7 @@
 
 /* Start */
 "home.free" = "Ainda %d grátis";
+"home.free.none" = "Sem grátis";
 "home.first.body" = "Fotografa um trabalho de casa. O Margino marca onde há um erro e faz uma pergunta.";
 "home.privacy" = "Para a análise, a foto vai para %@. Antes disso, o teu iPhone procura o nome e a turma no topo da folha e tapa-os. Confirma na pré-visualização se está tudo tapado.";
 "next.discuss" = "Ver o trabalho juntos";
