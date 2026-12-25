@@ -204,7 +204,7 @@ struct HistoryView: View {
                                             : k.formatted(.dateTime.year().locale(LanguageChoice.locale)))
                             .font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
                         Spacer()
-                        Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20)).foregroundStyle(S.ink).monospacedDigit()
+                        Text("\(Units.distance(total)) \(Units.distanceUnit)").font(S.num(20, bold: false)).foregroundStyle(S.ink).monospacedDigit()
                     }
                     GeometryReader { geo in
                         Capsule().fill(S.ink).frame(width: max(8, geo.size.width * total / max(maxKm, 1)), height: 8)

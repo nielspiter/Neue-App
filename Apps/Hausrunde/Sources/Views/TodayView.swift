@@ -19,8 +19,8 @@ struct TodayView: View {
                 main
                 offer
                 week.padding(.top, isLow ? 20 : 22)
-                // Kleines iPhone: Die Woche steht ganz über der Leiste, die weiteren Runden kommen beim Rollen, statt halb hervorzuschauen.
-                others.padding(.top, isLow && !large ? 48 : 10)
+                // Kleines iPhone oder offene Frage: Die Woche steht ganz über der Leiste, die weiteren Runden kommen beim Rollen, statt halb hervorzuschauen.
+                others.padding(.top, large ? 10 : (isLow ? 68 : (asks ? 56 : 10)))
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)

@@ -137,7 +137,8 @@ enum Hyphens {
             let at = CFStringGetHyphenationLocationBeforeIndex(text as CFString, before, CFRange(location: 0, length: text.length), 0, locale, nil)
             guard at != kCFNotFound, at > 2, at < before else { break }
             // Von hinten nach vorn: Die Stellen davor verschieben sich nicht.
-            if text.length - at > 2 { out = (out as NSString).replacingCharacters(in: NSRange(location: at, length: 0), with: "\u{00AD}") }
+            // Hinten bleiben mindestens vier Buchstaben stehen, nie nur „-de“.
+            if text.length - at > 3 { out = (out as NSString).replacingCharacters(in: NSRange(location: at, length: 0), with: "\u{00AD}") }
             before = at
         }
         return out

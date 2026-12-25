@@ -69,7 +69,10 @@ enum DemoData {
         for (d, h, pace) in [(-4, 7, 335.3), (-18, 7, 327.1), (-32, 18, 333.0)] as [(Int, Int, Double)] {
             add(context, hill, start: day(d, h), sport: .run, secPerKm: pace, route: hillID)
         }
-        for (d, h, pace) in [(-5, 7, 144.5), (-6, 17, 142.9), (-12, 7, 146), (-13, 17, 149), (-19, 7, 147)] as [(Int, Int, Double)] {
+        // Auch der letzte Weg zur Arbeit ist je Kilometer verschieden schnell: Belegbild der offenen Strecke.
+        add(context, commute, start: day(-5, 7), sport: .ride, secPerKm: 144.5, route: commuteID,
+            perKm: [1.06, 0.96, 0.98, 1.05, 1, 0.94, 1, 1.05, 0.98, 0.98, 1.0, 1.0])
+        for (d, h, pace) in [(-6, 17, 142.9), (-12, 7, 146), (-13, 17, 149), (-19, 7, 147)] as [(Int, Int, Double)] {
             add(context, commute, start: day(d, h), sport: .ride, secPerKm: pace, route: commuteID)
         }
         // Freie Einheiten ohne Runde (eine heute, damit die Woche nie leer aussieht).

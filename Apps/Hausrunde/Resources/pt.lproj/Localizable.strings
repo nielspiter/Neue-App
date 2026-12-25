@@ -229,7 +229,7 @@
 "plus.pending" = "A compra aguarda aprovação.";
 "plus.restore" = "Restaurar";
 "plus.terms" = "Condições";
-"sum.all.km" = "Todos os quilómetros";
+"sum.all.km" = "Todos os quilômetros";
 "sum.all.mi" = "Todas as milhas";
 "routes.last.best" = "última: recorde";
 "history.units.one" = "1 sessão";
@@ -251,7 +251,7 @@
 "sum.long" = "com desvio";
 "sum.other" = "outro caminho";
 "sum.reversed" = "No sentido contrário: só o tempo total é comparado.";
-"split.km" = "quilómetro %d";
+"split.km" = "quilômetro %d";
 "split.mi" = "milha %d";
 "split.rest" = "%1$@ %2$@ no final";
 "sum.say.third" = "Um terço perde-se no %@.";

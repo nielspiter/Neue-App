@@ -12,7 +12,7 @@ struct PlanView: View {
                 VStack(spacing: 0) {
                     ForEach(1..<5) { step in
                         if step > 1 { Rectangle().fill(S.hair).frame(height: 1) }
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        HStack(alignment: .top, spacing: 14) {
                             Text(verbatim: "\(step)").font(S.light(36)).foregroundStyle(S.ink).monospacedDigit().hrLine(36, 32)
                                 .frame(minWidth: 28, alignment: .leading)
                             VStack(alignment: .leading, spacing: 2) {
