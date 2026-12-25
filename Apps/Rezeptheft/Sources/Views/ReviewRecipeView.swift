@@ -352,7 +352,7 @@ struct ReviewRecipeView: View {
         }
     }
 
-    private func amountRow<Control: View>(_ title: String, @ViewBuilder control: () -> Control) -> some View {
+    private func amountRow<Control: View>(_ title: String, @ViewBuilder control: @escaping () -> Control) -> some View {
         Adaptive(spacing: 8) {
             Text(title)
                 .font(Typo.body())
