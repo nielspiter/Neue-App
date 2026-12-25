@@ -64,14 +64,14 @@ struct IdeasView: View {
 
     private func working(_ room: SavedRoom) -> some View {
         let focus = Self.focus(room, picked: picked)
-        return FotoSeite(height: isLarge ? .fixed(300) : .fills(least: 230, most: 560)) { height in
+        return FotoSeite(height: isLarge ? .fills(least: 276, most: 340) : .fills(least: 230, most: 560)) { height in
             RoomHero(room: room, selected: focus, marks: .selected, height: height, isUnderClock: true)
                 .overlay(alignment: .topLeading) { roomPill(room) }
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 Budgetstrecke(changes: room.proposal?.changes ?? [], budget: room.budget, done: room.done, selected: focus, onSelect: pick)
                 VStack(alignment: .leading, spacing: 0) {
-                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand) }
+                    if room.stepCount > 0 { BudgetZeile(stand: room.budgetStand, isShort: isLarge) }
                     step(room, focus).padding(.top, isLarge ? 16 : 24)
                     more(room, focus).padding(.top, 14)
                 }
@@ -110,7 +110,18 @@ struct IdeasView: View {
 
     private func step(_ room: SavedRoom, _ focus: Int?) -> some View {
         let changes = room.proposal?.changes ?? []
-        return VStack(alignment: .leading, spacing: 6) {
+        return HStack(alignment: .top, spacing: 12) {
+            stepText(changes, focus)
+            // Was gesucht wird, gleich neben dem Namen.
+            if !isLarge, let focus, changes.indices.contains(focus),
+               let piece = Musterstueck.passend(zu: changes[focus], room: room.proposal?.room.kind) {
+                MusterKarte(piece: piece)
+            }
+        }
+    }
+
+    private func stepText(_ changes: [InteriorProposal.Change], _ focus: Int?) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
             if let focus, changes.indices.contains(focus) {
                 let change = changes[focus]
                 Text(change.title).font(isLarge ? Grundriss.heading : Grundriss.name).tracking(-0.4)
@@ -124,6 +135,7 @@ struct IdeasView: View {
         }
         .minimumScaleFactor(0.8)
         .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -133,7 +145,7 @@ struct IdeasView: View {
             if let focus, let change = room.proposal?.changes[focus] {
                 Hairline()
                 Button { viewing = StepTarget(room: room, index: focus) } label: {
-                    AngabeZeile(title: change.isPurchase ? T("step.view") : T("step.view.free"))
+                    AngabeZeile(title: isLarge ? T("step.view.short") : (change.isPurchase ? T("step.view") : T("step.view.free")))
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("ideas.view")

@@ -70,38 +70,58 @@ struct SchrittBlatt: View {
         HStack {
             RundKnopf(symbol: "xmark", label: coreText("common.close"), isOnPhoto: isOnPhoto) { dismiss() }
             Spacer(minLength: 12)
-            Button {
-                saveNote()
-                isEditing = true
-            } label: {
-                Text(T("step.change"))
-                    .font(isOnPhoto ? Grundriss.strong : Grundriss.body)
-                    .foregroundStyle(isOnPhoto ? Color(hex: Grundriss.inkHex) : Grundriss.ink)
-                    .lineLimit(1)
-                    .padding(.horizontal, isOnPhoto ? 16 : 0)
-                    .frame(minHeight: PremiumMetrics.tapTarget)
-                    .background {
-                        if isOnPhoto { Capsule().fill(Color.white).shadow(color: .black.opacity(0.16), radius: 6, y: 1) }
-                    }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityIdentifier("step.change")
+            // Auf dem Foto bleibt nur das Kreuz: „Bearbeiten“ steht dort bei den Angaben, die es ändert.
+            if !isOnPhoto { editButton }
         }
         .padding(.horizontal, Grundriss.gutter)
         .padding(.top, 16)
     }
 
-    private func page(_ change: InteriorProposal.Change) -> some View {
-        VStack(alignment: .leading, spacing: 28) {
+    private var editButton: some View {
+        Button {
+            saveNote()
+            isEditing = true
+        } label: {
+            Text(T("step.change"))
+                .font(showsPlace ? Grundriss.strong : Grundriss.body)
+                .foregroundStyle(Grundriss.ink)
+                .lineLimit(1)
+                .frame(minHeight: PremiumMetrics.tapTarget)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityIdentifier("step.change")
+    }
+
+    /// Name und Preis, daneben ein Beispiel für das gesuchte Stück.
+    private func head(_ change: InteriorProposal.Change) -> some View {
+        let piece = typeSize.isAccessibilitySize ? nil : Musterstueck.passend(zu: change, room: target.room.proposal?.room.kind)
+        return HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
-                GrundrissTitle(title: change.title)
+                GrundrissTitle(title: change.title, font: piece == nil ? Grundriss.title : Grundriss.page)
                 Text(price(change)).font(Grundriss.body).foregroundStyle(Grundriss.mute)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let piece { MusterKarte(piece: piece) }
+        }
+    }
+
+    private func page(_ change: InteriorProposal.Change) -> some View {
+        VStack(alignment: .leading, spacing: 28) {
+            head(change)
             VStack(alignment: .leading, spacing: 6) {
-                if !change.detail.isEmpty { Text(change.detail).font(Grundriss.body) }
-                Text(change.facts).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                if !change.detail.isEmpty {
+                    Abschnitt(T("step.look"))
+                    Text(change.detail).font(Grundriss.body)
+                }
+                HStack(alignment: .center, spacing: 12) {
+                    Text(change.facts).font(Grundriss.note).foregroundStyle(Grundriss.mute)
+                    if showsPlace {
+                        Spacer(minLength: 0)
+                        editButton
+                    }
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
             if change.isPurchase { search(change.title) }

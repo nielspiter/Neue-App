@@ -460,6 +460,7 @@ struct WallField: Sendable {
             odd[index] = isDarker || isRicher
         }
         let before = area
+        let hanging = enclosed(by: before)
         for start in 0..<count where odd[start] {
             let part = Self.connected(from: start, in: &odd, width: width)
             var atEdge = 0
@@ -471,8 +472,47 @@ struct WallField: Sendable {
                 let below = index + width < count && !before[index + width]
                 if left || right || above || below { atEdge += 1 }
             }
-            if atEdge * 7 >= part.count { for index in part { area[index] = false } }
+            if atEdge * 7 >= part.count, !isShadow(part, wall: before, hanging: hanging) { for index in part { area[index] = false } }
         }
+    }
+
+    /// Kleine Dinge, die ringsum von Wand umgeben sind: ein Bild, eine Steckdose, eine Uhr.
+    private func enclosed(by wall: [Bool]) -> [Bool] {
+        let count = width * height
+        var gaps = wall.map { !$0 }
+        var result = [Bool](repeating: false, count: count)
+        for start in 0..<count where gaps[start] {
+            let part = Self.connected(from: start, in: &gaps, width: width)
+            guard part.count < count / 40 else { continue }
+            let touchesBorder = part.contains { index in
+                let x = index % width
+                return x == 0 || x == width - 1 || index < width || index + width >= count
+            }
+            if !touchesBorder { for index in part { result[index] = true } }
+        }
+        return result
+    }
+
+    /// Der Schattenstreifen neben einem Bild an der Wand ist auch dunkler und satter, gehört aber zur Wand: ein gerader Streifen,
+    /// der nur an diesen Gegenstand grenzt. Ein Rahmen in der Farbe der Wand läuft ringsum und zählt nicht dazu.
+    private func isShadow(_ part: [Int], wall: [Bool], hanging: [Bool]) -> Bool {
+        let count = width * height
+        var left = width, right = 0, top = height, bottom = 0
+        var touches = false
+        for index in part {
+            let x = index % width
+            let y = index / width
+            left = min(left, x)
+            right = max(right, x)
+            top = min(top, y)
+            bottom = max(bottom, y)
+            for near in [x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1, index - width, index + width]
+            where near >= 0 && near < count && !wall[near] {
+                guard hanging[near] else { return false }
+                touches = true
+            }
+        }
+        return touches && part.count * 2 >= (right - left + 1) * (bottom - top + 1)
     }
 
     /// Glatte Stellen ohne Möbelkante und ohne langen Knick.

@@ -36,14 +36,16 @@ struct StylePickerView: View {
     private var missesItem: Bool { tool == .swap && swapItem.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
-        FotoSeite(height: isLarge ? .fixed(240) : .fills(least: 170, most: 420)) { height in
+        FotoSeite(height: isLarge ? .fixed(150) : .fills(least: 170, most: 420)) { height in
             picture(height)
         } content: {
             VStack(alignment: .leading, spacing: 0) {
                 chosen.padding(.horizontal, Grundriss.gutter)
                 reel.padding(.top, 14)
+                // In größter Schrift kommt das Budget vor den beiden Nebenwegen, sonst verdeckt es der Fuß.
+                if isLarge { setup.padding(.horizontal, Grundriss.gutter).padding(.top, 14) }
                 shortcuts.padding(.horizontal, Grundriss.gutter).padding(.top, 6)
-                setup.padding(.horizontal, Grundriss.gutter)
+                if !isLarge { setup.padding(.horizontal, Grundriss.gutter) }
                 if isLarge, let freeNote {
                     Text(freeNote).font(Grundriss.note).foregroundStyle(Grundriss.mute).padding(Grundriss.gutter)
                 }

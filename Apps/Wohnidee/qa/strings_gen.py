@@ -3,6 +3,12 @@
 import pathlib, re
 L = ["de", "en", "fr", "es", "it", "pt", "nl", "pl"]
 S = {
+"piece.tag": ["Beispielstück und Farbprobe", "Example piece and colour preview", "Exemple et essai de couleur", "Ejemplo y prueba de color", "Esempio e prova colore", "Exemplo e teste de cor", "Voorbeeld en kleurproef", "Przykład i próba koloru"],
+"piece.label": ["Beispielstück", "Example piece", "Exemple de pièce", "Pieza de ejemplo", "Pezzo di esempio", "Peça de exemplo", "Voorbeeldstuk", "Przykładowy element"],
+"piece.note": ["Das Stück im Foto ist ein Beispiel. Ihres kann anders aussehen.", "The piece in the photo is an example. Yours may look different.", "L’élément sur la photo est un exemple. Le vôtre peut être différent.", "La pieza de la foto es un ejemplo. La tuya puede ser distinta.", "Il pezzo nella foto è un esempio. Il tuo può essere diverso.", "A peça na foto é um exemplo. A sua pode ser diferente.", "Het stuk op de foto is een voorbeeld. Dat van u kan er anders uitzien.", "Element na zdjęciu to przykład. Twój może wyglądać inaczej."],
+"q.housing.demo": ["Wand in Salbei", "Sage green wall", "Mur vert sauge", "Pared en salvia", "Parete color salvia", "Parede em sálvia", "Muur in salie", "Szałwiowa ściana"],
+"q.housing.demo.d": ["beim Auszug überstreichbar", "can be repainted when moving out", "à repeindre avant de partir", "se repinta al mudarse", "si ridipinge prima di uscire", "repinta-se ao sair", "bij vertrek over te schilderen", "do przemalowania przy wyprowadzce"],
+"step.view.short": ["Einzelheiten", "Details", "Détails", "Detalles", "Dettagli", "Detalhes", "Details", "Szczegóły"],
 "paywall.demo.3": ["Nachttisch", "Bedside table", "Chevet", "Mesilla", "Comodino", "Mesinha", "Nachtkastje", "Stolik nocny"],
 "paywall.demo.2": ["Zwei Leselampen", "Two reading lamps", "Deux liseuses", "Dos lámparas", "Due lampade", "Dois candeeiros", "Twee leeslampen", "Dwie lampki"],
 "paywall.demo.1": ["Vorhänge", "Curtains", "Rideaux", "Cortinas", "Tende", "Cortinas", "Gordijnen", "Zasłony"],
@@ -26,6 +32,7 @@ S = {
 "step.copied": ["Kopiert", "Copied", "Copié", "Copiado", "Copiato", "Copiado", "Gekopieerd", "Skopiowano"],
 "step.copy": ["Kopieren", "Copy", "Copier", "Copiar", "Copia", "Copiar", "Kopieer", "Kopiuj"],
 "step.search": ["Suchwörter", "Search words", "Mots de recherche", "Palabras de búsqueda", "Parole di ricerca", "Palavras de pesquisa", "Zoekwoorden", "Słowa do wyszukania"],
+"step.look": ["Worauf achten", "What to look for", "À quoi faire attention", "En qué fijarse", "A cosa fare attenzione", "A que prestar atenção", "Waar u op let", "Na co zwrócić uwagę"],
 "step.change": ["Bearbeiten", "Edit", "Modifier", "Editar", "Modifica", "Editar", "Bewerken", "Edytuj"],
 "step.view.free": ["Einzelheiten ansehen", "See details", "Voir les détails", "Ver detalles", "Vedi i dettagli", "Ver detalhes", "Details bekijken", "Zobacz szczegóły"],
 "step.view": ["Maße und Suche ansehen", "See sizes and search", "Voir mesures et recherche", "Ver medidas y búsqueda", "Vedi misure e ricerca", "Ver medidas e pesquisa", "Maten en zoeken bekijken", "Zobacz wymiary i wyszukiwanie"],
@@ -131,7 +138,7 @@ S = {
 "q.housing.own": ["Eigentum", "I own", "Propriétaire", "En propiedad", "Di proprietà", "Própria", "Eigen woning", "Własne"],
 "q.finish": ["Erstes Foto machen", "Take the first photo", "Prendre la première photo", "Hacer la primera foto", "Scatta la prima foto", "Tirar a primeira foto", "Eerste foto maken", "Zrób pierwsze zdjęcie"],
 "paywall.headline": ["Und welcher Raum kommt als Nächstes?", "Which room is next?", "Et quelle sera la prochaine pièce ?", "¿Y qué espacio es el siguiente?", "E quale stanza viene dopo?", "E qual é o próximo espaço?", "En welke ruimte is de volgende?", "Który pokój będzie następny?"],
-"paywall.sub": ["Etapio Plus: Vorschläge ohne Limit für jeden Raum.", "Etapio Plus: unlimited proposals for every room.", "Etapio Plus : propositions sans limite pour chaque pièce.", "Etapio Plus: propuestas sin límite para cada espacio.", "Etapio Plus: proposte senza limiti per ogni stanza.", "Etapio Plus: propostas sem limite para cada espaço.", "Etapio Plus: onbeperkt voorstellen voor elke ruimte.", "Etapio Plus: propozycje bez limitu do każdego pokoju."],
+"paywall.sub": ["Etapio Plus: Vorschläge ohne Limit, mit Schritten und Preisen. Auch für Fassade, Garten und Balkon.", "Etapio Plus: unlimited proposals with steps and prices. Also for facade, garden and balcony.", "Etapio Plus : des propositions sans limite, avec étapes et prix. Aussi pour façade, jardin et balcon.", "Etapio Plus: propuestas sin límite, con pasos y precios. También para fachada, jardín y balcón.", "Etapio Plus: proposte senza limiti, con passi e prezzi. Anche per facciata, giardino e balcone.", "Etapio Plus: propostas sem limite, com passos e preços. Também para fachada, jardim e varanda.", "Etapio Plus: onbeperkt voorstellen, met stappen en prijzen. Ook voor gevel, tuin en balkon.", "Etapio Plus: propozycje bez limitu, z krokami i cenami. Także dla elewacji, ogrodu i balkonu."],
 "badge.first_idea": ["Erste Idee", "First idea", "Première idée", "Primera idea", "Prima idea", "Primeira ideia", "Eerste idee", "Pierwszy pomysł"],
 "badge.first_idea.d": ["Ersten Vorschlag gespeichert", "Saved your first proposal", "Première proposition enregistrée", "Primera propuesta guardada", "Prima proposta salvata", "Primeira proposta guardada", "Eerste voorstel opgeslagen", "Zapisano pierwszą propozycję"],
 "badge.first_step": ["Angepackt", "Got started", "C’est parti", "Manos a la obra", "Iniziato", "Mãos à obra", "Aan de slag", "Do dzieła"],

@@ -1,3 +1,9 @@
+"piece.tag" = "Exemplo e teste de cor";
+"piece.label" = "Peça de exemplo";
+"piece.note" = "A peça na foto é um exemplo. A sua pode ser diferente.";
+"q.housing.demo" = "Parede em sálvia";
+"q.housing.demo.d" = "repinta-se ao sair";
+"step.view.short" = "Detalhes";
 "paywall.demo.3" = "Mesinha";
 "paywall.demo.2" = "Dois candeeiros";
 "paywall.demo.1" = "Cortinas";
@@ -21,6 +27,7 @@
 "step.copied" = "Copiado";
 "step.copy" = "Copiar";
 "step.search" = "Palavras de pesquisa";
+"step.look" = "A que prestar atenção";
 "step.change" = "Editar";
 "step.view.free" = "Ver detalhes";
 "step.view" = "Ver medidas e pesquisa";
@@ -126,7 +133,7 @@
 "q.housing.own" = "Própria";
 "q.finish" = "Tirar a primeira foto";
 "paywall.headline" = "E qual é o próximo espaço?";
-"paywall.sub" = "Etapio Plus: propostas sem limite para cada espaço.";
+"paywall.sub" = "Etapio Plus: propostas sem limite, com passos e preços. Também para fachada, jardim e varanda.";
 "badge.first_idea" = "Primeira ideia";
 "badge.first_idea.d" = "Primeira proposta guardada";
 "badge.first_step" = "Mãos à obra";

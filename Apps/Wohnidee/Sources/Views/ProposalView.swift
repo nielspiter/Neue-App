@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis: das eigene Foto groß, jeder Schritt an seiner Stelle, darunter der Vorschlag mit ehrlicher Summe als Spanne.
-/// Was von der KI kommt, ist so beschriftet; im Foto selbst ändert die KI nichts.
+/// Was von der KI kommt, ist so beschriftet; im Foto selbst ändert die KI nichts, Beispielstücke liegen freigestellt darauf.
 struct ProposalView: View {
     let photo: UIImage
     let proposal: InteriorProposal
@@ -66,7 +66,12 @@ struct ProposalView: View {
                     .accessibilityIdentifier("result.save")
             }
             .grundrissScreen()
-            .task { await showColour() }
+            .task {
+                await showColour()
+                // Nur für Bildschirmfotos (`-shotStep 3`): dieser Schritt ist angetippt.
+                let shot = UserDefaults.standard.integer(forKey: "shotStep")
+                if proposal.changes.indices.contains(shot - 1) { selected = shot - 1 }
+            }
             .fullScreenCover(isPresented: $paints) {
                 PaintView(photo: photo, palette: proposal.palette, layout: nil, draft: paint) { draft, image in
                     paint = draft
@@ -92,17 +97,24 @@ struct ProposalView: View {
     }
 
     /// Mit Farbprobe: links das Zimmer heute, rechts dieselbe Wand in der vorgeschlagenen Farbe. Die Nummern zeigen, wo die Schritte
-    /// passieren; mehr als die Wandfarbe ändert das Bild nicht, und das steht auch darauf.
+    /// passieren. Ein angetippter Schritt stellt ein Beispielstück an seine Stelle; was davon Farbprobe und was Beispiel ist, steht darauf.
     @ViewBuilder private func picture(_ height: CGFloat) -> some View {
         if let preview {
             Vorhang(before: photo, after: preview, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
-                    afterLabel: T("paint.wall.only"), showsBeforeLabel: false) { frame in
-                FotoMarken(changes: proposal.changes, selected: selected, image: photo.size, frame: frame,
+                    afterLabel: piece == nil ? T("paint.wall.only") : T("piece.tag"), showsBeforeLabel: false) { frame in
+                FotoMarken(changes: proposal.changes, selected: selected, piece: piece, image: photo.size, frame: frame,
                            blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)], onSelect: select)
             }
         } else {
-            RaumFoto(image: photo, changes: proposal.changes, selected: selected, height: height, isUnderClock: true, onSelect: select)
+            RaumFoto(image: photo, changes: proposal.changes, selected: selected, tag: piece == nil ? nil : T("piece.label"), height: height,
+                     isUnderClock: true, piece: piece, onSelect: select)
         }
+    }
+
+    /// Beispielstück zum angetippten Schritt, wenn es eines gibt und seine Stelle im Foto liegt.
+    private var piece: Musterstueck? {
+        guard let selected, proposal.changes.indices.contains(selected), proposal.changes[selected].spot?.isVisible ?? false else { return nil }
+        return Musterstueck.passend(zu: proposal.changes[selected], room: proposal.room.kind)
     }
 
     private static let curtain = 0.31
@@ -172,7 +184,8 @@ struct ProposalView: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(proposal.changes.indices, id: \.self) { index in
                 Button { select(index) } label: {
-                    VorschlagZeile(change: proposal.changes[index], number: index + 1, isOpen: selected == index)
+                    VorschlagZeile(change: proposal.changes[index], number: index + 1, isOpen: selected == index,
+                                   hasPiece: selected == index && piece != nil)
                 }
                 .buttonStyle(.plain)
                 .accessibilityAddTraits(selected == index ? .isSelected : [])
@@ -220,6 +233,8 @@ private struct VorschlagZeile: View {
     let change: InteriorProposal.Change
     let number: Int
     let isOpen: Bool
+    /// Im Foto steht gerade ein Beispielstück zu diesem Schritt.
+    var hasPiece = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -239,6 +254,7 @@ private struct VorschlagZeile: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if !change.detail.isEmpty { Text(change.detail) }
                     Text(change.facts)
+                    if hasPiece { Text(T("piece.note")) }
                 }
                 .font(Grundriss.note)
                 .foregroundStyle(Grundriss.mute)
@@ -310,7 +326,6 @@ struct StepRow: View {
     /// Der nächste Schritt: Nummer schwarz.
     var isNow = false
     var showsDetail = false
-    var showsMinutes = false
     let onToggle: () -> Void
     let onOpen: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -376,9 +391,7 @@ struct StepRow: View {
     }
 
     private var facts: String {
-        var parts = [change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText]
-        if showsMinutes, change.minutes > 0 { parts.append(T("result.minutes", change.minutes)) }
-        return parts.joined(separator: " · ")
+        change.paid.map { T("step.paid.v", $0.euro) } ?? change.priceText
     }
 }
 

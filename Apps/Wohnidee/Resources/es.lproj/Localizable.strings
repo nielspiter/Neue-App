@@ -1,3 +1,9 @@
+"piece.tag" = "Ejemplo y prueba de color";
+"piece.label" = "Pieza de ejemplo";
+"piece.note" = "La pieza de la foto es un ejemplo. La tuya puede ser distinta.";
+"q.housing.demo" = "Pared en salvia";
+"q.housing.demo.d" = "se repinta al mudarse";
+"step.view.short" = "Detalles";
 "paywall.demo.3" = "Mesilla";
 "paywall.demo.2" = "Dos lámparas";
 "paywall.demo.1" = "Cortinas";
@@ -21,6 +27,7 @@
 "step.copied" = "Copiado";
 "step.copy" = "Copiar";
 "step.search" = "Palabras de búsqueda";
+"step.look" = "En qué fijarse";
 "step.change" = "Editar";
 "step.view.free" = "Ver detalles";
 "step.view" = "Ver medidas y búsqueda";
@@ -126,7 +133,7 @@
 "q.housing.own" = "En propiedad";
 "q.finish" = "Hacer la primera foto";
 "paywall.headline" = "¿Y qué espacio es el siguiente?";
-"paywall.sub" = "Etapio Plus: propuestas sin límite para cada espacio.";
+"paywall.sub" = "Etapio Plus: propuestas sin límite, con pasos y precios. También para fachada, jardín y balcón.";
 "badge.first_idea" = "Primera idea";
 "badge.first_idea.d" = "Primera propuesta guardada";
 "badge.first_step" = "Manos a la obra";

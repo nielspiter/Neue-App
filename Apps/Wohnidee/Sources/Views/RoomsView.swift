@@ -223,7 +223,7 @@ struct RoomDetailView: View {
                     }
                 }
                 if room.stepCount > 0 {
-                    BudgetZeile(stand: room.budgetStand, showsPlanned: true).padding(.horizontal, Grundriss.gutter)
+                    BudgetZeile(stand: room.budgetStand).padding(.horizontal, Grundriss.gutter)
                 }
             }
         }
@@ -304,10 +304,10 @@ struct RoomDetailView: View {
         }
     }
 
-    /// Der nächste Schritt steht mit Beschreibung da, die übrigen knapp mit Preis und Dauer.
+    /// Der nächste Schritt steht mit Beschreibung da, die übrigen nur mit Preis; die Dauer steht im Schritt.
     private func row(_ index: Int, _ change: InteriorProposal.Change, isDone: Bool, isFirst: Bool = false) -> some View {
         VStack(spacing: 0) {
-            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isFirst, showsDetail: isFirst, showsMinutes: !isDone,
+            StepRow(change: change, number: index + 1, isDone: isDone, isNow: isFirst, showsDetail: isFirst,
                     onToggle: { check(index) }, onOpen: { viewing = StepTarget(room: room, index: index) })
             Hairline()
         }

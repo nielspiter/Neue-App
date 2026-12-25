@@ -1,3 +1,9 @@
+"piece.tag" = "Example piece and colour preview";
+"piece.label" = "Example piece";
+"piece.note" = "The piece in the photo is an example. Yours may look different.";
+"q.housing.demo" = "Sage green wall";
+"q.housing.demo.d" = "can be repainted when moving out";
+"step.view.short" = "Details";
 "paywall.demo.3" = "Bedside table";
 "paywall.demo.2" = "Two reading lamps";
 "paywall.demo.1" = "Curtains";
@@ -21,6 +27,7 @@
 "step.copied" = "Copied";
 "step.copy" = "Copy";
 "step.search" = "Search words";
+"step.look" = "What to look for";
 "step.change" = "Edit";
 "step.view.free" = "See details";
 "step.view" = "See sizes and search";
@@ -126,7 +133,7 @@
 "q.housing.own" = "I own";
 "q.finish" = "Take the first photo";
 "paywall.headline" = "Which room is next?";
-"paywall.sub" = "Etapio Plus: unlimited proposals for every room.";
+"paywall.sub" = "Etapio Plus: unlimited proposals with steps and prices. Also for facade, garden and balcony.";
 "badge.first_idea" = "First idea";
 "badge.first_idea.d" = "Saved your first proposal";
 "badge.first_step" = "Got started";

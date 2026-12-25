@@ -26,6 +26,15 @@ struct WohnideeApp: App {
             Group {
                 if EinstiegView.isDue(stage: stage, isSeen: hasSeenIntro) {
                     EinstiegView { withAnimation(.easeInOut(duration: 0.25)) { hasSeenIntro = true } }
+                } else if FrageView.isDue(stage: stage) {
+                    FrageView { answer in
+                        var answers = OnboardingStore.load()
+                        answers["housing"] = answer
+                        OnboardingStore.save(answers)
+                        core.wantsImmediateScan = true
+                        // 2 = Einstieg fertig, wie nach dem Fragebogen des Kerns.
+                        withAnimation(.easeInOut) { stage = 2 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

@@ -21,6 +21,7 @@ struct PlanTab: View {
     @State private var buying: StepTarget?
     @State private var showsBought = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     enum Mode: String { case steps, shopping }
 
@@ -89,6 +90,7 @@ struct PlanTab: View {
             roomHeader(room, state: changes.isEmpty ? "" : T("plan.progress", finished.count, changes.count))
             Budgetstrecke(changes: changes, budget: room.budget, done: done, selected: rest.first, isSlim: true)
                 .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .padding(.top, typeSize.isAccessibilitySize ? 14 : 0)
                 .padding(.bottom, 6)
             if changes.isEmpty {
                 Button { editing = StepTarget(room: room) } label: { Label(T("step.add"), systemImage: "plus") }

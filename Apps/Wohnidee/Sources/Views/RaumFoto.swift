@@ -31,24 +31,30 @@ struct SchrittMarke: View {
     let number: Int
     var isDone = false
     var isNow = false
+    /// Allein auf dem Foto: Die Farbe darf wie in der Strecke mit dem Aussehen wechseln, im Dunkeln also hell sein.
+    var isAlone = false
     var size: CGFloat = 28
 
     var body: some View {
         ZStack {
-            Circle().fill(SchrittMarke.fill(isDone: isDone, isNow: isNow))
+            Circle().fill(SchrittMarke.fill(isDone: isDone, isNow: isNow, isAlone: isAlone))
             if isDone {
                 Image(systemName: "checkmark").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Grundriss.onDone)
             } else {
                 Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: size * 0.5))
-                    .foregroundStyle(isNow ? Color.white : Color(hex: Grundriss.inkHex))
+                    .foregroundStyle(isNow ? (isAlone ? Grundriss.onInk : Color.white) : Color(hex: Grundriss.inkHex))
             }
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.22), radius: 4, y: 1)
     }
 
-    /// Auf dem Foto immer dieselben Farben: Im Dunkeln wäre „jetzt dran“ sonst weiß wie die übrigen.
-    static func fill(isDone: Bool, isNow: Bool) -> Color { isDone ? Grundriss.done : (isNow ? Color(hex: Grundriss.inkHex) : Color.white) }
+    /// Neben anderen Nummern immer dieselben Farben: Im Dunkeln wäre „jetzt dran“ sonst weiß wie die übrigen.
+    static func fill(isDone: Bool, isNow: Bool, isAlone: Bool = false) -> Color {
+        if isDone { return Grundriss.done }
+        guard isNow else { return Color.white }
+        return isAlone ? Grundriss.ink : Color(hex: Grundriss.inkHex)
+    }
 }
 
 /// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
@@ -58,6 +64,8 @@ struct FotoMarken: View {
     var selected: Int?
     /// Nur der gewählte Schritt, dafür groß.
     var showsOnlySelected = false
+    /// Beispielstück zum gewählten Schritt; es steht an seiner Stelle im Foto, die Nummer an seiner Ecke.
+    var piece: Musterstueck?
     let image: CGSize
     let frame: CGSize
     var anchor = SpotMap.center
@@ -76,6 +84,8 @@ struct FotoMarken: View {
         let index: Int
         let point: CGPoint
         let disc: CGPoint
+        /// Lage des Beispielstücks; `nil` ohne Stück.
+        var rect: CGRect?
     }
 
     private var places: [Place] {
@@ -85,16 +95,21 @@ struct FotoMarken: View {
         let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
         // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
         let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
-        let wanted = seen.map { points[$0] }.map { SpotMap.disc(for: $0, reach: reach, radius: size / 2, frame: frame, blocked: blocked) }
+        let area = SpotMap.fill(image, frame, anchor)
+        let rects: [CGRect?] = seen.map { shown[$0] == selected ? piece?.rect(at: points[$0], area: area) : nil }
+        let wanted: [CGPoint] = seen.indices.map { index in
+            if let rect = rects[index] { return SpotMap.corner(of: rect, radius: size / 2, frame: frame, blocked: blocked) }
+            return SpotMap.disc(for: points[seen[index]], reach: reach, radius: size / 2, frame: frame, blocked: blocked)
+        }
         let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
-        return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
+        return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0], rect: rects[$0]) }
     }
 
     var body: some View {
         let places = self.places
         ZStack {
             ForEach(places, id: \.index) { place in
-                line(place)
+                if let rect = place.rect { example(rect) } else { line(place) }
             }
             ForEach(places, id: \.index) { place in
                 disc(place.index).position(place.disc)
@@ -103,9 +118,20 @@ struct FotoMarken: View {
         .frame(width: frame.width, height: frame.height)
     }
 
+    @ViewBuilder private func example(_ rect: CGRect) -> some View {
+        if let piece {
+            Image(piece.imageName).resizable()
+                .frame(width: rect.width, height: rect.height)
+                .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
+                .position(x: rect.midX, y: rect.midY)
+                .allowsHitTesting(false)
+                .accessibilityLabel(T("piece.label"))
+        }
+    }
+
     private func line(_ place: Place) -> some View {
         let isNow = selected == place.index
-        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow)
+        let color = SchrittMarke.fill(isDone: done.contains(place.index), isNow: isNow, isAlone: showsOnlySelected)
         let dot: CGFloat = showsOnlySelected ? 12 : 8
         return ZStack {
             Path { path in
@@ -124,7 +150,7 @@ struct FotoMarken: View {
     }
 
     @ViewBuilder private func disc(_ index: Int) -> some View {
-        let face = SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, size: size)
+        let face = SchrittMarke(number: index + 1, isDone: done.contains(index), isNow: selected == index, isAlone: showsOnlySelected, size: size)
         if let onSelect {
             Button { onSelect(index) } label: {
                 face.frame(width: max(size, PremiumMetrics.tapTarget), height: max(size, PremiumMetrics.tapTarget)).contentShape(Circle())
@@ -154,6 +180,8 @@ struct RaumFoto: View {
     var isUnderClock = false
     /// Höhe oben, in der auf einem Blatt Knöpfe über dem Foto liegen: Die Nummer weicht ihnen aus.
     var topBlocked: CGFloat = 0
+    /// Beispielstück zum gewählten Schritt.
+    var piece: Musterstueck?
     var onSelect: ((Int) -> Void)?
 
     var body: some View {
@@ -168,7 +196,7 @@ struct RaumFoto: View {
                     .allowsHitTesting(false)
                     .accessibilityLabel([T("result.photo"), tag ?? ""].filter { !$0.isEmpty }.joined(separator: ", "))
                 if marks != .none {
-                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected,
+                    FotoMarken(changes: changes, done: done, selected: selected, showsOnlySelected: marks == .selected, piece: piece,
                                image: image.size, frame: geo.size, anchor: anchor,
                                blocked: blocked(geo.size.width), onSelect: onSelect)
                 }
@@ -304,8 +332,8 @@ struct Budgetstrecke: View {
 /// Zeile unter der Strecke: links was bezahlt ist, rechts was sicher übrig bleibt. Bei sehr großer Schrift untereinander.
 struct BudgetZeile: View {
     let stand: BudgetStand
-    /// Zusätzlich, was noch geplant ist.
-    var showsPlanned = false
+    /// Nur, was bezahlt ist; der Rest steht als helles Ende in der Strecke. Über dem Budget steht es immer da.
+    var isShort = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -316,9 +344,6 @@ struct BudgetZeile: View {
                     if !isLarge { HStack(alignment: .firstTextBaseline, spacing: 12) { paid.lineLimit(1); Spacer(minLength: 0); rest.lineLimit(1) } }
                     VStack(alignment: .leading, spacing: 2) { paid; rest }
                 }
-            }
-            if showsPlanned, stand.budget > 0, let planned = stand.plannedLine {
-                Text(planned).foregroundStyle(Grundriss.mute)
             }
         }
         .font(isLarge ? Grundriss.small : Grundriss.note)
@@ -333,7 +358,7 @@ struct BudgetZeile: View {
     }
 
     @ViewBuilder private var rest: some View {
-        if let line = stand.restLine { Text(line).foregroundStyle(stand.isOver ? Grundriss.warn : Grundriss.mute) }
+        if !isShort || stand.isOver || stand.budget == 0, let line = stand.restLine { Text(line).foregroundStyle(stand.isOver ? Grundriss.warn : Grundriss.mute) }
     }
 }
 

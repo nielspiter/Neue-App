@@ -12,13 +12,14 @@ Grundriss bleiben, wie sie sind. Leitbild: Home AI (HUBX), Abgleich AI Decor (`L
 | Proxy-ID | `interior` (`proxy/src/recipes/interior.ts`, neu) |
 | Abos | `wohnidee.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `wohnidee.premium.monthly` (5,99 €); kein Wochenabo (Messlatte A4) |
 | Gratis | 3 Vorschläge; Farbe testen, Möbel stellen, eigene Räume und Schritte, Einkaufsliste, Ausgaben, Teilen ohne Abo |
-| Aufbau | klassische Leiste mit vier gleich breiten Feldern ohne Kamera-Knopf (`.classic`), Begrüßung in der App (`EinstiegView`: ein Zimmer in drei Etappen) → eine Frage (Zeilen, linksbündig) → sofort erstes Foto, eigene Bezahlseite (`EtapioPaywall`: Schlafzimmer mit drei Schritten und Preisen), Analyse ruhig, ohne Kamerarahmen, eigenes Profil mit Feldern für die Gratisvorschläge zuerst |
+| Aufbau | klassische Leiste mit vier gleich breiten Feldern ohne Kamera-Knopf (`.classic`), Begrüßung in der App (`EinstiegView`: ein Zimmer in drei Etappen) → eine Frage unter dem Beispielzimmer (`FrageView`, zwei große Flächen) → sofort erstes Foto, eigene Bezahlseite (`EtapioPaywall`: Schlafzimmer mit drei Schritten und Preisen), Analyse ruhig, ohne Kamerarahmen, eigenes Profil mit Feldern für die Gratisvorschläge zuerst |
 | Farben | Weiß und kühles Grau. Ultramarin `#2B3BE8` = erledigt (und der Knopf, der erledigt), Schwarz = jetzt dran, gewählt, Hauptknöpfe, Grau mit Zahl = kommt noch, ganz hell = bleibt übrig; Schrift Schibsted Grotesk (OFL, `Resources/Fonts`) |
 | Bereiche | Start (ein Raum groß, ein Schritt, ein Knopf) · Räume · Fahrplan (Schritte und Einkauf) · Profil |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Profil → Sprache (Wie das iPhone + 8) |
 
 ## Eigener Nutzen (Apple 4.2 und 4.3)
 - **Die Schritte im eigenen Foto** (Markenzeichen): Nummern liegen dort im Raumfoto, wo etwas geschieht. Die KI schätzt die Stelle (`spot` im Proxy-Rezept), der Nutzer kann sie verschieben oder selbst setzen.
+- **Beispielstück am Schritt** (`Musterstueck`): Tippt man im Vorschlag einen Schritt an, steht ein freigestelltes Beispielstück (Vorhang, Couchtisch, Papierleuchte, große Pflanze) an seiner Stelle im eigenen Foto; auf Start und im Schritt steht es neben dem Titel. Es kommt aus der App, nicht von der KI, ist immer als Beispiel beschriftet und erscheint nur, wenn der Schritt es eindeutig nennt; sonst bleibt es bei der Nummer.
 - **Budgetstrecke**: Die volle Breite ist das Budget. Ein Feld je Schritt, breit nach Kosten, blau mit Haken wenn erledigt; ohne bezahlten Preis zählt der obere geschätzte. So ist das helle Ende genau das, was laut Zeile darunter mindestens übrig bleibt.
 - **Maße und Suche je Schritt** (`SchrittBlatt`): oben die Stelle im eigenen Foto mit der Strecke (nicht in größter Schrift), darunter worauf es ankommt, Suchwörter zum Kopieren (die App öffnet keinen Shop), eigene Maße und Notizen.
 - **Bezahlter Preis beim Abhaken** (`BezahltBlatt`): fragt einmal bei Schritten, die etwas kosten; das Feld darf leer bleiben. Die Strecke darunter rechnet beim Tippen mit, ebenso beim Bearbeiten eines Schritts (`BudgetVorschau`).
@@ -40,5 +41,5 @@ Farbe testen, Möbel stellen, Einkauf und Ausgaben übertragen nichts. Genaue Li
 
 ## Eigene Bilder
 16 Stil-Räume und das Beispiel (vorher, Zwischenstand, nachher, Schlafzimmer) sind selbst modelliert und mit Blender gerechnet, ohne fremde
-Modelle, Fotos, Texturen oder KI: `marke/szenen/raum.py`, `szenen.py`, `post.py`, alles auf einmal mit `alle.sh`. Das Nachher zeigt nur,
+Modelle, Fotos, Texturen oder KI: `marke/szenen/raum.py`, `szenen.py`, `post.py`, alles auf einmal mit `alle.sh`. Die Beispielstücke sind aus dem Nachher freigestellt (`freisteller.py`). Das Nachher zeigt nur,
 was die fünf Schritte nennen. In der App und im Store als Beispiel beschriften, nie als Kundenfoto.

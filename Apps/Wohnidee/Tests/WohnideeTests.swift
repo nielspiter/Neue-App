@@ -440,6 +440,52 @@ final class WohnideeTests: XCTestCase {
         XCTAssertNotNil(UIImage(named: "DemoRoom"))
     }
 
+    /// Der Schattenstreifen rechts neben dem Bild gehört zur Wand, das Bild selbst nicht.
+    func testShadowBesideAPictureIsPainted() throws {
+        let wall = try coverage("DemoBefore", [PaintPoint(x: 0.52, y: 0.36)])
+        XCTAssertGreaterThan(wall.at(0.4875, 0.37), 127)
+        XCTAssertLessThan(wall.at(0.44, 0.37), 60)
+    }
+
+    func testExamplePiecesMatchTheStepsInEveryLanguage() throws {
+        for piece in Musterstueck.allCases { XCTAssertNotNil(UIImage(named: piece.imageName), piece.rawValue) }
+        for language in AppLanguage.all.map(\.code) {
+            let name = language == "de" ? "DemoProposal" : "DemoProposal-\(language)"
+            let url = try XCTUnwrap(Bundle.main.url(forResource: name, withExtension: "json"), language)
+            let example = try JSONDecoder().decode(InteriorProposal.self, from: Data(contentsOf: url))
+            XCTAssertEqual(example.changes.map { Musterstueck.passend(zu: $0, room: example.room.kind) }, [nil, .vorhang, .tisch, .leuchte, .pflanze], language)
+        }
+    }
+
+    /// Lieber kein Bild als ein falsches: anderes Material, andere Möbel, draußen und im Bad steht kein Beispielstück im Foto.
+    func testExamplePieceNeedsAClearMatch() {
+        func piece(_ title: String, _ kind: String, room: String? = "living") -> Musterstueck? {
+            let change = InteriorProposal.Change(title: title, kind: kind, detail: "", diy: true, priceMin: 0, priceMax: 0, minutes: 0)
+            return Musterstueck.passend(zu: change, room: room)
+        }
+        XCTAssertEqual(piece("Runder Couchtisch", "furniture"), .tisch)
+        XCTAssertNil(piece("Couchtisch aus Glas", "furniture"))
+        XCTAssertNil(piece("Neues Sofa", "furniture"))
+        XCTAssertNil(piece("Stehlampe aus Messing", "light"))
+        XCTAssertNil(piece("Kleine Kräuter am Fenster", "plants"))
+        XCTAssertNil(piece("Große Pflanze", "plants", room: "garden"))
+        XCTAssertNil(piece("Heller Vorhang", "textile", room: "bathroom"))
+        XCTAssertNil(piece("Runder Couchtisch", "furniture", room: nil))
+    }
+
+    func testExamplePieceSitsOnItsSpotAndTheNumberStaysFree() {
+        let frame = CGSize(width: 393, height: 336)
+        let area = SpotMap.fill(CGSize(width: 1200, height: 900), frame, SpotMap.center)
+        let point = SpotMap.position(PhotoSpot(x: 48, y: 72), image: CGSize(width: 1200, height: 900), frame: frame)
+        let rect = Musterstueck.tisch.rect(at: point, area: area)
+        XCTAssertTrue(rect.contains(point))
+        XCTAssertEqual(rect.width, area.width * 0.216, accuracy: 0.5)
+        let blocked = [CGRect(x: rect.maxX - 30, y: rect.minY - 20, width: 60, height: 40)]
+        let disc = SpotMap.corner(of: rect, radius: 14, frame: frame, blocked: blocked)
+        XCTAssertFalse(blocked[0].contains(disc))
+        XCTAssertTrue(CGRect(origin: .zero, size: frame).contains(disc))
+    }
+
     func testOwnFontIsInstalled() {
         XCTAssertNotNil(UIFont(name: Grundriss.regularFont, size: 17))
         XCTAssertNotNil(UIFont(name: Grundriss.strongFont, size: 17))
@@ -705,6 +751,8 @@ final class WohnideeTests: XCTestCase {
         XCTAssertTrue(EinstiegView.isDue(stage: 0, isSeen: false))
         XCTAssertFalse(EinstiegView.isDue(stage: 0, isSeen: true))
         XCTAssertFalse(EinstiegView.isDue(stage: 2, isSeen: false))
+        XCTAssertTrue(FrageView.isDue(stage: 0))
+        XCTAssertFalse(FrageView.isDue(stage: 2))
         XCTAssertEqual(AppRecipe.questions.map(\.id), ["housing"])
     }
 

@@ -1,3 +1,9 @@
+"piece.tag" = "Voorbeeld en kleurproef";
+"piece.label" = "Voorbeeldstuk";
+"piece.note" = "Het stuk op de foto is een voorbeeld. Dat van u kan er anders uitzien.";
+"q.housing.demo" = "Muur in salie";
+"q.housing.demo.d" = "bij vertrek over te schilderen";
+"step.view.short" = "Details";
 "paywall.demo.3" = "Nachtkastje";
 "paywall.demo.2" = "Twee leeslampen";
 "paywall.demo.1" = "Gordijnen";
@@ -21,6 +27,7 @@
 "step.copied" = "Gekopieerd";
 "step.copy" = "Kopieer";
 "step.search" = "Zoekwoorden";
+"step.look" = "Waar u op let";
 "step.change" = "Bewerken";
 "step.view.free" = "Details bekijken";
 "step.view" = "Maten en zoeken bekijken";
@@ -126,7 +133,7 @@
 "q.housing.own" = "Eigen woning";
 "q.finish" = "Eerste foto maken";
 "paywall.headline" = "En welke ruimte is de volgende?";
-"paywall.sub" = "Etapio Plus: onbeperkt voorstellen voor elke ruimte.";
+"paywall.sub" = "Etapio Plus: onbeperkt voorstellen, met stappen en prijzen. Ook voor gevel, tuin en balkon.";
 "badge.first_idea" = "Eerste idee";
 "badge.first_idea.d" = "Eerste voorstel opgeslagen";
 "badge.first_step" = "Aan de slag";

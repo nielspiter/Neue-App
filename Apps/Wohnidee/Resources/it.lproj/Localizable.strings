@@ -1,3 +1,9 @@
+"piece.tag" = "Esempio e prova colore";
+"piece.label" = "Pezzo di esempio";
+"piece.note" = "Il pezzo nella foto è un esempio. Il tuo può essere diverso.";
+"q.housing.demo" = "Parete color salvia";
+"q.housing.demo.d" = "si ridipinge prima di uscire";
+"step.view.short" = "Dettagli";
 "paywall.demo.3" = "Comodino";
 "paywall.demo.2" = "Due lampade";
 "paywall.demo.1" = "Tende";
@@ -21,6 +27,7 @@
 "step.copied" = "Copiato";
 "step.copy" = "Copia";
 "step.search" = "Parole di ricerca";
+"step.look" = "A cosa fare attenzione";
 "step.change" = "Modifica";
 "step.view.free" = "Vedi i dettagli";
 "step.view" = "Vedi misure e ricerca";
@@ -126,7 +133,7 @@
 "q.housing.own" = "Di proprietà";
 "q.finish" = "Scatta la prima foto";
 "paywall.headline" = "E quale stanza viene dopo?";
-"paywall.sub" = "Etapio Plus: proposte senza limiti per ogni stanza.";
+"paywall.sub" = "Etapio Plus: proposte senza limiti, con passi e prezzi. Anche per facciata, giardino e balcone.";
 "badge.first_idea" = "Prima idea";
 "badge.first_idea.d" = "Prima proposta salvata";
 "badge.first_step" = "Iniziato";

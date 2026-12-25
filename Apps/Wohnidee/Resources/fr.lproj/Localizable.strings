@@ -1,3 +1,9 @@
+"piece.tag" = "Exemple et essai de couleur";
+"piece.label" = "Exemple de pièce";
+"piece.note" = "L’élément sur la photo est un exemple. Le vôtre peut être différent.";
+"q.housing.demo" = "Mur vert sauge";
+"q.housing.demo.d" = "à repeindre avant de partir";
+"step.view.short" = "Détails";
 "paywall.demo.3" = "Chevet";
 "paywall.demo.2" = "Deux liseuses";
 "paywall.demo.1" = "Rideaux";
@@ -21,6 +27,7 @@
 "step.copied" = "Copié";
 "step.copy" = "Copier";
 "step.search" = "Mots de recherche";
+"step.look" = "À quoi faire attention";
 "step.change" = "Modifier";
 "step.view.free" = "Voir les détails";
 "step.view" = "Voir mesures et recherche";
@@ -126,7 +133,7 @@
 "q.housing.own" = "Propriétaire";
 "q.finish" = "Prendre la première photo";
 "paywall.headline" = "Et quelle sera la prochaine pièce ?";
-"paywall.sub" = "Etapio Plus : propositions sans limite pour chaque pièce.";
+"paywall.sub" = "Etapio Plus : des propositions sans limite, avec étapes et prix. Aussi pour façade, jardin et balcon.";
 "badge.first_idea" = "Première idée";
 "badge.first_idea.d" = "Première proposition enregistrée";
 "badge.first_step" = "C’est parti";

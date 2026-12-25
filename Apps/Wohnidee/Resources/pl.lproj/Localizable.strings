@@ -1,3 +1,9 @@
+"piece.tag" = "Przykład i próba koloru";
+"piece.label" = "Przykładowy element";
+"piece.note" = "Element na zdjęciu to przykład. Twój może wyglądać inaczej.";
+"q.housing.demo" = "Szałwiowa ściana";
+"q.housing.demo.d" = "do przemalowania przy wyprowadzce";
+"step.view.short" = "Szczegóły";
 "paywall.demo.3" = "Stolik nocny";
 "paywall.demo.2" = "Dwie lampki";
 "paywall.demo.1" = "Zasłony";
@@ -21,6 +27,7 @@
 "step.copied" = "Skopiowano";
 "step.copy" = "Kopiuj";
 "step.search" = "Słowa do wyszukania";
+"step.look" = "Na co zwrócić uwagę";
 "step.change" = "Edytuj";
 "step.view.free" = "Zobacz szczegóły";
 "step.view" = "Zobacz wymiary i wyszukiwanie";
@@ -126,7 +133,7 @@
 "q.housing.own" = "Własne";
 "q.finish" = "Zrób pierwsze zdjęcie";
 "paywall.headline" = "Który pokój będzie następny?";
-"paywall.sub" = "Etapio Plus: propozycje bez limitu do każdego pokoju.";
+"paywall.sub" = "Etapio Plus: propozycje bez limitu, z krokami i cenami. Także dla elewacji, ogrodu i balkonu.";
 "badge.first_idea" = "Pierwszy pomysł";
 "badge.first_idea.d" = "Zapisano pierwszą propozycję";
 "badge.first_step" = "Do dzieła";

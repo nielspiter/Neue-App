@@ -1,5 +1,6 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). 01 bis 12 heißen wie im Entwurf.
 # -seedDemo YES (zwei Beispielräume), -seedDone YES (fertiger Raum), -seedEmpty YES (kein Raum): alle drei löschen vorher, was da ist.
+# -shotStep 3 tippt im Vorschlag den dritten Schritt an.
 # -shotPick YES öffnet die Auswahl vor der Kamera, -shotStart ansehen|bezahlt ein Blatt der Startseite.
 light
 # Leere Zustände zuerst
@@ -10,6 +11,8 @@ light
 # Hauptzustand
 02-start -shotStage 2 -seedDemo YES
 04-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES
+37-vorschlag-tisch -shotStage 2 -seedEmpty YES -shotScan YES -shotStep 3
+38-vorschlag-pflanze -shotStage 2 -seedEmpty YES -shotScan YES -shotStep 5
 05-raeume -shotStage 2 -seedDemo YES -startTab rooms
 06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 08-farbe-testen -shotStage 2 -seedDemo YES -shotOpen farbe
@@ -28,6 +31,7 @@ light
 23-pl-start -shotStage 2 -seedDemo YES -wohnidee.language pl
 24-pl-vorschlag -shotStage 2 -seedEmpty YES -shotScan YES -wohnidee.language pl
 # Größte Schrift
+39-frage-groesste-schrift -shotStage 0 -shotIntro YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 07-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 25-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-vorhaben-groesste-schrift -shotStage 2 -seedEmpty YES -shotPick YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
