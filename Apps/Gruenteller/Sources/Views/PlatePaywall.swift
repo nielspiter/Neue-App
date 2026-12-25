@@ -70,6 +70,7 @@ struct PlatePaywall: View {
     @State private var isBuying = false
     @State private var isRestoring = false
     @State private var notice: PurchaseNotice?
+    @State private var ideaHeight: CGFloat = 98
     @State private var promise: Reminders.Promise = .none
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -207,13 +208,15 @@ struct PlatePaywall: View {
         let plus = PlateWedge.place(PlateWedge.angle(index), radius * 0.84 * 0.8)
         return HStack(alignment: .top, spacing: 14) {
             plate(example, radius: radius)
-            idea(example).padding(.top, 58)
+            idea(example)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { ideaHeight = $0 }
+                .padding(.top, 58)
             Spacer(minLength: 0)
         }
         .overlay(alignment: .topLeading) {
             // Nur bei den beiden Feldern unten rechts und unten läuft die Linie frei unter dem Text entlang.
             if example.nutrient == .calcium || example.nutrient == .iodine {
-                IdeaLine(start: CGPoint(x: radius + plus.width + 17, y: radius + plus.height), endX: radius * 2 + 20, endY: 164)
+                IdeaLine(start: CGPoint(x: radius + plus.width + 17, y: radius + plus.height), endX: radius * 2 + 20, endY: 58 + ideaHeight + 8)
                     .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .accessibilityHidden(true)
             }
@@ -374,7 +377,7 @@ struct PlatePaywall: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? .body : .footnote)
+                .font(isLarge ? .body : .caption)
                 .foregroundStyle(Gruen.ink)
                 .lineLimit(isLarge ? nil : 1)
                 .minimumScaleFactor(0.7)

@@ -45,6 +45,7 @@ struct ShoppingView: View {
             }
             .listRowInsets(EdgeInsets(top: 0, leading: Gruen.margin, bottom: 0, trailing: Gruen.margin))
             .listRowBackground(Gruen.page)
+            .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
             .listRowSeparatorTint(Gruen.line)
         }
         .listStyle(.plain)
@@ -87,8 +88,8 @@ struct ShoppingView: View {
             if item.done { Haptics.success() }
             Achievements.evaluate(context: context, badges: badges, targets: targets)
         } label: {
-            HStack(spacing: 12) {
-                CheckDot(on: item.done)
+            HStack(alignment: isLarge ? .top : .center, spacing: 12) {
+                CheckDot(on: item.done).padding(.top, isLarge ? 14 : 0)
                 RowText(title: item.title, detail: detail(item), struck: item.done)
                 Spacer(minLength: 8)
                 if let nutrient = item.nutrient, !isLarge { MiniPlate(nutrient: nutrient, level: level ?? 0) }
@@ -121,6 +122,7 @@ struct ShoppingView: View {
         .foregroundStyle(Gruen.ink)
         .padding(.vertical, 4)
         .frame(minHeight: 52)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
     }
 
     /// Vorschläge zu den leeren Plätzen: der erste groß, weitere darunter, oder alle auf einmal.

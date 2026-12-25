@@ -133,7 +133,7 @@
 "scan.step.2" = "Vegan-Check";
 "scan.step.3" = "Sechs Nährstoffe schätzen";
 "scan.step.4" = "Ideen für leere Plätze";
-"scan.describe" = "Was ist drauf? (optional, z. B. „mit Calcium-Sojadrink“)";
+"scan.describe" = "Was ist drauf? (optional)";
 "result.notFood.title" = "Kein Essen erkannt";
 "result.notFood.body" = "Auf dem Foto ist kein Teller und kein Getränk zu sehen. Versuch es noch einmal.";
 "result.notFood.free" = "Dieses Foto zählt nicht als Gratis-Foto.";
@@ -201,7 +201,7 @@
 "q.since.years.sub" = "ein bis fünf Jahre";
 "q.since.long" = "Schon lange";
 "q.since.long.sub" = "mehr als fünf Jahre";
-"q.sex.title" = "Für deine Ziele";
+"q.sex.title" = "Für welches Geschlecht sollen die Richtwerte gelten?";
 "q.sex.sub" = "Der Bedarf an Eisen und Omega-3 hängt davon ab.";
 "q.sex.female" = "Weiblich";
 "q.sex.male" = "Männlich";

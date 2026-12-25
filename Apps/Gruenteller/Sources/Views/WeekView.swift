@@ -249,11 +249,13 @@ struct WeekView: View {
                         .minimumScaleFactor(0.6)
                 }
                 .buttonStyle(PlateButtonStyle())
-                .layoutPriority(1)
                 if !isLarge {
                     Button(T("quick.title")) { showQuick = true }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .buttonStyle(PlateButtonStyle(soft: true))
-                        .frame(maxWidth: 134)
+                        // Feste Breite: Sonst nimmt der breite Knopf allen Platz und dieser wird zur leeren Säule.
+                        .frame(width: 134)
                 }
             }
         }

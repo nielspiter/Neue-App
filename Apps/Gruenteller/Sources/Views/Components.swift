@@ -108,6 +108,11 @@ struct WeekPlate {
 enum WeekLabel {
     static func range(from start: Date, wide: Bool = false) -> String {
         let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
+        // Über Silvester schriebe das System beide Jahre dazu; in der App reichen Tag und Monat.
+        if !Calendar.current.isDate(start, equalTo: end, toGranularity: .year) {
+            let day = Date.FormatStyle().day().month(wide ? .wide : .abbreviated)
+            return start.formatted(day) + " – " + end.formatted(day)
+        }
         let style = Date.IntervalFormatStyle().day().month(wide ? .wide : .abbreviated)
         return (start..<max(end, start.addingTimeInterval(1))).formatted(style)
     }

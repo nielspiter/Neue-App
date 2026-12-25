@@ -133,7 +133,7 @@
 "scan.step.2" = "Vegan check";
 "scan.step.3" = "Estimating six nutrients";
 "scan.step.4" = "Ideas for empty places";
-"scan.describe" = "What's on it? (optional, e.g. \"with calcium soy drink\")";
+"scan.describe" = "What's on it? (optional)";
 "result.notFood.title" = "No food found";
 "result.notFood.body" = "There is no plate or drink in the photo. Please try again.";
 "result.notFood.free" = "This photo does not count as a free photo.";
@@ -201,7 +201,7 @@
 "q.since.years.sub" = "one to five years";
 "q.since.long" = "For a long time";
 "q.since.long.sub" = "more than five years";
-"q.sex.title" = "For your targets";
+"q.sex.title" = "Which sex should your targets use?";
 "q.sex.sub" = "Your iron and omega-3 needs depend on it.";
 "q.sex.female" = "Female";
 "q.sex.male" = "Male";

@@ -102,7 +102,7 @@ struct JourneyView: View {
     }
 
     private func plateGrid(_ four: [WeekPlate], marked: Nutrient?) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: isLarge ? 1 : 2)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: isLarge ? 1 : 2)
         return LazyVGrid(columns: columns, spacing: 24) {
             ForEach(Array(four.enumerated()), id: \.offset) { index, item in
                 VStack(spacing: 12) {

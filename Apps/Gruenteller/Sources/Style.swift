@@ -215,6 +215,16 @@ struct BottomBar<Content: View>: View {
             .padding(.bottom, 16)
             .frame(maxWidth: .infinity)
             .background(Gruen.page)
-            .overlay(alignment: .top) { if typeSize.isAccessibilitySize { Rule() } }
+            .overlay(alignment: .top) {
+                if typeSize.isAccessibilitySize {
+                    Rule()
+                } else {
+                    // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
+                    LinearGradient(colors: [Gruen.page.opacity(0), Gruen.page], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 16)
+                        .offset(y: -16)
+                        .allowsHitTesting(false)
+                }
+            }
     }
 }
