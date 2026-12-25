@@ -182,7 +182,7 @@ struct TripEditorView: View {
 
     private var page: some View {
         WegPage(title, note: subtitle, onLeave: { dismiss() }) {
-            strip.padding(.top, 16)
+            strip.padding(.top, 12)
             VStack(alignment: .leading, spacing: 0) {
                 if !needed.isEmpty { neededBox.padding(.top, 18) }
                 if showAll {
@@ -192,6 +192,9 @@ struct TripEditorView: View {
                     WegRow(T("editor.showAll")) { withAnimation { showAll = true } }
                 }
                 moreActions
+                if firstMissing != nil && canSaveIncomplete {
+                    WegTextButton(title: T("editor.saveIncomplete")) { save() }.padding(.top, 8)
+                }
             }
             .wegMargin()
             .padding(.top, 10)
@@ -215,7 +218,7 @@ struct TripEditorView: View {
         switch mode {
         case .new: return nil
         case .gap: return gapDays.map { T("gap.between", $0.0.dayMid, $0.1.dayMid) }
-        case .classify, .edit, .complete: return TripText.route(trip) + ", " + TripText.when(start, end)
+        case .classify, .edit, .complete: return TripText.route(trip) + ", " + TripText.when(start, end, inside: true)
         }
     }
 
@@ -226,7 +229,7 @@ struct TripEditorView: View {
             RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(b - a), km: b - a,
                       start: a, end: b, target: trip.purpose, filled: filled)
         } else {
-            RoadStrip(draft, in: store.roadTrips)
+            RoadStrip(draft, in: store.roadTrips, height: needed.isEmpty ? 60 : 104)
         }
     }
 
@@ -521,9 +524,6 @@ struct TripEditorView: View {
             }
             Button { waiting == nil ? save() : showMissing() } label: { Text(waiting ?? action) }
                 .buttonStyle(WegButtonStyle(kind: waiting == nil ? .main : .waiting))
-            if waiting != nil && canSaveIncomplete {
-                WegTextButton(title: T("editor.saveIncomplete"), centered: true) { save() }
-            }
         }
     }
 

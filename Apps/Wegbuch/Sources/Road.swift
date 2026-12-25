@@ -57,6 +57,28 @@ struct RoadRow: Equatable, Sendable {
     var km: Double { parts.reduce(0) { $0 + $1.km } }
 }
 
+/// Ein Monat im Buch für das Bild „Alles im Buch“.
+struct BookMonth: Equatable, Sendable {
+    /// Erster Tag des Monats.
+    let date: Date
+    /// So viele Monate zurück (0 = laufender Monat).
+    let back: Int
+    let km: Double
+    let parts: [RoadPart]
+    /// Keine Lücke und keine offene Angabe.
+    let isSeamless: Bool
+}
+
+/// Ein Stück im Monatsbild. Passt eine Fahrt nicht mehr in die Reihe, läuft sie in der nächsten weiter.
+struct WallPiece: Equatable, Sendable {
+    let kind: RoadKind
+    let km: Double
+    /// Beginnt in der Reihe darüber.
+    var continued = false
+    /// Geht in der Reihe darunter weiter.
+    var goesOn = false
+}
+
 /// Kilometer eines Zeitraums nach Bedeutung.
 struct RoadSum: Equatable, Sendable {
     var booked: [Purpose: Double] = [:]
@@ -175,6 +197,52 @@ extension Rules {
     /// Kilometer), damit die Fahrten erkennbar bleiben.
     static func band(_ trips: [Trip], gaps: [OdometerGap]) -> [RoadPart] {
         dated(trips, gaps: gaps).map(\.part)
+    }
+
+    /// Der Monat mit der letzten Fahrt eines Fahrzeugs; `nil`, solange es keine gibt.
+    static func bookMonth(_ trips: [Trip], vehicleID: String, now: Date, calendar: Calendar = .current) -> BookMonth? {
+        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID && $0.start <= now }
+        guard let last = mine.map(\.start).max(), let month = calendar.dateInterval(of: .month, for: last),
+              let current = calendar.dateInterval(of: .month, for: now) else { return nil }
+        let list = mine.filter { $0.start >= month.start && $0.start < month.end }
+        let ids = Set(list.map(\.id))
+        let open = gaps(mine, vehicleID: vehicleID).filter { ids.contains($0.beforeTripID) }
+        let complete: Bool = list.allSatisfy { RoadKind($0) != .open }
+        return BookMonth(date: month.start, back: calendar.dateComponents([.month], from: month.start, to: current.start).month ?? 0,
+                         km: list.reduce(0) { $0 + $1.distance }, parts: band(list, gaps: open),
+                         isSeamless: open.isEmpty && complete)
+    }
+
+    /// Verteilt das Band auf gleich lange Reihen, sodass ein geschlossenes Rechteck entsteht. Alle Stücke haben denselben
+    /// Maßstab; am Ende einer Reihe wird eine Fahrt geteilt.
+    static func wall(_ parts: [RoadPart], rows: Int) -> [[WallPiece]] {
+        let total: Double = parts.reduce(0) { $0 + $1.km }
+        guard total > 0, rows > 0 else { return [] }
+        let length: Double = total / Double(rows)
+        let tiny: Double = length / 1_000
+        var result: [[WallPiece]] = []
+        var row: [WallPiece] = []
+        var room: Double = length
+        for part in parts {
+            var rest: Double = part.km
+            var continued = false
+            while rest > tiny {
+                let isLast: Bool = result.count == rows - 1
+                let fits: Bool = isLast || rest <= room + tiny
+                let km: Double = fits ? rest : room
+                row.append(WallPiece(kind: part.kind, km: km, continued: continued, goesOn: !fits))
+                rest -= km
+                room -= km
+                continued = true
+                if !isLast && room <= tiny {
+                    result.append(row)
+                    row = []
+                    room = length
+                }
+            }
+        }
+        if !row.isEmpty { result.append(row) }
+        return result
     }
 
     private static func dated(_ trips: [Trip], gaps: [OdometerGap]) -> [(date: Date, part: RoadPart)] {

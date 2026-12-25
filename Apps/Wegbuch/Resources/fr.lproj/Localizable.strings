@@ -31,7 +31,7 @@
 "due.today" = "expire aujourd'hui";
 "due.one" = "encore 1 jour";
 "due.days" = "encore %ld jours";
-"inbox.confirmAll" = "Inscrire les %ld comme suggéré";
+"inbox.confirmAll" = "Inscrire les %ld comme affiché";
 "inbox.suggestion" = "Suggestion : %@";
 "inbox.empty.message" = "Les nouveaux trajets apparaissent ici. Classez-les sous 7 jours.";
 "trip.noRoute" = "Trajet manquant";
@@ -114,8 +114,8 @@
 "common.save" = "Enregistrer";
 "common.close" = "Fermer";
 "common.remove" = "Retirer";
-"q.hours.office" = "Lun–ven, 8 h–17 h";
-"q.hours.long" = "Lun–sam, 6 h–20 h";
+"q.hours.office" = "Lun à ven, de 8 h à 17 h";
+"q.hours.long" = "Lun à sam, de 6 h à 20 h";
 "q.hours.none" = "Irrégulier";
 "demo.vehicle" = "Break";
 "demo.home" = "Domicile";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Point sur le bilan annuel";
 "basis.place" = "la destination est le lieu enregistré « %@ »";
 "basis.earlier" = "les trajets précédents vers « %@ » étaient de ce type";
-"basis.inHours" = "trajet pendant vos horaires de travail (%ld h–%ld h)";
-"basis.outHours" = "trajet hors de vos horaires de travail (%ld h–%ld h)";
+"basis.inHours" = "trajet pendant vos horaires de travail (de %ld h à %ld h)";
+"basis.outHours" = "trajet hors de vos horaires de travail (de %ld h à %ld h)";
 "basis.none" = "ni horaires ni lieu enregistré ne correspondent";
 "basis.place.short" = "lieu enregistré";
 "basis.earlier.short" = "comme avant";
@@ -144,7 +144,7 @@
 "classify.swipeHint" = "Ou glissez : à droite professionnel, à gauche personnel.";
 "classify.field.odo" = "Compteur";
 "more.group.remind" = "Rappels";
-"more.hours.value" = "de %ld h à %ld h";
+"more.hours.value" = "de %ld h à %ld h";
 "more.language" = "Langue";
 "gap.hint" = "Ouvre un trajet manuel avec ces relevés.";
 "inbox.deadline.title" = "Le délai de 7 jours";
@@ -213,7 +213,7 @@
 "report.custom.to" = "Au";
 "report.custom.apply" = "Afficher cette période";
 "merge.title" = "Fusionner les trajets ?";
-"merge.message" = "Le trajet suivant (%@–%@) sera ajouté. Les deux modifications restent visibles dans le journal.";
+"merge.message" = "Le trajet suivant (%@ à %@) sera ajouté. Les deux modifications restent visibles dans le journal.";
 "merge.confirm" = "Fusionner";
 "reason.merged" = "Fusionné";
 "route.calculate" = "Calculer les km de l'itinéraire";
@@ -349,13 +349,11 @@
 "classify.take" = "Inscrire au carnet";
 "inbox.first.text" = "Votre carnet commence à %@ km.";
 "inbox.head.done" = "Tout est inscrit";
-"inbox.head.done.sub" = "Aucun trajet à trier, aucun trou ce mois-ci";
 "inbox.head.first" = "Prêt pour le premier trajet";
 "inbox.head.gaps" = "Il manque des kilomètres entre deux trajets.";
 "inbox.head.open" = "%ld trajets à trier";
 "inbox.head.open.one" = "%ld trajet à trier";
 "inbox.head.running" = "En route depuis %@";
-"inbox.last" = "Dernier trajet";
 "more.remind.value" = "%ld sur 3";
 "pay.title" = "Des trajets sans limite";
 "pay.b1" = "Autant de nouveaux trajets par mois que vous voulez";
@@ -389,6 +387,7 @@
 "common.empty" = "vide";
 "common.optional" = "facultatif";
 "day.today" = "Aujourd'hui";
+"day.today.inside" = "aujourd'hui";
 "demo.gym" = "Salle de sport";
 "demo.utility" = "Régie municipale";
 "due.line.date" = "À inscrire avant le %@ : %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Combler le trou";
 "gap.fill" = "Compléter";
 "gap.title" = "Il manque %@ km ici";
-"inbox.confirmBoth" = "Inscrire les deux comme suggéré";
+"inbox.confirmBoth" = "Inscrire les deux comme affiché";
 "inbox.inMonth" = "en %@";
+"inbox.month.closed" = "sans trou en %@";
+"inbox.month.pdf" = "%@ en PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "Vous indiquez compteur et destination à la fin.";
 "legend.booked" = "Bleu et gris : inscrit au carnet.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ à classer";
 "classify.needs" = "Il manque pour les impôts";
 "classify.tax" = "Infos pour les impôts";
-"inbox.more" = "%ld autres";
-"inbox.more.one" = "%ld autre";
-"inbox.more.hide" = "Touchez pour masquer les trajets.";
-"inbox.more.show" = "Touchez pour afficher chaque trajet.";
 "more.began" = "carnet depuis le %@";
 "more.stand" = "Relevé du %@";
 "pay.link.privacy" = "Confidentialité";

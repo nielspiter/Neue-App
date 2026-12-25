@@ -93,7 +93,7 @@ struct ClassifyView: View {
             Text(T("classify.ask")).wegSection()
             PurposePicker(selected: purpose) { choose($0) }
             if chosen == nil {
-                Text(T("inbox.suggestion", BasisText.long(store.suggestionBasis(for: draft)))).wegNote()
+                Text(T("inbox.suggestion", BasisText.long(store.suggestionBasis(for: draft))) + ".").wegNote()
             }
         }
         .padding(.top, 18)

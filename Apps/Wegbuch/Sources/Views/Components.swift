@@ -80,10 +80,11 @@ enum TripText {
     /// „Mi., 16. Dez., 9:12 bis 9:41“, heute „Heute, 9:05 bis 9:20“.
     static func when(_ trip: Trip) -> String { when(trip.start, trip.end) }
 
-    static func when(_ start: Date, _ end: Date) -> String {
+    /// `inside`: steht mitten in einer Zeile, dann „heute“ statt „Heute“.
+    static func when(_ start: Date, _ end: Date, inside: Bool = false) -> String {
         let sameDay: Bool = Calendar.current.isDate(start, inSameDayAs: end)
         let last: String = sameDay ? end.timeShort : end.dayMid + ", " + end.timeShort
-        return start.dayWord + ", " + T("range", start.timeShort, last)
+        return (inside ? start.dayWordInside : start.dayWord) + ", " + T("range", start.timeShort, last)
     }
 
     /// „24 km“, ohne bekannte Strecke „–“.
@@ -339,6 +340,8 @@ struct WegRow: View {
 struct TripRow: View {
     let trip: Trip
     let detail: String
+    /// Zweite Zeile („Kundentermin, Meier GmbH“).
+    var extra: String?
     var note: String?
     var arrow = true
     var line = true
@@ -353,6 +356,7 @@ struct TripRow: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(W.fg)
                     Text(detail).weg(.note).foregroundStyle(W.mute)
+                    if let extra { Text(extra).weg(.note).foregroundStyle(W.mute) }
                     if let note { WegWarning(note).padding(.top, 3) }
                 }
                 .multilineTextAlignment(.leading)
@@ -637,4 +641,6 @@ struct DaySheet: View {
 extension Date {
     /// „Heute, 9:41“, sonst „Mo., 30. Nov., 7:00“.
     var dayAndTime: String { dayWord + ", " + timeShort }
+    /// Dasselbe mitten in einer Zeile: „heute, 9:41“.
+    var dayAndTimeInside: String { dayWordInside + ", " + timeShort }
 }

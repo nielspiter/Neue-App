@@ -380,13 +380,14 @@ enum Rules {
 
     /// „N vollständige bestätigen“: teilt offene Fahrten auf. `ready` enthält die Fahrten schon mit Vorschlag eingeordnet,
     /// bei denen danach keine Pflichtangabe fehlt (`missing` leer); `incomplete` die offenen Fahrten, die im Eingang bleiben.
-    static func confirmable(_ open: [Trip], history: [Trip], places: [Place], workHours: WorkHours,
+    /// `chosen`: selbst gewählte Fahrtarten; für alle anderen gilt der Vorschlag.
+    static func confirmable(_ open: [Trip], history: [Trip], places: [Place], workHours: WorkHours, chosen: [UUID: Purpose] = [:],
                             calendar: Calendar = .current) -> (ready: [Trip], incomplete: [Trip]) {
         var ready: [Trip] = []
         var incomplete: [Trip] = []
         for trip in open where trip.isOpen {
             let proposal = suggestion(for: trip, history: history, places: places, workHours: workHours, calendar: calendar)
-            let next = applying(proposal.purpose, suggestion: proposal, to: trip)
+            let next = applying(chosen[trip.id] ?? proposal.purpose, suggestion: proposal, to: trip)
             if missing(next).isEmpty && !odometerProblem(next) { ready.append(next) } else { incomplete.append(trip) }
         }
         return (ready, incomplete)

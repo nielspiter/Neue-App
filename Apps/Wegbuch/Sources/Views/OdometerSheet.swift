@@ -211,7 +211,7 @@ struct SplitTripView: View {
     }
 
     var body: some View {
-        WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip), onLeave: { dismiss() }) {
+        WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip.start, trip.end, inside: true), onLeave: { dismiss() }) {
             RoadStrip(trip, in: store.roadTrips).padding(.top, 16)
             VStack(alignment: .leading, spacing: 0) {
                 OdometerField(title: T("split.km"), value: $km, missing: km == nil)

@@ -31,7 +31,7 @@
 "due.today" = "termina hoje";
 "due.one" = "falta 1 dia";
 "due.days" = "faltam %ld dias";
-"inbox.confirmAll" = "Registar as %ld como sugerido";
+"inbox.confirmAll" = "Registar as %ld como mostrado";
 "inbox.suggestion" = "Sugestão: %@";
 "inbox.empty.message" = "As novas viagens aparecem aqui. Classifique cada uma em 7 dias.";
 "trip.noRoute" = "Falta o percurso";
@@ -114,8 +114,8 @@
 "common.save" = "Guardar";
 "common.close" = "Fechar";
 "common.remove" = "Remover";
-"q.hours.office" = "Seg–sex, 8–17 h";
-"q.hours.long" = "Seg–sáb, 6–20 h";
+"q.hours.office" = "Seg a sex, das 8 às 17 h";
+"q.hours.long" = "Seg a sáb, das 6 às 20 h";
 "q.hours.none" = "Irregular";
 "demo.vehicle" = "Carrinha";
 "demo.home" = "Casa";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Rever contas anuais";
 "basis.place" = "o destino é o local guardado «%@»";
 "basis.earlier" = "as viagens anteriores para «%@» eram deste tipo";
-"basis.inHours" = "viagem no seu horário de trabalho (%ld–%ld h)";
-"basis.outHours" = "viagem fora do seu horário de trabalho (%ld–%ld h)";
+"basis.inHours" = "viagem no seu horário de trabalho (das %ld às %ld h)";
+"basis.outHours" = "viagem fora do seu horário de trabalho (das %ld às %ld h)";
 "basis.none" = "nenhum horário nem local guardado corresponde";
 "basis.place.short" = "local guardado";
 "basis.earlier.short" = "como antes";
@@ -144,7 +144,7 @@
 "classify.swipeHint" = "Ou deslize: para a direita profissional, para a esquerda pessoal.";
 "classify.field.odo" = "Conta-quilómetros";
 "more.group.remind" = "Lembretes";
-"more.hours.value" = "das %ld às %ld h";
+"more.hours.value" = "das %ld às %ld h";
 "more.language" = "Idioma";
 "gap.hint" = "Abre uma viagem manual com estas leituras.";
 "inbox.deadline.title" = "O prazo de 7 dias";
@@ -213,7 +213,7 @@
 "report.custom.to" = "Até";
 "report.custom.apply" = "Mostrar este período";
 "merge.title" = "Juntar viagens?";
-"merge.message" = "A viagem seguinte (%@–%@) será anexada. Ambas as alterações ficam visíveis no registo.";
+"merge.message" = "A viagem seguinte (%@ a %@) será anexada. Ambas as alterações ficam visíveis no registo.";
 "merge.confirm" = "Juntar";
 "reason.merged" = "Juntada";
 "route.calculate" = "Calcular km pela rota";
@@ -349,13 +349,11 @@
 "classify.take" = "Passar para o livro";
 "inbox.first.text" = "O seu livro começa em %@ km.";
 "inbox.head.done" = "Tudo no livro";
-"inbox.head.done.sub" = "Nenhuma viagem por tratar, nenhuma falha este mês";
 "inbox.head.first" = "Pronto para a primeira viagem";
 "inbox.head.gaps" = "Faltam quilómetros entre duas viagens.";
 "inbox.head.open" = "%ld viagens por tratar";
 "inbox.head.open.one" = "%ld viagem por tratar";
 "inbox.head.running" = "Em viagem desde as %@";
-"inbox.last" = "Última viagem";
 "more.remind.value" = "%ld de 3 ativos";
 "pay.title" = "Viagens sem limite";
 "pay.b1" = "Todas as novas viagens que quiser por mês";
@@ -389,6 +387,7 @@
 "common.empty" = "vazio";
 "common.optional" = "opcional";
 "day.today" = "Hoje";
+"day.today.inside" = "hoje";
 "demo.gym" = "Ginásio";
 "demo.utility" = "Serviços municipais";
 "due.line.date" = "Registar até %@: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Fechar a falha";
 "gap.fill" = "Completar";
 "gap.title" = "Faltam aqui %@ km";
-"inbox.confirmBoth" = "Registar as duas como sugerido";
+"inbox.confirmBoth" = "Registar as duas como mostrado";
 "inbox.inMonth" = "em %@";
+"inbox.month.closed" = "sem falhas em %@";
+"inbox.month.pdf" = "%@ em PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "No fim regista os km e o destino.";
 "legend.booked" = "Azul e cinzento: está no livro.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ por tratar";
 "classify.needs" = "Falta para as Finanças";
 "classify.tax" = "Dados para as Finanças";
-"inbox.more" = "Mais %ld";
-"inbox.more.one" = "Mais %ld";
-"inbox.more.hide" = "Toque para ocultar as viagens.";
-"inbox.more.show" = "Toque para mostrar cada viagem.";
 "more.began" = "livro desde %@";
 "more.stand" = "Leitura de %@";
 "pay.link.privacy" = "Privacidade";

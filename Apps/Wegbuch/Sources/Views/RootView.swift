@@ -59,7 +59,7 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                InboxView(sheet: gated, openMore: { tab = "more" })
+                InboxView(sheet: gated, openMore: { tab = "more" }, openReport: { openReport(back: $0) })
                     .tag("inbox")
                     .toolbar(.hidden, for: .tabBar)
                 TripsView(sheet: gated)
@@ -155,6 +155,13 @@ struct RootView: View {
         Binding(get: { sheet }, set: { next in
             if let next { open(next) } else { sheet = nil }
         })
+    }
+
+    /// Vom Monatsbild im Eingang zum Bericht dieses Monats und dieses Fahrzeugs.
+    private func openReport(back: Int) {
+        if store.activeVehicleID != store.drivingVehicleID { store.selectVehicle(store.drivingVehicleID) }
+        reportChoice = .month(back)
+        tab = "report"
     }
 
     private func openFromNotice(_ id: UUID?) {
@@ -305,7 +312,8 @@ struct WegDock: View {
             Haptics.tap()
             onNew()
         } label: {
-            face(T("plus.title"), .plus, strong: true).foregroundStyle(W.fg)
+            // Kein Reiter, deshalb nie so kräftig wie der aktive.
+            face(T("plus.title"), .plus, strong: false).foregroundStyle(W.mute)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("plus.title"))

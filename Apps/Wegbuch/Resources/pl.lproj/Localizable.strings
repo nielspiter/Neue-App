@@ -31,7 +31,7 @@
 "due.today" = "mija dziś";
 "due.one" = "został 1 dzień";
 "due.days" = "zostało dni: %ld";
-"inbox.confirmAll" = "Wpisz wszystkie (%ld) zgodnie z propozycją";
+"inbox.confirmAll" = "Wpisz wszystkie (%ld) tak, jak pokazano";
 "inbox.suggestion" = "Propozycja: %@";
 "inbox.empty.message" = "Nowe przejazdy pojawiają się tutaj. Przypisz każdy w ciągu 7 dni.";
 "trip.noRoute" = "Brak trasy";
@@ -114,8 +114,8 @@
 "common.save" = "Zapisz";
 "common.close" = "Zamknij";
 "common.remove" = "Usuń";
-"q.hours.office" = "Pon–pt, 8–17";
-"q.hours.long" = "Pon–sob, 6–20";
+"q.hours.office" = "Pon do pt, od 8 do 17";
+"q.hours.long" = "Pon do sob, od 6 do 20";
 "q.hours.none" = "Nieregularnie";
 "demo.vehicle" = "Kombi";
 "demo.home" = "Dom";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Omówienie bilansu";
 "basis.place" = "cel to zapisane miejsce „%@”";
 "basis.earlier" = "wcześniejsze przejazdy do „%@” były tego rodzaju";
-"basis.inHours" = "przejazd w godzinach pracy (%ld–%ld)";
-"basis.outHours" = "przejazd poza godzinami pracy (%ld–%ld)";
+"basis.inHours" = "przejazd w godzinach pracy (od %ld do %ld)";
+"basis.outHours" = "przejazd poza godzinami pracy (od %ld do %ld)";
 "basis.none" = "nie pasują godziny pracy ani zapisane miejsca";
 "basis.place.short" = "zapisane miejsce";
 "basis.earlier.short" = "jak wcześniej";
@@ -349,13 +349,11 @@
 "classify.take" = "Wpisz do ewidencji";
 "inbox.first.text" = "Ewidencja zaczyna się od %@ km.";
 "inbox.head.done" = "Wszystko wpisane";
-"inbox.head.done.sub" = "Brak otwartych przejazdów, w tym miesiącu bez luk";
 "inbox.head.first" = "Czas na pierwszy przejazd";
 "inbox.head.gaps" = "Między dwoma przejazdami brakuje kilometrów.";
 "inbox.head.open" = "Do wpisania: %ld";
 "inbox.head.open.one" = "Do wpisania: %ld";
 "inbox.head.running" = "W trasie od %@";
-"inbox.last" = "Ostatni przejazd";
 "more.remind.value" = "włączone: %ld z 3";
 "pay.title" = "Przejazdy bez limitu";
 "pay.b1" = "Dowolna liczba nowych przejazdów w miesiącu";
@@ -389,6 +387,7 @@
 "common.empty" = "puste";
 "common.optional" = "opcjonalnie";
 "day.today" = "Dziś";
+"day.today.inside" = "dziś";
 "demo.gym" = "Hala sportowa";
 "demo.utility" = "Zakłady miejskie";
 "due.line.date" = "Wpisz do %@: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Zamknij lukę";
 "gap.fill" = "Uzupełnij";
 "gap.title" = "Tu brakuje %@ km";
-"inbox.confirmBoth" = "Wpisz oba zgodnie z propozycją";
+"inbox.confirmBoth" = "Wpisz oba tak, jak pokazano";
 "inbox.inMonth" = "%@";
+"inbox.month.closed" = "%@ bez luk";
+"inbox.month.pdf" = "%@ jako PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "Licznik i cel wpiszesz po zakończeniu.";
 "legend.booked" = "Niebieski i szary: jest w ewidencji.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ do wpisania";
 "classify.needs" = "Tego brakuje dla urzędu";
 "classify.tax" = "Dane dla urzędu";
-"inbox.more" = "Pozostałe: %ld";
-"inbox.more.one" = "Pozostałe: %ld";
-"inbox.more.hide" = "Stuknij, aby ukryć przejazdy.";
-"inbox.more.show" = "Stuknij, aby pokazać każdy przejazd.";
 "more.began" = "ewidencja od %@";
 "more.stand" = "Stan z %@";
 "pay.link.privacy" = "Prywatność";

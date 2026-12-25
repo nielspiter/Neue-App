@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein Stück, so lang wie ihre
-/// Kilometer, und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
+/// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein Stück im Maßstab
+/// ihrer Kilometer und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
 /// dort schließen.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
@@ -36,7 +36,8 @@ struct TripsView: View {
                         if list.isEmpty {
                             empty.padding(.top, 20)
                         } else {
-                            column(Rules.chain(Rules.column(list, gaps: gaps)), conflicts: conflicts).padding(.top, 18)
+                            column(Rules.chain(Rules.column(list, gaps: gaps)), conflicts: conflicts,
+                                   scale: Self.scale(longest: list.map(\.distance).max() ?? 0)).padding(.top, 14)
                         }
                     }
                     .wegMargin()
@@ -145,13 +146,13 @@ struct TripsView: View {
     /// Breite des Bands; so breit, dass ein sechsstelliger Stand darüber passt.
     private var trackWidth: CGFloat { large ? 14 : 52 }
 
-    private func column(_ items: [ChainItem], conflicts: Set<UUID>) -> some View {
+    private func column(_ items: [ChainItem], conflicts: Set<UUID>, scale: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             ForEach(Array(items.enumerated()), id: \.offset) { _, item in
                 switch item {
                 case .stand(let value): standRow(value)
-                case .step(.trip(let trip)): tripRow(trip, conflict: conflicts.contains(trip.id))
-                case .step(.gap(let gap)): gapRow(gap)
+                case .step(.trip(let trip)): tripRow(trip, conflict: conflicts.contains(trip.id), scale: scale)
+                case .step(.gap(let gap)): gapRow(gap, scale: scale)
                 }
             }
         }
@@ -175,25 +176,36 @@ struct TripsView: View {
         .accessibilityHidden(true)
     }
 
-    /// Höhe eines Stücks: 3,3 pt je Kilometer, nie zu klein für zwei Zeilen und nie länger als ein Drittel des Bildschirms.
-    static func height(km: Double) -> CGFloat { min(max(CGFloat(km) * 3.3, 62), 160) }
+    /// Punkte je Kilometer, für den ganzen Monat gleich: 4,4, bei langen Fahrten so viel weniger, dass die längste auf 160
+    /// passt. Unter 1,2 geht es nicht, sonst wäre der Alltag neben einer Urlaubsfahrt nicht mehr zu sehen.
+    static func scale(longest: Double) -> CGFloat {
+        guard longest > 0 else { return 4.4 }
+        return min(max(160 / CGFloat(longest), 1.2), 4.4)
+    }
 
-    private func track<Block: View, Words: View>(km: Double, @ViewBuilder block: () -> Block, @ViewBuilder words: () -> Words) -> some View {
-        HStack(alignment: .top, spacing: 16) {
-            block().frame(width: trackWidth)
+    /// Höhe eines Stücks im Maßstab; nur sehr kurze Fahrten bekommen ein Mindestmaß, sehr lange enden bei 160.
+    static func height(km: Double, scale: CGFloat) -> CGFloat { min(max(CGFloat(km) * scale, 10), 160) }
+
+    /// Stück und Text. Die Zeile bleibt antippbar hoch, auch wenn das Stück kürzer ist. Bei großer Schrift ist der Text viel
+    /// höher als jedes Stück; dort begleitet ein schmaler Streifen in der Farbe die ganze Zeile.
+    private func track<Block: View, Words: View>(km: Double, scale: CGFloat, @ViewBuilder block: () -> Block,
+                                                 @ViewBuilder words: () -> Words) -> some View {
+        let length: CGFloat = Self.height(km: km, scale: scale)
+        return HStack(alignment: .center, spacing: 16) {
+            block().frame(width: trackWidth, height: large ? nil : length)
             words()
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: Self.height(km: km), alignment: .leading)
+                .padding(.vertical, large ? 6 : 1)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
         .fixedSize(horizontal: false, vertical: true)
         .contentShape(Rectangle())
     }
 
-    private func tripRow(_ trip: Trip, conflict: Bool) -> some View {
+    private func tripRow(_ trip: Trip, conflict: Bool, scale: CGFloat) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         let ink: Color = trip.deleted ? W.mute : W.fg
         return Button { path.append(trip.id) } label: {
-            track(km: trip.distance) {
+            track(km: trip.distance, scale: scale) {
                 if trip.deleted {
                     RoundedRectangle(cornerRadius: W.corner, style: .continuous).strokeBorder(W.line, lineWidth: 2)
                 } else {
@@ -229,17 +241,20 @@ struct TripsView: View {
         return RoadKind(trip).spoken + ", " + T("range", start.odo, end.odo)
     }
 
-    /// Fehlende Kilometer: ein Loch im Band, daneben „13 km fehlen“ und der Knopf, sie nachzutragen.
-    private func gapRow(_ gap: OdometerGap) -> some View {
+    /// Fehlende Kilometer: ein Loch im Band, daneben „13 km fehlen“, von wo bis wo, und der Knopf, sie nachzutragen.
+    private func gapRow(_ gap: OdometerGap, scale: CGFloat) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
-        return track(km: gap.km) {
+        return track(km: gap.km, scale: scale) {
             RoadBlock(kind: .hole)
         } words: {
             layout {
-                Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityValue(T("range", gap.fromKm.odo, gap.toKm.odo))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                    Text(T("range", gap.fromKm.odo, gap.toKm.odo)).weg(.note).foregroundStyle(W.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
                 Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
                     .buttonStyle(WegSmallButtonStyle(ink: W.acText))
                     .lineLimit(1)

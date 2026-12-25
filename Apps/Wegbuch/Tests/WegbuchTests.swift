@@ -1367,8 +1367,83 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(RoadStrip.width(km: nil), 190)
         XCTAssertEqual(RoadStrip.width(km: 1_000), 290)
         XCTAssertLessThan(RoadStrip.width(km: 7), RoadStrip.width(km: 24))
-        XCTAssertEqual(TripsView.height(km: 1), 62)
-        XCTAssertEqual(TripsView.height(km: 900), 160)
+    }
+
+    /// Die Stücke in „Fahrten“ stehen im selben Verhältnis wie ihre Kilometer.
+    @MainActor
+    func testTripPiecesAreToScale() {
+        let usual = TripsView.scale(longest: 24)
+        XCTAssertEqual(usual, 4.4)
+        let six = TripsView.height(km: 6, scale: usual)
+        XCTAssertEqual(TripsView.height(km: 12, scale: usual), six * 2, accuracy: 0.01)
+        XCTAssertEqual(TripsView.height(km: 24, scale: usual), six * 4, accuracy: 0.01)
+        // Eine lange Fahrt macht den Maßstab kleiner, das Verhältnis bleibt.
+        let long = TripsView.scale(longest: 80)
+        XCTAssertEqual(TripsView.height(km: 80, scale: long), 160, accuracy: 0.01)
+        XCTAssertEqual(TripsView.height(km: 40, scale: long), 80, accuracy: 0.01)
+        // Grenzen: sehr kurz und sehr lang.
+        XCTAssertEqual(TripsView.height(km: 0.5, scale: usual), 10)
+        XCTAssertEqual(TripsView.height(km: 900, scale: TripsView.scale(longest: 900)), 160)
+        XCTAssertGreaterThan(TripsView.height(km: 13, scale: TripsView.scale(longest: 900)), 10)
+        XCTAssertEqual(TripsView.scale(longest: 0), 4.4)
+    }
+
+    /// Monatsbild: gleich lange Reihen, nichts geht verloren, geteilte Fahrten sind markiert.
+    func testWallIsClosedAndKeepsEveryKilometre() {
+        let parts = [RoadPart(kind: .booked(.commute), km: 10), RoadPart(kind: .booked(.business), km: 20),
+                     RoadPart(kind: .booked(.privat), km: 10)]
+        let wall = Rules.wall(parts, rows: 2)
+        XCTAssertEqual(wall, [[WallPiece(kind: .booked(.commute), km: 10), WallPiece(kind: .booked(.business), km: 10, goesOn: true)],
+                              [WallPiece(kind: .booked(.business), km: 10, continued: true), WallPiece(kind: .booked(.privat), km: 10)]])
+        let uneven = (1...13).map { RoadPart(kind: .booked(.commute), km: Double($0) + 0.3) }
+        let rows = Rules.wall(uneven, rows: 4)
+        let total: Double = uneven.reduce(0) { $0 + $1.km }
+        XCTAssertEqual(rows.count, 4)
+        for row in rows { XCTAssertEqual(row.reduce(0) { $0 + $1.km }, total / 4, accuracy: 0.1) }
+        XCTAssertEqual(Rules.wall(parts, rows: 1).first?.count, 3)
+        XCTAssertTrue(Rules.wall([], rows: 3).isEmpty)
+    }
+
+    func testBookMonthIsTheLastOneWithTrips() throws {
+        let november = trip(date(2026, 11, 28), odo: (100, 120), purpose: .privat)
+        let december = trip(date(2026, 12, 2), odo: (120, 150), purpose: .commute)
+        let now = date(2026, 12, 20)
+        let full = try XCTUnwrap(Rules.bookMonth([december, november], vehicleID: "v1", now: now, calendar: cal))
+        XCTAssertEqual([full.km, Double(full.back)], [30, 0])
+        XCTAssertTrue(full.isSeamless)
+        // Im neuen Monat noch nicht gefahren: der abgeschlossene bleibt stehen.
+        let past = try XCTUnwrap(Rules.bookMonth([november], vehicleID: "v1", now: now, calendar: cal))
+        XCTAssertEqual([past.km, Double(past.back)], [20, 1])
+        // Lücke oder offene Fahrt: nicht lückenlos.
+        let later = trip(date(2026, 12, 5), odo: (160, 170), purpose: .privat)
+        XCTAssertEqual(Rules.bookMonth([later, december], vehicleID: "v1", now: now, calendar: cal)?.isSeamless, false)
+        let open = trip(date(2026, 12, 5), odo: (150, 170))
+        XCTAssertEqual(Rules.bookMonth([open, december], vehicleID: "v1", now: now, calendar: cal)?.isSeamless, false)
+        XCTAssertNil(Rules.bookMonth([], vehicleID: "v1", now: now, calendar: cal))
+    }
+
+    /// „Alle … eintragen“ schreibt, was zu sehen ist: Eine selbst gewählte Fahrtart geht vor dem Vorschlag.
+    @MainActor
+    func testConfirmAllKeepsChosenPurpose() throws {
+        let store = makeStore("chosen")
+        let id = store.activeVehicleID
+        let a = trip(date(2026, 12, 1), odo: (100, 120), vehicle: id)
+        let b = trip(date(2026, 12, 2), odo: (120, 130), vehicle: id)
+        store.add(a, now: date(2026, 12, 2))
+        store.add(b, now: date(2026, 12, 2, 12))
+        let now = date(2026, 12, 3)
+        XCTAssertEqual(store.stageConfirmAll(chosen: [a.id: .privat, b.id: .commute], now: now).staged, 2)
+        store.commitPending(now: now)
+        XCTAssertEqual(store.trips.first { $0.id == a.id }?.purpose, .privat)
+        XCTAssertEqual(store.trips.first { $0.id == b.id }?.purpose, .commute)
+    }
+
+    @MainActor
+    func testDeadlineStandsOutOnlyWhenItIsNear() {
+        let store = makeStore("pressing")
+        store.add(trip(date(2026, 12, 1), odo: (100, 120), vehicle: store.activeVehicleID), now: date(2026, 12, 1, 12))
+        XCTAssertFalse(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2)).isPressing)
+        XCTAssertTrue(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 7)).isPressing)
     }
 
     #if DEBUG

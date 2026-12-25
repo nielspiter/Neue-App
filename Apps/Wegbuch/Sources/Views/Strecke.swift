@@ -97,6 +97,8 @@ struct RoadStrip: View {
     var filled = false
     /// Kilometer der Fahrt davor, wenn sie gerade eingetragen wurde: Ihr Stück bleibt dann breit und in ihrer Farbe sichtbar.
     var bookedLabel: String?
+    /// In langen Formularen flacher, damit die Felder Platz haben.
+    var height: CGFloat = 104
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -123,7 +125,7 @@ struct RoadStrip: View {
                 piece.frame(width: width)
                 RoadBlock(kind: after).padding(.trailing, -14)
             }
-            .frame(height: large ? 96 : 104)
+            .frame(height: large ? 96 : height)
             .clipped()
             if showsStands { stands(width, left: left) }
         }
@@ -159,7 +161,7 @@ struct RoadStrip: View {
             }
             .overlay(alignment: .leading) {
                 Text(label)
-                    .font(.custom("SofiaSans-Regular", fixedSize: large ? 60 : 56))
+                    .font(.custom("SofiaSans-Regular", fixedSize: large ? 60 : (height < 90 ? height * 0.6 : 56)))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
@@ -197,32 +199,86 @@ struct RoadStrip: View {
 extension RoadStrip {
     /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
     /// eingetragene Fahrt direkt davor.
-    init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil) {
+    init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil,
+         height: CGFloat = 104) {
         let around = Rules.roadAround(trip, in: trips)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
                   km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, target: target, filled: filled,
-                  bookedLabel: booked.map { TripText.km($0) })
+                  bookedLabel: booked.map { TripText.km($0) }, height: height)
     }
 }
 
-/// Die letzten Fahrten als Band („Alles im Buch“), oder ein Stand mit freier Straße danach. Läuft über beide Ränder hinaus.
-struct RoadTail: View {
+/// Ein ganzer Monat als geschlossenes Bild: alle Fahrten hintereinander, Reihe für Reihe, im selben Maßstab. Wo eine Fahrt in
+/// der nächsten Reihe weiterläuft, ist ihr Stück am Rand gerade statt rund.
+struct RoadWall: View {
     let parts: [RoadPart]
+    /// Die Reihen laufen beim Erscheinen nacheinander zu.
+    let closes: Bool
+    @State private var shown: Bool
+
+    init(parts: [RoadPart], closes: Bool = false) {
+        self.parts = parts
+        self.closes = closes
+        _shown = State(initialValue: !closes)
+    }
+
+    /// Etwa vier Stücke je Reihe, höchstens sechs Reihen.
+    static func rows(_ count: Int) -> Int {
+        count <= 2 ? 1 : min(max((count + 3) / 4, 2), 6)
+    }
+
+    static func rowHeight(_ rows: Int) -> CGFloat {
+        switch rows {
+        case ...1: return 104
+        case 2: return 68
+        case 3: return 58
+        default: return (200 - 3 * CGFloat(rows - 1)) / CGFloat(rows)
+        }
+    }
 
     var body: some View {
-        GeometryReader { geo in
-            let sum: Double = max(parts.reduce(0) { $0 + $1.km }, 0.1)
-            let room: CGFloat = geo.size.width + 28 - 3 * CGFloat(max(parts.count - 1, 0))
-            HStack(spacing: 3) {
-                ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
-                    RoadBlock(kind: part.kind).frame(width: max(room * CGFloat(part.km / sum), 6))
+        let rows: [[WallPiece]] = Rules.wall(parts, rows: Self.rows(parts.count))
+        VStack(spacing: 3) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
+                line(row)
+                    .frame(height: Self.rowHeight(rows.count))
+                    .mask(alignment: .leading) {
+                        Rectangle().scaleEffect(x: shown ? 1 : 0, y: 1, anchor: .leading)
+                    }
+                    .animation(.easeOut(duration: 0.3).delay(Double(index) * 0.2), value: shown)
+            }
+        }
+        .onAppear { shown = true }
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ row: [WallPiece]) -> some View {
+        let dense: Bool = row.count > 14
+        let gap: CGFloat = dense ? 1 : 3
+        let sum: Double = max(row.reduce(0) { $0 + $1.km }, 0.1)
+        return GeometryReader { geo in
+            let room: CGFloat = max(geo.size.width - gap * CGFloat(row.count - 1), 1)
+            HStack(spacing: gap) {
+                ForEach(Array(row.enumerated()), id: \.offset) { _, piece in
+                    block(piece, corner: dense ? 3 : W.corner)
+                        .frame(width: max(room * CGFloat(piece.km / sum), 2))
                 }
             }
-            .offset(x: -14)
         }
-        .frame(height: 104)
         .clipped()
-        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func block(_ piece: WallPiece, corner: CGFloat) -> some View {
+        if piece.kind == .hole {
+            RoadBlock(kind: .hole, corner: corner)
+        } else {
+            let left: CGFloat = piece.continued ? 0 : corner
+            let right: CGFloat = piece.goesOn ? 0 : corner
+            UnevenRoundedRectangle(topLeadingRadius: left, bottomLeadingRadius: left, bottomTrailingRadius: right,
+                                   topTrailingRadius: right, style: .continuous)
+                .fill(piece.kind.fill)
+        }
     }
 }
 

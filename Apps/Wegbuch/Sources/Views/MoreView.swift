@@ -206,7 +206,7 @@ struct MoreView: View {
         guard tracker.isOn else { return T("auto.status.off") }
         if tracker.isDriving { return T("auto.status.driving") }
         if tracker.permission == .whenInUse { return T("auto.status.whenInUse") }
-        if let last = tracker.lastDetected { return T("auto.status.on") + " " + T("auto.status.last", last.dayAndTime) }
+        if let last = tracker.lastDetected { return T("auto.status.on") + " " + T("auto.status.last", last.dayAndTimeInside) }
         return T("auto.status.on")
     }
 

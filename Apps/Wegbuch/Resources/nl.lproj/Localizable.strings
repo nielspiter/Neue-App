@@ -31,7 +31,7 @@
 "due.today" = "verloopt vandaag";
 "due.one" = "nog 1 dag";
 "due.days" = "nog %ld dagen";
-"inbox.confirmAll" = "Alle %ld invoeren zoals voorgesteld";
+"inbox.confirmAll" = "Alle %ld invoeren zoals getoond";
 "inbox.suggestion" = "Voorstel: %@";
 "inbox.empty.message" = "Nieuwe ritten verschijnen hier. Deel elke rit binnen 7 dagen in.";
 "trip.noRoute" = "Route ontbreekt";
@@ -114,8 +114,8 @@
 "common.save" = "Bewaren";
 "common.close" = "Sluiten";
 "common.remove" = "Verwijderen";
-"q.hours.office" = "Ma–vr, 8–17 uur";
-"q.hours.long" = "Ma–za, 6–20 uur";
+"q.hours.office" = "Ma t/m vr, 8 tot 17 uur";
+"q.hours.long" = "Ma t/m za, 6 tot 20 uur";
 "q.hours.none" = "Onregelmatig";
 "demo.vehicle" = "Stationwagen";
 "demo.home" = "Thuis";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Jaarrekening bespreken";
 "basis.place" = "de bestemming is de opgeslagen plaats ‘%@’";
 "basis.earlier" = "eerdere ritten naar ‘%@’ waren van deze soort";
-"basis.inHours" = "rit binnen je werktijden (%ld–%ld uur)";
-"basis.outHours" = "rit buiten je werktijden (%ld–%ld uur)";
+"basis.inHours" = "rit binnen je werktijden (%ld tot %ld uur)";
+"basis.outHours" = "rit buiten je werktijden (%ld tot %ld uur)";
 "basis.none" = "geen werktijden of opgeslagen plaats passen";
 "basis.place.short" = "opgeslagen plaats";
 "basis.earlier.short" = "zoals eerder";
@@ -144,7 +144,7 @@
 "classify.swipeHint" = "Of veeg: naar rechts zakelijk, naar links privé.";
 "classify.field.odo" = "Kilometerstanden";
 "more.group.remind" = "Herinneringen";
-"more.hours.value" = "%ld tot %ld uur";
+"more.hours.value" = "%ld tot %ld uur";
 "more.language" = "Taal";
 "gap.hint" = "Opent een handmatige rit met deze standen.";
 "inbox.deadline.title" = "De termijn van 7 dagen";
@@ -213,7 +213,7 @@
 "report.custom.to" = "Tot";
 "report.custom.apply" = "Deze periode tonen";
 "merge.title" = "Ritten samenvoegen?";
-"merge.message" = "De volgende rit (%@–%@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
+"merge.message" = "De volgende rit (%@ tot %@) wordt toegevoegd. Beide wijzigingen blijven zichtbaar in het logboek.";
 "merge.confirm" = "Samenvoegen";
 "reason.merged" = "Samengevoegd";
 "route.calculate" = "Kilometers via route berekenen";
@@ -349,13 +349,11 @@
 "classify.take" = "In het logboek zetten";
 "inbox.first.text" = "Je logboek begint bij %@ km.";
 "inbox.head.done" = "Alles staat erin";
-"inbox.head.done.sub" = "Geen open ritten, deze maand geen gaten";
 "inbox.head.first" = "Klaar voor de eerste rit";
 "inbox.head.gaps" = "Tussen twee ritten ontbreken kilometers.";
 "inbox.head.open" = "%ld ritten open";
 "inbox.head.open.one" = "%ld rit open";
 "inbox.head.running" = "Onderweg sinds %@";
-"inbox.last" = "Laatste rit";
 "more.remind.value" = "%ld van 3 aan";
 "pay.title" = "Ritten zonder limiet";
 "pay.b1" = "Zoveel nieuwe ritten per maand als je wilt";
@@ -389,6 +387,7 @@
 "common.empty" = "leeg";
 "common.optional" = "optioneel";
 "day.today" = "Vandaag";
+"day.today.inside" = "vandaag";
 "demo.gym" = "Sporthal";
 "demo.utility" = "Stadswerken";
 "due.line.date" = "Invoeren vóór %@: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Gat dichten";
 "gap.fill" = "Aanvullen";
 "gap.title" = "Hier ontbreekt %@ km";
-"inbox.confirmBoth" = "Beide invoeren zoals voorgesteld";
+"inbox.confirmBoth" = "Beide invoeren zoals getoond";
 "inbox.inMonth" = "in %@";
+"inbox.month.closed" = "zonder gaten in %@";
+"inbox.month.pdf" = "%@ als PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "Bij het beëindigen vul je km-stand en bestemming in.";
 "legend.booked" = "Blauw en grijs: staat in het logboek.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ open";
 "classify.needs" = "Dit ontbreekt voor de Belastingdienst";
 "classify.tax" = "Gegevens voor de Belastingdienst";
-"inbox.more" = "Nog %ld";
-"inbox.more.one" = "Nog %ld";
-"inbox.more.hide" = "Tik om de ritten te verbergen.";
-"inbox.more.show" = "Tik om elke rit te tonen.";
 "more.began" = "logboek sinds %@";
 "more.stand" = "Stand van %@";
 "pay.link.privacy" = "Privacy";

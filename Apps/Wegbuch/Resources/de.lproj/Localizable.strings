@@ -31,7 +31,7 @@
 "due.today" = "läuft heute ab";
 "due.one" = "noch 1 Tag";
 "due.days" = "noch %ld Tage";
-"inbox.confirmAll" = "Alle %ld wie vorgeschlagen eintragen";
+"inbox.confirmAll" = "Alle %ld wie gezeigt eintragen";
 "inbox.suggestion" = "Vorschlag: %@";
 "inbox.empty.message" = "Neue Fahrten erscheinen hier. Ordnen Sie jede innerhalb von 7 Tagen ein.";
 "trip.noRoute" = "Strecke fehlt";
@@ -114,8 +114,8 @@
 "common.save" = "Sichern";
 "common.close" = "Schließen";
 "common.remove" = "Entfernen";
-"q.hours.office" = "Mo–Fr, 8–17 Uhr";
-"q.hours.long" = "Mo–Sa, 6–20 Uhr";
+"q.hours.office" = "Mo bis Fr, 8 bis 17 Uhr";
+"q.hours.long" = "Mo bis Sa, 6 bis 20 Uhr";
 "q.hours.none" = "Unregelmäßig";
 "demo.vehicle" = "Kombi";
 "demo.home" = "Zuhause";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Jahresabschluss besprechen";
 "basis.place" = "Ziel ist der gespeicherte Ort „%@“";
 "basis.earlier" = "frühere Fahrten nach „%@“ waren von dieser Art";
-"basis.inHours" = "Fahrt in Ihrer Arbeitszeit (%ld–%ld Uhr)";
-"basis.outHours" = "Fahrt außerhalb Ihrer Arbeitszeit (%ld–%ld Uhr)";
+"basis.inHours" = "Fahrt in Ihrer Arbeitszeit (%ld bis %ld Uhr)";
+"basis.outHours" = "Fahrt außerhalb Ihrer Arbeitszeit (%ld bis %ld Uhr)";
 "basis.none" = "keine Arbeitszeit und kein gespeicherter Ort passen";
 "basis.place.short" = "gespeicherter Ort";
 "basis.earlier.short" = "wie frühere Fahrten";
@@ -144,7 +144,7 @@
 "classify.swipeHint" = "Oder wischen: nach rechts geschäftlich, nach links privat.";
 "classify.field.odo" = "Tachostände";
 "more.group.remind" = "Erinnerungen";
-"more.hours.value" = "%ld bis %ld Uhr";
+"more.hours.value" = "%ld bis %ld Uhr";
 "more.language" = "Sprache";
 "gap.hint" = "Öffnet eine Fahrt von Hand mit diesen Tachoständen.";
 "inbox.deadline.title" = "Die 7-Tage-Frist";
@@ -213,7 +213,7 @@
 "report.custom.to" = "Bis";
 "report.custom.apply" = "Diesen Zeitraum zeigen";
 "merge.title" = "Fahrten zusammenführen?";
-"merge.message" = "Die nächste Fahrt (%@–%@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
+"merge.message" = "Die nächste Fahrt (%@ bis %@) wird angehängt. Beide Änderungen bleiben im Protokoll sichtbar.";
 "merge.confirm" = "Zusammenführen";
 "reason.merged" = "Zusammengeführt";
 "route.calculate" = "Kilometer aus Route berechnen";
@@ -349,13 +349,11 @@
 "classify.take" = "Ins Buch übernehmen";
 "inbox.first.text" = "Ihr Buch beginnt bei %@ km.";
 "inbox.head.done" = "Alles im Buch";
-"inbox.head.done.sub" = "Keine offene Fahrt, diesen Monat keine Lücke";
 "inbox.head.first" = "Bereit für die erste Fahrt";
 "inbox.head.gaps" = "Zwischen zwei Fahrten fehlen Kilometer.";
 "inbox.head.open" = "%ld Fahrten offen";
 "inbox.head.open.one" = "%ld Fahrt offen";
 "inbox.head.running" = "Unterwegs seit %@";
-"inbox.last" = "Letzte Fahrt";
 "more.remind.value" = "%ld von 3 an";
 "pay.title" = "Fahrten ohne Limit";
 "pay.b1" = "Beliebig viele neue Fahrten im Monat";
@@ -389,6 +387,7 @@
 "common.empty" = "leer";
 "common.optional" = "optional";
 "day.today" = "Heute";
+"day.today.inside" = "heute";
 "demo.gym" = "Sporthalle";
 "demo.utility" = "Stadtwerke";
 "due.line.date" = "Bis %@ eintragen: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Lücke schließen";
 "gap.fill" = "Nachtragen";
 "gap.title" = "Hier fehlen %@ km";
-"inbox.confirmBoth" = "Beide wie vorgeschlagen eintragen";
+"inbox.confirmBoth" = "Beide wie gezeigt eintragen";
 "inbox.inMonth" = "im %@";
+"inbox.month.closed" = "lückenlos im %@";
+"inbox.month.pdf" = "%@ als PDF";
 "inbox.minutes" = "%ld Min.";
 "inbox.running.text" = "Beim Beenden tragen Sie Tacho und Ziel ein.";
 "legend.booked" = "Blau und Grau: steht im Buch.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ offen";
 "classify.needs" = "Das fehlt fürs Finanzamt";
 "classify.tax" = "Angaben fürs Finanzamt";
-"inbox.more" = "%ld weitere";
-"inbox.more.one" = "%ld weitere";
-"inbox.more.hide" = "Antippen klappt die Fahrten zu.";
-"inbox.more.show" = "Antippen zeigt die Fahrten einzeln.";
 "more.began" = "Buch seit %@";
 "more.stand" = "Stand vom %@";
 "pay.link.privacy" = "Datenschutz";

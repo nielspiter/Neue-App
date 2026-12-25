@@ -307,6 +307,11 @@ final class LogbookStore {
         Rules.confirmable(openTrips, history: trips, places: places, workHours: workHours)
     }
 
+    /// Wie `confirmable`, mit den Fahrtarten, die jemand im Eingang schon selbst gewählt hat.
+    func readyToConfirm(chosen: [UUID: Purpose]) -> (ready: [Trip], incomplete: [Trip]) {
+        Rules.confirmable(openTrips, history: trips, places: places, workHours: workHours, chosen: chosen)
+    }
+
     /// „N vollständige bestätigen“: nur offene Fahrten, bei denen nach dem Vorschlag keine Pflichtangabe fehlt.
     /// Unvollständige bleiben im Eingang. Die Aufteilung wird einmal vorab berechnet, damit sich Vorschläge
     /// während des Bestätigens nicht gegenseitig verschieben.
@@ -333,9 +338,10 @@ final class LogbookStore {
     }
 
     /// „N vollständige bestätigen“ mit „Rückgängig“: gleiche Auswahl wie `confirmAll`, Schreiben erst nach der Frist.
+    /// `chosen`: selbst gewählte Fahrtarten gehen vor dem Vorschlag.
     @discardableResult
-    func stageConfirmAll(now: Date = WegClock.now) -> (staged: Int, skipped: Int) {
-        let split = confirmable
+    func stageConfirmAll(chosen: [UUID: Purpose] = [:], now: Date = WegClock.now) -> (staged: Int, skipped: Int) {
+        let split = readyToConfirm(chosen: chosen)
         let ready: [Trip] = split.ready.map { trip in
             var next = trip
             next.classifiedTime = now.timeIntervalSince1970

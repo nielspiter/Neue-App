@@ -31,7 +31,7 @@
 "due.today" = "scade oggi";
 "due.one" = "ancora 1 giorno";
 "due.days" = "ancora %ld giorni";
-"inbox.confirmAll" = "Registra tutti i %ld come proposto";
+"inbox.confirmAll" = "Registra tutti i %ld come mostrato";
 "inbox.suggestion" = "Proposta: %@";
 "inbox.empty.message" = "I nuovi viaggi compaiono qui. Ordinali entro 7 giorni.";
 "trip.noRoute" = "Percorso mancante";
@@ -114,8 +114,8 @@
 "common.save" = "Salva";
 "common.close" = "Chiudi";
 "common.remove" = "Rimuovi";
-"q.hours.office" = "Lun–ven, 8–17";
-"q.hours.long" = "Lun–sab, 6–20";
+"q.hours.office" = "Da lun a ven, dalle 8 alle 17";
+"q.hours.long" = "Da lun a sab, dalle 6 alle 20";
 "q.hours.none" = "Irregolare";
 "demo.vehicle" = "Station wagon";
 "demo.home" = "Casa";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Discussione sul bilancio annuale";
 "basis.place" = "la destinazione è il luogo salvato «%@»";
 "basis.earlier" = "i viaggi precedenti verso «%@» erano di questo tipo";
-"basis.inHours" = "viaggio nel tuo orario di lavoro (%ld–%ld)";
-"basis.outHours" = "viaggio fuori dal tuo orario di lavoro (%ld–%ld)";
+"basis.inHours" = "viaggio nel tuo orario di lavoro (dalle %ld alle %ld)";
+"basis.outHours" = "viaggio fuori dal tuo orario di lavoro (dalle %ld alle %ld)";
 "basis.none" = "nessun orario né luogo salvato corrisponde";
 "basis.place.short" = "luogo salvato";
 "basis.earlier.short" = "come in passato";
@@ -349,13 +349,11 @@
 "classify.take" = "Metti nel registro";
 "inbox.first.text" = "Il tuo registro parte da %@ km.";
 "inbox.head.done" = "Tutto nel registro";
-"inbox.head.done.sub" = "Nessun viaggio aperto, nessun buco questo mese";
 "inbox.head.first" = "Pronto per il primo viaggio";
 "inbox.head.gaps" = "Mancano chilometri tra due viaggi.";
 "inbox.head.open" = "%ld viaggi aperti";
 "inbox.head.open.one" = "%ld viaggio aperto";
 "inbox.head.running" = "In viaggio dalle %@";
-"inbox.last" = "Ultimo viaggio";
 "more.remind.value" = "%ld di 3 attivi";
 "pay.title" = "Viaggi senza limiti";
 "pay.b1" = "Tutti i nuovi viaggi che vuoi ogni mese";
@@ -389,6 +387,7 @@
 "common.empty" = "vuoto";
 "common.optional" = "facoltativo";
 "day.today" = "Oggi";
+"day.today.inside" = "oggi";
 "demo.gym" = "Palestra";
 "demo.utility" = "Servizi comunali";
 "due.line.date" = "Da registrare entro il %@: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Chiudi il buco";
 "gap.fill" = "Completa";
 "gap.title" = "Qui mancano %@ km";
-"inbox.confirmBoth" = "Registra entrambi come proposto";
+"inbox.confirmBoth" = "Registra entrambi come mostrato";
 "inbox.inMonth" = "nel mese di %@";
+"inbox.month.closed" = "senza buchi, %@";
+"inbox.month.pdf" = "%@ in PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "Alla fine inserisci km e destinazione.";
 "legend.booked" = "Blu e grigio: è nel registro.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ aperti";
 "classify.needs" = "Manca per il fisco";
 "classify.tax" = "Dati per il fisco";
-"inbox.more" = "Altri %ld";
-"inbox.more.one" = "Altro %ld";
-"inbox.more.hide" = "Tocca per nascondere i viaggi.";
-"inbox.more.show" = "Tocca per mostrare ogni viaggio.";
 "more.began" = "registro dal %@";
 "more.stand" = "Lettura del %@";
 "pay.link.privacy" = "Privacy";

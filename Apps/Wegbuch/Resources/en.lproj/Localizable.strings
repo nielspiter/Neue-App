@@ -31,7 +31,7 @@
 "due.today" = "due today";
 "due.one" = "1 day left";
 "due.days" = "%ld days left";
-"inbox.confirmAll" = "Save all %ld as suggested";
+"inbox.confirmAll" = "Save all %ld as shown";
 "inbox.suggestion" = "Suggested: %@";
 "inbox.empty.message" = "New trips appear here. Sort each one within 7 days.";
 "trip.noRoute" = "Route missing";
@@ -114,8 +114,8 @@
 "common.save" = "Save";
 "common.close" = "Close";
 "common.remove" = "Remove";
-"q.hours.office" = "Mon–Fri, 8 am–5 pm";
-"q.hours.long" = "Mon–Sat, 6 am–8 pm";
+"q.hours.office" = "Mon to Fri, 8:00 to 17:00";
+"q.hours.long" = "Mon to Sat, 6:00 to 20:00";
 "q.hours.none" = "Irregular";
 "demo.vehicle" = "Estate car";
 "demo.home" = "Home";
@@ -123,8 +123,8 @@
 "demo.reason2" = "Discuss annual accounts";
 "basis.place" = "the destination is your saved place “%@”";
 "basis.earlier" = "earlier trips to “%@” were of this type";
-"basis.inHours" = "the trip was during your working hours (%ld–%ld h)";
-"basis.outHours" = "the trip was outside your working hours (%ld–%ld h)";
+"basis.inHours" = "the trip was during your working hours (%ld:00 to %ld:00)";
+"basis.outHours" = "the trip was outside your working hours (%ld:00 to %ld:00)";
 "basis.none" = "no working hours or saved place match";
 "basis.place.short" = "saved place";
 "basis.earlier.short" = "like earlier trips";
@@ -213,7 +213,7 @@
 "report.custom.to" = "To";
 "report.custom.apply" = "Show this period";
 "merge.title" = "Merge trips?";
-"merge.message" = "The next trip (%@–%@) will be attached. Both changes stay visible in the log.";
+"merge.message" = "The next trip (%@ to %@) will be attached. Both changes stay visible in the log.";
 "merge.confirm" = "Merge";
 "reason.merged" = "Merged";
 "route.calculate" = "Calculate distance from route";
@@ -349,13 +349,11 @@
 "classify.take" = "Add to logbook";
 "inbox.first.text" = "Your logbook starts at %@ km.";
 "inbox.head.done" = "All in the book";
-"inbox.head.done.sub" = "No open trips, no gaps this month";
 "inbox.head.first" = "Ready for the first trip";
 "inbox.head.gaps" = "Kilometres are missing between two trips.";
 "inbox.head.open" = "%ld trips open";
 "inbox.head.open.one" = "%ld trip open";
 "inbox.head.running" = "On the road since %@";
-"inbox.last" = "Last trip";
 "more.remind.value" = "%ld of 3 on";
 "pay.title" = "Trips without a limit";
 "pay.b1" = "As many new trips a month as you like";
@@ -389,6 +387,7 @@
 "common.empty" = "empty";
 "common.optional" = "optional";
 "day.today" = "Today";
+"day.today.inside" = "today";
 "demo.gym" = "Sports hall";
 "demo.utility" = "City utilities";
 "due.line.date" = "Save by %@: %@";
@@ -412,8 +411,10 @@
 "gap.close" = "Close the gap";
 "gap.fill" = "Fill in";
 "gap.title" = "%@ km are missing here";
-"inbox.confirmBoth" = "Save both as suggested";
+"inbox.confirmBoth" = "Save both as shown";
 "inbox.inMonth" = "in %@";
+"inbox.month.closed" = "no gaps in %@";
+"inbox.month.pdf" = "%@ as PDF";
 "inbox.minutes" = "%ld min";
 "inbox.running.text" = "You add odometer and destination when you end the trip.";
 "legend.booked" = "Blue and grey: in the logbook.";
@@ -449,10 +450,6 @@
 "trips.sum.open" = "%@ open";
 "classify.needs" = "Still missing for the tax office";
 "classify.tax" = "Details for the tax office";
-"inbox.more" = "%ld more";
-"inbox.more.one" = "%ld more";
-"inbox.more.hide" = "Tap to hide the trips.";
-"inbox.more.show" = "Tap to show each trip.";
 "more.began" = "logbook since %@";
 "more.stand" = "Reading from %@";
 "pay.link.privacy" = "Privacy";

@@ -79,6 +79,8 @@ extension Date {
     var dayMid: String { shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).keptTogether }
     /// „Heute“, sonst „Mi., 16. Dez.“.
     var dayWord: String { WegClock.isToday(self) ? T("day.today") : dayMid }
+    /// Dasselbe mitten in einer Zeile: „heute“.
+    var dayWordInside: String { WegClock.isToday(self) ? T("day.today.inside") : dayMid }
     /// „16. Dez.“, bricht nicht um.
     var dayMonthShort: String { shown(.dateTime.day().month(.abbreviated)).keptTogether }
     /// „27. Dezember“, bricht nicht um.
