@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "Toute la pièce ou la surface";
 "photo.range" = "Estimation IA %@–%@ €";
 "photo.items" = "Lignes suggérées";
-"photo.footer" = "Suggestion, à vérifier. Les prix sont des estimations approximatives ; vos propres prix passent en premier.";
-"photo.add" = "Ajouter comme suggestions";
+"photo.footer" = "Les prix sont des estimations approximatives de l’IA ; vos propres prix passent en premier. Vous vérifiez chaque suggestion dans le document avant qu’elle ne compte.";
+"photo.add" = "Ajouter";
 "photo.retake" = "Nouvelle photo";
 "photo.none" = "Aucun chantier n’a pu être reconnu sur la photo. Essayez une autre photo.";
 "photo.demo" = "Exemple de résultat : l’analyse n’est pas encore configurée.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "à compléter";
 "overview.andTax" = "Aperçu et expert-comptable";
 "paywall.title" = "Écrivez-en autant qu’il vous en faut.";
-"paywall.line" = "Métrés, devis et factures électroniques sans limite. Sans abonnement : 3 documents et 3 suggestions à partir de photos. Vos documents restent utilisables.";
+"paywall.line" = "Sans abonnement : 3 documents et 3 suggestions à partir de photos. Vos documents restent utilisables.";
 "paywall.without" = "sans abonnement";
 "paywall.with" = "sans limite avec Plus";
 "paywall.perMonth" = "%@ par mois";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Remplacer les robinets de douche";
 "sample.work.waitingRoom" = "Carrelage mural de la salle d’attente";
 "sample.work.tap" = "Remplacer le mitigeur de cuisine";
+"paywall.f.measure" = "Métré avec croquis";
+"paywall.f.xml" = "E-facture en XRechnung";
+"paywall.always" = "toujours inclus";
+"paywall.saves" = "économise %@ par an";
+"photo.estimate" = "Estimation IA";
+"photo.span" = "de %1$@ à %2$@";
+"photo.safety.watch" = "Attention pendant les travaux : %@.";
+"offer.until.one" = "encore 1 jour, jusqu’au %@";
+"offer.until.days" = "encore %1$d jours, jusqu’au %2$@";
+"customer.call" = "Appeler";
+"customer.message" = "Message";

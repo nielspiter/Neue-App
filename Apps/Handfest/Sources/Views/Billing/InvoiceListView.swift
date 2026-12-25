@@ -242,7 +242,9 @@ private struct RemindSheet: ViewModifier {
                 SendView(documentID: target.id)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button(T("common.close")) { id = nil }
+                            Button { id = nil } label: { Image(systemName: "xmark") }
+                                .foregroundStyle(Palette.ink)
+                                .accessibilityLabel(T("common.close"))
                         }
                     }
             }

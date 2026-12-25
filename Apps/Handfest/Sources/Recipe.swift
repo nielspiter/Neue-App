@@ -4,8 +4,8 @@ import PhotoCore
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 /// Metriva (intern Handfest): Angebote und Rechnungen für Handwerker, mit E-Rechnung (XRechnung) und Positionen „Aus Foto“.
 enum AppRecipe {
-    /// Farben der Fassung „Tagesskala“ (hell/dunkel). Nur hier ändern. Limette heißt überall dasselbe: von der Skala
-    /// gemessen. Sie steht nie auf Knöpfen, Schaltern, Haken oder als Schrift.
+    /// Farben der Fassung „Tagesskala“ (hell/dunkel). Nur hier ändern. Limette heißt nur zweierlei: gemessen (Fläche)
+    /// oder bezahlt. Laufende Fristen sind grau, Überfälliges rot. Limette steht nie auf Knöpfen, Schaltern oder als Schrift.
     enum Palette {
         static let canvas = dyn(0xFFFFFF, 0x0B0B0F)
         /// Grund der Skizze, hinter dem A4-Blatt, des Briefkopfs und des Umschalters.
@@ -20,7 +20,9 @@ enum AppRecipe {
         static let tickOnLime = dyn(0x5E8A12, 0x5E8A12)
         static let onLime = dyn(0x0B0B0F, 0x0B0B0F)
         static let alert = dyn(0xC9302B, 0xFF7A73)
-        static let alertSoft = dyn(0xFCEDED, 0x3A1C1D)
+        /// Laufende Frist auf der Skala, mit ihren Teilstrichen.
+        static let term = dyn(0xDADEE4, 0x383B43)
+        static let tickOnTerm = dyn(0x8A919C, 0x767C87)
         /// Hauptknopf, „Neu“ und „Heute“ mit ihrer Schrift.
         static let button = dyn(0x0B0B0F, 0xF3F4F6)
         static let onButton = dyn(0xFFFFFF, 0x0B0B0F)
@@ -39,12 +41,13 @@ enum AppRecipe {
     static let theme: Theme = {
         var theme = base
         theme.typeface = Theme.Typeface(regular: AppFont.regular, strong: AppFont.semibold)
+        theme.onboardingAligned = true  // Fortschritt beginnt am Textrand, Rand 20 wie überall
         theme.page = Palette.canvas  // Fragebogen und Bezahlseite auf demselben Grund wie der Rest
         return theme
     }()
 
     private static let base = Theme(
-        accent: Palette.button,  // weiß, schwarze Kapseln; Limette nur auf der Skala
+        accent: Palette.button,  // weiß, schwarze Kapseln; Limette nur für Gemessenes und Bezahltes
         accentSecondary: Palette.button,  // kein Farbverlauf im Symbol von Bezahlseite und Fragebogen
         onAccent: Palette.onButton,
         fontDesign: .default,

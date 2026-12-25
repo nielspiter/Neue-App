@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "Całe pomieszczenie lub powierzchnia";
 "photo.range" = "Szacunek AI: %@–%@ €";
 "photo.items" = "Proponowane pozycje";
-"photo.footer" = "Sugestia, sprawdź. Ceny są przybliżonymi szacunkami; Twoje własne ceny mają pierwszeństwo.";
-"photo.add" = "Dodaj jako sugestie";
+"photo.footer" = "Ceny są przybliżonymi szacunkami AI; Twoje własne ceny mają pierwszeństwo. W dokumencie sprawdzasz każdą sugestię i dopiero wtedy się liczy.";
+"photo.add" = "Dodaj";
 "photo.retake" = "Nowe zdjęcie";
 "photo.none" = "Na zdjęciu nie rozpoznano żadnego zlecenia. Spróbuj z innym zdjęciem.";
 "photo.demo" = "Przykładowy wynik: analiza nie jest jeszcze skonfigurowana.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "brak";
 "overview.andTax" = "Przegląd i księgowy";
 "paywall.title" = "Pisz tyle, ile potrzeba.";
-"paywall.line" = "Obmiar, oferty i e-faktury bez limitu. Bez subskrypcji: 3 dokumenty i 3 propozycje ze zdjęć. Gotowe dokumenty zostają do użytku.";
+"paywall.line" = "Bez subskrypcji: 3 dokumenty i 3 propozycje ze zdjęć. Gotowe dokumenty zostają do użytku.";
 "paywall.without" = "bez subskrypcji";
 "paywall.with" = "bez limitu z Plus";
 "paywall.perMonth" = "%@ miesięcznie";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Wymiana baterii prysznicowych";
 "sample.work.waitingRoom" = "Płytki ścienne w poczekalni";
 "sample.work.tap" = "Wymiana baterii kuchennej";
+"paywall.f.measure" = "Obmiar ze szkicem";
+"paywall.f.xml" = "E-faktura XRechnung";
+"paywall.always" = "zawsze w cenie";
+"paywall.saves" = "oszczędza %@ rocznie";
+"photo.estimate" = "Szacunek AI";
+"photo.span" = "od %1$@ do %2$@";
+"photo.safety.watch" = "Podczas pracy uważaj: %@.";
+"offer.until.one" = "jeszcze 1 dzień, do %@";
+"offer.until.days" = "jeszcze %1$d dni, do %2$@";
+"customer.call" = "Zadzwoń";
+"customer.message" = "Wiadomość";

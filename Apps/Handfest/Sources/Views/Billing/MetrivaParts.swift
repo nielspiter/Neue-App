@@ -132,7 +132,9 @@ struct LedgerRow<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 2) {
             titleText
             if !amount.isEmpty { amountText.lineLimit(1).minimumScaleFactor(0.6) }
-            if !subtitle.isEmpty { subtitleText }
+            if !subtitle.isEmpty {
+                Text(subtitle.stackedParts).font(.app(.subheadline)).monospacedDigit().foregroundStyle(subtitleColor)
+            }
             trailing()
         }
         .multilineTextAlignment(.leading)
@@ -155,6 +157,8 @@ extension LedgerRow where Trailing == EmptyView {
 
 /// Knopf in einer Zeile: 44 pt hohe Kapsel mit feinem Rand (z. B. „Erinnern“).
 struct OutlinePillStyle: ButtonStyle {
+    var fillsWidth = false
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline, .semibold))
@@ -162,7 +166,7 @@ struct OutlinePillStyle: ButtonStyle {
             .multilineTextAlignment(.center)
             .padding(.horizontal, 18)
             .padding(.vertical, 6)
-            .frame(minHeight: 44)
+            .frame(maxWidth: fillsWidth ? .infinity : nil, minHeight: fillsWidth ? 50 : 44)
             .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
             .contentShape(Capsule())
             .opacity(configuration.isPressed ? 0.6 : 1)
@@ -238,28 +242,104 @@ extension View {
     }
 }
 
-/// Rollende Seite mit festem Fuß. Bei sehr großer Schrift rollt der Fuß am Ende mit, damit der Inhalt Platz hat.
+/// Runder Knopf im Kopf einer Seite: 44 pt, hellgrau, überall gleich.
+struct RoundIcon: View {
+    let symbol: String
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+            .frame(width: 44, height: 44)
+            .background(Palette.soft, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Kopf einer Seite, die sich über alles legt (Aufmaß, Vorschläge aus dem Foto, Bezahlseite): Titel in der Mitte, rechts
+/// immer das Kreuz, links höchstens ein weiterer Knopf. Deckend, damit gerollter Text nicht durchscheint.
+struct SheetHeader<Leading: View>: View {
+    let title: String
+    let onClose: () -> Void
+    @ViewBuilder let leading: () -> Leading
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(.app(.headline))
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.horizontal, 52)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                leading()
+                Spacer()
+                Button {
+                    Haptics.tap()
+                    onClose()
+                } label: { RoundIcon(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+            }
+        }
+        .frame(height: 56)
+        .padding(.horizontal, 20)
+        .background(Palette.canvas, ignoresSafeAreaEdges: .top)
+    }
+}
+
+extension SheetHeader where Leading == EmptyView {
+    init(title: String, onClose: @escaping () -> Void) { self.init(title: title, onClose: onClose) { EmptyView() } }
+}
+
+/// Zwei gleichrangige Wege nebeneinander; reicht der Platz nicht, untereinander.
+struct PillPair<First: View, Second: View>: View {
+    @ViewBuilder let first: () -> First
+    @ViewBuilder let second: () -> Second
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { first(); second() }
+            VStack(spacing: 8) { first(); second() }
+        }
+        .buttonStyle(OutlinePillStyle(fillsWidth: true))
+    }
+}
+
+extension View {
+    /// Deckende Kopfleiste des Systems in der Seitenfarbe: Gerollter Text scheint nicht durch.
+    func opaqueBar() -> some View {
+        toolbarBackground(Palette.canvas, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+    }
+}
+
+/// Rollende Seite mit festem, deckendem Fuß und klarer Oberkante. Bei sehr großer Schrift rollt der Fuß am Ende mit, damit
+/// der Inhalt Platz hat; mit `keepsFooter` bleibt er auch dann unten stehen, in begrenzter Schriftgröße.
 struct FooterPage<Content: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var showsFooter = true
-    var showsLine = true
+    var keepsFooter = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
 
     var body: some View {
-        let isLarge = typeSize.isAccessibilitySize
+        let rollsFooter = typeSize.isAccessibilitySize && !keepsFooter
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 content()
-                if isLarge, showsFooter { footer().padding(20) }
+                if rollsFooter, showsFooter { footer().padding(20) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.bottom, 24)
         }
         .background(Palette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !isLarge, showsFooter { fixedFooter }
+            if !rollsFooter, showsFooter { fixedFooter.dynamicTypeSize(...(keepsFooter ? DynamicTypeSize.xxxLarge : DynamicTypeSize.accessibility5)) }
         }
+        .opaqueBar()
     }
 
     private var fixedFooter: some View {
@@ -271,7 +351,7 @@ struct FooterPage<Content: View, Footer: View>: View {
             .background {
                 Palette.canvas
                     .ignoresSafeArea(edges: .bottom)
-                    .overlay(alignment: .top) { if showsLine { Hairline() } }
+                    .overlay(alignment: .top) { Hairline() }
             }
     }
 }
@@ -336,4 +416,13 @@ struct StatusWord: View {
 extension String {
     /// Datum, Zahl und Einheit bleiben in einer Zeile.
     var unbroken: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+
+    /// Barlow kennt die schmalen Leerzeichen nicht (Französisch trennt damit Tausender); eine Ersatzschrift risse dort eine
+    /// breite Lücke. Darum das gewöhnliche geschützte Leerzeichen.
+    var plainSpaces: String {
+        replacingOccurrences(of: "\u{202F}", with: "\u{00A0}").replacingOccurrences(of: "\u{2009}", with: "\u{00A0}")
+    }
+
+    /// Bei sehr großer Schrift steht jeder Teil in seiner Zeile, statt dass ein Trennpunkt allein am Rand hängt.
+    var stackedParts: String { replacingOccurrences(of: " · ", with: "\n") }
 }

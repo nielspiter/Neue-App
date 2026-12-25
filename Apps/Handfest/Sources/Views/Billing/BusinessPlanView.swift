@@ -77,7 +77,7 @@ struct BusinessPlanView: View {
 }
 
 /// Bild auf der ersten Seite: die gemessene Wand und darunter, was daraus wird. 4,80 × 2,50 m sind 12 m², mal 78 € sind
-/// 936 € netto. Alles auf dem Bild ist ein Beispiel.
+/// 936 € netto, dazu 19 % MwSt. Alles auf dem Bild ist ein Beispiel.
 struct WelcomeSheet: View {
     private static let net = 93_600
     private static let gross = 111_384
@@ -85,9 +85,17 @@ struct WelcomeSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WallSketch(walls: [CGSize(width: 4.8, height: 2.5)], quantityMilli: 12_000, background: Palette.canvas)
-                .frame(height: 210)
+                .frame(height: 196)
             VStack(alignment: .leading, spacing: 0) {
                 line(T("sample.tiles"), Self.net, detail: ("12 " + DocumentPDF.unitText(.squareMetre) + " × " + 7_800.euro).unbroken)
+                HStack(alignment: .firstTextBaseline) {
+                    Text(T("sum.vat", "19", Self.net.euro.unbroken)).lineLimit(1).minimumScaleFactor(0.8)
+                    Spacer(minLength: 8)
+                    Text((Self.gross - Self.net).euro).monospacedDigit()
+                }
+                .font(.appFixed(14))
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 8)
                 Rectangle().fill(Palette.line).frame(height: 1).padding(.vertical, 10)
                 HStack(alignment: .firstTextBaseline) {
                     Text(T("sum.offerTotal")).font(.appFixed(15)).foregroundStyle(Palette.muted)

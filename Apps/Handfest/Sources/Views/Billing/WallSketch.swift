@@ -138,7 +138,7 @@ struct WallSketch: View {
 
     private func resultText(_ result: String, size: CGFloat, color: Color) -> Text {
         let number = Text(verbatim: result).font(.appFixed(size, .light)).monospacedDigit()
-        let unitText = Text(verbatim: "\u{2009}" + unit).font(.appFixed(size * 0.46))
+        let unitText = Text(verbatim: "\u{00A0}" + unit).font(.appFixed(size * 0.46))
         return (number + unitText).foregroundColor(color)
     }
 
@@ -235,6 +235,7 @@ struct WallSketch: View {
 struct WallMini: View {
     let measurement: SiteMeasurement
     var background: Color = Palette.canvas
+    var size = CGSize(width: 50, height: 34)
 
     var body: some View {
         Canvas { context, size in
@@ -263,7 +264,7 @@ struct WallMini: View {
             let width = x - 3
             for index in 0..<6 { ScalePen.tick(context, x: 1 + CGFloat(index) * width / 5, y: floor + 3, length: 4, color: Palette.muted) }
         }
-        .frame(width: 50, height: 34)
+        .frame(width: size.width, height: size.height)
         .accessibilityHidden(true)
     }
 }

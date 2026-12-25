@@ -130,7 +130,8 @@ private struct JobHeadline: View {
     }
 }
 
-/// Der Auftrag auf der senkrechten Skala: ein Strich je Tag, Limette solange eine Rechnung im Ziel lief, Rot danach.
+/// Der Auftrag auf der senkrechten Skala: ein Strich je Tag, Limette für die Zeit bis zur bezahlten Rechnung,
+/// Grau für eine laufende Frist, Rot danach.
 /// Lange Pausen sind gestaucht und mit ihrer Dauer beschriftet.
 private struct JobScale: View {
     let steps: JobSteps
@@ -164,7 +165,7 @@ private struct JobScale: View {
                 .font(.app(.body, .medium))
                 .foregroundStyle(step.isAlert ? Palette.alert : Palette.ink)
             if !step.detail.isEmpty {
-                Text(step.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+                Text(isLarge ? step.detail.stackedParts : step.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
             if isLong {
                 Text(verbatim: "⋯ " + T("job.weeks", days / 7))
@@ -227,7 +228,7 @@ private struct JobScaleSegment: View {
             if hasNext {
                 if let term {
                     let strip = CGRect(x: 5, y: markY, width: 12, height: end - markY)
-                    context.fill(Path(strip), with: .color(term.isOverdue ? Palette.alert : Palette.lime))
+                    context.fill(Path(strip), with: .color(term.isOverdue ? Palette.alert : (term.isPaid ? Palette.lime : Palette.term)))
                 }
                 drawDays(context, end: end)
             }
@@ -239,7 +240,12 @@ private struct JobScaleSegment: View {
 
     private func drawDays(_ context: GraphicsContext, end: CGFloat) {
         guard days > 1 else { return }
-        let color = term == nil ? Palette.tick : (term?.isOverdue == true ? Palette.canvas : Palette.tickOnLime)
+        let color: Color
+        if let term {
+            color = term.isOverdue ? Palette.canvas : (term.isPaid ? Palette.tickOnLime : Palette.tickOnTerm)
+        } else {
+            color = Palette.tick
+        }
         for day in 1..<days {
             let y: CGFloat
             if isLong {
@@ -290,12 +296,27 @@ struct CustomerJobsSection: View {
         case .allPaid: word = T("job.allPaid")
         case .order, nil: break
         }
-        return LedgerRow(title: offer.workTitle.isEmpty ? offer.number : offer.workTitle, subtitle: offer.workTitle.isEmpty ? "" : offer.number,
-                         amount: cents.euro, amountColor: isOverdue ? Palette.alert : Palette.ink, showsDivider: !isLast) {
-            if !word.isEmpty {
-                Text(word).font(.app(.subheadline)).foregroundStyle(isOverdue ? Palette.alert : Palette.muted)
+        return VStack(alignment: .leading, spacing: 0) {
+            LedgerRow(title: offer.workTitle.isEmpty ? offer.number : offer.workTitle, subtitle: offer.workTitle.isEmpty ? "" : offer.number,
+                      amount: cents.euro, amountColor: isOverdue ? Palette.alert : Palette.ink, showsDivider: false) {
+                if !word.isEmpty {
+                    Text(word).font(.app(.subheadline)).foregroundStyle(isOverdue ? Palette.alert : Palette.muted)
+                }
             }
+            if let line, let share = JobShare(line) {
+                JobShareScale(share: share)
+                if line.paidCents > 0, line.unbilledCents > 0 || line.openCents > 0 {
+                    Text(T("job.paidOf", line.paidCents.euro.unbroken, max(line.offerCents, line.paidCents + line.openCents).euro.unbroken))
+                        .font(.app(.subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.muted)
+                        .padding(.top, 4)
+                }
+                Color.clear.frame(height: 14)
+            }
+            if !isLast { Hairline() }
         }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

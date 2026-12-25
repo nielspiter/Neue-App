@@ -4,19 +4,43 @@ import PhotoCore
 /// Aus der Foto-Auswertung werden Vorschläge für Positionen. Jede Zeile ist als „Vorschlag – bitte prüfen“ markiert
 /// und zählt erst, wenn der Nutzer sie übernimmt (Prüfliste und Summen ignorieren Vorschläge).
 enum PhotoItems {
-    static func lineItems(from analysis: RepairAnalysis) -> [LineItem] {
+    /// Ein Vorschlag mit der Preisspanne, aus der sein Preis stammt (in Cent).
+    struct Suggestion: Identifiable {
+        let item: LineItem
+        let low: Int
+        let high: Int
+        var id: UUID { item.id }
+    }
+
+    static func suggestions(from analysis: RepairAnalysis) -> [Suggestion] {
         let parts = analysis.costParts.filter { max($0.low, $0.high) > 0 }
         if !parts.isEmpty {
             return parts.map { part in
                 let low = min(part.low, part.high), high = max(part.low, part.high)
-                return LineItem(title: part.label, detail: T("photo.range", low.whole, high.whole),
-                                quantityMilli: 1000, unit: .lumpSum, unitPriceCents: cents((low + high) / 2), isSuggestion: true)
+                return suggestion(part.label, low: low, typical: (low + high) / 2, high: high)
             }
         }
         let cost = analysis.proCost.normalized
         guard cost.typical > 0 else { return [] }
-        return [LineItem(title: analysis.issue.title, detail: T("photo.range", cost.low.whole, cost.high.whole),
-                         quantityMilli: 1000, unit: .lumpSum, unitPriceCents: cents(cost.typical), isSuggestion: true)]
+        return [suggestion(analysis.issue.title, low: cost.low, typical: cost.typical, high: cost.high)]
+    }
+
+    static func lineItems(from analysis: RepairAnalysis) -> [LineItem] { suggestions(from: analysis).map(\.item) }
+
+    private static func suggestion(_ title: String, low: Double, typical: Double, high: Double) -> Suggestion {
+        let item = LineItem(title: title, detail: T("photo.range", low.whole, high.whole),
+                            quantityMilli: 1000, unit: .lumpSum, unitPriceCents: cents(typical), isSuggestion: true)
+        return Suggestion(item: item, low: cents(low), high: cents(high))
+    }
+
+    /// Ist das der Satz „KI-Schätzung 35–70 €“ von oben, in irgendeiner Sprache der App?
+    static func isEstimate(_ detail: String) -> Bool {
+        allTexts("photo.range").contains { template in
+            let pieces = template.components(separatedBy: "%@")
+            guard pieces.count == 3, detail.hasPrefix(pieces[0]), detail.hasSuffix(pieces[2]) else { return false }
+            let inner = detail.dropFirst(pieces[0].count).dropLast(pieces[2].count)
+            return inner.contains("–") && inner.allSatisfy { !$0.isLetter }
+        }
     }
 
     /// Auf volle Euro gerundet: Vorschläge sind Schätzungen, keine Cent-Angaben.
@@ -27,44 +51,61 @@ enum PhotoItems {
     }
 }
 
-/// Ergebnis „Aus Foto“: das Foto groß, darunter die erkannte Arbeit und die Vorschläge als Zeilen.
-/// Unten fest die Summe der Vorschläge und EIN Hauptknopf; „Neues Foto“ steht oben.
+extension LineItem {
+    /// Der Nutzer hat den Vorschlag geprüft. Die Preisspanne der KI war nur für ihn; sie gehört nicht auf das Blatt des Kunden.
+    mutating func accept() {
+        if isSuggestion, PhotoItems.isEstimate(detail) { detail = "" }
+        isSuggestion = false
+    }
+}
+
+/// Ergebnis „Aus Foto“: das Foto groß, darunter die erkannte Arbeit und je Vorschlag seine Preisspanne als Maßstab.
+/// Unten fest die Summe der Vorschläge und EIN Hauptknopf; „Neues Foto“ und Schließen stehen oben.
 struct PhotoSuggestionView: View {
     let image: UIImage
     let analysis: RepairAnalysis
     let isDemo: Bool
-    /// Kleinunternehmer: Vorschläge ohne „19 % MwSt.“ zeigen (FREIGABE.md Nr. 4).
-    var isSmallBusiness = false
+    let onClose: () -> Void
     let onRetake: () -> Void
     let onAdd: ([LineItem]) -> Void
+    /// Einmal gebildet: Jeder Vorschlag behält beim Neuzeichnen seine Kennung.
+    @State private var items: [PhotoItems.Suggestion]
+
+    init(image: UIImage, analysis: RepairAnalysis, isDemo: Bool, onClose: @escaping () -> Void, onRetake: @escaping () -> Void,
+         onAdd: @escaping ([LineItem]) -> Void) {
+        self.image = image
+        self.analysis = analysis
+        self.isDemo = isDemo
+        self.onClose = onClose
+        self.onRetake = onRetake
+        self.onAdd = onAdd
+        _items = State(initialValue: PhotoItems.suggestions(from: analysis))
+    }
 
     var body: some View {
-        let items = PhotoItems.lineItems(from: analysis)
-        NavigationStack {
-            FooterPage {
-                VStack(alignment: .leading, spacing: 0) {
-                    photo
-                    VStack(alignment: .leading, spacing: 0) { result(items) }
-                        .padding(.horizontal, 20)
-                        .padding(.top, 18)
-                }
-            } footer: {
-                bottomBar(items)
+        FooterPage(keepsFooter: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                photo
+                VStack(alignment: .leading, spacing: 0) { result }
+                    .padding(.horizontal, 20)
+                    .padding(.top, 18)
             }
-            .navigationTitle(T("photo.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
+        } footer: {
+            bottomBar
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            SheetHeader(title: T("photo.title"), onClose: onClose) {
                 if !items.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button(T("photo.retake"), action: onRetake).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
-                    }
+                    Button(action: onRetake) { RoundIcon(symbol: "camera") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("photo.retake"))
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func result(_ items: [LineItem]) -> some View {
+    private var result: some View {
         Text(analysis.issue.title)
             .font(.app(.title2, .semibold))
             .foregroundStyle(Palette.ink)
@@ -77,7 +118,7 @@ struct PhotoSuggestionView: View {
         if items.isEmpty {
             Text(T("photo.none")).font(.app(.body)).foregroundStyle(Palette.ink).padding(.top, 20)
         } else {
-            suggestions(items)
+            suggestions
         }
     }
 
@@ -93,28 +134,36 @@ struct PhotoSuggestionView: View {
     @ViewBuilder
     private var safety: some View {
         if let hazard = analysis.safety.hazardTitle {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(hazard).font(.app(.headline)).foregroundStyle(Palette.alert)
-                if !analysis.safety.warning.isEmpty {
-                    Text(analysis.safety.warning).font(.app(.subheadline)).foregroundStyle(Palette.ink)
+            let needsPro = analysis.safety.proOnly || Safety.proOnlyHazards.contains(analysis.safety.hazard)
+            // Ohne eigene Warnung sagt der erste Handgriff, was zu tun ist.
+            let advice = analysis.safety.warning.isEmpty ? analysis.safety.immediateActions.joined(separator: " ") : analysis.safety.warning
+            VStack(alignment: .leading, spacing: 0) {
+                Hairline()
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    Image(systemName: "exclamationmark.triangle")
+                        .font(.app(.body, .medium))
+                        .foregroundStyle(needsPro ? Palette.alert : Palette.ink)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(T("photo.safety.watch", hazard)).font(.app(.body, .medium)).foregroundStyle(needsPro ? Palette.alert : Palette.ink)
+                        if !advice.isEmpty { Text(advice).font(.app(.subheadline)).foregroundStyle(Palette.ink) }
+                        if needsPro { small(T("photo.safety.pro")) }
+                    }
                 }
-                if analysis.safety.proOnly || Safety.proOnlyHazards.contains(analysis.safety.hazard) {
-                    small(T("photo.safety.pro"))
-                }
+                .padding(.vertical, 14)
+                Hairline()
             }
-            .padding(14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.alertSoft)
             .padding(.top, 16)
             .accessibilityElement(children: .combine)
         }
     }
 
-    private func suggestions(_ items: [LineItem]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            GroupTitle(title: T("photo.items"))
-            ForEach(items) { item in
-                LineItemRow(item: item, isSmallBusiness: isSmallBusiness, showsBadge: false).padding(.vertical, 13)
+    private var suggestions: some View {
+        let limit = items.map { max($0.high, $0.item.netCents) }.max() ?? 0
+        return VStack(alignment: .leading, spacing: 0) {
+            GroupTitle(title: T("photo.items"), trailing: T("photo.estimate"))
+            ForEach(items) { entry in
+                SuggestionRow(entry: entry, limit: limit)
                 Hairline()
             }
             small(T("photo.footer")).padding(.top, 12)
@@ -126,13 +175,72 @@ struct PhotoSuggestionView: View {
     }
 
     @ViewBuilder
-    private func bottomBar(_ items: [LineItem]) -> some View {
+    private var bottomBar: some View {
         if items.isEmpty {
             Button(T("photo.retake"), action: onRetake).buttonStyle(InkPillStyle())
         } else {
-            SumAndButton(title: T("photo.sum"), amount: items.reduce(0) { $0 + $1.netCents }.euro) {
-                Button(T("photo.add")) { onAdd(items) }.buttonStyle(InkPillStyle())
+            SumAndButton(title: T("photo.sum"), amount: items.reduce(0) { $0 + $1.item.netCents }.euro) {
+                Button(T("photo.add")) { onAdd(items.map(\.item)) }.buttonStyle(InkPillStyle())
             }
         }
+    }
+}
+
+/// Ein Vorschlag: Arbeit und Preis, darunter die Spanne der Schätzung auf einem Maßstab, der für alle Zeilen gleich lang ist.
+private struct SuggestionRow: View {
+    let entry: PhotoItems.Suggestion
+    /// Rechtes Ende des Maßstabs in Cent.
+    let limit: Int
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(entry.item.title.isEmpty ? T("item.untitled") : entry.item.title).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+            } trailing: {
+                Text(entry.item.netCents.euro).font(.app(.body)).monospacedDigit().foregroundStyle(Palette.ink)
+            }
+            EstimateScale(low: entry.low, value: entry.item.netCents, high: entry.high, limit: limit)
+            if entry.low < entry.high {
+                Text(T("photo.span", entry.low.wholeEuro, entry.high.wholeEuro))
+                    .font(.app(.subheadline))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.muted)
+            }
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Preisspanne als Maßstab ab 0 €: grau die Spanne, der schwarze Strich ist der vorgeschlagene Preis.
+struct EstimateScale: View {
+    let low: Int
+    let value: Int
+    let high: Int
+    let limit: Int
+
+    var body: some View {
+        Canvas { context, size in
+            guard limit > 0 else { return }
+            let width = size.width - 2
+            func x(_ cents: Int) -> CGFloat { 1 + width * CGFloat(cents) / CGFloat(limit) }
+            context.fill(Path(CGRect(x: x(low), y: 4, width: max(2, x(high) - x(low)), height: 10)), with: .color(Palette.term))
+            let step = Self.step(limit: limit, width: width)
+            for index in 0...(limit / step) {
+                ScalePen.tick(context, x: x(index * step), y: 4, length: index % 5 == 0 ? 14 : 10, color: Palette.tick)
+            }
+            context.fill(Path(CGRect(x: x(value) - 1, y: 0, width: 2, height: 18)), with: .color(Palette.ink))
+        }
+        .frame(height: 18)
+        .accessibilityHidden(true)
+    }
+
+    /// Ein Teilstrich in Cent: 1, 5, 10, 50, 100 € und so weiter, sodass die Striche mindestens 5 pt auseinander liegen.
+    nonisolated static func step(limit: Int, width: CGFloat) -> Int {
+        var euros = 1
+        while width * CGFloat(euros * 100) / CGFloat(max(1, limit)) < 5, euros < 1_000_000 {
+            euros *= String(euros).hasPrefix("1") ? 5 : 2
+        }
+        return euros * 100
     }
 }

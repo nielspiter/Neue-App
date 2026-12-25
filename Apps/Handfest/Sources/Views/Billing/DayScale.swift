@@ -2,7 +2,8 @@ import SwiftUI
 import PhotoCore
 
 /// Leitidee der App: eine feine Skala, die immer etwas Echtes misst. Ein Teilstrich ist genau eine Einheit: ein Tag
-/// (Rechnungen, Auftrag, Angebote), 10 cm (Aufmaß) oder ein Achtel Dokument (Bezahlseite). Limette heißt nur: gemessen.
+/// (Rechnungen, Auftrag, Angebote), 10 cm (Aufmaß) oder ein Achtel Dokument (Bezahlseite). Limette heißt nur:
+/// gemessen oder bezahlt; eine laufende Frist ist grau.
 enum ScalePen {
     static func tick(_ context: GraphicsContext, x: CGFloat, y: CGFloat, length: CGFloat, color: Color) {
         context.fill(Path(CGRect(x: x - 0.5, y: y, width: 1, height: length)), with: .color(color))
@@ -138,11 +139,11 @@ private struct DayScaleDrawing: View, Animatable {
     private func date(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day, to: today) ?? today }
 
     private func drawRuler(_ context: GraphicsContext, size: CGSize) {
-        // Limette nur für die Zeit, in der noch etwas läuft: von heute bis zur letzten Fälligkeit.
+        // Grau unterlegt ist die Zeit, in der noch etwas läuft: von heute bis zur letzten Fälligkeit.
         let end = ghostDay ?? model.lastDueDay
         if end > 0 {
             let strip = CGRect(x: metrics.x(0), y: metrics.base, width: metrics.x(end) - metrics.x(0), height: metrics.tick)
-            context.fill(Path(strip), with: .color(Palette.lime))
+            context.fill(Path(strip), with: .color(Palette.term))
         }
         var lastLabel: CGFloat = 0
         if let older = model.bars.first(where: \.isOlder) {
@@ -154,7 +155,7 @@ private struct DayScaleDrawing: View, Animatable {
         while metrics.x(day) < size.width {
             let x = metrics.x(day)
             let isMonday = Calendar.current.component(.weekday, from: date(day)) == 2
-            let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnLime : Palette.tick
+            let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnTerm : Palette.tick
             ScalePen.tick(context, x: x, y: metrics.base, length: metrics.tick + (isMonday ? 6 : 0), color: color)
             if isMonday {
                 let label = ScalePen.shortDate(date(day))
@@ -226,9 +227,11 @@ private struct DayScaleDrawing: View, Animatable {
     }
 }
 
-/// Gültigkeit eines Angebots: 30 Striche, übrige Tage dunkel, vergangene hell.
+/// Gültigkeit eines Angebots: 30 Striche, übrige Tage dunkel, vergangene hell, daneben der letzte Tag. Läuft es in den
+/// nächsten sieben Tagen ab, ist beides kräftig: Da lohnt sich ein Anruf.
 struct ValidityScale: View {
     let validity: OfferValidity
+    let end: Date
 
     var body: some View {
         SideBySide {
@@ -236,19 +239,42 @@ struct ValidityScale: View {
                 for index in 0..<OfferValidity.ticks {
                     let isFifth = index % 5 == 0
                     let isLeft = index >= OfferValidity.ticks - validity.ticksLeft
-                    let rect = CGRect(x: CGFloat(index) * 6, y: isFifth ? 0 : 3, width: 1.5, height: isFifth ? 12 : 9)
-                    context.fill(Path(rect), with: .color(isLeft ? Palette.ink : Palette.tick))
+                    let rect = CGRect(x: CGFloat(index) * 4, y: isFifth ? 0 : 3, width: 1.5, height: isFifth ? 12 : 9)
+                    context.fill(Path(rect), with: .color(isLeft ? (validity.isSoon ? Palette.ink : Palette.muted) : Palette.line))
                 }
             }
-            .frame(width: 180, height: 12)
+            .frame(width: 120, height: 12)
             .accessibilityHidden(true)
         } trailing: {
-            Text(validity.text)
-                .font(.app(.subheadline))
+            Text(validity.text(until: ScalePen.shortDate(end)))
+                .font(.app(.subheadline, validity.isSoon ? .semibold : .regular))
                 .monospacedDigit()
-                .foregroundStyle(validity.isExpired ? Palette.alert : Palette.muted)
+                .foregroundStyle(validity.isExpired ? Palette.alert : (validity.isSoon ? Palette.ink : Palette.muted))
         }
         .frame(minHeight: 20)
+    }
+}
+
+/// Ein Auftrag als Maßstab: die ganze Länge ist die Auftragssumme, ein Strich sind 5 %. Limette ist bezahlt, grau (oder rot,
+/// wenn überfällig) in Rechnung gestellt, der Rest noch nicht abgerechnet.
+struct JobShareScale: View {
+    let share: JobShare
+
+    var body: some View {
+        Canvas { context, size in
+            let width = size.width - 1
+            let paid = CGRect(x: 0, y: 0, width: width * share.paid, height: 10)
+            let open = CGRect(x: paid.maxX, y: 0, width: width * share.open, height: 10)
+            context.fill(Path(paid), with: .color(Palette.lime))
+            context.fill(Path(open), with: .color(share.isOverdue ? Palette.alert : Palette.term))
+            for index in 0...20 {
+                let x = 0.5 + width * CGFloat(index) / 20
+                let color = x <= paid.maxX && paid.width > 0 ? Palette.tickOnLime : (x <= open.maxX && open.width > 0 ? Palette.tickOnTerm : Palette.tick)
+                ScalePen.tick(context, x: x, y: 0, length: index % 10 == 0 ? 16 : 10, color: color)
+            }
+        }
+        .frame(height: 16)
+        .accessibilityHidden(true)
     }
 }
 
@@ -259,9 +285,9 @@ struct TermScale: View {
     var body: some View {
         let step = min(3, 42 / CGFloat(max(1, days)))
         Canvas { context, size in
-            context.fill(Path(CGRect(x: 0, y: 0, width: CGFloat(days) * step + 1, height: 10)), with: .color(Palette.lime))
+            context.fill(Path(CGRect(x: 0, y: 0, width: CGFloat(days) * step + 1, height: 10)), with: .color(Palette.term))
             for index in 0...max(1, days) where step >= 2 || index % 7 == 0 {
-                context.fill(Path(CGRect(x: CGFloat(index) * step, y: 0, width: 1, height: index % 7 == 0 ? 16 : 10)), with: .color(Palette.tickOnLime))
+                context.fill(Path(CGRect(x: CGFloat(index) * step, y: 0, width: 1, height: index % 7 == 0 ? 16 : 10)), with: .color(Palette.tickOnTerm))
             }
         }
         .frame(width: CGFloat(days) * step + 1, height: 16)

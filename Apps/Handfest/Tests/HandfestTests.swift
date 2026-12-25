@@ -78,4 +78,31 @@ final class HandfestTests: XCTestCase {
         XCTAssertTrue(items.allSatisfy { $0.unitPriceCents > 0 && $0.unitPriceCents % 100 == 0 })
         XCTAssertTrue(items.allSatisfy { !$0.detail.isEmpty })
     }
+
+    func testSuggestionsKeepTheirPriceRange() throws {
+        let entries = PhotoItems.suggestions(from: try demo())
+        let first = try XCTUnwrap(entries.first)
+        XCTAssertEqual(first.low, 3_500)
+        XCTAssertEqual(first.high, 7_000)
+        XCTAssertEqual(first.item.unitPriceCents, 5_300)
+        XCTAssertTrue(entries.allSatisfy { $0.low <= $0.item.netCents && $0.item.netCents <= $0.high })
+    }
+
+    /// Die Preisspanne der KI ist nur für den Betrieb: Nach dem Übernehmen steht sie nicht auf dem Blatt des Kunden.
+    func testAcceptedSuggestionDropsTheEstimate() throws {
+        var item = try XCTUnwrap(PhotoItems.lineItems(from: try demo()).first)
+        item.accept()
+        XCTAssertFalse(item.isSuggestion)
+        XCTAssertEqual(item.detail, "")
+        var own = LineItem(title: "Armatur", detail: "Chrom, 35 mm", unitPriceCents: 100, isSuggestion: true)
+        own.accept()
+        XCTAssertEqual(own.detail, "Chrom, 35 mm", "eigener Text bleibt")
+    }
+
+    func testEstimateTicksStayCountable() {
+        XCTAssertEqual(EstimateScale.step(limit: 9_500, width: 350), 500, "bis 95 €: ein Strich je 5 €")
+        for limit in [1, 9_500, 250_000, 100_000_000] {
+            XCTAssertGreaterThanOrEqual(350 * CGFloat(EstimateScale.step(limit: limit, width: 350)) / CGFloat(limit), 5)
+        }
+    }
 }

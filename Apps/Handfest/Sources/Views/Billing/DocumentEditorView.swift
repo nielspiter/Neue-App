@@ -146,7 +146,7 @@ struct DocumentEditorView: View {
             ) { scan in
                 PhotoSuggestionView(
                     image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    isSmallBusiness: store.company.isSmallBusiness,
+                    onClose: { scan.close() },
                     onRetake: {
                         // Keine Auswertung mehr frei: erst schließen, dann die eigene Bezahlseite zeigen.
                         if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
@@ -190,10 +190,10 @@ struct DocumentEditorView: View {
             item: { editingItem = $0 },
             acceptItem: { id in
                 if let index = doc.wrappedValue.items.firstIndex(where: { $0.id == id }) {
-                    doc.wrappedValue.items[index].isSuggestion = false
+                    doc.wrappedValue.items[index].accept()
                 }
             },
-            acceptAll: { for i in doc.wrappedValue.items.indices { doc.wrappedValue.items[i].isSuggestion = false } },
+            acceptAll: { for i in doc.wrappedValue.items.indices where doc.wrappedValue.items[i].isSuggestion { doc.wrappedValue.items[i].accept() } },
             deleteItem: { id in withAnimation { doc.wrappedValue.items.removeAll { $0.id == id } } },
             newItem: {
                 editingItem = LineItem(title: "", unitPriceCents: 0, tax: store.company.isSmallBusiness ? .smallBusiness : .full)
@@ -664,6 +664,7 @@ struct LineItemRow: View {
     let isSmallBusiness: Bool
     /// Steht schon auf der Seite, dass alles Vorschläge sind, braucht nicht jede Zeile den Hinweis.
     var showsBadge = true
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var detailLine: String {
         if item.unit == .lumpSum, item.quantityMilli == 1000 { return DocumentPDF.unitText(item.unit) + taxText }
@@ -679,7 +680,7 @@ struct LineItemRow: View {
     }
 
     var body: some View {
-        SideBySide {
+        SideBySide(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 3) {
                 if item.isSuggestion, showsBadge {
                     Text(T("item.suggestion"))
@@ -699,12 +700,15 @@ struct LineItemRow: View {
                 }
             }
         } trailing: {
-            HStack(spacing: 14) {
-                if let sketch = item.sketch { WallMini(measurement: sketch, background: item.isSuggestion ? Palette.soft : Palette.canvas) }
+            // Unter dem Betrag die gemessene Wand, groß genug, um sie wiederzuerkennen.
+            VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 8) {
                 Text(item.netCents.euro)
                     .font(.app(.body))
                     .monospacedDigit()
                     .foregroundStyle(item.isSuggestion ? Palette.muted : Palette.ink)
+                if let sketch = item.sketch {
+                    WallMini(measurement: sketch, background: item.isSuggestion ? Palette.soft : Palette.canvas, size: CGSize(width: 104, height: 63))
+                }
             }
         }
         .accessibilityElement(children: .combine)
@@ -804,7 +808,7 @@ struct LineItemEditor: View {
                         var saved = item
                         saved.quantityMilli = Input.milli(quantity) ?? 1000
                         saved.unitPriceCents = Input.cents(price) ?? 0
-                        saved.isSuggestion = false
+                        saved.accept()
                         onSave(saved, remember)
                         dismiss()
                     }

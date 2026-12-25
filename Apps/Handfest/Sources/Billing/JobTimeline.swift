@@ -138,6 +138,23 @@ struct JobTimeline: Equatable, Sendable {
     }
 }
 
+/// Anteile eines Auftrags für den Maßstab beim Kunden (0 bis 1): bezahlt und in Rechnung gestellt.
+struct JobShare: Equatable {
+    let paid: Double
+    let open: Double
+    let isOverdue: Bool
+
+    /// `nil`, solange nichts bezahlt und nichts in Rechnung gestellt ist.
+    init?(_ line: JobTimeline) {
+        let paidCents = max(0, line.paidCents), openCents = max(0, line.openCents)
+        guard paidCents + openCents > 0 else { return nil }
+        let whole = Double(max(line.offerCents, paidCents + openCents))
+        paid = Double(paidCents) / whole
+        open = Double(openCents) / whole
+        isOverdue = line.overdueCents > 0
+    }
+}
+
 extension BillingStore {
     /// Alle Rechnungen (Abschläge, Rechnung, Schlussrechnung), die aus diesem Angebot entstanden sind.
     func invoices(fromOffer offerID: UUID) -> [BillingDocument] {

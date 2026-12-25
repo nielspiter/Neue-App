@@ -2,8 +2,8 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: die eigenen Dokumente auf der Skala (1, 2, 3 ohne Abo, dann ohne Ende). Darunter ein Satz, zwei
-/// Preiszeilen, ein Knopf. Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
+/// Bezahlseite: die eigenen Dokumente auf der Skala (1, 2, 3 ohne Abo, dann ohne Ende). Darunter ein Satz, was in jedem
+/// Dokument steckt, zwei Preiszeilen, ein Knopf. Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
     @Environment(CoreServices.self) private var core
@@ -19,6 +19,8 @@ struct MetrivaPaywall: View {
         let price: String
         /// Preis je Monat beim Jahresabo.
         let perMonth: String?
+        /// Was das Jahresabo gegenüber zwölf Monatspreisen spart.
+        let saving: String?
         let trialDays: Int
         var period: String { coreText(isYearly ? "period.year" : "period.month") }
     }
@@ -55,20 +57,31 @@ struct MetrivaPaywall: View {
             func money(_ amount: Double) -> String { Int((amount * 100).rounded()).euro }
             return [
                 Offer(id: config.yearlyID, isYearly: true, price: money(config.sampleYearlyPrice),
-                      perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays),
-                Offer(id: config.monthlyID ?? "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0)
+                      perMonth: money(config.sampleYearlyPrice / 12),
+                      saving: Self.saving(yearly: Decimal(config.sampleYearlyPrice), monthly: Decimal(config.sampleMonthlyPrice))
+                          .map { money(NSDecimalNumber(decimal: $0).doubleValue) },
+                      trialDays: config.trialDays),
+                Offer(id: config.monthlyID ?? "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, saving: nil, trialDays: 0)
             ]
         }
         var list: [Offer] = []
         if let yearly = purchases.yearly {
-            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                              perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle), trialDays: purchases.trialDays(for: yearly)))
+            let saving = purchases.monthly.flatMap { Self.saving(yearly: yearly.price, monthly: $0.price) }
+            list.append(Offer(id: yearly.id, isYearly: true, price: yearly.displayPrice.plainSpaces,
+                              perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle).plainSpaces,
+                              saving: saving.map { $0.formatted(yearly.priceFormatStyle).plainSpaces }, trialDays: purchases.trialDays(for: yearly)))
         }
         if let monthly = purchases.monthly {
-            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+            list.append(Offer(id: monthly.id, isYearly: false, price: monthly.displayPrice.plainSpaces, perMonth: nil, saving: nil,
                               trialDays: purchases.trialDays(for: monthly)))
         }
         return list
+    }
+
+    /// Zwölf Monatspreise minus Jahrespreis; `nil`, wenn das Jahresabo nichts spart.
+    static func saving(yearly: Decimal, monthly: Decimal) -> Decimal? {
+        let difference = monthly * 12 - yearly
+        return difference > 0 ? difference : nil
     }
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
@@ -77,19 +90,14 @@ struct MetrivaPaywall: View {
     /// Sehr große Schrift: groß, aber so, dass beide Preise ohne Rollen zu sehen sind.
     private var planFont: CGFloat { min(bodySize, 40) }
 
+    /// Ab dieser freien Höhe passt alles samt Bedingungen auf einen Blick; darunter rollen die Bedingungen mit.
+    private static let roomyHeight: CGFloat = 755
+
     var body: some View {
-        VStack(spacing: 0) {
-            titleBar
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largeContent } else { content }
-                }
-                .padding(.bottom, 20)
-            }
-            .scrollBounceBehavior(.basedOnSize)
+        GeometryReader { proxy in
+            page(pinsTerms: typeSize < .xLarge && proxy.size.height >= Self.roomyHeight)
         }
         .background(Palette.canvas.ignoresSafeArea())
-        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
         .task {
             await core.purchases.loadProducts()
             promise = await Reminders.promise()
@@ -102,55 +110,72 @@ struct MetrivaPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private var titleBar: some View {
-        ZStack {
-            if !isLarge { Text(T("more.plus")).font(.app(.headline)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader) }
-            HStack {
-                Spacer()
-                Button {
-                    Haptics.tap()
-                    onClose()
-                } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: isLarge ? 24 : 18, weight: .medium))
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 44, height: 44)
-                        .contentShape(Rectangle())
+    private func page(pinsTerms: Bool) -> some View {
+        VStack(spacing: 0) {
+            SheetHeader(title: T("more.plus"), onClose: onClose)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if isLarge { largeContent } else { content(pinsTerms: pinsTerms) }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("common.close"))
+                .padding(.bottom, isLarge ? 20 : 8)
             }
-            .padding(.trailing, 10)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .frame(height: 48)
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer(pinsTerms: pinsTerms) }
     }
 
     @ViewBuilder
-    private var content: some View {
-        DocumentCount(papers: papers).padding(.top, 8)
+    private func content(pinsTerms: Bool) -> some View {
+        DocumentCount(papers: papers).padding(.top, 4)
         VStack(alignment: .leading, spacing: 0) {
-            headline(.app(.largeTitle, .semibold))
-            sentence.padding(.top, 8)
-            plans.padding(.top, 14)
-            if typeSize >= .xxLarge { smallPrint.padding(.top, 16) }
+            headline(.app(.title, .semibold))
+            sentence.padding(.top, 6)
+            included.padding(.top, 8)
+            plans.padding(.top, 6)
+            if !pinsTerms { smallPrint.padding(.top, 16) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 26)
+        .padding(.top, 14)
+    }
+
+    /// Was in jedem Dokument steckt, mit und ohne Abo. Keine Mengen, darum nicht auf der Skala darüber.
+    private var included: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            includedRow(T("paywall.f.measure")) { WallMini(measurement: .example, size: CGSize(width: 40, height: 28)) }
+            includedRow(T("paywall.f.xml")) {
+                Text(verbatim: "</>").font(.appFixed(18)).foregroundStyle(Palette.ink).frame(width: 40, height: 28).accessibilityHidden(true)
+            }
+        }
+    }
+
+    private func includedRow<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon) -> some View {
+        let isLarge = self.isLarge
+        return HStack(alignment: .center, spacing: 12) {
+            if !isLarge { icon() }
+            SideBySide(alignment: .firstTextBaseline) {
+                Text(title).font(isLarge ? .appFixed(planFont) : .app(.subheadline, .medium)).foregroundStyle(Palette.ink)
+            } trailing: {
+                Text(T("paywall.always")).font(isLarge ? .appFixed(max(17, planFont * 0.7)) : .app(.footnote)).foregroundStyle(Palette.muted)
+            }
+        }
+        .padding(.vertical, isLarge ? 10 : 3)
+        .accessibilityElement(children: .combine)
     }
 
     /// Zuerst Titel und beide Preise, dann die Skala, der Satz, die Bedingungen und die Verweise als Zeilen.
     @ViewBuilder
     private var largeContent: some View {
         VStack(alignment: .leading, spacing: 0) {
-            headline(.appFixed(max(34, planFont + 2), .semibold))
+            headline(.appFixed(max(34, planFont + 4), .semibold))
             plans.padding(.top, 14)
         }
         .padding(.horizontal, 20)
         DocumentCount(papers: papers).padding(.top, 28)
         VStack(alignment: .leading, spacing: 20) {
             sentence
+            included
             if let offer = selected {
-                Text(terms(offer)).font(.app(.body)).foregroundStyle(Palette.muted)
+                Text(terms(offer)).font(.appFixed(planFont)).foregroundStyle(Palette.muted)
             }
             if isSample { Text(coreText("paywall.fine.sample")).font(.app(.footnote)).foregroundStyle(Palette.muted) }
             VStack(alignment: .leading, spacing: 0) {
@@ -173,7 +198,7 @@ struct MetrivaPaywall: View {
 
     private var sentence: some View {
         Text(T("paywall.line"))
-            .font(.app(isLarge ? .body : .subheadline))
+            .font(isLarge ? .appFixed(planFont) : .app(.subheadline))
             .foregroundStyle(Palette.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -181,7 +206,7 @@ struct MetrivaPaywall: View {
     private func largeLink(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.app(.body)).foregroundStyle(Palette.ink).padding(.vertical, 12).frame(minHeight: 44)
+                Text(title).font(.appFixed(planFont)).foregroundStyle(Palette.ink).padding(.vertical, 12).frame(minHeight: 44)
                 Hairline()
             }
             .contentShape(Rectangle())
@@ -243,8 +268,8 @@ struct MetrivaPaywall: View {
                     if isLarge { largePlan(offer) } else { plan(offer, isOn: isOn) }
                 }
                 .foregroundStyle(Palette.ink)
-                .padding(.vertical, 11)
-                .frame(minHeight: 67)
+                .padding(.vertical, isLarge ? 11 : 9)
+                .frame(minHeight: 58)
                 Hairline()
             }
             .contentShape(Rectangle())
@@ -258,7 +283,9 @@ struct MetrivaPaywall: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(coreText(offer.isYearly ? "plan.yearly" : "plan.monthly")).font(.app(.body, .medium))
-                if let perMonth = offer.perMonth {
+                if let saving = offer.saving {
+                    Text(T("paywall.saves", saving.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
+                } else if let perMonth = offer.perMonth {
                     Text(T("paywall.perMonth", perMonth.unbroken)).font(.app(.subheadline)).foregroundStyle(Palette.muted)
                 }
             }
@@ -278,6 +305,9 @@ struct MetrivaPaywall: View {
             if let perMonth = offer.perMonth {
                 Text(T("paywall.perMonth", perMonth.unbroken)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
             }
+            if let saving = offer.saving {
+                Text(T("paywall.saves", saving.unbroken)).font(.appFixed(max(17, planFont * 0.7))).foregroundStyle(Palette.muted)
+            }
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -285,9 +315,9 @@ struct MetrivaPaywall: View {
 
     // MARK: Kauf
 
-    /// Fest unten: der Knopf und, solange die Schrift es zulässt, das Kleingedruckte. Sonst rollt es mit.
-    private var footer: some View {
-        VStack(spacing: 10) {
+    /// Fest unten: der Knopf und, solange Platz und Schrift es zulassen, das Kleingedruckte. Sonst rollt es ganz mit.
+    private func footer(pinsTerms: Bool) -> some View {
+        VStack(spacing: 8) {
             if let offer = selected {
                 if isLarge {
                     Text(offer.trialDays > 0
@@ -306,14 +336,14 @@ struct MetrivaPaywall: View {
                 .disabled(isBuying)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             }
-            if typeSize < .xxLarge { smallPrint }
+            if pinsTerms { smallPrint }
         }
         .padding(.horizontal, 20)
         .padding(.top, 10)
-        .padding(.bottom, 4)
+        .padding(.bottom, pinsTerms ? 0 : 8)
         .frame(maxWidth: .infinity)
         .background(Palette.canvas.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { if isLarge { Hairline() } }
+        .overlay(alignment: .top) { Hairline() }
     }
 
     /// „Kostenlos testen“ steht nur da, wenn Apple für dieses Abo die Testzeit meldet.
@@ -344,8 +374,9 @@ struct MetrivaPaywall: View {
     private func terms(_ offer: Offer) -> String {
         guard offer.trialDays > 0 else { return coreText("paywall.fine.plain", offer.price.unbroken, offer.period) }
         let charge = Calendar.current.date(byAdding: .day, value: offer.trialDays, to: CoreClock.now) ?? CoreClock.now
-        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(LanguageSettings.shared.locale)).unbroken
-        var text = T("paywall.terms", day, offer.price.unbroken, offer.period)
+        let day = charge.formatted(.dateTime.day().month(.wide).year().locale(LanguageSettings.shared.locale))
+        // Große Schrift: Das Datum darf umbrechen, sonst stünde „am“ allein in seiner Zeile.
+        var text = T("paywall.terms", isLarge ? day : day.unbroken, offer.price.unbroken, offer.period)
         let reminderDay = Reminders.trialReminderDay(trialDays: offer.trialDays)
         guard offer.trialDays > 1 else { return text }
         switch promise {
@@ -414,8 +445,8 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Die Dokumente auf der Skala: acht Teilstriche je Dokument, Limette ab dem vierten (mit Plus). Blatt 4 und 5 zeigen,
-/// was noch dazugehört: Aufmaß und E-Rechnung.
+/// Die Dokumente auf der Skala, nur Mengen: acht Teilstriche je Dokument, drei eigene Blätter sind frei, ab dem vierten
+/// läuft der schwarze Streifen weiter (mit Plus).
 private struct DocumentCount: View {
     struct Paper: Identifiable {
         let doc: BillingDocument
@@ -428,7 +459,7 @@ private struct DocumentCount: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private static let step: CGFloat = 81
-    private static let sheet = CGSize(width: 68, height: 96)
+    private static let sheet = CGSize(width: 62, height: 88)
     private var free: Int { NewDocument.freeDocuments }
 
     var body: some View {
@@ -438,15 +469,15 @@ private struct DocumentCount: View {
                 .overlay(alignment: .topLeading) {
                     HStack(spacing: Self.step - Self.sheet.width) {
                         ForEach(papers) { paper($0) }
-                        measured
-                        electronic
-                        ForEach(0..<3, id: \.self) { _ in blank { EmptyView() } }
+                        ForEach(0..<5, id: \.self) { _ in
+                            Color.white.frame(width: Self.sheet.width, height: Self.sheet.height).border(Palette.line, width: 1)
+                        }
                     }
                     .padding(.leading, 20)
                     .fixedSize()
                 }
                 .clipped()
-            scale.frame(height: 48).padding(.top, 10)
+            scale.frame(height: 42).padding(.top, 8)
             captions.padding(.horizontal, 20)
         }
         .accessibilityElement(children: .ignore)
@@ -468,46 +499,23 @@ private struct DocumentCount: View {
             .border(Palette.line, width: 1)
     }
 
-    private var measured: some View {
-        blank {
-            WallMini(measurement: .example, background: .white)
-            Text(T("measure.title"))
-        }
-    }
-
-    private var electronic: some View {
-        blank {
-            Text(verbatim: "</>").font(.appFixed(20, .light))
-            Text(verbatim: "XRechnung").font(.appFixed(10, .medium))
-        }
-    }
-
-    private func blank<Content: View>(@ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 6) { content() }
-            .font(.appFixed(11, .medium))
-            .foregroundStyle(Palette.onLime)
-            .padding(8)
-            .frame(width: Self.sheet.width, height: Self.sheet.height, alignment: .leading)
-            .background(Color.white)
-            .border(Palette.line, width: 1)
-    }
-
     private var scale: some View {
         Canvas { context, size in
             let boundary = 20 + CGFloat(free) * Self.step
             let strip = CGRect(x: boundary, y: 0, width: max(0, size.width - boundary), height: 10)
-            context.fill(Path(strip), with: .color(Palette.lime))
+            context.fill(Path(strip), with: .color(Palette.button))
             var index = 0
             while 20 + CGFloat(index) * Self.step / 8 <= size.width {
                 let x = 20 + CGFloat(index) * Self.step / 8
                 let length: CGFloat = index % 8 == 0 ? 16 : 10
-                ScalePen.tick(context, x: x, y: 0, length: length, color: index >= free * 8 ? Palette.tickOnLime : Palette.tick)
+                ScalePen.tick(context, x: x, y: 0, length: length, color: Palette.tick)
+                if index >= free * 8 { ScalePen.tick(context, x: x, y: 0, length: 10, color: Palette.onButton) }
                 index += 1
             }
             for number in 1...(free + 1) {
                 let x = 20 + (CGFloat(number) - 1) * Self.step + Self.sheet.width / 2
                 let label = Text("\(number)").font(.appFixed(17, number > free ? .semibold : .regular)).foregroundColor(Palette.ink)
-                context.draw(label, at: CGPoint(x: x, y: 32), anchor: .center)
+                context.draw(label, at: CGPoint(x: x, y: 29), anchor: .center)
             }
         }
     }

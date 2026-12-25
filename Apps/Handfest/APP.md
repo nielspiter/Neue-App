@@ -17,7 +17,7 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 | Gratis | 3 Dokumente (Angebote oder Rechnungen, auch Kopien), 3 Auswertungen „Aus Foto“. Eine Stornorechnung und der Ersatz für eine stornierte Rechnung zählen nicht: Berichtigen geht immer |
 | Aufbau | Menüleiste mit Plus „Neu“ in der Mitte (`.dock`): Rechnungen · Angebote · [+] · Kunden · Mehr. Fragebogen mit Balken, Zeilen, Fragen → „Ihr Betrieb“ → App, eigene Bezahlseite (Gratis-Umfang genannt), Listen ohne Karten |
 | Schrift | Barlow (SIL Open Font License, `Resources/Fonts`), auch in PDF und Navigationsleiste |
-| Farben | Weiß, Schwarz `#0B0B0F`, Limette `#A3E635` (nur auf der Skala), Rot `#C9302B` |
+| Farben | Weiß, Schwarz `#0B0B0F`, Limette `#A3E635` (nur Gemessenes und Bezahltes), Rot `#C9302B` |
 
 ## Bildschirme (Fassung „Tagesskala“, 25.12.2026)
 Bildmotiv: eine feine Skala, auf der ein Strich genau eine Einheit ist (`Views/Billing/DayScale.swift`): ein Tag, 10 cm oder ein Achtel Dokument.
@@ -31,8 +31,8 @@ Bildmotiv: eine feine Skala, auf der ein Strich genau eine Einheit ist (`Views/B
 - **Angebote:** Summe der wartenden Angebote mit ihrer Gültigkeit, dann Zugesagt (Rechnung schreiben), Entwürfe, Erledigt.
 - **Kunden:** Verzeichnis; je Kunde offener Betrag mit Tagesskala, Aufträge (→ Verlauf) und Dokumente.
 - **Mehr:** Briefkopf, Firmendaten, Artikel und Preise, Vorgaben, Übersicht und Steuerberater, Metriva Plus, Sprache, Datenschutz und Hilfe (Kern).
-- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): die ersten drei eigenen Dokumente auf der Skala (sonst als „Beispiel“ gekennzeichnet), ab dem vierten Limette.
-- Farben nur in `AppRecipe.Palette`: Grund Weiß, Schwarz #0B0B0F (Knöpfe, Schrift), Limette #A3E635 (nur „gemessen“, nie Knopf oder Schrift), Rot #C9302B (nur überfällig oder fehlend). Store-Texte: `STORE.md`.
+- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): die ersten drei eigenen Dokumente auf der Skala (sonst als „Beispiel“ gekennzeichnet), ab dem vierten schwarz; darunter Aufmaß und E-Rechnung als eigene Zeilen, beim Jahresabo die Ersparnis.
+- Farben nur in `AppRecipe.Palette`: Grund Weiß, Schwarz #0B0B0F (Knöpfe, Schrift), Limette #A3E635 (nur „gemessen“ und „bezahlt“, nie Knopf oder Schrift; laufende Fristen grau), Rot #C9302B (nur überfällig oder fehlend). Store-Texte: `STORE.md`.
 
 ## Abgrenzung (Apple 4.3)
 - **Metriva** schreibt Angebote und Rechnungen, rechnet Abschläge ab, erzeugt PDF und XRechnung und verfolgt Zahlungen. Kein Foto nötig.

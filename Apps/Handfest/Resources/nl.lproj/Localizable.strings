@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "De hele ruimte of het hele oppervlak";
 "photo.range" = "AI-schatting € %@–%@";
 "photo.items" = "Voorgestelde regels";
-"photo.footer" = "Suggestie, graag controleren. Prijzen zijn ruwe schattingen; uw eigen prijzen gaan voor.";
-"photo.add" = "Toevoegen als suggesties";
+"photo.footer" = "Prijzen zijn ruwe AI-schattingen; uw eigen prijzen gaan voor. In het document controleert u elke suggestie, pas dan telt die mee.";
+"photo.add" = "Toevoegen";
 "photo.retake" = "Nieuwe foto";
 "photo.none" = "Er kon geen klus in de foto worden herkend. Probeer een andere foto.";
 "photo.demo" = "Voorbeeldresultaat: de analyse is nog niet ingesteld.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "ontbreekt";
 "overview.andTax" = "Overzicht en boekhouder";
 "paywall.title" = "Schrijf er zoveel als u nodig hebt.";
-"paywall.line" = "Opmeten, offertes en e-facturen zonder limiet. Zonder abonnement: 3 documenten en 3 suggesties uit foto’s. Wat u schreef, blijft bruikbaar.";
+"paywall.line" = "Zonder abonnement: 3 documenten en 3 suggesties uit foto’s. Wat u schreef, blijft bruikbaar.";
 "paywall.without" = "zonder abonnement";
 "paywall.with" = "zonder limiet met Plus";
 "paywall.perMonth" = "%@ per maand";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Douchekranen vervangen";
 "sample.work.waitingRoom" = "Wandtegels in de wachtkamer";
 "sample.work.tap" = "Keukenkraan vervangen";
+"paywall.f.measure" = "Opmeten met schets";
+"paywall.f.xml" = "E-factuur als XRechnung";
+"paywall.always" = "altijd inbegrepen";
+"paywall.saves" = "bespaart %@ per jaar";
+"photo.estimate" = "AI-schatting";
+"photo.span" = "%1$@ tot %2$@";
+"photo.safety.watch" = "Let bij dit werk op %@.";
+"offer.until.one" = "nog 1 dag, tot en met %@";
+"offer.until.days" = "nog %1$d dagen, tot en met %2$@";
+"customer.call" = "Bellen";
+"customer.message" = "Bericht";

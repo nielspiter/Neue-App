@@ -46,7 +46,7 @@ struct SendView: View {
     private func content(_ doc: BillingDocument) -> some View {
         let company = store.issuer(for: doc)
         let now = SendSituation(doc: doc, checks: store.checks(for: doc), hasSentXML: SentArchive.file("xml", for: doc.id) != nil, today: store.today)
-        return FooterPage(showsLine: false) {
+        return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 sheet(doc, company: company, now)
                 VStack(alignment: .leading, spacing: 0) {
@@ -131,9 +131,10 @@ struct SendView: View {
             PDFSheetImage(key: FileKey(doc: doc, company: company, xml: false), size: CGSize(width: 243, height: 344)) {
                 SendFiles.pdf(doc: doc, company: company).data
             }
-            .shadow(color: .black.opacity(0.10), radius: 12, y: 4)
+            .shadow(color: .black.opacity(0.10), radius: 7, y: 2)  // bleibt ganz auf dem hellen Grund
             .frame(maxWidth: .infinity, minHeight: 380)
             .background(Palette.soft)
+            .clipped()
             .overlay(alignment: .bottomTrailing) {
                 Image(systemName: "arrow.up.left.and.arrow.down.right")
                     .font(.system(size: 16, weight: .semibold))

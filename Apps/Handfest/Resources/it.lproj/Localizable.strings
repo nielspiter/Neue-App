@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "L’intera stanza o superficie";
 "photo.range" = "Stima dell’IA %@–%@ €";
 "photo.items" = "Voci suggerite";
-"photo.footer" = "Suggerimento, da verificare. I prezzi sono stime approssimative; i Suoi prezzi hanno la precedenza.";
-"photo.add" = "Aggiungi come suggerimenti";
+"photo.footer" = "I prezzi sono stime approssimative dell’IA; i Suoi prezzi hanno la precedenza. Nel documento verifica ogni suggerimento, solo allora conta.";
+"photo.add" = "Aggiungi";
 "photo.retake" = "Nuova foto";
 "photo.none" = "Nessun lavoro riconosciuto nella foto. Provi con un’altra foto.";
 "photo.demo" = "Risultato di esempio: l’analisi non è ancora configurata.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "manca";
 "overview.andTax" = "Panoramica e commercialista";
 "paywall.title" = "Ne scriva quanti Le servono.";
-"paywall.line" = "Misure, preventivi e fatture elettroniche senza limiti. Senza abbonamento: 3 documenti e 3 suggerimenti dalle foto. Ciò che ha scritto resta utilizzabile.";
+"paywall.line" = "Senza abbonamento: 3 documenti e 3 suggerimenti dalle foto. Ciò che ha scritto resta utilizzabile.";
 "paywall.without" = "senza abbonamento";
 "paywall.with" = "senza limiti con Plus";
 "paywall.perMonth" = "%@ al mese";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Sostituire i miscelatori doccia";
 "sample.work.waitingRoom" = "Piastrelle in sala d’attesa";
 "sample.work.tap" = "Sostituire il miscelatore da cucina";
+"paywall.f.measure" = "Misure con schizzo";
+"paywall.f.xml" = "E-fattura in XRechnung";
+"paywall.always" = "sempre incluso";
+"paywall.saves" = "fa risparmiare %@ l’anno";
+"photo.estimate" = "Stima dell’IA";
+"photo.span" = "da %1$@ a %2$@";
+"photo.safety.watch" = "Attenzione durante il lavoro: %@.";
+"offer.until.one" = "ancora 1 giorno, fino al %@";
+"offer.until.days" = "ancora %1$d giorni, fino al %2$@";
+"customer.call" = "Chiama";
+"customer.message" = "Messaggio";

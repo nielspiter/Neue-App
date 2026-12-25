@@ -64,6 +64,13 @@ public struct Theme: Sendable {
     public var accentInk: Color?
     /// Hauptknopf im Fragebogen: Text links, Pfeil rechts (statt mittig).
     public var buttonArrow = false
+    /// Seiten, die eine App nach dem Fragebogen selbst zeigt und die in dessen Fortschritt mitzählen (`plan` in `CoreRoot`).
+    public var onboardingExtraSteps = 0
+    /// Farbe der Fortschritts-Segmente im Fragebogen; `nil` = `accent`.
+    public var onboardingStepColor: Color?
+    /// Fragebogen im selben Raster wie eigene Seiten der App: Rand 20, Kopf 56 hoch, runder Zurück-Knopf 44. Auf der ersten Seite beginnt
+    /// der Fortschritt am Rand, ohne Lücke für den fehlenden Zurück-Knopf. Aus = wie bisher.
+    public var onboardingAligned = false
 
     /// Namen der eigenen Schriftschnitte, z. B. „NataSans-Regular“ und „NataSans-SemiBold“.
     public struct Typeface: Sendable, Equatable {

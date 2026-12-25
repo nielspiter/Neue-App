@@ -73,12 +73,9 @@ struct CustomersView: View {
     private var header: some View {
         VStack(spacing: 8) {
             PageHeader(title: T("tab.customers")) {
-                HStack(spacing: 14) {
-                    Button(T("customer.add")) { newCustomer = Customer() }
-                        .font(.app(.body, .semibold))
-                        .foregroundStyle(Palette.ink)
+                HStack(spacing: 10) {
+                    Button { newCustomer = Customer() } label: { RoundIcon(symbol: "person.badge.plus") }
                         .buttonStyle(.plain)
-                        .frame(minHeight: 44)
                         .accessibilityLabel(T("customer.new"))
                     if !store.customers.isEmpty { SearchToggle(isSearching: $isSearching, text: $search) }
                 }
@@ -146,13 +143,21 @@ struct CustomerDetailView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
     @Environment(CoreServices.self) private var core
+    @Environment(\.openURL) private var openURL
     let customerID: UUID
     @State private var editing = false
+
+    /// `tel:` oder `sms:` mit der Nummer des Kunden; `nil`, wenn darin keine Ziffer steht.
+    static func contactURL(_ scheme: String, _ phone: String) -> URL? {
+        let plain = phone.replacingOccurrences(of: "(0)", with: "")
+        let digits = plain.filter { ("0"..."9").contains($0) }
+        guard !digits.isEmpty else { return nil }
+        return URL(string: scheme + ":" + (plain.trimmingCharacters(in: .whitespaces).hasPrefix("+") ? "+" : "") + digits)
+    }
 
     var body: some View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
             page(customer)
-                .background(Palette.canvas.ignoresSafeArea())
                 .navigationTitle("")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar(.visible, for: .navigationBar)
@@ -171,18 +176,15 @@ struct CustomerDetailView: View {
 
     private func page(_ customer: Customer) -> some View {
         let docs = store.documents(for: customer)
-        return ScrollView {
+        return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
-                contact(customer.party).padding(.horizontal, 20)
+                VStack(alignment: .leading, spacing: 16) {
+                    contact(customer.party)
+                    reach(customer.party)
+                }
+                .padding(.horizontal, 20)
                 owed(docs)
                 VStack(alignment: .leading, spacing: 0) {
-                    VStack(spacing: 2) {
-                        Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
-                            .buttonStyle(InkPillStyle())
-                        Button(T("customer.newOffer")) { start(.offer, for: customer) }
-                            .buttonStyle(QuietButtonStyle())
-                    }
-                    .padding(.top, 24)
                     // s7: Aufträge (Angebot mit seinen Rechnungen) mit Verlauf.
                     CustomerJobsSection(customer: customer)
                     if !docs.isEmpty {
@@ -197,7 +199,24 @@ struct CustomerDetailView: View {
                 }
                 .padding(.horizontal, 20)
             }
-            .padding(.bottom, 32)
+        } footer: {
+            PillPair {
+                Button(T("customer.newInvoice")) { start(.invoice, for: customer) }
+            } second: {
+                Button(T("customer.newOffer")) { start(.offer, for: customer) }
+            }
+        }
+    }
+
+    /// Den Kunden direkt erreichen; ohne Telefonnummer steht hier nichts.
+    @ViewBuilder
+    private func reach(_ party: Party) -> some View {
+        if let call = Self.contactURL("tel", party.phone), let message = Self.contactURL("sms", party.phone) {
+            PillPair {
+                Button { openURL(call) } label: { Label(T("customer.call"), systemImage: "phone") }
+            } second: {
+                Button { openURL(message) } label: { Label(T("customer.message"), systemImage: "message") }
+            }
         }
     }
 

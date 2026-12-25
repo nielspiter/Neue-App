@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "The whole room or surface";
 "photo.range" = "AI estimate €%@–%@";
 "photo.items" = "Suggested line items";
-"photo.footer" = "Suggestion, please check. Prices are rough estimates; your own prices come first.";
-"photo.add" = "Add as suggestions";
+"photo.footer" = "Prices are rough AI estimates; your own prices come first. You check each suggestion in the document before it counts.";
+"photo.add" = "Add";
 "photo.retake" = "New photo";
 "photo.none" = "No job could be recognised in the photo. Please try another photo.";
 "photo.demo" = "Sample result: analysis is not set up yet.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "missing";
 "overview.andTax" = "Overview and accountant";
 "paywall.title" = "Write as many as you need.";
-"paywall.line" = "Measurements, quotes and e-invoices without a limit. Without a subscription: 3 documents and 3 suggestions from photos. What you wrote stays usable.";
+"paywall.line" = "Without a subscription: 3 documents and 3 suggestions from photos. What you wrote stays usable.";
 "paywall.without" = "without";
 "paywall.with" = "no limit with Plus";
 "paywall.perMonth" = "%@ a month";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Replace shower mixers";
 "sample.work.waitingRoom" = "Wall tiles in the waiting room";
 "sample.work.tap" = "Replace kitchen tap";
+"paywall.f.measure" = "Measurements with a sketch";
+"paywall.f.xml" = "E-invoice as XRechnung";
+"paywall.always" = "always included";
+"paywall.saves" = "saves %@ a year";
+"photo.estimate" = "AI estimate";
+"photo.span" = "%1$@ to %2$@";
+"photo.safety.watch" = "Watch out for %@ during this job.";
+"offer.until.one" = "1 day left, until %@";
+"offer.until.days" = "%1$d days left, until %2$@";
+"customer.call" = "Call";
+"customer.message" = "Message";

@@ -137,11 +137,7 @@ struct DocumentForm: View {
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
                     Image(systemName: "plus").font(.app(.body, .medium)).foregroundStyle(Palette.ink).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(T("item.addLong")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-                        Text(T("item.add.sub")).font(.app(.subheadline)).foregroundStyle(Palette.muted)
-                    }
-                    .multilineTextAlignment(.leading)
+                    Text(T("item.addLong")).font(.app(.body, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                     Spacer(minLength: 0)
                 }
                 .padding(.vertical, 11)
@@ -150,6 +146,7 @@ struct DocumentForm: View {
             }
             .contentShape(Rectangle())
         }
+        .accessibilityHint(T("item.add.sub"))
     }
 
     // MARK: Rabatt und Notiz

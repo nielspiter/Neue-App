@@ -139,7 +139,7 @@ struct OfferListView: View {
             VStack(alignment: .leading, spacing: 0) {
                 LedgerRow(title: name(doc), subtitle: work(doc), amount: doc.totals.grossCents.euro, showsDivider: false)
                 if let end = doc.dueDate {
-                    ValidityScale(validity: OfferValidity(offer: doc, end: end, today: store.today)).padding(.bottom, 12)
+                    ValidityScale(validity: OfferValidity(offer: doc, end: end, today: store.today), end: end).padding(.bottom, 12)
                 }
                 if !isLast { Hairline() }
             }

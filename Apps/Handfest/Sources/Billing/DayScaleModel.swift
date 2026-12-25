@@ -40,7 +40,7 @@ struct DayScaleModel: Equatable {
     }
 
     var totalCents: Int { bars.reduce(0) { $0 + $1.cents } }
-    /// Bis hier läuft das Zahlungsziel (Limette endet mit der letzten Fälligkeit).
+    /// Bis hier läuft das Zahlungsziel (das graue Stück endet mit der letzten Fälligkeit).
     var lastDueDay: Int { max(0, bars.last?.day ?? 0) }
 
     /// Höhe im Verhältnis zum größten Betrag; auch kleine Beträge bleiben sichtbar.

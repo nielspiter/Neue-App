@@ -79,11 +79,11 @@ struct PaidMoment: Identifiable, Hashable {
 
 extension Int {
     /// Betrag in Cent als Euro-Text der Gerätesprache, z. B. „1.234,50 €“.
-    var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)) }
+    var euro: String { (Decimal(self) / 100).formatted(.currency(code: "EUR").locale(LanguageSettings.shared.locale)).plainSpaces }
 
     /// Runder Betrag ohne Nachkommastellen, z. B. „500 €“.
     var wholeEuro: String {
-        (Decimal(self) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LanguageSettings.shared.locale))
+        (Decimal(self) / 100).formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(LanguageSettings.shared.locale)).plainSpaces
     }
 }
 

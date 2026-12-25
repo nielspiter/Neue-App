@@ -10,7 +10,7 @@ struct PaidView: View {
 
     var body: some View {
         let doc = store.document(moment.id)
-        FooterPage(showsLine: false) {
+        FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title(doc))
@@ -168,7 +168,7 @@ private struct PaidHopDrawing: View, Animatable {
 
     private func drawRuler(_ context: GraphicsContext, size: CGSize, end: Int) {
         if end > 0 {
-            context.fill(Path(CGRect(x: x(0), y: Self.base, width: x(end) - x(0), height: Self.tick)), with: .color(Palette.lime))
+            context.fill(Path(CGRect(x: x(0), y: Self.base, width: x(end) - x(0), height: Self.tick)), with: .color(Palette.term))
         }
         let first = -Int((Self.paidX - 6) / 14)
         let last = Int((size.width - Self.paidX) / 14)
@@ -179,7 +179,7 @@ private struct PaidHopDrawing: View, Animatable {
             let date = Calendar.current.date(byAdding: .day, value: day, to: paidDay) ?? paidDay
             // Jenseits der Lücke gelten andere Tage; dort nur gleichmäßige Striche.
             let isMonday = gap == nil && Calendar.current.component(.weekday, from: date) == 2
-            let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnLime : Palette.tick
+            let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnTerm : Palette.tick
             ScalePen.tick(context, x: x(day), y: Self.base, length: Self.tick + (isMonday ? 6 : 0), color: color)
             if isMonday { drawDate(context, ScalePen.shortDate(date), day: day, size: size) }
         }

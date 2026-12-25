@@ -73,7 +73,7 @@ struct RootView: View {
             ) { scan in
                 PhotoSuggestionView(
                     image: ScreenshotSupport.shotImage ?? scan.image, analysis: scan.output, isDemo: scan.isDemo,
-                    isSmallBusiness: store.company.isSmallBusiness,
+                    onClose: { scan.close() },
                     onRetake: {
                         if core.gate.canScan { scan.retake() } else { scan.close(); core.offerPaywallSoon() }
                     },
@@ -325,7 +325,8 @@ enum SampleData {
         let kita = party("Kita Sonnenhang", "Am Hang 8", "34121", email: "leitung@kita-sonnenhang.example")
         let wagner = party("Petra Wagner", "Bergstraße 22", "34128")
         let kruger = party(draftCustomer, "Marktplatz 3", "34117", email: "info@baeckerei-krueger.example")
-        let ozturk = party(finalCustomer, "Gartenweg 7", "34131")
+        var ozturk = party(finalCustomer, "Gartenweg 7", "34131")
+        ozturk.phone = "0171 3920012"  // für erfundene Personen freigehaltene Nummer
         let drusel = party("Hotel Drusel", "Druseltalstraße 90", "34131", email: "technik@hotel-drusel.example")
         let seidel = party("Zahnarztpraxis Seidel", "Königstor 15", "34117", email: "praxis@seidel.example")
         let brenner = party("Autohaus Brenner", "Leipziger Straße 210", "34123", email: "buero@autohaus-brenner.example")

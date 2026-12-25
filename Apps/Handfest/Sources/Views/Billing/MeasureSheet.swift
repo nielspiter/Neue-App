@@ -58,7 +58,8 @@ struct MeasureSheet: View {
 
     var body: some View {
         NavigationStack {
-            FooterPage {
+            // Bei sehr großer Schrift bleiben Betrag und „Übernehmen“ stehen; beim Tippen gehört der Platz dem Feld.
+            FooterPage(showsFooter: !isLarge || focused == nil, keepsFooter: true) {
                 VStack(alignment: .leading, spacing: 0) {
                     WallSketch(measurement)
                         .frame(height: isLarge ? 226 : 240)
@@ -77,14 +78,9 @@ struct MeasureSheet: View {
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(T("measure.title"))
             .navigationBarTitleDisplayMode(.inline)
+            .safeAreaInset(edge: .top, spacing: 0) { SheetHeader(title: T("measure.title")) { dismiss() } }
+            .toolbar(.hidden, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    if isLarge {
-                        Button { dismiss() } label: { Image(systemName: "xmark") }.accessibilityLabel(T("common.cancel"))
-                    } else {
-                        Button(T("common.cancel")) { dismiss() }
-                    }
-                }
                 ToolbarItemGroup(placement: .keyboard) {
                     Spacer()
                     Button(T("common.done")) { focused = nil }
@@ -374,6 +370,8 @@ private struct MeasureWorkPage: View {
         .background(Palette.canvas.ignoresSafeArea())
         .navigationTitle(T("measure.choose"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+        .opaqueBar()
     }
 
     private func choice(_ title: String, detail: String, isOn: Bool, action: @escaping () -> Void) -> some View {

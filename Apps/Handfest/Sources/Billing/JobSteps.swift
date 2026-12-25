@@ -19,6 +19,8 @@ struct JobSteps: Equatable {
         var from: Date
         var to: Date
         var isOverdue: Bool
+        /// Die Rechnung ist inzwischen bezahlt.
+        var isPaid = false
     }
 
     var steps: [Step] = []
@@ -81,7 +83,7 @@ struct JobSteps: Equatable {
         if isLate || !isPaid {
             steps.append(Step(id: id + "-due", day: due, title: T("job.step.due"), detail: isPaid ? "" : doc.totals.dueCents.euro.unbroken, documentID: doc.id))
         }
-        terms.append(Term(from: sent, to: isLate || !isPaid ? due : end, isOverdue: false))
+        terms.append(Term(from: sent, to: isLate || !isPaid ? due : end, isOverdue: false, isPaid: isPaid))
         if isLate { terms.append(Term(from: due, to: end, isOverdue: true)) }
         if isPaid, !doc.payments.isEmpty {
             steps.append(Step(id: id + "-paid", day: end, title: Self.paidTitle(doc), detail: Self.after(sent.days(to: end)), documentID: doc.id))
@@ -168,6 +170,14 @@ struct OfferValidity: Equatable {
     }
 
     var isExpired: Bool { daysLeft < 0 }
+    /// Läuft in den nächsten sieben Tagen ab.
+    var isSoon: Bool { (0...7).contains(daysLeft) }
+
+    /// Wie `text`, mit dem letzten gültigen Tag.
+    func text(until day: String) -> String {
+        if daysLeft <= 0 { return text }
+        return daysLeft == 1 ? T("offer.until.one", day) : T("offer.until.days", daysLeft, day)
+    }
 
     var text: String {
         if isExpired { return T("offer.state.expired") }

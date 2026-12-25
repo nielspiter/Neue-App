@@ -225,8 +225,8 @@
 "photo.extra.wide.hint" = "Toda a divisão ou superfície";
 "photo.range" = "Estimativa da IA %@–%@ €";
 "photo.items" = "Linhas sugeridas";
-"photo.footer" = "Sugestão, verifique. Os preços são estimativas aproximadas; os seus preços têm prioridade.";
-"photo.add" = "Adicionar como sugestões";
+"photo.footer" = "Os preços são estimativas aproximadas da IA; os seus preços têm prioridade. No documento verifica cada sugestão e só então ela conta.";
+"photo.add" = "Adicionar";
 "photo.retake" = "Nova foto";
 "photo.none" = "Não foi possível reconhecer nenhum trabalho na foto. Tente outra foto.";
 "photo.demo" = "Resultado de exemplo: a análise ainda não está configurada.";
@@ -506,7 +506,7 @@
 "more.fact.missing" = "em falta";
 "overview.andTax" = "Resumo e contabilista";
 "paywall.title" = "Escreva tantos quantos precisar.";
-"paywall.line" = "Medições, orçamentos e faturas eletrónicas sem limite. Sem subscrição: 3 documentos e 3 sugestões a partir de fotos. O que escreveu continua disponível.";
+"paywall.line" = "Sem subscrição: 3 documentos e 3 sugestões a partir de fotos. O que escreveu continua disponível.";
 "paywall.without" = "sem subscrição";
 "paywall.with" = "sem limite com Plus";
 "paywall.perMonth" = "%@ por mês";
@@ -581,3 +581,14 @@
 "sample.work.showers" = "Trocar torneiras de duche";
 "sample.work.waitingRoom" = "Azulejos na sala de espera";
 "sample.work.tap" = "Trocar torneira da cozinha";
+"paywall.f.measure" = "Medição com esboço";
+"paywall.f.xml" = "E-fatura em XRechnung";
+"paywall.always" = "sempre incluído";
+"paywall.saves" = "poupa %@ por ano";
+"photo.estimate" = "Estimativa da IA";
+"photo.span" = "de %1$@ a %2$@";
+"photo.safety.watch" = "Atenção durante o trabalho: %@.";
+"offer.until.one" = "mais 1 dia, até %@";
+"offer.until.days" = "mais %1$d dias, até %2$@";
+"customer.call" = "Ligar";
+"customer.message" = "Mensagem";

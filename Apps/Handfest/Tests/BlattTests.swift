@@ -128,6 +128,47 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual(expired.ticksLeft, 0)
     }
 
+    func testExpiringOfferNamesItsLastDay() {
+        var offer = BillingDocument(kind: .offer, number: "AN-1", issueDate: Cases.date(2026, 11, 15))
+        let end = Cases.date(2026, 12, 15)
+        offer.dueDate = end
+        func validity(_ day: Int) -> OfferValidity { OfferValidity(offer: offer, end: end, today: Cases.date(2026, 12, day)) }
+        XCTAssertEqual(validity(10).text(until: "15.12."), T("offer.until.days", 5, "15.12."))
+        XCTAssertEqual(validity(14).text(until: "15.12."), T("offer.until.one", "15.12."))
+        XCTAssertEqual(validity(15).text(until: "15.12."), T("offer.valid.today"))
+        XCTAssertEqual(validity(16).text(until: "15.12."), T("offer.state.expired"))
+        XCTAssertEqual([7, 8, 15, 16].map { validity($0).isSoon }, [false, true, true, false])
+    }
+
+    func testJobShareAddsUpToTheOrder() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let offer = try XCTUnwrap(store.offers.first { $0.customer.name == SampleData.finalCustomer })
+        let share = try XCTUnwrap(JobShare(try XCTUnwrap(store.timeline(forOffer: offer.id))))
+        XCTAssertEqual(share.paid, 0.3, accuracy: 0.001)
+        XCTAssertEqual(share.open, 0)
+        XCTAssertFalse(share.isOverdue)
+        let waiting = try XCTUnwrap(store.offers.first { store.status(of: $0) == .sent })
+        XCTAssertNil(JobShare(try XCTUnwrap(store.timeline(forOffer: waiting.id))), "noch nichts berechnet: kein Maßstab")
+    }
+
+    /// Barlow hat kein schmales Leerzeichen; im Französischen riss es eine Lücke in „2 823,52 €“.
+    func testFrenchAmountsUseSpacesTheFontKnows() {
+        LanguageSettings.shared.select(.fr)
+        for text in [282_352.euro, 282_352.wholeEuro] {
+            XCTAssertFalse(text.contains("\u{202F}") || text.contains("\u{2009}"), text)
+        }
+        XCTAssertEqual("2\u{202F}823".plainSpaces, "2\u{00A0}823")
+    }
+
+    func testYearlySavingAndContactLinks() {
+        XCTAssertEqual(MetrivaPaywall.saving(yearly: Decimal(13_499) / 100, monthly: Decimal(1_299) / 100), Decimal(2_089) / 100)
+        XCTAssertNil(MetrivaPaywall.saving(yearly: 156, monthly: 13), "kein Vorteil: kein Satz")
+        XCTAssertEqual(CustomerDetailView.contactURL("tel", "+49 (0)171 / 39 200-12")?.absoluteString, "tel:+491713920012")
+        XCTAssertEqual(CustomerDetailView.contactURL("sms", "0171 3920012")?.absoluteString, "sms:01713920012")
+        XCTAssertNil(CustomerDetailView.contactURL("tel", " "))
+    }
+
     // MARK: Menüleiste
 
     func testBarDisappearsOnWritingAndSendingPages() {

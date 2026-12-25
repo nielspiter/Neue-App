@@ -157,14 +157,9 @@ struct SearchToggle: View {
             withAnimation(.snappy(duration: 0.2)) { isSearching.toggle() }
             if !isSearching { text = "" }
         } label: {
-            Image(systemName: isSearching ? "xmark" : "magnifyingglass")
-                .font(.system(size: 20, weight: .medium))
-                .foregroundStyle(Palette.ink)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            RoundIcon(symbol: isSearching ? "xmark" : "magnifyingglass")
         }
         .buttonStyle(.plain)
-        .padding(.trailing, -10)
         .accessibilityLabel(isSearching ? T("common.close") : T("common.search"))
     }
 }
