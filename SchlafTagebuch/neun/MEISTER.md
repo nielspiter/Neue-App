@@ -44,3 +44,9 @@ Leitidee: eine Sonne auf einem Horizont in der ganzen App. Daten: `daten.md`, Qu
 ## Offen
 - Am Gerät prüfen: ob der Wecker einen langen Abend mit Videos, Anrufen und Spielen übersteht (BAUPLAN, Punkt 1, Risiko).
 - Nicht neu gezeichnet: Nachtansicht nach 20 Sekunden, Weckton, Abend notieren, Unterseiten von Ich, leeres Tagebuch.
+
+## Nachtrag: drei Ursachen (geht Älterem vor)
+- 04, 05, 14: Haken „Wecker gestellt“, darunter gleich groß „Lassen Sie Tintono offen. Sperren ist in Ordnung.“ Gestellt steht die Sonne nur noch zu 0,55 über dem Horizont (nicht gestellt 0,88).
+- 11: jeder Tag in Kalenderfolge, zehn je Reihe, auch ohne Eintrag. Punkt unter dem Datum = nach Mitternacht im Bett. Gezeichnete Legende entfällt, der Satz „Je höher die Sonne …“ ist zurück (auch 09).
+- 10: zwei Preise in einer Leiste statt Auswahlliste, Sonnen 82, Nutzen „etwa für die Arztpraxis“ zurück.
+- 18 neu: Schlafbedarf als Nachtlinie mit Sonne, Leiste 7, 7½, 8, 9+.
