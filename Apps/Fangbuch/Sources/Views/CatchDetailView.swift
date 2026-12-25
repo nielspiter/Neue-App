@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ein Fang im Fangbuch: oben der Fisch am Lineal oder das Foto und die Länge, direkt daran, ob sie selbst gemessen ist, und „Neu messen“. Darunter
+/// Ein Fang im Fangbuch: oben das eigene Foto, darunter der Fisch am Lineal mit der Länge, direkt daran, ob sie selbst gemessen ist, und „Nachmessen“. Darunter
 /// Urteil, Eintrag und Wetter. Antippen des Urteils öffnet die ganze Regel; schwimmt der Fisch wieder, steht kein Urteil mehr da und die
 /// Regel öffnet sich über eine Zeile unten.
 /// Alles lässt sich nachträglich ändern; Löschen steht allein am Ende.
@@ -16,7 +16,7 @@ struct CatchDetailView: View {
     @State private var deleteFailed = false
     /// Neue eigene Messung für einen Fang ohne Messwert: beginnt leer, die Schätzung steht nur daneben.
     @State private var typedLength: Double = 0
-    /// Minus und Plus stehen erst nach „Nachmessen“ oder „Neu messen“ da: Die Zahl steht schon groß oben.
+    /// Minus und Plus stehen erst nach „Nachmessen“ da: Die Zahl steht schon groß oben.
     @State private var remeasures = false
     @State private var pickingSpecies = false
     /// Neue Länge, die erst nach Bestätigung als „selbst gemessen“ gilt.
@@ -221,7 +221,7 @@ struct CatchDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if !remeasures {
-                    FangLink(title: item.lengthMeasured ? T("measure.again") : T("result.measure.action")) {
+                    FangLink(title: T("result.measure.action")) {
                         withAnimation { remeasures = true }
                     }
                     .fixedSize()

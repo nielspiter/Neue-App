@@ -462,7 +462,6 @@
 "measure.less" = "Pół centymetra mniej";
 "measure.more" = "Pół centymetra więcej";
 "records.outline" = "Kontur: nie liczy się jako rekord, bo to szacunek lub gatunek nie jest potwierdzony.";
-"saved.before" = "Dotąd: %@, %@";
 "today.empty.body" = "Połóż rybę obok miarki i zrób zdjęcie. Potem będzie wisieć tutaj, tak długa jak na linijce.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "połowy";
 "me.plus" = "Finmetra Plus";
 "me.since" = "od: %@";
-"measure.again" = "Zmierz ponownie";
 "measure.apply.empty" = "Wpisz długość";
 "measure.asEstimate" = "Zapisz jako szacunek";
 "measure.counts" = "Rekordem jest tylko zmierzona ryba.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d dni gratis";
 "pay.year" = "%@ rocznie";
 "record.new" = "Nowy rekord";
-"records.only" = "Liczy się tylko to, co zmierzysz samodzielnie.";
+"records.only" = "Tylko zmierzone";
 "result.species.confirm.named" = "Zgadza się: %@";
 "result.species.other" = "Inny gatunek";
 "saved.first" = "Pierwszy połów: %@";
-"saved.measured" = "%@, zmierzone i zapisane przez Ciebie";
 "saved.record" = "Nowy rekord: %@";
 "season.row.closed" = "Dziś w okresie ochronnym: %@";
 "season.row.next" = "%@: okres ochronny od %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d połów w dzienniku";
 "today.all.few" = "Wszystkie %d połowy";
 "today.empty.title" = "Twój pierwszy połów";
-"today.water" = "Dziś: %@";
+"today.water" = "Łowisko: %@";
 "today.water.empty" = "Wpisz łowisko i przynętę";
 "verdict.above" = "Powyżej wymiaru ochronnego";
 "verdict.checked" = "Porównano z tekstem urzędowym %@, bez gwarancji.";
 "verdict.noGuarantee" = "Bez gwarancji, sprawdź w urzędzie.";
 "verdict.noSize" = "Brak wymiaru ochronnego w tabeli";
-"verdict.rule" = "Przepis urzędowy";
-"verdict.season.d" = "Do %@, %@";
+"verdict.rule" = "Sprawdź przepis";
 "verdict.size.d" = "Co najmniej %@, %@";
 "result.more" = "Cechy i obchodzenie się";
 "manual.more" = "Data i zdjęcie";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Okres ochronny %@";
 "verdict.season.none" = "Brak okresu ochronnego w tabeli";
 "verdict.season.area" = "Okres ochronny tylko na niektórych wodach";
-"verdict.unproven" = "Według tabeli, jeszcze bez urzędowego potwierdzenia.";
+"verdict.unproven" = "Według tabeli (%@), jeszcze bez urzędowego potwierdzenia.";
 "pay.yearly" = "Rocznie";
 "pay.monthly" = "Miesięcznie";
 "hero.example" = "Przykład";
-"hero.length" = "Oszacowane z miarką na zdjęciu";
+"hero.length" = "Oszacowane z miarki";
 "hero.privacy.short" = "Twój dziennik połowów zostaje na iPhonie. Do analizy zdjęcie i kilka informacji trafia do usługi AI.";
 "hero.more" = "Więcej na ten temat";
+"verdict.season.today.none" = "%@, dziś bez okresu ochronnego";
+"verdict.season.day.none" = "%@, w dniu połowu bez okresu ochronnego";
+"verdict.season.today" = "Dziś okres ochronny, do %@";
+"verdict.season.day" = "Okres ochronny w dniu połowu, do %@";
+"verdict.season.line.today" = "Dziś bez okresu ochronnego (%@)";
+"verdict.season.line.day" = "W dniu połowu bez okresu ochronnego (%@)";
+"verdict.noRules" = "Bez wymiaru i okresu ochronnego";
+"verdict.noSize.short" = "Bez wymiaru ochronnego";
+"verdict.above.guess" = "Prawdopodobnie powyżej wymiaru ochronnego";
+"verdict.guess.note" = "To tylko szacunek, zmierz, zanim zabierzesz rybę.";
+"saved.before.short" = "Dotąd: %@";
+"saved.measured.short" = "Zmierzone i zapisane przez Ciebie";
+"paywall.benefit" = "Zdjęcie zamiast wpisywania: Finmetra uzupełni gatunek i długość za Ciebie.";

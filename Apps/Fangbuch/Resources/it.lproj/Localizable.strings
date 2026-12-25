@@ -462,7 +462,6 @@
 "measure.less" = "Mezzo centimetro in meno";
 "measure.more" = "Mezzo centimetro in più";
 "records.outline" = "Contorno: non conta come record perché stimato o specie non confermata.";
-"saved.before" = "Prima: %@ il %@";
 "today.empty.body" = "Metti il pesce accanto a un metro e scatta una foto. Poi sarà qui, lungo come sul righello.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "catture";
 "me.plus" = "Finmetra Plus";
 "me.since" = "da %@";
-"measure.again" = "Misura di nuovo";
 "measure.apply.empty" = "Inserisci la lunghezza";
 "measure.asEstimate" = "Salva come stima";
 "measure.counts" = "Solo ciò che è misurato vale come record.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d giorni gratis";
 "pay.year" = "%@ all'anno";
 "record.new" = "Nuovo record";
-"records.only" = "Conta solo ciò che hai misurato tu.";
+"records.only" = "Solo misurati da te";
 "result.species.confirm.named" = "Giusto: %@";
 "result.species.other" = "Altra specie";
 "saved.first" = "Prima cattura: %@";
-"saved.measured" = "%@, misurato e annotato da te";
 "saved.record" = "Nuovo record: %@";
 "season.row.closed" = "Oggi in divieto di pesca: %@";
 "season.row.next" = "%@: divieto di pesca dal %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d cattura nel tuo diario";
 "today.all.few" = "Tutte le %d catture";
 "today.empty.title" = "La tua prima cattura";
-"today.water" = "Oggi: %@";
+"today.water" = "Acqua: %@";
 "today.water.empty" = "Inserisci luogo ed esca";
 "verdict.above" = "Sopra la misura minima";
 "verdict.checked" = "Confrontato con il testo ufficiale il %@, senza garanzia.";
 "verdict.noGuarantee" = "Senza garanzia, verifica presso l'autorità.";
 "verdict.noSize" = "Nessuna misura minima in tabella";
-"verdict.rule" = "Regola ufficiale";
-"verdict.season.d" = "Fino al %@, %@";
+"verdict.rule" = "Verifica la regola";
 "verdict.size.d" = "Almeno %@, %@";
 "result.more" = "Caratteristiche e consigli";
 "manual.more" = "Data e foto";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Divieto %@";
 "verdict.season.none" = "Nessun divieto nella tabella";
 "verdict.season.area" = "Divieto solo in certe acque";
-"verdict.unproven" = "Secondo la tabella, non ancora confermato ufficialmente.";
+"verdict.unproven" = "Secondo la tabella (%@), non ancora confermato ufficialmente.";
 "pay.yearly" = "Annuale";
 "pay.monthly" = "Mensile";
 "hero.example" = "Esempio";
-"hero.length" = "Stimato con un metro nella foto";
+"hero.length" = "Stimato con il metro";
 "hero.privacy.short" = "Il tuo diario delle catture resta sull'iPhone. Per l'analisi, la foto e pochi dati vanno a un servizio di IA.";
 "hero.more" = "Scopri di più";
+"verdict.season.today.none" = "%@, oggi nessun divieto";
+"verdict.season.day.none" = "%@, nessun divieto il giorno della cattura";
+"verdict.season.today" = "Oggi divieto di pesca, fino al %@";
+"verdict.season.day" = "Divieto il giorno della cattura, fino al %@";
+"verdict.season.line.today" = "Oggi nessun divieto (%@)";
+"verdict.season.line.day" = "Nessun divieto il giorno della cattura (%@)";
+"verdict.noRules" = "Nessuna misura minima, nessun divieto";
+"verdict.noSize.short" = "Nessuna misura minima";
+"verdict.above.guess" = "Probabilmente sopra la misura minima";
+"verdict.guess.note" = "È solo una stima, misura prima di tenerlo.";
+"saved.before.short" = "Prima: %@";
+"saved.measured.short" = "Misurato e annotato da te";
+"paywall.benefit" = "Una foto invece di scrivere: Finmetra inserisce specie e lunghezza per te.";

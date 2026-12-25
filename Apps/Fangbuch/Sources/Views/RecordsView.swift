@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Rekorde: Je Art hängt der längste eigene Fang am Lineal, alle im selben Maßstab, höchstens drei je Anschlag.
+/// Rekorde: Je Art liegt der längste eigene Fang am selben Lineal, das beim Rollen oben stehen bleibt.
 /// Geschätzte Längen sind Umrisse mit ihrer Spanne, sie zählen nicht als Rekord. Danach Köder, Monate und Mond, zuletzt die Ziele als Zeilen.
 struct RecordsView: View {
     @Environment(BadgeStore.self) private var badges
@@ -19,17 +19,14 @@ struct RecordsView: View {
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: 0) {
-                    Text(catches.isEmpty ? "" : T("records.only"))
-                        .font(FangStyle.font(15))
-                        .foregroundStyle(FangStyle.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, FangStyle.gutter)
-                        .padding(.top, 14)
-                        .padding(.bottom, 14)
+                LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
+                    if !catches.isEmpty, typeSize.isAccessibilitySize {
+                        only.padding(.horizontal, FangStyle.gutter).padding(.bottom, 14)
+                    }
                     if catches.isEmpty {
                         EmptyTape(title: T("records.empty.title"), message: T("records.empty.body"),
                                    actionTitle: T("scan.button"), action: onScan)
+                            .padding(.top, 28)
                     } else {
                         RecordShelves(records: records.filter { max($0.longestCm, $0.estimatedCm) > 0 })
                     }
@@ -54,7 +51,20 @@ struct RecordsView: View {
             }
         }
         .fangBackground()
-        .fangSubpage(T("me.records.short"))
+        .fangSubpage(T("me.records.short")) {
+            // Bei großer Schrift steht es im Inhalt, der Kopf hätte dafür keinen Platz.
+            if !catches.isEmpty, !typeSize.isAccessibilitySize { only }
+        }
+    }
+
+    /// „Nur selbst gemessen“
+    private var only: some View {
+        Text(T("records.only"))
+            .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.sub)
+            .multilineTextAlignment(.trailing)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
     }
 
     /// „9 Fänge, 7 Arten, 78 % zurück“
@@ -121,9 +131,12 @@ struct RecordsView: View {
     }
 }
 
-/// Alle Rekorde im selben Maßstab: je Art der längste Fang in seiner wahren Länge, darunter Zahl, Name und Tag.
+/// Alle Rekorde an einem liegenden Lineal: je Art der längste Fang in seiner wahren Länge, darunter Foto, Name, Tag und Zahl.
+/// Ein Abschnitt der rollenden Liste; das Lineal ist sein Kopf und bleibt oben stehen.
 struct RecordShelves: View {
     let records: [SpeciesRecord]
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var width: CGFloat = 393
 
     private var sorted: [SpeciesRecord] {
         records.sorted { (Self.shown($0).best ?? 0) > (Self.shown($1).best ?? 0) }
@@ -134,26 +147,63 @@ struct RecordShelves: View {
         record.longestMeasured ? .measured(record.longestCm) : record.estimate
     }
 
+    /// Am Lineal liegt die Zeichnung der Art; was nicht als Rekord zählt, ist ein Umriss (reine Logik, getestet).
+    nonisolated static func picture(_ record: SpeciesRecord) -> FishPicture {
+        record.longestMeasured ? .drawing(.of(record.species)) : .outline(.of(record.species))
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HangingShelves(items: sorted.map(item))
+        let sorted = self.sorted
+        let end = HangMath.shelfTop(sorted.first.flatMap { Self.shown($0).best } ?? 0)
+        let scale = max(width - FangStyle.gutter * 2, 1) / CGFloat(end)
+        Section {
+            ForEach(sorted, id: \.key) { record in
+                row(record, scale: scale)
+                    .padding(.top, record.key == sorted.first?.key ? 14 : 44)
+            }
             if records.contains(where: { !$0.longestMeasured }) {
                 Text(T("records.outline"))
                     .font(FangStyle.font(15))
                     .foregroundStyle(FangStyle.sub)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, FangStyle.gutter)
+                    .padding(.top, 24)
             }
+        } header: {
+            LyingScale(top: end, scale: scale, step: 20)
+                .readsWidth($width)
+                .background(FangStyle.paper)
         }
     }
 
-    private func item(_ record: SpeciesRecord) -> ShelfItem {
+    private func row(_ record: SpeciesRecord, scale: CGFloat) -> some View {
         let info = Self.shown(record)
-        // Der eigene freigestellte Fisch, wo es ihn gibt; was nicht zählt, bleibt Umriss.
-        let picture: FishPicture = record.longestMeasured ? .of(cutout: record.cutout, species: record.species) : .outline(.of(record.species))
-        return ShelfItem(id: record.key, picture: picture, info: info, name: record.name,
-                         detail: record.longestMeasured ? CatchTable.dayText(record.longestDate) : T("records.none"),
-                         spoken: accessibilityText(record))
+        let picture = Self.picture(record)
+        let long = max(CGFloat(info.best ?? 0) * scale, 1)
+        let large = typeSize.isAccessibilitySize
+        return VStack(alignment: .leading, spacing: 6) {
+            FishImage(picture: picture)
+                .frame(width: long, height: long * picture.ratio)
+            FangStack(alignment: .center, spacing: 12) {
+                CatchPhoto(record.photo, width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(record.name)
+                        .font(FangStyle.font(17, .semibold))
+                        .foregroundStyle(FangStyle.ink)
+                        .wholeWords(record.name)
+                    Text(record.longestMeasured ? CatchTable.dayText(record.longestDate) : T("records.none"))
+                        .font(FangStyle.font(15))
+                        .foregroundStyle(FangStyle.sub)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if !large { Spacer(minLength: 0) }
+                BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: 34).layoutPriority(1)
+            }
+        }
+        .padding(.horizontal, FangStyle.gutter)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityText(record))
     }
 
     private func accessibilityText(_ record: SpeciesRecord) -> String {

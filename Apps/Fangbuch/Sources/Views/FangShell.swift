@@ -86,13 +86,17 @@ private struct ScanBar: ViewModifier {
             .buttonStyle(FangPrimaryButtonStyle())
             .accessibilityLabel(T("scan.button"))
             .padding(.horizontal, FangStyle.gutter)
-            .padding(.top, 16)
+            .padding(.top, typeSize.isAccessibilitySize ? 12 : 16)
             .padding(.bottom, 8)
-            // Der Inhalt läuft weich aus, statt an einer harten Kante abzubrechen.
+            // Der Inhalt läuft weich aus, statt an einer harten Kante abzubrechen. Sehr große Schrift trennt eine Linie.
             .background {
                 VStack(spacing: 0) {
-                    LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 16)
+                    if typeSize.isAccessibilitySize {
+                        Rectangle().fill(FangStyle.hairline).frame(height: 1)
+                    } else {
+                        LinearGradient(colors: [FangStyle.paper.opacity(0), FangStyle.paper], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 16)
+                    }
                     FangStyle.paper
                 }
                 .ignoresSafeArea(edges: .bottom)

@@ -1,13 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// Was das Urteil auf einen Blick sagt: zuerst, wie die Länge zum Schonmaß steht, dann Maß, Schonzeit und wie sicher die Angabe ist.
-/// Reine Logik, getestet. Ein unbelegter Tabellenwert wird nie zur Auskunft „erlaubt“: Er nennt nur, wie die Länge zum Schonmaß der
-/// Tabelle steht, und darunter steht immer, dass er nicht amtlich bestätigt ist. Grün gibt es nicht.
+/// Was das Urteil auf einen Blick sagt: zuerst, wie die Länge zum Schonmaß steht und ob am Fangtag Schonzeit ist, dann wie sicher das ist.
+/// Reine Logik, getestet. Ein unbelegter Tabellenwert wird nie zur Auskunft „erlaubt“: Er nennt nur, wie die Länge zur Tabelle steht, und
+/// darunter steht immer, dass er nicht amtlich bestätigt ist. Grün gibt es nicht.
 struct VerdictText: Equatable {
     enum Tone: Equatable { case ink, warn, bad }
 
     let title: String
+    /// Vorbehalt der Schätzung, wenn sie ganz über dem Schonmaß liegt.
+    let caveat: String?
+    /// „Mindestens 26 cm in Bayern“; fällt weg, wo das Schonmaß schon am Lineal steht.
     let detail: String
     /// „Schonzeit 1. Oktober bis 15. März“; `nil`, wenn das Urteil selbst schon davon spricht oder nichts bekannt ist.
     let season: String?
@@ -19,7 +22,7 @@ struct VerdictText: Equatable {
     /// Der letzte Satz: verglichen am, noch nicht bestätigt oder ohne Gewähr. Er steht immer da.
     let source: String
 
-    init(outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date) {
+    init(outcome: RuleOutcome, species: FishSpecies, region: FishingRegion, length: LengthInfo, date: Date, now: Date = FangClock.now) {
         let rule = outcome.rule
         let judged = outcome.lookalike ?? species
         let isClub = outcome.areaNote == "club.applied"
@@ -28,51 +31,97 @@ struct VerdictText: Equatable {
         if let proof {
             source = T("verdict.checked", proof)
         } else {
-            source = rule == nil || isClub ? T("verdict.noGuarantee") : T("verdict.unproven")
+            source = rule == nil || isClub ? T("verdict.noGuarantee") : T("verdict.unproven", region.title)
         }
         var lines: [String] = []
         if let lookalike = outcome.lookalike { lines.append(T("verdict.lookalike", lookalike.title)) }
         if let note = outcome.areaNote { lines.append(T(note)) }
         notes = lines
-        let speaksOfSeason = outcome.verdict == .closedSeason || outcome.verdict == .protected
-        season = speaksOfSeason || isClub ? nil : rule.map(Self.seasonText)
+        let isToday = RuleCheck.calendar.isDate(date, inSameDayAs: now)
+        let free = Self.hasNoSeason(outcome, date: date)
+        /// „…, heute keine Schonzeit“, nur wenn die Tabelle das für diesen Tag hergibt.
+        func answer(_ text: String) -> String {
+            guard free else { return text }
+            return T(isToday ? "verdict.season.today.none" : "verdict.season.day.none", text)
+        }
         let size = rule.flatMap { rule in
             Self.sizeText(rule).map { T(rule.maxSizeCm == nil ? "verdict.size.d" : "verdict.window.d", $0.glued, region.title) }
         }
+        let guessed = Self.isAboveByGuess(outcome, length: length)
+        caveat = guessed ? T("verdict.guess.note") : nil
+
+        /// Steht die Schonzeit schon im Titel, folgt darunter nur, wann sie ist. Sonst sagt die Zeile selbst, ob heute Schonzeit ist.
+        let range = rule.map(Self.seasonText)
+        let line = rule.flatMap { rule -> String? in
+            let dates = rule.seasons.filter { $0.area == nil }.map(\.text).joined(separator: ", ")
+            guard free, !dates.isEmpty else { return range }
+            return T(isToday ? "verdict.season.line.today" : "verdict.season.line.day", dates)
+        }
 
         switch outcome.verdict {
-        case .legal, .notVerified:
-            guard rule != nil else {
-                title = Verdict.notVerified.title
-                detail = outcome.areaNote == nil ? (outcome.tableFound ? T("rules.speciesNotListed") : T("rules.notVerified", region.phrase)) : ""
-                tone = .ink
+        case .legal, .notVerified, .measure:
+            if guessed {
+                (title, detail, season, tone) = (answer(T("verdict.above.guess")), isClub ? "" : size ?? "", isClub ? nil : range, .ink)
                 return
             }
-            guard let size else {
-                title = T("verdict.noSize")
-                detail = region.title
-                tone = .ink
+            guard outcome.verdict != .measure else {
+                (title, detail, season, tone) = (outcome.verdict.title, size ?? "", isClub ? nil : line, .ink)
                 return
             }
-            detail = size
-            tone = .ink
-            if case .measured = length { title = T("verdict.above") } else { title = Verdict.measure.title }
+            guard let entry = rule else {
+                let reason = outcome.tableFound ? T("rules.speciesNotListed") : T("rules.notVerified", region.phrase)
+                (title, detail, season, tone) = (Verdict.notVerified.title, outcome.areaNote == nil ? reason : "", nil, .ink)
+                return
+            }
+            guard let limit = size else {
+                if free, entry.seasons.isEmpty {
+                    (title, season) = (T("verdict.noRules"), nil)
+                } else {
+                    (title, season) = (free ? answer(T("verdict.noSize.short")) : T("verdict.noSize"), range)
+                }
+                (detail, tone) = ("", .ink)
+                return
+            }
+            if case .measured = length {
+                (title, detail, season, tone) = (answer(T("verdict.above")), limit, range, .ink)
+            } else {
+                (title, detail, season, tone) = (Verdict.measure.title, limit, line, .ink)
+            }
         case .borderline:
-            (title, detail, tone) = (outcome.verdict.title, size ?? "", .warn)
-        case .measure:
-            (title, detail, tone) = (outcome.verdict.title, size ?? "", .ink)
+            (title, detail, season, tone) = (outcome.verdict.title, size ?? "", isClub ? nil : line, .warn)
         case .undersized:
-            (title, detail, tone) = (outcome.verdict.title, isClub ? "" : size ?? "", .bad)
+            (title, detail, season, tone) = (outcome.verdict.title, isClub ? "" : size ?? "", isClub ? nil : line, .bad)
         case .oversized:
-            (title, detail, tone) = (outcome.verdict.title, size ?? "", .bad)
+            (title, detail, season, tone) = (outcome.verdict.title, size ?? "", isClub ? nil : line, .bad)
         case .closedSeason:
             let end = isClub ? nil : rule.flatMap { Self.seasonEnd($0, date: date) }
-            (title, detail, tone) = (outcome.verdict.title, end.map { T("verdict.season.d", $0.glued, region.title) } ?? "", .bad)
+            let dated = end.map { T(isToday ? "verdict.season.today" : "verdict.season.day", $0.glued) }
+            (title, detail, season, tone) = (dated ?? outcome.verdict.title, "", nil, .bad)
         case .protected:
-            (title, detail, tone) = (outcome.verdict.title, region.title, .bad)
+            (title, detail, season, tone) = (outcome.verdict.title, region.title, nil, .bad)
         case .confirmSpecies, .checkArea:
-            (title, detail, tone) = (outcome.verdict.title, outcome.verdict.detail, .warn)
+            (title, detail, season, tone) = (outcome.verdict.title, outcome.verdict.detail, isClub ? nil : range, .warn)
         }
+    }
+
+    /// Gibt die Tabelle für diesen Tag her, dass keine Schonzeit läuft? Nie, wenn ein Gewässer oder eine Verwechslungsart etwas anderes
+    /// sagen könnte, auch nicht, wenn nur örtlich eine Schonzeit läuft.
+    static func hasNoSeason(_ outcome: RuleOutcome, date: Date) -> Bool {
+        guard let rule = outcome.rule, outcome.areaNote == nil, outcome.lookalike == nil else { return false }
+        let day = MonthDay(date: date)
+        return !rule.seasons.contains { $0.contains(day) }
+    }
+
+    /// Liegt eine geschätzte Spanne ganz über dem Schonmaß (und unter der Obergrenze eines Entnahmefensters)? Dann ist „Bitte nachmessen“
+    /// kein Urteil mehr, der Vorbehalt der Schätzung bleibt. Berührt sie das Schonmaß, bleibt es beim Nachmessen.
+    static func isAboveByGuess(_ outcome: RuleOutcome, length: LengthInfo) -> Bool {
+        guard let span = length.span, outcome.lookalike == nil else { return false }
+        guard outcome.verdict == .measure || outcome.verdict == .notVerified || outcome.verdict == .legal else { return false }
+        if let most = outcome.rule?.maxSizeCm, span.upperBound > most { return false }
+        // Eigene Vereinsregel: „measure“ heißt dort schon, dass die ganze Spanne mindestens ihr Maß erreicht.
+        if outcome.areaNote == "club.applied" { return outcome.verdict == .measure }
+        guard let least = outcome.rule?.minSizeCm else { return false }
+        return span.lowerBound > least
     }
 
     /// Schonzeit einer Art in Worten. Gilt sie nur in bestimmten Gewässern, steht das da; ohne Eintrag heißt es „in der Tabelle“, denn
@@ -119,6 +168,8 @@ struct VerdictText: Equatable {
 struct VerdictBlock: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: VerdictText
+    /// Das Schonmaß steht schon am Lineal darüber.
+    var hidesSize = false
     let onOpen: () -> Void
 
     var body: some View {
@@ -142,21 +193,27 @@ struct VerdictBlock: View {
     }
 
     @ViewBuilder private var details: some View {
-        let first = text.detail.isEmpty ? text.season : text.detail
-        if typeSize.isAccessibilitySize || first == nil {
-            if let first { line(first, 17) }
-        } else if let first {
-            // Der Weg zur ganzen Regel steht rechts neben dem Maß.
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                line(first, 17)
-                Spacer(minLength: 0)
-                link.fixedSize()
-            }
+        if let caveat = text.caveat {
+            Text(caveat)
+                .font(FangStyle.font(15, .semibold))
+                .foregroundStyle(FangStyle.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        if !text.detail.isEmpty, let season = text.season { line(season, 15) }
+        if !text.detail.isEmpty, !hidesSize { line(text.detail, 17) }
+        if let season = text.season { line(season, 15) }
         ForEach(text.notes, id: \.self) { note in line(note, 15) }
-        line(text.source, 13, FangStyle.sub).padding(.top, 2)
-        if typeSize.isAccessibilitySize || first == nil { link.padding(.top, 2) }
+        if typeSize.isAccessibilitySize {
+            line(text.source, 13, FangStyle.sub).padding(.top, 2)
+            link.padding(.top, 2)
+        } else {
+            // Der Weg zur amtlichen Stelle steht neben dem Vorbehalt.
+            HStack(alignment: .center, spacing: 12) {
+                line(text.source, 13, FangStyle.sub).frame(maxWidth: 215, alignment: .leading)
+                Spacer(minLength: 0)
+                link.layoutPriority(1)
+            }
+            .padding(.top, 2)
+        }
     }
 
     private func line(_ words: String, _ size: CGFloat, _ color: Color = FangStyle.ink) -> some View {

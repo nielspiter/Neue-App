@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 @testable import Fangbuch
 
-/// Rechnungen hinter dem Bild „Der eigene Fisch hängt am Lineal“: Silhouetten, Länge und Herkunft, Freistellen, Beißzeit, Sonne, Urteil, Beispieldaten, Preise.
+/// Rechnungen hinter dem Bild „Der eigene Fisch hängt am Lineal“: Silhouetten, Länge und Herkunft, Bildregel, Beißzeit, Sonne, Urteil, Beispieldaten, Preise.
 @MainActor
 final class LinealTests: XCTestCase {
     private let calendar: Calendar = {
@@ -38,7 +38,15 @@ final class LinealTests: XCTestCase {
         }
         XCTAssertEqual(FishFigure.of(.pike), .pike)
         XCTAssertEqual(FishFigure.of(.eel), .eel)
-        XCTAssertNotNil(UIImage(named: "beispiel-barsch"))
+        XCTAssertEqual(ExampleCatch.picture, .drawing(.perch))
+    }
+
+    /// Zeichnung und Umriss haben dasselbe Seitenverhältnis, sonst wäre der Fisch am Lineal verzerrt.
+    func testDrawingsMatchTheirOutlines() throws {
+        for figure in FishFigure.allCases {
+            let size = try XCTUnwrap(UIImage(named: figure.assetName), figure.rawValue).size
+            XCTAssertEqual(size.height / size.width, figure.ratio, accuracy: 0.01, figure.rawValue)
+        }
     }
 
     func testOutlineTextIsRead() {
@@ -54,57 +62,40 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(LengthEntry.stepped(250, up: true), 250)
     }
 
-    // MARK: Freistellen
+    // MARK: Bildregel
 
-    /// Keilform mit schwerem Kopf, Länge 70 Spalten, um `tilt` Grad gedreht.
-    private func mask(headLeft: Bool = true, tilt: Double = 0, shift: Double = 0) -> CutoutMask {
-        let width = 120, height = 80
-        let angle = tilt * .pi / 180
-        var cells: [Bool] = []
-        for row in 0..<height {
-            for column in 0..<width {
-                let dx = Double(column) + 0.5 - 60 - shift, dy = Double(row) + 0.5 - 40
-                let along = dx * cos(angle) + dy * sin(angle), across = dy * cos(angle) - dx * sin(angle)
-                let fromHead = headLeft ? along + 35 : 35 - along
-                let half = 12 - fromHead / 70 * 9
-                cells.append(fromHead >= 0 && fromHead <= 70 && abs(across) <= half)
-            }
-        }
-        return CutoutMask(width: width, height: height, cells: cells, aspect: Double(height) / Double(width))
-    }
-
-    func testCutoutFindsTheHeadAndTheTilt() throws {
-        let left = try XCTUnwrap(CutoutPose(mask()))
-        XCTAssertFalse(left.mirrored)
-        XCTAssertEqual(left.angle, 0, accuracy: 0.02)
-        XCTAssertEqual(left.box.width, 70.0 / 120, accuracy: 0.02)
-        XCTAssertTrue(try XCTUnwrap(CutoutPose(mask(headLeft: false))).mirrored)
-        let turned = try XCTUnwrap(CutoutPose(mask(tilt: 20)))
-        XCTAssertEqual(turned.angle, 20 * .pi / 180, accuracy: 0.05)
-    }
-
-    /// Lieber kein Bild als ein falsches: angeschnitten, zu steil, zu klein oder gar kein Fisch.
-    func testCutoutRefusesWhatIsNoWholeFish() {
-        XCTAssertNil(CutoutPose(mask(shift: 40)), "berührt den Bildrand")
-        XCTAssertNil(CutoutPose(mask(tilt: 60)), "steht zu steil")
-        let empty = CutoutMask(width: 40, height: 40, cells: Array(repeating: false, count: 1600), aspect: 1)
-        XCTAssertNil(CutoutPose(empty))
-        let block = CutoutMask(width: 40, height: 40, cells: (0..<1600).map { (10..<30).contains($0 % 40) && (10..<30).contains($0 / 40) },
-                               aspect: 1)
-        XCTAssertNil(CutoutPose(block), "so hoch wie lang")
-    }
-
-    /// Ohne Umriss bleibt das Foto; gezeigt wird die Silhouette nur, wenn es kein Bild gibt.
-    func testPictureFallsBackToTheSilhouette() {
+    /// Am Lineal liegt immer die Zeichnung der Art, auch mit eigenem Foto und mit einem früher ausgeschnittenen Bild.
+    func testRulerAlwaysShowsTheDrawing() {
         let item = entry(.pike, 78)
-        XCTAssertFalse(FishPicture.of(item).isCutout)
-        item.cutout = Data("kein Bild".utf8)
-        XCTAssertFalse(FishPicture.of(item).isCutout)
-        item.cutout = ScreenshotImage.png
-        XCTAssertTrue(FishPicture.of(item).isCutout)
+        XCTAssertEqual(FishPicture.of(item), .drawing(.pike))
+        item.photo = TestImage.png
+        item.cutout = TestImage.png
+        XCTAssertEqual(FishPicture.of(item), .drawing(.pike))
     }
 
-    private enum ScreenshotImage {
+    /// Das eigene Foto bleibt ein Foto: klein neben Art und Tag, sonst nichts an seiner Stelle.
+    func testOwnPhotoIsShownWhereThereIsOne() {
+        XCTAssertNil(CatchPhoto(nil))
+        XCTAssertNil(CatchPhoto(Data()))
+        XCTAssertNil(CatchPhoto(Data("kein Bild".utf8)))
+        let photo = CatchPhoto(TestImage.png)
+        XCTAssertNotNil(photo)
+        XCTAssertEqual(photo?.width, 48)
+    }
+
+    /// Der Rekord bringt das Foto genau dieses Fangs mit; was nicht zählt, ist ein Umriss.
+    func testRecordBringsItsOwnPhoto() throws {
+        let short = entry(.pike, 64), long = entry(.pike, 78)
+        short.photo = Data([1])
+        long.photo = Data([2])
+        let record = try XCTUnwrap(CatchInsights.records([short, long]).first)
+        XCTAssertEqual(record.photo, Data([2]))
+        XCTAssertEqual(RecordShelves.picture(record), .drawing(.pike))
+        let guess = try XCTUnwrap(CatchInsights.records([guessed(.perch, low: 34, mid: 36, high: 38)]).first)
+        XCTAssertEqual(RecordShelves.picture(guess), .outline(.perch))
+    }
+
+    private enum TestImage {
         @MainActor static var png: Data? {
             UIGraphicsImageRenderer(size: CGSize(width: 40, height: 12)).image { context in
                 context.fill(CGRect(x: 0, y: 0, width: 40, height: 12))
@@ -159,49 +150,118 @@ final class LinealTests: XCTestCase {
 
     // MARK: Urteil
 
+    private func verdict(_ species: FishSpecies, _ day: Date, _ length: LengthInfo, now: Date? = nil) -> VerdictText {
+        let outcome = RuleCheck.evaluate(species: species, region: .by, date: day, length: length, calendar: calendar)
+        return VerdictText(outcome: outcome, species: species, region: .by, length: length, date: day, now: now ?? day)
+    }
+
     /// Unbelegte Tabellenwerte: über dem Schonmaß steht nur der Vergleich mit der Tabelle, kein Prüftag und nie „erlaubt“.
     func testVerdictTextNeverAllows() {
         let summer = date(hour: 12, day: 1, month: 7)
         let length = LengthInfo.measured(52)
-        let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: length, calendar: calendar)
-        let text = VerdictText(outcome: outcome, species: .brown_trout, region: .by, length: length, date: summer)
-        XCTAssertEqual(text.title, T("verdict.above"))
+        let text = verdict(.brown_trout, summer, length)
+        XCTAssertEqual(text.title, T("verdict.season.today.none", T("verdict.above")))
         XCTAssertTrue(text.detail.contains(FishingRegion.by.title), text.detail)
         XCTAssertEqual(text.tone, .ink)
-        XCTAssertEqual(text.source, T("verdict.unproven"), "der Hinweis bleibt immer stehen")
+        XCTAssertNil(text.caveat)
+        XCTAssertEqual(text.source, T("verdict.unproven", FishingRegion.by.title), "der Hinweis bleibt immer stehen")
         XCTAssertNil(text.checked, "Ohne Beleg gibt es keinen Prüftag")
+        let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: length, calendar: calendar)
         XCTAssertTrue(VerdictText.isClear(outcome, length: length))
+    }
+
+    /// Liegt die ganze Spanne über dem Schonmaß, ist die Antwort „wohl darüber“. Der Vorbehalt der Schätzung bleibt sichtbar.
+    func testGuessWhollyAboveTheMinimumIsAnAnswer() {
+        let summer = date(hour: 12, day: 1, month: 7)
         let guess = LengthInfo.estimated(low: 49, mid: 52, high: 55)
-        let open = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: guess, calendar: calendar)
-        XCTAssertEqual(VerdictText(outcome: open, species: .brown_trout, region: .by, length: guess, date: summer).title, Verdict.measure.title)
-        XCTAssertFalse(VerdictText.isClear(open, length: guess), "geschätzt reicht nie zum Mitnehmen")
+        let text = verdict(.brown_trout, summer, guess)
+        XCTAssertEqual(text.title, T("verdict.season.today.none", T("verdict.above.guess")))
+        XCTAssertNotEqual(text.title, Verdict.measure.title)
+        XCTAssertEqual(text.caveat, T("verdict.guess.note"))
+        XCTAssertEqual(text.tone, .ink)
+        let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: guess, calendar: calendar)
+        XCTAssertFalse(VerdictText.isClear(outcome, length: guess), "geschätzt reicht nie zum Mitnehmen")
+        XCTAssertFalse(CatchResultView.asksForMeasure(outcome, length: guess))
+    }
+
+    /// Berührt oder unterschreitet die Spanne das Schonmaß, bleibt es beim Nachmessen oder Zurücksetzen.
+    func testGuessTouchingTheMinimumIsNoAnswer() {
+        let summer = date(hour: 12, day: 1, month: 7)
+        for (low, mid, high) in [(26.0, 28.0, 30.0), (24, 27, 30), (18, 20, 22)] {
+            let guess = LengthInfo.estimated(low: low, mid: mid, high: high)
+            let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: guess, calendar: calendar)
+            XCTAssertFalse(VerdictText.isAboveByGuess(outcome, length: guess), "\(low)")
+            XCTAssertNil(verdict(.brown_trout, summer, guess).caveat, "\(low)")
+        }
+        XCTAssertEqual(verdict(.brown_trout, summer, .estimated(low: 26, mid: 28, high: 30)).title, Verdict.measure.title)
+        XCTAssertEqual(verdict(.brown_trout, summer, .estimated(low: 18, mid: 20, high: 22)).title, Verdict.undersized.title)
+    }
+
+    /// Über der Obergrenze eines Entnahmefensters gilt die Spanne nicht als „darüber“.
+    func testGuessRespectsTheUpperLimit() {
+        let rule = FishRule(minSizeCm: 50, minSizeArea: nil, seasons: [], maxSizeCm: 90)
+        let outcome = RuleOutcome(verdict: .notVerified, rule: rule, tableFound: true, areaNote: nil, unproven: true)
+        XCTAssertTrue(VerdictText.isAboveByGuess(outcome, length: .estimated(low: 60, mid: 64, high: 68)))
+        XCTAssertFalse(VerdictText.isAboveByGuess(outcome, length: .estimated(low: 84, mid: 88, high: 92)))
+        XCTAssertFalse(VerdictText.isAboveByGuess(outcome, length: .measured(64)))
+        XCTAssertFalse(VerdictText.isAboveByGuess(outcome, length: .unknown))
     }
 
     func testVerdictTextWarnsInWords() {
         let spring = date(hour: 12, day: 1, month: 3)
         let summer = date(hour: 12, day: 1, month: 7)
-        func text(_ species: FishSpecies, _ day: Date, _ length: LengthInfo) -> VerdictText {
+        XCTAssertEqual(verdict(.pike, summer, .measured(42)).title, Verdict.undersized.title)
+        XCTAssertEqual(verdict(.pike, summer, .measured(42)).tone, .bad)
+        let closed = verdict(.pike, spring, .measured(70))
+        XCTAssertEqual(closed.title, T("verdict.season.today", MonthDay(30, 4).text.glued))
+        XCTAssertEqual(closed.tone, .bad)
+        XCTAssertNil(closed.season, "sonst stünde die Schonzeit zweimal da")
+        XCTAssertEqual(verdict(.sturgeon, summer, .unknown).title, Verdict.protected.title)
+        for (species, day, length) in [(FishSpecies.pike, summer, LengthInfo.measured(42)), (.pike, spring, .measured(70)),
+                                       (.sturgeon, summer, .unknown)] {
             let outcome = RuleCheck.evaluate(species: species, region: .by, date: day, length: length, calendar: calendar)
             XCTAssertFalse(VerdictText.isClear(outcome, length: length))
-            return VerdictText(outcome: outcome, species: species, region: .by, length: length, date: day)
         }
-        XCTAssertEqual(text(.pike, summer, .measured(42)).title, Verdict.undersized.title)
-        XCTAssertEqual(text(.pike, summer, .measured(42)).tone, .bad)
-        XCTAssertEqual(text(.pike, spring, .measured(70)).title, Verdict.closedSeason.title)
-        XCTAssertEqual(text(.pike, spring, .measured(70)).tone, .bad)
-        XCTAssertNil(text(.pike, spring, .measured(70)).season, "sonst stünde die Schonzeit zweimal da")
-        XCTAssertFalse(text(.pike, spring, .measured(70)).detail.isEmpty)
-        XCTAssertEqual(text(.sturgeon, summer, .unknown).title, Verdict.protected.title)
+    }
+
+    /// Forelle in Bayern: im Juni keine Schonzeit, ab 1. Oktober schon. „Heute“ heißt es nur am Fangtag selbst.
+    func testVerdictAnswersForTheDayOfTheCatch() {
+        let june = date(hour: 12), october = date(hour: 12, day: 1, month: 10)
+        let next = june.addingTimeInterval(86_400)
+        XCTAssertEqual(verdict(.brown_trout, june, .measured(52)).title, T("verdict.season.today.none", T("verdict.above")))
+        XCTAssertEqual(verdict(.brown_trout, june, .measured(52), now: next).title, T("verdict.season.day.none", T("verdict.above")))
+        let end = MonthDay(15, 3).text.glued
+        XCTAssertEqual(verdict(.brown_trout, october, .measured(52)).title, T("verdict.season.today", end))
+        XCTAssertEqual(verdict(.brown_trout, october, .measured(52), now: october.addingTimeInterval(86_400)).title,
+                       T("verdict.season.day", end))
+    }
+
+    /// „Keine Schonzeit“ steht nur da, wenn die Tabelle es für diesen Tag ohne Wenn und Aber hergibt.
+    func testNoSeasonIsOnlyClaimedWhenTheTableSaysSo() {
+        let day = date(hour: 12, day: 1, month: 11)
+        let area = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [.range(MonthDay(1, 10), MonthDay(15, 3), area: "area.by.d")])
+        func outcome(_ rule: FishRule?, note: String? = nil, lookalike: FishSpecies? = nil) -> RuleOutcome {
+            RuleOutcome(verdict: .notVerified, rule: rule, tableFound: true, areaNote: note, lookalike: lookalike, unproven: true)
+        }
+        XCTAssertTrue(VerdictText.hasNoSeason(outcome(.free), date: day))
+        XCTAssertFalse(VerdictText.hasNoSeason(outcome(area), date: day), "örtliche Schonzeit läuft")
+        XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, note: "club.applied"), date: day))
+        XCTAssertFalse(VerdictText.hasNoSeason(outcome(.free, lookalike: .salmon), date: day))
+        XCTAssertFalse(VerdictText.hasNoSeason(outcome(nil), date: day))
+        let free = VerdictText(outcome: outcome(.free), species: .perch, region: .by, length: .unknown, date: day, now: day)
+        XCTAssertEqual(free.title, T("verdict.noRules"))
+        XCTAssertNil(free.season)
+        let local = VerdictText(outcome: outcome(area), species: .perch, region: .by, length: .unknown, date: day, now: day)
+        XCTAssertEqual(local.title, T("verdict.noSize"))
+        XCTAssertEqual(local.season, T("verdict.season.area"))
     }
 
     /// Die Schonzeit steht immer dabei, auch wenn sie gerade nicht läuft; nur örtliche Zeiten heißen auch so.
     func testVerdictNamesTheSeason() {
         let summer = date(hour: 12, day: 1, month: 7)
-        let length = LengthInfo.measured(52)
-        let outcome = RuleCheck.evaluate(species: .brown_trout, region: .by, date: summer, length: length, calendar: calendar)
-        let text = VerdictText(outcome: outcome, species: .brown_trout, region: .by, length: length, date: summer)
         let season = SeasonRule.range(MonthDay(1, 10), MonthDay(15, 3))
-        XCTAssertEqual(text.season, T("verdict.season.range", season.text))
+        XCTAssertEqual(verdict(.brown_trout, summer, .measured(52)).season, T("verdict.season.range", season.text))
+        XCTAssertEqual(verdict(.brown_trout, summer, .measured(20)).season, T("verdict.season.line.today", season.text))
         XCTAssertEqual(VerdictText.seasonText(.free), T("verdict.season.none"))
         let local = FishRule(minSizeCm: nil, minSizeArea: nil, seasons: [.range(MonthDay(1, 10), MonthDay(15, 3), area: "area.by.d")])
         XCTAssertEqual(VerdictText.seasonText(local), T("verdict.season.area"))
@@ -302,6 +362,44 @@ final class LinealTests: XCTestCase {
         XCTAssertEqual(HangMath.height(most: 300, ratio: 0.27, share: 0.9, widest: 150), 300)
         let low = HangMath.height(most: 300, ratio: 0.65, share: 0.9, widest: 150)
         XCTAssertEqual(low * 0.65 * 0.9, 150, accuracy: 0.01)
+    }
+
+    /// Fangkarte: Keine Linie läuft durch Zahl oder Worte.
+    func testCardKeepsLinesOutOfTheWords() {
+        // Weit über dem Schonmaß: Die Zahl steht auf ihrer Linie, „Schonmaß“ darunter an seiner.
+        XCTAssertEqual(CardPlan(low: 235, high: 235, minimum: 118, number: 68).label, .below)
+        XCTAssertNil(CardPlan(low: 235, high: 235, minimum: 118, number: 68).numberTop)
+        // Unter dem Schonmaß: Die Zahl rutscht unter beide Linien.
+        let short = CardPlan(low: 150, high: 150, minimum: 170, number: 68)
+        XCTAssertEqual(short.label, .below)
+        XCTAssertGreaterThanOrEqual(short.numberTop ?? 0, 170 + CardPlan.word)
+        // Knapp darüber: Zahl unter der Längenlinie, die Worte über der Maßlinie.
+        let close = CardPlan(low: 180, high: 180, minimum: 170, number: 68)
+        XCTAssertEqual(close.label, .above)
+        XCTAssertGreaterThan(close.numberTop ?? 0, 180)
+        // Neben dem Namen steht nie eine Linie mit Worten.
+        XCTAssertEqual(CardPlan(low: 235, high: 235, minimum: 60, number: 68).label, .none)
+        for low in stride(from: CGFloat(10), through: 260, by: 10) {
+            for minimum in stride(from: CGFloat(10), through: 260, by: 10) {
+                let plan = CardPlan(low: low, high: low + 20, minimum: minimum, number: 52)
+                let top = plan.numberTop ?? low - 52
+                XCTAssertGreaterThanOrEqual(top, CardPlan.head, "\(low) \(minimum)")
+                if plan.label != .none {
+                    XCTAssertFalse(minimum > top && minimum < top + 52, "\(low) \(minimum)")
+                }
+            }
+        }
+    }
+
+    /// Liegendes Lineal: volle Breite, hohe Fische verkleinern den Maßstab, nie ihr Seitenverhältnis.
+    func testLyingRulerUsesTheWidth() {
+        XCTAssertEqual(LyingMath.scale(width: 393, top: 60, ratio: 0.2, tallest: 136), 353 / 60, accuracy: 0.001)
+        let tall = LyingMath.scale(width: 393, top: 40, ratio: 0.5, tallest: 136)
+        XCTAssertEqual(tall * 40 * 0.5, 136, accuracy: 0.001)
+        XCTAssertEqual(LyingMath.scale(width: 393, top: 0, ratio: 0.5, tallest: 136), 1)
+        XCTAssertEqual(HangMath.end(393), 373)
+        XCTAssertEqual(TapeMath.labelStep(scale: 2.4), 10)
+        XCTAssertEqual(TapeMath.labelStep(scale: 2.4, room: 31), 20, "große Zahlen brauchen mehr Abstand")
     }
 
     // MARK: Texte
@@ -406,14 +504,6 @@ final class LinealTests: XCTestCase {
         XCTAssertNil(WaterStat.longest([], at: "ammersee"))
     }
 
-    /// Der eigene Fisch zuerst, die Silhouette nur, wo es kein eigenes Bild gibt; in Listen genauso wie einzeln.
-    func testOwnPictureComesFirst() {
-        XCTAssertTrue(FishPicture.of(cutout: ScreenshotImage.png, species: .perch).isCutout)
-        XCTAssertFalse(FishPicture.of(cutout: nil, species: .perch).isCutout)
-        XCTAssertFalse(FishPicture.of(cutout: Data(), species: .perch).isCutout)
-        XCTAssertFalse(FishPicture.of(cutout: Data("kein Bild".utf8), species: .perch).isCutout)
-    }
-
     // MARK: Seiten
 
     /// Passt der Inhalt nicht über die Knöpfe, rollen sie mit; vor der ersten Messung bleiben sie unten.
@@ -442,6 +532,7 @@ final class LinealTests: XCTestCase {
         }
         XCTAssertEqual(FangStyle.bounded(17, 17), 17)
         XCTAssertEqual(FangStyle.bounded(76, huge), 95)
+        XCTAssertEqual(FangStyle.bounded(17, huge), 17 * 2.6, accuracy: 0.01, "der Text wächst bis zur größten Stufe mit")
     }
 
     /// Auf Seiten mit Tabelle steht kein Verweis auf die Tabelle, der Hinweis auf heute aber schon.
@@ -478,7 +569,8 @@ final class LinealTests: XCTestCase {
         let old = guessed(.pike, low: 74, mid: 78, high: 82, date: date(hour: 6, day: 1))
         let new = guessed(.perch, low: 34, mid: 36, high: 38, date: date(hour: 6))
         let measured = entry(.zander, 58, date: date(hour: 8))
-        for item in [old, new, measured] { item.cutout = Data([1]) }
+        XCTAssertNil(FangPaywall.shown([old]), "ohne Foto nichts Eigenes")
+        for item in [old, new, measured] { item.photo = Data([1]) }
         XCTAssertEqual(FangPaywall.shown([old, new, measured])?.fishSpecies, .perch)
     }
 

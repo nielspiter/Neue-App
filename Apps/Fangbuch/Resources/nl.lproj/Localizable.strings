@@ -462,7 +462,6 @@
 "measure.less" = "Een halve centimeter minder";
 "measure.more" = "Een halve centimeter meer";
 "records.outline" = "Omtrek: telt niet als record, want geschat of soort niet bevestigd.";
-"saved.before" = "Hiervoor: %@ op %@";
 "today.empty.body" = "Leg de vis naast een meetlint en maak een foto. Daarna hangt hij hier, zo lang als op de liniaal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "vangsten";
 "me.plus" = "Finmetra Plus";
 "me.since" = "sinds %@";
-"measure.again" = "Opnieuw meten";
 "measure.apply.empty" = "Vul de lengte in";
 "measure.asEstimate" = "Als schatting opslaan";
 "measure.counts" = "Alleen gemeten vangsten tellen als record.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d dagen gratis";
 "pay.year" = "%@ per jaar";
 "record.new" = "Nieuw record";
-"records.only" = "Alleen wat je zelf hebt gemeten telt.";
+"records.only" = "Alleen zelf gemeten";
 "result.species.confirm.named" = "Klopt: %@";
 "result.species.other" = "Andere soort";
 "saved.first" = "Eerste vangst: %@";
-"saved.measured" = "%@, zelf gemeten en genoteerd";
 "saved.record" = "Nieuw record: %@";
 "season.row.closed" = "Vandaag in gesloten tijd: %@";
 "season.row.next" = "%@: gesloten tijd vanaf %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d vangst in je logboek";
 "today.all.few" = "Alle %d vangsten";
 "today.empty.title" = "Je eerste vangst";
-"today.water" = "Vandaag: %@";
+"today.water" = "Water: %@";
 "today.water.empty" = "Water en aas invullen";
 "verdict.above" = "Boven de minimummaat";
 "verdict.checked" = "Vergeleken met de officiële tekst op %@, zonder garantie.";
 "verdict.noGuarantee" = "Zonder garantie, controleer het officieel.";
 "verdict.noSize" = "Geen minimummaat in de tabel";
-"verdict.rule" = "Officiële regel";
-"verdict.season.d" = "Tot en met %@, %@";
+"verdict.rule" = "Officieel nakijken";
 "verdict.size.d" = "Minstens %@, %@";
 "result.more" = "Kenmerken en omgang";
 "manual.more" = "Datum en foto";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Gesloten tijd %@";
 "verdict.season.none" = "Geen gesloten tijd in de tabel";
 "verdict.season.area" = "Gesloten tijd alleen in bepaalde wateren";
-"verdict.unproven" = "Volgens de tabel, nog niet officieel bevestigd.";
+"verdict.unproven" = "Volgens de tabel voor %@, nog niet officieel bevestigd.";
 "pay.yearly" = "Jaarlijks";
 "pay.monthly" = "Maandelijks";
 "hero.example" = "Voorbeeld";
-"hero.length" = "Geschat met een meetlint op de foto";
+"hero.length" = "Geschat met het meetlint";
 "hero.privacy.short" = "Je vangstlogboek blijft op je iPhone. Voor de analyse gaan de foto en enkele gegevens naar een AI-dienst.";
 "hero.more" = "Meer hierover";
+"verdict.season.today.none" = "%@, vandaag geen gesloten tijd";
+"verdict.season.day.none" = "%@, op de vangstdag geen gesloten tijd";
+"verdict.season.today" = "Vandaag gesloten tijd, tot en met %@";
+"verdict.season.day" = "Gesloten tijd op de vangstdag, tot en met %@";
+"verdict.season.line.today" = "Vandaag geen gesloten tijd (%@)";
+"verdict.season.line.day" = "Op de vangstdag geen gesloten tijd (%@)";
+"verdict.noRules" = "Geen minimummaat, geen gesloten tijd";
+"verdict.noSize.short" = "Geen minimummaat";
+"verdict.above.guess" = "Waarschijnlijk boven de minimummaat";
+"verdict.guess.note" = "Alleen geschat, meet na voordat je hem meeneemt.";
+"saved.before.short" = "Hiervoor: %@";
+"saved.measured.short" = "Zelf gemeten en genoteerd";
+"paywall.benefit" = "Een foto in plaats van typen: Finmetra vult soort en lengte voor je in.";

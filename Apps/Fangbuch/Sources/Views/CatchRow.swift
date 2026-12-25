@@ -16,6 +16,7 @@ struct CatchRow: View {
         HStack(spacing: 12) {
             if !large { CatchThumb(item: item) }
             VStack(alignment: .leading, spacing: 0) {
+                if large, let photo = CatchPhoto(item.photo, width: 56) { photo.padding(.bottom, 6) }
                 Text(item.displaySpecies)
                     .font(FangStyle.font(17))
                     .foregroundStyle(FangStyle.ink)

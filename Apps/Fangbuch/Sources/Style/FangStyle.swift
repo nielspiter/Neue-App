@@ -29,10 +29,8 @@ enum FangStyle {
     static let hairline = dynamic(light: 0xE7EAED, dark: 0x26292E)
     /// Leise Fläche: Nacht im Beißzeit-Bild, Suchfeld, Vorschaubild.
     static let shade = dynamic(light: 0xF5F6F8, dark: 0x17191D)
-    /// Die Silhouette, wo es kein freigestelltes Foto gibt: ein ruhiger Ton, damit der eigene Fang vorn steht.
-    static let fish = dynamic(light: 0xC3CCD4, dark: 0x3C4650)
     /// Spanne zwischen zwei Längen: geschätzt von bis, oder alter bis neuer Rekord.
-    static let band = dynamic(light: 0xEDF1F3, dark: 0x1C2228)
+    static let band = dynamic(light: 0xE9EEF1, dark: 0x1C2228)
     /// Teilstriche am Lineal, Umrisse und kleine Silhouetten.
     static let tick = dynamic(light: 0x9AA3AD, dark: 0x6D7580)
     /// Knapp, prüfen.
@@ -67,10 +65,10 @@ enum FangStyle {
         .system(size: bounded(size, UIFontMetrics(forTextStyle: .body).scaledValue(for: size)), weight: weight)
     }
 
-    /// Text wächst höchstens auf das Doppelte, Überschriften ab 20 pt immer mindestens bis 36 pt: So bleibt eine Überschrift auch bei der
-    /// größten Schrift größer als der Text darunter (reine Logik, getestet).
+    /// Text wächst bis auf das 2,6-Fache (17 pt werden 44 pt): größer bräche bei der größten Schrift ein Wort wie „Fischereibehörde“ mitten
+    /// durch. Überschriften ab 20 pt wachsen immer mindestens bis 46 pt und bleiben damit größer als der Text darunter (reine Logik, getestet).
     static func bounded(_ size: CGFloat, _ scaled: CGFloat) -> CGFloat {
-        size >= 20 ? min(scaled, max(size * 1.25, 36)) : min(scaled, size * 2)
+        size >= 20 ? min(scaled, max(size * 1.25, 46)) : min(scaled, size * 2.6)
     }
 
     /// Titel und Zahlen in der Systemschrift (SF Pro): große Zahlen leicht (ab 34 pt), Titel halbfett. Wächst mit der Textgröße.
@@ -93,7 +91,7 @@ enum FangStyle {
 
     /// Kleine Überschrift über Abschnitten (normale Schreibweise, halbfett, Nebentextfarbe in der Ansicht).
     static func label(_ size: CGFloat = 13) -> Font {
-        .system(size: min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: size), size * 2), weight: .semibold)
+        .system(size: min(UIFontMetrics(forTextStyle: .footnote).scaledValue(for: size), size * 2.6), weight: .semibold)
     }
 
     /// Fließtext in der Systemschrift, wächst mit der Textgröße des iPhones wie `font`.

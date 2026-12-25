@@ -25,10 +25,10 @@ struct FangPaywall: View {
     private var purchases: Purchases { core.purchases }
     private var large: Bool { typeSize.isAccessibilitySize }
 
-    /// Der neueste eigene Fang mit freigestelltem Bild und geschätzter Spanne: Selbst Gemessenes ist nicht das, was hier verkauft wird
+    /// Der neueste eigene Fang mit Foto und geschätzter Spanne: Selbst Gemessenes ist nicht das, was hier verkauft wird
     /// (reine Logik, getestet).
     nonisolated static func shown(_ catches: [Catch]) -> Catch? {
-        catches.filter { $0.cutout != nil && $0.shownLength.span != nil }.max { $0.date < $1.date }
+        catches.filter { $0.photo != nil && $0.shownLength.span != nil }.max { $0.date < $1.date }
     }
 
     var body: some View {
@@ -40,7 +40,7 @@ struct FangPaywall: View {
             } else {
                 // Beide Preise, Knopf und Bedingungen stehen immer ganz da: Wird es eng, wird zuerst das Bild kleiner und fällt dann weg, dann rollt alles.
                 ViewThatFits(in: .vertical) {
-                    page(plans, selected, picture: 276)
+                    page(plans, selected, picture: 272)
                     page(plans, selected, picture: 230)
                     page(plans, selected, picture: 180)
                     page(plans, selected, picture: nil)
@@ -64,7 +64,8 @@ struct FangPaywall: View {
                 promise.padding(.top, 12)
                 planList(plans, selected).padding(.top, 10)
                 Spacer(minLength: 8)
-                charge(selected)
+                limits
+                charge(selected).padding(.top, 2)
                 buyButton(selected).padding(.top, 10)
                 links
             }
@@ -97,6 +98,7 @@ struct FangPaywall: View {
                 charge(selected).padding(.top, 14)
                 buyButton(selected).padding(.top, 16)
                 promise.padding(.top, 20)
+                limits.padding(.top, 8)
                 links.padding(.top, 14)
             }
             .padding(.horizontal, FangStyle.gutter)
@@ -116,16 +118,30 @@ struct FangPaywall: View {
 
     /// Der Fisch am Lineal, rechts daneben, was die App dazu sagt: Art, Spanne und woher sie kommt.
     private func stage(_ picture: FishPicture, info: LengthInfo, name: String, note: String?, height: CGFloat) -> some View {
-        HangingPanel(picture: picture, info: info, height: height) { ExampleWords(name: name, note: note, info: info) }
-            .accessibilityElement(children: .combine)
+        HangingCard(picture: picture, info: info, height: height, note: note == nil ? LengthLabel(info).word : T("hero.length"), action: nil) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(name).font(FangStyle.font(22, .semibold)).foregroundStyle(FangStyle.ink).wholeWords(name)
+                if let note { Text(note).font(FangStyle.font(15)).foregroundStyle(FangStyle.sub) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: Worte und Preise
 
-    /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
+    /// Wozu: ein Satz über den Preisen.
     private var promise: some View {
-        Text(T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly))
+        Text(T("paywall.benefit"))
             .font(FangStyle.font(15))
+            .foregroundStyle(FangStyle.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Ehrlich (faire Obergrenze, `FairCap`): die Grenze steht da, und was ohne Abo gratis bleibt.
+    private var limits: some View {
+        Text(T("paywall.sub", FairCap.subscriptionDaily, FairCap.subscriptionMonthly))
+            .font(FangStyle.font(large ? 17 : 13))
             .foregroundStyle(FangStyle.sub)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -267,7 +283,7 @@ private struct PlanRow: View {
                         if !large { detail }
                     }
                     if !large { Spacer(minLength: 0) }
-                    Text(plan.price)
+                    Text(plan.title)
                         .font(FangStyle.font(17, isOn ? .semibold : .regular))
                         .monospacedDigit()
                         .foregroundStyle(FangStyle.ink)

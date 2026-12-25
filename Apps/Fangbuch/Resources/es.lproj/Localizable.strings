@@ -462,7 +462,6 @@
 "measure.less" = "Medio centímetro menos";
 "measure.more" = "Medio centímetro más";
 "records.outline" = "Contorno: no cuenta como récord porque es estimado o la especie no está confirmada.";
-"saved.before" = "Antes: %@ el %@";
 "today.empty.body" = "Pon el pez junto a una cinta métrica y haz una foto. Después estará aquí, tan largo como en la regla.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "capturas";
 "me.plus" = "Finmetra Plus";
 "me.since" = "desde %@";
-"measure.again" = "Medir de nuevo";
 "measure.apply.empty" = "Introduce la longitud";
 "measure.asEstimate" = "Guardar como estimación";
 "measure.counts" = "Solo lo medido cuenta como récord.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d días gratis";
 "pay.year" = "%@ al año";
 "record.new" = "Nuevo récord";
-"records.only" = "Solo cuenta lo que has medido tú.";
+"records.only" = "Solo lo medido por ti";
 "result.species.confirm.named" = "Correcto: %@";
 "result.species.other" = "Otra especie";
 "saved.first" = "Primera captura: %@";
-"saved.measured" = "%@, medido y anotado por ti";
 "saved.record" = "Nuevo récord: %@";
 "season.row.closed" = "Hoy en veda: %@";
 "season.row.next" = "%@: veda desde el %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d captura en tu cuaderno";
 "today.all.few" = "Las %d capturas";
 "today.empty.title" = "Tu primera captura";
-"today.water" = "Hoy: %@";
+"today.water" = "Agua: %@";
 "today.water.empty" = "Anotar lugar y cebo";
 "verdict.above" = "Por encima de la talla mínima";
 "verdict.checked" = "Comparado con el texto oficial el %@, sin garantía.";
 "verdict.noGuarantee" = "Sin garantía, compruébalo con la autoridad.";
 "verdict.noSize" = "Sin talla mínima en la tabla";
-"verdict.rule" = "Norma oficial";
-"verdict.season.d" = "Hasta el %@, %@";
+"verdict.rule" = "Ver norma oficial";
 "verdict.size.d" = "Mínimo %@, %@";
 "result.more" = "Rasgos y manejo";
 "manual.more" = "Fecha y foto";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Veda %@";
 "verdict.season.none" = "Sin veda en la tabla";
 "verdict.season.area" = "Veda solo en ciertas aguas";
-"verdict.unproven" = "Según la tabla, aún sin confirmación oficial.";
+"verdict.unproven" = "Según la tabla para %@, aún sin confirmación oficial.";
 "pay.yearly" = "Anual";
 "pay.monthly" = "Mensual";
 "hero.example" = "Ejemplo";
-"hero.length" = "Estimado con una cinta métrica en la foto";
+"hero.length" = "Estimado con la cinta";
 "hero.privacy.short" = "Tu diario de capturas se queda en tu iPhone. Para el análisis, la foto y unos pocos datos van a un servicio de IA.";
 "hero.more" = "Más información";
+"verdict.season.today.none" = "%@, hoy sin veda";
+"verdict.season.day.none" = "%@, sin veda el día de la captura";
+"verdict.season.today" = "Hoy en veda, hasta el %@";
+"verdict.season.day" = "En veda el día de la captura, hasta el %@";
+"verdict.season.line.today" = "Hoy sin veda (%@)";
+"verdict.season.line.day" = "Sin veda el día de la captura (%@)";
+"verdict.noRules" = "Sin talla mínima ni veda";
+"verdict.noSize.short" = "Sin talla mínima";
+"verdict.above.guess" = "Probablemente por encima de la talla mínima";
+"verdict.guess.note" = "Solo es una estimación, mide antes de llevártelo.";
+"saved.before.short" = "Antes: %@";
+"saved.measured.short" = "Medido y anotado por ti";
+"paywall.benefit" = "Una foto en vez de escribir: Finmetra anota la especie y la longitud por ti.";

@@ -50,7 +50,7 @@
 "plan.how.2" = "Finmetra vergleicht Länge und Datum mit der Tabelle deines Bundeslands und warnt bei untermaßigen Fischen und in der Schonzeit.";
 "plan.how.3" = "Zurücksetzen oder entnehmen, Gewässer und Köder ins Fangbuch.";
 "plan.cta" = "Zum Fangbuch";
-"paywall.headline" = "Fischart und Länge aus dem Foto";
+"paywall.headline" = "Art und Länge aus dem Foto";
 "paywall.sub" = "Bis zu %d Fänge am Tag, %d im Monat. Fangbuch, Rekorde und Regel-Tabelle bleiben immer gratis.";
 "scan.title" = "Fang";
 "scan.button" = "Fang fotografieren";
@@ -462,7 +462,6 @@
 "measure.less" = "Einen halben Zentimeter weniger";
 "measure.more" = "Einen halben Zentimeter mehr";
 "records.outline" = "Umriss: zählt nicht als Rekord, weil geschätzt oder Art nicht bestätigt.";
-"saved.before" = "Bisher: %@ am %@";
 "today.empty.body" = "Leg den Fisch neben ein Maßband und mach ein Foto. Danach hängt er hier, so lang wie auf dem Lineal.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "Fänge";
 "me.plus" = "Finmetra Plus";
 "me.since" = "seit %@";
-"measure.again" = "Neu messen";
 "measure.apply.empty" = "Länge eintragen";
 "measure.asEstimate" = "Als Schätzung speichern";
 "measure.counts" = "Nur Gemessenes zählt als Rekord.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d Tage gratis";
 "pay.year" = "%@ im Jahr";
 "record.new" = "Neuer Rekord";
-"records.only" = "Es zählt nur, was du selbst gemessen hast.";
+"records.only" = "Nur selbst gemessen";
 "result.species.confirm.named" = "Stimmt: %@";
 "result.species.other" = "Andere Art";
 "saved.first" = "Erster Fang: %@";
-"saved.measured" = "%@, selbst gemessen und eingetragen";
 "saved.record" = "Neuer Rekord: %@";
 "season.row.closed" = "Heute geschont: %@";
 "season.row.next" = "%@: Schonzeit ab %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d Fang im Fangbuch";
 "today.all.few" = "Alle %d Fänge";
 "today.empty.title" = "Dein erster Fang";
-"today.water" = "Heute: %@";
+"today.water" = "Gewässer: %@";
 "today.water.empty" = "Gewässer und Köder eintragen";
 "verdict.above" = "Über dem Schonmaß";
 "verdict.checked" = "Mit dem amtlichen Text verglichen am %@, ohne Gewähr.";
 "verdict.noGuarantee" = "Ohne Gewähr, bitte amtlich prüfen.";
 "verdict.noSize" = "Kein Schonmaß in der Tabelle";
-"verdict.rule" = "Amtliche Regel";
-"verdict.season.d" = "Bis %@ in %@";
+"verdict.rule" = "Beim Amt prüfen";
 "verdict.size.d" = "Mindestens %@ in %@";
 "result.more" = "Merkmale und Umgang";
 "manual.more" = "Datum und Foto";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Schonzeit %@";
 "verdict.season.none" = "Keine Schonzeit in der Tabelle";
 "verdict.season.area" = "Schonzeit nur in bestimmten Gewässern";
-"verdict.unproven" = "Laut Tabelle, noch nicht amtlich bestätigt.";
+"verdict.unproven" = "Laut Tabelle für %@, noch nicht amtlich bestätigt.";
 "pay.yearly" = "Jährlich";
 "pay.monthly" = "Monatlich";
 "hero.example" = "Beispiel";
-"hero.length" = "Mit Maßband im Foto geschätzt";
+"hero.length" = "Am Maßband geschätzt";
 "hero.privacy.short" = "Dein Fangbuch bleibt auf dem iPhone. Zur Auswertung gehen Foto und wenige Angaben an einen KI-Dienst.";
 "hero.more" = "Mehr dazu";
+"verdict.season.today.none" = "%@, heute keine Schonzeit";
+"verdict.season.day.none" = "%@, am Fangtag keine Schonzeit";
+"verdict.season.today" = "Heute Schonzeit, bis %@";
+"verdict.season.day" = "Schonzeit am Fangtag, bis %@";
+"verdict.season.line.today" = "Heute keine Schonzeit (%@)";
+"verdict.season.line.day" = "Am Fangtag keine Schonzeit (%@)";
+"verdict.noRules" = "Kein Schonmaß, keine Schonzeit";
+"verdict.noSize.short" = "Kein Schonmaß";
+"verdict.above.guess" = "Wohl über dem Schonmaß";
+"verdict.guess.note" = "Nur geschätzt, vor dem Mitnehmen nachmessen.";
+"saved.before.short" = "Bisher %@";
+"saved.measured.short" = "Selbst gemessen und eingetragen";
+"paywall.benefit" = "Fotografieren statt tippen: Art und Länge trägt Finmetra für dich ein.";

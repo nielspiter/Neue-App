@@ -462,7 +462,6 @@
 "measure.less" = "Meio centímetro a menos";
 "measure.more" = "Meio centímetro a mais";
 "records.outline" = "Contorno: não conta como recorde, por ser estimado ou a espécie não estar confirmada.";
-"saved.before" = "Antes: %@ em %@";
 "today.empty.body" = "Põe o peixe ao lado de uma fita métrica e tira uma foto. Depois fica aqui, tão comprido como na régua.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "capturas";
 "me.plus" = "Finmetra Plus";
 "me.since" = "desde %@";
-"measure.again" = "Medir de novo";
 "measure.apply.empty" = "Introduz o comprimento";
 "measure.asEstimate" = "Guardar como estimativa";
 "measure.counts" = "Só o que é medido conta como recorde.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d dias grátis";
 "pay.year" = "%@ por ano";
 "record.new" = "Novo recorde";
-"records.only" = "Só conta o que mediste tu.";
+"records.only" = "Só os medidos por ti";
 "result.species.confirm.named" = "Certo: %@";
 "result.species.other" = "Outra espécie";
 "saved.first" = "Primeira captura: %@";
-"saved.measured" = "%@, medido e registado por ti";
 "saved.record" = "Novo recorde: %@";
 "season.row.closed" = "Hoje em defeso: %@";
 "season.row.next" = "%@: defeso a partir de %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d captura no teu diário";
 "today.all.few" = "Todas as %d capturas";
 "today.empty.title" = "A tua primeira captura";
-"today.water" = "Hoje: %@";
+"today.water" = "Local: %@";
 "today.water.empty" = "Indicar local e isco";
 "verdict.above" = "Acima do tamanho mínimo";
 "verdict.checked" = "Comparado com o texto oficial em %@, sem garantia.";
 "verdict.noGuarantee" = "Sem garantia, confirma junto da autoridade.";
 "verdict.noSize" = "Sem tamanho mínimo na tabela";
-"verdict.rule" = "Regra oficial";
-"verdict.season.d" = "Até %@, %@";
+"verdict.rule" = "Ver regra oficial";
 "verdict.size.d" = "Pelo menos %@, %@";
 "result.more" = "Características e cuidados";
 "manual.more" = "Data e foto";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Defeso %@";
 "verdict.season.none" = "Sem defeso na tabela";
 "verdict.season.area" = "Defeso só em certas águas";
-"verdict.unproven" = "Segundo a tabela, ainda sem confirmação oficial.";
+"verdict.unproven" = "Segundo a tabela (%@), ainda sem confirmação oficial.";
 "pay.yearly" = "Anual";
 "pay.monthly" = "Mensal";
 "hero.example" = "Exemplo";
-"hero.length" = "Estimado com uma fita métrica na foto";
+"hero.length" = "Estimado com a fita";
 "hero.privacy.short" = "O teu diário de capturas fica no iPhone. Para a análise, a foto e alguns dados vão para um serviço de IA.";
 "hero.more" = "Saber mais";
+"verdict.season.today.none" = "%@, hoje sem defeso";
+"verdict.season.day.none" = "%@, sem defeso no dia da captura";
+"verdict.season.today" = "Hoje em defeso, até %@";
+"verdict.season.day" = "Em defeso no dia da captura, até %@";
+"verdict.season.line.today" = "Hoje sem defeso (%@)";
+"verdict.season.line.day" = "Sem defeso no dia da captura (%@)";
+"verdict.noRules" = "Sem tamanho mínimo nem defeso";
+"verdict.noSize.short" = "Sem tamanho mínimo";
+"verdict.above.guess" = "Provavelmente acima do tamanho mínimo";
+"verdict.guess.note" = "É só uma estimativa, mede antes de o levares.";
+"saved.before.short" = "Antes: %@";
+"saved.measured.short" = "Medido e registado por ti";
+"paywall.benefit" = "Uma foto em vez de escrever: a Finmetra regista a espécie e o comprimento por ti.";

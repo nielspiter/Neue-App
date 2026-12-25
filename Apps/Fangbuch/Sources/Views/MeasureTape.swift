@@ -17,8 +17,9 @@ enum TapeMath {
     }
 
     /// Abstand der Zahlen: alle 10 cm, wenn dafür Platz ist, sonst 20, 50 oder 100. `scale` = Punkte je Zentimeter.
-    static func labelStep(scale: CGFloat) -> Double {
-        for step in [10.0, 20, 50] where CGFloat(step) * scale >= 22 { return step }
+    /// `room` = Platz, den eine Zahl braucht.
+    static func labelStep(scale: CGFloat, room: CGFloat = 22) -> Double {
+        for step in [10.0, 20, 50] where CGFloat(step) * scale >= room { return step }
         return 100
     }
 
@@ -56,6 +57,8 @@ enum HangMath {
     static let tape: CGFloat = 48
     /// Hier beginnt der erste Fisch.
     static let fish: CGFloat = 72
+    /// Rechtes Ende aller Linien und Bänder; nur der Anschlag läuft über die volle Breite.
+    static func end(_ width: CGFloat) -> CGFloat { width - FangStyle.gutter }
     /// Halbe Stärke des Anschlags: dort ist 0 cm.
     static let zero: CGFloat = 1
     /// Luft zwischen einer Längenlinie und den Worten darunter.
@@ -114,7 +117,7 @@ struct HangingScale: View {
     /// Punkte je Zentimeter.
     let scale: CGFloat
     var range: ClosedRange<Double>? = nil
-    /// Rechtes Ende des Bands, `nil` = Bildschirmrand.
+    /// Rechtes Ende des Bands, `nil` = Seitenrand.
     var bandEnd: CGFloat? = nil
     /// 0 = kein Schonmaß bekannt.
     var minSize: Double = 0
@@ -124,10 +127,14 @@ struct HangingScale: View {
 
     /// Platz unter dem letzten Strich, damit seine Zahl nicht angeschnitten ist.
     static let foot: CGFloat = 10
+    /// Schriftgröße der Zahlen, bei den Bedienungshilfen-Schriftgrößen größer.
+    static func numberSize(large: Bool) -> CGFloat { large ? 22 : 13 }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let copy = self
-        return Canvas { context, size in copy.draw(&context, size) }
+        let digits = Self.numberSize(large: typeSize.isAccessibilitySize)
+        return Canvas { context, size in copy.draw(&context, size, digits: digits) }
             .frame(height: HangMath.zero + CGFloat(top) * scale + Self.foot)
             .frame(maxWidth: .infinity)
             .accessibilityHidden(true)
@@ -135,10 +142,10 @@ struct HangingScale: View {
 
     private func y(_ cm: Double) -> CGFloat { HangMath.zero + CGFloat(cm) * scale }
 
-    private func draw(_ context: inout GraphicsContext, _ size: CGSize) {
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize, digits: CGFloat) {
         let left = HangMath.tape
         if let range, range.upperBound > range.lowerBound {
-            let band = CGRect(x: left, y: y(range.lowerBound), width: min(bandEnd ?? size.width, size.width) - left,
+            let band = CGRect(x: left, y: y(range.lowerBound), width: min(bandEnd ?? .infinity, HangMath.end(size.width)) - left,
                               height: y(range.upperBound) - y(range.lowerBound))
             context.fill(Path(band), with: .color(FangStyle.band))
         }
@@ -150,27 +157,27 @@ struct HangingScale: View {
             context.fill(Path(CGRect(x: left, y: y(cm) - 0.5, width: width, height: 1)), with: .color(FangStyle.tick))
             cm += step
         }
-        drawNumbers(&context)
+        drawNumbers(&context, digits: digits)
         for mark in marks where mark > 0 {
             context.fill(Path(CGRect(x: left, y: y(mark) - 1, width: 18, height: 2)), with: .color(FangStyle.ink))
         }
         context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 2)), with: .color(FangStyle.ink))
     }
 
-    private func drawNumbers(_ context: inout GraphicsContext) {
-        let step = TapeMath.labelStep(scale: scale)
+    private func drawNumbers(_ context: inout GraphicsContext, digits: CGFloat) {
+        let step = TapeMath.labelStep(scale: scale, room: digits + 9)
         var cm = step
         while cm <= top + 0.001 {
-            let near = minSize > 0 && abs(y(cm) - y(minSize)) < 15
+            let near = minSize > 0 && abs(y(cm) - y(minSize)) < digits + 2
             if !near {
-                let label = Text(cm.whole).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
+                let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
                 context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(cm)), anchor: .trailing)
             }
             cm += step
         }
         if minSize > 0, minSize <= top {
             let number = CatchTable.cmText(lengthCm: minSize, measured: true)
-            let label = Text(number).font(.system(size: 13, weight: .semibold).monospacedDigit())
+            let label = Text(number).font(.system(size: digits, weight: .semibold).monospacedDigit())
                 .foregroundColor(isBelow ? FangStyle.bad : FangStyle.ink)
             context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(minSize)), anchor: .trailing)
         }
@@ -191,7 +198,7 @@ struct HungFish: View {
     var body: some View {
         let long = max(length, 1)
         let wide = long * picture.ratio
-        FishImage(picture: picture)
+        FishImage(picture: picture, covers: true)
             .frame(width: long, height: wide)
             .rotationEffect(.degrees(90))
             .frame(width: wide, height: long)
@@ -204,7 +211,7 @@ struct HungFish: View {
 }
 
 /// Ein Fisch am hängenden Lineal. Gemessen läuft eine Linie am Schwanzende, geschätzt liegt dort die Spanne als helles Band.
-/// Das Schonmaß ist eine dunkle Linie am Fisch, rot nur, wenn er darunter bleibt.
+/// Das Schonmaß ist eine dunkle Linie, rot nur, wenn der Fisch darunter bleibt. Alle Linien liegen hinter dem Fisch.
 struct HangingFish: View {
     let picture: FishPicture
     /// Unbekannt = nur das Lineal.
@@ -214,11 +221,12 @@ struct HangingFish: View {
     var top: Double? = nil
     /// Höhe der Latte.
     var height: CGFloat = 300
-    /// Neben dem Fisch stehen Worte: Dann enden Linie und Band am Fisch.
+    /// Längenlinie und Band enden am Fisch, weil daneben Worte stehen; sonst am Seitenrand.
     var isShort = false
+    /// Die Linie am Schonmaß läuft bis zum Seitenrand, sonst endet sie am Fisch.
+    var fullMinimum = false
     /// Spanne der Schätzung, die zusätzlich zur eigenen Messung sichtbar bleibt (Nachmessen).
     var guess: ClosedRange<Double>? = nil
-    var progress: Double = 1
 
     var body: some View {
         let known = info.best ?? 0
@@ -226,37 +234,38 @@ struct HangingFish: View {
         let end = top ?? TapeMath.top(length: known, range: range, minSize: minSize)
         let scale = height / CGFloat(end)
         let edge = HangMath.edge(length: known, scale: scale, ratio: picture.ratio) + 10
+        let below = TapeMath.isBelow(info, minSize: minSize)
         ZStack(alignment: .topLeading) {
-            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize,
-                         isBelow: TapeMath.isBelow(info, minSize: minSize))
-            if known > 0 {
-                HungFish(picture: picture, length: CGFloat(known) * scale, progress: progress)
-                    .offset(x: HangMath.fish, y: HangMath.zero)
-                if info.span == nil {
-                    line(FangStyle.ink, 1, to: isShort ? edge : nil)
-                        .offset(y: HangMath.zero + CGFloat(known) * scale * CGFloat(progress) - 0.5)
-                }
+            HangingScale(top: end, scale: scale, range: range, bandEnd: isShort ? edge : nil, minSize: minSize, isBelow: below)
+            if known > 0, info.span == nil {
+                line(FangStyle.ink, 1, to: isShort ? edge : nil)
+                    .offset(y: HangMath.zero + CGFloat(known) * scale - 0.5)
             }
             if minSize > 0, minSize <= end {
-                line(TapeMath.isBelow(info, minSize: minSize) ? FangStyle.bad : FangStyle.ink, 1.5, to: max(edge, HangMath.fish + 60))
+                line(below ? FangStyle.bad : FangStyle.ink, 1.5, to: fullMinimum ? nil : max(edge, HangMath.fish + 60))
                     .offset(y: HangMath.zero + CGFloat(minSize) * scale - 0.75)
+            }
+            if known > 0 {
+                HungFish(picture: picture, length: CGFloat(known) * scale).offset(x: HangMath.fish, y: HangMath.zero)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        .accessibilityLabel(Self.spoken(info, minSize: minSize))
         // Ohne Länge ist das Lineal nur Bild (leere Seiten).
         .accessibilityHidden(known <= 0 && minSize == 0)
     }
 
-    /// Von der Latte bis `end`, sonst bis zum Bildschirmrand.
+    /// Von der Latte bis `end`, sonst bis zum Seitenrand.
     private func line(_ color: Color, _ thickness: CGFloat, to end: CGFloat?) -> some View {
         Rectangle().fill(color)
             .frame(width: end.map { $0 - HangMath.tape }, height: thickness)
             .padding(.leading, HangMath.tape)
+            .padding(.trailing, end == nil ? FangStyle.gutter : 0)
     }
 
-    private var spoken: String {
+    /// „Länge 52 cm, Schonmaß 26 cm“
+    static func spoken(_ info: LengthInfo, minSize: Double) -> String {
         let known = info.best ?? 0
         let text = info.span.map { T("measure.span", CatchTable.cmText(lengthCm: $0.lowerBound, measured: true), CatchInsights.cm($0.upperBound)) }
             ?? CatchInsights.cm(known)
@@ -274,7 +283,6 @@ struct HangingHero: View {
     var minSize: Double = 0
     var height: CGFloat = 360
     var numberSize: CGFloat = 72
-    var progress: Double = 1
 
     var body: some View {
         let label = LengthLabel(info)
@@ -285,7 +293,7 @@ struct HangingHero: View {
         let scale = tall / CGFloat(end)
         let line = CGFloat(info.span?.lowerBound ?? length) * scale
         let left = HangMath.edge(length: length, scale: scale, ratio: picture.ratio) + 10
-        HangingFish(picture: picture, info: info, minSize: minSize, top: end, height: tall, progress: progress)
+        HangingFish(picture: picture, info: info, minSize: minSize, top: end, height: tall)
             .overlay {
                 GeometryReader { geo in
                     BigNumber(number: label.number, unit: T("table.cm"), size: numberSize)
@@ -297,29 +305,352 @@ struct HangingHero: View {
     }
 }
 
-/// Der Fisch am Lineal, rechts daneben Worte: Fangkarte, Begrüßung, Bezahlseite.
-struct HangingPanel<Words: View>: View {
+/// Wo auf der Fangkarte Zahl und „Schonmaß“ stehen, damit keine Linie durch ein Wort läuft. Reine Logik, getestet.
+struct CardPlan: Equatable {
+    enum Label: Equatable { case none, below, above }
+
+    /// `nil`: Die Zahl steht auf ihrer Linie. Sonst beginnt sie hier, unter allen Linien.
+    let numberTop: CGFloat?
+    /// Lage der Worte „Schonmaß 26 cm“ zu ihrer Linie. `none`: Die Linie endet am Fisch, weil dort schon die Art steht.
+    let label: Label
+
+    /// Art, Herkunft und „Andere Art“ brauchen oben so viel Platz.
+    static let head: CGFloat = 96
+    /// Höhe der Worte am Schonmaß samt Abstand.
+    static let word: CGFloat = 22
+
+    /// `low` und `high`: Lage der Länge (gemessen gleich) oder der Spanne. `minimum`: Lage des Schonmaßes. `number`: Höhe der Zahl.
+    init(low: CGFloat, high: CGFloat, minimum: CGFloat?, number: CGFloat) {
+        let free = low - number >= Self.head ? nil : max(high + 6, Self.head)
+        guard let minimum, minimum >= Self.head else {
+            (numberTop, label) = (free, .none)
+            return
+        }
+        if minimum > low {
+            (numberTop, label) = (max(minimum + Self.word, high + 6), .below)
+        } else if low - minimum >= number + Self.word {
+            (numberTop, label) = (nil, .below)
+        } else if low - minimum >= Self.word {
+            (numberTop, label) = (high + 6, .below)
+        } else {
+            (numberTop, label) = (high + 6, minimum - Self.word >= Self.head ? .above : .none)
+        }
+    }
+}
+
+/// Maße einer Fangkarte: Lineal, Fisch und die Lage der Linien. Reine Rechnung.
+struct CardLayout {
+    /// Übliche Höhe des Lineals auf der Fangkarte.
+    static let standard: CGFloat = 270
+    let end: Double
+    let tall: CGFloat
+    /// Rechte Kante des Fischs.
+    let edge: CGFloat
+    let low: CGFloat
+    let high: CGFloat
+    let minimum: CGFloat?
+    let numberSize: CGFloat
+    let plan: CardPlan
+
+    init(picture: FishPicture, info: LengthInfo, minSize: Double, height: CGFloat) {
+        let length = info.best ?? 0
+        let top = TapeMath.top(length: length, range: info.span, minSize: minSize)
+        // Höchstens so breit, dass die Worte daneben auch auf dem kleinsten iPhone Platz haben.
+        let ruler = HangMath.height(most: height, ratio: picture.ratio, share: TapeMath.position(length, max: top), widest: 140)
+        let scale = ruler / CGFloat(top)
+        let start = HangMath.zero + CGFloat(info.span?.lowerBound ?? length) * scale
+        let stop = HangMath.zero + CGFloat(info.span?.upperBound ?? length) * scale
+        let line: CGFloat? = minSize > 0 ? HangMath.zero + CGFloat(minSize) * scale : nil
+        let size: CGFloat = info.span == nil ? 64 : 48
+        end = top
+        tall = ruler
+        edge = HangMath.edge(length: length, scale: scale, ratio: picture.ratio)
+        low = start
+        high = stop
+        minimum = line
+        numberSize = size
+        plan = CardPlan(low: start, high: stop, minimum: line, number: size + 4)
+    }
+}
+
+/// Der Fisch am Lineal, rechts daneben Art, Länge und woher sie kommt: Fangkarte und Bezahlseite.
+struct HangingCard<Head: View>: View {
     let picture: FishPicture
     let info: LengthInfo
     var minSize: Double = 0
-    var height: CGFloat = 300
-    @ViewBuilder let words: Words
+    var height: CGFloat = CardLayout.standard
+    /// Woher die Länge kommt.
+    let note: String
+    /// Weg zum Nachmessen, `nil` = keiner.
+    var action: (() -> Void)? = nil
+    @ViewBuilder let head: Head
 
     var body: some View {
-        let length = info.best ?? 0
-        let end = TapeMath.top(length: length, range: info.span, minSize: minSize)
-        // Höchstens so breit, dass die Worte daneben auch auf dem kleinsten iPhone Platz haben.
-        let tall = HangMath.height(most: height, ratio: picture.ratio, share: TapeMath.position(length, max: end), widest: 150)
-        let edge = HangMath.edge(length: length, scale: tall / CGFloat(end), ratio: picture.ratio)
+        let layout = CardLayout(picture: picture, info: info, minSize: minSize, height: height)
+        let left = max(layout.edge + 14, 170)
         ZStack(alignment: .topLeading) {
-            HangingFish(picture: picture, info: info, minSize: minSize, top: end, height: tall, isShort: true)
-            words
-                .frame(maxWidth: .infinity, minHeight: tall, alignment: .topLeading)
-                .padding(.leading, max(edge + 22, 180))
+            HangingFish(picture: picture, info: info, minSize: minSize, top: layout.end, height: layout.tall,
+                        isShort: layout.high < CardPlan.head, fullMinimum: layout.plan.label != .none)
+            head
+                .padding(.top, 8)
+                .padding(.leading, left)
+                .padding(.trailing, FangStyle.gutter)
+            minimumLabel(layout)
+            words(layout)
+                .padding(.leading, left)
                 .padding(.trailing, FangStyle.gutter)
         }
-        // Nie höher als nötig: Die Worte enthalten einen Abstandhalter, der sonst jeden freien Platz nähme.
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .fixedSize(horizontal: false, vertical: true)
+        // Neben dem Fisch ist der Platz fest. Ab den Bedienungshilfen-Größen stehen die Worte darunter und wachsen voll mit.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    @ViewBuilder private func minimumLabel(_ layout: CardLayout) -> some View {
+        if let line = layout.minimum, layout.plan.label != .none {
+            let text = Text(T("board.a11y.min", CatchInsights.cm(minSize).glued))
+                .font(FangStyle.font(13, .semibold))
+                .foregroundStyle(TapeMath.isBelow(info, minSize: minSize) ? FangStyle.bad : FangStyle.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, FangStyle.gutter)
+                .padding(.leading, layout.edge + 14)
+                // Steht schon in der Ansage des Fischs.
+                .accessibilityHidden(true)
+            if layout.plan.label == .below {
+                text.padding(.top, line + 3)
+            } else {
+                text.frame(height: max(line - 3, 1), alignment: .bottom)
+            }
+        }
+    }
+
+    @ViewBuilder private func words(_ layout: CardLayout) -> some View {
+        if let top = layout.plan.numberTop {
+            VStack(alignment: .leading, spacing: 0) {
+                number(layout)
+                under(layout)
+            }
+            .padding(.top, top)
+        } else {
+            number(layout)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Unter der Grundlinie lässt die Schrift Platz, die Zahl soll aber auf ihrer Linie stehen.
+                .offset(y: layout.numberSize * 0.14)
+                .frame(height: max(layout.low - 2, 1), alignment: .bottomLeading)
+            under(layout).padding(.top, layout.high + 5)
+        }
+    }
+
+    /// Kurz und selbst gemessen: „Nachmessen“ passt neben die Zahl. Sonst steht es unter der Herkunft.
+    private var isBeside: Bool {
+        action != nil && info.span == nil && LengthLabel(info).number.count <= 2 && T("result.measure.action").count <= 10
+    }
+
+    private func number(_ layout: CardLayout) -> some View {
+        HStack(alignment: .lastTextBaseline, spacing: 8) {
+            BigNumber(number: LengthLabel(info).number, unit: T("table.cm"), size: layout.numberSize).layoutPriority(1)
+            Spacer(minLength: 0)
+            if isBeside { link }
+        }
+    }
+
+    private func under(_ layout: CardLayout) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(note)
+                .font(FangStyle.font(15))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
+            if action != nil, !isBeside { link }
+        }
+    }
+
+    @ViewBuilder private var link: some View {
+        if let action {
+            Button(action: action) {
+                Text(T("result.measure.action"))
+                    .font(FangStyle.font(15, .semibold))
+                    .foregroundStyle(FangStyle.chartreuse)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.vertical, 13)
+                    .contentShape(Rectangle())
+                    // Tippfläche 44 Punkte, ohne die Zeilen darunter wegzuschieben.
+                    .padding(.vertical, -6)
+            }
+            .buttonStyle(.plain)
+        }
+    }
+}
+
+// MARK: - Liegendes Lineal
+
+/// Das liegende Lineal: oben der Strich, darunter Teilstriche und Zahlen, 0 am linken Seitenrand. Nur Bild.
+struct LyingScale: View {
+    /// Ende in cm.
+    let top: Double
+    /// Punkte je Zentimeter.
+    let scale: CGFloat
+    /// Abstand der Zahlen; `nil` = so eng, wie Platz ist.
+    var step: Double? = nil
+    var minSize: Double = 0
+    var isBelow = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let copy = self
+        let digits = HangingScale.numberSize(large: typeSize.isAccessibilitySize)
+        return Canvas { context, size in copy.draw(&context, size, digits: digits) }
+            .frame(height: 22 + digits)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    private func x(_ cm: Double) -> CGFloat { FangStyle.gutter + CGFloat(cm) * scale }
+
+    private func draw(_ context: inout GraphicsContext, _ size: CGSize, digits: CGFloat) {
+        context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: 2)), with: .color(FangStyle.ink))
+        let ticks: Double = scale >= 4.5 ? 1 : 5
+        var cm = 0.0
+        while cm <= top + 0.001 {
+            let tall: CGFloat = cm.truncatingRemainder(dividingBy: 10) == 0 ? 14 : (cm.truncatingRemainder(dividingBy: 5) == 0 ? 10 : 6)
+            context.fill(Path(CGRect(x: x(cm) - 0.5, y: 2, width: 1, height: tall)), with: .color(FangStyle.tick))
+            cm += ticks
+        }
+        let numbers = max(step ?? 0, TapeMath.labelStep(scale: scale, room: digits * 2.2))
+        let y = 18 + digits / 2
+        cm = 0
+        while cm <= top + 0.001 {
+            if minSize <= 0 || abs(x(cm) - x(minSize)) >= digits * 1.8 {
+                let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
+                // Die erste und die letzte Zahl bleiben im Seitenrand.
+                let anchor: UnitPoint = cm == 0 ? .leading : (cm + numbers > top + 0.001 && x(cm) > size.width - 30 ? .trailing : .center)
+                context.draw(label, at: CGPoint(x: x(cm), y: y), anchor: anchor)
+            }
+            cm += numbers
+        }
+        if minSize > 0, minSize <= top {
+            let label = Text(CatchTable.cmText(lengthCm: minSize, measured: true)).font(.system(size: digits, weight: .semibold).monospacedDigit())
+                .foregroundColor(isBelow ? FangStyle.bad : FangStyle.ink)
+            context.draw(label, at: CGPoint(x: x(minSize), y: y), anchor: .center)
+        }
+    }
+}
+
+/// Maße des liegenden Lineals. Reine Logik, getestet.
+enum LyingMath {
+    /// Punkte je Zentimeter: volle Breite, bei hohen Fischen weniger. Verkleinert wird der Maßstab, nie das Seitenverhältnis.
+    static func scale(width: CGFloat, top: Double, ratio: CGFloat, tallest: CGFloat) -> CGFloat {
+        guard top > 0, ratio > 0 else { return 1 }
+        let full = max(width - FangStyle.gutter * 2, 1) / CGFloat(top)
+        return min(full, tallest / (CGFloat(top) * ratio))
+    }
+}
+
+/// Ein Fisch liegt am Lineal, das Schonmaß steht als senkrechte Linie darin. Waagerechtes Ziehen ändert die Länge.
+struct LyingStage: View {
+    let picture: FishPicture
+    @Binding var value: Double
+    var minSize: Double = 0
+    var tallest: CGFloat = 136
+    @State private var width: CGFloat = 393
+    /// Beim Ziehen bleibt der Maßstab stehen, sonst liefe der Fisch dem Finger davon.
+    @State private var heldTop: Double?
+    /// Erst die Richtung der ersten Bewegung entscheidet: waagerecht misst, senkrecht rollt die Seite.
+    @State private var isSideways: Bool?
+    /// Beginn der laufenden Bewegung: Übernimmt das Rollen, endet die alte ohne Meldung.
+    @State private var origin: CGPoint?
+
+    /// Luft zwischen Fisch und Lineal.
+    private static let air: CGFloat = 10
+    private static let word: CGFloat = 24
+
+    var body: some View {
+        let info: LengthInfo = value > 0 ? .measured(value) : .unknown
+        let top = heldTop ?? TapeMath.top(length: value, minSize: minSize)
+        let scale = LyingMath.scale(width: width, top: top, ratio: picture.ratio, tallest: tallest)
+        let below = TapeMath.isBelow(info, minSize: minSize)
+        // Unabhängig von der Länge gleich hoch, damit beim Ziehen nichts springt.
+        let area = CGFloat(top) * scale * picture.ratio
+        VStack(spacing: 0) {
+            if minSize > 0 { label(scale: scale, below: below) }
+            ZStack(alignment: .bottomLeading) {
+                if minSize > 0, minSize <= top {
+                    Rectangle().fill(below ? FangStyle.bad : FangStyle.ink)
+                        .frame(width: 2)
+                        .padding(.leading, FangStyle.gutter + CGFloat(minSize) * scale - 1)
+                }
+                if value > 0 {
+                    FishImage(picture: picture, covers: true)
+                        .frame(width: CGFloat(value) * scale, height: CGFloat(value) * scale * picture.ratio)
+                        .padding(.leading, FangStyle.gutter)
+                        .padding(.bottom, Self.air)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .bottomLeading)
+            .frame(height: area + Self.air, alignment: .bottomLeading)
+            LyingScale(top: top, scale: scale, minSize: minSize, isBelow: below)
+        }
+        .readsWidth($width)
+        .contentShape(Rectangle())
+        .simultaneousGesture(drag(scale: scale, top: top), including: value > 0 ? .all : .subviews)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HangingFish.spoken(info, minSize: minSize))
+    }
+
+    /// „Schonmaß 50 cm“ über der Linie, nie über den Seitenrand hinaus.
+    private func label(scale: CGFloat, below: Bool) -> some View {
+        let line = FangStyle.gutter + CGFloat(minSize) * scale
+        let isRight = line > width / 2
+        return Text(T("board.a11y.min", CatchInsights.cm(minSize).glued))
+            .font(FangStyle.font(13, .semibold))
+            .foregroundStyle(below ? FangStyle.bad : FangStyle.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.leading, isRight ? FangStyle.gutter : max(line - 60, FangStyle.gutter))
+            .padding(.trailing, isRight ? max(width - line - 60, FangStyle.gutter) : FangStyle.gutter)
+            .frame(maxWidth: .infinity, minHeight: Self.word, alignment: isRight ? .trailing : .leading)
+    }
+
+    private func drag(scale: CGFloat, top: Double) -> some Gesture {
+        DragGesture(minimumDistance: 8)
+            .onChanged { move in
+                if origin != move.startLocation {
+                    origin = move.startLocation
+                    heldTop = nil
+                    isSideways = abs(move.translation.width) > abs(move.translation.height)
+                }
+                guard isSideways == true else { return }
+                if heldTop == nil { heldTop = top }
+                let full = heldTop ?? top
+                let new = TapeMath.value(at: Double((move.location.x - FangStyle.gutter) / (CGFloat(full) * scale)), top: full)
+                guard new != value else { return }
+                if TapeMath.crosses(from: value, to: new, minSize: minSize) {
+                    Haptics.tap()
+                } else if Int(new) != Int(value) {
+                    Haptics.tick()
+                }
+                value = new
+            }
+            .onEnded { _ in
+                origin = nil
+                isSideways = nil
+                withAnimation(.easeOut(duration: 0.2)) { heldTop = nil }
+            }
+    }
+}
+
+extension View {
+    /// Merkt sich die Breite dieser Ansicht.
+    func readsWidth(_ width: Binding<CGFloat>) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { width.wrappedValue = geo.size.width }
+                    .onChange(of: geo.size.width) { _, new in width.wrappedValue = new }
+            }
+        }
     }
 }
 
@@ -355,13 +686,7 @@ struct HangingShelves: View {
             ForEach(rows, id: \.lowerBound) { range in shelf(range, fish: fish, scale: scale, room: room, large: large) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            GeometryReader { geo in
-                Color.clear
-                    .onAppear { width = geo.size.width }
-                    .onChange(of: geo.size.width) { _, new in width = new }
-            }
-        }
+        .readsWidth($width)
     }
 
     private func shelf(_ range: Range<Int>, fish: [CGFloat], scale: CGFloat, room: CGFloat, large: Bool) -> some View {

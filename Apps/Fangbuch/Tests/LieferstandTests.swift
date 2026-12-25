@@ -84,9 +84,13 @@ final class LieferstandTests: XCTestCase {
         let fine = result(.pike, day(1, 7), .measured(70))
         XCTAssertEqual(fine.verdict, .notVerified)
         XCTAssertEqual(fine.rule?.minSizeCm, 50)
-        // Bei geschätzter Länge führt der Hauptknopf zum Nachmessen, danach nicht mehr; ohne Schonmaß nie.
+        // Reicht die geschätzte Spanne ans Schonmaß, führt der Hauptknopf zum Nachmessen, danach nicht mehr; ohne Schonmaß nie.
+        // Liegt sie ganz darüber, drängt nichts mehr, der Vorbehalt der Schätzung steht im Urteil.
+        let close = LengthInfo.estimated(low: 48, mid: 51, high: 54)
+        XCTAssertTrue(CatchResultView.asksForMeasure(result(.pike, day(1, 7), close), length: close))
+        XCTAssertTrue(CatchResultView.asksForMeasure(result(.pike, day(1, 7), .unknown), length: .unknown))
         let guess = LengthInfo.estimated(low: 60, mid: 64, high: 68)
-        XCTAssertTrue(CatchResultView.asksForMeasure(result(.pike, day(1, 7), guess), length: guess))
+        XCTAssertFalse(CatchResultView.asksForMeasure(result(.pike, day(1, 7), guess), length: guess))
         XCTAssertFalse(CatchResultView.asksForMeasure(fine, length: .measured(70)))
         XCTAssertFalse(CatchResultView.asksForMeasure(result(.perch, day(1, 7), guess), length: guess))
     }
@@ -128,7 +132,9 @@ final class LieferstandTests: XCTestCase {
                     "plan.subtitle", "plan.subtitle.other", "plan.how.1", "plan.how.2", "plan.how.3", "paywall.headline", "paywall.sub",
                     "pay.trial.short", "pay.charge.trial.year", "pay.perMonth",
                     "profile.section.targets", "rules.unproven", "rules.table.unproven", "verdict.above",
-                    "verdict.noGuarantee", "verdict.noSize", "verdict.confirmSpecies.d"]
+                    "verdict.noGuarantee", "verdict.noSize", "verdict.confirmSpecies.d", "verdict.noSize.short", "verdict.noRules",
+                    "verdict.above.guess", "verdict.guess.note", "verdict.season.today", "verdict.season.day", "verdict.season.today.none",
+                    "verdict.season.day.none", "verdict.season.line.today", "verdict.season.line.day", "verdict.unproven", "paywall.benefit"]
         for (language, words) in forbidden {
             defaults.set(language, forKey: FangLanguage.key)
             for key in keys {

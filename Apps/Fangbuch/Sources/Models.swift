@@ -241,9 +241,9 @@ final class Catch {
     var verdictRaw: String = Verdict.notVerified.rawValue
     var analysisData: Data?
     @Attribute(.externalStorage) var photo: Data?
-    /// Der freigestellte Fisch aus dem Foto (PNG), auf dem iPhone gerechnet (`CatchCutout`). `nil` = nicht gelungen oder kein Foto.
+    /// Früher ausgeschnittener Fisch (PNG). Wird nicht mehr gezeigt und nicht mehr gerechnet; vorhandene Bilder bleiben gespeichert.
     @Attribute(.externalStorage) var cutout: Data?
-    /// Freistellen schon versucht: Es wird je Fang nur einmal gerechnet.
+    /// Gehört zu `cutout`, wird nicht mehr benutzt.
     var cutoutTried: Bool = false
 
     init(analysis: CatchAnalysis, species: FishSpecies? = nil, name: String? = nil, region: FishingRegion,
@@ -477,8 +477,8 @@ struct SpeciesRecord: Identifiable, Equatable {
     var estimatedCm: Double = 0
     /// Dessen Länge mit Herkunft.
     var estimate: LengthInfo = .unknown
-    /// Freigestelltes Bild des gezeigten Fangs (Rekord, sonst längste Schätzung).
-    var cutout: Data? = nil
+    /// Foto des gezeigten Fangs (Rekord, sonst längste Schätzung).
+    var photo: Data? = nil
     /// Gewässer und Art des gezeigten Fangs.
     var water: String = ""
     var species: FishSpecies = .other
@@ -528,7 +528,7 @@ enum CatchInsights {
             return SpeciesRecord(key: key, name: groupName(group[0]), count: group.count, longestCm: best?.lengthCm ?? 0,
                                  longestDate: best?.date ?? group[0].date, longestMeasured: best != nil, averageCm: average,
                                  estimatedCm: guess?.lengthCm ?? 0, estimate: guess?.shownLength ?? .unknown,
-                                 cutout: shown.cutout, water: shown.water,
+                                 photo: shown.photo, water: shown.water,
                                  species: shown.fishSpecies)
         }
         .sorted { $0.count == $1.count ? $0.longestCm > $1.longestCm : $0.count > $1.count }

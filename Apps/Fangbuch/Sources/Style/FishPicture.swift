@@ -2,45 +2,42 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Womit ein Fang am Lineal hängt: der eigene freigestellte Fisch, die Zeichnung der Art oder nur ihr Umriss.
-enum FishPicture {
-    case cutout(UIImage)
+/// Womit ein Fang am Lineal hängt: immer mit der Zeichnung seiner Art, nie mit einem ausgeschnittenen Foto. Die Zeichnung misst, das
+/// eigene Foto bleibt ein Foto (`CatchPhoto`). Der Umriss steht für Längen, die nicht als Rekord zählen.
+enum FishPicture: Equatable {
     case drawing(FishFigure)
     case outline(FishFigure)
 
-    /// Höhe im Verhältnis zur Länge.
-    var ratio: CGFloat {
+    var figure: FishFigure {
         switch self {
-        case .cutout(let image): return image.size.width > 0 ? image.size.height / image.size.width : 0.3
-        case .drawing(let figure), .outline(let figure): return figure.ratio
+        case .drawing(let figure), .outline(let figure): return figure
         }
     }
 
-    /// Das eigene Bild zuerst, sonst die Zeichnung der Art. Gilt überall gleich, auch in Rekorden, Gewässern und im Schwarm.
-    @MainActor
-    static func of(_ item: Catch) -> FishPicture { of(cutout: item.cutout, species: item.fishSpecies) }
+    /// Höhe im Verhältnis zur Länge.
+    var ratio: CGFloat { figure.ratio }
 
-    @MainActor
-    static func of(cutout: Data?, species: FishSpecies) -> FishPicture {
-        if let image = FangPhoto.image(cutout) { return .cutout(image) }
-        return .drawing(.of(species))
-    }
-
-    var isCutout: Bool {
-        if case .cutout = self { return true }
-        return false
-    }
+    static func of(_ item: Catch) -> FishPicture { .drawing(.of(item.fishSpecies)) }
 }
 
-/// Der Fisch, füllt die Breite seines Rahmens. Ohne Freisteller die Zeichnung der Art. Nur Geschätztes ohne eigenes Bild ist ein Umriss.
+/// Der Fisch, füllt die Breite seines Rahmens. Nur Geschätztes in den Rekorden ist ein Umriss.
 struct FishImage: View {
     let picture: FishPicture
+    /// Deckt Linien dahinter ab: Die Flossen sind leicht durchscheinend.
+    var covers = false
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         Group {
             switch picture {
-            case .cutout(let image): Image(uiImage: image).resizable().interpolation(.high)
-            case .drawing(let figure): Image(figure.assetName).resizable().interpolation(.high)
+            case .drawing(let figure):
+                Image(figure.assetName).resizable().interpolation(.high)
+                    .brightness(scheme == .dark ? 0.05 : 0)
+                    .background {
+                        if covers {
+                            Image(figure.assetName).renderingMode(.template).resizable().foregroundStyle(FangStyle.paper)
+                        }
+                    }
             case .outline(let figure):
                 FishOutline(figure: figure).stroke(FangStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             }
@@ -113,31 +110,51 @@ enum FangPhoto {
     }
 }
 
-/// Kleines Bild einer Zeile, 64×48: der freigestellte Fisch, sonst das eigene Foto, sonst die Silhouette.
+/// Das eigene Foto klein neben Art und Datum, immer rechteckig und mit Umgebung.
+struct CatchPhoto: View {
+    let image: UIImage
+    var width: CGFloat = 48
+    var height: CGFloat = 48
+
+    /// Foto eines Fangs, `nil` = keins gespeichert oder nicht lesbar.
+    @MainActor
+    init?(_ data: Data?, width: CGFloat = 48, height: CGFloat = 48) {
+        guard let image = FangPhoto.image(data) else { return nil }
+        self.image = image
+        self.width = width
+        self.height = height
+    }
+
+    var body: some View {
+        Color.clear
+            .overlay { Image(uiImage: image).resizable().scaledToFill() }
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Kleines Bild einer Zeile, 56×48: das eigene Foto, sonst die Zeichnung der Art.
 struct CatchThumb: View {
     let item: Catch
 
     var body: some View {
-        if item.cutout == nil, let photo = FangPhoto.image(item.photo) {
-            Color.clear
-                .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                .frame(width: 64, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
-                .accessibilityHidden(true)
+        if let photo = CatchPhoto(item.photo, width: 56) {
+            photo
         } else {
             FishThumb(picture: .of(item))
         }
     }
 }
 
-/// Ein Fisch auf leiser Fläche, 64×48.
+/// Ein Fisch auf leiser Fläche, 56×48.
 struct FishThumb: View {
     let picture: FishPicture
 
     var body: some View {
-        let width = min(54, 42 / max(picture.ratio, 0.01))
+        let width = min(50, 42 / max(picture.ratio, 0.01))
         FishView(picture: picture, width: width)
-            .frame(width: 64, height: 48)
+            .frame(width: 56, height: 48)
             .background(FangStyle.shade, in: RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
             .accessibilityHidden(true)
     }

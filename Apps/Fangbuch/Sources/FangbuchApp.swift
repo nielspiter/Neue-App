@@ -37,8 +37,6 @@ struct FangbuchApp: App {
             .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.paywallPage, { close in AnyView(FangPaywall(onClose: close)) })
             .environment(\.locale, FangLanguage.locale)
-            // Über dieser Größe passen lange Fischnamen in keine Zeile mehr und brächen mitten im Wort um.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             .id(language)
             .alert(T("delete.failed.title"), isPresented: $deleteFailed) {
                 Button(T("common.close"), role: .cancel) {}

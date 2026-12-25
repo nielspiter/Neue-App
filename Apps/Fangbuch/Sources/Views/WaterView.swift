@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start „Heute“: Die Fänge des Tages hängen am Lineal, unter jedem Schwanzende stehen Länge und Herkunft. Ohne Fang von heute hängt
-/// dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
+/// Start „Heute“: Die Fänge des Tages hängen am Lineal, unter jedem Schwanzende stehen Länge, eigenes Foto, Art und Zeit. Ohne Fang von
+/// heute hängt dort der letzte. Danach Gewässer und Köder, eine Zeile Schonzeiten. Der volle Knopf ist die Kamera.
 struct WaterView: View {
     static let waterKey = "fangbuch.water"
 
@@ -36,6 +36,8 @@ struct WaterView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         title
                         if shown.isEmpty { empty } else { fish(room: geo.size) }
+                        // Bei großer Schrift kommt der Weg ins Fangbuch gleich nach den Fischen.
+                        if typeSize.isAccessibilitySize, !catches.isEmpty { logLink.padding(.horizontal, FangStyle.gutter) }
                         footer
                         rows
                     }
@@ -96,24 +98,39 @@ struct WaterView: View {
 
     @ViewBuilder private func fish(room: CGSize) -> some View {
         let measured = shown.filter { $0.lengthCm > 0 }
-        let large = typeSize.isAccessibilitySize
-        if measured.count > 1, !large {
+        if typeSize.isAccessibilitySize {
+            // Untereinander, jeder an seinem eigenen Lineal: So bleiben Zahl und Worte groß.
+            VStack(alignment: .leading, spacing: 32) {
+                ForEach(measured.isEmpty ? Array(shown.prefix(1)) : measured) { item in
+                    single(item, height: CGFloat(TapeMath.top(length: item.lengthCm, range: item.shownLength.span)) * 5)
+                }
+            }
+            more(measured.isEmpty ? Array(shown.dropFirst()) : shown.filter { $0.lengthCm <= 0 })
+        } else if measured.count > 1 {
             CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
                          now: now, height: min(460, max(room.height * 0.665, 240)), width: room.width) { opened = $0 }
             more(shown.filter { $0.lengthCm <= 0 })
         } else if let first = measured.first ?? shown.first {
-            Button { opened = first } label: {
-                VStack(alignment: .leading, spacing: 0) {
-                    CatchPicture(item: first, height: large ? 210 : min(460, max(room.height * 0.665, 240)), showsPhoto: false)
-                    CatchHeadline(item: first, now: now, isRecord: CatchInsights.isRecord(first, among: catches))
-                        .padding(.horizontal, FangStyle.gutter)
-                        .padding(.top, HangMath.air - HangingScale.foot)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            single(first, height: min(460, max(room.height * 0.665, 240)))
             more(shown.filter { $0.persistentModelID != first.persistentModelID })
         }
+    }
+
+    /// Ein Fang allein am Lineal, darunter das eigene Foto neben Art und Zeit. Ohne Länge steht das Foto groß da.
+    private func single(_ item: Catch, height: CGFloat) -> some View {
+        Button { opened = item } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                CatchPicture(item: item, height: height, showsPhoto: false)
+                FangStack(alignment: .top, spacing: 12) {
+                    if item.lengthCm > 0 { CatchPhoto(item.photo, width: 56, height: 56) }
+                    CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsMeasured: false)
+                }
+                .padding(.horizontal, FangStyle.gutter)
+                .padding(.top, HangMath.air - HangingScale.foot)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     /// Weitere Fänge des Tages als Zeilen.
@@ -145,7 +162,6 @@ struct WaterView: View {
             Rectangle().fill(FangStyle.hairline).frame(height: 1)
             sessionRow
             seasonRow
-            if typeSize.isAccessibilitySize, !catches.isEmpty { logLink }
         }
         .padding(.horizontal, FangStyle.gutter)
         // Beginnt unter dem festen Knopf: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
@@ -209,7 +225,7 @@ enum FreePhotos {
 }
 
 /// Mehrere Fänge eines Tages nebeneinander am selben Lineal. Jede Längenlinie endet mit ihrer Spalte, darunter stehen mit 16 Punkten Luft
-/// Länge, Herkunft, Art, Zeit und Rekord. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
+/// Länge und eigenes Foto, Art, Rekord und Zeit. Auf der Latte zeigt je ein kräftiger Strich die Länge. Passen nicht alle, rollt die Reihe.
 struct CatchColumns: View {
     let items: [Catch]
     let records: Set<PersistentIdentifier>
@@ -267,20 +283,14 @@ struct CatchColumns: View {
                 if span == nil { Rectangle().fill(FangStyle.ink).frame(height: 1) }
             }
             .accessibilityHidden(true)
-            HStack(alignment: .center, spacing: 6) {
-                BigNumber(number: label.number, unit: T("table.cm"), size: 44)
+            HStack(alignment: .center, spacing: 10) {
+                BigNumber(number: label.number, unit: T("table.cm"), size: 48)
+                // Das Foto zeigt, was die Zeichnung nicht kann: den eigenen Fisch.
+                CatchPhoto(item.photo)
                 Spacer(minLength: 0)
-                // Das Foto zeigt, was die Silhouette nicht kann: den eigenen Fisch.
-                if item.cutout == nil, let photo = FangPhoto.image(item.photo) {
-                    Color.clear
-                        .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                        .frame(width: 48, height: 38)
-                        .clipShape(RoundedRectangle(cornerRadius: FangStyle.cornerSmall, style: .continuous))
-                        .accessibilityHidden(true)
-                }
             }
             .padding(.top, HangMath.air)
-            CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID))
+            CatchHeadline(item: item, now: now, isRecord: records.contains(item.persistentModelID), showsMeasured: false)
         }
         .frame(width: width, alignment: .leading)
         .contentShape(Rectangle())
@@ -288,8 +298,8 @@ struct CatchColumns: View {
     }
 }
 
-/// Bild eines Fangs: der freigestellte Fisch oder die Silhouette am Lineal, daneben die Zahl. Ein Foto, das sich nicht freistellen ließ,
-/// steht darüber, nie am Lineal: Es sähe sonst aus, als mäße es den angeschnittenen Fisch. Ohne Länge gibt es nur das Foto.
+/// Bild eines Fangs: die Zeichnung der Art am Lineal, daneben die Zahl. Das eigene Foto steht darüber, nie am Lineal: Es sähe sonst aus,
+/// als mäße es den angeschnittenen Fisch. Ohne Länge gibt es nur das Foto.
 struct CatchPicture: View {
     let item: Catch
     var showsMinimum = false
@@ -301,7 +311,7 @@ struct CatchPicture: View {
     var body: some View {
         let large = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            if showsPhoto || item.lengthCm <= 0, item.cutout == nil, let photo = FangPhoto.image(item.photo) {
+            if showsPhoto || item.lengthCm <= 0, let photo = FangPhoto.image(item.photo) {
                 Color.clear
                     .frame(height: large ? 156 : 200)
                     .frame(maxWidth: .infinity)
@@ -317,16 +327,18 @@ struct CatchPicture: View {
     }
 }
 
-/// Worte zu einem Fang, unter seiner Zahl: woher die Länge kommt, Art, wann und wo, Rekord.
+/// Worte zu einem Fang, unter seiner Zahl: woher die Länge kommt, Art, Rekord, wann und wo.
 struct CatchHeadline: View {
     let item: Catch
     let now: Date
     var isRecord = false
+    /// „Selbst gemessen“ dazusagen. „Geschätzt“ steht immer da.
+    var showsMeasured = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if item.lengthCm > 0 {
+            if item.lengthCm > 0, showsMeasured || item.lengthLabel.origin != .measured {
                 Text(item.lengthLabel.word)
                     .font(FangStyle.font(13))
                     .foregroundStyle(FangStyle.sub)
@@ -338,14 +350,14 @@ struct CatchHeadline: View {
                 .foregroundStyle(FangStyle.ink)
                 .wholeWords(item.displaySpecies)
                 .fixedSize(horizontal: false, vertical: true)
-            Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
-                .font(FangStyle.font(15))
-                .foregroundStyle(FangStyle.sub)
-                .fixedSize(horizontal: false, vertical: true)
             if isRecord {
                 // Eine Auszeichnung, kein Verweis: darum in Schriftfarbe.
                 Text(T("record.new")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.ink)
             }
+            Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
+                .font(FangStyle.font(15))
+                .foregroundStyle(FangStyle.sub)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)

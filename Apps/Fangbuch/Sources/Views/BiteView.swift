@@ -146,8 +146,6 @@ enum BiteShoal {
         /// Uhrzeit in Stunden, z. B. 9,2 für 9:12 Uhr.
         let hour: Double
         let species: FishSpecies
-        /// Der eigene freigestellte Fisch, sonst zeigt das Bild die Silhouette.
-        var cutout: Data? = nil
     }
 
     /// So viele Reihen zeigt das Bild; darüber stehen Balken statt einzelner Fische.
@@ -170,7 +168,7 @@ enum BiteShoal {
     }
 
     static func fish(_ catches: [Catch], calendar: Calendar = .current) -> [Fish] {
-        catches.map { Fish(hour: DayLine.position($0.date, calendar: calendar) * 24, species: $0.fishSpecies, cutout: $0.cutout) }
+        catches.map { Fish(hour: DayLine.position($0.date, calendar: calendar) * 24, species: $0.fishSpecies) }
             .sorted { $0.hour == $1.hour ? $0.species.rawValue < $1.species.rawValue : $0.hour < $1.hour }
     }
 
@@ -229,7 +227,7 @@ struct BiteClock: View {
     }
 
     private func swimmer(_ item: BiteShoal.Fish, row: Int, width: CGFloat) -> some View {
-        let picture = FishPicture.of(cutout: item.cutout, species: item.species)
+        let picture = FishPicture.drawing(.of(item.species))
         // Hohe Fische etwas schmaler, damit jede Zeile gleich hoch bleibt.
         return FishView(picture: picture, width: min(Self.fishWidth, (Self.row - 4) / max(picture.ratio, 0.01)))
             .frame(width: Self.fishWidth, height: Self.row)

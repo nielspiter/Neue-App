@@ -32,8 +32,6 @@ struct ManualEntryView: View {
     @State private var note = ""
     @State private var pickedPhoto: PhotosPickerItem?
     @State private var photo: Data?
-    /// Aus dem gewählten Bild freigestellt, wenn das iPhone einen Fisch findet.
-    @State private var cutout: Data?
     @State private var photoFailed = false
     @State private var saveFailed = false
     @AppStorage(ClubRules.storageKey) private var clubRaw = ""
@@ -88,15 +86,12 @@ struct ManualEntryView: View {
 
     // MARK: Seite
 
-    private var picture: FishPicture {
-        if let image = FangPhoto.image(cutout) { return .cutout(image) }
-        return .drawing(.of(species ?? .other))
-    }
-
     private func page(_ current: RuleOutcome?, clear: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if species != nil {
-                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, height: typeSize.isAccessibilitySize ? 170 : 188)
+            if let species {
+                speciesRow(species).padding(.horizontal, FangStyle.gutter)
+                LyingStage(picture: .drawing(.of(species)), value: $length, minSize: current?.rule?.minSizeCm ?? 0)
+                    .padding(.top, 8)
             } else {
                 HangingFish(picture: .drawing(.of(.other)), info: .unknown, top: 40, height: typeSize.isAccessibilitySize ? 120 : 180)
                 Text(T("manual.empty.title"))
@@ -110,18 +105,17 @@ struct ManualEntryView: View {
             LengthEntry(value: $length)
                 .padding(.horizontal, FangStyle.gutter)
                 .padding(.top, 4)
-            if length <= 0 {
-                Text(T("manual.length.none"))
-                    .font(FangStyle.font(15))
-                    .foregroundStyle(FangStyle.sub)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, FangStyle.gutter)
-            }
+            Text(length > 0 ? T("measure.tap") : T("manual.length.none"))
+                .font(FangStyle.font(length > 0 ? 13 : 15))
+                .foregroundStyle(FangStyle.sub)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, FangStyle.gutter)
             VStack(alignment: .leading, spacing: 0) {
                 if let current, let species {
-                    VerdictBlock(text: VerdictText(outcome: current, species: species, region: region, length: lengthInfo, date: date)) {
+                    VerdictBlock(text: VerdictText(outcome: current, species: species, region: region, length: lengthInfo, date: date),
+                                 hidesSize: (current.rule?.minSizeCm ?? 0) > 0 && current.rule?.maxSizeCm == nil) {
                         showsRule = true
                     }
                     .padding(.vertical, 10)
@@ -143,17 +137,34 @@ struct ManualEntryView: View {
         }
     }
 
-    @ViewBuilder private var rows: some View {
+    /// Die gewählte Art steht über ihrem Fisch.
+    private func speciesRow(_ species: FishSpecies) -> some View {
         Button { pickingSpecies = true } label: {
-            FangRow(title: species?.title ?? T("detail.species")) {
-                if species == nil {
-                    Text(T("manual.pick")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
-                } else {
-                    FangChange(word: T("result.species.other"))
-                }
+            FangStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(species.title)
+                    .font(FangStyle.font(22, .semibold))
+                    .foregroundStyle(FangStyle.ink)
+                    .wholeWords(species.title)
+                Spacer(minLength: 0)
+                FangChange(word: T("result.species.other"))
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("result.species.change"))
+    }
+
+    @ViewBuilder private var rows: some View {
+        if species == nil {
+            Button { pickingSpecies = true } label: {
+                FangRow(title: T("detail.species")) {
+                    Text(T("manual.pick")).font(FangStyle.font(15, .semibold)).foregroundStyle(FangStyle.chartreuse)
+                }
+            }
+            .buttonStyle(.plain)
+        }
         Button { editingEntry = true } label: {
             let place = CatchTable.list(water, bait == .other ? "" : bait.title)
             FangRow(title: place.isEmpty ? T("entry.empty") : place, ruled: false) { FangChange(word: T("water.at.change")) }
@@ -212,8 +223,6 @@ struct ManualEntryView: View {
                 return
             }
             photo = stored
-            cutout = nil
-            if let image = UIImage(data: data) { cutout = await CatchCutout.make(from: image) }
         }
     }
 
@@ -227,8 +236,6 @@ struct ManualEntryView: View {
         let record = length > 0 && CatchInsights.isNewRecord(species: species.title, lengthCm: length, among: catches)
         let item = Self.makeCatch(species: species, region: region, lengthCm: length, bait: bait, rig: rig, water: water, note: note,
                                   released: released, photo: photo, date: date)
-        item.cutout = cutout
-        item.cutoutTried = photo != nil
         do {
             try CatchStore.add(item, to: context)
         } catch {

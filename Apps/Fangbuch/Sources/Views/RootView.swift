@@ -67,8 +67,6 @@ struct RootView: View {
             Achievements.refreshVerdicts(context: context)
             if FairCap.shotReached { capReached = .dayCapReached }
         }
-        // Ältere Fänge mit Foto nach und nach freistellen, einmal je Fang.
-        .task { await CatchCutout.fillIn(context: context) }
         // Testwoche oder Abo: für die faire Obergrenze (`FairCap`), nur aus StoreKit auf diesem iPhone.
         .task(id: core.purchases.hasAccess) { await FangbuchTrial.refresh() }
         // Nur die nächsten Termine passen in die Planung: bei jedem Start nachplanen, ohne nach Erlaubnis zu fragen.
@@ -238,12 +236,6 @@ enum ScreenshotSupport {
     }
 
     #if DEBUG
-    /// Freigestelltes Beispiel zum Barschfoto: Der Simulator kann nicht freistellen.
-    static func demoCutout(for species: FishSpecies) -> Data? {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), species == .perch else { return nil }
-        return UIImage(named: "beispiel-barsch")?.pngData()
-    }
-
     /// Ein erfundener Beispielfang.
     struct Sample {
         let species: FishSpecies
@@ -308,8 +300,6 @@ enum ScreenshotSupport {
         let item = Catch(analysis: .manual(species: sample.species, name: sample.species.title, lengthCm: sample.cm), region: .by,
                          lengthCm: sample.cm, measured: sample.cm > 0, bait: sample.bait, water: sample.water,
                          released: sample.released, photo: isToday ? demoPhoto(for: sample.species) : nil, date: date)
-        item.cutout = isToday ? demoCutout(for: sample.species) : nil
-        item.cutoutTried = true
         // Von Hand eingetragenes Beispiel-Wetter (kein Abruf im Demo-Modus).
         let weather: [(Double, Double, CatchWeather.Sky)] = [(16, 1012, .cloudy), (14, 1004, .rain), (12, 1018, .clear), (17, 1007, .cloudy)]
         let pick = weather[sample.daysBack % weather.count]

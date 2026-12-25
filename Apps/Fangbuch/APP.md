@@ -18,8 +18,9 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 
 ## Eigener Nutzen
 - **Fangkarte mit Lineal:** Fisch hängt am Lineal, Schätzspanne als helles Band, Schonmaß als Linie (rot nur, wenn der Fisch sicher darunter liegt).
-  Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst „Über dem Schonmaß“ oder die Warnung, dann Maß, Schonzeit und
-  immer „noch nicht am amtlichen Text bestätigt“, solange der Eintrag unbelegt ist. Fälle: über dem Schonmaß, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
+  Urteil in Worten, gerechnet auf dem iPhone aus der Tabelle, nie Grün: zuerst die Antwort für den Fangtag („Über dem Schonmaß, heute keine Schonzeit“) oder die Warnung, dann die Schonzeit und
+  immer „noch nicht am amtlichen Text bestätigt“, solange der Eintrag unbelegt ist. Liegt eine geschätzte
+  Spanne ganz über dem Schonmaß, heißt es „Wohl über dem Schonmaß“ mit „Nur geschätzt, vor dem Mitnehmen nachmessen“. Fälle: über dem Schonmaß, wohl darüber, knapp (nachmessen), bitte nachmessen, untermaßig, Schonzeit, ganzjährig geschont, Art bestätigen, Gewässer prüfen, nicht geprüft.
 - **Art berichtigen:** Verwechslungsarten mit Unterscheidungsmerkmal als Knöpfe oder Auswahl aus der Artenliste; das Urteil rechnet sofort neu.
 - **Regel-Tabellen, Beleg je Eintrag möglich, derzeit keiner belegt** (`Sources/Rules.swift`): Bayern (AVBayFiG, Anlage), Baden-Württemberg (LFischVO § 1), Hessen (HFischV §§ 1–2, mit Entnahmefenstern), Niedersachsen (Binnenfischereiordnung) und Nordrhein-Westfalen (LFischVO), mit Quelle und Fassung; Prüftag nur bei belegten Einträgen (siehe unten). Die KI liefert keine Regeln. Andere Regionen zeigen „nicht geprüft“. Tabelle bei jeder Verordnungsänderung neu prüfen.
 - **Schonzeit-Erinnerungen** für die Zielfische: nur für belegte Schonzeiten, **derzeit also keine**. Der Schalter erscheint erst, wenn das Bundesland belegte Einträge hat; alte Termine werden beim Start zurückgenommen.
@@ -28,13 +29,13 @@ Fischereischein bis zum Vereinsangler, der Fänge melden muss.
 - **Zusatzfotos:** Foto auf dem Maßband (genauere Länge) und Detailfoto (sicherere Art).
 - **Fangbuch** nach Angeltagen mit Gewässer, Köder, zurückgesetzt/entnommen, Filter nach Art, nachträglich änderbar.
 - **Fangliste teilen:** Jahr je Gewässer und Art zusammengefasst (Anzahl, entnommen, Längen), z. B. für die Fangmeldung.
-- **Rekorde je Art**, beim neuen Rekord hängt der bisherige im selben Maßstab daneben, **Köder-Statistik** (welcher Köder fängt welche Art).
+- **Rekorde je Art**, alle an einem liegenden Lineal, das beim Rollen oben stehen bleibt; beim neuen Rekord zeigt das Band am Lineal den Zuwachs, **Köder-Statistik** (welcher Köder fängt welche Art).
 - „Am Wasser“: Gewässer und Köder für heute einmal einstellen, jeder Fang übernimmt sie; Saisonziele als Zeitleiste.
 
-- **Motiv „Der eigene Fisch hängt am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `FishOutlines.swift`, `Views/MeasureTape.swift`):**
-  Der Fisch wird auf dem iPhone aus dem Foto freigestellt (`CatchCutout.swift`) und maßstäblich an die senkrechte Latte gehängt. Gelingt das
-  nicht, hängt dort eine einfarbige Silhouette der Art, ohne Auge und Verlauf; das Foto steht daneben, nie am Lineal. Dasselbe Bild auf Heute,
-  Fangkarte, nach dem Speichern, Gewässer, Rekorde, Ich und Bezahlseite; Beißzeit zeigt die Fänge über dem Tag (`SunTimes.swift`).
+- **Motiv „Der Fisch am Lineal“ (`Style/FishPicture.swift`, `FishFigure.swift`, `FishOutlines.swift`, `Views/MeasureTape.swift`):**
+  Am Lineal ist immer die Zeichnung der Art zu sehen, maßstäblich; nur Geschätztes in den Rekorden ist ein Umriss. Das eigene Foto bleibt ein
+  rechteckiges Foto: groß auf der Fangkarte, im Detail und beim Teilen, klein (46 bis 56 pt) neben Art und Tag auf Heute, im Fangbuch und in
+  den Rekorden. Ausgeschnitten wird nichts mehr; früher gespeicherte Ausschnitte bleiben erhalten, werden aber nicht gezeigt. Beißzeit zeigt die Fänge über dem Tag (`SunTimes.swift`).
 - **Herkunft der Länge (`LengthLabel` in `Models.swift`):** überall gleich. Selbst gemessen ist eine Zahl und kann Rekord sein, aus dem Foto
   geschätzt ist eine Spanne und nie ein Rekord.
 - **Sichern und ausgeben (`CatchBackup.swift`):** Fangliste je Jahr, Tabelle (CSV) aller Fänge, Sicherungsdatei anlegen und einlesen.
@@ -77,12 +78,19 @@ nicht schafft. `onDeleteAllData` sollte einen Fehler zurückgeben und den Kern d
 - Schonmaß und Schonzeit immer als Hinweis „ohne Gewähr, bitte selbst prüfen“; Gewässerordnung geht vor.
 - Für Schonzeiten zählt der deutsche Kalendertag (`RuleCheck.calendar`), auch wenn das iPhone in einer anderen Zeitzone ist.
 - Art, Länge, Tag und Region eines Fangs lassen sich im Detail berichtigen; die Einordnung folgt sofort.
-- Das Originalfoto bleibt zum Fang gespeichert; das freigestellte Bild kommt nur dazu.
+- Das Originalfoto bleibt zum Fang gespeichert.
 - Umgang mit dem Fisch: schonend zurücksetzen oder nach Tierschutz versorgen (sachlich, kurz).
 - Länge, Gewicht und Art als Schätzung gekennzeichnet. Kein Mindestalter, kein Gesundheitsthema.
 - Standort nur „beim Benutzen“ und nur für das Wetter zum Fang (WeatherKit, ungefährer Ort an Apple, gespeichert nur im Fang auf dem iPhone); ohne Erlaubnis Wetter von Hand. Das Gewässer wird als Name eingetragen, die Fotoauswertung bekommt keinen Standort.
 
+## Fotos vor dem Store
+- Ganze Bachforelle auf oder neben einem Maßband (für die Fangkarten 03 und 08; das freie Foto `demo-forelle.jpg` zeigt nur Kopf und Hand).
+- Ganzer Flussbarsch neben einem Maßband, ohne Hand (Einstieg und Rekord zeigen bis dahin die Zeichnung).
+- Hecht, Zander und Karpfen je einmal ganz, am Wasser, eigene Aufnahme oder nachweislich frei (Heute, Fangbuch, Rekorde).
+
 ## Offene Punkte
+- Neu gezeichnet sind Barsch, Karpfen und Forelle (Quelle: `marke/fische`). Hecht, Zander, Rotauge, Brachse, Wels, Aal, Rutte und Stör sind noch
+  die älteren Zeichnungen und sollten in derselben Art folgen.
 - Regel-Tabellen am Volltext der amtlichen Seiten vergleichen (Liste oben), dann `proofs` ergänzen.
 - Name im App Store und Marke prüfen (Niels).
 - Name und Anschrift in `docs/fangbuch/privacy.html` und Support-Adresse in `support.html` eintragen (Niels).

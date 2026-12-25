@@ -462,7 +462,6 @@
 "measure.less" = "Un demi-centimètre de moins";
 "measure.more" = "Un demi-centimètre de plus";
 "records.outline" = "Contour : ne compte pas comme record, car estimé ou espèce non confirmée.";
-"saved.before" = "Avant : %@ le %@";
 "today.empty.body" = "Pose le poisson à côté d'un mètre et prends une photo. Il sera ensuite ici, aussi long que sur la règle.";
 
 /* Neuaufbau „Der Fisch am Lineal“ */
@@ -487,7 +486,6 @@
 "me.count.unit.few" = "prises";
 "me.plus" = "Finmetra Plus";
 "me.since" = "depuis %@";
-"measure.again" = "Mesurer à nouveau";
 "measure.apply.empty" = "Saisir la longueur";
 "measure.asEstimate" = "Enregistrer comme estimation";
 "measure.counts" = "Seules les prises mesurées comptent comme records.";
@@ -515,11 +513,10 @@
 "pay.trial.short.few" = "%d jours gratuits";
 "pay.year" = "%@ par an";
 "record.new" = "Nouveau record";
-"records.only" = "Seul compte ce que tu as mesuré toi-même.";
+"records.only" = "Mesurés par toi";
 "result.species.confirm.named" = "C'est bien ça : %@";
 "result.species.other" = "Autre espèce";
 "saved.first" = "Première prise : %@";
-"saved.measured" = "%@, mesuré et noté par toi";
 "saved.record" = "Nouveau record : %@";
 "season.row.closed" = "En fermeture aujourd'hui : %@";
 "season.row.next" = "%@ : fermeture à partir du %@";
@@ -529,14 +526,13 @@
 "today.all.one" = "%d prise dans ton carnet";
 "today.all.few" = "Toutes les prises (%d)";
 "today.empty.title" = "Ta première prise";
-"today.water" = "Aujourd'hui : %@";
+"today.water" = "Plan d'eau : %@";
 "today.water.empty" = "Indiquer le lieu et l'appât";
 "verdict.above" = "Au-dessus de la taille minimale";
 "verdict.checked" = "Comparé au texte officiel le %@, sans garantie.";
 "verdict.noGuarantee" = "Sans garantie, vérifie auprès de l'autorité.";
 "verdict.noSize" = "Pas de taille minimale dans le tableau";
-"verdict.rule" = "Règle officielle";
-"verdict.season.d" = "Jusqu'au %@, %@";
+"verdict.rule" = "Vérifier la règle";
 "verdict.size.d" = "Au moins %@, %@";
 "result.more" = "Signes distinctifs et conseils";
 "manual.more" = "Date et photo";
@@ -552,10 +548,23 @@
 "verdict.season.range" = "Fermeture du %@";
 "verdict.season.none" = "Pas de fermeture dans le tableau";
 "verdict.season.area" = "Fermeture seulement dans certains plans d'eau";
-"verdict.unproven" = "Selon le tableau, pas encore confirmé officiellement.";
+"verdict.unproven" = "Selon le tableau (%@), pas encore confirmé officiellement.";
 "pay.yearly" = "Annuel";
 "pay.monthly" = "Mensuel";
 "hero.example" = "Exemple";
-"hero.length" = "Estimé avec un mètre sur la photo";
+"hero.length" = "Estimé avec le mètre";
 "hero.privacy.short" = "Ton carnet de prises reste sur ton iPhone. Pour l'analyse, la photo et quelques indications vont à un service d'IA.";
 "hero.more" = "En savoir plus";
+"verdict.season.today.none" = "%@, pas de fermeture aujourd'hui";
+"verdict.season.day.none" = "%@, pas de fermeture le jour de la prise";
+"verdict.season.today" = "Fermeture aujourd'hui, jusqu'au %@";
+"verdict.season.day" = "Fermeture le jour de la prise, jusqu'au %@";
+"verdict.season.line.today" = "Pas de fermeture aujourd'hui (%@)";
+"verdict.season.line.day" = "Pas de fermeture le jour de la prise (%@)";
+"verdict.noRules" = "Ni taille minimale ni fermeture";
+"verdict.noSize.short" = "Pas de taille minimale";
+"verdict.above.guess" = "Sans doute au-dessus de la taille minimale";
+"verdict.guess.note" = "Simple estimation, mesure avant de le garder.";
+"saved.before.short" = "Avant : %@";
+"saved.measured.short" = "Mesuré et noté par toi";
+"paywall.benefit" = "Une photo au lieu de tout saisir : Finmetra note l'espèce et la longueur pour toi.";
