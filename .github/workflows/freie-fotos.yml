@@ -1,0 +1,19 @@
+# Sucht gemeinfreie Fotos (CC0 / Public Domain) für Beispielbilder. Start: anfrage.json auf diesem Zweig ändern.
+name: Freie Fotos
+on:
+  push:
+    branches: [claude/freie-fotos]
+    paths: [anfrage.json]
+permissions:
+  contents: write
+jobs:
+  holen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet pillow && python3 holen.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kandidaten && git commit -qm "Kandidaten [skip ci]" && git pull -q --rebase && git push -q
