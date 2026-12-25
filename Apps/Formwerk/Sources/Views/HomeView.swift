@@ -94,7 +94,7 @@ struct HomeView: View {
             .padding(.vertical, 12)
         VStack(alignment: .leading, spacing: 20) {
             exercises
-            if let since = sinceText(story) { blueText(since) }
+            if let since = sinceText(story) { sinceLabel(since) }
             belowStage
         }
         .padding(.horizontal, FormLayout.margin)
@@ -137,13 +137,13 @@ struct HomeView: View {
             figure(story, place: place, lineWidth: 2.6)
                 .frame(width: width, height: height)
                 .fadesOut(top: 40, bottom: 90)
-            if let story { changes(story, place: place, height: height) }
+            if let story { changes(story, place: place, width: width, height: height) }
             VStack(alignment: .leading, spacing: 0) {
                 if showsHeader { header.frame(maxWidth: min(width - 100, 290), alignment: .leading) }
                 Spacer(minLength: 20)
                 exercises.frame(width: max(width - 243, 132), alignment: .leading)
                 Spacer(minLength: 20)
-                if let since = sinceText(story) { blueText(since).frame(width: 124, alignment: .leading) }
+                if let since = sinceText(story) { sinceLabel(since).frame(width: 110, alignment: .leading) }
             }
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 9)
@@ -169,28 +169,33 @@ struct HomeView: View {
 
     /// Die gemessenen Werte gleich neben ihrem Spalt.
     @ViewBuilder
-    private func changes(_ story: LineStory, place: FigurePlace, height: CGFloat) -> some View {
+    private func changes(_ story: LineStory, place: FigurePlace, width: CGFloat, height: CGFloat) -> some View {
         if plan?.hideBodyFat != true, let comparison = story.comparison {
             if let change = comparison.shoulders, !change.isSame,
                let edge = LineGap.edge(story.newest, part: .shoulders, right: false, at: 0.215) {
-                changeLabel(change.text, T("measure.shoulders"), at: place.point(edge))
+                changeLabel(change, .shoulders, at: place.point(edge), width: width)
             }
             if let change = comparison.waist, !change.isSame,
                let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378), place.point(edge).y < height - 80 {
-                changeLabel(change.text, T("measure.waist"), at: place.point(edge))
+                changeLabel(change, .waist, at: place.point(edge), width: width)
             }
         }
     }
 
-    private func changeLabel(_ text: String, _ title: String, at point: CGPoint) -> some View {
-        Text(text)
-            .font(.subheadline.weight(.semibold))
-            .monospacedDigit()
-            .foregroundStyle(Ink.gapText)
-            .fixedSize()
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
-            .accessibilityLabel(title + " " + text)
-            .offset(x: point.x + 14, y: point.y - 10)
+    /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe.
+    private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part, at point: CGPoint, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(change.text).font(.subheadline.weight(.semibold)).monospacedDigit()
+                .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
+            Text(change.word(part)).font(.footnote).foregroundStyle(Ink.sub)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: max(width - point.x - 24, 60), alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([part == .shoulders ? T("measure.shoulders") : T("measure.waist"), change.text, change.word(part)].joined(separator: " "))
+        .offset(x: point.x + 16, y: point.y - 18)
     }
 
     private func sinceText(_ story: LineStory?) -> String? {
@@ -198,8 +203,8 @@ struct HomeView: View {
         return T("gap.since", since.dayWithYearIfOld(now: now))
     }
 
-    private func blueText(_ text: String) -> some View {
-        Text(text).font(.footnote.weight(.semibold)).foregroundStyle(Ink.gapText).fixedSize(horizontal: false, vertical: true)
+    private func sinceLabel(_ text: String) -> some View {
+        Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder

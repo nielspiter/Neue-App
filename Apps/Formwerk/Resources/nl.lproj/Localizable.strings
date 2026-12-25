@@ -359,7 +359,8 @@
 "a11y.closed" = "gesloten";
 "welcome.title" = "Zie wat er verandert.";
 "welcome.text" = "Om de paar weken een foto. Je iPhone tekent je lichaamslijn en legt die over de eerste.";
-"welcome.blue" = "Blauw is het verschil met je eerste foto.";
+"legend.wider" = "Blauw: breder";
+"legend.narrower" = "Gearceerd: smaller";
 "welcome.continue" = "Verder";
 "welcome.foot" = "Getekend voorbeeld. Vanaf 18, geen account nodig.";
 "home.next" = "Volgende foto over\U00A0%d\U00A0dagen.";
@@ -367,7 +368,11 @@
 "home.until" = "Tot dan trainen";
 "home.photo" = "Foto";
 "home.photo.take" = "Foto maken";
-"gap.since" = "Blauw: veranderd sinds %@";
+"gap.since" = "Sinds %@";
+"change.shoulders.wider" = "breder";
+"change.shoulders.narrower" = "smaller";
+"change.waist.wider" = "breder";
+"change.waist.narrower" = "smaller";
 "camera.title.line" = "Ga in je vorige lijn staan.";
 "camera.title.first" = "Ga helemaal in beeld staan.";
 "camera.title.side" = "Nu van opzij.";
@@ -392,7 +397,7 @@
 "hist.start" = "Start";
 "hist.missed" = "geen foto";
 "hist.planned" = "gepland";
-"compare.since" = "Blauw: sinds %@.";
+"compare.since" = "Sinds %@.";
 "compare.drag" = "Sleep de stip.";
 "pay.title" = "Na elke foto weten wat je nu traint.";
 "pay.example" = "Voorbeeld: je analyse van %@";

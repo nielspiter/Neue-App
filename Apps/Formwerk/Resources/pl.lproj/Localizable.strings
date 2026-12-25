@@ -359,7 +359,8 @@
 "a11y.closed" = "zwinięte";
 "welcome.title" = "Zobacz, co się zmienia.";
 "welcome.text" = "Co kilka tygodni jedno zdjęcie. iPhone rysuje twoją linię i nakłada ją na pierwszą.";
-"welcome.blue" = "Niebieski to różnica względem pierwszego zdjęcia.";
+"legend.wider" = "Niebieski: szerzej";
+"legend.narrower" = "Kreskowany: węziej";
 "welcome.continue" = "Dalej";
 "welcome.foot" = "Rysowany przykład. Od 18 lat, bez konta.";
 "home.next" = "Następne zdjęcie za\U00A0%d\U00A0dni.";
@@ -367,7 +368,11 @@
 "home.until" = "Do tego czasu ćwicz";
 "home.photo" = "Zdjęcie";
 "home.photo.take" = "Zrób zdjęcie";
-"gap.since" = "Niebieski: zmiana od %@";
+"gap.since" = "Od %@";
+"change.shoulders.wider" = "szersze";
+"change.shoulders.narrower" = "węższe";
+"change.waist.wider" = "szersza";
+"change.waist.narrower" = "węższa";
 "camera.title.line" = "Stań w swojej ostatniej linii.";
 "camera.title.first" = "Stań cały w kadrze.";
 "camera.title.side" = "Teraz z boku.";
@@ -392,7 +397,7 @@
 "hist.start" = "Start";
 "hist.missed" = "brak zdjęcia";
 "hist.planned" = "w planie";
-"compare.since" = "Niebieski: od %@.";
+"compare.since" = "Od %@.";
 "compare.drag" = "Przeciągnij punkt.";
 "pay.title" = "Po każdym zdjęciu wiesz, co trenować.";
 "pay.example" = "Przykład: twoja analiza z %@";

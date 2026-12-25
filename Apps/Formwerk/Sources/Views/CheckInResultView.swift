@@ -226,9 +226,9 @@ struct CheckInResultView: View {
                     .accessibilityAddTraits(.isHeader)
                 if story.showsGap, let since = story.since {
                     Text(T("gap.since", since.dayWithYearIfOld()))
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(Ink.gapText)
+                        .font(.subheadline).foregroundStyle(Ink.sub)
                         .frame(maxWidth: textWidth(190), alignment: .leading)
-                        .padding(.top, 12)
+                        .padding(.top, 6)
                 }
                 if let comparison = story.comparison, !comparison.isComparable {
                     VStack(alignment: .leading, spacing: 4) {
@@ -304,7 +304,7 @@ struct CheckInResultView: View {
     @ViewBuilder
     private func facts(_ story: LineStory?) -> some View {
         if !hideNumbers, let waist = story?.comparison?.waist {
-            fact(T("measure.waist"), Text(waist.text).fontWeight(.semibold))
+            fact(T("measure.waist"), waistText(waist))
             Hairline()
         }
         if hideNumbers {
@@ -334,6 +334,13 @@ struct CheckInResultView: View {
         }
         .buttonStyle(.plain)
         .accessibilityValue(showsDetails ? T("a11y.open") : T("a11y.closed"))
+    }
+
+    /// „−6 % schmaler“.
+    private func waistText(_ change: OutlineComparison.Change) -> Text {
+        let value = Text(change.text).fontWeight(.semibold)
+        guard !change.isSame else { return value }
+        return value + Text(" " + change.word(.waist)).foregroundColor(Ink.sub)
     }
 
     /// „19–23 % → 16–20 %“. Den alten Wert nennt die App nur, wenn beide Fotos gleich aufgenommen sind.

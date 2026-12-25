@@ -1,4 +1,5 @@
 import CoreGraphics
+import SwiftUI
 import UIKit
 
 /// Von Hand gezeichnete Körperlinie: Vorlage im leeren Zustand und Beispiel für Bildschirmfotos und Tests.
@@ -34,7 +35,7 @@ enum ExampleBody {
     private static let inner: [Double] = [
         0.0985, 0.2495, 0.0985, 0.262, 0.09709, 0.28281, 0.09474, 0.3045, 0.09136, 0.32706, 0.08783, 0.34994, 0.08547, 0.37269,
         0.08536, 0.39538, 0.08776, 0.41856, 0.09184, 0.443, 0.09631, 0.46925, 0.1005, 0.497, 0.1025, 0.53, 0.1022, 0.565,
-        0.0992, 0.605, 0.0938, 0.648, 0.0878, 0.688, 0.0838, 0.718, 0.0832, 0.742, 0.0862, 0.768, 0.0885, 0.798,
+        0.0992, 0.605, 0.0938, 0.648, 0.0925, 0.659, 0.0915, 0.666, 0.0878, 0.688, 0.0838, 0.718, 0.0832, 0.742, 0.0862, 0.768, 0.0885, 0.798,
         0.086, 0.834, 0.0785, 0.874, 0.07, 0.912, 0.0668, 0.94, 0.072, 0.962, 0.085, 0.98, 0.089, 0.991,
         0.08, 0.999, 0.06, 1, 0.047, 0.992, 0.043, 0.972, 0.044, 0.945, 0.043, 0.91, 0.0405, 0.872,
         0.0395, 0.832, 0.0425, 0.795, 0.0425, 0.757, 0.0395, 0.724, 0.0345, 0.69, 0.0275, 0.645, 0.0185, 0.6,
@@ -44,12 +45,13 @@ enum ExampleBody {
     /// Stützpunkte der Linie, im Uhrzeigersinn ab dem Scheitel. Die linke Seite ist das Spiegelbild mit kleinen
     /// Abweichungen: Kein Körper ist genau gleich.
     static func anchors(_ variation: Variation = Variation()) -> [CGPoint] {
-        let right = side(variation)
-        let left: [CGPoint] = right.reversed().map { point in
+        let half = side(variation)
+        let right: [CGPoint] = half.enumerated().map { index, point in human(point, piece(index), isLeft: false) }
+        let left: [CGPoint] = half.enumerated().reversed().map { index, point in
             let y = Double(point.y)
             let wider: Double = y > 0.3 && Double(point.x) > 0.107 ? 0.008 * (y - 0.3) : 0
             let lower: Double = y > 0.14 && y < 0.3 ? 0.0015 : 0
-            return CGPoint(x: -(Double(point.x) + wider), y: y * 0.9985 + lower)
+            return human(CGPoint(x: -(Double(point.x) + wider), y: y * 0.9985 + lower), piece(index), isLeft: true)
         }
         let angle: Double = variation.lean * Double.pi / 180
         let cosine: Double = cos(angle), sine: Double = sin(angle)
@@ -60,6 +62,114 @@ enum ExampleBody {
             let turnedY: Double = x * sine + fromMiddle * cosine
             return CGPoint(x: turnedX, y: turnedY + 0.5)
         }
+    }
+
+    private enum Piece { case outerArm, innerArm, trunk }
+
+    private static func piece(_ index: Int) -> Piece {
+        if index < innerArm { return .outerArm }
+        return index < outer.count / 2 ? .innerArm : .trunk
+    }
+
+    /// Mensch statt Schablone: eine Schulter tiefer, Kopf leicht geneigt, Muskeln, Ellenbogen und Armhaltung je Seite anders,
+    /// Saum einer kurzen Hose. Gilt für jede Beispiel-Linie gleich, die gemessenen Unterschiede bleiben also dieselben.
+    private static func human(_ point: CGPoint, _ piece: Piece, isLeft: Bool) -> CGPoint {
+        let x = Double(point.x), y = Double(point.y)
+        let force: Double = isLeft ? 0.8 : 1
+        let lower: Double = isLeft ? 0.008 : 0
+        var out: Double
+        switch piece {
+        case .outerArm:
+            let shoulder: Double = 0.003 * bell(y, 0.258 + lower, 0.022) - 0.0045 * bell(y, 0.312 + lower, 0.018)
+            let forearm: Double = 0.0045 * bell(y, 0.392 + lower, 0.03) - 0.003 * bell(y, 0.462 + lower, 0.014)
+            out = shoulder + forearm
+        case .innerArm:
+            let upper: Double = 0.003 * bell(y, 0.372 + lower, 0.014) - 0.004 * bell(y, 0.325 + lower, 0.026)
+            out = upper - 0.0035 * bell(y, 0.41 + lower, 0.022)
+        case .trunk:
+            let ribs: Double = 0.0035 * bell(y, 0.285 + lower, 0.02) - 0.002 * bell(y, 0.325 + lower, 0.012)
+            out = ribs + 0.0025 * bell(y, 0.475, 0.016)
+        }
+        out *= force
+        if piece == .trunk, y > 0.55, y < 0.662, abs(x) > 0.05 { out += 0.006 }
+        if piece != .trunk, y > 0.24 {
+            // Der linke Arm hängt weiter vom Körper weg und ist leicht gebeugt.
+            let away: Double = ramp(y, 0.26, 0.44)
+            let bend: Double = isLeft ? ramp(y, 0.40, 0.52) : 0
+            out += (isLeft ? 0.012 : -0.002) * away - 0.016 * bend
+        }
+        var newX: Double = isLeft ? x - out : x + out
+        var newY: Double = y
+        if y > 0.13, y < 0.5 { newY += 0.05 * x * (1 - ramp(y, 0.3, 0.5)) * ramp(y, 0.12, 0.17) }
+        if y < 0.13 { newX -= 0.002 * (1 - ramp(y, 0.06, 0.13)) }
+        newX += 0.001 * ramp(y, 0.3, 0.5) * (1 - ramp(y, 0.62, 0.95))
+        return CGPoint(x: newX, y: newY)
+    }
+
+    private static func bell(_ y: Double, _ middle: Double, _ width: Double) -> Double {
+        let distance: Double = (y - middle) / width
+        return exp(-distance * distance)
+    }
+
+    /// Weicher Übergang von 0 nach 1.
+    private static func ramp(_ y: Double, _ from: Double, _ to: Double) -> Double {
+        let share: Double = min(max((y - from) / (to - from), 0), 1)
+        return share * share * (3 - 2 * share)
+    }
+
+    // MARK: Kleidung im gezeichneten Beispiel
+
+    /// Trägerhemd; `place` rechnet Körper-Maße in Punkte um. Vom Körper abgeschnitten wird beim Zeichnen.
+    static func shirt(_ place: (CGPoint) -> CGPoint, bottom: CGFloat = 0.6) -> Path {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
+        var path = Path()
+        path.move(to: at(-0.074, 0.13))
+        path.addCurve(to: at(-0.105, 0.262), control1: at(-0.072, 0.2), control2: at(-0.082, 0.235))
+        path.addLine(to: at(-0.125, bottom))
+        path.addLine(to: at(0.125, bottom))
+        path.addLine(to: at(0.105, 0.258))
+        path.addCurve(to: at(0.074, 0.13), control1: at(0.082, 0.235), control2: at(0.072, 0.2))
+        path.addLine(to: at(0.043, 0.13))
+        path.addCurve(to: at(0, 0.214), control1: at(0.042, 0.2), control2: at(0.024, 0.214))
+        path.addCurve(to: at(-0.043, 0.13), control1: at(-0.024, 0.214), control2: at(-0.042, 0.2))
+        path.closeSubpath()
+        return path
+    }
+
+    static func collarbones(_ place: (CGPoint) -> CGPoint) -> Path {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
+        var path = Path()
+        path.move(to: at(-0.028, 0.171))
+        path.addCurve(to: at(-0.005, 0.181), control1: at(-0.014, 0.172), control2: at(-0.008, 0.176))
+        path.move(to: at(0.03, 0.172))
+        path.addCurve(to: at(0.006, 0.182), control1: at(0.016, 0.173), control2: at(0.009, 0.177))
+        return path
+    }
+
+    /// Kurze Hose, Haare und Schuhe für das Beispielfoto.
+    private static func shorts(_ place: (CGPoint) -> CGPoint) -> Path {
+        polygon([(-0.112, 0.462), (0.115, 0.462), (0.115, 0.662), (0, 0.655), (-0.115, 0.662)], place)
+    }
+
+    private static func shoes(_ place: (CGPoint) -> CGPoint) -> Path {
+        polygon([(-0.12, 0.955), (0.12, 0.955), (0.12, 1.01), (-0.12, 1.01)], place)
+    }
+
+    private static func hair(_ place: (CGPoint) -> CGPoint) -> Path {
+        func at(_ x: CGFloat, _ y: CGFloat) -> CGPoint { place(CGPoint(x: x, y: y)) }
+        var path = Path()
+        path.addLines([at(-0.08, -0.02), at(0.07, -0.02), at(0.06, 0.052), at(0.034, 0.046)])
+        path.addCurve(to: at(-0.042, 0.05), control1: at(0.03, 0.026), control2: at(-0.02, 0.018))
+        path.addLine(to: at(-0.07, 0.052))
+        path.closeSubpath()
+        return path
+    }
+
+    private static func polygon(_ corners: [(CGFloat, CGFloat)], _ place: (CGPoint) -> CGPoint) -> Path {
+        var path = Path()
+        path.addLines(corners.map { place(CGPoint(x: $0.0, y: $0.1)) })
+        path.closeSubpath()
+        return path
     }
 
     /// Rechte Hälfte. Schulter und Taille ändern sich weich um ihre Mitte herum, alles andere bleibt gleich.
@@ -150,16 +260,30 @@ enum ExampleBody {
     /// Linie, die im leeren Zustand gestrichelt steht („Hier entsteht deine Linie“).
     static let template: BodyOutline? = BodyOutline.trace(mask())
 
-    /// Neutrales Beispiel-Bild statt eines Körperfotos: graue Fläche in einem leeren Raum, kein Gesicht, kein echter Mensch.
+    /// Gezeichnetes Beispiel-Bild statt eines Körperfotos: Figur in Sportkleidung in einem leeren Raum, kein Gesicht, kein echter Mensch.
     static func picture(_ variation: Variation = Variation(), size: CGSize = CGSize(width: 900, height: 1200), scale: Double = 0.86, center: Double = 0.5) -> UIImage {
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
         format.opaque = true
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             drawRoom(in: context, size: size)
-            UIColor(red: 0.62, green: 0.66, blue: 0.73, alpha: 1).setFill()
-            context.cgContext.addPath(path(in: size, variation: variation, scale: scale, center: center))
-            context.cgContext.fillPath()
+            let body = path(in: size, variation: variation, scale: scale, center: center)
+            let height: CGFloat = size.height * CGFloat(scale)
+            let place = FigurePlace(height: height, axisX: size.width * CGFloat(center), crownY: (size.height - height) / 2)
+            func paint(_ shape: CGPath, _ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) {
+                UIColor(red: red, green: green, blue: blue, alpha: 1).setFill()
+                context.cgContext.addPath(shape)
+                context.cgContext.fillPath()
+            }
+            context.cgContext.saveGState()
+            paint(body, 0.79, 0.60, 0.49)
+            context.cgContext.addPath(body)
+            context.cgContext.clip()
+            paint(shorts(place.point).cgPath, 0.17, 0.19, 0.24)
+            paint(shirt(place.point, bottom: 0.47).cgPath, 0.37, 0.43, 0.53)
+            paint(hair(place.point).cgPath, 0.23, 0.18, 0.16)
+            paint(shoes(place.point).cgPath, 0.96, 0.96, 0.97)
+            context.cgContext.restoreGState()
         }
     }
 

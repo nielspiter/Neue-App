@@ -192,6 +192,20 @@ final class OutlineTests: XCTestCase {
         XCTAssertGreaterThan(newWaist.x, oldWaist.x)
     }
 
+    func testWiderAndNarrowerHaveTheirOwnSign() throws {
+        let sides = try makeStory(.init(waist: 0.0055), .init(shoulders: 0.0045)).sides
+        XCTAssertEqual(sides.only(.wider), LineGap.Sides(shoulders: .wider))
+        XCTAssertEqual(sides.only(.narrower), LineGap.Sides(waist: .narrower))
+        let change = OutlineComparison.Change(percent: -6)
+        XCTAssertEqual(change.word(.waist), T("change.waist.narrower"))
+        XCTAssertEqual(OutlineComparison.Change(percent: 3).word(.shoulders), T("change.shoulders.wider"))
+        XCTAssertEqual(OutlineComparison.Change(percent: 0).word(.waist), "")
+        // Die Schraffur steht nur dort, wo wirklich ein Abstand ist.
+        let edge = [CGPoint(x: 10, y: 0), CGPoint(x: 10, y: 40)], inner = [CGPoint(x: 4, y: 0), CGPoint(x: 4, y: 40)]
+        XCTAssertFalse(Hatch.path(edge, inner).isEmpty)
+        XCTAssertTrue(Hatch.path(edge, edge).isEmpty)
+    }
+
     func testSmallChangeStaysWithoutBlue() throws {
         let story = try makeStory(.init(), .init(shoulders: 0.001, waist: 0.0006))
         XCTAssertFalse(story.showsGap)

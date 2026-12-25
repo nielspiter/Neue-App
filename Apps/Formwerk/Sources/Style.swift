@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Farben der App: Weiß und Schwarz, dazu Blau nur für den Spalt zwischen erster und neuester Körperlinie.
-/// Knöpfe, Leiste und Schalter sind schwarz (dunkel: hell). Blau heißt immer „verändert“.
+/// Farben der App: Weiß und Schwarz, dazu Blau nur für die Stellen, die seit dem ersten Foto breiter sind.
+/// Knöpfe, Leiste und Schalter sind schwarz (dunkel: hell). Blau heißt immer „breiter“, schmaler ist schraffiert.
 enum Ink {
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     static let text = dynamic(0x0E1116, 0xF3F4F7)

@@ -359,7 +359,8 @@
 "a11y.closed" = "fermé";
 "welcome.title" = "Voyez ce qui change.";
 "welcome.text" = "Une photo toutes les quelques semaines. Votre iPhone trace votre ligne et la superpose à la première.";
-"welcome.blue" = "En bleu : l'écart avec votre première photo.";
+"legend.wider" = "Bleu : plus large";
+"legend.narrower" = "Hachuré : plus étroit";
 "welcome.continue" = "Continuer";
 "welcome.foot" = "Exemple dessiné. Dès 18 ans, sans compte.";
 "home.next" = "Prochaine photo dans\U00A0%d\U00A0jours.";
@@ -367,7 +368,11 @@
 "home.until" = "D'ici là, à travailler";
 "home.photo" = "Photo";
 "home.photo.take" = "Prendre la photo";
-"gap.since" = "En bleu : évolution depuis le %@";
+"gap.since" = "Depuis le %@";
+"change.shoulders.wider" = "plus larges";
+"change.shoulders.narrower" = "plus étroites";
+"change.waist.wider" = "plus large";
+"change.waist.narrower" = "plus étroite";
 "camera.title.line" = "Placez-vous dans votre dernière ligne.";
 "camera.title.first" = "Placez-vous en entier dans le cadre.";
 "camera.title.side" = "Maintenant de profil.";
@@ -392,7 +397,7 @@
 "hist.start" = "Départ";
 "hist.missed" = "pas de photo";
 "hist.planned" = "prévu";
-"compare.since" = "En bleu : depuis le %@.";
+"compare.since" = "Depuis le %@.";
 "compare.drag" = "Faites glisser le point.";
 "pay.title" = "Après chaque photo, savoir quoi travailler.";
 "pay.example" = "Exemple : votre analyse du %@";

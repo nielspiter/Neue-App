@@ -218,7 +218,7 @@ struct CompareView: View {
             .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    /// Neue Linie und blauer Spalt über dem neueren Foto.
+    /// Neue Linie und Spalt über dem neueren Foto.
     @ViewBuilder
     private func photoLine(_ before: CheckIn, _ after: CheckIn) -> some View {
         if bothUsable(before, after), let newest = after.outline {
@@ -375,7 +375,7 @@ struct CompareView: View {
             before: PhotoCache.shared.image(for: before), after: PhotoCache.shared.image(for: after),
             beforeOutline: before.outline, afterOutline: after.outline,
             beforeDate: before.date.shortDay, afterDate: after.date.shortDay,
-            showsLines: mode == .line, since: T("compare.since", before.date.dayWithYearIfOld())
+            showsLines: mode == .line
         )
         shareImage = ShareImage.render(card).map { Image(uiImage: $0) }
     }
@@ -474,8 +474,8 @@ struct LineTimeline<DateLabel: View>: View {
                 GapFigure(first: entries[0].points, newest: line, sides: sides, showsFirst: true, place: place, lineWidth: 2.2)
                     .fadesOut(bottom: 60)
                 if isAtEnd, showsNumbers, comparison.isComparable, let newest = entries.last?.points {
-                    if let change = comparison.shoulders { measure(newest, .shoulders, at: 0.215, change.text, T("measure.shoulders"), place) }
-                    if let change = comparison.waist { measure(newest, .waist, at: 0.375, change.text, T("measure.waist"), place) }
+                    if let change = comparison.shoulders { measure(newest, .shoulders, at: 0.215, change, T("measure.shoulders"), place) }
+                    if let change = comparison.waist { measure(newest, .waist, at: 0.375, change, T("measure.waist"), place) }
                 }
             }
         }
@@ -486,7 +486,8 @@ struct LineTimeline<DateLabel: View>: View {
 
     /// Gestrichelte Maßlinie quer durch den Körper, der Wert in der Mitte.
     @ViewBuilder
-    private func measure(_ points: [CGPoint], _ part: LineGap.Part, at height: Double, _ text: String, _ title: String, _ place: FigurePlace) -> some View {
+    private func measure(_ points: [CGPoint], _ part: LineGap.Part, at height: Double, _ change: OutlineComparison.Change,
+                         _ title: String, _ place: FigurePlace) -> some View {
         if let left = LineGap.edge(points, part: part, right: false, at: height).map(place.point),
            let right = LineGap.edge(points, part: part, right: true, at: height).map(place.point) {
             let middle = place.axisX
@@ -504,7 +505,8 @@ struct LineTimeline<DateLabel: View>: View {
             .accessibilityHidden(true)
             VStack(spacing: 0) {
                 Text(title).font(.subheadline).foregroundStyle(Ink.sub)
-                Text(text).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.text)
+                Text(change.text).font(.title2.weight(.semibold)).monospacedDigit().foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
+                if !change.isSame { Text(change.word(part)).font(.footnote).foregroundStyle(Ink.sub) }
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
@@ -605,7 +607,7 @@ struct LineTimeline<DateLabel: View>: View {
         if spot.part > 0.02, spot.part < 0.98 { return Text(T("compare.between")).foregroundColor(Ink.sub) }
         let hint = Text(T("compare.drag")).foregroundColor(Ink.sub)
         guard !LineGap.Sides(comparison).isEmpty else { return hint }
-        return Text(T("compare.since", entries[0].date.dayWithYearIfOld())).fontWeight(.semibold).foregroundColor(Ink.gapText) + Text(" ") + hint
+        return Text(T("compare.since", entries[0].date.dayWithYearIfOld()) + " ").foregroundColor(Ink.sub) + hint
     }
 }
 
@@ -713,8 +715,6 @@ struct CompareShareCard: View {
     let beforeDate: String
     let afterDate: String
     let showsLines: Bool
-    /// Satz zur blauen Fläche; steht nur da, wenn es eine gibt.
-    let since: String
 
     private var story: LineStory? {
         afterOutline.map { newest in LineStory(newest: newest, first: (date: .now, outline: beforeOutline)) }
@@ -736,7 +736,7 @@ struct CompareShareCard: View {
                     Spacer()
                     Text(afterDate)
                 }
-                if story?.showsGap == true { Text(since).foregroundStyle(Color(hex: 0x3D3DF5)) }
+                if let sides = story?.sides, !sides.isEmpty { legend(sides) }
             } else {
                 HStack(spacing: 8) {
                     photo(before, beforeOutline)
@@ -756,6 +756,16 @@ struct CompareShareCard: View {
         .frame(width: 360, height: 560)
         .background(.white)
         .environment(\.colorScheme, .light)
+    }
+
+    /// Nur die Zeichen, die auf dem Bild wirklich vorkommen.
+    private func legend(_ sides: LineGap.Sides) -> some View {
+        HStack(spacing: 16) {
+            if !sides.only(.wider).isEmpty { Text(T("legend.wider")).foregroundStyle(Color(hex: 0x3D3DF5)) }
+            if !sides.only(.narrower).isEmpty { Text(T("legend.narrower")) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
     }
 
     private func photo(_ image: UIImage?, _ outline: BodyOutline?) -> some View {

@@ -89,6 +89,8 @@ struct FormPaywall: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Größte Schrift: Preis und Knopf bleiben immer im Bild, ganz gleich, wie lang der Rest wird.
+            .safeAreaInset(edge: .bottom, spacing: 0) { if isLarge { pinnedButton } }
         }
         .coversStatusBar()
         .background(Ink.ground.ignoresSafeArea())
@@ -104,43 +106,40 @@ struct FormPaywall: View {
 
     // MARK: Aufbau
 
-    @ViewBuilder
     private func page(_ example: PaywallExample, height: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 4) {
-                PageTitle(T("pay.title"))
-                Spacer(minLength: 0)
-                closeButton
-            }
-            Text(example.title).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, FormLayout.margin)
-        ExampleFigure(example: example, height: min(max(height - 536, 208), 288)).padding(.top, 8)
         VStack(alignment: .leading, spacing: 0) {
-            plans.padding(.top, 8)
-            promises.padding(.top, 14)
-            finePrint.padding(.top, 14)
-            buyButton.padding(.top, 16)
-            HStack(spacing: 8) {
-                restoreLink
-                Spacer(minLength: 0)
-                termsLink
-                Spacer(minLength: 0)
-                privacyLink
+            VStack(alignment: .leading, spacing: 6) {
+                titleRow
+                Text(T("pay.all")).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 4)
+            .padding(.horizontal, FormLayout.margin)
+            ExampleFigure(example: example, height: min(max(height - 500, 200), 290)).padding(.top, 8)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(example.title).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+                plans.padding(.top, 8)
+                buyButton.padding(.top, 12)
+                finePrint.padding(.top, 12)
+                Text(T("pay.free")).font(.subheadline).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 14)
+                HStack(spacing: 8) {
+                    restoreLink
+                    Spacer(minLength: 0)
+                    termsLink
+                    Spacer(minLength: 0)
+                    privacyLink
+                }
+                .padding(.top, 4)
+            }
+            .padding(.horizontal, FormLayout.margin)
         }
-        .padding(.horizontal, FormLayout.margin)
     }
 
-    /// Größte Schrift: Preise und Knopf zuerst, das Beispiel als Text darunter.
-    @ViewBuilder
+    /// Größte Schrift: ein Satz Nutzen, die Preise, der Knopf steht fest darunter. Das Beispiel folgt als Text.
     private func largePage(_ example: PaywallExample) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            closeButton
-            PageTitle(T("pay.title")).padding(.top, 8)
-            plans.padding(.top, 12)
-            buyButton.padding(.top, 16)
+            titleRow
+            // Doppelt so groß wie normal: So brechen die Preise nicht mitten im Betrag um.
+            plans.padding(.top, 12).dynamicTypeSize(...DynamicTypeSize.accessibility2)
             finePrint.padding(.top, 14)
             promises.padding(.top, 20)
             Text(example.title).font(.subheadline).foregroundStyle(Ink.sub).padding(.top, 24)
@@ -160,6 +159,38 @@ struct FormPaywall: View {
         }
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, FormLayout.margin)
+    }
+
+    /// Eine Stufe kleiner als andere Überschriften, damit der Satz neben dem Schließen-Knopf in zwei Zeilen passt.
+    private var titleRow: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Text(T("pay.title"))
+                .font(.title.weight(.semibold))
+                .tracking(-0.4)
+                .foregroundStyle(Ink.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            closeButton
+        }
+    }
+
+    @ViewBuilder
+    private var pinnedButton: some View {
+        if let offer = selected {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(offer.priceText).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(Ink.text)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                buyButton
+            }
+            .padding(.horizontal, FormLayout.margin)
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .background(Ink.ground)
+            .softEdge()
+        }
     }
 
     private var closeButton: some View {
@@ -407,14 +438,17 @@ struct PaywallExample {
     struct Label: Identifiable {
         let region: String
         /// Gemessene Veränderung, nur bei den Schultern.
-        var change: String?
+        var change: OutlineComparison.Change?
+        /// Ein Schwerpunkt fürs Training; sonst ein Bereich, der schon weit ist.
+        var isNext = true
         let lines: [String]
         var id: String { region }
 
         var heading: Text {
             let name = Text(BodyRegion.title(for: region)).fontWeight(.semibold).foregroundColor(Ink.text)
             guard let change else { return name }
-            return name + Text(" " + change).fontWeight(.semibold).foregroundColor(Ink.gapText)
+            let value = Text(" " + change.text).fontWeight(.semibold).foregroundColor(change.percent > 0 ? Ink.gapText : Ink.text)
+            return name + value + Text(" " + change.word(.shoulders)).foregroundColor(Ink.sub)
         }
     }
 
@@ -444,10 +478,10 @@ struct PaywallExample {
         }
         let ahead = analysis.visibleRegions.filter { RegionLevel(score: $0.score) == .ahead }.map(\.region)
         if let strong = ahead.last(where: { region in !result.contains { $0.region == region } }) {
-            result.append(Label(region: strong, lines: [RegionLevel.ahead.title]))
+            result.append(Label(region: strong, isNext: false, lines: [RegionLevel.ahead.title]))
         }
         if let shoulders, !shoulders.isSame, let index = result.firstIndex(where: { $0.region == BodyRegion.shoulders.rawValue }) {
-            result[index].change = shoulders.text
+            result[index].change = shoulders
         }
         return result.sorted { height(of: $0.region) < height(of: $1.region) }
     }
@@ -460,7 +494,7 @@ struct PaywallExample {
                                   labels: makeLabels(analysis, shoulders: hidesNumbers ? nil : story.comparison?.shoulders))
         }
         let analysis = AppRecipe.demoResult.flatMap { try? JSONDecoder().decode(PhysiqueAnalysis.self, from: $0) }
-        return PaywallExample(title: T("pay.drawn"), first: ExampleBody.curve(.init(waist: 0.0055)), newest: ExampleBody.curve(.init(shoulders: 0.0045)),
+        return PaywallExample(title: T("pay.drawn"), first: ExampleBody.curve(.init(waist: 0.0055)), newest: ExampleBody.curve(.init(shoulders: 0.0052)),
                               sides: LineGap.Sides(shoulders: .wider, waist: .narrower),
                               labels: analysis.map { makeLabels($0, shoulders: nil) } ?? [])
     }
@@ -476,40 +510,54 @@ struct PaywallExample {
     }
 }
 
-/// Figur links, Striche zu den Beschriftungen rechts.
+/// Figur angeschnitten links, Striche zu den zwei Schwerpunkten rechts: Bereich und Übung, sonst nichts.
 private struct ExampleFigure: View {
     let example: PaywallExample
     let height: CGFloat
 
-    private static let labelX: CGFloat = 238
-    private static let lineEnd: CGFloat = 232
+    private static let labelX: CGFloat = 248
+    private static let lineEnd: CGFloat = 240
+
+    private var labels: [PaywallExample.Label] { example.labels.filter(\.isNext) }
+
+    /// Nah am Oberkörper; geht es um Beine oder Gesäß, steht die Figur kleiner bis zum Knie da.
+    private var place: FigurePlace {
+        let isUpper = labels.allSatisfy { PaywallExample.height(of: $0.region) < 0.45 }
+        let scale = height / 292
+        return isUpper ? FigurePlace(height: 860 * scale, axisX: 92, crownY: -122 * scale)
+            : FigurePlace(height: 504 * scale, axisX: 124, crownY: -52 * scale)
+    }
 
     var body: some View {
-        let scale = height / 288
-        let place = FigurePlace(height: 504 * scale, axisX: 116, crownY: -52 * scale)
-        let anchors = example.labels.map { place.crownY + PaywallExample.height(of: $0.region) * place.height }
-        let rows = PaywallExample.rows(anchors, gap: 72, bottom: height - 38)
-        return ZStack(alignment: .topLeading) {
-            GapFigure(first: example.first, newest: example.newest, sides: example.sides, place: place, lineWidth: 1.8, oldWidth: 1)
-                .fadesOut(top: 14, bottom: 40)
-            Path { path in
-                for index in anchors.indices { addLine(to: &path, region: example.labels[index].region, from: anchors[index], row: rows[index], place: place) }
-            }
-            .stroke(Ink.text, lineWidth: 1)
-            ForEach(Array(example.labels.enumerated()), id: \.element.id) { index, label in
-                VStack(alignment: .leading, spacing: 0) {
-                    label.heading.font(.callout).lineLimit(1).minimumScaleFactor(0.7)
-                    ForEach(label.lines, id: \.self) { line in
-                        Text(line).font(.footnote).foregroundStyle(Ink.sub).lineLimit(1).minimumScaleFactor(0.7)
-                    }
+        let place = self.place
+        let shown = labels
+        let anchors = shown.map { place.crownY + PaywallExample.height(of: $0.region) * place.height }
+        let rows = PaywallExample.rows(anchors, gap: 78, bottom: height - 46)
+        return GeometryReader { geo in
+            ZStack(alignment: .topLeading) {
+                GapFigure(first: example.first, newest: example.newest, sides: example.sides, place: place, lineWidth: 2.2, oldWidth: 1.2)
+                    .fadesOut(top: 20, bottom: 56)
+                Path { path in
+                    for index in anchors.indices { addLine(to: &path, region: shown[index].region, from: anchors[index], row: rows[index], place: place) }
                 }
-                .frame(maxWidth: 150, alignment: .leading)
-                .offset(x: Self.labelX, y: rows[index] - 10)
-                .accessibilityElement(children: .combine)
+                .stroke(Ink.text, lineWidth: 1)
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, label in
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(BodyRegion.title(for: label.region)).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                        if let exercise = label.lines.last {
+                            Text(exercise).font(.subheadline).foregroundStyle(Ink.sub).lineLimit(2).minimumScaleFactor(0.8)
+                        }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    // Rechts bleibt derselbe Rand wie auf der ganzen Seite.
+                    .frame(width: max(geo.size.width - Self.labelX - FormLayout.margin, 80), alignment: .leading)
+                    .offset(x: Self.labelX, y: rows[index] - 11)
+                    .accessibilityElement(children: .combine)
+                }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-        .frame(height: height, alignment: .topLeading)
+        .frame(height: height)
         // Die Beschriftungen gehören zur Zeichnung; Preise und Bedingungen wachsen voll mit.
         .dynamicTypeSize(...DynamicTypeSize.large)
     }
@@ -526,6 +574,7 @@ private struct ExampleFigure: View {
             path.addLine(to: CGPoint(x: edges[1] - 1, y: y))
             start = outside + 1
         }
+        guard start < Self.lineEnd - 2 else { return }
         path.move(to: CGPoint(x: start, y: y))
         if abs(row - y) > 1 { path.addLine(to: CGPoint(x: max(start, Self.lineEnd - 16), y: y)) }
         path.addLine(to: CGPoint(x: Self.lineEnd, y: row))

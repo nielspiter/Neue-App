@@ -359,7 +359,8 @@
 "a11y.closed" = "geschlossen";
 "welcome.title" = "Sieh, was sich verändert.";
 "welcome.text" = "Alle paar Wochen ein Foto. Dein iPhone zeichnet deine Körperlinie und legt sie über die erste.";
-"welcome.blue" = "Blau ist der Unterschied zu deinem ersten Foto.";
+"legend.wider" = "Blau: breiter";
+"legend.narrower" = "Schraffiert: schmaler";
 "welcome.continue" = "Weiter";
 "welcome.foot" = "Gezeichnetes Beispiel. Ab 18, kein Konto nötig.";
 "home.next" = "Nächstes Foto in\U00A0%d\U00A0Tagen.";
@@ -367,7 +368,11 @@
 "home.until" = "Bis dahin trainieren";
 "home.photo" = "Foto";
 "home.photo.take" = "Foto machen";
-"gap.since" = "Blau: verändert seit dem %@";
+"gap.since" = "Seit dem %@";
+"change.shoulders.wider" = "breiter";
+"change.shoulders.narrower" = "schmaler";
+"change.waist.wider" = "breiter";
+"change.waist.narrower" = "schmaler";
 "camera.title.line" = "Stell dich in deine letzte Linie.";
 "camera.title.first" = "Stell dich ganz ins Bild.";
 "camera.title.side" = "Jetzt von der Seite.";
@@ -392,7 +397,7 @@
 "hist.start" = "Start";
 "hist.missed" = "kein Foto";
 "hist.planned" = "geplant";
-"compare.since" = "Blau: seit dem %@.";
+"compare.since" = "Seit dem %@.";
 "compare.drag" = "Zieh am Punkt.";
 "pay.title" = "Nach jedem Foto wissen, was dran\U00A0ist.";
 "pay.example" = "Beispiel: deine Auswertung vom %@";

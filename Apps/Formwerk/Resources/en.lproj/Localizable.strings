@@ -359,7 +359,8 @@
 "a11y.closed" = "collapsed";
 "welcome.title" = "See what is changing.";
 "welcome.text" = "A photo every few weeks. Your iPhone draws your body line and lays it over the first one.";
-"welcome.blue" = "Blue is the difference from your first photo.";
+"legend.wider" = "Blue: wider";
+"legend.narrower" = "Hatched: narrower";
 "welcome.continue" = "Continue";
 "welcome.foot" = "Drawn example. 18+, no account needed.";
 "home.next" = "Next photo in\U00A0%d\U00A0days.";
@@ -367,7 +368,11 @@
 "home.until" = "Train until then";
 "home.photo" = "Photo";
 "home.photo.take" = "Take photo";
-"gap.since" = "Blue: changed since %@";
+"gap.since" = "Since %@";
+"change.shoulders.wider" = "wider";
+"change.shoulders.narrower" = "narrower";
+"change.waist.wider" = "wider";
+"change.waist.narrower" = "narrower";
 "camera.title.line" = "Step into your last line.";
 "camera.title.first" = "Get your whole body in frame.";
 "camera.title.side" = "Now from the side.";
@@ -392,7 +397,7 @@
 "hist.start" = "Start";
 "hist.missed" = "no photo";
 "hist.planned" = "planned";
-"compare.since" = "Blue: since %@.";
+"compare.since" = "Since %@.";
 "compare.drag" = "Drag the dot.";
 "pay.title" = "After every photo, know what comes next.";
 "pay.example" = "Example: your analysis from %@";

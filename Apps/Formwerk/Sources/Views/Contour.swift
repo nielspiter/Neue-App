@@ -118,7 +118,73 @@ private struct GapShape: Shape {
     }
 }
 
-/// Markenzeichen: Körperfläche, blauer Spalt, erste Linie grau, neueste Linie schwarz.
+/// Schraffur zwischen zwei Kanten, die von oben nach unten laufen: das Zeichen für „schmaler“.
+enum Hatch {
+    static let spacing: CGFloat = 4.5
+    static let width: CGFloat = 1.2
+    private static let slant: CGFloat = 2.5
+
+    static func path(_ old: [CGPoint], _ new: [CGPoint]) -> Path {
+        var path = Path()
+        guard let first = old.first, let last = old.last else { return path }
+        var y = first.y
+        while y < last.y - slant {
+            // Wo sich nichts verändert hat, bleibt die Kante frei.
+            if let a = across(old, at: y), let b = across(new, at: y + slant), abs(a - b) > 1.2 {
+                path.move(to: CGPoint(x: a, y: y))
+                path.addLine(to: CGPoint(x: b, y: y + slant))
+            }
+            y += spacing
+        }
+        return path
+    }
+
+    private static func across(_ edge: [CGPoint], at y: CGFloat) -> CGFloat? {
+        guard let next = edge.firstIndex(where: { $0.y >= y }) else { return nil }
+        guard next > 0 else { return edge[next].x }
+        let a = edge[next - 1], b = edge[next]
+        guard b.y > a.y else { return b.x }
+        return a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)
+    }
+}
+
+/// Der schraffierte Spalt an allen Stellen, die schmaler geworden sind.
+private struct HatchShape: Shape {
+    let from: [CGPoint]
+    let to: [CGPoint]
+    let sides: LineGap.Sides
+    let place: FigurePlace
+    var part: CGFloat = 1
+
+    var animatableData: CGFloat {
+        get { part }
+        set { part = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        for piece in LineGap.pieces(from: from, to: LineMorph.blend(from, to, part: part), sides: sides) {
+            // Ein Stück besteht aus der alten Kante abwärts und der neuen wieder aufwärts, beide gleich lang.
+            let half = piece.count / 2
+            let old = piece.prefix(half).map(place.point)
+            let new = piece.suffix(half).reversed().map(place.point)
+            path.addPath(Hatch.path(old, new))
+        }
+        return path
+    }
+}
+
+/// Trägerhemd und Schlüsselbeine, nur für gezeichnete Beispiele. Über die Linie eines Nutzers wird nichts dazugezeichnet.
+private struct ShirtShape: Shape {
+    let place: FigurePlace
+    var isCollar = false
+
+    func path(in rect: CGRect) -> Path {
+        isCollar ? ExampleBody.collarbones(place.point) : ExampleBody.shirt(place.point)
+    }
+}
+
+/// Markenzeichen: Körperfläche, erste Linie grau, neueste schwarz. Breiter ist blau gefüllt, schmaler schraffiert.
 struct GapFigure: View {
     /// Leer = nur eine Linie, kein Vergleich.
     var first: [CGPoint] = []
@@ -133,21 +199,35 @@ struct GapFigure: View {
     var gapColor: Color = Ink.gap
     /// Über einem Foto bleibt der Körper frei.
     var fillsBody = true
+    /// Mit Trägerhemd: nur bei gezeichneten Beispielen.
+    var wearsShirt = false
     /// 0 = Stand des ersten Fotos, 1 = neuester Stand.
     var part: CGFloat = 1
 
     var body: some View {
         ZStack {
             if fillsBody { FigureShape(from: first, to: newest, place: place, part: part).fill(Ink.body) }
+            if wearsShirt { shirt }
             if !first.isEmpty, showsFirst || !sides.isEmpty {
-                GapShape(from: first, to: newest, sides: sides, place: place, part: part).fill(gapColor)
+                GapShape(from: first, to: newest, sides: sides.only(.wider), place: place, part: part).fill(gapColor)
                 FigureShape(to: first, place: place).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: oldWidth, lineJoin: .round))
+                HatchShape(from: first, to: newest, sides: sides.only(.narrower), place: place, part: part)
+                    .stroke(lineColor, lineWidth: Hatch.width)
             }
             FigureShape(from: first, to: newest, place: place, part: part)
                 .stroke(lineColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    private var shirt: some View {
+        ZStack {
+            ShirtShape(place: place).fill(Ink.bodyDeep)
+            ShirtShape(place: place).stroke(Ink.lineOld, lineWidth: 1.4)
+            ShirtShape(place: place, isCollar: true).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1.6, lineCap: .round))
+        }
+        .clipShape(FigureShape(from: first, to: newest, place: place, part: part))
     }
 }
 

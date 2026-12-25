@@ -1,7 +1,7 @@
 import CoreGraphics
 import Foundation
 
-/// Der blaue Spalt: die Fläche zwischen der ersten und der neuesten Körperlinie. Gerechnet wird nur dort, wo gemessen
+/// Der Spalt: die Fläche zwischen der ersten und der neuesten Körperlinie. Breiter ist blau, schmaler schraffiert. Gerechnet wird nur dort, wo gemessen
 /// wurde: außen an der Schulter und an der Seite des Rumpfs. Anders gehaltene Unterarme oder Hände zählen nie als Veränderung.
 /// Alle Punkte in Körper-Maßen (`BodyOutline.inBody`): 0 = Körpermitte bzw. Scheitel, 1 = Fußsohle.
 enum LineGap {
@@ -28,6 +28,11 @@ enum LineGap {
         }
 
         var isEmpty: Bool { shoulders == .same && waist == .same }
+
+        /// Nur die Stellen, die sich in diese Richtung verändert haben. Breiter und schmaler haben je ein eigenes Zeichen.
+        func only(_ direction: Direction) -> Sides {
+            Sides(shoulders: shoulders == direction ? direction : .same, waist: waist == direction ? direction : .same)
+        }
     }
 
     enum Part {
@@ -103,6 +108,17 @@ enum LineGap {
             after.append(CGPoint(x: fits ? a.x + (b.x - a.x) * ease : a.x, y: a.y))
         }
         return before + after.reversed()
+    }
+}
+
+extension OutlineComparison.Change {
+    /// „breiter“ oder „schmaler“; leer bei „gleich“. Je Stelle ein eigener Text, weil sich viele Sprachen nach dem Wort richten.
+    func word(_ part: LineGap.Part) -> String {
+        guard !isSame else { return "" }
+        switch part {
+        case .shoulders: return percent > 0 ? T("change.shoulders.wider") : T("change.shoulders.narrower")
+        case .waist: return percent > 0 ? T("change.waist.wider") : T("change.waist.narrower")
+        }
     }
 }
 

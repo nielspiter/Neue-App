@@ -21,7 +21,7 @@ enum ScreenshotSupport {
     static var timeline: Double? { UserDefaults.standard.string(forKey: "shotTimeline").flatMap(Double.init) }
 
     /// Neutrale Fläche statt eines Körperfotos, dazu die passende Linie.
-    private static let today = ExampleBody.Variation(shoulders: 0.0045)
+    private static let today = ExampleBody.Variation(shoulders: 0.0052)
     /// Leerer Raum anstelle des Kamerabilds.
     static let room: UIImage = ExampleBody.room()
     static let livePicture: UIImage = ExampleBody.picture(today)
@@ -57,7 +57,7 @@ enum ScreenshotSupport {
         let existing = (try? context.fetchCount(FetchDescriptor<CheckIn>())) ?? 0
         // Die Beispieltexte liegen im Verlauf: Bei einer anderen Sprache, einer neuen Fassung der Beispiele oder an einem
         // anderen Tag neu anlegen, statt alte Einträge stehen zu lassen.
-        let mark = "v2 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
+        let mark = "v3 \(FormLanguage.effective) \(Calendar.current.startOfDay(for: .now).timeIntervalSince1970)"
         let seeded = UserDefaults.standard.string(forKey: "formwerk.seed")
         guard existing != 3 || seeded != mark else { return }
         CheckInStore.deleteEverything(in: context)

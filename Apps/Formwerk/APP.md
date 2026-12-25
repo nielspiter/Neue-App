@@ -12,8 +12,8 @@
 | Abos | `formwerk.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis), `formwerk.premium.monthly` (9,99 €), kein Wochenabo |
 | Gratis | 2 KI-Auswertungen; ohne Grenze: Fotos ohne KI speichern, ältere Fotos einlesen, Vergleich, Körperlinie, Export |
 | Aufbau | eigene flache Menüleiste mit 4 Plätzen, Knopf für die Kamera im Inhalt, „Plan, dann App“ |
-| Farben | Weiß und Schwarz `#0E1116`, Knöpfe schwarz (dunkel hell). Blau `#3D3DF5` (dunkel `#7C7CFF`) nur für den Spalt zwischen erster und neuester Linie, nie für Knöpfe |
-| Bildmotiv | Eine große Körperlinie je Seite, der blaue Spalt zeigt die Veränderung seit dem ersten Foto. Einzelheiten: `LEITBILD.md` |
+| Farben | Weiß und Schwarz `#0E1116`, Knöpfe schwarz (dunkel hell). Blau `#3D3DF5` (dunkel `#7C7CFF`) nur für „breiter als auf dem ersten Foto“, nie für Knöpfe; schmaler ist schraffiert |
+| Bildmotiv | Eine große Körperlinie je Seite, der Spalt zeigt die Veränderung seit dem ersten Foto (blau: breiter, schraffiert: schmaler). Einzelheiten: `LEITBILD.md` |
 | Symbol | `icon_motif.py` zeichnet das App-Symbol. Alle Beispiel-Figuren in der App zeichnet `ExampleBody.swift` |
 
 ## Eigener Nutzen
@@ -21,7 +21,7 @@
   `OutlineVision.swift`). Alle Check-ins liegen gleich groß übereinander.
 - **Maße nur bei gleicher Aufnahme:** Schultern und Taille in Prozent zur Körperhöhe. Weichen Haltung, Neigung, Abstand
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
-- **Blauer Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Blau steht nur an Schulter
+- **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Er steht nur an Schulter
   und Rumpfseite, nur in der gemessenen Richtung und nie bei „gleich“ oder ungleichen Aufnahmen. Bewegte Arme zählen nicht.
 - **Verlauf mit echten Abständen:** jedes Foto auf seinem Datum, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
   (`HistoryAxis`). Umschaltbar auf Taille, Körperfett, Muskeln, Gewicht und Maßband.

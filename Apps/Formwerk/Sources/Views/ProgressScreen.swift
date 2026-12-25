@@ -367,8 +367,8 @@ struct HistoryLines {
             let change = part == .shoulders ? story.comparison?.shoulders : story.comparison?.waist
             let label: String
             if line.isStart { label = T("hist.start") } else if hidesNumbers { label = "" } else { label = change?.text ?? "–" }
-            return HistoryChart.Entry(date: line.date, label: label, mark: .edge(part, new: story.newest, old: direction == .same ? [] : story.first),
-                                      isChanged: direction != .same && !hidesNumbers)
+            return HistoryChart.Entry(date: line.date, label: label, mark: .edge(part, direction, new: story.newest, old: direction == .same ? [] : story.first),
+                                      change: hidesNumbers ? .same : direction)
         }
     }
 }
@@ -377,7 +377,7 @@ struct HistoryLines {
 struct HistoryChart: View {
     enum Mark {
         /// Körperseite; `old` leer = ohne Vergleich.
-        case edge(LineGap.Part, new: [CGPoint], old: [CGPoint])
+        case edge(LineGap.Part, LineGap.Direction, new: [CGPoint], old: [CGPoint])
         case range(Double, Double)
         case point(Double)
         case none
@@ -387,8 +387,8 @@ struct HistoryChart: View {
         let date: Date
         let label: String
         let mark: Mark
-        /// Messbar verändert: Der Wert steht in Blau.
-        var isChanged = false
+        /// Messbar verändert: Der Wert steht halbfett, „breiter“ dazu in Blau.
+        var change = LineGap.Direction.same
     }
 
     let entries: [Entry]
@@ -455,17 +455,17 @@ struct HistoryChart: View {
         }
     }
 
-    private func isChanged(_ stop: HistoryAxis.Stop) -> Bool {
-        if case .entry(let index) = stop.kind, entries.indices.contains(index) { return entries[index].isChanged }
-        return false
+    private func change(_ stop: HistoryAxis.Stop) -> LineGap.Direction {
+        if case .entry(let index) = stop.kind, entries.indices.contains(index) { return entries[index].change }
+        return .same
     }
 
     private func label(_ stop: HistoryAxis.Stop) -> some View {
         VStack(spacing: 0) {
             Text(stop.date.shortDay).fontWeight(.semibold).foregroundStyle(isPhoto(stop) ? Ink.text : Ink.sub)
             Text(value(stop))
-                .fontWeight(isChanged(stop) ? .semibold : .regular)
-                .foregroundStyle(isChanged(stop) ? Ink.gapText : isPhoto(stop) ? Ink.text : Ink.sub)
+                .fontWeight(change(stop) != .same ? .semibold : .regular)
+                .foregroundStyle(change(stop) == .wider ? Ink.gapText : isPhoto(stop) ? Ink.text : Ink.sub)
         }
         .font(.footnote)
         .monospacedDigit()
@@ -515,7 +515,7 @@ struct HistoryChart: View {
 
     @ViewBuilder
     private func fill(_ item: Placed) -> some View {
-        if case .edge(let part, let new, _) = item.mark {
+        if case .edge(let part, _, let new, _) = item.mark {
             let spot = place(part, x: item.x)
             let points = edge(new, part).map(spot.point)
             if let first = points.first, let last = points.last, let far = points.map(\.x).max(), let near = points.map(\.x).min() {
@@ -538,11 +538,15 @@ struct HistoryChart: View {
     @ViewBuilder
     private func line(_ item: Placed) -> some View {
         switch item.mark {
-        case .edge(let part, let new, let old):
+        case .edge(let part, let direction, let new, let old):
             let spot = place(part, x: item.x)
             let newest = edge(new, part), oldest = edge(old, part)
             if !oldest.isEmpty {
-                SmoothLine.between(oldest.map(spot.point), newest.map(spot.point)).fill(Ink.gap)
+                if direction == .narrower {
+                    Hatch.path(oldest.map(spot.point), newest.map(spot.point)).stroke(Ink.text, lineWidth: Hatch.width)
+                } else {
+                    SmoothLine.between(oldest.map(spot.point), newest.map(spot.point)).fill(Ink.gap)
+                }
                 SmoothLine.open(oldest.map(spot.point)).stroke(Ink.lineOld, lineWidth: 1.4)
             }
             SmoothLine.open(newest.map(spot.point)).stroke(Ink.text, style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
