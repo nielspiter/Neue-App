@@ -470,6 +470,8 @@
 "calendar.others" = "Altre specie";
 "common.back" = "Indietro";
 "demo.water.club" = "Laghetto del club";
+"demo.water.river" = "Fiume di montagna";
+"demo.water.lake" = "Lago dei canneti";
 "detail.photo" = "Vedi la foto";
 "entry.empty" = "Luogo ed esca";
 "entry.title" = "Dove e con cosa";

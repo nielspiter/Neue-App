@@ -470,6 +470,8 @@
 "calendar.others" = "Outras espécies";
 "common.back" = "Voltar";
 "demo.water.club" = "Lago do clube";
+"demo.water.river" = "Rio de montanha";
+"demo.water.lake" = "Lago dos juncos";
 "detail.photo" = "Ver a foto";
 "entry.empty" = "Local e isco";
 "entry.title" = "Onde e com quê";

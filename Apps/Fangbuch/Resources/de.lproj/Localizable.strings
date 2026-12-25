@@ -470,6 +470,8 @@
 "calendar.others" = "Weitere Arten";
 "common.back" = "Zurück";
 "demo.water.club" = "Vereinsweiher";
+"demo.water.river" = "Bergfluss";
+"demo.water.lake" = "Schilfsee";
 "detail.photo" = "Foto ansehen";
 "entry.empty" = "Gewässer und Köder";
 "entry.title" = "Wo und womit";

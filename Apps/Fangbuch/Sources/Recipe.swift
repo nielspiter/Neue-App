@@ -91,11 +91,12 @@ enum AppRecipe {
         let species: FishSpecies = perch ? .perch : .brown_trout
         demo.species = SpeciesInfo(speciesID: species.rawValue, commonName: species.title,
                                    latinName: perch ? "Perca fluviatilis" : "Salmo trutta fario", confidence: "high")
-        demo.lengthCm = perch ? 36 : 52
-        demo.lengthLowCm = perch ? 34 : 49
-        demo.lengthHighCm = perch ? 38 : 55
+        demo.lengthCm = perch ? 22 : 52
+        demo.lengthLowCm = perch ? 21 : 49
+        demo.lengthHighCm = perch ? 23 : 55
         demo.features = perch ? [] : [T("demo.feature.1"), T("demo.feature.2"), T("demo.feature.3")]
-        demo.sizeBasis = T("demo.basis")
+        // Auf dem Barschfoto liegt kein Maßband.
+        demo.sizeBasis = perch ? "" : T("demo.basis")
         demo.handling = T("demo.handling")
         demo.funFact = ""
         demo.tip = T("demo.tip")

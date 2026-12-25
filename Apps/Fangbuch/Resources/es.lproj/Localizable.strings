@@ -470,6 +470,8 @@
 "calendar.others" = "Otras especies";
 "common.back" = "Atrás";
 "demo.water.club" = "Estanque del club";
+"demo.water.river" = "Río de montaña";
+"demo.water.lake" = "Lago de juncos";
 "detail.photo" = "Ver la foto";
 "entry.empty" = "Lugar y cebo";
 "entry.title" = "Dónde y con qué";

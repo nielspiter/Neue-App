@@ -247,22 +247,25 @@ enum ScreenshotSupport {
         let daysBack: Int
         let hour: Int
         let minute: Int
+        /// Beispielfoto vom Gewässer (`Resources/DemoPhotos`), wie ein von Hand hinzugefügtes Bild.
+        var place: String? = nil
     }
 
-    /// Zwölf erfundene Fänge, neueste zuerst. Der Tag ist der 13. Juni 2026 (`-shotDate`).
+    /// Zwölf erfundene Fänge, neueste zuerst. Der Tag ist der 13. Juni 2026 (`-shotDate`). Die Gewässer sind erfunden und tragen keinen
+    /// echten Ortsnamen, denn die Fotos dazu zeigen andere Orte. Der Barsch auf dem Foto ist ein kleiner, darum 22 cm.
     static func samples() -> [Sample] {
-        let club = T("demo.water.club")
+        let club = T("demo.water.club"), river = T("demo.water.river"), lake = T("demo.water.lake")
         return [
-            Sample(species: .perch, cm: 36, bait: .softbait, water: "Loisach", released: true, daysBack: 0, hour: 9, minute: 12),
-            Sample(species: .brown_trout, cm: 52, bait: .spinner, water: "Loisach", released: false, daysBack: 0, hour: 5, minute: 48),
-            Sample(species: .zander, cm: 58, bait: .softbait, water: "Ammersee", released: false, daysBack: 6, hour: 20, minute: 34),
-            Sample(species: .pike, cm: 78, bait: .wobbler, water: "Ammersee", released: true, daysBack: 8, hour: 5, minute: 21),
-            Sample(species: .roach, cm: 0, bait: .maggot, water: club, released: true, daysBack: 14, hour: 5, minute: 33),
-            Sample(species: .perch, cm: 31, bait: .spinner, water: "Ammersee", released: true, daysBack: 21, hour: 6, minute: 5),
+            Sample(species: .perch, cm: 22, bait: .softbait, water: river, released: true, daysBack: 0, hour: 9, minute: 12),
+            Sample(species: .brown_trout, cm: 52, bait: .spinner, water: river, released: false, daysBack: 0, hour: 5, minute: 48),
+            Sample(species: .zander, cm: 58, bait: .softbait, water: lake, released: false, daysBack: 6, hour: 20, minute: 34),
+            Sample(species: .pike, cm: 78, bait: .wobbler, water: lake, released: true, daysBack: 8, hour: 5, minute: 21),
+            Sample(species: .roach, cm: 0, bait: .maggot, water: club, released: true, daysBack: 14, hour: 5, minute: 33, place: "demo-teich"),
+            Sample(species: .perch, cm: 19, bait: .spinner, water: lake, released: true, daysBack: 21, hour: 6, minute: 5, place: "demo-see"),
             Sample(species: .roach, cm: 27, bait: .maggot, water: club, released: true, daysBack: 28, hour: 20, minute: 52),
-            Sample(species: .pike, cm: 63, bait: .softbait, water: "Ammersee", released: true, daysBack: 34, hour: 5, minute: 40),
+            Sample(species: .pike, cm: 63, bait: .softbait, water: lake, released: true, daysBack: 34, hour: 5, minute: 40),
             Sample(species: .carp, cm: 71, bait: .boilie, water: club, released: true, daysBack: 35, hour: 18, minute: 20),
-            Sample(species: .brown_trout, cm: 34, bait: .spinner, water: "Loisach", released: false, daysBack: 42, hour: 6, minute: 30),
+            Sample(species: .brown_trout, cm: 34, bait: .spinner, water: river, released: false, daysBack: 42, hour: 6, minute: 30, place: "demo-fluss"),
             Sample(species: .bream, cm: 48, bait: .worm, water: club, released: true, daysBack: 43, hour: 14, minute: 10),
             Sample(species: .roach, cm: 22, bait: .maggot, water: club, released: true, daysBack: 49, hour: 19, minute: 15)
         ]
@@ -278,7 +281,7 @@ enum ScreenshotSupport {
         var answers = OnboardingStore.load()
         demoProfile.apply(to: &answers)
         OnboardingStore.save(answers)
-        defaults.set(filled ? "Loisach" : "", forKey: WaterView.waterKey)
+        defaults.set(filled ? T("demo.water.river") : "", forKey: WaterView.waterKey)
         defaults.set(filled ? Bait.softbait.rawValue : Bait.other.rawValue, forKey: Bait.storageKey)
         badges.reset()
         guard filled else {
@@ -299,7 +302,7 @@ enum ScreenshotSupport {
         let isToday = sample.daysBack == 0
         let item = Catch(analysis: .manual(species: sample.species, name: sample.species.title, lengthCm: sample.cm), region: .by,
                          lengthCm: sample.cm, measured: sample.cm > 0, bait: sample.bait, water: sample.water,
-                         released: sample.released, photo: isToday ? demoPhoto(for: sample.species) : nil, date: date)
+                         released: sample.released, photo: isToday ? demoPhoto(for: sample.species) : sample.place.flatMap { demoFile($0) }, date: date)
         // Von Hand eingetragenes Beispiel-Wetter (kein Abruf im Demo-Modus).
         let weather: [(Double, Double, CatchWeather.Sky)] = [(16, 1012, .cloudy), (14, 1004, .rain), (12, 1018, .clear), (17, 1007, .cloudy)]
         let pick = weather[sample.daysBack % weather.count]
@@ -310,7 +313,7 @@ enum ScreenshotSupport {
     }
     #endif
 
-    /// Gemeinfreie Beispielfotos (Resources/DemoPhotos, Herkunft in LIZENZEN.md), nur im Bildschirmfoto-/Demo-Modus.
+    /// Freie Beispielfotos (Resources/DemoPhotos, Herkunft in LIZENZEN.md), nur im Bildschirmfoto-/Demo-Modus.
     static func demoPhoto(for species: FishSpecies) -> Data? {
         let name: String
         switch species {
@@ -319,6 +322,10 @@ enum ScreenshotSupport {
         case .brown_trout: name = "demo-forelle"
         default: return nil
         }
+        return demoFile(name)
+    }
+
+    static func demoFile(_ name: String) -> Data? {
         guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
         return try? Data(contentsOf: url)
     }
