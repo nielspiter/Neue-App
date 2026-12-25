@@ -9,8 +9,8 @@ Künstliche Heftseiten (gezeichnete Handschrift auf Papier), keine echten Schül
 | demo-lesung.jpg | eigene Erzeugung, dasselbe Blatt wie demo-rechnen.jpg, selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | nur die mittlere Ziffer in Aufgabe e ist unklar geschrieben (124 oder 144); nur für die Lesung |
 | einstieg.jpg | eigene Erzeugung (dieselbe Schrift, Papier und Textmarker gezeichnet), keine Schriftart | Rotstift-Strang | Bild der Begrüßung |
 | demo-reihe.jpg | eigene Erzeugung (Siebener-Reihe, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
-| demo-addition.jpg | eigene Erzeugung (schriftliche Addition, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
-| demo-diktat.jpg | eigene Erzeugung (fünf Sätze mit ie, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
+| demo-addition.jpg | eigene Erzeugung (schriftliche Addition, 1200 × 1600), selbst gezeichnete Striche, auf Karopapier; zweite Kinderhandschrift, Kugelschreiber, schräg, eine Ziffer je Kästchen, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
+| demo-diktat.jpg | eigene Erzeugung (fünf Sätze mit ie, 1200 × 1600), selbst gezeichnete Striche, dritte Kinderhandschrift, Bleistift, rund und aufrecht, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 | demo-name.jpg | eigene Erzeugung (Blattkopf mit erfundenem Namen und Klasse, 1200 × 1600), dieselben selbst gezeichneten Striche, keine Schriftart | Rotstift-Strang | mit abgedecktem Kopf und als Beispiel beschriftet auf der Zustimmung und im Profil; Lage der Balken in `RedactedHead` |
 | demo-englisch.jpg | eigene Erzeugung (englischer Text mit Fehlern, 1200 × 1600), selbst gezeichnete Striche, keine Schriftart | Rotstift-Strang | Antworten und Zeichenpositionen passen zur zugehörigen Demo-JSON |
 

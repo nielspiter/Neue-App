@@ -512,7 +512,8 @@ struct TextReviewCard: View {
         return part
     }
 
-    /// Original mit Textmarker auf den Fehlern und der Verbesserung direkt dahinter.
+    /// Original mit Textmarker auf den Fehlern und der Verbesserung direkt dahinter. Beide trennt nie ein Zeilenende: Dort liefe
+    /// das Gelb über das Wort hinaus.
     private var marked: AttributedString {
         let text = review.originalText
         var result = AttributedString()
@@ -520,7 +521,7 @@ struct TextReviewCard: View {
         for mark in review.markedRanges() where mark.range.lowerBound >= cursor {
             result += AttributedString(String(text[cursor..<mark.range.lowerBound]))
             result += TextReviewCard.highlighted(String(text[mark.range]))
-            result += TextReviewCard.strong(" " + mark.correction.corrected)
+            result += TextReviewCard.strong("\u{00A0}" + mark.correction.corrected)
             cursor = mark.range.upperBound
         }
         result += AttributedString(String(text[cursor...]))

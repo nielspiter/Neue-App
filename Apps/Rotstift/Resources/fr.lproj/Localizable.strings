@@ -432,6 +432,9 @@
 "pay.trial.one" = "Essayer 1 jour gratuitement";
 "pay.start.year" = "Démarrer l’abonnement annuel";
 "pay.start.month" = "Démarrer l’abonnement mensuel";
+"pay.step.1" = "Question";
+"pay.step.2" = "Indice";
+"pay.step.3" = "Chemin";
 "pay.restore" = "Restaurer";
 "premium.title" = "Premium";
 "premium.manage" = "Gérer ou résilier";
@@ -497,6 +500,12 @@
 "pay.charge.first" = "Premier débit le %@ : %@";
 "pay.then.month" = "Puis chaque mois, résiliable à tout moment chez Apple.";
 "home.right" = "%d sur %d sont justes";
+"home.right.one" = "1 est juste";
+"home.right.many" = "%d sont justes";
+"home.open.one" = "1 reste à vérifier";
+"home.open.many" = "%d restent à vérifier";
+"detail.rest" = "Toutes les étapes et les points";
+"folder.right" = "Correct : %@";
 "sign.legend.yellow" = "Le jaune veut dire : une question attend ici.";
 "sign.legend.dashed" = "Les pointillés veulent dire : lecture incertaine.";
 "scan.new" = "Nouvelle photo";

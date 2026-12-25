@@ -447,7 +447,7 @@ extension PageTitle where Trailing == EmptyView {
 }
 
 /// Eine Seite der App: Kopf, Inhalt, unten der Hauptknopf.
-/// Bei großer Schrift rollt der Hauptknopf mit, damit er nichts verdeckt; mit `pinsLarge` bleibt er auch dort stehen.
+/// Bei großer Schrift rollt der Hauptknopf mit, damit er nichts verdeckt.
 struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private let head: Head
@@ -455,24 +455,20 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     private let foot: Foot
     private let hasFoot: Bool
     private let plain: Bool
-    private let pinsLarge: Bool
     /// Rollt gerade Inhalt unter dem festen Fuß durch? Nur dann steht dort eine Linie.
     @State private var runsUnder = false
 
     /// `showsFoot`: aus, wenn die Seite gerade keinen Hauptknopf hat (sonst bliebe unten ein leerer Streifen).
     /// `plain`: für Seiten ohne Zeichen.
-    /// `pinsLarge`: Der Fuß ist ein einzelner, in der Größe begrenzter Knopf und soll nie am Bildschirmrand angeschnitten sein.
-    init(showsFoot: Bool = true, plain: Bool = false, pinsLarge: Bool = false,
-         @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined, @ViewBuilder foot: () -> Foot) {
+    init(showsFoot: Bool = true, plain: Bool = false, @ViewBuilder head: () -> Head, @ViewBuilder lined: () -> Lined, @ViewBuilder foot: () -> Foot) {
         self.head = head()
         self.lined = lined()
         self.foot = foot()
         self.plain = plain
-        self.pinsLarge = pinsLarge
         hasFoot = showsFoot && Foot.self != EmptyView.self
     }
 
-    private var pinsFoot: Bool { hasFoot && (pinsLarge || !typeSize.isLarge) }
+    private var pinsFoot: Bool { hasFoot && !typeSize.isLarge }
 
     var body: some View {
         GeometryReader { geo in
@@ -586,8 +582,8 @@ struct ScanButton: View {
 struct ScanSideButton: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     var compact = false
-    /// Unter dem Hauptknopf auf „Heute“: nur Kamera und Wort, ohne Fläche.
-    var plain = false
+    /// Neben dem Hauptknopf auf „Heute“: nur die Kamera in einem grauen Kreis, so hoch wie er.
+    var round = false
     let action: () -> Void
 
     var body: some View {
@@ -595,12 +591,12 @@ struct ScanSideButton: View {
         Button(action: action) {
             HStack(spacing: 8) {
                 if !large { Image(systemName: "camera").font(.system(size: 18, weight: .medium)) }
-                Text(T("scan.new")).sized(17, .semibold).lineLimit(1).minimumScaleFactor(0.7)
+                if !round || large { Text(T("scan.new")).sized(17, .semibold).lineLimit(1).minimumScaleFactor(0.7) }
             }
             .foregroundStyle(Color.ink)
-            .padding(.horizontal, compact ? 16 : 18)
-            .frame(maxWidth: plain || large && !compact ? .infinity : nil, minHeight: compact ? 44 : plain ? 48 : large ? 80 : 56)
-            .background(plain ? Color.clear : Color.surface, in: Capsule())
+            .padding(.horizontal, round && !large ? 0 : compact ? 16 : 18)
+            .frame(minWidth: round ? 56 : nil, maxWidth: large && !compact ? .infinity : nil, minHeight: compact ? 44 : large ? 80 : 56)
+            .background(Color.surface, in: Capsule())
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)

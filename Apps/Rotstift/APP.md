@@ -14,7 +14,7 @@ Erwachsene; die Inhalte sind Arbeiten von Kindern.
 | Abos | `rotstift.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `rotstift.premium.monthly` (5,99 €) (kein Wochenabo, Messlatte A4) |
 | Gratis | 3 Korrekturen (unlesbare Fotos zählen nicht) |
 | Aufbau | Menü klassisch, Fragebogen mit Abschnitten, Antworten als Zeilen, linksbündig, direkt zur Kamera, eigene Bezahlseite (`PremiumPage`), Analyse als Liste zum Abhaken, Hochformat-Rahmen, Nachbereitung als „Der Weg zur Aufgabe“ |
-| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt. Gelb heißt „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“ (bei Rechnungen steht die richtige Lösung daneben oder darunter), Haken „stimmt“, gestrichelt „nicht sicher gelesen“. Die App zeichnet keine Randlinie; sie steht nur im Foto des Kindes. Hauptknopf schwarze Kapsel, Nebenweg graue Kapsel, Erfolg eine große schwarze Fläche mit der richtigen Rechnung |
+| Aussehen | „Textmarker statt Rotstift“: das fotografierte Blatt im Mittelpunkt. Gelb heißt „Hier wartet eine Frage“, durchgestrichen „war falsch, ist geklärt“ (bei Rechnungen steht die richtige Lösung daneben oder darunter), Haken „stimmt“, gestrichelt „nicht sicher gelesen“. Die App zeichnet keine Randlinie; sie steht nur im Foto des Kindes. Hauptknopf schwarze Kapsel, Nebenweg graue Kapsel. Selbst herausgefunden: Die richtige Lösung steht groß im Heft neben der durchgestrichenen, darunter bei kleinen Malaufgaben ein Punktfeld (7 · 8 ist 8 · 8 ohne eine Reihe). Die schwarze Fläche gibt es nur einmal, wenn eine Arbeit ganz geschafft ist |
 
 ## Eigener Nutzen
 - Bis zu vier Seiten pro Arbeit.

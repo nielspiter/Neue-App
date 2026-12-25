@@ -9,7 +9,7 @@ light
 07-heute-groesste-schrift -shotStage 2 -seedDemo YES -shotDecided YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 08-lesung -shotStage 2 -seedDemo YES -shotReading YES
 09-geschafft -shotStage 2 -seedDemo YES -shotDecided YES -startTab folder -shotDetail YES -shotWork done
-10-heute-leer -shotStage 2
+10-heute-leer -shotStage 2 -shotEmpty YES
 11-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 12-heute-unsicher -shotStage 2 -seedDemo YES
 13-ergebnis-lesung -shotStage 2 -seedDemo YES -shotScan YES -shotAudience adult

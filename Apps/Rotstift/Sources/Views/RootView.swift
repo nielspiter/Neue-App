@@ -238,6 +238,15 @@ enum ScreenshotSupport {
         // Rotstift-D30: Die Bildschirmfotos laufen nacheinander auf derselben Installation. Früher blieben Änderungen
         // eines Bildes (z. B. „ohne Wertung“ aus 4j) für die folgenden stehen, so glich 5-mappe dem Bild 5d und 3-heute
         // zeigte andere Zeilen als 9-heute-dunkel. Jetzt beginnt jedes Bild mit `-seedDemo` mit frischer, gleicher Saat.
+        #if DEBUG
+        // `-shotEmpty YES`: ganz ohne Arbeiten (sonst zeigte „Heute leer“ die Saat des vorigen Bildes).
+        if UserDefaults.standard.bool(forKey: "shotEmpty"), !didSeed {
+            didSeed = true
+            try? context.delete(model: Correction.self)
+            try? context.save()
+            return
+        }
+        #endif
         guard UserDefaults.standard.bool(forKey: "seedDemo"), !didSeed else { return }
         didSeed = true
         try? context.delete(model: Correction.self)

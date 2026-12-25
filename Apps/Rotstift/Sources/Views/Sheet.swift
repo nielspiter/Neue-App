@@ -164,6 +164,14 @@ enum SheetCrop {
         return longest == 0 ? 0.035 : 0.05 + 0.03 * Double(longest)
     }
 
+    /// Platz rechts neben einer einzelnen Zeile, in der die richtige Lösung groß dabeisteht.
+    static func lineAir(_ answer: String) -> Double { answer.isEmpty ? 0.045 : 0.05 + 0.042 * Double(answer.count) }
+
+    /// Passt die Lösung auf dem Foto noch neben die alte Antwort?
+    static func fits(_ answer: String, beside mark: PhotoMark) -> Bool {
+        !answer.isEmpty && mark.xEnd > mark.x && mark.xEnd + lineAir(answer) <= 1
+    }
+
     /// Die ersten `count` Zeilen (Beispiel, Bezahlseite, Vorschau in der Mappe).
     static func rows(_ count: Int, of marks: [PhotoMark]) -> [PhotoMark] {
         Array(marks.sorted { $0.y < $1.y }.prefix(max(count, 1)))
@@ -434,6 +442,8 @@ struct SheetPage: View {
     var solved: [Int: String] = [:]
     /// Wie weit der Abschluss schon gezeichnet ist (nur mit `solved`).
     var solveStep = SolveStep.checked
+    /// Schriftgröße der Lösung als Anteil der Zeilenhöhe.
+    var answerScale: CGFloat = 0.7
     var animated = false
     /// Tippen auf eine Zeile mit Zeichen (mindestens 44 hoch): Index der Aufgabe.
     var onMarkTap: ((Int) -> Void)?
@@ -511,7 +521,7 @@ struct SheetPage: View {
                 }
                 StrikeLine(rect: rect, drawn: solveStep >= .struck)
                     .animation(.easeOut(duration: 0.28), value: solveStep)
-                SolvedAnswer(text: answer, rect: rect)
+                SolvedAnswer(text: answer, rect: rect, scale: answerScale)
                     .opacity(solveStep >= .answered ? 1 : 0)
                     .animation(.easeOut(duration: 0.25), value: solveStep)
             } else if mark.kind == .question {
@@ -576,11 +586,12 @@ private struct StrikeLine: View {
 private struct SolvedAnswer: View {
     let text: String
     let rect: CGRect
+    var scale: CGFloat = 0.7
 
     var body: some View {
         if !text.isEmpty {
             Text(text)
-                .font(.system(size: rect.height * 0.7, weight: .semibold))
+                .font(.system(size: rect.height * scale, weight: scale > 0.8 ? .bold : .semibold))
                 .foregroundStyle(Color.ink)
                 .fixedSize()
                 .frame(height: rect.height)
@@ -666,8 +677,10 @@ struct SheetLine: View {
     let mark: PhotoMark
     /// Stellen, die auf derselben Seite gleich groß gezeigt werden sollen; leer = diese Zeile so groß wie möglich.
     var fitting: [PhotoMark]?
-    /// Geklärt: alte Antwort durchgestrichen, ohne Zeichen; die Lösung steht darunter.
+    /// Geklärt: alte Antwort durchgestrichen, ohne Zeichen.
     var solved = false
+    /// Die richtige Lösung groß daneben; leer = sie steht unter der Zeile.
+    var answer = ""
     var solveStep = SolveStep.checked
 
     var body: some View {
@@ -676,8 +689,10 @@ struct SheetLine: View {
             let marks = source.marks(onPage: mark.page)
             let left = SheetImages.leftEdge(image, marks: marks)
             SheetPage(image: image, marks: [mark],
-                      area: SheetCrop.line(of: mark, among: marks, left: left, fitting: fitting),
-                      showsSigns: !solved, fades: true, solved: solved ? [mark.task: ""] : [:], solveStep: solveStep)
+                      area: SheetCrop.line(of: mark, among: marks, left: left, fitting: fitting,
+                                           air: SheetCrop.lineAir(solved ? answer : "")),
+                      showsSigns: !solved, fades: true, solved: solved ? [mark.task: answer] : [:], solveStep: solveStep,
+                      answerScale: 0.92)
         }
     }
 }

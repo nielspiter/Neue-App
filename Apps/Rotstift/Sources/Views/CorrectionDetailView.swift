@@ -23,11 +23,9 @@ struct CorrectionDetailView: View {
     /// „Frag nach“ aus der Mappe läuft (Rotstift-P3).
     @State private var asking = false
     @State private var askError: String?
-    /// Aufgaben mit Lösungen und Punkten, nur für Eltern: erst auf Tippen.
-    @State private var showTasks = false
     /// Übungen, bevor sie an der Reihe sind: zugeklappt, damit oben nur EIN nächster Schritt steht.
     @State private var showPractice = false
-    /// Punkte, Lösungen, Foto und Abschrift einer fertigen Arbeit: erst auf Tippen.
+    /// Übrige Schritte, Punkte, Lösungen, Foto und Abschrift: erst auf Tippen, damit oben nur der nächste Schritt steht.
     @State private var showParents = false
     /// Aus nur in dem Moment, in dem gerade alles geschafft wurde: Dann kommt die Fläche mit einer kleinen Bewegung dazu.
     @State private var panelVisible = true
@@ -161,21 +159,22 @@ struct CorrectionDetailView: View {
         }
         if !done { steps(analysis, proxy: proxy) }
         if let review = analysis.shownTextReview, !done { TextReviewCard(review: review).id("text") }
-        if done {
-            parentsRow
-            if showParents { more(analysis, source: source, done: true) }
-            disclaimer
-        } else {
-            more(analysis, source: source, done: false)
-            disclaimer
+        moreRow(analysis, done: done)
+        if showParents {
+            if !done {
+                otherSteps(analysis)
+                MarginRow(vertical: 6) { ParentsOnly() }
+            }
+            more(analysis, source: source, done: done)
         }
+        disclaimer
     }
 
     /// Alles, was Eltern oder Lehrkräfte nachschlagen.
     @ViewBuilder private func more(_ analysis: CorrectionAnalysis, source: SheetSource, done: Bool) -> some View {
         if done { MarginRow(vertical: 6) { thenLine(analysis) } }
         if let review = analysis.shownTextReview, done { TextReviewCard(review: review).id("text") }
-        if !analysis.isOpenWork { tasks(analysis, source: source, open: done).id("tasks") }
+        if !analysis.isOpenWork { tasks(analysis, source: source).id("tasks") }
         if !analysis.strengths.isEmpty || !analysis.practiceFocus.isEmpty {
             StrengthsCard(strengths: analysis.strengths, focus: analysis.practiceFocus)
         }
@@ -184,15 +183,17 @@ struct CorrectionDetailView: View {
         closing(analysis)
     }
 
-    private var parentsRow: some View {
-        MarginRow(vertical: 14) {
+    /// Eine Zeile für alles, was nicht der nächste Schritt ist. Warten geschätzte Punkte, steht das schon hier.
+    private func moreRow(_ analysis: CorrectionAnalysis, done: Bool) -> some View {
+        let estimated = !done && analysis.gradeHold == .estimatedPoints
+        return MarginRow(vertical: 14) {
             Button {
                 withAnimation(.easeOut(duration: 0.22)) { showParents.toggle() }
             } label: {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(T("parents.title")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
-                        Text(T("parents.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        Text(done ? T("parents.title") : T("detail.rest")).sized(17, .semibold).foregroundStyle(Color.ink).wraps()
+                        Text(estimated ? T("hold.points.row") : T("parents.detail")).sized(15).foregroundStyle(Color.subtleText).wraps()
                     }
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -234,7 +235,7 @@ struct CorrectionDetailView: View {
                 ScoreHead(analysis: analysis, date: correction.createdAt)
                 learnerLine
                 if let note = analysis.excludedNote { Text(note).sized(15).foregroundStyle(Color.subtleText).wraps() }
-                // Warum es keine Note gibt. Offene Lesungen stehen gleich darunter, geschätzte Punkte in ihrer eigenen Zeile.
+                // Warum es keine Note gibt. Offene Lesungen stehen gleich darunter, geschätzte Punkte in der Zeile für alles Weitere.
                 if let hold = analysis.gradeHold, !hold.isReadingCheck, hold != .estimatedPoints { GradeHoldCard(hold: hold) }
             }
         }
@@ -355,14 +356,17 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// In der Reihenfolge 1 bis 4: klein mit Haken, was erledigt ist, dann der nächste Schritt groß mit dem einzigen schwarzen
-    /// Knopf der Seite, darunter klein, was noch kommt.
+    /// Nur der nächste Schritt mit dem einzigen schwarzen Knopf der Seite; erledigte und spätere stehen hinter `moreRow`.
     @ViewBuilder private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let next = FollowUp.nextStep(correction)
-        ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         if let next { currentStep(next, analysis: analysis, proxy: proxy) }
         if (next == .practice || next == .repeatLater) && !analysis.practice.isEmpty { practice(analysis) }
+    }
+
+    /// Was schon erledigt ist und was noch kommt, klein und in der Reihenfolge 1 bis 4.
+    private func otherSteps(_ analysis: CorrectionAnalysis) -> some View {
         VStack(alignment: .leading, spacing: 0) {
+            ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
             ForEach(FollowUp.laterSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         }
         .padding(.vertical, 4)
@@ -505,57 +509,30 @@ struct CorrectionDetailView: View {
 
     // MARK: Aufgaben und Punkte (nur für Eltern)
 
-    private func tasks(_ analysis: CorrectionAnalysis, source: SheetSource, open: Bool) -> some View {
+    private func tasks(_ analysis: CorrectionAnalysis, source: SheetSource) -> some View {
         let order = mistakesFirst(analysis.tasks).filter { $0 != analysis.tasksToCheck.first }
         let fitting = source.marks.filter { $0.kind != .check }
-        // Geschätzte Punkte: eine Zeile führt zu den Aufgaben, bestätigt wird erst dort.
         let estimated = analysis.gradeHold == .estimatedPoints
-        // Unter „Für Eltern“ steht die Liste gleich offen da: einmal tippen genügt.
+        // Die Liste steht gleich offen da: einmal tippen genügt.
         return VStack(alignment: .leading, spacing: 0) {
-            if !open { tasksToggle(estimated: estimated) }
-            if open || showTasks {
-                trendLine
-                if estimated {
-                    MarginRow(vertical: 8) {
-                        GradeHoldCard(hold: .estimatedPoints) {
-                            var changed = analysis
-                            changed.pointsConfirmed = true
-                            correction.update(changed)
-                            try? context.save()
-                        }
+            trendLine
+            if estimated {
+                MarginRow(vertical: 8) {
+                    GradeHoldCard(hold: .estimatedPoints) {
+                        var changed = analysis
+                        changed.pointsConfirmed = true
+                        correction.update(changed)
+                        try? context.save()
                     }
                 }
-                ForEach(order, id: \.self) { index in
-                    TaskCard(task: taskBinding(analysis, index), maxEditable: !analysis.pointsPrinted,
-                             source: source, index: index, fitting: fitting, isSolved: correction.understoodAt != nil)
-                }
-                MarginRow(vertical: 6) {
-                    Text(T("result.tasks.edit")).sized(13).foregroundStyle(Color.subtleText).wraps()
-                }
             }
-        }
-    }
-
-    private func tasksToggle(estimated: Bool) -> some View {
-        MarginRow(vertical: 10) {
-            Button {
-                withAnimation(.easeOut(duration: 0.22)) { showTasks.toggle() }
-            } label: {
-                HStack(spacing: 10) {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(estimated ? T("hold.points.row") : T("detail.tasks")).sized(17, estimated ? .regular : .semibold)
-                            .foregroundStyle(Color.ink).wraps()
-                        if !estimated { Text(T("parents.only")).sized(15).foregroundStyle(Color.subtleText).wraps() }
-                    }
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    RowChevron(name: "chevron.down", flipped: showTasks)
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            ForEach(order, id: \.self) { index in
+                TaskCard(task: taskBinding(analysis, index), maxEditable: !analysis.pointsPrinted,
+                         source: source, index: index, fitting: fitting, isSolved: correction.understoodAt != nil)
             }
-            .buttonStyle(.plain)
-            .accessibilityHint(showTasks ? T("a11y.collapse") : T("a11y.expand"))
+            MarginRow(vertical: 6) {
+                Text(T("result.tasks.edit")).sized(13).foregroundStyle(Color.subtleText).wraps()
+            }
         }
     }
 
@@ -602,7 +579,11 @@ struct CorrectionDetailView: View {
         let wasComplete = FollowUp.isComplete(correction)
         withAnimation(.easeOut(duration: 0.25)) {
             change()
-            if !wasComplete && FollowUp.isComplete(correction) { panelVisible = reduceMotion }
+            if !wasComplete && FollowUp.isComplete(correction) {
+                panelVisible = reduceMotion
+                // Der Abschluss steht für sich; Punkte und Lösungen sind wieder einen Tipp entfernt.
+                showParents = false
+            }
         }
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<Correction>())) ?? []

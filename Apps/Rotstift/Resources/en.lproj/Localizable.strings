@@ -432,6 +432,9 @@
 "pay.trial.one" = "Try 1 day free";
 "pay.start.year" = "Start yearly plan";
 "pay.start.month" = "Start monthly plan";
+"pay.step.1" = "Question";
+"pay.step.2" = "Tip";
+"pay.step.3" = "Way";
 "pay.restore" = "Restore";
 "premium.title" = "Premium";
 "premium.manage" = "Manage or cancel";
@@ -497,6 +500,12 @@
 "pay.charge.first" = "First charge on %@: %@";
 "pay.then.month" = "Then monthly, cancel any time with Apple.";
 "home.right" = "%d of %d are right";
+"home.right.one" = "1 is right";
+"home.right.many" = "%d are right";
+"home.open.one" = "1 is still open";
+"home.open.many" = "%d are still open";
+"detail.rest" = "All steps and points";
+"folder.right" = "Right: %@";
 "sign.legend.yellow" = "Yellow means: a question is waiting here.";
 "sign.legend.dashed" = "Dashed means: not read with certainty.";
 "scan.new" = "New photo";

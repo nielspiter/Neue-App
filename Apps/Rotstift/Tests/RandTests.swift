@@ -133,6 +133,40 @@ final class RandTests: XCTestCase {
         XCTAssertEqual(SolvedSum(task: try task("Dort liegt ein Stain.", right: "Dort liegt ein Stein."), index: 1).spoken, "Dort liegt ein Stein.")
     }
 
+    /// Das Punktfeld zeigt den Schritt von der Quadratzahl; ohne kleine Malaufgabe gibt es kein Bild.
+    func testDotFieldOnlyForSmallTimesTables() throws {
+        let less = try XCTUnwrap(DotSum("7 · 8 ="))
+        XCTAssertEqual([less.rows, less.columns, less.drawnRows], [7, 8, 8])
+        XCTAssertEqual(less.step, .less, "8 · 8 ohne eine Reihe")
+        let more = try XCTUnwrap(DotSum("8 · 7 ="))
+        XCTAssertEqual([more.rows, more.columns, more.drawnRows], [8, 7, 8])
+        XCTAssertEqual(more.step, .more, "7 · 7 und eine Reihe dazu")
+        XCTAssertEqual(DotSum("3 · 7 =")?.step, DotSum.Step.none)
+        for other in ["12 · 12 =", "125 + 37 =", "81 : 9 =", "2 · 3 · 4 =", "Rechne 7 · 8."] { XCTAssertNil(DotSum(other), other) }
+    }
+
+    @MainActor
+    func testRightWordsAreShortAndTheSameInEverySubject() throws {
+        XCTAssertEqual(RightWords.list(try load("DemoAddition")), ["623"])
+        XCTAssertEqual(RightWords.list(try load("DemoDiktat")), ["liegt", "Brief"])
+        XCTAssertNil(RightWords.word("a b c", right: "x y c"), "zwei Unterschiede: lieber nichts")
+    }
+
+    /// Solange eine Lesung offen ist, klingt der Stand nicht endgültig.
+    @MainActor
+    func testHeadlineNamesOpenReadings() throws {
+        XCTAssertEqual(HomeView.headline(try load("DemoRechnen")), T("home.right.many", 4) + ", " + T("home.open.one"))
+    }
+
+    /// Neben die alte Antwort kommt die Lösung nur, wenn auf dem Foto Platz ist.
+    func testAnswerBesideTheLineOnlyWhenItFits() {
+        let mark = PhotoMark(task: 0, page: 0, x: 0.40, xEnd: 0.44, y: 0.2, kind: .cross, order: 0)
+        XCTAssertTrue(SheetCrop.fits("56", beside: mark))
+        XCTAssertFalse(SheetCrop.fits("", beside: mark))
+        let edge = PhotoMark(task: 0, page: 0, x: 0.90, xEnd: 0.95, y: 0.2, kind: .cross, order: 0)
+        XCTAssertFalse(SheetCrop.fits("56", beside: edge))
+    }
+
     func testDayWords() {
         let now = Date(timeIntervalSince1970: 1_794_182_400)
         let old = now.addingTimeInterval(-10 * 86_400)

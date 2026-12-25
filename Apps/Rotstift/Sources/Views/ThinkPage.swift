@@ -98,7 +98,7 @@ struct ThinkPage: View {
 
     var body: some View {
         ScrollViewReader { reader in
-            MarginPage(pinsLarge: true) {
+            MarginPage {
                 EmptyView()
             } lined: {
                 sheet.padding(.top, Raster.sheetTop)
@@ -141,7 +141,7 @@ struct ThinkPage: View {
 
     @ViewBuilder private var sheet: some View {
         if let mark = source.mark(for: index) {
-            SheetLine(source: source, mark: mark, solved: state.solved, solveStep: solveStep)
+            SheetLine(source: source, mark: mark, solved: state.solved, answer: besideAnswer, solveStep: solveStep)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("think.sheet.a11y", task.label, task.question, task.studentAnswer))
         } else {
@@ -167,10 +167,6 @@ struct ThinkPage: View {
                 Text(thinkText.keepingSums).lineSpacing(2).sized(26, .semibold).wraps().id("question")
                     .accessibilityAddTraits(.isHeader)
                 if state.hasField { field.padding(.top, 20).id("field") }
-                if typeSize.isLarge, let side = state.side {
-                    // Der Hauptknopf steht fest unten; der zweite Weg rollt mit.
-                    sideButton(side).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16)
-                }
                 if state.attempts > 0 {
                     Text(state.hintShown ? T("think.notyet") : T("think.notyet.plain"))
                         .sized(17, .semibold).wraps().padding(.top, 14)
@@ -223,9 +219,7 @@ struct ThinkPage: View {
     @ViewBuilder private var solution: some View {
         VStack(alignment: .leading, spacing: 0) {
             if state.solved {
-                SuccessPanel(title: T("think.found"), sums: [SolvedSum(task: task, index: index)], visible: panelVisible)
-                    .padding(.top, 24)
-                MarginRow(vertical: 20) { Text(wayText.keepingSums).sized(17).wraps() }
+                found
             } else {
                 MarginRow(vertical: 20) {
                     VStack(alignment: .leading, spacing: 20) {
@@ -233,7 +227,7 @@ struct ThinkPage: View {
                         if state.hintShown { note(T("practice.hint"), hint) }
                         VStack(alignment: .leading, spacing: 6) {
                             BlockTitle(T("child.way"))
-                            Text(wayText.keepingSums).sized(17).wraps()
+                            WayPicture(question: task.question, text: wayText)
                         }
                         .accessibilityElement(children: .combine)
                     }
@@ -251,6 +245,32 @@ struct ThinkPage: View {
         .transition(.opacity)
     }
 
+    /// Die richtige Lösung steht im Heft neben der durchgestrichenen, wenn sie dort hinpasst; leer = sie steht darunter.
+    private var besideAnswer: String {
+        guard let mark = source.mark(for: index) else { return "" }
+        let answer = Solved.answer(task)
+        return SheetCrop.fits(answer, beside: mark) ? answer : ""
+    }
+
+    /// Selbst herausgefunden: ein Satz mit Haken, darunter der Weg als Bild und Text.
+    private var found: some View {
+        MarginRow(.right, vertical: 22, signOffset: 4) {
+            VStack(alignment: .leading, spacing: 22) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(T("think.found")).sized(26, .bold).wraps().accessibilityAddTraits(.isHeader)
+                    if besideAnswer.isEmpty { Text(rightAnswer.keepingSums).sized(26).wraps() }
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("think.found") + ", " + rightAnswer)
+                .accessibilityAddTraits(.isHeader)
+                WayPicture(question: task.question, text: wayText, changed: solveStep >= .answered)
+            }
+        }
+        .opacity(panelVisible ? 1 : 0)
+    }
+
+    private var rightAnswer: String { SolvedSum(task: task, index: index).spoken }
+
     private var wayText: String {
         task.explanationChild.isEmpty ? T("task.right.is", task.correctAnswer) : task.explanationChild
     }
@@ -259,16 +279,18 @@ struct ThinkPage: View {
 
     /// Hauptknopf und leiser zweiter Weg nebeneinander über der Tastatur; wird es zu breit, untereinander.
     @ViewBuilder private var buttons: some View {
-        if typeSize.isLarge {
-            // Bleibt ganz zu sehen, auch über der Tastatur.
-            mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        } else if let side = state.side {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 10) {
-                    mainButton
-                    sideButton(side).fixedSize(horizontal: true, vertical: false)
+        if let side = state.side {
+            if typeSize.isLarge {
+                // Beide Knöpfe passen ganz unter das Feld.
+                stacked(side).dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) {
+                        mainButton
+                        sideButton(side).fixedSize(horizontal: true, vertical: false)
+                    }
+                    stacked(side)
                 }
-                stacked(side)
             }
         } else {
             mainButton
@@ -335,7 +357,7 @@ struct ThinkPage: View {
         withAnimation(.easeOut(duration: 0.25)) { state.answered(right: true) }
         guard !reduceMotion else { return }
         Task { @MainActor in
-            // Erst kommt die Fläche, dann wird auf dem Heft aus Gelb der Strich.
+            // Erst kommt der Satz, dann wird auf dem Heft aus Gelb der Strich, daneben erscheint die Lösung und die Reihe fällt weg.
             try? await Task.sleep(for: .milliseconds(120))
             withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) { panelVisible = true }
             for moment in SolveStep.timeline {

@@ -432,6 +432,9 @@
 "pay.trial.one" = "Probar 1 día gratis";
 "pay.start.year" = "Empezar plan anual";
 "pay.start.month" = "Empezar plan mensual";
+"pay.step.1" = "Pregunta";
+"pay.step.2" = "Pista";
+"pay.step.3" = "Camino";
 "pay.restore" = "Restaurar";
 "premium.title" = "Premium";
 "premium.manage" = "Gestionar o cancelar";
@@ -497,6 +500,12 @@
 "pay.charge.first" = "Primer cargo el %@: %@";
 "pay.then.month" = "Después cada mes, cancela cuando quieras en Apple.";
 "home.right" = "%d de %d están bien";
+"home.right.one" = "1 está bien";
+"home.right.many" = "%d están bien";
+"home.open.one" = "1 sigue pendiente";
+"home.open.many" = "%d siguen pendientes";
+"detail.rest" = "Todos los pasos y puntos";
+"folder.right" = "Correcto: %@";
 "sign.legend.yellow" = "Amarillo significa: aquí espera una pregunta.";
 "sign.legend.dashed" = "Punteado significa: lectura no segura.";
 "scan.new" = "Nueva foto";

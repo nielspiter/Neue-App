@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage und ein Hauptknopf dorthin. Das nächste Foto
-/// steht still darunter. Ist nichts offen, ist das Foto der Hauptknopf.
+/// Heute: das letzte eigene Blatt mit seinen Zeichen, der Stand, EINE wartende Frage mit ihrer Rechnung und ein Hauptknopf dorthin.
+/// Das nächste Foto steht still daneben. Ist nichts offen, ist das Foto der Hauptknopf.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
@@ -123,7 +123,13 @@ struct HomeView: View {
             }
             NavigationLink(value: work) {
                 MarginRow(vertical: 14) {
-                    StateHeadline(HomeView.headline(analysis)).multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 4) {
+                        StateHeadline(HomeView.headline(analysis))
+                        if !typeSize.isLarge, let legend = HomeView.legend(analysis, understood: work.understoodAt != nil) {
+                            Text(legend).sized(15).foregroundStyle(Color.subtleText).wraps()
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
                 }
                 .contentShape(Rectangle())
             }
@@ -141,17 +147,20 @@ struct HomeView: View {
         todo(work)
     }
 
-    /// „4 von 6 stimmen“; freie Texte zählen Fehler. Stimmt noch nichts, steht da, was jetzt kommt.
+    /// „4 von 6 stimmen“; ist noch eine Lesung offen, „4 stimmen, 1 ist noch offen“. Freie Texte zählen Fehler. Stimmt noch nichts, steht da, was jetzt kommt.
     static func headline(_ analysis: CorrectionAnalysis) -> String {
         if analysis.isOpenWork {
             let count = analysis.shownTextReview?.corrections.count ?? 0
             return count == 1 ? T("text.count.one") : T("text.count", count)
         }
         if analysis.correctCount == 0 { return T("child.head.none") }
-        return T("home.right", analysis.correctCount, analysis.gradedCount)
+        let open = analysis.openCount
+        guard open > 0 else { return T("home.right", analysis.correctCount, analysis.gradedCount) }
+        let right = analysis.correctCount == 1 ? T("home.right.one") : T("home.right.many", analysis.correctCount)
+        return right + ", " + (open == 1 ? T("home.open.one") : T("home.open.many", open))
     }
 
-    /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört. Zu sehen ist es an der Frage daneben; VoiceOver sagt es dazu.
+    /// Was das Zeichen auf dem Blatt heißt, das zum Hauptknopf gehört.
     static func legend(_ analysis: CorrectionAnalysis, understood: Bool) -> String? {
         switch job(analysis, understood: understood) {
         case .clarify?: return T("sign.legend.yellow")
@@ -162,18 +171,19 @@ struct HomeView: View {
 
     /// Die eine Frage, zu der der Hauptknopf führt: nach dem Stand das Zweitgrößte auf der Seite.
     @ViewBuilder private func nextQuestion(_ work: Correction, _ analysis: CorrectionAnalysis) -> some View {
-        let legend = HomeView.legend(analysis, understood: work.understoodAt != nil) ?? ""
         switch job {
         case .clarify(let index)?:
             Button { Haptics.tick(); thinking = work } label: {
-                MarginRow(.again, vertical: 14) {
-                    Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(20, .semibold).foregroundStyle(Color.ink)
-                        .multilineTextAlignment(.leading).wraps()
+                MarginRow(.again, vertical: 8) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text(HomeView.question(analysis.tasks[index]).keepingSums).sized(20, .semibold).foregroundStyle(Color.ink)
+                            .multilineTextAlignment(.leading).wraps()
+                        if !typeSize.isLarge { SumPrompt(task: analysis.tasks[index]) }
+                    }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(legend)
         case .decide(let index)?:
             Button { Haptics.tick(); reading = work } label: {
                 MarginRow(.open, vertical: 14) {
@@ -183,7 +193,6 @@ struct HomeView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(legend)
         case nil:
             EmptyView()
         }
@@ -234,8 +243,8 @@ struct HomeView: View {
             if typeSize.isLarge {
                 VStack(spacing: 12) { jobButton(job, latest, analysis); ScanSideButton(action: onScan) }
             } else {
-                // Genau ein nächster Schritt: Er allein ist ein schwarzer Knopf über die ganze Breite.
-                VStack(spacing: 2) { jobButton(job, latest, analysis); ScanSideButton(plain: true, action: onScan) }
+                // Genau ein nächster Schritt: Er allein ist ein schwarzer Knopf.
+                HStack(spacing: 10) { jobButton(job, latest, analysis); ScanSideButton(round: true, action: onScan) }
             }
         } else {
             ScanButton(action: onScan)
@@ -266,7 +275,7 @@ struct HomeView: View {
         T("home.clarify.together", number(analysis, index))
     }
 
-    /// „Aufgabe e klären“, die Frage „124 oder 144?“ steht darüber.
+    /// „Aufgabe e prüfen“, die Frage „124 oder 144?“ steht darüber.
     static func decideTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
         T("home.decide", number(analysis, index))
     }
@@ -300,6 +309,25 @@ struct HomeView: View {
                 }
                 .buttonStyle(.plain)
             }
+        }
+    }
+}
+
+/// Die Rechnung zur wartenden Frage mit leerem Feld. Antippen öffnet die Denkfrage; dort ist das Feld gleich zum Schreiben bereit.
+/// Ohne Rechnung, die Margino selbst nachrechnen kann, steht hier nichts.
+private struct SumPrompt: View {
+    let task: TaskResult
+
+    var body: some View {
+        if AnswerCheck.expected(for: task) != nil {
+            HStack(spacing: 12) {
+                Text(task.question.keepingSums).sized(34, .light).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.5)
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .strokeBorder(Color.ink, lineWidth: 2)
+                    .frame(width: 104, height: 56)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("think.field.a11y", task.question))
         }
     }
 }

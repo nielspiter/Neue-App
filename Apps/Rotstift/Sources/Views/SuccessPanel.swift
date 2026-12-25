@@ -16,7 +16,7 @@ struct SolvedSum: Equatable, Identifiable {
     var spoken: String { sum.isEmpty ? result : sum + " = " + result }
 }
 
-/// Der Erfolgsmoment: eine große Fläche in Tinte mit Haken, einem Satz und der richtigen Rechnung.
+/// Ganz geschafft (alles besprochen und geübt): eine große Fläche in Tinte mit Haken, einem Satz und der richtigen Rechnung.
 /// `visible`: kommt beim Schaffen mit einer kleinen Bewegung dazu; der Platz ist vorher schon da, nichts springt.
 struct SuccessPanel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -65,4 +65,86 @@ struct SuccessPanel: View {
                 .minimumScaleFactor(0.35)
         }
     }
+}
+
+/// Malaufgabe als Punktfeld: `rows` Reihen mit je `columns` Punkten. Liegt gleich daneben eine Quadratzahl, zeigt das Feld den
+/// Schritt von dort: 7 · 8 ist 8 · 8 ohne eine Reihe, 8 · 7 ist 7 · 7 mit einer Reihe mehr. Alles andere hat kein Bild.
+struct DotSum: Equatable {
+    enum Step: Equatable { case none, less, more }
+    let rows: Int
+    let columns: Int
+    let step: Step
+
+    init?(_ question: String) {
+        let compact = question.filter { !$0.isWhitespace }
+        guard compact.hasSuffix("=") else { return nil }
+        let parts = compact.dropLast().split(omittingEmptySubsequences: false) { "·×*x∙⋅".contains($0) }
+        guard parts.count == 2, let first = Int(parts[0]), let second = Int(parts[1]),
+              (2...10).contains(first), (2...10).contains(second) else { return nil }
+        rows = first
+        columns = second
+        step = second - first == 1 ? .less : first - second == 1 ? .more : .none
+    }
+
+    /// Gezeichnete Reihen: Die weggefallene bleibt als leere Kreise stehen.
+    var drawnRows: Int { step == .less ? rows + 1 : rows }
+}
+
+private struct DotField: View {
+    let sum: DotSum
+    /// Ist die Reihe schon weggefallen oder dazugekommen?
+    let changed: Bool
+    private let dot: CGFloat = 13
+    private let gap: CGFloat = 5
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: gap) {
+            ForEach(0..<sum.drawnRows, id: \.self) { row in line(row) }
+        }
+        // Platz für die Reihe, die nach unten rückt: Nichts darunter springt.
+        .padding(.bottom, sum.step == .none ? 0 : 9)
+        .animation(.spring(response: 0.5, dampingFraction: 0.75), value: changed)
+        .accessibilityHidden(true)
+    }
+
+    private func line(_ row: Int) -> some View {
+        let moves = sum.step != .none && row == sum.drawnRows - 1
+        let gone = moves && sum.step == .less && changed
+        let missing = moves && sum.step == .more && !changed
+        return HStack(spacing: gap) {
+            ForEach(0..<sum.columns, id: \.self) { _ in
+                ZStack {
+                    Circle().fill(Color.ink).opacity(gone ? 0 : 1)
+                    Circle().strokeBorder(Color.ringOff, lineWidth: 1.5).opacity(gone ? 1 : 0)
+                }
+                .frame(width: dot, height: dot)
+            }
+        }
+        .offset(y: moves && changed ? 9 : 0)
+        .opacity(missing ? 0 : 1)
+    }
+}
+
+/// Der Weg zur Lösung: bei kleinen Malaufgaben das Punktfeld mit dem Satz daneben, sonst nur der Satz.
+struct WayPicture: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let question: String
+    let text: String
+    var changed = true
+
+    var body: some View {
+        if let sum = DotSum(question) {
+            // Kurze Sätze stehen neben dem Feld, lange und große Schrift darunter.
+            let beside = !typeSize.isLarge && sum.columns <= 8 && text.count <= 60
+            let layout = beside ? AnyLayout(HStackLayout(alignment: .top, spacing: 20)) : AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+            layout {
+                DotField(sum: sum, changed: changed)
+                sentence
+            }
+        } else {
+            sentence
+        }
+    }
+
+    private var sentence: some View { Text(text.keepingSums).sized(17).wraps() }
 }

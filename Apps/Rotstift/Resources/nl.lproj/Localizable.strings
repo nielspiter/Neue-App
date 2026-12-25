@@ -432,6 +432,9 @@
 "pay.trial.one" = "1 dag gratis proberen";
 "pay.start.year" = "Jaarabonnement starten";
 "pay.start.month" = "Maandabonnement starten";
+"pay.step.1" = "Vraag";
+"pay.step.2" = "Tip";
+"pay.step.3" = "Weg";
 "pay.restore" = "Herstellen";
 "premium.title" = "Premium";
 "premium.manage" = "Beheren of opzeggen";
@@ -497,6 +500,12 @@
 "pay.charge.first" = "Eerste afschrijving op %@: %@";
 "pay.then.month" = "Daarna maandelijks, altijd opzegbaar bij Apple.";
 "home.right" = "%d van %d kloppen";
+"home.right.one" = "1 klopt";
+"home.right.many" = "%d kloppen";
+"home.open.one" = "1 staat nog open";
+"home.open.many" = "%d staan nog open";
+"detail.rest" = "Alle stappen en punten";
+"folder.right" = "Goed: %@";
 "sign.legend.yellow" = "Geel betekent: hier wacht een vraag.";
 "sign.legend.dashed" = "Gestippeld betekent: niet zeker gelezen.";
 "scan.new" = "Nieuwe foto";
