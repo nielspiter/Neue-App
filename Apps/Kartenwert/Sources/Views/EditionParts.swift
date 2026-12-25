@@ -373,12 +373,13 @@ struct EditionCards: View {
                 if !mark.isEmpty {
                     // Auf Weiß wie Papier, auch im dunklen Aussehen.
                     Text(mark)
-                        .font(.system(size: width * 0.18, weight: .semibold)).monospacedDigit()
+                        .font(.system(size: width * 0.16, weight: .semibold)).monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.4)
                         .foregroundStyle(.black)
                         .padding(.horizontal, 6)
-                        .frame(width: width, height: width * 0.3)
+                        // Nur so hoch wie die aufgedruckte Nummer: Höher schnitte das Feld das Motiv an.
+                        .frame(width: width, height: width * 0.2)
                         .background(.white)
                 }
             }
