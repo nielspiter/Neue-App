@@ -141,7 +141,7 @@ struct InvoiceListView: View {
         } else {
             let remind = pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
             if canPay {
-                let pay = pill(T("pay.add"), look: isOldest ? .outline : .quiet) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+                let pay = pill(T("pay.add"), look: .outline) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 8) { remind; pay }
                     VStack(alignment: .leading, spacing: 8) { remind; pay }

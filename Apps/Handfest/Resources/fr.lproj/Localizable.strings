@@ -611,5 +611,4 @@
 "invoices.remind.short" = "Relancer";
 "send.more" = "et %d autres lignes";
 "send.payBy" = "À payer avant le %@";
-"tape.day.one" = "1 jour";
 "customers.settled" = "Rien en attente";

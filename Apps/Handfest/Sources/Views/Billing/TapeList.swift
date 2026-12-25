@@ -267,6 +267,8 @@ private struct TapeBand: View {
             context.fill(Path(strip), with: .color(Palette.alert))
         }
         guard !isPlain else { return }
+        // Ein einziger Tag ist keine Lücke: Das Band läuft durch.
+        let isCut = isCut && stop.daysToNext != 1
         // Große Schrift: Jedes Stück teilt seine Höhe gleichmäßig unter seine Tage.
         let step = isLarge ? stop.daysToNext.map { size.height / CGFloat($0) } ?? pace : pace
         if !(isLarge && isCut) {
@@ -287,8 +289,7 @@ private struct TapeBand: View {
         if isLarge {
             TapePen.gap(context, x: size.width / 2, y: middle)
         } else {
-            let words = days == 1 ? T("tape.day.one") : T("more.grid.days", days)
-            let text = context.resolve(Text(words).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))
+            let text = context.resolve(Text(T("more.grid.days", days)).font(.appFixed(13, .medium)).foregroundColor(Palette.muted))
             let width = text.measure(in: CGSize(width: 200, height: 40)).width
             context.draw(text, at: CGPoint(x: max(3, min(Tape.margin, size.width - 3 - width)), y: middle), anchor: .leading)
         }

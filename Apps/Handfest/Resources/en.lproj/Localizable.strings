@@ -611,5 +611,4 @@
 "invoices.remind.short" = "Remind";
 "send.more" = "and %d more items";
 "send.payBy" = "Pay by %@";
-"tape.day.one" = "1 day";
 "customers.settled" = "Nothing open";

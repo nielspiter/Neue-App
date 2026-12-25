@@ -492,17 +492,10 @@ private struct BilledSample: View {
                 Canvas { context, size in WallPen.tape(context, size: size) }.frame(height: Self.tape)
             }
             .background {
+                // Dunkel sind Uhr und Akku weiß: Dort beginnt die Fläche erst darunter, mit klarer Kante.
                 Canvas { context, size in WallPen.tiles(context, size: size) }
                     .padding(.bottom, Self.tape)
                     .padding(.top, scheme == .dark ? 0 : -statusBar)
-                    .overlay(alignment: .top) {
-                        // Dunkel sind Uhr und Akku weiß: Dort läuft die Fläche nach oben weich ins Dunkel aus.
-                        if scheme == .dark, statusBar > 0 {
-                            LinearGradient(colors: [Palette.lime.opacity(0), Palette.lime], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 28)
-                                .offset(y: -28)
-                        }
-                    }
             }
             .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
@@ -539,7 +532,7 @@ private struct BilledSample: View {
         .foregroundStyle(Palette.onLime)
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .frame(width: 272)
+        .frame(width: 304)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
     }
 

@@ -16,6 +16,7 @@ light
 12-bezahlt-groesste-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 13-bezahlt-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 17-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
+18a-kunden -shotStage 2 -seedDemo YES -startTab customers
 18-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
 19-einstieg-grosse-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-senden-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
