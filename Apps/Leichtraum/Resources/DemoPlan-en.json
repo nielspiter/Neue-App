@@ -92,10 +92,10 @@
    "suggestion": "trash",
    "reason": "they take up half the floor",
    "worth_a_look": false,
-   "left": 3,
-   "top": 76,
-   "width": 22,
-   "height": 20
+   "left": 3.3,
+   "top": 82.5,
+   "width": 19.5,
+   "height": 12.8
   },
   {
    "name": "Leather bag",
@@ -105,23 +105,23 @@
    "suggestion": "sell",
    "reason": "it looks hardly used",
    "worth_a_look": true,
-   "left": 25,
-   "top": 76,
-   "width": 23,
-   "height": 18
+   "left": 35,
+   "top": 76.3,
+   "width": 10.8,
+   "height": 17.7
   },
   {
-   "name": "Two pairs of sneakers",
+   "name": "Red sneakers",
    "zone": "Wardrobe floor",
    "sure": true,
-   "question": "Do you wear both pairs?",
+   "question": "Do you still wear them?",
    "suggestion": "donate",
    "reason": "still wearable, and there is more than one pair",
    "worth_a_look": false,
-   "left": 19,
-   "top": 89,
-   "width": 43,
-   "height": 8.5
+   "left": 19.4,
+   "top": 89.6,
+   "width": 15.4,
+   "height": 8
   },
   {
    "name": "Box of letters",
@@ -131,10 +131,10 @@
    "suggestion": "keep",
    "reason": "you decide about keepsakes in your own time",
    "worth_a_look": false,
-   "left": 49,
-   "top": 81,
-   "width": 19,
-   "height": 13
+   "left": 59.6,
+   "top": 83.2,
+   "width": 8.4,
+   "height": 11.2
   },
   {
    "name": "About 15 T-shirts",
@@ -145,7 +145,7 @@
    "reason": "the stack is taller than the shelf",
    "worth_a_look": false,
    "left": 19,
-   "top": 2,
+   "top": 1.5,
    "width": 19,
    "height": 16
   },
@@ -159,34 +159,34 @@
    "worth_a_look": false,
    "left": 38,
    "top": 4,
-   "width": 16,
-   "height": 5
+   "width": 16.2,
+   "height": 4.4
   },
   {
-   "name": "Winter jacket",
+   "name": "Red cardigan",
    "zone": "Hanging rail",
    "sure": true,
    "question": "Does it still fit your everyday life?",
    "suggestion": "sell",
    "reason": "looks very well kept",
    "worth_a_look": true,
-   "left": 2.8,
-   "top": 26,
-   "width": 10.6,
-   "height": 47.5
+   "left": 18.4,
+   "top": 26.4,
+   "width": 6.6,
+   "height": 31.4
   },
   {
-   "name": "Shirts with tags",
+   "name": "Light blue shirt",
    "zone": "Hanging rail",
    "sure": false,
-   "question": "Would you still buy them today?",
+   "question": "Would you still buy it today?",
    "suggestion": "donate",
-   "reason": "unworn, but hanging for a while",
+   "reason": "still has its tag, but hanging for a while",
    "worth_a_look": false,
-   "left": 57,
-   "top": 26,
-   "width": 6,
-   "height": 36
+   "left": 66,
+   "top": 26.4,
+   "width": 4.2,
+   "height": 33.8
   }
  ],
  "changes": [],

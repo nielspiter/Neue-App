@@ -123,11 +123,30 @@ struct SpacesView: View {
                 Text(T("spaces.empty.body")).font(.body).foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Style.gutter)
+                if let plan = Demo.plan("DemoPlan") { preview(plan).padding(.top, 10) }
             }
             .padding(.bottom, 28)
         }
         .leichtPage()
         .bottomArea { Button(T("scan.title"), action: onScan).buttonStyle(.yellow) }
+    }
+
+    /// Blasse Fächer an der Stelle des Fotos: So teilt die App einen Raum auf, mit der Zeit je Fach aus dem Beispiel-Plan.
+    private func preview(_ plan: DeclutterPlan) -> some View {
+        let zones = plan.zones.sorted { ($0.box?.top ?? 0) < ($1.box?.top ?? 0) }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(T("example") + ": " + plan.space.name).font(.subheadline).foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, 6)
+            ForEach(zones, id: \.name) { zone in
+                let own = plan.tasks.filter { $0.zone == zone.name }
+                let least: Int = own.reduce(0) { $0 + $1.minutesMin }
+                let most: Int = own.reduce(0) { $0 + $1.minutesMax }
+                let height: CGFloat = max(56, CGFloat(zone.box?.height ?? 0.3) * 300)
+                PaleShelf(name: zone.name, value: T("time.range", least, most), height: height)
+            }
+        }
     }
 
     /// Nur für Bildschirmfotos: `-shotSpace open|done` öffnet einen Raum, `-shotItem YES` das erste offene Ding.

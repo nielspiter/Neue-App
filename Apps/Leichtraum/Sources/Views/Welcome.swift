@@ -40,11 +40,46 @@ struct WelcomePage: View {
     }
 }
 
+/// Unter den Fragen: der Weg zum ersten Plan als drei blasse Fächer. Beantwortetes trägt Haken und die eigene Antwort.
+struct QuestionShelves: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Stand des Kerns: bei welcher Frage der Mensch ist und was er geantwortet hat.
+    @AppStorage("core.onboarding.index") private var index = 0
+    @AppStorage("core.onboarding.answers") private var stored = Data()
+
+    /// Auf kleinen iPhones und in größter Schrift gehört der Platz den Antworten.
+    private var fits: Bool { !typeSize.isAccessibilitySize && UIScreen.main.bounds.height >= 800 }
+
+    var body: some View {
+        let goal = answeredGoal
+        if fits {
+            VStack(spacing: 2) {
+                PaleShelf(name: T("me.why"), value: goal, isDone: goal != nil)
+                PaleShelf(name: T("profile.session"))
+                PaleShelf(name: T("progress.j.photo"))
+            }
+            .padding(.bottom, 8)
+            .background(Style.page, ignoresSafeAreaEdges: .bottom)
+        }
+    }
+
+    private var answeredGoal: String? {
+        #if DEBUG
+        // Nur für Bildschirmfotos: `-shotQuestion 1` überspringt die erste Antwort.
+        if UserDefaults.standard.integer(forKey: "shotQuestion") > 0 { return AppRecipe.goalText("space") }
+        #endif
+        guard index > 0, !stored.isEmpty, let goal = OnboardingStore.load()["goal"] else { return nil }
+        return AppRecipe.goalText(goal)
+    }
+}
+
 /// Nach den Fragen: so läuft es ab, dazu der Satz, was übertragen wird.
 struct PlanIntroView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let answers: OnboardingAnswers
     let onContinue: () -> Void
+
+    @State private var showsPrivacy = false
 
     private var minutes: Int { answers.int("minutes") ?? 15 }
 
@@ -54,21 +89,31 @@ struct PlanIntroView: View {
                 PageTitle(text: T("intro.title")).padding(.top, 20)
                 Text(T("intro.example")).font(.body).foregroundStyle(Style.mute).padding(.top, 8).padding(.bottom, 12)
                 step(T("intro.s1"), T("intro.s1.d")) { slice(height: 1) }
-                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.bag, side: 72) }
+                step(T("intro.s2"), T("intro.s2.d")) { ItemThumb(image: photo, box: Self.bag, side: 72, highlights: true) }
                 step(T("intro.s3", minutes), T("intro.s3.d")) { ItemThumb(image: photo, box: Self.floor, side: 72) }
                 step(T("intro.s4"), T("intro.s4.d")) { doneCloset }
-                Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.vertical, 20)
+                Text(T("intro.note")).font(.footnote).foregroundStyle(Style.mute).padding(.top, 16)
+                // Der volle Wortlaut steht einen Tipp tiefer und noch einmal vor dem ersten Foto.
+                Button { showsPrivacy = true } label: {
+                    Text(T("intro.note.more")).font(.footnote.weight(.semibold)).foregroundStyle(Style.ink).underline()
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .padding(.bottom, 12)
             }
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, Style.gutter)
         }
         .leichtPage()
         .bottomArea { Button(T("intro.cta"), action: onContinue).buttonStyle(.yellow) }
+        .sheet(isPresented: $showsPrivacy) { NavigationStack { ConsentPage(isSheet: true) }.tint(Style.ink) }
     }
 
     // MARK: Der Beispiel-Schrank zeigt jeden Schritt
 
-    private static let bag = PhotoBox(left: 0.25, top: 0.76, width: 0.23, height: 0.18)
+    private static let bag = PhotoBox(left: 0.35, top: 0.763, width: 0.108, height: 0.177)
     private static let floor = PhotoBox(left: 0.02, top: 0.76, width: 0.6, height: 0.22)
 
     private var photo: UIImage? { Demo.image(.wardrobeBefore) }

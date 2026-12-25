@@ -51,7 +51,8 @@
 "intro.s3.d" = "Start the timer, tick off the steps. When time is up, you may stop.";
 "intro.s4" = "What’s done disappears";
 "intro.s4.d" = "Finished shelves vanish from the photo. At the end, a second photo shows the difference.";
-"intro.note" = "The photo and your details (goal, time per block, things that always stay; for an after photo also the space name and a short before description) are sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Spaces, photos and plans are saved only on your iPhone.";
+"intro.note" = "Your photo and a few details go to an AI service for analysis, but only once you agree.";
+"intro.note.more" = "What exactly is sent";
 "intro.cta" = "Let's go";
 
 /* Kamera und Zustimmung */
@@ -215,6 +216,7 @@
 "gone.share" = "Share the list";
 "gone.empty.title" = "Everything is still here";
 "gone.empty.body" = "Whatever you sell, donate or throw away and tick off appears here by name.";
+"gone.empty.shelf" = "still empty";
 "progress.week" = "Sessions this week";
 "progress.journey" = "Your steps";
 "progress.badges" = "Badges";
@@ -256,6 +258,10 @@
 /* Ich */
 "me.why" = "Your why";
 "me.why.sub" = "It’s in every reminder.";
+"me.shelves" = "%d shelves";
+"me.shelves.one" = "1 shelf";
+"me.shelves.none" = "Your first empty shelf";
+"me.shelves.none.value" = "still to come";
 "me.premium" = "Premium";
 "me.premium.active" = "active";
 "me.consent" = "Consent to analysis";

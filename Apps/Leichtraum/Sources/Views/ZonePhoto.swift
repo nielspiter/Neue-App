@@ -69,6 +69,24 @@ struct NoPhoto: View {
     }
 }
 
+/// Hellt alles neben einem Ding auf, damit klar ist, was gemeint ist. Weicher Rand: Die Lage ist geschätzt.
+struct Veil: View {
+    let hole: CGRect
+    let softness: CGFloat
+
+    var body: some View {
+        Rectangle().fill(Style.page.opacity(0.84))
+            .overlay(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: softness, style: .continuous)
+                    .frame(width: hole.width, height: hole.height)
+                    .offset(x: hole.minX, y: hole.minY)
+                    .blur(radius: softness)
+                    .blendMode(.destinationOut)
+            }
+            .compositingGroup()
+    }
+}
+
 /// Kleiner Ausschnitt mit einem Ding, damit man es wiedererkennt. Ohne Foto das Zeichen des Raums.
 struct ItemThumb: View {
     @Environment(\.colorScheme) private var scheme
@@ -76,6 +94,7 @@ struct ItemThumb: View {
     let box: PhotoBox?
     let kind: String
     let side: CGFloat
+    let highlights: Bool
 
     var body: some View {
         Group {
@@ -86,6 +105,7 @@ struct ItemThumb: View {
                     .frame(width: crop.size.width, height: crop.size.height)
                     .offset(x: crop.offset.x, y: crop.offset.y)
                     .frame(width: side, height: side, alignment: .topLeading)
+                    .overlay { if highlights, let box { Veil(hole: crop.rect(of: box), softness: 2) } }
                     .clipped()
                     .photoTone(scheme)
             } else {
@@ -102,14 +122,15 @@ struct ItemThumb: View {
     /// Ding aus einem Raum: seine Lage im Vorher-Foto, sonst die seiner Zone.
     init(item: PlanItem, in space: Space, side: CGFloat = 56) {
         self.init(image: PhotoStore.image(space.beforePhoto), box: item.box ?? space.zones.first { $0.name == item.zone }?.box,
-                  kind: space.kind, side: side)
+                  kind: space.kind, side: side, highlights: item.box != nil)
     }
 
-    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56) {
+    init(image: UIImage?, box: PhotoBox?, kind: String = "other", side: CGFloat = 56, highlights: Bool = false) {
         self.image = image
         self.box = box
         self.kind = kind
         self.side = side
+        self.highlights = highlights
     }
 }
 
@@ -128,6 +149,7 @@ struct ZonePhoto: View {
     /// Reihenfolge der Zonen; leer = keine Schilder.
     var numbers: [String] = []
     var labelInset: CGFloat = Style.gutter
+    var shelfHeight: CGFloat = 60
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// In größter Schrift nähmen die Häkchen dem Foto und der Aufgabe den Platz; die Seite zeigt sie weiter unten.
@@ -190,7 +212,7 @@ struct ZonePhoto: View {
     }
 
     private func shelf(_ zone: String) -> some View {
-        FreeShelf(name: zone, inset: labelInset).frame(height: typeSize.isAccessibilitySize ? 84 : 60)
+        FreeShelf(name: zone, inset: labelInset).frame(height: typeSize.isAccessibilitySize ? 84 : shelfHeight)
     }
 
     @ViewBuilder
@@ -310,17 +332,7 @@ struct FocusPhoto: View {
                             .offset(x: crop.offset.x, y: crop.offset.y)
                             .photoTone(scheme)
                         if highlights, box != nil {
-                            let hole = crop.rect(of: area)
-                            // Weicher Rand: Die Lage ist geschätzt, eine harte Kante schnitte Nachbarn durch.
-                            Rectangle().fill(Style.page.opacity(0.75))
-                                .overlay(alignment: .topLeading) {
-                                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                        .frame(width: hole.width, height: hole.height)
-                                        .offset(x: hole.minX, y: hole.minY)
-                                        .blur(radius: 7)
-                                        .blendMode(.destinationOut)
-                                }
-                                .compositingGroup()
+                            Veil(hole: crop.rect(of: area), softness: 5).frame(width: geo.size.width, height: geo.size.height)
                         }
                     }
                     .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -439,8 +451,10 @@ struct LimitMenu<Face: View>: View {
     var body: some View {
         let current = stored > 0 ? stored : AppRecipe.sessionMinutes
         Menu {
-            Picker(T("limit.title"), selection: Binding(get: { current }, set: { stored = $0; Haptics.tick() })) {
-                ForEach(AppRecipe.limits, id: \.self) { Text(TimeText.limit($0)).tag($0) }
+            Section(T("limit.title")) {
+                Picker(T("limit.title"), selection: Binding(get: { current }, set: { stored = $0; Haptics.tick() })) {
+                    ForEach(AppRecipe.limits, id: \.self) { Text(TimeText.limit($0)).tag($0) }
+                }
             }
         } label: { face(current) }
         .accessibilityLabel(T("limit.title"))

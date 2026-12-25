@@ -145,6 +145,55 @@ struct RoundButton: View {
     }
 }
 
+/// Kopf einer Unterseite: Zurück links, Name in der Mitte, höchstens ein runder Knopf rechts. Dieselben flachen Knöpfe wie überall.
+struct SubHeader<Trailing: View>: View {
+    @Environment(\.dismiss) private var dismiss
+    let title: String
+    /// Auf einem Blatt von unten ein Kreuz statt des Pfeils.
+    var closes = false
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: 8) {
+            RoundButton(symbol: closes ? "xmark" : "chevron.left", label: closes ? T("common.close") : CoreText.current("common.back")) { dismiss() }
+            Text(title)
+                .font(.body.weight(.semibold)).foregroundStyle(Style.ink)
+                .lineLimit(1).minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity)
+                .accessibilityAddTraits(.isHeader)
+            trailing().frame(minWidth: 44, minHeight: 44)
+        }
+        .padding(.horizontal, Style.gutter)
+        .padding(.vertical, 4)
+        .background(Style.page, ignoresSafeAreaEdges: .top)
+        .background { SwipeBack() }
+    }
+}
+
+/// Ohne Kopfzeile des Systems schaltet iOS das Zurückwischen vom Rand ab; das holt es zurück.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Host { Host() }
+    func updateUIViewController(_ controller: Host, context: Context) {}
+
+    final class Host: UIViewController {
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            navigationController?.interactivePopGestureRecognizer?.delegate = Gate.shared
+            navigationController?.interactivePopGestureRecognizer?.isEnabled = true
+        }
+    }
+
+    /// Nur auf Unterseiten und nie mitten in einem Wechsel.
+    final class Gate: NSObject, UIGestureRecognizerDelegate {
+        static let shared = Gate()
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            guard let stack = gestureRecognizer.view?.next as? UINavigationController else { return false }
+            return stack.viewControllers.count > 1 && stack.transitionCoordinator == nil
+        }
+    }
+}
+
 /// Seitenkopf: Überschrift links, höchstens ein runder Knopf rechts.
 struct PageHeader<Trailing: View>: View {
     let title: String
@@ -184,6 +233,35 @@ struct FreeShelf: View {
         .padding(.leading, inset)
         .padding(.trailing, isNarrow ? 8 : Style.gutter)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Style.soft)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Blasses Fach als Vorschau: Name links, rechts eine Angabe. Der Haken steht nur an Erledigtem.
+struct PaleShelf: View {
+    let name: String
+    var value: String?
+    var isDone = false
+    var height: CGFloat = 44
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let large = typeSize.isAccessibilitySize
+        let shape = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        shape {
+            HStack(spacing: 8) {
+                if isDone { Image(systemName: "checkmark").font(.footnote.weight(.semibold)).accessibilityHidden(true) }
+                Text(name).lineLimit(1).minimumScaleFactor(0.5)
+            }
+            .foregroundStyle(isDone ? Style.ink : Style.mute)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if let value { Text(value).foregroundStyle(Style.mute).lineLimit(1).minimumScaleFactor(0.5) }
+        }
+        .font(.subheadline)
+        .padding(.horizontal, Style.gutter)
+        .padding(.vertical, large ? 12 : 0)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
         .background(Style.soft)
         .accessibilityElement(children: .combine)
     }
@@ -255,6 +333,17 @@ extension View {
             Color.clear.frame(height: 0).background(Style.page, ignoresSafeAreaEdges: .top)
         }
         .background(Style.page.ignoresSafeArea())
+    }
+
+    /// Eigener Kopf statt der Kopfzeile des Systems, damit alle runden Knöpfe gleich aussehen. Vor `leichtPage` anbringen.
+    func subHeader(_ title: String, closes: Bool = false) -> some View {
+        subHeader(title, closes: closes) { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
+    }
+
+    func subHeader<Trailing: View>(_ title: String, closes: Bool = false, @ViewBuilder trailing: @escaping () -> Trailing) -> some View {
+        safeAreaInset(edge: .top, spacing: 0) { SubHeader(title: title, closes: closes, trailing: trailing) }
+            .navigationTitle(title)
+            .toolbar(.hidden, for: .navigationBar)
     }
 
     /// Fester Bereich über dem unteren Rand, Inhalt läuft weich dahinter aus.

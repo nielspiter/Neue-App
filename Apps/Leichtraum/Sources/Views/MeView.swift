@@ -22,8 +22,9 @@ struct MeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if let afterPhoto {
-                        PhotoSlice(image: afterPhoto, top: 0.2, height: 0.43).accessibilityHidden(true).padding(.bottom, 14)
+                        PhotoSlice(image: afterPhoto, top: 0.2, height: 0.43).accessibilityHidden(true).padding(.bottom, 2)
                     }
+                    freeShelves.padding(.bottom, 14)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(T("me.why")).font(.body).foregroundStyle(Style.mute)
                         PageTitle(text: AppRecipe.goalText(OnboardingStore.load()["goal"]))
@@ -39,6 +40,16 @@ struct MeView: View {
             }
             .leichtPage()
             .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    /// Ein Fach mit der einen Zahl, die zählt: so viele Fächer haben wieder Platz.
+    @ViewBuilder private var freeShelves: some View {
+        let count = spaces.reduce(0) { $0 + $1.goneZones.count }
+        if count == 0 {
+            PaleShelf(name: T("me.shelves.none"), value: T("me.shelves.none.value"), height: 52)
+        } else {
+            PaleShelf(name: count == 1 ? T("me.shelves.one") : T("me.shelves", count), value: T("shelf.free"), isDone: true, height: 52)
         }
     }
 
@@ -156,10 +167,8 @@ struct MeView: View {
             }
         }
             .scrollContentBackground(.hidden)
+            .subHeader(T("me.privacy"))
             .background(Style.soft.ignoresSafeArea())
-            .navigationTitle(T("me.privacy"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar(.visible, for: .navigationBar)
     }
 
     private func deleteAll() {
@@ -185,6 +194,7 @@ enum HourText {
 
 /// Was übertragen wird und wie man die Zustimmung zurücknimmt.
 struct ConsentPage: View {
+    var isSheet = false
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
 
@@ -210,10 +220,7 @@ struct ConsentPage: View {
             .padding(.horizontal, Style.gutter)
             .padding(.bottom, 28)
         }
+        .subHeader(T("me.consent"), closes: isSheet)
         .leichtPage()
-        .navigationTitle(T("me.consent"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Style.page, for: .navigationBar)
     }
 }

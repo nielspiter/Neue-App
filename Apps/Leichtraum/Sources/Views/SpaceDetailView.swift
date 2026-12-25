@@ -23,13 +23,13 @@ struct SpaceDetailView: View {
             VStack(alignment: .leading, spacing: 0) {
                 photo
                 VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: SpaceText.title(space)).padding(.top, 14)
+                    PageTitle(text: SpaceText.title(space)).padding(.top, 12)
                     if !space.changes.isEmpty {
                         Text(space.changes.map(TimeText.sentence).joined(separator: " ")).font(.body).foregroundStyle(Style.ink)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, 8)
                     }
-                    tasks.padding(.top, 20)
+                    tasks.padding(.top, 12)
                     things
                     if !space.storageTip.isEmpty {
                         Text(space.storageTip).font(.body).foregroundStyle(Style.mute)
@@ -42,19 +42,14 @@ struct SpaceDetailView: View {
             }
             .padding(.bottom, 28)
         }
+        .subHeader(space.name) {
+            // Teilen ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).
+            ShareLink(item: ExportText.boxes(for: space)) { RoundFace(symbol: "square.and.arrow.up") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("space.share"))
+        }
         .leichtPage()
         .safeAreaInset(edge: .bottom, spacing: 0) { mainButton }
-        .navigationTitle(space.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Style.page, for: .navigationBar)
-        .toolbar {
-            ToolbarItem(placement: .primaryAction) {
-                // Teilen ist immer frei: Liste der vier Stapel als Text (z. B. für die Spenden-Abgabe).
-                ShareLink(item: ExportText.boxes(for: space)) { Image(systemName: "square.and.arrow.up") }
-                    .accessibilityLabel(T("space.share"))
-            }
-        }
         .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("space.delete"), role: .destructive, action: deleteSpace)
         }
@@ -74,7 +69,8 @@ struct SpaceDetailView: View {
         if let after = PhotoStore.image(space.afterPhoto) {
             BeforeAfterSlider(before: PhotoStore.image(space.beforePhoto), after: after, kind: space.kind)
         } else {
-            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones, gone: space.goneZones, gap: 2)
+            ZonePhoto(name: space.name, kind: space.kind, image: PhotoStore.image(space.beforePhoto), zones: space.zones, gone: space.goneZones, gap: 2,
+                      shelfHeight: 44)
         }
     }
 
@@ -110,9 +106,6 @@ struct SpaceDetailView: View {
 
     private var tasks: some View {
         VStack(alignment: .leading, spacing: 20) {
-            if !space.hiddenNote.isEmpty {
-                Text(space.hiddenNote).font(.subheadline).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
-            }
             ForEach(zoneNames, id: \.self) { zone in
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(spacing: 8) {
@@ -132,6 +125,10 @@ struct SpaceDetailView: View {
                         taskRow(task)
                     }
                 }
+            }
+            // Unter den Aufgaben, damit die erste im ersten Bild steht.
+            if !space.hiddenNote.isEmpty {
+                Text(space.hiddenNote).font(.subheadline).foregroundStyle(Style.mute).fixedSize(horizontal: false, vertical: true)
             }
             Button {
                 newTaskTitle = ""

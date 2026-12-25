@@ -53,12 +53,14 @@ struct HomeView: View {
                 } else {
                     PageHeader(title: title(space, task)) { cameraButton }
                 }
+                // In größter Schrift kommt die Aufgabe vor dem Foto, damit der feste Knopf sie nicht verdeckt.
+                if large { SectionTitle(task.title).padding(.horizontal, Style.gutter).padding(.top, 12).padding(.bottom, 8) }
                 NavigationLink { SpaceDetailView(space: space, onStart: onStart, onAfter: onAfter) } label: { picture(space) }
                     .buttonStyle(.plain)
                     .accessibilityHint(T("home.open.hint"))
                     .padding(.top, 8)
                 VStack(alignment: .leading, spacing: 4) {
-                    SectionTitle(task.title)
+                    if !large { SectionTitle(task.title) }
                     if !task.why.isEmpty {
                         Text(TimeText.sentence(task.why)).font(.body).foregroundStyle(Style.mute)
                             .fixedSize(horizontal: false, vertical: true)
@@ -72,6 +74,9 @@ struct HomeView: View {
                     }
                     .padding(.horizontal, Style.gutter)
                     .padding(.top, 20)
+                    LimitMenu { ValueRow(title: T("limit.title"), value: TimeText.limit($0), symbol: "chevron.down") }
+                        .padding(.horizontal, Style.gutter)
+                        .padding(.top, 20)
                     Button(action: onScan) { Label(T("home.camera.short"), systemImage: "camera") }
                         .buttonStyle(.soft)
                         .padding(.horizontal, Style.gutter)
@@ -88,11 +93,14 @@ struct HomeView: View {
         }
         .leichtPage()
         .bottomArea {
-            // Die einzige Zeitangabe der Seite; das Limit selbst wird unter „Ich“ gewählt.
-            Button { onStart(space) } label: {
-                Text(large ? T("home.start.short", min(task.timerMinutes, limit)) : startText(min(task.timerMinutes, limit)))
+            HStack(spacing: 10) {
+                // Die Uhr öffnet die Wahl des Limits; die einzige Zeitangabe der Seite bleibt die auf dem Knopf.
+                if !large { LimitMenu { _ in limitFace } }
+                Button { onStart(space) } label: {
+                    Text(large ? T("home.start.short", min(task.timerMinutes, limit)) : startText(min(task.timerMinutes, limit)))
+                }
+                .buttonStyle(.yellow)
             }
-            .buttonStyle(.yellow)
         }
         .task(id: Progress(space: space.persistentModelID, gone: space.goneZones, isCovered: isCovered)) { await settle(space) }
     }
@@ -138,6 +146,15 @@ struct HomeView: View {
         withAnimation(.easeInOut(duration: 0.9)) { fading = target }
         try? await Task.sleep(for: .milliseconds(900))
         withAnimation(.easeInOut(duration: 0.5)) { gone = target }
+    }
+
+    private var limitFace: some View {
+        Image(systemName: "timer")
+            .font(.system(size: 20, weight: .medium))
+            .foregroundStyle(Style.ink)
+            .frame(width: 56, height: 56)
+            .background(Style.soft, in: Circle())
+            .contentShape(Circle())
     }
 
     private var cameraButton: some View { RoundButton(symbol: "camera", label: T("scan.title"), action: onScan) }

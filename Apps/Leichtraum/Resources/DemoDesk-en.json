@@ -95,17 +95,17 @@
    "height": 7.5
   },
   {
-   "name": "Coffee mugs",
+   "name": "Coffee mug",
    "zone": "Desktop",
    "sure": true,
    "question": "How many do you need at the desk?",
    "suggestion": "donate",
    "reason": "there are three on the desk",
    "worth_a_look": false,
-   "left": 30.5,
-   "top": 56,
-   "width": 8,
-   "height": 5.5
+   "left": 31.3,
+   "top": 56.5,
+   "width": 6.4,
+   "height": 4.6
   },
   {
    "name": "Stack of books",

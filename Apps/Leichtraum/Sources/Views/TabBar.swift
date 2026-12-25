@@ -75,11 +75,11 @@ struct TabSign: View {
                 path.addRoundedRect(in: CGRect(x: 4, y: 4, width: 6.5, height: 16), cornerSize: CGSize(width: 1, height: 1))
                 path.addRoundedRect(in: CGRect(x: 13.5, y: 4, width: 6.5, height: 16), cornerSize: CGSize(width: 1, height: 1))
             case .gone:
-                path.move(to: CGPoint(x: 8.5, y: 11.5)); path.addLine(to: CGPoint(x: 4, y: 11.5))
-                path.addLine(to: CGPoint(x: 4, y: 20)); path.addLine(to: CGPoint(x: 20, y: 20))
-                path.addLine(to: CGPoint(x: 20, y: 11.5)); path.addLine(to: CGPoint(x: 15.5, y: 11.5))
-                path.move(to: CGPoint(x: 12, y: 16)); path.addLine(to: CGPoint(x: 12, y: 3.5))
-                path.move(to: CGPoint(x: 8, y: 7.2)); path.addLine(to: CGPoint(x: 12, y: 3.5)); path.addLine(to: CGPoint(x: 16, y: 7.2))
+                // Geschlossene Kiste mit Haken; ein Pfeil nach oben sähe aus wie „Teilen“.
+                path.addRoundedRect(in: CGRect(x: 3.5, y: 4.5, width: 17, height: 4.5), cornerSize: CGSize(width: 1, height: 1))
+                path.move(to: CGPoint(x: 5, y: 9)); path.addLine(to: CGPoint(x: 5, y: 19.5))
+                path.addLine(to: CGPoint(x: 19, y: 19.5)); path.addLine(to: CGPoint(x: 19, y: 9))
+                path.move(to: CGPoint(x: 9, y: 14.2)); path.addLine(to: CGPoint(x: 11.2, y: 16.4)); path.addLine(to: CGPoint(x: 15.2, y: 12.2))
             case .me:
                 path.addEllipse(in: CGRect(x: 8.2, y: 4.2, width: 7.6, height: 7.6))
                 path.move(to: CGPoint(x: 4.5, y: 20))

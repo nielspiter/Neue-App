@@ -105,7 +105,9 @@ struct FocusCrop: Equatable {
         let wide = 0.96 / max(CGFloat(box.width), 0.01)
         // Mindestens so groß, dass das Foto den Rahmen füllt.
         let fill = max(1, height / (width * ratio))
-        let scale = max(fill, min(tall, wide, 2.5))
+        // Ein langes, schmales Ding soll mindestens ein Viertel der Breite füllen, auch wenn es unten hinausläuft.
+        let narrow = 0.24 / max(CGFloat(box.width), 0.01)
+        let scale = max(fill, min(max(tall, narrow), wide, 2.5))
         let drawn = CGSize(width: width * scale, height: width * scale * ratio)
         let boxHeight = CGFloat(box.height) * drawn.height
         let middleX = CGFloat(box.left + box.width / 2) * drawn.width
@@ -131,12 +133,19 @@ struct ThumbCrop: Equatable {
         let ratio = photo.width > 0 && photo.height > 0 ? photo.height / photo.width : 1
         let area = box ?? PhotoBox(left: 0, top: 0, width: 1, height: 1)
         let width = CGFloat(area.width), height = CGFloat(area.height) * ratio
-        // Alles in Fotobreiten. Sehr kleine Dinge bekommen Umgebung, sonst wird das Bild unscharf.
-        let edge = min(max(1.2 * (width * height).squareRoot(), 0.16), min(1, ratio))
+        // Alles in Fotobreiten. Das Ding füllt das Quadrat; bei sehr langen Dingen mindestens zur Hälfte, sonst wären sie nur ein Strich.
+        // Sehr kleine Dinge bekommen Umgebung, sonst wird das Bild unscharf.
+        let near = min(1.12 * max(width, height), 2 * min(width, height))
+        let edge = min(max(near, 0.11), min(1, ratio))
         let left = min(max(0, CGFloat(area.left) + width / 2 - edge / 2), 1 - edge)
         let top = min(max(0, CGFloat(area.top) * ratio + height / 2 - edge / 2), ratio - edge)
         let scale = side / edge
         size = CGSize(width: scale, height: scale * ratio)
         offset = CGPoint(x: -left * scale, y: -top * scale)
+    }
+
+    func rect(of box: PhotoBox) -> CGRect {
+        CGRect(x: offset.x + CGFloat(box.left) * size.width, y: offset.y + CGFloat(box.top) * size.height,
+               width: CGFloat(box.width) * size.width, height: CGFloat(box.height) * size.height)
     }
 }

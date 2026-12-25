@@ -51,7 +51,8 @@
 "intro.s3.d" = "Uhr starten, Schritte abhaken. Ist die Zeit um, darfst du aufhören.";
 "intro.s4" = "Was geschafft ist, verschwindet";
 "intro.s4.d" = "Fertige Fächer verschwinden aus dem Foto. Am Ende zeigt ein zweites Foto den Unterschied.";
-"intro.note" = "Das Foto und deine Angaben (Ziel, Zeit pro Block, Dinge, die bei dir immer bleiben; beim Nachher-Foto Raumname und kurze Vorher-Beschreibung) werden zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Gespeichert werden Räume, Fotos und Pläne nur auf deinem iPhone.";
+"intro.note" = "Zur Auswertung gehen dein Foto und einige Angaben an einen KI-Dienst, aber erst, wenn du zustimmst.";
+"intro.note.more" = "Was genau übertragen wird";
 "intro.cta" = "Los geht's";
 
 /* Kamera und Zustimmung */
@@ -215,6 +216,7 @@
 "gone.share" = "Liste teilen";
 "gone.empty.title" = "Noch ist alles da";
 "gone.empty.body" = "Was du verkaufst, spendest oder entsorgst und abhakst, steht hier mit Namen.";
+"gone.empty.shelf" = "noch leer";
 "progress.week" = "Blöcke diese Woche";
 "progress.journey" = "Deine Schritte";
 "progress.badges" = "Abzeichen";
@@ -256,6 +258,10 @@
 /* Ich */
 "me.why" = "Dein Warum";
 "me.why.sub" = "Steht in jeder Erinnerung.";
+"me.shelves" = "%d Fächer";
+"me.shelves.one" = "1 Fach";
+"me.shelves.none" = "Dein erstes leeres Fach";
+"me.shelves.none.value" = "kommt noch";
 "me.premium" = "Premium";
 "me.premium.active" = "aktiv";
 "me.consent" = "Zustimmung zur Auswertung";

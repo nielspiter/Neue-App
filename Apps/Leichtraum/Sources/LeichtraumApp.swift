@@ -30,6 +30,7 @@ struct LeichtraumApp: App {
                         },
                         main: { RootView() }
                     )
+                    .safeAreaInset(edge: .bottom, spacing: 0) { if stage == 0 { QuestionShelves() } }
                 }
             }
             // Beginnt der Fragebogen später neu, kommt auch die erste Seite wieder.

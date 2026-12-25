@@ -47,6 +47,12 @@ struct GoneView: View {
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.horizontal, Style.gutter)
                             .padding(.top, 14)
+                        VStack(spacing: 2) {
+                            ForEach(Self.targets) { target in
+                                PaleShelf(name: target.gone.prefix(1).uppercased() + target.gone.dropFirst(), value: T("gone.empty.shelf"), height: 84)
+                            }
+                        }
+                        .padding(.top, 24)
                     }
                     ForEach(Self.targets) { target in
                         group(target, things.filter { $0.decision == target })
@@ -148,11 +154,8 @@ struct HistoryPage: View {
             .padding(.horizontal, Style.gutter)
             .padding(.bottom, 28)
         }
+        .subHeader(T("progress.history"))
         .leichtPage()
-        .navigationTitle(T("progress.history"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Style.page, for: .navigationBar)
     }
 }
 
@@ -213,11 +216,8 @@ struct BadgesPage: View {
             .padding(.horizontal, Style.gutter)
             .padding(.bottom, 28)
         }
+        .subHeader(T("progress.badges"))
         .leichtPage()
-        .navigationTitle(T("progress.badges"))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Style.page, for: .navigationBar)
     }
 }
 

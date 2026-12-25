@@ -158,6 +158,21 @@ struct FocusTimerView: View {
             Button(typeSize.isAccessibilitySize ? T("home.start.short", total / 60) : startText(total / 60)) { start() }.buttonStyle(.yellow)
             Button(T("timer.skip")) { complete(countsAsSession: false) }
                 .font(.body.weight(.semibold)).foregroundStyle(Style.ink).frame(minHeight: 44)
+        } else if typeSize.isAccessibilitySize, !timeIsUp {
+            // In größter Schrift nur eine Reihe, sonst verdeckten zwei Knöpfe die Schritte.
+            HStack(spacing: 10) {
+                Button(action: togglePause) {
+                    Image(systemName: pausedLeft == nil ? "pause.fill" : "play.fill")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundStyle(Style.ink)
+                        .frame(width: 80, height: 80)
+                        .background(Style.soft, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(pausedLeft == nil ? T("timer.pause") : T("timer.resume"))
+                Button(T("timer.finish")) { complete() }.buttonStyle(.yellow)
+            }
         } else {
             let pair = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             pair {

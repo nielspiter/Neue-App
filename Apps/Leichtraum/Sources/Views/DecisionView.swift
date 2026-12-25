@@ -55,12 +55,9 @@ struct DecisionView: View {
                 page(item)
             }
         }
+        .subHeader(isFinished ? space.name : item?.name ?? space.name)
         .leichtPage()
         .safeAreaInset(edge: .bottom, spacing: 0) { bottom }
-        .navigationTitle(isFinished ? space.name : item?.name ?? space.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Style.page, for: .navigationBar)
         .task(id: undo?.token) {
             guard undo != nil else { return }
             try? await Task.sleep(for: .seconds(5))
