@@ -461,6 +461,9 @@ struct RouteResult: View {
     static let inset: CGFloat = 40
     static func lensRadius(_ height: CGFloat) -> CGFloat { height <= 250 ? 46 : 56 }
 
+    /// Bleibt für die Zeichnung sehr wenig Platz (Fehlerhinweis auf dem kleinen iPhone), verdeckte die Lupe die Runde: Dann kommt sie erst beim Berühren.
+    static func hasRoomForLens(_ height: CGFloat) -> Bool { height >= 190 }
+
     /// Lauf und ganze Runde liegen in derselben Einpassung.
     static func place(_ points: [GeoPoint], whole: [GeoPoint], in size: CGSize) -> ((GeoPoint) -> CGPoint)? {
         RouteGlyph.projector(whole + points, in: size, inset: whole.isEmpty ? inset : 14)

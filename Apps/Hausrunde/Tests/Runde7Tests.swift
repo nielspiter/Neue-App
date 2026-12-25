@@ -353,6 +353,8 @@ final class Runde7Tests: XCTestCase {
         XCTAssertGreaterThan(72 - 2 * RingLayout.inset(count: 60, style: .list), 18)
         XCTAssertEqual(RouteResult.lensRadius(196), 46)
         XCTAssertEqual(RouteResult.lensRadius(320), 56)
+        XCTAssertFalse(RouteResult.hasRoomForLens(164), "die Lupe verdeckte die halbe Runde")
+        XCTAssertTrue(RouteResult.hasRoomForLens(200))
     }
 
     /// Die Frage nennt den Namen nur, wenn sie nicht zur Runde gehört, die groß darüber steht.

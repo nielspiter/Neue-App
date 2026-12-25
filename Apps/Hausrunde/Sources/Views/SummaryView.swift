@@ -490,7 +490,8 @@ struct SummaryView: View {
             let shown = selected ?? RouteResult.highlight(gaps, total: look.gap)
             // Größte Schrift: Die Lupe verdeckte die kleine Runde. Dort nennt der Satz die Stelle, die Lupe kommt erst beim Antippen.
             // War es nicht die ganze Runde, kommen Farben und Lupe auch erst beim Berühren.
-            let marked = typeSize.isAccessibilitySize || !look.whole.isEmpty ? selected : shown
+            let quiet = typeSize.isAccessibilitySize || !look.whole.isEmpty || !RouteResult.hasRoomForLens(mapHeight - 16)
+            let marked = quiet ? selected : shown
             stage(most: 330) { height in
                 GeometryReader { geo in
                     RouteResult(points: pts, index: index, gaps: gaps, whole: look.whole, selected: selected, lens: marked.flatMap { lens($0, rows: rows) })
