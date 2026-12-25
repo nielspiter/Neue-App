@@ -13,4 +13,5 @@ eigener Brief, Fristen-Wache mit Erinnerung, Schlichtung (Schlichtungsstelle Rei
   **Nach jeder Änderung: beide Dateien gleich halten, `updated` erhöhen (Tagesdatum), `python3 Apps/Restitu/tools/pruefe_verfahren.py` laufen lassen, Seiten veröffentlichen**: die App übernimmt nur einen strikt neueren Stand. Einträge mit unbekannter Art/Stand oder ohne https-Quelle werden übersprungen.
 - Flughäfen: `Resources/flughaefen.csv`, erzeugt mit `tools/flughaefen.py` (OurAirports, gemeinfrei)
 - Tests: `Tests/RulesTests.swift` (Gesetzessätze), `Tests/RechtTests.swift` (Prüfbericht 24.12.2026), `Tests/RestituTests.swift` (Bordkarte, Prüfung, Akten, Katalog, Erinnerungen, Brief)
-- Bildschirmfotos: Startargumente `-seedDemo YES`, `-startTab deadlines|check|proceedings|files|me`
+- Motiv: der eigene Brief als Blatt (`Views/Sheet.swift`), mit Stempel bei „Geld ist da“; klein in den Listen. Eigene Begrüßung (`WelcomeView`) und Bezahlseite (`PlusView`), `CoreRoot` wird nicht benutzt
+- Bildschirmfotos: Startargumente `-seedDemo YES`, `-shotEmpty YES`, `-shotDraft YES`, `-shotPaid YES`, `-startTab deadlines|check|proceedings|files|me`

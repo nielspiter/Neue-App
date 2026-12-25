@@ -20,7 +20,7 @@ extension View {
     }
 }
 
-/// „Am Zug“ (Restitu-D1): links „Sie“, rechts die Gegenseite, der Punkt liegt bei dem, der gerade handeln muss.
+/// Wer gerade handeln muss, als kurzer Satz. Läuft eine Frist, steht das über der Tagesleiste (`Fristband`).
 struct TurnLine: View {
     let party: String
     /// true = Sie sind am Zug.
@@ -36,25 +36,10 @@ struct TurnLine: View {
     }
 
     var body: some View {
-        HStack(spacing: 10) {
-            name(T("turn.you"), on: yours)
-            ZStack(alignment: yours ? .leading : .trailing) {
-                Capsule().fill(Palette.bandOpen).frame(height: 2)
-                Circle().fill(Palette.accent).frame(width: 18, height: 18)
-            }
-            .frame(minWidth: 60)
-            name(party, on: !yours)
-        }
-        .animation(.easeInOut(duration: 0.4), value: yours)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(yours ? T("turn.a11y.you") : T("turn.a11y.party", party))
-        .accessibilityIdentifier("turnLine")
-    }
-
-    private func name(_ text: String, on: Bool) -> some View {
-        Text(text).font(Typo.text(15, on ? .semibold : .regular, .subheadline))
-            .foregroundStyle(on ? Palette.accent : Palette.muted)
-            .lineLimit(2).minimumScaleFactor(0.8)
+        Text(yours ? T("turn.a11y.you") : T("turn.a11y.party", party))
+            .font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityIdentifier("turnLine")
     }
 }
 
@@ -82,9 +67,9 @@ struct PairRow: View {
     private var valueText: Text { Text(value).font(Typo.text(16, .medium, .body)).foregroundColor(Palette.ink) }
 }
 
-/// Markenzeichen „Fristband“ (Lauf 5 D1): ein Stück je Fristtag (30 bei Frist 1, 14 bei Frist 2), 6 pt hoch, 2 pt Abstand,
-/// Radius 3. Verstrichene Tage dunkel, offene hell; „heute“ als weißer Kreis (12 pt, 2 pt Ring) genau an der Grenze.
-/// Darunter links der Tag des Briefs, rechts das Fristende. Verhältnisgleich: 26 von 30 Tagen = 26 von 30 Stücken.
+/// Die Tagesleiste der App: ein Stück je Fristtag (30 bei Frist 1, 14 bei Frist 2), verstrichene Tage dunkel, offene hell,
+/// ein senkrechter Strich genau bei „heute“. Darüber steht, wer am Zug ist, darunter links der Tag des Briefs, rechts die Frist.
+/// Verhältnisgleich: 26 von 30 Tagen = 26 von 30 Stücken.
 struct Fristband: View {
     let total: Int
     let elapsed: Int
@@ -94,6 +79,9 @@ struct Fristband: View {
     var isReminder = false
     /// Frist schon abgelaufen (nicht nur letzter Tag).
     var overdue = false
+    /// Gegenseite; leer = ohne Zeile „am Zug“.
+    var party = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Tage der laufenden Frist und davon verstrichene (heute mitgezählt bis gestern). Ohne laufende Frist: nil.
     static func days(_ c: CaseFile, now: Date = .now) -> (total: Int, elapsed: Int)? {
@@ -106,13 +94,14 @@ struct Fristband: View {
     /// Lage von „heute“ (0 = Brief, 1 = Fristende): genau der verstrichene Anteil.
     static func fraction(total: Int, elapsed: Int) -> Double { total > 0 ? Double(min(max(elapsed, 0), total)) / Double(total) : 0 }
 
-    init(total: Int, elapsed: Int, start: Date, end: Date, isReminder: Bool = false, overdue: Bool = false) {
+    init(total: Int, elapsed: Int, start: Date, end: Date, isReminder: Bool = false, overdue: Bool = false, party: String = "") {
         self.total = max(total, 1)
         self.elapsed = min(max(elapsed, 0), max(total, 1))
         self.start = start
         self.end = end
         self.isReminder = isReminder
         self.overdue = overdue
+        self.party = party
     }
 
     /// Für eine Akte mit laufender Frist.
@@ -120,7 +109,7 @@ struct Fristband: View {
         guard let d = Self.days(file, now: now), let end = file.activeDeadline,
               let start = (file.stage == .waitingSecond ? file.remindedAt : file.sentAt) else { return nil }
         self.init(total: d.total, elapsed: d.elapsed, start: start, end: end, isReminder: file.stage == .waitingSecond,
-                  overdue: Deadlines.daysLeft(until: end, now: now) < 0)
+                  overdue: Deadlines.daysLeft(until: end, now: now) < 0, party: file.counterparty)
     }
 
     /// Vorlesetext: am ersten Tag „Brief heute gesendet …“, nach Fristende „Frist seit … abgelaufen“, sonst „Tag x von y“.
@@ -130,33 +119,20 @@ struct Fristband: View {
         return T("band.a11y", elapsed, total, end.shortDay)
     }
 
+    private var turnText: String { overdue ? T("band.turn.you") : T("band.turn.party", party) }
+
     var body: some View {
-        let x = Self.fraction(total: total, elapsed: elapsed)
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { geo in
-                let w = geo.size.width
-                let gap: CGFloat = 2
-                let segment = max((w - gap * CGFloat(total - 1)) / CGFloat(total), 1)
-                let cx = min(max(CGFloat(x) * w, 6), w - 6)
-                ZStack(alignment: .topLeading) {
-                    Text(T("band.today")).font(Typo.fixed(12, .medium, max: 14)).foregroundStyle(Palette.subtle)
-                        .fixedSize()
-                        .position(x: min(max(cx, 26), w - 26), y: 7)
-                    HStack(spacing: gap) {
-                        ForEach(0..<total, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                                .fill(i < elapsed ? Palette.bandDone : Palette.bandOpen)
-                                .frame(width: segment, height: 6)
-                        }
-                    }
-                    .position(x: w / 2, y: 27)
-                    Circle().fill(Color.white)
-                        .overlay(Circle().stroke(Palette.accent, lineWidth: 2))
-                        .frame(width: 12, height: 12)
-                        .position(x: cx, y: 27)
+        VStack(alignment: .leading, spacing: 10) {
+            if !party.isEmpty {
+                let turn = Text(turnText).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if typeSize.isAccessibilitySize {
+                    turn
+                } else {
+                    AtMark(share: CGFloat(Self.fraction(total: total, elapsed: elapsed))) { turn }
                 }
             }
-            .frame(height: 34)
+            DayBar(total: total, elapsed: elapsed)
             ViewThatFits(in: .horizontal) {
                 HStack {
                     startLabel.lineLimit(1)
@@ -168,7 +144,8 @@ struct Fristband: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Self.a11y(total: total, elapsed: elapsed, end: end, isReminder: isReminder, overdue: overdue))
+        .accessibilityLabel((party.isEmpty ? "" : (overdue ? T("turn.a11y.you") : T("turn.a11y.party", party)) + " ")
+                            + Self.a11y(total: total, elapsed: elapsed, end: end, isReminder: isReminder, overdue: overdue))
         .accessibilityIdentifier("fristband")
     }
 
@@ -184,19 +161,118 @@ struct Fristband: View {
     }
 }
 
-/// Kleines Fristband (72 × 4 pt) rechts in offenen Akten-Zeilen.
-struct MiniFristband: View {
-    let fraction: Double
+/// Die Stücke der Tagesleiste mit dem Strich bei „heute“. Klein (5 pt) steht sie auch in der Aktenliste.
+struct DayBar: View {
+    let total: Int
+    let elapsed: Int
+    var height: CGFloat = 10
+
+    private var isSmall: Bool { height < 8 }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Palette.bandOpen)
-                Capsule().fill(Palette.bandDone).frame(width: geo.size.width * CGFloat(min(max(fraction, 0), 1)))
+        HStack(spacing: isSmall ? 1 : 2) {
+            ForEach(0..<max(total, 1), id: \.self) { i in
+                RoundedRectangle(cornerRadius: isSmall ? 1 : 2, style: .continuous)
+                    .fill(i < elapsed ? Palette.bandDone : Palette.bandOpen)
             }
         }
-        .frame(width: 72, height: 4)
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .overlay {
+            GeometryReader { geo in
+                let line: CGFloat = isSmall ? 2 : 3
+                let x = CGFloat(Fristband.fraction(total: total, elapsed: elapsed)) * geo.size.width
+                RoundedRectangle(cornerRadius: 1, style: .continuous).fill(Palette.ink)
+                    .frame(width: line, height: height + (isSmall ? 5 : 12))
+                    .position(x: min(max(x, line / 2), geo.size.width - line / 2), y: geo.size.height / 2)
+            }
+        }
+        .padding(.vertical, isSmall ? 3 : 4)
         .accessibilityHidden(true)
+    }
+}
+
+/// Setzt eine Beschriftung an eine Stelle der Leiste (0 = links, 1 = rechts), immer ganz innerhalb der Breite.
+private struct AtMark: Layout {
+    let share: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 320, height: 0)).width
+        let height = subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: nil)).height ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard let view = subviews.first else { return }
+        let fit = ProposedViewSize(width: bounds.width, height: nil)
+        let width = view.sizeThatFits(fit).width
+        // Rechts der Mitte endet der Text am Strich, links davon beginnt er dort.
+        let wanted = bounds.width * share - (share > 0.5 ? width : 0)
+        view.place(at: CGPoint(x: bounds.minX + min(max(wanted, 0), max(bounds.width - width, 0)), y: bounds.minY), anchor: .topLeading, proposal: fit)
+    }
+}
+
+/// Bis zu drei Auszahlungen im Jahr: je eine beschriftete Marke auf der Jahresachse, die jüngste unten. Die Höhe hat keine
+/// Bedeutung, sie hält nur die Beschriftungen auseinander. Ab vier Auszahlungen zeichnet `Staircase`.
+struct YearAxis: View {
+    struct Mark: Equatable {
+        let share: Double
+        let amount: Double
+        let party: String
+    }
+
+    static let maxMarks = 3
+    let marks: [Mark]
+
+    /// Auszahlungen eines Jahres, die früheste zuerst.
+    static func marks(_ cases: [CaseFile], year: Int, calendar: Calendar = .current) -> [Mark] {
+        cases.compactMap { c -> Mark? in
+            guard c.stage == .paid, let d = c.paidAt else { return nil }
+            let parts = calendar.dateComponents([.year, .month, .day], from: d)
+            guard parts.year == year, let month = parts.month, let day = parts.day else { return nil }
+            return Mark(share: (Double(month - 1) + Double(day - 1) / 31) / 12, amount: c.paidAmount, party: c.counterparty)
+        }
+        .sorted { $0.share < $1.share }
+    }
+
+    private static let row: CGFloat = 46
+
+    var body: some View {
+        let axisY = CGFloat(marks.count) * Self.row
+        GeometryReader { geo in
+            let w = geo.size.width
+            ZStack(alignment: .topLeading) {
+                ForEach(marks.indices, id: \.self) { i in
+                    let x = CGFloat(marks[i].share) * w
+                    Rectangle().fill(Palette.paid)
+                        .frame(width: 2, height: axisY - CGFloat(i) * Self.row)
+                        .offset(x: min(max(x - 1, 0), w - 2), y: CGFloat(i) * Self.row)
+                }
+                ForEach(marks.indices, id: \.self) { i in label(marks[i], width: w).offset(y: CGFloat(i) * Self.row) }
+                Rectangle().fill(Palette.muted).frame(height: 1).offset(y: axisY)
+                ForEach([0, 3, 6, 9], id: \.self) { m in
+                    Text(Staircase.monthName(m)).font(Typo.fixed(12, max: 15))
+                        .foregroundStyle(Palette.muted).offset(x: CGFloat(m) * w / 12, y: axisY + 4)
+                }
+            }
+        }
+        .frame(height: axisY + 24)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(marks.map { "\($0.party): \($0.amount.money())" }.joined(separator: ", "))
+    }
+
+    private func label(_ mark: Mark, width: CGFloat) -> some View {
+        let x = CGFloat(mark.share) * width
+        let left = mark.share > 0.6
+        let room = max(left ? x - 8 : width - x - 8, 1)
+        return VStack(alignment: left ? .trailing : .leading, spacing: 0) {
+            Text(mark.amount.money()).font(Typo.fixed(15, .semibold, max: 18)).foregroundStyle(Palette.ink)
+            Text(mark.party).font(Typo.fixed(13, max: 15)).foregroundStyle(Palette.muted)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .background(Palette.paper)
+        .frame(width: room, alignment: left ? .trailing : .leading)
+        .offset(x: left ? 0 : x + 8)
     }
 }
 
@@ -300,35 +376,73 @@ struct TextLink: View {
     }
 }
 
-/// Zeile mit feiner Linie darunter (statt Karte oder Symbol-Kästchen).
-struct LineRow<Leading: View>: View {
-    let leading: Leading
-    let title: String
-    let subtitle: String
-    /// Rechts vor dem Pfeil, z. B. das kleine Fristband.
-    var accessory: AnyView?
-
-    init(title: String, subtitle: String, accessory: AnyView? = nil, @ViewBuilder leading: () -> Leading) {
-        self.title = title
-        self.subtitle = subtitle
-        self.accessory = accessory
-        self.leading = leading()
+/// Zwei gleich gewichtete Antworten nebeneinander („Geld ist da“ / „Abgelehnt“), bei großer Schrift untereinander.
+struct AnswerPair: View {
+    struct Choice {
+        let title: String
+        let id: String
+        let action: () -> Void
     }
 
+    let choices: [Choice]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 14) {
-            leading.frame(minWidth: 52, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
-                Text(subtitle).font(Typo.text(14, .regular, .subheadline)).foregroundStyle(Palette.muted)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
+            ForEach(choices.indices, id: \.self) { i in
+                Button(action: choices[i].action) {
+                    Text(choices[i].title).font(Typo.text(16, .semibold, .callout)).foregroundStyle(Palette.accent)
+                        .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 52, maxHeight: .infinity)
+                        .background(Palette.tint, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier(choices[i].id)
             }
-            Spacer(minLength: 0)
-            if let accessory { accessory.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] } }
-            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Überschrift eines Abschnitts, überall gleich.
+struct SectionTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zeile mit kleinem Blatt in fester Spalte, Titel, Stand und bei laufender Frist der kleinen Tagesleiste.
+struct SheetRow: View {
+    let look: MiniSheet.Look
+    let title: String
+    let subtitle: String
+    var band: (total: Int, elapsed: Int)?
+
+    var body: some View {
+        HStack(spacing: 14) {
+            MiniSheet(look: look)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(title).font(Typo.text(17, .medium, .body)).foregroundStyle(Palette.ink)
+                Text(subtitle).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                if let band { DayBar(total: band.total, elapsed: band.elapsed, height: 5).padding(.top, 3) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.muted).accessibilityHidden(true)
         }
         .padding(.vertical, 12)
         .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
         .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
 

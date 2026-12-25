@@ -3,8 +3,9 @@ import SwiftData
 import VisionKit
 import PhotoCore
 
-/// „Prüfen“ (Platz 1 = V4 „Gelesen und was daraus folgt“ + Auflagen): oben, was gelesen wurde (jede Zeile antippbar, sichtbarer
-/// „Bearbeiten“-Knopf, Vorschau der Bordkarte), darunter, was daraus folgt – mit Rechenweg und Quelle, Betrag auf Weiß.
+/// „Prüfen“: zuerst eine Karte wie die eigene (Bordkarte oder Fahrkarte), zum Scannen oder Eintippen. Danach oben, was daraus
+/// folgt, mit Rechenweg und Quelle; darunter die Angaben, jede Zeile antippbar.
+@MainActor
 struct CheckView: View {
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
@@ -30,8 +31,9 @@ struct CheckView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 ScreenHeader(title: T("tab.check"))
-                if hasInput { readBlock } else { startBlock }
+                if !hasInput { startBlock }
                 if let r = result { followBlock(r) } else if hasInput { missingBlock }
+                if hasInput { readBlock }
             }
             .padding(.horizontal, 20)
             // Lauf 5 D3: 24 pt Luft über dem fest stehenden Knopf (dessen Höhe hält `safeAreaInset` frei).
@@ -45,9 +47,12 @@ struct CheckView: View {
             if let r = result, r.canClaim {
                 MainButton(title: T("check.create")) { create(r) }
                     .accessibilityIdentifier("createCase")
-                    .padding(16)
+                    .padding(.horizontal, 20).padding(.vertical, 10)
                     .background(Palette.paper)
-                    .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 24).offset(y: -24).allowsHitTesting(false).accessibilityHidden(true)
+                    }
             }
         }
         .sheet(isPresented: $editing, onDismiss: { fromScan = false }) {
@@ -92,32 +97,44 @@ struct CheckView: View {
         hasInput = true
     }
 
-    // MARK: Start: zwei Wege
+    // MARK: Start
 
-    /// Restitu-D2: Kamerafeld (300 pt, Ecken 20, helle Fläche) mit Umriss einer Bordkarte; „Bordkarte scannen“ ist der Hauptknopf,
-    /// „Angaben eintippen“ der Textlink. Ohne Kamera (z. B. Simulator) erklärt ein Hinweis, dass nur Eintippen geht.
+    /// Beim Flug ist „Bordkarte scannen“ der Hauptknopf und „Angaben eintippen“ der Textlink; Bahn und Fernbus haben keinen
+    /// lesbaren Strichcode, dort ist Eintippen der Hauptknopf. Ohne Kamera erklärt ein Hinweis, dass nur Eintippen geht.
     private var startBlock: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text(T("check.intro")).font(Typo.text(26, .regular, .title2)).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Button(action: startScan) { cameraField }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("check.scan"))
-            VStack(spacing: 4) {
-                MainButton(title: T("check.scan"), symbol: "barcode.viewfinder", action: startScan)
-                    .accessibilityIdentifier("scanButton")
-                TextLink(title: T("check.manual")) { editing = true }
-                    .accessibilityIdentifier("manualButton")
+        let isFlight = input.mode == .flight
+        return VStack(alignment: .leading, spacing: 18) {
+            Picker(T("check.f.mode"), selection: $input.mode) {
+                Text(T("mode.flight")).tag(TransportMode.flight)
+                Text(T("mode.rail")).tag(TransportMode.rail)
+                Text(T("mode.bus")).tag(TransportMode.bus)
             }
-            if notAPass {
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("modePicker")
+            Button { if isFlight { startScan() } else { editing = true } } label: { SampleTicket(mode: input.mode) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T(isFlight ? "check.scan" : "check.manual"))
+                .accessibilityIdentifier("cameraField")
+            VStack(spacing: 4) {
+                if isFlight {
+                    MainButton(title: T("check.scan"), action: startScan)
+                        .accessibilityIdentifier("scanButton")
+                    TextLink(title: T("check.manual")) { editing = true }
+                        .accessibilityIdentifier("manualButton")
+                } else {
+                    MainButton(title: T("check.manual")) { editing = true }
+                        .accessibilityIdentifier("manualButton")
+                }
+            }
+            if notAPass, isFlight {
                 Text(T("check.notAPass")).font(Typo.text(16, .medium, .callout)).foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(Palette.tint, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                     .accessibilityIdentifier("notAPass")
             }
-            Text(T("check.private")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            if isFlight {
+                Text(T("check.private")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .alert(T("check.noCamera"), isPresented: $noCamera) {
             Button(T("check.manual")) { editing = true }
@@ -132,41 +149,13 @@ struct CheckView: View {
         if PassScanner.isAvailable { scanning = true } else { noCamera = true }
     }
 
-    /// Helles Kamerafeld mit nachgezeichneter Bordkarte und Strichcode (feine Linien in der Akzentfarbe).
-    private var cameraField: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Palette.tint)
-            VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Capsule().fill(Palette.accent.opacity(0.35)).frame(width: 64, height: 8)
-                    Spacer()
-                    Image(systemName: "airplane").font(.system(size: 15, weight: .regular)).foregroundStyle(Palette.accent.opacity(0.6))
-                }
-                HStack(spacing: 10) {
-                    Capsule().fill(Palette.accent.opacity(0.25)).frame(width: 44, height: 14)
-                    Rectangle().fill(Palette.accent.opacity(0.25)).frame(height: 1)
-                    Capsule().fill(Palette.accent.opacity(0.25)).frame(width: 44, height: 14)
-                }
-                Capsule().fill(Palette.accent.opacity(0.18)).frame(width: 120, height: 8)
-                Barcode().fill(Palette.accent.opacity(0.7)).frame(height: 44)
-            }
-            .padding(20)
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(Palette.accent.opacity(0.5), style: StrokeStyle(lineWidth: 1.2, dash: [6, 4])))
-            .padding(.horizontal, 28)
-        }
-        .frame(height: 300)
-        .frame(maxWidth: .infinity)
-        .accessibilityIdentifier("cameraField")
-    }
-
     // MARK: Gelesen
 
     private var readBlock: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline) {
-                Text(T("check.read")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
-                Spacer()
+                SectionTitle(T("check.read"))
+                Spacer(minLength: 12)
                 Button(T("check.edit")) { editing = true }
                     .font(Typo.text(15, .semibold, .callout)).foregroundStyle(Palette.accent)
                     .accessibilityIdentifier("editButton")
@@ -208,7 +197,7 @@ struct CheckView: View {
     private func airport(_ code: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(code).font(Typo.value(24)).foregroundStyle(Palette.ink)
-            Text(Airports.find(code)?.city ?? "").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
+            Text(Airports.find(code)?.localCity ?? "").font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.muted)
                 .lineLimit(2)
         }
     }
@@ -248,13 +237,13 @@ struct CheckView: View {
 
     private func followBlock(_ r: Assessment) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(T("check.follows")).font(Typo.text(14, .medium, .footnote)).foregroundStyle(Palette.muted)
             Text(T("verdict.\(r.verdict.rawValue)")).font(Typo.text(22, .semibold, .title3)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if r.high > 0 {
                 Text(amountText(r))
                     .font(Typo.value(48, .largeTitle)).foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.5)
+                    .padding(.top, -8)
                     .accessibilityIdentifier("resultAmount")
                 if input.mode == .flight {
                     Text(T("check.perPerson")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -284,7 +273,10 @@ struct CheckView: View {
     }
 
     private func reset() {
+        // Wer eine Bahnfahrt geprüft hat, landet wieder bei der Bahn.
+        let mode = input.mode
         input = CheckInput()
+        input.mode = mode
         scannedPass = nil
         hasInput = false
         notAPass = false
@@ -327,18 +319,102 @@ struct CheckView: View {
     }
 }
 
-/// Strichcode als Form (feste Strichbreiten, wirkt wie PDF417 auf einer Bordkarte).
-struct Barcode: Shape {
-    private static let widths: [CGFloat] = [3, 1, 2, 1, 1, 3, 2, 1, 3, 1, 2, 2, 1, 1, 3, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 3, 2]
+/// Erfundene Bordkarte oder Fahrkarte: zeigt, was gemeint ist und welche Angaben zählen. Keine echte Marke, als Beispiel benannt.
+/// Feste Schriftgrößen, denn das Bild trägt keine Angabe, die man lesen muss.
+private struct SampleTicket: View {
+    let mode: TransportMode
 
+    private struct Trip { let from, fromPlace, to, toPlace, number: String }
+
+    private var trip: Trip {
+        switch mode {
+        case .flight:
+            return Trip(from: "FRA", fromPlace: Airports.find("FRA")?.localCity ?? "", to: "LIS", toPlace: Airports.find("LIS")?.localCity ?? "", number: "XY 1172")
+        case .rail: return Trip(from: "Köln", fromPlace: "08:12", to: "Ulm", toPlace: "11:47", number: "IC 123")
+        case .bus: return Trip(from: "Bonn", fromPlace: "07:30", to: "Kiel", toPlace: "14:05", number: "N 42")
+        }
+    }
+
+    var body: some View {
+        let trip = self.trip
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text(T(mode == .flight ? "pass.boarding" : "pass.ticket"))
+                Spacer(minLength: 8)
+                Text(T("sample.note"))
+            }
+            .font(Typo.fixed(13, .medium, max: 15)).opacity(0.85)
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                stop(trip.from, trip.fromPlace, .leading)
+                Line().stroke(style: StrokeStyle(lineWidth: 1.5, lineCap: .round, dash: [0.5, 5])).frame(height: 2).opacity(0.7)
+                stop(trip.to, trip.toPlace, .trailing)
+            }
+            .padding(.top, 14)
+            HStack(alignment: .top) {
+                field(T("pass.name"), "E. Mustermann")
+                Spacer(minLength: 8)
+                field(T(mode == .flight ? "check.f.flight" : "pass.trip"), trip.number)
+                Spacer(minLength: 8)
+                field(T(mode == .flight ? "pass.seat" : "pass.price"), mode == .flight ? "12A" : 89.9.money())
+            }
+            .padding(.top, 18)
+            Line().stroke(style: StrokeStyle(lineWidth: 1.5, dash: [6, 5])).frame(height: 2).opacity(0.45)
+                .padding(.horizontal, -20)
+                .padding(.vertical, 16)
+            Barcode().fill(Color.black)
+                .frame(height: 48)
+                .padding(8)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+        }
+        .foregroundStyle(Palette.onAccent)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .padding(20)
+        .background(Palette.accent, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .shadow(color: Color.black.opacity(0.14), radius: 12, y: 8)
+        .padding(.bottom, 6)
+    }
+
+    private func stop(_ name: String, _ place: String, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 0) {
+            Text(name).font(.system(size: 36, weight: .semibold))
+            Text(place).font(Typo.fixed(13, max: 15)).opacity(0.85)
+        }
+        .layoutPriority(1)
+    }
+
+    private func field(_ label: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(label).font(Typo.fixed(12, max: 14)).opacity(0.85)
+            Text(value).font(Typo.fixed(15, .medium, max: 17))
+        }
+    }
+}
+
+/// Waagerechte Linie (für Punkte und Abrisskante).
+private struct Line: Shape {
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        let unit = rect.width / (Self.widths.reduce(0, +) * 2)
-        var x = rect.minX
-        for (i, w) in Self.widths.enumerated() {
-            let width = w * unit
-            if i % 2 == 0 { path.addRect(CGRect(x: x, y: rect.minY, width: width, height: rect.height)) }
-            x += width * 2
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
+    }
+}
+
+/// Strichcode wie auf einer Bordkarte: sieben Reihen kurzer Striche, immer dasselbe erfundene Muster (nicht lesbar).
+struct Barcode: Shape {
+    func path(in rect: CGRect) -> Path {
+        let rows = 7, unit = rect.width / 110
+        var path = Path()
+        for row in 0..<rows {
+            var seed = row * 7 + 3
+            var x: CGFloat = 0
+            while x < 110 {
+                seed = (seed * 37 + 11) % 101
+                let width = CGFloat(1 + seed % 3), gap = CGFloat(1 + (seed / 4) % 2)
+                path.addRect(CGRect(x: rect.minX + x * unit, y: rect.minY + CGFloat(row) * rect.height / CGFloat(rows),
+                                    width: min(width, 110 - x) * unit, height: rect.height / CGFloat(rows)))
+                x += width + gap
+            }
         }
         return path
     }

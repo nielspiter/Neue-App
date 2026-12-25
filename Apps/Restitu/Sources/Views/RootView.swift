@@ -16,6 +16,8 @@ struct RootView: View {
     @State private var today = Calendar.current.startOfDay(for: .now)
     @State private var catalog = CatalogStore.shared
     @MainActor private static var didSeed = false
+    /// Nur für automatische Bildschirmfotos (`-shotPaid YES`): die Erfolgsseite.
+    @State private var shotPaid: CaseFile?
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -37,6 +39,7 @@ struct RootView: View {
         .sheet(item: $nav.openCase) { c in
             NavigationStack { CaseDetailView(file: c) }
         }
+        .sheet(item: $shotPaid) { c in PaidSheet(file: c, showsDone: true) }
         .environment(nav)
         .environment(\.today, today)
         // Mitternacht, Zeitzonenwechsel, Rückkehr in die App: „noch 4 Tage“ neu rechnen.
@@ -103,12 +106,18 @@ struct RootView: View {
         if let raw = defaults.string(forKey: "startTab"), let tab = AppNav.Tab(rawValue: raw) { nav.tab = tab }
         if defaults.bool(forKey: "seedDemo"), !Self.didSeed {
             Self.didSeed = true
-            DemoData.seed(into: context)
+            DemoData.seed(into: context, draft: defaults.bool(forKey: "shotDraft"))
         }
+        // Nur für automatische Bildschirmfotos (`-shotEmpty YES`): Beispielakten weg, echter Leerzustand.
+        if defaults.bool(forKey: "shotEmpty") { DemoData.clear(context) }
         // Nur für automatische Bildschirmfotos (`-shotOpenCase YES`): den Flug-Fall öffnen.
         if defaults.bool(forKey: "shotOpenCase") {
             let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
             nav.openCase = all.first { $0.kind == .flight && $0.isOpen }
+        }
+        if defaults.bool(forKey: "shotPaid") {
+            let all = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
+            shotPaid = all.first { $0.kind == .flight && $0.isOpen }
         }
         // Nur für automatische Bildschirmfotos (`-shotOpenProceeding YES`): die Verbandsklage-Akte öffnen.
         if defaults.bool(forKey: "shotOpenProceeding") {
@@ -130,8 +139,21 @@ enum DemoData {
     /// (Frist 1 endet in 4 Tagen). Prüfen-Ergebnis, Akte, Brief und Fristen zeigen dieselben Daten.
     static func travelDate(now: Date = .now) -> Date { Calendar.current.date(byAdding: .day, value: -40, to: now) ?? now }
 
+    /// Merkmal der Beispielakten; eigene Akten haben hier nie diesen Text.
+    static let mark = "restitu.demo"
+
+    /// Löscht nur Beispielakten.
     @MainActor
-    static func seed(into context: ModelContext) {
+    static func clear(_ context: ModelContext) {
+        for c in (try? context.fetch(FetchDescriptor<CaseFile>())) ?? [] where c.notes == mark { context.delete(c) }
+        try? context.save()
+    }
+
+    /// Legt die Beispielakten frisch an (Sprache und Tag stimmen dann immer); mit eigenen Akten passiert nichts.
+    /// - Parameter draft: Der Flug-Fall ist noch ein Entwurf (für das Foto des Briefs vor dem Absenden).
+    @MainActor
+    static func seed(into context: ModelContext, draft: Bool = false) {
+        clear(context)
         let existing = (try? context.fetch(FetchDescriptor<CaseFile>())) ?? []
         guard existing.isEmpty else { return }
         let cal = Calendar.current
@@ -145,14 +167,17 @@ enum DemoData {
         lh.reasonKeys = ["why.flight.scope", "why.flight.band400", "why.flight.over3h", "why.cause.unknown"]
         lh.passengerName = "Erika Mustermann"; lh.bookingCode = "X7KQ2P"
         lh.address = "Musterweg 1, 60311 Frankfurt am Main"
-        lh.markSent(day(-26))
+        if !draft { lh.markSent(day(-26)) }
 
         let db = CaseFile(kind: .rail, counterparty: "Deutsche Bahn", reference: "ICE 597", createdAt: day(-60))
+        db.origin = "Hamburg"; db.destination = "Köln"; db.ticketPrice = 89.90; db.ticketKindRaw = TicketKind.single.rawValue
+        db.disruptionRaw = Disruption.delay.rawValue; db.delayMinutes = 75
         db.travel = day(-62); db.amountLow = 22.48; db.amountHigh = 22.48; db.sourceKey = "src.rail2021"
         db.markSent(day(-58)); db.markPaid(amount: 22.48, day(-30))
 
         let fr = CaseFile(kind: .flight, counterparty: "Ryanair", reference: "FR 1234", createdAt: day(-200))
-        fr.origin = "BER"; fr.destination = "BCN"; fr.travel = day(-210)
+        fr.disruptionRaw = Disruption.delay.rawValue; fr.delayMinutes = 195
+        fr.origin = "BER"; fr.destination = "PMI"; fr.travel = day(-210)
         fr.amountLow = 400; fr.amountHigh = 400; fr.sourceKey = "src.eu261"
         fr.markSent(day(-199)); fr.markPaid(amount: 400, day(-150))
 
@@ -161,8 +186,13 @@ enum DemoData {
                           reference: CatalogStore.shared.proceeding(id: fwID)?.localTitle() ?? T("demo.heating"), createdAt: day(-3))
         fw.proceedingID = fwID
 
-        [lh, db, fr, fw].forEach { context.insert($0) }
-        lh.letterText = LetterBuilder.full(lh, now: day(-26))
+        for c in [lh, db, fr, fw] {
+            c.notes = mark
+            context.insert(c)
+            guard c !== fw else { continue }
+            c.passengerName = lh.passengerName; c.address = lh.address
+            if let sent = c.sentAt { c.letterText = LetterBuilder.full(c, now: sent) }
+        }
         try? context.save()
     }
 }

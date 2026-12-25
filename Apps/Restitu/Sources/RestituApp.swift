@@ -9,7 +9,7 @@ struct RestituApp: App {
     /// Sprachauswahl im Profil: Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
     /// Stand des Kerns (0 = Fragebogen, 2 = App). Restitu zeigt statt des Kern-Fragebogens eine eigene Begrüßung
-    /// (Lauf 2 D1: der Kern-Fragebogen blieb auf dem Bildschirmfoto weiß) und geht danach direkt in die App.
+    /// und geht danach direkt in die App.
     @AppStorage("core.stage") private var coreStage = 0
 
     var body: some Scene {
@@ -34,81 +34,17 @@ struct RestituApp: App {
         .modelContainer(for: [CaseFile.self])
     }
 
+    /// Eigene Wurzel statt `CoreRoot`: Begrüßung und Bezahlseite sind eigene Seiten, Käufe laufen weiter über `core.purchases`.
     private var main: some View {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let focus = answers["focus"] { UserDefaults.standard.set(focus, forKey: Prefs.focusKey) }
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
-    }
-}
-
-/// Eigene Begrüßung (Lauf 5 D2): Wortmarke oben, Titel, ein Satz, darunter eine Beispielkarte („Lufthansa hat noch 4 Tage …“
-/// mit Fristband), direkt darunter der fest stehende Knopf. Der Inhalt sitzt unten am Knopf (keine große Lücke) und scrollt
-/// bei großer Schrift.
-struct WelcomeView: View {
-    let onStart: () -> Void
-
-    var body: some View {
-        GeometryReader { geo in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Restitu").font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.accent)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 32)
-                    Text(T("q.welcome.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(T("q.welcome.sub")).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 12)
-                    exampleCard.padding(.top, 24)
-                    Text(T("welcome.scope")).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 16)
-                }
-                .frame(maxWidth: .infinity, minHeight: geo.size.height - 8, alignment: .topLeading)
-                .padding(.horizontal, 16)
-                .padding(.top, 8)
+        RootView()
+            .tint(Palette.accent)
+            .fullScreenCover(isPresented: $core.isPaywallPresented) {
+                RestituPlusView { core.isPaywallPresented = false }
+                    .tint(Palette.accent)
+                    .environment(core)
+                    .environment(\.theme, AppRecipe.theme)
+                    .environment(\.locale, AppLang.locale)
             }
-            .scrollBounceBehavior(.basedOnSize)
-        }
-        .safeAreaInset(edge: .bottom) {
-            Button(action: onStart) {
-                Text(T("welcome.start")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.onAccent)
-                    .lineLimit(2).minimumScaleFactor(0.7).padding(.horizontal, 20)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .background(Palette.accent, in: Capsule())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("welcomeStart")
-            .padding(16)
-            .background(Palette.paper)
-        }
-        .background(Palette.paper.ignoresSafeArea())
-        .statusBarShield(Palette.paper)
-    }
-
-    /// Beispiel, wie die App eine Frist zeigt (fester Beispielfall ohne echte Marke, keine echten Daten).
-    private var exampleCard: some View {
-        let now = Date.now
-        let start = Calendar.current.date(byAdding: .day, value: -26, to: now) ?? now
-        let end = Calendar.current.date(byAdding: .day, value: 4, to: now) ?? now
-        return VStack(alignment: .leading, spacing: 16) {
-            LeadSentence.text(party: T("welcome.example.party"), days: 4, amount: 400, overdue: false, size: 20)
-                .fixedSize(horizontal: false, vertical: true)
-            TurnLine(party: T("welcome.example.party"), yours: false)
-            Fristband(total: Deadlines.firstDays, elapsed: Deadlines.firstDays - 4, start: start, end: end)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.paper, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Palette.line, lineWidth: 1))
-        .accessibilityElement(children: .combine)
-        .accessibilityIdentifier("welcomeExample")
     }
 }
 

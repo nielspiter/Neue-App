@@ -564,6 +564,14 @@ enum ProceedingCatalog {
         list.filter { $0.endsSoon(now: now) }.sorted { ($0.registrationUntil ?? "") < ($1.registrationUntil ?? "") }
     }
 
+    /// Nach Stand der Anmeldung (offen, bald, unklar, beendet): Der Stand steht einmal als Überschrift statt in jeder Zeile.
+    static func byState(_ list: [Proceeding], now: Date = .now) -> [(Proceeding.Registration, [Proceeding])] {
+        [Proceeding.Registration.open, .soon, .unknown, .closed].compactMap { state in
+            let items = list.filter { $0.state(now: now) == state }
+            return items.isEmpty ? nil : (state, items)
+        }
+    }
+
     /// Nach Art gruppiert, Reihenfolge wie `Proceeding.Kind.allCases`.
     static func grouped(_ list: [Proceeding]) -> [(Proceeding.Kind, [Proceeding])] {
         Proceeding.Kind.allCases.compactMap { k in
@@ -641,6 +649,46 @@ final class CatalogStore {
     private func apply(_ snapshot: ProceedingSnapshot) {
         proceedings = snapshot.proceedings
         updated = snapshot.updated
+    }
+}
+
+extension CaseFile {
+    /// Name für Listen und Überschriften. Klagen heißen immer wie in der Liste, in der Sprache der App – nicht so, wie sie beim
+    /// Anlegen hießen.
+    @MainActor var listTitle: String {
+        guard kind == .proceeding, let known = CatalogStore.shared.proceeding(id: proceedingID) else { return shortTitle }
+        return known.localTitle()
+    }
+}
+
+/// Was auf „Fristen“ steht (ohne Bildschirm, testbar): die früheste Frist ganz oben, dann was Sie selbst tun müssen, dann
+/// das, worauf Sie nur warten. Jede offene Akte kommt genau einmal vor.
+struct Agenda {
+    var lead: CaseFile?
+    /// Klage zur Akte ganz oben, wenn dort eine Anmeldung endet.
+    var leadProceeding: Proceeding?
+    var yours: [CaseFile] = []
+    var later: [CaseFile] = []
+
+    init(_ cases: [CaseFile], now: Date = .now, proceeding: (String) -> Proceeding?) {
+        let open = cases.filter(\.isOpen)
+        /// Letzter Tag, der jetzt zählt: Frist aus einem Brief oder Ende der Anmeldung in höchstens 30 Tagen.
+        func deadline(_ c: CaseFile) -> Date? {
+            if let d = c.activeDeadline { return d }
+            guard c.kind == .proceeding, c.stage == .draft, let p = proceeding(c.proceedingID), p.endsSoon(now: now) else { return nil }
+            return p.registrationUntil.flatMap { DayKey.date($0) }
+        }
+        let dated = open.compactMap { c -> (CaseFile, Date)? in deadline(c).map { (c, $0) } }
+        lead = dated.min(by: { $0.1 < $1.1 })?.0
+        leadProceeding = lead.flatMap { $0.kind == .proceeding ? proceeding($0.proceedingID) : nil }
+        for c in open where c !== lead {
+            // Eine Klage, deren Anmeldung vorbei ist oder noch nicht begonnen hat, lässt sich gerade nicht erledigen.
+            let state = c.kind == .proceeding ? proceeding(c.proceedingID)?.state(now: now) : nil
+            if TurnLine.isYours(c, now: now), state != .closed, state != .soon { yours.append(c) } else { later.append(c) }
+        }
+        func byDay(_ a: CaseFile, _ b: CaseFile) -> Bool { (deadline(a) ?? .distantFuture) < (deadline(b) ?? .distantFuture) }
+        yours.sort(by: byDay)
+        later.sort(by: byDay)
     }
 }
 
@@ -754,7 +802,7 @@ enum LetterBuilder {
     /// Angaben über dem Brief, die vor dem Absenden geprüft werden sollen.
     static func fields(_ c: CaseFile) -> [Field] {
         var out: [Field] = []
-        if !c.reference.isEmpty { out.append(Field(label: T("letter.f.reference"), value: c.reference)) }
+        if !c.reference.isEmpty { out.append(Field(label: T(c.kind == .flight ? "check.f.flight" : c.kind == .bus ? "mode.bus" : "mode.rail"), value: c.reference)) }
         if let d = c.travel { out.append(Field(label: T("letter.f.date"), value: d.longDay)) }
         if !c.origin.isEmpty { out.append(Field(label: T("letter.f.route"), value: "\(c.origin) → \(c.destination)")) }
         if !c.bookingCode.isEmpty { out.append(Field(label: T("letter.f.booking"), value: c.bookingCode)) }
@@ -770,11 +818,65 @@ enum LetterBuilder {
         }
     }
 
-    static func body(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> String {
-        // Verbandsklage: kein Brief an die Gegenseite, nur die Angaben für das Register (ohne Frist und Konto).
-        if c.kind == .proceeding {
-            return RegistrationFields.lines(RegistrationFields.fields(c, nil)).joined(separator: "\n")
+    /// Der Brief in seinen Teilen: Das Blatt auf dem Bildschirm und der geteilte Text entstehen aus denselben Angaben.
+    struct Parts: Equatable {
+        /// Name und Anschrift, zeilenweise.
+        var sender: [String]
+        var recipient: String
+        /// „Frankfurt am Main, 25. Dezember 2026“.
+        var placeAndDate: String
+        var subject: String
+        /// „Buchungscode X7KQ2P“ oder leer.
+        var reference: String
+        /// Anrede bis Gruß.
+        var paragraphs: [String]
+        var name: String
+
+        /// Der ganze Brief als Text, so wie er geteilt, kopiert und gespeichert wird.
+        var text: String {
+            let head = reference.isEmpty ? subject : subject + "\n" + reference
+            return ([sender.joined(separator: "\n"), recipient, placeAndDate, head] + paragraphs + [name])
+                .filter { !$0.isEmpty }.joined(separator: "\n\n")
         }
+    }
+
+    static func parts(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> Parts {
+        let name = c.passengerName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return Parts(sender: ([name] + addressLines(c.address)).filter { !$0.isEmpty },
+                     recipient: c.counterparty,
+                     placeAndDate: [place(c.address), now.longDay].filter { !$0.isEmpty }.joined(separator: ", "),
+                     subject: subject(c),
+                     reference: c.bookingCode.isEmpty ? "" : T("letter.f.booking") + " " + c.bookingCode,
+                     paragraphs: paragraphs(c, reminder: reminder, now: now),
+                     name: name)
+    }
+
+    /// Der verschickte Brief als Blatt; nil, wenn der gespeicherte Wortlaut anders ist (ältere Fassung, andere Sprache,
+    /// später geänderte Angaben). Dann gilt allein der gespeicherte Text.
+    static func sentParts(_ c: CaseFile, reminder: Bool) -> Parts? {
+        guard c.kind != .proceeding, let day = reminder ? c.remindedAt : c.sentAt else { return nil }
+        let rebuilt = parts(c, reminder: reminder, now: day)
+        return rebuilt.text == (reminder ? c.reminderText : c.letterText) ? rebuilt : nil
+    }
+
+    static func addressLines(_ address: String) -> [String] {
+        address.split(whereSeparator: { $0 == "\n" || $0 == "," }).map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+
+    /// Ort aus der Anschrift: was hinter der Postleitzahl steht („60311 Frankfurt am Main“ → „Frankfurt am Main“).
+    /// Ohne erkennbare Postleitzahl leer; dann steht oben nur das Datum.
+    static func place(_ address: String) -> String {
+        guard let code = try? NSRegularExpression(pattern: #"(?:^|\s)(?:[A-Z]{1,2}-)?(?:\d{2}-\d{3}|\d{4}-\d{3}|\d{4,5})\s+(?:[A-Z]{2}\s+)?(\p{L}.*)$"#) else { return "" }
+        for line in addressLines(address).reversed() {
+            guard let hit = code.firstMatch(in: line, range: NSRange(line.startIndex..., in: line)),
+                  let range = Range(hit.range(at: 1), in: line) else { continue }
+            return String(line[range])
+        }
+        return ""
+    }
+
+    /// Anrede, Sachverhalt, Forderung, Frist, Konto, Gruß.
+    private static func paragraphs(_ c: CaseFile, reminder: Bool, now: Date) -> [String] {
         let deadline = Calendar.current.date(byAdding: .day, value: reminder ? Deadlines.secondDays : Deadlines.firstDays, to: now) ?? now
         var lines: [String] = [T("letter.greeting")]
         if reminder, let sent = c.sentAt { lines.append(T("letter.reminder.intro", sent.longDay)) }
@@ -809,8 +911,7 @@ enum LetterBuilder {
         lines.append(T("letter.deadline", deadline.longDay))
         lines.append(IBAN.isValid(c.iban) ? T("letter.bank", IBAN.grouped(c.iban)) : T("letter.bank.later"))
         lines.append(T("letter.closing"))
-        lines.append([c.passengerName, c.address].filter { !$0.isEmpty }.joined(separator: "\n"))
-        return lines.filter { !$0.isEmpty }.joined(separator: "\n\n")
+        return lines.filter { !$0.isEmpty }
     }
 
     static func duration(_ minutes: Int) -> String { T("common.hm", minutes / 60, minutes % 60) }
@@ -838,7 +939,11 @@ enum LetterBuilder {
     }
 
     static func full(_ c: CaseFile, reminder: Bool = false, now: Date = .now) -> String {
-        subject(c) + "\n\n" + body(c, reminder: reminder, now: now)
+        // Verbandsklage: kein Brief an die Gegenseite, nur die Angaben für das Register (ohne Frist und Konto).
+        if c.kind == .proceeding {
+            return subject(c) + "\n\n" + RegistrationFields.lines(RegistrationFields.fields(c, nil)).joined(separator: "\n")
+        }
+        return parts(c, reminder: reminder, now: now).text
     }
 }
 

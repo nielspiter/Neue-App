@@ -1,19 +1,28 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Sprache über -app.language.
 1-begruessung -shotStage 0
-2b-fristen-leer -shotStage 2 -startTab deadlines
 2-fristen -shotStage 2 -seedDemo YES -startTab deadlines
+2b-fristen-leer -shotStage 2 -shotEmpty YES -startTab deadlines
 3-pruefen -shotStage 2 -seedDemo YES -startTab check
 3b-pruefen-ergebnis -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES
 4-verfahren -shotStage 2 -seedDemo YES -startTab proceedings
 5-akten -shotStage 2 -seedDemo YES -startTab files
+5b-akten-leer -shotStage 2 -shotEmpty YES -startTab files
 6-fall -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES
-6b-brief -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES -shotLetter YES
+6b-brief -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotLetter YES
 6c-anmeldung -shotStage 2 -seedDemo YES -startTab files -shotOpenProceeding YES
+6d-geld-ist-da -shotStage 2 -seedDemo YES -startTab files -shotPaid YES
 7-ich -shotStage 2 -seedDemo YES -startTab me
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 dark
-9-fristen-dunkel -shotStage 2 -seedDemo YES -startTab deadlines
+9-begruessung-dunkel -shotStage 0
+9b-fristen-dunkel -shotStage 2 -seedDemo YES -startTab deadlines
+9c-brief-dunkel -shotStage 2 -seedDemo YES -shotDraft YES -startTab files -shotOpenCase YES -shotLetter YES
+9d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 light
-10-en-fristen -shotStage 2 -seedDemo YES -startTab deadlines -app.language en
+10-begruessung-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10b-fristen-gross -shotStage 2 -seedDemo YES -startTab deadlines -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10c-fall-gross -shotStage 2 -seedDemo YES -startTab files -shotOpenCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10d-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-en-pruefen-ergebnis -shotStage 2 -seedDemo YES -startTab check -shotCheckDemo YES -app.language en
 12-fr-verfahren -shotStage 2 -seedDemo YES -startTab proceedings -app.language fr
+13-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl

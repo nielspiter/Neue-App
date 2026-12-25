@@ -17,6 +17,26 @@ enum Typo {
         make(size, size >= 40 ? .regular : .semibold, style, rounded: true).monospacedDigit()
     }
 
+    /// Schrift des Briefs (New York): nur auf dem Blatt, nirgends sonst.
+    static func serif(_ size: CGFloat, _ weight: Font.Weight = .regular, _ style: Font.TextStyle = .body) -> Font {
+        Font(UIFontMetrics(forTextStyle: uiStyle(style)).scaledFont(for: serifFont(size, weight), maximumPointSize: size * 2.4))
+    }
+
+    /// Brief als Bild (Begrüßung, „Geld ist da“): feste Größe, das Blatt ist dort Schmuck.
+    static func serifFixed(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font { Font(serifFont(size, weight)) }
+
+    /// Unterschrift in Schreibschrift.
+    static func signature(_ size: CGFloat, fixed: Bool) -> Font {
+        let font = UIFont(name: "SnellRoundhand", size: size) ?? serifFont(size, .regular)
+        return fixed ? Font(font) : Font(UIFontMetrics(forTextStyle: .body).scaledFont(for: font, maximumPointSize: size * 1.8))
+    }
+
+    private static func serifFont(_ size: CGFloat, _ weight: Font.Weight) -> UIFont {
+        let font = UIFont.systemFont(ofSize: size, weight: uiWeight(weight))
+        guard let d = font.fontDescriptor.withDesign(.serif) else { return font }
+        return UIFont(descriptor: d, size: size)
+    }
+
     static let label = text(13, .medium, .footnote)
 
     /// Große Beträge leicht (SF Pro Rounded, light), z. B. „422,48 €“ im Profil.

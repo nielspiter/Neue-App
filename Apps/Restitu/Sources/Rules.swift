@@ -165,10 +165,10 @@ enum Airports {
         return ranked.enumerated().sorted { ($0.element.0, $0.offset) < ($1.element.0, $1.offset) }.prefix(limit).map(\.element.1)
     }
 
-    /// „Lisboa (LIS)“, bei unbekanntem Code nur der Code.
+    /// „Lissabon (LIS)“ in der Sprache der App, bei unbekanntem Code nur der Code.
     static func label(_ code: String) -> String {
         guard let a = find(code) else { return code.uppercased() }
-        return "\(a.city) (\(a.code))"
+        return "\(a.localCity) (\(a.code))"
     }
 
     /// Großkreis-Entfernung in km (Haversine, Erdradius 6371 km) – so rechnen auch Gerichte nach Art. 7 Abs. 4.

@@ -648,4 +648,98 @@ final class RestituTests: XCTestCase {
         c.reasonKeys = ["why.flight.denied"]
         XCTAssertEqual(LetterBuilder.flightWhatKey(c), "letter.flight.what.denied")
     }
+
+    // MARK: Gestaltung 25.12.2026 (Blatt, Fristen-Reihenfolge, Bezahlseite, Jahresachse)
+
+    func testPlaceComesFromTheAddress() {
+        XCTAssertEqual(LetterBuilder.place("Musterweg 1, 60311 Frankfurt am Main"), "Frankfurt am Main")
+        XCTAssertEqual(LetterBuilder.place("ul. Prosta 1\n00-838 Warszawa"), "Warszawa")
+        XCTAssertEqual(LetterBuilder.place("Rua A 1, 1000-001 Lisboa"), "Lisboa")
+        XCTAssertEqual(LetterBuilder.place("Dorfstraße 12"), "", "ohne Postleitzahl kein erfundener Ort")
+    }
+
+    func testLetterSheetAndTextAreTheSameLetter() {
+        let c = CaseFile(kind: .flight, counterparty: "Lufthansa", reference: "LH 1172")
+        c.origin = "FRA"; c.destination = "LIS"; c.travel = date(2026, 11, 15)
+        c.disruptionRaw = Disruption.delay.rawValue; c.delayMinutes = 220
+        c.amountLow = 400; c.amountHigh = 400; c.sourceKey = "src.eu261"
+        c.passengerName = "Erika Mustermann"; c.address = "Musterweg 1, 60311 Frankfurt am Main"
+        let sent = date(2026, 11, 29)
+        let parts = LetterBuilder.parts(c, now: sent)
+        XCTAssertEqual(parts.sender, ["Erika Mustermann", "Musterweg 1", "60311 Frankfurt am Main"])
+        XCTAssertTrue(parts.placeAndDate.hasPrefix("Frankfurt am Main, "))
+        XCTAssertEqual(parts.text, LetterBuilder.full(c, now: sent))
+        XCTAssertNil(LetterBuilder.sentParts(c, reminder: false), "noch nichts verschickt")
+        c.letterText = parts.text
+        c.markSent(sent)
+        XCTAssertEqual(LetterBuilder.sentParts(c, reminder: false), parts)
+        c.letterText = "Mein eigener Wortlaut"
+        XCTAssertNil(LetterBuilder.sentParts(c, reminder: false), "gespeicherter Wortlaut geht vor")
+    }
+
+    func testCityNamesFollowTheLanguage() {
+        for (code, row) in CityNames.table { XCTAssertEqual(row.count, 8, code) }
+        XCTAssertEqual(CityNames.name("LIS", language: "de"), "Lissabon")
+        XCTAssertEqual(CityNames.name("LIS", language: "pt"), "Lisboa")
+        XCTAssertNil(CityNames.name("XXX", language: "de"))
+    }
+
+    @MainActor
+    func testAgendaShowsEveryOpenCaseOnce() {
+        let now = date(2026, 12, 25)
+        func sent(_ name: String, _ day: Date) -> CaseFile {
+            let c = CaseFile(kind: .flight, counterparty: name)
+            c.markSent(day)
+            return c
+        }
+        let late = sent("Spät", date(2026, 12, 20)), early = sent("Früh", date(2026, 12, 1))
+        let draft = CaseFile(kind: .rail, counterparty: "Entwurf")
+        let paid = sent("Bezahlt", date(2026, 11, 1))
+        paid.markPaid(amount: 10, date(2026, 11, 20))
+        let agenda = Agenda([late, draft, paid, early], now: now) { _ in nil }
+        XCTAssertEqual(agenda.lead?.counterparty, "Früh")
+        XCTAssertEqual(agenda.yours.map(\.counterparty), ["Entwurf"])
+        XCTAssertEqual(agenda.later.map(\.counterparty), ["Spät"])
+    }
+
+    /// Die Rechnung auf der Bezahlseite zieht Provision und Abopreis wirklich ab.
+    func testPlusBill() {
+        XCTAssertEqual(PlusBill.withPortal, 280, accuracy: 0.001)
+        XCTAssertEqual(PlusBill.withPlus(yearly: 19.99), 380.01, accuracy: 0.001)
+    }
+
+    func testChargeLineNamesDayAndPrice() {
+        let trial = PlusPlan(id: "y", isYearly: true, price: "19,99 €", trialDays: 7)
+        let line = trial.chargeLine(now: date(2026, 12, 25), calendar: cal)
+        XCTAssertTrue(line.contains("2027"), line)
+        XCTAssertTrue(line.contains("19,99 €"), line)
+        let monthly = PlusPlan(id: "m", isYearly: false, price: "2,99 €")
+        XCTAssertFalse(monthly.chargeLine().contains("%"))
+        XCTAssertNotEqual(trial.button, monthly.button)
+    }
+
+    @MainActor
+    func testYearAxisMarksOnlyThisYear() {
+        func paid(_ name: String, _ amount: Double, _ day: Date) -> CaseFile {
+            let c = CaseFile(kind: .flight, counterparty: name)
+            c.markPaid(amount: amount, day)
+            return c
+        }
+        let marks = YearAxis.marks([paid("B", 22.48, date(2026, 11, 25)), paid("A", 400, date(2026, 7, 28)), paid("C", 5, date(2025, 7, 1))],
+                                   year: 2026, calendar: cal)
+        XCTAssertEqual(marks.map(\.party), ["A", "B"])
+        XCTAssertTrue(marks.allSatisfy { (0..<1).contains($0.share) })
+    }
+
+    /// „30 %“, „4 Tage“ und „Nr. 261“ brechen nie um.
+    func testNumbersStayWithTheirUnit() throws {
+        for lang in AppLang.codes {
+            let path = try XCTUnwrap(Bundle.main.path(forResource: lang, ofType: "lproj"))
+            let bundle = try XCTUnwrap(Bundle(path: path))
+            for key in ["deadlines.days", "common.hm", "why.flight.band400"] {
+                let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+                XCTAssertTrue(text.contains("\u{00A0}"), "\(lang) \(key): \(text)")
+            }
+        }
+    }
 }
