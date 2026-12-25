@@ -702,6 +702,20 @@ final class DayChangeTests: XCTestCase {
         XCTAssertTrue(plans.allSatisfy { $0.start > monday })
     }
 
+    /// Einstellungen öffnen und schließen läuft über den Pfad der Seite „Ich“.
+    func testSettingsOpenAsPath() {
+        let nav = AppNav()
+        XCTAssertFalse(nav.showSettings)
+        nav.showSettings = true
+        nav.showSettings = true
+        XCTAssertEqual(nav.mePath, [.settings])
+        nav.mePath = []
+        XCTAssertFalse(nav.showSettings, "Zurück-Geste schließt auch den Merker")
+        nav.showSettings = true
+        nav.reset()
+        XCTAssertTrue(nav.mePath.isEmpty)
+    }
+
     func testPastPlanStopsCountingAndCanBeRemoved() throws {
         let now = Date(), later = now.addingTimeInterval(2 * 86_400)
         let service = readyService(now: now)

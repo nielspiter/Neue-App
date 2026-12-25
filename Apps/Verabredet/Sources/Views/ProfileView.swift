@@ -31,7 +31,7 @@ struct ProfileView: View {
 
     var body: some View {
         @Bindable var nav = nav
-        NavigationStack {
+        NavigationStack(path: $nav.mePath) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
@@ -78,7 +78,11 @@ struct ProfileView: View {
             .clearStatusBar()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $nav.showSettings) { SettingsView() }
+            .navigationDestination(for: AppNav.MeRoute.self) { route in
+                switch route {
+                case .settings: SettingsView()
+                }
+            }
         }
         .onAppear(perform: load)
         .onChange(of: dating.me) { _, new in adopt(new) }

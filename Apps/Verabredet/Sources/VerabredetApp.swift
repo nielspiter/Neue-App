@@ -92,8 +92,15 @@ final class AppNav {
     var showPreviewInfo = false
     /// Offener Plan im Wochenblatt.
     var weekPath: [UUID] = []
+    /// Seiten über „Ich“. Ein Pfad statt `navigationDestination(isPresented:)`: War der Bool beim ersten Zeichnen schon wahr,
+    /// zeichnete sich die Seite bei etwa jedem zweiten Start endlos neu.
+    enum MeRoute: Hashable { case settings }
+    var mePath: [MeRoute] = []
     /// Einstellungen im Reiter „Ich“ offen.
-    var showSettings = false
+    var showSettings: Bool {
+        get { mePath.contains(.settings) }
+        set { mePath = newValue ? [.settings] : [] }
+    }
 
     /// Uhr der Ansichten (in Tests gestellt).
     @ObservationIgnored var clock: () -> Date = { Date.now }
