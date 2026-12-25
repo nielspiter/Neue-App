@@ -52,10 +52,11 @@ struct JourneyView: View {
                             empty
                         } else {
                             plateGrid(four, marked: PlateStory.emptyForWeeks(weeks))
-                            SmallPrint(T("journey.blood")).padding(.top, 18)
+                            SmallPrint(T("journey.blood")).padding(.top, 12)
                         }
-                        dayList(days.prefix(2))
-                        if days.count > 2 {
+                        // Nur der neueste Tag: So endet das erste Bild mit einer ganzen Zeile.
+                        dayList(days.prefix(1), limit: 2)
+                        if days.count > 1 || (days.first?.plates.count ?? 0) > 2 {
                             Rule()
                             PageLink(title: T("journey.allPlates")) { allPlates }
                         }
@@ -113,10 +114,10 @@ struct JourneyView: View {
 
     private func plateGrid(_ four: [WeekPlate], marked: Nutrient?) -> some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 12, alignment: .top), count: isLarge ? 1 : 2)
-        return LazyVGrid(columns: columns, spacing: 24) {
+        return LazyVGrid(columns: columns, spacing: isLarge ? 24 : 16) {
             ForEach(Array(four.enumerated()), id: \.offset) { index, item in
                 VStack(spacing: 12) {
-                    item.view(radius: isLarge ? 120 : 76, gap: 3.5, marked: marked)
+                    item.view(radius: isLarge ? 120 : 68, gap: 3.5, marked: marked)
                     Text(index == four.count - 1 ? T("journey.thisWeek") : WeekLabel.range(from: item.week.weekStart))
                         .font(.subheadline.weight(index == four.count - 1 ? .semibold : .medium))
                         .foregroundStyle(Gruen.ink)
@@ -144,15 +145,16 @@ struct JourneyView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private func dayList(_ shown: ArraySlice<DayGroup>) -> some View {
+    private func dayList(_ shown: ArraySlice<DayGroup>, limit: Int = .max) -> some View {
         ForEach(shown) { entry in
+            let rows = Array(entry.plates.prefix(limit))
             PartTitle(AppClock.isToday(entry.day) ? T("week.today") : entry.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                .padding(.top, 24)
+                .padding(.top, limit == .max ? 24 : 18)
                 .id(entry.id == days.first?.id ? "plates" : entry.day.formatted(.iso8601))
-            ForEach(entry.plates) { plate in
+            ForEach(rows) { plate in
                 NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
                     .buttonStyle(.plain)
-                if plate.id != entry.plates.last?.id { Rule() }
+                if plate.id != rows.last?.id { Rule() }
             }
         }
     }

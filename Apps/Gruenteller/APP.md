@@ -20,7 +20,7 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 - **Wochenteller** für Protein, B12, Jod, Calcium, Omega-3 und Eisen: Schnitt der erfassten Tage der Woche, Stufen „gut erfasst“
   ab 90 % (Feld voll), „etwas erfasst“ ab 60 % (kleineres Stück), sonst „noch Platz“ (nie „Mangel“). Ein einzelner Tag zählt höchstens
   mit 150 %, damit ein Ausreißer keine Lücke verdeckt. Das Feld zeigt das Foto der Mahlzeit mit dem größten Beitrag; Grün heißt „von dir
-  angegeben“. Tippen auf ein Feld erklärt den Nährstoff und zeigt gute vegane Quellen.
+  angegeben“. Tippen auf ein Feld nennt die Mahlzeit und ihren Beitrag, erklärt den Nährstoff und zeigt gute vegane Quellen.
 - **Der laufende Tag zählt erst ab zwei Mahlzeiten** im Schnitt mit, sonst sähe jeder Morgen nach einer Lücke aus; bis dahin steht ein
   Hinweis unter dem Teller. Ausnahme: Ist heute der einzige Tag der Woche mit einer Mahlzeit, zählt er sofort. Vergangene Tage zählen immer.
 - **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis.

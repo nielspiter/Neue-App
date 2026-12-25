@@ -7,10 +7,12 @@ light
 22-einkauf-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab shop
 01-einstieg -shotStage 0
 23-frage -shotStage 0 -shotQuestion 1
+40-frage-ergaenzung -shotStage 0 -shotQuestion 5 -seedDemo YES
 24-richtwerte -shotStage 1 -seedDemo YES
 02-woche -shotStage 2 -seedDemo YES -startTab week
 25-woche-erste-mahlzeit -shotStage 2 -seedDemo YES -seedStand morgen -startTab week
 26-jod-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iodine
+41-eisen-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iron
 27-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
 03-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES
 04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg

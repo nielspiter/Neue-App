@@ -132,10 +132,6 @@ struct PlatePaywall: View {
             .padding(.bottom, 12)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            // Größte Schrift: Der Knopf bleibt im ersten Bild, die Preise stehen darüber.
-            if isLarge, selected != nil { BottomBar { buyButton } }
-        }
         .background(Gruen.page.ignoresSafeArea())
         .task {
             await core.purchases.loadProducts()
@@ -171,7 +167,7 @@ struct PlatePaywall: View {
         .padding(.top, 4)
     }
 
-    /// Größte Schrift: Preise zuerst, der Knopf steht fest am unteren Rand, das Bild darunter.
+    /// Größte Schrift: Preise und Knopf zuerst, das Bild darunter.
     @ViewBuilder
     private func largePage(_ example: PaywallExample) -> some View {
         closeButton
@@ -180,6 +176,7 @@ struct PlatePaywall: View {
             .accessibilityAddTraits(.isHeader)
             .padding(.top, 8)
         plans.padding(.top, 6)
+        buyButton.padding(.top, 14)
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
         SmallPrint(example.caption).padding(.top, 24)

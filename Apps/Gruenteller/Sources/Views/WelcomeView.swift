@@ -19,12 +19,80 @@ struct AppEntry<Content: View>: View {
                 WelcomeView { withAnimation(.easeInOut) { seen = true } }
             } else {
                 content()
+                    // Der Teller begleitet die Fragen: Jede Antwort bestimmt ein Feld.
+                    .safeAreaInset(edge: .top, spacing: 0) {
+                        if stage == 0 { AnswerPlate() }
+                    }
             }
         }
         .onChange(of: stage, initial: true) { _, new in
             // „Fragebogen neu beantworten“ und „Alles löschen“ beginnen wieder hier.
             if new != 0 { seen = false }
         }
+    }
+}
+
+/// Über den Fragen: ein kleiner Teller. Dunkel = der Richtwert steht, grau = hängt noch an einer Antwort, grün = deckst du mit
+/// einer Ergänzung.
+struct AnswerPlate: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Schlüssel des Kerns; er speichert nach jeder Frage zuerst die Antworten, dann die Stelle.
+    @AppStorage("core.onboarding.index") private var index = 0
+
+    /// Felder, deren Richtwert schon feststeht. B12 und Jod gelten für alle gleich.
+    nonisolated static func settled(_ answers: OnboardingAnswers) -> Set<Nutrient> {
+        var out: Set<Nutrient> = [.b12, .iodine]
+        let hasAge = answers["birthYear"] != nil
+        // Wer das Geschlecht überspringt, bekommt den mittleren Wert.
+        if answers["sex"] != nil || hasAge { out.insert(.omega3) }
+        if hasAge { out.formUnion([.iron, .calcium]) }
+        if answers["weight"] != nil { out.insert(.protein) }
+        return out
+    }
+
+    nonisolated static func caption(open: Int, covered: Bool, language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
+        switch open {
+        case 0: return T(covered ? "answer.done.green" : "answer.done")
+        case 1: return T("answer.one")
+        case 4...: return T("answer.start")
+        default: return T("answer.many", PlateStory.number(open, language: language).lowercased())
+        }
+    }
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { strip(after: index) }
+    }
+
+    private func strip(after _: Int) -> some View {
+        let answers = OnboardingStore.load()
+        let settled = Self.settled(answers)
+        let covered = Set(answers.list("supplements").compactMap(Supplement.init(rawValue:)).map(\.covers))
+        return HStack(spacing: 12) {
+            plate(settled: settled, covered: covered)
+            Text(Self.caption(open: Nutrient.allCases.count - settled.count, covered: !covered.isEmpty))
+                .font(.footnote)
+                .foregroundStyle(Gruen.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 6)
+        .background(Gruen.page, ignoresSafeAreaEdges: .top)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func plate(settled: Set<Nutrient>, covered: Set<Nutrient>) -> some View {
+        ZStack {
+            Circle().fill(Gruen.soft)
+            Circle().strokeBorder(Gruen.quiet, lineWidth: 1.3)
+            ForEach(Array(Nutrient.plateOrder.enumerated()), id: \.element) { place, nutrient in
+                PlateWedge(index: place, gap: 2, corner: 2)
+                    .fill(covered.contains(nutrient) ? Gruen.green : settled.contains(nutrient) ? Gruen.ink : Gruen.hole)
+            }
+            .padding(4)
+        }
+        .frame(width: 44, height: 44)
+        .accessibilityHidden(true)
     }
 }
 
@@ -42,7 +110,7 @@ struct WelcomeView: View {
 
     private var pictures: [Nutrient: UIImage] {
         var out: [Nutrient: UIImage] = [:]
-        out[.iron] = PlatePhotos.sample("demo-curry")
+        out[.iron] = PlatePhotos.sample("demo-bowl")
         out[.protein] = PlatePhotos.sample("demo-tofu")
         out[.calcium] = out[.protein]
         return out

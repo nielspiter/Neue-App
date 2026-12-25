@@ -37,6 +37,33 @@ final class PlateTests: XCTestCase {
         XCTAssertEqual(fields[.b12]?.level, 0)
     }
 
+    /// Ein Tipp auf das Feld nennt genau die Mahlzeit, die das Feld zeigt, und zählt, wie oft es sie gab.
+    func testShareNamesTheMealBehindTheField() {
+        let curry = meal("Curry", NutrientAmounts(protein: 24, iron: 6.5))
+        let again = meal("curry", NutrientAmounts(protein: 24, iron: 6.5), minutes: 5)
+        let bowl = meal("Bowl", NutrientAmounts(protein: 22, iron: 5.8), minutes: 2)
+        let old = PlateFill.Meal(id: UUID(), name: "Curry", date: calendar.date(byAdding: .day, value: -10, to: day)!,
+                                 amounts: NutrientAmounts(iron: 9), hasPhoto: true)
+        let meals = [curry, again, bowl, old]
+        let status = week([curry, again, bowl])
+        let shown = PlateFill.share(of: .iron, field: PlateField(level: 2, source: .photo(bowl.id)), week: status, meals: meals, calendar: calendar)
+        XCTAssertEqual(shown?.meal.id, bowl.id)
+        XCTAssertEqual(shown?.times, 1)
+        let top = PlateFill.share(of: .iron, field: .empty, week: status, meals: meals, calendar: calendar)
+        XCTAssertEqual(top?.meal.id, again.id, "größter Beitrag, jüngster Teller, nichts aus anderen Wochen")
+        XCTAssertEqual(top?.times, 2)
+        XCTAssertNil(PlateFill.share(of: .b12, field: .empty, week: status, meals: meals, calendar: calendar))
+    }
+
+    /// Der kleine Teller über den Fragen: Ein Feld gilt erst als bestimmt, wenn seine Antwort da ist.
+    func testAnswerPlateSettlesFieldsWithTheAnswers() {
+        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers()), [.b12, .iodine])
+        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers(values: ["sex": "female"])), [.b12, .iodine, .omega3])
+        XCTAssertEqual(AnswerPlate.settled(OnboardingAnswers(values: ["birthYear": "1997", "weight": "62"])), Set(Nutrient.allCases))
+        XCTAssertEqual(AnswerPlate.caption(open: 3, covered: false, language: "de"), T("answer.many", "drei"))
+        XCTAssertEqual(AnswerPlate.caption(open: 0, covered: true), T("answer.done.green"))
+    }
+
     func testMealsFromOtherWeeksDoNotFillFields() {
         let now = meal("Curry", NutrientAmounts(protein: 62))
         let old = PlateFill.Meal(id: UUID(), name: "Alt", date: calendar.date(byAdding: .day, value: -10, to: day)!,

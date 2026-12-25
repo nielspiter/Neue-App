@@ -20,6 +20,22 @@ enum ScreenshotSupport {
         var swaps: [Swap] = []
     }
 
+    nonisolated private static var demoAnswers: OnboardingAnswers {
+        OnboardingAnswers(values: [
+            "since": "years", "sex": "female", "birthYear": "1997", "weight": "62",
+            "activity": "medium", "pregnant": "no", "supplements": "b12", "b12Rhythm": "daily", "habits": "none", "shopDay": "7"
+        ])
+    }
+
+    /// Eine Frage mitten im Fragebogen (`-shotQuestion 5 -seedDemo YES`) zeigt die Antworten der Beispielperson.
+    nonisolated static func seedAnswersIfRequested() {
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        guard defaults.bool(forKey: "seedDemo"), defaults.object(forKey: "shotQuestion") != nil else { return }
+        OnboardingStore.save(demoAnswers)
+        #endif
+    }
+
     /// Einmal je Start: Beispieldaten ersetzen, was da war.
     private static var didSeed = false
 
@@ -35,10 +51,7 @@ enum ScreenshotSupport {
         PlatePhotos.clear()
         badges.reset()
 
-        let answers = OnboardingAnswers(values: [
-            "since": "years", "sex": "female", "birthYear": "1997", "weight": "62",
-            "activity": "medium", "pregnant": "no", "supplements": "b12", "b12Rhythm": "daily", "habits": "none", "shopDay": "7"
-        ])
+        let answers = demoAnswers
         OnboardingStore.save(answers)
         targetsStore.targets = NutrientTargets.make(from: answers, now: AppClock.now)
         UserDefaults.standard.set(7, forKey: "gruen.shopDay")

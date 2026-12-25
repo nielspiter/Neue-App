@@ -79,8 +79,20 @@ struct WeekPlate {
         Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, (week.coverage(for: $0)?.light ?? .empty).label) })
     }
 
-    /// Nur wo noch Platz ist, steht ein Wort am Teller; volle Felder sprechen für sich.
-    var openWords: [Nutrient: String] { words.filter { (levels[$0.key] ?? 0) < 2 } }
+    /// Dasselbe kurz, am Teller: „gut“, „etwas“, „noch Platz“.
+    var shortWords: [Nutrient: String] {
+        levels.mapValues { T($0 == 2 ? "light.short.full" : $0 == 1 ? "light.short.some" : "light.red") }
+    }
+
+    /// Was hinter einem Feld steckt: die abgehakte Ergänzung oder die Mahlzeit mit ihrem Beitrag.
+    func story(_ nutrient: Nutrient, plates: [Plate], logs: [SupplementLog]) -> FieldStory? {
+        let end = Calendar.current.date(byAdding: .day, value: 7, to: week.weekStart) ?? week.weekStart
+        let taken = logs.filter { $0.date >= week.weekStart && $0.date < end && $0.supplement?.covers == nutrient }
+        if let supplement = taken.first?.supplement { return .supplement(supplement, times: taken.count) }
+        guard let share = PlateFill.share(of: nutrient, field: fields[nutrient] ?? .empty, week: week, meals: plates.meals),
+              let plate = plates.first(where: { $0.id == share.meal.id }) else { return nil }
+        return .meal(plate, times: share.times)
+    }
 
     /// Größte Lücke zuerst.
     var order: [Nutrient] {
@@ -107,6 +119,49 @@ struct WeekPlate {
     }
 }
 
+/// Woher der Stand eines Felds kommt.
+enum FieldStory {
+    case meal(Plate, times: Int)
+    case supplement(Supplement, times: Int)
+}
+
+/// Zeile zum angetippten Feld: Mahlzeit und ihr Beitrag oder die abgehakte Ergänzung.
+struct FieldStoryRow: View {
+    @Environment(TargetsStore.self) private var targetsStore
+    let nutrient: Nutrient
+    let story: FieldStory
+
+    var body: some View {
+        HStack(spacing: 12) {
+            switch story {
+            case .meal(let plate, let times):
+                PlateThumb(plate: plate, size: 52)
+                RowText(title: plate.name, detail: T(times == 1 ? "field.once" : "field.times", share(plate), times))
+            case .supplement(let supplement, let times):
+                CheckDot(on: true).frame(width: 52)
+                RowText(title: supplement.title, detail: T(times == 1 ? "field.ticked.once" : "field.ticked", times))
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Eine Menge nur, wo sie sich schätzen lässt (Protein, Eisen) oder aus der Tabelle stammt, sonst ein Wort.
+    private func share(_ plate: Plate) -> String {
+        let amount = plate.amounts[nutrient]
+        if nutrient.photoEstimable || plate.source == "table" {
+            return nutrient.shown(amount, source: plate.source, confidence: plate.confidence) + " " + nutrient.inSentence
+        }
+        switch NutrientInsight.level(for: amount / max(targetsStore.current.daily[nutrient], 0.0001)) {
+        case .much: return T("row.much", nutrient.inSentence)
+        case .some: return T("row.some", nutrient.inSentence)
+        case .little: return T("row.little", nutrient.inSentence)
+        }
+    }
+}
+
 /// Zeitraum einer Woche, z. B. „11.–17. Januar“.
 enum WeekLabel {
     static func range(from start: Date, wide: Bool = false) -> String {
@@ -121,12 +176,12 @@ enum WeekLabel {
     }
 }
 
-/// Erklärung der zwei Füllungen: Foto = geschätzt, Grün = selbst angegeben.
+/// Erklärung der Füllungen: Foto = geschätzt, Grün = selbst angegeben, kleines Stück = erst etwas erfasst.
 struct PlateLegend: View {
     let sample: UIImage?
 
     var body: some View {
-        HStack(spacing: 16) {
+        HStack(spacing: 12) {
             HStack(spacing: 6) {
                 Group {
                     if let sample {
@@ -141,7 +196,16 @@ struct PlateLegend: View {
             }
             HStack(spacing: 6) {
                 Circle().fill(Gruen.field).overlay(Circle().strokeBorder(Gruen.green, lineWidth: 1)).frame(width: 14, height: 14)
-                Text(T("plate.legend.own"))
+                Text(T("plate.legend.green"))
+            }
+            HStack(spacing: 5) {
+                ZStack {
+                    PlateWedge(index: 0, gap: 0.5, corner: 2).fill(Gruen.hole)
+                    PlateWedge(index: 0, reach: 0.64, gap: 0.5, corner: 1.5).fill(Gruen.mute)
+                }
+                .frame(width: 32, height: 32)
+                .frame(width: 18, height: 16, alignment: .top)
+                Text(T("plate.legend.half"))
             }
         }
         .font(.footnote)

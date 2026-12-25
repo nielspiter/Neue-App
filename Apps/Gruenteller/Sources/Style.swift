@@ -22,7 +22,7 @@ enum Gruen {
     static let wellLight = pair(0xFBFBFC, 0x1F2128)
     static let wellShade = pair(0xEDEFF3, 0x292C34)
     static let outline = pair(0xE1E4EA, 0x444853)
-    static let hole = pair(0xDDE2EA, 0x121318)
+    static let hole = pair(0xDDE2EA, 0x343945)
 
     /// Unterseiten mit Eingaben: zarter Grund, Zeilen auf Porzellan (wie die Zeilen des Kerns in den Einstellungen).
     static let ground = pair(0xF3F4F7, 0x0E0F13)

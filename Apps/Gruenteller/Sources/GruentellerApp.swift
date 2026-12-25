@@ -9,6 +9,7 @@ struct GruentellerApp: App {
     @State private var badges = BadgeStore(badges: AppRecipe.badges)
 
     init() {
+        ScreenshotSupport.seedAnswersIfRequested()
         let demo = Bundle.main.url(forResource: "DemoPlate", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
         _core = State(initialValue: CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: demo))
     }

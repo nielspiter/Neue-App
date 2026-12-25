@@ -30,16 +30,41 @@ enum PlateFill {
     /// Jod und B12 sieht kein Foto: Was dort liegt, hat immer der Nutzer angegeben.
     static func isInvisible(_ nutrient: Nutrient) -> Bool { nutrient == .iodine || nutrient == .b12 }
 
-    /// Felder einer Woche: Stand aus dem Wochenschnitt, Bild aus der Mahlzeit mit dem größten Beitrag. Liegt eine noch nicht
-    /// gezeigte Mahlzeit höchstens 20 % darunter, kommt sie dran, damit nicht ein Foto alle Felder füllt.
-    static func week(_ week: WeekStatus, meals: [Meal], covered: Set<Nutrient> = [], calendar: Calendar = .current) -> [Nutrient: PlateField] {
+    /// Die Mahlzeit hinter einem Feld und wie oft es sie in der Woche gab.
+    struct Share: Sendable {
+        var meal: Meal
+        var times: Int
+    }
+
+    /// Zeigt das Feld ein Foto, ist es dessen Mahlzeit, sonst die mit dem größten Beitrag. Ohne jeden Beitrag `nil`.
+    static func share(of nutrient: Nutrient, field: PlateField, week: WeekStatus, meals: [Meal], calendar: Calendar = .current) -> Share? {
+        let eaten = counted(meals, in: week, calendar: calendar)
+        let pool = dishes(eaten)
+        var pick = pool.max { $0.amounts[nutrient] < $1.amounts[nutrient] }
+        if field.level > 0, case .photo(let id) = field.source, let shown = pool.first(where: { $0.id == id }) { pick = shown }
+        guard let pick, pick.amounts[nutrient] > 0 else { return nil }
+        return Share(meal: pick, times: eaten.filter { $0.name.lowercased() == pick.name.lowercased() }.count)
+    }
+
+    private static func counted(_ meals: [Meal], in week: WeekStatus, calendar: Calendar) -> [Meal] {
+        meals.filter { week.countedDays.contains(calendar.startOfDay(for: $0.date)) }
+    }
+
+    /// Jedes Gericht einmal, mit seinem jüngsten Teller; das jüngste zuerst.
+    private static func dishes(_ meals: [Meal]) -> [Meal] {
         var newest: [String: Meal] = [:]
-        for meal in meals where week.countedDays.contains(calendar.startOfDay(for: meal.date)) {
+        for meal in meals {
             let key = meal.name.lowercased()
             if let known = newest[key], known.date >= meal.date { continue }
             newest[key] = meal
         }
-        let pool = newest.values.sorted { $0.date == $1.date ? $0.name < $1.name : $0.date > $1.date }
+        return newest.values.sorted { $0.date == $1.date ? $0.name < $1.name : $0.date > $1.date }
+    }
+
+    /// Felder einer Woche: Stand aus dem Wochenschnitt, Bild aus der Mahlzeit mit dem größten Beitrag. Liegt eine noch nicht
+    /// gezeigte Mahlzeit höchstens 20 % darunter, kommt sie dran, damit nicht ein Foto alle Felder füllt.
+    static func week(_ week: WeekStatus, meals: [Meal], covered: Set<Nutrient> = [], calendar: Calendar = .current) -> [Nutrient: PlateField] {
+        let pool = dishes(counted(meals, in: week, calendar: calendar))
         var used: Set<UUID> = []
         var fields = PlateField.allEmpty
         for nutrient in [Nutrient.iron, .calcium, .protein, .omega3, .iodine, .b12] {

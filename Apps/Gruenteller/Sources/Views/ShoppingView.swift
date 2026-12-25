@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkaufsliste: füllt die leeren Plätze. Jede Zeile zeigt mit einem kleinen Teller, für welches Feld sie gedacht ist.
+/// Einkaufsliste: füllt die leeren Plätze. Jede Zeile zeigt mit einem kleinen Teller, für welches Feld sie gedacht ist; erst die
+/// Liste, darunter der Wochenteller mit den Plätzen, die sie füllt.
 struct ShoppingView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -26,7 +27,6 @@ struct ShoppingView: View {
         List {
             Group {
                 header.listRowSeparator(.hidden)
-                picture(plate).listRowSeparator(.hidden)
                 ForEach(open + done) { item in
                     row(item, level: item.nutrient.flatMap { plate.levels[$0] })
                         .swipeActions(edge: .trailing) {
@@ -41,6 +41,7 @@ struct ShoppingView: View {
                         .listRowSeparator(.hidden)
                 }
                 if !ideas.isEmpty { suggestions(ideas) }
+                picture(plate).listRowSeparator(.hidden)
                 SmallPrint(T("shop.source")).padding(.vertical, 16).listRowSeparator(.hidden)
             }
             .listRowInsets(EdgeInsets(top: 0, leading: Gruen.margin, bottom: 0, trailing: Gruen.margin))
@@ -70,11 +71,11 @@ struct ShoppingView: View {
     @ViewBuilder
     private func picture(_ plate: WeekPlate) -> some View {
         let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
-        let view = plate.view(radius: isLarge ? 94 : 104, plus: wanted, plusRadius: 14, plusAt: 0.8)
+        let view = plate.view(radius: isLarge ? 94 : 72, plus: wanted, plusRadius: 11, plusAt: 0.78)
         if isLarge {
             view.frame(maxWidth: .infinity).padding(.vertical, 20)
         } else {
-            NamedPlate(plate: view, nameFont: .subheadline.weight(.semibold)).padding(.top, 6).padding(.bottom, 10)
+            NamedPlate(plate: view, nameFont: .footnote.weight(.semibold)).padding(.top, 12).padding(.bottom, 6)
         }
     }
 

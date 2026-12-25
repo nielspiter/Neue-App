@@ -49,7 +49,8 @@ struct WeekView: View {
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selected) { nutrient in
-                NutrientDetailSheet(nutrient: nutrient, coverage: plate.week.coverage(for: nutrient), onScan: onScan)
+                NutrientDetailSheet(nutrient: nutrient, coverage: plate.week.coverage(for: nutrient),
+                                    story: plate.story(nutrient, plates: plates, logs: logs), onScan: onScan)
             }
             .sheet(isPresented: $showQuick) {
                 QuickEntryView(prefill: UserDefaults.standard.bool(forKey: "shotQuick") ? T("quick.sentence.example") : "")
@@ -72,7 +73,7 @@ struct WeekView: View {
             .font(.subheadline)
             .foregroundStyle(Gruen.mute)
         PageTitle(title(plate.week)).padding(.top, 2)
-        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.openWords)
+        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.shortWords)
             .padding(.top, 10)
         PlateLegend(sample: plate.pictures[.iron] ?? plate.pictures[.protein] ?? plate.pictures[.calcium]).padding(.top, 12)
         VStack(spacing: 0) {
@@ -275,7 +276,7 @@ private struct CameraLabel: LabelStyle {
     }
 }
 
-/// Erklärung eines Nährstoffs: Stand, warum wichtig, gute Quellen (mit einem Tipp auf die Liste).
+/// Erklärung eines Nährstoffs: Stand, was das Feld füllt, warum wichtig, gute Quellen (mit einem Tipp auf die Liste).
 struct NutrientDetailSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
@@ -283,6 +284,7 @@ struct NutrientDetailSheet: View {
     @Query private var shopping: [ShoppingItem]
     let nutrient: Nutrient
     let coverage: Coverage?
+    let story: FieldStory?
     let onScan: () -> Void
 
     private var light: Light { coverage?.light ?? .empty }
@@ -301,6 +303,10 @@ struct NutrientDetailSheet: View {
                     RowText(title: light.label, detail: average)
                 }
                 .padding(.top, 10)
+                if let story {
+                    Text(T(light.fill > 0 ? "field.fills" : "field.sofar")).font(.footnote).foregroundStyle(Gruen.mute).padding(.top, 18)
+                    FieldStoryRow(nutrient: nutrient, story: story).padding(.top, 6)
+                }
                 Text(nutrient.why).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
                 PartTitle(T("detail.sources")).padding(.top, 26)
                 ForEach(GapFoods.foods(for: nutrient)) { food in
