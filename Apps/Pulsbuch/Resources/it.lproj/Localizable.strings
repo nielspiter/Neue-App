@@ -98,9 +98,11 @@
 "history.filter.two" = "2 filtri";
 "history.legend" = "Non sotto il Suo obiettivo %@";
 "history.mean" = "in media %@";
+"history.meanof" = "Media di %d";
 "history.none" = "Dalla prima misurazione troverà qui ogni giorno con i suoi valori.";
 "history.nothing" = "nessuna misurazione";
 "history.open" = "Mostra tutte le misurazioni di questo giorno";
+"history.single" = "%1$d su %2$d non sotto l’obiettivo";
 "history.single.spoken" = "%1$d misurazioni su %2$d non sotto il Suo obiettivo";
 "me.backup" = "Quando cambia iPhone, le misurazioni passano con il backup dell’iPhone. Con l’esportazione ne conserva una copia a parte.";
 "me.data" = "Dati e privacy";

@@ -51,6 +51,9 @@ public struct ReportPDF {
     public var footerNote: String?
     /// Seitenzahl im Fuß, z. B. für Apps mit eigener Sprachwahl. `nil` = „Seite x von y“ in der Sprache des iPhones.
     public var pageLabel: ((_ page: Int, _ count: Int) -> String)?
+    /// So viele Zeilen einer Tabelle bleiben mindestens mit der Überschrift davor zusammen; passen sie nicht mehr, beginnt beides auf
+    /// der nächsten Seite. 0 = wie bisher.
+    public var leadingRows = 0
 
     public static let pageSize = CGSize(width: 595, height: 842)
     static let margin: CGFloat = 40
@@ -175,13 +178,18 @@ public struct ReportPDF {
         var pager = Pager()
         pager.text(NSAttributedString(string: title, attributes: Style.title), gapAfter: subtitle == nil ? 14 : 4)
         if let subtitle { pager.text(NSAttributedString(string: subtitle, attributes: Style.note), gapAfter: 14) }
-        for block in blocks {
+        for (index, block) in blocks.enumerated() {
             switch block {
             case .heading(let text):
+                let heading = NSAttributedString(string: text, attributes: Style.heading)
                 // Überschrift nicht allein unten auf der Seite stehen lassen.
-                pager.ensure(60)
+                var needed: CGFloat = 60
+                if leadingRows > 0, index + 1 < blocks.count, case .table(let table) = blocks[index + 1] {
+                    needed = max(needed, 12 + Self.height(of: heading, width: pager.width) + startHeight(table, width: pager.width))
+                }
+                pager.ensure(needed)
                 pager.y += 6
-                pager.text(NSAttributedString(string: text, attributes: Style.heading), gapAfter: 6)
+                pager.text(heading, gapAfter: 6)
             case .paragraph(let text):
                 pager.text(NSAttributedString(string: text, attributes: Style.body), gapAfter: 8)
             case .note(let text):
@@ -202,11 +210,30 @@ public struct ReportPDF {
         return pager.pages
     }
 
-    private func layoutTable(_ table: ReportTable, header: Bool, into pager: inout Pager) {
+    private static let columnGap: CGFloat = 8
+
+    private static func columnWidths(_ table: ReportTable, width: CGFloat) -> [CGFloat] {
         let total = max(table.columns.reduce(0) { $0 + $1.share }, 0.0001)
-        let gap: CGFloat = 8
-        let usable = pager.width - gap * CGFloat(max(table.columns.count - 1, 0))
-        let widths = table.columns.map { usable * $0.share / total }
+        let usable = width - columnGap * CGFloat(max(table.columns.count - 1, 0))
+        return table.columns.map { usable * $0.share / total }
+    }
+
+    /// Höhe des Tabellenkopfs mit den ersten `leadingRows` Zeilen.
+    private func startHeight(_ table: ReportTable, width: CGFloat) -> CGFloat {
+        let widths = Self.columnWidths(table, width: width)
+        func rowHeight(_ values: [String], bold: Bool) -> CGFloat {
+            let heights = zip(zip(values, table.columns), widths).map { pair, width -> CGFloat in
+                let attributes = bold ? Style.cellBold(pair.1.alignment) : Style.cell(pair.1.alignment)
+                return Self.height(of: NSAttributedString(string: pair.0, attributes: attributes), width: width)
+            }
+            return (heights.max() ?? 0) + 8
+        }
+        return table.rows.prefix(leadingRows).reduce(rowHeight(table.columns.map(\.title), bold: true)) { $0 + rowHeight($1, bold: false) }
+    }
+
+    private func layoutTable(_ table: ReportTable, header: Bool, into pager: inout Pager) {
+        let gap = Self.columnGap
+        let widths = Self.columnWidths(table, width: pager.width)
 
         func cells(_ values: [String], bold: Bool) -> (strings: [NSAttributedString], height: CGFloat) {
             let strings = table.columns.indices.map { index in

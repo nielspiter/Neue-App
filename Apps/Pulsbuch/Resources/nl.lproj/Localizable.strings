@@ -98,9 +98,11 @@
 "history.filter.two" = "2 filters";
 "history.legend" = "Niet onder uw doel %@";
 "history.mean" = "gemiddeld %@";
+"history.meanof" = "Gemiddelde van %d";
 "history.none" = "Vanaf de eerste meting staat hier elke dag met de waarden.";
 "history.nothing" = "geen meting";
 "history.open" = "Toont alle metingen van deze dag";
+"history.single" = "%1$d van %2$d niet onder doel";
 "history.single.spoken" = "%1$d van %2$d metingen niet onder uw doel";
 "me.backup" = "Bij een nieuwe iPhone gaan uw metingen mee met de reservekopie van de iPhone. Met de export bewaart u een aparte kopie.";
 "me.data" = "Gegevens en privacy";

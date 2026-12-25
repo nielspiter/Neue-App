@@ -98,9 +98,11 @@
 "history.filter.two" = "2 filters";
 "history.legend" = "Not below your target %@";
 "history.mean" = "average %@";
+"history.meanof" = "Average of %d";
 "history.none" = "From your first reading on, every day appears here with its values.";
 "history.nothing" = "no reading";
 "history.open" = "Shows every reading of this day";
+"history.single" = "%1$d of %2$d not below target";
 "history.single.spoken" = "%1$d of %2$d readings not below your target";
 "me.backup" = "When you move to a new iPhone, your readings come along with the iPhone backup. Use the export to keep a separate copy.";
 "me.data" = "Data and privacy";

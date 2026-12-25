@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 import SwiftData
 import PhotoCore
 
@@ -35,8 +36,7 @@ struct TodayView: View {
             }
             GeometryReader { geo in
                 ScrollView {
-                    page(now: now, due: due, isUrgent: isUrgent, field: Self.field(geo.size.height, isLarge: isLarge),
-                         viewport: geo.size.height)
+                    page(now: now, due: due, isUrgent: isUrgent, field: field(geo.size, now: now))
                         .frame(minHeight: geo.size.height, alignment: .top)
                 }
                 .scrollBounceBehavior(.basedOnSize)
@@ -55,9 +55,21 @@ struct TodayView: View {
     /// Alles auf der Seite außer dem großen Strich: Abstände, Woche und Legende.
     private static let aroundField: CGFloat = 292
 
-    /// Höhe des großen Strichs: So viel, dass die Seite ohne Rollen passt, auf kleinen iPhones mindestens 230.
-    static func field(_ available: CGFloat, isLarge: Bool) -> CGFloat {
-        isLarge ? 314 : min(max(available - aroundField, 230), 278)
+    /// Wochenbild bei größter Schrift.
+    private static let largeWeek: CGFloat = 96
+
+    /// Höhe des großen Strichs: So viel, dass die Seite ohne Rollen passt, auf kleinen iPhones mindestens 230. Bei größter Schrift so,
+    /// dass das Wochenbild mit seinen Tagen noch ganz über dem Knopf steht; die Legende beginnt darunter.
+    private func field(_ page: CGSize, now: Date) -> CGFloat {
+        guard isLarge else { return min(max(page.height - Self.aroundField, 230), 278) }
+        let width = page.width - 2 * Praxis.gutter
+        func height(_ text: String, _ size: CGFloat) -> CGFloat {
+            max(ceil(Praxis.width(text, size) * 1.06 / width), 1) * ceil(UIFont.systemFont(ofSize: size).lineHeight)
+        }
+        let size = Praxis.size(17, max: 32)
+        let caption = readings.first.map { height(Self.caption($0.value, now: now), size) } ?? 0
+        let week = height(T("week.title"), size) + 12 + WeekStrokes.height(Self.largeWeek, labelSize: 15)
+        return min(max(page.height - (40 + 18 + caption + 20 + week + 8), 236), 314)
     }
 
     private func isUrgent(now: Date) -> Bool {
@@ -65,30 +77,22 @@ struct TodayView: View {
         return Insights.isVeryHigh(systolic: last.systolic, diastolic: last.diastolic)
     }
 
-    private func page(now: Date, due: Date?, isUrgent: Bool, field: CGFloat, viewport: CGFloat) -> some View {
+    private func page(now: Date, due: Date?, isUrgent: Bool, field: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if isLarge, !isUrgent, due == nil {
-                // Größte Schrift: Die Messung und die Überschrift der Woche füllen den ersten Blick. Das Wochenbild beginnt darunter,
-                // sonst schnitte der feste Knopf es mitten durch.
-                VStack(alignment: .leading, spacing: 0) {
-                    newest(now: now, field: field)
-                    Spacer(minLength: 36)
-                    weekTitle
-                }
-                .frame(minHeight: max(viewport - 16, 0), alignment: .top)
-                week(now: now).padding(.top, 32)
+            newest(now: now, field: field)
+            // Die untere Ziel-Linie darf bis 14 unter das Feld reichen und soll nicht an dem kleben, was folgt.
+            if isUrgent {
+                VeryHighNotice().padding(.top, 40)
+            } else if let due {
+                SecondReadingBlock(due: due).padding(.top, 40)
+            } else if isLarge {
+                // Zeit und Puls stehen schon unter dem Feld: Die Woche folgt dicht darauf.
+                weekTitle.padding(.top, 20)
+                week(now: now).padding(.top, 12)
             } else {
-                newest(now: now, field: field)
-                // Die untere Ziel-Linie darf bis 14 unter das Feld reichen und soll nicht an der Überschrift kleben.
                 Spacer(minLength: 40)
-                if isUrgent {
-                    VeryHighNotice()
-                } else if let due {
-                    SecondReadingBlock(due: due)
-                } else {
-                    weekTitle
-                    week(now: now).padding(.top, 16)
-                }
+                weekTitle
+                week(now: now).padding(.top, 16)
             }
         }
         .padding(.horizontal, Praxis.gutter)
@@ -178,7 +182,7 @@ struct TodayView: View {
         let today = values.filter { Calendar.current.isDate($0.date, inSameDayAs: now) }
         let plan = ReminderPlan.load()
         return VStack(alignment: .leading, spacing: 0) {
-            WeekStrokes(days: columns, height: isEmpty ? 8 : (isLarge ? 120 : 104), target: isEmpty ? nil : target, today: now)
+            WeekStrokes(days: columns, height: isEmpty ? 8 : (isLarge ? Self.largeWeek : 104), target: isEmpty ? nil : target, today: now)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("week.spoken", days.filter { $0.morning > 0 }.count, days.filter { $0.evening > 0 }.count))
             WeekLegend(morning: Self.status(.morning, today: today, plan: plan), evening: Self.status(.evening, today: today, plan: plan))

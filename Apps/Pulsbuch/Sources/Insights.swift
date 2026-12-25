@@ -1,14 +1,51 @@
 import Foundation
 
-/// Mittelwert mehrerer Messungen (gerundet auf ganze mmHg).
+/// Mittelwert mehrerer Messungen. Gerechnet und mit dem Ziel verglichen wird ungerundet, gerundet wird erst für die Anzeige.
 struct Average: Equatable, Sendable {
-    var systolic: Int
-    var diastolic: Int
+    let exactSystolic: Double
+    let exactDiastolic: Double
     /// 0 = zu keiner Messung wurde ein Puls eingetragen.
-    var pulse: Int
-    var count: Int
+    let pulse: Int
+    let count: Int
 
-    var text: String { "\(systolic)/\(diastolic)" }
+    init(exactSystolic: Double, exactDiastolic: Double, pulse: Int, count: Int) {
+        self.exactSystolic = exactSystolic
+        self.exactDiastolic = exactDiastolic
+        self.pulse = pulse
+        self.count = count
+    }
+
+    init(systolic: Int, diastolic: Int, pulse: Int = 0, count: Int = 1) {
+        self.init(exactSystolic: Double(systolic), exactDiastolic: Double(diastolic), pulse: pulse, count: count)
+    }
+
+    /// Auf ganze mmHg gerundet, nur für Skalen und Mittel ohne Ziel. Nie mit dem Ziel vergleichen.
+    var systolic: Int { Int(exactSystolic.rounded()) }
+    var diastolic: Int { Int(exactDiastolic.rounded()) }
+    var text: String { shown(nil).text }
+
+    /// So steht das Mittel überall, wo es ein Ziel gibt: ganze mmHg, außer die Rundung träfe das Ziel, obwohl das Mittel darunter
+    /// liegt. Dann mit einer Stelle: 134,5 bei „unter 135“. So widersprechen sich Zahl und Urteil nie.
+    func shown(_ target: TargetRange?) -> ShownMean {
+        ShownMean(systolic: Self.shown(exactSystolic, below: target?.systolicBelow),
+                  diastolic: Self.shown(exactDiastolic, below: target?.diastolicBelow))
+    }
+
+    private static func shown(_ exact: Double, below goal: Int?) -> Double {
+        let whole = exact.rounded()
+        guard let goal, exact < Double(goal), whole >= Double(goal) else { return whole }
+        // Abgeschnitten, damit auch 134,97 nicht als 135,0 dasteht. Der kleine Zuschlag gleicht nur Rechenreste aus.
+        return (exact * 10 + 0.000_001).rounded(.down) / 10
+    }
+}
+
+/// Die beiden Zahlen eines Mittels genau so, wie sie auf dem Bildschirm und im PDF stehen.
+struct ShownMean: Equatable, Sendable {
+    let systolic: Double
+    let diastolic: Double
+
+    var text: String { "\(Insights.number(systolic))/\(Insights.number(diastolic))" }
+    var hasFraction: Bool { systolic != systolic.rounded() || diastolic != diastolic.rounded() }
 }
 
 /// Ergebnis des Vergleichs mit dem eigenen Ziel, je Wert.
@@ -26,8 +63,11 @@ struct TargetRange: Equatable, Codable, Sendable {
 
     /// Die EINE Regel der App für „unter dem Ziel“: ein Wert ist erst darunter, wenn er kleiner ist als die Zahl vom Arzt.
     /// Strich, Pfeil, Satz, Zählung, Bericht und PDF fragen alle hier; nirgends sonst wird mit dem Ziel verglichen.
-    func check(systolic: Int, diastolic: Int) -> TargetCheck {
-        TargetCheck(isUpperOver: systolic >= systolicBelow, isLowerOver: diastolic >= diastolicBelow)
+    func check(systolic: Int, diastolic: Int) -> TargetCheck { check(Average(systolic: systolic, diastolic: diastolic)) }
+
+    /// Dieselbe Regel für ein Mittel, ungerundet: 134,5 liegt unter 135.
+    func check(_ mean: Average) -> TargetCheck {
+        TargetCheck(isUpperOver: mean.exactSystolic >= Double(systolicBelow), isLowerOver: mean.exactDiastolic >= Double(diastolicBelow))
     }
 
     func contains(_ reading: ReadingValue) -> Bool { check(systolic: reading.systolic, diastolic: reading.diastolic).isUnder }
@@ -94,8 +134,11 @@ struct WeekGap: Equatable, Sendable {
 struct PeriodComparison: Equatable, Sendable {
     var current: Average
     var previous: Average
-    var systolicChange: Int { current.systolic - previous.systolic }
-    var diastolicChange: Int { current.diastolic - previous.diastolic }
+    /// Damit die Zahlen hier dieselben sind wie im Bericht darüber.
+    var target: TargetRange?
+    /// Unterschied der gezeigten Zahlen, damit man ihn nachrechnen kann.
+    var systolicChange: Double { current.shown(target).systolic - previous.shown(target).systolic }
+    var diastolicChange: Double { current.shown(target).diastolic - previous.shown(target).diastolic }
 }
 
 enum Insights {
@@ -137,12 +180,13 @@ enum Insights {
 
     static func average(_ readings: [ReadingValue]) -> Average? {
         guard !readings.isEmpty else { return nil }
-        func mean(_ values: [Int]) -> Int {
+        func mean(_ values: [Int]) -> Double {
             guard !values.isEmpty else { return 0 }
-            return Int((Double(values.reduce(0, +)) / Double(values.count)).rounded())
+            return Double(values.reduce(0, +)) / Double(values.count)
         }
-        return Average(systolic: mean(readings.map(\.systolic)), diastolic: mean(readings.map(\.diastolic)),
-                       pulse: mean(readings.filter(\.hasPulse).map(\.pulse)), count: readings.count)
+        let pulse = mean(readings.filter(\.hasPulse).map(\.pulse))
+        return Average(exactSystolic: mean(readings.map(\.systolic)), exactDiastolic: mean(readings.map(\.diastolic)),
+                       pulse: Int(pulse.rounded()), count: readings.count)
     }
 
     /// Erster Tag eines Zeitraums von `days` Tagen, heute eingeschlossen.
@@ -164,7 +208,7 @@ enum Insights {
     }
 
     /// Dieselbe Zahl von Tagen direkt vor dem Zeitraum (für den Vergleich). `nil` = „Alles“ hat kein Davor.
-    static func comparison(_ readings: [ReadingValue], days: Int?, daypart: Daypart? = nil,
+    static func comparison(_ readings: [ReadingValue], days: Int?, daypart: Daypart? = nil, target: TargetRange? = nil,
                            now: Date = AppClock.now, calendar: Calendar = .current) -> PeriodComparison? {
         guard let days else { return nil }
         let end = start(days: days, now: now, calendar: calendar)
@@ -172,13 +216,19 @@ enum Insights {
         let matching = readings.filter { daypart == nil || $0.daypart == daypart }
         guard let current = average(matching.filter { $0.date >= end }),
               let previous = average(matching.filter { $0.date >= begin && $0.date < end }) else { return nil }
-        return PeriodComparison(current: current, previous: previous)
+        return PeriodComparison(current: current, previous: previous, target: target)
+    }
+
+    /// „134“, und nur wenn nötig mit einer Stelle: „134,5“.
+    static func number(_ value: Double) -> String {
+        let tenths = Int((value * 10).rounded())
+        return tenths % 10 == 0 ? "\(tenths / 10)" : (Double(tenths) / 10).oneDecimal
     }
 
     /// „+4“, „−3“ (echtes Minuszeichen) oder „±0“.
-    static func signed(_ value: Int) -> String {
-        if value == 0 { return "±0" }
-        return value > 0 ? "+\(value)" : "−\(-value)"
+    static func signed(_ value: Double) -> String {
+        if abs(value) < 0.05 { return "±0" }
+        return value > 0 ? "+\(number(value))" : "−\(number(-value))"
     }
 
     /// Die letzten sieben Tage, ältester zuerst.
@@ -246,10 +296,11 @@ enum Insights {
     /// Messungen unter dem eigenen Ziel, als Anzahl.
     static func countInTarget(_ readings: [ReadingValue], target: TargetRange) -> Int { readings.filter(target.contains).count }
 
-    /// Liegt das Mittel unter dem Ziel, aber nicht jede Messung darin: wie viele nicht. Sonst 0, dann sagt es das Mittel selbst.
+    /// Wie viele Messungen nicht unter dem Ziel liegen, wenn das Mittel allein es nicht sagt: weil es selbst darunter liegt, oder weil
+    /// nicht alle Messungen darüber sind. 0 = Das Mittel und jede Messung sagen dasselbe. Morgens und abends dieselbe Regel.
     static func hiddenByMean(_ readings: [ReadingValue], mean: Average, target: TargetRange) -> Int {
-        guard target.check(systolic: mean.systolic, diastolic: mean.diastolic).isUnder else { return 0 }
-        return readings.count - countInTarget(readings, target: target)
+        let missed = readings.count - countInTarget(readings, target: target)
+        return missed == readings.count && !target.check(mean).isUnder ? 0 : missed
     }
 
     /// Alle Messungen eines Tages, früheste zuerst, nach Tageszeit zusammengefasst.

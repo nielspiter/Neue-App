@@ -26,8 +26,11 @@ enum DoctorReport {
         blocks.append(.table(listTable(selected)))
         blocks.append(.spacer(8))
         blocks.append(.note(T("report.disclaimer")))
-        return ReportPDF(title: T("report.title"), subtitle: clean.isEmpty ? range : "\(clean) · \(range)",
-                         blocks: blocks, footerNote: T("report.footer")).data()
+        var report = ReportPDF(title: T("report.title"), subtitle: clean.isEmpty ? range : "\(clean) · \(range)",
+                               blocks: blocks, footerNote: T("report.footer"))
+        // Eine Tabelle beginnt mit mindestens drei Zeilen unter ihrer Überschrift, sonst auf der nächsten Seite.
+        report.leadingRows = 3
+        return report.data()
     }
 
     /// „4. bis 10. Dezember 2026“ in der gewählten Sprache.
@@ -39,11 +42,13 @@ enum DoctorReport {
     /// Mittel gesamt und je Tageszeit, Pulsdruck, Zielbereich und Anteil darin.
     static func summary(_ readings: [ReadingValue], target: TargetRange?) -> [(String, String)] {
         guard let all = Insights.average(readings) else { return [(T("report.avg.all"), T("report.empty"))] }
-        var rows = [(T("report.avg.all"), line(all))]
+        var rows = [(T("report.avg.all"), line(all, target: target))]
         for part in Daypart.allCases {
-            if let average = Insights.average(readings, part) { rows.append((part.title, line(average))) }
+            if let average = Insights.average(readings, part) { rows.append((part.title, line(average, target: target))) }
         }
-        rows.append((T("report.pp"), "\(all.systolic - all.diastolic) mmHg"))
+        // Aus den gezeigten Zahlen, damit „oben minus unten“ nachzurechnen ist.
+        let shown = all.shown(target)
+        rows.append((T("report.pp"), "\(Insights.number(shown.systolic - shown.diastolic)) mmHg"))
         rows.append((T("report.target"), target.map { "\($0.text) mmHg" } ?? T("report.target.none")))
         if let share = Insights.shareInTarget(readings, target: target) {
             rows.append((T("report.inTarget"), "\(Int((share * 100).rounded())) %"))
@@ -51,8 +56,8 @@ enum DoctorReport {
         return rows
     }
 
-    private static func line(_ average: Average) -> String {
-        var parts = ["\(average.text) mmHg"]
+    private static func line(_ average: Average, target: TargetRange?) -> String {
+        var parts = ["\(average.shown(target).text) mmHg"]
         if average.pulse > 0 { parts.append(T("today.pulse", average.pulse)) }
         parts.append(TN("count.readings", average.count))
         return parts.joined(separator: " · ")

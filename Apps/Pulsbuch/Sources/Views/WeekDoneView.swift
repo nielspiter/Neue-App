@@ -73,7 +73,7 @@ struct WeekDoneView: View {
     @ViewBuilder
     private func numbers(_ columns: [WeekColumn]) -> some View {
         let count = Insights.weekCount(columns)
-        let mean = Insights.average(columns.flatMap(\.readings))?.text ?? "–"
+        let mean = Insights.average(columns.flatMap(\.readings))?.shown(people.active.target)
         if dynamicTypeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 18) { counted(count); averaged(mean) }
         } else {
@@ -98,14 +98,18 @@ struct WeekDoneView: View {
         .accessibilityLabel("\(count) \(T("week.done.of", Insights.weekGoal)) \(T("week.done.readings"))")
     }
 
-    private func averaged(_ mean: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            InkNumber(mean, size: 46)
+    private func averaged(_ mean: ShownMean?) -> some View {
+        let text = mean?.text ?? "–"
+        return VStack(alignment: .leading, spacing: 12) {
+            Group {
+                if let mean { InkNumber(mean, check: TargetCheck(), size: mean.hasFraction ? 36 : 46) } else { InkNumber(text, size: 46) }
+            }
+            .frame(height: InkMetrics("0", size: 46).height, alignment: .bottom)
             label(T("week.done.mean"))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(mean) \(T("week.done.mean"))")
+        .accessibilityLabel("\(text) \(T("week.done.mean"))")
     }
 
     private func label(_ text: String) -> some View {

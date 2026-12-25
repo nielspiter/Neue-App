@@ -54,7 +54,7 @@ struct ReportView: View {
         .background(Praxis.paper)
         .offerCover($showsOffer)
         .fullScreenCover(isPresented: $showsPreview) { ReportPreview(readings: everything, period: period) }
-        .sheet(isPresented: $showsComparison) { ComparisonSheet(readings: everything, period: period) }
+        .sheet(isPresented: $showsComparison) { ComparisonSheet(readings: everything, period: period, target: target) }
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "shotOpen") == "pdf", !readings.isEmpty { showsPreview = true }
@@ -79,7 +79,7 @@ struct ReportView: View {
         let morning = Insights.average(values, .morning)
         let evening = Insights.average(values, .evening)
         // Beide Striche auf derselben Skala.
-        let span = [morning, evening].compactMap { $0 }.map { $0.systolic - $0.diastolic }.max() ?? 48
+        let span = [morning, evening].compactMap { $0 }.map { $0.exactSystolic - $0.exactDiastolic }.max() ?? 48
         let unit = height / CGFloat(max(span, 48))
         VStack(alignment: .leading, spacing: 10) {
             if dynamicTypeSize.isAccessibilitySize {
@@ -112,7 +112,7 @@ struct ReportView: View {
                 .font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if let average {
-                SpanNumbers(systolic: average.systolic, diastolic: average.diastolic, size: 58, height: height,
+                SpanNumbers(mean: average, size: 58, height: height,
                             width: 12, gap: 16, unit: unit, color: part.color, target: target)
             } else {
                 GhostBar(width: 12, height: height)
@@ -177,9 +177,9 @@ struct ReportView: View {
             ForEach(ChartPiece.pieces(values, target: target)) { item in
                 BarMark(x: .value(T("report.col.date"), item.date),
                         yStart: .value("mmHg", item.from), yEnd: .value("mmHg", item.to),
-                        width: .fixed(item.isMark ? BarSpan.markWidth(barWidth) : barWidth))
+                        width: .fixed(barWidth))
                     .foregroundStyle(item.isOver ? Praxis.over : item.color)
-                    .cornerRadius(item.isMark ? 0 : barWidth / 2)
+                    .cornerRadius(barWidth / 2)
             }
             ForEach(goals, id: \.self) { goal in
                 RuleMark(y: .value("mmHg", goal))
@@ -212,7 +212,7 @@ struct ReportView: View {
 
     private func spokenAverages(_ values: [ReadingValue]) -> String {
         [Daypart.morning, .evening].compactMap { part in
-            Insights.average(values, part).map { "\(part.title) \($0.text)" }
+            Insights.average(values, part).map { "\(part.title) \($0.shown(target).text)" }
         }.joined(separator: ", ")
     }
 
@@ -230,7 +230,7 @@ struct ReportView: View {
     // MARK: Vergleich und Premium
 
     private func comparison(_ everything: [ReadingValue]) -> some View {
-        let change = Insights.comparison(everything, days: period.days)
+        let change = Insights.comparison(everything, days: period.days, target: target)
         let hasAccess = core.purchases.hasAccess
         let value = hasAccess ? (change.map { ComparisonSheet.text($0) } ?? "–") : T("premium.name")
         return Button { if hasAccess { showsComparison = true } else { showsOffer = true } } label: {
@@ -261,8 +261,8 @@ struct ReportView: View {
     }
 }
 
-/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich, sein Teil über dem oberen Ziel und die
-/// schmale Marke zwischen seinem unteren Ende und dem unteren Ziel.
+/// Ein Stück eines Strichs im Diagramm über 30 Tage und länger: der ganze Strich, sein Teil über dem oberen Ziel und sein
+/// unteres Ende, wenn es das untere Ziel verfehlt.
 struct ChartPiece: Identifiable {
     let id: Int
     let date: Date
@@ -270,17 +270,14 @@ struct ChartPiece: Identifiable {
     let to: Int
     let color: Color
     let isOver: Bool
-    /// Schmale Marke unter dem Strich.
-    var isMark = false
 
     /// Mindestlänge eines gefärbten Teils in mmHg, damit er zu sehen ist.
     private static let tip = 3
 
     static func pieces(_ values: [ReadingValue], target: TargetRange?) -> [ChartPiece] {
         var result: [ChartPiece] = []
-        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool, isMark: Bool = false) {
-            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver,
-                                     isMark: isMark))
+        func add(_ item: ReadingValue, _ from: Int, _ to: Int, isOver: Bool) {
+            result.append(ChartPiece(id: result.count, date: item.date, from: from, to: to, color: item.daypart.color, isOver: isOver))
         }
         for item in values {
             guard let target else { add(item, item.diastolic, item.systolic, isOver: false); continue }
@@ -291,7 +288,11 @@ struct ChartPiece: Identifiable {
             if check.isUpperOver {
                 add(item, max(min(target.systolicBelow, item.systolic - tip), item.diastolic), item.systolic, isOver: true)
             }
-            if check.isLowerOver { add(item, target.diastolicBelow, end, isOver: true, isMark: true) }
+            if check.isLowerOver {
+                // Vom unteren Ende nach oben, so lang wie der Abstand zum Ziel, höchstens bis zur Mitte des Strichs.
+                let cap = min(max(end - target.diastolicBelow, tip), (item.systolic - end) / 2)
+                add(item, end, end + max(cap, 1), isOver: true)
+            }
         }
         return result
     }
@@ -306,6 +307,7 @@ extension Period {
 struct ComparisonSheet: View {
     let readings: [ReadingValue]
     let period: Period
+    let target: TargetRange?
     @Environment(\.dismiss) private var dismiss
 
     private struct Row: Identifiable {
@@ -316,7 +318,7 @@ struct ComparisonSheet: View {
 
     private var rows: [Row] {
         [Daypart.morning, .evening].compactMap { part in
-            Insights.comparison(readings, days: period.days, daypart: part).map { Row(part: part, result: $0) }
+            Insights.comparison(readings, days: period.days, daypart: part, target: target).map { Row(part: part, result: $0) }
         }
     }
 
@@ -356,7 +358,7 @@ struct ComparisonSheet: View {
         LedgerRow(label: row.part.title) {
             VStack(alignment: .trailing, spacing: 2) {
                 Text(Self.text(row.result) + "\u{00A0}mmHg").font(Praxis.text(20, max: 36)).foregroundStyle(Praxis.ink)
-                Text(T("compare.values", row.result.previous.text, row.result.current.text))
+                Text(T("compare.values", row.result.previous.shown(target).text, row.result.current.shown(target).text))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
             }
             .padding(.vertical, 6)

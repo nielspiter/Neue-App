@@ -147,7 +147,7 @@ struct HistoryView: View {
         let evening = Insights.average(shown, .evening)
         VStack(alignment: .leading, spacing: 10) {
             if isFiltered, let all = Insights.average(shown) {
-                Text("\(TN("count.readings", all.count)) · \(T("history.mean", all.text))")
+                Text("\(TN("count.readings", all.count)) · \(T("history.mean", all.shown(target).text))")
                     .font(Praxis.text(17)).foregroundStyle(Praxis.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -168,7 +168,7 @@ struct HistoryView: View {
     private func headCell(_ part: Daypart, _ average: Average?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(part.title).font(Praxis.text(17, .semibold)).foregroundStyle(Praxis.ink).lineLimit(1).minimumScaleFactor(0.7)
-            Text(average.map { T("history.mean", $0.text) } ?? "–")
+            Text(average.map { T("history.mean", $0.shown(target).text) } ?? "–")
                 .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -216,7 +216,7 @@ struct HistoryScale: Equatable {
         height = max(span * unit + 6, isLarge ? 86 : 60)
     }
 
-    func y(_ value: Int) -> CGFloat { 5 + CGFloat(top - value) * unit }
+    func y(_ value: Double) -> CGFloat { 5 + CGFloat(Double(top) - value) * unit }
 }
 
 private struct HistoryRow: View {
@@ -317,25 +317,26 @@ private struct HistoryRow: View {
     }
 
     private func figure(_ part: Daypart, _ mean: Average, _ readings: [ReadingValue]) -> some View {
-        let span = BarSpan(systolic: mean.systolic, diastolic: mean.diastolic, width: 6, target: target, y: scale.y)
-        let check = target?.check(systolic: mean.systolic, diastolic: mean.diastolic) ?? TargetCheck()
+        let span = BarSpan(mean, width: 6, target: target, y: scale.y)
+        let check = target?.check(mean) ?? TargetCheck()
         let single = singlesOver(mean, readings)
         return HStack(alignment: .top, spacing: 12) {
             StrokeBar(span, width: 6, color: part.color).padding(.top, span.top)
             VStack(alignment: .leading, spacing: isLarge ? 10 : 7) {
                 HStack(alignment: .top, spacing: 6) {
-                    InkNumber(mean, check: check, size: isLarge ? 40 : 25)
+                    InkNumber(mean.shown(target), check: check, size: isLarge ? 40 : 25)
                     if !check.isUnder { OverArrow(size: isLarge ? 18 : 11) }
                 }
+                if readings.count > 1 { note(T("history.meanof", readings.count)) }
                 Text(readings.map { $0.date.shown(date: .omitted, time: .shortened) }.joined(separator: " · "))
                     .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
                     .lineLimit(isLarge ? 4 : 2).minimumScaleFactor(0.85)
                     .fixedSize(horizontal: false, vertical: true)
                 if single > 0 {
-                    // Das Mittel liegt unter dem Ziel, eine Messung nicht: derselbe Pfeil, mit der Anzahl.
-                    HStack(spacing: 5) {
-                        OverArrow(size: isLarge ? 18 : 11)
-                        Text(T("count.of", single, readings.count)).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+                    // Das Mittel sagt nicht, wie viele Messungen das Ziel verfehlen: derselbe Pfeil, mit der Anzahl.
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        OverArrow(size: isLarge ? 18 : 11).alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                        note(T("history.single", single, readings.count))
                     }
                 }
             }
@@ -344,13 +345,20 @@ private struct HistoryRow: View {
         .frame(minHeight: scale.height, alignment: .top)
     }
 
+    private func note(_ text: String) -> some View {
+        Text(text).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
     private func singlesOver(_ mean: Average, _ readings: [ReadingValue]) -> Int {
         target.map { Insights.hiddenByMean(readings, mean: mean, target: $0) } ?? 0
     }
 
     private func spoken(_ part: Daypart, _ mean: Average, _ readings: [ReadingValue]) -> String {
         let single = singlesOver(mean, readings)
-        let meta = single > 0 ? T("history.single.spoken", single, readings.count) : ""
-        return "\(part.title), \(MeasureColumn.spoken(.init(systolic: mean.systolic, diastolic: mean.diastolic), target: target, meta: meta))"
+        let notes = [readings.count > 1 ? T("history.meanof", readings.count) : "",
+                     single > 0 ? T("history.single.spoken", single, readings.count) : ""]
+        let meta = notes.filter { !$0.isEmpty }.joined(separator: ". ")
+        return "\(part.title), \(MeasureColumn.spokenMean(mean, target: target, meta: meta))"
     }
 }

@@ -30,8 +30,67 @@ final class PulsbuchTests: XCTestCase {
 
     func testAverageRounds() {
         let avg = Insights.average([r(14, 7, 130, 80, 70), r(14, 19, 133, 85, 71)])
-        XCTAssertEqual(avg, Average(systolic: 132, diastolic: 83, pulse: 71, count: 2))
+        XCTAssertEqual(avg, Average(exactSystolic: 131.5, exactDiastolic: 82.5, pulse: 71, count: 2))
+        XCTAssertEqual(avg?.systolic, 132)
+        XCTAssertEqual(avg?.diastolic, 83)
+        XCTAssertEqual(avg?.text, "132/83")
         XCTAssertNil(Insights.average([]))
+    }
+
+    /// An der Grenze: Verglichen wird das ungerundete Mittel, und die Zahl widerspricht dem Urteil nie.
+    @MainActor
+    func testMeanJustBelowTarget() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        func mean(_ values: [(Int, Int)]) throws -> Average { try XCTUnwrap(Insights.average(values.map { r(7, 7, $0.0, $0.1) })) }
+        let half = 134.5.oneDecimal
+        // Montagmorgen der Beispielwoche.
+        let monday = try mean([(137, 86), (132, 83)])
+        XCTAssertTrue(target.check(monday).isUnder)
+        XCTAssertEqual(monday.shown(target).text, "\(half)/\(84.5.oneDecimal)")
+        XCTAssertEqual(monday.shown(nil).text, "135/85")
+        // Genau auf dem Ziel und knapp darüber: nicht darunter, ganze Zahl.
+        let exact = try mean([(137, 86), (133, 84)])
+        XCTAssertEqual(target.check(exact), TargetCheck(isUpperOver: true, isLowerOver: true))
+        XCTAssertEqual(exact.shown(target).text, "135/85")
+        let above = try mean([(137, 80), (134, 80)])
+        XCTAssertTrue(target.check(above).isUpperOver)
+        XCTAssertEqual(above.shown(target).text, "136/80")
+        // Weiter weg vom Ziel bleibt es bei ganzen Zahlen, und nur die betroffene Zahl bekommt eine Stelle.
+        XCTAssertEqual(try mean([(133, 82), (132, 81)]).shown(target).text, "133/82")
+        XCTAssertEqual(try mean([(137, 82), (132, 82)]).shown(target).text, "\(half)/82")
+        // 134,97 darf nicht als 135,0 dastehen.
+        let close = try mean([(134, 80)] + [(Int, Int)](repeating: (135, 80), count: 32))
+        XCTAssertTrue(target.check(close).isUnder)
+        XCTAssertEqual(close.shown(target).text, "\(134.9.oneDecimal)/80")
+        // Jede Zahl knapp unter dem Ziel: Zahl und Urteil passen immer zusammen.
+        for sum in 1330...1360 {
+            let value = Average(exactSystolic: Double(sum) / 10, exactDiastolic: 80, pulse: 0, count: 10)
+            XCTAssertEqual(value.shown(target).systolic >= 135, target.check(value).isUpperOver, "\(sum)")
+        }
+    }
+
+    /// Heute, Verlauf, Bericht und PDF fragen dieselbe Funktion.
+    @MainActor
+    func testMeanIsTheSameEverywhere() throws {
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let readings = [r(14, 7, 137, 86), r(14, 8, 132, 83)]
+        let mean = try XCTUnwrap(Insights.average(readings))
+        let text = mean.shown(target).text
+        let rows = DoctorReport.summary(readings, target: target)
+        XCTAssertTrue(rows.contains { $0.0 == T("report.avg.all") && $0.1.hasPrefix(text) })
+        XCTAssertTrue(rows.contains { $0.0 == Daypart.morning.title && $0.1.hasPrefix(text) })
+        XCTAssertTrue(rows.contains { $0.0 == T("report.pp") && $0.1 == "50 mmHg" })
+        let spoken = MeasureColumn.spokenMean(mean, target: target, meta: "")
+        XCTAssertTrue(spoken.contains(134.5.oneDecimal))
+        XCTAssertTrue(spoken.contains(T("spoken.under", 135)))
+        XCTAssertFalse(BarSpan(mean, width: 6, target: target) { CGFloat(180 - $0) }.isMarked)
+        // Der Vergleich rechnet mit den gezeigten Zahlen.
+        let change = try XCTUnwrap(Insights.comparison(readings + [r(7, 7, 137, 86)], days: 7, target: target, now: date(14, 22), calendar: calendar))
+        XCTAssertEqual(change.systolicChange, -2.5, accuracy: 0.001)
+        XCTAssertEqual(Insights.signed(change.systolicChange), "−\(2.5.oneDecimal)")
+        // Große Ziffern: nur die Stelle hinter dem Komma ist kleiner.
+        XCTAssertEqual(InkNumber.pieces(134.5, size: 50, color: .black).map(\.size), [50, 30])
+        XCTAssertEqual(InkNumber.pieces(134, size: 50, color: .black).map(\.text), ["134"])
     }
 
     /// Messungen ohne Puls drücken das Puls-Mittel nicht.
@@ -417,13 +476,20 @@ final class PulsbuchTests: XCTestCase {
         }
         let low = BarSpan(systolic: 133, diastolic: 85, width: 6, target: target) { CGFloat(180 - $0) }
         XCTAssertEqual(low.over, 0)
-        // Die Marke füllt genau die Lücke zwischen dem Ende des Strichs und der Ziel-Linie und ist schmaler als der Strich.
-        XCTAssertEqual(low.top + low.height + low.low, 95, accuracy: 0.01)
-        XCTAssertGreaterThanOrEqual(low.low, BarSpan.clearance)
-        for width in [2.5, 4.5, 6, 12, 22] as [CGFloat] { XCTAssertLessThan(BarSpan.markWidth(width), width) }
+        // Die Farbe sitzt am Ende des Strichs selbst, darunter ist nichts: sichtbar, aber nie mehr als seine halbe Länge.
+        XCTAssertEqual(low.top + low.height, 91, accuracy: 0.01)
+        for width in [2.5, 4.5, 6, 12, 22] as [CGFloat] {
+            let span = BarSpan(systolic: 133, diastolic: 87, width: width, target: target) { CGFloat(180 - $0) }
+            XCTAssertGreaterThanOrEqual(span.low, max(width / 2, 4))
+            XCTAssertLessThanOrEqual(span.low, span.height / 2)
+        }
+        // Beide Enden verfehlt: Die Kappen überdecken sich nicht.
+        let both = BarSpan(systolic: 150, diastolic: 130, width: 6, target: target) { CGFloat(180 - $0) }
+        XCTAssertLessThanOrEqual(both.over + both.low, both.height + 0.01)
+        XCTAssertTrue(ChartPiece.pieces([r(14, 7, 133, 85)], target: target).filter(\.isOver).allSatisfy { $0.from >= 85 && $0.to < 133 })
     }
 
-    /// Ein Mittel unter dem Ziel verschweigt nicht, dass eine der Messungen es nicht war.
+    /// Wo Mittel und Messungen nicht dasselbe sagen, steht dabei, wie viele Messungen das Ziel verfehlen.
     func testMeanTellsAboutSingleReadings() throws {
         let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
         func hidden(_ readings: [ReadingValue]) throws -> Int {
@@ -431,7 +497,12 @@ final class PulsbuchTests: XCTestCase {
         }
         XCTAssertEqual(try hidden([r(5, 8, 136, 85), r(5, 8, 131, 82)]), 1)
         XCTAssertEqual(try hidden([r(5, 8, 132, 84), r(5, 8, 131, 82)]), 0)
-        XCTAssertEqual(try hidden([r(5, 8, 139, 87), r(5, 8, 131, 84)]), 0, "Das Mittel trägt schon den Pfeil")
+        // Montag der Beispielwoche: morgens und abends dieselbe Regel.
+        XCTAssertEqual(try hidden([r(7, 7, 137, 86), r(7, 7, 132, 83)]), 1)
+        XCTAssertEqual(try hidden([r(7, 19, 133, 85), r(7, 19, 128, 82)]), 1)
+        XCTAssertEqual(try hidden([r(5, 8, 139, 87), r(5, 8, 131, 84)]), 1, "Das Mittel ist darüber, aber nicht jede Messung")
+        XCTAssertEqual(try hidden([r(5, 8, 136, 80), r(5, 8, 130, 86)]), 2, "Beide darüber, das Mittel nicht")
+        XCTAssertEqual(try hidden([r(5, 8, 141, 89), r(5, 8, 139, 87)]), 0, "Mittel und beide Messungen sagen dasselbe")
     }
 
     /// Im Bild über 90 Tage steht jeder Monat am Platz seines ersten Tages.
@@ -608,6 +679,7 @@ final class PulsbuchTests: XCTestCase {
         let text = OfferView.terms(trial, promise: .none, today: date(14, 9))
         XCTAssertTrue(text.contains("39,99 €"))
         XCTAssertTrue(text.contains(date(21, 9).dayMonthLong))
+        for key in ["paywall.fine.sample", "paywall.pending.title", "paywall.error.title"] { XCTAssertFalse(coreText(key).contains("'"), key) }
         XCTAssertGreaterThan(OfferView.terms(trial, promise: .sure, today: date(14, 9)).count, text.count)
         XCTAssertEqual(OfferView.terms(plain, promise: .sure, today: date(14, 9)), OfferView.terms(plain, promise: .none))
     }
@@ -624,6 +696,21 @@ final class PulsbuchTests: XCTestCase {
         XCTAssertTrue(text.contains(Daypart.evening.title))
         let empty = DoctorReport.pdf(readings: [], period: .week, target: nil, name: "", now: date(14, 22))
         XCTAssertNotNil(PDFDocument(data: empty))
+    }
+
+    /// „Alle Messungen“ steht nie mit nur einer Zeile unten auf einer Seite.
+    @MainActor
+    func testReportListStartsWithSeveralRows() throws {
+        let now = try XCTUnwrap(AppClock.parse("2026-12-10T09:41:00"))
+        let readings = DemoData.samples(now: now, isFixed: true, calendar: calendar).map(\.value)
+        let target = TargetRange(systolicBelow: 135, diastolicBelow: 85)
+        let data = DoctorReport.pdf(readings: readings, period: .week, target: target, name: "", now: now)
+        let document = try XCTUnwrap(PDFDocument(data: data))
+        let pages = (0..<document.pageCount).compactMap { document.page(at: $0)?.string }
+        let start = try XCTUnwrap(pages.first { $0.contains(T("report.list")) })
+        // Uhrzeiten stehen im PDF nur in dieser Tabelle.
+        let times = try NSRegularExpression(pattern: "[0-9]{1,2}:[0-9]{2}").numberOfMatches(in: start, range: NSRange(start.startIndex..., in: start))
+        XCTAssertGreaterThanOrEqual(times, 3)
     }
 
     func testReportSummaryAndPDF() throws {

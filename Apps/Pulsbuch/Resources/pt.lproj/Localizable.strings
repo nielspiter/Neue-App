@@ -98,9 +98,11 @@
 "history.filter.two" = "2 filtros";
 "history.legend" = "Não abaixo do seu objetivo %@";
 "history.mean" = "média %@";
+"history.meanof" = "Média de %d";
 "history.none" = "A partir da primeira medição, verá aqui cada dia com os seus valores.";
 "history.nothing" = "sem medição";
 "history.open" = "Mostra todas as medições deste dia";
+"history.single" = "%1$d de %2$d não abaixo do objetivo";
 "history.single.spoken" = "%1$d de %2$d medições não estão abaixo do seu objetivo";
 "me.backup" = "Ao mudar de iPhone, as medições seguem com a cópia de segurança do iPhone. Com a exportação guarda uma cópia à parte.";
 "me.data" = "Dados e privacidade";

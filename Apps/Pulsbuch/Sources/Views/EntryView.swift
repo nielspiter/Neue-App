@@ -226,10 +226,17 @@ struct EntryView: View {
         let isActive = active == field
         let ink = InkMetrics(value, size: size)
         let caret: CGFloat = value.isEmpty ? 0 : ink.width + 6
-        let labelX = value.isEmpty ? 16 : ink.width + (isActive ? 18 : 12)
+        // Noch leer: eine Linie, auf der die Zahl stehen wird, wie beim Puls. Der Name steht schon dort, wo er bleibt.
+        let line = InkMetrics(field == .systolic ? "000" : "00", size: size).width
+        let fits = line + 18 + Praxis.width(name(field), label) * 1.06 <= width
+        let labelX = value.isEmpty ? (fits ? line + 18 : 16) : ink.width + (isActive ? 18 : 12)
         return Button { select(field) } label: {
             ZStack(alignment: .topLeading) {
                 InkNumber(value, size: size, color: color(field))
+                if value.isEmpty {
+                    Capsule().fill(isActive ? Praxis.accent : Praxis.dusk).frame(width: min(line, width), height: 2)
+                        .offset(y: fits ? ink.height - 2 : ink.height + 6)
+                }
                 if isActive { Caret(height: ink.height).offset(x: caret) }
                 if labelX + Praxis.width(name(field), label) <= width {
                     BaseText(text: name(field), size: label, weight: isActive ? .semibold : .regular,

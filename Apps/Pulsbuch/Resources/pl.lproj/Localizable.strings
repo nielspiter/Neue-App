@@ -98,9 +98,11 @@
 "history.filter.two" = "2 filtry";
 "history.legend" = "Nie poniżej celu %@";
 "history.mean" = "średnio %@";
+"history.meanof" = "Średnia z %d";
 "history.none" = "Od pierwszego pomiaru widać tu każdy dzień z wynikami.";
 "history.nothing" = "brak pomiaru";
 "history.open" = "Pokazuje wszystkie pomiary z tego dnia";
+"history.single" = "%1$d z %2$d nie poniżej celu";
 "history.single.spoken" = "Nie poniżej celu: %1$d z %2$d pomiarów";
 "me.backup" = "Przy zmianie iPhone’a pomiary przechodzą z kopią zapasową iPhone’a. Eksport pozwala zachować osobną kopię.";
 "me.data" = "Dane i prywatność";

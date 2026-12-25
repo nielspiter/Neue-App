@@ -845,6 +845,21 @@ final class ReportPDFTests: XCTestCase {
         XCTAssertEqual(String(decoding: data.prefix(4), as: UTF8.self), "%PDF")
     }
 
+    /// Mit `leadingRows` beginnt eine Tabelle samt Überschrift auf der nächsten Seite, wenn sonst nur ein, zwei Zeilen darunter passten.
+    func testHeadingStaysWithFirstRows() {
+        let table = ReportTable(columns: [.init("Nr."), .init("Wert")], rows: (1...20).map { ["\($0)", "Zeile \($0)"] })
+        func firstPageItems(_ rows: Int, gap: CGFloat) -> Int {
+            var report = ReportPDF(title: "Bericht", blocks: [.spacer(gap), .heading("Alle"), .table(table)])
+            report.leadingRows = rows
+            return report.layout()[0].count
+        }
+        // Bleiben unter dem Titel gut 70 Punkte frei, passen Überschrift, Kopf und eine Zeile.
+        let gap = ReportPDF.bottom - ReportPDF.top - 115
+        XCTAssertGreaterThan(firstPageItems(0, gap: gap), 1)
+        XCTAssertEqual(firstPageItems(3, gap: gap), 1, "Nur der Titel bleibt")
+        XCTAssertEqual(firstPageItems(3, gap: 0), firstPageItems(0, gap: 0), "Mit genug Platz ändert sich nichts")
+    }
+
     func testShortReportIsOnePage() {
         XCTAssertEqual(ReportPDF(title: "Kurz", blocks: [.keyValues([("Name", "Wert")])]).pageCount, 1)
     }

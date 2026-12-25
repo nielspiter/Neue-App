@@ -30,9 +30,20 @@ struct InkMetrics {
     static func kern(_ size: CGFloat) -> CGFloat { -0.025 * size }
 
     init(_ text: String, size: CGFloat, light: Bool = false) {
+        self.init([InkNumber.Piece(text: text, size: size, color: Praxis.ink)], light: light)
+    }
+
+    /// Mehrere Stücke auf einer Grundlinie. Das erste ist das größte, seine Ziffern bestimmen die Höhe.
+    init(_ pieces: [InkNumber.Piece], light: Bool = false) {
+        let size = pieces.first?.size ?? 17
         let font = UIFont.systemFont(ofSize: size, weight: Self.weight(size, light: light))
-        let string = NSAttributedString(string: text, attributes: [.font: font, .kern: Self.kern(size)])
-        let box = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(string as CFAttributedString), .useGlyphPathBounds)
+        let string = NSMutableAttributedString()
+        for piece in pieces {
+            let own = UIFont.systemFont(ofSize: piece.size, weight: Self.weight(size, light: light))
+            string.append(NSAttributedString(string: piece.text, attributes: [.font: own, .kern: Self.kern(piece.size)]))
+        }
+        let line: NSAttributedString = string
+        let box = CTLineGetBoundsWithOptions(CTLineCreateWithAttributedString(line as CFAttributedString), .useGlyphPathBounds)
         left = box.isNull || box.isEmpty ? 0 : box.minX
         width = box.isNull || box.isEmpty ? 0 : box.width
         height = font.capHeight
@@ -42,44 +53,66 @@ struct InkMetrics {
 
 /// Eine Zahl, deren Rahmen genau die sichtbaren Ziffern umschließt.
 struct InkNumber: View {
-    let text: String
-    let size: CGFloat
-    var color: Color = Praxis.ink
-    var light = false
-    /// Dieselben Zeichen mit eigenen Farben, wenn nur ein Teil hervorsteht.
-    private var colored: Text?
-
-    init(_ value: Int, size: CGFloat, isOver: Bool = false) {
-        text = "\(value)"
-        self.size = size
-        color = isOver ? Praxis.over : Praxis.ink
+    /// Zeichen mit eigener Größe und Farbe.
+    struct Piece {
+        var text: String
+        var size: CGFloat
+        var color: Color
     }
 
-    /// „141/88“: nur die Zahl, die nicht unter dem Ziel liegt, steht in `over`.
-    init(_ mean: Average, check: TargetCheck, size: CGFloat) {
-        text = mean.text
-        self.size = size
-        colored = Text(verbatim: "\(mean.systolic)").foregroundColor(check.isUpperOver ? Praxis.over : Praxis.ink)
-            + Text(verbatim: "/").foregroundColor(Praxis.ink)
-            + Text(verbatim: "\(mean.diastolic)").foregroundColor(check.isLowerOver ? Praxis.over : Praxis.ink)
-    }
+    private let pieces: [Piece]
+    private let light: Bool
 
     init(_ text: String, size: CGFloat, color: Color = Praxis.ink, light: Bool = false) {
-        self.text = text
-        self.size = size
-        self.color = color
+        pieces = [Piece(text: text, size: size, color: color)]
         self.light = light
     }
 
+    init(_ value: Int, size: CGFloat, isOver: Bool = false) {
+        self.init("\(value)", size: size, color: isOver ? Praxis.over : Praxis.ink)
+    }
+
+    /// Eine Zahl eines Mittels, die Stelle hinter dem Komma kleiner.
+    init(_ value: Double, size: CGFloat, isOver: Bool) {
+        pieces = Self.pieces(value, size: size, color: isOver ? Praxis.over : Praxis.ink)
+        light = false
+    }
+
+    /// „141/88“: nur die Zahl, die nicht unter dem Ziel liegt, steht in `over`.
+    init(_ mean: ShownMean, check: TargetCheck, size: CGFloat) {
+        pieces = Self.pieces(mean.systolic, size: size, color: check.isUpperOver ? Praxis.over : Praxis.ink)
+            + [Piece(text: "/", size: size, color: Praxis.ink)]
+            + Self.pieces(mean.diastolic, size: size, color: check.isLowerOver ? Praxis.over : Praxis.ink)
+        light = false
+    }
+
+    static func pieces(_ value: Double, size: CGFloat, color: Color) -> [Piece] {
+        let text = Insights.number(value)
+        let whole = String(text.prefix { $0.isNumber })
+        let rest = String(text.dropFirst(whole.count))
+        let first = Piece(text: whole, size: size, color: color)
+        return rest.isEmpty ? [first] : [first, Piece(text: rest, size: size * 0.6, color: color)]
+    }
+
     var body: some View {
-        let ink = InkMetrics(text, size: size, light: light)
-        (colored ?? Text(verbatim: text).foregroundColor(color))
-            .font(.system(size: size, weight: light || size > 90 ? .light : .regular))
-            .kerning(InkMetrics.kern(size))
+        let ink = InkMetrics(pieces, light: light)
+        joined
             .lineLimit(1)
             .fixedSize()
             .offset(x: -ink.left, y: ink.height - ink.ascender)
             .frame(width: ink.width, height: ink.height, alignment: .topLeading)
+    }
+
+    private var joined: Text {
+        let isLight = light || (pieces.first?.size ?? 0) > 90
+        func text(_ piece: Piece) -> Text {
+            Text(verbatim: piece.text)
+                .font(.system(size: piece.size, weight: isLight ? .light : .regular))
+                .kerning(InkMetrics.kern(piece.size))
+                .foregroundColor(piece.color)
+        }
+        guard let first = pieces.first else { return Text(verbatim: "") }
+        return pieces.dropFirst().reduce(text(first)) { $0 + text($1) }
     }
 }
 
@@ -102,15 +135,15 @@ struct BaseText: View {
     }
 }
 
-/// Wo ein Strich beginnt, wie lang er ist und was das eigene Ziel verfehlt: oben der Teil über der oberen Ziel-Linie, unten die Lücke
-/// zwischen dem Ende des Strichs und der unteren Ziel-Linie. Der Strich selbst bleibt unten in seiner Farbe: Ein gefärbtes Ende
-/// sähe dort aus wie „zu wenig“.
+/// Wo ein Strich beginnt, wie lang er ist und was das eigene Ziel verfehlt. Beide Enden zeigen es gleich: eine gefärbte Kappe am Strich
+/// selbst, oben der Teil über der oberen Ziel-Linie, unten vom Ende aus nach oben. Unter dem Strich steht nie Farbe, das sähe aus wie
+/// „zu wenig“.
 struct BarSpan: Equatable {
     var top: CGFloat
     var height: CGFloat
     /// Länge des oberen Endes in `over`, 0 = unter dem Ziel.
     var over: CGFloat
-    /// Länge der schmalen Marke unter dem Strich, bis zur unteren Ziel-Linie, 0 = unter dem Ziel. Zählt nicht zu `height`.
+    /// Länge des unteren Endes in `over`, so lang wie der Abstand zur unteren Ziel-Linie, 0 = unter dem Ziel.
     var low: CGFloat = 0
 
     /// So weit bleibt ein Ende mindestens neben der Ziel-Linie. Sonst sähe 84 bei „unter 85“ aus wie 85.
@@ -135,11 +168,12 @@ struct BarSpan: Equatable {
         self.top = start
         height = max(end - start, width)
         over = min(upperTip, height)
-        if let lowerGoal, isLowerOver { low = max(lowerGoal - start - height, 2) }
+        if let lowerGoal, isLowerOver {
+            // Mindestens die ganze Rundung, höchstens die halbe Länge, und nie über das obere gefärbte Ende.
+            let cap = max(lowerGoal - end, width / 2, Self.tip)
+            low = min(cap, height / 2, height - over)
+        }
     }
-
-    /// Breite der Marke unter dem Strich: schmaler als er, damit sie als Marke zu lesen ist.
-    static func markWidth(_ width: CGFloat) -> CGFloat { max(width * 0.3, min(width, 2)) }
 
     /// Ein Strich für diese Werte: Lage aus `y`, Enden nach der Regel des Ziels.
     init(systolic: Int, diastolic: Int, width: CGFloat, target: TargetRange?, y: (Int) -> CGFloat) {
@@ -147,6 +181,14 @@ struct BarSpan: Equatable {
         self.init(top: y(systolic), bottom: y(diastolic), width: width,
                   goal: target.map { y($0.systolicBelow) }, isOver: check.isUpperOver,
                   lowerGoal: target.map { y($0.diastolicBelow) }, isLowerOver: check.isLowerOver)
+    }
+
+    /// Ein Strich für ein Mittel, Lage und Regel ungerundet.
+    init(_ mean: Average, width: CGFloat, target: TargetRange?, y: (Double) -> CGFloat) {
+        let check = target?.check(mean) ?? TargetCheck()
+        self.init(top: y(mean.exactSystolic), bottom: y(mean.exactDiastolic), width: width,
+                  goal: target.map { y(Double($0.systolicBelow)) }, isOver: check.isUpperOver,
+                  lowerGoal: target.map { y(Double($0.diastolicBelow)) }, isLowerOver: check.isLowerOver)
     }
 }
 
@@ -172,18 +214,15 @@ struct StrokeBar: View {
     var body: some View {
         Rectangle().fill(color)
             .overlay(alignment: .top) { if over > 0 { Rectangle().fill(Praxis.over).frame(height: over) } }
+            .overlay(alignment: .bottom) { if low > 0 { Rectangle().fill(Praxis.over).frame(height: low) } }
             .frame(width: width, height: max(height, width))
             .clipShape(Capsule())
-            .overlay(alignment: .bottom) {
-                if low > 0 { Rectangle().fill(Praxis.over).frame(width: BarSpan.markWidth(width), height: low).offset(y: low) }
-            }
     }
 }
 
 /// Strich mit beiden Zahlen daneben. `unit` = Punkte je mmHg, damit Striche nebeneinander dieselbe Skala haben.
 struct SpanNumbers: View {
-    let systolic: Int
-    let diastolic: Int
+    let mean: Average
     let size: CGFloat
     let height: CGFloat
     let width: CGFloat
@@ -193,28 +232,37 @@ struct SpanNumbers: View {
     var target: TargetRange?
 
     var body: some View {
-        let span = BarSpan(systolic: systolic, diastolic: diastolic, width: width, target: target) { CGFloat(systolic - $0) * unit }
+        let span = BarSpan(mean, width: width, target: target) { CGFloat(mean.exactSystolic - $0) * unit }
+        let shown = mean.shown(target)
         HStack(alignment: .center, spacing: gap) {
             StrokeBar(span, width: width, color: color)
             VStack(alignment: .leading, spacing: 0) {
-                number(systolic, isOver: check.isUpperOver)
+                number(shown.systolic, isOver: check.isUpperOver)
                 Spacer(minLength: 0)
-                number(diastolic, isOver: check.isLowerOver)
+                number(shown.diastolic, isOver: check.isLowerOver)
             }
         }
         .frame(height: height)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(target == nil ? "\(systolic)/\(diastolic)"
-                            : MeasureColumn.spoken(.init(systolic: systolic, diastolic: diastolic), target: target, meta: ""))
+        .accessibilityLabel(target == nil ? shown.text : MeasureColumn.spokenMean(mean, target: target, meta: ""))
     }
 
-    private var check: TargetCheck { target?.check(systolic: systolic, diastolic: diastolic) ?? TargetCheck() }
+    private var check: TargetCheck { target?.check(mean) ?? TargetCheck() }
 
-    private func number(_ value: Int, isOver: Bool) -> some View {
+    private func number(_ value: Double, isOver: Bool) -> some View {
         HStack(alignment: .top, spacing: 7) {
             InkNumber(value, size: size, isOver: isOver)
             if isOver { OverArrow(size: size * 0.24) }
         }
+    }
+}
+
+extension SpanNumbers {
+    /// Eine einzelne Messung oder ein Zielpaar.
+    init(systolic: Int, diastolic: Int, size: CGFloat, height: CGFloat, width: CGFloat, gap: CGFloat, unit: CGFloat, color: Color,
+         target: TargetRange? = nil) {
+        self.init(mean: Average(systolic: systolic, diastolic: diastolic), size: size, height: height, width: width, gap: gap, unit: unit,
+                  color: color, target: target)
     }
 }
 
@@ -392,7 +440,7 @@ struct MeasureColumn: View {
         return low...high
     }
 
-    private var size: CGFloat { isLarge ? 124 : (height < 255 ? 100 : 112) }
+    private var size: CGFloat { isLarge ? (height < 290 ? 108 : 124) : (height < 255 ? 100 : 112) }
     private var numbersX: CGFloat { isLarge ? 42 : 46 }
     private var check: TargetCheck { target?.check(systolic: value.systolic, diastolic: value.diastolic) ?? TargetCheck() }
     private var labelSize: CGFloat { Praxis.size(17, max: 26) }
@@ -437,13 +485,19 @@ struct MeasureColumn: View {
 
     /// „Oben 139, nicht unter Ziel 135. Unten 87, nicht unter Ziel 85. Heute 7:41 · Puls 71“
     static func spoken(_ value: Stroke, target: TargetRange?, meta: String) -> String {
-        let check = target?.check(systolic: value.systolic, diastolic: value.diastolic) ?? TargetCheck()
-        func part(_ name: String, _ number: Int, _ goal: Int?, _ isOver: Bool) -> String {
+        spokenMean(Average(systolic: value.systolic, diastolic: value.diastolic), target: target, meta: meta)
+    }
+
+    static func spokenMean(_ mean: Average, target: TargetRange?, meta: String) -> String {
+        let check = target?.check(mean) ?? TargetCheck()
+        let shown = mean.shown(target)
+        func part(_ name: String, _ value: Double, _ goal: Int?, _ isOver: Bool) -> String {
+            let number = Insights.number(value)
             guard let goal else { return "\(name) \(number)" }
             return "\(name) \(number), " + (isOver ? T("spoken.notunder", goal) : T("spoken.under", goal))
         }
-        let parts = [part(T("value.top"), value.systolic, target?.systolicBelow, check.isUpperOver),
-                     part(T("value.bottom"), value.diastolic, target?.diastolicBelow, check.isLowerOver), meta]
+        let parts = [part(T("value.top"), shown.systolic, target?.systolicBelow, check.isUpperOver),
+                     part(T("value.bottom"), shown.diastolic, target?.diastolicBelow, check.isLowerOver), meta]
         return parts.filter { !$0.isEmpty }.joined(separator: ". ")
     }
 
@@ -625,7 +679,7 @@ struct WeekStrokes: View, Animatable {
     }
 
     private static let eveningGap: CGFloat = 3
-    private var textSize: CGFloat { Praxis.size(labelSize, relativeTo: .footnote, max: 26) }
+    private var textSize: CGFloat { Self.textSize(labelSize) }
 
     /// Skala: alle Werte und das Ziel, mit etwas Luft für Enden, die knapp neben einer Ziel-Linie liegen.
     private var range: ClosedRange<Double> {
@@ -652,8 +706,12 @@ struct WeekStrokes: View, Animatable {
                 context.draw(label, at: CGPoint(x: left + block / 2, y: height + 10), anchor: .top)
             }
         }
-        .frame(height: height + 10 + ceil(textSize * 1.25))
+        .frame(height: Self.height(height, labelSize: labelSize))
     }
+
+    /// Ganze Höhe mit den Wochentagen darunter.
+    static func height(_ plot: CGFloat, labelSize: CGFloat) -> CGFloat { plot + 10 + ceil(textSize(labelSize) * 1.25) }
+    private static func textSize(_ size: CGFloat) -> CGFloat { Praxis.size(size, relativeTo: .footnote, max: 26) }
 
     private func y(_ value: Int) -> CGFloat {
         let share = (Double(value) - range.lowerBound) / (range.upperBound - range.lowerBound)
@@ -714,11 +772,11 @@ struct WeekStrokes: View, Animatable {
                 tip.clip(to: Path(CGRect(x: x, y: span.top, width: bar, height: span.over)))
                 tip.fill(shape, with: .color(Praxis.over))
             }
-            // Erst wenn der Strich unten angekommen ist, zeigt sich die Marke bis zur Ziel-Linie.
+            // Erst wenn der Strich unten angekommen ist, färbt sich sein Ende.
             if span.low > 0, grown > 0.98 {
-                let mark = BarSpan.markWidth(bar)
-                context.fill(Path(CGRect(x: x + (bar - mark) / 2, y: span.top + span.height, width: mark, height: span.low)),
-                             with: .color(Praxis.over))
+                var tip = context
+                tip.clip(to: Path(CGRect(x: x, y: rect.maxY - span.low, width: bar, height: span.low)))
+                tip.fill(shape, with: .color(Praxis.over))
             }
         }
     }
@@ -843,12 +901,12 @@ struct LongView: View {
             let plot = max(size.height - ceil(labelSize * 1.25) - 6, 1)
             let step = size.width / CGFloat(max(days.count, 1))
             let width = step * 0.64
-            func y(_ value: Int) -> CGFloat { plot * CGFloat((top - Double(value)) / (top - bottom)) }
+            func y(_ value: Double) -> CGFloat { plot * CGFloat((top - value) / (top - bottom)) }
             for (index, item) in days.enumerated() {
                 guard let item else { continue }
-                let isOver = target?.check(systolic: item.systolic, diastolic: item.diastolic).isUpperOver ?? false
-                let span = BarSpan(top: y(item.systolic), bottom: y(item.diastolic), width: width,
-                                   goal: target.map { y($0.systolicBelow) }, isOver: isOver)
+                let isOver = target?.check(item).isUpperOver ?? false
+                let span = BarSpan(top: y(item.exactSystolic), bottom: y(item.exactDiastolic), width: width,
+                                   goal: target.map { y(Double($0.systolicBelow)) }, isOver: isOver)
                 let x = CGFloat(index) * step
                 let shape = Path(roundedRect: CGRect(x: x, y: span.top, width: width, height: span.height), cornerRadius: width / 2)
                 context.fill(shape, with: .color(index < days.count - Self.free ? Praxis.data : Praxis.rest))
@@ -859,9 +917,10 @@ struct LongView: View {
                 }
             }
             if let target {
+                let goal = y(Double(target.systolicBelow))
                 var line = Path()
-                line.move(to: CGPoint(x: 0, y: y(target.systolicBelow)))
-                line.addLine(to: CGPoint(x: size.width, y: y(target.systolicBelow)))
+                line.move(to: CGPoint(x: 0, y: goal))
+                line.addLine(to: CGPoint(x: size.width, y: goal))
                 context.stroke(line, with: .color(Praxis.ink), style: Praxis.dots)
             }
             var free: CGFloat = 0

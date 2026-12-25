@@ -3,9 +3,10 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Text des Kerns in der gewählten Sprache, mit eigenem Wortlaut der App, wo es einen gibt.
+/// Text des Kerns in der gewählten Sprache, mit eigenem Wortlaut der App, wo es einen gibt. Der Kern schreibt gerade Apostrophe,
+/// die App typografische: auf einer Seite nur eine Sorte.
 func coreText(_ key: String, _ args: CVarArg...) -> String {
-    String(format: CoreText.current(key), locale: LanguageChoice.locale, arguments: args)
+    String(format: CoreText.current(key), locale: LanguageChoice.locale, arguments: args).replacingOccurrences(of: "'", with: "’")
 }
 
 extension View {
