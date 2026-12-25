@@ -953,5 +953,200 @@
   "name": "finmetra-barsch",
   "prompt": "Realistic smartphone photograph of one whole freshly caught European perch lying flat on its side on wet light grey river pebbles, seen exactly from above, head to the left, complete from mouth to tail fin with free space around it, dark stripes and red fins. No people, no text, no tools.",
   "size": "1536x1024"
+ },
+ {
+  "name": "zimmer-0",
+  "prompt": "Turn this computer rendering into a believable real smartphone photograph of a lived-in rented flat. Keep exactly the same camera position, geometry, wall, window, sofa, cushions, picture, glass coffee table, small lamp, dark chest of drawers, rug and floor in the same places. Real materials, slight wear, natural daylight, small imperfections, wall colour a dull faded yellow. No people, no readable text.",
+  "size": "1536x1152",
+  "images": [
+   "quelle/zimmer.png"
+  ]
+ },
+ {
+  "name": "zimmer-nur-wand",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the wall behind the sofa is painted matt sage green (#9DAA8F).",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png"
+  ]
+ },
+ {
+  "name": "zimmer-nur-vorhang",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: light natural linen curtains on a slim rail hang to the floor at the window on the left.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png"
+  ]
+ },
+ {
+  "name": "zimmer-nur-tisch",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the glass coffee table is replaced by a low round light-oak coffee table.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png"
+  ]
+ },
+ {
+  "name": "zimmer-nur-lampe",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the small lamp is replaced by a large round white paper pendant lamp.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png"
+  ]
+ },
+ {
+  "name": "zimmer-nur-pflanze",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the dark chest of drawers and the things on it are gone; in its place stands a large healthy green plant, about 1.6 m tall, in a white pot.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-0.png"
+  ]
+ },
+ {
+  "name": "zimmer-schritt-2",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: light natural linen curtains on a slim rail hang to the floor at the window on the left.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-nur-wand.png"
+  ]
+ },
+ {
+  "name": "zimmer-schritt-3",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the glass coffee table is replaced by a low round light-oak coffee table.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-schritt-2.png"
+  ]
+ },
+ {
+  "name": "zimmer-schritt-4",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the small lamp is replaced by a large round white paper pendant lamp.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-schritt-3.png"
+  ]
+ },
+ {
+  "name": "zimmer-schritt-5",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the dark chest of drawers and the things on it are gone; in its place stands a large healthy green plant, about 1.6 m tall, in a white pot.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-schritt-4.png"
+  ]
+ },
+ {
+  "name": "zimmer-schlaf",
+  "prompt": "Realistic smartphone photograph of an ordinary lived-in bedroom in a rented flat: bed with plain bedding, wardrobe, chair, window with daylight, white walls. Slightly wide angle, natural imperfections. No people, no text.",
+  "size": "1536x1152"
+ },
+ {
+  "name": "zimmer-kueche",
+  "prompt": "Realistic smartphone photograph of a small ordinary older rented kitchen: white fronts, dull worktop, tiled splashback, table with two chairs, daylight. Natural imperfections. No people, no text.",
+  "size": "1536x1152"
+ },
+ {
+  "name": "zimmer-balkon",
+  "prompt": "Realistic smartphone photograph of a small bare city balcony with concrete floor, railing, one old folding chair and an empty planter, overcast daylight. No people, no text.",
+  "size": "1536x1152"
+ },
+ {
+  "name": "zimmer-balkon-nachher",
+  "prompt": "Exactly the same photograph, same camera position and light, everything else unchanged. Only change: the balcony is cosily furnished: wooden click tiles on the floor, two simple chairs with cushions, a small table, green plants along the railing, a warm string light.",
+  "size": "1536x1152",
+  "images": [
+   "erzeugt/zimmer-balkon.png"
+  ]
+ },
+ {
+  "name": "fund-brett",
+  "prompt": "Straight frontal photograph of one long plain matt white wall shelf board, about four centimetres thick with crisp clean edges, mounted on a very light cool grey wall, empty, spanning the full width of the picture in the lower third. Soft daylight from the upper left, a soft natural shadow on the wall below the board. Minimal, high-end gallery look. No objects, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "fonotinta-gespraech",
+  "prompt": "Editorial photograph from slightly above of a small meeting at a white table: three people of different ages, seen from the side and partly cropped, one is speaking with an open hand, the others listen; one smartphone lies flat in the middle of the table recording. Light, bright, cool neutral daylight, plain clothes, natural moment, no logos, phone screen dark, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "lucevia-trost",
+  "prompt": "Calm photograph: very still lake at blue hour, one soft golden reflection of the last light, deep indigo blue tones, lots of empty space at the top. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-angst",
+  "prompt": "Calm photograph: a narrow path through a dark indigo forest at dawn leading to warm golden light between the trees, lots of empty space at the top. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-hoffnung",
+  "prompt": "Calm photograph: first golden sun edge rising over soft indigo hills, clear sky with lots of empty space at the top. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "lucevia-dank",
+  "prompt": "Calm photograph: golden wheat ears close in the foreground, indigo blue clear evening sky behind, lots of empty space at the top. No people, no text.",
+  "size": "1024x1536"
+ },
+ {
+  "name": "rasen-4",
+  "prompt": "Exactly the same photograph. Only change: the shrubs and trees in the background are in full green summer leaf.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/rasen-3.png"
+  ]
+ },
+ {
+  "name": "sepalio-spaeter",
+  "prompt": "Exactly the same plant, pot, wall and camera position some weeks later. The large damaged yellow-brown leaf has been cut off completely: at its place there is only empty white wall and a short cut stem; the other healthy green leaves are unchanged and one small fresh light green young leaf is unrolling.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/sepalio-kranke-pflanze.png"
+  ]
+ },
+ {
+  "name": "laechel-b1",
+  "prompt": "Realistic smartphone close-up of the mouth of a fictional man around forty-five with short grey-brown stubble smiling naturally, from nose tip to chin, healthy ordinary natural teeth of a medium ivory shade with small irregularities, sharp focus, window daylight. No text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "laechel-c1",
+  "prompt": "Realistic smartphone close-up of the mouth of a fictional young woman with deep brown skin smiling naturally, from nose tip to chin, healthy natural teeth with a tiny gap, light ivory shade, sharp focus, window daylight. No lipstick, no text.",
+  "size": "1536x1024"
+ },
+ {
+  "name": "wand-schrank-2",
+  "prompt": "Exactly the same photograph of the same wall, same camera position. Only change: the mould patches are clearly larger, about double the area.",
+  "size": "1024x1536",
+  "images": [
+   "erzeugt/wand-schrank.png"
+  ]
+ },
+ {
+  "name": "leichtraum-tisch-nachher",
+  "prompt": "Same desk, same camera position and light. Now realistically tidied: one small stack of paper, headphones on a hook or at the side, pens in a cup, cables bundled, mugs and plate gone. Still an ordinary home desk.",
+  "size": "1024x1024",
+  "images": [
+   "erzeugt/leichtraum-tisch-vorher.png"
+  ]
+ },
+ {
+  "name": "valtago-ecke-1",
+  "prompt": "Macro photograph of the lower left corner of a generic trading card back with a plain deep blue pattern-free surface and a narrow silver border, lying on white. Condition: perfect: crisp sharp corner, no whitening. Same framing, soft raking light that shows the surface. No text, no logo, no brand design.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "valtago-ecke-2",
+  "prompt": "Macro photograph of the lower left corner of a generic trading card back with a plain deep blue pattern-free surface and a narrow silver border, lying on white. Condition: light wear: tiny white specks at the corner tip. Same framing, soft raking light that shows the surface. No text, no logo, no brand design.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "valtago-ecke-3",
+  "prompt": "Macro photograph of the lower left corner of a generic trading card back with a plain deep blue pattern-free surface and a narrow silver border, lying on white. Condition: clear wear: corner whitened and slightly rounded, fine scratches on the surface. Same framing, soft raking light that shows the surface. No text, no logo, no brand design.",
+  "size": "1024x1024"
+ },
+ {
+  "name": "valtago-ecke-4",
+  "prompt": "Macro photograph of the lower left corner of a generic trading card back with a plain deep blue pattern-free surface and a narrow silver border, lying on white. Condition: heavy wear: corner bent with a visible crease, strong whitening along both edges. Same framing, soft raking light that shows the surface. No text, no logo, no brand design.",
+  "size": "1024x1024"
  }
 ]

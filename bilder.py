@@ -20,6 +20,14 @@ def run(job):
     if job.get("transparent"):
         body["background"] = "transparent"
     path = "generations"
+    import time
+    for f in job.get("images", []):  # Folgebilder warten auf ihr Ausgangsbild aus demselben Lauf
+        for _ in range(200):
+            if os.path.exists(f):
+                break
+            time.sleep(4)
+        else:
+            return job["name"], {"ok": False, "fehler": "Ausgangsbild fehlt: " + f}
     if job.get("images"):
         path = "edits"
         body["images"] = [{"image_url": "data:image/png;base64," + base64.b64encode(open(f, "rb").read()).decode()}
@@ -27,7 +35,8 @@ def run(job):
     for _ in range(4):
         try:
             answer = call(path, body)
-            open(f"erzeugt/{job['name']}.png", "wb").write(base64.b64decode(answer["data"][0]["b64_json"]))
+            open(f"erzeugt/{job['name']}.teil", "wb").write(base64.b64decode(answer["data"][0]["b64_json"]))
+            os.replace(f"erzeugt/{job['name']}.teil", f"erzeugt/{job['name']}.png")
             return job["name"], {"ok": True, "usage": answer.get("usage"), "felder": sorted(body)}
         except urllib.error.HTTPError as error:
             text = error.read().decode()[:600]
@@ -45,7 +54,7 @@ def run(job):
 
 
 todo = [j for j in JOBS if not os.path.exists(f"erzeugt/{j['name']}.png")][:LIMIT]
-with ThreadPoolExecutor(8) as pool:
+with ThreadPoolExecutor(12) as pool:
     result = dict(pool.map(run, todo))
 log = "erzeugt/verbrauch.json"
 old = json.load(open(log)) if os.path.exists(log) else {}
