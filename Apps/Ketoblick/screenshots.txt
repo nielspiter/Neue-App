@@ -1,18 +1,35 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-stil -shotStage 0 -shotQuestion 2
-1-fragebogen-preis -shotStage 0 -shotQuestion 12
-2-plan -shotStage 1 -seedDemo YES
-3-heute -shotStage 2 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-woche -shotStage 2 -seedDemo YES -startTab week
-6-weg -shotStage 2 -seedDemo YES -startTab journey
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-dark
-9-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
-9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+# -seedDay before|full|over|empty|none = Stand des heutigen Tages (ersetzt vorhandene Beispieldaten), -shotSwap YES = Tausch übernommen.
 light
-10-heute-grosse-schrift -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-10-ergebnis-grosse-schrift -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+z0-verlauf-leer -shotStage 2 -seedDemo YES -seedDay none -startTab week
+z2-heute-leer -shotStage 2 -seedDemo YES -seedDay empty -startTab today
+01-einstieg -shotStage 0
+02-heute -shotStage 2 -seedDemo YES -startTab today
+03-passt-nicht -shotStage 2 -seedDemo YES -shotScan YES
+04-passt -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES
+05-verlauf -shotStage 2 -seedDemo YES -seedDay full -startTab week
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+07-heute-gross -shotStage 2 -seedDemo YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+z1-ich -shotStage 2 -seedDemo YES -startTab profile
+z3-heute-drueber -shotStage 2 -seedDemo YES -seedDay over -startTab today
+11-heute-fast-voll -shotStage 2 -seedDemo YES -seedDay full -startTab today
+12-fragebogen -shotStage 0 -shotQuestions YES
+12-fragebogen-stil -shotStage 0 -shotQuestion 1
+12-fragebogen-bereit -shotStage 0 -shotQuestion 11
+13-plan -shotStage 1 -seedDemo YES
+14-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+15-etappen -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage journey
+16-fuenf-wochen -shotStage 2 -seedDemo YES -seedDay full -startTab week -shotPage month
+20-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-passt-nicht-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-verlauf-gross -shotStage 2 -seedDemo YES -seedDay full -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-heute-englisch -shotStage 2 -seedDemo YES -startTab today -AppleLanguages (en) -AppleLocale en_US
+30-bezahlseite-englisch -shotStage 2 -seedDemo YES -showPaywall YES -AppleLanguages (en) -AppleLocale en_US
+dark
+08-heute-dunkel -shotStage 2 -seedDemo YES -startTab today
+40-einstieg-dunkel -shotStage 0
+40-passt-dunkel -shotStage 2 -seedDemo YES -shotScan YES -shotSwap YES
+40-verlauf-dunkel -shotStage 2 -seedDemo YES -seedDay full -startTab week
+40-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+light

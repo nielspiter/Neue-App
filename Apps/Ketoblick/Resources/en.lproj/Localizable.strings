@@ -7,9 +7,6 @@
 
 /* Tabs */
 "tab.today" = "Today";
-"tab.week" = "Week";
-"tab.journey" = "Journey";
-"tab.profile" = "Profile";
 
 /* Camera and analysis */
 "scan.title" = "Check a meal";
@@ -22,27 +19,13 @@
 "scan.step.4" = "Looking for low-carb swaps …";
 "scan.describe" = "Optional: what's in it? (e.g. “with cream sauce”)";
 
-/* Paywall */
-"paywall.headline" = "Stay within your carb budget with every photo";
-"paywall.headline.plan" = "Your budget: %@ g a day. Check every meal before you eat";
-"paywall.sub" = "Free forever: logging without a photo, the light, week and milestones. The subscription unlocks unlimited photos and descriptions.";
-"paywall.b.scans" = "Photograph and analyse unlimited meals";
-"paywall.b.describe" = "Describe meals in one sentence, no photo needed";
-"paywall.b.hidden" = "Follow-up on hidden carbs in sauces and breading";
-"paywall.b.swaps" = "Low-carb swap for every photo, applied instantly";
-
 /* Badges */
 "badge.first_scan" = "First look";
 "badge.first_scan.d" = "Photographed your first meal.";
 "badge.first_swap" = "Smart swap";
 "badge.first_swap.d" = "Applied your first low-carb swap.";
-"badge.green_day" = "Green day";
 "badge.green_day.d" = "Stayed within budget for a day.";
 "badge.green_3" = "Three in a row";
-"badge.green_3.d" = "Three green days in a row.";
-"badge.green_7" = "Green week";
-"badge.green_7.d" = "Seven green days in a row.";
-"badge.green_30" = "30 green days";
 "badge.green_30.d" = "30 days within budget in total.";
 "badge.meals_25" = "25 meals";
 "badge.meals_25.d" = "Logged 25 meals.";
@@ -52,11 +35,6 @@
 "badge.week_full.d" = "Logged something seven days in a row.";
 
 /* Questionnaire */
-"q.welcome.title" = "Welcome to Ketoblick";
-"q.welcome.sub" = "One photo is all it takes to see the net carbs on your plate.";
-"q.welcome.b1" = "Net carbs per ingredient, estimated from the photo";
-"q.welcome.b2" = "Daily budget and budget traffic light for today";
-"q.welcome.b3" = "A low-carb swap for every dish. Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
 "q.goal.title" = "What is your goal with keto?";
 "q.goal.lose" = "Lose weight";
 "q.goal.energy" = "More energy and focus";
@@ -111,31 +89,10 @@
 "q.ed.yes" = "Yes, now or in the past";
 "q.ed.skip" = "Prefer not to say";
 "q.ready.title" = "Almost there";
-"q.ready.sub" = "We'll calculate your daily budget and explain the traffic light.";
 "q.ready.b1" = "Photograph every meal before you eat";
 "q.ready.b2" = "Apply swap ideas with one tap";
 "q.ready.b3" = "Keep an eye on your week";
 "q.finish" = "Calculate my budget";
-
-/* Sample data for screenshots */
-"seed.breakfast" = "Scrambled eggs with bacon and spinach";
-"seed.breakfast2" = "Greek yoghurt with walnuts";
-"seed.lunch" = "Salmon with broccoli and herb butter";
-"seed.lunch2" = "Bunless burger with salad";
-"seed.lunch3" = "Grilled chicken thighs";
-"seed.dinner" = "Courgette noodles with bolognese";
-"seed.dinner2" = "Cauliflower crust pizza";
-"seed.dinner3" = "Tofu stir-fry with broccoli and cauliflower";
-
-/* Traffic light */
-"light.green" = "Fits your budget";
-"light.green.d" = "Your day is within the budget you chose.";
-"light.yellow" = "Tight";
-"light.yellow.d" = "A little over budget. A low-carb meal keeps the day on track.";
-"light.red" = "Blows your budget";
-"light.red.d" = "Clearly more carbs than planned today. Tomorrow is a new day.";
-"light.a11y" = "Traffic light: %@";
-"bar.a11y" = "%@ of %@ grams net carbs";
 
 /* Care notes */
 "care.help" = "See where to get help";
@@ -149,17 +106,13 @@
 
 /* Units and rows */
 "unit.net" = "%@ g net";
-"row.saved" = "−%@ g";
 
 /* Manual entry */
-"manual.title" = "Log without photo";
 "manual.name" = "What did you eat or drink?";
 "manual.footer" = "Handy for coffee with cream or packaged food with a nutrition label.";
-"manual.values" = "Values (estimated)";
 
 /* Nutrients */
 "macro.netCarbs" = "Net carbs";
-"macro.carbsShort" = "Carbs";
 "macro.protein" = "Protein";
 "macro.fat" = "Fat";
 "macro.fiber" = "Fibre";
@@ -167,16 +120,11 @@
 
 /* Plan */
 "plan.title" = "Your keto plan";
-"plan.budget.label" = "Your daily budget";
 "plan.budget.sub" = "Net carbs per day: carbohydrates minus fibre.";
 "plan.style.strict" = "Strict keto";
 "plan.style.standard" = "Keto";
 "plan.style.moderate" = "Gentle keto";
 "plan.style.lowcarb" = "Low carb";
-"plan.light.title" = "How to read the traffic light";
-"plan.light.green" = "Green: up to %@ g, within budget";
-"plan.light.yellow" = "Yellow: up to %@ g, slightly over";
-"plan.light.red" = "Red: over %@ g";
 "plan.first.title" = "Your first days";
 "plan.first.1" = "Days 1 to 3: drink plenty. Tiredness or headaches at the start are common; if you take blood pressure or water pills, check salt and the switch with your doctor first.";
 "plan.first.2" = "From day 4: above-ground vegetables, eggs, fish, meat and good fats as your base.";
@@ -184,29 +132,12 @@
 "plan.start" = "Let's go";
 "disclaimer" = "Ketoblick estimates nutrients from photos; values may differ. No medical advice and no advice on diabetes medication, epilepsy or pregnancy; your doctor's practice clarifies that.";
 
-/* Today */
-"today.measureHint" = "The traffic light only refers to your carb budget and estimated values. It says nothing about your body.";
-"today.left" = "left of %@ g net";
-"today.over" = "over your budget of %@ g";
-"today.scan" = "Photograph a meal";
-"today.meals" = "Eaten today";
-"today.empty.title" = "Nothing logged yet";
-"today.empty.body" = "Photograph your next meal before you eat. That way you know in advance whether it fits your budget.";
-"today.manual" = "Log without photo";
-
 /* Result */
 "result.notFood.title" = "No food recognised";
 "result.notFood.body" = "We couldn't find a meal in the photo. Try again with more light and the whole plate in view.";
 "result.notFood.free" = "This attempt doesn't count as an analysis.";
 "result.retake" = "New photo";
-"result.netCarbs" = "net carbs, estimated";
-"result.share" = "≈ %@ of your daily budget";
-"result.after" = "Budget light after this meal";
-"result.after.sub" = "%@ of %@ g net";
-"result.after.green" = "Fits. You'll still have %@ g left for today.";
-"result.swaps" = "Low-carb swap";
 "result.swaps.hint" = "Tap a swap and we'll factor it in right away.";
-"result.swap.saving" = "%@ g less";
 "result.swap.on" = "applied";
 "result.swap.off" = "not applied";
 "result.hidden" = "Hidden carbs";
@@ -222,40 +153,18 @@
 "result.saved" = "Logged";
 
 /* Week */
-"week.empty.title" = "Your week is still empty";
-"week.empty.body" = "As soon as you log meals, you'll see every day here in traffic-light colours.";
-"week.average" = "Average per day";
-"week.day" = "Day";
-"week.budget" = "Budget";
-"week.budgetValue" = "Budget %@ g";
-"week.streak" = "green in a row";
-"week.greenDays" = "green days";
-"week.saved" = "swapped";
 "week.diary" = "Diary";
-"week.dayTotal" = "%@ / %@ g net";
 
 /* Journey */
 "journey.road" = "Your milestones";
-"journey.greenCount" = "%d green days";
 "journey.badges" = "Badges";
-"journey.streak" = "Green streak";
-"journey.streak.on" = "%d days in a row within budget. Keep it up!";
-"journey.streak.off" = "One green day starts your streak.";
 "journey.day" = "Day %d with Ketoblick";
-"journey.m1" = "First green day";
 "journey.m1.d" = "Stay within budget for one day.";
-"journey.m3" = "3 green days";
 "journey.m3.d" = "Your body starts adjusting.";
-"journey.m7" = "7 green days";
-"journey.m7.d" = "One week of keto everyday life.";
-"journey.m14" = "14 green days";
 "journey.m14.d" = "Swap ideas become a habit.";
-"journey.m30" = "30 green days";
 "journey.m30.d" = "A month of low-carb routine.";
 "journey.reached" = "Done";
-"journey.toGo" = "%d more green days to get here.";
 "tip.start.title" = "The first days";
-"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass.";
 "tip.adapt.title" = "Adjusting";
 "tip.adapt" = "Eat enough vegetables for fibre and plan protein into every meal. Check sauces and drinks: they often hide carbs.";
 "tip.routine.title" = "Routine";
@@ -264,9 +173,7 @@
 "tip.long" = "If you eat keto for longer, have your blood values checked by your GP from time to time.";
 
 /* Profile */
-"profile.goals" = "Budget and goals";
 "profile.budget" = "Net carbs per day";
-"profile.budget.footer" = "The traffic light follows this budget.";
 "profile.budget.pregnant" = "While pregnant or breastfeeding, the budget stays at 100 g or more.";
 "profile.style" = "Style";
 "profile.redo" = "Retake the questionnaire";
@@ -278,7 +185,6 @@
 "profile.help.footer" = "Free support, anonymous and confidential.";
 "rem.lunch" = "Before you eat: take a quick photo and see whether it fits your budget.";
 "rem.dinner" = "How is your day looking? Photograph your dinner.";
-"rem.week" = "Your week in traffic-light colours is waiting for you.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
 "result.hidden.ask" = "Was there sauce, breading or dressing you can't see?";
@@ -288,45 +194,25 @@
 "result.item.in" = "eaten";
 "result.item.out" = "left out";
 "meal.repeat" = "Log again today";
-"today.longpress" = "Long press: log again or delete.";
-"row.saved.a11y" = "%@ g saved by swapping";
 /* Runde 2: Bauvorgabe docs/soll */
 "result.netCarbs.label" = "net carbs, from the label";
 "result.range.a11y" = "About %@ to %@ grams net carbs";
 "result.source.label" = "From the label";
-"result.source.label.d" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
-"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone calculates the budget and traffic light.";
-"result.swap.savingRange" = "%@ to %@ g less";
 "result.hidden.extra" = "Your answer is added to the estimate.";
 "result.item.basis" = "because: %@";
-"step.fits" = "Fits. You'll have about %@ g left for today.";
-"step.swap" = "Swap %@ for %@ and it fits.";
-"step.leaveOut" = "Leave out %@ and it fits.";
-"step.half" = "Eat half the portion and it fits.";
-"step.over" = "Doesn't fit today's budget any more. Choose the smallest portion or save it for tomorrow.";
-"step.apply" = "Apply";
 "export.title" = "Share diary as spreadsheet";
 
 /* Describe instead of photo */
-"today.describe" = "Describe instead of photographing";
 "describe.title" = "Describe a meal";
 "describe.placeholder" = "e.g. schnitzel with fries and salad";
 "describe.footer" = "One sentence is enough. The estimate is less precise than with a photo. Only this text, your keto style, your remaining budget and what you don't eat are sent.";
 "describe.go" = "Estimate";
-"describe.badge" = "Described, no photo";
 
 /* Portion */
-"portion.less" = "Less";
 "portion.normal" = "Normal";
-"portion.more" = "More";
-
-/* Blocks picture */
-"blocks.caption" = "Each square = %@ g net carbs";
-"blocks.a11y" = "%@ of %@ grams of net carbs used";
 
 /* Plan: Herkunft der Zielwerte */
 "plan.targets.title" = "Guide values, not rules";
-"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change everything in your profile.";
 "plan.targets.deficit" = ", minus 400 kcal to lose weight";
 
 /* Template round */
@@ -340,20 +226,215 @@
 "manual.when" = "When";
 "manual.edit" = "Edit entry";
 "meal.edit" = "Edit";
-"today.again" = "Log again quickly";
 "today.again.a11y" = "Log %@ again";
 "month.title" = "Last five weeks";
-"month.caption" = "Each square is a day, in the colour of the budget light. Grey: nothing logged.";
 "month.day.a11y" = "%@: %@ grams net, %@";
 "month.empty.a11y" = "%@: nothing logged";
 
-
 /* No. 37: estimates stay estimates in every follow-up view */
-"unit.net.approx" = "≈ %@ g net";
 "row.range.a11y" = "estimated %@ to %@ grams net";
-"today.estimate" = "Includes estimates: today you ate between %@ and %@ g net.";
-"week.estimateNote" = "Lighter bars include estimates. For estimated meals, the light, average and streak use the middle of the range. The export contains the range for each meal.";
-"result.after.subRange" = "%@ to %@ of %@ g net";
-"result.shareRange" = "≈ %@ to %@ of your daily budget";
-"result.after.uncertain" = "Depending on the real amount, anywhere from “%@” to “%@”.";
-"week.lightBars" = "Light bars: the day includes estimates, height is the middle of the range. Solid bars: exact values (label or entered yourself).";
+
+/* Dose */
+"box.room" = "There is still room today";
+"box.room.short" = "Still room";
+"box.empty" = "Your box is empty";
+"box.full" = "Your box is full";
+"box.over" = "More than planned";
+"box.over.far" = "Much more than planned";
+"box.free" = "g net carbs left";
+"box.free.short" = "g net left";
+"box.free.net" = "net carbs left";
+"box.free.word" = "left";
+"box.freeLine" = "Still free: %@ g net";
+"box.estimated" = "estimated %@ to %@";
+"box.overBy" = "%@ g over";
+"box.overBy.approx" = "≈ %@ g over";
+"box.tomorrow" = "Tomorrow your box is empty again.";
+"box.perDay" = "g net carbs a day";
+"box.a11y" = "Box: %@ of %@ grams of net carbs used";
+
+/* Stufen als Worte */
+"light.green" = "fits";
+"light.yellow" = "more than planned";
+"light.red" = "much more than planned";
+
+/* Begrüßung */
+"welcome.title" = "Does it still fit your day?";
+"welcome.body" = "Your box holds one day of carbs. Food with few carbs takes little room. A photo before you eat shows whether it fits.";
+"welcome.sample" = "Sample day with 30 g net";
+"welcome.next" = "Continue";
+"welcome.privacy" = "Your photo is sent for analysis, not stored by us and not used for training; the AI service may keep requests briefly. Only your keto style, remaining budget and foods you avoid are sent along.";
+"welcome.tofu" = "Tofu stir-fry";
+"welcome.salad" = "Salad";
+"welcome.chicken" = "Chicken";
+"welcome.egg" = "Egg";
+"welcome.box.a11y" = "Example box for one day: tofu stir-fry 11 grams, salad 9 grams, chicken 4 grams, egg 3 grams, 3 grams left";
+
+/* Fotografieren oder ohne Foto */
+"scan.food" = "Photograph food";
+"scan.food.short" = "Take photo";
+"add.noPhoto" = "No photo";
+"add.describe.d" = "One sentence is enough, the AI estimates from it. Counts like a photo.";
+"add.manual.d" = "Enter the values yourself, for example from a label. Always free.";
+"manual.title" = "Enter it yourself";
+"manual.values" = "Other values";
+"manual.label" = "Calculate from label";
+"manual.label.kind" = "Label";
+"manual.label.eu" = "Europe";
+"manual.label.us" = "US, Canada";
+"manual.label.carbs" = "Carbs per serving";
+"manual.label.eu.d" = "European labels already list carbs without fibre. Nothing is subtracted.";
+"manual.label.us.d" = "In the US and Canada, “Total Carbohydrate” includes fibre. It is subtracted.";
+"row.photo" = "estimated from photo";
+"row.described" = "estimated";
+"row.label" = "from label";
+"row.manual" = "entered yourself";
+"row.saved" = "%@ g saved";
+
+/* Einheiten */
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ of %@ g";
+"unit.of.approx" = "≈ %@ of %@ g";
+"unit.day.one" = "1 day";
+"unit.days" = "%d days";
+
+/* Ergebnis mit Dose */
+"result.no" = "This doesn’t fit";
+"result.tight" = "Slightly too much";
+"result.yes" = "Now it fits";
+"result.yes.first" = "This fits";
+"result.yes.maybe" = "Probably fits";
+"result.yes.sure" = "Even at the high end of the estimate.";
+"result.day" = "Today after this";
+"result.day.range" = "%@ to %@ of %@ g";
+"result.left.before" = "Left today";
+"result.over.before" = "Already over today";
+"result.left.after" = "Left after this";
+"result.on.estimate" = "%@, estimated";
+"result.on.label" = "%@, from label";
+"result.instead" = "%@ instead of %@";
+"result.instead.many" = "%d swaps";
+"result.asIs" = "Log as is";
+"result.undo" = "Undo swap";
+"result.swaps" = "Other swaps";
+"result.swap.saving" = "≈ %@ g less";
+"result.source.label.eu" = "Values read from the label and converted to your portion. European labels already exclude fibre.";
+"result.source.label.us" = "Values read from the label and converted to your portion. Net = carbs minus fibre.";
+"result.source.estimate.d" = "Values estimated by the AI from the photo, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
+"result.source.described.d" = "Values estimated by the AI from your description, hence a range. Net = carbs minus fibre. Your iPhone works out whether it fits.";
+"step.swap" = "It fits with %@ instead of %@";
+"step.swap.maybe" = "It probably fits with %@ instead of %@";
+"step.swap.do" = "Swap";
+"step.leaveOut" = "It fits without %@";
+"step.leaveOut.maybe" = "It probably fits without %@";
+"step.leaveOut.do" = "Leave it out";
+"step.half" = "Half the portion fits";
+"step.half.maybe" = "Half the portion probably fits";
+"step.half.do" = "Half portion";
+"step.less" = "About %@ g less.";
+"step.over" = "There is no room for this today";
+"step.over.d" = "Choose the smallest portion or save it for tomorrow.";
+"portion.half" = "Half";
+"portion.oneHalf" = "One and a half";
+
+/* Verlauf */
+"tab.week" = "History";
+"tab.profile" = "Me";
+"week.fit" = "%d of %d days";
+"week.fit.one" = "%d of 1 day";
+"week.fit.sub" = "fit in your box";
+"week.fit.sub.one" = "fit in your box";
+"week.running" = "Today is still running.";
+"week.running.short" = "today is still running";
+"week.empty.title" = "No days yet";
+"week.empty.body" = "As soon as you log something, each day gets its own box here.";
+"week.average" = "Average per day";
+"week.streak" = "In a row within budget";
+"week.saved" = "Saved by swapping";
+"week.estimateNote" = "“≈” marks estimates, calculated with the middle of the range. The export contains the range for each meal.";
+"month.fits" = "within budget";
+"month.over" = "more than planned";
+"month.none" = "nothing logged";
+
+/* Etappen */
+"journey.next" = "Next milestone: %d days within budget";
+"journey.next.one" = "Next milestone: 1 day within budget";
+"journey.all" = "All milestones reached";
+"journey.left" = "%d days to go, they add up";
+"journey.left.one" = "1 day to go, they add up";
+"journey.count" = "%d days within budget";
+"journey.count.one" = "1 day within budget";
+"journey.streak.on" = "%d of them in a row up to yesterday.";
+"journey.streak.one" = "Yesterday fit.";
+"journey.streak.off" = "A day counts once it is over and fit in your box.";
+"journey.m1" = "First day within budget";
+"journey.m3" = "3 days within budget";
+"journey.m7" = "7 days within budget";
+"journey.m7.d" = "They don’t have to be in a row.";
+"journey.m14" = "14 days within budget";
+"journey.m30" = "30 days within budget";
+"journey.badges.count" = "%d of %d";
+"tip.start" = "Drink enough and add a little more salt, for example with a cup of broth. Headaches or tiredness at first are common and usually pass. If you take blood pressure or water pills, check salt with your doctor first.";
+
+/* Bezahlseite */
+"paywall.title" = "Know before you eat";
+"paywall.what" = "Photograph or describe unlimited meals, with swap ideas.";
+"paywall.free" = "Entering meals yourself and your history stay free.";
+"paywall.year" = "Yearly";
+"paywall.month" = "Monthly";
+"paywall.trial" = "%d days free";
+"paywall.noTrial" = "no free days";
+"paywall.perYear" = "%@ per year";
+"paywall.perMonth" = "%@ per month";
+"paywall.inMonth" = "%@ a month";
+"paywall.cta.trial" = "Try %d days for free";
+"paywall.cta.start" = "Start subscription";
+"paywall.terms" = "Terms";
+"paywall.terms.trial" = "First charge on %@: %@.";
+"paywall.terms.today" = "Charged today: %@.";
+"paywall.renews.year" = "Renews every year until you cancel. You can cancel up to 24 hours before in your iPhone settings.";
+"paywall.renews.month" = "Renews every month until you cancel. You can cancel up to 24 hours before in your iPhone settings.";
+"paywall.reminder" = "We’ll remind you on day %d.";
+"paywall.reminder.ask" = "If you allow notifications, we’ll remind you on day %d.";
+"paywall.example.bowl" = "Example: falafel bowl, 43–79 g";
+"paywall.example.new" = "Halloumi";
+"paywall.example.fits" = "It fits with halloumi instead of falafel";
+"paywall.example.less" = "about 45 g less";
+"paywall.example.a11y" = "Example: a falafel bowl with 43 to 79 grams doesn’t fit in the box. With halloumi instead of falafel, about 45 grams less, it does.";
+
+/* Plan */
+"plan.levels.title" = "How much fits in a day";
+"plan.levels.fits" = "Fits in your box";
+"plan.levels.over" = "More than planned";
+"plan.levels.far" = "Much more";
+"plan.levels.upTo" = "up to %@ g";
+"plan.levels.above" = "over %@ g";
+"plan.targets.source" = "Rounded. Protein: 1.5 g per kg of normal weight. Calories: Mifflin-St Jeor formula with your activity%@. Fat fills the rest. You can change budget, protein and fat under “Me”.";
+"q.ready.sub" = "We’ll calculate your daily budget. That is the size of your box.";
+
+/* Ich */
+"profile.goals" = "Guide values";
+"profile.budget.footer" = "This is how much fits in your box each day.";
+
+/* Abzeichen */
+"badge.green_day" = "First day";
+"badge.green_3.d" = "Three days in a row within budget.";
+"badge.green_7" = "Seven in a row";
+"badge.green_7.d" = "Seven days in a row within budget.";
+"badge.green_30" = "30 days";
+
+/* Erinnerungen und Hinweise */
+"rem.week" = "Your week is ready: see how many days fit.";
+"today.measureHint" = "The box only shows your carb budget and estimated values. It says nothing about your body.";
+"today.again" = "Log again";
+"today.meals" = "Eaten";
+"today.longpress" = "Tap to edit. Long press to log again or delete.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.eggs" = "Fried eggs with herbs";
+"seed.chicken" = "Grilled chicken thighs";
+"seed.salad" = "Vegetable salad with egg";
+"seed.tofu" = "Tofu stir-fry";
+"seed.pasta" = "Pasta bolognese";
+"seed.coffee" = "Coffee with cream";

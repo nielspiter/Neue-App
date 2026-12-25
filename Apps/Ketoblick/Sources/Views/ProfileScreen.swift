@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Tagesbudget und Ziele, Erinnerungen, Hilfe und die gemeinsamen Einstellungen des Kerns.
+/// Ich: die Dose mit dem Tagesbudget zum Verstellen, Richtwerte, Erinnerungen, Hilfe und die Einstellungen des Kerns.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(PlanStore.self) private var planStore
@@ -15,55 +15,111 @@ struct ProfileScreen: View {
 
     var body: some View {
         NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
-                budgetSection
+            CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .health, .help, .legal]), onDeleteAllData: deleteAll) {
+                boxSection
+                goalSection
                 remindersSection
                 helpSection
             }
+            .scrollContentBackground(.hidden)
+            .background(Tone.ground.ignoresSafeArea())
             .navigationTitle(T("tab.profile"))
-            .sheet(isPresented: $showHelp) {
-                NavigationStack {
-                    HelpResourcesView()
-                        .toolbar {
-                            ToolbarItem(placement: .confirmationAction) {
-                                Button(T("common.done")) { showHelp = false }
-                            }
-                        }
-                }
+            .sheet(isPresented: $showHelp) { HelpSheet() }
+        }
+    }
+
+    // MARK: Dose mit Budget
+
+    /// In Schwangerschaft und Stillzeit nie unter 100 g.
+    private func limits(_ plan: KetoPlan) -> ClosedRange<Double> { (plan.pregnancyCaution ? 100 : 15)...150 }
+
+    private func changeBudget(by step: Double) {
+        guard let plan = planStore.plan else { return }
+        let range = limits(plan)
+        let new = min(max(plan.netCarbBudget + step, range.lowerBound), range.upperBound)
+        guard new != plan.netCarbBudget else { return }
+        planStore.plan?.netCarbBudget = new
+        Haptics.tick()
+    }
+
+    @ViewBuilder
+    private var boxSection: some View {
+        if let plan = planStore.plan {
+            Section {
+                budgetBox(plan)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 20, trailing: 0))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+            } footer: {
+                Text(plan.pregnancyCaution ? T("profile.budget.pregnant") : T("profile.budget.footer"))
             }
         }
     }
 
+    private func budgetBox(_ plan: KetoPlan) -> some View {
+        let range = limits(plan)
+        return LunchBox(tiles: [], budget: plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
+            VStack(spacing: 2) {
+                HStack(spacing: 18) {
+                    stepButton("minus", isOn: plan.netCarbBudget > range.lowerBound) { changeBudget(by: -5) }
+                    Text(plan.netCarbBudget.whole)
+                        .font(.system(size: 104, weight: .light))
+                        .tracking(-3)
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: plan.netCarbBudget))
+                        .animation(.snappy, value: plan.netCarbBudget)
+                    stepButton("plus", isOn: plan.netCarbBudget < range.upperBound) { changeBudget(by: 5) }
+                }
+                Text(T("box.perDay")).font(.body)
+            }
+            .foregroundStyle(Tone.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 14)
+        }
+        .frame(height: 200)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("profile.budget"))
+        .accessibilityValue(T("unit.g", plan.netCarbBudget.whole))
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: changeBudget(by: 5)
+            case .decrement: changeBudget(by: -5)
+            @unknown default: break
+            }
+        }
+    }
+
+    private func stepButton(_ symbol: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 20, weight: .semibold))
+                .foregroundStyle(isOn ? Tone.text : Tone.ring)
+                .frame(width: 44, height: 44)
+                .background(Tone.raised, in: Circle())
+                .shadow(color: .black.opacity(0.14), radius: 3, y: 1)
+                .contentShape(Circle())
+        }
+        // In einer Liste nur der Knopf selbst, nicht die ganze Zeile.
+        .buttonStyle(.borderless)
+        .disabled(!isOn)
+    }
+
+    // MARK: Richtwerte
+
     @ViewBuilder
-    private var budgetSection: some View {
+    private var goalSection: some View {
         if let plan = planStore.plan {
-            Section {
-                Stepper(value: Binding(
-                    get: { plan.netCarbBudget },
-                    set: { planStore.plan?.netCarbBudget = $0 }
-                ), in: (plan.pregnancyCaution ? 100 : 15)...150, step: 5) {
-                    LabeledContent(T("profile.budget"), value: "\(plan.netCarbBudget.whole) g")
+            Section(T("profile.goals")) {
+                Stepper(value: Binding(get: { plan.proteinTarget }, set: { planStore.plan?.proteinTarget = $0 }), in: 40...250, step: 5) {
+                    LabeledContent(T("macro.protein"), value: T("unit.g", plan.proteinTarget.whole))
                 }
-                Stepper(value: Binding(
-                    get: { plan.proteinTarget },
-                    set: { planStore.plan?.proteinTarget = $0 }
-                ), in: 40...250, step: 5) {
-                    LabeledContent(T("macro.protein"), value: "\(plan.proteinTarget.whole) g")
-                }
-                Stepper(value: Binding(
-                    get: { plan.fatTarget },
-                    set: { planStore.plan?.fatTarget = $0 }
-                ), in: 40...250, step: 5) {
-                    LabeledContent(T("macro.fat"), value: "\(plan.fatTarget.whole) g")
+                Stepper(value: Binding(get: { plan.fatTarget }, set: { planStore.plan?.fatTarget = $0 }), in: 40...250, step: 5) {
+                    LabeledContent(T("macro.fat"), value: T("unit.g", plan.fatTarget.whole))
                 }
                 LabeledContent(T("profile.style"), value: T("plan.style.\(plan.style.rawValue)"))
-                Button(T("profile.redo")) {
-                    OnboardingStore.reset()
-                }
-            } header: {
-                Text(T("profile.goals"))
-            } footer: {
-                Text(plan.pregnancyCaution ? T("profile.budget.pregnant") : T("profile.budget.footer"))
+                Button(T("profile.redo")) { OnboardingStore.reset() }
             }
         }
     }

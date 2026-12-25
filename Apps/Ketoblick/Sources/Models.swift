@@ -77,10 +77,14 @@ struct KetoAnalysis: Codable, Equatable {
     var ketoRating: String
     var confidence: String
     var note: String
+    /// Art des gelesenen Etiketts: "available" = Ballaststoffe schon abgezogen (Europa), "total" = noch enthalten (USA, Kanada),
+    /// "none" = kein Etikett. Ältere Antworten haben das Feld nicht.
+    var labelKind: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case isFood = "is_food", mealName = "meal_name", items, total, swaps, hiddenCarbs = "hidden_carbs"
         case hiddenQuestion = "hidden_question", fromLabel = "from_label", ketoRating = "keto_rating", confidence, note
+        case labelKind = "label_kind"
     }
 }
 
@@ -146,14 +150,6 @@ struct KetoMacros: Codable, Equatable {
         KetoMacros(netCarbs: lhs.netCarbs + rhs.netCarbs, fiber: lhs.fiber + rhs.fiber, protein: lhs.protein + rhs.protein,
                    fat: lhs.fat + rhs.fat, kcal: lhs.kcal + rhs.kcal)
     }
-
-    /// Anteile an den Kalorien (Fett, Eiweiß, Kohlenhydrate), zusammen 1. Aus den Gramm berechnet.
-    var energyShares: (fat: Double, protein: Double, carbs: Double) {
-        let fatK = fat * 9, proteinK = protein * 4, carbK = netCarbs * 4
-        let sum = fatK + proteinK + carbK
-        guard sum > 0 else { return (0, 0, 0) }
-        return (fatK / sum, proteinK / sum, carbK / sum)
-    }
 }
 
 struct KetoSwap: Codable, Equatable, Hashable {
@@ -161,9 +157,21 @@ struct KetoSwap: Codable, Equatable, Hashable {
     var swapTo: String
     var newNetCarbs: Double
     var reason: String
+    /// Kurze Namen für Überschrift und Foto (höchstens zwei Wörter). Fehlen sie, gelten die langen.
+    var itemShort: String? = nil
+    var swapShort: String? = nil
 
     enum CodingKeys: String, CodingKey {
         case item, swapTo = "swap_to", newNetCarbs = "new_net_carbs_g", reason
+        case itemShort = "item_short", swapShort = "swap_short"
+    }
+
+    var oldName: String { Self.short(itemShort) ?? item }
+    var newName: String { Self.short(swapShort) ?? swapTo }
+
+    private static func short(_ text: String?) -> String? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        return text
     }
 }
 
@@ -318,42 +326,60 @@ enum KetoStats {
         }
     }
 
-    /// Tage in Folge mit Einträgen und grüner Ampel. Heute zählt mit, wenn schon etwas eingetragen ist
-    /// und es grün ist; ein noch leerer heutiger Tag unterbricht die Serie nicht.
+    /// Abgeschlossene Tage in Folge, die ins Budget passten. Der laufende Tag zählt noch nicht mit; liegt er schon über dem
+    /// Budget, ist die Serie gerissen.
     static func greenStreak(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
-        var day = calendar.startOfDay(for: now)
+        let today = calendar.startOfDay(for: now)
+        guard fits(meals.on(today, calendar: calendar), budget: budget) else { return 0 }
         var streak = 0
-        var isToday = true
-        while true {
-            let list = meals.on(day, calendar: calendar)
-            let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
-            if list.isEmpty {
-                if !isToday { break }
-            } else if CarbLight.forDay(netCarbs: carbs, budget: budget) == .green {
-                streak += 1
-            } else if isToday {
-                // Heute schon drüber: Serie ist heute gerissen.
-                return 0
-            } else {
-                break
-            }
-            isToday = false
-            guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
+        var day = today
+        while let previous = calendar.date(byAdding: .day, value: -1, to: day) {
+            let list = meals.on(previous, calendar: calendar)
+            guard !list.isEmpty, fits(list, budget: budget) else { break }
+            streak += 1
             day = previous
         }
         return streak
     }
 
-    /// Anzahl aller Tage mit Einträgen und grüner Ampel.
-    static func greenDays(_ meals: [KetoMeal], budget: Double, calendar: Calendar = .current) -> Int {
+    /// Anzahl aller abgeschlossenen Tage mit Einträgen, die ins Budget passten.
+    static func greenDays(_ meals: [KetoMeal], budget: Double, now: Date = .now, calendar: Calendar = .current) -> Int {
+        let today = calendar.startOfDay(for: now)
         let grouped = Dictionary(grouping: meals) { calendar.startOfDay(for: $0.date) }
-        return grouped.values.filter { list in
-            CarbLight.forDay(netCarbs: list.reduce(0.0) { $0 + $1.netCarbs }, budget: budget) == .green
-        }.count
+        return grouped.filter { $0.key < today && fits($0.value, budget: budget) }.count
+    }
+
+    /// Wochenbilanz: von den eingetragenen, abgeschlossenen Tagen der letzten sieben passten so viele ins Budget.
+    static func weekResult(_ meals: [KetoMeal], budget: Double, now: Date = .now,
+                           calendar: Calendar = .current) -> (fitting: Int, finished: Int) {
+        let finished = days(meals, budget: budget, count: 7, now: now, calendar: calendar).dropLast().filter(\.hasMeals)
+        return (finished.filter { $0.light == .green }.count, finished.count)
+    }
+
+    private static func fits(_ list: [KetoMeal], budget: Double) -> Bool {
+        CarbLight.forDay(netCarbs: list.totals.netCarbs, budget: budget) == .green
     }
 }
 
-/// Budget-Ampel für den Tag (bezogen nur auf das selbst gewählte Budget): grün im Budget, gelb bis 50 % darüber, rot darüber.
+/// Netto-Kohlenhydrate aus den Angaben einer Packung.
+enum LabelCarbs {
+    enum Kind: String, CaseIterable {
+        /// Europa: „Kohlenhydrate“ stehen schon ohne Ballaststoffe da.
+        case available
+        /// USA und Kanada: „Total Carbohydrate“ enthält die Ballaststoffe noch.
+        case total
+
+        /// Übliche Etikett-Art im Land des Nutzers.
+        static func usual(region: String) -> Kind { ["US", "CA"].contains(region.uppercased()) ? .total : .available }
+    }
+
+    static func net(carbs: Double, fiber: Double, kind: Kind) -> Double {
+        kind == .total ? max(carbs - fiber, 0) : max(carbs, 0)
+    }
+}
+
+/// Stufe des Tages (bezogen nur auf das selbst gewählte Budget): grün im Budget, gelb bis 50 % darüber, rot darüber.
+/// Die App zeigt sie nur als Worte und als Überstand der Dose, nie als Farbe.
 /// Eine Schätzung aus den Fotos, keine Messung.
 enum CarbLight: String, CaseIterable {
     case green, yellow, red

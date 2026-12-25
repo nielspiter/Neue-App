@@ -2,63 +2,59 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Dein Weg: grüne Tage als Etappen (1, 3, 7, 14, 30), Tipp zur aktuellen Phase, Abzeichen.
+/// Etappen: Tage im Budget, zusammengezählt (1, 3, 7, 14, 30), ein Tipp zur aktuellen Phase und die Abzeichen.
 struct JourneyView: View {
-    @Environment(\.theme) private var theme
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
 
     let onScan: () -> Void
 
-    private var budget: Double { planStore.budget }
-    private var greenDays: Int { KetoStats.greenDays(meals, budget: budget) }
-    private var streak: Int { KetoStats.greenStreak(meals, budget: budget) }
+    private var greenDays: Int { KetoStats.greenDays(meals, budget: planStore.budget) }
+    private var streak: Int { KetoStats.greenStreak(meals, budget: planStore.budget) }
     private var daysSinceStart: Int {
-        guard let start = planStore.plan?.startDate else { return 0 }
-        return max(Calendar.current.dateComponents([.day], from: Calendar.current.startOfDay(for: start),
-                                                   to: Calendar.current.startOfDay(for: .now)).day ?? 0, 0) + 1
+        guard let start = planStore.plan?.startDate else { return 1 }
+        let calendar = Calendar.current
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: start), to: calendar.startOfDay(for: .now)).day ?? 0
+        return max(days, 0) + 1
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    hero
-                    SectionHeader(T("journey.road"), trailing: T("journey.greenCount", greenDays))
-                    RoadmapView(steps: steps)
-                    phaseTip
-                    SectionHeader(T("journey.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                summary
+                RoadmapView(steps: steps)
+                phaseTip
+                VStack(alignment: .leading, spacing: 14) {
+                    SectionTitle(T("journey.badges"))
+                    Text(T("journey.badges.count", badges.unlocked.count, badges.all.count)).font(.body).foregroundStyle(Tone.mute)
+                    BadgeGrid(store: badges)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
             }
-            .screenBackground()
-            .navigationTitle(T("tab.journey"))
+            .padding(.horizontal, Metric.margin)
+            .padding(.vertical, 12)
         }
+        .background(Tone.ground.ignoresSafeArea())
+        .navigationTitle(T("journey.road"))
+        .navigationBarTitleDisplayMode(.large)
     }
 
-    private var hero: some View {
-        Card(padding: 20) {
-            HStack(spacing: 18) {
-                ZStack {
-                    ProgressRing(progress: Double(min(streak, 7)) / 7, lineWidth: 12, color: CarbLight.green.color)
-                    VStack(spacing: 0) {
-                        Text("\(streak)").font(.system(size: 38, weight: .heavy, design: theme.fontDesign)).monospacedDigit()
-                        Image(systemName: "flame.fill").foregroundStyle(theme.accentSecondary)
-                    }
-                }
-                .frame(width: 110, height: 110)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(T("journey.streak")).font(theme.heading(.headline))
-                    Text(streak > 0 ? T("journey.streak.on", streak) : T("journey.streak.off"))
-                        .font(theme.font(.subheadline))
-                        .foregroundStyle(.secondary)
-                    Text(T("journey.day", daysSinceStart)).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                }
-                Spacer(minLength: 0)
-            }
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(greenDays == 1 ? T("journey.count.one") : T("journey.count", greenDays)).font(.title3.weight(.semibold))
+            Text(streakText).foregroundStyle(Tone.mute)
+            Text(T("journey.day", daysSinceStart)).foregroundStyle(Tone.mute)
+        }
+        .font(.body)
+        .foregroundStyle(Tone.text)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var streakText: String {
+        switch streak {
+        case 0: return T("journey.streak.off")
+        case 1: return T("journey.streak.one")
+        default: return T("journey.streak.on", streak)
         }
     }
 
@@ -74,12 +70,21 @@ struct JourneyView: View {
             return RoadmapStep(
                 id: "m\(goal)",
                 title: T("journey.m\(goal)"),
-                detail: state == .done ? T("journey.reached")
-                    : state == .current ? T("journey.toGo", goal - greenDays) : T("journey.m\(goal).d"),
+                detail: detail(goal, state),
                 state: state,
-                actionTitle: state == .current ? T("today.scan") : nil,
+                actionTitle: state == .current ? T("scan.food") : nil,
                 action: state == .current ? onScan : nil
             )
+        }
+    }
+
+    private func detail(_ goal: Int, _ state: RoadmapStep.Status) -> String {
+        switch state {
+        case .done: return T("journey.reached")
+        case .current:
+            let left = goal - greenDays
+            return left == 1 ? T("journey.left.one") : T("journey.left", left)
+        case .upcoming: return T("journey.m\(goal).d")
         }
     }
 
@@ -92,17 +97,9 @@ struct JourneyView: View {
         case 11...30: key = "tip.routine"
         default: key = "tip.long"
         }
-        return Card {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "lightbulb.fill")
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 36, height: 36)
-                    .background(theme.gradient, in: Circle())
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("\(key).title")).font(theme.heading(.subheadline))
-                    Text(T(key)).font(theme.font(.subheadline)).fixedSize(horizontal: false, vertical: true)
-                }
-            }
+        return VStack(alignment: .leading, spacing: 6) {
+            SectionTitle(T("\(key).title"))
+            Text(T(key)).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

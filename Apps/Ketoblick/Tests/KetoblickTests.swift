@@ -154,4 +154,87 @@ final class KetoblickTests: XCTestCase {
         XCTAssertTrue(csv.contains(";\"Bowl\";20;16;24;yes;"))
         XCTAssertTrue(csv.contains(";\"Joghurt\";5;5;5;no;"))
     }
+
+    // MARK: Laufender Tag und Wochenbilanz
+
+    @MainActor
+    func testRunningDayDoesNotCount() {
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 18, minute: 0, second: 0, of: .now) ?? .now
+        func meal(_ daysAgo: Int, _ carbs: Double) -> KetoMeal {
+            let date = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+            return KetoMeal(date: date, name: "x", macros: KetoMacros(netCarbs: carbs, fiber: 0, protein: 0, fat: 0, kcal: 0))
+        }
+        // Beispielwoche: sechs abgeschlossene Tage, einer darüber; heute passt bisher, zählt aber noch nicht.
+        let meals = [meal(6, 20), meal(5, 41), meal(4, 18), meal(3, 22), meal(2, 16), meal(1, 23), meal(0, 7)]
+        let result = KetoStats.weekResult(meals, budget: 30, now: now)
+        XCTAssertEqual(result.fitting, 5)
+        XCTAssertEqual(result.finished, 6)
+        XCTAssertEqual(KetoStats.greenDays(meals, budget: 30, now: now), 5)
+        XCTAssertEqual(KetoStats.greenStreak(meals, budget: 30, now: now), 4)
+        // Nur heute eingetragen: noch keine Bilanz, noch keine Etappe.
+        XCTAssertEqual(KetoStats.weekResult([meal(0, 7)], budget: 30, now: now).finished, 0)
+        XCTAssertEqual(KetoStats.greenDays([meal(0, 7)], budget: 30, now: now), 0)
+    }
+
+    // MARK: Etikett Europa / USA
+
+    func testLabelCarbsByRegion() {
+        XCTAssertEqual(LabelCarbs.net(carbs: 12, fiber: 5, kind: .available), 12, "Europa: Ballaststoffe sind schon abgezogen")
+        XCTAssertEqual(LabelCarbs.net(carbs: 12, fiber: 5, kind: .total), 7)
+        XCTAssertEqual(LabelCarbs.net(carbs: 3, fiber: 5, kind: .total), 0)
+        XCTAssertEqual(LabelCarbs.Kind.usual(region: "DE"), .available)
+        XCTAssertEqual(LabelCarbs.Kind.usual(region: "us"), .total)
+    }
+
+    /// Neue Felder der KI sind freiwillig: Ohne sie gelten die langen Namen.
+    func testShortSwapNamesAreOptional() throws {
+        let old = Data(#"{"item": "Falafel", "swap_to": "Halloumi, gegrillt", "new_net_carbs_g": 5, "reason": ""}"#.utf8)
+        let swap = try JSONDecoder().decode(KetoSwap.self, from: old)
+        XCTAssertEqual(swap.newName, "Halloumi, gegrillt")
+        XCTAssertEqual(swap.oldName, "Falafel")
+        XCTAssertEqual(try demo().swaps[0].newName, "Halloumi")
+        XCTAssertEqual(KetoSwap(item: "Reis", swapTo: "Blumenkohlreis", newNetCarbs: 3, reason: "", swapShort: " ").newName, "Blumenkohlreis")
+    }
+
+    // MARK: Dose
+
+    private let inner = CGSize(width: 327, height: 278)
+
+    func testTileAreaIsProportionalToNetCarbs() {
+        for budget in [15.0, 30, 50, 100, 150] {
+            let nets = [budget * 0.1, budget * 0.14, budget * 0.5]
+            let slots = BoxLayout.slots(nets, budget: budget, inner: inner)
+            XCTAssertEqual(slots.count, 3)
+            let perGram = inner.width * inner.height / CGFloat(budget)
+            for slot in slots {
+                XCTAssertEqual(slot.rect.width * slot.rect.height, perGram * CGFloat(nets[slot.index]), accuracy: 0.5, "Budget \(budget)")
+            }
+        }
+    }
+
+    func testTilesKeepOrderAndStackWhenNarrow() {
+        // Ei 3 und Huhn 4 liegen untereinander, die Bowl daneben (wie im Entwurf).
+        XCTAssertEqual(BoxLayout.columns([3, 4, 16], pointsPerGram: inner.width / 30, height: inner.height), [[0, 1], [2]])
+        // Ohne Kohlenhydrate kein Fach.
+        XCTAssertEqual(BoxLayout.slots([0, 4, 0.2], budget: 30, inner: inner).map(\.index), [1])
+        XCTAssertTrue(BoxLayout.slots([], budget: 30, inner: inner).isEmpty)
+        XCTAssertTrue(BoxLayout.slots([5], budget: 0, inner: inner).isEmpty)
+    }
+
+    func testOverflowLeavesTheBoxOnlyWhenOverBudget() {
+        let over = BoxLayout.slots([3, 4, 61], budget: 30, inner: inner)
+        XCTAssertGreaterThan(over.map(\.rect.maxX).max() ?? 0, inner.width)
+        // Viele winzige Mahlzeiten: Die Mindestbreite drückt nie etwas über den Rand, solange das Budget reicht.
+        let tiny = BoxLayout.slots(Array(repeating: 0.6, count: 40), budget: 150, inner: CGSize(width: 200, height: 50))
+        XCTAssertLessThanOrEqual(tiny.map(\.rect.maxX).max() ?? 0, 200.5)
+    }
+
+    func testBoxShrinksUntilOverflowFits() {
+        XCTAssertEqual(BoxLayout.innerWidth(total: 23, budget: 30, available: 353, rim: 13), 327)
+        let width = BoxLayout.innerWidth(total: 68, budget: 30, available: 353, rim: 10)
+        XCTAssertEqual(width, 151.3, accuracy: 0.1)
+        XCTAssertLessThanOrEqual(10 + width * 68 / 30, 353.01)
+        XCTAssertEqual(BoxLayout.innerWidth(total: 400, budget: 30, available: 353, rim: 10), 130, "Nie kleiner als 130")
+    }
 }

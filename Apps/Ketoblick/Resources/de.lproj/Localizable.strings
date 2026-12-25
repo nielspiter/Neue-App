@@ -7,9 +7,6 @@
 
 /* Menü */
 "tab.today" = "Heute";
-"tab.week" = "Woche";
-"tab.journey" = "Weg";
-"tab.profile" = "Profil";
 
 /* Kamera und Analyse */
 "scan.title" = "Mahlzeit prüfen";
@@ -22,27 +19,13 @@
 "scan.step.4" = "Suche Low-Carb-Tausch …";
 "scan.describe" = "Optional: Was ist drin? (z. B. „mit Sahnesoße“)";
 
-/* Bezahlseite */
-"paywall.headline" = "Bleib mit jedem Foto in deinem Carb-Budget";
-"paywall.headline.plan" = "Dein Budget: %@ g am Tag. Prüf jede Mahlzeit, bevor du isst";
-"paywall.sub" = "Gratis bleiben: Eintragen ohne Foto, Ampel, Woche und Etappen. Das Abo schaltet unbegrenzt Fotos und Beschreibungen frei.";
-"paywall.b.scans" = "Unbegrenzt Mahlzeiten fotografieren und auswerten";
-"paywall.b.describe" = "Mahlzeiten in einem Satz beschreiben, ohne Foto";
-"paywall.b.hidden" = "Nachfrage zu versteckten Kohlenhydraten in Soße und Panade";
-"paywall.b.swaps" = "Low-Carb-Tausch zu jedem Foto, sofort eingerechnet";
-
 /* Abzeichen */
 "badge.first_scan" = "Erster Blick";
 "badge.first_scan.d" = "Erste Mahlzeit fotografiert.";
 "badge.first_swap" = "Clever getauscht";
 "badge.first_swap.d" = "Den ersten Low-Carb-Tausch übernommen.";
-"badge.green_day" = "Grüner Tag";
 "badge.green_day.d" = "Einen Tag im Budget geblieben.";
 "badge.green_3" = "Drei in Folge";
-"badge.green_3.d" = "Drei grüne Tage hintereinander.";
-"badge.green_7" = "Grüne Woche";
-"badge.green_7.d" = "Sieben grüne Tage hintereinander.";
-"badge.green_30" = "30 grüne Tage";
 "badge.green_30.d" = "Insgesamt 30 Tage im Budget.";
 "badge.meals_25" = "25 Mahlzeiten";
 "badge.meals_25.d" = "25 Mahlzeiten eingetragen.";
@@ -52,11 +35,6 @@
 "badge.week_full.d" = "Sieben Tage hintereinander etwas eingetragen.";
 
 /* Fragebogen */
-"q.welcome.title" = "Willkommen bei Ketoblick";
-"q.welcome.sub" = "Ein Foto genügt, und du siehst, wie viele Netto-Kohlenhydrate auf deinem Teller sind.";
-"q.welcome.b1" = "Netto-Kohlenhydrate je Bestandteil, aus dem Foto geschätzt";
-"q.welcome.b2" = "Tagesbudget und Budget-Ampel für heute";
-"q.welcome.b3" = "Low-Carb-Tausch zu jedem Gericht. Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
 "q.goal.title" = "Was ist dein Ziel mit Keto?";
 "q.goal.lose" = "Abnehmen";
 "q.goal.energy" = "Mehr Energie und Fokus";
@@ -111,31 +89,10 @@
 "q.ed.yes" = "Ja, jetzt oder früher";
 "q.ed.skip" = "Möchte ich nicht sagen";
 "q.ready.title" = "Gleich geht’s los";
-"q.ready.sub" = "Wir berechnen dein Tagesbudget und erklären dir die Ampel.";
 "q.ready.b1" = "Fotografiere jede Mahlzeit, bevor du isst";
 "q.ready.b2" = "Übernimm Tausch-Ideen mit einem Tipp";
 "q.ready.b3" = "Behalte deine Woche im Blick";
 "q.finish" = "Mein Budget berechnen";
-
-/* Beispieldaten für Bildschirmfotos */
-"seed.breakfast" = "Rührei mit Speck und Spinat";
-"seed.breakfast2" = "Griechischer Joghurt mit Walnüssen";
-"seed.lunch" = "Lachs mit Brokkoli und Kräuterbutter";
-"seed.lunch2" = "Burger ohne Brötchen mit Salat";
-"seed.lunch3" = "Gegrillte Hähnchenschenkel";
-"seed.dinner" = "Zucchini-Nudeln mit Bolognese";
-"seed.dinner2" = "Pizza mit Blumenkohlboden";
-"seed.dinner3" = "Tofu-Pfanne mit Brokkoli und Blumenkohl";
-
-/* Ampel */
-"light.green" = "Passt ins Budget";
-"light.green.d" = "Dein Tag liegt im selbst gewählten Budget.";
-"light.yellow" = "Knapp";
-"light.yellow.d" = "Etwas über dem Budget. Mit einer Low-Carb-Mahlzeit bleibt der Tag im Rahmen.";
-"light.red" = "Sprengt dein Budget";
-"light.red.d" = "Heute deutlich mehr Kohlenhydrate als geplant. Morgen ist ein neuer Tag.";
-"light.a11y" = "Ampel: %@";
-"bar.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten";
 
 /* Hinweise */
 "care.help" = "Hilfe-Adressen ansehen";
@@ -149,17 +106,13 @@
 
 /* Einheiten und Zeilen */
 "unit.net" = "%@ g netto";
-"row.saved" = "−%@ g";
 
 /* Ohne Foto eintragen */
-"manual.title" = "Ohne Foto eintragen";
 "manual.name" = "Was hast du gegessen oder getrunken?";
 "manual.footer" = "Praktisch für Kaffee mit Sahne oder Packungen mit Nährwerttabelle.";
-"manual.values" = "Werte (geschätzt)";
 
 /* Nährwerte */
 "macro.netCarbs" = "Netto-Kohlenhydrate";
-"macro.carbsShort" = "Kohlenhydrate";
 "macro.protein" = "Eiweiß";
 "macro.fat" = "Fett";
 "macro.fiber" = "Ballaststoffe";
@@ -167,16 +120,11 @@
 
 /* Plan */
 "plan.title" = "Dein Keto-Plan";
-"plan.budget.label" = "Dein Tagesbudget";
 "plan.budget.sub" = "Netto-Kohlenhydrate pro Tag: Kohlenhydrate ohne Ballaststoffe.";
 "plan.style.strict" = "Strenges Keto";
 "plan.style.standard" = "Keto";
 "plan.style.moderate" = "Sanftes Keto";
 "plan.style.lowcarb" = "Low-Carb";
-"plan.light.title" = "So liest du die Ampel";
-"plan.light.green" = "Grün: bis %@ g, im Budget";
-"plan.light.yellow" = "Gelb: bis %@ g, knapp drüber";
-"plan.light.red" = "Rot: über %@ g";
 "plan.first.title" = "Deine ersten Tage";
 "plan.first.1" = "Tag 1 bis 3: viel trinken. Müdigkeit oder Kopfweh am Anfang sind häufig; wer Blutdruck- oder Entwässerungs-Mittel nimmt, klärt Salz und Umstellung vorher mit der Arztpraxis.";
 "plan.first.2" = "Ab Tag 4: Gemüse über der Erde, Eier, Fisch, Fleisch und gute Fette als Grundlage.";
@@ -184,29 +132,12 @@
 "plan.start" = "Los geht’s";
 "disclaimer" = "Ketoblick schätzt Nährwerte aus Fotos; die Werte können abweichen. Keine medizinische Beratung und kein Rat bei Diabetes-Medikamenten, Epilepsie oder Schwangerschaft; das klärt die Arztpraxis.";
 
-/* Heute */
-"today.measureHint" = "Die Ampel bezieht sich nur auf dein Kohlenhydrat-Budget und geschätzte Werte. Über deinen Körper sagt sie nichts.";
-"today.left" = "noch übrig von %@ g netto";
-"today.over" = "über deinem Budget von %@ g";
-"today.scan" = "Mahlzeit fotografieren";
-"today.meals" = "Heute gegessen";
-"today.empty.title" = "Noch nichts eingetragen";
-"today.empty.body" = "Fotografiere deine nächste Mahlzeit, bevor du isst. So siehst du vorher, ob sie in dein Budget passt.";
-"today.manual" = "Ohne Foto eintragen";
-
 /* Ergebnis */
 "result.notFood.title" = "Kein Essen erkannt";
 "result.notFood.body" = "Auf dem Foto haben wir keine Mahlzeit gefunden. Versuche es mit mehr Licht und dem ganzen Teller im Bild.";
 "result.notFood.free" = "Dieser Versuch zählt nicht als Analyse.";
 "result.retake" = "Neues Foto";
-"result.netCarbs" = "Netto-Kohlenhydrate, geschätzt";
-"result.share" = "≈ %@ deines Tagesbudgets";
-"result.after" = "Budget-Ampel nach dieser Mahlzeit";
-"result.after.sub" = "%@ von %@ g netto";
-"result.after.green" = "Passt. Danach bleiben dir noch %@ g für heute.";
-"result.swaps" = "Low-Carb-Tausch";
 "result.swaps.hint" = "Tippe einen Tausch an, dann rechnen wir ihn sofort ein.";
-"result.swap.saving" = "%@ g weniger";
 "result.swap.on" = "übernommen";
 "result.swap.off" = "nicht übernommen";
 "result.hidden" = "Versteckte Kohlenhydrate";
@@ -222,40 +153,18 @@
 "result.saved" = "Eingetragen";
 
 /* Woche */
-"week.empty.title" = "Deine Woche ist noch leer";
-"week.empty.body" = "Sobald du Mahlzeiten einträgst, siehst du hier jeden Tag in Ampelfarbe.";
-"week.average" = "Durchschnitt pro Tag";
-"week.day" = "Tag";
-"week.budget" = "Budget";
-"week.budgetValue" = "Budget %@ g";
-"week.streak" = "grün in Folge";
-"week.greenDays" = "grüne Tage";
-"week.saved" = "getauscht";
 "week.diary" = "Tagebuch";
-"week.dayTotal" = "%@ / %@ g netto";
 
 /* Weg */
 "journey.road" = "Deine Etappen";
-"journey.greenCount" = "%d grüne Tage";
 "journey.badges" = "Abzeichen";
-"journey.streak" = "Grüne Serie";
-"journey.streak.on" = "%d Tage in Folge im Budget. Weiter so!";
-"journey.streak.off" = "Ein grüner Tag startet deine Serie.";
 "journey.day" = "Tag %d mit Ketoblick";
-"journey.m1" = "Erster grüner Tag";
 "journey.m1.d" = "Einen Tag im Budget bleiben.";
-"journey.m3" = "3 grüne Tage";
 "journey.m3.d" = "Die Umstellung beginnt.";
-"journey.m7" = "7 grüne Tage";
-"journey.m7.d" = "Eine Woche Keto-Alltag.";
-"journey.m14" = "14 grüne Tage";
 "journey.m14.d" = "Tausch-Ideen werden Gewohnheit.";
-"journey.m30" = "30 grüne Tage";
 "journey.m30.d" = "Ein Monat Low-Carb-Routine.";
 "journey.reached" = "Geschafft";
-"journey.toGo" = "Noch %d grüne Tage bis hierher.";
 "tip.start.title" = "Die ersten Tage";
-"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei.";
 "tip.adapt.title" = "Umstellung";
 "tip.adapt" = "Iss genug Gemüse für die Ballaststoffe und plane Eiweiß zu jeder Mahlzeit ein. Prüfe Soßen und Getränke: Dort stecken oft heimliche Kohlenhydrate.";
 "tip.routine.title" = "Routine";
@@ -264,9 +173,7 @@
 "tip.long" = "Lass deine Blutwerte ab und zu bei deiner Hausärztin oder deinem Hausarzt prüfen, wenn du länger Keto isst.";
 
 /* Profil */
-"profile.goals" = "Budget und Ziele";
 "profile.budget" = "Netto-Kohlenhydrate pro Tag";
-"profile.budget.footer" = "Die Ampel richtet sich nach diesem Budget.";
 "profile.budget.pregnant" = "In Schwangerschaft und Stillzeit bleibt das Budget bei mindestens 100 g.";
 "profile.style" = "Stil";
 "profile.redo" = "Fragebogen neu ausfüllen";
@@ -278,7 +185,6 @@
 "profile.help.footer" = "Kostenlose Beratung, anonym und vertraulich.";
 "rem.lunch" = "Vor dem Essen: kurz fotografieren und sehen, ob es in dein Budget passt.";
 "rem.dinner" = "Wie sieht dein Tag aus? Fotografiere dein Abendessen.";
-"rem.week" = "Deine Woche in Ampelfarben wartet auf dich.";
 
 /* Runde 1: Spanne, Korrektur, nochmal eintragen */
 "result.hidden.ask" = "War Soße, Panade oder Dressing dabei, die man nicht sieht?";
@@ -288,45 +194,25 @@
 "result.item.in" = "wird gegessen";
 "result.item.out" = "weggelassen";
 "meal.repeat" = "Heute nochmal eintragen";
-"today.longpress" = "Lange drücken: nochmal eintragen oder löschen.";
-"row.saved.a11y" = "%@ g durch Tausch gespart";
 /* Runde 2: Bauvorgabe docs/soll */
 "result.netCarbs.label" = "Netto-Kohlenhydrate, vom Etikett";
 "result.range.a11y" = "Etwa %@ bis %@ Gramm Netto-Kohlenhydrate";
 "result.source.label" = "Vom Etikett";
-"result.source.label.d" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
-"result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Budget und Ampel rechnet dein iPhone.";
-"result.swap.savingRange" = "%@ bis %@ g weniger";
 "result.hidden.extra" = "Deine Antwort wird zur Schätzung dazugerechnet.";
 "result.item.basis" = "weil: %@";
-"step.fits" = "Passt. Danach bleiben dir etwa %@ g für heute.";
-"step.swap" = "Tausche %@ gegen %@, dann passt es.";
-"step.leaveOut" = "Lass %@ weg, dann passt es.";
-"step.half" = "Iss die halbe Portion, dann passt es.";
-"step.over" = "Passt heute nicht mehr ins Budget. Wähl die kleinste Portion oder spar es dir für morgen auf.";
-"step.apply" = "Übernehmen";
 "export.title" = "Tagebuch als Tabelle teilen";
 
 /* Beschreiben statt fotografieren */
-"today.describe" = "Beschreiben statt fotografieren";
 "describe.title" = "Mahlzeit beschreiben";
 "describe.placeholder" = "z. B. Schnitzel mit Pommes und Salat";
 "describe.footer" = "Ein Satz reicht. Die Schätzung ist ungenauer als mit Foto. Übertragen wird nur dieser Text, dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
 "describe.go" = "Schätzen";
-"describe.badge" = "Beschrieben, ohne Foto";
 
 /* Portion */
-"portion.less" = "Weniger";
 "portion.normal" = "Normal";
-"portion.more" = "Mehr";
-
-/* Kästchen-Bild */
-"blocks.caption" = "Jedes Kästchen = %@ g Netto-Kohlenhydrate";
-"blocks.a11y" = "%@ von %@ Gramm Netto-Kohlenhydraten verbraucht";
 
 /* Plan: Herkunft der Zielwerte */
 "plan.targets.title" = "Richtwerte, keine Vorgabe";
-"plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Du kannst alles im Profil ändern.";
 "plan.targets.deficit" = ", minus 400 kcal zum Abnehmen";
 
 /* Vorlagen-Runde */
@@ -340,20 +226,215 @@
 "manual.when" = "Wann";
 "manual.edit" = "Eintrag bearbeiten";
 "meal.edit" = "Bearbeiten";
-"today.again" = "Schnell wieder eintragen";
 "today.again.a11y" = "%@ noch einmal eintragen";
 "month.title" = "Letzte fünf Wochen";
-"month.caption" = "Jedes Feld ein Tag, in der Farbe der Budget-Ampel. Grau: nichts eingetragen.";
 "month.day.a11y" = "%@: %@ Gramm netto, %@";
 "month.empty.a11y" = "%@: nichts eingetragen";
 
-
 /* Nr. 37: Schätzungen bleiben in Folgeansichten Schätzungen */
-"unit.net.approx" = "≈ %@ g netto";
 "row.range.a11y" = "geschätzt %@ bis %@ Gramm netto";
-"today.estimate" = "Enthält Schätzungen: heute zwischen %@ und %@ g netto gegessen.";
-"week.estimateNote" = "Hellere Balken enthalten Schätzungen. Ampel, Durchschnitt und Serie rechnen bei geschätzten Mahlzeiten mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";
-"result.after.subRange" = "%@ bis %@ von %@ g netto";
-"result.shareRange" = "≈ %@ bis %@ deines Tagesbudgets";
-"result.after.uncertain" = "Je nach tatsächlicher Menge auch „%@“ bis „%@“.";
-"week.lightBars" = "Helle Balken: Tag enthält Schätzungen, Höhe ist die Mitte der Spanne. Kräftige Balken: genaue Werte (Etikett oder selbst eingetragen).";
+
+/* Dose */
+"box.room" = "Heute ist noch Platz";
+"box.room.short" = "Noch Platz";
+"box.empty" = "Die Dose ist leer";
+"box.full" = "Die Dose ist voll";
+"box.over" = "Mehr als geplant";
+"box.over.far" = "Deutlich mehr als geplant";
+"box.free" = "g Netto-Kohlenhydrate frei";
+"box.free.short" = "g netto frei";
+"box.free.net" = "netto frei";
+"box.free.word" = "frei";
+"box.freeLine" = "Noch frei: %@ g netto";
+"box.estimated" = "geschätzt %@ bis %@";
+"box.overBy" = "%@ g drüber";
+"box.overBy.approx" = "≈ %@ g drüber";
+"box.tomorrow" = "Morgen ist die Dose wieder leer.";
+"box.perDay" = "g Netto-Kohlenhydrate am Tag";
+"box.a11y" = "Dose: %@ von %@ Gramm Netto-Kohlenhydraten belegt";
+
+/* Stufen als Worte */
+"light.green" = "passt";
+"light.yellow" = "mehr als geplant";
+"light.red" = "deutlich mehr als geplant";
+
+/* Begrüßung */
+"welcome.title" = "Passt das noch in deinen Tag?";
+"welcome.body" = "In deine Dose passen die Kohlenhydrate für einen Tag. Was wenig davon hat, braucht wenig Platz. Ein Foto vor dem Essen zeigt, ob es passt.";
+"welcome.sample" = "Beispieltag mit 30 g netto";
+"welcome.next" = "Weiter";
+"welcome.privacy" = "Das Foto wird zur Auswertung übertragen, von uns nicht gespeichert und nicht zum Training verwendet; der KI-Dienst kann Anfragen kurz vorhalten. Mitgeschickt werden nur dein Keto-Stil, dein Rest-Budget und was du nicht isst.";
+"welcome.tofu" = "Tofu-Pfanne";
+"welcome.salad" = "Salat";
+"welcome.chicken" = "Huhn";
+"welcome.egg" = "Ei";
+"welcome.box.a11y" = "Beispiel einer Dose für einen Tag: Tofu-Pfanne 11 Gramm, Salat 9 Gramm, Huhn 4 Gramm, Ei 3 Gramm, 3 Gramm frei";
+
+/* Fotografieren oder ohne Foto */
+"scan.food" = "Essen fotografieren";
+"scan.food.short" = "Fotografieren";
+"add.noPhoto" = "Ohne Foto";
+"add.describe.d" = "Ein Satz genügt, die KI schätzt daraus. Zählt wie ein Foto.";
+"add.manual.d" = "Werte selbst eingeben, zum Beispiel vom Etikett. Immer gratis.";
+"manual.title" = "Selbst eintragen";
+"manual.values" = "Weitere Werte";
+"manual.label" = "Vom Etikett rechnen";
+"manual.label.kind" = "Etikett";
+"manual.label.eu" = "Europa";
+"manual.label.us" = "USA, Kanada";
+"manual.label.carbs" = "Kohlenhydrate je Portion";
+"manual.label.eu.d" = "In Europa stehen Kohlenhydrate schon ohne Ballaststoffe auf der Packung. Es wird nichts abgezogen.";
+"manual.label.us.d" = "In den USA und Kanada enthält „Total Carbohydrate“ die Ballaststoffe. Sie werden abgezogen.";
+"row.photo" = "vom Foto geschätzt";
+"row.described" = "geschätzt";
+"row.label" = "vom Etikett";
+"row.manual" = "selbst eingetragen";
+"row.saved" = "%@ g gespart";
+
+/* Einheiten */
+"unit.g" = "%@ g";
+"unit.g.approx" = "≈ %@ g";
+"unit.of" = "%@ von %@ g";
+"unit.of.approx" = "≈ %@ von %@ g";
+"unit.day.one" = "1 Tag";
+"unit.days" = "%d Tage";
+
+/* Ergebnis mit Dose */
+"result.no" = "Das passt nicht rein";
+"result.tight" = "Knapp zu viel";
+"result.yes" = "Jetzt passt es";
+"result.yes.first" = "Das passt rein";
+"result.yes.maybe" = "Passt wahrscheinlich";
+"result.yes.sure" = "Auch am oberen Ende der Schätzung.";
+"result.day" = "Danach heute";
+"result.day.range" = "%@ bis %@ von %@ g";
+"result.left.before" = "Heute noch frei";
+"result.over.before" = "Heute schon drüber";
+"result.left.after" = "Danach noch frei";
+"result.on.estimate" = "%@, geschätzt";
+"result.on.label" = "%@, vom Etikett";
+"result.instead" = "%@ statt %@";
+"result.instead.many" = "%d Tausche";
+"result.asIs" = "So eintragen";
+"result.undo" = "Tausch zurücknehmen";
+"result.swaps" = "Andere Tausche";
+"result.swap.saving" = "≈ %@ g weniger";
+"result.source.label.eu" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Auf europäischen Etiketten sind Ballaststoffe schon abgezogen.";
+"result.source.label.us" = "Werte vom Etikett gelesen und auf die Portion umgerechnet. Netto = Kohlenhydrate ohne Ballaststoffe.";
+"result.source.estimate.d" = "Werte von der KI aus dem Foto geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
+"result.source.described.d" = "Werte von der KI aus deiner Beschreibung geschätzt, daher als Spanne. Netto = Kohlenhydrate ohne Ballaststoffe. Ob es passt, rechnet dein iPhone.";
+"step.swap" = "Mit %@ statt %@ passt es";
+"step.swap.maybe" = "Mit %@ statt %@ passt es wahrscheinlich";
+"step.swap.do" = "Tauschen";
+"step.leaveOut" = "Ohne %@ passt es";
+"step.leaveOut.maybe" = "Ohne %@ passt es wahrscheinlich";
+"step.leaveOut.do" = "Weglassen";
+"step.half" = "Die halbe Portion passt";
+"step.half.maybe" = "Die halbe Portion passt wahrscheinlich";
+"step.half.do" = "Halbe Portion";
+"step.less" = "Etwa %@ g weniger.";
+"step.over" = "Heute ist dafür kein Platz mehr";
+"step.over.d" = "Wähl die kleinste Portion oder heb es dir für morgen auf.";
+"portion.half" = "Halb";
+"portion.oneHalf" = "Anderthalb";
+
+/* Verlauf */
+"tab.week" = "Verlauf";
+"tab.profile" = "Ich";
+"week.fit" = "%d von %d Tagen";
+"week.fit.one" = "%d von 1 Tag";
+"week.fit.sub" = "passten in die Dose";
+"week.fit.sub.one" = "passte in die Dose";
+"week.running" = "Heute läuft noch.";
+"week.running.short" = "heute läuft noch";
+"week.empty.title" = "Noch keine Tage";
+"week.empty.body" = "Sobald du etwas einträgst, bekommt jeder Tag hier seine eigene Dose.";
+"week.average" = "Durchschnitt am Tag";
+"week.streak" = "In Folge im Budget";
+"week.saved" = "Durch Tauschen gespart";
+"week.estimateNote" = "„≈“ steht für Schätzungen, gerechnet mit der Mitte der Spanne. Der Export enthält die Spanne je Mahlzeit.";
+"month.fits" = "im Budget";
+"month.over" = "mehr als geplant";
+"month.none" = "nichts eingetragen";
+
+/* Etappen */
+"journey.next" = "Nächste Etappe: %d Tage im Budget";
+"journey.next.one" = "Nächste Etappe: 1 Tag im Budget";
+"journey.all" = "Alle Etappen geschafft";
+"journey.left" = "noch %d Tage, sie zählen zusammen";
+"journey.left.one" = "noch 1 Tag, sie zählen zusammen";
+"journey.count" = "%d Tage im Budget";
+"journey.count.one" = "1 Tag im Budget";
+"journey.streak.on" = "%d davon in Folge bis gestern.";
+"journey.streak.one" = "Gestern hat gepasst.";
+"journey.streak.off" = "Ein Tag zählt, sobald er vorbei ist und in die Dose gepasst hat.";
+"journey.m1" = "Erster Tag im Budget";
+"journey.m3" = "3 Tage im Budget";
+"journey.m7" = "7 Tage im Budget";
+"journey.m7.d" = "Sie müssen nicht am Stück sein.";
+"journey.m14" = "14 Tage im Budget";
+"journey.m30" = "30 Tage im Budget";
+"journey.badges.count" = "%d von %d";
+"tip.start" = "Trink genug und salze ruhig etwas mehr, zum Beispiel mit einer Tasse Brühe. Kopfschmerzen oder Müdigkeit am Anfang sind häufig und gehen meist vorbei. Nimmst du Mittel gegen Bluthochdruck oder zum Entwässern, klär Salz vorher mit der Arztpraxis.";
+
+/* Bezahlseite */
+"paywall.title" = "Vorher wissen, ob es passt";
+"paywall.what" = "Mahlzeiten unbegrenzt fotografieren oder beschreiben, mit Tausch-Ideen.";
+"paywall.free" = "Gratis bleiben Selbst-Eintragen und Verlauf.";
+"paywall.year" = "Jährlich";
+"paywall.month" = "Monatlich";
+"paywall.trial" = "%d Tage gratis";
+"paywall.noTrial" = "ohne Gratis-Tage";
+"paywall.perYear" = "%@ pro Jahr";
+"paywall.perMonth" = "%@ pro Monat";
+"paywall.inMonth" = "%@ im Monat";
+"paywall.cta.trial" = "%d Tage gratis testen";
+"paywall.cta.start" = "Abo starten";
+"paywall.terms" = "Bedingungen";
+"paywall.terms.trial" = "Erste Abbuchung am %@: %@.";
+"paywall.terms.today" = "Abbuchung heute: %@.";
+"paywall.renews.year" = "Verlängert sich jedes Jahr, bis du kündigst. Das geht bis 24 Stunden vorher in den iPhone-Einstellungen.";
+"paywall.renews.month" = "Verlängert sich jeden Monat, bis du kündigst. Das geht bis 24 Stunden vorher in den iPhone-Einstellungen.";
+"paywall.reminder" = "Wir erinnern dich an Tag %d.";
+"paywall.reminder.ask" = "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d.";
+"paywall.example.bowl" = "Beispiel: Falafel-Bowl, 43–79 g";
+"paywall.example.new" = "Halloumi";
+"paywall.example.fits" = "Mit Halloumi statt Falafel passt es";
+"paywall.example.less" = "etwa 45 g weniger";
+"paywall.example.a11y" = "Beispiel: Eine Falafel-Bowl mit 43 bis 79 Gramm passt nicht in die Dose. Mit Halloumi statt Falafel, etwa 45 Gramm weniger, passt sie.";
+
+/* Plan */
+"plan.levels.title" = "So viel passt in einen Tag";
+"plan.levels.fits" = "Passt in die Dose";
+"plan.levels.over" = "Mehr als geplant";
+"plan.levels.far" = "Deutlich mehr";
+"plan.levels.upTo" = "bis %@ g";
+"plan.levels.above" = "über %@ g";
+"plan.targets.source" = "Gerundet. Eiweiß: 1,5 g je kg Normalgewicht. Kalorien: Mifflin-St-Jeor-Formel mit deiner Aktivität%@. Fett füllt den Rest. Budget, Eiweiß und Fett kannst du unter „Ich“ ändern.";
+"q.ready.sub" = "Wir berechnen dein Tagesbudget. So groß wird deine Dose.";
+
+/* Ich */
+"profile.goals" = "Richtwerte";
+"profile.budget.footer" = "So viel passt an einem Tag in deine Dose.";
+
+/* Abzeichen */
+"badge.green_day" = "Erster Tag";
+"badge.green_3.d" = "Drei Tage hintereinander im Budget.";
+"badge.green_7" = "Sieben in Folge";
+"badge.green_7.d" = "Sieben Tage hintereinander im Budget.";
+"badge.green_30" = "30 Tage";
+
+/* Erinnerungen und Hinweise */
+"rem.week" = "Deine Woche ist da: Sieh nach, wie viele Tage gepasst haben.";
+"today.measureHint" = "Die Dose zeigt nur dein Kohlenhydrat-Budget und geschätzte Werte. Über deinen Körper sagt sie nichts.";
+"today.again" = "Noch einmal eintragen";
+"today.meals" = "Gegessen";
+"today.longpress" = "Tippen bearbeitet. Lange drücken: noch einmal eintragen oder löschen.";
+
+/* Beispieldaten für Bildschirmfotos */
+"seed.eggs" = "Spiegeleier mit Kräutern";
+"seed.chicken" = "Gegrillte Hähnchenschenkel";
+"seed.salad" = "Gemüsesalat mit Ei";
+"seed.tofu" = "Tofu-Pfanne";
+"seed.pasta" = "Nudeln mit Bolognese";
+"seed.coffee" = "Kaffee mit Sahne";

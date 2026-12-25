@@ -5,38 +5,60 @@ import PhotoCore
 @main
 struct KetoblickApp: App {
     @State private var core: CoreServices
-    @State private var planStore: PlanStore
+    @State private var planStore = PlanStore()
     @State private var badges = BadgeStore(badges: Recipe.badges)
 
     init() {
         let demo = Bundle.main.url(forResource: "DemoKeto", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        let store = PlanStore()
-        _planStore = State(initialValue: store)
-        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall(plan: store.plan), demoResult: demo))
+        _core = State(initialValue: CoreServices(config: Recipe.config, paywall: Recipe.paywall, demoResult: demo))
     }
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: Recipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    let plan = KetoPlan.make(from: answers)
-                    planStore.plan = plan
-                    core.paywall = Recipe.paywall(plan: plan)
-                },
-                plan: { _, next in
-                    KetoPlanView(onContinue: next)
-                },
-                main: {
-                    RootView()
-                }
-            )
-            .environment(core)
-            .environment(planStore)
-            .environment(badges)
-            .environment(\.theme, Recipe.theme)
+            AppEntry()
+                .environment(core)
+                .environment(planStore)
+                .environment(badges)
+                .environment(\.theme, Recipe.theme)
+                .environment(\.paywallPage, { close in AnyView(KetoPaywall(onClose: close)) })
         }
         .modelContainer(for: KetoMeal.self)
+    }
+}
+
+/// Erster Start: die Begrüßung mit der Dose, danach Fragebogen, Plan und App aus dem Kern.
+private struct AppEntry: View {
+    @Environment(PlanStore.self) private var planStore
+    /// Stand des Kerns: 0 = Fragebogen, 1 = Plan, 2 = App.
+    @AppStorage("core.stage") private var stage = 0
+    @AppStorage("keto.welcomed") private var welcomed = false
+
+    /// Nur für Bildschirmfotos: `-shotQuestions YES` oder `-shotQuestion 2` beginnt gleich im Fragebogen.
+    private var startsInQuestions: Bool {
+        UserDefaults.standard.bool(forKey: "shotQuestions") || UserDefaults.standard.integer(forKey: "shotQuestion") > 0
+    }
+
+    var body: some View {
+        Group {
+            if stage == 0, !welcomed, !startsInQuestions {
+                WelcomeView { withAnimation { welcomed = true } }
+            } else {
+                root
+            }
+        }
+        // Nach „Einführung noch einmal“ oder „Alle Daten löschen“ beginnt es wieder mit der Begrüßung.
+        .onChange(of: stage, initial: true) { _, now in
+            if now != 0 { welcomed = false }
+        }
+    }
+
+    private var root: some View {
+        CoreRoot(
+            questions: Recipe.questions,
+            finishTitle: T("q.finish"),
+            onAnswers: { planStore.plan = KetoPlan.make(from: $0) },
+            plan: { _, next in KetoPlanView(onContinue: next) },
+            main: { RootView() }
+        )
     }
 }

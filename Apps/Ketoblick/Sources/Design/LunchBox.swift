@@ -1,0 +1,259 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Eine Mahlzeit in der Dose.
+struct BoxTile: Identifiable {
+    let id: String
+    let name: String
+    let net: Double
+    var image: UIImage?
+    /// Foto zeigt nicht mehr, was gegessen wird (nach einem Tausch): entfärbt und abgedunkelt.
+    var isOutdated = false
+}
+
+/// Maße der gezeichneten Dose.
+struct BoxStyle {
+    var rim: CGFloat = 13
+    var radius: CGFloat = 46
+    var gap: CGFloat = 3
+    var tileRadius: CGFloat = 14
+    /// Kleine Fassung ohne Verschluss, Scharniere und Schatten (Verlauf).
+    var isMini = false
+    /// Feste Innenbreite (Verlauf: alle Tage im selben Maßstab).
+    var inner: CGFloat?
+}
+
+/// Die Dose: Innenbreite = Tagesbudget, jedes Fach eine Mahlzeit, Fläche = Netto-Kohlenhydrate. Leere = was noch passt.
+struct LunchBox<Caption: View, Free: View>: View {
+    private let tiles: [BoxTile]
+    private let budget: Double
+    private let style: BoxStyle
+    private let caption: (BoxTile, CGSize) -> Caption
+    private let free: (CGSize) -> Free
+
+    /// - Parameters:
+    ///   - caption: Beschriftung eines Fachs (bekommt dessen Größe).
+    ///   - free: Inhalt der Leere (bekommt deren Größe).
+    init(tiles: [BoxTile], budget: Double, style: BoxStyle = BoxStyle(),
+         @ViewBuilder caption: @escaping (BoxTile, CGSize) -> Caption,
+         @ViewBuilder free: @escaping (CGSize) -> Free) {
+        self.tiles = tiles
+        self.budget = budget
+        self.style = style
+        self.caption = caption
+        self.free = free
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            drawing(in: geo.size)
+        }
+    }
+
+    private func innerSize(in size: CGSize) -> CGSize {
+        let total: Double = tiles.reduce(0) { $0 + $1.net }
+        let width = style.inner ?? BoxLayout.innerWidth(total: total, budget: budget, available: size.width, rim: style.rim)
+        return CGSize(width: width, height: max(size.height - 2 * style.rim, 1))
+    }
+
+    private func drawing(in size: CGSize) -> some View {
+        let inner = innerSize(in: size)
+        let slots = BoxLayout.slots(tiles.map(\.net), budget: budget, inner: inner)
+        let used: CGFloat = slots.map { $0.rect.maxX }.max() ?? 0
+        let room = CGSize(width: max(inner.width - used, 0), height: inner.height)
+        return ZStack(alignment: .topLeading) {
+            BoxShell(style: style, width: inner.width + 2 * style.rim, height: size.height)
+            if room.width > 1 {
+                free(room)
+                    .frame(width: room.width, height: room.height)
+                    .offset(x: style.rim + used, y: style.rim)
+            }
+            ForEach(slots, id: \.index) { slot in
+                tile(tiles[slot.index], in: slot.rect, inner: inner)
+            }
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    // MARK: Fach
+
+    private func tile(_ tile: BoxTile, in rect: CGRect, inner: CGSize) -> some View {
+        let gap = style.gap
+        let size = CGSize(width: max(rect.width - 2 * gap, 4), height: max(rect.height - 2 * gap, 4))
+        let isFlat = style.isMini || tile.image == nil
+        return ZStack {
+            picture(tile, size: size)
+            caption(tile, size)
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(corners(of: rect, size: size, inner: inner))
+        .shadow(color: Color(hex: 0x140814, opacity: isFlat ? 0 : 0.26), radius: 2.5, y: 2)
+        .offset(x: style.rim + rect.minX + gap, y: style.rim + rect.minY + gap)
+        .allowsHitTesting(false)
+    }
+
+    @ViewBuilder
+    private func picture(_ tile: BoxTile, size: CGSize) -> some View {
+        if let image = tile.image {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size.width, height: size.height)
+                .saturation(tile.isOutdated ? 0.35 : 1)
+                .overlay { Color.black.opacity(tile.isOutdated ? 0.62 : 0) }
+        } else {
+            Tone.plain
+            if style.isMini, let letter = tile.name.first {
+                Text(String(letter).uppercased())
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Tone.text)
+                    .fixedSize()
+            }
+        }
+    }
+
+    /// In den Ecken der Dose laufen die Fächer gleich mit der Innenrundung.
+    private func corners(of rect: CGRect, size: CGSize, inner: CGSize) -> UnevenRoundedRectangle {
+        let limit: CGFloat = min(size.width, size.height) / 2
+        let small: CGFloat = min(style.tileRadius, limit)
+        let big: CGFloat = min(max(style.radius - style.rim - style.gap, style.tileRadius), limit)
+        let isLeft = rect.minX < 1
+        let isTop = rect.minY < 1
+        let isBottom = rect.maxY > inner.height - 1
+        let isRight = rect.maxX > inner.width - style.radius * 0.4 && rect.maxX <= inner.width + 1
+        return UnevenRoundedRectangle(
+            topLeadingRadius: isLeft && isTop ? big : small,
+            bottomLeadingRadius: isLeft && isBottom ? big : small,
+            bottomTrailingRadius: isRight && isBottom ? big : small,
+            topTrailingRadius: isRight && isTop ? big : small,
+            style: .continuous
+        )
+    }
+}
+
+extension LunchBox where Caption == EmptyView, Free == EmptyView {
+    init(tiles: [BoxTile], budget: Double, style: BoxStyle = BoxStyle()) {
+        self.init(tiles: tiles, budget: budget, style: style, caption: { _, _ in EmptyView() }, free: { _ in EmptyView() })
+    }
+}
+
+/// Gehäuse der Dose: Rand, Innenwand, Boden, zwei Scharniere und Verschluss.
+private struct BoxShell: View {
+    let style: BoxStyle
+    let width: CGFloat
+    let height: CGFloat
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if !style.isMini {
+                hinge.offset(x: width * 0.22, y: -style.rim * 0.3)
+                hinge.offset(x: width * 0.65, y: -style.rim * 0.3)
+            }
+            outside
+            if !style.isMini { wall }
+            floor
+            if !style.isMini { clasp }
+        }
+        .frame(width: width, height: height, alignment: .topLeading)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private var outside: some View {
+        RoundedRectangle(cornerRadius: style.radius, style: .continuous)
+            .fill(LinearGradient(stops: [.init(color: Tone.rimTop, location: 0), .init(color: Tone.accent, location: 0.4)],
+                                 startPoint: .top, endPoint: .bottom))
+            .shadow(color: Color(hex: 0x320F2D, opacity: style.isMini ? 0 : 0.24), radius: 13, y: 12)
+    }
+
+    private var wall: some View {
+        RoundedRectangle(cornerRadius: style.radius - style.rim / 2, style: .continuous)
+            .fill(LinearGradient(colors: [Tone.wallTop, Tone.wallBottom], startPoint: .top, endPoint: .bottom))
+            .padding(style.rim / 2)
+    }
+
+    private var floor: some View {
+        RoundedRectangle(cornerRadius: style.radius - style.rim, style: .continuous)
+            .fill(Tone.floor.shadow(.inner(color: style.isMini ? Color.clear : Tone.innerShade, radius: 5, x: 0, y: 4)))
+            .padding(style.rim)
+    }
+
+    private var clasp: some View {
+        Capsule()
+            .fill(LinearGradient(colors: [Tone.rimTop, Tone.accent], startPoint: .top, endPoint: .bottom))
+            .frame(width: width * 0.24, height: style.rim * 1.25)
+            .shadow(color: .black.opacity(0.25), radius: 2, y: 2)
+            .offset(x: width * 0.38, y: height - style.rim * 0.83)
+    }
+
+    private var hinge: some View {
+        UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
+            .fill(Tone.rimTop)
+            .frame(width: width * 0.13, height: style.rim * 0.6)
+    }
+}
+
+/// Beschriftung unten im Fach: auf einem Foto weiß auf dunklem Verlauf, ohne Foto dunkle Schrift auf Flieder.
+struct TileCaption<Content: View>: View {
+    private let padding: CGFloat
+    private let onPhoto: Bool
+    private let content: Content
+
+    init(padding: CGFloat = 13, onPhoto: Bool = true, @ViewBuilder content: () -> Content) {
+        self.padding = padding
+        self.onPhoto = onPhoto
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) { content }
+            .foregroundStyle(onPhoto ? Color.white : Tone.text)
+            .multilineTextAlignment(.leading)
+            .padding(padding)
+            .padding(.top, 36)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background { if onPhoto { scrim } }
+            .frame(maxHeight: .infinity, alignment: .bottom)
+    }
+
+    private var scrim: LinearGradient {
+        LinearGradient(stops: [.init(color: Self.shade(0), location: 0), .init(color: Self.shade(0.55), location: 0.45),
+                               .init(color: Self.shade(0.78), location: 1)], startPoint: .top, endPoint: .bottom)
+    }
+
+    private static func shade(_ opacity: Double) -> Color { Color(hex: 0x0F060E, opacity: opacity) }
+}
+
+/// Fotos der Einträge, einmal entpackt.
+enum MealPhotos {
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(_ meal: KetoMeal) -> UIImage? {
+        guard let data = meal.photo else { return nil }
+        return cached("\(meal.id.uuidString)-\(data.count)") { UIImage(data: data) }
+    }
+
+    /// Mitgeliefertes Beispielfoto (Herkunft: Resources/DemoPhotos/LIZENZEN.md).
+    static func sample(_ name: String) -> UIImage? {
+        cached("sample-\(name)") {
+            Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
+        }
+    }
+
+    private static func cached(_ key: String, _ load: () -> UIImage?) -> UIImage? {
+        if let image = cache.object(forKey: key as NSString) { return image }
+        guard let image = load() else { return nil }
+        cache.setObject(image, forKey: key as NSString)
+        return image
+    }
+}
+
+extension KetoMeal {
+    var tile: BoxTile { BoxTile(id: id.uuidString, name: name, net: netCarbs, image: MealPhotos.image(self)) }
+}
+
+extension Array where Element == KetoMeal {
+    /// Fächer in der Reihenfolge der Uhrzeit.
+    var tiles: [BoxTile] { sorted { $0.date < $1.date }.map { $0.tile } }
+}

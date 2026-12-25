@@ -2,11 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Netto-Carbs groß, was das für den Tag bedeutet, Low-Carb-Tausch, Bestandteile.
+/// Ergebnis nach dem Foto: Die Mahlzeit liegt im Maßstab in der Dose des Tages. Ragt sie hinaus, folgt der eine Schritt,
+/// mit dem sie passt. Alle Einzelheiten stehen beim Weiterrollen.
 struct KetoResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(PlanStore.self) private var planStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -21,8 +22,8 @@ struct KetoResultView: View {
     let onRetake: () -> Void
     /// Dasselbe Foto mit Angaben des Nutzers neu auswerten (`nil` = nicht mehr möglich).
     var onCorrect: (([String: String]) -> Void)? = nil
-    @State private var showCorrection = false
 
+    @State private var showCorrection = false
     @State private var portion: Double = 1
     @State private var applied: Set<Int> = []
     /// Bestandteile, die der Nutzer nicht isst (Indizes in `analysis.items`).
@@ -31,13 +32,20 @@ struct KetoResultView: View {
     @State private var extraCarbs: Double = 0
     @State private var name = ""
     @State private var saved = false
+    @State private var loaded = false
+    /// Einträge von heute beim Öffnen. Nach dem Speichern läge die neue Mahlzeit sonst doppelt in der Dose.
+    @State private var eatenBefore: [KetoMeal]?
 
-    /// Drei klare Knöpfe statt vieler Stufen: weniger, normal, mehr.
     private static let portions: [Double] = [0.5, 1, 1.5]
     private static let extras: [Double] = [0, 5, 10, 20]
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    // MARK: Rechnung
+
     private var budget: Double { planStore.budget }
-    private var before: Double { meals.on(.now).totals.netCarbs }
+    private var today: [KetoMeal] { eatenBefore ?? meals.on(.now) }
+    private var before: Double { today.totals.netCarbs }
     private var total: KetoMacros {
         var sum = analysis.adjustedTotal(applying: applied, excluding: excluded, portion: portion)
         sum.netCarbs += extraCarbs
@@ -48,15 +56,25 @@ struct KetoResultView: View {
     private var displayItems: [KetoItem] { analysis.adjustedItems(applying: applied, portion: portion) }
     /// Was gespeichert wird: ohne weggelassene Bestandteile.
     private var eatenItems: [KetoItem] { analysis.adjustedItems(applying: applied, excluding: excluded, portion: portion) }
-    private var range: (low: Double, high: Double) {
-        KetoAnalysis.range(netCarbs: total.netCarbs, confidence: analysis.confidence, itemCount: eatenItems.count,
-                           fromLabel: analysis.fromLabel)
-    }
+    private var range: (low: Double, high: Double) { estimate(net: total.netCarbs, itemCount: eatenItems.count) }
     private var advice: KetoAdvice {
         KetoAdvice.best(for: analysis, applied: applied, excluded: excluded, portion: portion, extra: extraCarbs,
                         before: before, budget: budget)
     }
     private var dayLight: CarbLight { CarbLight.forDay(netCarbs: before + total.netCarbs, budget: budget) }
+    /// Tagesstand nach dieser Mahlzeit als Spanne: bisherige Einträge (mit ihren Spannen) plus diese Schätzung.
+    private var dayLow: Double { today.netRange.low + range.low }
+    private var dayHigh: Double { today.netRange.high + range.high }
+    private var fits: Bool { dayLight == .green }
+    /// Auch am oberen Ende der Schätzung im Budget.
+    private var fitsSurely: Bool { CarbLight.forDay(netCarbs: dayHigh, budget: budget) == .green }
+    private var isChanged: Bool { !applied.isEmpty || !excluded.isEmpty || portion != 1 }
+    private var remaining: Double { budget - before - total.netCarbs }
+
+    private func estimate(net: Double, itemCount: Int) -> (low: Double, high: Double) {
+        KetoAnalysis.range(netCarbs: net, confidence: analysis.confidence, itemCount: itemCount, fromLabel: analysis.fromLabel)
+    }
+
     /// Nur Tausche, deren Bestandteil im Ergebnis vorkommt (sonst ließe sich nichts umrechnen).
     private var usableSwaps: [IndexedSwap] {
         analysis.swaps.indices
@@ -64,446 +82,533 @@ struct KetoResultView: View {
             .map { IndexedSwap(id: $0, swap: analysis.swaps[$0]) }
     }
 
+    // MARK: Aufbau
+
     var body: some View {
         Group {
-            if analysis.isFood {
-                content
-            } else {
-                notFood
-            }
+            if analysis.isFood { content } else { notFood }
         }
-        .screenBackground()
-        .onAppear { name = analysis.mealName }
-        .sheet(isPresented: $showCorrection) {
-            CorrectionSheet(
-                title: T("correct.title"),
-                fields: [
-                    CorrectionField(label: T("correct.what"), placeholder: analysis.mealName),
-                    CorrectionField(label: T("correct.amount"), placeholder: T("correct.amount.placeholder")),
-                    CorrectionField(label: T("correct.sauce"), placeholder: T("correct.sauce.placeholder"))
-                ]
-            ) { changes in
-                showCorrection = false
-                if !changes.isEmpty { onCorrect?(changes) }
-            }
-        }
+        .pageGround()
+        .onAppear(perform: load)
+        .sheet(isPresented: $showCorrection) { correction }
     }
 
-    private var notFood: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 150, height: 150)
-                .clipShape(Circle())
-            Text(T("result.notFood.title")).font(theme.heading(.title2))
-            Text(analysis.note.isEmpty ? T("result.notFood.body") : analysis.note)
-                .foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.retake"), action: onRetake).buttonStyle(.primary)
-            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
+    private func load() {
+        guard !loaded else { return }
+        loaded = true
+        name = analysis.mealName
+        eatenBefore = meals.on(.now)
+        if ScreenshotSupport.showsSwap, case .swap(let index) = advice { applied.insert(index) }
+    }
+
+    private var correction: some View {
+        CorrectionSheet(
+            title: T("correct.title"),
+            fields: [
+                CorrectionField(label: T("correct.what"), placeholder: analysis.mealName),
+                CorrectionField(label: T("correct.amount"), placeholder: T("correct.amount.placeholder")),
+                CorrectionField(label: T("correct.sauce"), placeholder: T("correct.sauce.placeholder"))
+            ]
+        ) { changes in
+            showCorrection = false
+            if !changes.isEmpty { onCorrect?(changes) }
         }
-        .padding(28)
     }
 
     private var content: some View {
         ScrollView {
-            VStack(spacing: 16) {
+            VStack(alignment: .leading, spacing: 0) {
                 header
-                nextStep
-                dayImpact
-                if !usableSwaps.isEmpty { swapCard }
-                if !analysis.fromLabel { hiddenCard }
-                portionCard
-                itemsCard
-                Card { MacroSplitBar(macros: total) }
-                confidence
-                if isDemo { DemoPill() }
-                MedicalDisclaimer(text: T("disclaimer"))
-                // Bei sehr großer Schrift würden feste Knöpfe unten den halben Bildschirm verdecken: dann mitscrollen.
-                if typeSize.isAccessibilitySize { actions }
+                box.padding(.top, isLarge ? 14 : 20)
+                underBox.padding(.top, 20)
+                if !fits { fixText.padding(.top, 20) }
+                if isLarge { actions.padding(.top, 20) }
+                questions.padding(.top, 28)
+                details.padding(.top, 32)
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, Metric.margin)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .safeAreaInset(edge: .bottom) { if !typeSize.isAccessibilitySize { actions } }
+        .bottomActions(isFixed: !isLarge) { actions }
     }
-
-    // MARK: Kopf: Foto klein links, Zahl groß rechts
 
     private var header: some View {
-        HStack(alignment: .center, spacing: 16) {
-            Group {
-                if isDescribed {
-                    Image(systemName: "text.bubble.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(theme.accent)
-                        .frame(width: 112, height: 140)
-                        .background(theme.accent.opacity(0.12))
-                        .accessibilityLabel(T("describe.badge"))
-                } else {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 112, height: 140)
-                }
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                PageTitle(title)
+                if let subtitle { Text(subtitle).font(.body).foregroundStyle(Tone.mute) }
             }
-            .clipShape(RoundedRectangle(cornerRadius: theme.cornerRadius, style: .continuous))
-            VStack(alignment: .leading, spacing: 4) {
-                sourcePill
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)")
-                        .font(.system(size: 50, weight: .heavy, design: theme.fontDesign))
-                        .monospacedDigit()
-                        .minimumScaleFactor(0.6)
-                        .lineLimit(1)
-                        .foregroundStyle(theme.gradient)
-                        .contentTransition(.numericText(value: total.netCarbs))
-                        .animation(.snappy, value: total.netCarbs)
-                    Text("g").font(theme.heading(.title2)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(T("result.range.a11y", range.low.whole, range.high.whole))
-                Text(analysis.fromLabel ? T("result.netCarbs.label") : T("result.netCarbs"))
-                    .font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-                Text(shareText)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 12)
-        .overlay(alignment: .topTrailing) {
-            Button(action: onDone) {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .frame(width: 36, height: 36)
-                    .background(Color.secondary.opacity(0.15), in: Circle())
-            }
-            .foregroundStyle(.primary)
-            .accessibilityLabel(T("common.close"))
+            .fixedSize(horizontal: false, vertical: true)
+            Button(action: onDone) { RoundGlyph(systemImage: "xmark") }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
         }
     }
 
-    /// Herkunft und Sicherheit der Werte: vom Etikett, sicher, mittel, unsicher.
-    private var sourcePill: some View {
-        if analysis.fromLabel {
-            return InfoPill(T("result.source.label"), systemImage: "doc.text.magnifyingglass", tint: CarbLight.green.color)
+    private var title: String {
+        switch dayLight {
+        case .green:
+            if !fitsSurely { return T("result.yes.maybe") }
+            return isChanged ? T("result.yes") : T("result.yes.first")
+        case .yellow: return T("result.tight")
+        case .red: return T("result.no")
         }
-        switch analysis.confidence {
-        case "high": return InfoPill(T("result.conf.high"), systemImage: "checkmark.seal.fill", tint: .green)
-        case "low": return InfoPill(T("result.conf.low"), systemImage: "questionmark.circle.fill", tint: .orange)
-        default: return InfoPill(T("result.conf.medium"), systemImage: "seal.fill", tint: .blue)
+    }
+
+    private var subtitle: String? {
+        if fits, fitsSurely { return analysis.fromLabel ? T("result.netCarbs.label") : T("result.yes.sure") }
+        if fits || dayLight == .yellow { return T("result.day.range", dayLow.whole, dayHigh.whole, budget.whole) }
+        return nil
+    }
+
+    // MARK: Dose
+
+    private var tiles: [BoxTile] {
+        let new = BoxTile(id: "new", name: name, net: total.netCarbs, image: isDescribed ? nil : image, isOutdated: !applied.isEmpty)
+        return today.tiles + [new]
+    }
+
+    private var isOver: Bool { before + total.netCarbs > budget + 0.5 }
+
+    private var box: some View {
+        LunchBox(tiles: tiles, budget: budget, style: isLarge || isOver ? BoxStyle(rim: 10, radius: 38, tileRadius: 16) : BoxStyle()) { tile, size in
+            if tile.id == "new" { caption(size) }
+        } free: { size in
+            if size.width >= 60 { freeLabel }
         }
+        // „Bewegung reduzieren“: überblenden statt schrumpfen.
+        .id(reduceMotion ? total.netCarbs : 0)
+        .transition(.opacity)
+        .frame(height: isLarge ? 220 : 306)
+        // Beschriftung auf dem Bild bleibt klein; dieselben Werte stehen bei großer Schrift darunter.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .padding(.bottom, 6)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+    }
+
+    private var spoken: String {
+        [name, T("result.range.a11y", range.low.whole, range.high.whole), T("box.a11y", (before + total.netCarbs).whole, budget.whole)]
+            .joined(separator: ", ")
+    }
+
+    private var freeLabel: some View {
+        VStack(spacing: 1) {
+            Text(T("unit.g.approx", max(remaining, 0).whole)).font(.title3.weight(.semibold))
+            Text(T("box.free.word")).font(.subheadline).foregroundStyle(Tone.mute)
+        }
+        .foregroundStyle(Tone.text)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+
+    private var rangeText: String { range.low == range.high ? range.low.whole : "\(range.low.whole)–\(range.high.whole)" }
+
+    @ViewBuilder
+    private func caption(_ size: CGSize) -> some View {
+        if size.width >= 80, size.height >= 90 {
+            let isWide = size.width >= 210
+            TileCaption(padding: isWide ? 16 : 12, onPhoto: !isDescribed) {
+                if let swapLine { Text(swapLine).font(.body.weight(.semibold)).lineLimit(2) }
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(rangeText)
+                        .font(.system(size: isWide ? 68 : 44))
+                        .tracking(isWide ? -1.5 : -0.8)
+                        .monospacedDigit()
+                    Text("g").font(.title3.weight(.semibold))
+                }
+                .lineLimit(1)
+                if isWide {
+                    Text(analysis.fromLabel ? T("result.on.label", name) : T("result.on.estimate", name)).font(.body).lineLimit(1)
+                }
+            }
+            .minimumScaleFactor(0.4)
+        }
+    }
+
+    /// „Halloumi statt Falafel“ steht auf dem Foto, weil es noch das alte Essen zeigt.
+    private var swapLine: String? {
+        guard let index = applied.min(), analysis.swaps.indices.contains(index) else { return nil }
+        let swap = analysis.swaps[index]
+        return applied.count == 1 ? T("result.instead", swap.newName, swap.oldName) : T("result.instead.many", applied.count)
+    }
+
+    // MARK: Unter der Dose
+
+    /// Fach zu schmal für die Beschriftung (oder große Schrift): Name und Spanne als Zeile.
+    private var needsLine: Bool { isLarge || total.netCarbs / max(budget, before + total.netCarbs, 1) < 0.28 }
+
+    private var underBox: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if needsLine {
+                ValueRow(name, detail: swapLine) { Text(T("unit.g", rangeText)).font(.body.monospacedDigit()) }
+            }
+            if fits {
+                if needsLine || remaining / max(budget, 1) < 0.21 {
+                    ValueRow(T("result.left.after")) { Text(T("unit.g.approx", max(remaining, 0).whole)).font(.body.monospacedDigit()) }
+                }
+            } else {
+                let free = budget - before
+                ValueRow(free >= 0 ? T("result.left.before") : T("result.over.before")) {
+                    Text(today.containsEstimate ? T("unit.g.approx", abs(free).whole) : T("unit.g", abs(free).whole))
+                        .font(.body.monospacedDigit())
+                }
+            }
+        }
+        .foregroundStyle(Tone.text)
     }
 
     // MARK: Der eine nächste Schritt (rechnet das Gerät)
 
-    private var nextStep: some View {
-        let (text, button, action): (String, String?, (() -> Void)?) = {
-            switch advice {
-            case .fits:
-                return (T("step.fits", max(budget - before - total.netCarbs, 0).whole), nil, nil)
-            case .swap(let index):
-                let swap = analysis.swaps[index]
-                return (T("step.swap", swap.item, swap.swapTo), T("step.apply"), { _ = applied.insert(index) })
-            case .leaveOut(let index):
-                return (T("step.leaveOut", displayItems[index].name), T("step.apply"), { _ = excluded.insert(index) })
-            case .halfPortion:
-                return (T("step.half"), T("step.apply"), { portion = 0.5 })
-            case .over:
-                return (T("step.over"), nil, nil)
-            }
-        }()
-        return Card {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: advice == .fits ? "checkmark.circle.fill" : "arrow.turn.down.right")
-                        .font(.title2)
-                        .foregroundStyle(advice == .fits ? CarbLight.green.color : theme.accent)
-                    Text(text).font(theme.font(.subheadline, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                }
-                if let button, let action {
-                    Button(button) {
-                        Haptics.tick()
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) { action() }
+    /// Was der Schritt ändern würde.
+    private struct Fix {
+        var applied: Set<Int>
+        var excluded: Set<Int>
+        var portion: Double
+    }
+
+    private var fix: Fix? {
+        switch advice {
+        case .swap(let index): return Fix(applied: applied.union([index]), excluded: excluded, portion: portion)
+        case .leaveOut(let index): return Fix(applied: applied, excluded: excluded.union([index]), portion: portion)
+        case .halfPortion: return Fix(applied: applied, excluded: excluded, portion: 0.5)
+        case .fits, .over: return nil
+        }
+    }
+
+    /// Nur behaupten „passt es“, wenn es auch am oberen Ende der Schätzung passt, sonst „wahrscheinlich“.
+    private func isSure(_ fix: Fix) -> Bool {
+        let net = analysis.adjustedTotal(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).netCarbs + extraCarbs
+        let count = analysis.adjustedItems(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).count
+        let high = today.netRange.high + estimate(net: net, itemCount: count).high
+        return CarbLight.forDay(netCarbs: high, budget: budget) == .green
+    }
+
+    private var fixTitle: String {
+        guard let fix else { return T("step.over") }
+        let sure = isSure(fix)
+        switch advice {
+        case .swap(let index):
+            let swap = analysis.swaps[index]
+            return T(sure ? "step.swap" : "step.swap.maybe", swap.newName, swap.oldName)
+        case .leaveOut(let index): return T(sure ? "step.leaveOut" : "step.leaveOut.maybe", displayItems[index].name)
+        default: return T(sure ? "step.half" : "step.half.maybe")
+        }
+    }
+
+    private var fixDetail: String {
+        guard let fix else { return T("step.over.d") }
+        let after = analysis.adjustedTotal(applying: fix.applied, excluding: fix.excluded, portion: fix.portion).netCarbs + extraCarbs
+        let less = T("step.less", max(total.netCarbs - after, 0).whole)
+        if case .swap(let index) = advice, !analysis.swaps[index].reason.isEmpty { return less + " " + analysis.swaps[index].reason }
+        return less
+    }
+
+    private var fixText: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            SectionTitle(fixTitle)
+            Text(fixDetail).font(.body).foregroundStyle(Tone.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var fixButton: String {
+        switch advice {
+        case .swap: return T("step.swap.do")
+        case .leaveOut: return T("step.leaveOut.do")
+        default: return T("step.half.do")
+        }
+    }
+
+    private func change(_ action: @escaping () -> Void) {
+        let couldNot = !fits
+        withAnimation(.easeInOut(duration: reduceMotion ? 0.25 : 0.45)) { action() }
+        if couldNot, fits { Haptics.success() } else { Haptics.tick() }
+    }
+
+    // MARK: Knöpfe
+
+    @ViewBuilder
+    private var actions: some View {
+        VStack(spacing: 10) {
+            if saved {
+                Button {} label: { Label(T("result.saved"), systemImage: "checkmark") }
+                    .buttonStyle(MainButtonStyle())
+                    .disabled(true)
+            } else if let fix, !fits {
+                Button(fixButton) {
+                    change {
+                        applied = fix.applied
+                        excluded = fix.excluded
+                        portion = fix.portion
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(theme.accent)
-                    .padding(.leading, 40)
                 }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    // MARK: Was das für heute bedeutet
-
-    /// Tagesstand nach dieser Mahlzeit als Spanne: bisherige Einträge (mit ihren Spannen) plus diese Schätzung.
-    private var dayLow: Double { meals.on(.now).netRange.low + range.low }
-    private var dayHigh: Double { meals.on(.now).netRange.high + range.high }
-    private var lightLow: CarbLight { CarbLight.forDay(netCarbs: dayLow, budget: budget) }
-    private var lightHigh: CarbLight { CarbLight.forDay(netCarbs: dayHigh, budget: budget) }
-
-    private var shareText: String {
-        func percent(_ value: Double) -> String {
-            (budget > 0 ? value / budget : 0).formatted(.percent.precision(.fractionLength(0)))
-        }
-        return range.low == range.high ? T("result.share", percent(range.low))
-                                       : T("result.shareRange", percent(range.low), percent(range.high))
-    }
-
-    private var dayImpact: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("result.after")).font(theme.heading(.headline))
-                        Text(dayLow == dayHigh ? T("result.after.sub", dayLow.whole, budget.whole)
-                                                : T("result.after.subRange", dayLow.whole, dayHigh.whole, budget.whole))
-                            .font(.footnote).foregroundStyle(.secondary)
+                .buttonStyle(MainButtonStyle())
+                pair {
+                    if onCorrect != nil { correctButton } else { retakeButton }
+                    Button(T("result.asIs"), action: save).buttonStyle(SoftButtonStyle())
+                }
+            } else {
+                Button(fits ? T("result.save") : T("result.asIs"), action: save).buttonStyle(MainButtonStyle())
+                if !applied.isEmpty {
+                    Button(T("result.undo")) { change { applied = [] } }.buttonStyle(TextButtonStyle())
+                } else {
+                    pair {
+                        if onCorrect != nil { correctButton }
+                        retakeButton
                     }
-                    Spacer()
-                    TrafficLight(light: dayLight, lampSize: 18)
-                }
-                CarbBudgetBar(parts: meals.on(.now).map(\.netCarbs), highlight: total.netCarbs, budget: budget)
-                Text(dayLight == .green ? T("result.after.green", max(budget - before - total.netCarbs, 0).whole) : dayLight.detail)
-                    .font(theme.font(.subheadline))
-                // Nr. 37: Wenn die Spanne über eine Ampel-Grenze reicht, sagen, dass es auch anders ausgehen kann.
-                if lightLow != lightHigh {
-                    Text(T("result.after.uncertain", lightLow.title, lightHigh.title))
-                        .font(.footnote).foregroundStyle(.secondary)
                 }
             }
         }
     }
 
-    // MARK: Low-Carb-Tausch
+    /// Zwei gleich breite Knöpfe, bei großer Schrift untereinander.
+    @ViewBuilder
+    private func pair<Buttons: View>(@ViewBuilder _ buttons: () -> Buttons) -> some View {
+        if isLarge { VStack(spacing: 10) { buttons() } } else { HStack(spacing: 10) { buttons() } }
+    }
 
-    private var swapCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Label(T("result.swaps"), systemImage: "arrow.triangle.swap")
-                    .font(theme.heading(.headline))
-                    .foregroundStyle(theme.accent)
-                ForEach(usableSwaps) { entry in
-                    swapRow(index: entry.id, swap: entry.swap)
+    private var correctButton: some View {
+        Button(T("result.correct")) { showCorrection = true }.buttonStyle(SoftButtonStyle())
+    }
+
+    private var retakeButton: some View {
+        Button(T("result.retake"), action: onRetake).buttonStyle(SoftButtonStyle())
+    }
+
+    // MARK: Fragen: Soße und Portion
+
+    private var questions: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            if !analysis.fromLabel {
+                question(analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion) {
+                    ChoiceBar(options: Self.extras, selection: Binding(get: { extraCarbs }, set: { new in change { extraCarbs = new } })) { value in
+                        value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)
+                    }
                 }
-                Text(T("result.swaps.hint")).font(.caption).foregroundStyle(.secondary)
+            }
+            question(T("result.portion")) {
+                ChoiceBar(options: Self.portions, selection: Binding(get: { portion }, set: { new in change { portion = new } })) { value in
+                    value == 0.5 ? T("portion.half") : value == 1.5 ? T("portion.oneHalf") : T("portion.normal")
+                }
+            }
+        }
+        .disabled(saved)
+    }
+
+    private func question<Choice: View>(_ text: String, @ViewBuilder choice: () -> Choice) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(text).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+            choice()
+        }
+    }
+
+    // MARK: Einzelheiten
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 28) {
+            if !usableSwaps.isEmpty { swapList }
+            if !analysis.hiddenCarbs.isEmpty { hiddenList }
+            if !displayItems.isEmpty { itemList }
+            nutrients
+            nameField
+            origin
+            if !applied.isEmpty || fix != nil { moreButtons }
+            MedicalDisclaimer(text: T("disclaimer"))
+        }
+        .disabled(saved)
+    }
+
+    private var swapList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("result.swaps"))
+            Text(T("result.swaps.hint")).font(.footnote).foregroundStyle(Tone.mute).padding(.bottom, 4)
+            ForEach(usableSwaps) { entry in
+                if entry.id != usableSwaps.first?.id { Hairline() }
+                swapRow(entry)
             }
         }
     }
 
-    private func swapRow(index: Int, swap: KetoSwap) -> some View {
-        let original = analysis.itemIndex(for: swap).map { analysis.items[$0].netCarbs * portion } ?? 0
-        let saving = max(original - swap.newNetCarbs * portion, 0)
-        let savingLow = (saving * 0.8).rounded(), savingHigh = (saving * 1.2).rounded()
-        let isOn = applied.contains(index)
+    private func swapRow(_ entry: IndexedSwap) -> some View {
+        let isOn = applied.contains(entry.id)
+        let original = analysis.itemIndex(for: entry.swap).map { analysis.items[$0].netCarbs * portion } ?? 0
+        let saving = max(original - entry.swap.newNetCarbs * portion, 0)
         return Button {
-            Haptics.tick()
-            withAnimation(.spring(response: 0.45, dampingFraction: 0.8)) {
-                if isOn { applied.remove(index) } else { applied.insert(index) }
-            }
+            change { if isOn { applied.remove(entry.id) } else { applied.insert(entry.id) } }
         } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(isOn ? CarbLight.green.color : .secondary)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(swap.item + " → " + swap.swapTo)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .multilineTextAlignment(.leading)
-                    if !swap.reason.isEmpty {
-                        Text(swap.reason).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.leading)
-                    }
+            HStack(spacing: 12) {
+                CheckMark(isOn: isOn)
+                ValueRow(T("result.instead", entry.swap.swapTo, entry.swap.item), detail: entry.swap.reason.isEmpty ? nil : entry.swap.reason) {
+                    Text(T("result.swap.saving", saving.whole)).font(.subheadline.monospacedDigit()).foregroundStyle(Tone.text)
                 }
-                Spacer(minLength: 6)
-                Text(savingLow == savingHigh ? T("result.swap.saving", saving.whole) : T("result.swap.savingRange", savingLow.whole, savingHigh.whole))
-                    .font(.subheadline.weight(.heavy).monospacedDigit())
-                    .foregroundStyle(CarbLight.green.color)
             }
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityValue(isOn ? T("result.swap.on") : T("result.swap.off"))
     }
 
-    private var hiddenCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                Label(T("result.hidden"), systemImage: "eye.trianglebadge.exclamationmark")
-                    .font(theme.heading(.headline))
-                ForEach(analysis.hiddenCarbs, id: \.self) { hint in
-                    HStack(alignment: .top, spacing: 8) {
-                        Text("•")
-                        Text(hint).font(theme.font(.subheadline))
-                    }
-                }
-                Text(analysis.hiddenQuestion.isEmpty ? T("result.hidden.ask") : analysis.hiddenQuestion)
-                    .font(theme.font(.subheadline, weight: .semibold))
-                Text(T("result.hidden.extra")).font(.caption).foregroundStyle(.secondary)
-                Picker(T("result.hidden.ask"), selection: $extraCarbs) {
-                    ForEach(Self.extras, id: \.self) { value in
-                        Text(value == 0 ? T("result.hidden.none") : T("result.swap.plus", value.whole)).tag(value)
-                    }
-                }
-                .pickerStyle(.segmented)
-                .onChange(of: extraCarbs) { _, _ in Haptics.tick() }
+    private var hiddenList: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            SectionTitle(T("result.hidden"))
+            ForEach(analysis.hiddenCarbs, id: \.self) { hint in
+                Text(hint).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("result.hidden.extra")).font(.footnote).foregroundStyle(Tone.mute)
         }
     }
 
-    // MARK: Portion und Bestandteile
-
-    private var portionCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
-                HStack(spacing: 10) {
-                    ForEach(Self.portions, id: \.self) { value in
-                        let selected = portion == value
-                        Button {
-                            portion = value
-                            Haptics.tick()
-                        } label: {
-                            VStack(spacing: 2) {
-                                Text(Self.portionLabel(value)).font(theme.heading(.title3))
-                                Text(Self.portionCaption(value)).font(theme.font(.caption))
-                            }
-                            .frame(maxWidth: .infinity, minHeight: 56)
-                            .foregroundStyle(selected ? Color.white : theme.accent)
-                            .background(selected ? theme.accent : theme.accent.opacity(0.12),
-                                        in: RoundedRectangle(cornerRadius: theme.cornerRadius * 0.6, style: .continuous))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(Self.portionCaption(value))
-                        .accessibilityAddTraits(selected ? .isSelected : [])
-                    }
-                }
+    private var itemList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("result.items"))
+            Text(T("result.items.hint")).font(.footnote).foregroundStyle(Tone.mute).padding(.bottom, 4)
+            ForEach(Array(displayItems.enumerated()), id: \.offset) { index, item in
+                if index > 0 { Hairline() }
+                itemRow(index, item)
             }
         }
     }
 
-    static func portionLabel(_ value: Double) -> String {
-        switch value {
-        case 0.5: return "½"
-        case 1.5: return "1½"
-        default: return value.whole + "×"
-        }
-    }
-
-    static func portionCaption(_ value: Double) -> String {
-        switch value {
-        case 0.5: return T("portion.less")
-        case 1.5: return T("portion.more")
-        default: return T("portion.normal")
-        }
-    }
-
-    private var itemsCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("result.items")).font(theme.heading(.headline))
-                Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
-                ForEach(Array(displayItems.enumerated()), id: \.offset) { index, item in
-                    let isOut = excluded.contains(index)
-                    Button {
-                        Haptics.tick()
-                        withAnimation(.snappy) {
-                            if isOut { excluded.remove(index) } else { excluded.insert(index) }
-                        }
-                    } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: isOut ? "circle" : "checkmark.circle.fill")
-                            .foregroundStyle(isOut ? Color.secondary : theme.accent)
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(item.name).font(theme.font(.subheadline)).strikethrough(isOut)
-                                if item.mainCarbSource {
-                                    Image(systemName: "exclamationmark.triangle.fill")
-                                        .font(.caption)
-                                        .foregroundStyle(CarbLight.yellow.color)
-                                        .accessibilityLabel(T("result.mainSource"))
-                                }
-                            }
-                            Text(T("result.item.detail", item.grams.whole, item.fiber.whole))
-                                .font(.caption).foregroundStyle(.secondary)
-                            if !item.basis.isEmpty {
-                                Text(T("result.item.basis", item.basis)).font(.caption2).foregroundStyle(.secondary)
-                            }
-                        }
-                        Spacer()
-                        CarbBadge(netCarbs: item.netCarbs, budget: budget)
-                            .opacity(isOut ? 0.35 : 1)
-                    }
-                    .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityValue(isOut ? T("result.item.out") : T("result.item.in"))
-                    Divider()
-                }
-                HStack(spacing: 10) {
-                    KeyValueRow(T("macro.protein"), value: "\(total.protein.whole) g")
-                    KeyValueRow(T("macro.fat"), value: "\(total.fat.whole) g")
-                }
-                if planStore.plan?.showsCalories ?? true {
-                    KeyValueRow(T("macro.kcal"), value: "\(total.kcal.whole) kcal")
+    private func itemRow(_ index: Int, _ item: KetoItem) -> some View {
+        let isOut = excluded.contains(index)
+        return Button {
+            change { if isOut { excluded.remove(index) } else { excluded.insert(index) } }
+        } label: {
+            HStack(spacing: 12) {
+                CheckMark(isOn: !isOut)
+                ValueRow(item.name, detail: itemDetail(item)) {
+                    Text(analysis.fromLabel ? T("unit.g", item.netCarbs.whole) : T("unit.g.approx", item.netCarbs.whole))
+                        .font(.body.monospacedDigit())
+                        .foregroundStyle(Tone.text)
                 }
             }
+            .opacity(isOut ? 0.5 : 1)
         }
+        .buttonStyle(.plain)
+        .accessibilityValue(isOut ? T("result.item.out") : T("result.item.in"))
     }
 
-    /// Herkunft der Werte (A13) und der Hinweis der KI zur Unsicherheit.
-    private var confidence: some View {
-        VStack(spacing: 6) {
-            Text(analysis.fromLabel ? T("result.source.label.d") : T("result.source.estimate.d"))
-                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+    private func itemDetail(_ item: KetoItem) -> String {
+        var lines = [T("result.item.detail", item.grams.whole, item.fiber.whole)]
+        if item.mainCarbSource { lines.insert(T("result.mainSource"), at: 0) }
+        if !item.basis.isEmpty { lines.append(T("result.item.basis", item.basis)) }
+        return lines.joined(separator: "\n")
+    }
+
+    private var nutrients: some View {
+        VStack(spacing: 0) {
+            value(T("macro.protein"), T("unit.g", total.protein.whole))
+            Hairline()
+            value(T("macro.fat"), T("unit.g", total.fat.whole))
+            Hairline()
+            value(T("macro.fiber"), T("unit.g", total.fiber.whole))
+            // Bei Hinweis auf eine Essstörung keine Kalorien.
+            if planStore.plan?.showsCalories ?? true {
+                Hairline()
+                value(T("macro.kcal"), total.kcal.whole)
             }
+            Hairline()
+            value(T("result.day"), T("result.day.range", dayLow.whole, dayHigh.whole, budget.whole))
         }
     }
 
-    // MARK: Aktionen
+    private func value(_ title: String, _ text: String) -> some View {
+        ValueRow(title) { Text(text).font(.body.monospacedDigit()).foregroundStyle(Tone.text).multilineTextAlignment(.trailing) }
+    }
 
-    private var actions: some View {
-        VStack(spacing: 10) {
-            TextField(T("result.name"), text: $name)
-                .font(theme.font(.subheadline, weight: .semibold))
+    private var nameField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("result.name")).font(.body).foregroundStyle(Tone.text)
+            TextField(T("result.name"), text: $name, axis: .vertical)
+                .font(.body)
                 .padding(.horizontal, 14)
-                .padding(.vertical, 10)
-                .background(Color.secondary.opacity(0.1), in: Capsule())
-                .disabled(saved)
-            Button {
-                save()
-            } label: {
-                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark" : "plus")
-            }
-            .buttonStyle(.primary)
-            .disabled(saved)
-            if !saved {
-                HStack(spacing: 10) {
-                    if onCorrect != nil {
-                        Button { showCorrection = true } label: {
-                            Label(T("result.correct"), systemImage: "pencil")
-                        }
-                        .buttonStyle(.secondary)
-                    }
-                    Button(T("result.retake"), action: onRetake).buttonStyle(.secondary)
-                }
-            }
+                .padding(.vertical, 12)
+                .background(Tone.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
+
+    /// Herkunft und Sicherheit der Werte und der Hinweis der KI zur Unsicherheit.
+    private var origin: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(confidenceText).font(.body.weight(.semibold)).foregroundStyle(Tone.text)
+            Text(originText)
+            if !analysis.note.isEmpty { Text(analysis.note) }
+            if isDemo { DemoPill() }
+        }
+        .font(.footnote)
+        .foregroundStyle(Tone.mute)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var confidenceText: String {
+        if analysis.fromLabel { return T("result.source.label") }
+        switch analysis.confidence {
+        case "high": return T("result.conf.high")
+        case "low": return T("result.conf.low")
+        default: return T("result.conf.medium")
+        }
+    }
+
+    private var originText: String {
+        if isDescribed, !analysis.fromLabel { return T("result.source.described.d") }
+        guard analysis.fromLabel else { return T("result.source.estimate.d") }
+        return analysis.labelKind == "total" ? T("result.source.label.us") : T("result.source.label.eu")
+    }
+
+    /// Korrigieren und neues Foto bleiben auch nach einem Tausch erreichbar.
+    private var moreButtons: some View {
+        pair {
+            if onCorrect != nil { correctButton }
+            retakeButton
+        }
+    }
+
+    // MARK: Nichts erkannt
+
+    private var notFood: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack {
+                    Spacer()
+                    Button(action: onDone) { RoundGlyph(systemImage: "xmark") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
+                }
+                if !isDescribed {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .frame(maxWidth: .infinity)
+                        .frame(height: isLarge ? 160 : 280)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .accessibilityHidden(true)
+                }
+                PageTitle(T("result.notFood.title"))
+                Text(analysis.note.isEmpty ? T("result.notFood.body") : analysis.note).foregroundStyle(Tone.text)
+                Text(T("result.notFood.free")).foregroundStyle(Tone.mute)
+                if isLarge { notFoodActions }
+            }
+            .font(.body)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Metric.margin)
+            .padding(.vertical, 8)
+        }
+        .bottomActions(isFixed: !isLarge) { notFoodActions }
+    }
+
+    private var notFoodActions: some View {
+        VStack(spacing: 10) {
+            Button(T("result.retake"), action: onRetake).buttonStyle(MainButtonStyle())
+            Button(T("common.close"), action: onDone).buttonStyle(SoftButtonStyle())
+        }
+    }
+
+    // MARK: Speichern
 
     private func save() {
-        let finalName = name.trimmingCharacters(in: .whitespaces).isEmpty ? analysis.mealName : name
+        guard !saved else { return }
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let meal = KetoMeal(
-            name: finalName,
+            name: trimmed.isEmpty ? analysis.mealName : trimmed,
             macros: total,
             confidence: analysis.fromLabel ? "label" : analysis.confidence,
             swapsUsed: applied.count,
@@ -511,16 +616,29 @@ struct KetoResultView: View {
             photo: isDescribed ? nil : ImagePrep.thumbnailJPEG(image),
             items: eatenItems
         )
+        let isGood = fits
         context.insert(meal)
         try? context.save()
         Haptics.success()
-        withAnimation(.spring) { saved = true }
-        if dayLight == .green { core.notePositiveMoment() }
+        withAnimation { saved = true }
+        if isGood { core.notePositiveMoment() }
         Achievements.evaluate(context: context, badges: badges, budget: budget)
         Task {
             try? await Task.sleep(nanoseconds: 900_000_000)
             onDone()
         }
+    }
+}
+
+/// Haken in der Akzentfarbe oder leerer Ring.
+struct CheckMark: View {
+    let isOn: Bool
+
+    var body: some View {
+        Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
+            .font(.title3)
+            .foregroundStyle(isOn ? Tone.ink : Tone.ring)
+            .accessibilityHidden(true)
     }
 }
 

@@ -1,33 +1,37 @@
 import SwiftUI
+import UIKit
 import PhotoCore
 
 /// Das "Rezept" dieser App: alles, was sie vom Kern unterscheidet.
 enum Recipe {
     static let appID = "keto"
 
-    /// Kakao und Butter: warme, eigene Farbwelt (die Ampel-Farben bleiben davon klar getrennt).
+    /// Aubergine auf Weiß. Eine Akzentfarbe, keine Ampelfarben (siehe LEITBILD.md).
     static let theme = Theme(
-        accent: Color(hex: 0x8A4B2A),
-        accentSecondary: Color(hex: 0xE0A33A),
-        onAccent: .white,
+        accent: Color(hex: 0x5B2350),
+        accentSecondary: Color(hex: 0x73346A),
+        // Der Kern hellt den Akzent im Dunkeln auf; dort trägt er dunkle Schrift.
+        onAccent: Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(Color(hex: 0x17131A)) : .white }),
         fontDesign: .default,
-        cornerRadius: 20,
-        scanSymbol: "viewfinder",
-        surface: .filled,
+        cornerRadius: 16,
+        scanSymbol: "camera",
+        surface: .outlined,
         buttonShape: .capsule,
-        buttonFill: .gradient,
-        backdrop: .tinted,
-        headingWeight: .heavy,
+        buttonFill: .solid,
+        backdrop: .plain,
+        headingWeight: .semibold,
         layout: LayoutVariants(
-            shell: .dock,
+            shell: .quiet,
             onboardingProgress: .segments,
             onboardingOptions: .rows,
-            onboardingCentered: true,
+            onboardingCentered: false,
             entry: .planThenMain,
-            paywall: .timeline,
-            discovery: .checklist,
+            paywall: .calm,
+            discovery: .calm,
             captureFrame: .corners,
-            roadmap: .stepper
+            roadmap: .timeline,
+            consent: .hairline,
+            profile: .list
         )
     )
 
@@ -51,20 +55,13 @@ enum Recipe {
         showsMedicalDisclaimer: true
     )
 
-    static func paywall(plan: KetoPlan?) -> PaywallContent {
-        let headline = plan.map { T("paywall.headline.plan", $0.netCarbBudget.whole) } ?? T("paywall.headline")
-        return PaywallContent(
-            headline: headline,
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans")),
-                PaywallBenefit(systemImage: "arrow.triangle.swap", text: T("paywall.b.swaps")),
-                PaywallBenefit(systemImage: "text.bubble", text: T("paywall.b.describe")),
-                PaywallBenefit(systemImage: "magnifyingglass", text: T("paywall.b.hidden"))
-            ],
-            symbol: "leaf.circle.fill"
-        )
-    }
+    /// Texte für den Kern. Gezeigt wird die eigene Bezahlseite (`KetoPaywall`).
+    static let paywall = PaywallContent(
+        headline: T("paywall.title"),
+        subheadline: T("paywall.free"),
+        benefits: [PaywallBenefit(systemImage: "camera", text: T("paywall.what"))],
+        symbol: "camera"
+    )
 
     static func scanConfig(remainingNetCarbs: Double, plan: KetoPlan?, mealText: String? = nil) -> ScanFlowConfig {
         ScanFlowConfig(
@@ -89,23 +86,19 @@ enum Recipe {
     }
 
     static let badges: [Badge] = [
-        Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "viewfinder"),
+        Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "camera"),
         Badge(id: "first_swap", title: T("badge.first_swap"), detail: T("badge.first_swap.d"), systemImage: "arrow.triangle.swap"),
-        Badge(id: "green_day", title: T("badge.green_day"), detail: T("badge.green_day.d"), systemImage: "circle.fill"),
-        Badge(id: "green_3", title: T("badge.green_3"), detail: T("badge.green_3.d"), systemImage: "flame.fill"),
-        Badge(id: "green_7", title: T("badge.green_7"), detail: T("badge.green_7.d"), systemImage: "flame.circle.fill"),
-        Badge(id: "green_30", title: T("badge.green_30"), detail: T("badge.green_30.d"), systemImage: "crown.fill"),
+        Badge(id: "green_day", title: T("badge.green_day"), detail: T("badge.green_day.d"), systemImage: "checkmark"),
+        Badge(id: "green_3", title: T("badge.green_3"), detail: T("badge.green_3.d"), systemImage: "3.circle"),
+        Badge(id: "green_7", title: T("badge.green_7"), detail: T("badge.green_7.d"), systemImage: "7.circle"),
+        Badge(id: "green_30", title: T("badge.green_30"), detail: T("badge.green_30.d"), systemImage: "30.circle"),
         Badge(id: "meals_25", title: T("badge.meals_25"), detail: T("badge.meals_25.d"), systemImage: "fork.knife"),
-        Badge(id: "saved_100", title: T("badge.saved_100"), detail: T("badge.saved_100.d"), systemImage: "leaf.fill"),
+        Badge(id: "saved_100", title: T("badge.saved_100"), detail: T("badge.saved_100.d"), systemImage: "scalemass"),
         Badge(id: "week_full", title: T("badge.week_full"), detail: T("badge.week_full.d"), systemImage: "calendar.badge.checkmark")
     ]
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "viewfinder.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "goal", title: T("q.goal.title"),
                 kind: .choice([
@@ -190,7 +183,7 @@ enum Recipe {
             ),
             OnboardingQuestion(
                 id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "light.beacon.max.fill", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
+                kind: .info(systemImage: "camera", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }

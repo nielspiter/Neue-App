@@ -1,111 +1,116 @@
 import SwiftUI
 import PhotoCore
 
-/// "Dein Keto-Plan" nach dem Fragebogen: Tagesbudget groß, dann Ziele und Hinweise.
+/// Plan nach dem Fragebogen: die leere Dose mit dem Tagesbudget, dann Hinweise, Stufen und Richtwerte.
 struct KetoPlanView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
     let onContinue: () -> Void
 
-    @State private var appeared = false
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+    /// Plan aus dem Fragebogen; falls noch keiner gespeichert ist, aus den gespeicherten Antworten berechnen.
+    private var plan: KetoPlan { planStore.plan ?? KetoPlan.make(from: OnboardingStore.load()) }
 
     var body: some View {
+        let plan = self.plan
         ScrollView {
-            VStack(spacing: 20) {
-                // Plan aus dem Fragebogen; falls noch keiner gespeichert ist, aus den gespeicherten Antworten berechnen.
-                if let plan = planStore.plan ?? Optional(KetoPlan.make(from: OnboardingStore.load())) {
-                    Text(T("plan.title"))
-                        .font(theme.heading(.title))
-                        .multilineTextAlignment(.center)
-                        .padding(.top, 28)
-                    budgetHero(plan)
-                    lightExplainer(plan)
-                    targets(plan)
-                    PlanCautions(plan: plan)
-                    firstDays
-                    MedicalDisclaimer(text: T("disclaimer"))
-                }
+            VStack(alignment: .leading, spacing: 28) {
+                PageTitle(T("plan.title"))
+                box(plan)
+                if plan.hasCaution { PlanCautions(plan: plan) }
+                if isLarge { button }
+                levels(plan)
+                targets(plan)
+                firstDays
+                MedicalDisclaimer(text: T("disclaimer"))
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, Metric.margin)
+            .padding(.top, 16)
             .padding(.bottom, 24)
         }
-        .screenBackground()
-        .safeAreaInset(edge: .bottom) {
-            Button(T("plan.start"), action: onContinue)
-                .buttonStyle(.primary)
-                .padding(.horizontal, 22)
-                .padding(.vertical, 10)
-                .background(.bar)
-        }
-        .onAppear { withAnimation(.spring(response: 0.7, dampingFraction: 0.75).delay(0.2)) { appeared = true } }
+        .bottomActions(isFixed: !isLarge) { button }
+        .pageGround()
     }
 
-    private func budgetHero(_ plan: KetoPlan) -> some View {
-        VStack(spacing: 6) {
-            Text(T("plan.budget.label")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                CountUp(plan.netCarbBudget, font: .system(size: 88, weight: .heavy, design: theme.fontDesign))
-                    .foregroundStyle(theme.gradient)
-                Text("g").font(theme.heading(.title)).foregroundStyle(.secondary)
-            }
-            Text(T("plan.style.\(plan.style.rawValue)")).font(theme.font(.headline, weight: .bold))
-            Text(T("plan.budget.sub")).font(theme.font(.footnote)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .scaleEffect(appeared ? 1 : 0.9)
-        .opacity(appeared ? 1 : 0)
+    private var button: some View {
+        Button(T("plan.start"), action: onContinue).buttonStyle(MainButtonStyle())
     }
 
-    private func lightExplainer(_ plan: KetoPlan) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text(T("plan.light.title")).font(theme.heading(.headline))
-                    Spacer()
-                    TrafficLight(light: .green, lampSize: 16)
+    private func box(_ plan: KetoPlan) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            LunchBox(tiles: [], budget: plan.netCarbBudget) { _, _ in EmptyView() } free: { _ in
+                VStack(spacing: 2) {
+                    Text(plan.netCarbBudget.whole)
+                        .font(.system(size: 112, weight: .light))
+                        .tracking(-3)
+                        .monospacedDigit()
+                    Text(T("box.perDay")).font(.body)
                 }
-                lightRow(.green, T("plan.light.green", plan.netCarbBudget.whole))
-                lightRow(.yellow, T("plan.light.yellow", (plan.netCarbBudget * 1.5).whole))
-                lightRow(.red, T("plan.light.red", (plan.netCarbBudget * 1.5).whole))
+                .foregroundStyle(Tone.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 8)
             }
+            .frame(height: isLarge ? 190 : 250)
+            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(plan.netCarbBudget.whole + " " + T("box.perDay"))
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("plan.style.\(plan.style.rawValue)")).font(.body.weight(.semibold))
+                Text(T("plan.budget.sub")).foregroundStyle(Tone.mute)
+            }
+            .font(.body)
+            .foregroundStyle(Tone.text)
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private func lightRow(_ light: CarbLight, _ text: String) -> some View {
-        HStack(spacing: 10) {
-            Circle().fill(light.color).frame(width: 12, height: 12)
-            Text(text).font(theme.font(.subheadline))
+    private func levels(_ plan: KetoPlan) -> some View {
+        let more = (plan.netCarbBudget * 1.5).whole
+        return VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("plan.levels.title")).padding(.bottom, 4)
+            line(T("plan.levels.fits"), T("plan.levels.upTo", plan.netCarbBudget.whole))
+            Hairline()
+            line(T("plan.levels.over"), T("plan.levels.upTo", more))
+            Hairline()
+            line(T("plan.levels.far"), T("plan.levels.above", more))
         }
     }
 
     private func targets(_ plan: KetoPlan) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("plan.targets.title")).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.secondary)
-            HStack(spacing: 10) {
-                StatTile(value: "≈\(Self.rounded(plan.proteinTarget, to: 5).whole) g", label: T("macro.protein"), systemImage: "bolt.fill")
-                StatTile(value: "≈\(Self.rounded(plan.fatTarget, to: 10).whole) g", label: T("macro.fat"), systemImage: "drop.fill")
-                if plan.showsCalories {
-                    StatTile(value: "≈" + Self.rounded(plan.kcalTarget, to: 50).whole, label: T("macro.kcal"), systemImage: "flame.fill")
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            SectionTitle(T("plan.targets.title")).padding(.bottom, 4)
+            line(T("macro.protein"), T("unit.g.approx", Self.rounded(plan.proteinTarget, to: 5).whole))
+            Hairline()
+            line(T("macro.fat"), T("unit.g.approx", Self.rounded(plan.fatTarget, to: 10).whole))
+            if plan.showsCalories {
+                Hairline()
+                line(T("macro.kcal"), "≈ " + Self.rounded(plan.kcalTarget, to: 50).whole)
             }
             Text(T("plan.targets.source", plan.hasDeficit && plan.showsCalories ? T("plan.targets.deficit") : ""))
-                .font(theme.font(.caption)).foregroundStyle(.secondary)
+                .font(.footnote)
+                .foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
         }
+    }
+
+    private func line(_ title: String, _ value: String) -> some View {
+        ValueRow(title) { Text(value).font(.body.monospacedDigit()).foregroundStyle(Tone.text) }
     }
 
     /// Richtwerte grob runden, damit sie nicht genauer wirken, als sie sind.
     static func rounded(_ value: Double, to step: Double) -> Double { (value / step).rounded() * step }
 
     private var firstDays: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Label(T("plan.first.title"), systemImage: "calendar.badge.clock")
-                    .font(theme.heading(.headline))
-                Text(T("plan.first.1")).font(theme.font(.subheadline))
-                Text(T("plan.first.2")).font(theme.font(.subheadline))
-                Text(T("plan.first.3")).font(theme.font(.subheadline))
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(T("plan.first.title"))
+            Text(T("plan.first.1"))
+            Text(T("plan.first.2"))
+            Text(T("plan.first.3"))
         }
+        .font(.body)
+        .foregroundStyle(Tone.text)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }

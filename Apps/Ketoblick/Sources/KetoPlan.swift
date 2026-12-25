@@ -141,7 +141,7 @@ final class PlanStore {
     }
 }
 
-/// Etappen auf dem Weg: Anzahl grüner Tage.
+/// Etappen: Anzahl der Tage im Budget, zusammengezählt (nicht am Stück).
 enum Journey {
     static let milestones = [1, 3, 7, 14, 30]
 

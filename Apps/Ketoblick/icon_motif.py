@@ -1,27 +1,16 @@
-"""App-Symbol-Motiv für Ketoblick: halbe Avocado im Kamera-Sucher (Ecken)."""
+"""App-Symbol-Motiv für Ketoblick: die Dose von oben, zwei Mahlzeiten darin, rechts bleibt Platz.
+Aufruf: scripts/make_icon.py <icon.png> 73346A 5B2350 Apps/Ketoblick/icon_motif.py"""
 
 
 def draw(d, S, W):
-    soft = (255, 255, 255, 110)
-    # Sucher-Ecken
-    t, L = 34, 150
-    for (x, y, dx, dy) in [(150, 150, 1, 1), (874, 150, -1, 1), (150, 874, 1, -1), (874, 874, -1, -1)]:
-        d.rounded_rectangle((min(x, x + dx * L), min(y, y + dy * t), max(x, x + dx * L), max(y, y + dy * t)), radius=17, fill=soft)
-        d.rounded_rectangle((min(x, x + dx * t), min(y, y + dy * L), max(x, x + dx * t), max(y, y + dy * L)), radius=17, fill=soft)
-    # Avocado als Birnenform: oben schmal, unten breit
-    import math
-
-    def pear(cx, cy, rx, ry):
-        pts = []
-        for i in range(180):
-            a = 2 * math.pi * i / 180
-            y = cy - ry * math.cos(a)
-            k = 0.55 + 0.45 * (y - (cy - ry)) / (2 * ry)
-            pts.append((cx + rx * math.sin(a) * k, y))
-        return pts
-
-    d.polygon(pear(512, 530, 230, 310), fill=W)
-    d.polygon(pear(512, 548, 182, 262), fill=(255, 255, 255, 190))
-    # Kern
-    d.ellipse((430, 560, 594, 724), fill=(138, 75, 42, 255))
-    d.ellipse((462, 586, 514, 638), fill=(224, 163, 58, 255))
+    dark = (62, 21, 55, 255)
+    # Scharniere, Rand, Boden, Verschluss
+    for x in (330, 584):
+        d.rounded_rectangle((x, 236, x + 110, 290), radius=16, fill=W)
+    d.rounded_rectangle((172, 262, 852, 782), radius=130, fill=W)
+    d.rounded_rectangle((216, 306, 808, 738), radius=88, fill=dark)
+    d.rounded_rectangle((432, 752, 592, 808), radius=28, fill=W)
+    # Zwei Fächer: Ei und Salatgrün
+    d.rounded_rectangle((236, 326, 420, 516), radius=44, fill=(255, 250, 240, 255))
+    d.ellipse((284, 377, 372, 465), fill=(246, 184, 56, 255))
+    d.rounded_rectangle((236, 532, 420, 718), radius=44, fill=(126, 160, 78, 255))

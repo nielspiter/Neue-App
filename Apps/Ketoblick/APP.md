@@ -10,26 +10,26 @@ ausprobieren oder durchhalten wollen und keine Lust auf Nährwert-Tabellen haben
 |---|---|
 | Bundle-ID | `com.nielspiter.ketoblick` |
 | Proxy-ID | `keto` (`proxy/src/recipes/keto.ts`) |
-| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis, dann Abo), `ketoblick.premium.monthly` (7,99 €) |
-| Gratis | 3 Foto-Analysen; Eintragen ohne Foto, Ampel, Woche und Etappen bleiben frei |
-| Aufbau (Zeile „Ketoblick“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Plan → App (Bezahlseite erst nach den Gratis-Analysen), Bezahlseite mit Zeitleiste, Analyse als Abhak-Liste, Kamerarahmen mit Ecken, Fahrplan als Punkte-Leiste, gefüllte Karten, Kapsel-Knöpfe mit Verlauf, getönter Hintergrund, Standard-Schrift extra fett |
-| Farben | Kakao `#8A4B2A`, Butter `#E0A33A`; Ampel grün `#22A35A`, gelb `#F2B705`, rot `#E5484D` |
+| Abos | `ketoblick.premium.yearly` (Vorschlag 39,99 €, 7 Tage gratis, dann Abo; die Beispielpreise für Bildschirmfotos im Kern sind 29,99 € und 4,99 €, die App zeigt immer den Preis von Apple), `ketoblick.premium.monthly` (7,99 €) |
+| Gratis | 3 Foto-Analysen; selbst eintragen, Dose, Verlauf und Etappen bleiben frei |
+| Aufbau | Leitidee „Die Dose“ (`LEITBILD.md`). Reiter Heute, Verlauf, Ich; Fotografieren und „Ohne Foto“ fest unter der Dose. Eigene Begrüßung → Fragebogen → Plan → App (Bezahlseite erst nach den Gratis-Analysen, eigene Seite `KetoPaywall`), ruhiger Analyse-Moment, Kamerarahmen mit Ecken |
+| Farben | Aubergine `#5B2350` / dunkel `#8C4A80`, Schrift-Akzent dunkel `#D9A0CF`, Flieder `#CFC4D0`; keine Ampelfarben |
 | Datenschutz | `docs/ketoblick/privacy.html`, `docs/ketoblick/support.html` |
 
 ## Eigener Nutzen (anders als die anderen Apps)
 - **Tagesbudget Netto-Kohlenhydrate** aus dem Fragebogen: streng 20 g, Keto 30 g, sanft 50 g, Low-Carb 100 g
-  (jederzeit im Profil änderbar). Eiweiß und Fett als Richtwert dazu.
-- **Budget-Ampel für den Tag:** grün im Budget, gelb bis 50 % darüber, rot darüber. Ehrlich beschriftet:
-  Die Ampel bezieht sich nur auf das Budget, nie auf den Körper (kein „Ketose“ als Zustand). Kein Wochenabo.
-- **Ergebnis:** Netto-Kohlenhydrate groß, Anteil am Tagesbudget, Ampel *nach* dieser Mahlzeit, Bestandteile mit
-  Hauptquelle markiert, versteckte Kohlenhydrate (Soßen, Getränke), Energie-Aufteilung Fett/Eiweiß/Kohlenhydrate,
-  Portion ½ bis 2×.
-- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge (z. B. Reis → Blumenkohlreis, −45 g). Antippen rechnet den
-  Tausch sofort ein; gespeichert wird das getauschte Gericht, die Ersparnis wird gezählt.
-- **Wochenverlauf:** Balken je Tag in Ampelfarbe mit Budget-Linie, Durchschnitt, grüne Tage, grüne Serie,
-  gesparte Gramm; Tagebuch der letzten zwei Wochen.
-- **Weg:** Etappen 1, 3, 7, 14, 30 grüne Tage, Tipp passend zur Phase (erste Tage, Umstellung, Routine), Abzeichen.
-- Eintragen ohne Foto (Kaffee mit Sahne, Packungen).
+  (jederzeit unter „Ich“ änderbar). Eiweiß und Fett als Richtwert dazu.
+- **Die Dose für den Tag:** Innenbreite = Budget, jede Mahlzeit ein Foto mit der Fläche ihrer Netto-Kohlenhydrate, in der Leere steht der Rest.
+  Über dem Budget ragt das Essen heraus („mehr als geplant“, ab 50 % darüber „deutlich mehr“). Bezieht sich nur auf das Budget, nie auf den Körper.
+- **Ergebnis:** passt, passt wahrscheinlich, knapp zu viel oder passt nicht rein, dazu der eine Schritt, mit dem es passt (Tausch, Beilage weglassen,
+  halbe Portion). Spanne auf dem Foto, Soße und Portion verändern das Fach sofort. Beim Rollen: weitere Tausche, Bestandteile zum Abwählen,
+  versteckte Kohlenhydrate, Nährwerte, Name, Herkunft der Werte, Korrigieren.
+- **Low-Carb-Tausch zum Foto:** bis zu drei Vorschläge; gespeichert wird das getauschte Gericht, die Ersparnis wird gezählt.
+- **Verlauf:** sieben kleine Dosen im selben Maßstab, „5 von 6 Tagen“ (der laufende Tag zählt noch nicht), Etappen 1, 3, 7, 14, 30 Tage im Budget
+  (zusammengezählt), fünf Wochen im Raster, Durchschnitt, Serie, Ersparnis, Tagebuch der letzten zwei Wochen, Export als Tabelle.
+- **Etiketten richtig gerechnet:** In Europa sind Ballaststoffe bei „Kohlenhydrate“ schon abgezogen, in den USA und Kanada nicht. Der Vermittler
+  rechnet je Etikett-Art nach (`labelNetCarbs` in `keto.ts`), „Selbst eintragen“ bietet dieselbe Rechnung (`LabelCarbs`).
+- Eintragen ohne Foto: beschreiben (zählt als Auswertung) oder selbst eintragen (immer frei).
 
 ## Datenblatt (jedes Feld, das das Gerät verlässt)
 
@@ -57,8 +57,15 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
   Die KI-Anleitung verbietet jeden Rat zu Medikamenten, Insulin, Fasten und extremem Verzicht.
 - **Schwanger oder stillend:** Budget automatisch mindestens 100 g (kein strenges Keto) plus Hinweis.
 - **Essstörung** (jetzt/früher oder keine Angabe): keine Kalorien in der App, kein Kaloriendefizit,
-  Hilfe-Adressen (Kern-Baustein `HelpResourcesView`) auf der Startseite und im Profil.
+  Hilfe-Adressen (Kern-Baustein `HelpResourcesView`) auf der Startseite direkt unter der Dose und unter „Ich“.
 - Niedriger BMI: kein Defizit, Hinweis auf ärztliche Beratung.
+
+## Fotos vor dem Store
+Alle Beispielfotos sind CC0 (`Resources/DemoPhotos/LIZENZEN.md`). Besser wären eigene oder freie Fotos ab 1200 px, von oben, neutrales Licht:
+- Spiegeleier auf einem Teller ohne Toast (das jetzige ist ein Ausschnitt von einem Toast).
+- Hähnchen ohne Glasur (die Glasur passt schlecht zu 4 g).
+- Ein kohlenhydratreiches Gericht für den Tag über dem Budget.
+- Dieselbe Bowl mit echtem Halloumi für die Bezahlseite.
 
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Ketoblick“ ist ein Arbeitsname.
@@ -67,7 +74,4 @@ Tagebuch. Geprüft am gebauten Stand durch den Abfang-Test `Tests/DataSheetTests
 - App-Store-Kategorie „Gesundheit und Fitness“, Altersfreigabe 18+ wie bei GainPlate.
 
 ## Wünsche an den Kern
-- `CountUp` zählt nur beim ersten Erscheinen; für live geänderte Zahlen (Tausch, Portion) wird die Ansicht über
-  `.id(...)` neu erzeugt. Schöner wäre ein Kern-Baustein, der von altem zu neuem Wert zählt.
 - Schließen-Knopf in `HelpResourcesView` (die App legt ihn selbst in die Werkzeugleiste).
-- Beispielpreise der Bezahlseite (`PlanOffer.samples`) zeigen fest „3 Tage gratis“; mit `trialDays: 7` sollte das Foto 7 Tage zeigen (`config.trialDays` statt 3).

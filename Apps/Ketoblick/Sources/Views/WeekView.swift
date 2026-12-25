@@ -1,219 +1,365 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 
-/// Wochenverlauf: Balken je Tag in Ampelfarbe, Budget-Linie, Kennzahlen und das Tagebuch der letzten zwei Wochen.
+/// Verlauf: jeder Tag eine kleine Dose im selben Maßstab, darunter Etappen, Zahlen der Woche und das Tagebuch.
 struct WeekView: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
+    /// Unterseiten.
+    private enum Page: Hashable { case journey, month }
+
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(PlanStore.self) private var planStore
-    @Environment(BadgeStore.self) private var badges
-    @Query(sort: \KetoMeal.date, order: .reverse) private var meals: [KetoMeal]
+    @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
+    @State private var path: [Page] = []
     @State private var editMeal: KetoMeal?
 
     let onScan: () -> Void
+    let onNoPhoto: () -> Void
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var budget: Double { planStore.budget }
     private var week: [DaySummary] { KetoStats.days(meals, budget: budget, count: 7) }
     private var logged: [DaySummary] { week.filter(\.hasMeals) }
-    private var average: Double { logged.isEmpty ? 0 : logged.reduce(0.0) { $0 + $1.netCarbs } / Double(logged.count) }
 
     var body: some View {
-        content
-            .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
-    }
-
-    private var content: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    if meals.isEmpty {
-                        Card {
-                            EmptyStateView(systemImage: "chart.bar.xaxis", title: T("week.empty.title"), message: T("week.empty.body"),
-                                           actionTitle: T("today.scan"), action: onScan)
-                        }
-                    } else {
-                        chartCard
-                        stats
-                        monthCard
-                        diary
+        NavigationStack(path: $path) {
+            page
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Page.self) { page in
+                    switch page {
+                    case .journey: JourneyView(onScan: onScan)
+                    case .month: MonthView()
                     }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 24)
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.week"))
-            .toolbar {
-                if !meals.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: KetoExport.csv(meals: Array(meals.reversed())), preview: SharePreview(T("export.title"))) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("export.title"))
-                    }
-                }
+        }
+        .sheet(item: $editMeal) { ManualAddSheet(editing: $0) }
+        .onAppear {
+            // Nur für Bildschirmfotos: `-shotPage journey|month` öffnet die Unterseite.
+            switch UserDefaults.standard.string(forKey: "shotPage") {
+            case "journey": if path.isEmpty { path = [.journey] }
+            case "month": if path.isEmpty { path = [.month] }
+            default: break
             }
         }
     }
 
-    private var chartCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T("week.average")).font(.caption).foregroundStyle(.secondary)
-                        Text(Array(meals).containsEstimate ? T("unit.net.approx", average.whole) : T("unit.net", average.whole))
-                            .font(theme.heading(.title))
-                    }
-                    Spacer()
-                    lightCounts
+    private var page: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                header
+                if meals.isEmpty { empty } else { filled }
+            }
+            .padding(.horizontal, Metric.margin)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
+        }
+        .bottomActions(isFixed: !isLarge) { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
+        .pageGround()
+    }
+
+    // MARK: Kopf
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                PageTitle(title)
+                if let subtitle { Text(subtitle).font(.body).foregroundStyle(Tone.mute) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if !meals.isEmpty {
+                ShareLink(item: KetoExport.csv(meals: meals), preview: SharePreview(T("export.title"))) {
+                    RoundGlyph(systemImage: "square.and.arrow.up")
                 }
-                Chart {
-                    ForEach(week) { day in
-                        BarMark(
-                            x: .value("week.day", day.day, unit: .day),
-                            y: .value(T("macro.netCarbs"), day.netCarbs)
-                        )
-                        .foregroundStyle(day.hasMeals ? day.light.color : Color.secondary.opacity(0.2))
-                        // Tage mit Schätzungen heller: Höhe ist die Mitte der Spanne, kein genauer Wert.
-                        .opacity(day.hasEstimate ? 0.55 : 1)
-                        .cornerRadius(6)
-                    }
-                    RuleMark(y: .value(T("week.budget"), budget))
-                        .foregroundStyle(Color.primary.opacity(0.6))
-                        .lineStyle(StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
-                        .annotation(position: .top, alignment: .leading) {
-                            Text(T("week.budgetValue", budget.whole)).font(.caption2).foregroundStyle(.secondary)
-                        }
-                }
-                .chartXAxis {
-                    AxisMarks(values: .stride(by: .day)) { _ in
-                        AxisValueLabel(format: .dateTime.weekday(.narrow))
-                    }
-                }
-                .frame(height: 200)
-                if week.contains(where: \.hasEstimate) {
-                    // Direkt unter den Balken erklären, was hell bedeutet.
-                    HStack(spacing: 6) {
-                        RoundedRectangle(cornerRadius: 3).fill(CarbLight.green.color.opacity(0.55)).frame(width: 14, height: 10)
-                        Text(T("week.lightBars")).font(.caption).foregroundStyle(.secondary)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("export.title"))
             }
         }
     }
 
-    private var lightCounts: some View {
-        HStack(spacing: 8) {
-            ForEach(CarbLight.allCases, id: \.self) { light in
-                let count = logged.filter { $0.light == light }.count
-                HStack(spacing: 3) {
-                    Circle().fill(light.color).frame(width: 10, height: 10)
-                    Text("\(count)").font(.subheadline.weight(.bold).monospacedDigit())
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel("\(light.title): \(count)")
-            }
+    private var result: (fitting: Int, finished: Int) { KetoStats.weekResult(meals, budget: budget) }
+
+    private var title: String {
+        let result = self.result
+        switch result.finished {
+        case 0: return T("tab.week")
+        case 1: return T("week.fit.one", result.fitting)
+        default: return T("week.fit", result.fitting, result.finished)
         }
     }
 
-    private var stats: some View {
-        let streak = KetoStats.greenStreak(meals, budget: budget)
+    /// Der laufende Tag zählt noch nicht.
+    private var subtitle: String? {
+        if meals.isEmpty { return nil }
+        let result = self.result
+        let isRunning = week.last?.hasMeals ?? false
+        if result.finished == 0 { return isRunning ? T("week.running") : nil }
+        let text = result.fitting == 1 ? T("week.fit.sub.one") : T("week.fit.sub")
+        return isRunning ? text + ", " + T("week.running.short") : text
+    }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            LunchBox(tiles: [], budget: budget)
+                .frame(height: 170)
+                .accessibilityHidden(true)
+            SectionTitle(T("week.empty.title"))
+            Text(T("week.empty.body")).font(.body).foregroundStyle(Tone.mute).fixedSize(horizontal: false, vertical: true)
+            if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto) }
+        }
+        .padding(.top, 20)
+    }
+
+    @ViewBuilder
+    private var filled: some View {
+        WeekBoxes(days: week, meals: meals, budget: budget).padding(.top, 16)
+        links.padding(.top, 14)
+        if isLarge { AddButtons(onScan: onScan, onNoPhoto: onNoPhoto).padding(.top, 20) }
+        numbers.padding(.top, 28)
+        diary.padding(.top, 28)
+    }
+
+    // MARK: Etappen, fünf Wochen, Zahlen
+
+    private var links: some View {
+        let done = KetoStats.greenDays(meals, budget: budget)
+        return VStack(spacing: 0) {
+            Button { path.append(.journey) } label: {
+                ValueRow(stageTitle(done), detail: stageDetail(done)) { Chevron() }
+            }
+            Hairline()
+            Button { path.append(.month) } label: {
+                ValueRow(T("month.title")) { Chevron() }
+            }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func stageTitle(_ done: Int) -> String {
+        guard let index = Journey.currentIndex(greenDays: done) else { return T("journey.all") }
+        let goal = Journey.milestones[index]
+        return goal == 1 ? T("journey.next.one") : T("journey.next", goal)
+    }
+
+    private func stageDetail(_ done: Int) -> String {
+        guard let index = Journey.currentIndex(greenDays: done) else { return T("journey.count", done) }
+        let left = Journey.milestones[index] - done
+        return left == 1 ? T("journey.left.one") : T("journey.left", left)
+    }
+
+    private var numbers: some View {
+        let average = logged.isEmpty ? 0 : logged.reduce(0.0) { $0 + $1.netCarbs } / Double(logged.count)
         let saved = meals.reduce(0.0) { $0 + $1.carbsSaved }
-        return HStack(spacing: 10) {
-            StatTile(value: "\(streak)", label: T("week.streak"), systemImage: "flame.fill")
-            StatTile(value: "\(logged.filter { $0.light == .green }.count)/7", label: T("week.greenDays"), systemImage: "checkmark.circle.fill")
-            StatTile(value: "\(saved.whole) g", label: T("week.saved"), systemImage: "arrow.triangle.swap")
+        let streak = KetoStats.greenStreak(meals, budget: budget)
+        let isEstimate = logged.contains { $0.hasEstimate }
+        return VStack(alignment: .leading, spacing: 0) {
+            number(T("week.average"), isEstimate ? T("unit.g.approx", average.whole) : T("unit.g", average.whole))
+            Hairline()
+            number(T("week.streak"), streak == 1 ? T("unit.day.one") : T("unit.days", streak))
+            Hairline()
+            number(T("week.saved"), T("unit.g", saved.whole))
+            if meals.containsEstimate {
+                Text(T("week.estimateNote"))
+                    .font(.footnote)
+                    .foregroundStyle(Tone.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
         }
     }
+
+    private func number(_ title: String, _ value: String) -> some View {
+        ValueRow(title) { Text(value).font(.body.monospacedDigit()).foregroundStyle(Tone.text) }
+    }
+
+    // MARK: Tagebuch der letzten zwei Wochen
 
     private var diary: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            SectionTitle(T("week.diary"))
+            ForEach(diaryDays, id: \.day) { entry in
+                VStack(alignment: .leading, spacing: 0) {
+                    diaryHead(entry.day, entry.meals)
+                    MealList(meals: entry.meals) { editMeal = $0 }
+                }
+            }
+            Text(T("today.longpress")).font(.footnote).foregroundStyle(Tone.mute)
+        }
+    }
+
+    private var diaryDays: [(day: Date, meals: [KetoMeal])] {
         let calendar = Calendar.current
         let cutoff = calendar.date(byAdding: .day, value: -13, to: calendar.startOfDay(for: .now)) ?? .distantPast
-        let recent = meals.filter { $0.date >= cutoff }
-        let days = Dictionary(grouping: recent) { calendar.startOfDay(for: $0.date) }
-            .sorted { $0.key > $1.key }
-        return VStack(alignment: .leading, spacing: 12) {
-            SectionHeader(T("week.diary"))
-            ForEach(days, id: \.key) { day, list in
-                let carbs = list.reduce(0.0) { $0 + $1.netCarbs }
-                let light = CarbLight.forDay(netCarbs: carbs, budget: budget)
-                Card {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack {
-                            Circle().fill(light.color).frame(width: 10, height: 10)
-                            Text(day.formatted(.dateTime.weekday(.wide).day().month()))
-                                .font(theme.font(.subheadline, weight: .bold))
-                            Spacer()
-                            Text(T("week.dayTotal", carbs.whole, budget.whole))
-                                .font(.footnote.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                        ForEach(list.sorted { $0.date < $1.date }) { meal in
-                            MealRow(meal: meal, budget: budget)
-                                .contextMenu {
-                                    Button { repeatMeal(meal) } label: {
-                                        Label(T("meal.repeat"), systemImage: "arrow.counterclockwise")
-                                    }
-                                    Button { editMeal = meal } label: {
-                                        Label(T("meal.edit"), systemImage: "pencil")
-                                    }
-                                    Button(role: .destructive) { delete(meal) } label: {
-                                        Label(T("common.delete"), systemImage: "trash")
-                                    }
-                                }
-                        }
-                    }
+        let groups = Dictionary(grouping: meals.filter { $0.date >= cutoff }) { calendar.startOfDay(for: $0.date) }
+        return groups.keys.sorted(by: >).map { day in (day: day, meals: (groups[day] ?? []).sorted { $0.date < $1.date }) }
+    }
+
+    private func diaryHead(_ day: Date, _ list: [KetoMeal]) -> some View {
+        let net = list.totals.netCarbs
+        let light = CarbLight.forDay(netCarbs: net, budget: budget)
+        let sum = list.containsEstimate ? T("unit.of.approx", net.whole, budget.whole) : T("unit.of", net.whole, budget.whole)
+        return ViewThatFits(in: .horizontal) {
+            HStack {
+                diaryDay(day)
+                Spacer(minLength: 12)
+                Text(sum + ", " + light.title).monospacedDigit()
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                diaryDay(day)
+                Text(sum + ", " + light.title).monospacedDigit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(.subheadline)
+        .foregroundStyle(Tone.mute)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func diaryDay(_ day: Date) -> some View {
+        Text(day.formatted(.dateTime.weekday(.wide).day().month(.wide))).fontWeight(.semibold).foregroundStyle(Tone.text)
+    }
+}
+
+extension CarbLight {
+    /// Stufe als Wort: „passt“, „mehr als geplant“, „deutlich mehr“.
+    var title: String { T("light.\(rawValue)") }
+}
+
+/// Sieben kleine Dosen untereinander, alle im selben Maßstab: Ein Tag über dem Budget ragt rechts heraus.
+struct WeekBoxes: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let days: [DaySummary]
+    let meals: [KetoMeal]
+    let budget: Double
+
+    private static let rim: CGFloat = 3
+    private static let labelWidth: CGFloat = 62
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        GeometryReader { geo in
+            let room = isLarge ? geo.size.width : geo.size.width - Self.labelWidth
+            let inner = BoxLayout.innerWidth(total: days.map(\.netCarbs).max() ?? 0, budget: budget, available: room, rim: Self.rim, minimum: 100)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(days) { day in
+                    row(day, inner: inner)
                 }
             }
         }
+        .frame(height: CGFloat(days.count) * rowHeight)
     }
 
-    private func repeatMeal(_ meal: KetoMeal) {
-        context.insert(meal.repeated())
-        try? context.save()
-        Haptics.success()
-        Achievements.evaluate(context: context, badges: badges, budget: budget)
+    @ScaledMetric(relativeTo: .footnote) private var largeLabel: CGFloat = 18
+    private var rowHeight: CGFloat { isLarge ? 52 + largeLabel * 1.7 + 14 : 60 }
+
+    @ViewBuilder
+    private func row(_ day: DaySummary, inner: CGFloat) -> some View {
+        let list = meals.on(day.day)
+        Group {
+            if isLarge {
+                VStack(alignment: .leading, spacing: 4) {
+                    (weekday(day) + Text("  ") + Text(sum(day)).foregroundColor(Tone.mute))
+                        .font(.footnote)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                    box(list, inner: inner)
+                }
+            } else {
+                HStack(spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        (weekday(day) + Text(" ") + Text(day.day.formatted(.dateTime.day())).foregroundColor(Tone.mute)).font(.body)
+                        Text(sum(day)).font(.footnote).foregroundStyle(Tone.mute).monospacedDigit()
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(width: Self.labelWidth - 4, alignment: .leading)
+                    .padding(.trailing, 4)
+                    box(list, inner: inner)
+                }
+            }
+        }
+        .foregroundStyle(Tone.text)
+        .frame(height: rowHeight, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken(day))
     }
 
-    private func delete(_ meal: KetoMeal) {
-        context.delete(meal)
-        try? context.save()
-        Achievements.evaluate(context: context, badges: badges, budget: budget)
+    private func weekday(_ day: DaySummary) -> Text {
+        Text(day.day.formatted(.dateTime.weekday(.abbreviated)).replacingOccurrences(of: ".", with: "")).fontWeight(.semibold)
     }
 
-    // MARK: 30 Tage als Kalender-Raster (Ampelfarbe je Tag)
+    private func box(_ list: [KetoMeal], inner: CGFloat) -> some View {
+        LunchBox(tiles: list.tiles, budget: budget,
+                 style: BoxStyle(rim: Self.rim, radius: 16, gap: 1.5, tileRadius: 8, isMini: true, inner: inner))
+            .frame(height: 52)
+    }
 
-    private var month: [DaySummary] { KetoStats.days(Array(meals), budget: budget, count: 35) }
+    private func sum(_ day: DaySummary) -> String {
+        guard day.hasMeals else { return "–" }
+        return day.hasEstimate ? T("unit.g.approx", day.netCarbs.whole) : T("unit.g", day.netCarbs.whole)
+    }
 
-    private var monthCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("month.title")).font(theme.heading(.headline))
+    private func spoken(_ day: DaySummary) -> String {
+        let date = day.day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        return day.hasMeals ? T("month.day.a11y", date, day.netCarbs.whole, day.light.title) : T("month.empty.a11y", date)
+    }
+}
+
+/// Letzte fünf Wochen: ein Feld je Tag. Gefüllt = passte, dunkel = mehr als geplant, nur umrandet = nichts eingetragen.
+struct MonthView: View {
+    @Environment(PlanStore.self) private var planStore
+    @Query(sort: \KetoMeal.date) private var meals: [KetoMeal]
+
+    private var days: [DaySummary] { KetoStats.days(meals, budget: planStore.budget, count: 35) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 20) {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 7), spacing: 6) {
-                    ForEach(month, id: \.day) { day in
-                        VStack(spacing: 2) {
-                            Text(day.day.formatted(.dateTime.day()))
-                                .font(.caption2.weight(.semibold))
-                                .foregroundStyle(day.hasMeals ? Color.white : Color.secondary)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 32)
-                        .background(day.hasMeals ? day.light.color : Color.secondary.opacity(0.12),
-                                    in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(day.hasMeals
-                            ? T("month.day.a11y", day.day.formatted(date: .abbreviated, time: .omitted), day.netCarbs.whole, day.light.title)
-                            : T("month.empty.a11y", day.day.formatted(date: .abbreviated, time: .omitted)))
-                    }
+                    ForEach(days) { cell($0) }
                 }
-                Text(T("month.caption")).font(.caption).foregroundStyle(.secondary)
-                if Array(meals).containsEstimate {
-                    Text(T("week.estimateNote")).font(.caption).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 10) {
+                    legend(T("month.fits"), fill: Tone.plain, isRing: false)
+                    legend(T("month.over"), fill: Tone.accent, isRing: false)
+                    legend(T("month.none"), fill: .clear, isRing: true)
                 }
             }
+            .padding(.horizontal, Metric.margin)
+            .padding(.vertical, 12)
         }
+        .background(Tone.ground.ignoresSafeArea())
+        .navigationTitle(T("month.title"))
+        .navigationBarTitleDisplayMode(.large)
+    }
+
+    private func cell(_ day: DaySummary) -> some View {
+        let isOver = day.light != .green
+        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
+        return Text(day.day.formatted(.dateTime.day()))
+            .font(.footnote.weight(.medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.4)
+            .foregroundStyle(!day.hasMeals ? Tone.mute : isOver ? Color.white : Tone.text)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(!day.hasMeals ? Color.clear : isOver ? Tone.accent : Tone.plain, in: shape)
+            .overlay { if !day.hasMeals { shape.strokeBorder(Tone.line, lineWidth: 1.5) } }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken(day))
+    }
+
+    private func spoken(_ day: DaySummary) -> String {
+        let date = day.day.formatted(date: .abbreviated, time: .omitted)
+        return day.hasMeals ? T("month.day.a11y", date, day.netCarbs.whole, day.light.title) : T("month.empty.a11y", date)
+    }
+
+    private func legend(_ text: String, fill: Color, isRing: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        return HStack(spacing: 10) {
+            shape.fill(fill)
+                .overlay { if isRing { shape.strokeBorder(Tone.line, lineWidth: 1.5) } }
+                .frame(width: 22, height: 22)
+            Text(text).font(.body).foregroundStyle(Tone.text).fixedSize(horizontal: false, vertical: true)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
