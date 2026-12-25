@@ -1,358 +1,276 @@
 import SwiftUI
 import PhotoCore
 
-/// Bericht und Export (Entwurf bericht-2 „Seite zuerst“): oben die erste Berichtsseite so, wie die andere Seite sie sieht,
-/// mit Prüfsummen-Stempel (Idee aus bericht-4); Zeitraum mit Schnellwahl und Band (Idee aus bericht-3); Bereiche als
-/// Liste mit Häkchen und Zähler; „Nur du entscheidest, wer ihn bekommt“; PDF und Kalenderdatei unten.
-/// Runde 2b (Astra): Vorschau lässt sich vergrößern, abgewählte Bereiche verschwinden aus Vorschau und Datei, die
-/// Kalenderdatei ist erklärt („nur die Übergaben aus dem Plan“), Text steht unter „Weitere Ausgabe“, die Prüfsumme heißt
-/// „zum Vergleich“ und behauptet keinen Beweis.
+/// Bericht: Zeitraum wählen, die Seite sehen, teilen. Er geht an Dritte, darum stehen darin nur Namen, nie „mir“ oder „dir“.
+/// Bereiche, Text zur Prüfsumme und die Ausgabe als Text liegen hinter „Was steht drin“.
 struct ReportSheet: View {
     @Environment(CoreServices.self) private var core
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @State private var range: DayRange = DayRange(CivilDay.today.firstOfMonth, CivilDay.today.lastOfMonth)
+    /// nil = der vorige Monat (oder der laufende, wenn es davor noch keinen Plan gab).
+    @State private var picked: DayRange?
     @State private var sections: Set<CareReport.Section> = Set(CareReport.Section.allCases)
     @State private var shareItems: ShareItems?
-    @State private var customRange = false
+    @State private var isCustom = false
     @State private var showPlus = false
-    @State private var created = Date()
     @State private var showPreview = false
+    @State private var showSections = false
+    @State private var asksName = false
+    @State private var nameText = ""
 
     private var today: CivilDay { store.today }
-    private var handovers: [Changeover] { store.calculator?.changeovers(in: range) ?? [] }
+    private var range: DayRange { picked ?? defaultRange }
+
+    private var defaultRange: DayRange {
+        let previous = today.firstOfMonth.previousMonth
+        let hasPlan = store.calculator.map { $0.coveredShare(in: .month(previous.year, previous.month)).total > 0 } ?? false
+        return hasPlan ? .month(previous.year, previous.month) : .month(today.year, today.month)
+    }
+
+    private var handovers: [Changeover] {
+        store.calculator.flatMap { calc in calc.covered(range).map { calc.changeovers(in: $0) } } ?? []
+    }
 
     var body: some View {
+        // Erstellt am: bis auf den Tag genau, damit die Prüfsumme während des Ansehens gleich bleibt.
         let report = CareReport(range: range, sections: sections, data: store.data, calculator: store.calculator,
-                                names: store.names, created: created)
+                                names: store.publicNames, created: today.date(minutes: store.nowMinutes))
         let pages = CareReport.paginate(report.lines())
-        NavigationStack {
-            VStack(spacing: 0) {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        header
-                        quickChoices
-                            .padding(.top, 10)
-                        if customRange {
-                            VStack(spacing: 0) {
-                                DayPicker(title: T("report.from"), day: Binding(
-                                    get: { range.start },
-                                    set: { range = DayRange($0, max($0, range.end)) }))
-                                DayPicker(title: T("report.to"), day: Binding(
-                                    get: { range.end },
-                                    set: { range = DayRange(min(range.start, $0), $0) }))
-                            }
-                            .font(Style.text(.body))
-                            .padding(.top, 8)
-                        }
-                        Button { showPreview = true } label: {
-                            preview(pages: pages)
-                                .overlay(alignment: .bottomTrailing) {
-                                    Label(T("report.preview.enlarge"), systemImage: "arrow.up.left.and.arrow.down.right")
-                                        .labelStyle(.iconOnly)
-                                        .font(.system(size: 14, weight: .bold))
-                                        .foregroundStyle(Style.ink)
-                                        .frame(width: Style.tap, height: Style.tap)
-                                        .accessibilityHidden(true)
-                                }
-                        }
+        VStack(spacing: 0) {
+            FlowBar(trailing: T("common.done"), onTrailing: { dismiss() }).padding(.top, 8)
+            FooterPage {
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle(T("report.screen.title"))
+                    rangeChips.padding(.top, 12)
+                    if isCustom { customRange.padding(.top, 8) }
+                    Button { showPreview = true } label: { page(pages) }
                         .buttonStyle(.plain)
                         .accessibilityHint(T("report.preview.enlarge"))
                         .padding(.top, 16)
-                        SectionTitle(T("report.sections.title"))
-                            .padding(.top, 22)
-                            .padding(.bottom, 4)
-                        ForEach(CareReport.Section.allCases) { section in
-                            sectionRow(section)
-                        }
-                        notes
-                            .padding(.top, 18)
-                        Text(T("report.ics.note"))
-                            .font(Style.text(.footnote))
-                            .foregroundStyle(Style.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 10)
-                        if core.purchases.hasAccess {
-                            FieldLabel(T("report.more"))
-                                .padding(.top, 14)
-                            Button(T("report.text")) { shareText(report) }
-                                .font(Style.text(.subheadline, weight: .semibold))
-                                .foregroundStyle(Style.action)
-                                .frame(minHeight: Style.tap)
-                                .disabled(sections.isEmpty)
-                        }
-                    }
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.vertical, 12)
+                    rows
                 }
-                BottomBar {
-                    Button {
-                        if core.purchases.hasAccess { sharePDF(report) } else { showPlus = true }
-                    } label: {
-                        Text(core.purchases.hasAccess ? TN("report.pdf.pages", pages.count) : T("report.plus", Brand.plusName))
-                    }
-                    .buttonStyle(BlockButtonStyle.ink)
-                    .disabled(sections.isEmpty)
-                    Button(T("report.ics")) { shareICS() }
-                        .buttonStyle(LineButtonStyle())
-                        .disabled(handovers.isEmpty)
+                .padding(.horizontal, Style.gutter)
+            } footer: {
+                Button {
+                    if core.purchases.hasAccess { sharePDF(report) } else { showPlus = true }
+                } label: {
+                    Text(core.purchases.hasAccess ? T("report.pdf") : T("report.plus", Brand.plusName))
                 }
+                .buttonStyle(.ink)
+                .disabled(sections.isEmpty)
             }
-            .timecardBackground()
+        }
+        .pageBackground()
+        .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
+        .sheet(isPresented: $showPreview) { enlarged(pages) }
+        .sheet(isPresented: $showSections) {
+            ReportSectionsSheet(sections: $sections, range: range, handovers: handovers.count, hasAccess: core.purchases.hasAccess) {
+                shareText(report)
+            }
+        }
+        .alert(T("report.name.title"), isPresented: $asksName) {
+            TextField(T("child.name"), text: $nameText)
+            Button(T("common.save")) {
+                let name = nameText.trimmingCharacters(in: .whitespacesAndNewlines)
+                store.update { $0.ownName = name.isEmpty ? nil : name }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("wizard.own.hint"))
+        }
+        .plusPage(isPresented: $showPlus)
+    }
+
+    private var rows: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if store.ownName.isEmpty {
+                AddRow(text: T("report.name.add")) { asksName = true }.rowRule()
+            }
+            ArrowRow(text: T("report.sections.title"), value: T("report.sections.count", "\(sections.count)", "4")) { showSections = true }
+                .rowRule()
+            ArrowRow(text: T("report.ics"), action: shareICS).disabled(handovers.isEmpty).opacity(handovers.isEmpty ? 0.5 : 1)
+            Text(T("report.decide") + " " + T("report.decide.rest"))
+                .font(Style.text(.footnote))
+                .foregroundStyle(Style.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+        .padding(.top, 8)
+    }
+
+    private func enlarged(_ pages: [[CareReport.Line]]) -> some View {
+        NavigationStack {
+            ScrollView {
+                page(pages).dynamicTypeSize(.xxxLarge).padding(Style.gutter)
+            }
+            .pageBackground()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
-            }
-            .sheet(item: $shareItems) { items in ShareSheet(items: items.items) }
-            .sheet(isPresented: $showPreview) {
-                NavigationStack {
-                    ScrollView {
-                        preview(pages: pages)
-                            .dynamicTypeSize(.xxxLarge)
-                            .padding(Style.gutter)
-                    }
-                    .timecardBackground()
-                    .navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showPreview = false } }
-                    }
-                }
-            }
-            .plusPage(isPresented: $showPlus)
-        }
-    }
-
-    // MARK: Kopf und Zeitraum
-
-    private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center) {
-                title
-                Spacer(minLength: 10)
-                rangeMenu
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                title
-                rangeMenu
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showPreview = false } }
             }
         }
     }
 
-    private var title: some View {
-        Text(T("report.screen.title"))
-            .font(Style.hero)
-            .foregroundStyle(Style.ink)
-            .accessibilityAddTraits(.isHeader)
-    }
+    // MARK: Zeitraum
 
-    private var rangeMenu: some View {
-        Menu {
-            ForEach(quickRanges, id: \.label) { option in
-                Button(option.label) { select(option.range) }
-            }
-            Button(T("report.range.custom")) { customRange = true }
-        } label: {
-            HStack(spacing: 6) {
-                Text(Fmt.range(range))
-                Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold))
-            }
-            .font(Style.number(.subheadline))
-            .foregroundStyle(Style.ink)
-            .frame(minHeight: Style.tap)
-        }
-        .accessibilityLabel(T("report.range.a11y", Fmt.range(range)))
-    }
-
-    private struct QuickRange {
-        let label: String
+    private struct QuickRange: Identifiable {
+        let id: String
         let range: DayRange
     }
 
-    /// Schnellwahl: Vormonat, dieser Monat, die letzten drei Monate, dieses Jahr.
+    /// Vormonat, dieser Monat, die letzten drei Monate, dieses Jahr.
     private var quickRanges: [QuickRange] {
         let month = today.firstOfMonth
         let previous = month.previousMonth
         let threeBack = previous.previousMonth
         return [
-            QuickRange(label: Fmt.monthShort(previous), range: DayRange(previous, previous.lastOfMonth)),
-            QuickRange(label: Fmt.monthShort(month), range: DayRange(month, month.lastOfMonth)),
-            QuickRange(label: "\(Fmt.monthShort(threeBack))–\(Fmt.monthShort(month))", range: DayRange(threeBack, month.lastOfMonth)),
-            QuickRange(label: "\(today.year)", range: .year(today.year))
+            QuickRange(id: Fmt.monthShort(previous), range: DayRange(previous, previous.lastOfMonth)),
+            QuickRange(id: Fmt.monthShort(month), range: DayRange(month, month.lastOfMonth)),
+            QuickRange(id: "\(Fmt.monthShort(threeBack)) – \(Fmt.monthShort(month))", range: DayRange(threeBack, month.lastOfMonth)),
+            QuickRange(id: "\(today.year)", range: .year(today.year))
         ]
     }
 
-    private func select(_ newRange: DayRange) {
-        customRange = false
-        range = newRange
-        created = Date()
-    }
-
-    private var quickChoices: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) { quickButtons }
-                VStack(alignment: .leading, spacing: 8) { quickButtons }
-            }
-            if let calculator = store.calculator {
-                RangeBand(calculator: calculator, range: range, height: 44)
-            }
-        }
-    }
-
-    @ViewBuilder private var quickButtons: some View {
-        ForEach(quickRanges, id: \.label) { option in
-            let on = option.range == range && !customRange
-            Button { select(option.range) } label: {
-                Text(option.label)
-                    .font(Style.text(.subheadline, weight: .semibold))
-                    .foregroundStyle(on ? Style.ink : Style.mute)
-                    .lineLimit(1)
-                    .padding(.horizontal, 12)
-                    .frame(minHeight: Style.tap)
-                    .background(on ? Style.hairline : Color.clear, in: Capsule())
-                    .fixedSize()
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(on ? .isSelected : [])
-        }
-    }
-
-    // MARK: Vorschau der ersten Seite
-
-    private func preview(pages: [[CareReport.Line]]) -> some View {
-        let checksum = pages.first.map(CareReport.checksum) ?? ""
-        let children = store.data.children.map { child in
-            child.age(on: today).map { "\(child.name) (\($0))" } ?? child.name
-        }
-        return VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(Brand.name) · \(T("report.screen.title"))")
-                Spacer(minLength: 8)
-                Text(T("report.page", "1", "\(max(pages.count, 1))"))
-            }
-            .font(Style.number(.footnote, weight: .regular))
-            .foregroundStyle(Style.mute)
-            Rectangle().fill(Style.line).frame(height: 1)
-            Text(([Fmt.range(range)] + (children.isEmpty ? [] : [children.joined(separator: ", ")])).joined(separator: " · "))
-                .font(Style.head(.title3))
-                .foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("report.preview.created", Fmt.dayFull(today))
-                 + (store.data.plan.map { " · " + T("model.\($0.model.rawValue)") } ?? ""))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-            if sections.contains(.plan), let calculator = store.calculator {
-                planPreview(calculator)
-            }
-            if sections.contains(.handovers), let calculator = store.calculator {
-                handoverPreview(calculator)
-            }
-            DashedRule()
-                .padding(.top, 4)
-            HStack {
-                Text(T("report.checksum.label"))
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.mute)
-                Spacer(minLength: 8)
-                Stamp(text: T("report.stamp", "1"), color: Style.action, detail: Fmt.checksumShort(checksum))
-                    .accessibilityLabel(T("report.stamp.a11y", Fmt.checksumShort(checksum)))
-            }
-        }
-        .padding(16)
-        // Ein Blatt Papier: fast eckig, feine Kante.
-        .background(Style.card, in: RoundedRectangle(cornerRadius: 4))
-        .overlay(RoundedRectangle(cornerRadius: 4).stroke(Style.line, lineWidth: Style.lineWidth))
-    }
-
-    private func planPreview(_ calculator: PlanCalculator) -> some View {
-        let share = calculator.coveredShare(in: range)
-        return VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(T("report.section.plan"), color: Style.ink)
-                .padding(.top, 6)
-            RangeBand(calculator: calculator, range: range, height: 26)
-            ForEach(ParentRole.allCases, id: \.self) { role in
-                HStack {
-                    HouseMark(role)
-                    Text((role == .me ? T("at.me") : T("at.other", store.name(role))) + " · " + TN("count.days", share.days(role)))
-                        .font(Style.text(.footnote))
-                    Spacer(minLength: 8)
-                    Text(Fmt.percent(share.percent(role)))
-                        .font(Style.number(.footnote))
-                }
-                .foregroundStyle(Style.ink)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func handoverPreview(_ calculator: PlanCalculator) -> some View {
-        let list = calculator.changeovers(in: range)
-        if !list.isEmpty {
-            VStack(alignment: .leading, spacing: 4) {
-                FieldLabel(T("report.section.handovers"), color: Style.ink)
-                    .padding(.top, 6)
-                ForEach(list.prefix(2)) { change in
-                    HStack {
-                        Text(Fmt.dayShort(change.day)
-                             + (calculator.plan.handoverPlace.isEmpty ? "" : " · " + calculator.plan.handoverPlace))
-                            .font(Style.text(.footnote))
-                        Spacer(minLength: 8)
-                        Text(Fmt.time(change.minutes)).font(Style.number(.footnote))
+    private var rangeChips: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                ForEach(quickRanges) { option in
+                    chip(option.id, isOn: option.range == range && !isCustom) {
+                        isCustom = false
+                        picked = option.range
                     }
-                    .foregroundStyle(Style.ink)
+                }
+                chip(T("report.range.custom"), isOn: isCustom) {
+                    picked = range
+                    isCustom = true
                 }
             }
         }
+        .scrollIndicators(.hidden)
+        .contentMargins(.horizontal, Style.gutter, for: .scrollContent)
+        .padding(.horizontal, -Style.gutter)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    // MARK: Bereiche
-
-    private func count(_ section: CareReport.Section) -> String {
-        switch section {
-        case .plan:
-            return TN("count.days", store.calculator?.covered(range)?.count ?? 0)
-        case .handovers:
-            return "\(handovers.count)"
-        case .expenses:
-            return "\(store.data.expenses.filter { range.contains($0.day) }.count)"
-        case .agreements:
-            return "\(store.data.swaps.filter { range.intersection($0.range) != nil }.count)"
-        }
-    }
-
-    private func sectionRow(_ section: CareReport.Section) -> some View {
-        let on = sections.contains(section)
-        return Button {
-            if on { sections.remove(section) } else { sections.insert(section) }
+    private func chip(_ text: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            action()
         } label: {
-            HStack(spacing: 12) {
-                CheckMark(isOn: on)
-                Text(T("report.section.\(section.rawValue)"))
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(count(section))
-                    .font(Style.number(.footnote, weight: .regular))
-                    .foregroundStyle(Style.mute)
-            }
-            .frame(minHeight: 52)
-            .rowRule()
-            .contentShape(Rectangle())
+            Text(text)
+                .font(Style.text(.subheadline, weight: isOn ? .semibold : .regular))
+                .foregroundStyle(isOn ? Style.onInk : Style.mute)
+                .lineLimit(1)
+                .padding(.horizontal, 14)
+                .frame(minHeight: Style.tap)
+                .background(isOn ? Style.ink : Style.soft, in: Capsule())
         }
         .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
-    private var notes: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            (Text(T("report.decide")).font(Style.text(.body, weight: .semibold))
-             + Text(" " + T("report.decide.rest")).font(Style.text(.body)))
-                .foregroundStyle(Style.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("report.checksum.note"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
+    private var customRange: some View {
+        VStack(spacing: 0) {
+            DayPicker(title: T("report.from"), day: Binding(get: { range.start }, set: { picked = DayRange($0, max($0, range.end)) }))
+            DayPicker(title: T("report.to"), day: Binding(get: { range.end }, set: { picked = DayRange(min(range.start, $0), $0) }))
+        }
+        .font(Style.text(.body))
+        .tint(Style.ink)
+    }
+
+    // MARK: Vorschau
+
+    private func page(_ pages: [[CareReport.Line]]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.childNames.isEmpty ? T("report.title") : T("report.care.of", Fmt.list(store.childNames)))
+                    .font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                Text(Fmt.rangeLong(range)).font(Style.head(.title3))
+            }
+            if sections.contains(.plan), let calculator = store.calculator {
+                let share = calculator.coveredShare(in: range)
+                if share.total > 0 {
+                    ShareHouses(share: share, names: store.publicNames, height: 82, roof: 26, isFullWidth: false)
+                } else {
+                    Text(T("plan.month.before"))
+                }
+            }
+            if sections.contains(.handovers) { handoverPreview }
+            if sections.contains(.expenses) { expensePreview }
+            if sections.contains(.agreements) { agreementPreview }
+            pageFoot(pages)
+        }
+        .font(Style.text(.subheadline))
+        .foregroundStyle(Style.ink)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Style.hairline, lineWidth: 1))
+        .contentShape(Rectangle())
+    }
+
+    /// Prüfsumme genau einmal, gekürzt auf zwölf Zeichen; im PDF steht sie voll.
+    private func pageFoot(_ pages: [[CareReport.Line]]) -> some View {
+        let checksum = pages.first.map(CareReport.checksum) ?? ""
+        return VStack(alignment: .leading, spacing: 8) {
+            Rectangle().fill(Style.hairline).frame(height: 1)
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(T("report.checksum", Fmt.checksumShort(checksum))).lineLimit(1).minimumScaleFactor(0.6)
+                Spacer(minLength: 0)
+                Text(T("report.page", "1", "\(max(pages.count, 1))")).lineLimit(1).minimumScaleFactor(0.6)
+            }
+            .font(Style.number(.footnote))
+            .foregroundStyle(Style.mute)
+        }
+    }
+
+    private func head(_ text: String) -> some View { Text(text).font(Style.text(.subheadline, weight: .semibold)) }
+
+    /// „8 Übergaben, 16:30, Haustür“, darunter zweispaltig Tag und Ziel.
+    private var handoverPreview: some View {
+        let list = handovers
+        let shown = Array(list.prefix(12))
+        let times = Set(list.map(\.minutes))
+        var title = [TN("report.handovers", list.count)]
+        if times.count == 1, let time = times.first { title.append(Fmt.time(time)) }
+        if let place = store.data.plan?.handoverPlace, !place.isEmpty, !list.isEmpty { title.append(place) }
+        let half = (shown.count + 1) / 2
+        return VStack(alignment: .leading, spacing: 6) {
+            head(title.joined(separator: ", "))
+            HandoverColumns(first: Array(shown.prefix(half)), second: Array(shown.dropFirst(half)), names: store.publicNames)
+            if list.count > shown.count { more(list.count - shown.count) }
+        }
+    }
+
+    private func more(_ count: Int) -> some View {
+        Text(T("report.more.count", "\(count)")).foregroundStyle(Style.mute)
+    }
+
+    private var expensePreview: some View {
+        let list = store.data.expenses.filter { range.contains($0.day) }.sorted { $0.day < $1.day }
+        return VStack(alignment: .leading, spacing: 4) {
+            head(TN("report.expenses", list.count))
+            ForEach(list.prefix(4)) { expense in
+                let title = expense.title.isEmpty ? T("category.\(expense.category.rawValue)") : expense.title
+                Text(title + ", " + Money2.format(expense.amountCents) + ", "
+                     + T("report.paidby", store.publicNames(expense.paidBy)) + ", " + T("status.\(expense.status.rawValue)"))
+            }
+            if list.count > 4 { more(list.count - 4) }
+        }
+    }
+
+    private var agreementPreview: some View {
+        let names = store.publicNames
+        let list = store.data.swaps.filter { range.intersection($0.range) != nil }.sorted { $0.day < $1.day }
+        return VStack(alignment: .leading, spacing: 4) {
+            head(T("report.section.agreements"))
+            if list.isEmpty { Text(T("report.none")) }
+            ForEach(list.prefix(4)) { swap in
+                Text(T("report.swap", Fmt.days(swap.range), names(swap.newCaretaker), names(swap.requestedBy),
+                       T("swap.\(swap.response.rawValue)")))
+            }
+            if list.count > 4 { more(list.count - 4) }
         }
     }
 
@@ -363,15 +281,114 @@ struct ReportSheet: View {
     }
 
     private func shareText(_ report: CareReport) {
-        let text = report.lines().map(\.text).joined(separator: "\n")
-        shareItems = ShareItems(items: [text])
+        shareItems = ShareItems(items: [report.lines().map(\.text).joined(separator: "\n")])
     }
 
     private func shareICS() {
         guard let calculator = store.calculator else { return }
-        let text = CalendarExport.ics(changeovers: handovers,
-                                      names: store.names, place: calculator.plan.handoverPlace)
+        let text = CalendarExport.ics(changeovers: handovers, names: store.publicNames, place: calculator.plan.handoverPlace)
         if let url = CalendarExport.writeFile(text) { shareItems = ShareItems(items: [url]) }
+    }
+}
+
+/// Übergaben in zwei Spalten, bei großer Schrift untereinander.
+private struct HandoverColumns: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let first: [Changeover]
+    let second: [Changeover]
+    let names: ParentNames
+
+    var body: some View {
+        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        layout {
+            column(first)
+            column(second)
+        }
+    }
+
+    private func column(_ list: [Changeover]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(list) { change in
+                HStack(spacing: 8) {
+                    HouseBody(role: change.to, roof: 6, corner: 2).frame(width: 14, height: 14)
+                    Text(Fmt.dayShort(change.day) + " " + T("to.other", names(change.to)))
+                        .font(Style.number(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// „Was steht drin“: Bereiche an- und abwählen, Ausgabe als Text, was die Prüfsumme sagt und was nicht.
+private struct ReportSectionsSheet: View {
+    @Environment(DataStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @Binding var sections: Set<CareReport.Section>
+    let range: DayRange
+    let handovers: Int
+    let hasAccess: Bool
+    let onShareText: () -> Void
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(CareReport.Section.allCases) { sectionRow($0) }
+                    if hasAccess {
+                        ArrowRow(text: T("report.text")) {
+                            dismiss()
+                            // Erst schließen, dann das Teilen-Menü der Berichtsseite öffnen.
+                            Task {
+                                try? await Task.sleep(nanoseconds: 600_000_000)
+                                onShareText()
+                            }
+                        }
+                        .disabled(sections.isEmpty)
+                    }
+                    Text(T("report.checksum.note"))
+                        .font(Style.text(.subheadline))
+                        .foregroundStyle(Style.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 16)
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.vertical, 8)
+            }
+            .pageBackground()
+            .navigationTitle(T("report.sections.title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } }
+            }
+        }
+    }
+
+    private func count(_ section: CareReport.Section) -> String {
+        switch section {
+        case .plan: return TN("count.nights", store.calculator?.covered(range)?.count ?? 0)
+        case .handovers: return "\(handovers)"
+        case .expenses: return "\(store.data.expenses.filter { range.contains($0.day) }.count)"
+        case .agreements: return "\(store.data.swaps.filter { range.intersection($0.range) != nil }.count)"
+        }
+    }
+
+    private func sectionRow(_ section: CareReport.Section) -> some View {
+        let isOn = sections.contains(section)
+        return Button {
+            if isOn { sections.remove(section) } else { sections.insert(section) }
+        } label: {
+            HStack(spacing: 14) {
+                CheckMark(isOn: isOn)
+                RowFace(text: T("report.section.\(section.rawValue)"), value: count(section), showsArrow: false)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rowRule()
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 

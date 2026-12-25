@@ -30,8 +30,6 @@ enum Fmt {
     static func day(_ day: CivilDay) -> String { glued(formatter("EEEdMMMyyyy").string(from: day.date())) }
     /// „Mi., 16. Dez.“
     static func dayShort(_ day: CivilDay) -> String { glued(formatter("EEEdMMM").string(from: day.date())) }
-    /// „16.12.“ bzw. „12/16“
-    static func dayNumeric(_ day: CivilDay) -> String { formatter("dM").string(from: day.date()) }
     /// „Mi“
     static func weekdayShort(_ day: CivilDay) -> String { formatter("EEEEEE").string(from: day.date()) }
     /// „Mittwoch“
@@ -48,7 +46,9 @@ enum Fmt {
     static func dayMonth(_ day: CivilDay) -> String { glued(formatter("dMMM").string(from: day.date())) }
     /// „Dez.“
     static func monthShort(_ day: CivilDay) -> String { formatter("MMM").string(from: day.date()) }
-    /// „Montag, 14. Dezember“
+    /// „März“, wie es allein steht.
+    static func monthName(_ day: CivilDay) -> String { formatter("LLLL").string(from: day.date()) }
+    /// „Dienstag, 9. März“
     static func dayLong(_ day: CivilDay) -> String { glued(formatter("EEEEdMMMM").string(from: day.date())) }
     /// „14.12.2026“
     static func dayFull(_ day: CivilDay) -> String { formatter("ddMMyyyy").string(from: day.date()) }
@@ -58,6 +58,14 @@ enum Fmt {
         formatter.locale = LanguageSettings.locale
         formatter.calendar = CivilDay.calendar
         formatter.dateTemplate = range.start.year == range.end.year ? "dMMM" : "dMMMyyyy"
+        return glued(formatter.string(from: range.start.date(), to: range.end.date()))
+    }
+    /// „1.–28. Februar 2027“
+    static func rangeLong(_ range: DayRange) -> String {
+        let formatter = DateIntervalFormatter()
+        formatter.locale = LanguageSettings.locale
+        formatter.calendar = CivilDay.calendar
+        formatter.dateTemplate = "dMMMMyyyy"
         return glued(formatter.string(from: range.start.date(), to: range.end.date()))
     }
     /// Ein Tag oder „19.–20. Dez.“
@@ -93,11 +101,24 @@ enum Fmt {
         }
     }
 
-    /// „Jana schuldet dir 43,15 €“ / „Du schuldest Jana …“ / „Ausgeglichen“
+    /// „Leo und Mia“
+    static func list(_ names: [String]) -> String {
+        let formatter = ListFormatter()
+        formatter.locale = LanguageSettings.locale
+        return formatter.string(from: names) ?? names.joined(separator: ", ")
+    }
+
+    /// Erster Buchstabe groß.
+    static func capitalized(_ text: String) -> String { text.prefix(1).uppercased() + text.dropFirst() }
+
+    /// Setzt einen Punkt, ohne ihn nach einer Abkürzung zu verdoppeln („16. Dez.“).
+    static func sentence(_ text: String) -> String { text.hasSuffix(".") ? text : text + "." }
+
+    /// „Offen: 43,15 € von Jana an Marie“ / „Ausgeglichen“. Für den Bericht, darum ohne „du“.
     static func balance(_ balance: ExpenseBalance, names: ParentNames) -> String {
         switch balance.debtor {
-        case .other: return T("balance.otherOwes", names(.other), Money2.format(balance.cents))
-        case .me: return T("balance.iOwe", names(.other), Money2.format(-balance.cents))
+        case .other: return T("report.balance", Money2.format(balance.cents), names(.other), names(.me))
+        case .me: return T("report.balance", Money2.format(-balance.cents), names(.me), names(.other))
         case nil: return T("balance.even")
         }
     }

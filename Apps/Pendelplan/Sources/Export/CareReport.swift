@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 import UIKit
 import CryptoKit
 
@@ -12,9 +12,11 @@ struct CareReport {
     }
 
     struct Line: Hashable {
-        enum Style: Hashable { case title, heading, body, small }
+        enum Style: Hashable { case title, heading, body, small, houses }
         var text: String
         var style: Style
+        /// Nur bei `houses`: Nächte je Zuhause; gezeichnet als zwei Häuser, deren Breite der Anteil ist.
+        var share: CareShare?
     }
 
     var range: DayRange
@@ -67,18 +69,21 @@ struct CareReport {
         if counted.start > range.start {
             out.append(Line(text: T("report.beforeplan", Fmt.day(calculator.firstDay)), style: .body))
         }
+        let whole = calculator.share(in: counted)
+        out.append(Line(text: names(.me) + ": " + TN("count.nights", whole.me) + ", " + names(.other) + ": " + TN("count.nights", whole.other),
+                        style: .houses, share: whole))
         var month = counted.start.firstOfMonth
         while month <= counted.end {
             let part = DayRange(max(month, counted.start), min(month.lastOfMonth, counted.end))
             let share = calculator.share(in: part)
             out.append(Line(text: T("report.plan.month", Fmt.monthYear(month),
-                                    names(.me), TN("count.days", share.me), "\(share.percentMe)",
-                                    names(.other), TN("count.days", share.other), "\(share.percentOther)"), style: .body))
+                                    names(.me), TN("count.nights", share.me), "\(share.percentMe)",
+                                    names(.other), TN("count.nights", share.other), "\(share.percentOther)"), style: .body))
             month = month.nextMonth
         }
         let total = calculator.share(in: counted)
-        out.append(Line(text: T("report.plan.total", names(.me), TN("count.days", total.me), "\(total.percentMe)",
-                                names(.other), TN("count.days", total.other), "\(total.percentOther)"), style: .body))
+        out.append(Line(text: T("report.plan.total", names(.me), TN("count.nights", total.me), "\(total.percentMe)",
+                                names(.other), TN("count.nights", total.other), "\(total.percentOther)"), style: .body))
         return out
     }
 
@@ -110,7 +115,7 @@ struct CareReport {
         if list.isEmpty { out.append(Line(text: T("report.none"), style: .body)) }
         for expense in list {
             out.append(Line(text: T("report.expense", Fmt.day(expense.day), expense.title, Money2.format(expense.amountCents),
-                                    names(expense.paidBy), "\(expense.myShare)", "\(100 - expense.myShare)",
+                                    names(expense.paidBy), names(.me), "\(expense.myShare)", names(.other), "\(100 - expense.myShare)",
                                     T("status.\(expense.status.rawValue)")), style: .body))
         }
         let balance = ExpenseBalance(list)
@@ -142,7 +147,7 @@ struct CareReport {
         switch style {
         case .title: return .systemFont(ofSize: 20, weight: .bold)
         case .heading: return .systemFont(ofSize: 14, weight: .semibold)
-        case .body: return .systemFont(ofSize: 11)
+        case .body, .houses: return .systemFont(ofSize: 11)
         case .small: return .systemFont(ofSize: 9)
         }
     }
@@ -151,11 +156,15 @@ struct CareReport {
         switch style {
         case .title: return 8
         case .heading: return 6
-        case .body, .small: return 4
+        case .body, .small, .houses: return 4
         }
     }
 
+    /// Höhe der zwei Häuser im PDF.
+    static let houseHeight: CGFloat = 78
+
     static func height(_ line: Line, width: CGFloat) -> CGFloat {
+        if line.style == .houses { return houseHeight + 16 }
         let bounds = (line.text as NSString).boundingRect(
             with: CGSize(width: width, height: .greatestFiniteMagnitude),
             options: [.usesLineFragmentOrigin, .usesFontLeading],
@@ -218,6 +227,11 @@ struct CareReport {
                 var y = Self.margin
                 let width = Self.pageSize.width - 2 * Self.margin
                 for line in page {
+                    if let share = line.share {
+                        drawHouses(share, in: CGRect(x: Self.margin, y: y + 4, width: width, height: Self.houseHeight))
+                        y += Self.height(line, width: width)
+                        continue
+                    }
                     if line.style == .heading { y += 10 }
                     let attributes: [NSAttributedString.Key: Any] = [
                         .font: Self.font(line.style),
@@ -236,6 +250,33 @@ struct CareReport {
                                                        .foregroundColor: UIColor.darkGray], context: nil)
             }
         }
+    }
+
+    /// Zwei Häuser wie in der App: Satteldach und Pultdach, Breite = Anteil, darin Name und Nächte.
+    private func drawHouses(_ share: CareShare, in rect: CGRect) {
+        let left = ShareHouses.leftWidth(total: rect.width, me: share.me, other: share.other)
+        let parts: [(ParentRole, CGRect, UIColor, UIColor)] = [
+            (.me, CGRect(x: rect.minX, y: rect.minY, width: left, height: rect.height),
+             UIColor(red: 0.949, green: 0.318, blue: 0.176, alpha: 1), UIColor(red: 0.082, green: 0.086, blue: 0.11, alpha: 1)),
+            (.other, CGRect(x: rect.minX + left + 4, y: rect.minY, width: rect.width - left - 4, height: rect.height),
+             UIColor(red: 0.184, green: 0.271, blue: 0.788, alpha: 1), .white)
+        ]
+        for (role, box, color, ink) in parts {
+            color.setFill()
+            UIBezierPath(cgPath: HouseShape(role: role, roof: 24).path(in: box).cgPath).fill()
+            let center = NSMutableParagraphStyle()
+            center.alignment = .center
+            center.lineBreakMode = .byTruncatingTail
+            let name = names(role) as NSString
+            name.draw(in: CGRect(x: box.minX + 6, y: box.minY + 27, width: box.width - 12, height: 16),
+                      withAttributes: [.font: UIFont.systemFont(ofSize: 11), .foregroundColor: ink, .paragraphStyle: center])
+            let nights = TN("count.nights", share.days(role)) as NSString
+            nights.draw(in: CGRect(x: box.minX + 6, y: box.minY + 44, width: box.width - 12, height: 20),
+                        withAttributes: [.font: UIFont.systemFont(ofSize: 14, weight: .semibold), .foregroundColor: ink,
+                                         .paragraphStyle: center])
+        }
+        UIColor.black.setFill()
+        UIBezierPath(rect: CGRect(x: rect.minX, y: rect.maxY, width: rect.width, height: 1.5)).fill()
     }
 
     func writeFile() -> URL? {

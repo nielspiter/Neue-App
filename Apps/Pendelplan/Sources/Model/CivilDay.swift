@@ -67,7 +67,6 @@ struct CivilDay: Codable, Hashable, Comparable, Sendable, CustomStringConvertibl
         return (mod + 3) % 7 + 1
     }
 
-    var isWeekend: Bool { isoWeekday >= 6 }
 
     func adding(days: Int) -> CivilDay { CivilDay(ordinal: ordinal + days) }
 

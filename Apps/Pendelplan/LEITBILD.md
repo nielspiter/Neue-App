@@ -4,6 +4,9 @@ Stand 14.12.2026 · Konto 1 · Chat „1 App-Programmierung › Getrennte Eltern
 ourfamilywizard.com waren direkt gesperrt, darum über Suchauszüge, Hilfe-Center-Seiten und Dritte; Vorrecherche 04.12. in
 koordination/projektordner/konkurrenz-erfassen/apps/10-getrennte-eltern.md).
 
+Stand der App 25.12.2026: Bild „Straße der Woche“ (Regeln in `APP.md`). Übernommen aus Abschnitt 3 sind Plan-Vorlagen mit Nächten je Elternteil,
+Tausch mit Antwort, Ausgaben mit Aufteilung, Kinder-Infos und PDF-Bericht; eigen ist, dass jeder Aufenthalt ein Haus in der Breite seiner Nächte ist.
+
 ## 1. Warum OurFamilyWizard (OFW)
 - US App Store ca. 4,5 ★ bei ca. 30.200 Bewertungen; Anbieter nennt 78.900 (iOS+Android), > 1 Mio. Eltern, von > 1.000 Gerichten angeordnet, seit 2001.
 - Knapp dahinter TalkingParents (4,4 ★, ca. 29.700; Google Play 2,6; seit 30.03.2026 ohne Gratis-Stufe). 2houses deutlich kleiner (Play 3,2).

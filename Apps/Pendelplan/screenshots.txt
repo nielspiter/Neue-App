@@ -1,29 +1,45 @@
-# -core.devUnlock YES zeigt Alternio Plus freigeschaltet (nur Testbau).
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1b-bundesland -shotStage 0 -shotQuestion 1
-2-plan-assistent -shotStage 1
-3-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
-4-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
-4b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
-5-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
-5b-ausgaben-ohne-plus -shotStage 2 -seedDemo YES -startTab expenses -shotNoExpenses YES
-5c-ausgaben-leer -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -shotNoExpenses YES
-6-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children
-7-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me
-7b-bericht -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotSheet report
-7c-abo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotScrollTo subscription
-8-brief-erkannt -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
-9-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-gross-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10b-gross-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-gross-kinder -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-pl-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12b-pl-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-13-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Leere Zustände zuerst.
+# -seedDemo YES ersetzt alle Daten durch das Beispiel (Di, 9. März 2027, 9:41), -seedEmpty YES leert sie. Nur im Testbau.
+# -core.devUnlock YES zeigt Alternio Plus freigeschaltet, -shotTrial YES den laufenden Gratis-Test auf der Abo-Seite.
+light
+12-heute-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab today
+12b-ausgaben-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab expenses
+12c-kinder-leer -shotStage 2 -seedEmpty YES -core.devUnlock YES -startTab children
+12d-begruessung -shotStage 0 -seedEmpty YES
+12e-bundesland -shotStage 0 -seedEmpty YES -shotQuestion 1
+12f-namensfrage -shotStage 1 -seedEmpty YES
+01-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
+02-heute-wechseltag -shotStage 2 -seedDemo YES -core.devUnlock YES -shotDay 10 -startTab today
+03-kalender -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
+03b-tag -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet day
+04-plan-assistent -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2
+04b-plan-vorschau -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 5
+05-brief-uhrzeit -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES
+06-brief-wer-geht -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 2
+07-brief-im-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -shotScan YES -shotReview 3
+08-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
+08b-ausgaben-ohne-plus -shotStage 2 -seedDemo YES -startTab expenses -shotNoExpenses YES
+09-bericht -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotSheet report
+10-kinder-mia -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1
+11-kinder-leo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 0
+13-ich -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotTrial YES
+14-abo -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab me -shotTrial YES -shotScrollTo subscription
+14b-abo-ohne-plus -shotStage 2 -seedDemo YES -startTab me -shotScrollTo subscription
+15-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+18-heute-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18b-kalender-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18c-ausgaben-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18d-kinder-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18e-assistent-gross -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -shotSheet wizard -shotWizardStep 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-pl-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+20b-pl-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+20c-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+21-fr-kalender -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+21b-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -AppleLanguages (fr) -AppleLocale fr_FR
 dark
-11-dunkel-heute -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
-11b-dunkel-plan -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
-11c-dunkel-ausgaben -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
-11d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+16-heute-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab today
+17-kalender-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab plan
+16b-ausgaben-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab expenses
+16c-kinder-dunkel -shotStage 2 -seedDemo YES -core.devUnlock YES -startTab children -shotChild 1
+16d-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES

@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan-Assistent: Modell → Start → wer beginnt → Übergabezeit → Vorschau mit Tagen und Prozent → speichern.
+/// Plan-Assistent: Namen → Rhythmus → Beginn → Uhrzeit und Ort → Vorschau → sichern. Die Namen kommen zuerst, weil alle
+/// weiteren Fragen sie benutzen. Beim Ändern eines Plans beginnt er beim Rhythmus.
 struct PlanWizard: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -10,150 +11,458 @@ struct PlanWizard: View {
     let onDone: () -> Void
 
     @State private var step = 0
-    @State private var model: PlanModel = .twoTwoFiveFive
-    @State private var start: CivilDay = .today
-    @State private var starter: ParentRole = .me
-    @State private var residence: ParentRole = .me
-    @State private var minutes = 16 * 60 + 30
-    /// Nur „jedes 2. Wochenende“: Rückgabe am Sonntag (sonst Montag) und ihre Uhrzeit.
-    @State private var returnsSunday = true
-    @State private var returnMinutes = 18 * 60
-    @State private var place = ""
+    @State private var draft = PlanDraft(today: CivilDay(Date()))
+    @State private var ownName = ""
     @State private var otherName = ""
-    @State private var custom: [Bool] = Array(repeating: true, count: 7) + Array(repeating: false, count: 7)
-    /// Nest: Die Kinder bleiben am selben Ort, die Eltern wechseln (Zusatz zu jedem Rhythmus).
-    @State private var nestHome = false
+    @State private var kids: [KidName] = [KidName(id: UUID(), name: "")]
     @State private var loaded = false
+
+    /// Vorname eines Kindes im ersten Schritt; `id` = Kennung des Kindes.
+    private struct KidName: Identifiable {
+        let id: UUID
+        var name: String
+    }
 
     private let steps = 5
 
     var body: some View {
-        NavigationStack {
-            VStack(alignment: .leading, spacing: 0) {
-                progress
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(title)
-                            .font(Style.head(.title))
-                            .foregroundStyle(Style.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        switch step {
-                        case 0: modelStep
-                        case 1: startStep
-                        case 2: starterStep
-                        case 3: timeStep
-                        default: previewStep
-                        }
+        VStack(spacing: 0) {
+            bar
+            FooterPage {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text(title)
+                        .font(Style.head(.title))
+                        .foregroundStyle(Style.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .keepsWords(title, kind: .title)
+                        .accessibilityAddTraits(.isHeader)
+                    switch step {
+                    case 0: nameStep
+                    case 1: modelStep
+                    case 2: startStep
+                    case 3: timeStep
+                    default: previewStep
                     }
-                    .padding(.horizontal, Style.gutter)
-                    .padding(.vertical, 16)
                 }
-                buttons
+                .padding(.horizontal, Style.gutter)
+                .padding(.top, 8)
+            } footer: {
+                nextButton
             }
-            .timecardBackground()
-            .toolbar {
-                if !isOnboarding {
-                    ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                }
-            }
-            .onAppear(perform: load)
+            .id(step)
         }
+        .pageBackground()
+        .onAppear(perform: load)
     }
 
     // MARK: Ablauf
 
-    private var childNames: [String] { store.data.children.map(\.name).filter { !$0.isEmpty } }
+    private var isEditing: Bool { store.data.plan != nil }
+    /// Erster Schritt dieses Durchlaufs.
+    private var firstStep: Int { isEditing ? 1 : 0 }
+
+    private var bar: some View {
+        let count = T("wizard.step", "\(step + 1)", "\(steps)")
+        let leading: FlowBar.Leading? = step > firstStep ? .back : isOnboarding ? nil : .close
+        var trailing: String?
+        if isOnboarding { trailing = T("wizard.later") } else if isEditing, step == 1 { trailing = T("wizard.names") }
+        return FlowBar(leading: leading, title: count, trailing: trailing, onLeading: {
+            if step > firstStep { move(to: step - 1) } else { dismiss() }
+        }, onTrailing: {
+            if isOnboarding { later() } else { move(to: 0) }
+        })
+        .padding(.top, isOnboarding ? 0 : 8)
+    }
+
+    private func move(to target: Int) { withAnimation(.easeInOut(duration: 0.2)) { step = target } }
+
+    private var kidNames: [String] {
+        kids.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    }
 
     private var title: String {
-        if step == 0, !childNames.isEmpty {
-            let list = ListFormatter()
-            list.locale = LanguageSettings.locale
-            return T(childNames.count == 1 ? "wizard.title.model.one" : "wizard.title.model.many",
-                     list.string(from: childNames) ?? "")
-        }
-        return T("wizard.title.\(step)")
-    }
-
-    /// „Schritt 1 von 5“, darunter fünf Abschnitte.
-    private var progress: some View {
-        VStack(alignment: .trailing, spacing: 8) {
-            Text(T("wizard.step", "\(step + 1)", "\(steps)"))
-                .font(Style.number(.footnote, weight: .regular))
-                .foregroundStyle(Style.mute)
-            HStack(spacing: 4) {
-                ForEach(0..<steps, id: \.self) { index in
-                    Capsule()
-                        .fill(index <= step ? Style.ink : Style.hairline)
-                        .frame(height: 4)
-                }
-            }
-            .accessibilityHidden(true)
-        }
-        .padding(.horizontal, Style.gutter)
-        .padding(.top, 8)
-    }
-
-    private var buttons: some View {
-        BottomBar {
-            if typeSize >= .xxxLarge {
-                nextButton
-                if step > 0 { backButton }
-            } else {
-                HStack(spacing: 10) {
-                    if step > 0 { backButton.frame(maxWidth: 130) }
-                    nextButton
-                }
-            }
-        }
-    }
-
-    private var backButton: some View {
-        Button(T("common.back")) { withAnimation { step -= 1 } }
-            .buttonStyle(LineButtonStyle())
+        guard step == 1, !kidNames.isEmpty else { return T("wizard.title.\(step)") }
+        return T(kidNames.count == 1 ? "wizard.title.model.one" : "wizard.title.model.many", Fmt.list(kidNames))
     }
 
     private var nextButton: some View {
         Button(step == steps - 1 ? T("wizard.save") : T("common.next")) {
-            if step == steps - 1 { save() } else { withAnimation { step += 1 } }
+            if step == steps - 1 { save() } else { move(to: step + 1) }
         }
-        .buttonStyle(BlockButtonStyle.ink)
-        // Ein eigenes Muster braucht Tage bei beiden, sonst gäbe es nie eine Übergabe.
-        .disabled(model == .custom && step >= 2 && !(custom.contains(true) && custom.contains(false)))
+        .buttonStyle(.ink)
+        .disabled(step >= 2 && !draft.isComplete)
     }
 
     private func load() {
         guard !loaded else { return }
         loaded = true
+        ownName = store.data.ownName ?? ""
         otherName = store.data.otherParentName
-        if let plan = store.data.plan {
-            // Ältere Pläne „Nestmodell“ rechnen wie 7/7: als Rhythmus 7/7 mit Nest-Zusatz zeigen.
-            model = plan.model == .nest ? .weekly : plan.model
-            nestHome = plan.isNest
-            start = plan.begins
-            starter = plan.starter
-            residence = plan.residence
-            minutes = plan.handoverMinutes
-            if plan.model == .alternateWeekends {
-                returnsSunday = plan.weekendReturnsSunday ?? false
-                returnMinutes = plan.weekendReturnMinutes ?? plan.handoverMinutes
+        let known = store.data.children.map { KidName(id: $0.id, name: $0.name) }
+        if !known.isEmpty { kids = known }
+        draft = store.data.plan.map { PlanDraft(plan: $0) } ?? PlanDraft(today: store.today)
+        step = firstStep
+        // Nur für automatische Bildschirmfotos (`-shotWizardStep 2`).
+        let shot = UserDefaults.standard.integer(forKey: "shotWizardStep")
+        if shot > 0 { step = min(shot, steps) - 1 }
+    }
+
+    /// „Du“ und „Jana“: Beschriftung der Häuser.
+    private var names: ParentNames { ParentNames(me: T("bar.me"), other: otherLabel) }
+    private var otherLabel: String {
+        let name = otherName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return name.isEmpty ? T("parent.other") : name
+    }
+    private func place(_ role: ParentRole) -> String { role == .me ? T("at.you") : T("at.other", otherLabel) }
+
+    /// Ohne Plan weiter: Die Namen bleiben trotzdem erhalten.
+    private func later() {
+        saveNames()
+        onDone()
+    }
+
+    private func saveNames() {
+        let own = ownName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let other = otherName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let entries = kids
+        let today = store.today
+        store.update { data in
+            data.ownName = own.isEmpty ? nil : own
+            data.otherParentName = other
+            for entry in entries {
+                let name = entry.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !name.isEmpty else { continue }
+                if let index = data.children.firstIndex(where: { $0.id == entry.id }) {
+                    var changed = data.children[index]
+                    guard changed.name != name else { continue }
+                    changed.name = name
+                    data.children[index] = data.children[index].recordingChanges(to: changed, at: Date(), today: today)
+                } else {
+                    data.children.append(Child(id: entry.id, name: name))
+                }
             }
-            place = plan.handoverPlace
-            if !plan.customPattern.isEmpty { custom = plan.customPattern }
         }
     }
 
-    private var draft: CarePlan { plan(model) }
+    private func save() {
+        saveNames()
+        let plan = draft.plan()
+        store.update { $0.adopt(plan) }
+        Haptics.success()
+        onDone()
+        if !isOnboarding { dismiss() }
+    }
 
-    /// Plan aus den Eingaben, für das gewählte Modell und für die Vorschau der anderen.
-    private func plan(_ option: PlanModel) -> CarePlan {
-        var plan = CarePlan(model: option, start: start, starter: starter, handoverMinutes: minutes)
+    // MARK: 1 Namen
+
+    private var nameStep: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            field(T("wizard.other.name"), hint: nil) {
+                TextField(T("parent.other"), text: $otherName).textContentType(.givenName).fieldFrame()
+            }
+            field(T("wizard.kids"), hint: nil) {
+                ForEach($kids) { $kid in
+                    TextField(T("child.name"), text: $kid.name).textContentType(.givenName).fieldFrame()
+                }
+                AddRow(text: T("children.add")) { kids.append(KidName(id: UUID(), name: "")) }
+            }
+            field(T("wizard.own.name"), hint: T("wizard.own.hint")) {
+                TextField(T("child.name"), text: $ownName).textContentType(.givenName).fieldFrame()
+            }
+        }
+    }
+
+    private func field<Content: View>(_ label: String, hint: String?, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldLabel(label)
+            content()
+            if let hint { note(hint) }
+        }
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(Style.text(.footnote))
+            .foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: 2 Rhythmus
+
+    private var modelStep: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if draft.model == .custom, !draft.hasCustomPattern {
+                note(T("wizard.custom.later")).softBox()
+            } else {
+                PatternBox(plan: draft.plan(), names: names, place: place)
+            }
+            ForEach(PlanModel.templates) { option in
+                modelRow(option)
+                if option == .alternateWeekends, draft.model == option { weekendChoice }
+            }
+        }
+    }
+
+    private func modelRow(_ option: PlanModel) -> some View {
+        let isOn = draft.model == option
+        return Button {
+            Haptics.tick()
+            draft.model = option
+        } label: {
+            HStack(spacing: 14) {
+                RadioMark(isOn: isOn)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("model.\(option.rawValue)"))
+                        .font(Style.text(.body, weight: isOn ? .semibold : .regular))
+                        .foregroundStyle(Style.ink)
+                    Text(modelDescription(option)).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !typeSize.isAccessibilitySize { miniature(option) }
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: Style.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rowRule()
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func miniature(_ option: PlanModel) -> some View {
+        if option == .custom, !draft.hasCustomPattern {
+            Image(systemName: "plus").font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
+                .frame(width: 110, alignment: .trailing)
+        } else {
+            let plan = draft.plan(option)
+            FittedStreet(runs: RangeBand.runs(PatternText.nights(plan)), look: .row).frame(width: 110)
+        }
+    }
+
+    private func modelDescription(_ option: PlanModel) -> String {
+        guard option == .alternateWeekends else { return T("model.\(option.rawValue).sub") }
+        let days = draft.returnsSunday ? "model.alternateWeekends.sub.named" : "model.alternateWeekends.sub.monday"
+        return T(days, place(draft.residence.opposite))
+    }
+
+    /// Bei „Jedes 2. Wochenende“: bei wem die Wochenenden sind.
+    private var weekendChoice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            FieldLabel(T("wizard.weekend.at"))
+            rolePicker(Binding(get: { draft.residence.opposite }, set: { draft.residence = $0.opposite }))
+        }
+        .padding(.vertical, 8)
+    }
+
+    /// Zwei Tasten mit Haus: du oder die andere Person.
+    private func rolePicker(_ selection: Binding<ParentRole>) -> some View {
+        let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
+            ForEach(ParentRole.allCases, id: \.self) { role in
+                let isOn = selection.wrappedValue == role
+                Button { selection.wrappedValue = role } label: {
+                    HStack(spacing: 8) {
+                        HouseMark(role)
+                        Text(names(role)).multilineTextAlignment(.leading)
+                    }
+                    .font(Style.text(.body, weight: .semibold))
+                    .foregroundStyle(Style.ink)
+                    .padding(8)
+                    .frame(maxWidth: .infinity, minHeight: Style.rowHeight)
+                    .background(isOn ? Style.homeTint(role) : Style.soft, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay {
+                        if isOn { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Style.ink, lineWidth: 2) }
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+            }
+        }
+    }
+
+    // MARK: 3 Beginn
+
+    private var startStep: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            DayPicker(title: T("wizard.start"), day: $draft.start)
+                .font(Style.text(.body))
+                .tint(Style.ink)
+            switch draft.model {
+            case .alternateWeekends:
+                note(T("wizard.start.weekend", Fmt.day(draft.plan().start)))
+            case .custom:
+                field(T("wizard.custom"), hint: T("wizard.custom.hint")) { customEditor }
+            default:
+                field(T("wizard.starter"), hint: nil) { rolePicker($draft.starter) }
+            }
+            if let old = store.data.plan, draft.start > old.begins {
+                Text(T("wizard.start.old", Fmt.day(draft.start)))
+                    .font(Style.text(.subheadline))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            nestToggle
+        }
+    }
+
+    /// Nest: Die Kinder bleiben in einer Wohnung, die Eltern wechseln – mit jedem Rhythmus.
+    private var nestToggle: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Toggle(isOn: $draft.nestHome) {
+                Text(T("wizard.nest")).font(Style.text(.body)).foregroundStyle(Style.ink)
+            }
+            .tint(Style.toggleOn)
+            note(T("wizard.nest.sub"))
+        }
+        .padding(.top, 8)
+    }
+
+    /// Eigenes Muster: Tage antippen, um sie zwischen den Zuhause zu wechseln; Länge 2 bis 28 Tage.
+    private var customEditor: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 8) {
+                ForEach(draft.custom.indices, id: \.self) { index in customDay(index) }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            Stepper(TN("wizard.custom.length", draft.custom.count), onIncrement: {
+                if draft.custom.count < 28 { draft.custom.append(false) }
+            }, onDecrement: {
+                if draft.custom.count > 2 { draft.custom.removeLast() }
+            })
+            .font(Style.text(.body))
+        }
+    }
+
+    private func customDay(_ index: Int) -> some View {
+        let role: ParentRole = draft.custom[index] ? .me : .other
+        return Button { draft.custom[index].toggle() } label: {
+            VStack(spacing: 0) {
+                Text(Fmt.weekdayShort(draft.start.adding(days: index))).font(Style.text(.footnote))
+                Text(verbatim: "\(index + 1)").font(Style.number(.footnote, weight: .semibold))
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .foregroundStyle(Style.onHome(role))
+            .padding(.top, 16)
+            .padding(.bottom, 4)
+            .frame(maxWidth: .infinity, minHeight: 58)
+            // Die Dachform sagt dasselbe wie die Farbe.
+            .background { HouseBody(role: role, roof: 14, corner: 4) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("wizard.custom.a11y", "\(index + 1)", names(role)))
+    }
+
+    // MARK: 4 Uhrzeit und Ort
+
+    private var timeStep: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if draft.model == .alternateWeekends {
+                MinutesPicker(title: T("wizard.time.friday"), minutes: $draft.minutes)
+                Picker(T("wizard.return.day"), selection: $draft.returnsSunday) {
+                    Text(Fmt.weekday(CivilDay(2024, 1, 7))).tag(true)
+                    Text(Fmt.weekday(CivilDay(2024, 1, 8))).tag(false)
+                }
+                .pickerStyle(.segmented)
+                .accessibilityLabel(T("wizard.return.day"))
+                MinutesPicker(title: T("wizard.return.time"), minutes: $draft.returnMinutes)
+            } else {
+                MinutesPicker(title: T("wizard.time"), minutes: $draft.minutes)
+            }
+            field(T("wizard.place"), hint: T(draft.model == .alternateWeekends ? "wizard.time.hint.weekend" : "wizard.time.hint")) {
+                TextField(T("wizard.place.example"), text: $draft.place).fieldFrame()
+            }
+        }
+        .font(Style.text(.body))
+        .tint(Style.ink)
+    }
+
+    // MARK: 5 Vorschau
+
+    private var previewStep: some View {
+        let plan = draft.plan()
+        let cycle = max(plan.cyclePattern.count, 1)
+        let share = PlanCalculator(plan: plan).share(in: DayRange(plan.start, plan.start.adding(days: cycle - 1)))
+        return VStack(alignment: .leading, spacing: 18) {
+            PatternBox(plan: plan, names: names, place: place)
+            VStack(alignment: .leading, spacing: 10) {
+                ShareHouses(share: share, names: names)
+                note(TN("wizard.preview.cycle", cycle))
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                fact(T("wizard.preview.model"), T("model.\(plan.model.rawValue)") + (plan.isNest ? ", " + T("wizard.nest.short") : ""))
+                fact(T("wizard.preview.start"), Fmt.day(plan.begins))
+                if plan.model == .alternateWeekends {
+                    fact(T("wizard.time.friday"), Fmt.time(plan.handoverMinutes))
+                    fact(T("wizard.return.time"),
+                         Fmt.weekday(CivilDay(2024, 1, draft.returnsSunday ? 7 : 8)) + ", " + Fmt.time(draft.returnMinutes))
+                } else {
+                    fact(T("wizard.preview.time"), Fmt.time(plan.handoverMinutes))
+                }
+                if !plan.handoverPlace.isEmpty { fact(T("wizard.place.short"), plan.handoverPlace) }
+            }
+        }
+    }
+
+    private func fact(_ label: String, _ value: String) -> some View {
+        RowFace(text: label, value: value, showsArrow: false).rowRule().accessibilityElement(children: .combine)
+    }
+}
+
+/// Eingaben des Assistenten.
+struct PlanDraft {
+    var model: PlanModel = .twoTwoFiveFive
+    var start: CivilDay
+    var starter: ParentRole = .me
+    var residence: ParentRole = .me
+    var minutes = 16 * 60 + 30
+    /// Nur „jedes 2. Wochenende“: Rückgabe am Sonntag (sonst Montag) und ihre Uhrzeit.
+    var returnsSunday = true
+    var returnMinutes = 18 * 60
+    var place = ""
+    var custom: [Bool] = Array(repeating: true, count: 7) + Array(repeating: false, count: 7)
+    /// Das eigene Muster stammt aus einem gesicherten Plan.
+    var hasCustomPattern = false
+    var nestHome = false
+
+    init(today: CivilDay) { start = today }
+
+    init(plan: CarePlan) {
+        // Ältere Pläne „Nestmodell“ rechnen wie 7/7: als Rhythmus 7/7 mit Nest-Zusatz zeigen.
+        model = plan.model == .nest ? .weekly : plan.model
+        nestHome = plan.isNest
+        start = plan.begins
+        starter = plan.starter
+        residence = plan.residence
+        minutes = plan.handoverMinutes
+        if plan.model == .alternateWeekends {
+            returnsSunday = plan.weekendReturnsSunday ?? false
+            returnMinutes = plan.weekendReturnMinutes ?? plan.handoverMinutes
+        }
+        place = plan.handoverPlace
+        if !plan.customPattern.isEmpty {
+            custom = plan.customPattern
+            hasCustomPattern = plan.model == .custom
+        }
+    }
+
+    /// Ein eigenes Muster braucht Tage bei beiden, sonst gäbe es nie eine Übergabe.
+    var isComplete: Bool { model != .custom || (custom.contains(true) && custom.contains(false)) }
+
+    /// Plan aus den Eingaben, für das gewählte Modell oder für die Vorschau eines anderen.
+    func plan(_ option: PlanModel? = nil) -> CarePlan {
+        let chosen = option ?? model
+        var plan = CarePlan(model: chosen, start: start, starter: starter, handoverMinutes: minutes)
         plan.residence = residence
         plan.customPattern = custom
         plan.handoverPlace = place.trimmingCharacters(in: .whitespacesAndNewlines)
         plan.nestHome = nestHome ? true : nil
         plan.validFrom = start
-        if option == .alternateWeekends {
+        if chosen == .alternateWeekends {
             // Das Muster beginnt mit dem Freitag des ersten Wochenendes.
             plan.start = start.adding(days: (5 - start.isoWeekday + 7) % 7)
             plan.weekendReturnsSunday = returnsSunday
@@ -161,330 +470,104 @@ struct PlanWizard: View {
         }
         return plan
     }
+}
 
-    private var names: ParentNames {
-        let name = otherName.trimmingCharacters(in: .whitespacesAndNewlines)
-        return ParentNames(me: T("parent.me"), other: name.isEmpty ? T("parent.other") : name)
-    }
+/// Zwei Wochen Montag bis Sonntag als Häuser, darunter derselbe Plan als Satz.
+struct PatternBox: View {
+    let plan: CarePlan
+    let names: ParentNames
+    let place: (ParentRole) -> String
 
-    private func save() {
-        let plan = draft
-        let name = otherName.trimmingCharacters(in: .whitespacesAndNewlines)
-        store.update {
-            $0.adopt(plan)
-            $0.otherParentName = name
-        }
-        Haptics.success()
-        onDone()
-        if !isOnboarding { dismiss() }
-    }
-
-    // MARK: Schritte
-
-    /// Sechs Vorlagen als ruhige Liste, jede mit einer Häuserzeile aus 14 Nächten ab Start. Die gewählte ist umrandet, zeigt die
-    /// Wochentage und erklärt sich in Alltagssprache („Mo–Mi bei dir, Do–So bei Jana …“), gerechnet aus demselben Plan
-    /// wie der Kalender. Darunter das Nest als Zusatz zu jedem Rhythmus.
-    private var modelStep: some View {
+    var body: some View {
+        let nights = PatternText.nights(plan)
         VStack(alignment: .leading, spacing: 0) {
-            legend
-                .padding(.bottom, 10)
-            ForEach(PlanModel.templates) { option in
-                modelRow(option)
-            }
-            nestToggle
-                .padding(.top, 18)
-        }
-    }
-
-    /// „14 Tage ab Mo., 14. Dez.“, darunter die Legende mit den zwei Häusern.
-    private var legend: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("wizard.preview.from", Fmt.dayShort(start)))
-            let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(spacing: 14))
-            layout {
-                HStack(spacing: 6) { HouseMark(.me); Text(T("at.you")) }
-                HStack(spacing: 6) { HouseMark(.other); Text(T("at.other", names(.other))) }
-            }
-        }
-        .font(Style.text(.subheadline))
-        .foregroundStyle(Style.mute)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Nest: Die Kinder bleiben in einer Wohnung, die Eltern wechseln – mit jedem Rhythmus oben.
-    private var nestToggle: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Toggle(isOn: $nestHome) {
-                Text(T("wizard.nest"))
-                    .font(Style.text(.body, weight: .semibold))
-                    .foregroundStyle(Style.ink)
-            }
-            .tint(Style.action)
-            Text(T("wizard.nest.sub"))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private func modelRow(_ option: PlanModel) -> some View {
-        let selected = model == option
-        return Button { model = option } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                modelText(option, selected: selected)
-                strip(option, selected: selected)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? Style.card : Color.clear, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
-            .overlay {
-                if selected {
-                    RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(Style.ink, lineWidth: 2)
-                }
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private func modelText(_ option: PlanModel, selected: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 6) {
-                Text(T("model.\(option.rawValue)"))
-                    .font(Style.text(.body, weight: .semibold))
-                    .foregroundStyle(Style.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if selected {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Style.ink)
-                        .accessibilityHidden(true)
-                }
-            }
-            Text(modelDescription(option))
-                .font(Style.text(.subheadline))
-                .foregroundStyle(Style.mute)
-            if selected { selectedExplanation(option) }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func modelDescription(_ option: PlanModel) -> String {
-        guard option == .alternateWeekends else { return T("model.\(option.rawValue).sub") }
-        return T(returnsSunday ? "model.alternateWeekends.sub.named" : "model.alternateWeekends.sub.monday", names(residence.opposite))
-    }
-
-    /// Alltagssatz der gewählten Vorlage aus dem tatsächlichen Plan: „Mo–Mi bei dir · Do–So bei Jana · …“
-    /// und darunter „7 Nächte bei dir, 7 Nächte bei Jana“.
-    @ViewBuilder
-    private func selectedExplanation(_ option: PlanModel) -> some View {
-        let segments = plan(option).cycleSegments()
-        if !segments.isEmpty {
-            let mine = segments.filter { $0.role == .me }.reduce(0) { $0 + $1.days }
-            let total = segments.reduce(0) { $0 + $1.days }
-            VStack(alignment: .leading, spacing: 2) {
-                if option != .alternateWeekends {
-                    Text(segments.prefix(6).map(segmentText).joined(separator: " · ") + (segments.count > 6 ? " …" : ""))
-                        .foregroundStyle(Style.ink)
-                }
-                Text(TN("count.nights", mine) + " " + T("at.you") + ", "
-                     + TN("count.nights", total - mine) + " " + T("at.other", names(.other)))
-                    .foregroundStyle(Style.mute)
-            }
-            .font(Style.text(.subheadline))
-            .padding(.top, 4)
-        }
-    }
-
-    private func segmentText(_ segment: PlanSegment) -> String {
-        let first = Fmt.weekdayShort(segment.first)
-        let days = segment.days == 1 ? first : "\(first)–\(Fmt.weekdayShort(segment.last))"
-        return T("wizard.segment", days, segment.role == .me ? T("at.you") : T("at.other", names(.other)))
-    }
-
-    /// 14 Nächte des Musters als Häuserzeile; bei der gewählten Vorlage höher, mit Fenstern und Wochentagen darunter.
-    /// „Eigenes Muster“, solange es keines gibt: leere Bodenlinie.
-    @ViewBuilder
-    private func strip(_ option: PlanModel, selected: Bool) -> some View {
-        let height: CGFloat = selected ? 56 : 28
-        if option == .custom && model != .custom && store.data.plan?.model != .custom {
-            Rectangle().fill(Style.line).frame(height: 2)
-                .frame(height: height + 2, alignment: .bottom)
-                .accessibilityHidden(true)
-        } else {
-            VStack(spacing: 4) {
-                RangeBand(calculator: PlanCalculator(plan: plan(option)), range: DayRange(start, start.adding(days: 13)),
-                          height: height, showsWindows: selected)
-                if selected {
-                    HStack(spacing: 0) {
-                        ForEach(0..<14, id: \.self) { index in
-                            let day = start.adding(days: index)
-                            Text(String(Fmt.weekdayShort(day).prefix(1)))
-                                .font(.system(size: 13, weight: day.isWeekend ? .semibold : .regular))
-                                .foregroundStyle(day.isWeekend ? Style.ink : Style.mute)
-                                .frame(maxWidth: .infinity)
-                        }
-                    }
-                }
-            }
-            .accessibilityHidden(true)
-        }
-    }
-
-    private var startStep: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            DayPicker(title: T("wizard.start"), day: $start)
-                .datePickerStyle(.graphical)
-                .tint(Style.action)
-            if model == .alternateWeekends {
-                Text(T("wizard.start.weekend", Fmt.day(draft.start)))
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.mute)
-            } else {
-                Text(T("wizard.start.hint"))
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.mute)
-            }
-            if let old = store.data.plan, start > old.begins {
-                Text(T("wizard.start.old", Fmt.day(start)))
-                    .font(Style.text(.footnote))
-                    .foregroundStyle(Style.ink)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var starterStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            VStack(alignment: .leading, spacing: 6) {
-                FieldLabel(T("wizard.other.name"))
-                TextField(T("parent.other"), text: $otherName)
-                    .textContentType(.givenName)
-                    .fieldFrame()
-            }
-            switch model {
-            case .alternateWeekends:
-                FieldLabel(T("wizard.residence"))
-                rolePicker($residence)
-                Text(modelDescription(.alternateWeekends))
-                    .font(Style.text(.footnote)).foregroundStyle(Style.mute)
-            case .custom:
-                FieldLabel(T("wizard.custom"))
-                customEditor
-            default:
-                FieldLabel(T("wizard.starter"))
-                rolePicker($starter)
-            }
-        }
-    }
-
-    private func rolePicker(_ selection: Binding<ParentRole>) -> some View {
-        let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
-            ForEach(ParentRole.allCases, id: \.self) { role in
-                Button { selection.wrappedValue = role } label: {
-                    let on = selection.wrappedValue == role
-                    HStack(spacing: 8) {
-                        HouseMark(role)
-                        Text(names(role))
-                    }
-                    .font(Style.text(.body, weight: .semibold))
-                    .foregroundStyle(Style.ink)
-                    .padding(8)
-                    .frame(maxWidth: .infinity, minHeight: 50)
-                    .background(on ? Style.homeTint(role) : Style.card, in: RoundedRectangle(cornerRadius: Style.radius, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: Style.radius, style: .continuous).stroke(on ? Style.ink : Style.line, lineWidth: on ? 2 : 1))
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selection.wrappedValue == role ? .isSelected : [])
-            }
-        }
-    }
-
-    /// Eigenes Muster: Tage antippen, um sie zwischen den Zuhause zu wechseln; Länge 2 bis 28 Tage.
-    private var customEditor: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 5), count: 7), spacing: 8) {
-                ForEach(custom.indices, id: \.self) { index in
-                    let day = start.adding(days: index)
-                    Button { custom[index].toggle() } label: {
-                        VStack(spacing: 0) {
-                            Text(Fmt.weekdayShort(day)).font(Style.text(.footnote)).lineLimit(1).minimumScaleFactor(0.7)
-                            Text("\(index + 1)").font(Style.number(.footnote))
-                        }
-                        .foregroundStyle(Style.onHome(custom[index] ? .me : .other))
-                        .padding(.top, 14)
-                        .padding(.bottom, 4)
-                        .frame(maxWidth: .infinity, minHeight: 56)
-                        // Die Dachform sagt dasselbe wie die Farbe.
-                        .background { HouseBody(role: custom[index] ? .me : .other, roof: 14) }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("wizard.custom.a11y", "\(index + 1)", names(custom[index] ? .me : .other)))
+            HStack(spacing: 0) {
+                ForEach(0..<7, id: \.self) { index in
+                    Text(Fmt.weekdayShort(PatternText.monday(plan).adding(days: index)))
+                        .font(Style.text(.footnote, weight: index > 4 ? .semibold : .regular))
+                        .foregroundStyle(index > 4 ? Style.ink : Style.mute)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(maxWidth: .infinity)
                 }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            Stepper(TN("wizard.custom.length", custom.count), onIncrement: {
-                if custom.count < 28 { custom.append(false) }
-            }, onDecrement: {
-                if custom.count > 2 { custom.removeLast() }
-            })
-            Text(T("wizard.custom.hint")).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-        }
-    }
-
-    private var timeStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            if model == .alternateWeekends {
-                MinutesPicker(title: T("wizard.time.friday"), minutes: $minutes)
-                Picker(T("wizard.return.day"), selection: $returnsSunday) {
-                    Text(Fmt.weekday(CivilDay(2024, 1, 7))).tag(true)
-                    Text(Fmt.weekday(CivilDay(2024, 1, 8))).tag(false)
-                }
-                .pickerStyle(.segmented)
-                .accessibilityLabel(T("wizard.return.day"))
-                MinutesPicker(title: T("wizard.return.time"), minutes: $returnMinutes)
-            } else {
-                MinutesPicker(title: T("wizard.time"), minutes: $minutes)
-            }
-            VStack(alignment: .leading, spacing: 6) {
-                FieldLabel(T("wizard.place"))
-                TextField(T("wizard.place.example"), text: $place)
-                    .fieldFrame()
-            }
-            Text(T(model == .alternateWeekends ? "wizard.time.hint.weekend" : "wizard.time.hint"))
-                .font(Style.text(.footnote)).foregroundStyle(Style.mute)
-        }
-        .font(Style.text(.body))
-    }
-
-    private var previewStep: some View {
-        let plan = draft
-        let calculator = PlanCalculator(plan: plan)
-        let cycle = max(plan.cyclePattern.count, 1)
-        let share = calculator.share(in: DayRange(plan.start, plan.start.adding(days: cycle - 1)))
-        return VStack(alignment: .leading, spacing: 16) {
-            PreviewBand(calculator: calculator, range: DayRange(start, start.adding(days: 13)), otherName: names(.other))
-            ShareScale(share: share, names: ParentNames(me: T("bar.me"), other: names(.other)))
-            Text(TN("wizard.preview.cycle", cycle))
-                .font(Style.text(.footnote))
-                .foregroundStyle(Style.mute)
+            .accessibilityHidden(true)
+            week(Array(nights.prefix(7))).padding(.top, 6)
+            week(Array(nights.dropFirst(7))).padding(.top, 12)
             VStack(alignment: .leading, spacing: 4) {
-                KeyValueRow(T("wizard.preview.model"),
-                            value: T("model.\(plan.model.rawValue)") + (plan.isNest ? " · " + T("wizard.nest.short") : ""))
-                KeyValueRow(T("wizard.preview.start"), value: Fmt.day(start))
-                if model == .alternateWeekends {
-                    KeyValueRow(T("wizard.time.friday"), value: Fmt.time(plan.handoverMinutes))
-                    KeyValueRow(T("wizard.return.time"),
-                                value: Fmt.weekday(CivilDay(2024, 1, returnsSunday ? 7 : 8)) + ", " + Fmt.time(returnMinutes))
-                } else {
-                    KeyValueRow(T("wizard.preview.time"), value: Fmt.time(plan.handoverMinutes))
-                }
+                Text(PatternText.sentence(plan, place: place)).foregroundStyle(Style.ink)
+                Text(PatternText.count(plan, place: place)).foregroundStyle(Style.mute)
             }
+            .font(Style.text(.subheadline))
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 12)
         }
+        .softBox(padding: 16)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func week(_ nights: [Bool]) -> some View {
+        VStack(spacing: 0) {
+            FittedStreet(runs: RangeBand.runs(nights), look: .preview, names: names)
+            GroundLine()
+        }
+    }
+}
+
+/// Der Satz unter der Vorschau, gerechnet aus denselben Nächten: zuerst das Wochenende, dann die Werktage.
+enum PatternText {
+    /// Erster Montag ab Beginn des Musters.
+    static func monday(_ plan: CarePlan) -> CivilDay {
+        plan.start.adding(days: (8 - plan.start.isoWeekday) % 7)
+    }
+
+    /// 14 Nächte ab diesem Montag; `true` = bei dir.
+    static func nights(_ plan: CarePlan) -> [Bool] {
+        let first = monday(plan)
+        return (0..<14).map { plan.baseCaretaker(on: first.adding(days: $0)) == .me }
+    }
+
+    /// „Jedes zweite Wochenende bei dir, immer am Stück. Mo und Di bei dir, Mi und Do bei Jana, Fr im Wechsel.“
+    /// Bei Mustern, die sich nicht alle zwei Wochen wiederholen, stimmt so ein Satz nicht: dann nur die Länge.
+    static func sentence(_ plan: CarePlan, place: (ParentRole) -> String) -> String {
+        let cycle = plan.cyclePattern.count
+        guard cycle > 0, 14 % cycle == 0 else { return TN("wizard.repeats", cycle) }
+        let nights = Self.nights(plan)
+        return weekend(nights, place: place) + " " + weekdays(nights, place: place)
+    }
+
+    private static func weekend(_ nights: [Bool], place: (ParentRole) -> String) -> String {
+        guard nights[5] == nights[6], nights[12] == nights[13] else { return T("wizard.weekend.split") }
+        if nights[5] != nights[12] { return T("wizard.weekend.every2", place(.me)) }
+        return T("wizard.weekend.all", place(nights[5] ? .me : .other))
+    }
+
+    private static func weekdays(_ nights: [Bool], place: (ParentRole) -> String) -> String {
+        let mine = (0..<5).filter { nights[$0] && nights[$0 + 7] }
+        let theirs = (0..<5).filter { !nights[$0] && !nights[$0 + 7] }
+        let mixed = (0..<5).filter { nights[$0] != nights[$0 + 7] }
+        var parts: [String] = []
+        if !mine.isEmpty { parts.append(T("wizard.segment", days(mine), place(.me))) }
+        if !theirs.isEmpty { parts.append(T("wizard.segment", days(theirs), place(.other))) }
+        if !mixed.isEmpty { parts.append(T("wizard.segment.mixed", days(mixed))) }
+        return Fmt.capitalized(parts.joined(separator: ", ")) + "."
+    }
+
+    /// „Mo und Di“ oder ab drei zusammenhängenden Tagen „Mo–Fr“.
+    static func days(_ indices: [Int]) -> String {
+        let monday = CivilDay(2024, 1, 1)
+        let names = indices.map { Fmt.weekdayShort(monday.adding(days: $0)) }
+        if let first = indices.first, let last = indices.last, indices.count > 2, last - first == indices.count - 1 {
+            return "\(names[0])–\(names[names.count - 1])"
+        }
+        return Fmt.list(names)
+    }
+
+    /// „7 Nächte bei dir, 7 Nächte bei Jana“ über einen Durchlauf.
+    static func count(_ plan: CarePlan, place: (ParentRole) -> String) -> String {
+        let cycle = max(plan.cyclePattern.count, 1)
+        let mine = (0..<cycle).filter { plan.baseCaretaker(on: plan.start.adding(days: $0)) == .me }.count
+        return TN("count.nights", mine) + " " + place(.me) + ", " + TN("count.nights", cycle - mine) + " " + place(.other)
     }
 }

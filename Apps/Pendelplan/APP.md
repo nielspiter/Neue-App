@@ -20,16 +20,26 @@ Weitergabe nur selbst ausgelöst (PDF, Kalenderdatei, Text).
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Pendelplan (getrennte Eltern) | classic | eigene Seite | rows | links | planThenMain | eigene Seite | beam | portrait | timeline | outlined | capsule, solid | grouped | default, semibold |
 
-Bild der App „Zwei Häuser“ (`Sources/Views/House.swift`): Satteldach = bei mir, Pultdach = beim anderen Elternteil, gleich hoch.
-Breite = Nächte, jedes Fenster eine Nacht, das helle Fenster = wo die Kinder gerade sind. Der Himmel über den Häusern trägt die Farbe
-dieses Zuhauses. Begrüßung (`WelcomeView`), Plan-Assistent und Bezahlseite (`PlusView`) sind eigene Seiten, Hochformat-Rahmen für Elternbrief und Beleg.
-Wortwahl: Richtungen statt Schulden („24,50 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
+Bild der App „Straße der Woche“ (25.12.2026, `Sources/Views/House.swift`, Farben und Maße nur in `Sources/Style.swift`): Ein Haus ist ein
+Aufenthalt, seine Breite sind die Nächte (oder der Anteil in Euro). Satteldach in Zinnober = du, Pultdach in Blau = die andere Person.
+Gelb ist nur das Licht der heutigen Nacht, auch am Wechseltag vor der Uhrzeit. Gestrichelt = noch nicht vereinbart, leer oder nicht nötig.
+Weißer Grund, keine Karten, Knöpfe schwarz; Blau bedeutet immer nur die andere Person. Dunkel sind „Du“-Tage dunkelrot, nicht braun.
+
+Regeln der Seiten:
+- Brief: je unsicherer Angabe eine Frage, dann „Wer geht hin?“, dann die Übersicht. Erst deren Knopf trägt Termine in den Plan ein.
+- Ausgaben: „Als bezahlt markieren“ fragt nach und ist nur der eigene Eintrag; die App überweist nichts.
+- Bericht und Kalenderdatei gehen an Dritte: Dort stehen Namen (`publicNames`), nie „ich“ oder „mir“. Ohne eigenen Namen „Elternteil 1“.
+- Assistent: Namen zuerst, dann Rhythmus, Beginn, Uhrzeit und Ort, Vorschau.
+- Kinder: jede Seite gleich aufgebaut; leere Angaben sind Zeilen zum Eintragen. Nur der geteilte Ausweis sagt „keine Angabe“.
+- Größte Schrift: höchstens Stufe A3 (`Style.largestType`), kein fester Fuß, lange Wörter begrenzen ihre Zeile (`keepsWords`).
+
+Wortwahl: Richtungen statt Schulden („77,95 € von Jana an dich“), „passt nicht“ statt „abgelehnt“ beim Antworten.
 
 ## Datenblatt (geprüft in `Tests/DataSheetTests.swift`)
 - Zur Foto-Auswertung (Vermittlungs-Dienst, speichert nichts): die 1–2 Fotos des Dokuments, die Sprache und das Land
   (beides setzt der Kern automatisch) und das heutige Datum (`today`, damit Termine ohne Jahr richtig eingeordnet werden).
   Keine Namen, kein Plan, keine Ausgaben, keine Kinder-Infos.
-- Nur auf dem Gerät: Plan, Tausch, Übergabe-Notizen, Termine, Ausgaben, Belegfotos, Kinder-Infos, Einstellungen
+- Nur auf dem Gerät: Plan, Tausch, Übergabe-Notizen, eigener Name (freiwillig), Termine, Ausgaben, Belegfotos, Kinder-Infos, Einstellungen
   (JSON-Datei in „Application Support“, Dateischutz „complete“, von der Geräte-Sicherung ausgenommen, kein iCloud).
 - Datensicherung nur als verschlüsselte Datei (AES-GCM, Kennwort) über das Teilen-Menü.
 
@@ -40,6 +50,6 @@ Wortwahl: Richtungen statt Schulden („24,50 € von Jana an dich“), „passt
 Weihnachten 2026 bis Sommer 2028. Einmal im Jahr ergänzen. Einzelne schulfreie Tage der Schulen fehlen bewusst.
 
 ## Regeln der Rechnung
-- Ein Tag gehört dem Elternteil, bei dem die Kinder übernachten. Am Übergabetag gilt bis zur Uhrzeit noch der vorige.
+- Gezählt werden Nächte: Ein Tag gehört dem Elternteil, bei dem die Kinder übernachten. Am Übergabetag gilt bis zur Uhrzeit noch der vorige.
 - Zugestimmter Tausch geht vor Ferienaufteilung, die geht vor dem Muster. Geteilt werden Ferien ab 5 Tagen.
 - Ein neuer Plan ab einem späteren Tag archiviert den alten (`PastPlan`). Vor dem ersten Plan wird nichts gezählt.

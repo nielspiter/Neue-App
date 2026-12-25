@@ -2,7 +2,7 @@ import XCTest
 import PhotoCore
 @testable import Pendelplan
 
-/// Neue Logik aus den Platz-1-Entwürfen: Mitgabe, Änderungsspur, Größen, Rechenweg, Foto-Prüfung, Testwoche.
+/// Neue Logik aus den Platz-1-Entwürfen: Mitgabe, Änderungsspur, Anteile, Foto-Prüfung, Bezahlseite, Schrift.
 final class DesignLogicTests: XCTestCase {
     func testPackItemIsCheckedOnlyForOneHandover() {
         var item = PackItem(title: "Rucksack")
@@ -35,15 +35,7 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(again.sizesMeasured, today)
     }
 
-    func testSizeNumber() {
-        XCTAssertEqual(Child.sizeNumber("110"), 110)
-        XCTAssertEqual(Child.sizeNumber("28,5"), 28.5)
-        XCTAssertEqual(Child.sizeNumber("110/116"), 110)
-        XCTAssertNil(Child.sizeNumber("M"))
-        XCTAssertNil(Child.sizeNumber(""))
-    }
-
-    func testFormulaTermsAddUpToBalance() {
+    func testSharesAddUpToBalance() {
         let expenses = [
             Expense(title: "Winterjacke Leo", amountCents: 5990, day: CivilDay(2026, 12, 14), category: .clothing,
                     myShare: 50, paidBy: .me),
@@ -54,13 +46,11 @@ final class DesignLogicTests: XCTestCase {
             Expense(title: "Brille Mia", amountCents: 12000, day: CivilDay(2026, 12, 8), category: .health,
                     myShare: 60, paidBy: .me, status: .declined)
         ]
-        let terms = ExpenseBalance.formulaTerms(expenses)
-        XCTAssertEqual(terms, [1320, 2995], "nach Tag sortiert, nur offene Posten")
-        XCTAssertEqual(terms.reduce(0, +), ExpenseBalance(expenses).cents)
+        XCTAssertEqual(ExpenseBalance.share(expenses, of: .me), 4315, "nur offene Posten")
+        XCTAssertEqual(ExpenseBalance.share(expenses, of: .other), 4315)
         XCTAssertEqual(ExpenseBalance(expenses).cents, 4315)
         XCTAssertEqual(ExpenseBalance.advanced(expenses, by: .me), 8630)
         XCTAssertEqual(ExpenseBalance.advanced(expenses, by: .other), 0)
-        XCTAssertEqual(expenses[0].otherShareCents, 2995)
     }
 
     func testUncertainEventIsNotPreselected() {
@@ -83,20 +73,13 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertEqual(Reminders.trialReminderDay(trialDays: AppRecipe.config.subscriptions.trialDays), 5)
     }
 
-    @MainActor
-    func testShareTiltLeansToMoreDays() {
-        XCTAssertGreaterThan(ShareScale.tilt(CareShare(me: 15, other: 16)), 0)
-        XCTAssertLessThan(ShareScale.tilt(CareShare(me: 16, other: 15)), 0)
-        XCTAssertEqual(ShareScale.tilt(CareShare(me: 0, other: 0)), 0)
-    }
-
     /// Die Häuser zeigen den Anteil, lassen beiden Seiten aber Platz für Name und Zahl.
-    @MainActor
     func testShareHousesKeepRoomForBoth() {
-        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 0, other: 0)), 0.5)
-        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 15, other: 15)), 0.5)
-        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 30, other: 0)), 0.7)
-        XCTAssertEqual(ShareScale.leftShare(CareShare(me: 2, other: 28)), 0.3)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 0, other: 0), 175)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 15, other: 15), 175)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 60, other: 40), 210, accuracy: 0.01)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 30, other: 0), 254)
+        XCTAssertEqual(ShareHouses.leftWidth(total: 354, me: 1, other: 30), 96)
     }
 
     /// Kalenderwochen: März 2027 beginnt an einem Montag, Mai 2027 an einem Samstag.
@@ -133,18 +116,49 @@ final class DesignLogicTests: XCTestCase {
         XCTAssertNil(PlusPlan.reminderText(trialDays: 0, promise: .sure))
     }
 
-    /// Beispiel auf Ausgaben- und Bezahlseite: 39 € und 40 € von mir, 30 € von der anderen Seite, je zur Hälfte.
+    /// Das Beispiel auf Ausgaben- und Bezahlseite: Klassenfahrt für 180 €, 60 zu 40, von mir bezahlt.
     @MainActor
     func testSampleAddsUp() {
         let sample = ExpenseSample.items(today: CivilDay(2026, 12, 25))
-        XCTAssertEqual(ExpenseBalance(sample).cents, 2450)
+        XCTAssertEqual(ExpenseBalance(sample).cents, 7200)
         XCTAssertEqual(ExpenseBalance(sample).debtor, .other)
-        XCTAssertEqual(ExpenseBalance.advanced(sample, by: .me), 7900)
-        XCTAssertEqual(ExpenseBalance.advanced(sample, by: .other), 3000)
+        XCTAssertEqual(ExpenseBalance.advanced(sample, by: .me), 18000)
+        XCTAssertEqual(ExpenseBalance.share(sample, of: .me), 10800)
+        XCTAssertEqual(ExpenseBalance.share(sample, of: .other), 7200)
+    }
+
+    /// Glatte Beträge stehen ohne Nachkommastellen, krumme immer mit.
+    func testShortAmounts() {
+        XCTAssertFalse(Money2.short(18000).contains("00"))
+        XCTAssertEqual(Money2.short(10195), Money2.format(10195))
+    }
+
+    /// Lange Wörter begrenzen die Schrift, kurze nicht.
+    func testLongWordsLimitTheType() {
+        XCTAssertEqual(Style.largestType(for: "Du und Jana", kind: .body), .accessibility3)
+        XCTAssertLessThan(Style.largestType(for: "Kalenderdatei", kind: .title), .accessibility3)
+        XCTAssertLessThan(Style.largestType(for: "Aufteilungsvereinbarung", kind: .body), .accessibility2)
     }
 
     func testDatesStayInOneLine() {
         XCTAssertEqual(Fmt.glued("Mi., 16. Dez. 2026"), "Mi., 16.\u{00A0}Dez.\u{00A0}2026")
         XCTAssertEqual(Fmt.glued("Wed, Dec 16, 2026"), "Wed, Dec\u{00A0}16, 2026")
+    }
+
+    /// Monatskürzel enden in manchen Sprachen auf einen Punkt: nie zwei Punkte hintereinander.
+    func testNoDoubleFullStopInAnyLanguage() {
+        let before = UserDefaults.standard.string(forKey: LanguageSettings.storageKey) ?? ""
+        defer { LanguageSettings.select(before) }
+        for code in LanguageSettings.codes {
+            LanguageSettings.select(code)
+            for month in 1...12 {
+                let day = CivilDay(2027, month, 9)
+                for text in [T("today.starts", Fmt.dayShort(day)), Fmt.dayLong(day), Fmt.dayMonth(day)] {
+                    let sentence = Fmt.sentence(text)
+                    XCTAssertTrue(sentence.hasSuffix("."), sentence)
+                    XCTAssertFalse(sentence.contains(".."), sentence)
+                }
+            }
+        }
     }
 }

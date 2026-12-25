@@ -33,6 +33,14 @@ struct FamilyEvent: Codable, Hashable, Identifiable, Sendable {
     var note: String = ""
     /// Beide Eltern gehen hin (dann ist `responsible` nil). Optional, damit ältere Daten lesbar bleiben.
     var together: Bool?
+    /// Um welche Kinder es geht; nil oder leer = alle. Optional, damit ältere Daten lesbar bleiben.
+    var childIDs: [UUID]?
+
+    /// Wer hingeht oder sich kümmert; leer = noch offen.
+    var attending: [ParentRole] {
+        if together == true { return [.me, .other] }
+        return responsible.map { [$0] } ?? []
+    }
 }
 
 /// Was bei der Übergabe mitgeht (Rucksack, Turnbeutel …). Abgehakt gilt nur für die eine Übergabe.
@@ -56,6 +64,9 @@ struct PackItem: Codable, Hashable, Identifiable, Sendable {
 struct AppData: Codable, Sendable {
     var version = 1
     var otherParentName: String = ""
+    /// Der eigene Name. Steht nur dort, wo Dritte lesen: im Bericht und in der Kalenderdatei. Optional, damit ältere
+    /// Daten lesbar bleiben (gilt für alle optionalen Felder).
+    var ownName: String?
     var children: [Child] = []
     var plan: CarePlan?
     var swaps: [SwapRequest] = []
@@ -79,6 +90,21 @@ struct AppData: Codable, Sendable {
 
     /// Mein üblicher Anteil für eine Kategorie, 50 ohne eigene Angabe.
     func share(for category: ExpenseCategory) -> Int { min(max(categoryShares?[category.rawValue] ?? 50, 0), 100) }
+
+    /// Alle offenen Ausgaben sind ausgeglichen: Stand „bezahlt“ mit Datum.
+    mutating func settleOpenExpenses(on day: CivilDay) {
+        for index in expenses.indices where expenses[index].status == .open {
+            expenses[index].status = .paid
+            expenses[index].statusDay = day
+        }
+    }
+
+    /// Vornamen der Kinder eines Termins; leer, wenn es um alle geht.
+    func childNames(of event: FamilyEvent) -> [String] {
+        let ids = Set(event.childIDs ?? [])
+        let named = children.filter { ids.contains($0.id) && !$0.name.isEmpty }
+        return named.count == children.count ? [] : named.map(\.name)
+    }
 
     /// Neuen Plan übernehmen; der bisherige bleibt für die Zeit davor erhalten.
     mutating func adopt(_ new: CarePlan) {

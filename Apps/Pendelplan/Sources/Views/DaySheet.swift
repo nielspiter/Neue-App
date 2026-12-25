@@ -11,10 +11,6 @@ struct DaySheet: View {
     @State private var editSwap: SwapRequest?
     @State private var noteFor: CivilDay?
 
-    private func place(_ role: ParentRole) -> String {
-        role == .me ? T("at.you") : T("at.other", store.name(.other))
-    }
-
     var body: some View {
         NavigationStack {
             List {
@@ -26,18 +22,22 @@ struct DaySheet: View {
                 let events = store.events(on: day)
                 Section {
                     ForEach(events) { event in
-                        ArrowRow(text: event.title, detail: event.startMinutes.map(Fmt.time)) { editEvent = event }
+                        ArrowRow(text: event.title, detail: EventText.line(event, store: store)) { editEvent = event }
                     }
                     Button(T("event.new")) { editEvent = FamilyEvent(title: "", day: day) }
-                        .foregroundStyle(Style.action)
+                        .foregroundStyle(Style.ink)
                 } header: {
                     Text(T("plan.events"))
                 }
                 let swaps = store.data.swaps.filter { $0.range.contains(day) }
                 Section {
-                    ForEach(swaps) { swap in SwapRow(swap: swap) { editSwap = swap } }
+                    ForEach(swaps) { swap in
+                        ArrowRow(text: SwapText.move(swap, other: store.name(.other)), detail: swap.note.isEmpty ? nil : swap.note,
+                                 value: T("swap.\(swap.response.rawValue)"),
+                                 mark: HouseMark(swap.newCaretaker, isPlanned: swap.response != .accepted)) { editSwap = swap }
+                    }
                     Button(T("plan.swap.add")) { editSwap = SwapRequest.proposal(on: day, calculator: store.calculator) }
-                        .foregroundStyle(Style.action)
+                        .foregroundStyle(Style.ink)
                 } header: {
                     Text(T("plan.swaps"))
                 }
@@ -52,7 +52,7 @@ struct DaySheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .timecardBackground()
+            .pageBackground()
             .navigationTitle(Fmt.dayShort(day))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -77,10 +77,10 @@ struct DaySheet: View {
             if day < calculator.firstDay {
                 result.append(T("plan.month.before"))
             } else {
-                result.append(TodayView.capitalized(T("today.hero.many", T("today.kids"), place(calculator.caretaker(on: day)))))
+                result.append(Fmt.capitalized(T("today.hero.many", T("today.kids"), store.place(calculator.caretaker(on: day)))))
             }
         }
-        if let change { result.append(TodayView.capitalized(T("today.day.change", Fmt.time(change.minutes), place(change.from)))) }
+        if let change { result.append(Fmt.capitalized(T("today.day.change", Fmt.time(change.minutes), store.place(change.from)))) }
         if let state = store.data.state {
             if let feast = PublicHolidays.holiday(on: day, state: state) { result.append(T("holiday.\(feast.key)")) }
             if core.purchases.hasAccess, let period = store.holidayFile?.period(on: day, state: state), let range = period.range {
@@ -141,13 +141,14 @@ struct EventEditor: View {
                 Section {
                     TextField(T("review.field.title"), text: $event.title, axis: .vertical)
                     DayPicker(title: T("review.field.day"), day: $event.day)
-                    Toggle(T("review.field.hastime"), isOn: $hasTime).tint(Style.action)
+                    Toggle(T("review.field.hastime"), isOn: $hasTime).tint(Style.toggleOn)
                     if hasTime { MinutesPicker(title: T("review.field.time"), minutes: $minutes) }
                 }
                 Section {
                     Picker(T("review.responsible"), selection: $who) {
                         ForEach(Who.allCases, id: \.self) { Text(label($0)).tag($0) }
                     }
+                    ChildToggles(selection: $event.childIDs)
                     TextField(T("event.bring"), text: $bring, axis: .vertical)
                     TextField(T("event.note"), text: $event.note, axis: .vertical)
                 } footer: {
@@ -198,7 +199,30 @@ struct EventEditor: View {
     }
 }
 
-/// Betreuungstage im ganzen Jahr und je Monat, mit Prozent.
+/// Um welche Kinder es geht. Keins gewählt = alle. Nur bei mehreren Kindern.
+struct ChildToggles: View {
+    @Environment(DataStore.self) private var store
+    @Binding var selection: [UUID]?
+
+    var body: some View {
+        let kids = store.data.children.filter { !$0.name.isEmpty }
+        if kids.count > 1 {
+            ForEach(kids) { child in
+                Toggle(child.name, isOn: Binding(
+                    get: { (selection ?? []).contains(child.id) },
+                    set: { isOn in
+                        var ids = (selection ?? []).filter { $0 != child.id }
+                        if isOn { ids.append(child.id) }
+                        selection = ids.isEmpty ? nil : ids
+                    }
+                ))
+                .tint(Style.toggleOn)
+            }
+        }
+    }
+}
+
+/// Nächte im ganzen Jahr und je Monat, mit Prozent.
 struct YearShareSheet: View {
     @Environment(DataStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -211,10 +235,10 @@ struct YearShareSheet: View {
                     let total = calculator.coveredShare(in: .year(year))
                     Section {
                         Stepper(value: $year, in: 2000...2100) {
-                            Text(verbatim: "\(year)").font(Style.number(.title2)).foregroundStyle(Style.ink)
+                            Text(verbatim: "\(year)").font(Style.number(.title2, weight: .semibold)).foregroundStyle(Style.ink)
                         }
                         if total.total > 0 {
-                            ShareScale(share: total, names: store.names).padding(.vertical, 6)
+                            ShareHouses(share: total, names: store.houseNames, isFullWidth: false).padding(.vertical, 6)
                             Text(T("share.percent", Fmt.percent(total.percentMe), Fmt.percent(total.percentOther), store.name(.other)))
                                 .font(Style.text(.body)).foregroundStyle(Style.ink)
                         }
@@ -231,7 +255,7 @@ struct YearShareSheet: View {
                 }
             }
             .scrollContentBackground(.hidden)
-            .timecardBackground()
+            .pageBackground()
             .navigationTitle(T("share.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -247,13 +271,13 @@ struct YearShareSheet: View {
             Text(Fmt.monthShort(CivilDay(year, month, 1)))
                 .font(Style.text(.body))
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(share.total > 0 ? "\(share.me) · \(share.other)" : "–")
+            Text(share.total > 0 ? "\(share.me) / \(share.other)" : "–")
                 .font(Style.number(.body))
         }
         .foregroundStyle(Style.ink)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Fmt.monthYear(CivilDay(year, month, 1)) + ": "
-                            + T("bar.me") + " " + TN("count.days", share.me) + ", "
-                            + store.name(.other) + " " + TN("count.days", share.other))
+                            + T("bar.me") + " " + TN("count.nights", share.me) + ", "
+                            + store.name(.other) + " " + TN("count.nights", share.other))
     }
 }

@@ -16,6 +16,17 @@ struct PlusPlan: Identifiable {
     /// „29,99 € pro Jahr“
     var priceLine: String { isYearly ? T("plus.perYear", price) : T("plus.perMonth", price) }
 
+    /// Beispielpreise für Bildschirmfotos.
+    @MainActor
+    static func samples(_ config: SubscriptionConfig) -> [PlusPlan] {
+        func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(LanguageSettings.locale)) }
+        return [
+            PlusPlan(id: "yearly", isYearly: true, price: money(config.sampleYearlyPrice),
+                     perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays, product: nil),
+            PlusPlan(id: "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0, product: nil)
+        ]
+    }
+
     /// Tag der ersten Abbuchung.
     static func chargeDay(after days: Int, from today: CivilDay) -> CivilDay { today.adding(days: max(days, 0)) }
 
@@ -36,9 +47,9 @@ struct PlusPlan: Identifiable {
     }
 }
 
-/// Bezahlseite von Alternio. Oben die zwei Häuser mit dem eigenen offenen Betrag (oder einem deutlich bezeichneten
-/// Beispiel): So sieht aus, was Plus klärt. Darunter drei Sätze, zwei Tarife, ein Knopf, ein Satz zu Abbuchung und
-/// Kündigung. Käufe laufen über `core.purchases`; ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Bezahlseite von Alternio: ein festes, klar bezeichnetes Beispiel (Klassenfahrt 180 €, 60 zu 40), drei Sätze zum Nutzen, zwei
+/// Tarife, ein Knopf, ein Satz zu Abbuchung und Kündigung. Bei großer Schrift stehen Preise, Knopf und dieser Satz oben.
+/// Käufe laufen über `core.purchases`; ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -57,41 +68,18 @@ struct PlusView: View {
     }
 
     private var purchases: Purchases { core.purchases }
-    /// Bei großer Schrift bleibt unten nur der Knopf stehen, der Satz und die Links laufen mit.
-    private var large: Bool { typeSize >= .xxxLarge }
+    /// Kein fester Fuß: alles rollt, das Angebot steht zuerst.
+    private var large: Bool { typeSize >= .xxLarge }
 
     var body: some View {
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    header
-                    VStack(alignment: .leading, spacing: 0) {
-                        benefits
-                            .padding(.top, 22)
-                        planList
-                            .padding(.top, 20)
-                        if large {
-                            fine
-                                .padding(.top, 16)
-                            links
-                                .padding(.top, 8)
-                        }
-                    }
-                    .padding(.horizontal, Style.gutter)
-                }
-                .padding(.bottom, 26)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            BottomBar {
-                buyButton
-                if !large {
-                    fine
-                    links
-                }
-            }
+            FlowBar(leading: .close, onLeading: {
+                Haptics.tap()
+                onClose()
+            })
+            if large { scrolling } else { fixed }
         }
-        .timecardBackground()
-        .statusBarCover(sky)
+        .pageBackground()
         .task { await purchases.loadProducts() }
         .task { promise = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in
@@ -103,78 +91,101 @@ struct PlusView: View {
         }
     }
 
-    // MARK: Kopf mit den zwei Häusern
-
-    private var isExample: Bool { ExpenseBalance(store.data.expenses).debtor == nil }
-    private var expenses: [Expense] { isExample ? ExpenseSample.items(today: store.today) : store.data.expenses }
-    private var debtor: ParentRole { ExpenseBalance(expenses).debtor ?? .other }
-    private var sky: Color { Style.homeTint(debtor) }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                Haptics.tap()
-                onClose()
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(Style.ink)
-                    .frame(width: Style.tap, height: Style.tap, alignment: .leading)
-                    .contentShape(Rectangle())
+    private var fixed: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    ScreenTitle(T("plus.title"))
+                    example.padding(.top, 8)
+                    houses.padding(.top, 18)
+                    benefits.padding(.top, 8)
+                }
+                .padding(.horizontal, Style.gutter)
+                .padding(.bottom, 16)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(CoreText.current("common.close"))
-            .padding(.horizontal, Style.gutter)
-            VStack(alignment: .leading, spacing: 8) {
-                ScreenTitle(T("plus.title"))
-                Text(example)
-                    .font(Style.text(.body))
-                    .foregroundStyle(Style.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            .scrollBounceBehavior(.basedOnSize)
+            BottomBar {
+                offer
+                buyButton
+                fine
+                links
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .padding(.horizontal, Style.gutter)
-            .padding(.top, 2)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            TwoHomes(me: .init(name: T("bar.me"), amount: Money2.format(ExpenseBalance.advanced(expenses, by: .me))),
-                     other: .init(name: store.name(.other), amount: Money2.format(ExpenseBalance.advanced(expenses, by: .other))),
-                     debtor: debtor, caption: T("expenses.laidout"))
         }
-        .sky(sky)
     }
 
-    /// „Beispiel: 24,50 € von Jana an dich“ bzw. der eigene Stand ohne „Beispiel“.
-    private var example: String {
-        let line = Money2.format(abs(ExpenseBalance(expenses).cents)) + " " + ExpenseText.flow(debtor, other: store.name(.other))
-        return isExample ? T("sample.tag") + ": " + line : line
+    private var scrolling: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                ScreenTitle(T("plus.title"))
+                offer
+                buyButton
+                fine
+                example.padding(.top, 14)
+                houses
+                benefits
+                links
+            }
+            .padding(.horizontal, Style.gutter)
+            .padding(.bottom, 32)
+        }
+    }
+
+    // MARK: Beispiel
+
+    private var sample: Expense { ExpenseSample.items(today: store.today)[0] }
+
+    private var example: some View {
+        let give = T("plus.example.give", store.name(.other), Money2.short(sample.balanceCents))
+        var text = AttributedString(T("plus.example", Money2.short(sample.amountCents)) + " ")
+        var strong = AttributedString(give)
+        strong.foregroundColor = Style.homeBText
+        strong.font = Style.text(.body, weight: .semibold)
+        text.append(strong)
+        return Text(text)
+            .font(Style.text(.body))
+            .foregroundStyle(Style.ink)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var houses: some View {
+        let mine = ExpenseBalance.share([sample], of: .me)
+        let theirs = ExpenseBalance.share([sample], of: .other)
+        return ShareHouses(me: .init(weight: mine, label: T("expenses.share.mine"), value: Money2.short(mine)),
+                           other: .init(weight: theirs, label: T("expenses.share.other", store.name(.other)), value: Money2.short(theirs)),
+                           height: 128)
     }
 
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            benefit(T("plus.b1"), T("plus.b1.sub"))
-            benefit(T("plus.b2"), T("plus.b2.sub"))
-            benefit(T("plus.b3"), T("plus.b3.sub"))
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(["plus.b1", "plus.b2", "plus.b3"], id: \.self) { key in
+                Text(T(key))
+                    .font(Style.text(.body))
+                    .foregroundStyle(Style.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, minHeight: Style.tap, alignment: .leading)
+                    .rowRule()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("plus.free"))
+                if let selected, let reminder = PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise) { Text(reminder) }
+            }
+            .font(Style.text(.subheadline))
+            .foregroundStyle(Style.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 10)
         }
-    }
-
-    private func benefit(_ title: String, _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(Style.text(.body, weight: .semibold)).foregroundStyle(Style.ink)
-            Text(detail).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Tarife
 
     @ViewBuilder
-    private var planList: some View {
+    private var offer: some View {
         if !plans.isEmpty {
-            VStack(spacing: 8) {
-                ForEach(plans) { plan in planRow(plan) }
+            let layout = large ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                ForEach(plans) { plan in card(plan) }
             }
+            .fixedSize(horizontal: false, vertical: true)
         } else if purchases.isLoading {
             ProgressView().frame(maxWidth: .infinity, minHeight: 80)
         } else {
@@ -183,52 +194,45 @@ struct PlusView: View {
                     .font(Style.text(.body))
                     .foregroundStyle(Style.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Button(CoreText.current("common.retry")) { Task { await purchases.reloadProducts() } }
-                    .font(Style.text(.body, weight: .semibold))
-                    .foregroundStyle(Style.action)
-                    .frame(minHeight: Style.tap)
+                TextButton(CoreText.current("common.retry")) { Task { await purchases.reloadProducts() } }
                 if purchases.canUseDeveloperUnlock {
-                    Button(CoreText.current("paywall.devUnlock")) { purchases.setDeveloperUnlock(true) }
-                        .font(Style.text(.footnote))
-                        .foregroundStyle(Style.mute)
-                        .frame(minHeight: Style.tap)
+                    TextButton(CoreText.current("paywall.devUnlock")) { purchases.setDeveloperUnlock(true) }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func planRow(_ plan: PlusPlan) -> some View {
+    private func card(_ plan: PlusPlan) -> some View {
         let isOn = plan.id == selected?.id
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         let shape = RoundedRectangle(cornerRadius: Style.radius, style: .continuous)
         return Button {
             Haptics.tick()
             selectedID = plan.id
         } label: {
-            layout {
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(plan.title).font(Style.text(.body, weight: .semibold))
-                    if plan.trialDays > 0 {
-                        Text(TN("plus.trial", plan.trialDays)).font(Style.text(.subheadline))
-                    }
+            VStack(alignment: .leading, spacing: 2) {
+                HStack {
+                    Text(plan.title).font(Style.text(.body, weight: .semibold)).keepsWords(plan.title, width: 230)
+                    Spacer(minLength: 4)
+                    RadioMark(isOn: isOn)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                VStack(alignment: large ? .leading : .trailing, spacing: 1) {
-                    Text(plan.priceLine).font(Style.number(.body))
-                    if let perMonth = plan.perMonth {
-                        Text(T("plus.equals", perMonth)).font(Style.number(.subheadline, weight: .regular)).foregroundStyle(Style.mute)
-                    }
+                Text(plan.price).font(Style.number(.title, weight: .medium)).lineLimit(1).minimumScaleFactor(0.6)
+                Text(plan.isYearly ? T("plus.inYear") : T("plus.inMonth")).foregroundStyle(Style.mute)
+                Text(plan.perMonth.map { T("plus.equals", $0) } ?? T("plus.monthly.cancel")).foregroundStyle(Style.mute)
+                if plan.trialDays > 0 {
+                    Text(TN("plus.trial", plan.trialDays)).fontWeight(.semibold).padding(.top, 4)
+                } else if plans.contains(where: { $0.trialDays > 0 }) {
+                    Text(T("plus.notrial")).fontWeight(.semibold).padding(.top, 4)
                 }
             }
+            .font(Style.number(.subheadline))
             .foregroundStyle(Style.ink)
-            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(minHeight: 60)
-            .overlay(shape.stroke(isOn ? Style.ink : Style.line, lineWidth: isOn ? 2 : 1))
-            .contentShape(Rectangle())
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .overlay(shape.strokeBorder(isOn ? Style.ink : Style.quiet, lineWidth: isOn ? 2 : 1))
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -239,30 +243,26 @@ struct PlusView: View {
 
     private var buyButton: some View {
         Button { Task { await buy() } } label: {
-            if isBuying {
-                ProgressView().tint(Style.onInk)
-            } else {
-                Text(buyTitle)
-            }
+            if isBuying { ProgressView().tint(Style.onInk) } else { Text(buyTitle) }
         }
-        .buttonStyle(BlockButtonStyle.ink)
+        .buttonStyle(.ink)
         .disabled(selected == nil || isBuying)
     }
 
+    /// „7 Tage gratis testen“ bzw. „Für 3,99 € pro Monat starten“.
     private var buyTitle: String {
-        guard let selected, selected.trialDays > 0 else { return CoreText.current("paywall.cta.start") }
-        return TN("plus.cta.trial", selected.trialDays)
+        guard let selected else { return CoreText.current("paywall.cta.start") }
+        return selected.trialDays > 0 ? TN("plus.cta.trial", selected.trialDays) : T("plus.cta.price", selected.priceLine)
     }
 
     @ViewBuilder
     private var fine: some View {
         if let selected {
             VStack(alignment: large ? .leading : .center, spacing: 2) {
-                Text([PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays, today: store.today),
-                      PlusPlan.reminderText(trialDays: selected.trialDays, promise: promise)].compactMap { $0 }.joined(separator: " "))
+                Text(PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays, today: store.today))
                 if showsSamples { Text(CoreText.current("paywall.fine.sample")) }
             }
-            .font(Style.text(.footnote))
+            .font(Style.text(large ? .subheadline : .footnote))
             .foregroundStyle(Style.mute)
             .multilineTextAlignment(large ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
@@ -285,7 +285,7 @@ struct PlusView: View {
                 .foregroundStyle(Style.ink)
                 .lineLimit(large ? nil : 1)
                 .minimumScaleFactor(0.8)
-                .frame(minHeight: large ? Style.tap : 36)
+                .frame(minHeight: Style.tap)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -303,7 +303,7 @@ struct PlusView: View {
     }
 
     private var plans: [PlusPlan] {
-        if showsSamples { return samplePlans }
+        if showsSamples { return PlusPlan.samples(purchases.config) }
         var result: [PlusPlan] = []
         if let yearly = purchases.yearly {
             result.append(PlusPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
@@ -315,16 +315,6 @@ struct PlusView: View {
                                    trialDays: purchases.trialDays(for: monthly), product: monthly))
         }
         return result
-    }
-
-    private var samplePlans: [PlusPlan] {
-        let config = purchases.config
-        func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(LanguageSettings.locale)) }
-        return [
-            PlusPlan(id: "yearly", isYearly: true, price: money(config.sampleYearlyPrice),
-                     perMonth: money(config.sampleYearlyPrice / 12), trialDays: config.trialDays, product: nil),
-            PlusPlan(id: "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0, product: nil)
-        ]
     }
 
     private var selected: PlusPlan? { plans.first { $0.id == selectedID } ?? plans.first }

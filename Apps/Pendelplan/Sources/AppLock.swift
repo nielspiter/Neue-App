@@ -133,35 +133,32 @@ struct LockScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(Brand.name)
-                        .font(Style.hero)
-                        .accessibilityAddTraits(.isHeader)
+                    ScreenTitle(Brand.name)
                     if lock.isLocked {
                         Text(T("lock.locked"))
                             .font(Style.text(.body))
+                            .foregroundStyle(Style.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .foregroundStyle(Style.ink)
                 .padding(.horizontal, Style.gutter)
                 .padding(.top, 120)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .sky(Style.hairline)
-                SampleStreet(lit: nil, sky: Style.hairline)
+                .padding(.bottom, 40)
+                SampleStreet(lit: nil)
                 if lock.isLocked {
                     Button(T("lock.unlock", T(AppLock.biometryKey))) {
                         Task { await lock.unlock() }
                     }
-                    .buttonStyle(BlockButtonStyle.ink)
+                    .buttonStyle(.ink)
                     .padding(.horizontal, Style.gutter)
-                    .padding(.top, 28)
+                    .padding(.top, 32)
                 }
             }
             .padding(.bottom, 40)
         }
         .scrollBounceBehavior(.basedOnSize)
-        .timecardBackground()
-        .statusBarCover(Style.hairline)
+        .pageBackground()
+        .statusBarCover()
+        .dynamicTypeSize(...Style.largestType)
     }
 }

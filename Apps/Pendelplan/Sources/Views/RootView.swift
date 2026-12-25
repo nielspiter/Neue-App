@@ -36,7 +36,7 @@ struct RootView: View {
             hidesScanButtonOn: Self.tabIDs,
             onScan: scan
         )
-        .timecardBackground()
+        .pageBackground()
         .onAppear {
             if let start = ScreenshotSupport.startTab, Self.tabIDs.contains(start) { tab = start }
         }
@@ -83,54 +83,79 @@ enum ScreenshotSupport {
         return name
     }
 
-    /// Beispieldaten wie in den Entwürfen: Leo (8) und Mia (5), Jana, 2-2-5-5, Bayern.
+    /// Fester Tag der Beispieldaten: Dienstag, 9. März 2027.
+    nonisolated static let demoDay = CivilDay(2027, 3, 9)
+
+    /// `-seedDemo YES` ersetzt alle Daten durch das Beispiel, `-seedEmpty YES` leert sie; beide stellen die Uhr auf den
+    /// Beispieltag (`-shotDay 10` = 10. März), 9:41 Uhr. Nur im Testbau, damit nie echte Einträge überschrieben werden.
     static func seedIfRequested(_ store: DataStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), store.data.plan == nil else { return }
-        var data = demoData(today: store.today)
+        #if DEBUG
+        let defaults = UserDefaults.standard
+        let isEmpty = defaults.bool(forKey: "seedEmpty")
+        guard isEmpty || defaults.bool(forKey: "seedDemo") else { return }
+        let shotDay = defaults.integer(forKey: "shotDay")
+        let today = CivilDay(demoDay.year, demoDay.month, shotDay > 0 ? shotDay : demoDay.day)
+        store.freeze(at: today.date(minutes: 9 * 60 + 41))
+        var data = isEmpty ? AppData() : demoData(today: today)
         // `-shotNoExpenses YES`: das Beispiel auf der Ausgaben-Seite zeigen.
-        if UserDefaults.standard.bool(forKey: "shotNoExpenses") { data.expenses = [] }
+        if defaults.bool(forKey: "shotNoExpenses") { data.expenses = [] }
         store.replace(with: data)
+        #endif
     }
 
-    static func demoData(today: CivilDay) -> AppData {
+    /// Beispielfamilie wie in den Entwürfen: Leo (8) und Mia (5), Jana, 2-2-5-5, Bayern.
+    static func demoData(today: CivilDay = demoDay) -> AppData {
         var data = AppData()
+        data.ownName = "Alex"
         data.otherParentName = "Jana"
         data.state = .BY
-        var leo = Child(name: "Leo", birthday: CivilDay(today.year - 8, 3, 14))
-        leo.school = "Grundschule am Park, 2b"
+        let children = demoChildren()
+        data.children = children
+        var plan = CarePlan(model: .twoTwoFiveFive, start: CivilDay(2027, 1, 4), starter: .me, handoverMinutes: 16 * 60 + 30)
+        plan.handoverPlace = T("demo.place")
+        data.plan = plan
+        // Am Vortag der Übergabe ist der Rucksack schon gepackt, am Tag selbst alles.
+        let next = CivilDay(2027, 3, 10)
+        data.packList = [PackItem(title: T("demo.pack.backpack"), checkedFor: next),
+                         PackItem(title: T("demo.pack.gym"), checkedFor: today >= next ? next : nil)]
+        data.expenses = demoExpenses(children)
+        data.swaps = [SwapRequest(day: CivilDay(2027, 3, 20), newCaretaker: .other, requestedBy: .other, note: T("demo.swap"))]
+        data.handoverReminder = true
+        return data
+    }
+
+    private static func demoChildren() -> [Child] {
+        var leo = Child(name: "Leo", birthday: CivilDay(2018, 6, 14))
+        leo.school = T("demo.school")
         leo.shoeSize = "33"
         leo.clothingSize = "134"
-        leo.doctors = [CareContact(role: T("demo.doctor"), name: "Dr. Weber", phone: "089 123456")]
-        var mia = Child(name: "Mia", birthday: CivilDay(today.year - 5, 9, 2))
+        var mia = Child(name: "Mia", birthday: CivilDay(2021, 9, 2))
         mia.school = "Kita Sonnenblume"
         mia.allergies = T("demo.allergy")
-        mia.medications = T("demo.medication")
         mia.shoeSize = "28"
         mia.clothingSize = "110"
-        mia.doctors = [CareContact(role: T("demo.doctor"), name: "Dr. Weber", phone: "089 123456")]
-        mia.contacts = [CareContact(role: T("demo.contact.parent"), name: "Jana", phone: "0170 2204187"),
-                        CareContact(role: T("demo.contact"), name: "Oma Gerda", phone: "0170 5550123")]
-        mia.sizesMeasured = today.adding(days: -16)
-        leo.sizesMeasured = today.adding(days: -16)
-        data.children = [leo, mia]
-        data.packList = [PackItem(title: T("demo.pack.backpack")), PackItem(title: T("demo.pack.gym"))]
-        // Ein Montag vor acht Wochen: so hat auch der Bericht über den Vormonat schon Tage.
-        let monday = today.adding(days: -(today.isoWeekday - 1) - 56)
-        data.plan = CarePlan(model: .twoTwoFiveFive, start: monday, starter: .me, handoverMinutes: 16 * 60 + 30,
-                             handoverPlace: "Kita Sonnenblume")
-        data.expenses = [
-            Expense(title: T("demo.expense.jacket"), amountCents: 5990, day: today.adding(days: -6), category: .clothing,
-                    myShare: 50, paidBy: .me),
-            Expense(title: T("demo.expense.kita"), amountCents: 18200, day: today.adding(days: -10), category: .childcare,
-                    myShare: 50, paidBy: .other, status: .paid, statusDay: today.adding(days: -3)),
-            Expense(title: T("demo.expense.glasses"), amountCents: 12000, day: today.adding(days: -2), category: .health,
-                    myShare: 60, paidBy: .me)
-        ]
-        var evening = FamilyEvent(title: T("demo.event"), day: today.adding(days: 9), startMinutes: 19 * 60)
-        evening.responsible = .me
-        data.events = [evening]
-        let saturday = today.adding(days: 6 - today.isoWeekday + (today.isoWeekday >= 6 ? 7 : 0))
-        data.swaps = [SwapRequest(day: saturday, newCaretaker: .other, requestedBy: .other, note: T("demo.swap"))]
-        return data
+        return [leo, mia].map { child in
+            var child = child
+            child.doctors = [CareContact(role: T("demo.doctor"), name: "Dr. Weber", phone: "089 123456")]
+            child.contacts = [CareContact(role: T("demo.contact.parent"), name: "Jana", phone: "0170 2204187"),
+                              CareContact(role: T("demo.contact"), name: "Oma Gerda", phone: "0170 5550123")]
+            child.sizesMeasured = CivilDay(2027, 2, 20)
+            child.updatedAt = CivilDay(2027, 2, 20).date(minutes: 18 * 60)
+            return child
+        }
+    }
+
+    private static func demoExpenses(_ children: [Child]) -> [Expense] {
+        var glasses = Expense(title: T("demo.expense.glasses"), amountCents: 12000, day: CivilDay(2027, 3, 6), category: .health,
+                              myShare: 60, paidBy: .me)
+        var jacket = Expense(title: T("demo.expense.jacket"), amountCents: 5990, day: CivilDay(2027, 3, 3), category: .clothing,
+                             myShare: 50, paidBy: .me)
+        jacket.childIDs = [children[0].id]
+        glasses.childIDs = [children[1].id]
+        let fees = [CivilDay(2027, 3, 1), CivilDay(2027, 2, 1)].map { day in
+            Expense(title: T("demo.expense.kita", Fmt.monthName(day)), amountCents: 18200, day: day, category: .childcare,
+                    myShare: 50, paidBy: .other, status: .paid, statusDay: day.adding(days: 2))
+        }
+        return [glasses, jacket] + fees
     }
 }

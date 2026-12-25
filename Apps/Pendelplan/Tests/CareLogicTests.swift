@@ -265,31 +265,156 @@ final class CareLogicTests: XCTestCase {
         XCTAssertEqual(evening.first?.day, CivilDay(2027, 3, 4))
     }
 
-    // MARK: Zeitband
+    // MARK: Straße
 
     @MainActor
-    func testBandSegments() {
+    func testStreetRuns() {
         let calculator = PlanCalculator(plan: plan())
-        let list = BandCanvas.segments(calculator, DayRange(CivilDay(2027, 3, 3), CivilDay(2027, 3, 6)))
-        XCTAssertEqual(list.map(\.role), [.me, .other, .me])
-        XCTAssertEqual(list[0].end, 990.0 / 1440.0, accuracy: 0.001)
-        XCTAssertEqual(list.last?.end, 4)
-        let first = BandCanvas.segments(calculator, DayRange(monday, monday.adding(days: 1)))
-        XCTAssertEqual(first.map(\.role), [.me])
+        let runs = RangeBand.runs(calculator, DayRange(monday, CivilDay(2027, 3, 14)))
+        XCTAssertEqual(runs.map(\.role), [.me, .other, .me, .other])
+        XCTAssertEqual(runs.map(\.count), [2, 2, 5, 5])
         XCTAssertEqual(RangeBand.runs(calculator, DayRange(monday.adding(days: -2), monday)).map(\.role), [nil, .me])
+        XCTAssertEqual(RangeBand.runs([true, true, false]).map(\.count), [2, 1])
+        XCTAssertEqual(calculator.changeovers(in: DayRange(CivilDay(2027, 3, 3), CivilDay(2027, 3, 6))).map(\.minutes), [990, 990])
     }
 
-    /// Am Übergabetag brennt das Licht bis zur Uhrzeit noch in der vorigen Nacht, danach im neuen Zuhause.
+    /// Das Licht zeigt immer die heutige Nacht, auch am Wechseltag vor der Uhrzeit.
     @MainActor
-    func testLitNightFollowsTheHandoverTime() {
+    func testLitNightIsAlwaysTonight() {
         let calculator = PlanCalculator(plan: plan())
         let wednesday = CivilDay(2027, 3, 3)
-        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 600), CivilDay(2027, 3, 2))
-        XCTAssertEqual(LitNight.day(calculator, today: wednesday, nowMinutes: 16 * 60 + 30), wednesday)
-        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1), nowMinutes: 600), "vor dem ersten Plan kein Licht")
-        // Die Zeile beginnt im heutigen Haus, nie vor dem Plan und höchstens zwei Nächte zurück.
-        XCTAssertEqual(LitNight.streetStart(calculator, today: wednesday, nowMinutes: 600), monday)
-        XCTAssertEqual(LitNight.streetStart(calculator, today: wednesday, nowMinutes: 1000), wednesday)
-        XCTAssertEqual(LitNight.streetStart(calculator, today: monday.adding(days: -5), nowMinutes: 600), monday)
+        XCTAssertEqual(LitNight.day(calculator, today: wednesday), wednesday)
+        XCTAssertEqual(LitNight.day(calculator, today: monday), monday)
+        XCTAssertNil(LitNight.day(calculator, today: monday.adding(days: -1)), "vor dem ersten Plan kein Licht")
+    }
+
+    /// Häuser einer Kalenderwoche; am Wechseltag steht das vorige Zuhause dabei, am ersten Tag des Plans nicht.
+    @MainActor
+    func testWeekTiles() {
+        let calculator = PlanCalculator(plan: plan())
+        let week: [CivilDay?] = (0..<7).map { monday.adding(days: $0) }
+        XCTAssertEqual(WeekTiles.stays(week, calculator: calculator), [
+            WeekTiles.Stay(id: 0, role: .me, days: 2, from: nil),
+            WeekTiles.Stay(id: 2, role: .other, days: 2, from: .me),
+            WeekTiles.Stay(id: 4, role: .me, days: 3, from: .other)
+        ])
+        let gap: [CivilDay?] = [nil, nil] + (0..<5).map { monday.adding(days: 9 + $0) }
+        XCTAssertEqual(WeekTiles.stays(gap, calculator: calculator), [WeekTiles.Stay(id: 2, role: .other, days: 5, from: .me)],
+                       "leere Tage davor zählen nicht mit")
+    }
+
+    // MARK: Heute
+
+    /// Vor dem Wechseltag, am Wechseltag vor und nach der Uhrzeit, vor dem Plan.
+    func testTodaySentence() {
+        let calculator = PlanCalculator(plan: plan())
+        func words(_ day: CivilDay, _ minutes: Int) -> TodaySentence {
+            TodaySentence(calculator: calculator, today: day, nowMinutes: minutes, kids: ["Leo", "Mia"], other: "Jana")
+        }
+        let tuesday = words(CivilDay(2027, 3, 2), 581)
+        XCTAssertEqual(tuesday.role, .me)
+        XCTAssertEqual(tuesday.highlight, T("at.you"))
+        XCTAssertTrue(tuesday.detail.contains(Fmt.time(990)))
+        let before = words(CivilDay(2027, 3, 3), 581)
+        XCTAssertEqual(before.role, .other, "der Titel nennt, wohin es heute geht")
+        XCTAssertTrue(before.title.contains(Fmt.time(990)))
+        XCTAssertTrue(before.title.contains(T("to.other", "Jana")))
+        XCTAssertTrue(before.detail.contains(T("at.you")), "bis dahin noch hier")
+        let after = words(CivilDay(2027, 3, 3), 1000)
+        XCTAssertEqual(after.highlight, T("at.other", "Jana"))
+        XCTAssertFalse(words(monday.adding(days: -3), 581).title.hasSuffix(".."))
+    }
+
+    // MARK: Assistent
+
+    /// Der Satz unter der Vorschau kommt aus denselben Nächten wie die Häuser.
+    func testPatternSentence() {
+        func place(_ role: ParentRole) -> String { role == .me ? T("at.you") : T("at.other", "Jana") }
+        XCTAssertEqual(PatternText.nights(plan()), PlanModel.pattern(.twoTwoFiveFive))
+        let sentence = PatternText.sentence(plan(), place: place)
+        XCTAssertTrue(sentence.hasPrefix(T("wizard.weekend.every2", T("at.you"))))
+        XCTAssertTrue(sentence.contains(T("wizard.segment", PatternText.days([2, 3]), T("at.other", "Jana"))), sentence)
+        XCTAssertTrue(sentence.contains(T("wizard.segment.mixed", PatternText.days([4]))))
+        // Fünf Tage langes Muster: kein Wochensatz, der nicht stimmt.
+        var custom = plan(.custom)
+        custom.customPattern = [true, true, true, false, false]
+        XCTAssertEqual(PatternText.sentence(custom, place: place), TN("wizard.repeats", 5))
+    }
+
+    // MARK: Namen, Ausgleich, Briefe
+
+    /// Was Dritte lesen, nennt nie „ich“.
+    @MainActor
+    func testPublicNames() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = DataStore(folder: folder, holidayFile: nil)
+        store.update { $0.otherParentName = "Jana" }
+        XCTAssertEqual(store.publicNames.me, T("report.parent.me"))
+        XCTAssertNotEqual(store.publicNames.me, T("parent.me"))
+        store.update { $0.ownName = " Alex " }
+        XCTAssertEqual(store.publicNames, ParentNames(me: "Alex", other: "Jana"))
+    }
+
+    @MainActor
+    func testDemoDataAddsUpAndSettles() {
+        var data = ScreenshotSupport.demoData()
+        XCTAssertEqual(ExpenseBalance(data.expenses).cents, 7795)
+        XCTAssertEqual(ExpenseBalance.share(data.expenses, of: .me), 10195)
+        XCTAssertEqual(ExpenseBalance.share(data.expenses, of: .other), 7795)
+        XCTAssertEqual(data.children.map { EmergencyCard.contacts($0).count }, [3, 3], "gleiche Kontakte bei beiden")
+        let today = CivilDay(2027, 3, 9)
+        data.settleOpenExpenses(on: today)
+        XCTAssertEqual(ExpenseBalance(data.expenses).openCount, 0)
+        XCTAssertEqual(data.expenses.filter { $0.statusDay == today }.count, 2, "schon Erledigtes behält sein Datum")
+    }
+
+    /// Das Beispiel ersetzt alles, was da ist, statt sich darunterzumischen.
+    @MainActor
+    func testDemoReplacesExistingData() {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer {
+            UserDefaults.standard.removeObject(forKey: "seedDemo")
+            try? FileManager.default.removeItem(at: folder)
+        }
+        let store = DataStore(folder: folder, holidayFile: nil)
+        store.update { $0.children = [Child(name: "Ben")] }
+        ScreenshotSupport.seedIfRequested(store)
+        XCTAssertEqual(store.childNames, ["Ben"], "ohne Startargument bleibt alles")
+        UserDefaults.standard.set(true, forKey: "seedDemo")
+        ScreenshotSupport.seedIfRequested(store)
+        XCTAssertEqual(store.childNames, ["Leo", "Mia"])
+        XCTAssertEqual(store.today, ScreenshotSupport.demoDay)
+        store.tick()
+        XCTAssertEqual(store.today, ScreenshotSupport.demoDay, "die Uhr bleibt stehen")
+    }
+
+    func testLetterFindsTheChildByClass() {
+        var leo = Child(name: "Leo")
+        leo.school = "Grundschule am Park, 2b"
+        var mia = Child(name: "Mia")
+        mia.school = "Kita Sonnenblume"
+        XCTAssertEqual(EventDraft.matchingChild(in: "Elternbrief Klasse 2b", children: [leo, mia]), leo.id)
+        XCTAssertNil(EventDraft.matchingChild(in: "Elternbrief Klasse 3a", children: [leo, mia]))
+        mia.school = "Vorschule 2b"
+        XCTAssertNil(EventDraft.matchingChild(in: "Klasse 2b", children: [leo, mia]), "nicht eindeutig")
+    }
+
+    /// Wer hingeht und um wen es geht, kommt im Termin an; ältere Termine ohne diese Angaben bleiben lesbar.
+    func testAttendanceReachesTheEvent() throws {
+        var draft = EventDraft(title: "Elternabend", day: monday, hasTime: true, minutes: 1140, endMinutes: nil, bring: [],
+                               quote: "", uncertainReason: nil)
+        XCTAssertEqual(draft.event.attending, [])
+        XCTAssertNil(draft.event.childIDs)
+        let old = try JSONEncoder.store.encode(draft.event)
+        XCTAssertFalse(String(decoding: old, as: UTF8.self).contains("childIDs"))
+        XCTAssertNil(try JSONDecoder.store.decode(FamilyEvent.self, from: old).childIDs)
+        draft.attendance = .me
+        XCTAssertEqual(draft.event.attending, [.me])
+        let child = UUID()
+        draft.childIDs = [child]
+        draft.attendance = .both
+        XCTAssertEqual(draft.event.attending, [.me, .other])
+        XCTAssertEqual(draft.event.childIDs, [child])
     }
 }

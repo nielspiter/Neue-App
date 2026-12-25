@@ -211,8 +211,8 @@ struct Changeover: Hashable, Identifiable, Sendable {
     var id: String { "\(day.iso)-\(to.rawValue)" }
 }
 
-/// Tage je Elternteil in einem Zeitraum, mit Prozent (zusammen immer 100).
-struct CareShare: Equatable, Sendable {
+/// Nächte je Elternteil in einem Zeitraum, mit Prozent (zusammen immer 100).
+struct CareShare: Hashable, Sendable {
     var me: Int
     var other: Int
 

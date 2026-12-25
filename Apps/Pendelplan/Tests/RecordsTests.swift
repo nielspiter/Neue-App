@@ -153,10 +153,10 @@ final class RecordsTests: XCTestCase {
         let analysis = try JSONDecoder().decode(DocumentAnalysis.self, from: Data(contentsOf: url))
         XCTAssertTrue(analysis.isUsable)
         XCTAssertEqual(analysis.events.count, 3)
-        XCTAssertEqual(analysis.events[0].day, CivilDay(2027, 1, 7))
-        XCTAssertEqual(analysis.events[0].startMinutes, 19 * 60)
-        XCTAssertTrue(analysis.events[0].uncertain)
-        XCTAssertNil(analysis.events[1].startMinutes, "ganztägig")
+        XCTAssertEqual(analysis.events.map(\.day), [CivilDay(2027, 3, 16), CivilDay(2027, 3, 18), CivilDay(2027, 3, 19)])
+        XCTAssertEqual(analysis.events[1].startMinutes, 19 * 60)
+        XCTAssertEqual(analysis.events.map(\.uncertain), [false, true, false])
+        XCTAssertNil(analysis.events[2].startMinutes, "ganztägig")
         XCTAssertNil(analysis.proposedExpense(children: [], today: .today))
     }
 

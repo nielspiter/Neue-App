@@ -1,61 +1,6 @@
 import SwiftUI
 import PhotoCore
 
-/// Abschnitte eines Zeitraums auf die Minute genau (Übergabe mitten am Tag). Die Häuserzeile rechnet in ganzen Nächten.
-enum BandCanvas {
-    struct Segment: Equatable {
-        let role: ParentRole
-        /// In Tagesspalten, mit Bruchteil bis zur Übergabezeit.
-        let start: CGFloat
-        let end: CGFloat
-    }
-
-    /// Anteil des Tages bis zu einer Uhrzeit (0 … 1).
-    static func fraction(_ minutes: Int) -> CGFloat {
-        CGFloat(min(max(minutes, 0), 24 * 60)) / CGFloat(24 * 60)
-    }
-
-    /// Abschnitte des Bandes. Beginnt der Zeitraum an einem Übergabetag, steht vorn noch das vorige Zuhause.
-    static func segments(_ calculator: PlanCalculator, _ range: DayRange) -> [Segment] {
-        let changes = calculator.changeovers(in: range)
-        var result: [Segment] = []
-        var role = changes.first?.from ?? calculator.caretaker(on: range.start)
-        var begin: CGFloat = 0
-        for change in changes {
-            let x = CGFloat(range.start.days(until: change.day)) + fraction(change.minutes)
-            if x > begin { result.append(Segment(role: role, start: begin, end: x)) }
-            role = change.to
-            begin = x
-        }
-        result.append(Segment(role: role, start: begin, end: CGFloat(range.count)))
-        return result
-    }
-}
-
-/// Vorschau im Assistenten: 14 Tage als Häuserzeile mit Fenstern, erster und letzter Tag darunter.
-struct PreviewBand: View {
-    let calculator: PlanCalculator
-    let range: DayRange
-    let otherName: String
-
-    var body: some View {
-        VStack(spacing: 6) {
-            RangeBand(calculator: calculator, range: range, height: 96,
-                      names: ParentNames(me: T("bar.me"), other: otherName), showsWindows: true)
-            HStack {
-                Text(Fmt.dayShort(range.start))
-                Spacer(minLength: 8)
-                Text(Fmt.dayShort(range.end))
-            }
-            .font(Style.text(.footnote))
-            .foregroundStyle(Style.mute)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(calculator.changeovers(in: range)
-            .map { T("today.bar.change", Fmt.dayShort($0.day), Fmt.time($0.minutes)) }.joined(separator: ", "))
-    }
-}
-
 /// Öffnet die Bezahlseite als Vollbild, auch aus einem Blatt heraus. Es gibt nur diese eine Bezahlseite.
 struct PlusPagePresenter: ViewModifier {
     @Environment(CoreServices.self) private var core
@@ -125,8 +70,21 @@ struct CheckMark: View {
 
     var body: some View {
         Image(systemName: isOn ? "checkmark.square.fill" : "square")
-            .font(Style.text(.title3))
-            .foregroundStyle(isOn ? Style.ink : Style.mute)
+            .font(Style.text(.title2))
+            .foregroundStyle(isOn ? Style.ink : Style.quiet)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Auswahlkreis: gefüllter Ring in `ink` = gewählt.
+struct RadioMark: View {
+    let isOn: Bool
+    @ScaledMetric(relativeTo: .body) private var side: CGFloat = 24
+
+    var body: some View {
+        Circle()
+            .strokeBorder(isOn ? Style.ink : Style.quiet, lineWidth: isOn ? side * 0.31 : 1.6)
+            .frame(width: side, height: side)
             .accessibilityHidden(true)
     }
 }
@@ -141,67 +99,169 @@ struct RowArrow: View {
     }
 }
 
-/// Inhalt einer Zeile: Text, darunter eine Erklärung, rechts ein Wert (bei großer Schrift darunter), am Ende ein Pfeil.
+/// Inhalt einer Zeile: optional ein Haus, Text, darunter eine Erklärung, rechts ein Wert (bei großer Schrift darunter),
+/// am Ende ein Pfeil.
 struct RowFace: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let text: String
     var detail: String?
     var value: String?
+    var mark: HouseMark?
+    var isStrong = false
     var showsArrow = true
 
     var body: some View {
-        let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(spacing: 10))
-        HStack(spacing: 10) {
+        let stacked = typeSize >= .xxxLarge
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
+        HStack(spacing: 12) {
+            if let mark { mark }
             layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(text).font(Style.text(.body)).foregroundStyle(Style.ink)
-                    if let detail {
-                        Text(detail).font(Style.text(.footnote)).foregroundStyle(Style.mute)
-                    }
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                words
                 if let value {
                     Text(value)
-                        .font(Style.text(.subheadline))
+                        .font(Style.number(.body))
                         .foregroundStyle(Style.mute)
-                        .multilineTextAlignment(typeSize >= .xxxLarge ? .leading : .trailing)
+                        .multilineTextAlignment(stacked ? .leading : .trailing)
+                        .keepsWords(value, width: 290)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
             if showsArrow { RowArrow() }
         }
         .padding(.vertical, 8)
-        .frame(minHeight: 52)
+        .frame(minHeight: Style.rowHeight)
         .contentShape(Rectangle())
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(text)
+                .font(Style.text(.body, weight: isStrong ? .semibold : .regular))
+                .foregroundStyle(Style.ink)
+                .keepsWords(text, width: 290)
+            if let detail {
+                Text(detail).font(Style.text(.subheadline)).foregroundStyle(Style.mute)
+            }
+        }
+        .multilineTextAlignment(.leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Zeile mit Text und Pfeil, die etwas öffnet.
+/// Zeile, die etwas öffnet.
 struct ArrowRow: View {
     let text: String
     var detail: String?
     var value: String?
+    var mark: HouseMark?
+    var isStrong = false
     let action: () -> Void
 
     var body: some View {
-        Button(action: action) { RowFace(text: text, detail: detail, value: value) }
+        Button(action: action) { RowFace(text: text, detail: detail, value: value, mark: mark, isStrong: isStrong) }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
     }
 }
 
-/// Titel eines Reiters: überall 34 pt, links, auf gleicher Höhe.
-struct ScreenTitle: View {
+/// „Allergien eintragen“ mit Plus: So steht eine leere Angabe da, nie als „keine Angabe“.
+struct AddRow: View {
     let text: String
-    init(_ text: String) { self.text = text }
+    let action: () -> Void
 
     var body: some View {
-        Text(text)
-            .font(Style.hero)
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Text(text)
+                    .font(Style.text(.body, weight: .semibold))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .keepsWords(text, width: 290)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "plus").font(Style.text(.body, weight: .semibold)).accessibilityHidden(true)
+            }
             .foregroundStyle(Style.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+            .padding(.vertical, 8)
+            .frame(minHeight: Style.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Auswahlzeile mit Kreis.
+struct ChoiceRow: View {
+    let title: String
+    var detail: String?
+    let isOn: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            HStack(spacing: 14) {
+                RadioMark(isOn: isOn)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(Style.text(.body, weight: isOn ? .semibold : .regular))
+                        .foregroundStyle(Style.ink)
+                        .keepsWords(title, width: 290)
+                    if let detail {
+                        Text(detail).font(Style.text(.footnote)).foregroundStyle(Style.mute)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.vertical, 6)
+            .frame(minHeight: Style.rowHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .rowRule()
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+    }
+}
+
+/// Kopf eines Ablaufs: Kreuz oder Zurück, in der Mitte „2 von 5“.
+struct FlowBar: View {
+    enum Leading { case close, back }
+
+    var leading: Leading?
+    var title: String = ""
+    /// Rechts, z. B. „Später“.
+    var trailing: String?
+    var onLeading: () -> Void = {}
+    var onTrailing: () -> Void = {}
+
+    var body: some View {
+        ZStack {
+            Text(title)
+                .font(Style.number(.subheadline))
+                .foregroundStyle(Style.mute)
+                .lineLimit(1)
+            HStack(spacing: 0) {
+                if let leading {
+                    Button(action: onLeading) {
+                        Image(systemName: leading == .close ? "xmark" : "chevron.left")
+                            .font(Style.text(.body, weight: .semibold))
+                            .foregroundStyle(Style.ink)
+                            .frame(width: Style.tap, height: Style.tap, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(leading == .close ? T("common.close") : T("common.back"))
+                }
+                Spacer(minLength: 0)
+                if let trailing { TextButton(trailing, action: onTrailing) }
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, Style.gutter)
+        .frame(minHeight: Style.tap)
+        .background(Style.background)
     }
 }

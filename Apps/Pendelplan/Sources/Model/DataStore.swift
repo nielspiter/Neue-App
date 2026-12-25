@@ -88,7 +88,16 @@ final class DataStore {
     }
 
     /// Uhr weiterstellen (jede Minute, beim Öffnen und um Mitternacht).
-    func tick(_ date: Date = Date()) { now = date }
+    func tick(_ date: Date = Date()) {
+        if !isFrozen { now = date }
+    }
+
+    /// Beispieldaten für Bildschirmfotos und Tests haben ein festes Datum; die Uhr bleibt dann stehen.
+    private(set) var isFrozen = false
+    func freeze(at date: Date) {
+        now = date
+        isFrozen = true
+    }
 
     var today: CivilDay { CivilDay(now) }
     var nowMinutes: Int {
@@ -202,6 +211,27 @@ final class DataStore {
     }
 
     var names: ParentNames { ParentNames(me: name(.me), other: name(.other)) }
+
+    /// „Du“ und „Jana“: Beschriftung der Häuser.
+    var houseNames: ParentNames { ParentNames(me: T("bar.me"), other: name(.other)) }
+
+    /// Eigener Name, falls eingetragen.
+    var ownName: String { (data.ownName ?? "").trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    /// Namen für alles, was Dritte lesen (Bericht, Kalenderdatei): nie „ich“ oder „mir“.
+    var publicNames: ParentNames {
+        ParentNames(me: ownName.isEmpty ? T("report.parent.me") : ownName, other: name(.other))
+    }
+
+    /// Eingetragene Vornamen.
+    var childNames: [String] {
+        data.children.map { $0.name.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+    }
+
+    /// „bei dir“ / „bei Jana“
+    func place(_ role: ParentRole) -> String { role == .me ? T("at.you") : T("at.other", name(.other)) }
+    /// „zu dir“ / „zu Jana“
+    func destination(_ role: ParentRole) -> String { role == .me ? T("to.you") : T("to.other", name(.other)) }
 
     var balance: ExpenseBalance { ExpenseBalance(data.expenses) }
 

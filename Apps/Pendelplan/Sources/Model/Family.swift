@@ -56,13 +56,6 @@ struct Child: Codable, Hashable, Identifiable, Sendable {
         self.birthday = birthday
     }
 
-    /// Zahl am Anfang einer Größenangabe („110“, „28,5“, „110/116“ → 110), sonst nil.
-    static func sizeNumber(_ text: String) -> Double? {
-        let head = text.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber || $0 == "," || $0 == "." }
-        guard !head.isEmpty else { return nil }
-        return Double(head.replacingOccurrences(of: ",", with: "."))
-    }
-
     /// Alter in ganzen Jahren an einem Tag.
     func age(on day: CivilDay) -> Int? {
         guard let birthday else { return nil }
