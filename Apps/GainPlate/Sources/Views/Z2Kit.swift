@@ -78,6 +78,7 @@ struct Z2Segments<Value: Hashable>: View {
     let items: [Item]
     let selection: Value?
     let onSelect: (Value) -> Void
+    @Environment(\.colorScheme) private var scheme
     @Environment(\.dynamicTypeSize) private var typeSize
     private var style: SurfaceStyle { SurfaceStyle.current }
 
@@ -116,7 +117,8 @@ struct Z2Segments<Value: Hashable>: View {
                 .background {
                     if chosen {
                         chosenShape
-                            .fill(style.card.color)
+                            // Dunkel ist die Karte dunkler als die Schiene; gewählt muss sich in beiden Fassungen abheben.
+                            .fill(scheme == .dark ? style.primaryText.color.opacity(0.2) : style.card.color)
                             .shadow(color: Z2PlateTone.shade.color.opacity(0.08), radius: 2, x: 0, y: 1)
                     }
                 }

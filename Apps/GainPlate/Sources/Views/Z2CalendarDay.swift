@@ -37,7 +37,7 @@ struct Z2CalendarDay: View {
                     ForEach(meals) { meal in mealButton(meal) { wideLabel(meal) } }
                 }
             } else {
-                let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.s, alignment: .top), count: 4)
+                let columns = Array(repeating: GridItem(.flexible(), spacing: style.spacing.xs, alignment: .top), count: 4)
                 LazyVGrid(columns: columns, alignment: .leading, spacing: style.spacing.m) {
                     ForEach(meals) { meal in mealButton(meal) { smallLabel(meal) } }
                 }
@@ -59,8 +59,9 @@ struct Z2CalendarDay: View {
     private func smallLabel(_ meal: Meal) -> some View {
         VStack(spacing: style.spacing.xs) {
             Z2FoodImage(data: meal.photo, name: shownName(meal), side: 60)
+            // Eine Stufe kleiner: „Kichererbsen-“ passt mit seinem Strich in eine Zeile.
             Text(shownName(meal))
-                .font(.footnote)
+                .font(.caption)
                 .foregroundColor(style.primaryText.color)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
