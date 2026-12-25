@@ -35,13 +35,15 @@ struct ShareCard: View {
     /// Abschnitt je Punkt und Abstand je Abschnitt (`RouteResult`).
     let index: [Int]
     let gaps: [TimeInterval?]
+    /// Der dicke Abschnitt.
+    var most: Int?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text("\(title) · \(date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))")
                 .font(S.text(17, weight: .semibold)).foregroundStyle(Color(white: 0.42))
             if let shown = PrivacyZone.range(points), index.count == points.count {
-                RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, showsStart: false)
+                RouteResult(points: Array(points[shown]), index: Array(index[shown]), gaps: gaps, most: most, showsStart: false)
                     .frame(height: 320)
                 if gaps.contains(where: { $0 != nil }) { RouteLegend() }
             }

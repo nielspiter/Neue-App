@@ -307,3 +307,7 @@
 "sum.not.other" = "Inna trasa niż zwykle, nie liczy się jako rekord.";
 "rec.autoResume" = "Wznowi, gdy ruszysz.";
 "sum.this" = "tym razem";
+"sum.short.ends" = "Według GPS brakuje około %d m na starcie i mecie. Mimo to liczy się jako cała pętla.";
+"sum.not.shorter.bit" = "Brakuje kawałka pętli, nie liczy się jako rekord.";
+"sum.not.longer.bit" = "Z objazdem, nie liczy się jako rekord.";
+"today.others" = "Inne pętle";

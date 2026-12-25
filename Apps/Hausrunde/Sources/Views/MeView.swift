@@ -28,7 +28,7 @@ struct MeView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("tab.me"))
-                    weekGoal.padding(.top, 10).padding(.bottom, 24)
+                    weekGoal.padding(.top, large ? 22 : 10).padding(.bottom, 24)
                     settings
                     plus.padding(.top, 42)
                     account.padding(.top, 24)

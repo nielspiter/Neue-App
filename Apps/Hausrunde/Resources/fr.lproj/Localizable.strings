@@ -307,3 +307,7 @@
 "sum.not.other" = "Autre parcours que d’habitude, ne compte pas comme record.";
 "rec.autoResume" = "Reprend dès que vous repartez.";
 "sum.this" = "cette fois";
+"sum.short.ends" = "D’après le GPS, il manque environ %d m au départ et à l’arrivée. Compte quand même comme boucle entière.";
+"sum.not.shorter.bit" = "Il manque un bout de la boucle, ne compte pas comme record.";
+"sum.not.longer.bit" = "Avec un détour, ne compte pas comme record.";
+"today.others" = "Autres boucles";

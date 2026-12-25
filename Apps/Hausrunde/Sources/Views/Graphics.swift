@@ -78,6 +78,8 @@ enum RouteGlyph {
 struct LastRing: Equatable {
     /// Ein Eintrag je Punkt der Referenz; leer = ohne Vergleich.
     var verdicts: [RouteVerdict] = []
+    /// Ein Eintrag je Punkt der Referenz: Das ist der eine Kilometer, den der Satz nennt; er ist dicker als alle anderen.
+    var most: [Bool] = []
     /// Ein Eintrag je Kilometer (oder Meile) des Laufs, genau wie in der Auswertung.
     var sections: [RouteVerdict] = []
     /// „zuletzt +36 s“
@@ -96,18 +98,21 @@ struct LastRing: Equatable {
               RouteMatcher.direction(mine, other) == .same, let along = RouteMatcher.direction(mine, route.shape) else { return ring }
         // Ganz nur nach eigener Angabe: Kilometer, die woanders liegen, bekommen keine Farbe.
         let claimed = Library.measured(last, on: route) != .whole || Library.measured(best, on: route) != .whole
-        var rows = RouteBook.compareSplits(today: mine, best: other, every: Units.unitMeters, totals: claimed ? nil : (today: last.moving, best: best.moving))
+        var rows = RouteBook.compareSplits(today: mine, best: other, every: Units.unitMeters, total: last.moving, bestTotal: claimed ? nil : best.moving)
         if claimed {
             let shared = RouteBook.sharedSplits(today: mine, best: other, every: Units.unitMeters)
             for i in rows.indices where i >= shared { rows[i].best = nil }
         }
-        ring.sections = rows.map { row in RouteVerdict.of(row.best.map { RouteMath.shownGap(row.today, $0) }) }
+        let gaps = rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } }
+        ring.sections = gaps.map { RouteVerdict.of($0) }
+        let most = RouteResult.highlight(gaps, total: RouteMath.shownGap(last.moving, best.moving))
         let shape = route.shape
         ring.reversed = along == .reversed
         // Der Lauf kann etwas länger gemessen sein als die Referenz: Der Abschnitt gilt nach dem Anteil am Weg. Liefen Bestzeit und letzter
         // Lauf beide der Referenz entgegen, beginnt ihr Kilometer 1 am Ende der Linie, auf die gemalt wird.
         let scale = max(RouteMath.length(shape), 1) / max(RouteMath.length(mine), 1)
         ring.verdicts = RouteBook.verdicts(ring.sections, along: shape, reversed: along == .reversed, scale: scale, every: Units.unitMeters)
+        ring.most = RouteBook.verdicts(gaps.indices.map { $0 == most }, along: shape, reversed: along == .reversed, scale: scale, every: Units.unitMeters)
         return ring
     }
 }
@@ -163,10 +168,22 @@ struct RouteRace: View {
     var names: (mine: String, best: String)?
     var lens: CGFloat = 64
     var nameSize: CGFloat = 15
+    /// Bei sehr großer Schrift stehen die Namen unter der Runde statt in der Lupe, sonst verdeckte sie die halbe Strecke.
+    var namesInLens = true
     /// Feste Lupe in der Mitte der Runde (Bezahlseite): in jeder Sprache an derselben Stelle.
     var isFixed = false
 
     static let inset: CGFloat = 16
+
+    /// So weit (m) dürfen beide höchstens auseinander sein, damit die Lupe sie zeigt.
+    static let lensReach = 50.0
+
+    /// Höhe, in der die Runde die Breite füllt, höchstens `most`: Flache Runden lassen sonst oben und unten eine Lücke.
+    static func height(_ shape: [GeoPoint], width: CGFloat, most: CGFloat) -> CGFloat {
+        guard let place = RouteGlyph.projector(shape, in: CGSize(width: width, height: 10_000), inset: inset) else { return most }
+        let ys = shape.map { place($0).y }
+        return min(most, max(min(170, most), ((ys.max() ?? 0) - (ys.min() ?? 0) + 2 * inset).rounded(.up)))
+    }
 
     /// Name in der Lupe, so groß, dass er zwischen ihre Ränder passt.
     private func label(_ name: String, in ctx: GraphicsContext, width: CGFloat) -> GraphicsContext.ResolvedText {
@@ -189,7 +206,7 @@ struct RouteRace: View {
             ctx.stroke(done, with: .color(S.ink), style: style)
 
             let a = place(me), b = place(other)
-            guard abs(mine - best) < 50 else {
+            guard abs(mine - best) < Self.lensReach else {
                 ctx.dot(b, radius: 11, color: S.flag)
                 ctx.dot(a, radius: 11, color: S.ink)
                 if let names { apart(ctx, names, mine: a, best: b, line: line, size: size) }
@@ -280,7 +297,7 @@ struct RouteRace: View {
         let side: CGFloat = (mine >= best ? 17 : -17) * zoom
         ctx.dot(CGPoint(x: center.x - ux * side, y: center.y - uy * side), radius: 11 * zoom, color: S.flag)
         ctx.dot(CGPoint(x: center.x + ux * side, y: center.y + uy * side), radius: 11 * zoom, color: S.ink)
-        if let names {
+        if let names, namesInLens {
             // Namen über und unter den Punkten, auf der Seite, auf der ihr Punkt liegt.
             let meUp = uy * side < 0 || (uy * side == 0 && side > 0)
             let off = 0.56 * r, edge = off + nameSize * 0.4
@@ -327,11 +344,13 @@ enum RouteVerdict: Equatable, Hashable, Sendable {
         return gap < 0 ? .faster : .slower
     }
 
-    /// Ab 10 s so dick, dass die Stelle zuerst ins Auge fällt.
-    static func width(_ gap: TimeInterval?) -> CGFloat {
-        guard let gap, of(gap) != .even else { return 3 }
-        if abs(gap.rounded()) >= 10 { return 7.5 }
-        return of(gap) == .faster ? 6 : 4.5
+    /// Nur der eine Abschnitt, den der Satz nennt (`isMost`), ist dick. „Schneller“ ist hohl und braucht deshalb etwas mehr Breite.
+    func width(isMost: Bool) -> CGFloat {
+        switch self {
+        case .even: return 3
+        case .faster: return isMost ? 8 : 5
+        case .slower: return isMost ? 8 : 4
+        }
     }
 
     /// Reflexgrün gehört allein der Bestzeit; „schneller“ ist das dunkle Grün der Schrift.
@@ -408,7 +427,7 @@ struct RouteLegend: View {
                 Rectangle().fill(S.ahead).frame(height: 1.7)
                 Rectangle().fill(S.ahead).frame(height: 1.7)
             }
-        case .slower: Rectangle().fill(S.behind).frame(height: 6)
+        case .slower: Rectangle().fill(S.behind).frame(height: 5)
         case .even: Rectangle().fill(S.ink).frame(height: 3)
         case .run: Rectangle().fill(S.sub).frame(height: 1.5)
         }
@@ -451,11 +470,13 @@ struct RouteResult: View {
     var whole: [GeoPoint] = []
     /// Gewählter Abschnitt (Finger auf der Linie).
     var selected: Int?
+    /// Der Abschnitt, den der Satz nennt: als einziger dick, seine Zahl farbig.
+    var most: Int?
     /// Lupe am gewählten oder schwächsten Abschnitt.
     var lens: RouteLens?
     var showsNumbers = true
     var showsStart = true
-    @ScaledMetric(relativeTo: .caption) private var numberSize = 14.0
+    @ScaledMetric(relativeTo: .caption) private var numberSize = 15.0
 
     /// Rand der Zeichnung: So bleiben auch die Kilometerzahlen 16 pt vom Bildschirmrand.
     static let inset: CGFloat = 40
@@ -496,7 +517,10 @@ struct RouteResult: View {
                 for piece in all where piece.verdict == .even { draw(piece, ctx) }
                 for piece in all where piece.verdict != .even { draw(piece, ctx) }
             }
-            if showsNumbers, whole.isEmpty { numbers(ctx, mapped: mapped, size: size) }
+            if showsNumbers, whole.isEmpty {
+                ticks(ctx, mapped)
+                numbers(ctx, mapped: mapped, size: size)
+            }
             if showsStart, let start = mapped.first { ctx.dot(start, radius: 5.5, color: S.ink) }
             if let lens { draw(lens, ctx, mapped: mapped, size: size) }
         }
@@ -509,7 +533,7 @@ struct RouteResult: View {
     /// Gleiche Nachbarn werden ein Strich, sonst stünde zwischen zwei schnellen Kilometern eine Naht; ein gewählter Kilometer bleibt für sich.
     private func pieces(_ mapped: [CGPoint]) -> [Piece] {
         let own = index.map { $0 < gaps.count ? gaps[$0] : nil }
-        let verdicts = own.map { RouteVerdict.of($0) }, widths = own.map { RouteVerdict.width($0) }
+        let verdicts = own.map { RouteVerdict.of($0) }, widths = index.indices.map { verdicts[$0].width(isMost: index[$0] == most) }
         func joins(_ a: Int, _ b: Int) -> Bool {
             if index[a] == index[b] { return true }
             return verdicts[a] == verdicts[b] && widths[a] == widths[b] && index[a] != selected && index[b] != selected
@@ -530,12 +554,8 @@ struct RouteResult: View {
     }
 
     private func draw(_ lens: RouteLens, _ ctx: GraphicsContext, mapped: [CGPoint], size: CGSize) {
-        let part = index.indices.filter { index[$0] == lens.split }
-        guard !part.isEmpty else { return }
-        let anchor = mapped[part[part.count / 2]]
-        // 112 pt breit, in der niedrigen Zeichnung des kleinen iPhones 92 pt, bei großer Schrift bis ein Drittel mehr.
-        let grow = min(max(CGFloat(numberSize) / 14, 1), 1.35), r = Self.lensRadius(size.height) * grow
-        let center = RouteLens.center(at: anchor, line: mapped, size: size, radius: r)
+        guard let middle = Self.middle(of: lens.split, index: index, line: mapped) else { return }
+        let anchor = mapped[middle], r = Self.lensRadius(size.height) * grow, center = lensCenter(anchor, mapped, size)
         var stem = Path()
         stem.move(to: anchor)
         stem.addLine(to: center)
@@ -550,25 +570,74 @@ struct RouteResult: View {
                  at: CGPoint(x: center.x, y: center.y + 9 * grow))
     }
 
-    /// Kilometerzahl neben der Stelle, an der der Kilometer voll ist, nach außen versetzt.
-    private func numbers(_ ctx: GraphicsContext, mapped: [CGPoint], size: CGSize) {
-        let full = (index.last ?? 0)
-        guard full > 0 else { return }
-        // Lange Einheiten: nur jede zweite, fünfte … Zahl, sonst liegen sie übereinander.
-        let every = [1, 2, 5, 10, 20].first { full / $0 <= 12 } ?? 50
+    /// 112 pt breit, in der niedrigen Zeichnung des kleinen iPhones 92 pt, bei großer Schrift bis ein Drittel mehr.
+    private var grow: CGFloat { min(max(CGFloat(numberSize) / 15, 1), 1.35) }
+
+    private func lensCenter(_ anchor: CGPoint, _ line: [CGPoint], _ size: CGSize) -> CGPoint {
+        RouteLens.center(at: anchor, line: line, size: size, radius: Self.lensRadius(size.height) * grow)
+    }
+
+    /// Lange Einheiten: nur jede zweite, fünfte … Zahl, sonst liegen sie übereinander.
+    private var every: Int { [1, 2, 5, 10, 20].first { (index.last ?? 0) / $0 <= 12 } ?? 50 }
+
+    /// Querstrich, wo ein Kilometer endet und der nächste beginnt.
+    private func ticks(_ ctx: GraphicsContext, _ mapped: [CGPoint]) {
         for i in 1..<mapped.count where index[i] != index[i - 1] && index[i] % every == 0 {
-            // Der letzte volle Kilometer liegt bei einer geschlossenen Runde auf dem Start: Dort steht der Punkt.
+            // Der letzte volle Kilometer endet bei einer geschlossenen Runde am Start: Dort steht der Punkt.
             if showsStart, let s = mapped.first, hypot(mapped[i].x - s.x, mapped[i].y - s.y) < 14 { continue }
-            // Senkrecht zur Linie, auf der Seite, die weiter von der Bildmitte weg ist.
-            let p = mapped[i], near = max(1, mapped.count / 60)
-            let a = mapped[max(0, i - near)], b = mapped[min(mapped.count - 1, i + near)]
-            let long = max(hypot(b.x - a.x, b.y - a.y), 0.001)
-            var nx = (b.y - a.y) / long, ny = -(b.x - a.x) / long
-            func out(_ s: CGFloat) -> CGFloat { hypot(p.x + nx * 9 * s - size.width / 2, p.y + ny * 9 * s - size.height / 2) }
-            if out(1) < out(-1) { nx = -nx; ny = -ny }
-            ctx.draw(Text(verbatim: "\(index[i])").font(.custom("Jost-Medium", fixedSize: min(numberSize, 20))).foregroundStyle(S.sub),
-                     at: CGPoint(x: p.x + nx * 17, y: p.y + ny * 17))
+            let p = mapped[i], n = Self.across(mapped, at: i)
+            var tick = Path()
+            tick.move(to: CGPoint(x: p.x - n.x * 7, y: p.y - n.y * 7))
+            tick.addLine(to: CGPoint(x: p.x + n.x * 7, y: p.y + n.y * 7))
+            ctx.stroke(tick, with: .color(S.ink), lineWidth: 1.5)
         }
+    }
+
+    /// Die Zahl jedes vollen Kilometers in der Mitte seines Stücks, außen daneben; die des genannten zuerst, größer und in seiner Farbe.
+    private func numbers(_ ctx: GraphicsContext, mapped: [CGPoint], size: CGSize) {
+        let full = index.last ?? 0, strong = selected ?? most, small = min(numberSize, 20)
+        var taken: [CGPoint] = []
+        for split in Self.order(full, first: strong) where split == strong || (split + 1) % every == 0 {
+            guard let i = Self.middle(of: split, index: index, line: mapped) else { continue }
+            let p = mapped[i], n = Self.across(mapped, at: i), isStrong = split == strong, reach: CGFloat = isStrong ? 21 : 18
+            let dx = n.x * reach, dy = n.y * reach
+            let sides = [CGPoint(x: p.x + dx, y: p.y + dy), CGPoint(x: p.x - dx, y: p.y - dy)]
+            // Weg von der Lupe, sonst nach außen. Liegt dort schon eine Zahl (hin und zurück auf demselben Weg), auf die andere Seite.
+            let from = lens?.split == split ? lensCenter(p, mapped, size) : CGPoint(x: size.width / 2, y: size.height / 2)
+            func away(_ at: CGPoint) -> CGFloat { hypot(at.x - from.x, at.y - from.y) }
+            let wanted = away(sides[0]) >= away(sides[1]) ? sides : [sides[1], sides[0]]
+            guard let at = wanted.first(where: { side in taken.allSatisfy { hypot($0.x - side.x, $0.y - side.y) > small + 4 } }) else { continue }
+            taken.append(at)
+            let color = isStrong ? RouteVerdict.of(split < gaps.count ? gaps[split] : nil).color : S.sub
+            ctx.draw(Text(verbatim: "\(split + 1)").font(.custom(isStrong ? "Jost-SemiBold" : "Jost-Medium", fixedSize: isStrong ? small + 4 : small)).foregroundStyle(color), at: at)
+        }
+    }
+
+    private static func order(_ full: Int, first: Int?) -> [Int] {
+        guard let first, first < full else { return Array(0..<full) }
+        return [first] + (0..<full).filter { $0 != first }
+    }
+
+    /// Der Punkt in der Mitte eines Abschnitts, nach gezeichnetem Weg: Dort sitzen Zahl und Lupe.
+    static func middle(of split: Int, index: [Int], line: [CGPoint]) -> Int? {
+        guard let from = index.firstIndex(of: split), let last = index.lastIndex(of: split) else { return nil }
+        let to = min(last + 1, line.count - 1)
+        guard to > from else { return from }
+        let steps = ((from + 1)...to).map { hypot(line[$0].x - line[$0 - 1].x, line[$0].y - line[$0 - 1].y) }
+        let half = steps.reduce(0, +) / 2
+        var passed: CGFloat = 0
+        for (k, step) in steps.enumerated() {
+            passed += step
+            if passed >= half { return from + k + 1 }
+        }
+        return to
+    }
+
+    /// Richtung quer zur Linie (Länge 1).
+    private static func across(_ line: [CGPoint], at i: Int) -> CGPoint {
+        let near = max(1, line.count / 60), a = line[max(0, i - near)], b = line[min(line.count - 1, i + near)]
+        let long = max(hypot(b.x - a.x, b.y - a.y), 0.001)
+        return CGPoint(x: (b.y - a.y) / long, y: -(b.x - a.x) / long)
     }
 
     /// Abschnitt unter dem Finger.

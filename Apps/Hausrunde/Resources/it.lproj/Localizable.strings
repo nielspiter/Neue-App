@@ -307,3 +307,7 @@
 "sum.not.other" = "Percorso diverso dal solito, non conta come record.";
 "rec.autoResume" = "Riprende quando riparti.";
 "sum.this" = "questa volta";
+"sum.short.ends" = "Secondo il GPS mancano circa %d m tra partenza e arrivo. Conta comunque come giro intero.";
+"sum.not.shorter.bit" = "Manca un tratto del giro, non conta come record.";
+"sum.not.longer.bit" = "Con una deviazione, non conta come record.";
+"today.others" = "Altri giri";

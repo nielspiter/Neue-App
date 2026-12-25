@@ -307,3 +307,7 @@
 "sum.not.other" = "Andere Strecke als sonst, zählt nicht als Bestzeit.";
 "rec.autoResume" = "Geht weiter, sobald du losläufst.";
 "sum.this" = "dieses Mal";
+"sum.short.ends" = "Laut GPS fehlen rund %d m an Start und Ziel. Zählt trotzdem als ganze Runde.";
+"sum.not.shorter.bit" = "Ein Stück der Runde fehlt, zählt nicht als Bestzeit.";
+"sum.not.longer.bit" = "Mit Umweg, zählt nicht als Bestzeit.";
+"today.others" = "Weitere Runden";

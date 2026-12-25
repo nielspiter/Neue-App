@@ -307,3 +307,7 @@
 "sum.not.other" = "Not your usual route, not counted as a best time.";
 "rec.autoResume" = "Resumes when you move.";
 "sum.this" = "this time";
+"sum.short.ends" = "GPS shows about %d m missing at the start and finish. It still counts as the whole loop.";
+"sum.not.shorter.bit" = "Part of the loop is missing, not counted as a best time.";
+"sum.not.longer.bit" = "With a detour, not counted as a best time.";
+"today.others" = "More loops";

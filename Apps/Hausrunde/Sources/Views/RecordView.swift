@@ -42,10 +42,17 @@ struct RecordView: View {
                     .transition(.opacity)
             }
             if rec.isBlocked { LocationHint(reduced: rec.access == .reduced, running: rec.isActive).padding(.top, 10) }
+            if let target = rec.target, showsGap, let gap = rec.gap {
+                // Die Runde steht nah am Kopf; was an Höhe übrig ist, teilt sich vor und nach der großen Zahl.
+                Spacer(minLength: 0).frame(maxHeight: 28)
+                race(raceShape(target.shape))
+                Spacer(minLength: 4)
+                Group { if isPaused { pausedWords(gap) } else { gapWords(gap) } }.frame(maxWidth: .infinity)
+            } else {
+                Spacer(minLength: 4)
+                time
+            }
             Spacer(minLength: 4)
-            hero
-            Spacer(minLength: 4)
-            if !isLow { Spacer(minLength: 0).frame(maxHeight: 24) }
             metrics
             controls.padding(.top, isLow || stacked ? 14 : 26)
         }
@@ -102,24 +109,43 @@ struct RecordView: View {
         }
     }
 
-    private var raceHeight: CGFloat {
+    /// So hoch wird die Zeichnung höchstens.
+    private var raceMost: CGFloat {
         if big { return isLow ? 172 : 240 }
-        return isLow ? (page.width < 350 ? 224 : 236) : 276
+        return isLow ? (page.width < 350 ? 224 : 236) : 330
     }
-    private var numberSize: CGFloat { isLow ? 92 : 104 }
+    private var numberSize: CGFloat { isLow ? 92 : 120 }
 
-    /// Größte Zahl: Abstand zur Bestzeit (mit Plus) oder die Zeit.
-    @ViewBuilder private var hero: some View {
-        if let target = rec.target, showsGap, let gap = rec.gap {
-            VStack(spacing: 0) {
-                RouteRace(shape: raceShape(target.shape), mine: rec.distance, best: rec.bestDistance,
-                          names: (T("rec.legend.you"), T("routes.best")), lens: big && !isLow ? 74 : (isLow ? 60 : 64), nameSize: big ? 20 : 15)
-                    .frame(maxWidth: 361).frame(height: raceHeight)
-                    .opacity(isPaused ? 0.32 : 1)
-                if isPaused { pausedWords(gap) } else { gapWords(gap) }
+    private func race(_ shape: [GeoPoint]) -> some View {
+        let height = RouteRace.height(shape, width: min(361, max(200, page.width - 32)), most: raceMost)
+        let isClose = abs(rec.distance - rec.bestDistance) < RouteRace.lensReach
+        return VStack(spacing: 2) {
+            RouteRace(shape: shape, mine: rec.distance, best: rec.bestDistance, names: (T("rec.legend.you"), T("routes.best")),
+                      lens: big ? (isLow ? 40 : 56) : (isLow ? 62 : 70), nameSize: big ? 20 : (isLow ? 15 : 17), namesInLens: !big)
+                .frame(maxWidth: 361).frame(height: height)
+                .opacity(isPaused ? 0.32 : 1)
+            if big, isClose, !isPaused {
+                HStack(spacing: 22) {
+                    dotName(T("rec.legend.you"), S.ink)
+                    dotName(T("routes.best"), S.flag)
+                }
+                .lineLimit(1)
+                .accessibilityHidden(true)
             }
-            .frame(maxWidth: .infinity)
-        } else if isPaused {
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    private func dotName(_ name: String, _ color: Color) -> some View {
+        HStack(spacing: 8) {
+            Circle().fill(color).frame(width: 14, height: 14)
+            Text(name).font(S.fixed(20, medium: true)).foregroundStyle(S.ink)
+        }
+    }
+
+    /// Ohne Vergleich ist die Zeit die größte Zahl.
+    @ViewBuilder private var time: some View {
+        if isPaused {
             VStack(spacing: 0) {
                 pausedTitle
                 Text(RouteMath.durationText(rec.moving)).font(S.fixed(34, medium: true)).foregroundStyle(S.ink).monospacedDigit()
@@ -131,7 +157,7 @@ struct RecordView: View {
             VStack(spacing: 0) {
                 Text(RouteMath.durationText(rec.moving)).font(S.fixed(104, medium: true)).tracking(-1).foregroundStyle(S.ink).monospacedDigit()
                     .lineLimit(1).minimumScaleFactor(0.4).padding(.vertical, -17)
-                Text(T("rec.time")).font(S.fixed(20)).foregroundStyle(S.sub)
+                Text(T("rec.time")).font(S.fixed(20)).foregroundStyle(S.near)
                 if rec.target != nil, !compares { livePlus.padding(.top, 28) }
             }
             .frame(maxWidth: .infinity)
@@ -212,58 +238,94 @@ struct RecordView: View {
         RouteMatcher.startsReversed(rec.points, shape) ? RouteMath.reversed(shape) : shape
     }
 
+    private struct Metric {
+        var value: String
+        var label: String
+        var spoken: String
+    }
+
     /// Drei Werte ohne Kasten. Unter der Zahl steht nur, was sie ist: „Zeit“, „min/km“, „von 7,4 km“.
-    private var metrics: some View {
-        let goal = rec.target.map { T("rec.of", Units.distance($0.length), Units.distanceUnit) }
-        // Ab großer Schrift untereinander: Drei Spalten wären zu klein zum Lesen.
-        let layout = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        return layout {
-            if showsGap {
-                metric(RouteMath.durationText(rec.moving), T("rec.time"), spoken: "\(T("rec.time")) \(RouteMath.durationText(rec.moving))")
-                divider
+    private var values: [Metric] {
+        var out: [Metric] = []
+        if showsGap {
+            let time = RouteMath.durationText(rec.moving)
+            out.append(Metric(value: time, label: T("rec.time"), spoken: "\(T("rec.time")) \(time)"))
+        }
+        if rec.sport.showsSpeed {
+            let speed = Units.speed(seconds: rec.moving, meters: rec.distance)
+            out.append(Metric(value: speed, label: Units.speedUnit, spoken: "\(T("rec.speed")) \(speed) \(Units.speedUnit)"))
+        } else {
+            let pace = Units.pace(seconds: rec.moving, meters: rec.distance)
+            out.append(Metric(value: pace, label: Units.paceUnitLong, spoken: "\(T("rec.pace")) \(pace) \(Units.paceUnitLong)"))
+        }
+        let way = Units.distanceLive(rec.distance)
+        let goal = rec.target.map { T("rec.of", Units.distance($0.length), Units.distanceUnit) } ?? Units.distanceUnit
+        out.append(Metric(value: way, label: goal, spoken: "\(T("rec.distance")) \(way) \(goal)"))
+        return out
+    }
+
+    @ViewBuilder private var metrics: some View {
+        let values = self.values
+        if stacked {
+            // Ab großer Schrift untereinander: Drei Spalten wären zu klein zum Lesen.
+            VStack(spacing: 0) { ForEach(values, id: \.label) { line($0) } }
+        } else {
+            let sizes = Self.sizes(values.map(\.value), labels: values.map(\.label), width: page.width - 32, most: isLow ? 40 : 46)
+            HStack(spacing: 0) {
+                ForEach(values.indices, id: \.self) { i in
+                    if i > 0 { Spacer(minLength: 8) }
+                    column(values[i], sizes)
+                }
             }
-            if rec.sport.showsSpeed {
-                let speed = Units.speed(seconds: rec.moving, meters: rec.distance)
-                metric(speed, Units.speedUnit, spoken: "\(T("rec.speed")) \(speed) \(Units.speedUnit)")
-            } else {
-                let pace = Units.pace(seconds: rec.moving, meters: rec.distance)
-                metric(pace, Units.paceUnitLong, spoken: "\(T("rec.pace")) \(pace) \(Units.paceUnitLong)")
-            }
-            divider
-            metric(Units.distanceLive(rec.distance), goal ?? Units.distanceUnit,
-                   spoken: "\(T("rec.distance")) \(Units.distanceLive(rec.distance)) \(goal ?? Units.distanceUnit)")
+            .padding(.horizontal, values.count < 3 ? 40 : 0)
         }
     }
 
-    @ViewBuilder private var divider: some View {
-        if !stacked { Rectangle().fill(S.hair).frame(width: 1, height: 42) }
+    /// Größte Schrift, in der alle Werte gleich groß nebeneinander passen, mit mindestens 14 pt dazwischen: Die Ziffern sind im Laufen zu lesen, und keine
+    /// Spalte schrumpft für sich.
+    static func sizes(_ values: [String], labels: [String], width: CGFloat, most: CGFloat) -> (value: CGFloat, label: CGFloat) {
+        guard width > 0 else { return (value: most, label: 17) }
+        // Alle Ziffern so breit wie die 0: So springt nichts, wenn die Uhr weiterläuft.
+        let wide = values.map { text in TextWidth.of(String(text.map { $0.isNumber ? "0" : $0 }), "Jost-Medium", 100) / 100 }
+        let words = labels.map { TextWidth.of($0, "Jost-Regular", 100) / 100 }
+        let gaps = 14 * CGFloat(max(0, values.count - 1))
+        var value = most, label: CGFloat = 17
+        func total() -> CGFloat {
+            var sum = gaps
+            for (a, b) in zip(wide, words) { sum += max(a * value, b * label) }
+            return sum
+        }
+        while value > 20, total() > width {
+            value -= 1
+            if value < 28 { label = max(14, label - 0.5) }
+        }
+        return (value: value, label: label)
     }
 
-    @ViewBuilder private func metric(_ value: String, _ label: String, spoken: String) -> some View {
-        let number = Text(value).font(big ? S.fixed(30, medium: true) : S.num(isLow && page.width < 350 ? 27 : 30)).foregroundStyle(S.ink).monospacedDigit()
-        Group {
-            if stacked {
-                VStack(spacing: 0) {
-                    Hairline()
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(label).font(big ? S.fixed(22) : S.text(15)).foregroundStyle(S.sub)
-                        Spacer(minLength: 8)
-                        number
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                    .frame(minHeight: isLow ? 36 : 43)
-                }
-            } else {
-                VStack(spacing: 0) {
-                    number.lineLimit(1).minimumScaleFactor(0.7).hrLine(30, 36)
-                    Text(label).font(S.text(15)).foregroundStyle(S.sub).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .padding(.horizontal, 4)
-                .frame(maxWidth: .infinity)
+    private func column(_ one: Metric, _ sizes: (value: CGFloat, label: CGFloat)) -> some View {
+        VStack(spacing: 0) {
+            Text(one.value).font(S.fixed(sizes.value, medium: true)).foregroundStyle(S.ink).monospacedDigit().padding(.vertical, -sizes.value * 0.13)
+            Text(one.label).font(S.fixed(sizes.label)).foregroundStyle(S.near)
+        }
+        .lineLimit(1).fixedSize(horizontal: true, vertical: false)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(one.spoken)
+    }
+
+    private func line(_ one: Metric) -> some View {
+        let size: CGFloat = isLow ? 34 : 40
+        return VStack(spacing: 0) {
+            Hairline()
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(one.label).font(S.fixed(isLow ? 22 : 24)).foregroundStyle(S.near)
+                Spacer(minLength: 8)
+                Text(one.value).font(S.fixed(size, medium: true)).foregroundStyle(S.ink).monospacedDigit().padding(.vertical, -size * 0.15)
             }
+            .lineLimit(1).minimumScaleFactor(0.7)
+            .frame(minHeight: isLow ? 42 : 52)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        .accessibilityLabel(one.spoken)
     }
 
     private var controls: some View {
@@ -275,13 +337,13 @@ struct RecordView: View {
                 Label(rec.phase == .running ? T("rec.pause") : T("rec.resume"),
                       systemImage: rec.phase == .running ? "pause.fill" : "play.fill")
             }
-            .buttonStyle(StartButtonStyle(color: S.ac, height: 64))
+            .buttonStyle(StartButtonStyle(color: S.ac, height: isLow ? 64 : 72))
 
             VStack(spacing: 0) {
                 Text(T("rec.end")).font(S.text(17, weight: .medium)).foregroundStyle(S.warn)
                 Text(T("rec.hold")).font(small(14)).foregroundStyle(S.sub).lineLimit(1)
             }
-            .frame(maxWidth: .infinity, minHeight: 64)
+            .frame(maxWidth: .infinity, minHeight: isLow ? 64 : 72)
             .background(alignment: .leading) {
                 GeometryReader { geo in
                     Rectangle().fill(S.warn.opacity(0.15))

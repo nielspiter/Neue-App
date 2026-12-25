@@ -126,37 +126,40 @@ enum RouteBook {
     /// immer mit der Bestzeit auf derselben Strecke verglichen (400 m gegen 400 m, nicht gegen einen ganzen Kilometer).
     ///
     /// Gerundet wird die Zwischenzeit, nicht der einzelne Abschnitt: So ergeben die Zeilen zusammen genau die Zeit, die groß darüber steht.
-    /// `totals`: die Gesamtzeiten zweier ganzer Läufe. Dann endet auch die Bestzeit genau am Ziel. Misst das GPS beide verschieden lang, verteilt sich der
-    /// Unterschied über den Weg, statt ganz im letzten Stück zu stecken.
-    static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double,
-                              totals: (today: TimeInterval, best: TimeInterval)? = nil) -> [(today: TimeInterval, best: TimeInterval?)] {
+    /// `total`: die Gesamtzeit dieses Laufs. Die Uhr läuft ab „Start“, der erste Ort kommt oft erst Sekunden später: Diese Zeit gehört bei beiden Läufen in den
+    /// ersten Abschnitt, und die Zeilen ergeben genau `total`.
+    /// `bestTotal`: die Gesamtzeit der Bestzeit, nur wenn beide ganze Läufe sind. Dann endet auch sie genau am Ziel. Misst das GPS beide verschieden lang,
+    /// verteilt sich der Unterschied über den Weg, statt ganz im letzten Stück zu stecken.
+    static func compareSplits(today: [GeoPoint], best: [GeoPoint], every meters: Double, total: TimeInterval? = nil,
+                              bestTotal: TimeInterval? = nil) -> [(today: TimeInterval, best: TimeInterval?)] {
         let a = splitsWithRest(today, every: meters)
         guard !a.isEmpty else { return [] }
         let whole = RouteMath.splits(today, every: meters).count, length = RouteMath.length(today)
         let rest = length - Double(whole) * meters
         // Zwischenzeit am Ende jedes Abschnitts.
-        var marks: [TimeInterval] = [], sum = 0.0
+        var marks: [TimeInterval] = [], sum = total == nil ? 0 : today.first?.time ?? 0
         for split in a {
             sum += split
             marks.append(sum.rounded())
         }
-        if let totals { marks[marks.count - 1] = totals.today.rounded() }
+        // Nie vor der Zwischenzeit davor (übernommene Trainings, deren Dauer kürzer ist als ihre Spur).
+        if let total { marks[marks.count - 1] = max(total.rounded(), marks.count > 1 ? marks[marks.count - 2] : 0) }
 
         // Strecke bis zu jedem Punkt der Bestzeit, nur einmal gerechnet (die Auswertung zeichnet beim Ziehen laufend neu).
         var reached = [0.0]
         reached.reserveCapacity(best.count)
         for i in best.indices.dropFirst() { reached.append(reached[i - 1] + best[i - 1].step(to: best[i])) }
-        let total = reached[reached.count - 1], start = best.first?.time ?? 0
-        let scale = totals != nil && length > 0 && total > 0 ? total / length : 1
+        let far = reached[reached.count - 1], start = total == nil ? best.first?.time ?? 0 : 0
+        let scale = bestTotal != nil && length > 0 && far > 0 ? far / length : 1
         return a.indices.map { i in
             let mine = marks[i] - (i == 0 ? 0 : marks[i - 1])
             let from = Double(i) * meters * scale, wanted = (i < whole ? meters : rest) * scale
             // Die Bestzeit-Spur kann durch das GPS etwas früher enden: dann auf die volle Teilstrecke gerechnet.
-            let covered = min(wanted, total - from)
+            let covered = min(wanted, far - from)
             guard wanted > 1, covered >= wanted * 0.5 else { return (today: mine, best: nil) }
-            let begin = time(at: from, in: best, reached: reached) - start
+            let begin = i == 0 ? 0 : time(at: from, in: best, reached: reached) - start
             var end = begin + (time(at: from + covered, in: best, reached: reached) - start - begin) / covered * wanted
-            if let totals, i == a.count - 1 { end = totals.best }
+            if let bestTotal, i == a.count - 1 { end = bestTotal }
             return (today: mine, best: end.rounded() - begin.rounded())
         }
     }
@@ -172,7 +175,7 @@ enum RouteBook {
 
     /// Farbe je Punkt der Referenz: die Wertung des Kilometers, in dem der Lauf dort war. `reversed`: Er lief der Referenz entgegen, dann
     /// zählen seine Kilometer von ihrem Ende. `scale`: Referenz geteilt durch gemessene Länge des Laufs.
-    static func verdicts(_ sections: [RouteVerdict], along shape: [GeoPoint], reversed: Bool, scale: Double, every meters: Double) -> [RouteVerdict] {
+    static func verdicts<Mark>(_ sections: [Mark], along shape: [GeoPoint], reversed: Bool, scale: Double, every meters: Double) -> [Mark] {
         guard let last = sections.last, shape.count > 1 else { return [] }
         let index = splitIndex(reversed ? RouteMath.reversed(shape) : shape, every: meters * scale)
         let run = index.map { $0 < sections.count ? sections[$0] : last }

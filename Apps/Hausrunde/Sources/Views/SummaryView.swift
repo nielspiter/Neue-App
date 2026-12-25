@@ -23,8 +23,8 @@ struct SummaryView: View {
     @State private var failed = UserDefaults.standard.bool(forKey: "shotFailed")
     /// Statt der Kilometer sind die Ringe der Runde zu sehen, der neue ganz außen.
     @State private var ringed: Bool
-    /// 0…1: So weit ist der neue Ring herum, und so weit ist die Zeichnung der Kilometer verschwunden.
-    @State private var grow = 1.0
+    /// 0…1: So weit ist der neue Ring herum (`-shotGrow` nur für ein Bildschirmfoto mittendrin), und so weit ist die Zeichnung der Kilometer verschwunden.
+    @State private var grow = DemoData.shot("shotGrow").flatMap { Double($0) } ?? 1
     @State private var away = 1.0
     @Environment(\.accessibilityReduceMotion) private var still
 
@@ -99,6 +99,8 @@ struct SummaryView: View {
         var usual = 0.0
         var whole: [GeoPoint] = []
         var gaps: [TimeInterval?] { rows.map { row in row.best.map { RouteMath.shownGap(row.today, $0) } } }
+        /// Der eine Abschnitt, den der Satz nennt: in der Zeichnung als einziger dick.
+        var most: Int? { RouteResult.highlight(gaps, total: gap) }
     }
 
     private final class Memo {
@@ -169,10 +171,11 @@ struct SummaryView: View {
         // Andere Reihenfolge, etwa eine Acht mit vertauschten Schleifen: Kein Kilometer liegt, wo er bei der Bestzeit lag.
         let mixed = way == nil && look.fit == .whole
         look.index = RouteBook.splitIndex(pts, every: Units.unitMeters)
-        // Nur zwei ganze Läufe in derselben Richtung enden am selben Ort: Dann ergeben die Zeilen genau die beiden Gesamtzeiten.
+        // Die Zeilen ergeben immer die Zeit, die groß oben steht. Nur zwei ganze Läufe in derselben Richtung enden am selben Ort: Dann gilt das auch
+        // für die Spalte der Bestzeit.
         let even = look.fit == .whole && !claimed && way == .same
-        let totals = even ? look.target.map { (today: moving, best: $0.bestTime) } : nil
-        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed || mixed ? [] : best, every: Units.unitMeters, totals: totals)
+        look.rows = RouteBook.compareSplits(today: pts, best: look.reversed || mixed ? [] : best, every: Units.unitMeters, total: moving,
+                                            bestTotal: even ? look.target?.bestTime : nil)
         if let target = look.target, compares {
             if look.fit == .whole { look.gap = RouteMath.shownGap(moving, target.bestTime) }
             if look.fit != .whole || claimed, !look.reversed, !best.isEmpty {
@@ -211,10 +214,10 @@ struct SummaryView: View {
                 header(look)
                 if typeSize.isAccessibilitySize {
                     // Zuerst das Ergebnis in Worten, dann die Runde und die Zahlen, zuletzt, was die Farben heißen.
-                    words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 6)
+                    words(look).dynamicTypeSize(...DynamicTypeSize.accessibility3).padding(.top, 10)
                     result(look).padding(.top, 12)
-                    numbers(look).padding(.top, 12)
-                    legend(look).padding(.top, 12)
+                    numbers(look).padding(.top, 24)
+                    legend(look).padding(.top, 24)
                 } else {
                     numbers(look).padding(.top, 4)
                     words(look)
@@ -457,7 +460,7 @@ struct SummaryView: View {
             stage(most: 300) { height in
                 ZStack {
                     if stored != nil, away < 1 {
-                        RouteResult(points: points, index: look.index, gaps: look.gaps, showsNumbers: false)
+                        RouteResult(points: points, index: look.index, gaps: look.gaps, most: look.most, showsNumbers: false)
                             .scaleEffect(1 - 0.22 * away).opacity(1 - away)
                     }
                     GeometryReader { geo in
@@ -487,14 +490,15 @@ struct SummaryView: View {
     @ViewBuilder private func kilometers(_ look: Look) -> some View {
         if points.count > 2 {
             let pts = points, index = look.index, rows = look.rows, gaps = look.gaps
-            let shown = selected ?? RouteResult.highlight(gaps, total: look.gap)
+            let shown = selected ?? look.most
             // Größte Schrift: Die Lupe verdeckte die kleine Runde. Dort nennt der Satz die Stelle, die Lupe kommt erst beim Antippen.
             // War es nicht die ganze Runde, kommen Farben und Lupe auch erst beim Berühren.
             let quiet = typeSize.isAccessibilitySize || !look.whole.isEmpty || !RouteResult.hasRoomForLens(mapHeight - 16)
             let marked = quiet ? selected : shown
             stage(most: 330) { height in
                 GeometryReader { geo in
-                    RouteResult(points: pts, index: index, gaps: gaps, whole: look.whole, selected: selected, lens: marked.flatMap { lens($0, rows: rows) })
+                    RouteResult(points: pts, index: index, gaps: gaps, whole: look.whole, selected: selected, most: look.most,
+                                lens: marked.flatMap { lens($0, rows: rows) })
                         .contentShape(Rectangle())
                         // Erst waagrecht ziehen oder tippen: Senkrecht scrollt die Seite weiter.
                         .onTapGesture { select(RouteResult.hit($0, points: pts, whole: look.whole, index: index, size: geo.size), of: rows.count) }
@@ -550,7 +554,7 @@ struct SummaryView: View {
     @ViewBuilder private func allSplits(_ look: Look) -> some View {
         DisclosureGroup(isExpanded: $showsAll) {
             VStack(alignment: .leading, spacing: 16) {
-                if look.target != nil, compares { splitTable(look.rows) } else { plainSplits }
+                if look.target != nil, compares { splitTable(look.rows) } else { plainSplits(look.rows) }
                 elevation
                 if shareURL != nil { Text(verbatim: T("share.image") + ": " + T("share.zone")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true) }
             }
@@ -602,8 +606,8 @@ struct SummaryView: View {
     }
 
     /// Abschnitte ohne Vergleich (gratis, oder ohne Runde).
-    private var plainSplits: some View {
-        let s = RouteMath.splits(points, every: Units.unitMeters)
+    private func plainSplits(_ rows: [(today: TimeInterval, best: TimeInterval?)]) -> some View {
+        let s = rows.prefix(RouteMath.splits(points, every: Units.unitMeters).count).map(\.today)
         return VStack(alignment: .leading, spacing: 6) {
             if s.isEmpty {
                 Text(T("sum.noSplits")).font(S.text(14)).foregroundStyle(S.sub)
@@ -617,7 +621,7 @@ struct SummaryView: View {
         if case .saved(let a) = mode { gpxURL = Export.gpx(a) }
         guard shareURL == nil, points.count > 2 else { return }
         let card = ShareCard(title: look.name ?? sport.title, date: start, points: points, moving: moving, distance: distance,
-                             sport: sport, gap: look.gap, index: look.index, gaps: look.gaps)
+                             sport: sport, gap: look.gap, index: look.index, gaps: look.gaps, most: look.most)
         shareURL = card.fileURL()
     }
 
@@ -700,8 +704,8 @@ struct SummaryView: View {
             // Einen Moment, damit die Ringe einmal ohne den neuen gezeichnet sind.
             try? await Task.sleep(for: .seconds(0.05))
             withAnimation(.easeOut(duration: 0.4)) { away = 1 }
-            withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
-            try? await Task.sleep(for: .seconds(0.8))
+            withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
+            try? await Task.sleep(for: .seconds(RingDrawing.lap))
             Haptics.tap()
         }
     }
@@ -743,7 +747,7 @@ struct NewRing {
     }
 
     @MainActor var plan: RingPlan {
-        RingPlan(id: id, count: rings.count, best: rings.firstIndex(of: true), style: .saved, verdicts: last.verdicts, reversed: last.reversed)
+        RingPlan(id: id, count: rings.count, best: rings.firstIndex(of: true), style: .saved, verdicts: last.verdicts, most: last.most, reversed: last.reversed)
     }
 
     /// Die Einheit liegt immer außen. Ist die Bestzeit erst später gelaufen, liegt ihr Ring trotzdem mit im Bild: Die Farben vergleichen mit ihr.

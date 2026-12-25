@@ -10,12 +10,33 @@ struct RoutesView: View {
     @State private var filter = "all"
     @Environment(\.dynamicTypeSize) private var size
 
-    private var shown: [HomeRoute] {
-        routes.filter { filter == "all" || $0.sportRaw == filter }
-            .sorted { Library.runs(of: $0, in: activities).count > Library.runs(of: $1, in: activities).count }
+    /// Eine Zeile der Liste mit allem, was sie zeigt.
+    struct Entry: Identifiable {
+        let route: HomeRoute
+        /// Neueste zuerst.
+        let runs: [Activity]
+        let best: Activity?
+        var id: UUID { route.id }
+    }
+
+    /// Alle Zeilen, die häufigste Runde zuerst. Jede Einheit wird dafür nur einmal angesehen, gleich wie viele Runden es gibt.
+    static func entries(_ routes: [HomeRoute], _ activities: [Activity], filter: String = "all") -> [Entry] {
+        let groups = Dictionary(grouping: activities.filter { $0.routeID != nil }, by: \.routeID)
+        return routes.filter { filter == "all" || $0.sportRaw == filter }.map { route in
+            let runs = Library.runs(of: route, in: groups[route.id] ?? [])
+            return Entry(route: route, runs: runs, best: Library.best(of: route, in: runs))
+        }
+        .sorted { $0.runs.count > $1.runs.count }
+    }
+
+    /// Alle Zeiten der Liste gleich groß: Ist eine über einer Stunde, werden alle etwas kleiner, damit für die Namen Platz bleibt.
+    private func timeSize(_ shown: [Entry]) -> CGFloat {
+        isNarrow || shown.contains { ($0.best?.moving ?? 0) >= 3600 } ? 26 : 30
     }
 
     var body: some View {
+        // Einmal je Aufbau gerechnet und an die Zeilen gegeben.
+        let shown = Self.entries(routes, activities, filter: filter), time = timeSize(shown)
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -34,8 +55,8 @@ struct RoutesView: View {
                         Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub).frame(maxWidth: .infinity, alignment: .trailing)
                             .padding(.top, 14).padding(.bottom, -20).accessibilityHidden(true)
                     }
-                    ForEach(shown) { route in
-                        row(route)
+                    ForEach(shown) { entry in
+                        row(entry, timeSize: time, isFirst: entry.id == shown.first?.id)
                         Hairline()
                     }
                     Text(T("routes.footer")).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
@@ -62,22 +83,15 @@ struct RoutesView: View {
     @State private var width: CGFloat = 0
     private var isNarrow: Bool { width > 0 && width < 350 }
 
-    /// Alle Zeiten der Liste gleich groß: Ist eine über einer Stunde, werden alle etwas kleiner, damit für die Namen Platz bleibt.
-    private var timeSize: CGFloat {
-        if isNarrow { return 26 }
-        return shown.contains { (Library.best(of: $0, in: activities)?.moving ?? 0) >= 3600 } ? 26 : 30
-    }
-
-    private func row(_ route: HomeRoute) -> some View {
-        let runs = Library.runs(of: route, in: activities)
-        let best = Library.best(of: route, in: activities)
+    private func row(_ entry: Entry, timeSize: CGFloat, isFirst: Bool) -> some View {
+        let route = entry.route, runs = entry.runs, best = entry.best
         let last = runs.first
         let large = size.isAccessibilitySize
-        let picture = large ? CGSize(width: 150, height: 120) : (isNarrow ? CGSize(width: 80, height: 72) : CGSize(width: 88, height: 80))
+        let picture = large ? (width < 380 ? CGSize(width: 112, height: 88) : CGSize(width: 150, height: 120)) : (isNarrow ? CGSize(width: 80, height: 72) : CGSize(width: 88, height: 80))
         let name = VStack(alignment: .leading, spacing: 0) {
-            // Alle Namen gleich groß, höchstens zwei Zeilen; ganz steht er in der Runde.
+            // Alle Namen gleich groß, höchstens drei Zeilen; ganz steht er in der Runde.
             Text(verbatim: Hyphens.soft(route.name)).font(large ? S.head(28) : S.text(17, weight: .medium)).foregroundStyle(S.ink)
-                .lineLimit(large ? 3 : 2).multilineTextAlignment(.leading)
+                .lineLimit(3).multilineTextAlignment(.leading)
             Text("\(Units.distance(route.length)) \(Units.distanceUnit) · \(runs.count)×")
                 .font(S.text(14)).foregroundStyle(S.sub)
         }
@@ -100,7 +114,7 @@ struct RoutesView: View {
                         name
                         time
                     }
-                    .padding(.vertical, 16)
+                    .padding(.top, isFirst ? 12 : 24).padding(.bottom, 24)
                 } else {
                     HStack(spacing: isNarrow ? 10 : 14) {
                         RingThumb(route: route, runs: runs, best: best, size: picture)
@@ -115,7 +129,7 @@ struct RoutesView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Library.spoken(route, in: activities))
+        .accessibilityLabel(Library.spoken(route, in: runs))
     }
 }
 

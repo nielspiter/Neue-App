@@ -120,8 +120,8 @@ struct PlusView: View {
                     if short, !large { free }
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                offers
-                if large { PlusLines() }
+                offers.padding(.top, large && !short ? 10 : 0)
+                if large { PlusLines(spacing: 10).padding(.top, 10) }
                 if !short || large { free }
                 // Bei sehr großer Schrift scrollt das Kleingedruckte mit, sonst verdeckte es die Tarife.
                 if large { small }
@@ -192,6 +192,7 @@ struct PlusView: View {
                 if !size.isAccessibilitySize { price }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .padding(.vertical, large && !short ? 8 : 0)
             .frame(minHeight: short ? 56 : 66)
             .contentShape(Rectangle())
         }

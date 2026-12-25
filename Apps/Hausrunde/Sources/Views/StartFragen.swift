@@ -9,6 +9,8 @@ struct StartFragen: View {
     @State private var page = StartFragen.firstPage
     /// Kleines iPhone: Die Zeichnung ist niedriger, damit alle drei Aussagen über dem Knopf stehen.
     @State private var short = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var large: Bool { typeSize.isAccessibilitySize }
 
     static let pages = 3
     /// Weiter, wo der Nutzer war; derselbe Eintrag wie im Kern, damit „Zurücksetzen“ ihn mit löscht. `-shotQuestion` nur für Bildschirmfotos.
@@ -33,6 +35,7 @@ struct StartFragen: View {
                 .padding(.horizontal, 16).padding(.top, short ? 4 : 12).padding(.bottom, 12)
             }
             .id(page)
+            if page == 2, !large { price.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, short ? 12 : 16) }
             if page == 0 {
                 Button { go(to: 1) } label: { Text(T("q.finish")) }
                     .buttonStyle(StartButtonStyle())
@@ -106,16 +109,21 @@ struct StartFragen: View {
                 if km > 10 { line }
                 row(chosen: answers["goal"] == "\(km)", label: T("q.goal.n", km)) {
                     HStack(alignment: .firstTextBaseline, spacing: 5) {
-                        Text(verbatim: "\(km)").font(S.light(36)).foregroundStyle(S.ink).monospacedDigit()
+                        Text(verbatim: "\(km)").font(S.light(short ? 44 : 52)).foregroundStyle(S.ink).monospacedDigit()
                         Text(T("unit.km")).font(S.text(17)).foregroundStyle(S.sub)
                     }
                 } action: { answer("goal", "\(km)") }
             }
         }
         .padding(.top, short ? -4 : -10)
+        // Sehr große Schrift: Der Preis rollt mit, sonst verdeckte er die Antworten.
+        if large { price }
+    }
+
+    /// Der Preis steht schon hier, nicht erst nach dem Fragebogen (Messlatte A2), aber unten am Rand: Er gehört nicht zur Frage.
+    @ViewBuilder private var price: some View {
         if !core.purchases.hasAccess {
-            // Der Preis steht schon hier, nicht erst nach dem Fragebogen (Messlatte A2).
-            Text(priceLine).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            Text(priceLine).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -131,7 +139,7 @@ struct StartFragen: View {
                 Image(systemName: chosen ? "checkmark" : "chevron.right")
                     .font(.system(size: 15, weight: .semibold)).foregroundStyle(S.ink)
             }
-            .frame(minHeight: short ? 66 : 76)
+            .frame(minHeight: short ? 80 : 104)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

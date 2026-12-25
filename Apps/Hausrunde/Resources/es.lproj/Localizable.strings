@@ -307,3 +307,7 @@
 "sum.not.other" = "Recorrido distinto del habitual, no cuenta como mejor tiempo.";
 "rec.autoResume" = "Sigue cuando te mueves.";
 "sum.this" = "esta vez";
+"sum.short.ends" = "Según el GPS faltan unos %d m en la salida y la llegada. Aun así cuenta como vuelta completa.";
+"sum.not.shorter.bit" = "Falta un tramo de la vuelta, no cuenta como mejor tiempo.";
+"sum.not.longer.bit" = "Con un rodeo, no cuenta como mejor tiempo.";
+"today.others" = "Otras rutas";

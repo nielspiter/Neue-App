@@ -13,7 +13,7 @@ final class Runde9Tests: XCTestCase {
     private func outer(_ count: Int, _ style: RingStyle) -> CGFloat { RingLayout(count: count, best: nil, style: style).outer }
 
     func testLageDerRinge() throws {
-        let known: [(Int, CGFloat, CGFloat, CGFloat)] = [(1, 5.6, 6.2, 3.6), (2, 14.6, 16.2, 6.2), (6, 30.6, 33.8, 16.6), (8, 32.7, 36.0, 16.6), (14, 39.8, 43.9, 21.0), (60, 45.3, 50.0, 24.4)]
+        let known: [(Int, CGFloat, CGFloat, CGFloat)] = [(1, 5.6, 6.2, 3.6), (2, 14.6, 16.2, 6.2), (6, 30.6, 33.8, 16.6), (8, 32.7, 36.0, 16.6), (14, 39.8, 43.9, 16.6), (60, 45.3, 50.0, 16.6)]
         for (count, today, saved, list) in known {
             XCTAssertEqual(outer(count, .today), today, accuracy: 0.06, "\(count) heute")
             XCTAssertEqual(outer(count, .saved), saved, accuracy: 0.06, "\(count) gespeichert")
@@ -23,6 +23,15 @@ final class Runde9Tests: XCTestCase {
         XCTAssertEqual(core.lowerBound, 3.7, accuracy: 0.06)
         XCTAssertEqual(core.upperBound, 13.9, accuracy: 0.06)
         XCTAssertNil(RingLayout(count: 8, best: 3, style: .today).core)
+        // Ältere Läufe sind einzelne feine Linien mit Luft dazwischen, nie eine graue Fläche; eine davon ist hier die grüne.
+        let old = (sixty.lines + sixty.rings.filter(\.isBest).map(\.radius)).sorted()
+        XCTAssertEqual(old.count, 4)
+        for (a, b) in zip(old, old.dropFirst()) { XCTAssertGreaterThan(b - a, 2.2) }
+        XCTAssertTrue(old.allSatisfy { core.contains($0) })
+        XCTAssertEqual(RingLayout(count: 60, best: 58, style: .today).lines.count, 4)
+        // Kleine Bilder: höchstens sechs Ringe, die Runde bleibt gleich groß.
+        XCTAssertEqual(RingLayout(count: 60, best: 3, style: .list).rings.count, 6)
+        XCTAssertEqual(RingLayout.inset(count: 60, style: .list), RingLayout.inset(count: 1, style: .list))
         // Jede Runde hat genau einen grünen Ring, auch wenn die Bestzeit im dichten Kern liegt.
         for count in [1, 2, 6, 8, 9, 14, 60] {
             for best in 0..<count {
@@ -92,7 +101,7 @@ final class Runde9Tests: XCTestCase {
                 for count in [6, 14] {
                     let name = "\(shape.name), \(count), \(look.size.width)"
                     let picture = RingPicture.make(shape: shape.points, size: look.size, count: count, best: count / 2, style: look.style)
-                    XCTAssertEqual(picture.rings.count, min(count, 8), name)
+                    XCTAssertEqual(picture.rings.count, min(count, look.style.single), name)
                     let frame = CGRect(origin: .zero, size: look.size).insetBy(dx: 0.4, dy: 0.4)
                     var inner: (points: [CGPoint], radius: CGFloat)?
                     let track = picture.isOpen ? picture.line + picture.line.reversed() : picture.line
@@ -140,7 +149,7 @@ final class Runde9Tests: XCTestCase {
         let picture = RingPicture.make(shape: long, size: CGSize(width: 361, height: 300), count: 60, best: 30, style: .saved)
         let spent = Date().timeIntervalSince(start)
         print("Ringe, 60 Läufe, \(long.count) Punkte: \(Int(spent * 1000)) ms")
-        XCTAssertEqual(picture.core.count, 2)
+        XCTAssertEqual(picture.core.count, 3)
         XCTAssertEqual(picture.rings.count, 9)
         XCTAssertLessThanOrEqual(picture.line.count, 302)
         XCTAssertLessThan(spent, 3)
@@ -260,7 +269,7 @@ final class Runde9Tests: XCTestCase {
                 let best = DemoData.timed(other, secPerKm: pace)
                 let totals = (today: (mine.last?.time ?? 0) + 0.4, best: (best.last?.time ?? 0) + 0.3)
                 for unit in [1000.0, Units.meterPerMile] {
-                    let rows = RouteBook.compareSplits(today: mine, best: best, every: unit, totals: totals)
+                    let rows = RouteBook.compareSplits(today: mine, best: best, every: unit, total: totals.today, bestTotal: totals.best)
                     XCTAssertEqual(rows.count, unit == 1000 ? 8 : 5)
                     let today = rows.reduce(0.0) { $0 + $1.today }, before = rows.reduce(0.0) { $0 + ($1.best ?? 0) }
                     XCTAssertEqual(today, totals.today.rounded(), name)
@@ -274,7 +283,7 @@ final class Runde9Tests: XCTestCase {
         // Verschieden gemessen: Der Unterschied steckt nicht im letzten, kurzen Stück.
         let one = DemoData.timed(shape, secPerKm: 310), two = DemoData.timed(wide, secPerKm: 302.2)
         let ends = (today: one.last?.time ?? 0, best: two.last?.time ?? 0)
-        let rows = RouteBook.compareSplits(today: one, best: two, every: 1000, totals: ends)
+        let rows = RouteBook.compareSplits(today: one, best: two, every: 1000, total: ends.today, bestTotal: ends.best)
         XCTAssertLessThan(abs((rows.last?.today ?? 0) - (rows.last?.best ?? 0)), 4)
     }
 

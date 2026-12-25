@@ -11,10 +11,11 @@ struct RingPlan: Equatable {
     var best: Int?
     var style: RingStyle
     var verdicts: [RouteVerdict] = []
+    var most: [Bool] = []
     var reversed = false
 
-    init(id: String, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict] = [], reversed: Bool = false) {
-        self.id = id; self.count = count; self.best = best; self.style = style; self.verdicts = verdicts; self.reversed = reversed
+    init(id: String, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict] = [], most: [Bool] = [], reversed: Bool = false) {
+        self.id = id; self.count = count; self.best = best; self.style = style; self.verdicts = verdicts; self.most = most; self.reversed = reversed
     }
 
     /// `runs`: neueste zuerst, wie überall.
@@ -27,7 +28,7 @@ struct RingPlan: Equatable {
     func key(_ size: CGSize) -> String {
         let place = best.map { String($0) } ?? "-"
         let look = "\(style.gap) \(style.round) \(style.margin) \(style.leads)"
-        return "\(id) \(count) \(place) \(look) \(Int(size.width))x\(Int(size.height)) \(verdicts.hashValue) \(reversed)"
+        return "\(id) \(count) \(place) \(look) \(Int(size.width))x\(Int(size.height)) \(verdicts.hashValue) \(most.hashValue) \(reversed)"
     }
 }
 
@@ -53,7 +54,19 @@ struct RingPlan: Equatable {
     }
 
     nonisolated private static func make(_ plan: RingPlan, _ size: CGSize, _ shape: [GeoPoint]) -> RingPicture {
-        RingPicture.make(shape: shape, size: size, count: plan.count, best: plan.best, style: plan.style, verdicts: plan.verdicts, reversed: plan.reversed)
+        RingPicture.make(shape: shape, size: size, count: plan.count, best: plan.best, style: plan.style, verdicts: plan.verdicts, most: plan.most,
+                         reversed: plan.reversed)
+    }
+
+    /// Alles, was eine Ansicht der Reihe nach zeigt: das fertige Bild, wenn es da ist, sonst erst nur die Strecke, dann die Ringe. Wird sie unterbrochen
+    /// (anderer Reiter), rechnet das Bild zu Ende; beim nächsten Mal steht es sofort da.
+    static func deliver(_ key: String, plan: RingPlan, size: CGSize, isEmpty: Bool, shape: () -> [GeoPoint], show: (RingPicture) -> Void) async {
+        if let known = kept[key] { return show(known) }
+        let points = shape()
+        if isEmpty { show(RingPicture.make(shape: points, size: size, count: plan.count, best: plan.best, style: plan.style, ringsToo: false)) }
+        let ready = await load(key, plan: plan, size: size, shape: points)
+        guard !Task.isCancelled else { return }
+        show(ready)
     }
 
     private static func keep(_ picture: RingPicture, for key: String) {
@@ -78,14 +91,8 @@ struct RingLoader<Content: View>: View {
             if let picture = RingStore.picture(key) ?? made { content(picture) }
         }
         .task(id: key) {
-            guard size.width > 40, size.height > 40, RingStore.picture(key) == nil else { return }
-            let points = shape()
-            if made == nil {
-                made = RingPicture.make(shape: points, size: size, count: plan.count, best: plan.best, style: plan.style, ringsToo: false)
-            }
-            let ready = await RingStore.load(key, plan: plan, size: size, shape: points)
-            guard !Task.isCancelled else { return }
-            made = ready
+            guard size.width > 40, size.height > 40 else { return }
+            await RingStore.deliver(key, plan: plan, size: size, isEmpty: made == nil, shape: shape) { made = $0 }
         }
     }
 }
@@ -138,6 +145,9 @@ struct RingWord: Equatable {
 
 /// Zeichnet die Strecke mit ihren Ringen und den Wörtern daneben.
 struct RingDrawing: View, Animatable {
+    /// So lange (s) läuft ein neuer Ring einmal um die Runde.
+    static let lap = 1.2
+
     let picture: RingPicture
     /// 0…1: Wie weit der neueste Ring schon herum ist.
     var grow = 1.0
@@ -160,6 +170,7 @@ struct RingDrawing: View, Animatable {
             rings(ctx, light: light)
             track(ctx)
             stems(ctx)
+            runner(ctx)
         }
         .accessibilityHidden(true)
     }
@@ -173,15 +184,10 @@ struct RingDrawing: View, Animatable {
 
     private func rings(_ ctx: GraphicsContext, light: Bool) {
         let style = picture.style
-        if !picture.core.isEmpty {
-            var core = Path()
-            for edge in picture.core { core.addPath(closed(edge)) }
-            ctx.fill(core, with: .color(S.core), style: FillStyle(eoFill: true))
-        }
+        for old in picture.core { ctx.stroke(closed(old), with: .color(S.ring), style: Self.round(style.ring)) }
         for ring in picture.rings {
-            let whole = closed(ring.points)
             // Der neueste Ring läuft einmal um die Runde.
-            let path = ring.isNewest && grow < 1 ? whole.trimmedPath(from: 0, to: max(0.001, grow)) : whole
+            let path = ring.isNewest && grow < 1 ? grown(ring) : closed(ring.points)
             if ring.isBest {
                 let width = ring.isNewest ? style.newestBest : style.best
                 if style.hasEdge, light { ctx.stroke(path, with: .color(S.flagEdge), style: Self.round(width + 1)) }
@@ -199,6 +205,14 @@ struct RingDrawing: View, Animatable {
                 ctx.stroke(path, with: .color(S.ring), style: Self.round(style.ring))
             }
         }
+    }
+
+    private func grown(_ ring: RingPicture.Ring) -> Path { closed(ring.points).trimmedPath(from: 0, to: max(0.001, grow)) }
+
+    /// Der Läufer: ein Punkt an der Spitze des Rings, solange er wächst.
+    private func runner(_ ctx: GraphicsContext) {
+        guard grow < 1, picture.style.hasStart, let ring = picture.rings.last(where: \.isNewest), let tip = grown(ring).currentPoint else { return }
+        ctx.dot(tip, radius: 6, color: S.ink)
     }
 
     private func track(_ ctx: GraphicsContext) {
@@ -265,11 +279,11 @@ extension GraphicsContext {
         var path = Path()
         path.addLines(part.points)
         if part.isLoop { path.closeSubpath() }
-        stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : 6.5)
+        stroke(path, verdict: part.verdict, width: part.verdict == .even ? even : part.verdict.width(isMost: part.isMost))
     }
 }
 
-/// „Heute“ und „Eine Runde“: Ringe links, die Wörter rechts am Rand. Kommt ein Lauf dazu, läuft sein Ring in 0,8 s einmal um die Runde.
+/// „Heute“ und „Eine Runde“: Ringe links, die Wörter rechts am Rand. Kommt ein Lauf dazu, läuft sein Ring einmal um die Runde.
 struct RouteRings: View {
     let route: HomeRoute
     /// Neueste zuerst.
@@ -304,7 +318,7 @@ struct RouteRings: View {
             Task {
                 // Erst wenn die Auswertung nach dem Speichern weg ist.
                 try? await Task.sleep(for: .seconds(0.5))
-                withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
+                withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
             }
         }
     }
@@ -326,8 +340,19 @@ struct RingThumb: View {
                 guard RingSeen.isNew(route.id, count: runs.count), !still else { return }
                 grow = 0
                 try? await Task.sleep(for: .seconds(0.3))
-                withAnimation(.easeInOut(duration: 0.8)) { grow = 1 }
+                withAnimation(.easeInOut(duration: RingDrawing.lap)) { grow = 1 }
             }
+    }
+}
+
+/// Nur die Form einer Runde: Daran erkennt man sie in der kurzen Liste auf „Heute“.
+struct RouteForm: View {
+    let route: HomeRoute
+    let size: CGSize
+
+    var body: some View {
+        RingLoader(plan: RingPlan(id: RingPlan.id(of: route), count: 0, best: nil, style: .form), size: size, shape: { route.shape }) { RingDrawing(picture: $0) }
+            .frame(width: size.width, height: size.height)
     }
 }
 

@@ -20,6 +20,10 @@ struct RingStyle: Equatable, Sendable {
     var hasStart = true
     /// Links bündig statt mittig.
     var leads = false
+    /// So viele Läufe haben je einen Ring.
+    var single = 8
+    /// Ältere Läufe als dichte feine Linien innen; sonst fehlen sie, und die Runde bleibt immer gleich groß.
+    var hasOld = true
     /// Höchstens so viele Punkte der Strecke, und Weite des Rechengitters.
     var points = 300
     var cell = 6.0
@@ -27,12 +31,15 @@ struct RingStyle: Equatable, Sendable {
     static let today = RingStyle(gap: 4, least: 0.8, extra: 9, round: 44, margin: 3, newest: 3, leads: true)
     static let welcome = RingStyle(gap: 4, least: 0.8, extra: nil, round: 44, margin: 3.5, newest: nil)
     static let saved = RingStyle(gap: 4.4, least: 0.8, extra: 10, round: 52, margin: 11.5, best: 3, newest: 3.5, newestBest: 4)
-    static let list = RingStyle(gap: 2.6, least: 0.76, extra: nil, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: nil, newestBest: 2.2,
-                                hasEdge: false, hasStart: false, points: 120, cell: 3)
+    /// Kleines Bild: Mehr als sechs Ringe liefen zu einer grauen Fläche zusammen.
+    static let list = RingStyle(gap: 2.6, least: 1, extra: nil, round: 16, margin: 1.1, line: 2.5, ring: 0.9, best: 2.2, newest: nil, newestBest: 2.2,
+                                hasEdge: false, hasStart: false, single: 6, hasOld: false, points: 120, cell: 3)
+    /// Nur die Form, ohne Ringe.
+    static let form = RingStyle(gap: 0, least: 0, extra: nil, round: 16, margin: 2, line: 2, hasStart: false, points: 120)
 }
 
-/// Wo die Ringe liegen: Abstand jeder Ringmitte von der Strecke. Die letzten acht Läufe haben je einen Ring, ältere wachsen innen zu einem
-/// dichten Kern zusammen. Liegt die Bestzeit darin, läuft ihr Ring in seiner Mitte: So hat jede Runde immer genau einen grünen.
+/// Wo die Ringe liegen: Abstand jeder Ringmitte von der Strecke. Die letzten acht Läufe haben je einen Ring, ältere liegen innen
+/// als wenige feine Linien dicht beieinander. Ist die Bestzeit darunter, ist eine davon grün: So hat jede Runde immer genau einen grünen Ring.
 struct RingLayout: Equatable {
     struct Ring: Equatable {
         var radius: CGFloat
@@ -40,9 +47,9 @@ struct RingLayout: Equatable {
         var isNewest = false
     }
 
-    static let single = 8
-
     var rings: [Ring] = []
+    /// Feine Linien der älteren Läufe, rund eine je zehn.
+    var lines: [CGFloat] = []
     var core: ClosedRange<CGFloat>?
     /// Abstand des äußersten Rings; 0 ohne Lauf.
     var outer: CGFloat = 0
@@ -51,16 +58,20 @@ struct RingLayout: Equatable {
     init(count: Int, best: Int?, style: RingStyle) {
         guard count > 0 else { return }
         let gap = max(style.gap * style.least, min(style.gap, style.gap * 6 / CGFloat(count)))
-        let old = max(0, count - Self.single)
-        var r = 0.4 * gap
-        if old > 0 {
+        let old = max(0, count - style.single)
+        var r = 0.4 * gap, shown = Array(old..<count)
+        // Ohne ältere Läufe im Bild nimmt die Bestzeit den innersten Platz.
+        if !style.hasOld, let best, best < old { shown[0] = best }
+        if old > 0, style.hasOld {
             let from = 1.15 * gap
             let wide = min(3.2 * gap, 0.6 * gap * CGFloat(old).squareRoot())
             core = from...(from + wide)
             r = from + wide
-            if let best, best < old { rings.append(Ring(radius: from + wide / 2, isBest: true)) }
+            let count = max(1, Int(wide / (0.75 * gap))), step = wide / CGFloat(count)
+            lines = (0..<count).map { from + (CGFloat($0) + 0.5) * step }
+            if let best, best < old { rings.append(Ring(radius: lines.remove(at: count / 2), isBest: true)) }
         }
-        for i in old..<count {
+        for i in shown {
             let newest = i == count - 1
             r += newest && count > 1 ? (style.extra ?? gap) : gap
             rings.append(Ring(radius: r, isBest: i == best, isNewest: newest))
@@ -87,7 +98,15 @@ struct RingPicture: Sendable, Equatable {
     struct Part: Sendable, Equatable {
         var points: [CGPoint]
         var verdict: RouteVerdict
+        /// Der eine Kilometer, den der Satz nennt.
+        var isMost = false
         var isLoop = false
+    }
+
+    /// Farbe und Betonung eines Punkts.
+    struct Mark: Hashable {
+        var verdict: RouteVerdict
+        var isMost = false
     }
 
     var size: CGSize
@@ -95,15 +114,16 @@ struct RingPicture: Sendable, Equatable {
     var line: [CGPoint] = []
     /// Stellen, an denen die Spur unterbrochen war: Dort beginnt die gezeichnete Strecke neu.
     var breaks: Set<Int> = []
+    /// Ältere Läufe: feine Linien innen.
     var core: [[CGPoint]] = []
     var rings: [Ring] = []
     /// Farben des letzten Laufs auf seinem Ring, bei offenen Strecken auf der Mittellinie.
     var parts: [Part] = []
     var isOpen = false
 
-    /// `verdicts`: ein Eintrag je Punkt der Strecke (`LastRing`), leer = einfarbig. `reversed`: Der Lauf ging der Strecke entgegen.
-    static func make(shape: [GeoPoint], size: CGSize, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict] = [], reversed: Bool = false,
-                     ringsToo: Bool = true) -> RingPicture {
+    /// `verdicts` und `most`: ein Eintrag je Punkt der Strecke (`LastRing`), leer = einfarbig. `reversed`: Der Lauf ging der Strecke entgegen.
+    static func make(shape: [GeoPoint], size: CGSize, count: Int, best: Int?, style: RingStyle, verdicts: [RouteVerdict] = [], most: [Bool] = [],
+                     reversed: Bool = false, ringsToo: Bool = true) -> RingPicture {
         var out = RingPicture(size: size, style: style)
         let inset = min(RingLayout.inset(count: count, style: style), max(0, min(size.width, size.height) / 2 - 8))
         guard shape.count > 1, let place = RouteGlyph.projector(shape, in: size, inset: inset) else { return out }
@@ -120,14 +140,14 @@ struct RingPicture: Sendable, Equatable {
         let levels = Double(least + style.round)...Double(layout.outer + style.round)
         let grid = RingGrid(RingField(line, closed: !out.isOpen), levels: levels, cell: style.cell)
         func ring(_ r: CGFloat) -> [CGPoint] { grid.ring(radius: Double(r), round: Double(style.round)) }
-        if let core = layout.core { out.core = [ring(core.upperBound), ring(core.lowerBound)] }
+        out.core = layout.lines.map(ring)
         out.rings = layout.rings.map { one in
             let points = ring(one.radius)
             return Ring(points: one.isNewest ? started(points, on: line, reversed: reversed) : points, isBest: one.isBest, isNewest: one.isNewest, radius: one.radius)
         }
         guard verdicts.count == shape.count, let newest = out.rings.last, !newest.isBest else { return out }
-        let own = kept.map { verdicts[$0] }
-        out.parts = out.isOpen ? pieces(along: line, verdicts: own) : colored(ring: newest.points, line: line, verdicts: own, reversed: reversed)
+        let own = kept.map { Mark(verdict: verdicts[$0], isMost: most.count == shape.count && most[$0]) }
+        out.parts = out.isOpen ? pieces(along: line, marks: own) : colored(ring: newest.points, line: line, marks: own, reversed: reversed)
         return out
     }
 
@@ -155,51 +175,51 @@ struct RingPicture: Sendable, Equatable {
     // MARK: Farben
 
     /// Zusammenhängende Stücke der offenen Strecke.
-    static func pieces(along line: [CGPoint], verdicts: [RouteVerdict]) -> [Part] {
+    private static func pieces(along line: [CGPoint], marks: [Mark]) -> [Part] {
         var out: [Part] = [], from = 0
-        guard line.count > 1, verdicts.count == line.count else { return [] }
+        guard line.count > 1, marks.count == line.count else { return [] }
         while from < line.count - 1 {
             var to = from + 1
-            while to < line.count - 1, verdicts[to] == verdicts[from] { to += 1 }
-            out.append(Part(points: Array(line[from...to]), verdict: verdicts[from]))
+            while to < line.count - 1, marks[to] == marks[from] { to += 1 }
+            out.append(Part(points: Array(line[from...to]), verdict: marks[from].verdict, isMost: marks[from].isMost))
             from = to
         }
         return out
     }
 
     /// Der letzte Ring in den Farben des Laufs: Jede Stelle bekommt die Wertung des nächsten Streckenpunkts. Stücke unter 6 pt gehen im Nachbarn auf.
-    static func colored(ring: [CGPoint], line: [CGPoint], verdicts: [RouteVerdict], reversed: Bool) -> [Part] {
-        guard ring.count > 2, line.count > 1, verdicts.count == line.count else { return [] }
+    private static func colored(ring: [CGPoint], line: [CGPoint], marks: [Mark], reversed: Bool) -> [Part] {
+        guard ring.count > 2, line.count > 1, marks.count == line.count else { return [] }
         let dots = evenly(ring, every: 1.2)
-        let around = dots.map { verdicts[nearest(to: $0, on: line, reversed: reversed)] }
+        let around = dots.map { marks[nearest(to: $0, on: line, reversed: reversed)] }
         let count = dots.count
         // Die Zeichnung beginnt an einem Farbwechsel, sonst läge mitten in einer Farbe eine Naht.
         let start = around.indices.first { around[$0] != around[($0 + count - 1) % count] } ?? 0
-        var runs: [(from: Int, to: Int, verdict: RouteVerdict)] = []
+        var runs: [(from: Int, to: Int, mark: Mark)] = []
         for i in 0..<count {
-            let verdict = around[(start + i) % count]
-            if let last = runs.last, last.verdict == verdict { runs[runs.count - 1].to = i + 1 } else { runs.append((from: i, to: i + 1, verdict: verdict)) }
+            let mark = around[(start + i) % count]
+            if let last = runs.last, last.mark == mark { runs[runs.count - 1].to = i + 1 } else { runs.append((from: i, to: i + 1, mark: mark)) }
         }
         let long = runs.filter { Double($0.to - $0.from) * 1.2 >= 6 }
         let kept = long.isEmpty ? Array(runs.prefix(1)) : long
-        var joined: [(from: Int, to: Int, verdict: RouteVerdict)] = []
+        var joined: [(from: Int, to: Int, mark: Mark)] = []
         for run in kept {
-            if let last = joined.last, last.verdict == run.verdict {
+            if let last = joined.last, last.mark == run.mark {
                 joined[joined.count - 1].to = run.to
             } else {
                 if !joined.isEmpty { joined[joined.count - 1].to = run.from }
                 joined.append(run)
             }
         }
-        if joined.count > 1, let first = joined.first, let last = joined.last, first.verdict == last.verdict {
+        if joined.count > 1, let first = joined.first, let last = joined.last, first.mark == last.mark {
             joined.removeFirst()
             joined[joined.count - 1].to = count + first.to
         } else if !joined.isEmpty {
             joined[joined.count - 1].to = count + joined[0].from
         }
-        if joined.count == 1 { return [Part(points: ring, verdict: joined[0].verdict, isLoop: true)] }
+        if joined.count == 1 { return [Part(points: ring, verdict: joined[0].mark.verdict, isMost: joined[0].mark.isMost, isLoop: true)] }
         return joined.map { run in
-            Part(points: (run.from...run.to).map { dots[(start + $0) % count] }, verdict: run.verdict)
+            Part(points: (run.from...run.to).map { dots[(start + $0) % count] }, verdict: run.mark.verdict, isMost: run.mark.isMost)
         }
     }
 

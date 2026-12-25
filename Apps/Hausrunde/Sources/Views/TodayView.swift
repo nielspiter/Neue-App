@@ -18,16 +18,23 @@ struct TodayView: View {
                 PageTitle(T("today.title"))
                 main
                 offer
-                week.padding(.top, isLow ? 20 : 22)
+                week.padding(.top, large ? (isLow ? 28 : 44) : (isLow ? 20 : 22))
                 // Kleines iPhone oder offene Frage: Die Woche steht ganz über der Leiste, die weiteren Runden kommen beim Rollen, statt halb hervorzuschauen.
-                others.padding(.top, large ? 10 : (isLow ? 68 : (asks ? 56 : 10)))
+                others.padding(.top, large ? 28 : (isLow ? 74 : (asks ? 56 : 12)))
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)
         }
-        // Sehr große Schrift: Der eine wichtige Knopf steht fest über der Menüleiste, statt unter ihr zu verschwinden.
+        // Sehr große Schrift: Der wichtige Knopf steht fest über der Menüleiste, statt unter ihr zu verschwinden, die anderen Sportarten gleich
+        // darunter. So bleibt, was zur Runde gehört, darüber beisammen.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if large { startButton.padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12).hrFadeAbove() }
+            if large {
+                VStack(spacing: 10) {
+                    startButton
+                    otherSports
+                }
+                .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 12).hrFadeAbove()
+            }
         }
         .hrScreen()
         .onGeometryChange(for: CGSize.self) { $0.size } action: { page = $0 }
@@ -74,28 +81,32 @@ struct TodayView: View {
                     OpenLoop().frame(maxWidth: .infinity).frame(height: large ? 150 : (isLow ? 190 : 214))
                 }
             }
-            .padding(.top, isLow ? 6 : 14).padding(.bottom, asks && isLow ? 6 : 10)
+            .padding(.top, isLow ? 6 : (large ? 20 : 14)).padding(.bottom, isLow ? (asks ? 6 : 10) : (large ? 24 : 10))
             Text(route?.name ?? sport.title).font(S.head(28)).foregroundStyle(S.ink).hrLine(28, 34).lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
-            if large { lastLine(route, runs: runs, best: best) } else { facts(sport, route, count: runs.count, best: best) }
-            if !large { startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16) }
-            if !recorder.isActive {
-                HStack(spacing: 10) {
-                    ForEach(Sport.allCases.filter { $0 != sport }) { other in
-                        Button { onStart(other, nil) } label: { otherSport(other) }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("today.start.a11y", other.title))
-                    }
-                }
-                .padding(.top, large ? 18 : 10)
+            facts(sport, route, count: runs.count, best: best)
+            if large {
+                lastLine(route, runs: runs, best: best)
+            } else {
+                startButton.padding(.top, isLow && (asks || isNarrow) ? 12 : 16)
+                otherSports.padding(.top, 10)
             }
-            // Etwas Abstand: Auf dem kleinen iPhone ragten sonst nur die Spitzen der Buchstaben über den festen Knopf.
-            if large { facts(sport, route, count: runs.count, best: best).padding(.top, isLow ? 60 : 12) }
         }
     }
 
-    /// Eine andere Sportart, halbe Breite. Sehr große Schrift: nur das Wort in höchstens 28 pt, damit beide in eine Reihe passen und kein
-    /// Nebenweg die Aussage zur Runde verdrängt.
+    @ViewBuilder private var otherSports: some View {
+        if !recorder.isActive {
+            HStack(spacing: 10) {
+                ForEach(Sport.allCases.filter { $0 != mainRoute.sport }) { other in
+                    Button { onStart(other, nil) } label: { otherSport(other) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("today.start.a11y", other.title))
+                }
+            }
+        }
+    }
+
+    /// Eine andere Sportart, halbe Breite. Sehr große Schrift: nur das Wort in höchstens 28 pt, damit beide in eine Reihe passen.
     @ViewBuilder private func otherSport(_ other: Sport) -> some View {
         Group {
             if large {
@@ -106,7 +117,7 @@ struct TodayView: View {
         }
         .foregroundStyle(S.ink).lineLimit(1).minimumScaleFactor(0.7)
         .padding(.horizontal, 8)
-        .frame(maxWidth: .infinity, minHeight: large ? 56 : 44)
+        .frame(maxWidth: .infinity, minHeight: large ? 50 : 44)
         .background(Capsule().fill(S.tint))
         .contentShape(Capsule())
     }
@@ -128,11 +139,20 @@ struct TodayView: View {
         count == 1 ? T("count.\(sport.rawValue).one") : T("count.\(sport.rawValue)", count)
     }
 
-    /// Sehr große Schrift: Neben den Ringen hat das Wort zum letzten Lauf keinen Platz, es steht gleich unter dem Namen.
+    /// Sehr große Schrift: Neben den Ringen hat das Wort zum letzten Lauf keinen Platz, es steht unter Länge und Zahl der Läufe, der
+    /// Abstand in derselben Farbe wie sonst neben den Ringen.
     @ViewBuilder private func lastLine(_ route: HomeRoute?, runs: [Activity], best: Activity?) -> some View {
         if let route, let last = runs.first {
-            Text(Library.lastText(last, best: best, on: route)).font(S.text(15)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
+            Text(Self.lastLine(last, best: best, on: route)).font(S.text(16)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    static func lastLine(_ last: Activity, best: Activity?, on route: HomeRoute) -> AttributedString {
+        var text = AttributedString(Library.lastText(last, best: best, on: route))
+        if let word = RingWord.words(best: best, last: last, on: route).last, word.isSlower, let range = text.range(of: word.value) {
+            text[range].foregroundColor = S.behind
+        }
+        return text
     }
 
     private var startButton: some View {
@@ -161,11 +181,11 @@ struct TodayView: View {
         return words.isEmpty ? nil : words.joined(separator: ". ")
     }
 
-    /// Erklärt die Ringe: „6 Läufe, 6 Ringe. Grün ist deine Bestzeit.“ Ältere als die letzten acht liegen im dichten Kern.
+    /// Erklärt die Ringe: „6 Läufe, 6 Ringe. Grün ist deine Bestzeit.“ Ältere als die letzten acht liegen als feine Linien innen.
     /// `outside`: Der äußerste Ring ist nicht die Bestzeit, dann steht dabei, was er ist.
     /// `claimed`: Die Bestzeit ist nur nach eigener Angabe die ganze Runde, das steht dabei.
     static func ringText(_ sport: Sport, runs: Int, hasBest: Bool, outside: Bool = false, claimed: Bool = false) -> String {
-        let shown = min(runs, RingLayout.single), times = Self.times(sport, runs)
+        let shown = min(runs, RingStyle.today.single), times = Self.times(sport, runs)
         let rings = runs > shown ? T("today.rings.last", times, shown) : (runs == 1 ? T("today.rings.one", times) : T("today.rings", times, shown))
         guard hasBest else { return rings }
         return rings + " " + T(outside ? "today.rings.outer" : "today.rings.green") + (claimed ? " " + T("today.rings.own") : "")
@@ -270,11 +290,15 @@ struct TodayView: View {
             .sorted { $0.count > $1.count }.prefix(2).map(\.route)
         if !shown.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                // Was die Zeit in der Zeile bedeutet, steht einmal darüber, bei sehr großer Schrift in jeder Zeile.
-                if !large {
-                    Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub).frame(maxWidth: .infinity, alignment: .trailing).padding(.bottom, 3)
-                        .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(T("today.others")).font(S.text(17, weight: .medium)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
+                    // Was die Zeit in der Zeile bedeutet, steht einmal darüber, bei sehr großer Schrift in jeder Zeile.
+                    if !large {
+                        Spacer(minLength: 0)
+                        Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub).accessibilityHidden(true)
+                    }
                 }
+                .padding(.bottom, large ? 10 : 2)
                 ForEach(shown) { route in
                     Hairline()
                     otherRow(route)
@@ -286,11 +310,12 @@ struct TodayView: View {
     private func otherRow(_ route: HomeRoute) -> some View {
         let last = Library.runs(of: route, in: activities).first
         let best = Library.best(of: route, in: activities)
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: isNarrow ? 8 : 12))
         return Button { onStart(route.sport, route) } label: {
             layout {
-                Text(route.name).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
-                    .lineLimit(large ? 2 : 1).multilineTextAlignment(.leading)
+                RouteForm(route: route, size: large ? CGSize(width: 100, height: 76) : CGSize(width: 48, height: 42))
+                Text(verbatim: Hyphens.soft(route.name)).font(S.text(17, weight: .medium)).foregroundStyle(S.ink)
+                    .lineLimit(2).multilineTextAlignment(.leading)
                 if !large { Spacer(minLength: 0) }
                 VStack(alignment: large ? .leading : .trailing, spacing: 0) {
                     if large { Text(T("routes.best")).font(S.text(13)).foregroundStyle(S.sub) }
@@ -303,6 +328,7 @@ struct TodayView: View {
                 .lineLimit(1).fixedSize()
             }
             .monospacedDigit()
+            .padding(.vertical, large ? 16 : 0)
             .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
             .contentShape(Rectangle())
         }

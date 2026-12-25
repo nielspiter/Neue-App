@@ -16,6 +16,8 @@ enum S {
     static let bg = dyn(0xFFFFFF, 0x0B0B0F)
     static let ink = dyn(0x111318, 0xF2F4F7)
     static let sub = dyn(0x5F6673, 0xA3AAB6)
+    /// Beschriftung, die im Laufen lesbar sein muss.
+    static let near = dyn(0x3A414B, 0xC9D0D8)
     /// Haarlinie zwischen Zeilen.
     static let hair = dyn(0xE8EBEF, 0x2A2D34)
     static let ac = dyn(0x111318, 0xF2F4F7)
@@ -33,8 +35,6 @@ enum S {
     static let dash = dyn(0xB9C0C9, 0x5A616D)
     /// Feiner Ring je Lauf um die Runde (`RingDrawing`).
     static let ring = dyn(0xAEB7C1, 0x5A626E)
-    /// Ältere Läufe, innen zu einem dichten Kern zusammengewachsen.
-    static let core = dyn(0xB9C2CB, 0x4A515C)
     /// Kante um Reflexgrün, damit es auf Weiß nicht verschwindet (dunkel unnötig).
     static let flagEdge = dyn(0x5E7300, 0xC8F031)
     /// Vergangene Wochen im Wochenbild.

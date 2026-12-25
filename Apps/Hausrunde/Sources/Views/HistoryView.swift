@@ -22,7 +22,7 @@ struct HistoryView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? 24 : 14) {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(T("history.title"))
                     if let first = activities.last {
@@ -133,11 +133,19 @@ struct HistoryView: View {
     private var weekList: some View {
         let weeks = weekStarts.prefix(6).map { (start: $0, km: Library.weekBand(activities, weekOf: $0).total) }
         let most = max(weeks.map(\.km).max() ?? 1, 0.1)
-        return VStack(alignment: .leading, spacing: 14) {
+        return VStack(alignment: .leading, spacing: 24) {
             ForEach(weeks, id: \.start) { week in
+                let name = T("history.kw", cal.component(.weekOfYear, from: week.start)), way = "\(Units.distance(week.km * Units.unitMeters)) \(Units.distanceUnit)"
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("\(T("history.kw", cal.component(.weekOfYear, from: week.start))) · \(Units.distance(week.km * Units.unitMeters)) \(Units.distanceUnit)")
-                        .font(S.text(14, weight: .medium)).foregroundStyle(S.ink).monospacedDigit()
+                    // Passt beides nicht in eine Zeile, steht jede Angabe ganz in ihrer eigenen.
+                    ViewThatFits(in: .horizontal) {
+                        Text(verbatim: name + " · " + way).lineLimit(1)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: name).lineLimit(1)
+                            Text(verbatim: way).lineLimit(1)
+                        }
+                    }
+                    .font(S.text(14, weight: .medium)).foregroundStyle(S.ink).monospacedDigit()
                     GeometryReader { geo in
                         Capsule().fill(Self.isCurrent(week.start, today: today, calendar: cal) ? S.ink : S.past).frame(width: max(10, geo.size.width * week.km / most))
                     }

@@ -233,10 +233,15 @@ final class Runde8Tests: XCTestCase {
         let reasons = [shorter, longer, other].compactMap { $0 }
         XCTAssertEqual(Set(reasons).count, 3)
         XCTAssertEqual(shorter, T("sum.not.shorter", Units.distance(500), Units.distanceUnit))
-        // „0,0 km kürzer“ sagt nichts, und eine längere Strecke heißt nie kürzer.
-        XCTAssertEqual(RouteFit.shorter.why(distance: 7350, usual: 7400), other)
-        XCTAssertEqual(RouteFit.shorter.why(distance: 7600, usual: 7400), other)
-        XCTAssertTrue(reasons.allSatisfy { !$0.hasPrefix("sum.") })
+        // „0,0 km kürzer“ sagt nichts, und eine längere Strecke heißt nie kürzer. „Andere Strecke“ heißt nur eine andere Strecke.
+        for distance in [7350.0, 7600] {
+            XCTAssertEqual(RouteFit.shorter.why(distance: distance, usual: 7400), T("sum.not.shorter.bit"))
+        }
+        for distance in [7450.0, 7300] {
+            XCTAssertEqual(RouteFit.longer.why(distance: distance, usual: 7400), T("sum.not.longer.bit"))
+        }
+        XCTAssertEqual(other, T("sum.not.other"))
+        XCTAssertTrue((reasons + [T("sum.not.shorter.bit"), T("sum.not.longer.bit")]).allSatisfy { !$0.hasPrefix("sum.") })
     }
 
     // MARK: U4: Richtung

@@ -307,3 +307,7 @@
 "sum.not.other" = "Andere route dan anders, telt niet als beste tijd.";
 "rec.autoResume" = "Gaat verder zodra je beweegt.";
 "sum.this" = "deze keer";
+"sum.short.ends" = "Volgens de gps ontbreekt ongeveer %d m bij start en finish. Telt toch als hele ronde.";
+"sum.not.shorter.bit" = "Een stuk van de ronde ontbreekt, telt niet als beste tijd.";
+"sum.not.longer.bit" = "Met een omweg, telt niet als beste tijd.";
+"today.others" = "Andere rondes";

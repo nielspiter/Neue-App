@@ -14,6 +14,7 @@ light
 6-auswertung -shotStage 2 -seedDemo YES -shotOpen summary
 6b-alle-kilometer -shotStage 2 -seedDemo YES -shotOpen summary -shotSplits YES
 6c-gespeichert -shotStage 2 -seedDemo YES -startTab history -shotOpen saved
+6i-ring-waechst -shotStage 2 -seedDemo YES -startTab history -shotOpen saved -shotGrow 0.55
 6d-neue-bestzeit -shotStage 2 -seedDemo YES -startTab history -shotOpen best
 6e-kuerzere-runde -shotStage 2 -seedDemo YES -shotOffer YES -startTab history -shotOpen saved
 6f-doch-als-ganze-gewertet -shotStage 2 -seedDemo YES -shotOffer YES -shotClaim YES -startTab history -shotOpen saved

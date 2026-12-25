@@ -31,14 +31,14 @@ enum RouteFit: String, Codable {
     }
 
     /// Warum ein solcher Lauf nicht als Bestzeit zählt, mit der Strecke, die fehlt oder dazukam; nil bei der ganzen Runde. Unter 0,1 km sagte die
-    /// Zahl nichts, dann heißt es nur „andere Strecke“.
+    /// Zahl nichts, dann steht der Grund ohne Zahl da. Der Satz stimmt auch, wenn das GPS den Lauf trotz fehlendem Stück länger misst.
     func why(distance: Double, usual: Double) -> String? {
         let short = usual - distance, least = 0.095 * Units.unitMeters
         switch self {
         case .whole: return nil
-        case .shorter where short >= least: return T("sum.not.shorter", Units.distance(short), Units.distanceUnit)
-        case .longer where -short >= least: return T("sum.not.longer", Units.distance(-short), Units.distanceUnit)
-        default: return T("sum.not.other")
+        case .shorter: return short >= least ? T("sum.not.shorter", Units.distance(short), Units.distanceUnit) : T("sum.not.shorter.bit")
+        case .longer: return -short >= least ? T("sum.not.longer", Units.distance(-short), Units.distanceUnit) : T("sum.not.longer.bit")
+        case .other: return T("sum.not.other")
         }
     }
 
@@ -114,24 +114,60 @@ enum RouteShortfall: Equatable {
     case pauses(Double)
     /// So viele Meter vor der Wende umgedreht.
     case turn(Double)
+    /// So viele Meter fehlen an Start und Ziel zusammen.
+    case ends(Double)
+
+    private var meters: Double {
+        switch self {
+        case .pauses(let meters), .turn(let meters), .ends(let meters): return meters
+        }
+    }
 
     var text: String {
         switch self {
         case .pauses(let meters): return T("sum.short.pauses", Self.rounded(meters))
         case .turn(let meters): return T("sum.short.turn", Self.rounded(meters))
+        case .ends(let meters): return T("sum.short.ends", Self.rounded(meters))
         }
     }
 
     /// Auf 10 m: Genauer weiß es das GPS nicht.
     static func rounded(_ meters: Double) -> Int { max(10, Int((meters / 10).rounded()) * 10) }
 
-    /// Nur für Läufe, die als ganze Runde gemessen sind.
+    /// Nur für Läufe, die als ganze Runde gemessen sind. Fehlt an mehreren Stellen etwas, zählt die größte.
     static func of(points: [GeoPoint], shape: [GeoPoint]) -> RouteShortfall? {
         guard points.count > 1, shape.count > 1 else { return nil }
+        var found: [RouteShortfall] = []
         let paused = Skipped(points), usual = Skipped(shape)
-        if paused.sum - max(0, usual.sum) >= 15 { return .pauses(paused.way - max(0, usual.way)) }
-        if let early = beforeTurn(points, shape), early >= 20 { return .turn(early) }
-        return nil
+        if paused.sum - max(0, usual.sum) >= 15 { found.append(.pauses(paused.way - max(0, usual.way))) }
+        if let early = beforeTurn(points, shape), early >= 20 { found.append(.turn(early)) }
+        if let missing = atEnds(points, shape), missing >= 30 { found.append(.ends(missing)) }
+        return found.max { $0.meters < $1.meters }
+    }
+
+    /// Später gestartet und früher beendet: So viele Meter der Referenz fehlen an beiden Enden zusammen. Wer weiter weg losläuft oder über das Ziel
+    /// hinaus, bekommt es gutgeschrieben: Woanders auf dem Ring zu starten und dort aufzuhören ist die ganze Runde. nil ohne klare Richtung.
+    static func atEnds(_ run: [GeoPoint], _ reference: [GeoPoint]) -> Double? {
+        guard let first = run.first, let last = run.last, let direction = RouteMatcher.direction(run, reference) else { return nil }
+        let line = RouteMath.resample(direction == .reversed ? RouteMath.reversed(reference) : reference, every: 10)
+        guard line.count >= 40 else { return nil }
+        // Je 150 m, vom Start und vom Ziel aus.
+        let head = Array(line.prefix(16)), tail = Array(line.suffix(16).reversed())
+        let isRing = head[0].distance(to: tail[0]) <= 75
+        var start = missing(first, own: head, other: isRing ? tail : [])
+        // Kam das erste GPS erst nach einigen Sekunden, lief die Uhr schon: Dieser Weg bringt keinen Vorteil.
+        if start > 0, last.time > first.time { start = max(0, start - first.time * RouteMath.length(run) / (last.time - first.time)) }
+        return start + missing(last, own: tail, other: isRing ? head : [])
+    }
+
+    /// So weit liegt `p` hinter dem Ende `own[0]` in der Runde, gemessen entlang der ersten 40 m; davor negativ. Biegt der Weg an der Haustür ab,
+    /// liegt ein Ort jenseits des Endes auf dem Stück am anderen Ende (`other`), dann zählt dessen Weg.
+    private static func missing(_ p: GeoPoint, own: [GeoPoint], other: [GeoPoint]) -> Double {
+        let aside = own.map { $0.distance(to: p) }.min() ?? 0
+        let beyond = other.map { $0.distance(to: p) }
+        if let near = beyond.indices.min(by: { beyond[$0] < beyond[$1] }), aside - beyond[near] > 20 { return -10 * Double(near) }
+        let way = Step(from: own[0], to: own[4])
+        return way.length > 0 ? Step(from: own[0], to: p).along(way) / way.length : 0
     }
 
     /// Hin und zurück auf demselben Weg: So viele Meter vor der Wende der Referenz war der Lauf am weitesten. nil bei anderen Strecken.

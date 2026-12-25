@@ -36,9 +36,9 @@ final class LibraryTests: XCTestCase {
         XCTAssertEqual(RouteVerdict.of(-3), .even)
         XCTAssertEqual(RouteVerdict.of(4), .slower)
         XCTAssertEqual(RouteVerdict.of(nil), .even)
-        // Je größer der Abstand, desto dicker; „schneller“ ist hohl und braucht deshalb mehr Breite.
-        XCTAssertEqual([0, 3, -3, 4, 9, -9, 10, 24, -12].map { RouteVerdict.width($0) }, [3, 3, 3, 4.5, 4.5, 6, 7.5, 7.5, 7.5])
-        XCTAssertEqual(RouteVerdict.width(nil), 3)
+        // Nur der eine genannte Abschnitt ist dick, mindestens anderthalbmal so dick wie jeder andere.
+        for verdict in [RouteVerdict.faster, .slower] { XCTAssertGreaterThanOrEqual(verdict.width(isMost: true), 1.5 * verdict.width(isMost: false)) }
+        XCTAssertLessThan(RouteVerdict.even.width(isMost: false), RouteVerdict.slower.width(isMost: false))
         XCTAssertEqual(RouteResult.weakest([3, -9, 4, nil]), 2, "der langsamste, nicht der auffälligste")
         XCTAssertEqual(RouteResult.weakest([1, -9, -3]), 1, "keiner langsamer: der schnellste")
         XCTAssertNil(RouteResult.weakest([nil, nil]))
