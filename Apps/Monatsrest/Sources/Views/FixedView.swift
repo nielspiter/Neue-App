@@ -41,9 +41,11 @@ struct FixedView: View {
         } message: {
             Text(T("notice.done.hint"))
         }
-        .onAppear {
-            // Nur für Bildschirmfotos: Vertrag bearbeiten.
-            if UserDefaults.standard.string(forKey: "shotOpen") == "contract" { editing = store.nextNotice?.cost }
+        .task {
+            // Nur für Bildschirmfotos: Vertrag bearbeiten, sobald die Seite steht.
+            guard UserDefaults.standard.string(forKey: "shotOpen") == "contract" else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            editing = store.nextNotice?.cost
         }
     }
 

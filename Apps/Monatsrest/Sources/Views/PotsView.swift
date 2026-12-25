@@ -30,9 +30,11 @@ struct PotsView: View {
         }
         .mrScreen()
         .sheet(item: $editing) { PotEditView(draft: $0) }
-        .onAppear {
-            // Nur für Bildschirmfotos: Topf ändern.
-            if UserDefaults.standard.string(forKey: "shotOpen") == "pot" { editing = store.pots.first.map { PotDraft(pot: $0) } }
+        .task {
+            // Nur für Bildschirmfotos: Topf ändern, sobald die Seite steht.
+            guard UserDefaults.standard.string(forKey: "shotOpen") == "pot" else { return }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            editing = store.pots.first.map { PotDraft(pot: $0) }
         }
     }
 
@@ -225,7 +227,7 @@ struct PotEditView: View {
     }
 
     var body: some View {
-        MRForm(fits: true, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
+        MRForm(fits: true, opensKeyboard: true, canSave: (amount.value ?? 0) > 0, onCancel: { dismiss() }, onSave: save) {
             MRTitle(isNew ? T("pots.add") : category.title, icons: 1)
         } content: {
             if isNew {

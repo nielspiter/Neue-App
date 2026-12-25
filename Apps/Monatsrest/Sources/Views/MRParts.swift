@@ -770,16 +770,16 @@ struct MRSheetPage<Content: View, Foot: View>: View {
     var fits = false
     /// Luft unter dem Inhalt.
     var bottom: CGFloat = 16
+    /// Öffnet sich mit Tastatur: Sie verdeckt den Platz des Home-Strichs, das Blatt braucht ihn nicht dazu.
+    var opensKeyboard = false
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @State private var height: CGFloat = 420
-    @State private var typing = false
 
     /// Ganz offen bleibt ein Hauch unter der vollen Höhe: So rückt iOS die Seite dahinter nicht als Karte nach hinten.
-    /// Kurze Blätter messen ohne den Platz des Home-Strichs, solange die Tastatur ihn verdeckt.
     private var detent: PresentationDetent {
         guard fits else { return .fraction(0.999) }
-        let home: CGFloat = typing && !MRGrid.isSmall ? 34 : 0
+        let home: CGFloat = opensKeyboard && !MRGrid.isSmall ? 34 : 0
         return .height(min(height, MRGrid.screen.height - 90) - home)
     }
 
@@ -802,8 +802,6 @@ struct MRSheetPage<Content: View, Foot: View>: View {
         .onPreferenceChange(MRHeightKey.self) { new in
             Task { @MainActor in if new > 0 { height = new } }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
-        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
         .background(MR.bg.ignoresSafeArea())
         .presentationDetents([detent])
         .presentationDragIndicator(.hidden)
@@ -814,6 +812,7 @@ struct MRSheetPage<Content: View, Foot: View>: View {
 /// Blatt zum Eingeben: Titel mit Kreuz, Zeilen, unten fest „Sichern“.
 struct MRForm<Title: View, Content: View>: View {
     var fits = false
+    var opensKeyboard = false
     let canSave: Bool
     let onCancel: () -> Void
     let onSave: () -> Void
@@ -821,7 +820,7 @@ struct MRForm<Title: View, Content: View>: View {
     @ViewBuilder var content: Content
 
     var body: some View {
-        MRSheetPage(fits: fits) {
+        MRSheetPage(fits: fits, opensKeyboard: opensKeyboard) {
             MRHead { title } icons: { MRHeadButton(glyph: .close, label: T("common.cancel"), id: "cancel", action: onCancel) }
             VStack(alignment: .leading, spacing: 0) { content }.padding(.top, 12)
         } foot: {
