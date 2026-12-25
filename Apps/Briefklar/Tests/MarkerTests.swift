@@ -66,7 +66,7 @@ final class MarkerTests: XCTestCase {
 
     func testHeadlineNamesWeekdayOnlyForCloseAppointments() {
         german {
-            let now = day(11, 30)
+            let now = day(11, 30), calendar = calendar
             func when(_ kind: String, _ date: Date) -> String {
                 Headline.when(DueDate(kind: kind, date: date, isOpen: false), now: now, calendar: calendar)
             }
