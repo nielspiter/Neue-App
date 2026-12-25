@@ -166,8 +166,9 @@ struct TranscriptView: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
-        .confirmationDialog(T("transcript.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+        .alert(T("transcript.delete.title"), isPresented: $confirmDelete) {
             Button(T("transcript.delete.confirm"), role: .destructive) { deleteConversation() }
+            Button(T("common.cancel"), role: .cancel) {}
         }
     }
 
@@ -1364,6 +1365,8 @@ struct ParagraphRow: View {
                 .frame(width: 3)
                 .clipShape(UnevenRoundedRectangle(topLeadingRadius: isAtThread ? 0 : 1.5, bottomLeadingRadius: 1.5,
                                                   bottomTrailingRadius: 1.5, topTrailingRadius: isAtThread ? 0 : 1.5))
+                // Reicht unter den Faden im Kopf, damit an der Naht kein Spalt bleibt.
+                .padding(.top, isAtThread ? -3 : 0)
         }
         .padding(.top, isAtThread ? 0 : Self.space)
         .padding(.bottom, Self.space)
