@@ -11,7 +11,7 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Abos | `wegbuch.premium.yearly` 44,99 € · `wegbuch.premium.monthly` 5,99 € · 7 Tage gratis · kein Wochenabo (Vorschlag, Geld entscheidet der Inhaber) |
 | Gratis | 15 neue Fahrten im Monat; Lesen und Export gespeicherter Fahrten immer |
 | Aufbau | eigene Seiten: Begrüßung und Bezahlseite (`StartView`, `PlusPage`), eigene Leiste (`WegDock`); Profil aus dem Kern |
-| Aussehen | „Tachometer“: Zählwerk und Fahrtbild (Strecke zwischen zwei Ständen). Gelb = fehlt noch, Blau = im Buch; Sofia Sans (`Views/WegStyle.swift`, `Views/Zaehlwerk.swift`) |
+| Aussehen | „Die Strecke“: Alle Kilometer sind ein durchgehendes Band, jede Fahrt ein Stück in ihrer Länge. Gelb = Angabe fehlt, Kobalt/Hellblau/Grau = im Buch, leer mit Rand = Kilometer fehlen; Sofia Sans (`Views/WegStyle.swift`, `Views/Strecke.swift`, Regeln in `Road.swift`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL (`werkzeuge/texte.py`), Sprachauswahl unter Mehr |
 | Alter / Hinweise | kein Mindestalter; Hinweis „Finanzamt entscheidet“ in Bericht und Hilfe; nie „anerkannt“ |
 

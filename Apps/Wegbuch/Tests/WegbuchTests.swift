@@ -918,14 +918,14 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(OdoText.text(nil), "")
     }
 
-    @MainActor
-    func testCounterDigits() {
-        let digits = OdoCounter.digits(84_530)
-        XCTAssertEqual(String(digits.compactMap { $0 }), "084530")
-        XCTAssertEqual(OdoCounter.leadingZeros(digits), 1)
-        XCTAssertEqual(OdoCounter.leadingZeros(OdoCounter.digits(0)), 5)
-        XCTAssertEqual(OdoCounter.digits(nil).count, 6)
-        XCTAssertEqual(OdoCounter.digits(1_234_567).count, 7)
+    /// Sechs Felder beim Tippen (Platz für mehr als 100.000 km), danach genau so viele wie Ziffern.
+    func testOdometerCells() {
+        XCTAssertEqual(OdoText.cells(nil, typing: false).count, 6)
+        XCTAssertEqual(OdoText.cells(84_530, typing: true).count, 6)
+        let shown = OdoText.cells(84_530, typing: false)
+        XCTAssertEqual(String(shown.compactMap { $0 }), "84530")
+        XCTAssertEqual(shown.count, 5)
+        XCTAssertEqual(OdoText.cells(1_234_567, typing: true).count, 7)
     }
 
     @MainActor
@@ -1144,28 +1144,29 @@ final class WegbuchTests: XCTestCase {
 
     // MARK: Bild der App (Kette, Band, Prüfliste, Bezahlseite)
 
-    func testChainShowsSharedStandOnceAndGapBetweenTwoStands() {
+    func testGapStandsBelowTheTripThatFollowsIt() {
         let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
         let b = trip(date(2026, 12, 2), odo: (120, 150))
         let c = trip(date(2026, 12, 3), odo: (163, 170), purpose: .privat)
         let gaps = Rules.gaps([a, b, c], vehicleID: "v1")
         XCTAssertEqual(gaps.count, 1)
-        let items = Rules.chainItems([c, b, a], gaps: gaps)
-        XCTAssertEqual(items, [.stand(170), .trip(c), .stand(163), .gap(gaps[0]), .stand(150), .trip(b), .stand(120), .trip(a), .stand(100)])
+        XCTAssertEqual(Rules.column([c, b, a], gaps: gaps), [.trip(c), .gap(gaps[0]), .trip(b), .trip(a)])
+        XCTAssertEqual(Rules.road([c, b, a], vehicleID: "v1"), [.trip(a), .trip(b), .gap(gaps[0]), .trip(c)])
     }
 
-    func testChainKeepsDeletedTripsVisible() {
+    func testColumnKeepsDeletedTripsVisible() {
         let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
         var b = trip(date(2026, 12, 2), odo: (120, 150), purpose: .privat)
         b.deleted = true
-        XCTAssertEqual(Rules.chainItems([b, a], gaps: []), [.trip(b), .stand(120), .trip(a), .stand(100)])
+        XCTAssertEqual(Rules.column([b, a], gaps: []), [.trip(b), .trip(a)])
+        XCTAssertEqual(Rules.road([b, a], vehicleID: "v1"), [.trip(a)])
     }
 
     func testBandFollowsDrivingOrderAndShortensLongGaps() {
-        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .business)
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
         let b = trip(date(2026, 12, 2), odo: (1_000, 1_010))
         let gaps = Rules.gaps([a, b], vehicleID: "v1")
-        XCTAssertEqual(Rules.band([b, a], gaps: gaps), [.trip(km: 20, purpose: .business), .gap(km: 20), .trip(km: 10, purpose: nil)])
+        XCTAssertEqual(Rules.band([b, a], gaps: gaps), [RoadPart(kind: .booked(.commute), km: 20), RoadPart(kind: .hole, km: 20), RoadPart(kind: .open, km: 10)])
         XCTAssertTrue(Rules.band([], gaps: []).isEmpty)
     }
 
@@ -1178,6 +1179,8 @@ final class WegbuchTests: XCTestCase {
         XCTAssertEqual(check.unsorted, 1)
         XCTAssertEqual(check.incomplete, 1)
         XCTAssertEqual(check.gaps, 1)
+        XCTAssertEqual(check.count, 3)
+        XCTAssertEqual([check.unsortedKm, check.incompleteKm, check.gapKm], [20, 5, 5])
         XCTAssertFalse(check.isEmpty)
         XCTAssertTrue(TaxCheck([trip(date(2026, 12, 1), odo: (1, 2), purpose: .privat)], gaps: []).isEmpty)
     }
@@ -1191,21 +1194,134 @@ final class WegbuchTests: XCTestCase {
     }
 
     @MainActor
-    func testInboxTurnsBlueOnlyWhenNothingIsMissing() throws {
+    func testInboxSaysOneThingAtATime() throws {
         let store = makeStore("head")
         let id = store.activeVehicleID
-        XCTAssertEqual(InboxState(store: store, open: []).tone, .missing)
+        let now = date(2026, 12, 2, 12)
+        XCTAssertEqual(InboxState(store: store, open: [], now: now).kind, .first)
         store.add(trip(date(2026, 12, 1), odo: (100, 120), vehicle: id))
-        XCTAssertTrue(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2)).showsDeadline)
+        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: now).kind, .open)
+        XCTAssertNotNil(InboxState(store: store, open: store.openTrips, now: now).line)
         var sorted = try XCTUnwrap(store.openTrips.first)
         sorted.purpose = .privat
         store.update(sorted, reason: "x")
-        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2)).tone, .done)
+        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: now).kind, .done)
         store.add(trip(date(2026, 12, 2), odo: (130, 140), purpose: .privat, vehicle: id))
-        let state = InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2))
-        XCTAssertTrue(state.hasGaps)
-        XCTAssertEqual(state.tone, .missing)
+        let gaps = InboxState(store: store, open: store.openTrips, now: now)
+        XCTAssertEqual(gaps.kind, .gaps)
+        XCTAssertEqual(gaps.gap?.km, 10)
+        store.add(trip(date(2026, 12, 2, 11), odo: (140, 150), purpose: .business, to: "Kunde", vehicle: id))
+        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: now).kind, .incomplete)
+        store.startRecording(odoStart: 150, now: now)
+        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: now).kind, .running)
     }
+
+    /// Farbe erst, wenn keine Pflichtangabe mehr fehlt.
+    func testIncompleteTripStaysYellow() {
+        var business = trip(date(2026, 12, 1), odo: (100, 120), purpose: .business, to: "Kunde")
+        XCTAssertEqual(RoadKind(business), .open)
+        business.reason = "Termin"
+        business.partner = "Kunde GmbH"
+        XCTAssertEqual(RoadKind(business), .booked(.business))
+        XCTAssertEqual(RoadKind(trip(date(2026, 12, 1), odo: (1, 2), purpose: .privat)), .booked(.privat))
+        XCTAssertEqual(RoadKind(trip(date(2026, 12, 1), odo: (1, 2))), .open)
+    }
+
+    func testNeighboursOnTheRoad() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
+        let b = trip(date(2026, 12, 2), odo: (130, 140), purpose: .privat)
+        let first = Rules.roadAround(a, in: [b, a])
+        XCTAssertNil(first.before)
+        XCTAssertEqual(first.after, .hole)
+        let last = Rules.roadAround(b, in: [b, a])
+        XCTAssertEqual(last.before, .hole)
+        XCTAssertEqual(last.after, .ahead)
+        let gap = Rules.roadAround(gapFrom: 120, to: 130, in: [b, a], vehicleID: "v1")
+        XCTAssertEqual(gap.before, .booked(.commute))
+        XCTAssertEqual(gap.after, .booked(.privat))
+        // Nur abgelesen, noch keine Fahrt danach.
+        let end = Rules.roadAround(gapFrom: 140, to: 155, in: [b, a], vehicleID: "v1")
+        XCTAssertEqual(end.before, .booked(.privat))
+        XCTAssertEqual(end.after, .ahead)
+    }
+
+    func testGapHintNamesNeighboursAndTimeWindow() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute, to: "Zuhause")
+        let b = trip(date(2026, 12, 3), odo: (130, 140))
+        let hint = Rules.gapHint(from: 120, to: 130, trips: [b, a], vehicleID: "v1", activeID: "v1")
+        XCTAssertEqual(hint, GapHint(vehicleID: "v1", start: "Zuhause", end: "A", after: a.end, before: b.start))
+        let open = Rules.gapHint(from: 140, to: 150, trips: [b, a], vehicleID: "v1", activeID: "v1")
+        XCTAssertEqual(open.after, b.end)
+        XCTAssertNil(open.before)
+    }
+
+    func testReportRowsAreWeeksThenMonths() {
+        let a = trip(date(2026, 12, 3), odo: (100, 120), purpose: .commute)
+        let b = trip(date(2026, 12, 8), odo: (120, 130), purpose: .privat)
+        let c = trip(date(2026, 12, 9), odo: (135, 145), purpose: .commute)
+        let list = [c, b, a]
+        let gaps = Rules.gaps(list, vehicleID: "v1")
+        let month = ReportBuilder.month(containing: date(2026, 12, 20), calendar: cal).interval
+        let weeks = Rules.roadRows(list, gaps: gaps, in: month, calendar: cal)
+        XCTAssertEqual(weeks.map(\.km), [20, 25])
+        XCTAssertEqual(weeks.first?.first, month.start, "Die erste Woche beginnt nicht vor dem Monat")
+        XCTAssertEqual(weeks.last?.parts.map(\.kind), [.booked(.privat), .hole, .booked(.commute)])
+        let year = ReportBuilder.year(containing: date(2026, 12, 20), calendar: cal).interval
+        let months = Rules.roadRows(list, gaps: gaps, in: year, calendar: cal)
+        XCTAssertEqual(months.count, 1)
+        XCTAssertEqual(months.first?.isMonth, true)
+        XCTAssertEqual(months.first?.parts, [RoadPart(kind: .booked(.commute), km: 30), RoadPart(kind: .booked(.privat), km: 10),
+                                             RoadPart(kind: .hole, km: 5)])
+    }
+
+    func testReportOffersMonthsSinceFirstEntry() {
+        let now = date(2026, 12, 20)
+        XCTAssertEqual(ReportChoice.months(since: nil, now: now, calendar: cal), [0])
+        XCTAssertEqual(ReportChoice.months(since: date(2026, 12, 3), now: now, calendar: cal), [0])
+        XCTAssertEqual(ReportChoice.months(since: date(2026, 11, 30), now: now, calendar: cal), [1, 0])
+        XCTAssertEqual(ReportChoice.months(since: date(2025, 1, 1), now: now, calendar: cal), [2, 1, 0])
+    }
+
+    func testDueLineNamesOnlyTripsOfTheNextDeadline() throws {
+        let open = [trip(date(2026, 12, 16)), trip(date(2026, 12, 16, 14)), trip(date(2026, 12, 18))]
+        XCTAssertEqual(Rules.nextDue(open).count, 2)
+        let line = try XCTUnwrap(DueText.line(open, now: date(2026, 12, 17)))
+        XCTAssertTrue(line.contains("2") && line.contains("16"), line)
+        XCTAssertNil(DueText.line([], now: date(2026, 12, 17)))
+    }
+
+    func testEarlierTripIsTheLatestToTheSamePlace() {
+        let old = trip(date(2026, 11, 1), purpose: .business, to: "Kunde")
+        let recent = trip(date(2026, 12, 3), purpose: .business, to: "kunde ")
+        let open = trip(date(2026, 12, 9), to: "Kunde")
+        XCTAssertEqual(Rules.earlierTrip(for: open, history: [open, recent, old])?.id, recent.id)
+        XCTAssertNil(Rules.earlierTrip(for: trip(date(2026, 12, 9)), history: [old]))
+    }
+
+    @MainActor
+    func testRoadPiecesStayReadable() {
+        XCTAssertEqual(RoadStrip.width(km: nil), 190)
+        XCTAssertEqual(RoadStrip.width(km: 1_000), 290)
+        XCTAssertLessThan(RoadStrip.width(km: 7), RoadStrip.width(km: 24))
+        XCTAssertEqual(TripsView.height(km: 1), 62)
+        XCTAssertEqual(TripsView.height(km: 900), 160)
+    }
+
+    #if DEBUG
+    /// Die Beispieldaten der Bildschirmfotos ergeben überall dieselben Summen.
+    @MainActor
+    func testDemoDataAddsUp() {
+        let trips = DemoData.trips(vehicleID: "v1", complete: false)
+        let gaps = Rules.gaps(trips, vehicleID: "v1")
+        let sum = RoadSum(trips, gaps: gaps)
+        XCTAssertEqual(trips.count, 12)
+        XCTAssertEqual(sum.booked, [.business: 90, .commute: 39, .privat: 12])
+        XCTAssertEqual([sum.inBook, sum.open, sum.missing, sum.driven], [141, 61, 13, 215])
+        let full = DemoData.trips(vehicleID: "v1", complete: true)
+        XCTAssertTrue(Rules.gaps(full, vehicleID: "v1").isEmpty)
+        XCTAssertEqual(RoadSum(full, gaps: []).inBook, 215)
+    }
+    #endif
 
     func testFinePrintNamesPriceAndChargeDay() {
         let trial = PlusPlan.finePrint(priceLine: "44,99", trialDays: 7, now: date(2026, 12, 20), calendar: cal)

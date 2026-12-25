@@ -1,13 +1,12 @@
 import SwiftUI
 import PhotoCore
 
-/// Einordnen: eine offene Fahrt pro Blatt. Oben die Fahrt groß als Bild zwischen zwei Ständen, darunter die Frage nach dem
-/// Zweck und genau die Angaben, die dafür noch fehlen (gelb). Unten „Ins Buch übernehmen“; danach kommt die nächste offene
-/// Fahrt, „Später“ lässt eine offen liegen. Wischen über der Fahrt ordnet sie auch ein.
+/// Einordnen: eine offene Fahrt pro Blatt. Oben ihr Stück im Band, darunter die Fahrtart und genau die Angaben, die dafür
+/// gebraucht werden. Nach dem Eintragen kommt die nächste offene Fahrt, „Später“ lässt eine offen liegen.
+/// Wischen über der Fahrt ordnet sie auch ein.
 struct ClassifyView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var currentID: UUID
     @State private var draft: Trip
@@ -15,8 +14,13 @@ struct ClassifyView: View {
     @State private var done = 0
     @State private var showEditor = false
     @State private var drag: CGFloat = 0
-    /// Vom Nutzer gewählter Zweck; nil = der Vorschlag gilt.
+    /// Vom Nutzer gewählte Fahrtart; nil = der Vorschlag gilt.
     @State private var chosen: Purpose?
+    /// Auf der Startseite fehlte etwas: gleich zur Fehlstelle.
+    private let jumps: Bool
+    /// Start und Ziel fehlten beim Öffnen; die Felder bleiben dann stehen, auch wenn sie ausgefüllt sind.
+    @State private var asksFrom = false
+    @State private var asksTo = false
     /// In diesem Durchgang übersprungene Fahrten: bleiben offen im Eingang.
     @State private var skipped: Set<UUID> = []
     @State private var saveFailed = false
@@ -24,8 +28,9 @@ struct ClassifyView: View {
 
     private enum Field: Hashable { case from, to, reason, partner }
 
-    /// `chosen`: auf der Startseite schon angetippter Zweck.
+    /// `chosen`: auf der Startseite schon angetippte Fahrtart.
     init(first: Trip, chosen: Purpose? = nil) {
+        jumps = chosen != nil
         _currentID = State(initialValue: first.id)
         _draft = State(initialValue: first)
         _chosen = State(initialValue: chosen)
@@ -33,26 +38,19 @@ struct ClassifyView: View {
 
     var body: some View {
         let purpose: Purpose = chosen ?? store.suggestion(for: draft).purpose
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    topRow
-                    trip(purpose)
-                        .offset(x: drag)
-                        .simultaneousGesture(swipe)
-                    question(purpose)
-                    details(purpose)
-                    WegTextButton(title: T("classify.allDetails")) { showEditor = true }
-                        .padding(.top, 12)
-                }
-                .wegMargin()
-                .padding(.top, 8)
-                .padding(.bottom, 28)
+        WegPage("", count: total > 1 ? T("classify.count", min(done + 1, total), total) : nil, onLeave: { dismiss() }) {
+            tripPart
+                .offset(x: drag)
+                .simultaneousGesture(swipe)
+            VStack(alignment: .leading, spacing: 0) {
+                question(purpose)
+                details(purpose)
             }
-            .scrollDismissesKeyboard(.interactively)
+            .wegMargin()
+            .wegKeyboardDone()
+        } foot: {
             actions(purpose)
         }
-        .wegScreen()
         .onAppear(perform: start)
         .alert(T("error.save.title"), isPresented: $saveFailed) {
             Button(T("common.close"), role: .cancel) { store.clearError() }
@@ -72,130 +70,93 @@ struct ClassifyView: View {
 
     // MARK: Fahrt
 
-    private var topRow: some View {
-        HStack(alignment: .center, spacing: 8) {
-            WegCloseButton { dismiss() }
-            Spacer(minLength: 8)
-            if total > 1 {
-                Text(T("classify.count", min(done + 1, total), total))
-                    .weg(.bodyStrong).monospacedDigit().foregroundStyle(W.mute)
+    private var tripPart: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TripText.route(draft)).weg(.tripName).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(TripText.when(draft)).wegNote()
             }
-        }
-    }
-
-    private func trip(_ purpose: Purpose) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(TripText.route(draft)).weg(.screenTitle).foregroundStyle(W.fg)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            Text(TripText.when(draft) + " · " + TripText.km(draft)).weg(.body).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-            TripPicture(draft, as: chosen, big: true)
-                .padding(.top, 18)
+            .wegMargin()
+            RoadStrip(draft, in: store.trips)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 4)
         .contentShape(Rectangle())
     }
 
     private func question(_ purpose: Purpose) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(T("classify.ask")).weg(.section).foregroundStyle(W.fg)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            PurposePicker(highlighted: purpose, filled: true) { choose($0) }
+            Text(T("classify.ask")).wegSection()
+            PurposePicker(selected: purpose) { choose($0) }
             if chosen == nil {
-                Text(T("inbox.suggestion", BasisText.long(store.suggestionBasis(for: draft)))).weg(.note)
-                    .foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(T("inbox.suggestion", BasisText.long(store.suggestionBasis(for: draft)))).wegNote()
             }
         }
-        .padding(.top, 28)
+        .padding(.top, 18)
     }
 
-    // MARK: Was fürs Finanzamt fehlt
+    // MARK: Angaben
 
     @ViewBuilder
     private func details(_ purpose: Purpose) -> some View {
         let missing: [MissingField] = Rules.missing(draft, as: purpose)
         let odoMissing: Bool = missing.contains(.odoStart) || missing.contains(.odoEnd)
-        // Reihenfolge und Zahl der Felder bleiben beim Tippen gleich, nur der Rand wechselt. So springt nichts.
-        VStack(alignment: .leading, spacing: 16) {
-            Text(missing.isEmpty ? T("classify.tax") : T("classify.needs")).weg(.section).foregroundStyle(W.fg)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
+        // Reihenfolge und Zahl der Felder bleiben beim Tippen gleich. So springt nichts.
+        VStack(alignment: .leading, spacing: 0) {
             if purpose == .business {
-                VStack(alignment: .leading, spacing: 6) {
-                    field(.reason, T("field.reason"), text: $draft.reason, missing: missing.contains(.reason))
-                    SuggestionChips(items: reasonChips) { draft.reason = $0; focus = nil }
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    field(.partner, T("field.partner"), text: $draft.partner, missing: missing.contains(.partner))
-                    SuggestionChips(items: partnerChips) { draft.partner = $0; focus = nil }
+                field(.reason, T("field.reason"), text: $draft.reason, prompt: T("field.reason.ask"), missing: missing.contains(.reason))
+                SuggestionChips(items: reasonChips) { draft.reason = $0; focus = nil }
+                    .padding(.vertical, 10)
+                field(.partner, T("field.partner"), text: $draft.partner, prompt: T("classify.field.empty"), missing: missing.contains(.partner))
+                let partners: [String] = partnerChips
+                if !partners.isEmpty {
+                    SuggestionChips(items: partners) { draft.partner = $0; focus = nil }
+                        .padding(.vertical, 10)
                 }
             }
-            field(.from, T("classify.field.from"), text: $draft.from, missing: missing.contains(.from))
-            field(.to, T("classify.field.to"), text: $draft.to, missing: missing.contains(.to))
-            if odoMissing || Rules.odometerProblem(draft) {
-                Button { showEditor = true } label: {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(T("classify.field.odo")).weg(.bodyStrong).foregroundStyle(W.fg)
-                            WegWarning(odoMissing ? T("classify.missing") : T("editor.odoProblem"))
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        WegChevron()
-                    }
-                    .padding(14)
-                    .overlay(RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.ac2, lineWidth: 2))
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
+            if asksFrom {
+                field(.from, T("field.from"), text: $draft.from, prompt: T("classify.field.empty"), missing: missing.contains(.from))
+            }
+            if asksTo {
+                field(.to, T("field.to"), text: $draft.to, prompt: T("classify.field.empty"), missing: missing.contains(.to))
+            }
+            if odoMissing {
+                WegTapField(title: T("classify.field.odo"), value: T("classify.field.empty"), missing: true) { showEditor = true }
+            } else if Rules.odometerProblem(draft) {
+                WegWarning(T("editor.odoProblem")).padding(.top, 12)
             }
             if let gps = odoProposal { gpsRow(gps) }
+            WegRow(T("classify.allDetails"), line: false) { showEditor = true }
         }
-        .padding(.top, 28)
+        .padding(.top, 8)
     }
 
-    private func field(_ id: Field, _ title: String, text: Binding<String>, missing: Bool) -> some View {
-        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        return VStack(alignment: .leading, spacing: 6) {
-            Text(title).weg(.label).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-            TextField("", text: text, prompt: Text(T("classify.field.empty")).foregroundColor(W.mute))
-                .font(W.font(.bodyStrong))
-                .foregroundStyle(W.fg)
-                .focused($focus, equals: id)
-                .submitLabel(.done)
-                .padding(.horizontal, 14)
-                .frame(minHeight: 50)
-                .background(missing ? W.ac2Tint : W.card, in: shape)
-                .overlay(shape.strokeBorder(missing ? W.ac2 : W.stroke, lineWidth: missing ? 2 : 1))
-                .accessibilityLabel(title)
-                .accessibilityHint(missing ? T("classify.missing") : "")
+    private func field(_ id: Field, _ title: String, text: Binding<String>, prompt: String, missing: Bool) -> some View {
+        WegField(title, missing: missing) {
+            WegTextInput(title: title, text: text, prompt: prompt, missing: missing).focused($focus, equals: id)
         }
     }
 
-    /// Tacho-Abgleich aus GPS: „Laut Standort 12,4 km · Tacho Ende etwa 84.542“ mit „Übernehmen“ (nur Vorschlag).
+    /// Tacho-Abgleich aus GPS: „Laut Standort 12,4 km, Tacho Ende etwa 84.542“ mit „Übernehmen“ (nur Vorschlag).
     private var odoProposal: OdoProposal? {
         Rules.odoProposal(for: draft, trips: store.trips, readings: store.readings)
     }
 
     private func gpsRow(_ gps: OdoProposal) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).weg(.note).monospacedDigit().foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
+            Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).wegNote()
             WegTextButton(title: T("classify.gps.take")) {
                 if draft.odoStart == nil { draft.odoStart = gps.start }
                 draft.odoEnd = gps.end
                 Haptics.tick()
             }
         }
+        .padding(.top, 12)
     }
 
-    /// Anlässe zum Antippen (zuletzt benutzte + feste Liste).
+    /// Reisezwecke zum Antippen (zuletzt benutzte und feste Liste).
     private var reasonChips: [String] {
         Rules.reasonChips(history: store.trips, current: draft.reason, localize: { T($0) })
     }
@@ -208,22 +169,18 @@ struct ClassifyView: View {
 
     // MARK: Unten
 
-    /// Ein Hauptknopf. Fehlt noch etwas, springt er zur ersten Fehlstelle, statt stumm gesperrt zu sein.
+    /// Ein Hauptknopf. Fehlt noch etwas, sagt er was und führt dorthin.
     private func actions(_ purpose: Purpose) -> some View {
         let canSkip: Bool = store.openTrips.contains { $0.id != currentID && !skipped.contains($0.id) }
+        let missing: MissingField? = Rules.missing(draft, as: purpose).first
         return VStack(spacing: 2) {
-            Button { confirm(purpose) } label: { Text(T("classify.take")) }
-                .buttonStyle(WegButtonStyle())
+            Button(missing.map { T("wait.missing", T($0.titleKey)) } ?? TripText.book(purpose)) { confirm(purpose) }
+                .buttonStyle(WegButtonStyle(kind: missing == nil ? .main : .waiting))
             if canSkip && focus == nil {
-                WegTextButton(title: T("classify.skip"), centered: true) { skip() }
+                WegTextButton(title: T("classify.skip"), ink: W.fg, centered: true) { skip() }
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
-        .wegMargin()
-        .padding(.top, 6)
-        .padding(.bottom, 8)
-        .background(W.bg)
-        .wegTopFade()
     }
 
     private func choose(_ purpose: Purpose) {
@@ -246,13 +203,29 @@ struct ClassifyView: View {
     // MARK: Ablauf
 
     private func start() {
+        guard total == 0 else { return }
         total = store.openTrips.count
         done = 0
         prefill()
+        if jumps, let chosen {
+            let missing: [MissingField] = Rules.missing(draft, as: chosen)
+            Task { @MainActor in
+                // Erst wenn das Blatt steht, nimmt das Feld die Tastatur an.
+                try? await Task.sleep(nanoseconds: 500_000_000)
+                focus = target(missing)
+            }
+        }
     }
 
-    /// Vorschlag übernehmen, solange die Fahrt noch keinen Zweck hat (wie im ganzen Formular).
+    private func target(_ missing: [MissingField]) -> Field? {
+        let order: [(MissingField, Field)] = [(.reason, .reason), (.partner, .partner), (.from, .from), (.to, .to)]
+        return order.first { missing.contains($0.0) }?.1
+    }
+
+    /// Vorschlag übernehmen, solange die Fahrt noch keine Fahrtart hat (wie im ganzen Formular).
     private func prefill() {
+        asksFrom = draft.from.trimmed.isEmpty
+        asksTo = draft.to.trimmed.isEmpty
         guard draft.purpose == nil else { return }
         let suggestion = store.suggestion(for: draft)
         if draft.reason.isEmpty { draft.reason = suggestion.reason }
@@ -261,15 +234,14 @@ struct ClassifyView: View {
 
     private func confirm(_ purpose: Purpose) {
         guard let original = currentTrip else { advance(); return }
-        // Fehlen Pflichtangaben für diesen Zweck: nicht übernehmen, sondern den Zweck zeigen und zur Fehlstelle springen.
+        // Fehlen Pflichtangaben für diese Fahrtart: nicht übernehmen, sondern sie zeigen und zur Fehlstelle springen.
         let missing: [MissingField] = Rules.missing(draft, as: purpose)
         if !missing.isEmpty {
             chosen = purpose
             Haptics.warning()
-            let order: [(MissingField, Field)] = [(.reason, .reason), (.partner, .partner), (.from, .from), (.to, .to)]
-            focus = order.first { missing.contains($0.0) }?.1
+            focus = target(missing)
             // Nur die Tachostände fehlen: Die stehen im ganzen Formular.
-            if focus == nil { showEditor = true }
+            if focus == nil && target(missing) == nil { showEditor = true }
             return
         }
         // Tacho läuft rückwärts oder die Strecke ist unglaubhaft lang: erst prüfen.
@@ -286,7 +258,7 @@ struct ClassifyView: View {
             next.reason = original.reason
             next.partner = original.partner
         }
-        next.classifiedTime = Date().timeIntervalSince1970
+        next.classifiedTime = WegClock.now.timeIntervalSince1970
         if store.update(next, reason: T("reason.classified")) {
             Haptics.success()
             done += 1
@@ -309,6 +281,7 @@ struct ClassifyView: View {
             dismiss()
             return
         }
+        guard next.id != currentID else { return }
         currentID = next.id
         draft = next
         chosen = nil

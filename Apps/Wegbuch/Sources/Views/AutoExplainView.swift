@@ -11,12 +11,8 @@ struct AutoExplainView: View {
 
     var body: some View {
         let denied: Bool = tracker.permission == .denied
-        ScrollView {
+        WegPage(T("auto.explain.title"), onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
-                WegCloseButton { dismiss() }
-                Text(T("auto.explain.title")).weg(.screenTitle).foregroundStyle(W.fg)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    .accessibilityAddTraits(.isHeader)
                 Text(T("auto.explain.lead")).weg(.body).foregroundStyle(W.fg)
                     .padding(.top, 6)
                     .padding(.bottom, 14)
@@ -30,12 +26,9 @@ struct AutoExplainView: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .wegMargin()
-            .padding(.top, 8)
-            .padding(.bottom, 28)
-        }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        } foot: {
             VStack(spacing: 2) {
-                Button {
+                Button(denied ? T("auto.settings") : T("auto.explain.go")) {
                     if denied {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                     } else {
@@ -43,25 +36,16 @@ struct AutoExplainView: View {
                         Haptics.tap()
                     }
                     dismiss()
-                } label: {
-                    Text(denied ? T("auto.settings") : T("auto.explain.go"))
                 }
                 .buttonStyle(WegButtonStyle())
-                WegTextButton(title: T("auto.explain.later"), centered: true) { dismiss() }
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                WegTextButton(title: T("auto.explain.later"), ink: W.fg, centered: true) { dismiss() }
             }
-            .wegMargin()
-            .padding(.top, 6)
-            .padding(.bottom, 8)
-            .background(W.bg)
-            .wegTopFade()
         }
-        .wegScreen()
     }
 
     private func block(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).weg(.rowTitle).foregroundStyle(W.fg)
+            Text(title).weg(.section).foregroundStyle(W.fg)
             Text(text).weg(.body).foregroundStyle(W.mute)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

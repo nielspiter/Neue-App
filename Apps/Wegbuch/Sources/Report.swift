@@ -207,7 +207,7 @@ enum ReportBuilder {
     /// Das ganze Buch als JSON: alle Zeilen der Kette (mit Korrekturen und Prüfsummen), Fahrzeuge, Orte, Arbeitszeiten.
     /// Wird nur erzeugt, wenn der Nutzer „Sicherung exportieren“ tippt; wohin die Datei geht, wählt er im Teilen-Menü.
     @MainActor
-    static func backup(store: LogbookStore, now: Date = .now) -> Data? {
+    static func backup(store: LogbookStore, now: Date = WegClock.now) -> Data? {
         let content = BookBackup(created: now.timeIntervalSince1970, appVersion: appVersion, vehicles: store.vehicles,
                                  places: store.places, workHours: store.workHours, chain: store.chain)
         let encoder = JSONEncoder()

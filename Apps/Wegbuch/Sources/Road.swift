@@ -1,0 +1,234 @@
+import Foundation
+
+// Das Band: alle Kilometer in der Reihenfolge, in der gefahren wurde. Reine Regeln ohne Oberfläche, in den Tests geprüft.
+
+/// Was ein Stück im Band bedeutet.
+enum RoadKind: Equatable, Hashable, Sendable {
+    /// Vollständig im Buch.
+    case booked(Purpose)
+    /// Gefahren, es fehlt noch eine Angabe (Fahrtart, Reisezweck, Geschäftspartner, Tachostand …).
+    case open
+    /// Hier fehlen Kilometer.
+    case hole
+    /// Noch nicht gefahren oder noch frei.
+    case ahead
+
+    /// Bedeutung einer Fahrt: Erst wenn keine Pflichtangabe mehr fehlt, bekommt sie die Farbe ihrer Fahrtart.
+    init(_ trip: Trip) {
+        if let purpose = trip.purpose, Rules.missing(trip).isEmpty { self = .booked(purpose) } else { self = .open }
+    }
+}
+
+/// Ein Stück mit seiner Länge in Kilometern (für das Bild; sehr lange Lücken sind gekürzt).
+struct RoadPart: Equatable, Sendable {
+    let kind: RoadKind
+    let km: Double
+}
+
+/// Fahrt oder Lücke in der Reihenfolge, in der gefahren wurde.
+enum RoadStep: Equatable, Sendable {
+    case trip(Trip)
+    case gap(OdometerGap)
+
+    var kind: RoadKind {
+        switch self {
+        case .trip(let trip): return RoadKind(trip)
+        case .gap: return .hole
+        }
+    }
+}
+
+/// Eine Zeile im Bericht: eine Woche oder ein Monat.
+struct RoadRow: Equatable, Sendable {
+    let first: Date
+    let last: Date
+    /// Ganzer Monat (Jahresansicht), sonst Woche.
+    let isMonth: Bool
+    let parts: [RoadPart]
+    var km: Double { parts.reduce(0) { $0 + $1.km } }
+}
+
+/// Kilometer eines Zeitraums nach Bedeutung.
+struct RoadSum: Equatable, Sendable {
+    var booked: [Purpose: Double] = [:]
+    var open: Double = 0
+    var missing: Double = 0
+
+    var inBook: Double { booked.values.reduce(0, +) }
+    var driven: Double { inBook + open + missing }
+
+    init(_ trips: [Trip], gaps: [OdometerGap]) {
+        for trip in trips where !trip.deleted {
+            if case .booked(let purpose) = RoadKind(trip) {
+                booked[purpose, default: 0] += trip.distance
+            } else {
+                open += trip.distance
+            }
+        }
+        missing = gaps.reduce(0) { $0 + $1.km }
+    }
+}
+
+extension Rules {
+    /// Fahrten und Lücken eines Fahrzeugs in Fahrtenfolge; eine Lücke steht vor der Fahrt, die nach ihr beginnt.
+    static func road(_ trips: [Trip], vehicleID: String) -> [RoadStep] {
+        let mine = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.sorted { $0.startTime < $1.startTime }
+        let gaps = Rules.gaps(mine, vehicleID: vehicleID)
+        var result: [RoadStep] = []
+        for trip in mine {
+            if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) { result.append(.gap(gap)) }
+            result.append(.trip(trip))
+        }
+        return result
+    }
+
+    /// Liste „Fahrten“: neueste oben, eine Lücke steht unter der Fahrt, die nach ihr beginnt. Gelöschte Fahrten bleiben sichtbar.
+    static func column(_ trips: [Trip], gaps: [OdometerGap]) -> [RoadStep] {
+        var result: [RoadStep] = []
+        for trip in trips {
+            result.append(.trip(trip))
+            if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) { result.append(.gap(gap)) }
+        }
+        return result
+    }
+
+    /// Nachbarn einer Fahrt im Band. Der Entwurf ersetzt die gespeicherte Fassung; nach der letzten Fahrt ist die Straße frei.
+    static func roadAround(_ trip: Trip, in trips: [Trip]) -> (before: RoadKind?, after: RoadKind) {
+        let steps = road(trips.filter { $0.id != trip.id } + [trip], vehicleID: trip.vehicleID)
+        let index = steps.firstIndex { step in
+            if case .trip(let other) = step { return other.id == trip.id }
+            return false
+        }
+        return around(index, steps)
+    }
+
+    /// Nachbarn einer Lücke zwischen zwei Ständen. Steht dort noch keine Fahrt danach (nur ein abgelesener Stand),
+    /// liegt sie am Ende des Bands.
+    static func roadAround(gapFrom: Double, to: Double, in trips: [Trip], vehicleID: String) -> (before: RoadKind?, after: RoadKind) {
+        let steps = road(trips, vehicleID: vehicleID)
+        let index = steps.firstIndex { step in
+            if case .gap(let gap) = step { return gap.fromKm == gapFrom && gap.toKm == to }
+            return false
+        }
+        if index == nil { return (steps.last?.kind, .ahead) }
+        return around(index, steps)
+    }
+
+    private static func around(_ index: Int?, _ steps: [RoadStep]) -> (before: RoadKind?, after: RoadKind) {
+        guard let index else { return (nil, .ahead) }
+        let before: RoadKind? = index > 0 ? steps[index - 1].kind : nil
+        let after: RoadKind = index + 1 < steps.count ? steps[index + 1].kind : .ahead
+        return (before, after)
+    }
+
+    /// Fahrten und Lücken als Stücke. Eine sehr lange Lücke wird im Bild gekürzt (höchstens zwei Drittel der gefahrenen
+    /// Kilometer), damit die Fahrten erkennbar bleiben.
+    static func band(_ trips: [Trip], gaps: [OdometerGap]) -> [RoadPart] {
+        dated(trips, gaps: gaps).map(\.part)
+    }
+
+    private static func dated(_ trips: [Trip], gaps: [OdometerGap]) -> [(date: Date, part: RoadPart)] {
+        let driven = trips.filter { !$0.deleted && $0.distance > 0 }.sorted { $0.startTime < $1.startTime }
+        let limit: Double = driven.reduce(0) { $0 + $1.distance } * 2 / 3
+        var result: [(date: Date, part: RoadPart)] = []
+        for trip in driven {
+            if let gap = gaps.first(where: { $0.beforeTripID == trip.id }) {
+                result.append((trip.start, RoadPart(kind: .hole, km: min(gap.km, limit))))
+            }
+            result.append((trip.start, RoadPart(kind: RoadKind(trip), km: trip.distance)))
+        }
+        return result
+    }
+
+    /// Zeilen des Berichts: bis gut zwei Monate je Kalenderwoche in Fahrtenfolge, darüber je Monat nach Bedeutung
+    /// zusammengefasst. Wochen und Monate ohne Fahrt entfallen.
+    static func roadRows(_ trips: [Trip], gaps: [OdometerGap], in interval: DateInterval,
+                         calendar: Calendar = .current) -> [RoadRow] {
+        var calendar = calendar
+        calendar.firstWeekday = 2
+        let byMonth: Bool = interval.duration > 63 * 86_400
+        let unit: Calendar.Component = byMonth ? .month : .weekOfYear
+        var rows: [RoadRow] = []
+        var start: Date?
+        var parts: [RoadPart] = []
+        func close() {
+            guard let start, !parts.isEmpty, let span = calendar.dateInterval(of: unit, for: start) else { return }
+            let last: Date = min(span.end, interval.end).addingTimeInterval(-1)
+            rows.append(RoadRow(first: max(span.start, interval.start), last: last, isMonth: byMonth,
+                                parts: byMonth ? grouped(parts) : parts))
+        }
+        for item in dated(trips, gaps: gaps) {
+            if let known = start, !calendar.isDate(known, equalTo: item.date, toGranularity: unit) {
+                close()
+                parts = []
+                start = nil
+            }
+            if start == nil { start = item.date }
+            parts.append(item.part)
+        }
+        close()
+        return rows
+    }
+
+    /// Gleiche Bedeutung zusammen: geschäftlich, Arbeitsweg, privat, offen, Lücke.
+    private static func grouped(_ parts: [RoadPart]) -> [RoadPart] {
+        let order: [RoadKind] = Purpose.allCases.map { RoadKind.booked($0) } + [.open, .hole]
+        return order.compactMap { kind in
+            let km: Double = parts.filter { $0.kind == kind }.reduce(0) { $0 + $1.km }
+            return km > 0 ? RoadPart(kind: kind, km: km) : nil
+        }
+    }
+
+    /// Datum der früheren Fahrt, von der der Vorschlag stammt („wie am 3. Dezember“); gleiche Auswahl wie `suggestion`.
+    static func earlierTrip(for trip: Trip, history: [Trip]) -> Trip? {
+        let target = trip.to.trimmed.lowercased()
+        guard !target.isEmpty else { return nil }
+        return history
+            .filter { !$0.deleted && $0.purpose != nil && $0.to.trimmed.lowercased() == target && $0.id != trip.id }
+            .max { $0.endTime < $1.endTime }
+    }
+
+    /// Offene Fahrten, deren Frist am selben Tag endet wie die der dringendsten (`inbox` sortiert sie nach vorn).
+    static func nextDue(_ open: [Trip], calendar: Calendar = .current) -> [Trip] {
+        guard let first = open.first else { return [] }
+        let day = deadline(of: first, calendar: calendar)
+        return open.filter { calendar.isDate(deadline(of: $0, calendar: calendar), inSameDayAs: day) }
+    }
+}
+
+/// Was die Nachbarfahrten über eine Lücke verraten: Orte als Vorschlag und der Zeitraum, in dem sie liegen muss.
+struct GapHint: Equatable, Sendable {
+    var vehicleID: String
+    var start = ""
+    var end = ""
+    /// Ende der Fahrt davor und Beginn der Fahrt danach.
+    var after: Date?
+    var before: Date?
+}
+
+extension Rules {
+    /// Sucht die Lücke zwischen zwei Ständen beim gezeigten, sonst beim fahrenden Fahrzeug.
+    static func gapHint(from: Double, to: Double, trips: [Trip], vehicleID: String, activeID: String) -> GapHint {
+        for id in [activeID, vehicleID] {
+            guard let gap = gaps(trips, vehicleID: id).first(where: { $0.fromKm == from && $0.toKm == to }) else { continue }
+            var hint = GapHint(vehicleID: id)
+            if let last = trips.first(where: { $0.id == gap.afterTripID }) {
+                hint.start = last.to.trimmed
+                hint.after = last.end
+            }
+            if let next = trips.first(where: { $0.id == gap.beforeTripID }) {
+                hint.end = next.from.trimmed
+                hint.before = next.start
+            }
+            return hint
+        }
+        // Kilometer nach der letzten Fahrt, von denen nur der abgelesene Stand bekannt ist.
+        var hint = GapHint(vehicleID: vehicleID)
+        let last = trips.filter { !$0.deleted && $0.vehicleID == vehicleID }.max { $0.endTime < $1.endTime }
+        if let last, last.odoEnd == from {
+            hint.start = last.to.trimmed
+            hint.after = last.end
+        }
+        return hint
+    }
+}

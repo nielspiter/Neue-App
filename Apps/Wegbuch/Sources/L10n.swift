@@ -73,26 +73,29 @@ extension String {
 }
 
 extension Date {
-    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(WegLanguage.locale)).keptTogether }
+    private func shown(_ style: Date.FormatStyle) -> String { formatted(style.locale(WegLanguage.locale)) }
+
+    /// „Mi., 16. Dez.“, bricht nicht um.
+    var dayMid: String { shown(.dateTime.weekday(.abbreviated).day().month(.abbreviated)).keptTogether }
+    /// „Heute“, sonst „Mi., 16. Dez.“.
+    var dayWord: String { WegClock.isToday(self) ? T("day.today") : dayMid }
+    /// „16. Dez.“, bricht nicht um.
+    var dayMonthShort: String { shown(.dateTime.day().month(.abbreviated)).keptTogether }
     /// „27. Dezember“, bricht nicht um.
-    var dayMonthName: String { formatted(.dateTime.day().month(.wide).locale(WegLanguage.locale)).keptTogether }
-    /// „Sonntag, 27. Dezember“; Umbruch nur nach dem Wochentag.
-    var dayLong: String { formatted(.dateTime.weekday(.wide).locale(WegLanguage.locale)) + ", " + dayMonthName }
-    /// Tag, Monat und Jahr („12.12.2026“).
-    var dayYear: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(WegLanguage.locale)) }
-    var timeShort: String { formatted(.dateTime.hour().minute().locale(WegLanguage.locale)) }
-    var monthYear: String { formatted(.dateTime.month(.wide).year().locale(WegLanguage.locale)) }
-    /// Monatsname allein („Dezember“).
-    var monthName: String { formatted(.dateTime.month(.wide).locale(WegLanguage.locale)) }
-    /// Monatsname als Titel, immer groß geschrieben („Décembre“).
-    var monthTitle: String { monthName.capitalizedFirst }
-    /// Kurzer Monatsname für Reiter („Dez“).
-    var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(WegLanguage.locale)) }
-    /// Monat für die Reiter; in einem anderen Jahr mit Jahreszahl („Dez 25“).
-    var monthTab: String {
-        if Calendar.current.isDate(self, equalTo: .now, toGranularity: .year) { return monthShort }
-        return formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(WegLanguage.locale))
-    }
+    var dayMonthName: String { shown(.dateTime.day().month(.wide)).keptTogether }
     /// Tag und Monat ohne Wochentag („12.12.“).
-    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(WegLanguage.locale)).keptTogether }
+    var dayMonth: String { shown(.dateTime.day().month(.twoDigits)).keptTogether }
+    /// Tag, Monat und Jahr („12.12.2026“).
+    var dayYear: String { shown(.dateTime.day(.twoDigits).month(.twoDigits).year()) }
+    var timeShort: String { shown(.dateTime.hour().minute()).keptTogether }
+    var monthYear: String { shown(.dateTime.month(.wide).year()) }
+    /// Monatsname allein („Dezember“).
+    var monthName: String { shown(.dateTime.month(.wide)) }
+    /// Monat als Titel, immer groß geschrieben; in einem anderen Jahr mit Jahreszahl („Dezember 2025“).
+    var monthTitle: String {
+        let sameYear: Bool = Calendar.current.isDate(self, equalTo: WegClock.now, toGranularity: .year)
+        return (sameYear ? monthName : monthYear).capitalizedFirst
+    }
+    /// Kurzer Monatsname für Reiter („Dez“).
+    var monthShort: String { shown(.dateTime.month(.abbreviated)).capitalizedFirst }
 }

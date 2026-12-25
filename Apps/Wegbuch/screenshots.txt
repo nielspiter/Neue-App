@@ -1,30 +1,31 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
 # Zuerst, solange noch keine Beispieldaten im Buch stehen.
-0-eingang-leer -shotStage 2
-1-begruessung -shotStage 0
-2-einrichtung -shotStage 1
-3-eingang -shotStage 2 -seedDemo YES
-3b-eingang-alles-im-buch -shotStage 2 -seedDemo YES -shotAllDone YES
-4-einordnen -shotStage 2 -seedDemo YES -shotOpen classify
-5-fahrten -shotStage 2 -seedDemo YES -startTab trips
-6-bericht -shotStage 2 -seedDemo YES -startTab report
-7-mehr -shotStage 2 -seedDemo YES -startTab more
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-9-neu -shotStage 2 -seedDemo YES -shotOpen plus
-9b-fahrt-von-hand -shotStage 2 -seedDemo YES -shotOpen new
-9c-fahrt-aendern -shotStage 2 -seedDemo YES -shotOpen edit
-9d-kilometerstand -shotStage 2 -seedDemo YES -shotOpen odometer
-9e-angaben-ergaenzen -shotStage 2 -seedDemo YES -shotOpen complete
-dark
-10-dunkel-eingang -shotStage 2 -seedDemo YES
-10b-dunkel-fahrten -shotStage 2 -seedDemo YES -startTab trips
-10c-dunkel-bericht -shotStage 2 -seedDemo YES -startTab report
-10d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
-11-gross-eingang -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11b-gross-fahrten -shotStage 2 -seedDemo YES -startTab trips -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11c-gross-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12b-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12c-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+01-begruessung -shotStage 0
+02-einrichtung -shotStage 1 -shotOdo 84118 -shotDate 2026-11-30
+16-erste-fahrt -shotStage 2 -seedDemo YES -shotEmpty YES
+03-eingang -shotStage 2 -seedDemo YES
+04-eingetragen -shotStage 2 -seedDemo YES -shotOpen booked -shotHold YES
+05-einordnen -shotStage 2 -seedDemo YES -shotOpen classify
+06-fahrten -shotStage 2 -seedDemo YES -startTab trips
+07-fahrt -shotStage 2 -seedDemo YES -startTab trips -shotOpen detail
+08-bericht -shotStage 2 -seedDemo YES -startTab report
+09-luecke-nachtragen -shotStage 2 -seedDemo YES -shotOpen gap
+10-fahrt-von-hand -shotStage 2 -seedDemo YES -shotOpen new
+11-angaben-ergaenzen -shotStage 2 -seedDemo YES -shotOpen complete
+12-kilometerstand -shotStage 2 -seedDemo YES -shotOpen odometer -shotOdo 84346
+13-neu -shotStage 2 -seedDemo YES -shotOpen plus
+14-unterwegs -shotStage 2 -seedDemo YES -shotOpen running
+15-alles-im-buch -shotStage 2 -seedDemo YES -shotAllDone YES
+17-mehr -shotStage 2 -seedDemo YES -startTab more
+18-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+dark
+19-dunkel-eingang -shotStage 2 -seedDemo YES
+20-dunkel-fahrten -shotStage 2 -seedDemo YES -startTab trips
+21-dunkel-bericht -shotStage 2 -seedDemo YES -startTab report
+light
+22-gross-eingang -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+24-gross-bezahlseite-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+25-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+26-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL

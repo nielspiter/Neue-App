@@ -13,13 +13,6 @@ enum Purpose: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
     var titleKey: String { "purpose.\(rawValue)" }
-    var symbol: String {
-        switch self {
-        case .business: return "briefcase"
-        case .commute: return "building.2"
-        case .privat: return "house"
-        }
-    }
 }
 
 /// Woher eine Fahrt stammt.
@@ -307,7 +300,7 @@ enum Rules {
         return (first ?? before, last ?? before)
     }
 
-    /// Stand, bis zu dem alles eingeordnet ist (Zählwerk im Eingang): Beginn der ältesten offenen Fahrt,
+    /// Stand, bis zu dem alles eingeordnet ist (Stand im Eingang): Beginn der ältesten offenen Fahrt,
     /// ohne offene Fahrt der letzte bekannte Stand.
     static func sortedUpTo(open: [Trip], trips: [Trip], readings: [OdometerReading], vehicleID: String) -> Double? {
         let mine = open.filter { $0.vehicleID == vehicleID }

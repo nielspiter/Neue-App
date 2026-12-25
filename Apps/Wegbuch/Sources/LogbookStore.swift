@@ -199,7 +199,7 @@ final class LogbookStore {
     }
 
     /// Neue Fahrten im Monat für die Gratis-Grenze. Es zählt der Tag des Eintrags, nicht der Tag der Fahrt.
-    func tripsThisMonth(now: Date = .now, calendar: Calendar = .current) -> Int {
+    func tripsThisMonth(now: Date = WegClock.now, calendar: Calendar = .current) -> Int {
         let entries = book.chain.entries
         return items.filter { element in
             guard let trip = element.value.trip, !trip.deleted, entries.indices.contains(element.key) else { return false }
@@ -220,7 +220,7 @@ final class LogbookStore {
     // MARK: Datensicherung
 
     /// Merkt sich, dass der Nutzer die Sicherung gerade weitergegeben hat (Teilen-Menü abgeschlossen).
-    func markBackedUp(now: Date = .now) {
+    func markBackedUp(now: Date = WegClock.now) {
         lastBackup = now
         defaults.set(now.timeIntervalSince1970, forKey: Keys.lastBackup)
     }
@@ -259,27 +259,27 @@ final class LogbookStore {
     // MARK: Schreiben (nur anhängen)
 
     @discardableResult
-    func add(_ trip: Trip, now: Date = .now) -> Bool {
+    func add(_ trip: Trip, now: Date = WegClock.now) -> Bool {
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
         return write { try book.append(BookItem.trip(trip), at: now) }
     }
 
     @discardableResult
-    func addReading(_ reading: OdometerReading, now: Date = .now) -> Bool {
+    func addReading(_ reading: OdometerReading, now: Date = WegClock.now) -> Bool {
         write { try book.append(BookItem.odometer(reading), at: now) }
     }
 
     /// Berichtigt einen abgelesenen Stand (oder nimmt ihn aus der Zählung) als sichtbare Korrekturzeile.
     @discardableResult
-    func correctReading(_ line: ReadingLine, to reading: OdometerReading, reason: String, now: Date = .now) -> Bool {
+    func correctReading(_ line: ReadingLine, to reading: OdometerReading, reason: String, now: Date = WegClock.now) -> Bool {
         guard items[line.index]?.reading != nil else { return false }
         return write { try book.correct(line.index, with: BookItem.odometer(reading), reason: reason, at: now) }
     }
 
     /// Ändert eine Fahrt als sichtbare Korrekturzeile mit Grund.
     @discardableResult
-    func update(_ trip: Trip, reason: String, now: Date = .now) -> Bool {
+    func update(_ trip: Trip, reason: String, now: Date = WegClock.now) -> Bool {
         guard let index = index(of: trip.id) else { return false }
         var trip = trip
         if trip.purpose != nil && trip.classifiedTime == nil { trip.classifiedTime = now.timeIntervalSince1970 }
@@ -288,7 +288,7 @@ final class LogbookStore {
 
     /// Ordnet eine offene Fahrt ein (Korrekturzeile „Eingeordnet“).
     @discardableResult
-    func classify(_ trip: Trip, as purpose: Purpose, now: Date = .now) -> Bool {
+    func classify(_ trip: Trip, as purpose: Purpose, now: Date = WegClock.now) -> Bool {
         var next = Rules.applying(purpose, suggestion: suggestion(for: trip), to: trip)
         next.classifiedTime = now.timeIntervalSince1970
         return update(next, reason: T("reason.classified"), now: now)
@@ -303,7 +303,7 @@ final class LogbookStore {
     /// Unvollständige bleiben im Eingang. Die Aufteilung wird einmal vorab berechnet, damit sich Vorschläge
     /// während des Bestätigens nicht gegenseitig verschieben.
     @discardableResult
-    func confirmAll(now: Date = .now) -> (confirmed: Int, skipped: Int) {
+    func confirmAll(now: Date = WegClock.now) -> (confirmed: Int, skipped: Int) {
         let split = confirmable
         var count = 0
         for trip in split.ready {
@@ -317,7 +317,7 @@ final class LogbookStore {
     // MARK: Einordnen mit „Rückgängig“
 
     /// Wisch im Eingang: ordnet ein wie `classify`, schreibt aber erst nach `PendingSorts.undoSeconds` ins Buch.
-    func stageClassify(_ trip: Trip, as purpose: Purpose, now: Date = .now) {
+    func stageClassify(_ trip: Trip, as purpose: Purpose, now: Date = WegClock.now) {
         guard trip.isOpen else { return }
         var next = Rules.applying(purpose, suggestion: suggestion(for: trip), to: trip)
         next.classifiedTime = now.timeIntervalSince1970
@@ -326,7 +326,7 @@ final class LogbookStore {
 
     /// „N vollständige bestätigen“ mit „Rückgängig“: gleiche Auswahl wie `confirmAll`, Schreiben erst nach der Frist.
     @discardableResult
-    func stageConfirmAll(now: Date = .now) -> (staged: Int, skipped: Int) {
+    func stageConfirmAll(now: Date = WegClock.now) -> (staged: Int, skipped: Int) {
         let split = confirmable
         let ready: [Trip] = split.ready.map { trip in
             var next = trip
@@ -349,7 +349,7 @@ final class LogbookStore {
 
     /// Schreibt die wartenden Einordnungen als Korrekturzeilen „Eingeordnet“ (nach 5 Sekunden oder beim Verlassen der App).
     @discardableResult
-    func commitPending(now: Date = .now) -> Int {
+    func commitPending(now: Date = WegClock.now) -> Int {
         pendingTask?.cancel()
         pendingTask = nil
         let staged = pending.take()
@@ -366,6 +366,8 @@ final class LogbookStore {
         guard !sorted.isEmpty else { return }
         pending.stage(sorted, now: now)
         pendingTask?.cancel()
+        // Bildschirmfotos halten die Leiste „Rückgängig“ fest.
+        if WegShot.holdsUndo { return }
         pendingTask = Task { [weak self] in
             try? await Task.sleep(nanoseconds: UInt64(PendingSorts.undoSeconds * 1_000_000_000))
             guard !Task.isCancelled else { return }
@@ -375,7 +377,7 @@ final class LogbookStore {
 
     /// Teilt eine Fahrt an einem Zwischenhalt: erster Teil als Korrekturzeile „Aufgeteilt“, zweiter Teil als neue, offene Fahrt.
     @discardableResult
-    func split(_ trip: Trip, afterKm km: Double, at time: Date, stop: String, now: Date = .now) -> Bool {
+    func split(_ trip: Trip, afterKm km: Double, at time: Date, stop: String, now: Date = WegClock.now) -> Bool {
         guard let parts = Rules.split(trip, afterKm: km, at: time, stop: stop) else { return false }
         guard update(parts.0, reason: T("reason.split"), now: now) else { return false }
         return add(parts.1, now: now)
@@ -384,7 +386,7 @@ final class LogbookStore {
     /// Führt eine Fahrt mit der direkt folgenden zusammen: die erste wird zur ganzen Fahrt (Korrekturzeile
     /// „Zusammengeführt“), die zweite gilt als gelöscht mit demselben Vermerk – beides bleibt im Protokoll sichtbar.
     @discardableResult
-    func merge(_ first: Trip, with second: Trip, now: Date = .now) -> Bool {
+    func merge(_ first: Trip, with second: Trip, now: Date = WegClock.now) -> Bool {
         let merged = Rules.merge(first, with: second)
         guard update(merged, reason: T("reason.merged"), now: now) else { return false }
         return delete(second, reason: T("reason.merged"), now: now)
@@ -393,7 +395,7 @@ final class LogbookStore {
     /// Löschen bleibt sichtbar: Korrekturzeile mit Vermerk „gelöscht“. Gelöscht wird die gespeicherte Fassung,
     /// nicht der Entwurf aus dem Formular.
     @discardableResult
-    func delete(_ trip: Trip, reason: String, now: Date = .now) -> Bool {
+    func delete(_ trip: Trip, reason: String, now: Date = WegClock.now) -> Bool {
         var next = trips.first { $0.id == trip.id } ?? trip
         next.deleted = true
         return update(next, reason: reason, now: now)
@@ -401,7 +403,7 @@ final class LogbookStore {
 
     // MARK: Fahrt starten / beenden
 
-    func startRecording(odoStart: Double?, now: Date = .now) {
+    func startRecording(odoStart: Double?, now: Date = WegClock.now) {
         let vehicleID = drivingVehicleID
         // Start ist das letzte bekannte Ziel dieses Fahrzeugs; im Einordnen änderbar.
         let from = trips.first { !$0.deleted && $0.vehicleID == vehicleID }?.to ?? ""
@@ -413,7 +415,7 @@ final class LogbookStore {
 
     /// Beendet die Aufzeichnung; die Fahrt landet offen im Eingang.
     @discardableResult
-    func stopRecording(odoEnd: Double?, to: String, now: Date = .now) -> Bool {
+    func stopRecording(odoEnd: Double?, to: String, now: Date = WegClock.now) -> Bool {
         guard var trip = running else { return false }
         trip.endTime = now.timeIntervalSince1970
         trip.odoEnd = odoEnd

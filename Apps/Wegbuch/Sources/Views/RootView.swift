@@ -7,7 +7,9 @@ enum Sheet: Identifiable {
     case newTrip
     /// Fahrt von Hand mit vorgewähltem Ziel (Etikett „Zuletzt:“ im Plus-Menü).
     case newTripTo(String)
-    /// Lücke nachtragen: Fahrt von Hand mit Tacho von–bis.
+    /// Vorbereiteter Entwurf (nur für Bildschirmfotos).
+    case draft(Trip)
+    /// Lücke nachtragen: Tacho von–bis.
     case fillGap(Double, Double)
     case edit(Trip)
     /// Offene Fahrt, deren Zweck auf der Startseite schon gewählt ist; es fehlen noch Angaben.
@@ -22,6 +24,7 @@ enum Sheet: Identifiable {
         case .plus: return "plus"
         case .newTrip: return "new"
         case .newTripTo(let to): return "new-\(to)"
+        case .draft(let trip): return "draft-\(trip.id)"
         case .fillGap(let a, let b): return "gap-\(a)-\(b)"
         case .edit(let trip): return "edit-\(trip.id)"
         case .classify(let trip, let purpose): return "classify-\(trip.id)-\(purpose.rawValue)"
@@ -34,7 +37,7 @@ enum Sheet: Identifiable {
     /// Legt eine neue Fahrt an (zählt für die Gratis-Grenze).
     var addsTrip: Bool {
         switch self {
-        case .newTrip, .newTripTo, .fillGap: return true
+        case .newTrip, .newTripTo, .draft, .fillGap: return true
         default: return false
         }
     }
@@ -50,13 +53,13 @@ struct RootView: View {
     @State private var tab = "inbox"
     @State private var sheet: Sheet?
     /// Gewählter Zeitraum im Bericht (nil = laufender Monat); hier, damit die Berichts-Erinnerung den Vormonat vorwählen kann.
-    @State private var reportChoice: Int?
+    @State private var reportChoice: ReportChoice?
     @MainActor private static var didSeed = false
 
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                InboxView(sheet: gated, openMore: { tab = "more" }, openTrips: { tab = "trips" })
+                InboxView(sheet: gated, openMore: { tab = "more" })
                     .tag("inbox")
                     .toolbar(.hidden, for: .tabBar)
                 TripsView(sheet: gated)
@@ -84,13 +87,15 @@ struct RootView: View {
                     sheet = nil
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { open(next) }
                 }
-                .presentationDetents([.large])
+                .modifier(PlusHeight())
             case .newTrip:
                 TripEditorView(mode: .new)
             case .newTripTo(let to):
                 TripEditorView(mode: .new, presetTo: to)
             case .fillGap(let a, let b):
-                TripEditorView(mode: .new, presetOdo: (a, b))
+                TripEditorView(mode: .gap(a, b))
+            case .draft(let trip):
+                TripEditorView(mode: .new, presetTrip: trip)
             case .edit(let trip):
                 if trip.isOpen {
                     ClassifyView(first: trip)
@@ -102,11 +107,12 @@ struct RootView: View {
             case .complete(let trip):
                 TripEditorView(mode: .complete(trip))
             case .odometer:
-                OdometerSheet()
-                    .presentationDetents([.medium, .large])
+                OdometerSheet { known, value in
+                    // Der Stand ist gesichert; gleich danach die fehlenden Kilometer einer Fahrt zuordnen.
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { open(.fillGap(known, value)) }
+                }
             case .record:
                 RecordSheet()
-                    .presentationDetents([.medium, .large])
             }
         }
         .reviewPrompt(core: core, isBusy: sheet != nil)
@@ -124,7 +130,7 @@ struct RootView: View {
             guard open else { return }
             notifier.openReport = false
             sheet = nil
-            reportChoice = ReportView.previousMonthIndex
+            reportChoice = .month(1)
             tab = "report"
         }
         // Kurzbefehl (Siri, Kurzbefehle-App): „Fahrt starten / beenden“, „Offene Fahrten zeigen“.
@@ -199,23 +205,28 @@ struct RootView: View {
 
     /// Nur für Bildschirmfotos (`-shotOpen …`, zusammen mit `-seedDemo YES`).
     private func openForShot(_ name: String) {
+        #if DEBUG
         switch name {
         case "plus": sheet = .plus
         case "classify": sheet = store.openTrips.first.map { .edit($0) }
-        case "new": sheet = .newTrip
-        case "edit": sheet = store.trips.first { $0.purpose == .business }.map { .edit($0) }
-        case "odometer": sheet = .odometer
-        case "complete":
-            if store.incompleteTrips.isEmpty, let model = store.trips.first(where: { $0.purpose == .business }) {
-                // Beispiel einer geschäftlichen Fahrt, bei der Anlass und Partner noch fehlen.
-                let begin = model.endTime + 3_600
-                store.add(Trip(vehicleID: model.vehicleID, startTime: begin, endTime: begin + 1_500, from: model.to, to: "Meier GmbH",
-                               odoStart: model.odoEnd, odoEnd: model.odoEnd.map { $0 + 12 }, purpose: .business),
-                          now: Date(timeIntervalSince1970: begin + 1_500))
+        case "gap":
+            let id = store.drivingVehicleID
+            sheet = Rules.gaps(store.trips, vehicleID: id).first.map { .fillGap($0.fromKm, $0.toKm) }
+        case "new": sheet = .draft(DemoData.errand(store, purpose: .business))
+        case "edit": sheet = store.trips.last { $0.purpose == .business }.map { .edit($0) }
+        case "odometer", "complete":
+            store.add(DemoData.errand(store, purpose: .business))
+            if name == "odometer" {
+                sheet = .odometer
+            } else if let trip = store.incompleteTrips.first {
+                sheet = .complete(trip)
             }
-            sheet = store.incompleteTrips.first.map { .complete($0) }
+        case "running": store.startRecording(odoStart: 84_333, now: WegClock.now.addingTimeInterval(-36 * 60))
+        case "booked":
+            if let first = store.openTrips.first { store.stageClassify(first, as: .business) }
         default: break
         }
+        #endif
     }
 
     private func prepare() {
@@ -223,7 +234,9 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        DemoData.seed(into: store, complete: defaults.bool(forKey: "shotAllDone"))
+        #if DEBUG
+        DemoData.seed(into: store, stage: defaults.bool(forKey: "shotEmpty") ? .empty : (defaults.bool(forKey: "shotAllDone") ? .complete : .open))
+        #endif
         openForShot(defaults.string(forKey: "shotOpen") ?? "")
     }
 }
@@ -308,8 +321,20 @@ struct WegDock: View {
     }
 }
 
-/// „Neu“: das Zählwerk mit dem Stand, mit dem die nächste Fahrt beginnt, der Hauptknopf „Fahrt starten“, darunter die Fahrt
-/// von Hand mit den letzten Zielen und der Kilometerstand.
+/// Blatt „Neu“ in eigener Höhe; bei großer Schrift ganz.
+private struct PlusHeight: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(640), .large])
+            .presentationCornerRadius(32)
+            .presentationDragIndicator(.visible)
+    }
+}
+
+/// „Neu“: der Stand, mit dem die nächste Fahrt beginnt, und die freie Straße danach. Hauptknopf „Fahrt starten“, darunter die
+/// Fahrt von Hand mit den letzten Zielen und der Kilometerstand.
 struct PlusView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
@@ -318,68 +343,39 @@ struct PlusView: View {
     var body: some View {
         let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
         let running = store.running
-        ScrollView {
+        let last = store.trips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
+        WegPage("", onLeave: { dismiss() }) {
             VStack(alignment: .leading, spacing: 0) {
-                WegCloseButton { dismiss() }
-                Text(running.map { T("plus.card.running", $0.start.timeShort) } ?? T("plus.head")).weg(.screenTitle)
-                    .foregroundStyle(W.fg)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(running.map { T("plus.card.running", $0.start.timeShort) } ?? T("plus.head")).wegNote()
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 4)
-                VStack(spacing: 8) {
-                    OdoCounter(value: odo)
-                    Text(vehicleLine(store.drivingVehicle)).weg(.note).foregroundStyle(W.mute)
-                        .multilineTextAlignment(.center)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, 20)
-                Button { choose(.record) } label: {
-                    Text(running != nil ? T("plus.record.stop") : T("plus.record"))
-                }
-                .buttonStyle(WegButtonStyle())
-                .padding(.top, 20)
-                Text(running != nil ? T("plus.record.footStop") : T("plus.record.foot")).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, 8)
-                    .padding(.bottom, 20)
-                WegRule()
-                row(T("plus.manual"), sub: T("plus.manual.sub")) { choose(.newTrip) }
-                recentPlaces
-                WegRule()
-                row(T("plus.odometer"), sub: lastReadingText) { choose(.odometer) }
-                WegRule()
+                Text(odo.map { T("report.km", $0.odo) } ?? "–").weg(.display).foregroundStyle(W.fg)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.4)
+                if store.usableVehicles.count > 1 { Text(TripText.vehicle(store.drivingVehicle)).wegNote() }
             }
             .wegMargin()
-            .padding(.top, 8)
-            .padding(.bottom, 24)
-        }
-        .wegScreen()
-    }
-
-    private func vehicleLine(_ vehicle: Vehicle?) -> String {
-        guard let vehicle else { return T("vehicle.default") }
-        return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
-    }
-
-    private func row(_ title: String, sub: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(title).weg(.rowTitle).foregroundStyle(W.fg)
-                    Text(sub).weg(.note).foregroundStyle(W.mute)
+            HStack(spacing: 3) {
+                if let last {
+                    RoadBlock(kind: RoadKind(last)).padding(.leading, -14).frame(width: 122)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                WegChevron()
+                RoadBlock(kind: running == nil ? .ahead : .open)
+                    .padding(.trailing, -14)
+                    .padding(.leading, last == nil ? W.margin : 0)
             }
-            .padding(.vertical, 14)
-            .contentShape(Rectangle())
+            .frame(height: 104)
+            .padding(.top, 14)
+            VStack(alignment: .leading, spacing: 0) {
+                Button(running != nil ? T("plus.record.stop") : T("plus.record")) { choose(.record) }
+                    .buttonStyle(WegButtonStyle())
+                    .padding(.top, 20)
+                    .padding(.bottom, 8)
+                WegRow(T("plus.manual"), sub: T("plus.manual.sub"), line: recentDestinations.isEmpty) { choose(.newTrip) }
+                recentPlaces
+                WegRow(T("plus.odometer"), sub: lastReadingText) { choose(.odometer) }
+            }
+            .wegMargin()
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
     }
 
     /// Letzte Ziele: Antippen legt die Fahrt dorthin an.
@@ -389,21 +385,13 @@ struct PlusView: View {
         if !recent.isEmpty {
             FlowLayout(spacing: 8) {
                 ForEach(recent, id: \.self) { place in
-                    Button { choose(.newTripTo(place)) } label: {
-                        Text(verbatim: "→\u{00A0}" + place).weg(.noteStrong)
-                            .multilineTextAlignment(.leading)
-                            .foregroundStyle(W.fg)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 8)
-                            .background(W.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("plus.recent.a11y", place))
+                    WegChip(title: "→\u{00A0}" + place) { choose(.newTripTo(place)) }
+                        .accessibilityLabel(T("plus.recent.a11y", place))
                 }
             }
+            .padding(.top, 4)
             .padding(.bottom, 14)
+            WegRule()
         }
     }
 
@@ -422,79 +410,104 @@ struct PlusView: View {
     }
 
     private var lastReadingText: String {
-        let end = Calendar.current.dateInterval(of: .month, for: .now).map { $0.end.addingTimeInterval(-1) } ?? .now
+        let now = WegClock.now
+        let end = Calendar.current.dateInterval(of: .month, for: now).map { $0.end.addingTimeInterval(-1) } ?? now
         guard let last = store.readings.first(where: { $0.vehicleID == store.drivingVehicleID }) else {
-            return T("plus.odometer.none", end.dayMonth)
+            return T("plus.odometer.none", end.dayMonthName)
         }
-        return T("plus.odometer.last", Date(timeIntervalSince1970: last.time).dayMonth, end.dayMonth)
+        return T("plus.odometer.last", Date(timeIntervalSince1970: last.time).dayMonthName)
     }
 }
 
-/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`). Mit `complete` (`-shotAllDone YES`) steht alles im Buch.
+#if DEBUG
+/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`), immer am 22. Dezember 2026 (`WegClock`).
 enum DemoData {
+    enum Stage {
+        /// Nur Fahrzeug und erster Stand (`-shotEmpty YES`).
+        case empty
+        /// Drei offene Fahrten und eine Lücke.
+        case open
+        /// Alles im Buch (`-shotAllDone YES`).
+        case complete
+    }
+
+    static let firstOdo: Double = 84_118
+
+    /// Uhrzeit an einem Tag im November oder Dezember 2026.
+    static func at(_ month: Int, _ day: Int, _ hour: Int, _ minute: Int) -> Double {
+        let parts = DateComponents(year: 2026, month: month, day: day, hour: hour, minute: minute)
+        return (Calendar.current.date(from: parts) ?? .distantPast).timeIntervalSince1970
+    }
+
+    /// Alle Fahrten in Fahrtenfolge. `complete` ordnet die offenen ein und schließt die Lücke.
+    static func trips(vehicleID v: String, complete: Bool) -> [Trip] {
+        let home = T("demo.home"), office = T("demo.office"), adviser = T("demo.adviser"), gym = T("demo.gym")
+        let client = "Meier GmbH"
+        var result: [Trip] = []
+        func add(_ day: Int, _ start: (Int, Int), _ end: (Int, Int), _ from: String, _ to: String, _ a: Double, _ b: Double,
+                 _ purpose: Purpose?, _ reason: String = "", _ partner: String = "") {
+            var trip = Trip(vehicleID: v, startTime: at(12, day, start.0, start.1), endTime: at(12, day, end.0, end.1),
+                            from: from, to: to, odoStart: a, odoEnd: b, purpose: purpose, reason: reason, partner: partner)
+            trip.origin = purpose == nil ? .recorded : .manual
+            if purpose != nil { trip.classifiedTime = trip.endTime }
+            result.append(trip)
+        }
+        let customer = T("reason.preset.customer")
+        add(3, (7, 48), (8, 7), home, office, 84_118, 84_131, .commute)
+        add(3, (10, 2), (10, 31), office, client, 84_131, 84_155, .business, customer, client)
+        add(3, (15, 40), (16, 8), client, office, 84_155, 84_179, .business, customer, client)
+        add(3, (17, 5), (17, 24), office, home, 84_179, 84_192, .commute)
+        add(8, (9, 0), (9, 28), home, adviser, 84_192, 84_213, .business, T("demo.reason2"), adviser)
+        add(8, (11, 10), (11, 38), adviser, home, 84_213, 84_234, .business, T("demo.reason2"), adviser)
+        add(11, (18, 20), (18, 31), home, gym, 84_234, 84_240, .privat)
+        add(11, (20, 5), (20, 16), gym, home, 84_240, 84_246, .privat)
+        if complete { add(16, (8, 20), (8, 39), home, office, 84_246, 84_259, .commute) }
+        let visit: Purpose? = complete ? .business : nil
+        add(16, (9, 12), (9, 41), office, client, 84_259, 84_283, visit, complete ? customer : "", complete ? client : "")
+        add(16, (14, 5), (14, 38), client, office, 84_283, 84_307, visit, complete ? customer : "", complete ? client : "")
+        add(16, (17, 4), (17, 23), office, home, 84_307, 84_320, .commute)
+        add(22, (8, 31), (8, 50), home, office, 84_320, 84_333, complete ? .commute : nil)
+        return result
+    }
+
+    /// Kurze Fahrt nach der letzten: Büro → Stadtwerke, 7 km, der Reisezweck fehlt noch.
     @MainActor
-    static func seed(into store: LogbookStore, complete: Bool = false) {
+    static func errand(_ store: LogbookStore, purpose: Purpose) -> Trip {
+        Trip(vehicleID: store.drivingVehicleID, startTime: at(12, 22, 9, 5), endTime: at(12, 22, 9, 20), from: T("demo.office"),
+             to: T("demo.utility"), odoStart: 84_333, odoEnd: 84_340, purpose: purpose, partner: T("demo.utility"))
+    }
+
+    @MainActor
+    static func seed(into store: LogbookStore, stage: Stage = .open) {
         // Immer frisch: Sonst blieben Orte und Daten eines früheren Laufs in anderer Sprache stehen.
         let keep = WegLanguage.stored
         store.deleteAll()
         WegLanguage.restore(keep)
-        let cal = Calendar.current
-        let today = cal.startOfDay(for: .now)
-        // Nur Werktage: Ein Weg zur Arbeit am Sonntag wäre kein glaubhaftes Beispiel.
-        var workdays: [Date] = []
-        for back in 1...16 {
-            guard let day = cal.date(byAdding: .day, value: -back, to: today), !cal.isDateInWeekend(day) else { continue }
-            workdays.append(day)
-        }
-        func at(_ workdaysAgo: Int, _ hour: Int, _ minute: Int) -> Double {
-            let day = workdays[min(max(workdaysAgo, 1), workdays.count) - 1]
-            return (cal.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day).timeIntervalSince1970
-        }
+        let defaults = UserDefaults.standard
+        defaults.set(true, forKey: "wb.reminderAsked")
+        defaults.set(true, forKey: "wb.swipeHintSeen")
         var vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
         vehicle.name = T("demo.vehicle")
         vehicle.plate = "BI-WB 214"
         store.saveVehicle(vehicle)
         store.selectVehicle(vehicle.id)
-        store.addReading(OdometerReading(vehicleID: vehicle.id, time: at(6, 7, 0), value: 84_467),
-                         now: Date(timeIntervalSince1970: at(6, 7, 0)))
-        store.savePlace(Place(name: T("demo.office"), address: "Herforder Str. 3, Bielefeld", purpose: nil))
-        store.savePlace(Place(name: "Meier GmbH", address: "Bielefeld", purpose: .business, partner: "Meier GmbH"))
-        let v = vehicle.id
-        let done: [Trip] = [
-            Trip(vehicleID: v, startTime: at(6, 7, 51), endTime: at(6, 8, 10), from: T("demo.home"), to: T("demo.office"),
-                 odoStart: 84_467, odoEnd: 84_480, purpose: .commute),
-            Trip(vehicleID: v, startTime: at(6, 17, 2), endTime: at(6, 17, 21), from: T("demo.office"), to: T("demo.home"),
-                 odoStart: 84_480, odoEnd: 84_493, purpose: .commute),
-            Trip(vehicleID: v, startTime: at(5, 9, 0), endTime: at(5, 9, 40), from: T("demo.office"), to: T("demo.adviser") + ", Herford",
-                 odoStart: 84_512, odoEnd: 84_530, purpose: .business, reason: T("demo.reason2"), partner: T("demo.adviser"))
-        ]
-        for trip in done { store.add(trip, now: trip.end) }
-        // Eine Korrektur mit altem und neuem Wert.
-        var corrected = done[2]
-        corrected.odoEnd = 84_529
-        store.update(corrected, reason: T("demo.correction"), now: corrected.end.addingTimeInterval(86_400))
-        var latest: [Trip] = [
-            Trip(vehicleID: v, startTime: at(3, 8, 12), endTime: at(3, 8, 41), from: T("demo.office"), to: "Meier GmbH",
-                 odoStart: 84_529, odoEnd: 84_553, origin: .recorded),
-            Trip(vehicleID: v, startTime: at(3, 16, 5), endTime: at(3, 16, 38), from: "Meier GmbH", to: T("demo.office"),
-                 odoStart: 84_553, odoEnd: 84_577, origin: .recorded),
-            Trip(vehicleID: v, startTime: at(1, 18, 20), endTime: at(1, 18, 31), from: T("demo.home"), to: T("demo.shop"),
-                 odoStart: 84_590, odoEnd: 84_594, origin: .recorded)
-        ]
-        if complete {
-            for index in latest.indices {
-                latest[index].purpose = index == 2 ? .privat : .business
-                latest[index].classifiedTime = latest[index].endTime
-                if index < 2 {
-                    latest[index].reason = T("reason.preset.customer")
-                    latest[index].partner = "Meier GmbH"
-                }
+        let begin = Date(timeIntervalSince1970: at(11, 30, 18, 0))
+        store.addReading(OdometerReading(vehicleID: vehicle.id, time: begin.timeIntervalSince1970, value: firstOdo), now: begin)
+        store.savePlace(Place(name: T("demo.home"), address: "Detmolder Str. 48, Bielefeld", purpose: nil, role: .home))
+        store.savePlace(Place(name: T("demo.office"), address: "Herforder Str. 3, Bielefeld", purpose: nil, role: .work))
+        store.markBackedUp(now: begin)
+        guard stage != .empty else { return }
+        for trip in trips(vehicleID: vehicle.id, complete: stage == .complete) {
+            // Eine Fahrt kam mit falsch abgelesenem Endstand ins Buch und wurde am Tag danach berichtigt.
+            guard trip.odoEnd == 84_213 else {
+                store.add(trip, now: trip.end)
+                continue
             }
-            latest.append(Trip(vehicleID: v, startTime: at(5, 7, 50), endTime: at(5, 8, 20), from: T("demo.home"), to: T("demo.office"),
-                             odoStart: 84_493, odoEnd: 84_512, purpose: .commute))
-            latest.append(Trip(vehicleID: v, startTime: at(3, 17, 2), endTime: at(3, 17, 21), from: T("demo.office"), to: T("demo.home"),
-                             odoStart: 84_577, odoEnd: 84_590, purpose: .commute))
+            var wrong = trip
+            wrong.odoEnd = 84_214
+            store.add(wrong, now: trip.end)
+            store.update(trip, reason: T("demo.correction"), now: trip.end.addingTimeInterval(86_400))
         }
-        for trip in latest { store.add(trip, now: trip.end) }
     }
 }
+#endif

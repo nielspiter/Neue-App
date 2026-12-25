@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fahrten“: der Monat als Band aller Kilometer, darunter die Kette der Stände. Jede Fahrt hängt zwischen zwei Ständen;
-/// wo Kilometer fehlen, bleibt die Kette sichtbar offen und lässt sich mit einem Tipp schließen.
+/// „Fahrten“: der Monat als senkrechtes Band. Jede Fahrt ist ein Stück, so lang wie ihre Kilometer; wo Kilometer fehlen,
+/// bleibt ein Loch und lässt sich dort schließen.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
     @Binding var sheet: Sheet?
@@ -16,38 +16,32 @@ struct TripsView: View {
         let vehicleID = store.activeVehicleID
         let all = store.trips.filter { $0.vehicleID == vehicleID }
         let months = monthStarts(all)
-        let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(.now)
+        let selected = month.flatMap { m in months.first { $0 == m } } ?? months.last ?? Self.startOfMonth(WegClock.now)
         let list = sorted(all.filter { Self.startOfMonth($0.start) == selected })
         let gaps = Rules.gaps(all, vehicleID: vehicleID).filter { gap in list.contains { $0.id == gap.beforeTripID } }
         let conflicts = Rules.odoConflicts(all, vehicleID: vehicleID)
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PeriodTabs(labels: months.map { $0.monthTab }, selected: months.firstIndex(of: selected) ?? 0,
-                               fromEnd: true) { month = months[$0] }
-                    Text(selected.monthTitle).weg(.screenTitle).foregroundStyle(W.fg)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-                        .accessibilityAddTraits(.isHeader)
-                        .padding(.top, 10)
-                    vehicleSwitch
-                    monthBand(list, gaps: gaps)
-                        .padding(.top, 14)
-                    if let problem = store.chainProblem {
-                        Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 14)
+            VStack(spacing: 0) {
+                monthHead(months, selected: selected)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        vehicleSwitch
+                        if !list.isEmpty { sums(RoadSum(list, gaps: gaps)).padding(.top, 16) }
+                        if let problem = store.chainProblem {
+                            Text(chainText(problem)).weg(.bodyStrong).foregroundStyle(W.danger)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 14)
+                        }
+                        if list.isEmpty {
+                            empty.padding(.top, 20)
+                        } else {
+                            column(Rules.column(list, gaps: gaps), conflicts: conflicts).padding(.top, 26)
+                        }
                     }
-                    if list.isEmpty {
-                        empty.padding(.top, 28)
-                    } else {
-                        chain(Rules.chainItems(list, gaps: gaps), conflicts: conflicts)
-                            .padding(.top, 26)
-                    }
+                    .wegMargin()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.bottom, 24)
                 }
-                .wegMargin()
-                .padding(.top, 8)
-                // Luft über der Menüleiste, damit die letzte Zeile ganz frei steht.
-                .padding(.bottom, 48)
             }
             .wegScreen()
             .wegStatusBar()
@@ -57,13 +51,47 @@ struct TripsView: View {
                 TripDetailView(tripID: id, sheet: $sheet)
             }
         }
+        .task { await openForShot() }
+    }
+
+    /// Nur für Bildschirmfotos (`-shotOpen detail`): die berichtigte Fahrt groß zeigen.
+    private func openForShot() async {
+        #if DEBUG
+        guard UserDefaults.standard.string(forKey: "shotOpen") == "detail", path.isEmpty else { return }
+        try? await Task.sleep(nanoseconds: 600_000_000)
+        if let trip = store.trips.first(where: { store.history(of: $0.id).contains { $0.reason == T("demo.correction") } }) { path = [trip.id] }
+        #endif
     }
 
     // MARK: Kopf
 
+    /// Monat als Titel (antippen: alle Monate) mit Pfeilen zum Blättern.
+    private func monthHead(_ months: [Date], selected: Date) -> some View {
+        let index: Int = months.firstIndex(of: selected) ?? 0
+        return HStack(spacing: 8) {
+            Menu {
+                Picker(T("report.period"), selection: Binding(get: { selected }, set: { month = $0 })) {
+                    ForEach(months.reversed(), id: \.self) { Text($0.monthYear.capitalizedFirst).tag($0) }
+                }
+            } label: {
+                Text(selected.monthTitle).wegTitle()
+                    .multilineTextAlignment(.leading)
+                    .minimumScaleFactor(0.7)
+            }
+            .buttonStyle(.plain)
+            WegRoundButton(symbol: "chevron.left", label: T("trips.month.previous"), enabled: index > 0) { month = months[index - 1] }
+            WegRoundButton(symbol: "chevron.right", label: T("trips.month.next"), enabled: index + 1 < months.count) {
+                month = months[index + 1]
+            }
+        }
+        .wegMargin()
+        .padding(.top, 8)
+        .padding(.bottom, 4)
+    }
+
+    /// Umschalter, nur bei mehreren Fahrzeugen.
     @ViewBuilder
     private var vehicleSwitch: some View {
-        let label = Text(vehicleLine(store.activeVehicle)).weg(.body).multilineTextAlignment(.leading)
         if store.vehicles.count > 1 {
             Menu {
                 Picker(T("trips.vehicle"), selection: Binding(get: { store.activeVehicleID }, set: { store.selectVehicle($0) })) {
@@ -71,95 +99,91 @@ struct TripsView: View {
                 }
             } label: {
                 HStack(spacing: 6) {
-                    label
-                    Image(systemName: "chevron.down").font(.system(.footnote, weight: .bold))
+                    Text(TripText.vehicle(store.activeVehicle)).weg(.body).multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.down").font(.system(.footnote, weight: .semibold))
                 }
                 .foregroundStyle(W.fg)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
             .accessibilityLabel(T("more.vehicle.switch"))
-        } else {
-            label.foregroundStyle(W.mute)
         }
     }
 
-    private func vehicleLine(_ vehicle: Vehicle?) -> String {
-        guard let vehicle else { return T("vehicle.default") }
-        return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
+    /// „141 km im Buch“, „61 offen“, „13 fehlen“ mit ihren Farben; erklärt zugleich das Band darunter.
+    private func sums(_ sum: RoadSum) -> some View {
+        FlowLayout(spacing: 14) {
+            legend(nil, T("undo.km", sum.inBook.kmShort))
+            if sum.open > 0 { legend(.open, T("trips.sum.open", sum.open.kmShort)) }
+            if sum.missing > 0 { legend(.hole, T("trips.sum.missing", sum.missing.kmShort)) }
+        }
     }
 
-    /// Alle Kilometer des Monats: Stand am Anfang, Band, Stand am Ende, darunter der Satz „44 km eingeordnet, 51 km offen“.
-    private func monthBand(_ list: [Trip], gaps: [OdometerGap]) -> some View {
-        let active = list.filter { !$0.deleted }
-        let openKm: Double = active.filter(\.isOpen).reduce(0) { $0 + $1.distance }
-        let km: Double = active.reduce(0) { $0 + $1.distance }
-        let starts: [Double] = active.compactMap(\.odoStart) + gaps.map(\.fromKm)
-        let ends: [Double] = active.compactMap { $0.odoEnd ?? $0.odoStart }
-        return VStack(alignment: .leading, spacing: 8) {
-            if let first = starts.min(), let last = ends.max() {
-                HStack {
-                    StandWindow(value: first)
-                    Spacer(minLength: 8)
-                    StandWindow(value: last)
-                }
-            }
-            KilometerBand(parts: Rules.band(active, gaps: gaps))
-            if !active.isEmpty {
-                Text(T("trips.split", (km - openKm).kmShort, openKm.kmShort)).weg(.note).foregroundStyle(W.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if !gaps.isEmpty {
-                WegWarning(TN("trips.gaps", gaps.count))
-            }
+    private func legend(_ kind: RoadKind?, _ text: String) -> some View {
+        HStack(spacing: 7) {
+            RoadMark(kind: kind)
+            Text(text).weg(.note).foregroundStyle(W.fg).lineLimit(1)
         }
+        .accessibilityElement(children: .combine)
     }
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 16) {
-            TripPicture(start: store.suggestedOdoStart(vehicleID: store.activeVehicleID), end: nil, purpose: nil)
+            RoadBlock(kind: .ahead).frame(width: 44, height: 104)
             Text(T("trips.empty.message")).weg(.body).foregroundStyle(W.fg)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { sheet = .newTrip } label: { Text(T("plus.manual")) }
-                .buttonStyle(WegButtonStyle(kind: .frame))
+            Button(T("plus.manual")) { sheet = .newTrip }
+                .buttonStyle(WegButtonStyle(kind: .soft))
         }
     }
 
-    // MARK: Kette
+    // MARK: Band
 
-    /// Breite der Spur, in der Stände und Strecke untereinander stehen.
-    private var trackWidth: CGFloat { typeSize.isAccessibilitySize ? 14 : 66 }
+    private var large: Bool { typeSize.isAccessibilitySize }
 
-    private func chain(_ items: [ChainItem], conflicts: Set<UUID>) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                switch item {
-                case .stand(let value):
-                    StandWindow(value: value).frame(minWidth: trackWidth)
-                case .trip(let trip):
-                    tripRow(trip, conflict: conflicts.contains(trip.id))
-                case .gap(let gap):
-                    gapRow(gap)
+    private func column(_ steps: [RoadStep], conflicts: Set<UUID>) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(Array(steps.enumerated()), id: \.offset) { _, step in
+                switch step {
+                case .trip(let trip): tripRow(trip, conflict: conflicts.contains(trip.id))
+                case .gap(let gap): gapRow(gap)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Höhe eines Stücks: 3,3 pt je Kilometer, nie zu klein für zwei Zeilen und nie länger als ein Drittel des Bildschirms.
+    static func height(km: Double) -> CGFloat { min(max(CGFloat(km) * 3.3, 62), 160) }
+
+    private func track<Block: View, Words: View>(km: Double, @ViewBuilder block: () -> Block, @ViewBuilder words: () -> Words) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            block().frame(width: large ? 14 : 44)
+            words()
+                .padding(.vertical, 9)
+                .frame(maxWidth: .infinity, minHeight: Self.height(km: km), alignment: .leading)
+                .overlay(alignment: .top) { WegRule() }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .contentShape(Rectangle())
+    }
+
     private func tripRow(_ trip: Trip, conflict: Bool) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        let ink: Color = trip.deleted ? W.mute : W.fg
         return Button { path.append(trip.id) } label: {
-            HStack(alignment: .top, spacing: 12) {
-                PurposeLine(purpose: trip.purpose, thickness: 8, vertical: true, deleted: trip.deleted)
-                    .frame(width: trackWidth)
-                    .frame(maxHeight: .infinity)
+            track(km: trip.distance) {
+                if trip.deleted {
+                    RoundedRectangle(cornerRadius: W.corner, style: .continuous).strokeBorder(W.line, lineWidth: 2)
+                } else {
+                    RoadBlock(kind: RoadKind(trip))
+                }
+            } words: {
                 layout {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(trip.deleted ? W.mute : W.fg)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(ink)
                             .strikethrough(trip.deleted)
-                        Text(verbatim: "\(trip.start.dayShort) · \(purposeLine(trip))").weg(.note).foregroundStyle(W.mute)
+                        Text(verbatim: trip.start.dayWord + ", " + what(trip)).weg(.note).foregroundStyle(W.mute)
                         TripFlags(trip: trip, conflict: conflict)
                         if let change = lastChange(trip) {
                             Text(ChangeText.when(change.date, trip: trip)).weg(.note).foregroundStyle(W.mute)
@@ -167,51 +191,50 @@ struct TripsView: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    Text(TripText.km(trip)).weg(.cellFigure).foregroundStyle(trip.deleted ? W.mute : W.fg)
-                        .fixedSize()
+                    VStack(alignment: large ? .leading : .trailing, spacing: 3) {
+                        Text(TripText.km(trip)).weg(.cellFigure).foregroundStyle(ink)
+                        if let end = trip.odoEnd { Text(end.odo).weg(.note).foregroundStyle(W.mute) }
+                    }
+                    .fixedSize()
                 }
                 .multilineTextAlignment(.leading)
-                .padding(.vertical, 12)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(trip.deleted ? "" : RoadKind(trip).spoken)
         .accessibilityHint(T("trips.row.hint"))
     }
 
-    /// Fehlende Kilometer: leeres, umrandetes Stück in der Kette, daneben „13 km fehlen“ und der Weg, sie nachzutragen.
+    /// Fehlende Kilometer: ein Loch im Band, daneben „13 km fehlen“ und der Knopf, sie nachzutragen.
     private func gapRow(_ gap: OdometerGap) -> some View {
-        Button { sheet = .fillGap(gap.fromKm, gap.toKm) } label: {
-            HStack(alignment: .top, spacing: 12) {
-                Rectangle().strokeBorder(W.stroke, lineWidth: 1.5)
-                    .frame(width: 10)
-                    .frame(width: trackWidth)
-                    .frame(maxHeight: .infinity)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 5) {
-                    WegWarning(T("gap.missing", gap.km.kmShort))
-                    Text(T("gap.add")).weg(.bodyStrong).underline().foregroundStyle(W.fg)
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+        return track(km: gap.km) {
+            RoadBlock(kind: .hole)
+        } words: {
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(T("gap.missing", gap.km.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                    Text(T("range", gap.fromKm.odo, gap.toKm.odo)).wegNote()
                 }
-                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.vertical, 12)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
+                Button(T("gap.fill")) { sheet = .fillGap(gap.fromKm, gap.toKm) }
+                    .buttonStyle(WegSmallButtonStyle(ink: W.acText))
+                    .lineLimit(1)
+                    .fixedSize()
+                    .accessibilityHint(T("gap.hint"))
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("gap.hint"))
     }
 
-    /// Zweck als Wort plus Anlass („Geschäftlich · Kundentermin“); gelöschte Fahrten als „gelöscht“.
-    private func purposeLine(_ trip: Trip) -> String {
+    /// Reisezweck, sonst die Fahrtart; gelöschte Fahrten als „gelöscht“.
+    private func what(_ trip: Trip) -> String {
         if trip.deleted { return T("trip.deleted") }
-        let purpose = trip.purpose.map { T($0.titleKey) } ?? T("report.open")
-        return [purpose, trip.reason.trimmed].filter { !$0.isEmpty }.joined(separator: " · ")
+        guard let purpose = trip.purpose else { return T("trip.open") }
+        let reason: String = trip.reason.trimmed
+        return purpose == .business && !reason.isEmpty ? reason : T(purpose.titleKey)
     }
 
     /// Letzte echte Änderung (nicht das bloße Einordnen).
@@ -234,7 +257,7 @@ struct TripsView: View {
 
     private func monthStarts(_ trips: [Trip]) -> [Date] {
         var set = Set(trips.map { Self.startOfMonth($0.start) })
-        set.insert(Self.startOfMonth(.now))
+        set.insert(Self.startOfMonth(WegClock.now))
         return set.sorted()
     }
 
@@ -248,54 +271,54 @@ struct TripsView: View {
     }
 }
 
-/// Eine Fahrt groß: ihr Bild zwischen den Ständen, alle Angaben und der Verlauf ihrer Änderungen.
+/// Eine Fahrt groß: ihr Stück im Band, alle Angaben und der Verlauf ihrer Änderungen.
 struct TripDetailView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     let tripID: UUID
     @Binding var sheet: Sheet?
 
     var body: some View {
-        if let trip = store.trips.first(where: { $0.id == tripID }) { content(trip) }
+        if let trip = store.trips.first(where: { $0.id == tripID }) {
+            if trip.deleted {
+                WegPage("", lead: .back, onLeave: { dismiss() }) { content(trip) }
+            } else {
+                WegPage("", lead: .back, onLeave: { dismiss() }) { content(trip) } foot: { button(trip) }
+            }
+        }
+    }
+
+    private func button(_ trip: Trip) -> some View {
+        Button(trip.isOpen ? T("editor.title.classify") : T("detail.change")) { sheet = .edit(trip) }
+            .buttonStyle(WegButtonStyle(kind: trip.isOpen ? .main : .soft))
     }
 
     private func content(_ trip: Trip) -> some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(TripText.route(trip)).weg(.screenTitle).foregroundStyle(trip.deleted ? W.mute : W.fg)
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TripText.route(trip)).weg(.tripName).foregroundStyle(trip.deleted ? W.mute : W.fg)
                     .strikethrough(trip.deleted)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                Text(TripText.when(trip)).weg(.body).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-                TripPicture(trip, big: true)
-                    .opacity(trip.deleted ? 0.5 : 1)
-                    .padding(.top, 18)
-                facts(trip)
-                    .padding(.top, 16)
-                history(trip)
-                    .padding(.top, 28)
-                if !trip.deleted {
-                    Button { sheet = .edit(trip) } label: {
-                        Text(trip.isOpen ? T("editor.title.classify") : T("detail.change"))
-                    }
-                    .buttonStyle(WegButtonStyle(kind: trip.isOpen ? .main : .frame))
-                    .padding(.top, 24)
-                }
+                Text(TripText.when(trip)).wegNote()
             }
             .wegMargin()
-            .padding(.top, 8)
-            .padding(.bottom, 48)
+            .padding(.top, 4)
+            RoadStrip(trip, in: store.trips)
+                .opacity(trip.deleted ? 0.4 : 1)
+                .padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                facts(trip).padding(.top, 14)
+                history(trip).padding(.top, 24)
+            }
+            .wegMargin()
         }
-        .wegScreen()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle("")
-        .navigationBarTitleDisplayMode(.inline)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
     private func facts(_ trip: Trip) -> some View {
+        let conflict: Bool = Rules.odoConflicts(store.trips, vehicleID: trip.vehicleID).contains(trip.id)
         let missing: [MissingField] = trip.purpose == nil ? [] : Rules.missing(trip)
         let byLocation: Bool = trip.origin == .automatic && (trip.odoStart == nil || trip.odoEnd == nil)
         VStack(alignment: .leading, spacing: 0) {
@@ -303,7 +326,9 @@ struct TripDetailView: View {
                 WegWarning(T("trip.missing", missing.map { T($0.titleKey) }.joined(separator: ", ")))
                     .padding(.vertical, 8)
             }
-            WegLine(byLocation ? T("field.km.gps") : T("field.km"), TripText.km(trip))
+            if !trip.deleted && conflict { WegWarning(T("trip.conflict")).padding(.vertical, 8) }
+            if !trip.deleted && Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote().padding(.vertical, 6) }
+            if byLocation { WegLine(T("field.km.gps"), TripText.km(trip)) }
             WegLine(T("field.purpose"), trip.deleted ? T("trip.deleted") : trip.purpose.map { T($0.titleKey) } ?? T("report.open"))
             Group {
                 if !trip.reason.isEmpty { WegLine(T("field.reason"), trip.reason) }
@@ -318,47 +343,42 @@ struct TripDetailView: View {
 
     private func history(_ trip: Trip) -> some View {
         let lines: [ChangeLine] = store.changeLines(of: trip.id)
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(T("detail.history")).weg(.section).foregroundStyle(W.fg)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 4)
-            if lines.isEmpty {
-                Text(T("detail.history.none")).weg(.body).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
-            }
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(T("detail.history")).wegSection()
+            if lines.isEmpty { Text(T("detail.history.none")).wegNote() }
             ForEach(lines) { item in changeRow(item, trip: trip) }
         }
     }
 
     /// Eine Korrektur: Grund, Zeitpunkt und jede geänderte Angabe mit altem (durchgestrichen) und neuem Wert.
     private func changeRow(_ item: ChangeLine, trip: Trip) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(item.entry.reason ?? "").weg(.bodyStrong).foregroundStyle(W.fg)
             ForEach(item.changes) { change in
                 let spoken: String = T(change.titleKey) + ": " + change.old + " → " + change.new
                 let old = Text(change.old).strikethrough().foregroundColor(W.mute)
                 let new = Text(verbatim: "  " + change.new).foregroundColor(W.fg)
-                let title = Text(T(change.titleKey) + ": ").foregroundColor(W.mute)
-                (title + old + new).weg(.body).monospacedDigit()
+                let title = Text(T(change.titleKey) + ": ").foregroundColor(W.fg)
+                (title + old + new).weg(.body)
                     .accessibilityLabel(spoken)
             }
-            Text(ChangeText.when(item.entry.date, trip: trip) + " · " + item.entry.date.timeShort).weg(.note)
+            Text(ChangeText.when(item.entry.date, trip: trip) + ", " + item.entry.date.timeShort).weg(.note)
                 .foregroundStyle(W.mute)
         }
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 12)
+        .padding(.leading, 20)
+        .padding(.vertical, 2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .bottom) { WegRule() }
+        .overlay(alignment: .leading) { Capsule().fill(W.ac).frame(width: 6).accessibilityHidden(true) }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// „Geändert am 29.11., 3 Tage nach der Fahrt“.
+/// „Geändert am 29. Nov., 3 Tage nach der Fahrt“.
 enum ChangeText {
     static func when(_ date: Date, trip: Trip) -> String {
         let days = Rules.delayDays(changedAt: date, trip: trip)
-        if days == 0 { return T("change.sameDay", date.dayMonth) }
-        return TN("change.later", days, date.dayMonth)
+        if days == 0 { return T("change.sameDay", date.dayMonthShort) }
+        return TN("change.later", days, date.dayMonthShort)
     }
 }

@@ -3,8 +3,8 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// „Mehr“: Fahrzeug mit seinem Stand, dann Vorschläge, Erkennung und alles rund ums Buch, Werte rechts, Pfeile zu den
-/// Unterseiten. Danach das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
+/// „Mehr“: der letzte Stand als Stück im Band, dann Erkennung, Vorschläge und alles rund ums Buch. Danach das Profil des
+/// Kerns (Abo, Hilfe, Datenschutz, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -28,30 +28,46 @@ struct MoreView: View {
 
     var body: some View {
         NavigationStack {
-            settings
-                .wegForm()
-                // Luft unten, damit auch die letzte Gruppe ganz über die Menüleiste geschoben werden kann.
-                .contentMargins(.bottom, 48, for: .scrollContent)
-                .wegStatusBar(W.formBg)
-                .toolbar(.hidden, for: .navigationBar)
-                .navigationTitle(T("tab.more"))
-                .navigationDestination(item: $page) { target in
-                    destination(target)
-                }
+            VStack(spacing: 0) {
+                Text(T("tab.more")).wegTitle()
+                    .wegMargin()
+                    .frame(minHeight: 44)
+                    .padding(.top, 8)
+                    .padding(.bottom, 4)
+                settings
+                    .listStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                    .environment(\.defaultMinListRowHeight, 1)
+                    .contentMargins(.top, 0, for: .scrollContent)
+                    .contentMargins(.bottom, 24, for: .scrollContent)
+            }
+            .wegScreen()
+            .wegStatusBar()
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationTitle(T("tab.more"))
+            .navigationDestination(item: $page) { target in
+                destination(target)
+            }
         }
         .sheet(isPresented: $explainAuto) { AutoExplainView() }
         .task(id: scenePhase) { await readPermission() }
     }
 
     private var settings: some View {
-        CoreSettingsView(appSectionFirst: true, onDeleteAllData: {
+        CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .help, .privacy, .legal]), onDeleteAllData: {
             store.deleteAll()
             tracker.reset()
         }) {
-            titleSection
-            suggestSection
-            autoSection
-            bookSection
+            Section {
+                Group {
+                    stand
+                    autoRows
+                    bookRows
+                }
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(W.bg)
+            }
         }
     }
 
@@ -67,109 +83,110 @@ struct MoreView: View {
         }
     }
 
-    // MARK: Gruppen
+    // MARK: Stand
 
-    /// Titel und Fahrzeug: Name, Kennzeichen und letzter Stand im Buch (nie als scheinbar aktueller Tachostand).
-    private var titleSection: some View {
+    /// Letzter Stand im Buch (nie als scheinbar aktueller Tachostand) in der Farbe der letzten Fahrt, daneben freie Straße.
+    /// Tippen führt zu den Fahrzeugen.
+    private var stand: some View {
         let vehicle = store.activeVehicle
-        let plate: String = vehicle?.plate.trimmed ?? ""
-        return Section {
-            Button { page = .vehicles } label: {
-                HStack(spacing: 8) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(vehicle?.name ?? T("vehicle.default")).weg(.rowTitle).foregroundStyle(W.fg)
-                            Text(plate.isEmpty ? T("more.plate.add") : plate).weg(.note).foregroundStyle(W.mute)
+        let value: Double? = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
+        let last = store.trips.first { !$0.deleted && $0.vehicleID == store.activeVehicleID }
+        let kind: RoadKind = last.map { RoadKind($0) } ?? .ahead
+        return Button { page = .vehicles } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 3) {
+                    RoadBlock(kind: kind).padding(.leading, -14)
+                        .frame(minHeight: 104)
+                        .overlay(alignment: .leading) {
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(value.map { T("report.km", $0.odo) } ?? "–")
+                                    .font(.custom("SofiaSans-Regular", size: 40, relativeTo: .largeTitle))
+                                Text(TripText.vehicle(vehicle)).weg(.note)
+                            }
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .foregroundStyle(kind.ink)
+                            .padding(.leading, W.margin)
+                            .padding(.trailing, 14)
                         }
-                        StandWindow(value: store.suggestedOdoStart(vehicleID: store.activeVehicleID), big: true)
-                        Text(T("more.odo.last") + " · " + sinceText).weg(.note).foregroundStyle(W.mute)
-                    }
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    WegChevron()
+                    RoadBlock(kind: .ahead).padding(.trailing, -14).frame(width: 90, height: 104)
                 }
-                .padding(.vertical, 6)
-                .contentShape(Rectangle())
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                Text(sinceText).wegNote().wegMargin()
+                if vehicle?.plate.trimmed.isEmpty ?? true {
+                    Text(T("more.plate.add")).weg(.bodyStrong).foregroundStyle(W.acText).wegMargin()
+                }
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(T("more.vehicle.switch"))
-        } header: {
-            Text(T("tab.more")).weg(.screenTitle).foregroundStyle(W.fg)
-                .textCase(nil)
-                .accessibilityAddTraits(.isHeader)
-                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0))
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("more.vehicle.switch"))
+        .padding(.top, 12)
+        .padding(.bottom, 10)
+        .clipped()
     }
 
-    /// „seit 1.1.2026 im Buch“: erste Zeile des Buchs.
+    /// „Letzter Stand, seit 30. November im Buch“: erste Zeile des Buchs.
     private var sinceText: String {
         guard let first = store.chain.entries.first?.date else { return T("more.since.none") }
-        return T("more.since", first.dayYear)
+        let sameYear: Bool = Calendar.current.isDate(first, equalTo: WegClock.now, toGranularity: .year)
+        return T("more.since", sameYear ? first.dayMonthName : first.dayYear)
     }
 
-    private var suggestSection: some View {
-        let hours = store.workHours
-        let hoursValue: String = hours.enabled ? T("more.hours.value", hours.startHour, hours.endHour) : T("toggle.off")
-        return Section {
-            WegValueRow(T("more.hours"), hoursValue) { page = .hours }
-            WegValueRow(T("more.places"), String(store.places.count)) { page = .places }
-        } header: {
-            Text(T("places.purpose"))
-        }
-    }
+    // MARK: Zeilen
 
     /// Automatische Fahrterkennung (Abo, Standard aus) und die Mitteilung danach.
-    private var autoSection: some View {
+    @ViewBuilder
+    private var autoRows: some View {
         let limited: Bool = tracker.permission == .denied || tracker.permission == .whenInUse
         let needsSettings: Bool = tracker.enabled && core.purchases.hasAccess && limited
-        let footer: String = tracker.enabled && core.purchases.hasAccess ? autoStatus + "\n" + notifyStatus : autoStatus
         let deniedNotice: Bool = tracker.enabled && notifyTrips && notifyDenied
-        return Section {
-            Toggle(T("more.auto"), isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) }))
-            if tracker.enabled {
-                Toggle(T("more.notify"), isOn: $notifyTrips)
-                    .onChange(of: notifyTrips) { _, on in
-                        if on { Task { await askNotifications() } }
-                    }
-                    // Erkennung gerade eingeschaltet: einmal nach Mitteilungen fragen, falls noch nie gefragt.
-                    .task(id: tracker.isOn) {
-                        if tracker.isOn && notifyTrips { await askNotifications() }
-                    }
-            }
-            if needsSettings || deniedNotice { SystemSettingsButton() }
-        } header: {
-            Text(T("more.group.record"))
-        } footer: {
-            Text(footer)
+        WegToggleRow(title: T("more.auto"), sub: autoStatus, isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) }))
+            .wegMargin()
+        if tracker.enabled {
+            WegToggleRow(title: T("more.notify"), sub: notifyStatus, isOn: $notifyTrips)
+                .wegMargin()
+                .onChange(of: notifyTrips) { _, on in
+                    if on { Task { await askNotifications() } }
+                }
+                // Erkennung gerade eingeschaltet: einmal nach Mitteilungen fragen, falls noch nie gefragt.
+                .task(id: tracker.isOn) {
+                    if tracker.isOn && notifyTrips { await askNotifications() }
+                }
         }
+        if needsSettings || deniedNotice { SystemSettingsButton().wegMargin() }
     }
 
-    private var bookSection: some View {
-        let remindersCount: Int = [remindersOn, odoReminderOn, reportReminderOn].filter { $0 }.count
-        return Section {
-            WegValueRow(T("readings.title"), String(store.readingLines.count)) { page = .readings }
-            WegValueRow(T("more.group.remind"), remindersCount == 0 ? T("toggle.off") : T("more.remind.value", remindersCount)) {
-                page = .reminders
+    @ViewBuilder
+    private var bookRows: some View {
+        let hours = store.workHours
+        let hoursValue: String = hours.enabled ? T("more.hours.value", hours.startHour, hours.endHour) : T("toggle.off")
+        let reminders: Int = [remindersOn, odoReminderOn, reportReminderOn].filter { $0 }.count
+        let intact: Bool = store.chainProblem == nil
+        Group {
+            WegRow(T("more.vehicles"), value: String(store.vehicles.count)) { page = .vehicles }
+            WegRow(T("more.hours"), value: hoursValue) { page = .hours }
+            WegRow(T("more.places"), value: String(store.places.count)) { page = .places }
+            WegRow(T("readings.title"), value: String(store.readingLines.count)) { page = .readings }
+            WegRow(T("more.group.remind"), value: reminders == 0 ? T("toggle.off") : T("more.remind.value", reminders)) { page = .reminders }
+            WegRow(T("backup.title"), value: store.lastBackup?.dayMonthName ?? T("backup.never")) { page = .backup }
+            WegRow(T("more.check"), sub: checkResult ?? T("more.check.sub"), arrow: false,
+                   subInk: checkResult == nil ? W.mute : (intact ? W.acText : W.danger)) {
+                checkResult = intact ? TN("more.check.ok", store.chain.entries.count) : T("error.chain")
+                Haptics.tick()
             }
-            WegValueRow(T("backup.title"), store.lastBackup?.dayMonth ?? T("backup.never")) { page = .backup }
-            VStack(alignment: .leading, spacing: 4) {
-                WegValueRow(T("more.check"), "", arrow: false) {
-                    checkResult = store.chainProblem == nil ? TN("more.check.ok", store.chain.entries.count) : T("error.chain")
-                    Haptics.tick()
+            Menu {
+                Picker(T("more.language"), selection: $language) {
+                    ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
                 }
-                Text(checkResult ?? T("more.check.sub")).weg(.note)
-                    .foregroundStyle(checkResult == nil ? W.mute : (store.chainProblem == nil ? W.ac : W.danger))
-                    .fixedSize(horizontal: false, vertical: true)
+            } label: {
+                WegRowLabel(title: T("more.language"), value: WegLanguage.name(language))
             }
-            Picker(T("more.language"), selection: $language) {
-                ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
-            }
-            .pickerStyle(.menu)
-        } header: {
-            Text(T("report.file"))
+            .accessibilityLabel(T("more.language"))
+            .accessibilityValue(WegLanguage.name(language))
         }
+        .wegMargin()
     }
 
     // MARK: Erkennung und Mitteilungen
@@ -196,7 +213,7 @@ struct MoreView: View {
         guard tracker.isOn else { return T("auto.status.off") }
         if tracker.isDriving { return T("auto.status.driving") }
         if tracker.permission == .whenInUse { return T("auto.status.whenInUse") }
-        if let last = tracker.lastDetected { return T("auto.status.on") + " " + T("auto.status.last", "\(last.dayShort) · \(last.timeShort)") }
+        if let last = tracker.lastDetected { return T("auto.status.on") + " " + T("auto.status.last", last.dayAndTime) }
         return T("auto.status.on")
     }
 
@@ -224,7 +241,7 @@ struct SystemSettingsButton: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        Button(T("auto.settings")) {
+        WegTextButton(title: T("auto.settings")) {
             if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
         }
     }
@@ -233,6 +250,7 @@ struct SystemSettingsButton: View {
 /// Welche Erinnerungen kommen und wann.
 struct RemindersView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DeadlineReminders.key) private var remindersOn = true
     @AppStorage(OdoReminders.key) private var odoReminderOn = true
@@ -241,37 +259,23 @@ struct RemindersView: View {
 
     var body: some View {
         let anyOn: Bool = remindersOn || odoReminderOn || reportReminderOn
-        Form {
-            Section {
-                toggle(T("more.remind.trip"), T("more.remind.trip.value"), isOn: $remindersOn)
-                toggle(T("reminder.odo.title"), T("more.remind.odo.value"), isOn: $odoReminderOn)
-                toggle(T("more.remind.report"), T("more.remind.report.value"), isOn: $reportReminderOn)
-            }
-            if anyOn && notifyDenied {
-                Section {
-                    WegWarning(T("notify.status.denied"))
+        WegPage(T("more.group.remind"), lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                WegToggleRow(title: T("more.remind.trip"), sub: T("more.remind.trip.value"), isOn: $remindersOn)
+                WegToggleRow(title: T("reminder.odo.title"), sub: T("more.remind.odo.value"), isOn: $odoReminderOn)
+                WegToggleRow(title: T("more.remind.report"), sub: T("more.remind.report.value"), isOn: $reportReminderOn)
+                if anyOn && notifyDenied {
+                    WegWarning(T("notify.status.denied")).padding(.top, 18)
                     SystemSettingsButton()
                 }
             }
+            .wegMargin()
+            .padding(.top, 8)
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("more.group.remind"))
-        .navigationBarTitleDisplayMode(.inline)
         .onChange(of: remindersOn) { _, on in remindersChanged(on) }
         .onChange(of: odoReminderOn) { _, on in remindersChanged(on) }
         .onChange(of: reportReminderOn) { _, on in remindersChanged(on) }
         .task(id: scenePhase) { await readPermission() }
-    }
-
-    private func toggle(_ title: String, _ detail: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).weg(.body).foregroundStyle(W.fg)
-                Text(detail).weg(.note).foregroundStyle(W.mute)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        }
     }
 
     private func remindersChanged(_ on: Bool) {
@@ -297,28 +301,27 @@ struct RemindersView: View {
 /// wohin sie geht, wählt der Nutzer im Teilen-Menü.
 struct BackupView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var backupURL: URL?
     @State private var backupMessage: String?
     @State private var importing = false
     @State private var waitingBackup: BookBackup?
 
     var body: some View {
-        Form {
-            Section {
-                Text(backupStatus).weg(.bodyStrong).foregroundStyle(W.fg)
-                Button(T("backup.export"), action: exportBackup)
-                Button(T("backup.restore")) { importing = true }
-                if let backupMessage {
-                    Text(backupMessage).weg(.noteStrong).foregroundStyle(W.fg)
-                }
-            } footer: {
-                Text(T("backup.note"))
+        WegPage(T("backup.title"), note: backupStatus, lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(T("backup.note")).weg(.body).foregroundStyle(W.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let backupMessage { Text(backupMessage).weg(.bodyStrong).foregroundStyle(W.fg) }
+            }
+            .wegMargin()
+            .padding(.top, 20)
+        } foot: {
+            VStack(spacing: 6) {
+                Button(T("backup.export"), action: exportBackup).buttonStyle(WegButtonStyle())
+                WegTextButton(title: T("backup.restore"), centered: true) { importing = true }
             }
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("backup.title"))
-        .navigationBarTitleDisplayMode(.inline)
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             readBackup(result)
         }
@@ -345,12 +348,12 @@ struct BackupView: View {
 
     private var backupStatus: String {
         let added = store.tripsAdded(since: store.lastBackup)
-        guard let last = store.lastBackup else { return T("backup.none") + " · " + TN("backup.inBook", added) }
-        return T("backup.last", last.dayMonth) + " · " + TN("backup.new", added)
+        guard let last = store.lastBackup else { return T("backup.none") + ", " + TN("backup.inBook", added) }
+        return T("backup.last", last.dayMonthName) + ", " + TN("backup.new", added)
     }
 
     private func exportBackup() {
-        let now = Date()
+        let now = WegClock.now
         guard let data = ReportBuilder.backup(store: store, now: now),
               let url = ReportBuilder.file(data, name: ReportBuilder.backupFileName(now)) else {
             backupMessage = T("backup.error")
@@ -388,23 +391,24 @@ struct BackupView: View {
 }
 
 /// Fahrzeuge: antippen zum Bearbeiten, „Verwenden“ wählt das Fahrzeug für neue Fahrten. Mit Fahrten im Buch wird ein
-/// Fahrzeug stillgelegt statt gelöscht.
+/// Fahrzeug stillgelegt statt gelöscht (im Formular).
 struct VehiclesView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var editing: Vehicle?
 
     var body: some View {
-        List {
-            Section {
+        WegPage(T("more.vehicles"), lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(store.vehicles) { vehicle in row(vehicle) }
-                Button(T("vehicle.add")) { editing = Vehicle(name: "", plate: "") }
-            } footer: {
-                Text(T("vehicle.footer"))
+                Text(T("vehicle.footer")).wegNote().padding(.top, 14)
             }
+            .wegMargin()
+            .padding(.top, 8)
+        } foot: {
+            Button(T("vehicle.add")) { editing = Vehicle(name: "", plate: "") }
+                .buttonStyle(WegButtonStyle(kind: .soft))
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("more.vehicles"))
         .sheet(item: $editing) { vehicle in
             VehicleForm(vehicle: vehicle)
         }
@@ -412,45 +416,25 @@ struct VehiclesView: View {
 
     private func row(_ vehicle: Vehicle) -> some View {
         let active: Bool = vehicle.id == store.activeVehicleID
-        return VStack(alignment: .leading, spacing: 10) {
-            Button { editing = vehicle } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(vehicle.name).weg(.bodyStrong).foregroundStyle(W.fg)
-                        if !vehicle.plate.isEmpty { Text(vehicle.plate).weg(.note).foregroundStyle(W.mute) }
-                        if vehicle.isRetired { Text(T("vehicle.retired")).weg(.note).foregroundStyle(W.mute) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    if active {
-                        Image(systemName: "checkmark").font(.system(.body, weight: .bold)).foregroundStyle(W.ac)
-                    }
-                }
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(active ? [.isSelected] : [])
+        let sub: String = [vehicle.plate.trimmed, vehicle.isRetired ? T("vehicle.retired") : (active ? T("vehicle.active") : "")]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+        return VStack(alignment: .leading, spacing: 0) {
+            WegRow(vehicle.name, sub: sub.isEmpty ? nil : sub, line: false) { editing = vehicle }
+                .accessibilityAddTraits(active ? [.isSelected] : [])
             if vehicle.isRetired {
-                action(T("vehicle.revive")) { store.reviveVehicle(vehicle.id) }
+                Button(T("vehicle.revive")) { store.reviveVehicle(vehicle.id) }
+                    .buttonStyle(WegSmallButtonStyle(ink: W.acText))
+                    .padding(.bottom, 12)
             } else if !active {
-                action(T("vehicle.use")) {
+                Button(T("vehicle.use")) {
                     store.selectVehicle(vehicle.id)
                     Haptics.tick()
                 }
+                .buttonStyle(WegSmallButtonStyle(ink: W.acText))
+                .padding(.bottom, 12)
             }
         }
-        .swipeActions {
-            if !vehicle.isRetired && store.usableVehicles.count > 1 {
-                Button(store.hasEntries(vehicleID: vehicle.id) ? T("vehicle.retire") : T("common.remove"), role: .destructive) {
-                    store.removeVehicle(vehicle.id)
-                }
-            }
-        }
-    }
-
-    private func action(_ title: String, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) { Text(title) }
-            .buttonStyle(WegButtonStyle(kind: .frame))
+        .overlay(alignment: .bottom) { WegRule() }
     }
 }
 
@@ -467,36 +451,35 @@ struct VehicleForm: View {
     }
 
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TextField(T("vehicle.name"), text: $vehicle.name)
-                    TextField(T("vehicle.plate"), text: $vehicle.plate).textInputAutocapitalization(.characters)
+        let nameless: Bool = vehicle.name.trimmed.isEmpty
+        WegPage(known == nil ? T("vehicle.add") : T("trips.vehicle"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                WegField(T("vehicle.name"), missing: nameless) {
+                    WegTextInput(title: T("vehicle.name"), text: $vehicle.name, missing: nameless)
+                }
+                WegField(T("vehicle.plate")) {
+                    WegTextInput(title: T("vehicle.plate"), text: $vehicle.plate, prompt: T("setup.plate.example"))
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
                 }
                 if removable {
-                    Section {
-                        Button(store.hasEntries(vehicleID: vehicle.id) ? T("vehicle.retire") : T("common.remove"), role: .destructive) {
-                            store.removeVehicle(vehicle.id)
-                            dismiss()
-                        }
-                    } footer: {
-                        Text(T("vehicle.footer"))
-                    }
-                }
-            }
-            .wegForm()
-            .navigationTitle(known == nil ? T("vehicle.add") : T("trips.vehicle"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        store.saveVehicle(vehicle)
+                    WegTextButton(title: store.hasEntries(vehicleID: vehicle.id) ? T("vehicle.retire") : T("common.remove"), ink: W.danger) {
+                        store.removeVehicle(vehicle.id)
                         dismiss()
                     }
-                    .disabled(vehicle.name.trimmed.isEmpty)
+                    .padding(.top, 14)
+                    Text(T("vehicle.footer")).wegNote()
                 }
             }
+            .wegMargin()
+            .padding(.top, 10)
+        } foot: {
+            Button(nameless ? T("wait.missing", T("vehicle.name")) : T("common.save")) {
+                store.saveVehicle(vehicle)
+                dismiss()
+            }
+            .buttonStyle(WegButtonStyle(kind: nameless ? .waiting : .main))
+            .disabled(nameless)
         }
     }
 }
@@ -504,33 +487,20 @@ struct VehicleForm: View {
 /// Abgelesene Tachostände: antippen zum Berichtigen oder Entfernen. Die alte Angabe bleibt im Buch sichtbar.
 struct ReadingsView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var editing: ReadingLine?
 
     var body: some View {
         let lines = store.readingLines
-        List {
-            Section {
-                if lines.isEmpty {
-                    Text(T("readings.empty")).weg(.body).foregroundStyle(W.mute)
-                }
+        WegPage(T("readings.title"), note: lines.isEmpty ? T("readings.empty") : T("readings.footer"), lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(lines) { line in
-                    Button { editing = line } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            StandWindow(value: line.reading.value)
-                            Text(subtitle(line.reading)).weg(.note).foregroundStyle(W.mute)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                    WegRow(T("report.km", line.reading.value.odo), sub: subtitle(line.reading)) { editing = line }
                 }
-            } footer: {
-                if !lines.isEmpty { Text(T("readings.footer")) }
             }
+            .wegMargin()
+            .padding(.top, 12)
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("readings.title"))
         .sheet(item: $editing) { line in ReadingForm(line: line) }
     }
 
@@ -538,7 +508,7 @@ struct ReadingsView: View {
         let date = Date(timeIntervalSince1970: reading.time)
         let when = date.dayYear + ", " + date.timeShort
         guard store.vehicles.count > 1, let vehicle = store.vehicle(reading.vehicleID) else { return when }
-        return when + " · " + vehicle.name
+        return when + ", " + vehicle.name
     }
 }
 
@@ -551,6 +521,7 @@ struct ReadingForm: View {
     @State private var date: Date
     @State private var reason = ""
     @State private var confirmDelete = false
+    @State private var pickingDay = false
 
     init(line: ReadingLine) {
         self.line = line
@@ -562,44 +533,41 @@ struct ReadingForm: View {
         value != line.reading.value || date.timeIntervalSince1970 != line.reading.time
     }
 
+    /// Was zum Sichern noch fehlt, als Wort auf dem Knopf.
+    private var waiting: String? {
+        if value == nil { return T("setup.odo.prompt") }
+        if !changed { return T("wait.unchanged") }
+        return reason.trimmed.isEmpty ? T("wait.missing", T("editor.changeReason")) : nil
+    }
+
     var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    OdometerField(title: T("odo.value"), value: $value)
-                    DatePicker(T("setup.readAt"), selection: $date, in: ...max(Date(), date))
+        WegPage(T("odo.value"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                DigitCells(value: $value, caption: T("odo.value")).padding(.top, 18)
+                WegTapField(title: T("setup.readAt"), value: date.dayAndTime) { pickingDay = true }.padding(.top, 8)
+                WegField(T("editor.changeReason"), missing: changed && reason.trimmed.isEmpty) {
+                    WegTextInput(title: T("editor.changeReason"), text: $reason)
                 }
-                Section {
-                    TextField(T("editor.changeReason"), text: $reason)
-                } header: {
-                    Text(T("editor.changeReason.header"))
-                } footer: {
-                    Text(T("editor.changeReason.footer"))
-                }
-                Section {
-                    Button(T("readings.delete"), role: .destructive) { confirmDelete = true }
-                }
-                if let error = store.lastError {
-                    Text(error).weg(.note).foregroundStyle(W.danger)
-                }
+                Text(T("editor.changeReason.footer")).wegNote().padding(.top, 10)
+                if let error = store.lastError { Text(error).wegNote(W.danger).padding(.top, 10) }
+                WegTextButton(title: T("readings.delete"), ink: W.danger) { confirmDelete = true }
+                    .padding(.top, 14)
             }
-            .wegForm()
+            .wegMargin()
             .wegKeyboardDone()
-            .navigationTitle(T("odo.value"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save)
-                        .disabled(value == nil || !changed || reason.trimmed.isEmpty)
-                }
-            }
-            .alert(T("readings.delete"), isPresented: $confirmDelete) {
-                Button(T("common.remove"), role: .destructive, action: remove)
-                Button(T("common.cancel"), role: .cancel) {}
-            } message: {
-                Text(T("readings.delete.message"))
-            }
+        } foot: {
+            Button(waiting ?? T("editor.saveChange"), action: save)
+                .buttonStyle(WegButtonStyle(kind: waiting == nil ? .main : .waiting))
+                .disabled(waiting != nil)
+        }
+        .sheet(isPresented: $pickingDay) {
+            DaySheet(title: T("setup.readAt"), date: date, limits: Date(timeIntervalSince1970: 0)...max(WegClock.now, date)) { date = $0 }
+        }
+        .alert(T("readings.delete"), isPresented: $confirmDelete) {
+            Button(T("common.remove"), role: .destructive, action: remove)
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: {
+            Text(T("readings.delete.message"))
         }
     }
 
@@ -621,31 +589,24 @@ struct ReadingForm: View {
 
 struct PlacesView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var editing: Place?
 
     var body: some View {
-        List {
-            if store.places.isEmpty {
-                Text(T("places.empty")).weg(.body).foregroundStyle(W.mute)
-            }
-            ForEach(store.places) { place in
-                Button { editing = place } label: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(place.name).weg(.bodyStrong).foregroundStyle(W.fg)
-                        Text([place.address, place.purpose.map { T($0.titleKey) } ?? ""].filter { !$0.isEmpty }.joined(separator: " · "))
-                            .weg(.note).foregroundStyle(W.mute)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+        WegPage(T("more.places"), note: store.places.isEmpty ? T("places.empty") : nil, lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(store.places) { place in
+                    let detail: String = [place.address, place.purpose.map { T($0.titleKey) } ?? ""]
+                        .filter { !$0.isEmpty }.joined(separator: ", ")
+                    WegRow(place.name, sub: detail.isEmpty ? nil : detail) { editing = place }
                 }
-                .buttonStyle(.plain)
-                .swipeActions { Button(T("common.remove"), role: .destructive) { store.removePlace(place.id) } }
             }
+            .wegMargin()
+            .padding(.top, 8)
+        } foot: {
             Button(T("places.add")) { editing = Place(name: "", address: "") }
+                .buttonStyle(WegButtonStyle(kind: .soft))
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("more.places"))
         .sheet(item: $editing) { place in PlaceForm(place: place) }
     }
 }
@@ -656,68 +617,79 @@ struct PlaceForm: View {
     @State var place: Place
 
     var body: some View {
-        NavigationStack {
-            Form {
-                TextField(T("places.name"), text: $place.name)
-                TextField(T("places.address"), text: $place.address)
-                Picker(T("places.purpose"), selection: $place.purpose) {
-                    Text(T("places.purpose.none")).tag(Purpose?.none)
-                    ForEach(Purpose.allCases) { Text(T($0.titleKey)).tag(Purpose?.some($0)) }
+        let known: Bool = store.places.contains { $0.id == place.id }
+        let nameless: Bool = place.name.trimmed.isEmpty
+        WegPage(known ? T("places.title.edit") : T("places.add"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                WegField(T("places.name"), missing: nameless) {
+                    WegTextInput(title: T("places.name"), text: $place.name, missing: nameless)
                 }
+                WegField(T("places.address")) {
+                    WegTextInput(title: T("places.address"), text: $place.address, prompt: T("setup.address.prompt"))
+                }
+                Text(T("places.purpose")).wegSection().padding(.top, 22)
+                // Noch einmal antippen nimmt den Vorschlag wieder weg.
+                PurposePicker(selected: place.purpose) { place.purpose = place.purpose == $0 ? nil : $0 }
+                    .padding(.top, 10)
+                Text(T("places.hint")).wegNote().padding(.top, 10)
                 if place.purpose == .business {
-                    TextField(T("field.partner"), text: $place.partner)
+                    WegField(T("field.partner")) { WegTextInput(title: T("field.partner"), text: $place.partner) }
+                        .padding(.top, 6)
                 }
-                Text(T("places.hint")).weg(.note).foregroundStyle(W.mute)
-                if store.places.contains(where: { $0.id == place.id }) {
-                    Button(T("common.remove"), role: .destructive) {
+                if known {
+                    WegTextButton(title: T("common.remove"), ink: W.danger) {
                         store.removePlace(place.id)
                         dismiss()
                     }
+                    .padding(.top, 14)
                 }
             }
-            .wegForm()
-            .navigationTitle(T("more.places"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        store.savePlace(place)
-                        dismiss()
-                    }
-                    .disabled(place.name.trimmed.isEmpty)
-                }
+            .wegMargin()
+            .padding(.top, 10)
+        } foot: {
+            Button(nameless ? T("wait.missing", T("vehicle.name")) : T("common.save")) {
+                store.savePlace(place)
+                dismiss()
             }
+            .buttonStyle(WegButtonStyle(kind: nameless ? .waiting : .main))
+            .disabled(nameless)
         }
     }
 }
 
 struct WorkHoursView: View {
     @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
     @State private var hours = WorkHours()
 
     var body: some View {
-        Form {
-            Toggle(T("hours.enabled"), isOn: $hours.enabled)
-            if hours.enabled {
-                Stepper(T("hours.from", hours.startHour), value: $hours.startHour, in: 0...max(0, hours.endHour - 1))
-                Stepper(T("hours.to", hours.endHour), value: $hours.endHour, in: min(24, hours.startHour + 1)...24)
-                ForEach(weekdayOrder, id: \.self) { day in
-                    Toggle(Self.dayNames[day - 1], isOn: Binding(
-                        get: { hours.weekdays.contains(day) },
-                        set: { on in if on { hours.weekdays.insert(day) } else { hours.weekdays.remove(day) } }
-                    ))
+        WegPage(T("more.hours"), note: T("hours.hint"), lead: .back, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                WegToggleRow(title: T("hours.enabled"), isOn: $hours.enabled)
+                if hours.enabled {
+                    stepper(T("hours.from", hours.startHour), $hours.startHour, 0...max(0, hours.endHour - 1))
+                    stepper(T("hours.to", hours.endHour), $hours.endHour, min(24, hours.startHour + 1)...24)
+                    ForEach(weekdayOrder, id: \.self) { day in
+                        WegToggleRow(title: Self.dayNames[day - 1].capitalizedFirst, isOn: Binding(
+                            get: { hours.weekdays.contains(day) },
+                            set: { on in if on { hours.weekdays.insert(day) } else { hours.weekdays.remove(day) } }
+                        ))
+                    }
                 }
             }
-            Text(T("hours.hint")).weg(.note).foregroundStyle(W.mute)
+            .wegMargin()
+            .padding(.top, 8)
         }
-        .wegForm()
-        .toolbar(.visible, for: .navigationBar)
-        .navigationTitle(T("more.hours"))
         .onAppear { hours = store.workHours }
         .onChange(of: hours) { _, new in
             if new != store.workHours { store.saveWorkHours(new) }
         }
+    }
+
+    private func stepper(_ title: String, _ value: Binding<Int>, _ range: ClosedRange<Int>) -> some View {
+        Stepper(value: value, in: range) { Text(title).weg(.body).foregroundStyle(W.fg) }
+            .frame(minHeight: 56)
+            .overlay(alignment: .bottom) { WegRule() }
     }
 
     private var weekdayOrder: [Int] { [2, 3, 4, 5, 6, 7, 1] }
@@ -730,7 +702,7 @@ struct WorkHoursView: View {
     }
 }
 
-/// Erste Einrichtung nach der Begrüßung: Tachostand am Zählwerk, Kennzeichen, Arbeitszeit und auf Wunsch Name und Orte, dann
+/// Erste Einrichtung nach der Begrüßung: „Wo steht der Tacho?“, Kennzeichen und auf Wunsch Name, Arbeitszeiten und Orte, dann
 /// direkt ins Buch (A7). Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“). Wer die Begrüßung später noch einmal
 /// ansieht, bekommt keinen zweiten, gleichen Tachostand eingetragen.
 struct FirstSetupView: View {
@@ -741,104 +713,86 @@ struct FirstSetupView: View {
     @State private var odo: Double?
     /// Schon bekannter Stand beim Öffnen; unverändert wird er nicht noch einmal eingetragen.
     @State private var knownOdo: Double?
-    @State private var readAt = Date()
+    @State private var readAt = WegClock.now
     /// Auswahl „Wann arbeiten Sie meistens?“ (`AppRecipe.workHours`).
     @State private var hours = "office"
     @State private var home = ""
     @State private var work = ""
-    @FocusState private var focus: Field?
+    @State private var pickingDay = false
+    @State private var pickingPlaces = false
 
-    private enum Field: Hashable { case plate, name, home, work }
-
-    /// Eigener init: Der automatische wäre wegen des privaten `Field` im `@FocusState` evtl. nicht von außen aufrufbar.
     init(onContinue: @escaping () -> Void) { self.onContinue = onContinue }
 
     var body: some View {
-        Form {
-            Section {
-                OdoEntry(value: $odo, caption: T("setup.odo.now"))
-                OdoScanRow(value: $odo, hint: nil)
+        WegPage(T("setup.first.title"), note: T("setup.first.intro"), lead: .none, onLeave: {}) {
+            VStack(alignment: .leading, spacing: 0) {
+                DigitCells(value: $odo, caption: T("setup.odo.now")).padding(.top, 22)
                 if let odo, let knownOdo, odo + Rules.gapTolerance < knownOdo {
-                    WegWarning(T("odo.inconsistent"))
+                    WegWarning(T("odo.inconsistent")).padding(.top, 12)
                 }
-                DatePicker(T("setup.readAt"), selection: $readAt, in: ...Date(), displayedComponents: .date)
-            } header: {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("setup.first.title")).weg(.screenTitle).foregroundStyle(W.fg)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("setup.first.intro")).weg(.body).foregroundStyle(W.mute)
+                OdoScanRow(value: $odo, hint: nil).padding(.top, 12)
+                WegTapField(title: T("setup.readAt"), value: dayText) { pickingDay = true }.padding(.top, 8)
+                WegField(T("vehicle.plate")) {
+                    WegTextInput(title: T("vehicle.plate"), text: $plate, prompt: T("setup.plate.example"))
+                        .textInputAutocapitalization(.characters)
+                        .autocorrectionDisabled()
                 }
-                .textCase(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 14, trailing: 0))
+                WegField(T("setup.name")) { WegTextInput(title: T("setup.name"), text: $name) }
+                if store.chain.entries.isEmpty { hoursRow }
+                WegRow(T("setup.places.title"), value: placesText) { pickingPlaces = true }
+                Text(T("setup.noAccount")).wegNote().padding(.top, 16)
             }
-            Section(T("trips.vehicle")) {
-                TextField(T("vehicle.plate"), text: $plate, prompt: Text(T("vehicle.plate") + ", " + T("setup.plate.example")))
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                    .focused($focus, equals: .plate)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .name }
-                TextField(T("setup.name"), text: $name)
-                    .focused($focus, equals: .name)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .home }
-            }
-            if store.chain.entries.isEmpty {
-                Section {
-                    Picker(T("more.hours"), selection: $hours) {
-                        Text(T("q.hours.office")).tag("office")
-                        Text(T("q.hours.long")).tag("long")
-                        Text(T("q.hours.none")).tag("none")
-                    }
-                    .pickerStyle(.menu)
-                } footer: {
-                    Text(T("hours.hint"))
-                }
-            }
-            Section {
-                TextField(T("setup.home"), text: $home, prompt: Text(T("setup.home") + ": " + T("setup.address.prompt")))
-                    .textContentType(.fullStreetAddress)
-                    .focused($focus, equals: .home)
-                    .submitLabel(.next)
-                    .onSubmit { focus = .work }
-                TextField(T("setup.work"), text: $work, prompt: Text(T("setup.work") + ": " + T("setup.address.prompt")))
-                    .textContentType(.fullStreetAddress)
-                    .focused($focus, equals: .work)
-                    .submitLabel(.done)
-            } header: {
-                Text(T("setup.places.title"))
-            } footer: {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text(T("setup.places.hint"))
-                    Text(T("setup.noAccount"))
-                }
-            }
-        }
-        .wegForm()
-        .scrollDismissesKeyboard(.interactively)
-        // Weiter-Knopf fest unten, damit er ohne Scrollen erreichbar ist.
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button { finish() } label: { Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create")) }
+            .wegMargin()
+            .wegKeyboardDone()
+        } foot: {
+            Button(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create")) { finish() }
                 .buttonStyle(WegButtonStyle())
-                .wegMargin()
-                .padding(.top, 12)
-                .padding(.bottom, 12)
-                .background(W.formBg)
         }
-        .wegStatusBar(W.formBg)
-        .wegKeyboardDone()
-        .onAppear {
-            if let vehicle = store.drivingVehicle {
-                plate = vehicle.plate
-                if vehicle.name != T("vehicle.default") && !vehicle.name.trimmed.isEmpty {
-                    name = vehicle.name
-                }
+        .sheet(isPresented: $pickingDay) {
+            DaySheet(title: T("setup.readAt"), date: readAt, limits: Date(timeIntervalSince1970: 0)...WegClock.now, withTime: false) { readAt = $0 }
+        }
+        .sheet(isPresented: $pickingPlaces) { HomeWorkSheet(home: $home, work: $work) }
+        .onAppear(perform: prefill)
+    }
+
+    /// „Heute, 30. November“.
+    private var dayText: String {
+        WegClock.isToday(readAt) ? T("day.today") + ", " + readAt.dayMonthName : readAt.dayMid
+    }
+
+    private var placesText: String {
+        let filled: [String] = [home, work].map(\.trimmed).filter { !$0.isEmpty }
+        return filled.isEmpty ? T("common.optional") : filled.joined(separator: ", ")
+    }
+
+    private var hoursRow: some View {
+        let names: [(String, String)] = [("office", T("q.hours.office")), ("long", T("q.hours.long")), ("none", T("q.hours.none"))]
+        let shown: String = names.first { $0.0 == hours }?.1 ?? ""
+        return Menu {
+            Picker(T("more.hours"), selection: $hours) {
+                ForEach(names, id: \.0) { item in Text(item.1).tag(item.0) }
             }
-            knownOdo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
-            if odo == nil { odo = knownOdo }
-            if home.isEmpty { home = store.places.first { $0.role == .home }?.address ?? "" }
-            if work.isEmpty { work = store.places.first { $0.role == .work }?.address ?? "" }
+        } label: {
+            WegRowLabel(title: T("more.hours"), value: shown)
+        }
+        .accessibilityLabel(T("more.hours"))
+        .accessibilityValue(shown)
+    }
+
+    private func prefill() {
+        if let vehicle = store.drivingVehicle {
+            plate = vehicle.plate
+            if vehicle.name != T("vehicle.default") && !vehicle.name.trimmed.isEmpty { name = vehicle.name }
+        }
+        knownOdo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
+        if odo == nil { odo = knownOdo }
+        if home.isEmpty { home = store.places.first { $0.role == .home }?.address ?? "" }
+        if work.isEmpty { work = store.places.first { $0.role == .work }?.address ?? "" }
+        // Bildschirmfoto der ausgefüllten Seite.
+        if let shot = WegShot.number("shotOdo") {
+            odo = shot
+            plate = "BI-WB 214"
+            name = T("demo.vehicle")
         }
     }
 
@@ -852,7 +806,7 @@ struct FirstSetupView: View {
         store.selectVehicle(vehicle.id)
         if let odo, odo != knownOdo {
             // Heute abgelesen: jetzige Uhrzeit; sonst der gewählte Tag.
-            let time = Calendar.current.isDateInToday(readAt) ? Date() : readAt
+            let time = WegClock.isToday(readAt) ? WegClock.now : readAt
             store.addReading(OdometerReading(vehicleID: vehicle.id, time: time.timeIntervalSince1970, value: odo))
         }
         for place in Rules.setupPlaces(home: home, work: work, homeName: T("setup.home"), workName: T("setup.work"),
@@ -860,5 +814,32 @@ struct FirstSetupView: View {
             store.savePlace(place)
         }
         onContinue()
+    }
+}
+
+/// Adressen von Zuhause und Büro, beide freiwillig.
+struct HomeWorkSheet: View {
+    @Binding var home: String
+    @Binding var work: String
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        WegPage(T("setup.places.title"), note: T("setup.places.hint"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                WegField(T("setup.home")) {
+                    WegTextInput(title: T("setup.home"), text: $home, prompt: T("setup.address.prompt"))
+                        .textContentType(.fullStreetAddress)
+                }
+                WegField(T("setup.work")) {
+                    WegTextInput(title: T("setup.work"), text: $work, prompt: T("setup.address.prompt"))
+                        .textContentType(.fullStreetAddress)
+                }
+            }
+            .wegMargin()
+            .padding(.top, 12)
+        } foot: {
+            Button(T("common.done")) { dismiss() }.buttonStyle(WegButtonStyle())
+        }
+        .presentationDetents([.medium, .large])
     }
 }

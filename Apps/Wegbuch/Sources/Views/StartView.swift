@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// Einstieg: Begrüßung, dann das erste Fahrzeug, dann die App; darüber die Bezahlseite. Eigene Fassung statt `CoreRoot`,
-/// weil Begrüßung und Bezahlseite das Zählwerk und die Farben der App tragen.
+/// weil Begrüßung und Bezahlseite das Band und die Farben der App tragen.
 struct StartView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LogbookStore.self) private var store
@@ -36,93 +36,84 @@ struct StartView: View {
     }
 }
 
-/// Begrüßung: Eine Fahrt läuft, das Zählwerk dreht von 84.529 auf 84.553, darunter steht sie als Eintrag im Buch.
+/// Begrüßung: ein Band mit einem Loch; das fehlende Stück „13 km, Zuhause → Büro“ fällt hinein und schließt es.
 struct WelcomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onDone: () -> Void
-    @State private var stand: Double = 84_529
-    private let tone = PanelTone.missing
+    @State private var closed = false
 
     /// Eigener init, weil gespeicherte Werte privat sind.
     init(onDone: @escaping () -> Void) { self.onDone = onDone }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    panel
-                    Text(T("welcome.text")).weg(.body).foregroundStyle(W.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .wegMargin()
-                        .padding(.top, 22)
-                }
-                .padding(.bottom, 26)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            VStack(spacing: 10) {
-                Button(action: onDone) { Text(T("setup.create")) }
-                    .buttonStyle(WegButtonStyle())
-                Text(priceLine).weg(.small).foregroundStyle(W.mute)
+        WegPage("", lead: .none, onLeave: {}) {
+            VStack(alignment: .leading, spacing: 14) {
+                Text(core.config.displayName).weg(.section).foregroundStyle(W.acText)
+                Text(T("welcome.title")).weg(.hero).foregroundStyle(W.fg)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("welcome.text")).weg(.body).foregroundStyle(W.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
             .wegMargin()
-            .padding(.top, 6)
-            .padding(.bottom, 12)
-            .background(W.bg)
-            .wegTopFade()
-        }
-        .background {
-            VStack(spacing: 0) {
-                tone.fill.frame(height: 300)
-                W.bg
+            band.padding(.top, 136)
+        } foot: {
+            VStack(spacing: 12) {
+                Button(T("setup.create"), action: onDone)
+                    .buttonStyle(WegButtonStyle())
+                Text(priceLine).weg(.note).foregroundStyle(W.mute)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
             }
-            .ignoresSafeArea()
         }
-        .wegStatusBar(tone.fill)
+        .task { await core.purchases.loadProducts() }
         .task {
-            await core.purchases.loadProducts()
-        }
-        .task {
-            if !reduceMotion { try? await Task.sleep(nanoseconds: 700_000_000) }
-            stand = 84_553
+            if reduceMotion {
+                closed = true
+                return
+            }
+            try? await Task.sleep(nanoseconds: 700_000_000)
+            withAnimation(.spring(duration: 0.55, bounce: 0.2)) { closed = true }
         }
     }
 
-    private var panel: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(core.config.displayName).weg(.rowTitle).foregroundStyle(tone.ink)
-            Text(T("welcome.title")).weg(.hero).foregroundStyle(tone.ink)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 6)
-            OdoCounter(value: stand)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 30)
-            VStack(spacing: 2) {
-                Text(T("welcome.example")).weg(.note).foregroundStyle(tone.note)
-                Text(verbatim: T("demo.office") + " →\u{00A0}Meier\u{00A0}GmbH,\u{00A0}24\u{00A0}" + T("unit.km")).weg(.bodyStrong)
-                    .foregroundStyle(tone.ink)
-            }
-            .multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
-            .padding(.top, 14)
+    private var band: some View {
+        let width: CGFloat = 176
+        return HStack(spacing: 3) {
+            RoadBlock(kind: .booked(.business)).padding(.leading, -14)
+            RoadBlock(kind: .hole)
+                .overlay { piece.offset(y: closed ? 0 : -124) }
+                .frame(width: width)
+            RoadBlock(kind: .booked(.business)).padding(.trailing, -14)
         }
-        .wegMargin()
-        .padding(.top, 20)
-        .padding(.bottom, 30)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tone.fill)
+        .frame(height: 104)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("13\u{00A0}" + T("unit.km") + ", " + T("demo.home") + " → " + T("demo.office"))
+    }
+
+    private var piece: some View {
+        RoadBlock(kind: .booked(.commute))
+            .overlay(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(verbatim: "13\u{00A0}" + T("unit.km"))
+                        .font(.custom("SofiaSans-Regular", fixedSize: 38))
+                    Text(verbatim: T("demo.home") + " →\u{00A0}" + T("demo.office"))
+                        .font(.custom("SofiaSans-SemiBold", fixedSize: 15))
+                }
+                .foregroundStyle(W.onLight)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 14)
+            }
     }
 
     /// Ehrlich vor dem ersten Schritt: was gratis ist und was es sonst kostet. Ohne Preis von Apple nur der Gratis-Teil.
     private var priceLine: String {
         let free = T("welcome.price", Rules.freeTripsPerMonth)
         guard let yearly = PlusPlan.all(core.purchases).first(where: { $0.isYearly }) else { return free }
-        return free + " " + T("welcome.price.year", yearly.price)
+        return free + "\n" + T("welcome.price.year", yearly.price)
     }
 }

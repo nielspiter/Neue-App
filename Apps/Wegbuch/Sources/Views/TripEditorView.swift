@@ -1,11 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// Fahrt von Hand, Einordnen einer offenen Fahrt, fehlende Angaben ergänzen oder Ändern (Fehlendes gelb).
+/// Fahrt von Hand, Lücke nachtragen, ganzes Formular beim Einordnen, fehlende Angaben ergänzen oder Ändern.
 /// Ändern einer gespeicherten Fahrt verlangt einen Grund und wird eine sichtbare Korrekturzeile (A4).
 struct TripEditorView: View {
     enum Mode {
         case new
+        /// Fehlende Kilometer zwischen zwei Ständen als Fahrt nachtragen.
+        case gap(Double, Double)
         case classify(Trip)
         case edit(Trip)
         /// Eingeordnet, aber Pflichtangaben fehlen: ergänzen ohne eigenen Grund.
@@ -17,14 +19,29 @@ struct TripEditorView: View {
     @Environment(\.dismiss) private var dismiss
     let mode: Mode
     private let hasPresetOdo: Bool
+    /// Fehlende Angaben beim Öffnen (nur `complete`); sie bleiben oben stehen, auch wenn sie ausgefüllt sind.
+    private let needed: [MissingField]
 
     @State private var trip: Trip
     @State private var changeReason = ""
     @State private var start: Date
     @State private var end: Date
+    /// Beim Nachtragen einer Lücke kennt die App die Uhrzeit nicht; sie bleibt leer, bis jemand sie einträgt.
+    @State private var timeSet: Bool
+    @State private var limits: ClosedRange<Date>
+    /// Fahrten vor und nach der Lücke.
+    @State private var gapDays: (Date, Date)?
+    /// Nachbarn der Lücke, wie sie beim Öffnen waren (nach dem Sichern gibt es die Lücke nicht mehr).
+    @State private var neighbours: (before: RoadKind?, after: RoadKind)?
+    @State private var gapFrom = ""
+    @State private var gapTo = ""
+    @State private var suggested: Purpose?
+    @State private var showAll: Bool
+    @State private var showNotes = false
+    @State private var pickingTime = false
     @State private var confirmDelete = false
-    @State private var showMissing: Bool
     @State private var saveFailed = false
+    @State private var filled = false
     /// Vorgeschlagener Tachostand zu Beginn; folgt Datum und Fahrzeug, solange nichts anderes eingetippt wurde.
     @State private var autoOdo: Double?
     @State private var returnDraft: Trip?
@@ -33,34 +50,57 @@ struct TripEditorView: View {
     @State private var newPlace: Place?
     @State private var routeOptions: [Double] = []
     @State private var routeState: RouteState = .idle
+    @State private var wantsOdoStart = false
+    @State private var wantsOdoEnd = false
+    @FocusState private var focus: Field?
 
     private enum RouteState: Equatable { case idle, loading, failed(String) }
+    private enum Field: Hashable { case from, to, reason, partner, detour, note, changeReason }
 
-    /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`) oder zum Nachtragen einer Lücke (`presetOdo`).
+    /// Für „Fahrt von Hand“ mit vorgewähltem Ziel (`presetTo`).
     /// `presetTrip`: vorbereiteter Entwurf (z. B. Rückfahrt), wird als neue Fahrt gespeichert.
-    init(mode: Mode, presetTo: String = "", presetOdo: (Double, Double)? = nil, presetTrip: Trip? = nil) {
+    init(mode: Mode, presetTo: String = "", presetTrip: Trip? = nil) {
         self.mode = mode
-        self.hasPresetOdo = presetOdo != nil || presetTrip?.odoStart != nil
+        let now = WegClock.now
         let initial: Trip
+        var known = presetTrip?.odoStart != nil
+        var needed: [MissingField] = []
+        var isGap = false
+        var isComplete = false
         switch mode {
-        case .new where presetTrip != nil:
-            initial = presetTrip!
         case .new:
-            let now = Date()
-            initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970, endTime: now.timeIntervalSince1970,
-                           to: presetTo, odoStart: presetOdo?.0, odoEnd: presetOdo?.1)
-        case .classify(let t), .edit(let t), .complete(let t):
+            initial = presetTrip ?? Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970,
+                                         endTime: now.timeIntervalSince1970, to: presetTo)
+        case .gap(let a, let b):
+            initial = Trip(vehicleID: "", startTime: now.addingTimeInterval(-1800).timeIntervalSince1970,
+                           endTime: now.timeIntervalSince1970, odoStart: a, odoEnd: b)
+            known = true
+            isGap = true
+        case .complete(let t):
+            initial = t
+            needed = Rules.missing(t)
+            isComplete = true
+        case .classify(let t), .edit(let t):
             initial = t
         }
-        var highlights = false
-        if case .complete = mode { highlights = true }
-        _showMissing = State(initialValue: highlights)
+        self.hasPresetOdo = known
+        self.needed = needed
         _trip = State(initialValue: initial)
         _start = State(initialValue: initial.start)
         _end = State(initialValue: initial.end)
+        _timeSet = State(initialValue: !isGap)
+        _showAll = State(initialValue: !isComplete)
+        let first = Date(timeIntervalSince1970: 0)
+        _limits = State(initialValue: first...max(now, initial.end))
     }
 
-    private var isNew: Bool { if case .new = mode { return true } else { return false } }
+    private var isNew: Bool {
+        switch mode {
+        case .new, .gap: return true
+        default: return false
+        }
+    }
+    private var isGap: Bool { if case .gap = mode { return true } else { return false } }
     private var isEdit: Bool { if case .edit = mode { return true } else { return false } }
 
     /// Fahrzeuge zur Auswahl; ein stillgelegtes nur, wenn die Fahrt schon dazu gehört.
@@ -76,15 +116,16 @@ struct TripEditorView: View {
         return next
     }
 
-    private var cannotSave: Bool {
-        if Rules.odometerBackwards(trip) { return true }
-        guard isEdit else { return false }
-        return changeReason.trimmed.isEmpty || store.trips.first { $0.id == trip.id } == draft
+    private var stored: Trip? { store.trips.first { $0.id == trip.id } }
+
+    /// Fehlt die Angabe noch? Beim Ändern und Ausfüllen gleich gezeigt.
+    private func lacks(_ field: MissingField) -> Bool {
+        if field == .purpose { return trip.purpose == nil }
+        return Rules.missing(trip).contains(field)
     }
 
     var body: some View {
-        NavigationStack {
-            styledForm
+        page
             .sheet(item: $newPlace) { draft in
                 PlaceForm(place: draft)
             }
@@ -92,19 +133,21 @@ struct TripEditorView: View {
                 TripEditorView(mode: .new, presetTrip: draft)
             }
             .sheet(isPresented: $splitting) {
-                if let stored = store.trips.first(where: { $0.id == trip.id }) {
-                    SplitTripView(trip: stored) { dismiss() }
+                if let stored { SplitTripView(trip: stored) { dismiss() } }
+            }
+            .sheet(isPresented: $pickingTime) {
+                WhenSheet(start: start, end: end, limits: limits) { a, b in
+                    start = a
+                    end = b
+                    timeSet = true
+                    followOdo()
                 }
             }
             .confirmationDialog(T("merge.title"),
                                 isPresented: Binding(get: { mergeTarget != nil }, set: { if !$0 { mergeTarget = nil } }),
                                 titleVisibility: .visible, presenting: mergeTarget) { next in
                 Button(T("merge.confirm")) {
-                    if let stored = store.trips.first(where: { $0.id == trip.id }), store.merge(stored, with: next) {
-                        dismiss()
-                    } else {
-                        saveFailed = true
-                    }
+                    if let stored, store.merge(stored, with: next) { dismiss() } else { saveFailed = true }
                     mergeTarget = nil
                 }
                 Button(T("common.cancel"), role: .cancel) { mergeTarget = nil }
@@ -118,7 +161,7 @@ struct TripEditorView: View {
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
-                Text(TripText.route(trip) + ", " + trip.start.dayShort + ". " + T("editor.delete.message"))
+                Text(TripText.route(trip) + ", " + trip.start.dayMid + ". " + T("editor.delete.message"))
             }
             .alert(T("error.save.title"), isPresented: $saveFailed) {
                 Button(T("common.close"), role: .cancel) { store.clearError() }
@@ -126,12 +169,6 @@ struct TripEditorView: View {
                 Text(store.lastError ?? T("error.save"))
             }
             .onAppear(perform: prefill)
-            .onChange(of: start) { old, new in
-                // Ende wandert mit, bleibt aber nie vor dem Beginn und nie in der Zukunft.
-                let moved = end.addingTimeInterval(new.timeIntervalSince(old))
-                end = min(max(new, moved), max(new, Date()))
-                followOdo()
-            }
             .onChange(of: trip.vehicleID) { _, _ in followOdo() }
             .onChange(of: trip.from + "|" + trip.to) { _, _ in
                 routeOptions = []
@@ -139,183 +176,411 @@ struct TripEditorView: View {
                 // Nur beim Entwurf: Eine gespeicherte Fahrt behält ihre Kilometer, wenn nur die Schreibweise korrigiert wird.
                 if isNew { trip.routeKm = nil }
             }
-        }
     }
 
-    private var styledForm: some View {
-        form
-            .wegForm()
+    // MARK: Seite
+
+    private var page: some View {
+        WegPage(title, note: subtitle, onLeave: { dismiss() }) {
+            strip.padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                if !needed.isEmpty { neededBox.padding(.top, 18) }
+                if showAll {
+                    allFields
+                } else {
+                    restOfBusiness
+                    WegRow(T("editor.showAll")) { withAnimation { showAll = true } }
+                }
+                moreActions
+            }
+            .wegMargin()
+            .padding(.top, 10)
             .wegKeyboardDone()
-            .navigationTitle(title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save).disabled(cannotSave)
-                }
-            }
-    }
-
-    private var form: some View {
-        Form {
-            // Das Bild der Fahrt wächst beim Ausfüllen mit: Stände und Farbe des Zwecks.
-            Section {
-                VStack(alignment: .leading, spacing: 10) {
-                    TripPicture(trip, big: true)
-                    if trip.distance > 0 {
-                        Text(TripText.km(trip)).weg(.figure).foregroundStyle(W.fg)
-                            .frame(maxWidth: .infinity)
-                    }
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
-            }
-            // Fahrzeug auch nachträglich wechseln (Fahrt beim falschen Auto erfasst); beim Ändern mit Grund protokolliert.
-            if vehicleChoices.count > 1 {
-                Picker(T("trips.vehicle"), selection: $trip.vehicleID) {
-                    ForEach(vehicleChoices) { Text($0.name).tag($0.id) }
-                }
-            }
-            Section(T("editor.purpose")) {
-                Picker(T("field.purpose"), selection: $trip.purpose) {
-                    ForEach(Purpose.allCases) { Text(T($0.titleKey)).tag(Purpose?.some($0)) }
-                }
-                .pickerStyle(.segmented)
-                .listRowBackground(highlight(.purpose))
-            }
-            Section(T("editor.when")) {
-                DatePicker(T("field.start"), selection: $start, in: ...Date())
-                DatePicker(T("field.end"), selection: $end, in: start...max(start, Date()))
-            }
-            Section(T("editor.route")) {
-                TextField(T("field.from"), text: $trip.from).listRowBackground(highlight(.from))
-                TextField(T("field.to"), text: $trip.to).listRowBackground(highlight(.to))
-                if !store.places.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
-                            ForEach(store.places) { place in
-                                Button { pick(place) } label: {
-                                    Text(place.name).weg(.noteStrong).foregroundStyle(W.fg)
-                                        .padding(.horizontal, 12)
-                                        .padding(.vertical, 8)
-                                        .background(W.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                        .frame(minHeight: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                    }
-                }
-            }
-            if let draft = Rules.placeDraft(from: trip, places: store.places) {
-                Section {
-                    Button(T("editor.rememberPlace")) { newPlace = draft }
-                }
-            }
-            if !trip.from.trimmed.isEmpty && !trip.to.trimmed.isEmpty {
-                routeSection
-            }
-            Section(T("editor.odometer")) {
-                OdometerField(title: T("field.odoStart"), value: $trip.odoStart, scannable: true,
-                              scanHint: Rules.odoBefore(draft, trips: store.trips, readings: store.readings))
-                    .listRowBackground(highlight(.odoStart))
-                OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd, scannable: true,
-                              scanHint: trip.odoStart ?? Rules.odoBefore(draft, trips: store.trips, readings: store.readings))
-                    .listRowBackground(highlight(.odoEnd))
-                if Rules.odometerProblem(trip) {
-                    WegWarning(T("editor.odoProblem"))
-                }
-                if let gps = Rules.odoProposal(for: draft, trips: store.trips, readings: store.readings) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).weg(.note).foregroundStyle(W.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button(T("classify.gps.take")) {
-                            if trip.odoStart == nil { trip.odoStart = gps.start }
-                            trip.odoEnd = gps.end
-                        }
-                        .buttonStyle(.borderless)
-                        .frame(minHeight: 44)
-                    }
-                }
-            }
-            if trip.purpose == .business {
-                Section(T("editor.business")) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        TextField(T("field.reason"), text: $trip.reason)
-                        SuggestionChips(items: Rules.reasonChips(history: store.trips, current: trip.reason,
-                                                                 localize: { T($0) })) { trip.reason = $0 }
-                    }
-                    .listRowBackground(highlight(.reason))
-                    VStack(alignment: .leading, spacing: 8) {
-                        TextField(T("field.partner"), text: $trip.partner)
-                        SuggestionChips(items: Rules.partnerSuggestions(typed: trip.partner, history: store.trips,
-                                                                        places: store.places)) { trip.partner = $0 }
-                    }
-                    .listRowBackground(highlight(.partner))
-                    TextField(T("field.detour"), text: $trip.detour)
-                }
-            }
-            Section(T("field.note")) {
-                TextField(T("field.note"), text: $trip.note, axis: .vertical)
-            }
-            moreActions
-        }
-    }
-
-    /// Unterer Teil des Formulars: Rückfahrt, Aufteilen, Zusammenführen, Grund der Änderung und Löschen.
-    @ViewBuilder
-    private var moreActions: some View {
-        if !isNew, let stored = store.trips.first(where: { $0.id == trip.id }) {
-            Section {
-                Button(T("editor.returnTrip")) { startReturn(of: stored) }
-                if stored.distance > 1 {
-                    Button(T("editor.split")) { splitting = true }
-                }
-                if let next = Rules.mergeCandidate(after: stored, in: store.trips) {
-                    Button(T("editor.merge", next.to.trimmed.isEmpty ? next.end.timeShort : next.to)) {
-                        mergeTarget = next
-                    }
-                }
-            } footer: {
-                Text(T("editor.more.footer"))
-            }
-        }
-        if isEdit {
-            Section {
-                TextField(T("editor.changeReason"), text: $changeReason)
-            } header: {
-                Text(T("editor.changeReason.header"))
-            } footer: {
-                Text(T("editor.changeReason.footer"))
-            }
-        }
-        if !isNew {
-            Section {
-                Button(T("editor.delete"), role: .destructive) { confirmDelete = true }
-            }
+        } foot: {
+            foot
         }
     }
 
     private var title: String {
         switch mode {
-        case .new: return T("editor.title.new")
+        case .new: return T("plus.manual")
+        case .gap(let a, let b): return T("gap.title", (b - a).kmShort)
         case .classify: return T("editor.title.classify")
         case .edit: return T("editor.title.edit")
-        case .complete: return T("editor.title.complete")
+        case .complete: return needed.count == 1 ? T("editor.needs.one") : T("editor.needs", needed.count)
         }
     }
 
-    private func highlight(_ field: MissingField) -> Color? {
-        showMissing && Rules.missing(trip).contains(field) ? W.ac2Tint : nil
+    private var subtitle: String? {
+        switch mode {
+        case .new: return nil
+        case .gap: return gapDays.map { T("gap.between", $0.0.dayMid, $0.1.dayMid) }
+        case .classify, .edit, .complete: return TripText.route(trip) + ", " + TripText.when(start, end)
+        }
     }
+
+    @ViewBuilder
+    private var strip: some View {
+        if case .gap(let a, let b) = mode {
+            let around = neighbours ?? Rules.roadAround(gapFrom: a, to: b, in: store.trips, vehicleID: trip.vehicleID)
+            RoadStrip(before: around.before, main: .hole, after: around.after, label: TripText.km(b - a), km: b - a,
+                      start: a, end: b, target: trip.purpose, filled: filled)
+        } else {
+            RoadStrip(draft, in: store.trips)
+        }
+    }
+
+    // MARK: Felder
+
+    /// Die fehlenden Angaben zuerst, gelb umrandet.
+    private var neededBox: some View {
+        let open: Bool = needed.contains { lacks($0) }
+        let shape = RoundedRectangle(cornerRadius: 14, style: .continuous)
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(needed, id: \.self) { field in
+                input(field, line: field != needed.last)
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
+        .overlay(shape.strokeBorder(open ? W.ac2 : W.line, lineWidth: open ? 2 : 1))
+        .padding(.bottom, 8)
+    }
+
+    @ViewBuilder
+    private var allFields: some View {
+        if vehicleChoices.count > 1 { vehicleField }
+        WegPair { rest(.from) } second: { rest(.to) }
+        helpersForRoute
+        WegTapField(title: T("editor.when"), value: timeSet ? TripText.when(start, end) : T("classify.field.empty"),
+                    missing: !timeSet) { pickingTime = true }
+        // Die Stände einer Lücke stehen fest, sie sind unter dem Bild zu lesen.
+        if !isGap {
+            WegPair { rest(.odoStart) } second: { rest(.odoEnd) }
+            odoHelp
+        }
+        if !needed.contains(.purpose) { purposeField.padding(.top, 14) }
+        restOfBusiness
+        extras
+    }
+
+    @ViewBuilder
+    private var restOfBusiness: some View {
+        if trip.purpose == .business {
+            rest(.reason)
+            rest(.partner)
+        }
+    }
+
+    @ViewBuilder
+    private func rest(_ field: MissingField) -> some View {
+        if !needed.contains(field) { input(field) }
+    }
+
+    @ViewBuilder
+    private func input(_ field: MissingField, line: Bool = true) -> some View {
+        let missing: Bool = lacks(field)
+        switch field {
+        case .from:
+            WegField(placeTitle(.from), missing: missing, line: line) {
+                WegTextInput(title: T("field.from"), text: $trip.from, missing: missing).focused($focus, equals: .from)
+            }
+        case .to:
+            WegField(placeTitle(.to), missing: missing, line: line) {
+                WegTextInput(title: T("field.to"), text: $trip.to, missing: missing).focused($focus, equals: .to)
+            }
+        case .odoStart:
+            OdometerField(title: T("field.odoStart"), value: $trip.odoStart, missing: missing, scannable: true,
+                          scanHint: Rules.odoBefore(draft, trips: store.trips, readings: store.readings), wantsFocus: $wantsOdoStart)
+        case .odoEnd:
+            OdometerField(title: T("field.odoEnd"), value: $trip.odoEnd, missing: missing, scannable: true,
+                          scanHint: trip.odoStart ?? Rules.odoBefore(draft, trips: store.trips, readings: store.readings),
+                          wantsFocus: $wantsOdoEnd)
+        case .reason:
+            VStack(alignment: .leading, spacing: 8) {
+                WegField(T("field.reason"), missing: missing, line: line) {
+                    WegTextInput(title: T("field.reason"), text: $trip.reason, prompt: T("field.reason.ask"), missing: missing)
+                        .focused($focus, equals: .reason)
+                }
+                if missing || focus == .reason {
+                    SuggestionChips(items: Rules.reasonChips(history: store.trips, current: trip.reason, localize: { T($0) })) {
+                        trip.reason = $0
+                        focus = nil
+                    }
+                    .padding(.bottom, 8)
+                }
+            }
+        case .partner:
+            VStack(alignment: .leading, spacing: 8) {
+                WegField(T("field.partner"), missing: missing, line: line) {
+                    WegTextInput(title: T("field.partner"), text: $trip.partner, missing: missing).focused($focus, equals: .partner)
+                }
+                if missing || focus == .partner {
+                    SuggestionChips(items: Rules.partnerSuggestions(typed: trip.partner, history: store.trips, places: store.places)) {
+                        trip.partner = $0
+                        focus = nil
+                    }
+                    .padding(.bottom, 8)
+                }
+            }
+        case .purpose:
+            purposeField.padding(.vertical, 10)
+        }
+    }
+
+    /// „Start (Vorschlag)“, solange der Ort aus den Nachbarfahrten stammt und niemand ihn geändert hat.
+    private func placeTitle(_ field: MissingField) -> String {
+        let guess: String = field == .from ? gapFrom : gapTo
+        let value: String = field == .from ? trip.from : trip.to
+        let name: String = T(field.titleKey)
+        return isGap && !guess.isEmpty && guess == value ? T("field.suggested", name) : name
+    }
+
+    private var purposeField: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if trip.purpose == nil {
+                HStack(spacing: 8) {
+                    Text(T("field.purpose")).weg(.small).foregroundStyle(W.mute)
+                    Spacer(minLength: 0)
+                    MissTag()
+                }
+            }
+            PurposePicker(selected: trip.purpose) { purpose in
+                trip.purpose = purpose
+                Haptics.tick()
+            }
+            if let suggested, suggested == trip.purpose {
+                Text(T("inbox.suggestion", BasisText.short(store.suggestionBasis(for: trip)))).wegNote()
+            }
+        }
+        .padding(.bottom, 6)
+    }
+
+    private var vehicleField: some View {
+        Menu {
+            Picker(T("trips.vehicle"), selection: $trip.vehicleID) {
+                ForEach(vehicleChoices) { Text($0.name).tag($0.id) }
+            }
+        } label: {
+            WegField(T("trips.vehicle")) {
+                HStack {
+                    Text(TripText.vehicle(store.vehicle(trip.vehicleID))).weg(.body).foregroundStyle(W.fg)
+                    Spacer(minLength: 8)
+                    WegChevron()
+                }
+            }
+            .contentShape(Rectangle())
+        }
+        .accessibilityLabel(T("trips.vehicle"))
+        .accessibilityValue(store.vehicle(trip.vehicleID)?.name ?? "")
+    }
+
+    /// Gespeicherte Orte und „Kilometer aus Route“, solange sie helfen: beim Ausfüllen der Orte oder ohne Endstand.
+    @ViewBuilder
+    private var helpersForRoute: some View {
+        let typing: Bool = focus == .from || focus == .to
+        let emptyPlace: Bool = trip.from.trimmed.isEmpty || trip.to.trimmed.isEmpty
+        let names: [String] = store.places.map(\.name).filter { $0 != trip.from && $0 != trip.to && !$0.trimmed.isEmpty }
+        if (typing || emptyPlace) && !names.isEmpty {
+            FlowLayout(spacing: 8) {
+                ForEach(store.places.filter { names.contains($0.name) }) { place in
+                    WegChip(title: place.name) { pick(place) }
+                }
+            }
+            .padding(.vertical, 10)
+        }
+        if !isGap && !emptyPlace && (typing || trip.odoEnd == nil || !routeOptions.isEmpty || routeState != .idle) {
+            routeSection
+        }
+    }
+
+    /// „Kilometer aus Route“: Start und Ziel gehen erst auf Knopfdruck an Apples Kartendienst; bis zu drei Routen zur Wahl.
+    private var routeSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                WegTextButton(title: T("route.calculate")) { Task { await loadRoutes() } }
+                    .disabled(routeState == .loading)
+                if routeState == .loading { ProgressView() }
+            }
+            if case .failed(let message) = routeState { Text(message).wegNote(W.fg) }
+            if !routeOptions.isEmpty {
+                FlowLayout(spacing: 8) {
+                    ForEach(routeOptions, id: \.self) { km in
+                        WegChip(title: T("report.km", km.km)) { trip = Rules.applyingRoute(km, to: trip) }
+                    }
+                }
+            }
+            if let km = trip.routeKm, trip.odoStart == nil {
+                Text(T("route.used") + ": " + T("report.km", km.km)).wegNote(W.fg)
+            }
+            Text(T("route.footer")).wegNote()
+        }
+        .padding(.vertical, 8)
+    }
+
+    @ViewBuilder
+    private var odoHelp: some View {
+        if Rules.odometerProblem(trip) { WegWarning(T("editor.odoProblem")).padding(.top, 10) }
+        if let gps = Rules.odoProposal(for: draft, trips: store.trips, readings: store.readings) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("classify.gps.line", gps.km.kmShort, gps.end.odo)).wegNote()
+                WegTextButton(title: T("classify.gps.take")) {
+                    if trip.odoStart == nil { trip.odoStart = gps.start }
+                    trip.odoEnd = gps.end
+                    Haptics.tick()
+                }
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    /// Umweg, Notiz und „Ziel als Ort merken“.
+    @ViewBuilder
+    private var extras: some View {
+        let business: Bool = trip.purpose == .business
+        let used: Bool = !trip.note.isEmpty || (business && !trip.detour.isEmpty)
+        if showNotes || used {
+            if business {
+                WegField(T("field.detour")) {
+                    WegTextInput(title: T("field.detour"), text: $trip.detour).focused($focus, equals: .detour)
+                }
+            }
+            WegField(T("field.note")) {
+                TextField("", text: $trip.note, prompt: Text(T("classify.field.empty")).foregroundColor(W.mute), axis: .vertical)
+                    .font(W.font(.body))
+                    .foregroundStyle(W.fg)
+                    .focused($focus, equals: .note)
+                    .accessibilityLabel(T("field.note"))
+            }
+        } else {
+            WegRow(business ? T("editor.notes") : T("field.note"), value: T("common.empty")) {
+                showNotes = true
+                focus = business ? .detour : .note
+            }
+        }
+        if let place = Rules.placeDraft(from: trip, places: store.places) {
+            WegRow(T("editor.rememberPlace")) { newPlace = place }
+        }
+    }
+
+    /// Unterer Teil: Rückfahrt, Aufteilen, Zusammenführen, Grund der Änderung und Löschen.
+    @ViewBuilder
+    private var moreActions: some View {
+        if isEdit {
+            WegField(T("editor.changeReason"), missing: changeReason.trimmed.isEmpty && stored != draft) {
+                WegTextInput(title: T("editor.changeReason"), text: $changeReason).focused($focus, equals: .changeReason)
+            }
+            Text(T("editor.changeReason.footer")).wegNote().padding(.top, 8)
+        }
+        if !isNew, showAll, let stored {
+            VStack(alignment: .leading, spacing: 0) {
+                WegRow(T("editor.returnTrip")) { startReturn(of: stored) }
+                if stored.distance > 1 {
+                    WegRow(T("editor.split")) { splitting = true }
+                }
+                if let next = Rules.mergeCandidate(after: stored, in: store.trips) {
+                    WegRow(T("editor.merge", next.to.trimmed.isEmpty ? next.end.timeShort : next.to)) { mergeTarget = next }
+                }
+                Text(T("editor.more.footer")).wegNote().padding(.top, 8)
+                WegTextButton(title: T("editor.delete"), ink: W.danger) { confirmDelete = true }
+                    .padding(.top, 8)
+            }
+            .padding(.top, 20)
+        }
+    }
+
+    // MARK: Fuß
+
+    /// Hinweis, was das Buch über ein spätes Nachtragen festhält (nur, was es wirklich tut).
+    private var lateNote: String? {
+        guard isNew else { return nil }
+        let day: Date
+        if timeSet { day = end } else if let next = gapDays?.1 { day = next } else { return nil }
+        if WegClock.isToday(day) { return nil }
+        var probe = trip
+        probe.endTime = day.timeIntervalSince1970
+        return WegClock.now > Rules.deadline(of: probe) ? T("editor.late.after") : T("editor.late.today")
+    }
+
+    /// Was als Erstes noch fehlt; danach heißt der Knopf so und führt dorthin.
+    private var firstMissing: String? {
+        if Rules.odometerBackwards(trip) { return T("wait.odo") }
+        if isEdit {
+            if stored == draft { return T("wait.unchanged") }
+            return changeReason.trimmed.isEmpty ? T("wait.missing", T("editor.changeReason")) : nil
+        }
+        if !timeSet { return T("wait.missing", T("field.time")) }
+        return Rules.missing(trip).first.map { T("wait.missing", T($0.titleKey)) }
+    }
+
+    private var foot: some View {
+        let waiting: String? = firstMissing
+        return VStack(spacing: 10) {
+            if let lateNote {
+                Text(lateNote).wegNote().frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Button { waiting == nil ? save() : showMissing() } label: { Text(waiting ?? action) }
+                .buttonStyle(WegButtonStyle(kind: waiting == nil ? .main : .waiting))
+            if waiting != nil && canSaveIncomplete {
+                WegTextButton(title: T("editor.saveIncomplete"), centered: true) { save() }
+            }
+        }
+    }
+
+    private var action: String {
+        switch mode {
+        case .gap: return T("gap.close")
+        case .edit: return T("editor.saveChange")
+        case .complete: return T("classify.take")
+        case .new, .classify: return trip.purpose.map { TripText.book($0) } ?? T("common.save")
+        }
+    }
+
+    /// Unvollständig darf gespeichert werden, bleibt aber sichtbar gelb (lieber gelb als verloren).
+    private var canSaveIncomplete: Bool {
+        guard !isEdit, timeSet, !Rules.odometerBackwards(trip) else { return false }
+        if isNew { return true }
+        return trip.purpose != nil && stored != draft
+    }
+
+    private func showMissing() {
+        Haptics.warning()
+        if Rules.odometerBackwards(trip) {
+            showAll = true
+            wantsOdoEnd = true
+            return
+        }
+        if isEdit {
+            focus = .changeReason
+            return
+        }
+        if !timeSet {
+            pickingTime = true
+            return
+        }
+        switch Rules.missing(trip).first {
+        case .from: focus = .from
+        case .to: focus = .to
+        case .odoStart: wantsOdoStart = true
+        case .odoEnd: wantsOdoEnd = true
+        case .reason: focus = .reason
+        case .partner: focus = .partner
+        case .purpose, .none: focus = nil
+        }
+    }
+
+    // MARK: Ablauf
 
     private func prefill() {
         if trip.vehicleID.isEmpty { trip.vehicleID = store.drivingVehicleID }
+        if case .gap(let a, let b) = mode {
+            prefillGap(a, b)
+            return
+        }
         if isNew, !hasPresetOdo, trip.odoStart == nil {
             // Beginn nicht vor dem Ende der letzten Fahrt, sonst überschneiden sich beide.
             let ends: [Double] = store.trips.filter { !$0.deleted && $0.vehicleID == trip.vehicleID }.map(\.endTime)
-            if let last = ends.max(), last > start.timeIntervalSince1970, last < Date().timeIntervalSince1970 {
+            if let last = ends.max(), last > start.timeIntervalSince1970, last < WegClock.now.timeIntervalSince1970 {
                 start = Date(timeIntervalSince1970: last)
             }
             followOdo()
@@ -328,11 +593,40 @@ struct TripEditorView: View {
         }
     }
 
+    /// Start und Ziel aus den Nachbarfahrten als Vorschlag; die Zeit muss zwischen beiden liegen und bleibt leer.
+    private func prefillGap(_ a: Double, _ b: Double) {
+        guard gapDays == nil else { return }
+        let hint = Rules.gapHint(from: a, to: b, trips: store.trips, vehicleID: store.drivingVehicleID, activeID: store.activeVehicleID)
+        trip.vehicleID = hint.vehicleID
+        neighbours = Rules.roadAround(gapFrom: a, to: b, in: store.trips, vehicleID: hint.vehicleID)
+        gapFrom = hint.start
+        gapTo = hint.end
+        if trip.from.isEmpty { trip.from = hint.start }
+        if trip.to.isEmpty { trip.to = hint.end }
+        let now = WegClock.now
+        let lower: Date = hint.after ?? limits.lowerBound
+        let upper: Date = max(min(hint.before ?? now, now), lower)
+        limits = lower...upper
+        end = upper
+        start = max(upper.addingTimeInterval(-1800), lower)
+        if let after = hint.after { gapDays = (after, upper) }
+        // Nur ein Vorschlag mit echtem Grund (Ort, Arbeitsweg, frühere Fahrt) wird vorgewählt.
+        switch store.suggestionBasis(for: draft) {
+        case .homeWork, .place, .earlierTrip:
+            let suggestion = store.suggestion(for: draft)
+            trip.purpose = suggestion.purpose
+            trip.reason = suggestion.reason
+            trip.partner = suggestion.partner
+            suggested = suggestion.purpose
+        default: break
+        }
+    }
+
     /// Tacho Beginn aus dem Buch: letzter Stand vor dieser Fahrt. Selbst eingetippte Werte bleiben.
     private func followOdo() {
         guard isNew, !hasPresetOdo, trip.odoStart == autoOdo else { return }
         var next = Rules.odoBefore(draft, trips: store.trips, readings: store.readings)
-        if next == nil, Calendar.current.isDateInToday(start) {
+        if next == nil, WegClock.isToday(start) {
             next = store.suggestedOdoStart(vehicleID: trip.vehicleID)
         }
         autoOdo = next
@@ -351,38 +645,7 @@ struct TripEditorView: View {
             }
             return
         }
-        returnDraft = Rules.returnTrip(of: stored, now: Date())
-    }
-
-    /// „Kilometer aus Route“: Start und Ziel gehen erst auf Knopfdruck an Apples Kartendienst; bis zu drei Routen zur Wahl.
-    private var routeSection: some View {
-        Section {
-            Button {
-                Task { await loadRoutes() }
-            } label: {
-                HStack {
-                    Text(T("route.calculate"))
-                    Spacer()
-                    if routeState == .loading { ProgressView() }
-                }
-            }
-            .disabled(routeState == .loading)
-            if case .failed(let message) = routeState {
-                Text(message).weg(.note).foregroundStyle(W.mute)
-            }
-            if !routeOptions.isEmpty {
-                SuggestionChips(items: routeOptions.map { $0.km + "\u{00A0}" + T("unit.km") }) { picked in
-                    if let km = routeOptions.first(where: { $0.km + "\u{00A0}" + T("unit.km") == picked }) {
-                        trip = Rules.applyingRoute(km, to: trip)
-                    }
-                }
-            }
-            if let km = trip.routeKm, trip.odoStart == nil {
-                KeyValueRow(T("route.used"), value: km.km)
-            }
-        } footer: {
-            Text(T("route.footer"))
-        }
+        returnDraft = Rules.returnTrip(of: stored, now: WegClock.now)
     }
 
     /// Adresse zum Text: gespeicherter Ort mit Adresse, sonst der Text selbst.
@@ -409,241 +672,43 @@ struct TripEditorView: View {
     }
 
     private func pick(_ place: Place) {
-        if trip.from.trimmed.isEmpty { trip.from = place.name } else { trip.to = place.name }
-        if trip.to == place.name, let purpose = place.purpose {
+        let toStart: Bool = focus == .from || (focus != .to && trip.from.trimmed.isEmpty)
+        focus = nil
+        if toStart {
+            trip.from = place.name
+            return
+        }
+        trip.to = place.name
+        if let purpose = place.purpose {
             trip.purpose = purpose
             if trip.partner.isEmpty { trip.partner = place.partner }
         }
     }
 
     private func save() {
+        focus = nil
         trip = draft
-        // Unvollständig darf gespeichert werden, bleibt aber sichtbar „unvollständig“ (lieber gelb als verloren).
-        showMissing = true
         let ok: Bool
         switch mode {
-        case .new: ok = store.add(trip)
+        case .new, .gap: ok = store.add(trip)
         case .classify: ok = store.update(trip, reason: T("reason.classified"))
         case .edit: ok = store.update(trip, reason: changeReason.trimmed)
         case .complete: ok = store.update(trip, reason: T("reason.completed"))
         }
-        if ok {
-            Haptics.success()
-            dismiss()
-        } else {
+        guard ok else {
             saveFailed = true
+            return
         }
-    }
-}
-
-/// Abgelesenen Kilometerstand eintragen; passt er nicht zu den Ständen davor oder danach, kommt ein gelber Hinweis.
-struct OdometerSheet: View {
-    @Environment(LogbookStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var value: Double?
-    @State private var date = Date()
-    @State private var failed = false
-
-    var body: some View {
-        let id = store.drivingVehicleID
-        let known = store.suggestedOdoStart(vehicleID: id)
-        NavigationStack {
-            Form {
-                Section {
-                    OdoEntry(value: $value, caption: store.drivingVehicle.map { T("odo.value") + " · " + $0.name } ?? T("odo.value"))
-                    OdoScanRow(value: $value, hint: known)
-                    DatePicker(T("setup.readAt"), selection: $date, in: ...max(Date(), date))
-                } footer: {
-                    if let known { Text(T("odo.known", known.odo)) }
-                }
-                if let value, Rules.readingProblem(value, at: date.timeIntervalSince1970, trips: store.trips,
-                                                   readings: store.readings, vehicleID: id) {
-                    WegWarning(T("odo.mismatch"))
-                }
-                if failed {
-                    Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
-                }
-                Section {
-                    Text(T("odo.scan.privacy")).weg(.note).foregroundStyle(W.mute)
-                }
-            }
-            .wegForm()
-            .wegKeyboardDone()
-            .navigationTitle(T("plus.odometer"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save"), action: save).disabled(value == nil)
-                }
-            }
-        }
-    }
-
-    private func save() {
-        guard let value else { return }
-        let reading = OdometerReading(vehicleID: store.drivingVehicleID, time: date.timeIntervalSince1970, value: value)
-        if store.addReading(reading) {
-            Haptics.success()
+        Haptics.success()
+        guard isGap, trip.purpose != nil, Rules.missing(trip).isEmpty else {
             dismiss()
-        } else {
-            failed = true
+            return
         }
-    }
-}
-
-/// Fahrt starten und beenden (ohne Standort; die Fahrt landet offen im Eingang).
-struct RecordSheet: View {
-    @Environment(LogbookStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    @State private var odo: Double?
-    @State private var destination = ""
-    @State private var failed = false
-
-    /// Tacho Ende unter dem Beginn: so nicht speichern.
-    private var backwards: Bool {
-        guard let start = store.running?.odoStart, let odo else { return false }
-        return odo < start
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                if let running = store.running {
-                    Section {
-                        VStack(alignment: .leading, spacing: 10) {
-                            Text(T("record.since") + " " + running.start.dayShort + " · " + running.start.timeShort).weg(.bodyStrong)
-                                .foregroundStyle(W.fg)
-                                .fixedSize(horizontal: false, vertical: true)
-                            TripPicture(start: running.odoStart, end: odo, purpose: nil)
-                        }
-                        .padding(.vertical, 4)
-                    }
-                    Section {
-                        OdoEntry(value: $odo, caption: T("field.odoEnd"))
-                        OdoScanRow(value: $odo, hint: running.odoStart ?? store.suggestedOdoStart(vehicleID: running.vehicleID))
-                        if backwards {
-                            WegWarning(T("odo.inconsistent"))
-                        }
-                        VStack(alignment: .leading, spacing: 8) {
-                            TextField(T("field.to"), text: $destination)
-                            SuggestionChips(items: store.places.map(\.name).filter { $0 != destination }) { destination = $0 }
-                        }
-                    }
-                    Section {
-                        Button(action: stop) { Text(T("record.stop")) }
-                            .buttonStyle(WegButtonStyle())
-                            .disabled(backwards)
-                            .listRowInsets(EdgeInsets())
-                        if failed {
-                            Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
-                        }
-                        Button(T("record.cancel"), role: .destructive) {
-                            store.cancelRecording()
-                            dismiss()
-                        }
-                    }
-                } else {
-                    Section {
-                        OdoEntry(value: $odo, caption: T("field.odoStart"))
-                        OdoScanRow(value: $odo, hint: store.suggestedOdoStart(vehicleID: store.drivingVehicleID))
-                    } footer: {
-                        Text(T("record.hint"))
-                    }
-                    Section {
-                        Button {
-                            store.startRecording(odoStart: odo)
-                            Haptics.success()
-                            dismiss()
-                        } label: {
-                            Text(T("record.start"))
-                        }
-                        .buttonStyle(WegButtonStyle())
-                        .listRowInsets(EdgeInsets())
-                    }
-                }
-            }
-            .wegForm()
-            .wegKeyboardDone()
-            .navigationTitle(store.running == nil ? T("plus.record") : T("plus.record.stop"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-            }
-            .onAppear {
-                if store.running == nil { odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID) }
-            }
-        }
-    }
-
-    private func stop() {
-        if store.stopRecording(odoEnd: odo, to: destination.trimmed) {
-            Haptics.success()
+        // Das Loch füllt sich, dann schließt das Blatt.
+        withAnimation(.easeInOut(duration: 0.45)) { filled = true }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 700_000_000)
             dismiss()
-        } else {
-            failed = true
-        }
-    }
-}
-
-/// Fahrt aufteilen (z. B. privater Halt auf einer Dienstfahrt): Kilometer bis zum Halt, Uhrzeit und Name des Halts.
-/// Der erste Teil wird als Korrekturzeile „Aufgeteilt“ gespeichert, der zweite landet offen im Eingang.
-struct SplitTripView: View {
-    @Environment(LogbookStore.self) private var store
-    @Environment(\.dismiss) private var dismiss
-    let trip: Trip
-    let onDone: () -> Void
-
-    @State private var km: Double?
-    @State private var time: Date
-    @State private var stop = ""
-    @State private var failed = false
-
-    init(trip: Trip, onDone: @escaping () -> Void) {
-        self.trip = trip
-        self.onDone = onDone
-        _km = State(initialValue: (trip.distance / 2).rounded())
-        _time = State(initialValue: Date(timeIntervalSince1970: (trip.startTime + trip.endTime) / 2))
-    }
-
-    private var valid: Bool {
-        Rules.split(trip, afterKm: km ?? 0, at: time, stop: stop) != nil && !stop.trimmed.isEmpty
-    }
-
-    var body: some View {
-        NavigationStack {
-            Form {
-                Section {
-                    TripPicture(trip)
-                    KeyValueRow(T("field.km"), value: TripText.km(trip))
-                    OdometerField(title: T("split.km"), value: $km)
-                    DatePicker(T("split.time"), selection: $time, in: trip.start...max(trip.start, trip.end))
-                    TextField(T("split.stop"), text: $stop)
-                } footer: {
-                    Text(T("split.footer"))
-                }
-                if failed {
-                    Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
-                }
-            }
-            .wegForm()
-            .wegKeyboardDone()
-            .navigationTitle(T("editor.split"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button(T("common.save")) {
-                        if store.split(trip, afterKm: km ?? 0, at: time, stop: stop) {
-                            Haptics.success()
-                            dismiss()
-                            onDone()
-                        } else {
-                            failed = true
-                        }
-                    }.disabled(!valid)
-                }
-            }
         }
     }
 }

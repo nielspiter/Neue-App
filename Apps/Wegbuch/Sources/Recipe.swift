@@ -14,10 +14,10 @@ enum AppRecipe {
             accentSecondary: W.ac,
             onAccent: W.onAc,
             fontDesign: .default,
-            cornerRadius: W.radius,
+            cornerRadius: 14,
             scanSymbol: "plus",
             surface: .outlined,
-            buttonShape: .rounded,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
             headingWeight: .bold,
@@ -34,11 +34,10 @@ enum AppRecipe {
                 privacyLine: .belowTitle
             )
         )
-        // Profil-Aufbau wie bisher (Karte), auch wenn der Hintergrund jetzt schlicht ist.
         theme.layout.profile = .card
         theme.system = .premium
         theme.typeface = Theme.Typeface(regular: "SofiaSans-Regular", strong: "SofiaSans-Bold")
-        theme.page = W.formBg
+        theme.page = W.bg
         return theme
     }()
 

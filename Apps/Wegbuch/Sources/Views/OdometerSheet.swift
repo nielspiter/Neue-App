@@ -1,0 +1,250 @@
+import SwiftUI
+import PhotoCore
+
+/// Abgelesenen Kilometerstand eintragen. Zeigt sofort, ob er zum Buch passt; steht mehr auf dem Tacho, lassen sich die
+/// Kilometer gleich einer Fahrt zuordnen (`onAssign`: bekannter Stand, neuer Stand).
+struct OdometerSheet: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    var onAssign: (Double, Double) -> Void = { _, _ in }
+    @State private var value: Double? = WegShot.number("shotOdo")
+    @State private var date = WegClock.now
+    @State private var pickingDay = false
+    @State private var failed = false
+
+    var body: some View {
+        let id = store.drivingVehicleID
+        let known = store.suggestedOdoStart(vehicleID: id)
+        let problem: Bool = value.map {
+            Rules.readingProblem($0, at: date.timeIntervalSince1970, trips: store.trips, readings: store.readings, vehicleID: id)
+        } ?? false
+        let more: Double = problem ? 0 : (value ?? 0) - (known ?? .greatestFiniteMagnitude)
+        WegPage(T("odo.ask"), note: known.map { T("odo.known", $0.odo) }, onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                DigitCells(value: $value, caption: T("odo.value"), height: 84)
+                    .padding(.top, 22)
+                if problem { WegWarning(T("odo.mismatch")).padding(.top, 14) }
+                if more > Rules.gapTolerance, let value {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
+                        RoadMark(kind: .hole).alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("odo.more", more.kmShort)).weg(.bodyStrong).foregroundStyle(W.fg)
+                            Text(T("odo.more.text", value.odo)).wegNote()
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.top, 16)
+                }
+                OdoScanRow(value: $value, hint: known).padding(.top, 20)
+                WegTapField(title: T("setup.readAt"), value: date.dayAndTime) { pickingDay = true }
+                    .padding(.top, 6)
+                vehicleField
+                Text(T("odo.scan.privacy")).wegNote().padding(.top, 14)
+                if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
+            }
+            .wegMargin()
+            .wegKeyboardDone()
+        } foot: {
+            VStack(spacing: 6) {
+                Button(value == nil ? T("setup.odo.prompt") : T("odo.save")) { save() }
+                    .buttonStyle(WegButtonStyle(kind: value == nil ? .waiting : .main))
+                    .disabled(value == nil)
+                if more > Rules.gapTolerance, let known, let value {
+                    WegTextButton(title: T("odo.save.assign", more.kmShort), centered: true) {
+                        guard save() else { return }
+                        onAssign(known, value)
+                    }
+                }
+            }
+        }
+        .sheet(isPresented: $pickingDay) {
+            DaySheet(title: T("setup.readAt"), date: date, limits: Date(timeIntervalSince1970: 0)...WegClock.now) { date = $0 }
+        }
+    }
+
+    @ViewBuilder
+    private var vehicleField: some View {
+        let shown = Text(TripText.vehicle(store.drivingVehicle)).weg(.body).foregroundStyle(W.fg)
+        if store.usableVehicles.count > 1 {
+            Menu {
+                Picker(T("trips.vehicle"), selection: Binding(get: { store.drivingVehicleID }, set: { store.selectVehicle($0) })) {
+                    ForEach(store.usableVehicles) { Text($0.name).tag($0.id) }
+                }
+            } label: {
+                WegField(T("trips.vehicle")) {
+                    HStack {
+                        shown
+                        Spacer(minLength: 8)
+                        WegChevron()
+                    }
+                }
+                .contentShape(Rectangle())
+            }
+            .accessibilityLabel(T("trips.vehicle"))
+        } else {
+            WegField(T("trips.vehicle")) { shown }
+        }
+    }
+
+    @discardableResult
+    private func save() -> Bool {
+        guard let value else { return false }
+        let reading = OdometerReading(vehicleID: store.drivingVehicleID, time: date.timeIntervalSince1970, value: value)
+        guard store.addReading(reading) else {
+            failed = true
+            return false
+        }
+        Haptics.success()
+        dismiss()
+        return true
+    }
+}
+
+/// Fahrt starten (nur ohne bekannten Tachostand) und beenden, ohne Standort; die Fahrt landet offen im Eingang.
+struct RecordSheet: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    @State private var odo: Double?
+    @State private var destination = ""
+    @State private var failed = false
+    /// Laufende Fahrt beim Öffnen; hält die Seite ruhig, während sie sich nach dem Beenden schließt.
+    @State private var shown: Trip?
+
+    /// Tacho Ende unter dem Beginn: so nicht speichern.
+    private var backwards: Bool {
+        guard let start = (shown ?? store.running)?.odoStart, let odo else { return false }
+        return odo < start
+    }
+
+    var body: some View {
+        Group {
+            if let running = shown ?? store.running { stopPage(running) } else { startPage }
+        }
+        .onAppear { shown = store.running }
+    }
+
+    private func stopPage(_ running: Trip) -> some View {
+        var sofar = running
+        sofar.odoEnd = backwards ? nil : odo
+        sofar.endTime = WegClock.now.timeIntervalSince1970
+        return WegPage(T("plus.record.stop"), note: T("inbox.head.running", running.start.timeShort), onLeave: { dismiss() }) {
+            RoadStrip(sofar, in: store.trips).padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("odo.ask")).wegSection().padding(.top, 18)
+                DigitCells(value: $odo, caption: T("field.odoEnd")).padding(.top, 10)
+                if backwards { WegWarning(T("odo.inconsistent")).padding(.top, 12) }
+                OdoScanRow(value: $odo, hint: running.odoStart ?? store.suggestedOdoStart(vehicleID: running.vehicleID))
+                    .padding(.top, 12)
+                WegField(T("field.to")) { WegTextInput(title: T("field.to"), text: $destination) }
+                    .padding(.top, 6)
+                SuggestionChips(items: store.places.map(\.name).filter { $0 != destination }) { destination = $0 }
+                    .padding(.top, 12)
+                if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
+                WegTextButton(title: T("record.cancel"), ink: W.danger) {
+                    store.cancelRecording()
+                    dismiss()
+                }
+                .padding(.top, 14)
+            }
+            .wegMargin()
+            .wegKeyboardDone()
+        } foot: {
+            Button(backwards ? T("wait.odo") : T("record.stop")) { stop() }
+                .buttonStyle(WegButtonStyle(kind: backwards ? .waiting : .main))
+                .disabled(backwards)
+        }
+    }
+
+    private var startPage: some View {
+        WegPage(T("odo.ask"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 14) {
+                DigitCells(value: $odo, caption: T("field.odoStart"))
+                OdoScanRow(value: $odo, hint: store.suggestedOdoStart(vehicleID: store.drivingVehicleID))
+                Text(T("record.hint")).wegNote()
+            }
+            .wegMargin()
+            .padding(.top, 20)
+            .wegKeyboardDone()
+        } foot: {
+            Button(T("record.start")) {
+                store.startRecording(odoStart: odo)
+                Haptics.success()
+                dismiss()
+            }
+            .buttonStyle(WegButtonStyle())
+        }
+        .onAppear { odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID) }
+    }
+
+    private func stop() {
+        if store.stopRecording(odoEnd: odo, to: destination.trimmed) {
+            Haptics.success()
+            dismiss()
+        } else {
+            failed = true
+        }
+    }
+}
+
+/// Fahrt aufteilen (z. B. privater Halt auf einer Dienstfahrt): Kilometer bis zum Halt, Uhrzeit und Name des Halts.
+/// Der erste Teil wird als Korrekturzeile „Aufgeteilt“ gespeichert, der zweite landet offen im Eingang.
+struct SplitTripView: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+    let trip: Trip
+    let onDone: () -> Void
+
+    @State private var km: Double?
+    @State private var time: Date
+    @State private var stop = ""
+    @State private var failed = false
+
+    init(trip: Trip, onDone: @escaping () -> Void) {
+        self.trip = trip
+        self.onDone = onDone
+        _km = State(initialValue: (trip.distance / 2).rounded())
+        _time = State(initialValue: Date(timeIntervalSince1970: (trip.startTime + trip.endTime) / 2))
+    }
+
+    private var valid: Bool {
+        Rules.split(trip, afterKm: km ?? 0, at: time, stop: stop) != nil && !stop.trimmed.isEmpty
+    }
+
+    var body: some View {
+        WegPage(T("editor.split"), note: TripText.route(trip) + ", " + TripText.when(trip), onLeave: { dismiss() }) {
+            RoadStrip(trip, in: store.trips).padding(.top, 16)
+            VStack(alignment: .leading, spacing: 0) {
+                OdometerField(title: T("split.km"), value: $km, missing: km == nil)
+                WegField(T("split.time")) {
+                    DatePicker("", selection: $time, in: trip.start...max(trip.start, trip.end))
+                        .labelsHidden()
+                        .tint(W.ac)
+                        .environment(\.locale, WegLanguage.locale)
+                        .accessibilityLabel(T("split.time"))
+                }
+                WegField(T("split.stop"), missing: stop.trimmed.isEmpty) {
+                    WegTextInput(title: T("split.stop"), text: $stop, missing: stop.trimmed.isEmpty)
+                }
+                Text(T("split.footer")).wegNote().padding(.top, 12)
+                if failed { Text(store.lastError ?? T("error.save")).wegNote(W.danger).padding(.top, 10) }
+            }
+            .wegMargin()
+            .padding(.top, 10)
+            .wegKeyboardDone()
+        } foot: {
+            Button(stop.trimmed.isEmpty ? T("wait.missing", T("split.stop")) : (valid ? T("editor.split") : T("split.check"))) { save() }
+                .buttonStyle(WegButtonStyle(kind: valid ? .main : .waiting))
+                .disabled(!valid)
+        }
+    }
+
+    private func save() {
+        guard store.split(trip, afterKm: km ?? 0, at: time, stop: stop) else {
+            failed = true
+            return
+        }
+        Haptics.success()
+        dismiss()
+        onDone()
+    }
+}

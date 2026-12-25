@@ -2,9 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Stil „Tachometer“ von Kilovia. Alle Bildschirme nehmen Farben, Schriften und Formen NUR von hier.
-// Farben aus dem App-Symbol: Signalgelb, Tintenschwarz, Schilderblau. Gelb heißt immer „hier fehlt noch etwas“,
-// Blau heißt „steht im Buch“. Schriften: Sofia Sans (Text) und Sofia Sans Extra Condensed (Titel, Zahlen, Zählwerk).
+// Stil „Die Strecke“ von Kilovia: Alle Kilometer sind ein durchgehendes Band, jede Fahrt ist ein Stück davon.
+// Alle Bildschirme nehmen Farben, Schriften und Formen NUR von hier. Gelb heißt überall „hier fehlt noch eine Angabe“,
+// Kobalt, Hellblau und Grau „steht im Buch“, leer mit Rand „hier fehlen Kilometer“. Eine Schrift: Sofia Sans.
 
 /// Farb-Paar hell/dunkel als Hex-Werte.
 struct WegHex: Sendable {
@@ -29,68 +29,63 @@ struct WegHex: Sendable {
 
 /// Schrift-Rangordnung. Alle Stufen wachsen mit der Schriftgröße des iPhones.
 enum WegType: Sendable {
-    /// Bildschirmtitel (40 pt, schmal).
-    case screenTitle
-    /// Begrüßung (54 pt, schmal).
+    /// Begrüßung (42).
     case hero
-    /// Größte Zahl einer Seite (64 pt, schmal).
+    /// Titel jeder Seite (34).
+    case screenTitle
+    /// Größte Zahl einer Seite (72).
     case display
-    /// Kilometer einer hervorgehobenen Fahrt (26 pt, schmal).
+    /// Preis auf der Bezahlseite (52).
+    case price
+    /// Name der Fahrt über oder unter dem Band (25).
+    case tripName
+    /// Kilometer je Fahrtart im Bericht (26, normal).
     case figure
-    /// Kilometer in einer Zeile (21 pt, schmal).
+    /// Kilometer in einer Zeile (20, normal).
     case cellFigure
-    /// Überschrift eines Abschnitts (27 pt, schmal).
+    /// Überschrift eines Abschnitts (21).
     case section
-    /// Zeilentitel (19 pt, fett).
-    case rowTitle
-    /// Grundtext (17 pt).
-    case body
-    /// Grundtext betont (17 pt, halbfett).
-    case bodyStrong
-    /// Nebentext (15 pt).
-    case note
-    /// Nebentext betont (15 pt, halbfett).
-    case noteStrong
-    /// Beschriftung über einem Feld (15 pt, halbfett).
-    case label
-    /// Knopf (18 pt, fett).
-    case button
-    /// Kleingedrucktes und Reiter (13 pt).
+    /// Grundtext (18) und betont.
+    case body, bodyStrong
+    /// Nebentext (16) und betont.
+    case note, noteStrong
+    /// Beschriftung über einem Feld, Tachostände, Kleingedrucktes (14).
     case small
+    /// Knopf (18, fett).
+    case button
 
     var fontName: String {
         switch self {
-        case .screenTitle, .hero, .display, .figure, .cellFigure, .section: return "SofiaSansExtraCondensed-ExtraBold"
-        case .rowTitle, .button: return "SofiaSans-Bold"
-        case .bodyStrong, .noteStrong, .label: return "SofiaSans-SemiBold"
-        case .body, .note, .small: return "SofiaSans-Regular"
+        case .hero, .screenTitle, .tripName, .section, .bodyStrong, .noteStrong: return "SofiaSans-SemiBold"
+        case .button: return "SofiaSans-Bold"
+        case .display, .price, .figure, .cellFigure, .body, .note, .small: return "SofiaSans-Regular"
         }
     }
 
     var size: CGFloat {
         switch self {
-        case .screenTitle: return 40
-        case .hero: return 54
-        case .display: return 64
+        case .hero: return 42
+        case .screenTitle: return 34
+        case .display: return 72
+        case .price: return 52
+        case .tripName: return 25
         case .figure: return 26
-        case .cellFigure: return 21
-        case .section: return 27
-        case .rowTitle: return 19
-        case .body, .bodyStrong: return 17
-        case .note, .noteStrong, .label: return 15
-        case .button: return 18
-        case .small: return 13
+        case .cellFigure: return 20
+        case .section: return 21
+        case .body, .bodyStrong, .button: return 18
+        case .note, .noteStrong: return 16
+        case .small: return 14
         }
     }
 
     var textStyle: Font.TextStyle {
         switch self {
-        case .screenTitle, .hero, .display: return .largeTitle
-        case .figure, .section: return .title2
-        case .cellFigure: return .title3
-        case .rowTitle, .button: return .headline
+        case .hero, .screenTitle, .display, .price: return .largeTitle
+        case .tripName, .figure: return .title2
+        case .section, .cellFigure: return .title3
+        case .button: return .headline
         case .body, .bodyStrong: return .body
-        case .note, .noteStrong, .label: return .subheadline
+        case .note, .noteStrong: return .callout
         case .small: return .footnote
         }
     }
@@ -98,36 +93,36 @@ enum WegType: Sendable {
 
 /// Farben, Schriften und Maße.
 struct WegStyle: Sendable {
-    var bg: Color { WegHex(0xFFFFFF, 0x111112).color }
-    var fg: Color { WegHex(0x1B1B1B, 0xF3F3F1).color }
-    var mute: Color { WegHex(0x5F6368, 0xA5A8AC).color }
-    /// Schilderblau: im Buch, ausgewählt.
-    var ac: Color { WegHex(0x1450A0, 0x6FA0EA).color }
-    var onAc: Color { WegHex(0xFFFFFF, 0x111112).color }
-    var acTint: Color { WegHex(0xE9F0FA, 0x1B2A42).color }
-    /// Signalgelb: hier fehlt noch etwas.
+    var bg: Color { WegHex(0xFFFFFF, 0x0E1016).color }
+    var fg: Color { WegHex(0x14171F, 0xF2F4F8).color }
+    var mute: Color { WegHex(0x5D6472, 0xA2A9B8).color }
+    /// Trennlinien.
+    var line: Color { WegHex(0xE6E9EF, 0x272B36).color }
+    /// Felder, zweiter Knopf, runde Kopfknöpfe.
+    var soft: Color { WegHex(0xF2F4F8, 0x1B1E27).color }
+    /// Kobalt: geschäftlich im Buch und die eine Haupthandlung.
+    var ac: Color { WegHex(0x1F4FD8, 0x4F7BFF).color }
+    var onAc: Color { WegHex(0xFFFFFF, 0x0E1016).color }
+    /// Kobalt als Schrift.
+    var acText: Color { WegHex(0x1F4FD8, 0x8FACFF).color }
+    /// Gewählt.
+    var acTint: Color { WegHex(0xEAF0FD, 0x1B2748).color }
+    /// Gelb: Hier fehlt noch eine Angabe. Nichts anderes ist gelb.
     var ac2: Color { WegHex(0xFFC72C, 0xFFC72C).color }
-    var onAc2: Color { WegHex(0x1B1B1B, 0x1B1B1B).color }
-    var ac2Tint: Color { WegHex(0xFFF6DC, 0x2E2812).color }
-    /// Flächen auf dem Grund (Vorschläge zum Antippen).
-    var soft: Color { WegHex(0xF1F2F4, 0x242528).color }
-    /// Grund von Formularen und Listen.
-    var formBg: Color { WegHex(0xF1F2F4, 0x111112).color }
-    var card: Color { WegHex(0xFFFFFF, 0x1D1D1F).color }
-    var line: Color { WegHex(0xE3E4E6, 0x2E2F32).color }
-    /// Rand von Feldern und Auswahlknöpfen.
-    var stroke: Color { WegHex(0xA9ADB3, 0x5C5F66).color }
-    var danger: Color { WegHex(0xB3261E, 0xFF8A80).color }
-    /// Gehäuse des Zählwerks: in beiden Ansichten schwarz.
-    var drum: Color { WegHex(0x1B1B1B, 0x0A0A0A).color }
-    var drumLine: Color { WegHex(0x1B1B1B, 0x4A4C51).color }
+    var onAc2: Color { WegHex(0x14171F, 0x14171F).color }
+    /// Rand der Lücke.
+    var hole: Color { WegHex(0x8C94A3, 0x7B8394).color }
+    /// Noch nicht gefahren, noch frei.
+    var ahead: Color { WegHex(0xE7EAF1, 0x232733).color }
+    var danger: Color { WegHex(0xB3261E, 0xFF9A90).color }
 
-    var businessFill: Color { ac }
-    var commuteFill: Color { WegHex(0x8FB0DC, 0x355B94).color }
-    var privateFill: Color { WegHex(0xC2C6CC, 0x5C5F66).color }
+    var commuteFill: Color { WegHex(0x8FAEF6, 0x9DB5F7).color }
+    var privateFill: Color { WegHex(0xB4BBC8, 0x747C8C).color }
+    /// Schrift auf Hellblau und Grau.
+    var onLight: Color { WegHex(0x14171F, 0x0E1016).color }
 
-    let radius: CGFloat = 12
-    let hairline: CGFloat = 1
+    /// Ecken der Stücke im Band.
+    let corner: CGFloat = 7
     let margin: CGFloat = 20
 
     func font(_ type: WegType) -> Font {
@@ -138,32 +133,6 @@ struct WegStyle: Sendable {
 /// Kurzname für die Bildschirme: `W.ac`, `W.font(.note)` …
 let W = WegStyle()
 
-/// Stimmung der Kopffläche: gelb = es fehlt etwas, blau = alles im Buch.
-enum PanelTone: Equatable, Sendable {
-    case missing, done
-
-    var fill: Color {
-        switch self {
-        case .missing: return WegHex(0xFFC72C, 0x1D1D1F).color
-        case .done: return WegHex(0xB4D0F7, 0x16243A).color
-        }
-    }
-
-    var ink: Color {
-        switch self {
-        case .missing: return WegHex(0x1B1B1B, 0xFFC72C).color
-        case .done: return WegHex(0x0B2A55, 0xB4D0F7).color
-        }
-    }
-
-    var note: Color {
-        switch self {
-        case .missing: return WegHex(0x4A3A05, 0xC9CACC).color
-        case .done: return WegHex(0x1B3C6B, 0xC3CFE0).color
-        }
-    }
-}
-
 // MARK: - Bausteine
 
 extension View {
@@ -173,61 +142,65 @@ extension View {
     /// Seitenrand (20 pt).
     func wegMargin() -> some View { padding(.horizontal, W.margin) }
 
-    /// Fläche des Bildschirms (Hintergrund bis unter die Leisten).
-    func wegScreen() -> some View { background(W.bg.ignoresSafeArea()) }
-
-    /// Formulare und Listen: ruhiger grauer Grund, Schrift und Farbe der App.
-    func wegForm() -> some View {
-        font(W.font(.body))
-            .scrollContentBackground(.hidden)
-            .background(W.formBg.ignoresSafeArea())
-            .tint(W.ac)
-    }
-
-    /// Weicher Übergang in die Grundfarbe direkt über einer festen unteren Leiste.
-    func wegTopFade(height: CGFloat = 24) -> some View {
-        background(alignment: .top) {
-            LinearGradient(colors: [W.bg.opacity(0), W.bg], startPoint: .top, endPoint: .bottom)
-                .frame(height: height)
-                .offset(y: -height)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        }
+    /// Fläche des Bildschirms (Hintergrund bis unter die Leisten). Die größte Schrift wächst bis zur zweiten Stufe der
+    /// Bedienungshilfen mit; darüber zerbrächen Wörter und Zahlen.
+    func wegScreen() -> some View {
+        background(W.bg.ignoresSafeArea())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     /// Deckt den Streifen unter der Uhr, damit durchlaufender Inhalt dort nicht sichtbar ist.
-    func wegStatusBar(_ color: Color = W.bg) -> some View {
+    func wegStatusBar() -> some View {
         overlay(alignment: .top) {
             Color.clear.frame(height: 1)
-                .background(color, ignoresSafeAreaEdges: .top)
+                .background(W.bg, ignoresSafeAreaEdges: .top)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }
+    }
+
+    /// Titel einer Seite: überall gleiche Schrift und gleiches Wachstum.
+    func wegTitle() -> some View {
+        weg(.screenTitle)
+            .foregroundStyle(W.fg)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Überschrift eines Abschnitts.
+    func wegSection() -> some View {
+        weg(.section)
+            .foregroundStyle(W.fg)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    /// Nebentext, der umbricht statt abzuschneiden.
+    func wegNote(_ color: Color = W.mute) -> some View {
+        weg(.note)
+            .foregroundStyle(color)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 /// Feine Trennlinie.
 struct WegRule: View {
     var body: some View {
-        Rectangle().fill(W.line).frame(height: W.hairline).accessibilityHidden(true)
-    }
-}
-
-extension Purpose {
-    var fill: Color {
-        switch self {
-        case .business: return W.businessFill
-        case .commute: return W.commuteFill
-        case .privat: return W.privateFill
-        }
+        Rectangle().fill(W.line).frame(height: 1).accessibilityHidden(true)
     }
 }
 
 enum WegButtonKind {
-    /// Die eine kräftige Fläche der Seite.
+    /// Die eine Haupthandlung der Seite.
     case main
-    /// Nebenknopf mit feinem Rand.
-    case frame
+    /// Zweiter Knopf auf ruhiger Fläche.
+    case soft
+    /// Hauptplatz, aber es fehlt noch etwas: antippbar, führt zur Fehlstelle.
+    case waiting
 }
 
 struct WegButtonStyle: ButtonStyle {
@@ -235,36 +208,53 @@ struct WegButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        let filled: Bool = kind == .main
-        let fill: Color = filled ? (isEnabled ? W.fg : W.soft) : Color.clear
-        let text: Color = filled ? (isEnabled ? W.bg : W.mute) : (isEnabled ? W.fg : W.mute)
+        let shape = RoundedRectangle(cornerRadius: 27, style: .continuous)
+        let strong: Bool = kind == .main && isEnabled
+        let quiet: Bool = kind == .waiting || !isEnabled
+        let text: Color = strong ? W.onAc : (quiet ? W.mute : W.fg)
         return configuration.label
             .font(W.font(.button))
             .multilineTextAlignment(.center)
-            // Knöpfe wachsen mit, verdecken bei größter Schrift aber nie die halbe Seite.
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(text)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: filled ? 54 : 48)
-            .background(fill, in: shape)
-            .overlay(shape.strokeBorder(filled ? Color.clear : W.stroke, lineWidth: W.hairline))
+            .padding(.horizontal, 18)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(strong ? W.ac : W.soft, in: shape)
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
     }
 }
 
-/// Textknopf: unterstrichen, damit er ohne Farbe als Knopf erkennbar ist.
+/// Kleiner Knopf, 44 hoch („Fahrt starten“ oben, „Nachtragen“).
+struct WegSmallButtonStyle: ButtonStyle {
+    var ink: Color = W.fg
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(W.font(.noteStrong))
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .foregroundStyle(ink)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(W.soft, in: Capsule(style: .continuous))
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(Capsule(style: .continuous))
+    }
+}
+
+/// Textknopf ohne Fläche.
 struct WegTextButton: View {
     let title: String
+    var ink: Color = W.acText
     var centered = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Text(title).weg(.bodyStrong).underline()
-                .foregroundStyle(W.fg)
+            Text(title).weg(.bodyStrong)
+                .foregroundStyle(ink)
                 .multilineTextAlignment(centered ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: centered ? .infinity : nil, minHeight: 44, alignment: centered ? .center : .leading)
@@ -278,71 +268,175 @@ struct WegTextButton: View {
 struct WegChevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
-            .font(.system(.footnote, weight: .bold))
+            .font(.system(.footnote, weight: .semibold))
             .foregroundStyle(W.mute)
             .accessibilityHidden(true)
     }
 }
 
-/// Schließen-Kreuz ohne Kreis.
-struct WegCloseButton: View {
-    var color: Color = W.fg
+/// Runder Kopfknopf, auf allen Seiten gleich groß.
+struct WegRoundButton: View {
+    let symbol: String
+    let label: String
+    var enabled = true
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 19, weight: .semibold))
-                .foregroundStyle(color)
-                .frame(width: 44, height: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            Image(systemName: symbol)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(enabled ? W.fg : W.hole.opacity(0.6))
+                .frame(width: 44, height: 44)
+                .background(W.soft, in: Circle())
+                .contentShape(Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(T("common.close"))
+        .disabled(!enabled)
+        .accessibilityLabel(label)
     }
 }
 
-/// Zeiträume als Wörter, der gewählte unterstrichen. Bei Platzmangel seitlich zu verschieben.
-struct PeriodTabs: View {
-    let labels: [String]
-    let selected: Int
-    var fromEnd = false
-    /// Letztes Wort „Zeitraum wählen“ (nur Bericht).
-    var extra: (title: String, action: () -> Void)?
-    let onSelect: (Int) -> Void
+// MARK: - Seiten
 
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 22) {
-                ForEach(Array(labels.enumerated()), id: \.offset) { index, label in
-                    tab(label, active: index == selected) {
-                        if index != selected { Haptics.tick() }
-                        onSelect(index)
-                    }
-                }
-                if let extra { tab(extra.title, active: false, action: extra.action) }
-            }
-            .padding(.horizontal, W.margin)
-        }
-        .defaultScrollAnchor(fromEnd ? .trailing : .leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        // Der Inhalt läuft bis an den Bildschirmrand, beginnt aber auf der Seitenlinie.
-        .padding(.horizontal, -W.margin)
+/// Gerüst aller Blätter und Unterseiten: runder Knopf oben links, Titel, Inhalt, fester Fuß auf deckendem Grund. Eine Linie
+/// über dem Fuß erscheint nur, wenn Inhalt darunter weiterläuft. Bei großer Schrift rollt der Fuß mit.
+struct WegPage<Content: View, Foot: View>: View {
+    enum Lead {
+        /// Blatt über der App.
+        case close
+        /// Unterseite in einem Reiter.
+        case back
+        /// Ohne Kopfknopf (Einrichtung).
+        case none
     }
 
-    private func tab(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label).weg(.bodyStrong)
-                .foregroundStyle(active ? W.fg : W.mute)
-                .padding(.bottom, 5)
-                .overlay(alignment: .bottom) {
-                    Rectangle().fill(active ? W.fg : Color.clear).frame(height: 3)
-                }
-                .frame(minHeight: 44)
-                .fixedSize()
-                .contentShape(Rectangle())
+    let title: String
+    var note: String?
+    var count: String?
+    var lead: Lead
+    let onLeave: () -> Void
+    let content: Content
+    let foot: Foot
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var contentEnd: CGFloat = 0
+    @State private var footTop: CGFloat = .greatestFiniteMagnitude
+
+    init(_ title: String, note: String? = nil, count: String? = nil, lead: Lead = .close, onLeave: @escaping () -> Void,
+         @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+        self.title = title
+        self.note = note
+        self.count = count
+        self.lead = lead
+        self.onLeave = onLeave
+        self.content = content()
+        self.foot = foot()
+    }
+
+    var body: some View {
+        switch lead {
+        case .close, .none:
+            // Eigener Stapel, damit „Fertig“ über der Tastatur auch in Blättern erscheint.
+            NavigationStack { page.toolbar(.hidden, for: .navigationBar) }
+        case .back:
+            page
+                .toolbar(.hidden, for: .navigationBar)
+                .background { SwipeBack().frame(width: 0, height: 0).accessibilityHidden(true) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(active ? [.isSelected] : [])
+    }
+
+    private var hasFoot: Bool { Foot.self != EmptyView.self }
+    private var rolls: Bool { typeSize.isAccessibilitySize }
+
+    private var page: some View {
+        VStack(spacing: 0) {
+            if lead != .none {
+                HStack(spacing: 8) {
+                    WegRoundButton(symbol: lead == .close ? "xmark" : "chevron.left",
+                                   label: lead == .close ? T("common.close") : T("common.back"), action: onLeave)
+                    Spacer(minLength: 8)
+                    if let count { Text(count).wegNote() }
+                }
+                .wegMargin()
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+            }
+            scroll
+        }
+        .wegScreen()
+        .wegStatusBar()
+    }
+
+    private var scroll: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                content
+                if hasFoot && rolls { foot.wegMargin().padding(.top, 24) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, 24)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { contentEnd = $0 }
+        }
+        .defaultScrollAnchor(WegShot.showsEnd ? .bottom : nil)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if hasFoot && !rolls { fixedFoot }
+        }
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if !title.isEmpty { Text(title).wegTitle() }
+            if let note { Text(note).wegNote() }
+        }
+        .wegMargin()
+        .padding(.top, rolls || lead == .none ? 16 : 4)
+    }
+
+    private var fixedFoot: some View {
+        foot
+            .wegMargin()
+            .padding(.top, 12)
+            .padding(.bottom, 12)
+            .frame(maxWidth: .infinity)
+            .background(W.bg)
+            .overlay(alignment: .top) { if contentEnd > footTop + 25 { WegRule() } }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { footTop = $0 }
+    }
+}
+
+extension WegPage where Foot == EmptyView {
+    init(_ title: String, note: String? = nil, count: String? = nil, lead: Lead = .close, onLeave: @escaping () -> Void,
+         @ViewBuilder content: () -> Content) {
+        self.init(title, note: note, count: count, lead: lead, onLeave: onLeave, content: content, foot: { EmptyView() })
+    }
+}
+
+/// Ohne Systemleiste schaltet iOS das Zurückwischen vom Rand ab; hier bleibt es an, solange die Unterseite zu sehen ist.
+private struct SwipeBack: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> Controller { Controller() }
+    func updateUIViewController(_ controller: Controller, context: Context) {}
+
+    final class Controller: UIViewController, UIGestureRecognizerDelegate {
+        private weak var previous: UIGestureRecognizerDelegate?
+
+        override func viewDidAppear(_ animated: Bool) {
+            super.viewDidAppear(animated)
+            guard let swipe = navigationController?.interactivePopGestureRecognizer, swipe.delegate !== self else { return }
+            previous = swipe.delegate
+            swipe.delegate = self
+            swipe.isEnabled = true
+        }
+
+        override func viewWillDisappear(_ animated: Bool) {
+            super.viewWillDisappear(animated)
+            guard let swipe = navigationController?.interactivePopGestureRecognizer, swipe.delegate === self else { return }
+            swipe.delegate = previous
+        }
+
+        func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            (navigationController?.viewControllers.count ?? 0) > 1
+        }
     }
 }

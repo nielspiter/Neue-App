@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Text der Frist („noch 3 Tage“, „läuft heute ab“ …).
+/// Texte zur 7-Tage-Frist.
 enum DueText {
     static func short(_ days: Int) -> String {
         if days < 0 { return T("due.over") }
@@ -9,11 +9,17 @@ enum DueText {
         return days == 1 ? T("due.one") : T("due.days", days)
     }
 
-    /// Frist als Wort: „Heute“, „Morgen“, „in 3 Tagen“, „Überfällig“.
-    static func word(_ days: Int) -> String {
-        if days < 0 { return T("due.word.over") }
-        if days == 0 { return T("due.word.today") }
-        return days == 1 ? T("due.word.tomorrow") : T("due.word.days", days)
+    /// Was als Nächstes bis wann eingetragen sein muss: „Bis morgen eintragen: 2 Fahrten vom 16. Dez.“
+    static func line(_ open: [Trip], now: Date = WegClock.now) -> String? {
+        let due = Rules.nextDue(open)
+        guard let first = due.first else { return nil }
+        let which: String = TN("due.trips", due.count, first.end.dayMonthShort)
+        switch Rules.daysLeft(first, now: now) {
+        case ..<0: return T("due.line.over", which)
+        case 0: return T("due.line.today", which)
+        case 1: return T("due.line.tomorrow", which)
+        default: return T("due.line.date", Rules.deadline(of: first).dayMonthName, which)
+        }
     }
 }
 
@@ -28,9 +34,23 @@ struct WegWarning: View {
             .foregroundStyle(W.onAc2)
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(W.ac2, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .padding(.horizontal, 10)
+            .padding(.vertical, 5)
+            .background(W.ac2, in: RoundedRectangle(cornerRadius: W.corner, style: .continuous))
+    }
+}
+
+/// Kleines gelbes „fehlt“ neben einem leeren Pflichtfeld.
+struct MissTag: View {
+    var body: some View {
+        Text(T("classify.missing")).weg(.small)
+            .foregroundStyle(W.onAc2)
+            .lineLimit(1)
+            .padding(.horizontal, 9)
+            .padding(.vertical, 3)
+            .background(W.ac2, in: Capsule(style: .continuous))
+            .fixedSize()
+            .accessibilityHidden(true)
     }
 }
 
@@ -42,7 +62,7 @@ struct TripFlags: View {
 
     var body: some View {
         if !trip.deleted {
-            if Rules.classifiedLate(trip) { Text(T("trip.late")).weg(.note).foregroundStyle(W.mute) }
+            if Rules.classifiedLate(trip) { Text(T("trip.late")).wegNote() }
             if conflict { WegWarning(T("trip.conflict")) }
             if trip.purpose != nil && !Rules.missing(trip).isEmpty { WegWarning(T("trip.incomplete")) }
         }
@@ -57,197 +77,175 @@ enum TripText {
         return parts.isEmpty ? T("trip.noRoute") : parts.joined(separator: " →\u{00A0}")
     }
 
-    static func when(_ trip: Trip) -> String {
-        "\(trip.start.dayShort) · \(trip.start.timeShort)–\(trip.end.timeShort)"
+    /// „Mi., 16. Dez., 9:12 bis 9:41“, heute „Heute, 9:05 bis 9:20“.
+    static func when(_ trip: Trip) -> String { when(trip.start, trip.end) }
+
+    static func when(_ start: Date, _ end: Date) -> String {
+        let sameDay: Bool = Calendar.current.isDate(start, inSameDayAs: end)
+        let last: String = sameDay ? end.timeShort : end.dayMid + ", " + end.timeShort
+        return start.dayWord + ", " + T("range", start.timeShort, last)
     }
 
     /// „24 km“, ohne bekannte Strecke „–“.
     static func km(_ trip: Trip) -> String {
-        trip.distance > 0 ? trip.distance.kmShort + "\u{00A0}" + T("unit.km") : "–"
+        trip.distance > 0 ? km(trip.distance) : "–"
+    }
+
+    static func km(_ value: Double) -> String { T("report.km", value.kmShort) }
+
+    /// Knopf zum Eintragen: „Als geschäftlich eintragen“.
+    static func book(_ purpose: Purpose) -> String { T("book.as.\(purpose.rawValue)") }
+
+    /// „Kombi, BI-WB 214“.
+    static func vehicle(_ vehicle: Vehicle?) -> String {
+        guard let vehicle else { return T("vehicle.default") }
+        return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: ", ")
     }
 }
 
-/// Zahl-Eingabe für Tachostände (ganze Kilometer).
-struct OdometerField: View {
-    let title: String
-    @Binding var value: Double?
-    /// Mit Kamera-Knopf (Tacho-Foto, nur auf dem Gerät gelesen); `scanHint` = erwarteter Stand.
-    var scannable = false
-    var scanHint: Double?
-    @State private var scanNote: String?
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    init(title: String, value: Binding<Double?>, scannable: Bool = false, scanHint: Double? = nil) {
-        self.title = title
-        self._value = value
-        self.scannable = scannable
-        self.scanHint = scanHint
-    }
+/// Leiste nach dem Eintragen: „24 km im Buch“ mit „Rückgängig“ (5 Sekunden, `PendingSorts`).
+struct UndoBar: View {
+    let trips: [Trip]
+    let onUndo: () -> Void
 
     var body: some View {
-        let stacked: Bool = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
-        VStack(alignment: .leading, spacing: 2) {
-            layout {
-                Text(title).weg(.body)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !stacked { Spacer(minLength: 8) }
-                HStack(spacing: 8) {
-                    DigitField(value: $value)
-                        .multilineTextAlignment(stacked ? .leading : .trailing)
-                        .font(W.font(.figure).monospacedDigit())
-                        .minimumScaleFactor(0.6)
-                        .frame(minWidth: 80, maxWidth: stacked ? .infinity : 160)
-                        .accessibilityLabel(title)
-                    Text(T("unit.km")).weg(.note).foregroundStyle(W.mute)
-                        .accessibilityHidden(true)
-                    if scannable {
-                        OdoScanButton(value: $value, hint: scanHint, note: $scanNote, iconOnly: true)
+        Button(action: onUndo) {
+            HStack(spacing: 12) {
+                HStack(spacing: 3) {
+                    ForEach(kinds, id: \.self) { kind in
+                        RoadBlock(kind: kind, corner: 4)
+                            .frame(width: 22, height: 14)
+                            .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(W.bg, lineWidth: 1))
                     }
                 }
+                Text(text).weg(.body)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("undo.action")).weg(.button).lineLimit(1)
             }
-            if let scanNote {
-                Text(scanNote).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-}
-
-/// Eingabe eines Tachostands am Zählwerk: Beim Tippen drehen sich die Walzen mit.
-struct OdoEntry: View {
-    @Binding var value: Double?
-    let caption: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            OdoCounter(value: value)
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(caption).weg(.label).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    DigitField(value: $value, prompt: Text(T("setup.odo.prompt")))
-                        .font(W.font(.rowTitle).monospacedDigit())
-                        .foregroundStyle(W.fg)
-                        .accessibilityLabel(caption)
-                    Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: 44)
-            }
-        }
-        .padding(.vertical, 8)
-    }
-}
-
-/// Leiste „3 eingeordnet · Rückgängig“ (5 Sekunden, `PendingSorts`). Die Linie unten läuft in dieser Zeit ab. Beim
-/// Aufrufer mit `.id(…)` an den Beginn der Frist binden, damit sie bei jeder neuen Einordnung neu startet.
-struct UndoBar: View {
-    let count: Int
-    let onUndo: () -> Void
-    @State private var elapsed = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        Button(action: onUndo) {
-            HStack(spacing: 8) {
-                Text(TN("undo.sorted", count)).weg(.bodyStrong).foregroundStyle(W.ac)
-                Spacer(minLength: 8)
-                Text(T("undo.action")).weg(.bodyStrong).underline().foregroundStyle(W.ac)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(W.acTint)
-            .overlay(alignment: .bottomLeading) {
-                Rectangle()
-                    .fill(W.ac)
-                    .frame(height: 3)
-                    .scaleEffect(x: elapsed ? 0.001 : 1, y: 1, anchor: .leading)
-            }
-            .clipShape(shape)
-            .contentShape(shape)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .foregroundStyle(W.bg)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 52)
+            .background(W.fg, in: RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(TN("undo.sorted", count))
+        .accessibilityLabel(text)
         .accessibilityHint(T("undo.action"))
-        .onAppear {
-            withAnimation(.linear(duration: PendingSorts.undoSeconds)) { elapsed = true }
-        }
+    }
+
+    private var text: String {
+        let km: Double = trips.reduce(0) { $0 + $1.distance }
+        return km > 0 ? T("undo.km", km.kmShort) : TN("undo.sorted", trips.count)
+    }
+
+    /// Farben der eingetragenen Fahrtarten, wie sie auch im Band stehen.
+    private var kinds: [RoadKind] {
+        let found: [RoadKind] = trips.map { RoadKind($0) }
+        let order: [RoadKind] = Purpose.allCases.map { RoadKind.booked($0) } + [.open]
+        return order.filter { found.contains($0) }
     }
 }
 
-/// Vorschläge zum Antippen unter einem Eingabefeld (Anlass, Geschäftspartner). Leer = nichts anzeigen.
+/// Runde Auswahl zum Antippen, 44 hoch.
+struct WegChip: View {
+    let title: String
+    var selected = false
+    /// Nimmt die ganze Breite ihres Platzes ein.
+    var fills = false
+    let action: () -> Void
+
+    var body: some View {
+        let shape = Capsule(style: .continuous)
+        Button(action: action) {
+            Text(title)
+                .font(.custom("SofiaSans-SemiBold", size: 16, relativeTo: .callout))
+                .foregroundStyle(selected ? W.acText : W.fg)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, fills ? 8 : 15)
+                .padding(.vertical, 6)
+                .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
+                .background(selected ? W.acTint : W.soft, in: shape)
+                .overlay { if selected { shape.strokeBorder(W.ac, lineWidth: 2) } }
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+/// Vorschläge zum Antippen unter einem Eingabefeld (Reisezweck, Geschäftspartner). Leer = nichts anzeigen.
 struct SuggestionChips: View {
     let items: [String]
     let onPick: (String) -> Void
 
     var body: some View {
         if !items.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach(items, id: \.self) { item in
-                        Button { onPick(item) } label: {
-                            Text(item).weg(.noteStrong).lineLimit(1).foregroundStyle(W.fg)
-                                .padding(.horizontal, 12)
-                                .padding(.vertical, 8)
-                                .background(W.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+            FlowLayout(spacing: 8) {
+                ForEach(items.prefix(4), id: \.self) { item in
+                    WegChip(title: item) { onPick(item) }
                         .accessibilityLabel(T("chips.pick.a11y", item))
-                    }
                 }
             }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
 
-/// Die drei Zwecke nebeneinander, bei großer Schrift untereinander. Der Vorschlag ist blau umrandet, der gewählte
-/// Zweck (nur beim Einordnen) blau gefüllt.
+/// Alle Teile gleich breit. Meldet als Wunschbreite so viel, dass auch das längste Wort in eine Zeile passt.
+private struct EqualRow: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let widest: CGFloat = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let gaps: CGFloat = spacing * CGFloat(max(subviews.count - 1, 0))
+        let width: CGFloat = proposal.width ?? (widest * CGFloat(subviews.count) + gaps)
+        let part: CGFloat = max((width - gaps) / CGFloat(max(subviews.count, 1)), 1)
+        let height: CGFloat = subviews.map { $0.sizeThatFits(ProposedViewSize(width: part, height: nil)).height }.max() ?? 0
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let gaps: CGFloat = spacing * CGFloat(max(subviews.count - 1, 0))
+        let part: CGFloat = max((bounds.width - gaps) / CGFloat(max(subviews.count, 1)), 1)
+        for (index, view) in subviews.enumerated() {
+            let x: CGFloat = bounds.minX + CGFloat(index) * (part + spacing)
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: ProposedViewSize(width: part, height: bounds.height))
+        }
+    }
+}
+
+/// Die drei Fahrtarten: gleich breit nebeneinander, und wo ein Wort nicht passt, umbrechend untereinander.
 struct PurposePicker: View {
-    let highlighted: Purpose
-    var filled = false
+    let selected: Purpose?
     let onPick: (Purpose) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(selected: Purpose?, onPick: @escaping (Purpose) -> Void) {
+        self.selected = selected
+        self.onPick = onPick
+    }
 
     var body: some View {
-        let layout = typeSize >= .xxLarge ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-        layout {
-            ForEach(Purpose.allCases) { purpose in option(purpose) }
+        ViewThatFits(in: .horizontal) {
+            EqualRow { chips(fills: true) }
+            FlowLayout(spacing: 8) { chips(fills: false) }
         }
-        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func option(_ purpose: Purpose) -> some View {
-        let isOn: Bool = purpose == highlighted
-        let shape = RoundedRectangle(cornerRadius: 10, style: .continuous)
-        let ink: Color = isOn ? (filled ? W.onAc : W.ac) : W.fg
-        let fill: Color = isOn ? (filled ? W.ac : W.acTint) : Color.clear
-        return Button { onPick(purpose) } label: {
-            Text(T(purpose.titleKey))
-                .font(.custom("SofiaSans-Bold", size: 16, relativeTo: .callout))
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.8)
-                .foregroundStyle(ink)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 6)
-                .frame(maxWidth: .infinity, minHeight: 48, maxHeight: .infinity)
-                .background(fill, in: shape)
-                .overlay(shape.strokeBorder(isOn ? W.ac : W.stroke, lineWidth: isOn ? 2 : 1))
-                .contentShape(shape)
+    private func chips(fills: Bool) -> some View {
+        ForEach(Purpose.allCases) { purpose in
+            WegChip(title: T(purpose.titleKey), selected: purpose == selected, fills: fills) { onPick(purpose) }
         }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(isOn && filled ? [.isSelected] : [])
-        .accessibilityValue(isOn && !filled ? T("classify.purpose.a11y", T(purpose.titleKey)) : "")
     }
 }
 
-/// Zeile „Bezeichnung … Wert“; passt das nicht nebeneinander, untereinander.
+// MARK: - Zeilen
+
+/// Zeile „Bezeichnung … Wert“ ohne Aktion; passt das nicht nebeneinander, untereinander.
 struct WegLine: View {
     let title: String
     let value: String
@@ -258,8 +256,8 @@ struct WegLine: View {
     }
 
     var body: some View {
-        let label = Text(title).weg(.body).foregroundStyle(W.mute)
-        let shown = Text(value).weg(.bodyStrong).foregroundStyle(W.fg)
+        let label = Text(title).weg(.note).foregroundStyle(W.mute)
+        let shown = Text(value).weg(.body).foregroundStyle(W.fg)
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 label.fixedSize()
@@ -273,52 +271,370 @@ struct WegLine: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 11)
+        .padding(.vertical, 12)
         .overlay(alignment: .bottom) { WegRule() }
         .accessibilityElement(children: .combine)
     }
 }
 
-/// Zeile in Listen: Bezeichnung links, Wert rechts, Pfeil; bei großer Schrift untereinander.
-struct WegValueRow: View {
+/// Aussehen einer Zeile: Bezeichnung, Zeile darunter, Wert rechts, Pfeil; bei großer Schrift steht der Wert darunter.
+struct WegRowLabel: View {
     let title: String
-    let value: String
+    var sub: String?
+    var value: String = ""
+    var mark: RoadKind?
     var arrow = true
-    let action: () -> Void
+    var line = true
+    var subInk: Color = W.mute
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(_ title: String, _ value: String, arrow: Bool = true, action: @escaping () -> Void) {
-        self.title = title
-        self.value = value
-        self.arrow = arrow
+    var body: some View {
+        let stacked: Bool = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 10))
+        HStack(spacing: 10) {
+            if let mark { RoadMark(kind: mark) }
+            layout {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).weg(.body).foregroundStyle(W.fg)
+                    if let sub { Text(sub).weg(.note).foregroundStyle(subInk) }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if !value.isEmpty {
+                    Text(value).weg(.note).foregroundStyle(W.mute)
+                        .multilineTextAlignment(stacked ? .leading : .trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            if arrow { WegChevron() }
+        }
+        .padding(.vertical, 9)
+        .frame(minHeight: 56)
+        .overlay(alignment: .bottom) { if line { WegRule() } }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Antippbare Zeile.
+struct WegRow: View {
+    private let label: WegRowLabel
+    private let action: () -> Void
+
+    init(_ title: String, sub: String? = nil, value: String = "", mark: RoadKind? = nil, arrow: Bool = true, line: Bool = true,
+         subInk: Color = W.mute, action: @escaping () -> Void) {
+        label = WegRowLabel(title: title, sub: sub, value: value, mark: mark, arrow: arrow, line: line, subInk: subInk)
         self.action = action
     }
 
     var body: some View {
-        let stacked: Bool = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
-        Button(action: action) {
-            HStack(spacing: 8) {
-                layout {
-                    Text(title).foregroundStyle(W.fg)
-                        .multilineTextAlignment(.leading)
-                        .layoutPriority(1)
-                    if !stacked { Spacer(minLength: 0) }
-                    if !value.isEmpty {
-                        Text(value).foregroundStyle(W.mute)
-                            .multilineTextAlignment(stacked ? .leading : .trailing)
-                    }
+        Button(action: action) { label }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Eine Fahrt als Zeile: Strecke, Tag und Vorschlag, Kilometer.
+struct TripRow: View {
+    let trip: Trip
+    let detail: String
+    var note: String?
+    var arrow = true
+    var line = true
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+        HStack(spacing: 10) {
+            layout {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(W.fg)
+                    Text(detail).weg(.note).foregroundStyle(W.mute)
+                    if let note { WegWarning(note).padding(.top, 3) }
                 }
-                .weg(.body)
+                .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if arrow { WegChevron() }
+                Text(TripText.km(trip)).weg(.cellFigure).foregroundStyle(W.fg).fixedSize()
             }
-            .frame(minHeight: 30)
+            if arrow { WegChevron() }
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: 56)
+        .overlay(alignment: .bottom) { if line { WegRule() } }
+        .contentShape(Rectangle())
+    }
+}
+
+/// Schalterzeile; der Schalter endet genau an der Trennlinie.
+struct WegToggleRow: View {
+    let title: String
+    var sub: String?
+    @Binding var isOn: Bool
+    var line = true
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).weg(.body).foregroundStyle(W.fg)
+                if let sub { Text(sub).weg(.note).foregroundStyle(W.mute) }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(W.ac)
+        // Der Systemschalter ragt sonst 2 pt über seinen Rahmen.
+        .padding(.trailing, 2)
+        .padding(.vertical, 9)
+        .frame(minHeight: 56)
+        .overlay(alignment: .bottom) { if line { WegRule() } }
+    }
+}
+
+// MARK: - Felder
+
+/// Feld ohne Kasten: kleine Beschriftung, darunter der Wert, feine Linie. Fehlt eine Pflichtangabe, steht „fehlt“ daneben.
+struct WegField<Content: View>: View {
+    let title: String
+    var missing: Bool
+    var line: Bool
+    let content: Content
+
+    init(_ title: String, missing: Bool = false, line: Bool = true, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.missing = missing
+        self.line = line
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).weg(.small).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityHidden(true)
+            HStack(spacing: 8) {
+                content.frame(maxWidth: .infinity, alignment: .leading)
+                if missing { MissTag() }
+            }
+            .frame(minHeight: 32)
+        }
+        .padding(.top, 9)
+        .padding(.bottom, 5)
+        .frame(minHeight: 62)
+        .overlay(alignment: .bottom) { if line { WegRule() } }
+    }
+}
+
+/// Eingabezeile eines Felds.
+struct WegTextInput: View {
+    let title: String
+    @Binding var text: String
+    var prompt: String = T("classify.field.empty")
+    var missing = false
+
+    var body: some View {
+        TextField("", text: $text, prompt: Text(prompt).foregroundColor(W.mute), axis: .horizontal)
+            .font(W.font(.body))
+            .foregroundStyle(W.fg)
+            .submitLabel(.done)
+            .frame(minHeight: 32)
+            .accessibilityLabel(title)
+            .accessibilityHint(missing ? T("classify.missing") : "")
+    }
+}
+
+/// Feld, das ein eigenes Blatt öffnet (Zeit, Tag, Fahrzeug).
+struct WegTapField: View {
+    let title: String
+    let value: String
+    var missing = false
+    var line = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            WegField(title, missing: missing, line: line) {
+                HStack(spacing: 8) {
+                    Text(value).weg(.body).foregroundStyle(missing ? W.mute : W.fg)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if !missing { WegChevron() }
+                }
+            }
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(missing ? T("classify.missing") : value)
+        .accessibilityAddTraits(.isButton)
     }
+}
+
+/// Tachostand als Feld, auf Wunsch mit Kamera (gelesen wird nur auf dem Gerät). `scanHint` = erwarteter Stand.
+struct OdometerField: View {
+    let title: String
+    @Binding var value: Double?
+    var missing: Bool
+    var scannable: Bool
+    var scanHint: Double?
+    /// Wird es wahr, bekommt das Feld die Tastatur.
+    @Binding var wantsFocus: Bool
+    @State private var scanNote: String?
+    @FocusState private var typing: Bool
+
+    init(title: String, value: Binding<Double?>, missing: Bool = false, scannable: Bool = false, scanHint: Double? = nil,
+         wantsFocus: Binding<Bool> = .constant(false)) {
+        self._wantsFocus = wantsFocus
+        self.title = title
+        self._value = value
+        self.missing = missing
+        self.scannable = scannable
+        self.scanHint = scanHint
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            WegField(title, missing: missing) {
+                HStack(spacing: 4) {
+                    DigitField(value: $value, prompt: Text(T("classify.field.empty")).foregroundColor(W.mute))
+                        .font(W.font(.body))
+                        .foregroundStyle(W.fg)
+                        .focused($typing)
+                        .accessibilityLabel(title)
+                    if scannable {
+                        OdoScanButton(value: $value, hint: scanHint, note: $scanNote, iconOnly: true)
+                            .padding(.vertical, -6)
+                    }
+                }
+            }
+            if let scanNote { Text(scanNote).wegNote() }
+        }
+        .onChange(of: wantsFocus) { _, wish in
+            guard wish else { return }
+            typing = true
+            wantsFocus = false
+        }
+    }
+}
+
+/// Zwei Felder nebeneinander, bei großer Schrift untereinander.
+struct WegPair<A: View, B: View>: View {
+    let first: A
+    let second: B
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(@ViewBuilder first: () -> A, @ViewBuilder second: () -> B) {
+        self.first = first()
+        self.second = second()
+    }
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            first.frame(maxWidth: .infinity, alignment: .leading)
+            second.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+// MARK: - Kleine Blätter
+
+/// Beginn und Ende einer Fahrt.
+struct WhenSheet: View {
+    let limits: ClosedRange<Date>
+    let onSave: (Date, Date) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var start: Date
+    @State private var end: Date
+
+    init(start: Date, end: Date, limits: ClosedRange<Date>, onSave: @escaping (Date, Date) -> Void) {
+        self.limits = limits
+        self.onSave = onSave
+        let first: Date = min(max(start, limits.lowerBound), limits.upperBound)
+        _start = State(initialValue: first)
+        _end = State(initialValue: min(max(end, first), limits.upperBound))
+    }
+
+    var body: some View {
+        WegPage(T("editor.when"), onLeave: { dismiss() }) {
+            VStack(alignment: .leading, spacing: 0) {
+                picker(T("field.start"), $start)
+                picker(T("field.end"), $end)
+            }
+            .wegMargin()
+            .padding(.top, 12)
+            // Wird der Beginn verschoben, wandert das Ende mit; die Dauer bleibt.
+            .onChange(of: start) { old, new in
+                let moved: Date = end.addingTimeInterval(new.timeIntervalSince(old))
+                end = min(max(moved, new), limits.upperBound)
+            }
+        } foot: {
+            Button(T("classify.gps.take")) {
+                onSave(start, max(end, start))
+                dismiss()
+            }
+            .buttonStyle(WegButtonStyle())
+        }
+        .presentationDetents([.medium, .large])
+    }
+
+    private func picker(_ title: String, _ date: Binding<Date>) -> some View {
+        DatePicker(selection: date, in: limits, displayedComponents: [.date, .hourAndMinute]) {
+            Text(title).weg(.body).foregroundStyle(W.fg)
+        }
+        .tint(W.ac)
+        .environment(\.locale, WegLanguage.locale)
+        .frame(minHeight: 62)
+        .overlay(alignment: .bottom) { WegRule() }
+    }
+}
+
+/// Ein Tag, auf Wunsch mit Uhrzeit.
+struct DaySheet: View {
+    let title: String
+    let limits: ClosedRange<Date>
+    let withTime: Bool
+    let onSave: (Date) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var date: Date
+
+    init(title: String, date: Date, limits: ClosedRange<Date>, withTime: Bool = true, onSave: @escaping (Date) -> Void) {
+        self.title = title
+        self.limits = limits
+        self.withTime = withTime
+        self.onSave = onSave
+        _date = State(initialValue: min(max(date, limits.lowerBound), limits.upperBound))
+    }
+
+    var body: some View {
+        WegPage(title, onLeave: { dismiss() }) {
+            DatePicker("", selection: $date, in: limits, displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
+                .datePickerStyle(.graphical)
+                .labelsHidden()
+                .tint(W.ac)
+                .environment(\.locale, WegLanguage.locale)
+                .accessibilityLabel(title)
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+        } foot: {
+            Button(T("classify.gps.take")) {
+                onSave(date)
+                dismiss()
+            }
+            .buttonStyle(WegButtonStyle())
+        }
+        .presentationDetents([.large])
+    }
+}
+
+extension Date {
+    /// „Heute, 9:41“, sonst „Mo., 30. Nov., 7:00“.
+    var dayAndTime: String { dayWord + ", " + timeShort }
 }

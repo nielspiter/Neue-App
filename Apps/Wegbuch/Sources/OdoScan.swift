@@ -217,18 +217,23 @@ struct OdoScanButton: View {
             picking = true
         } label: {
             if busy {
-                ProgressView()
+                ProgressView().frame(maxWidth: iconOnly ? nil : .infinity, minHeight: iconOnly ? 44 : 54)
             } else if iconOnly {
                 Image(systemName: "camera.viewfinder")
-                    .font(.system(size: 20, weight: .regular))
+                    .font(.system(size: 21, weight: .regular))
+                    .foregroundStyle(W.acText)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             } else {
                 HStack(spacing: 8) {
-                    Image(systemName: "camera.viewfinder").font(.system(size: 17, weight: .regular))
+                    Image(systemName: "camera.viewfinder").font(.system(size: 19, weight: .regular))
                     Text(T("odo.scan")).weg(.bodyStrong)
+                        .multilineTextAlignment(.center)
                 }
-                .frame(minHeight: 44)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(W.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
                 .contentShape(Rectangle())
             }
         }
@@ -260,7 +265,7 @@ struct OdoScanButton: View {
     }
 }
 
-/// Eigene Zeile mit Knopf und Hinweis darunter (für `OdoEntry`).
+/// Eigene Zeile mit Knopf und Hinweis darunter (unter `DigitCells`).
 struct OdoScanRow: View {
     @Binding var value: Double?
     let hint: Double?
@@ -272,12 +277,9 @@ struct OdoScanRow: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 6) {
             OdoScanButton(value: $value, hint: hint, note: $note)
-            if let note {
-                Text(note).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            if let note { Text(note).wegNote() }
         }
     }
 }

@@ -131,6 +131,7 @@ Konto (E-Mail, Pflicht), Abo, Fahrzeuge, Orte, Arbeitszeiten, Auto-Erfassung (Be
 | Gratis 15 Fahrten/Monat im Bericht | Grenze übernehmen (Entscheidung 4.12.: Buch von Hand bis 15 Fahrten) |
 
 ## 4. Offen (für den Video-Auftrag und am iPhone)
+- Eigenes Aussehen seit 25.12.2026: „Die Strecke“ (Kilometerband statt Fahrt-Karten), Einzelheiten in `APP.md`.
 - Reihenfolge und Namen der Reiter, Aussehen einer Fahrt-Karte, Startbildschirm beim ersten Öffnen.
 - Ablauf des Einstiegs (Land, Fahrzeug, Berechtigungen, Konto) und ob danach eine Bezahlseite kommt.
 - Aussehen des PDF-Berichts mit Änderungsprotokoll.
