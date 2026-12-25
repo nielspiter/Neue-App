@@ -79,6 +79,7 @@ struct QuestionFigure: View {
 }
 
 /// Eine Antwort mit Kästchen. Nach dem Prüfen: richtig = Haken grün, falsch angekreuzt = Kreuz rot (nie nur Farbe).
+/// Gefüllt ist nur das Kästchen, das man selbst angekreuzt hat; darunter steht es auch in Worten.
 struct AnswerRow: View {
     let text: String
     let chosen: Bool
@@ -90,20 +91,29 @@ struct AnswerRow: View {
         return correct ? Palette.ok : chosen ? Palette.bad : nil
     }
 
+    /// Was nach dem Prüfen unter der Antwort steht: die eigene Wahl oder die übersehene richtige Antwort.
+    private var note: String? {
+        guard let correct else { return nil }
+        return chosen ? T("quiz.yours") : correct ? T("quiz.missed") : nil
+    }
+
     var body: some View {
         HStack(alignment: .center, spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 7).fill(tone ?? (chosen ? Palette.accent : .clear))
+                RoundedRectangle(cornerRadius: 7).fill(chosen ? tone ?? Palette.accent : .clear)
                 RoundedRectangle(cornerRadius: 7).stroke(tone ?? (chosen ? Palette.accent : Palette.outline), lineWidth: 1.5)
                 if let tone {
-                    Image(systemName: tone == Palette.ok ? "checkmark" : "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.bg)
+                    Image(systemName: tone == Palette.ok ? "checkmark" : "xmark").font(.system(size: 13, weight: .bold)).foregroundStyle(chosen ? Palette.bg : tone)
                 } else if chosen {
                     Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Palette.onAccent)
                 }
             }
             .frame(width: 26, height: 26).accessibilityHidden(true)
-            Text(text).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(text).font(AppFont.text(17)).foregroundStyle(Palette.ink)
+                if let note { Text(note).font(AppFont.small).foregroundStyle(tone ?? Palette.muted) }
+            }
+            .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(16)

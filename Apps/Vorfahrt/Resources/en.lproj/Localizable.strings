@@ -127,7 +127,7 @@
 "plan.free" = "You can practise up to %ld questions a day for free.";
 "plan.go" = "See first stage";
 "plan.kicker" = "Your plan";
-"plan.noDate" = "Without a date we plan for 4 weeks. Add your date under “Me”.";
+"plan.noDate" = "Without a date we plan for 4 weeks. Tap “change” to add it.";
 "plan.partial" = "In this time at most %ld of %ld questions will come up, at %ld questions a day. Mistakes come back and take up space.";
 "plan.title" = "Today: %ld questions.";
 "plan.title.one" = "Today: %ld question.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Finish";
 "quiz.flag" = "Save question";
 "quiz.minutesLeft" = "%ld min left";
+"quiz.missed" = "Correct, but not chosen";
 "quiz.more" = "Full explanation";
 "quiz.next" = "Next";
 "quiz.points" = "points";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "More than one answer possible – tap all correct ones.";
 "quiz.unflag" = "Remove saved question";
 "quiz.wrong" = "Not quite.";
+"quiz.yours" = "Your answer";
 "remind.blocked" = "Not active: notifications for Etavo are turned off in iPhone Settings.";
 "remind.push.body" = "A few questions and today’s stage is done.";
 "remind.push.title" = "Your stage is waiting";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Wrong sign recognised?";
 "signs.wrongHint" = "Find the right sign in the list below or photograph it again, closer and from directly in front.";
 "signs.yourPhoto" = "Your photo";
-"stage.almost" = "almost";
+"stage.almost" = "almost solid";
 "stage.new" = "new";
 "stage.shaky" = "shaky";
 "stage.solid" = "solid";

@@ -49,7 +49,7 @@ struct SignView: View {
     @ViewBuilder private var danger: some View {
         let s = size
         switch base {
-        case "101": warning { text("!", 0.36) }
+        case "101": warning { text("!", 0.42) }
         case "102": warning {
             ZStack { bar(0.09, 0.36, 45); bar(0.09, 0.36, -45) }
         }
@@ -65,7 +65,7 @@ struct SignView: View {
         case "124": warning {
             VStack(spacing: s * 0.01) { ForEach(0..<3, id: \.self) { i in symbol(.car, 0.09 + CGFloat(i) * 0.035) } }
         }
-        case "125": warning { HStack(spacing: s * 0.03) { symbol(.down, 0.26); symbol(.up, 0.26) } }
+        case "125": warning { HStack(spacing: -s * 0.04) { symbol(.down, 0.21); symbol(.up, 0.21) } }
         case "131": warning {
             VStack(spacing: s * 0.018) {
                 dot(Palette.signRed); dot(Palette.signYellow); dot(Color(hex: 0x1B8A4B))
@@ -180,8 +180,8 @@ struct SignView: View {
         case "274.2": zone(label: "ZONE", grey: true) {
             disc(Color(hex: 0x8A8F95), 0.5) { Circle().fill(.white).padding(s * 0.04).overlay { text("30", 0.2, Color(hex: 0x8A8F95)) } }
         }
-        case "276": prohibition { HStack(spacing: s * 0.03) { symbol(.car, 0.2, Palette.signRed); symbol(.car, 0.2) } }
-        case "277": prohibition { HStack(spacing: s * 0.03) { symbol(.truck, 0.2, Palette.signRed); symbol(.car, 0.18) } }
+        case "276": prohibition { HStack(spacing: s * 0.02) { symbol(.car, 0.27, Palette.signRed); symbol(.car, 0.27) } }
+        case "277": prohibition { HStack(spacing: s * 0.02) { symbol(.truck, 0.27, Palette.signRed); symbol(.car, 0.25) } }
         case "278": ended { text(number == "278" ? "60" : value, 0.4, Color(hex: 0x8A8F95)) }
         case "282": ended { EmptyView() }
         case "283", "286":
@@ -199,13 +199,13 @@ struct SignView: View {
         case "310":
             RoundedRectangle(cornerRadius: s * 0.05).fill(Palette.signYellow).frame(width: s, height: s * 0.62)
             RoundedRectangle(cornerRadius: s * 0.04).stroke(Color.black, lineWidth: s * 0.02).frame(width: s * 0.94, height: s * 0.56)
-            text("Ortsname", 0.18)
+            text("Ortsname", 0.165)
         case "314": blueSquare { Text(verbatim: "P").font(.system(size: s * 0.66, weight: .bold)).foregroundStyle(.white) }
         case "325.1":
             RoundedRectangle(cornerRadius: s * 0.05).fill(Palette.signBlue).frame(width: s, height: s * 0.68)
-            HStack(alignment: .bottom, spacing: s * 0.04) {
-                symbol(.walk, 0.36, .white); symbol(.run, 0.22, .white)
-                VStack(spacing: s * 0.02) { symbol(.house, 0.2, .white); symbol(.car, 0.14, .white) }
+            HStack(alignment: .bottom, spacing: 0) {
+                symbol(.walk, 0.38, .white); symbol(.run, 0.22, .white)
+                VStack(spacing: s * 0.03) { symbol(.house, 0.2, .white); symbol(.car, 0.14, .white) }
             }
         case "330.1": blueSquare {
             ZStack {
@@ -405,7 +405,8 @@ struct JunctionView: View {
         way.move(to: CGPoint(x: lane, y: half + 6))
         let end: CGPoint
         if turnsLeft {
-            end = CGPoint(x: -half - 14, y: -lane)
+            // Weiter innen in der Spur und ein Stück länger: Sonst liegt die Spitze auf der des Autos, das dieselbe Spur geradeaus fährt.
+            end = CGPoint(x: -half - 32, y: -lane + 11)
             way.addQuadCurve(to: end, control: CGPoint(x: lane * 0.2, y: -lane * 0.6))
         } else {
             end = CGPoint(x: lane, y: -half - 6)
@@ -414,9 +415,9 @@ struct JunctionView: View {
         ctx.stroke(way, with: .color(color), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
         var head = Path()
         if turnsLeft {
-            head.move(to: CGPoint(x: end.x + 8, y: end.y - 8)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 8, y: end.y + 8))
+            head.move(to: CGPoint(x: end.x + 6, y: end.y - 6)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 6, y: end.y + 6))
         } else {
-            head.move(to: CGPoint(x: end.x - 8, y: end.y + 8)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 8, y: end.y + 8))
+            head.move(to: CGPoint(x: end.x - 7, y: end.y + 7)); head.addLine(to: end); head.addLine(to: CGPoint(x: end.x + 7, y: end.y + 7))
         }
         ctx.stroke(head, with: .color(color), style: StrokeStyle(lineWidth: 3.5, lineCap: .round, lineJoin: .round))
         let body = CGRect(x: lane - 11, y: half + 12, width: 22, height: 40)

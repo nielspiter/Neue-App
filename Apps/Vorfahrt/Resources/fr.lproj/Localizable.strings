@@ -127,7 +127,7 @@
 "plan.free" = "Vous pouvez vous entraîner gratuitement sur %ld questions par jour.";
 "plan.go" = "Voir la première étape";
 "plan.kicker" = "Votre plan";
-"plan.noDate" = "Sans date, nous prévoyons 4 semaines. Ajoutez votre date dans « Moi ».";
+"plan.noDate" = "Sans date, nous prévoyons 4 semaines. Touchez « modifier » pour l’ajouter.";
 "plan.partial" = "Pendant ce temps, au plus %ld questions sur %ld passeront, à raison de %ld par jour. Les erreurs reviennent et prennent de la place.";
 "plan.title" = "Aujourd’hui : %ld questions.";
 "plan.title.one" = "Aujourd’hui : %ld question.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Terminer";
 "quiz.flag" = "Marquer la question";
 "quiz.minutesLeft" = "encore %ld min";
+"quiz.missed" = "Juste, mais non cochée";
 "quiz.more" = "Explication complète";
 "quiz.next" = "Suivant";
 "quiz.points" = "points";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "Plusieurs réponses possibles. Touchez toutes les bonnes.";
 "quiz.unflag" = "Ne plus marquer la question";
 "quiz.wrong" = "Pas tout à fait.";
+"quiz.yours" = "Votre réponse";
 "remind.blocked" = "Inactif : les notifications d’Etavo sont désactivées dans les Réglages.";
 "remind.push.body" = "Quelques questions et l’étape du jour est bouclée.";
 "remind.push.title" = "Votre étape vous attend";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Mauvais panneau reconnu ?";
 "signs.wrongHint" = "Cherchez le bon panneau dans la liste ci-dessous ou reprenez-le en photo, plus près et de face.";
 "signs.yourPhoto" = "Votre photo";
-"stage.almost" = "presque";
+"stage.almost" = "presque acquises";
 "stage.new" = "nouvelles";
 "stage.shaky" = "incertaines";
 "stage.solid" = "acquises";

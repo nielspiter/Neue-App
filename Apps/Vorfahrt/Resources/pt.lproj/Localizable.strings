@@ -127,7 +127,7 @@
 "plan.free" = "Grátis pode praticar até %ld perguntas por dia.";
 "plan.go" = "Ver a primeira etapa";
 "plan.kicker" = "O seu plano";
-"plan.noDate" = "Sem data planeamos 4 semanas. Adicione-a em «Eu».";
+"plan.noDate" = "Sem data planeamos 4 semanas. Toque em «alterar» para a adicionar.";
 "plan.partial" = "Neste tempo saem no máximo %ld de %ld perguntas, com %ld por dia. Os erros voltam e ocupam espaço.";
 "plan.title" = "Hoje: %ld perguntas.";
 "plan.title.one" = "Hoje: %ld pergunta.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Terminar";
 "quiz.flag" = "Guardar pergunta";
 "quiz.minutesLeft" = "faltam %ld min";
+"quiz.missed" = "Certa, mas não escolhida";
 "quiz.more" = "Explicação completa";
 "quiz.next" = "Seguinte";
 "quiz.points" = "pontos";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "Pode haver várias corretas. Toque em todas.";
 "quiz.unflag" = "Remover das guardadas";
 "quiz.wrong" = "Não exatamente.";
+"quiz.yours" = "A sua resposta";
 "remind.blocked" = "Inativo: as notificações da Etavo estão desligadas nas Definições.";
 "remind.push.body" = "Umas poucas perguntas e a etapa de hoje está feita.";
 "remind.push.title" = "A sua etapa está à espera";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Sinal errado?";
 "signs.wrongHint" = "Procure o sinal certo na lista abaixo ou fotografe-o de novo, mais perto e de frente.";
 "signs.yourPhoto" = "A sua foto";
-"stage.almost" = "quase";
+"stage.almost" = "quase seguras";
 "stage.new" = "novas";
 "stage.shaky" = "inseguras";
 "stage.solid" = "seguras";

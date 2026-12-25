@@ -127,7 +127,7 @@
 "plan.free" = "Gratis oefen je tot %ld vragen per dag.";
 "plan.go" = "Eerste etappe bekijken";
 "plan.kicker" = "Jouw plan";
-"plan.noDate" = "Zonder datum plannen we 4 weken. Vul je datum in bij ‘Ik’.";
+"plan.noDate" = "Zonder datum plannen we 4 weken. Tik op ‘wijzigen’ om die in te vullen.";
 "plan.partial" = "In deze tijd komen hoogstens %ld van %ld vragen langs, met %ld per dag. Fouten komen terug en nemen ruimte in.";
 "plan.title" = "Vandaag: %ld vragen.";
 "plan.title.one" = "Vandaag: %ld vraag.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Afronden";
 "quiz.flag" = "Vraag bewaren";
 "quiz.minutesLeft" = "nog %ld min";
+"quiz.missed" = "Juist, maar niet gekozen";
 "quiz.more" = "Volledige uitleg";
 "quiz.next" = "Verder";
 "quiz.points" = "punten";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "Meerdere antwoorden mogelijk – tik alle juiste aan.";
 "quiz.unflag" = "Vraag niet meer bewaren";
 "quiz.wrong" = "Niet helemaal.";
+"quiz.yours" = "Jouw antwoord";
 "remind.blocked" = "Niet actief: meldingen voor Etavo staan uit in Instellingen.";
 "remind.push.body" = "Een paar vragen en de etappe van vandaag is klaar.";
 "remind.push.title" = "Je etappe wacht";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Verkeerd bord herkend?";
 "signs.wrongHint" = "Zoek het juiste bord in de lijst hieronder of fotografeer het opnieuw, dichterbij en recht van voren.";
 "signs.yourPhoto" = "Jouw foto";
-"stage.almost" = "bijna";
+"stage.almost" = "bijna zeker";
 "stage.new" = "nieuw";
 "stage.shaky" = "onzeker";
 "stage.solid" = "zeker";

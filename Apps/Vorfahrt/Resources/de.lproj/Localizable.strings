@@ -127,7 +127,7 @@
 "plan.free" = "Gratis üben Sie bis zu %ld Fragen am Tag.";
 "plan.go" = "Erste Etappe ansehen";
 "plan.kicker" = "Ihr Plan";
-"plan.noDate" = "Ohne Termin planen wir mit 4 Wochen. Den Termin tragen Sie unter „Ich“ ein.";
+"plan.noDate" = "Ohne Termin planen wir mit 4 Wochen. Tippen Sie auf „ändern“, um ihn einzutragen.";
 "plan.partial" = "In dieser Zeit kommen höchstens %ld von %ld Fragen dran, gerechnet mit %ld Fragen am Tag. Fehler kommen wieder und brauchen Platz.";
 "plan.title" = "Heute: %ld Fragen.";
 "plan.title.one" = "Heute: %ld Frage.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Abschließen";
 "quiz.flag" = "Frage merken";
 "quiz.minutesLeft" = "noch %ld Min.";
+"quiz.missed" = "Richtig, aber nicht gewählt";
 "quiz.more" = "Ganze Erklärung";
 "quiz.next" = "Weiter";
 "quiz.points" = "Punkte";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "Mehrere Antworten möglich. Tippen Sie alle richtigen an.";
 "quiz.unflag" = "Frage nicht mehr merken";
 "quiz.wrong" = "Nicht ganz.";
+"quiz.yours" = "Ihre Antwort";
 "remind.blocked" = "Nicht aktiv: Mitteilungen sind für Etavo in den iPhone-Einstellungen ausgeschaltet.";
 "remind.push.body" = "Ein paar Fragen, dann ist die Etappe von heute geschafft.";
 "remind.push.title" = "Ihre Etappe wartet";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Falsches Schild erkannt?";
 "signs.wrongHint" = "Suchen Sie das richtige Zeichen unten in der Liste oder fotografieren Sie es noch einmal näher und gerade von vorn.";
 "signs.yourPhoto" = "Ihr Foto";
-"stage.almost" = "fast";
+"stage.almost" = "fast sicher";
 "stage.new" = "neu";
 "stage.shaky" = "unsicher";
 "stage.solid" = "sicher";

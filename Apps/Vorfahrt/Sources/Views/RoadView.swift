@@ -91,6 +91,8 @@ private struct CarDot: View {
                     .lineLimit(1).minimumScaleFactor(0.6).padding(5)
             }
             .frame(width: 36, height: 36)
+            // Etwas Straße rundherum, damit neben dem Punkt kein Rest der Strichlinie stehen bleibt.
+            .background(Circle().fill(Palette.asphalt).padding(-8))
     }
 }
 

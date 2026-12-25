@@ -127,7 +127,7 @@
 "plan.free" = "Gratis puoi esercitarti fino a %ld domande al giorno.";
 "plan.go" = "Vedi la prima tappa";
 "plan.kicker" = "Il tuo piano";
-"plan.noDate" = "Senza data pianifichiamo 4 settimane. Inseriscila in «Io».";
+"plan.noDate" = "Senza data pianifichiamo 4 settimane. Tocca «modifica» per inserirla.";
 "plan.partial" = "In questo tempo usciranno al massimo %ld domande su %ld, con %ld al giorno. Gli errori tornano e occupano spazio.";
 "plan.title" = "Oggi: %ld domande.";
 "plan.title.one" = "Oggi: %ld domanda.";
@@ -153,6 +153,7 @@
 "quiz.finish" = "Concludi";
 "quiz.flag" = "Salva domanda";
 "quiz.minutesLeft" = "ancora %ld min";
+"quiz.missed" = "Giusta, ma non scelta";
 "quiz.more" = "Spiegazione completa";
 "quiz.next" = "Avanti";
 "quiz.points" = "punti";
@@ -166,6 +167,7 @@
 "quiz.tapAll" = "Più risposte possibili – tocca tutte quelle giuste.";
 "quiz.unflag" = "Rimuovi dalle salvate";
 "quiz.wrong" = "Non proprio.";
+"quiz.yours" = "La tua risposta";
 "remind.blocked" = "Non attivo: le notifiche di Etavo sono disattivate nelle Impostazioni.";
 "remind.push.body" = "Poche domande e la tappa di oggi è fatta.";
 "remind.push.title" = "La tua tappa ti aspetta";
@@ -244,7 +246,7 @@
 "signs.wrong" = "Cartello sbagliato?";
 "signs.wrongHint" = "Cerca il cartello giusto nell’elenco qui sotto oppure rifotografalo più vicino e di fronte.";
 "signs.yourPhoto" = "La tua foto";
-"stage.almost" = "quasi";
+"stage.almost" = "quasi sicure";
 "stage.new" = "nuove";
 "stage.shaky" = "incerte";
 "stage.solid" = "sicure";
