@@ -36,3 +36,8 @@ Auf der Karte Ring, bei Wildart schwarze Marke, bei Alter und Geschlecht weißes
 - 02/08: ein Satz je Sitz, der dasselbe sagt wie das Zeichen. „Passt ab“/„Braucht“ entfallen auf der Karte (Lichtband, Plan, Sitzseite).
 - 07: Kopf zwei Zeilen (46/36), „Beste Wahl“ und Restzeit entfallen, Ebenen und Standort neben den Reviernamen, Blatt eine Zeile. Namen 22, nie auf der Grenze.
 - 12/13: leere Strecke mit Plätzen im Revier, Ich mit großem Revier und drei statt fünf Zeilen. Rotwild: Geweih, kein Trittsiegel (Form unbestätigt).
+
+## Runde 4 (geht vor)
+- 02/08: „Passt ab 16 Uhr“/„Braucht N/NO“ zurück, nie gegen das Zeichen; Wind unter dem Lichtband nur, wo er dreht; keine Restzeit.
+- 14 laufender Ansitz und 15 Eintragen haben ein eigenes Bild. 16: Kreuz bricht ab, unten „Letzten löschen“ und „Fertig“.
+- Im Bau anders als gezeichnet: 14 Abschuss links von Sichtung (Reihenfolge der ganzen App), spätere Fahne gepunktet in ihrer Urteilsfarbe; 15 Punkt etwas tiefer.
