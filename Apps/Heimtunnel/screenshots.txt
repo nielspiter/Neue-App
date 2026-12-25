@@ -1,78 +1,29 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-# -seedDemo YES: Beispiel-Zuhause und Tagebuch (ohne Schlüsselbund, verbindet nicht); -plus YES: Plus ohne Kauf.
-# -vpnDatenHinweisGesehen YES überspringt die Aufklärung vor dem Einrichten; -appLanguage en = App-Sprache Englisch.
 light
 1-start -seedDemo YES -plus YES
-1b-verbunden -seedDemo YES -plus YES -demoVerbunden YES
-1c-verbindet -seedDemo YES -plus YES -demoZustand verbindet
-1d-gescheitert -seedDemo YES -plus YES -demoZustand fehler
-1e-ohne-zuhause -seedDemo YES -demoLeer YES
-1f-unterbrochen -seedDemo YES -plus YES -demoZustand unterbrochen
-1f2-unterbrochen-wireguard -seedDemo YES -plus YES -demoZustand still
-1g-notbremse -seedDemo YES -plus YES -demoZustand notbremse
-1g2-notbremse-frage -seedDemo YES -plus YES -demoZustand notbremse -demoFrage YES
-1h-anmeldeseite -seedDemo YES -plus YES -demoZustand anmeldeseite
-1h2-anmeldeseite-wireguard -seedDemo YES -plus YES -demoZustand wartet
-1i-bescheid -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid
-1j-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel
-1k-notbremse-ausgesetzt -seedDemo YES -plus YES -demoZustand ausgesetzt
-1l-mobilfunk -seedDemo YES -plus YES -demoZustand mobilfunk
-1m-kein-netz -seedDemo YES -plus YES -demoZustand keinnetz
-2-wlan-pruefung -seedDemo YES -plus YES -startTab check
+k1-start -seedDemo YES -plus YES
+x1-start -seedDemo YES -plus YES -demoBreite 320
 3-zuhause -seedDemo YES -plus YES -startTab homes
-3b-zuhause-verbunden -seedDemo YES -plus YES -demoVerbunden YES -startTab homes
-4-aufklaerung -seedDemo YES -showSetup YES
-4a-was-steht-zuhause -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES
-4b-fritzbox-vorbereiten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
-4c-adresse -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 1
-4d-zugang -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2
+k3-zuhause -seedDemo YES -plus YES -startTab homes
+x3-zuhause -seedDemo YES -plus YES -startTab homes -demoBreite 320
 4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
-4f-wireguard -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt wg
+k4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3
+x4e-name -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 3 -demoBreite 320
 4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
+k4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen
+x4g-wireguard-gelesen -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoBreite 320
 4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES
-4h-eigener-server -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt server
-5-tagebuch -seedDemo YES -plus YES -startTab diary
+k4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES
+x4g2-wireguard-tastatur -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt gelesen -demoTastatur YES -demoBreite 320
 5b-tagebuch-ende -seedDemo YES -plus YES -startTab diary -demoEnde YES
-5c-tagebuch-leer -seedDemo YES -plus YES -startTab diary -demoLeer YES
+k6-profil -seedDemo YES -plus YES -startTab profile
+x6-profil -seedDemo YES -plus YES -startTab profile -demoBreite 320
 6-profil -seedDemo YES -plus YES -startTab profile
-6a-profil-notbremse-an -seedDemo YES -plus YES -startTab profile -demoZustand wireguard
-6b-wann-nicht -seedDemo YES -plus YES -startTab profile -demoGrenzen YES
-7-bezahlseite -seedDemo YES -showPaywall YES
-9-en-start -seedDemo YES -plus YES -appLanguage en
-9b-en-einrichten -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -appLanguage en
-9c-en-bezahlseite -seedDemo YES -showPaywall YES -appLanguage en
-10-start-groesste-schrift -seedDemo YES -plus YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10b-pruefung-groesste-schrift -seedDemo YES -plus YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-bezahlseite-groesste-schrift -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10d-tagebuch-groesste-schrift -seedDemo YES -plus YES -startTab diary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10e-verbunden-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10f-gescheitert-groesste-schrift -seedDemo YES -plus YES -demoZustand fehler -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10g-anmeldeseite-groesste-schrift -seedDemo YES -plus YES -demoZustand anmeldeseite -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10h-notbremse-hotel-groesste-schrift -seedDemo YES -plus YES -demoZustand hotel -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10i-bescheid-groesste-schrift -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10j-profil-groesste-schrift -seedDemo YES -plus YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10k-einrichten-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10l-zugang-groesste-schrift -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-pl-start -seedDemo YES -plus YES -appLanguage pl
-11b-pl-pruefung -seedDemo YES -plus YES -startTab check -appLanguage pl
-11c-pl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage pl
-11d-pl-zuhause -seedDemo YES -plus YES -startTab homes -appLanguage pl
-12-lange-namen -seedDemo YES -plus YES -demoLang YES
-12b-lange-namen-zuhause -seedDemo YES -plus YES -demoLang YES -startTab homes
-13-fr-verbunden -seedDemo YES -plus YES -demoVerbunden YES -demoZustand bescheid -appLanguage fr
-13b-fr-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel -appLanguage fr
-13c-fr-bezahlseite -seedDemo YES -showPaywall YES -appLanguage fr
-14-nl-start -seedDemo YES -plus YES -appLanguage nl
-14b-nl-notbremse-hotel -seedDemo YES -plus YES -demoZustand hotel -appLanguage nl
-14c-nl-bezahlseite -seedDemo YES -showPaywall YES -appLanguage nl
+kzz0-fuell -seedDemo YES -plus YES
+xzz0-fuell -seedDemo YES -plus YES -demoBreite 320
 dark
 8-start-dunkel -seedDemo YES -plus YES
-8b-verbunden-dunkel -seedDemo YES -plus YES -demoVerbunden YES
+k8-start-dunkel -seedDemo YES -plus YES
+x8-start-dunkel -seedDemo YES -plus YES -demoBreite 320
 8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary
-8d-gescheitert-dunkel -seedDemo YES -plus YES -demoZustand fehler
-8e-anmeldeseite-dunkel -seedDemo YES -plus YES -demoZustand anmeldeseite
-8f-unterbrochen-dunkel -seedDemo YES -plus YES -demoZustand unterbrochen
-8g-notbremse-hotel-dunkel -seedDemo YES -plus YES -demoZustand hotel
-8h-einrichten-dunkel -seedDemo YES -showSetup YES -vpnDatenHinweisGesehen YES -demoSchritt anleitung
-8i-bezahlseite-dunkel -seedDemo YES -showPaywall YES
-8j-pruefung-dunkel -seedDemo YES -plus YES -startTab check
+k8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary
+x8c-tagebuch-dunkel -seedDemo YES -plus YES -startTab diary -demoBreite 320

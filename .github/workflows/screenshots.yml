@@ -99,7 +99,7 @@ jobs:
     name: App für Fotos bauen
     needs: [plan, vorrang]
     if: always() && inputs.aus_lauf == '' && needs.plan.result == 'success' && needs.vorrang.result != 'failure' && needs.vorrang.result != 'cancelled' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -127,7 +127,7 @@ jobs:
     name: Fotos
     needs: [plan, bauen]
     if: always() && needs.bauen.result == 'success' && needs.plan.outputs.apps != '[]'
-    runs-on: macos-26
+    runs-on: macos-26-intel
     strategy:
       fail-fast: false
       matrix:
@@ -141,7 +141,7 @@ jobs:
           path: ${{ runner.temp }}/app
       - name: Bildschirmfotos (Teil ${{ matrix.teil }})
         # Ein Teil braucht etwa 35 Min; hängt ein simctl-Aufruf, nach 75 Min abbrechen statt bis zu 6 Std. zu blockieren (8.12.).
-        timeout-minutes: 75
+        timeout-minutes: 150
         env:
           SHOT_FILTER: ${{ inputs.auswahl }}
           ANZAHL: ${{ needs.plan.outputs.anzahl }}
@@ -153,11 +153,31 @@ jobs:
           scripts/screenshots.sh "${{ matrix.app }}" shots
           # Eigener Dateiname je Teil, damit beim Zusammenlegen keine Liste die andere überschreibt.
           [ -f shots/ergebnis-fehlt.txt ] && mv shots/ergebnis-fehlt.txt "shots/ergebnis-fehlt-${{ matrix.app }}-${{ matrix.teil }}.txt" || true
-      - uses: actions/upload-artifact@v4
-        if: always()
+      - id: auf1
+        uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        continue-on-error: true
         with:
           if-no-files-found: ignore
           name: screenshots-${{ matrix.app }}-${{ matrix.teil }}
+          path: shots/
+          retention-days: 1
+      - id: auf2
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.auf1.outcome == 'failure' }}
+        continue-on-error: true
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}-v2
+          path: shots/
+          retention-days: 1
+      - id: auf3
+        uses: actions/upload-artifact@v4
+        if: ${{ always() && steps.auf1.outcome == 'failure' && steps.auf2.outcome == 'failure' }}
+        continue-on-error: false
+        with:
+          if-no-files-found: ignore
+          name: screenshots-${{ matrix.app }}-${{ matrix.teil }}-v3
           path: shots/
           retention-days: 1
 
