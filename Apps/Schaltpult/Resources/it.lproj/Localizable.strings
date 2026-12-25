@@ -286,7 +286,7 @@
 "search.title" = "Ricerca del televisore";
 "search.sub" = "Lo accenda, per favore.";
 "kb.title" = "Scrivere e scorrere";
-"key.sound" = "Audio on / off";
+"key.sound" = "Audio on / off";
 "check.unsure" = "La connessione funziona. Il televisore non dice se è acceso.";
 "cam.far" = "Etichetta irraggiungibile?";
 "cam.tilt" = "Se ci sono riflessi, inclini leggermente l’iPhone.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "L’analisi è in pausa per un breve periodo perché stiamo migliorando qualcosa. Riprovi più tardi.";
 "core.quality.dark.tip" = "Attivi il flash in alto a destra o faccia più luce.";
 "core.quality.blurry.tip" = "Tenga fermo l’iPhone e tocchi l’etichetta per mettere a fuoco.";
+"core.capture.freeLeft" = "Ancora %d gratis";

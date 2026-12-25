@@ -113,9 +113,12 @@ struct KeyboardView: View {
     private func surfaces(_ area: CGSize) -> some View {
         HStack(spacing: 12) {
             SwipePad(size: CGSize(width: max(100, area.width - pillar - 12), height: area.height), large: size.isAccessibilitySize)
-            VolumePillar(size: CGSize(width: pillar, height: area.height), large: size.isAccessibilitySize)
+            VolumePillar(size: CGSize(width: pillar, height: area.height), large: size.isAccessibilitySize, edge: Self.arrowEdge(area.height))
         }
     }
+
+    /// Pfeile, Plus und Minus stehen gleich weit vom Rand. Niedrige Flächen: näher zur Mitte, damit Minus nicht auf der Kante des Pegels liegt.
+    static func arrowEdge(_ height: CGFloat) -> CGFloat { height < 235 ? 30 : (height < 300 ? 62 : 44) }
 
     private func send() {
         guard !text.isEmpty, !sending else { return }
@@ -173,7 +176,7 @@ private struct SwipePad: View {
     }
 
     private func arrow(_ key: TVKey, _ symbol: String, _ dx: CGFloat, _ dy: CGFloat) -> some View {
-        let edge: CGFloat = size.height < 220 ? 30 : 44
+        let edge = KeyboardView.arrowEdge(size.height)
         return Button { store.press(key) } label: {
             Image(systemName: symbol).font(.system(size: 25, weight: .semibold))
                 .foregroundStyle(store.isLit ? Palette.onPad : Palette.sub)

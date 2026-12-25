@@ -43,6 +43,8 @@ struct VolumePillar: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var outlined
     let size: CGSize
     let large: Bool
+    /// Abstand von Plus und Minus zum Rand, wo die Säule neben der Wischfläche steht; sonst wie auf dem Pult.
+    var edge: CGFloat?
 
     @State private var slide: SlideSteps?
     @State private var timer: Timer?
@@ -59,9 +61,9 @@ struct VolumePillar: View {
             column(filled: Self.level(store.volume, lit: ready))
             if outlined { Pillar(side: .right).stroke(Palette.rim, lineWidth: 1.5) }
             NudgeSymbol(name: "plus", size: PillarMetrics.symbol(large), pressed: slide?.start == 1, dy: -1)
-                .offset(y: -size.height / 4 - PillarMetrics.shift(size.height))
+                .offset(y: -size.height / 4 - shift)
             NudgeSymbol(name: "minus", size: PillarMetrics.symbol(large), pressed: slide?.start == -1, dy: 1)
-                .offset(y: size.height / 4 + PillarMetrics.shift(size.height))
+                .offset(y: size.height / 4 + shift)
             middle
         }
         .foregroundStyle(ready ? Palette.onTone : Palette.sub)
@@ -76,6 +78,8 @@ struct VolumePillar: View {
         .accessibilityValue(store.volume.map { $0.muted ? T("key.mute") : "\($0.level)" } ?? "")
         .accessibilityAdjustableAction { store.press($0 == .increment ? .volumeUp : .volumeDown) }
     }
+
+    private var shift: CGFloat { edge.map { size.height / 4 - $0 } ?? PillarMetrics.shift(size.height) }
 
     /// So weit ist die Säule gefüllt, 0…1: genau die gemeldete Lautstärke. Stumm, ausgeschaltet oder nichts gemeldet: leer.
     nonisolated static func level(_ volume: TVVolume?, lit: Bool) -> CGFloat {

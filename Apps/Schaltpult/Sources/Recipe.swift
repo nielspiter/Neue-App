@@ -71,7 +71,7 @@ enum AppRecipe {
 
     /// Sätze des Kerns, die in Zapuno anders lauten: durchgehend „Sie“, und der Kauf heißt überall „Zapuno Voll“.
     static let coreTexts = [
-        "capture.denied", "capture.unavailable", "capture.loadFailed", "error.server", "error.consentMissing",
+        "capture.denied", "capture.unavailable", "capture.loadFailed", "capture.freeLeft", "error.server", "error.consentMissing",
         "error.offline", "error.rateLimited", "error.unreadable", "error.paused", "quality.dark.tip", "quality.blurry.tip",
         "paywall.unavailable", "paywall.pending.message", "paywall.calm.free", "paywall.calm.cancel", "paywall.col.premium",
         "settings.cancel.help"

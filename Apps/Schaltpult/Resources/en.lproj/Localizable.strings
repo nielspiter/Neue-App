@@ -286,7 +286,7 @@
 "search.title" = "Looking for your TV";
 "search.sub" = "Please turn it on.";
 "kb.title" = "Type and swipe";
-"key.sound" = "Sound on / off";
+"key.sound" = "Sound on / off";
 "check.unsure" = "The connection works. The TV does not say whether it is on.";
 "cam.far" = "Can’t reach the label?";
 "cam.tilt" = "If it reflects, tilt the iPhone slightly.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "Analysis is paused for a short while because we are improving something. Please try again later.";
 "core.quality.dark.tip" = "Switch on the flash at the top right or add more light.";
 "core.quality.blurry.tip" = "Hold your iPhone steady and tap the label to focus.";
+"core.capture.freeLeft" = "%d free left";

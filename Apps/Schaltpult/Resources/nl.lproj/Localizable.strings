@@ -286,7 +286,7 @@
 "search.title" = "We zoeken uw tv";
 "search.sub" = "Zet hem alstublieft aan.";
 "kb.title" = "Typen en vegen";
-"key.sound" = "Geluid aan / uit";
+"key.sound" = "Geluid aan / uit";
 "check.unsure" = "De verbinding werkt. De tv zegt niet of hij aanstaat.";
 "cam.far" = "Kunt u er niet bij?";
 "cam.tilt" = "Spiegelt het, houd de iPhone dan iets schuin.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "De analyse houdt even pauze omdat we iets verbeteren. Probeer het later nog eens.";
 "core.quality.dark.tip" = "Zet rechtsboven de flits aan of maak meer licht.";
 "core.quality.blurry.tip" = "Houd de iPhone stil en tik op het plaatje om scherp te stellen.";
+"core.capture.freeLeft" = "Nog %d gratis";

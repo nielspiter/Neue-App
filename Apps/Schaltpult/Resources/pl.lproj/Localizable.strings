@@ -286,7 +286,7 @@
 "search.title" = "Szukamy telewizora";
 "search.sub" = "Proszę go włączyć.";
 "kb.title" = "Pisanie i gesty";
-"key.sound" = "Dźwięk wł. / wył.";
+"key.sound" = "Dźwięk wł. / wył.";
 "check.unsure" = "Połączenie działa. Telewizor nie podaje, czy jest włączony.";
 "cam.far" = "Nie widać tabliczki?";
 "cam.tilt" = "Jeśli się odbija światło, proszę lekko przechylić iPhone’a.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "Analiza robi krótką przerwę, bo coś ulepszamy. Proszę spróbować później.";
 "core.quality.dark.tip" = "Proszę włączyć lampę błyskową u góry po prawej lub doświetlić.";
 "core.quality.blurry.tip" = "Proszę trzymać iPhone’a nieruchomo i stuknąć tabliczkę, aby ustawić ostrość.";
+"core.capture.freeLeft" = "Jeszcze %d za darmo";

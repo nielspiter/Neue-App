@@ -286,7 +286,7 @@
 "search.title" = "Fernseher wird gesucht";
 "search.sub" = "Bitte schalten Sie ihn ein.";
 "kb.title" = "Tippen und Wischen";
-"key.sound" = "Ton ein / aus";
+"key.sound" = "Ton ein / aus";
 "check.unsure" = "Die Verbindung steht. Ob der Fernseher an ist, verrät er nicht.";
 "cam.far" = "Schild nicht erreichbar?";
 "cam.tilt" = "Spiegelt es, halten Sie das iPhone leicht schräg.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "Die Auswertung macht gerade eine kurze Pause, weil wir etwas verbessern. Bitte versuchen Sie es später noch einmal.";
 "core.quality.dark.tip" = "Schalten Sie oben rechts den Blitz ein oder machen Sie mehr Licht.";
 "core.quality.blurry.tip" = "Halten Sie das iPhone ruhig und tippen Sie zum Scharfstellen auf das Schild.";
+"core.capture.freeLeft" = "Noch %d gratis";

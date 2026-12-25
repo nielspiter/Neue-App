@@ -286,7 +286,7 @@
 "search.title" = "Recherche du téléviseur";
 "search.sub" = "Veuillez l’allumer.";
 "kb.title" = "Écrire et glisser";
-"key.sound" = "Son on / off";
+"key.sound" = "Son on / off";
 "check.unsure" = "La connexion fonctionne. Le téléviseur n’indique pas s’il est allumé.";
 "cam.far" = "Étiquette inaccessible ?";
 "cam.tilt" = "En cas de reflets, inclinez légèrement l’iPhone.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "L’analyse est brièvement en pause, car nous améliorons quelque chose. Réessayez plus tard.";
 "core.quality.dark.tip" = "Activez le flash en haut à droite ou éclairez davantage.";
 "core.quality.blurry.tip" = "Tenez bien votre iPhone et touchez l’étiquette pour faire la mise au point.";
+"core.capture.freeLeft" = "Gratuit : encore %d";

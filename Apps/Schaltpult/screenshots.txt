@@ -16,6 +16,7 @@
 09-zulassen -shotStage 2 -seedDemo YES -shotState allow
 10-code -shotStage 2 -seedDemo YES -shotState code
 11-typenschild-ergebnis -shotStage 2 -seedDemo YES -startPage label -shotScan YES
+11a-typenschild-ganzer-ablauf -shotStage 2 -seedDemo YES -startPage label -shotCameraPreview YES -shotState flow
 12-pruefung-fehler -shotStage 2 -seedDemo YES -startPage check -shotState bad
 13-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 13a-tastatur-ausgeschaltet -shotStage 2 -seedDemo YES -startPage keyboard -shotState dark
@@ -177,6 +178,7 @@ dark
 93c-dunkel-beispiel-ausgeschaltet -shotStage 2 -seedDemo YES -shotState demo,dark
 93b-dunkel-tastatur -shotStage 2 -seedDemo YES -startPage keyboard
 94-dunkel-suche -shotStage 2
+94a-dunkel-adresse -shotStage 2 -seedDemo YES -shotState address,typed
 95-dunkel-apps -shotStage 2 -seedDemo YES -startPage apps
 95a-dunkel-apps-geoeffnet -shotStage 2 -seedDemo YES -startPage apps -shotState launched
 96-dunkel-geraete -shotStage 2 -seedDemo YES -startPage devices -shotState two

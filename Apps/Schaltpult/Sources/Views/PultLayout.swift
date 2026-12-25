@@ -109,7 +109,7 @@ struct PultLayout: Equatable {
     /// Ausgeschaltet, statt „Stumm“: der Satz, was hilft, unter den Füßchen bis zur Unterkante der Säulen.
     var say: CGRect {
         let top = tv.maxY + 0.1 * tv.height + (small ? 12 : 20)
-        return CGRect(x: (width - gap + 6) / 2, y: top, width: gap - 6, height: pillarTop + pillarHeight - top)
+        return CGRect(x: (width - gap + 14) / 2, y: top, width: gap - 14, height: pillarTop + pillarHeight - top)
     }
     var rowHeight: CGFloat { large ? 64 : 56 }
     static let colorHeight: CGFloat = 44

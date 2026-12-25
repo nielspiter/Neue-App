@@ -286,7 +286,7 @@
 "search.title" = "Buscando el televisor";
 "search.sub" = "Enciéndalo, por favor.";
 "kb.title" = "Escribir y deslizar";
-"key.sound" = "Sonido sí / no";
+"key.sound" = "Sonido sí / no";
 "check.unsure" = "La conexión funciona. El televisor no indica si está encendido.";
 "cam.far" = "¿No llega a la etiqueta?";
 "cam.tilt" = "Si hay reflejos, incline un poco el iPhone.";
@@ -299,3 +299,4 @@
 "core.error.paused" = "El análisis está en pausa un momento porque estamos mejorando algo. Inténtelo más tarde.";
 "core.quality.dark.tip" = "Active el flash arriba a la derecha o ponga más luz.";
 "core.quality.blurry.tip" = "Sujete el iPhone con firmeza y toque la etiqueta para enfocar.";
+"core.capture.freeLeft" = "Quedan %d gratis";

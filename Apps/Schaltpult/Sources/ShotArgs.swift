@@ -4,7 +4,7 @@ import Foundation
 /// Nur für automatische Bildschirmfotos in der CI (Apps/Schaltpult/screenshots.txt):
 /// `-seedDemo YES` legt Beispiel-Fernseher an, `-startPage devices,me` öffnet Seiten der Reihe nach,
 /// `-shotState digits|off|pair|muted|two|long|ard|arrow|unlocked|empty|found|none|foundlist|roku|noprice|allow|code|fail|psk|address|ask|bad|open`
-/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `asked`: Schloss angetippt; `unsaid`: verrät die Lautstärke nicht, „Stumm“ gesendet; Kamera: `far`, `sent` die Blätter, `reading`, `weak`, `offline` die Seiten danach; `arrive30`, `arrive70`: das Zeichen wird zum Pult; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
+/// zeigt Zustände, die sonst einen echten Fernseher brauchen (auch `louder`, `noallow`, `nokey`, `notv`, `typed`, `more`; ausgeschaltet: `line`, `dot`, `dark`; `asked`: Schloss angetippt; `unsaid`: verrät die Lautstärke nicht, „Stumm“ gesendet; Kamera: `far`, `sent` die Blätter, `reading`, `weak`, `offline` die Seiten danach, `flow` der echte Ablauf mit dem Beispielfoto; `arrive30`, `arrive70`: das Zeichen wird zum Pult; `demo`: der Beispiel-Fernseher; `launched`: eben eine App geöffnet). Mehrere mit Komma.
 /// `-shotSmall YES` zeigt die Maße des kleinen iPhones, `-shotFrame 320x568` jede andere Größe. Es wird nie etwas gesucht oder gesendet.
 enum ShotArgs {
     #if DEBUG

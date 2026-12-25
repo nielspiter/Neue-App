@@ -397,6 +397,12 @@ final class WortTests: XCTestCase {
                 }
             }
         }
+        // Plus und Minus lassen der Zahl Platz und liegen bei üblicher Lautstärke nicht auf der Kante der Füllung.
+        for hoch in stride(from: CGFloat(235), through: 640, by: 5) {
+            let rand = KeyboardView.arrowEdge(hoch)
+            XCTAssertGreaterThanOrEqual(hoch / 2 - rand - 16, 36, "\(hoch)")
+            XCTAssertGreaterThanOrEqual(abs(rand - 0.18 * hoch), 8, "\(hoch)")
+        }
     }
 
     /// Runde 10, 2: Solange gesucht wird, sagt der Titel genau das, in einer Zeile.

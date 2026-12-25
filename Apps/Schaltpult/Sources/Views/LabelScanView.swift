@@ -18,7 +18,8 @@ struct LabelScanView: View {
         case sending(UIImage)
         case reading(PendingScan<Guide.LabelResult>)
     }
-    @State private var step: Step = .camera
+    /// `-shotState flow`: beginnt mit dem Beispielfoto und geht den ganzen Weg über den Kern bis zum Ergebnis.
+    @State private var step: Step = ShotArgs.has("flow") ? .sending(ShotLabelPage.photo) : .camera
 
     var body: some View {
         let shots = UserDefaults.standard, isShot = shots.bool(forKey: "shotScan") || shots.bool(forKey: "shotCameraPreview") || shots.string(forKey: "shotCamera") != nil
@@ -236,11 +237,13 @@ struct LabelProblemView: View {
 
 /// Warten, schwaches Foto und Fehler, nur für Bildschirmfotos.
 private struct ShotLabelPage: View {
+    static var photo: UIImage { Bundle.main.path(forResource: "demo-photo", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) } ?? UIImage() }
+
     let page: String
     let close: () -> Void
 
     var body: some View {
-        let image = Bundle.main.path(forResource: "demo-photo", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) } ?? UIImage()
+        let image = Self.photo
         switch page {
         case "reading": LabelReadingView(image: image, onCancel: close)
         case "weak": LabelProblemView(image: image, title: PhotoIssue.tooDark.title, text: PhotoIssue.tooDark.tip, main: ("failure.retake", close), other: ("quality.anyway", close), onClose: close)

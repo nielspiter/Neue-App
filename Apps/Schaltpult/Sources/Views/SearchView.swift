@@ -72,7 +72,7 @@ struct SearchView: View {
             SearchingTV(size: tv).padding(.top, above).padding(.bottom, large ? 20 : below)
             headline(T("search.title"), nav.expectedBrand.map { T("devices.on.brand", $0.name) } ?? T("search.sub"), Palette.sub, tight)
             // Kein Knopf, solange gesucht wird: Danach steht hier der Treffer oder „Nochmal suchen“. Abwarten muss es niemand.
-            VStack(spacing: 0) { OtherWays(symbols: true, height: tight ? 48 : 56) }.padding(.top, large || tight ? 12 : (low ? 24 : 36))
+            VStack(spacing: 0) { OtherWays(symbols: true) }.padding(.top, large ? 12 : (low ? 24 : 36))
         case .found:
             picture(tv, still: false, above: above, below: below)
             headline(T("devices.found"), nil, Palette.sub, tight)
@@ -202,13 +202,12 @@ struct OtherWays: View {
     @Environment(AppNav.self) private var nav
     @Environment(Connector.self) private var connector
     var symbols = false
-    var height: CGFloat = 56
 
     var body: some View {
-        RowButton(symbol: symbols ? "camera" : nil, title: T("devices.label"), height: height) { nav.open(.label) }
-        RowButton(symbol: symbols ? "keyboard" : nil, title: T("devices.manual"), height: height) { connector.openAddress() }
+        RowButton(symbol: symbols ? "camera" : nil, title: T("devices.label")) { nav.open(.label) }
+        RowButton(symbol: symbols ? "keyboard" : nil, title: T("devices.manual")) { connector.openAddress() }
         if !store.devices.contains(where: { $0.brand == .demo }) {
-            RowButton(symbol: symbols ? "tv" : nil, title: T("devices.demo"), height: height, line: false) { connector.addDemo() }
+            RowButton(symbol: symbols ? "tv" : nil, title: T("devices.demo"), line: false) { connector.addDemo() }
         }
     }
 }

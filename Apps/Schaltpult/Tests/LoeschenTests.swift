@@ -69,8 +69,8 @@ final class LoeschenTests: XCTestCase {
             _ = AppRecipe.services()
         }
         var stand: [String: [String]] = [:]
-        // Alle eigenen Sätze und zwei, die der Kern selbst mitbringt.
-        let keys = AppRecipe.coreTexts + ["capture.freeLeft", "capture.library"]
+        // Alle eigenen Sätze und einer, den der Kern selbst mitbringt.
+        let keys = AppRecipe.coreTexts + ["capture.library"]
         for code in ["de", "fr", "pl"] {
             UserDefaults.standard.set(code, forKey: AppLang.key)
             _ = AppRecipe.services()
