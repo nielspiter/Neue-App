@@ -1,12 +1,148 @@
 # Pakuno: Name und Startargumente (scripts/screenshots.sh). Sprache über -app.language, Beispieldaten über -demo, -demoReturns, -demoCode (Sources/DemoData.swift).
 # Bildschirme aus dem Entwurf C6, in seiner Reihenfolge
+01-start-paket-heute -shotStage 2 -seedDemo YES
+02-start-abholung -shotStage 2 -seedDemo YES -demo abholung
+03-start-drei-heute -shotStage 2 -seedDemo YES -demo heute3
+04-start-problem -shotStage 2 -seedDemo YES -demo problem
+05-start-leer -shotStage 2
+06-abholen-eine -shotStage 2 -seedDemo YES -startTab pickup
+07-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
+08-abholen-drei -shotStage 2 -seedDemo YES -startTab pickup -demo drei
+09-abholen-gerade-abgeholt -shotStage 2 -seedDemo YES -startTab pickup -demo letzter -shotUndo YES
+10-abholen-code-fehlt -shotStage 2 -seedDemo YES -startTab pickup -demo frist
+11-abholen-langer-name-rueckgaengig -shotStage 2 -seedDemo YES -startTab pickup -demo langername -shotUndo lang
+12-abholen-leer -shotStage 2 -seedDemo YES -startTab pickup -demo ohne
+13-sendung-kommt-heute -shotStage 2 -seedDemo YES -shotDetail today
+14-sendung-problem-langer-name -shotStage 2 -seedDemo YES -demo problemname -shotDetail problem
+15-sendung-abholbereit -shotStage 2 -seedDemo YES -demo abholung -shotDetail pickup
+16-sendung-zugestellt -shotStage 2 -seedDemo YES -shotDetail delivered
+17-retouren-frist-nah -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2
+18-retouren-zwei-abzuschicken -shotStage 2 -seedDemo YES -startTab returns -demoReturns zwei
+19-retouren-kommen-noch-zurueck -shotStage 2 -seedDemo YES -startTab returns -demoReturns geld
+20-retouren-alles-abgeschickt -shotStage 2 -seedDemo YES -startTab returns -demoReturns weg
+21-retouren-frist-verpasst -shotStage 2 -seedDemo YES -startTab returns -demoReturns verpasst
+22-retouren-geld-ueberfaellig -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig
+23-retouren-erledigtes-offen -shotStage 2 -seedDemo YES -startTab returns -shotDone YES
+24-retouren-leer -shotStage 2 -startTab returns
+25-neue-retoure-fehler -shotStage 2 -startTab returns -shotReturn YES -shotAmount 49,,95
+26-neue-sendung-kamera -shotStage 2 -shotAdd YES -shotScan YES -shotPaste 1Z999AA10123456784
+27-neue-sendung-erkannt -shotStage 2 -shotAdd YES -shotScan YES -shotNumber 1Z999AA10123456784
+28-neue-sendung-nichts-zum-einsetzen -shotStage 2 -shotAdd YES -shotScan YES -shotPaste https://www.beispielshop.de/konto/bestellungen/uebersicht -shotNumber https://www.beispielshop.de/konto/bestellungen/uebersicht
+29-neue-sendung-ohne-kamera -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784
+30-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+31-ich -shotStage 2 -seedDemo YES -startTab me
+32-sendung-unterwegs -shotStage 2 -seedDemo YES -demo ohne -shotDetail way
+33-sendung-erwartet -shotStage 2 -seedDemo YES -shotDetail day
+34-retouren-geld-eigener-tag -shotStage 2 -seedDemo YES -startTab returns -demoReturns eigenertag
+35-abholen-band-halb-gerissen -shotStage 2 -seedDemo YES -startTab pickup -shotTear halb
+36-abholen-karton-offen -shotStage 2 -seedDemo YES -startTab pickup -shotTear offen
 # Proben aus dem Entwurf
+40-code-4-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 4829
+41-code-5-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 48291
+42-code-8-zeichen -shotStage 2 -seedDemo YES -startTab pickup -demoCode 4829_1376
+43-code-buchstaben -shotStage 2 -seedDemo YES -startTab pickup -demoCode GX4_92K
+44-code-bindestrich -shotStage 2 -seedDemo YES -startTab pickup -demoCode 482-913
+45-code-sehr-lang -shotStage 2 -seedDemo YES -startTab pickup -demoCode 7041556-2291-KX-88034
+46-start-lange-liste -shotStage 2 -seedDemo YES -demo lang
+47-ich-erinnerungen-aus -shotStage 2 -seedDemo YES -startTab me -shotRemindersOff YES
+48-abholen-fr -shotStage 2 -seedDemo YES -startTab pickup -app.language fr
+49-retouren-fr -shotStage 2 -seedDemo YES -startTab returns -demoReturns geld -app.language fr
+50-start-fr -shotStage 2 -seedDemo YES -app.language fr
+51-start-en -shotStage 2 -seedDemo YES -app.language en
+52-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+53-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+54-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Nicht im Entwurf gezeichnet
+60-willkommen -shotStage 0
+61-start-ohne-termine -shotStage 2 -seedDemo YES -demo ohne
+62-start-fuenf-heute -shotStage 2 -seedDemo YES -demo fuenf
+63-abholen-ohne-frist -shotStage 2 -seedDemo YES -startTab pickup -demo ohnefrist
+64-abholen-nachbar -shotStage 2 -seedDemo YES -startTab pickup -demo nachbar
+65-abholen-drei-tage -shotStage 2 -seedDemo YES -startTab pickup -demo tage3
+66-abholen-vierzehn-tage -shotStage 2 -seedDemo YES -startTab pickup -demo tage14
+67-abholen-leer-nichts-unterwegs -shotStage 2 -startTab pickup
+68-paket-auswaehlen -shotStage 2 -seedDemo YES -startTab pickup -demo ohne -shotChoose YES
+69-angaben-aendern -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES
+70-frist-waehlen -shotStage 2 -seedDemo YES -startTab pickup -demo frist -shotEdit YES -shotDay YES
+71-code-eintragen -shotStage 2 -seedDemo YES -startTab pickup -demo frist -shotEdit YES -shotCode YES
+72-sendung-heute-wieder -shotStage 2 -seedDemo YES -demo problem -shotDetail repeat
+73-retouren-ohne-frist -shotStage 2 -seedDemo YES -startTab returns -demoReturns ohnefrist
+74-neue-retoure -shotStage 2 -startTab returns -shotReturn YES
+75-mehrdeutig -shotStage 2 -shotAdd YES -shotNumber 01234567890123
+76-dienst-gewaehlt -shotStage 2 -shotAdd YES -shotNumber 01234567890123 -shotCarrier hermes
+77-bezahlseite-monat -shotStage 2 -seedDemo YES -showPaywall YES -shotPlan paketlotse.plus.monthly
+78-archiv -shotStage 2 -seedDemo YES -startTab archive
+79-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll YES
+80-was-gespeichert-wird -shotStage 2 -seedDemo YES -startTab sheet
+81-alles-geloescht -shotStage 2 -seedDemo YES -shotWipe YES
+82-ich-mehr-als-gratis -shotStage 2 -seedDemo YES -demo drei -startTab me
 # Andere Sprachen
+83-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl
+84-abholen-zwei-pl -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen -app.language pl
+85-retouren-zwei-pl -shotStage 2 -seedDemo YES -startTab returns -demoReturns zwei -app.language pl
+86-retouren-es -shotStage 2 -seedDemo YES -startTab returns -demoReturns verpasst -app.language es
+87-sendung-nl -shotStage 2 -seedDemo YES -demo abholung -shotDetail pickup -app.language nl
+88-ich-it -shotStage 2 -seedDemo YES -startTab me -app.language it
+89-bezahlseite-pl -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 # Größte Schrift
+90-start-lange-namen-groesste-schrift -shotStage 2 -seedDemo YES -demo problem -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+91-abholen-lange-namen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -demo langername -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+92-abholen-code-fehlt-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -demo frist -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+93-sendung-groesste-schrift -shotStage 2 -seedDemo YES -shotDetail today -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+94-sendung-abholbereit-groesste-schrift -shotStage 2 -seedDemo YES -demo abholung -shotDetail pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+95-leer-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -demo ohne -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+96-neue-sendung-groesste-schrift -shotStage 2 -shotAdd YES -shotCamera denied -shotPaste 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+97-erkannt-groesste-schrift -shotStage 2 -shotAdd YES -shotNumber 1Z999AA10123456784 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+98-neue-retoure-groesste-schrift -shotStage 2 -startTab returns -shotReturn YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+99-angaben-aendern-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotEdit YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+100-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+101-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+102-willkommen-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 103-abholen-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+104-start-abholung-groesste-schrift -shotStage 2 -seedDemo YES -demo abholung -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+105-retouren-geld-ueberfaellig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+106-abholen-zwei-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
+110-start-abholung-dunkel -shotStage 2 -seedDemo YES -demo abholung
+111-abholen-dunkel -shotStage 2 -seedDemo YES -startTab pickup
+112-sendung-dunkel -shotStage 2 -seedDemo YES -shotDetail today
+113-retouren-dunkel -shotStage 2 -seedDemo YES -startTab returns -demoReturns zwei
+114-neue-sendung-dunkel -shotStage 2 -shotAdd YES -shotScan YES -shotPaste 1Z999AA10123456784
+115-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
+116-start-problem-dunkel -shotStage 2 -seedDemo YES -demo problem
+117-start-drei-dunkel -shotStage 2 -seedDemo YES -demo heute3
+118-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+119-leer-dunkel -shotStage 2
+120-neue-retoure-fehler-dunkel -shotStage 2 -startTab returns -shotReturn YES -shotAmount 49,,95
 light
 # Kleines iPhone (iPhone SE, 375 breit)
 klein
+130-klein-start -shotStage 2 -seedDemo YES
+131-klein-abholen -shotStage 2 -seedDemo YES -startTab pickup
+132-klein-retouren -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2
+133-klein-neue-sendung -shotStage 2 -shotAdd YES -shotScan YES -shotPaste 1Z999AA10123456784
+134-klein-retouren-zwei -shotStage 2 -seedDemo YES -startTab returns -demoReturns zwei
+135-klein-abholen-drei -shotStage 2 -seedDemo YES -startTab pickup -demo drei
+136-klein-abholen-zwei-pl -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen -app.language pl
+137-klein-retouren-zwei-pl -shotStage 2 -seedDemo YES -startTab returns -demoReturns zwei -app.language pl
+138-klein-abholen-langer-name-rueckgaengig -shotStage 2 -seedDemo YES -startTab pickup -demo langername -shotUndo lang
+139-klein-start-problem -shotStage 2 -seedDemo YES -demo problem
+140-klein-sendung-abholbereit -shotStage 2 -seedDemo YES -demo abholung -shotDetail pickup
+141-klein-sendung-problem -shotStage 2 -seedDemo YES -demo problemname -shotDetail problem
+142-klein-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+143-klein-ich -shotStage 2 -seedDemo YES -startTab me
+144-klein-neue-retoure-fehler -shotStage 2 -startTab returns -shotReturn YES -shotAmount 49,,95
+145-klein-mehrdeutig -shotStage 2 -shotAdd YES -shotNumber 01234567890123
+146-klein-willkommen -shotStage 0
+147-klein-abholen-code-fehlt -shotStage 2 -seedDemo YES -startTab pickup -demo frist
+148-klein-abholen-nl -shotStage 2 -seedDemo YES -startTab pickup -app.language nl
+149-klein-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+150-klein-abholen-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+151-klein-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+152-klein-retouren-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns frist2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+153-klein-start-pl -shotStage 2 -seedDemo YES -demo drei -app.language pl
 154-klein-retouren-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns weg -shotUndo retoure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+155-klein-start-abholung -shotStage 2 -seedDemo YES -demo abholung
+156-klein-retouren-geld-ueberfaellig -shotStage 2 -seedDemo YES -startTab returns -demoReturns ueberfaellig
+157-klein-abholen-zwei -shotStage 2 -seedDemo YES -startTab pickup -demo zweiabholen
+158-klein-start-abholung-fr -shotStage 2 -seedDemo YES -demo abholung -app.language fr

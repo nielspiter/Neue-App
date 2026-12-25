@@ -262,8 +262,8 @@
 "start.when.check" = "Klären";
 "returns.refund.by" = "Geld erwartet bis %@";
 "pickup.done.long" = "Ich hab’s abgeholt";
-"pickup.done.short" = "Hab’s abgeholt";
-"returns.done.sent.short" = "Hab’s abgeschickt";
+"pickup.done.short" = "Abgeholt";
+"returns.done.sent.short" = "Abgeschickt";
 "returns.done.sent" = "Ich hab’s abgeschickt";
 "returns.done.money" = "Geld ist da";
 "action.change" = "Ändern";
@@ -293,6 +293,11 @@
 "returns.refund.about" = "Geld erwartet bis etwa %@";
 "returns.estimate" = "Schätzung: 14 Tage";
 "returns.refund.due" = "Geld sollte da sein.";
-"returns.refund.look" = "Schau nach.";
 "remind.refund.none" = "Ist das Geld für „%@“ zurück? Jetzt prüfen.";
 "detail.expects" = "Erwartet %@";
+"row.days" = "noch %d Tage";
+"row.tomorrow" = "noch bis morgen";
+"row.look" = "Bei %@ nachsehen";
+"returns.estimated" = "geschätzt nach 14 Tagen";
+"returns.refund.amount" = "%@ sollten da sein";
+"returns.refund.due.row" = "Geld sollte da sein (geschätzt)";

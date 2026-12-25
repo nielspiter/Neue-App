@@ -128,6 +128,9 @@ enum Mass {
     /// Niedriger Bildschirm (iPhone SE, iPhone-Ansicht auf dem iPad).
     static var niedrig: Bool { UIScreen.main.bounds.height < 700 }
 
+    /// Halber Abstand zwischen zwei Zeilen der Startliste, auf dem kleinen iPhone etwas enger.
+    static var zeileHalb: CGFloat { niedrig ? 10 : 12 }
+
     /// Höhe der Statusleiste.
     static var statusleiste: CGFloat {
         let fenster = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.flatMap(\.windows)

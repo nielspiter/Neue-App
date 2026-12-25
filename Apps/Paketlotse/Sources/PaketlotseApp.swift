@@ -101,17 +101,39 @@ final class AppNav {
     }
 
     /// Ein zweiter schneller Tipp träfe schon den nächsten Schritt oder das nachgerückte Paket: Nach jedem Erledigen sind die Knöpfe kurz gesperrt.
-    static let tippPause: TimeInterval = 0.6
-    @ObservationIgnored private var letzterTipp = Date.distantPast
+    nonisolated static let tippPause: TimeInterval = 0.6
+    /// So lange, wie das Band reißt, der Karton aufgeht und der Code weggleitet, mit etwas Luft. Am Ende gilt `tippPauseNeu`.
+    nonisolated static let bewegungsPause: TimeInterval = 1.6
+    /// Nach der Bewegung steht Neues unter dem Finger.
+    nonisolated static let nachBewegung: TimeInterval = 0.35
+    @ObservationIgnored private var sperre = (ab: Date.distantPast, dauer: AppNav.tippPause)
+    /// Solange die Knöpfe gesperrt sind, stehen sie blass da: So ist zu sehen, warum ein Tipp nicht zählt.
+    private(set) var blass = false
+    @ObservationIgnored private var blassNr = 0
 
-    func tippFrei(_ jetzt: Date = .now) -> Bool {
-        guard !(0..<Self.tippPause).contains(jetzt.timeIntervalSince(letzterTipp)) else { return false }
-        letzterTipp = jetzt
+    func tippFrei(_ jetzt: Date = .now, dauer: TimeInterval = AppNav.tippPause) -> Bool {
+        // Eine zurückgestellte Uhr sperrt nicht: Dann liegt der letzte Tipp in der Zukunft.
+        guard !(0..<sperre.dauer).contains(jetzt.timeIntervalSince(sperre.ab)) else { return false }
+        sperren(jetzt, dauer)
         return true
     }
 
-    /// Nach einer Bewegung steht Neues unter dem Finger: Die Pause beginnt von vorn.
-    func tippPauseNeu(_ jetzt: Date = .now) { letzterTipp = jetzt }
+    /// Führt `aktion` nur aus, wenn gerade nichts erledigt wurde.
+    func tippe(_ jetzt: Date = .now, _ aktion: () -> Void) { if tippFrei(jetzt) { aktion() } }
+
+    /// Nach einer Bewegung beginnt eine kurze Pause von vorn.
+    func tippPauseNeu(_ jetzt: Date = .now) { sperren(jetzt, Self.nachBewegung) }
+
+    private func sperren(_ ab: Date, _ dauer: TimeInterval) {
+        sperre = (ab, dauer)
+        blass = true
+        blassNr += 1
+        let nr = blassNr
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .seconds(dauer))
+            if let self, self.blassNr == nr { self.blass = false }
+        }
+    }
 
     /// Reiter antippen. „Abholen“ zeigt dann wieder die Abholung mit der nächsten Frist oben.
     func waehle(_ neu: Tab) {

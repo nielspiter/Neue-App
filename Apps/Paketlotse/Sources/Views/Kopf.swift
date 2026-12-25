@@ -34,10 +34,11 @@ enum KopfMotiv: Equatable {
 
     @MainActor
     @ViewBuilder
-    func bild(breite: CGFloat, hoehe: CGFloat) -> some View {
+    func bild(breite: CGFloat, hoehe: CGFloat, abriss: Abriss) -> some View {
         switch self {
         case .paket(let form, let art, let etikett, let band):
-            PaketBild(form: form, art: art, etikett: etikett, breite: breite, hoehe: hoehe, band: band)
+            // Mit dem Klebeband der Frist löst sich das am Karton, dann geht er auf.
+            PaketBild(form: form, art: art, etikett: etikett, breite: breite, hoehe: hoehe, band: band * Double(1 - abriss.riss), auf: abriss.auf)
         case .stapel(let anzahl):
             StapelBild(anzahl: anzahl, breite: breite, hoehe: hoehe)
         }
@@ -182,6 +183,8 @@ struct Kopf<Unter: View>: View {
 
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.kopfTippen) private var tippen
+    @Environment(\.abriss) private var abriss
+    @Environment(\.accessibilityReduceMotion) private var ruhig
 
     init(titel: String, lage: Lage? = nil, unterText: String = "", rat: String = "", motiv: KopfMotiv?, hoechstens: Int? = nil,
          @ViewBuilder unter: () -> Unter) {
@@ -230,8 +233,9 @@ struct Kopf<Unter: View>: View {
                 .frame(width: s.platz, alignment: .leading)
                 Spacer(minLength: 0)
                 if let motiv {
-                    motiv.bild(breite: s.bildBreite, hoehe: s.bildHoehe)
-                        .id(motiv.kennung)
+                    motiv.bild(breite: s.bildBreite, hoehe: s.bildHoehe, abriss: abriss)
+                        // „Bewegung reduzieren“: Der offene Karton ist ein neues Bild und blendet nur über.
+                        .id(motiv.kennung + (ruhig && abriss.auf > 0 ? " offen" : ""))
                         .transition(.opacity)
                 }
             }
@@ -321,6 +325,45 @@ extension EnvironmentValues {
     var kopfTippen: KopfTippen {
         get { self[KopfTippenKey.self] }
         set { self[KopfTippenKey.self] = newValue }
+    }
+}
+
+private struct AbrissKey: EnvironmentKey {
+    static let defaultValue = Abriss()
+}
+
+extension EnvironmentValues {
+    /// Wie weit Klebeband und Karton der Abholung im Kopf gerade offen sind.
+    var abriss: Abriss {
+        get { self[AbrissKey.self] }
+        set { self[AbrissKey.self] = newValue }
+    }
+}
+
+extension Abriss {
+    /// Startargument für Bildschirmfotos: `-shotTear halb` hält das Band in der Mitte an, `-shotTear offen` danach mit offenem Karton.
+    static var start: Abriss {
+        switch UserDefaults.standard.string(forKey: "shotTear") {
+        case "halb": return Abriss(riss: 0.5)
+        case "offen": return Abriss(riss: 1, auf: 1)
+        default: return Abriss()
+        }
+    }
+
+    /// Abgeholt: Das Band reißt von links nach rechts, dann klappt der Karton auf. Bei „Bewegung reduzieren“ wechselt nur das Bild.
+    /// `bild`: Bei sehr großer Schrift gibt es keinen Karton, dann entfällt der zweite Teil.
+    @MainActor
+    static func spiele(_ abriss: Binding<Abriss>, ruhig: Bool, bild: Bool) async {
+        if ruhig {
+            withAnimation(.easeInOut(duration: 0.2)) { abriss.wrappedValue = Abriss(riss: 1, auf: 1) }
+            try? await Task.sleep(for: .milliseconds(300))
+            return
+        }
+        withAnimation(.easeIn(duration: 0.45)) { abriss.wrappedValue.riss = 1 }
+        try? await Task.sleep(for: .milliseconds(450))
+        guard bild else { return }
+        withAnimation(.easeOut(duration: 0.25)) { abriss.wrappedValue.auf = 1 }
+        try? await Task.sleep(for: .milliseconds(350))
     }
 }
 

@@ -80,7 +80,7 @@ struct ProfileView: View {
     @ViewBuilder
     private var plusKnopf: some View {
         let knopf = Button(T("ich.plus")) { Kasse.shared.offen = true }.accessibilityIdentifier("seePlus")
-        if stufe.isAccessibilitySize { knopf.buttonStyle(UmrissStil()) } else { knopf.buttonStyle(KurzStil(umriss: true, rand: 20)) }
+        if stufe.isAccessibilitySize { knopf.buttonStyle(UmrissStil()) } else { knopf.buttonStyle(KurzStil()) }
     }
 
     // MARK: Erinnerungen

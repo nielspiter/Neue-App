@@ -91,10 +91,10 @@ struct Tarif: Identifiable {
         erinnerungsTag.flatMap { Calendar.current.date(byAdding: .day, value: $0, to: heute) }
     }
 
-    /// Steht direkt am Knopf und nur dort: erste Abbuchung, Preis, Zeitraum und dass es sich von selbst verlängert.
-    func bedingungen(ab heute: Date = .now) -> String {
+    /// Steht direkt am Knopf in eigener Zeile: erste Abbuchung, Preis und Zeitraum. Darunter `pay.renews`.
+    func abbuchung(ab heute: Date = .now) -> String {
         let tag = ersteAbbuchung(ab: heute).formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(AppLang.locale))
-        return (testTage > 0 ? T("pay.line.trial", tag, preis, zeitraum) : T("pay.line", preis, zeitraum)) + " " + T("pay.renews")
+        return testTage > 0 ? T("pay.line.trial", tag, preis, zeitraum) : T("pay.line", preis, zeitraum)
     }
 
     /// Testdauer oder „Jetzt starten“.
@@ -120,6 +120,8 @@ struct Bezahlseite: View {
     @State private var stelltWiederHer = false
     @State private var meldung: Meldung?
     @State private var zusage: Reminders.Promise = .ifAllowed
+    /// Höhe zwischen Kopfzeile und Fuß: Ist mehr Platz als Inhalt, verteilt er sich auf die Lücken.
+    @State private var sichtHoehe: CGFloat = 0
 
     struct Meldung: Identifiable {
         let id = UUID()
@@ -128,6 +130,7 @@ struct Bezahlseite: View {
     }
 
     private var gross: Bool { stufe.isAccessibilitySize }
+    private var luecke: CGFloat { Mass.niedrig && !gross ? 16 : Mass.luecke }
 
     var body: some View {
         let tarife = Tarif.alle(core.purchases)
@@ -140,32 +143,36 @@ struct Bezahlseite: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     kopf.padding(.top, Mass.titelUnterKopf)
-                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2).padding(.top, Mass.luecke)
+                    Spacer(minLength: luecke)
+                    tarifListe(tarife, wahl: wahl).dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     // Sehr große Schrift: Was beim Kauf gilt, steht direkt unter den Preisen, damit unten nur der Knopf Platz braucht.
-                    if gross, let wahl { klein(wahl.bedingungen()).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12) }
-                    vergleich.padding(.top, Mass.luecke)
+                    if gross, let wahl { bedingungen(wahl).dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 12) }
+                    Spacer(minLength: luecke)
+                    vergleich
                     // Was ohne Plus geht, in einem Satz statt in Zeilen mit „ja“ auf beiden Seiten.
                     if let frei = core.paywall.freeNote {
-                        klein(frei).padding(.top, Mass.knopf)
+                        hinweis(frei).padding(.top, Mass.knopf)
                     }
                     if let tag = wahl?.erinnerungsTag, zusage != .none {
                         // Zugesagt wird die Erinnerung nur, wenn sie auch kommen kann.
-                        klein(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag)).padding(.top, Mass.eng)
+                        hinweis(T(zusage == .sure ? "pay.reminder" : "pay.reminder.ask", tag)).padding(.top, Mass.eng)
                     }
+                    // Die Tippflächen sind 44 hoch, der Abstand zählt ab dem Text.
+                    Spacer(minLength: max(0, luecke - 13))
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 20) { verweise }
                         VStack(alignment: .leading, spacing: 0) { verweise }
                     }
-                    // Die Tippflächen sind 44 hoch, der Abstand zählt ab dem Text.
-                    .padding(.top, Mass.luecke - 13)
                 }
                 .padding(.horizontal, Mass.rand)
-                .padding(.bottom, 24)
+                .padding(.bottom, 4)
                 .frame(maxWidth: Mass.breiteste, alignment: .leading)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, minHeight: sichtHoehe)
             }
+            .scrollBounceBehavior(.basedOnSize)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sichtHoehe = $0 }
+            fuss(wahl)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { fuss(wahl) }
         .background(Palette.grund.ignoresSafeArea())
         .task { await core.purchases.loadProducts() }
         .task { zusage = await Reminders.promise() }
@@ -177,6 +184,19 @@ struct Bezahlseite: View {
 
     private func klein(_ text: String) -> some View {
         Text(text).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func hinweis(_ text: String) -> some View {
+        Text(text).schrift(.neben).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Was beim Kauf gilt: Tag und Betrag der ersten Abbuchung in eigener dunkler Zeile, darunter Verlängerung und Kündigung.
+    private func bedingungen(_ tarif: Tarif) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(tarif.abbuchung()).schrift(.nebenStark).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
+            hinweis(T("pay.renews"))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// Titel und Satz links, der Stapel rechts.
@@ -336,7 +356,7 @@ struct Bezahlseite: View {
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, gross ? 14 : 0)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .frame(maxWidth: .infinity, minHeight: Mass.niedrig ? 44 : 52, alignment: .leading)
                 .overlay(alignment: .top) { Linie() }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel([b.text, gratis, mitPlus].joined(separator: ", "))
@@ -374,7 +394,7 @@ struct Bezahlseite: View {
             .buttonStyle(KnopfStil())
             .disabled(tarif == nil || kauft)
             .accessibilityIdentifier("buy")
-            if !gross, let tarif { klein(tarif.bedingungen()).frame(maxWidth: .infinity, alignment: .leading) }
+            if !gross, let tarif { bedingungen(tarif) }
         }
         .padding(.horizontal, Mass.rand)
         .padding(.top, 12)

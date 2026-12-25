@@ -262,8 +262,8 @@
 "start.when.check" = "Sprawdź";
 "returns.refund.by" = "Pieniądze oczekiwane do %@";
 "pickup.done.long" = "Już odebrana";
-"pickup.done.short" = "Mam już paczkę";
-"returns.done.sent.short" = "Już wysłane";
+"pickup.done.short" = "Odebrana";
+"returns.done.sent.short" = "Wysłane";
 "returns.done.sent" = "Już wysłane";
 "returns.done.money" = "Pieniądze są";
 "action.change" = "Zmień";
@@ -293,6 +293,11 @@
 "returns.refund.about" = "Pieniądze oczekiwane ok. %@";
 "returns.estimate" = "Szacunek: 14 dni";
 "returns.refund.due" = "Pieniądze powinny już być.";
-"returns.refund.look" = "Sprawdź.";
 "remind.refund.none" = "Czy pieniądze za „%@” wróciły? Sprawdź teraz.";
 "detail.expects" = "Oczekiwana %@";
+"row.days" = "jeszcze %d dni";
+"row.tomorrow" = "do jutra";
+"row.look" = "Sprawdź w %@";
+"returns.estimated" = "szacunek: po 14 dniach";
+"returns.refund.amount" = "%@ powinno już być";
+"returns.refund.due.row" = "Pieniądze powinny już być (szacunek)";

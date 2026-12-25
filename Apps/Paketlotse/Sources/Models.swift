@@ -333,6 +333,16 @@ enum Ledger {
         noon(calendar.date(byAdding: .day, value: 14, to: noon(sentAt, calendar: calendar)) ?? sentAt, calendar: calendar)
     }
 
+    /// Ist dieser Geldtag der gerechnete? Verglichen wird der Tag, mit Luft für eine Reise in eine andere Zeitzone.
+    static func geschaetzt(_ refundBy: Date, sentAt: Date) -> Bool {
+        abs(refundBy.timeIntervalSince(defaultRefundBy(sentAt: sentAt))) < 20 * 3600
+    }
+
+    /// Geldtag nach einem neuen Absendetag: Eine Schätzung rechnet mit, ein selbst eingetragener Tag bleibt.
+    static func refundBy(bisher: Date, alterVersand: Date, neuerVersand: Date) -> Date {
+        geschaetzt(bisher, sentAt: alterVersand) ? defaultRefundBy(sentAt: neuerVersand) : bisher
+    }
+
     /// Ganze Tage bis zu einem Datum (heute = 0, gestern = -1). Gezählt von Mittag zu Mittag: In manchen Ländern beginnt der Tag
     /// der Zeitumstellung erst um 1 Uhr, von Tagesbeginn zu Tagesbeginn fehlte dort ein Tag.
     static func daysUntil(_ date: Date, from now: Date = .now, calendar: Calendar = .current) -> Int {

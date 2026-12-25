@@ -20,8 +20,8 @@ struct ShipmentDetailView: View {
     @FocusState private var schreibtName: Bool
     @State private var notiz = false
     @State private var tagOffen = false
-    /// „Ich hab’s abgeholt“ getippt: Erst reißt das Band, dann gilt es.
-    @State private var gerissen = false
+    /// „Ich hab’s abgeholt“ getippt: Erst reißt das Band, dann geht der Karton auf und bleibt es, solange man hier ist.
+    @State private var abriss = Abriss()
 
     private var gross: Bool { stufe.isAccessibilitySize }
     /// Ein erwarteter Tag gehört nur zu dem, was noch kommt.
@@ -50,6 +50,8 @@ struct ShipmentDetailView: View {
         .sheet(item: $abholung) { PickupEditor(shipment: $0.sendung, mitCode: $0.code) }
         .sheet(isPresented: $notiz) { NotizBlatt(shipment: shipment) }
         .sheet(isPresented: $tagOffen) { TagWaehler(titel: T("detail.expected"), tag: $shipment.expectedDate, entfernbar: true) }
+        // „Rückgängig“ oder ein neuer Stand: Der Karton ist wieder zu.
+        .onChange(of: shipment.isOpen) { _, offen in if offen { withAnimation(.easeInOut(duration: 0.2)) { abriss = Abriss() } } }
         .onDisappear { try? context.save() }
     }
 
@@ -69,6 +71,7 @@ struct ShipmentDetailView: View {
             let unterCode = gross && shipment.needsPickup && !shipment.codeNoetig
             Kopf(titel: shipment.displayTitle, lage: unterCode && !shipment.status.isException ? nil : lage, unter: unterCode ? "" : unter,
                  motiv: KopfMotiv(shipment))
+                .environment(\.abriss, abriss)
                 .environment(\.kopfTippen, KopfTippen(titel: { nameOffen = true }, lage: lageTippen))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(shipment.vorlesenEinzeln(unter: unter, now: nav.heute))
@@ -148,17 +151,18 @@ struct ShipmentDetailView: View {
     @ViewBuilder
     private var wege: some View {
         if shipment.needsPickup {
-            AbholTeil(sendung: shipment, gerissen: gerissen, codeTippen: { abholung = Bearbeitung(sendung: shipment) },
+            AbholTeil(sendung: shipment, riss: abriss.riss, codeTippen: { abholung = Bearbeitung(sendung: shipment) },
                       aendern: { abholung = Bearbeitung(sendung: shipment, code: $0) }, abholen: abgeholt)
         } else if shipment.canRepeatDelivery(now: nav.heute) {
             VStack(spacing: Mass.knopf) {
-                Button(T("detail.againToday")) { setze(.outForDelivery) }
+                Button(T("detail.againToday")) { nav.tippe { setze(.outForDelivery) } }
                     .buttonStyle(KnopfStil())
+                    .modifier(BlassNachTipp())
                     .accessibilityIdentifier("againToday")
                 angekommen
             }
         } else if shipment.kommtHeute(now: nav.heute) {
-            Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(KnopfStil()).accessibilityIdentifier("arrived")
+            Button(T("detail.arrived")) { nav.tippe { setze(.delivered) } }.buttonStyle(KnopfStil()).modifier(BlassNachTipp()).accessibilityIdentifier("arrived")
         } else {
             if let url = dienstSeite {
                 VStack(alignment: .leading, spacing: Mass.eng) {
@@ -172,7 +176,7 @@ struct ShipmentDetailView: View {
     }
 
     private var angekommen: some View {
-        Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(UmrissStil()).accessibilityIdentifier("arrived")
+        Button(T("detail.arrived")) { nav.tippe { setze(.delivered) } }.buttonStyle(UmrissStil()).modifier(BlassNachTipp()).accessibilityIdentifier("arrived")
     }
 
     private var stand: Binding<ShipmentStatus> {
@@ -197,15 +201,11 @@ struct ShipmentDetailView: View {
     }
 
     private func abgeholt() {
-        guard !gerissen, nav.tippFrei() else { return }
+        guard abriss == Abriss(), nav.tippFrei(dauer: AppNav.bewegungsPause) else { return }
         Haptics.tap()
         Task { @MainActor in
-            if !ruhig {
-                withAnimation(.easeIn(duration: 0.45)) { gerissen = true }
-                try? await Task.sleep(for: .milliseconds(450))
-            }
+            await Abriss.spiele($abriss, ruhig: ruhig, bild: !gross)
             withAnimation(.easeInOut(duration: 0.2)) { nav.angekommen(shipment, in: context) }
-            gerissen = false
             nav.tippPauseNeu()
         }
     }
@@ -227,7 +227,7 @@ struct ShipmentDetailView: View {
 
     private var jetzt: some View {
         let tag = aktuell.map { VerlaufTag(tag: $0.date) }
-        let wann = tag?.text(now: nav.heute) ?? "", uhrzeit = aktuell?.date.uhrzeit ?? "", name = T(shipment.status.titleKey)
+        let wann = tag?.text(now: nav.heute) ?? "", uhrzeit = tag?.uhrzeit(now: nav.heute) ?? "", name = T(shipment.status.titleKey)
         return SpaltenZeile(links: wann, kurz: tag?.kurz(now: nav.heute)) {
             VStack(alignment: .leading, spacing: 0) {
                 FlexRow(alignment: .firstTextBaseline, spacing: 0) {
@@ -339,16 +339,16 @@ struct ShipmentDetailView: View {
     }
 }
 
-/// Uhrzeit im Verlauf, gleich breite Ziffern, damit die Spalte steht.
+/// Uhrzeit am jetzigen Stand, nur wenn er von heute ist.
 private struct ZeitText: View {
     let text: String
 
     var body: some View {
-        if !text.isEmpty { Text(text).monospacedDigit().schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1).fixedSize().accessibilityHidden(true) }
+        if !text.isEmpty { Text(text).schrift(.neben).foregroundStyle(Palette.neben).lineLimit(1).fixedSize().accessibilityHidden(true) }
     }
 }
 
-/// Ein früherer Stand mit seinem Tag und seiner Uhrzeit. Kommt er vom Dienst, steht es klein darunter.
+/// Ein früherer Stand mit seinem Tag. Kommt er vom Dienst, steht es klein darunter.
 private struct VerlaufZeile: View {
     let eintrag: TrackEvent
     @Environment(AppNav.self) private var nav
@@ -357,16 +357,12 @@ private struct VerlaufZeile: View {
         let tag = VerlaufTag(tag: eintrag.date), wann = tag.text(now: nav.heute), name = T(eintrag.status.titleKey)
         SpaltenZeile(links: wann, kurz: tag.kurz(now: nav.heute)) {
             VStack(alignment: .leading, spacing: 0) {
-                FlexRow(alignment: .firstTextBaseline, spacing: 0) {
-                    Text(name).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
-                    FlexGap()
-                    ZeitText(text: eintrag.date.uhrzeit)
-                }
+                Text(name).schrift(.zeile).foregroundStyle(Palette.text).fixedSize(horizontal: false, vertical: true)
                 if !zusatz.isEmpty { Text(zusatz).schrift(.klein).foregroundStyle(Palette.neben).fixedSize(horizontal: false, vertical: true) }
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([wann, eintrag.date.uhrzeit, name, zusatz].filter { !$0.isEmpty }.joined(separator: ", "))
+        .accessibilityLabel([wann, name, zusatz].filter { !$0.isEmpty }.joined(separator: ", "))
     }
 
     private var zusatz: String {

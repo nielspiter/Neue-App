@@ -50,29 +50,35 @@ struct UmrissStil: ButtonStyle {
     }
 }
 
-/// Kurzer Knopf rechts in einer Zeile: 48 hoch, so breit wie sein Wort. Schwarz für den nächsten Schritt, sonst Umriss.
+/// Kurzer Umriss-Knopf rechts in einer Zeile: 44 hoch, so breit wie sein Wort.
 struct KurzStil: ButtonStyle {
-    var umriss = false
-    var rand: CGFloat = 24
+    var rand: CGFloat = 20
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .schrift(.knopf)
             .lineLimit(1)
-            .foregroundStyle(umriss ? Palette.text : Palette.grund)
+            .foregroundStyle(Palette.text)
             .padding(.horizontal, rand)
-            .frame(minHeight: 48)
-            .background { if !umriss { Capsule(style: .circular).fill(Palette.text) } }
-            .overlay { if umriss { Capsule(style: .circular).strokeBorder(Palette.neben, lineWidth: 1) } }
+            .frame(minHeight: 44)
+            .overlay { Capsule(style: .circular).strokeBorder(Palette.neben, lineWidth: 1) }
             .opacity(configuration.isPressed ? 0.7 : 1)
             .contentShape(Capsule(style: .circular))
     }
 }
 
-/// „Ändern“ links, der nächste Schritt rechts. Bei sehr großer Schrift untereinander, der Knopf zuerst.
+/// Nach jedem Erledigen kurz blass: So lange zählt kein weiterer Tipp (`AppNav.tippFrei`).
+struct BlassNachTipp: ViewModifier {
+    @Environment(AppNav.self) private var nav
+
+    func body(content: Content) -> some View {
+        content.opacity(nav.blass ? 0.4 : 1).animation(.easeInOut(duration: 0.15), value: nav.blass)
+    }
+}
+
+/// Der eine Hauptknopf des obersten Pakets, auf allen Seiten gleich breit und hoch, darunter „Ändern“.
 struct KnopfZeile: View {
     let knopf: String
-    var umriss = false
     var gesperrt = false
     /// Bei sehr großer Schrift zwischen Knopf und „Ändern“: der Ort einer Abholung.
     var dazwischen = ""
@@ -83,38 +89,24 @@ struct KnopfZeile: View {
     let erledigen: () -> Void
     @Environment(\.dynamicTypeSize) private var stufe
 
+    /// Knopf, Abstand und eine Zeile „Ändern“, wie `body` sie zeichnet. Danach richtet sich, ob der Code zwei Zeilen bekommt.
+    static func hoehe(_ stufe: DynamicTypeSize) -> CGFloat { 56 + Mass.knopf + Stil.mittel.satz(stufe).zeile }
+
     var body: some View {
-        if stufe.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 16) {
-                if umriss { breit.buttonStyle(UmrissStil()) } else { breit.buttonStyle(KnopfStil()) }
-                if !dazwischen.isEmpty { Text(dazwischen).schrift(.unterzeile).foregroundStyle(Palette.neben).accessibilityHidden(true) }
-                links
-            }
-            .fixedSize(horizontal: false, vertical: true)
-        } else {
-            HStack(spacing: 0) {
-                links
-                Spacer(minLength: 16)
-                breit.buttonStyle(KurzStil(umriss: umriss, rand: umriss ? 20 : 24)).fixedSize()
-            }
+        let gross = stufe.isAccessibilitySize
+        VStack(alignment: .leading, spacing: gross ? 16 : Mass.knopf) {
+            Button(knopf, action: erledigen)
+                .buttonStyle(KnopfStil())
+                .modifier(BlassNachTipp())
+                .allowsHitTesting(!gesperrt)
+                .accessibilityLabel(T("action.named", name, knopf))
+                .accessibilityIdentifier(kennung)
+            if gross, !dazwischen.isEmpty { Text(dazwischen).schrift(.unterzeile).foregroundStyle(Palette.neben).accessibilityHidden(true) }
+            TextKnopf(T("action.change"), aktion: aendern)
+                .accessibilityLabel(T("action.named", name, T("action.change")))
+                .accessibilityIdentifier(kennung + "Edit")
         }
-    }
-
-    private var breit: some View {
-        Button(knopf, action: erledigen)
-            .allowsHitTesting(!gesperrt)
-            .accessibilityLabel(T("action.named", name, knopf))
-            .accessibilityIdentifier(kennung)
-    }
-
-    private var links: some View {
-        Button(action: aendern) {
-            Text(T("action.change")).schrift(.mittel).foregroundStyle(Palette.neben).frame(minWidth: 44, minHeight: 48, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("action.named", name, T("action.change")))
-        .accessibilityIdentifier(kennung + "Edit")
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -129,76 +121,118 @@ struct NebenMass: Equatable {
     /// Bleibt für den Text.
     let platz: CGFloat
 
-    /// `frist`: die Zeile mit dem Datum. Passt sie nicht neben den Knopf, wird er erst schmaler; reicht auch das nicht, bricht sie vor dem Datum um.
-    init(knopf: String, frist: String, breite: CGFloat, stufe: DynamicTypeSize) {
+    /// `daneben`: die Zeile links vom Knopf. Passt sie nicht, wird er schmaler; reicht auch das nicht, kürzt sie sich selbst.
+    init(knopf: String, daneben: String, breite: CGFloat, stufe: DynamicTypeSize) {
         let wort = Stil.knopf.breite(knopf, stufe)
         func rest(_ rand: CGFloat) -> CGFloat { breite - wort - 2 * rand - Self.luecke }
-        let schmal = Stil.neben.breite(frist, stufe) > rest(20) || rest(20) < Self.mindestens
+        let schmal = Stil.neben.breite(daneben, stufe) > rest(20) || rest(20) < Self.mindestens
         rand = schmal ? 16 : 20
         platz = rest(schmal ? 16 : 20)
         darunter = platz < Self.mindestens
     }
-
-    /// Das breiteste Stück zwischen zwei Leerzeichen, an denen die Zeile umbrechen darf.
-    static func laengstesStueck(_ text: String, _ stufe: DynamicTypeSize) -> String {
-        text.components(separatedBy: " ").max { Stil.neben.breite($0, stufe) < Stil.neben.breite($1, stufe) } ?? ""
-    }
 }
 
 /// Weitere Abholung oder Retoure: Tippen auf den Text öffnet sie, der Knopf erledigt genau diese.
-struct NebenZeile<Inhalt: View>: View {
+struct NebenZeile<Oben: View, Daneben: View, Unten: View>: View {
     let name: String
     let knopf: String
-    var frist = ""
+    /// Text in `daneben`, nach dem sich die Breite des Knopfs richtet.
+    var breitester = ""
     let vorlesen: String
     let tippen: () -> Void
     let erledigen: () -> Void
-    @ViewBuilder let inhalt: () -> Inhalt
+    /// Über dem Knopf, in voller Breite.
+    @ViewBuilder let oben: () -> Oben
+    /// Links vom Knopf, er steht mittig dazu.
+    @ViewBuilder let daneben: () -> Daneben
+    /// Unter dem Knopf, wieder in voller Breite.
+    @ViewBuilder let unten: () -> Unten
     @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         let gross = stufe.isAccessibilitySize
-        let mass = NebenMass(knopf: knopf, frist: frist, breite: Mass.textBreite, stufe: stufe)
+        let mass = NebenMass(knopf: knopf, daneben: breitester, breite: Mass.textBreite, stufe: stufe)
         Group {
-            if gross {
+            if gross || mass.darunter {
                 VStack(alignment: .leading, spacing: Mass.knopf) {
-                    text
-                    fertig.buttonStyle(UmrissStil())
-                }
-            } else if mass.darunter {
-                VStack(alignment: .leading, spacing: Mass.knopf) {
-                    text
-                    fertig.buttonStyle(KurzStil(umriss: true, rand: 20))
+                    VStack(alignment: .leading, spacing: 0) {
+                        text(oben)
+                        text(daneben)
+                        text(unten)
+                    }
+                    if gross { fertig.buttonStyle(UmrissStil()) } else { fertig.buttonStyle(KurzStil()) }
                 }
             } else {
-                HStack(alignment: .center, spacing: NebenMass.luecke) {
-                    text.frame(width: mass.platz, alignment: .leading)
-                    fertig.buttonStyle(KurzStil(umriss: true, rand: mass.rand)).fixedSize()
+                VStack(alignment: .leading, spacing: 0) {
+                    text(oben)
+                    HStack(alignment: .center, spacing: NebenMass.luecke) {
+                        text(daneben).frame(width: mass.platz, alignment: .leading)
+                        fertig.buttonStyle(KurzStil(rand: mass.rand)).fixedSize()
+                    }
+                    text(unten)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // Zwölf oben und unten: 24 Abstand zwischen den Zeilen, und die ganze Höhe lässt sich antippen.
         .padding(.vertical, gross ? 16 : 12)
+        .background {
+            Button(action: tippen) { Color.clear.contentShape(Rectangle()) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(vorlesen)
+                .accessibilitySortPriority(1)
+        }
         .transition(AnyTransition.opacity.animation(.easeInOut(duration: 0.2)))
     }
 
-    private var text: some View {
-        Button(action: tippen) {
-            VStack(alignment: .leading, spacing: 0) { inhalt() }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle().inset(by: -12))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(vorlesen)
+    /// Der Text lässt Tipps zur Fläche dahinter durch; VoiceOver hört ihn dort als einen Satz.
+    private func text<V: View>(_ inhalt: () -> V) -> some View {
+        VStack(alignment: .leading, spacing: 0) { inhalt() }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private var fertig: some View {
         Button(knopf, action: erledigen)
+            .modifier(BlassNachTipp())
             .accessibilityLabel(T("action.named", name, knopf))
             .accessibilityIdentifier("rowDone")
+    }
+}
+
+/// Feine Linie zwischen der obersten Sache und den weiteren darunter.
+struct Trennung: View {
+    var body: some View { Linie().padding(.top, 20).padding(.bottom, 8) }
+}
+
+/// „noch 6 Tage, bis Do. 31. Dez.“: vorn dunkel und halbfett, der Tag in Nebentextfarbe.
+struct FristText: View {
+    let zeile: FristZeile
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        // Bei sehr großer Schrift darf jede Lücke umbrechen, sonst passt „jusqu’au jeu. 31 déc.“ in keine Zeile.
+        let z = stufe.isAccessibilitySize ? zeile : zeile.gebunden
+        let vorn = Text(z.stark).fontWeight(.semibold).foregroundStyle(LageText.farbe(z.ton))
+        let ganz: Text = vorn + Text(z.rest).foregroundStyle(Palette.neben)
+        ganz.schrift(.neben)
+    }
+}
+
+/// „Schuhhaus Bremer · 89,95 €“ in einer Zeile. Reicht der Platz nicht, kürzt sich der Laden, nie der Betrag.
+struct LadenZeile: View {
+    let laden: String
+    let betrag: String
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if !laden.isEmpty { Text(laden).lineLimit(1).truncationMode(.tail) }
+            if !betrag.isEmpty { Text(laden.isEmpty ? betrag : " · " + betrag).lineLimit(1).fixedSize().layoutPriority(1) }
+        }
+        .schrift(.neben)
+        .foregroundStyle(Palette.neben)
     }
 }
 
@@ -919,24 +953,25 @@ struct StartZeile: View {
         let wann = sendung.wann(now: nav.heute)
         SpaltenZeile(links: mitWann ? wann.text : "", kurz: wann.kurz) {
             VStack(alignment: .leading, spacing: 0) {
-                Getrennt(sendung.displayTitle, .text, breite: stufe.isAccessibilitySize ? Mass.textBreite : Mass.textBreite - Mass.spalte)
-                    .foregroundStyle(Palette.text).lineLimit(stufe.isAccessibilitySize ? nil : 2)
+                NamenZeile(name: sendung.displayTitle, breite: stufe.isAccessibilitySize ? Mass.textBreite : Mass.textBreite - Mass.spalte)
                 if wann == .abholen { AbholAngaben(sendung: sendung) } else { dienst }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
         }
-        // Zwölf oben und unten: 24 Abstand zwischen den Zeilen, und die ganze Fläche lässt sich antippen.
-        .padding(.vertical, stufe.isAccessibilitySize ? 16 : 12)
+        // Den halben Abstand bringt jede Zeile mit, und die ganze Fläche lässt sich antippen.
+        .padding(.vertical, stufe.isAccessibilitySize ? 16 : Mass.zeileHalb)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(sendung.vorlesen(now: nav.heute))
     }
 
-    /// „Hermes · Problem“: Nur das Wort trägt Farbe. Ohne Namen heißt die Zeile schon wie der Dienst.
+    /// „DPD · Verzögert“, „Hermes · Überfällig seit Mi. 23. Dez.“: Nur der Grund trägt Farbe. Ohne Namen heißt die Zeile schon wie der Dienst.
     @ViewBuilder
     private var dienst: some View {
-        let vorn = sendung.hasName ? sendung.carrier.displayName : "", wort = sendung.ausnahmeWort(now: nav.heute)
+        let wort = sendung.ausnahmeGrund(now: nav.heute)
+        // „Bei Hermes nachsehen“ nennt den Dienst selbst.
+        let vorn = sendung.hasName && wort != sendung.nachsehen ? sendung.carrier.displayName : ""
         if !wort.isEmpty {
             let anfang = Text(vorn.isEmpty ? "" : vorn + " · ").foregroundStyle(Palette.neben)
             let ganz: Text = anfang + Text(wort).fontWeight(.semibold).foregroundStyle(Palette.problem)
@@ -947,38 +982,67 @@ struct StartZeile: View {
     }
 }
 
-/// Code, Ort und Frist einer Abholung in einer Zeile, darunter das kleine Band; bei sehr großer Schrift erst Code, dann Frist, dann Ort.
+/// Name einer Sendung mit dem Pfeil, der zeigt, dass sie sich öffnen lässt. Alle Pfeile einer Seite stehen am rechten Rand untereinander.
+struct NamenZeile: View {
+    let name: String
+    let breite: CGFloat
+    @Environment(\.dynamicTypeSize) private var stufe
+
+    /// Platz für den Pfeil samt Abstand.
+    static func pfeilPlatz(_ stufe: DynamicTypeSize) -> CGFloat { stufe.isAccessibilitySize ? 32 : 20 }
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Getrennt(name, .text, breite: breite - Self.pfeilPlatz(stufe))
+                .foregroundStyle(Palette.text).lineLimit(stufe.isAccessibilitySize ? nil : 2)
+            Spacer(minLength: 8)
+            Pfeil()
+        }
+    }
+}
+
+/// Code, Ort und Frist einer Abholung in einer Zeile; bei sehr großer Schrift erst Code, dann Frist, dann Ort.
 struct AbholAngaben: View {
     let sendung: Shipment
-    var gerissen = false
-    @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var stufe
+
+    var body: some View {
+        AbholCode(sendung: sendung)
+        AbholRest(sendung: sendung)
+    }
+}
+
+/// Der kleine Code. Fehlt er, steht das da; beim Nachbarn braucht es keinen, dann steht hier gleich der Ort.
+struct AbholCode: View {
+    let sendung: Shipment
 
     var body: some View {
         if !sendung.codeText.isEmpty {
             CodeText(code: sendung.codeText)
         } else if sendung.codeNoetig {
-            // Beim Nachbarn braucht es keinen: Dann fehlt auch nichts.
             Text(T("ticket.noCode")).schrift(.neben).foregroundStyle(Palette.text)
-        }
-        if stufe.isAccessibilitySize {
-            frist
-            ort
         } else {
-            ort
-            frist
-            KleinesBand(bis: sendung.pickupDeadline, gerissen: gerissen)
+            AbholOrt(sendung: sendung)
         }
     }
+}
 
-    private var ort: some View { Text(sendung.placeShortText).schrift(.neben).foregroundStyle(Palette.neben) }
+struct AbholRest: View {
+    let sendung: Shipment
+    @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var stufe
 
-    @ViewBuilder
-    private var frist: some View {
-        if let lage = sendung.fristKurz(now: nav.heute) {
-            Text(lage.text).schrift(.neben).foregroundStyle(lage.ton == .normal ? Palette.neben : LageText.farbe(lage.ton))
-        }
+    var body: some View {
+        let gross = stufe.isAccessibilitySize, mitOrt = !sendung.codeText.isEmpty || sendung.codeNoetig
+        if !gross, mitOrt { AbholOrt(sendung: sendung) }
+        if let zeile = sendung.fristZeile(now: nav.heute) { FristText(zeile: zeile) }
+        if gross, mitOrt { AbholOrt(sendung: sendung) }
     }
+}
+
+private struct AbholOrt: View {
+    let sendung: Shipment
+
+    var body: some View { Text(sendung.placeShortText).schrift(.neben).foregroundStyle(Palette.neben) }
 }
 
 /// Solange ein Code zu zeigen ist, leuchtet der Bildschirm voll; danach gilt wieder die Helligkeit von vorher.
