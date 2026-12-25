@@ -161,8 +161,8 @@ private struct SliderCompare: View {
     var body: some View {
         VStack(spacing: 8) {
             ZStack(alignment: .leading) {
-                SmileStrip(picture: new, height: 290)
-                SmileStrip(picture: old, height: 290)
+                SmileStrip(picture: new, height: 260)
+                SmileStrip(picture: old, height: 260)
                     .mask(alignment: .leading) {
                         GeometryReader { geo in Rectangle().frame(width: geo.size.width * split) }
                     }
@@ -170,7 +170,7 @@ private struct SliderCompare: View {
                     Color.white.frame(width: 2).offset(x: geo.size.width * split - 1)
                 }
             }
-            .frame(height: 290)
+            .frame(height: 260)
             .accessibilityHidden(true)
             VStack(spacing: 4) {
                 Slider(value: $split, in: 0...1)

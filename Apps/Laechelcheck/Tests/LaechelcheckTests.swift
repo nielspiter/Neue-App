@@ -294,7 +294,7 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(lamp.conditions.comparability, .poor)
     }
 
-    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 7, 6.
+    /// Die Fotoreihe erzählt, was in den Entwürfen steht: 9, 9, zählt nicht, 6, 6.
     @MainActor
     func testDemoSeriesMatchesDesign() {
         let checks = DemoSeries.checks { Date(timeIntervalSince1970: 1_765_000_000 - Double($0) * 86_400) }
@@ -302,7 +302,8 @@ final class LaechelcheckTests: XCTestCase {
         XCTAssertEqual(checks.map(\.countsInTrend), [true, true, false, true, true])
         let comparable = Array(TrendSet.comparable(checks).reversed())
         XCTAssertEqual(SmileStory.overall(comparable)?.title, T("trend.brighter", 3))
-        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 2))
+        XCTAssertEqual(SmileStory.overall(Array(comparable.dropFirst()))?.title, T("trend.brighter", 3))
+        XCTAssertEqual(ShadeTrend.between(previous: comparable[1].stage, previousQuality: .good, current: comparable[0].stage, currentQuality: .good), .withinNoise(0))
     }
 
     /// Beispielpreise der Bildschirmfotos sind die geplanten Preise.

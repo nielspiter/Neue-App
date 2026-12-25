@@ -213,7 +213,7 @@ struct PhotoPage: View {
 
     private func content(_ check: SmileCheck) -> some View {
         VStack(alignment: .leading, spacing: 20) {
-            CheckStrip(check: check, height: 290).padding(.horizontal, -Smile.margin)
+            CheckStrip(check: check, height: 260).padding(.horizontal, -Smile.margin)
             if check.countsInTrend {
                 TitleBlock(title: T("group.\(ShadeScale.group(of: check.stage))"), detail: T("result.range", check.lowStage, check.highStage))
                 ShadeLadder(range: check.lowStage...max(check.lowStage, check.highStage), label: Day.short(check.date))

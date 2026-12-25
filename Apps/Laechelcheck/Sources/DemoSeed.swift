@@ -77,6 +77,7 @@ enum ScreenshotSupport {
 }
 
 /// Die Fotoreihe der Bildschirmfotos: fünf Samstage, einer davon bei Lampenlicht. Nachgestellte Bilder, siehe BILDNACHWEISE.md.
+/// Die Stufen sind an den Schneidezähnen der Bilder gemessen (Farbe gegen die Farbleiste der App): rund 9, 9, 6 und 6.
 enum DemoSeries {
     struct Item {
         let days: Int
@@ -91,7 +92,7 @@ enum DemoSeries {
         Item(days: 28, nearest: "A3", low: "D4", high: "D3", isLamplit: false, sample: .first),
         Item(days: 21, nearest: "A3", low: "A3", high: "B3", isLamplit: false, sample: .second),
         Item(days: 14, nearest: "B3", low: "A3", high: "B4", isLamplit: true, sample: .lamplit),
-        Item(days: 7, nearest: "C2", low: "C1", high: "D4", isLamplit: false, sample: .fourth),
+        Item(days: 7, nearest: "C1", low: "A2", high: "C2", isLamplit: false, sample: .fourth),
         Item(days: 0, nearest: "C1", low: "A2", high: "C2", isLamplit: false, sample: .today)
     ]
 

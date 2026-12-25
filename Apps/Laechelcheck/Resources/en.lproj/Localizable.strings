@@ -341,8 +341,8 @@
 "kt.paywall.terms" = "Terms";
 "paywall.sample" = "Simulated example";
 "paywall.sample.first" = "First photo";
-"paywall.sample.last" = "Four weeks later";
-"paywall.claim" = "3 levels lighter, not just the light";
+"paywall.sample.last" = "Later photo";
+"paywall.claim" = "Really lighter, or just the light?";
 "paywall.year" = "Yearly";
 "paywall.month" = "Monthly";
 "paywall.perYear" = "%@ per year";

@@ -48,15 +48,10 @@ oder Verfärbungen durch Kaffee, Tee, Rotwein oder Rauchen im Blick behalten wol
 - Beispielbilder sind nachgestellt und beschriftet (`BILDNACHWEISE.md`).
 
 ## Fotos vor dem Store
-Die heutigen Beispielbilder dürfen nicht in den Store (Alter der Person unbekannt, Blatt, Lampenlicht und Zahnfarbe simuliert).
-Gebraucht: eine erwachsene Person mit schriftlicher Einwilligung, Nase bis Kinn, Frontkamera auf Mundhöhe, breites Lächeln,
-normale Zähne, A4-Blatt senkrecht an der Wange auf der linken Bildseite (rund 30 % der Breite), ab 2000 Pixel breit:
-1. am Fenster, Lampen aus (`beispiel-fenster`),
-2. sofort danach unter einer warmen Lampe (`beispiel-lampe`, `beispiel-3-lampe`),
-3. am Fenster an vier Tagen im Wochenabstand (`beispiel-1`, `-2`, `-4`, `demo-scan`).
-
-Nicht nachfärben: Zeigen sie keine Aufhellung, zeigt das Beispiel eben „unverändert“. Dann auch den Satz `paywall.claim` und die
-Stufen in `DemoSeed.swift` anpassen.
+Die Beispielbilder sind seit Dezember 2026 mit KI erzeugt (erfundener Mensch, siehe `BILDNACHWEISE.md`): Eine Einwilligung ist nicht nötig, sie bleiben
+aber überall als nachgestelltes Beispiel beschriftet und dürfen nie als echter Aufhell-Erfolg gezeigt werden, auch nicht im Store.
+Besser wären echte Fotos einer erwachsenen Person mit schriftlicher Einwilligung (Fenster, Lampe, vier Wochen im Abstand, Blatt an der Wange). Dann die
+Stufen in `DemoSeed.swift` neu an den Bildern messen.
 
 ## Offene Punkte für Niels
 - Preis: WhiteSmile ist mit Werbung gratis (werbefrei 4,99 $/Monat, 49,99 $/Jahr). Vorschlag hier 19,99 €/Jahr,

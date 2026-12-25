@@ -155,10 +155,11 @@ enum SmileAlbum {
     }
 }
 
-/// Nachgestellte Beispielbilder der App (siehe BILDNACHWEISE.md). Überall als Beispiel beschriftet.
+/// Beispielbilder der App, mit KI erzeugt, das Blatt ist nachgestellt (siehe BILDNACHWEISE.md). Überall als Beispiel beschriftet.
 enum Sample: String {
     case first = "beispiel-1", second = "beispiel-2", lamplit = "beispiel-3-lampe", fourth = "beispiel-4", today = "demo-scan"
-    case window = "beispiel-fenster", lamp = "beispiel-lampe"
+    /// Dasselbe Lächeln am Fenster und unter der Lampe: dieselben Dateien wie in der Reihe.
+    static let window = Sample.first, lamp = Sample.lamplit
 
     var data: Data? {
         Bundle.main.url(forResource: rawValue, withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }

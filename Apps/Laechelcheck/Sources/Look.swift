@@ -143,9 +143,14 @@ struct PillStyle: ButtonStyle {
     enum Kind { case main, soft }
 
     var kind: Kind = .main
+    /// Füllt die Höhe der Zeile, damit zwei Knöpfe nebeneinander gleich hoch sind.
+    var fillsHeight = false
     @Environment(\.isEnabled) private var isEnabled
 
-    init(_ kind: Kind = .main) { self.kind = kind }
+    init(_ kind: Kind = .main, fillsHeight: Bool = false) {
+        self.kind = kind
+        self.fillsHeight = fillsHeight
+    }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -156,7 +161,7 @@ struct PillStyle: ButtonStyle {
             .foregroundStyle(kind == .main ? Smile.onAccent : Smile.ink)
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: 54, maxHeight: fillsHeight ? .infinity : nil)
             .background(kind == .main ? Smile.accent : Smile.soft, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: 27, style: .continuous))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)

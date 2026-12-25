@@ -70,7 +70,8 @@ struct ShadeResultView: View {
                 photos
             }
         } content: {
-            VStack(alignment: .leading, spacing: 20) {
+            // So viel Abstand, dass im ersten Bild kein Rest der nächsten Überschrift über dem Knopf steht.
+            VStack(alignment: .leading, spacing: 28) {
                 answer
                 more
             }
@@ -236,9 +237,10 @@ struct ShadeResultView: View {
             } else if isMisleading {
                 let layout = isLarge ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
                 layout {
-                    Button(T("poor.save"), action: save).buttonStyle(PillStyle(.soft))
-                    Button(T("poor.remind"), action: remind).buttonStyle(PillStyle())
+                    Button(T("poor.save"), action: save).buttonStyle(PillStyle(.soft, fillsHeight: true))
+                    Button(T("poor.remind"), action: remind).buttonStyle(PillStyle(fillsHeight: true))
                 }
+                .fixedSize(horizontal: false, vertical: true)
             } else {
                 Button(T("next.save.action"), action: save).buttonStyle(PillStyle())
             }

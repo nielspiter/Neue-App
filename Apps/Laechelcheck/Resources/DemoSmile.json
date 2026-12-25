@@ -16,7 +16,7 @@
     "even_note": "Die Eckzähne wirken etwas dunkler als die Schneidezähne. Das ist häufig und kein Grund zur Sorge."
   },
   "stains": [
-    { "kind": "coffee_tea", "where": "leichter bräunlicher Belag an den Rändern der unteren Schneidezähne" }
+    { "kind": "none_visible", "where": "" }
   ],
   "care_tips": [
     "Eine professionelle Zahnreinigung entfernt Oberflächen-Beläge oft besser als jede Zahnpasta.",

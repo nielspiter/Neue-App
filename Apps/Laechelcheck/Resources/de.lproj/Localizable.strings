@@ -341,8 +341,8 @@
 "kt.paywall.terms" = "Bedingungen";
 "paywall.sample" = "Nachgestelltes Beispiel";
 "paywall.sample.first" = "Erstes Foto";
-"paywall.sample.last" = "Nach 4 Wochen";
-"paywall.claim" = "3 Stufen heller, nicht nur Licht";
+"paywall.sample.last" = "Späteres Foto";
+"paywall.claim" = "Heller geworden oder nur Licht?";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";
 "paywall.perYear" = "%@ pro Jahr";
