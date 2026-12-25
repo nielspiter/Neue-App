@@ -33,7 +33,7 @@ struct Z2IntakeCard: View {
         return VStack(spacing: style.spacing.m) {
             Z2PlateDayView(plate: plate, number: second,
                            label: Z2Units.sentence(Z2Intake.plateLabelKey(shown)),
-                           photos: photos, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
+                           photos: photos, isFulfilled: shown.isInRange, onOpenMeal: { onOpenMeal?($0) }, onOpenDay: { onOpenDay?() })
             VStack(spacing: style.spacing.xs) {
                 Text(Z2Units.sentence("gp370.plate.eaten", eaten))
                     .font(.subheadline.weight(.semibold))
@@ -43,8 +43,8 @@ struct Z2IntakeCard: View {
             }
             .multilineTextAlignment(.center)
         }
+        // GP-0373: der Teller steht frei auf der Seite, ohne Karte darum.
         .frame(maxWidth: .infinity)
-        .surfaceCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(onOpenDay == nil ? [] : .isButton)

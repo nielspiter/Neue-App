@@ -17,6 +17,35 @@ struct Z2GoalRangeSummaryCard: View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
             Text(T("gp300.progress.goal")).font(.headline).foregroundColor(style.primaryText.color)
                 .accessibilityAddTraits(.isHeader)
+            // GP-0373: der Wochenschnitt als Teller: wie weit er gefüllt ist und wo der Sollbereich liegt.
+            Z2XxlStack(alignment: .center, spacing: style.spacing.m) {
+                if let plate = averagePlate {
+                    Z2PlateRing(plate: plate, side: 92, ringWidth: 16, isFulfilled: averageInside)
+                        .padding(Z2PlateRing.outset(side: 92))
+                        .accessibilityHidden(true)
+                }
+                facts
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .surfaceCard()
+        .accessibilityElement(children: .combine)
+    }
+
+    private static let averageID = UUID()
+
+    private var averagePlate: Z2PlateDay? {
+        guard let average = weekAverage else { return nil }
+        let portion = Z2PlateDay.Portion(id: Self.averageID, name: "", kcal: average, protein: 0)
+        return Z2PlateDay.make(portions: [portion], shownEaten: average, goal: range.high, low: range.low, high: range.high)
+    }
+
+    private var averageInside: Bool {
+        weekAverage.map { Z2TargetRange.position(eaten: $0, in: range) == .inside } ?? false
+    }
+
+    private var facts: some View {
+        VStack(alignment: .leading, spacing: style.spacing.xs) {
             Text(goalTitle).font(.subheadline.weight(.semibold)).foregroundColor(style.secondaryText.color)
             Text(Z2Units.sentence("gp300.range.band", Z2Balance.energy(range.low), Z2Balance.energy(range.high)))
                 .font(.system(.title3, design: style.numberDesign).weight(.bold))
@@ -43,8 +72,6 @@ struct Z2GoalRangeSummaryCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
-        .accessibilityElement(children: .combine)
     }
 
     private var goalTitle: String {
@@ -252,7 +279,9 @@ struct Z2MonthLevelsCard: View {
     private func cell(_ day: Z2ProgressBoard.MonthDay) -> some View {
         let fill: Color = day.level.map { style.levelColors[$0.rawValue].color } ?? style.background.color
         return ZStack {
-            RoundedRectangle(cornerRadius: style.spacing.s, style: .continuous).fill(fill)
+            // GP-0373: jeder Tag ein kleiner Teller in seiner Farbe.
+            Circle().fill(fill)
+            Circle().strokeBorder(style.cardBorder.color, lineWidth: 1)
             VStack(spacing: 0) {
                 Text("\(cal.component(.day, from: day.date))")
                     .font(.system(.caption2, design: style.numberDesign))

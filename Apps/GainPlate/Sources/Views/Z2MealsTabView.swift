@@ -159,9 +159,11 @@ struct Z2MealsTabView: View {
                                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                         }
                         let open: Bool = expandedKinds.contains(group.kind)
-                        ForEach(Z2ShortList.shown(group.meals, expanded: open)) { meal in
+                        let shown: [Meal] = Z2ShortList.shown(group.meals, expanded: open)
+                        ForEach(shown) { meal in
                             row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                                count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal,
+                                edge: (meal.id == shown.first?.id, meal.id == shown.last?.id)) {
                                 let before: Double? = room
                                 EntryService(context: context).repeatMeal(meal)
                                 confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -273,8 +275,9 @@ struct Z2MealsTabView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
         }
-        ForEach(Z2ShortList.shown(entries, expanded: listTabOpen)) { entry in
-            listTabRow(entry)
+        let shown: [Z2MealsTab.Entry] = Z2ShortList.shown(entries, expanded: listTabOpen)
+        ForEach(shown) { entry in
+            listTabRow(entry, edge: (entry.id == shown.first?.id, entry.id == shown.last?.id))
         }
         moreRow(Z2ShortList.moreCount(total: entries.count, expanded: listTabOpen)) {
             Z2Motion.change { listTabOpen = true }
@@ -290,12 +293,12 @@ struct Z2MealsTabView: View {
     }
 
     /// Eine Zeile eines Reiters: frühere Mahlzeit (noch einmal eintragen) oder Gemerktes (eintragen).
-    @ViewBuilder private func listTabRow(_ entry: Z2MealsTab.Entry) -> some View {
+    @ViewBuilder private func listTabRow(_ entry: Z2MealsTab.Entry, edge: (first: Bool, last: Bool)) -> some View {
         switch entry.source {
         case .recent:
             if let meal = shownRecent.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
                 row(name: meal.name, detail: showsNumbers ? meal.kcalText : nil,
-                    count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal) {
+                    count: Z2MealsTab.count(of: meal.name, in: meals), kcal: meal.kcal, edge: edge) {
                     let before: Double? = room
                     EntryService(context: context).repeatMeal(meal)
                     confirm(meal.name, kcal: meal.kcal, roomBefore: before)
@@ -303,7 +306,8 @@ struct Z2MealsTabView: View {
             }
         case .saved:
             if let favorite = shownFavorites.first(where: { Z2MealsTab.key($0.name) == entry.id }) {
-                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal) {
+                row(name: favorite.name, detail: showsNumbers ? favorite.kcalText : nil, count: nil, kcal: favorite.kcal,
+                    edge: edge) {
                     let before: Double? = room
                     EntryService(context: context).logMeal(favorite.booking())
                     confirm(favorite.name, kcal: favorite.kcal, roomBefore: before)
@@ -426,10 +430,11 @@ struct Z2MealsTabView: View {
             .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
+    /// GP-0373: `edge` sagt, ob die Zeile am Anfang oder Ende ihrer Liste steht; zusammen ergeben sie eine Karte.
     private func row(name: String, detail: String?, count: Int?, kcal: Double? = nil,
-                     log: @escaping () -> Void) -> some View {
+                     edge: (first: Bool, last: Bool) = (true, true), log: @escaping () -> Void) -> some View {
         HStack(alignment: .center, spacing: style.spacing.m) {
-            Z2FoodImage(data: photo(of: name))
+            Z2FoodImage(data: photo(of: name), name: name)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(name)
                     .font(.body.weight(.semibold))
@@ -466,8 +471,9 @@ struct Z2MealsTabView: View {
             .buttonStyle(.plain)
             .accessibilityLabel(T("gp294.logAgain.a11y", name))
         }
-        .surfaceCard()
-        .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+        .surfaceListSegment(isFirst: edge.first, isLast: edge.last, dividerInset: 56 + 2 * style.spacing.m)
+        .listRowInsets(EdgeInsets(top: edge.first ? style.spacing.xs : 0, leading: style.spacing.m,
+                                  bottom: edge.last ? style.spacing.xs : 0, trailing: style.spacing.m)).listRowSeparator(.hidden).listRowBackground(Color.clear)
     }
 
     /// Eigenes Foto zu diesem Namen: das jüngste einer eingetragenen Mahlzeit, sonst das der gemerkten; ohne Foto nil.

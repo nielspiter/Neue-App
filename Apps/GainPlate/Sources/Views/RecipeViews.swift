@@ -135,7 +135,7 @@ struct RecipeListSection: View {
             onOpen(dish, factor(dish))
         } label: {
             HStack(spacing: 12) {
-                Z2FoodImage()
+                Z2FoodImage(name: dish.id, kinds: FoodArt.kinds(ingredientIDs: dish.ingredients.map(\.id)))
                 // GP-0371 (D9): Name und eine Wertzeile; Hinweise (leicht, günstig, enthält …) stehen im Rezept.
                 VStack(alignment: .leading, spacing: 3) {
                     Z2WholeWords.text(PlanText.dishName(dish.id)).font(.body.weight(.semibold))
@@ -255,6 +255,10 @@ struct RecipeDetailView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // GP-0373: das Gericht groß auf seinem Teller, gezeichnet aus seinen Zutaten.
+            Z2FoodImage(name: dish.id, kinds: FoodArt.kinds(ingredientIDs: dish.ingredients.map(\.id)), side: 168)
+                .frame(maxWidth: .infinity)
+                .padding(.bottom, 8)
             Text(PlanText.slotTitle(dish.slot)).font(.footnote.weight(.semibold)).foregroundStyle(Color.surfaceSecondary)
             Text(PlanText.dishName(dish.id)).font(theme.font(.title2, weight: .bold))
                 .fixedSize(horizontal: false, vertical: true)

@@ -282,7 +282,7 @@ enum ScreenshotSupport {
     /// Kennungen der Zusatz-Mahlzeiten eines Bilds; der nächste Start entfernt sie wieder.
     private static let shotMealsKey = "shot.addedMeals"
 
-    /// GP-0371: `-shotMeals over` (Tag über dem Ziel), `many` (viele kleine Mahlzeiten), `often` (an den Vortagen um diese
+    /// GP-0371: `-shotMeals over` (Tag über dem Ziel), `inside` (Tag im Sollbereich), `many` (viele kleine Mahlzeiten), `often` (an den Vortagen um diese
     /// Uhrzeit, für „Oft um diese Zeit“). Nur Bildschirmfotos (`seedDemo`).
     static func seedShotMeals(context: ModelContext, now: Date = .now) {
         let defaults = UserDefaults.standard
@@ -296,6 +296,12 @@ enum ScreenshotSupport {
         switch defaults.string(forKey: "shotMeals") {
         case "over":
             for (hour, name, kcal, protein) in [(18, "Lachs mit Kartoffeln", 980.0, 48.0), (20, "Nudeln mit Pesto", 1_100.0, 32.0)] {
+                let date: Date = calendar.date(bySettingHour: hour, minute: 10, second: 0, of: now) ?? now
+                added.append(Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: kcal * 0.1, fat: kcal * 0.04))
+            }
+        case "inside":
+            // GP-0373: Tag im Sollbereich (Beispielziel rund 2.840 kcal, davon sind rund 1.600 schon gegessen).
+            for (hour, name, kcal, protein) in [(18, "Lachs mit Kartoffeln", 720.0, 44.0), (20, "Skyr mit Beeren", 600.0, 38.0)] {
                 let date: Date = calendar.date(bySettingHour: hour, minute: 10, second: 0, of: now) ?? now
                 added.append(Meal(date: date, name: name, kcal: kcal, protein: protein, carbs: kcal * 0.1, fat: kcal * 0.04))
             }

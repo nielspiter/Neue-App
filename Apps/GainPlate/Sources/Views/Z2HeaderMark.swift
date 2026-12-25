@@ -6,13 +6,15 @@ import SwiftUI
 /// nach dem Kalender-Symbol; dort ist es für VoiceOver ausgeblendet (Schmuck, die Überschrift trägt den Inhalt).
 /// Für sich allein liest VoiceOver nur den App-Namen, einmal (alter Kopf ohne `Z2TodayHead`).
 struct Z2HeaderMark: View {
+    private static let mark = Z2PlateDay(segments: [Z2PlateDay.Segment(id: UUID(), name: "", start: 0, end: 0.62, proteinEnd: 0)],
+                                         bandStart: 0.74, bandEnd: 0.95)
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
         HStack(spacing: style.spacing.xs) {
-            Image(systemName: "circle.hexagongrid.fill")
-                .font(.subheadline.weight(.bold))
-                .foregroundColor((style.tint ?? style.balanceGood).color)
+            // GP-0373: das Zeichen ist der Teller selbst, klein: ein gegessenes Stück und der grüne Sollbereich.
+            Z2PlateRing(plate: Self.mark, side: 18, ringWidth: 5)
+                .padding(Z2PlateRing.outset(side: 18))
             Text(AppName.display)
                 .font(.system(.subheadline, design: .rounded).weight(.heavy))
                 .foregroundColor(style.primaryText.color)

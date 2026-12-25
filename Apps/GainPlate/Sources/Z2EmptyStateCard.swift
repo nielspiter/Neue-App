@@ -27,13 +27,17 @@ struct Z2EmptyStateCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: style.spacing.s) {
-            HStack(alignment: .top, spacing: style.spacing.m) {
-                Image(systemName: symbol)
-                    .font(.title2)
-                    .foregroundColor(style.secondaryText.color)
-                    .frame(width: Z2EmptyStateCardSpec.iconSide, height: Z2EmptyStateCardSpec.iconSide)
-                    .background(style.background.color, in: RoundedRectangle(cornerRadius: style.cardRadius / 2))
-                    .accessibilityHidden(true)
+            Z2XxlStack(alignment: .center, spacing: style.spacing.m) {
+                if symbol == "fork.knife" {
+                    // GP-0373: Essensseiten zeigen den leeren Teller statt eines Symbols im Kasten.
+                    Z2EmptyPlate()
+                } else {
+                    Image(systemName: symbol)
+                        .font(.title2)
+                        .foregroundColor(style.secondaryText.color)
+                        .frame(width: Z2EmptyStateCardSpec.iconSide, height: Z2EmptyStateCardSpec.iconSide)
+                        .accessibilityHidden(true)
+                }
                 Text(sentence)
                     .font(.subheadline)
                     .foregroundColor(style.secondaryText.color)

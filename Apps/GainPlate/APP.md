@@ -419,3 +419,20 @@ Auftrag aus den Prüfberichten Funktion (P12–P19 und Reste) und Aussehen (D7�
   kräftigerer Nebentext, Profil mit Titel wie „Fortschritt“, engere Abstände auf „Heute“, „Mahlzeiten“ und „Erinnerungen“.
 - Kern, rückwärts verträglich: `EnvironmentValues.paywallHero`, `PaywallContent.monthlyPriceFormat`. Damit sind die ersten zwei
   Kern-Wünsche aus GP-0371 und Wunsch (1) aus GP-0370 erledigt.
+
+## GP-0373 (25.12.2026): der Teller ist die App
+
+Die Wahl des Inhabers vom 13.12. (Aufbau, Farben, Reihenfolge) gilt weiter; geändert ist, wie es aussieht.
+
+- **Leitbild:** ein Porzellanteller von oben (`Z2PlateRing`). Der Rand ist der Tag; jede Mahlzeit ist ein Stück davon, gefüllt
+  mit dem eigenen Foto, sonst kobaltblau. Der grüne Bogen auf dem Porzellan ist der Sollbereich; ist der Tag darin, wird der
+  ganze Rand grün. Derselbe Teller steht auf Start, Heute, Ergebnis, Fortschritt, Wochenplan, leeren Seiten und Bezahlseite.
+- **Abstand zu den anderen Essens-Apps:** dort liegt ein Gericht im Bild (Rezeptheft, Ketoblick, Menuewahl, Gruenteller), hier
+  liegt der ganze Tag auf einem Teller.
+- **Gezeichnete Speisen** (`Sources/Design/FoodArt.swift`) statt Bestecksymbol: aus den Zutaten eines Gerichts oder aus Wörtern im
+  Namen (acht Sprachen); ohne Treffer ein leerer Teller. Alles selbst gezeichnet.
+- **Heute:** Teller frei auf der Seite, darunter „Oft um diese Zeit“ mit Plus (`Z2TodayQuick`, nie im Schutzfall), Mahlzeiten einer
+  Tageszeit als eine Karte, Summe nur bei mehreren.
+- **Ergebnis:** das Foto liegt auf dem Teller, der Rand zeigt den Anteil am Tag (nur, wo Zahlen gezeigt werden).
+- **Kern, rückwärts verträglich:** `PaywallContent.calmBrief` (ab Werk aus).
+- Fotoauswahl für die Design-Prüfung: `[fotos:teller-]` (25 Bilder).

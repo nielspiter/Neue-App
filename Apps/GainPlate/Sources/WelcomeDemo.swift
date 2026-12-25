@@ -35,18 +35,23 @@ enum WelcomeDemo {
     static func isVisible(_ part: Step, at current: Step) -> Bool { part.rawValue <= current.rawValue }
 }
 
+/// GP-0373: die Vorführung ist der Teller selbst. Erst liegt nur das Foto auf dem Teller, dann „Wird ausgewertet“, dann steht
+/// das Ergebnis da: die Mahlzeit als Stück des Tages mit ihrer Zahl. Genau so sieht es später auf „Heute“ aus.
 struct WelcomeDemoView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var step: WelcomeDemo.Step?
-    /// Größe des Telefons wächst mit der Schrift mit.
-    @ScaledMetric(relativeTo: .body) private var phoneWidth: CGFloat = 150
+    @ScaledMetric(relativeTo: .largeTitle) private var bigNumber: CGFloat = 44
+    private static let photo: UIImage? = Z2PaywallHero.examplePhoto()
+    private static let mealID = UUID()
 
     private var style: SurfaceStyle { SurfaceStyle.current }
     private var current: WelcomeDemo.Step { step ?? WelcomeDemo.initialStep(reduceMotion: reduceMotion) }
+    private var side: CGFloat { typeSize.isAccessibilitySize ? 200 : 244 }
 
     var body: some View {
-        VStack(spacing: style.spacing.s) {
-            phone
+        VStack(spacing: style.spacing.m) {
+            demoPlate
                 .frame(maxWidth: .infinity)
             Text(T("gp64.demo.caption"))
                 .font(.footnote)
@@ -60,113 +65,60 @@ struct WelcomeDemoView: View {
         .task { await run() }
     }
 
-    /// Eigenes, schlichtes Telefon: Rahmen, Bildschirm, darin je Schritt eine Ansicht.
-    private var phone: some View {
-        let width: CGFloat = min(phoneWidth, 220)
-        let shape = RoundedRectangle(cornerRadius: style.cardRadius * 1.6, style: .continuous)
+    /// Der Tag am Ende der Vorführung: eine Mahlzeit, der Rest noch frei, der Sollbereich als grüner Bogen.
+    private static func day(eaten: Bool) -> Z2PlateDay {
+        let portion = Z2PlateDay.Portion(id: mealID, name: "", kcal: Double(WelcomeDemo.exampleKcal), protein: 0)
+        return Z2PlateDay.make(portions: eaten ? [portion] : [], shownEaten: eaten ? Double(WelcomeDemo.exampleKcal) : 0,
+                               goal: 2_400, low: 2_200, high: 2_500)
+            ?? Z2PlateDay(segments: [], bandStart: nil, bandEnd: nil)
+    }
+
+    private var demoPlate: some View {
+        let ringWidth: CGFloat = 28
+        let inner: CGFloat = side - 2 * ringWidth - 14
+        let done: Bool = current == .number
         return ZStack {
-            shape.fill(style.card.color)
-            shape.strokeBorder(style.primaryText.color, lineWidth: 5)
-            screen
-                .padding(style.spacing.m)
+            Z2PlateRing(plate: Self.day(eaten: done), side: side, ringWidth: ringWidth)
+            if let photo = Self.photo {
+                Image(uiImage: photo)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: inner, height: inner)
+                    .clipShape(Circle())
+                    .opacity(done ? 0 : 1)
+            }
+            if current == .arrow {
+                Text(T("z2s.demo.analyzing"))
+                    .font(.footnote.weight(.semibold))
+                    .foregroundColor(style.primaryText.color)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                    .background(style.card.color, in: Capsule())
+                    .frame(width: inner)
+            }
+            if done { result.frame(width: inner - 16) }
         }
-        .frame(width: width, height: width * 1.75)
-        .shadow(color: style.primaryText.color.opacity(style.cardStyle.shadow ? 0.08 : 0), radius: 10, x: 0, y: 4)
+        .frame(width: side, height: side)
+        .padding(Z2PlateRing.outset(side: side))
         .accessibilityHidden(true)
     }
 
-    @ViewBuilder
-    private var screen: some View {
-        switch current {
-        case .photo: cameraScreen
-        case .arrow: analyzingScreen
-        case .number: resultScreen
-        }
-    }
-
-    /// Schritt 1: Sucher-Ecken über einem Teller, Auslöser unten.
-    private var cameraScreen: some View {
-        VStack(spacing: style.spacing.s) {
-            Spacer(minLength: 0)
-            ZStack {
-                plate(size: 72)
-                Image(systemName: "viewfinder")
-                    .font(.largeTitle.weight(.ultraLight))
-                    .imageScale(.large)
-                    .foregroundColor(style.primaryText.color)
-            }
-            Spacer(minLength: 0)
-            Circle()
-                .strokeBorder(style.primaryText.color, lineWidth: 3)
-                .frame(width: 30, height: 30)
-        }
-    }
-
-    /// Schritt 2: kleiner Teller und eine ruhige Zeile „Wird ausgewertet …“ (kein Drehen, kein Blinken).
-    private var analyzingScreen: some View {
-        VStack(spacing: style.spacing.s) {
-            Spacer(minLength: 0)
-            plate(size: 48)
-            Text(T("z2s.demo.analyzing"))
-                .font(.caption2.weight(.semibold))
+    /// Schritt 3: die Zahl des Beispiels in der Mulde des Tellers.
+    private var result: some View {
+        VStack(spacing: 0) {
+            Text(T("gp291.approx", String(WelcomeDemo.exampleKcal)))
+                .font(.system(size: bigNumber, weight: .regular, design: style.numberDesign))
+                .monospacedDigit()
                 .foregroundColor(style.primaryText.color)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-            Capsule()
-                .fill(style.cardBorder.color)
-                .frame(height: 4)
-                .overlay(alignment: .leading) {
-                    Capsule().fill(style.kcalAccent.color).frame(width: 40, height: 4)
-                }
-            Spacer(minLength: 0)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(T("gp64.demo.unit"))
+                .font(.subheadline)
+                .foregroundColor(style.secondaryText.color)
         }
-    }
-
-    /// Schritt 3: fertiger Beispiel-Eintrag mit Zahl (nur ein Beispiel) und drei Farbstrichen ohne Zahlen.
-    private var resultScreen: some View {
-        VStack(alignment: .leading, spacing: style.spacing.xs) {
-            Spacer(minLength: 0)
-            HStack(spacing: style.spacing.xs) {
-                plate(size: 28)
-                Text(T("z2s.demo.meal"))
-                    .font(.caption2.weight(.semibold))
-                    .foregroundColor(style.primaryText.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            HStack(alignment: .firstTextBaseline, spacing: 2) {
-                Text(String(WelcomeDemo.exampleKcal))
-                    .font(.title2.weight(.bold))
-                    .fontDesign(style.numberDesign)
-                    .monospacedDigit()
-                    .foregroundColor(style.primaryText.color)
-                Text(T("gp64.demo.unit"))
-                    .font(.caption2)
-                    .foregroundColor(style.secondaryText.color)
-            }
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            HStack(spacing: style.spacing.xs) {
-                Capsule().fill(style.proteinAccent.color).frame(height: 4)
-                Capsule().fill(style.carbsAccent.color).frame(height: 4)
-                Capsule().fill(style.fatAccent.color).frame(height: 4)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(style.spacing.xs)
-        .background(RoundedRectangle(cornerRadius: style.cardRadius, style: .continuous).fill(style.background.color))
-    }
-
-    private func plate(size: CGFloat) -> some View {
-        ZStack {
-            Circle().fill(style.cardBorder.color)
-            Circle().strokeBorder(style.secondaryText.color, lineWidth: 1.5).padding(size * 0.14)
-            Image(systemName: "fork.knife")
-                .font(size > 40 ? .title3.weight(.semibold) : .caption2.weight(.semibold))
-                .foregroundColor(style.primaryText.color)
-        }
-        .frame(width: size, height: size)
     }
 
     private func run() async {

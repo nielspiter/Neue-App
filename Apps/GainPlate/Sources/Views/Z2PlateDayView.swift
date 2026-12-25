@@ -7,18 +7,21 @@ struct Z2PlateDayView: View {
     let number: String
     let label: String
     var photos: [UUID: Data] = [:]
+    /// Tag im Sollbereich: grüner Rand und grüne Zeile.
+    var isFulfilled: Bool = false
     var onOpenMeal: (UUID) -> Void
     var onOpenDay: () -> Void
 
-    static let side: CGFloat = 256
-    static let ringWidth: CGFloat = 30
-    static let photoSize: CGFloat = 40
-    @ScaledMetric(relativeTo: .largeTitle) private var bigNumber: CGFloat = 48
+    static let side: CGFloat = 272
+    static let ringWidth: CGFloat = 42
+    static let photoSize: CGFloat = 22
+    @ScaledMetric(relativeTo: .largeTitle) private var bigNumber: CGFloat = 52
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
         ZStack {
-            Z2PlateRing(plate: plate, side: Self.side, ringWidth: Self.ringWidth, photos: photos, photoSize: Self.photoSize)
+            Z2PlateRing(plate: plate, side: Self.side, ringWidth: Self.ringWidth, photos: photos, photoSize: Self.photoSize,
+                        isFulfilled: isFulfilled)
             VStack(spacing: 0) {
                 Text(number)
                     .font(.system(size: bigNumber, weight: .regular, design: style.numberDesign))
@@ -29,12 +32,13 @@ struct Z2PlateDayView: View {
                     .contentTransition(.numericText())
                 Text(label)
                     .font(.subheadline)
-                    .foregroundColor(style.secondaryText.color)
+                    .fontWeight(isFulfilled ? .semibold : .regular)
+                    .foregroundColor(isFulfilled ? style.balanceGood.color : style.secondaryText.color)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                     .minimumScaleFactor(0.8)
             }
-            .frame(width: Self.side - 2 * Self.ringWidth - 2 * style.spacing.l)
+            .frame(width: Self.side - 2 * Self.ringWidth - style.spacing.l)
         }
         .frame(width: Self.side, height: Self.side)
         .contentShape(Circle())

@@ -1,14 +1,16 @@
 import SwiftUI
 import PhotoCore
 
-/// GP-0372 (D10): das Markenzeichen „Teller“ oben auf der Bezahlseite: ein Tellerfoto im Tellerrand mit drei Mahlzeiten und
-/// Sollbereich, derselbe Ring wie auf „Heute“. Beispielbild und Beispielwerte, keine Daten der Person und keine Zahlen.
+/// GP-0372/GP-0373 (D10): das Markenzeichen „Teller“ groß oben auf der Bezahlseite: derselbe Teller wie auf „Heute“, mit zwei
+/// Tellerfotos und dem Sollbereich am Rand. In der Mitte steht, dass es ein Beispiel ist. Keine Daten der Person und
+/// keine Zahlen (die Seite kann auch im Schutzfall offen sein).
 struct Z2PaywallHero: View {
-    static let side: CGFloat = 104
-    static let ringWidth: CGFloat = 14
+    static let side: CGFloat = 200
+    static let ringWidth: CGFloat = 34
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// Einmal geladen und einmal gerechnet, damit ein Neuzeichnen weder Bild noch Ring neu aufbaut.
-    private static let photo: UIImage? = examplePhoto()
-    private static let plate: Z2PlateDay? = examplePlate()
+    private static let example: (plate: Z2PlateDay, photos: [UUID: Data])? = exampleDay()
+    private var style: SurfaceStyle { SurfaceStyle.current }
 
     static func examplePhoto(main: Bundle = .main) -> UIImage? {
         main.path(forResource: "demo-scan", ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
@@ -16,27 +18,46 @@ struct Z2PaywallHero: View {
 
     /// Drei Mahlzeiten, ein Stück des Tages ist noch frei.
     static func examplePlate() -> Z2PlateDay? {
-        let shares: [(kcal: Double, protein: Double)] = [(620, 32), (840, 45), (540, 28)]
+        let shares: [(kcal: Double, protein: Double)] = [(620, 32), (840, 45), (300, 18)]
         let portions: [Z2PlateDay.Portion] = shares.map { share in
             Z2PlateDay.Portion(id: UUID(), name: "", kcal: share.kcal, protein: share.protein)
         }
-        return Z2PlateDay.make(portions: portions, shownEaten: 2000, goal: 2600, low: 2350, high: 2700)
+        return Z2PlateDay.make(portions: portions, shownEaten: 1760, goal: 2600, low: 2350, high: 2700)
+    }
+
+    /// Der Beispieltag mit Fotos auf den ersten beiden Stücken; das dritte zeigt, wie eine Mahlzeit ohne Foto aussieht.
+    static func exampleDay(main: Bundle = .main) -> (plate: Z2PlateDay, photos: [UUID: Data])? {
+        guard let plate = examplePlate() else { return nil }
+        var photos: [UUID: Data] = [:]
+        for (segment, name) in zip(plate.segments, ["demo-oats", "demo-chicken"]) {
+            guard let path = main.path(forResource: name, ofType: "jpg"),
+                  let data = FileManager.default.contents(atPath: path) else { continue }
+            photos[segment.id] = data
+        }
+        return (plate, photos)
     }
 
     var body: some View {
+        // Bei sehr großer Schrift kleiner und ohne Wort in der Mitte: Preis und Knopf gehen vor.
+        let large: Bool = typeSize.isAccessibilitySize
+        let side: CGFloat = large ? 120 : Self.side
+        let ringWidth: CGFloat = large ? 22 : Self.ringWidth
         ZStack {
-            if let photo = Self.photo {
-                Image(uiImage: photo)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: Self.side - 2 * Self.ringWidth - 6, height: Self.side - 2 * Self.ringWidth - 6)
-                    .clipShape(Circle())
+            if let example = Self.example {
+                Z2PlateRing(plate: example.plate, side: side, ringWidth: ringWidth, photos: example.photos, photoSize: 16)
             }
-            if let plate = Self.plate {
-                Z2PlateRing(plate: plate, side: Self.side, ringWidth: Self.ringWidth)
+            if !large {
+                Text(T("gp373.example.day"))
+                    .font(.subheadline)
+                    .foregroundColor(style.secondaryText.color)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                    .frame(width: side - 2 * ringWidth - style.spacing.l)
             }
         }
-        .padding(Z2PlateRing.outset(side: Self.side))
+        .frame(width: side, height: side)
+        .padding(Z2PlateRing.outset(side: side))
         .accessibilityHidden(true)
     }
 }

@@ -14,10 +14,8 @@ struct Z2PlannedRow: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: style.spacing.s) {
-            Image(systemName: "calendar")
-                .font(.body)
-                .foregroundColor(style.secondaryText.color)
-                .accessibilityHidden(true)
+            // GP-0373: die geplante Speise als Teller statt eines Kalender-Symbols.
+            Z2FoodImage(name: occurrence.item.name, side: 48)
             VStack(alignment: .leading, spacing: style.spacing.xs) {
                 Text(occurrence.item.name)
                     .font(.body.weight(.semibold))

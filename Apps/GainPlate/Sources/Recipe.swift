@@ -122,10 +122,11 @@ enum Recipe {
             // Speisekarte, Packungen und Rezept per Foto sind gebaut (`PhotoModes`, Entscheidung 30.11.2026) und gehen über
             // dieselbe Prüfung `PremiumGate.estimateStart`.
             benefits: [
+                // GP-0373: die Seite zeigt die ersten drei; alles Weitere steht unter „Was Premium enthält“ (`pay5.overview`).
                 PaywallBenefit(systemImage: "camera.viewfinder", text: T("pay5.b.estimates", PremiumGate.trialDailyCap, PremiumGate.dailyCap)),
                 PaywallBenefit(systemImage: "menucard", text: T("pay5.b.menu")),
-                PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "calendar", text: T("pay5.b.weekplan")),
+                PaywallBenefit(systemImage: "slider.horizontal.3", text: T("paywall.b.range")),
                 PaywallBenefit(systemImage: "arrow.triangle.2.circlepath", text: T("pay5.b.weekly")),
                 PaywallBenefit(systemImage: "chart.xyaxis.line", text: T("pay5.b.insights"))
             ],
@@ -136,6 +137,8 @@ enum Recipe {
         )
         // GP-0372 (D10): der umgerechnete Monatspreis in Zahlen, aus StoreKit gerechnet.
         content.monthlyPriceFormat = T("gp372.pay.perMonth")
+        // GP-0373: drei Vorteile als ruhige Zeilen vor dem Preis; Test, Abbuchung und Kündigen stehen genau einmal unten.
+        content.calmBrief = true
         return content
     }
 
@@ -180,7 +183,7 @@ enum Recipe {
         Badge(id: "first_scan", title: T("badge.first_scan"), detail: T("badge.first_scan.d"), systemImage: "camera.fill"),
         Badge(id: "meals_10", title: T("badge.meals_10"), detail: T("badge.meals_10.d"), systemImage: "fork.knife"),
         Badge(id: "meals_50", title: T("badge.meals_50"), detail: T("badge.meals_50.d"), systemImage: "trophy.fill"),
-        Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "flame.fill"),
+        Badge(id: "streak_3", title: T("badge.streak_3"), detail: T("badge.streak_3.d"), systemImage: "fork.knife"),
         Badge(id: "streak_7", title: T("badge.streak_7"), detail: T("badge.streak_7.d"), systemImage: "flame.circle.fill"),
         Badge(id: "streak_30", title: T("badge.streak_30"), detail: T("badge.streak_30.d"), systemImage: "crown.fill"),
         Badge(id: "kcal_goal", title: T("badge.kcal_goal"), detail: T("badge.kcal_goal.d"), systemImage: "target"),
@@ -216,7 +219,7 @@ enum Recipe {
                 // Echtes Beispiel statt Symbol und Häkchenliste (Lehre 3): Foto, Spanne mit Grund, nächster Schritt.
                 kind: .showcase(imageName: "demo-scan", lines: [
                     // Eine Zahl mit „ca.“, gerundet wie überall, ohne Sicherheitsstufe (Prüfer 2.12.2026, Punkte 1 und 7).
-                    ShowcaseLine(WelcomeExample.line, detail: WelcomeExample.detail, systemImage: "flame.fill"),
+                    ShowcaseLine(WelcomeExample.line, detail: WelcomeExample.detail, systemImage: "fork.knife"),
                     ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "target"),
                     ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "barcode.viewfinder")
                 ], footnote: T("q.welcome.foot"))

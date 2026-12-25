@@ -262,9 +262,9 @@ struct PlanMacroTile: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
         }
+        // GP-0373: Zahlen frei nebeneinander, ohne graue Kästen.
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 10)
-        .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 }

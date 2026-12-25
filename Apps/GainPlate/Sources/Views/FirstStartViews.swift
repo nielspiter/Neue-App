@@ -51,13 +51,10 @@ struct WelcomeStartView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Image(systemName: "fork.knife.circle")
-                    .font(.system(size: 56, weight: .regular))
-                    .foregroundStyle(theme.accent)
-                    .padding(.top, 48)
-                    .accessibilityHidden(true)
+                // GP-0373: ohne Symbol über dem Titel; das Bild der Seite ist der Teller darunter.
                 Text(T("own4.start.title"))
                     .font(theme.font(.largeTitle, weight: .bold))
+                    .padding(.top, 32)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(T("own4.start.purpose"))
                     .font(.body)

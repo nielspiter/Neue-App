@@ -195,8 +195,9 @@ struct Z2MacroInfoCard: View {
                 }
             }
         }
+        // GP-0373: ohne eigene Karte; die drei Balken stehen ruhig unter dem Teller.
+        .padding(.vertical, style.spacing.s)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .surfaceCard()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
     }

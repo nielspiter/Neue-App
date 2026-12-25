@@ -103,6 +103,7 @@ struct Z2MacroSplitBar: View {
 struct Z2KcalBandLine: View {
     let band: Z2ResultHead.Band
     let caption: String
+    var centered: Bool = false
     @ScaledMetric(relativeTo: .body) private var scaledTrack: CGFloat = 8
     private var track: CGFloat { min(scaledTrack, 14) }
     private var style: SurfaceStyle { SurfaceStyle.current }
@@ -129,7 +130,9 @@ struct Z2KcalBandLine: View {
             Text(caption)
                 .font(.footnote)
                 .foregroundColor(style.secondaryText.color)
+                .multilineTextAlignment(centered ? .center : .leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

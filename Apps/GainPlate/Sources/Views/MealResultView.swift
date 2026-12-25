@@ -53,7 +53,8 @@ struct MealResultView: View {
     /// GP-0370 (D3): ab Werk in Stufe 2 das Foto groß über die ganze Breite, die Zahl groß darunter mit der Spanne als
     /// Skala; Erklärungen (Woran gemessen, Quelle, „geschätzt, nicht gewogen“) erst auf Tipp am „i“.
     private var bigPhoto: Bool { Z2PhotoContrast.isStage2 && !ownHead }
-    private var leadingHead: Bool { ownHead || bigPhoto }
+    /// GP-0373: unter dem runden Teller steht alles mittig; bei Bedienungshilfen-Größen wie bisher links.
+    private var leadingHead: Bool { ownHead || (bigPhoto && typeSize.isAccessibilitySize) }
     @State private var showsExplanation = false
     @ScaledMetric(relativeTo: .largeTitle) private var bigKcal: CGFloat = 56
     /// Testprotokoll Tiefensensor: dieses Ergebnis ist schon festgehalten (Kennung des Motivs).
@@ -408,26 +409,49 @@ struct MealResultView: View {
     /// Das kleine Foto hilft beim Wiedererkennen, ohne die Mengenwahl vom Bildschirm zu schieben.
     @ViewBuilder private var draftHeader: some View {
         if bigPhoto, !saved, !typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: GPSpace.tight) {
-                // Fester Rahmen, das Bild füllt ihn: ein breites Foto macht die Seite nie breiter als den Bildschirm.
-                Color.clear
-                    .frame(maxWidth: .infinity)
-                    // GP-0371 (D11): niedriger, damit Zahl und Spanne ganz über dem Knopf stehen; GP-0372: mit Rückfrage 180.
-                    .frame(height: questionOpen ? 180 : 220)
-                    .overlay { Image(uiImage: image).resizable().scaledToFill() }
-                    .clipShape(RoundedRectangle(cornerRadius: SurfaceStyle.current.cardRadius, style: .continuous))
-                    // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+            VStack(spacing: GPSpace.tight) {
+                resultPhotoPlate
                 statusLabel
                 TextField(T("result.name"), text: $name, axis: .vertical)
                     .font(GPText.title.font)
+                    .multilineTextAlignment(.center)
                     .lineLimit(1...3)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            // Der Teller rückt zwischen „Schließen“ und „…“; darunter bleibt Platz für Zahl, Spanne und Frage.
+            .padding(.top, -40)
         } else {
             compactHeader
         }
+    }
+
+    /// GP-0373: dein Foto liegt auf dem Teller. Der Rand darum ist der Tag: was schon gegessen ist, blass, diese Mahlzeit kräftig.
+    /// Ohne Zahlen (Schutzfall, zahlenarm) und ohne Tagesziel nur das Foto auf dem Porzellan, ohne Anteil am Tag.
+    private var resultPhotoPlate: some View {
+        // Mit offener Frage kleiner, damit Zahl, Spanne und Frage ohne Rollen zu sehen sind.
+        let side: CGFloat = questionOpen ? 188 : 236
+        let ringWidth: CGFloat = 14
+        let plate: Z2PlateDay? = showsNumbers ? resultPlate : nil
+        let inner: CGFloat = side - 2 * ringWidth - 12
+        return ZStack {
+            if let plate {
+                Z2PlateRing(plate: plate, side: side, ringWidth: ringWidth, highlighted: Self.newMealID)
+            } else {
+                Circle().fill(SurfaceStyle.current.porcelain)
+                Circle().strokeBorder(SurfaceStyle.current.cardBorder.color, lineWidth: 1)
+            }
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFill()
+                .frame(width: inner, height: inner)
+                .clipShape(Circle())
+                .overlay(Circle().strokeBorder(SurfaceStyle.current.primaryText.color.opacity(0.14), lineWidth: 1))
+        }
+        .frame(width: side, height: side)
+        .padding(Z2PlateRing.outset(side: side))
+        // Ein hohes Foto ragt unsichtbar über den Rahmen und finge sonst Tipps auf „Schließen“ ab.
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     private var compactHeader: some View {
@@ -657,19 +681,12 @@ struct MealResultView: View {
 
     private var approxNumbers: some View {
         VStack(alignment: leadingHead ? .leading : .center, spacing: 6) {
-            HStack(alignment: .center, spacing: GPSpace.tight) {
-                approxFigure
-                if let plate = resultPlate {
-                    Z2PlateRing(plate: plate, side: 64, ringWidth: 11, highlighted: Self.newMealID)
-                        .padding(Z2PlateRing.outset(side: 64))
-                        .accessibilityHidden(true)
-                }
-            }
+            approxFigure
             // Stufe 2 (GP-0022, D197): Spanne und Herkunft aus den vorhandenen Werten; ohne Schalter nichts.
             if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
                ownHead || bigPhoto, let band = Z2ResultHead.band(kcal: scaled.kcal, low: range.low, high: range.high) {
                 // GP-0339: Spanne als Band mit Marke beim Wert, Satz darunter.
-                Z2KcalBandLine(band: band, caption: rangeLine)
+                Z2KcalBandLine(band: band, caption: rangeLine, centered: !leadingHead)
             } else if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
                 Text(rangeLine)
                     .font(GPText.caption.font)
@@ -683,10 +700,10 @@ struct MealResultView: View {
         }
     }
 
-    /// Kennung des neuen Bogens im kleinen Teller.
+    /// Kennung des neuen Bogens am Tellerrand.
     private static let newMealID = UUID()
 
-    /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Bogen. Nur neben der großen Zahl, nur
+    /// GP-0371 (D8): der Teller des gewählten Tags mit dieser Mahlzeit als kräftigem Bogen. Nur mit großer Zahl, nur
     /// für Essen und mit Tagesziel; bei Bedienungshilfen-Größen gehört die Breite der Zahl.
     private var resultPlate: Z2PlateDay? {
         guard bigPhoto, analysis.isFood, !typeSize.isAccessibilitySize, let plan = planStore.plan else { return nil }

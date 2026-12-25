@@ -52,6 +52,9 @@ public struct PaywallContent: Sendable {
     /// Schild am Jahresabo mit dem umgerechneten Monatspreis in Zahlen, z. B. „%@ im Monat“ (Betrag aus StoreKit).
     /// `nil` = „Günstiger pro Monat“ wie bisher. Beides nur, wenn das Jahresabo pro Monat wirklich günstiger ist.
     public var monthlyPriceFormat: String?
+    /// Kurzfassung des ruhigen Aufbaus: höchstens drei Vorteile als schlichte Zeilen vor dem Preis; Testdauer, erste
+    /// Abbuchung und Kündigen stehen nur einmal, im Kleingedruckten unter dem Knopf. Ab Werk aus (Aufbau wie bisher).
+    public var calmBrief: Bool = false
 
     public init(headline: String, subheadline: String? = nil, benefits: [PaywallBenefit], symbol: String = "sparkles", freeNote: String? = nil) {
         self.headline = headline
@@ -189,9 +192,15 @@ public struct PaywallView: View {
                     case .calm:
                         // Preis, Abbuchungstag und „was gratis bleibt" stehen ohne Scrollen sichtbar oben.
                         calmTop
-                        plans(sideBySide: false)
-                        calmFacts
-                        calmBenefits
+                        if content.calmBrief {
+                            briefBenefits
+                            plans(sideBySide: false)
+                            briefNotes
+                        } else {
+                            plans(sideBySide: false)
+                            calmFacts
+                            calmBenefits
+                        }
                     }
                 }
                 .padding(.horizontal, 22)
@@ -331,6 +340,44 @@ public struct PaywallView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
         .cardSurface()
+    }
+
+    /// Kurzfassung: die ersten drei Vorteile mit einem schlichten Haken, ohne Karte und ohne Trennlinien.
+    private var briefBenefits: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(Array(content.benefits.prefix(3))) { benefit in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Image(systemName: "checkmark")
+                        .font(theme.text(.footnote, weight: .bold))
+                        .foregroundStyle(theme.accent)
+                        .accessibilityHidden(true)
+                    Text(benefit.text)
+                        .font(theme.font(.subheadline))
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+        }
+    }
+
+    /// Kurzfassung: nur, was nicht schon unter dem Knopf steht: die Erinnerung vor Testende und was gratis bleibt.
+    private var briefNotes: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let reminderText { briefNote(reminderText) }
+            if let freeNote = content.freeNote {
+                briefNote(freeNote)
+            } else if core.gate.freeScans > 0 {
+                briefNote(L("paywall.calm.free", core.gate.freeScans))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func briefNote(_ text: String) -> some View {
+        Text(text)
+            .font(theme.font(.footnote))
+            .foregroundStyle(Color.readableSecondary)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Die zwei Sätze, die Vertrauen schaffen: wann zum ersten Mal abgebucht wird und was gratis bleibt.
@@ -580,7 +627,7 @@ public struct PaywallView: View {
         } else {
             VStack(spacing: 10) {
                 ForEach(offers) { offer in
-                    PlanRow(offer: offer, selected: offer.id == selected?.id) {
+                    PlanRow(offer: offer, selected: offer.id == selected?.id, showsTrial: !content.calmBrief) {
                         Haptics.tick()
                         selectedID = offer.id
                     }
@@ -897,6 +944,8 @@ struct PlanRow: View {
     @Environment(\.theme) private var theme
     let offer: PlanOffer
     let selected: Bool
+    /// `false`: der Gratis-Test steht schon auf dem Knopf und wird hier nicht wiederholt.
+    var showsTrial: Bool = true
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -937,10 +986,10 @@ struct PlanRow: View {
                             }
                         }
                     }
-                    if trialDays > 0 {
+                    if trialDays > 0, showsTrial {
                         Text(L("plan.trialNote", trialDays)).font(theme.text(.subheadline)).foregroundStyle(theme.accentInk ?? theme.accent)
                             .fixedSize(horizontal: false, vertical: true)
-                    } else if let perWeek = offer.weeklyEquivalent {
+                    } else if showsTrial, let perWeek = offer.weeklyEquivalent {
                         Text(L("plan.perWeek", perWeek)).font(theme.text(.subheadline)).foregroundStyle(Color.readableSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else if let detail = offer.detail {

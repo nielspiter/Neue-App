@@ -875,3 +875,32 @@ kalorama-57-speisekarte-packung-text-dunkel -shotStage 2 -seedDemo YES -newSurfa
 kalorama-58-profil-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile
 kalorama-59-mahlzeiten-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals
 light
+light
+# GP-0373 (25.12.): der Teller als Bild der App. Kurze Auswahl für die Design-Prüfung: [fotos:teller-]
+teller-01-start -shotStage 0 -shotWelcome YES -newSurface YES -surfaceStage2 YES
+teller-02-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often
+teller-03-heute-im-bereich -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals inside
+teller-04-heute-liste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotPlannedToday YES -scrollTo planned
+teller-05-eintragen -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often -shotEntryChoice YES
+teller-06-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+teller-07-mahlzeiten -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often -startTab meals
+teller-08-wochenplan -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES
+teller-09-rezepte -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile -showWeekPlan YES -weekTab 2
+teller-10-fortschritt -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress
+teller-11-monat -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab progress -scrollTo month
+teller-12-profil -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab profile
+teller-13-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+teller-14-schutz -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -seedED YES
+teller-15-heute-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+teller-16-ergebnis-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+teller-17-mahlzeiten-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+teller-18-bezahlseite-groesste -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+teller-19-pl-heute -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often -AppleLanguages (pl) -AppleLocale pl_PL
+teller-20-pl-bezahlseite -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+teller-21-en-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES -AppleLanguages (en) -AppleLocale en_US
+dark
+teller-22-heute-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotMeals often
+teller-23-ergebnis-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -shotScan YES
+teller-24-mahlzeiten-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -startTab meals
+teller-25-bezahlseite-dunkel -shotStage 2 -seedDemo YES -newSurface YES -surfaceStage2 YES -showPaywall YES
+light

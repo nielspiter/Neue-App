@@ -193,10 +193,9 @@ struct NewTodayView: View {
                 }
                 // GP-0294 (Soll-Video, Ergänzung): „Mahlzeit eintragen“ auf Heute, zusätzlich zum Foto-Knopf.
                 if Z2Balance.isOn(), Z2MealGroups.showsPlus(day: day), let onAdd {
-                    Button(action: onAdd) {
-                        Label(T("gp294.add"), systemImage: "plus")
-                    }
-                    .buttonStyle(SurfaceSecondaryButtonStyle())
+                    // GP-0373: davor, was um diese Zeit oft gegessen wird, mit einem Plus.
+                    Z2TodayQuick(meals: visibleMeals, dayMeals: todayMeals, isToday: isToday, showsNumbers: rowsShowNumbers,
+                                 allowsSuggestion: Protection.allowsFoodSuggestions(plan: planStore.plan), action: onAdd)
                     .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 }
                 plannedRows
@@ -576,6 +575,19 @@ struct NewTodayView: View {
 
     private var rowInsets: EdgeInsets {
         EdgeInsets(top: style.spacing.s, leading: style.spacing.m, bottom: style.spacing.s, trailing: style.spacing.m)
+    }
+
+    /// GP-0373: steht die Mahlzeit am Anfang oder Ende ihrer Tageszeit? Ohne Gruppen (Stufe 1) ist jede eine eigene Karte.
+    private func groupEdge(_ meal: Meal) -> (first: Bool, last: Bool) {
+        guard isStage2, let group = TodayTimeGroups.groups(of: todayMeals).first(where: { group in
+            group.meals.contains { $0.id == meal.id }
+        }) else { return (true, true) }
+        return (group.meals.first?.id == meal.id, group.meals.last?.id == meal.id)
+    }
+
+    private func segmentInsets(isFirst: Bool, isLast: Bool) -> EdgeInsets {
+        EdgeInsets(top: isFirst ? style.spacing.xs : 0, leading: style.spacing.m, bottom: isLast ? style.spacing.s : 0,
+                   trailing: style.spacing.m)
     }
 
     // MARK: Kopf
@@ -1373,14 +1385,16 @@ struct NewTodayView: View {
     /// Eine Mahlzeit in der Liste mit allen Wisch- und Druck-Aktionen (unverändert aus der bisherigen Liste).
     @ViewBuilder
     private func mealEntry(_ meal: Meal) -> some View {
+                let edge: (first: Bool, last: Bool) = groupEdge(meal)
                 // GP-0370: Knopf statt Listen-Verweis: kein Pfeil neben der Karte, sie ist so breit wie alle anderen.
                 Button {
                     editMeal = meal
                 } label: {
-                    mealRow(meal)
+                    mealRow(meal, isFirst: edge.first, isLast: edge.last)
                 }
                 .buttonStyle(.plain)
-                .listRowInsets(rowInsets).listRowSeparator(.hidden).listRowBackground(Color.clear)
+                // GP-0373: Mahlzeiten einer Tageszeit stehen als eine Karte zusammen.
+                .listRowInsets(segmentInsets(isFirst: edge.first, isLast: edge.last)).listRowSeparator(.hidden).listRowBackground(Color.clear)
                 .swipeActions(edge: .leading, allowsFullSwipe: true) {
                     let saved: Bool = Favorites.isFavorite(meal, in: favorites)
                     Button {
@@ -1445,7 +1459,8 @@ struct NewTodayView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundColor(style.primaryText.color)
             } trailing: {
-                if Z2MealGroups.showsSum(group, showsNumbers: rowsShowNumbers) {
+                // GP-0373: bei einer einzigen Mahlzeit steht ihre Zahl schon in der Zeile darunter.
+                if group.meals.count > 1, Z2MealGroups.showsSum(group, showsNumbers: rowsShowNumbers) {
                     Text(T("nt3.row.kcal", ApproxDisplay.kcalNumber(group.totalKcal, estimate: group.hasEstimate)))
                         .font(.subheadline)
                         .monospacedDigit()
@@ -1481,19 +1496,12 @@ struct NewTodayView: View {
         return T("z2.group.spoken", T(group.kind.titleKey), count, sum)
     }
 
-    private func mealRow(_ meal: Meal) -> some View {
+    private func mealRow(_ meal: Meal, isFirst: Bool, isLast: Bool) -> some View {
         // GP-0080 (D250): bei größter Schrift in Stufe 2 steht die Kalorienzahl unter dem Namen statt daneben.
         Z2TwoPart(spacing: style.spacing.s, minGap: style.spacing.s) {
             HStack(spacing: style.spacing.s) {
-                // Vorschaubild des Fotos (Branchenstandard), nur wenn es eins gibt.
-                if let data = meal.photo, let image = UIImage(data: data) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(width: 56, height: 56)
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .accessibilityHidden(true)
-                }
+                // GP-0373: jede Mahlzeit ein kleiner Teller: das eigene Foto oder die gezeichnete Speise.
+                Z2FoodImage(data: meal.photo, name: meal.name)
                 VStack(alignment: .leading, spacing: style.spacing.xs) {
                     Z2WholeWords.text(NewTodayRows.displayName(meal.name, date: meal.date))
                         .font(.body.weight(.semibold))
@@ -1523,7 +1531,7 @@ struct NewTodayView: View {
                 }
             }
         }
-        .surfaceCard()
+        .surfaceListSegment(isFirst: isFirst, isLast: isLast, dividerInset: 56 + style.spacing.m + style.spacing.s)
         .accessibilityElement(children: .combine)
     }
 }

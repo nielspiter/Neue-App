@@ -5887,3 +5887,7 @@
 /* GP-0372 */
 "gp372.pay.perMonth" = "%@ a month";
 "gp372.restore.unreachable" = "The App Store can’t be reached right now, so we can’t tell yet whether there is a purchase. Please try again later.";
+
+/* GP-0373: Teller überall, schnelles Eintragen auf Heute */
+"gp373.example.day" = "Example day";
+"gp373.today.other" = "Log something else";
