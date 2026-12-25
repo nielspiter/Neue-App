@@ -77,7 +77,7 @@ struct ComparisonRow: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            MRRow(padding: 0, largePadding: 0) {
+            MRRow(padding: 0, largePadding: 0, largeGap: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(row.category.title).mr(.text).foregroundStyle(MR.ink)
                     if hasBefore { Text(Self.words(row, currency)).mr(.note).foregroundStyle(MR.sub) }

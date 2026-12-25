@@ -75,8 +75,10 @@ struct Einstieg: View {
         if store.isEmpty, let code = Locale.current.currency?.identifier, MRCurrency.codes.contains(code) { store.setCurrency(code) }
         // Schon eingetragene Fixkosten nicht noch einmal anbieten.
         let names = Set(store.fixed.map(\.name))
-        rows.removeAll { names.contains($0.suggestion.title) }
-        if UserDefaults.standard.object(forKey: "shotPage") != nil {
+        let isShot = UserDefaults.standard.object(forKey: "shotPage") != nil
+        // Beim Foto liegen hier noch die Beispiele des vorigen Bildes.
+        if !isShot { rows.removeAll { names.contains($0.suggestion.title) } }
+        if isShot {
             income = AmountInput(2340)
             for (i, amount) in ["780", "64", "15"].enumerated() where rows.indices.contains(i) { rows[i].amount = AmountInput(typed: amount) }
         }
@@ -117,7 +119,7 @@ private struct WelcomePage: View {
         let large = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
             MRTitle(T("q.welcome.title")).padding(.horizontal, MRGrid.margin)
-            Text(T("q.welcome.line")).mr(.text).foregroundStyle(MR.sub).mrWrap()
+            Text(T("q.welcome.line").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap()
                 .padding(.horizontal, MRGrid.margin)
                 .padding(.top, 8)
             RampSketch(named: true)
@@ -155,7 +157,7 @@ private struct MoneyPage: View {
     private var amount: some View {
         let n = BigNumber(income.isEmpty ? "0" : income, type: .figure, symbol: MRCurrency.symbol(currency), cursor: true, typeSize: typeSize, width: MRGrid.inner)
         let box = MRFace.light.ui(n.size).lineHeight
-        return HStack(alignment: .firstTextBaseline, spacing: 7) {
+        return HStack(alignment: .firstTextBaseline, spacing: 14) {
             TextField(T("profile.income"), text: $income, prompt: MRPrompt("0"))
                 .keyboardType(.decimalPad)
                 .font(MRFace.light.font(n.size))
@@ -171,6 +173,7 @@ private struct MoneyPage: View {
                 .accessibilityHidden(true)
         }
         .padding(.leading, -n.shift)
+        .padding(.vertical, -1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .onTapGesture { typing = true }
@@ -184,7 +187,7 @@ private struct FixedPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRTitle(T("q.fixed.title"))
-            Text(T("setup.intro")).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 8).padding(.bottom, 12)
+            Text(T("setup.intro").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 8).padding(.bottom, 12)
             ForEach($rows) { $row in
                 MRFormRow(title: row.suggestion.title, first: row.id == rows.first?.id) {
                     Menu {

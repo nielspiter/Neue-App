@@ -83,11 +83,18 @@ struct BookingsView: View {
     private var search: some View {
         HStack(spacing: 10) {
             MRIcon(glyph: .search, size: 20).foregroundStyle(MR.sub)
-            TextField(T("book.search2"), text: $query, prompt: MRPrompt(T("book.search2")), axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
-                .font(MRType.link.font(typeSize))
-                .foregroundStyle(MR.ink)
-                .autocorrectionDisabled()
-                .submitLabel(.search)
+            ZStack(alignment: .leading) {
+                // Als eigener Text: Der Hinweis eines Feldes bricht bei großer Schrift nicht um, sondern wird abgeschnitten.
+                if query.isEmpty {
+                    Text(T("book.search2")).mr(.link).foregroundStyle(MR.mute).mrWrap().allowsHitTesting(false).accessibilityHidden(true)
+                }
+                TextField(T("book.search2"), text: $query, prompt: MRPrompt(""))
+                    .font(MRType.link.font(typeSize))
+                    .foregroundStyle(MR.ink)
+                    .autocorrectionDisabled()
+                    .submitLabel(.search)
+                    .accessibilityLabel(T("book.search2"))
+            }
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 6)

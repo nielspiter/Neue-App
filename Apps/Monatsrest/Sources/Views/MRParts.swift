@@ -187,6 +187,9 @@ struct MRRow<Leading: View, Value: View>: View {
     var padding: CGFloat = 10
     /// Innenabstand bei sehr großer Schrift.
     var largePadding: CGFloat = 16
+    /// Abstand zwischen beiden, nebeneinander und untereinander.
+    var gap: CGFloat = 12
+    var largeGap: CGFloat = 4
     @ViewBuilder var leading: Leading
     @ViewBuilder var value: Value
 
@@ -194,15 +197,15 @@ struct MRRow<Leading: View, Value: View>: View {
         let large = typeSize.isAccessibilitySize
         Group {
             if large {
-                VStack(alignment: .leading, spacing: 4) {
+                VStack(alignment: .leading, spacing: largeGap) {
                     leading
                     value
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                HStack(alignment: .center, spacing: 12) {
+                HStack(alignment: .center, spacing: 0) {
                     leading
-                    Spacer(minLength: 0)
+                    Spacer(minLength: gap)
                     value.layoutPriority(1)
                 }
             }
@@ -352,7 +355,7 @@ struct MRLink: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            if let glyph { MRIcon(glyph: glyph, size: glyph == .plus ? 22 : 20, lineWidth: glyph == .plus ? 1.8 : 1.65).padding(.leading, -5) }
+            if let glyph { MRIcon(glyph: glyph, size: glyph == .plus ? 22 : 20, lineWidth: glyph == .plus ? 1.8 : 1.65).padding(.leading, -5).padding(.trailing, glyph == .doc ? -3 : 0) }
             Text(title).mr(type).mrWrap()
         }
         .foregroundStyle(color)
@@ -606,6 +609,8 @@ struct BigAmount: View {
         .overlay(alignment: .leading) {
             if cursor { mark(n, leads: leads, symbol: symbol) }
         }
+        // Die Summe 44/49 steht einen Punkt enger am Text darunter, wie im Entwurf.
+        .padding(.bottom, type == .figure ? -1 : 0)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -640,7 +645,7 @@ struct AfterLine: View {
     private var isOver: Bool { then.rest < 0 }
 
     var body: some View {
-        MRRow(padding: 0, largePadding: 0) {
+        MRRow(padding: 0, largePadding: 0, gap: 8) {
             Text(T(isOver ? "pad.afterMinus" : isEmpty ? "pad.now" : "pad.after")).mr(.text).foregroundStyle(MR.ink).mrWrap()
         } value: {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -705,7 +710,7 @@ struct MRAmountField: View {
                 .accessibilityLabel(label)
             if focused { Text(MRCurrency.symbol(currency)).font(MRType.text.font(typeSize)).foregroundStyle(MR.sub).accessibilityHidden(true) }
         }
-        .frame(minWidth: 90, maxWidth: large ? CGFloat.infinity : 190)
+        .frame(minWidth: 90, maxWidth: large ? CGFloat.infinity : prompt == nil ? 190 : 130)
         .frame(height: type.metrics(typeSize).line)
         .mrTap(15)
         .onTapGesture { focused = true }
@@ -763,9 +768,20 @@ private extension View {
 /// Blatt: Inhalt ab 20 unter der Kante, optional ein fester Fuß. Kurze Blätter sind so hoch wie ihr Inhalt, sonst ganz offen.
 struct MRSheetPage<Content: View, Foot: View>: View {
     var fits = false
+    /// Luft unter dem Inhalt.
+    var bottom: CGFloat = 16
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @State private var height: CGFloat = 420
+    @State private var typing = false
+
+    /// Ganz offen bleibt ein Hauch unter der vollen Höhe: So rückt iOS die Seite dahinter nicht als Karte nach hinten.
+    /// Kurze Blätter messen ohne den Platz des Home-Strichs, solange die Tastatur ihn verdeckt.
+    private var detent: PresentationDetent {
+        guard fits else { return .fraction(0.999) }
+        let home: CGFloat = typing && !MRGrid.isSmall ? 34 : 0
+        return .height(min(height, MRGrid.screen.height - 90) - home)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -773,7 +789,7 @@ struct MRSheetPage<Content: View, Foot: View>: View {
                 VStack(alignment: .leading, spacing: 0) { content }
                     .padding(.horizontal, MRGrid.margin)
                     .padding(.top, 20)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, bottom)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                     .onTapGesture { MRKeyboard.dismiss() }
@@ -786,8 +802,10 @@ struct MRSheetPage<Content: View, Foot: View>: View {
         .onPreferenceChange(MRHeightKey.self) { new in
             Task { @MainActor in if new > 0 { height = new } }
         }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in typing = true }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in typing = false }
         .background(MR.bg.ignoresSafeArea())
-        .presentationDetents(fits ? [.height(min(height, MRGrid.screen.height - 90))] : [.large])
+        .presentationDetents([detent])
         .presentationDragIndicator(.hidden)
         .presentationCornerRadius(MRGrid.isSmall ? 14 : 28)
     }

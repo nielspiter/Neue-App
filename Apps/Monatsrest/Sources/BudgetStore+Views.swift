@@ -49,7 +49,7 @@ extension BudgetStore {
 
     // MARK: Fixkosten
 
-    /// Alle Fälligkeiten von Ausgaben im Monat, nach Datum.
+    /// Alle Fälligkeiten von Ausgaben im Monat, nach Datum, am selben Tag die größte zuerst.
     func fixedDues(_ month: BudgetMonth? = nil) -> [FixedDue] {
         let m = month ?? currentMonth
         let book = FixedBook(entries: data.entries, fixed: data.fixed)
@@ -60,7 +60,7 @@ extension BudgetStore {
                 out.append(FixedDue(cost: cost, due: due, booked: entry != nil, amount: entry?.amount ?? cost.amount))
             }
         }
-        return out.sorted { ($0.due, $0.cost.name) < ($1.due, $1.cost.name) }
+        return out.sorted { ($0.due, -$0.amount, $0.cost.name) < ($1.due, -$1.amount, $1.cost.name) }
     }
 
     /// Als bezahlt markieren: legt eine Buchung mit `fixedID` an (zählt nicht doppelt).

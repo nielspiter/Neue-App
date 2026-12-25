@@ -281,7 +281,7 @@
 "pay.unavailable" = "Nie udało się teraz wczytać subskrypcji. Sprawdź połączenie z internetem.";
 "pay.retry" = "Spróbuj ponownie";
 "pay.dev" = "Odblokuj dostęp testowy (tylko TestFlight)";
-"pay.sample" = "Przykładowe ceny";
+"pay.sample" = "Przykład";
 "pay.pending.title" = "Zakup czeka na zatwierdzenie";
 "pay.pending.message" = "Gdy tylko zakup zostanie zatwierdzony, Premium włączy się automatycznie.";
 "pay.error.title" = "Zakup nie został sfinalizowany";

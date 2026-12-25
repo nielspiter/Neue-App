@@ -44,11 +44,11 @@ struct EntryPadView: View {
         VStack(alignment: .leading, spacing: 0) {
             if large {
                 ScrollView { top }.scrollBounceBehavior(.basedOnSize)
-                categoryRow.padding(.bottom, 16)
+                categoryRow.padding(.bottom, 33)
             } else {
                 top
                 categoryRow
-                Spacer(minLength: 8).layoutPriority(-1)
+                Spacer(minLength: 6).layoutPriority(-1)
             }
             if !writesNote { keypad }
         }
@@ -76,7 +76,7 @@ struct EntryPadView: View {
                 noteLine.padding(.horizontal, MRGrid.margin).padding(.top, 16)
             } else if now.income > 0 {
                 if !large {
-                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: MRGrid.isSmall ? 104 : 172, lastDay: store.currentMonth.lastDay)
+                    SpendCurveView(preview: SpendPreview(before: now, after: then), height: MRGrid.isSmall ? 106 : 172, lastDay: store.currentMonth.lastDay)
                         .padding(.top, 4)
                 }
                 AfterLine(now: now, then: then, isEmpty: !ready, currency: store.currency)
@@ -200,7 +200,7 @@ struct EntryPadView: View {
             }
             .lineLimit(1)
             .fixedSize()
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 13)
             .frame(minWidth: 44)
             .frame(height: large ? 76 : 56)
             // Ohne Betrag nur ein Rand: Der Rest im Topf ist gerade vor dem Kauf die nützlichste Auskunft und bleibt voll lesbar.

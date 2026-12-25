@@ -338,6 +338,23 @@ final class WirkungTests: XCTestCase {
         }
     }
 
+    /// Am Ende eines Absatzes steht kein kurzes Wort allein; Kurzes und lange Wörter bleiben, wie sie sind.
+    func testParagraphsNeverEndWithALonelyWord() {
+        XCTAssertEqual("Quedo zieht es gleich vom Monatsrest ab.".mrTied, "Quedo zieht es gleich vom Monatsrest\u{00A0}ab.")
+        XCTAssertEqual("Alles gut hier.".mrTied, "Alles gut hier.")
+        let long = "Hilft eine kostenlose, vertrauliche Schuldnerberatung."
+        XCTAssertEqual(long.mrTied, long)
+    }
+
+    /// Fixkosten am selben Tag: die größte zuerst, in jeder Sprache dieselbe Reihenfolge.
+    func testDuesOfOneDayStartWithTheLargest() {
+        let s = store(d(2026, 12, 24))
+        let day = s.currentMonth.start
+        s.upsertFixed(FixedCost(name: "Abo", amount: 58, category: .transport, firstDue: day))
+        s.upsertFixed(FixedCost(name: "Miete", amount: 780, category: .housing, firstDue: day))
+        XCTAssertEqual(s.fixedDues().map(\.cost.name), ["Miete", "Abo"])
+    }
+
     /// Die große Zahl bleibt einzeilig auf dem kleinen iPhone, auch zwölfstellig.
     func testBigNumberShrinksToTheWidth() {
         let short = BigNumber("874,32", type: .big, symbol: "€", typeSize: .large, width: 345)

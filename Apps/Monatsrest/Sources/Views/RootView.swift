@@ -313,7 +313,11 @@ struct RootView: View {
         withAnimation(.easeOut(duration: 0.2)) { undo = new }
         UIAccessibility.post(notification: .announcement, argument: [new.text, new.detail, T("undo.action")].filter { !$0.isEmpty }.joined(separator: ", "))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
-        let seconds: UInt64 = UIAccessibility.isVoiceOverRunning ? 20 : 6
+        var seconds: UInt64 = UIAccessibility.isVoiceOverRunning ? 20 : 6
+        #if DEBUG
+        // Bildschirmfotos: Die Zeile bleibt stehen, bis das Foto gemacht ist.
+        if UserDefaults.standard.object(forKey: "shotOpen") != nil { seconds = 600 }
+        #endif
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: seconds * 1_000_000_000)
             if undo?.id == new.id { withAnimation(.easeOut(duration: 0.2)) { undo = nil } }
@@ -380,10 +384,13 @@ struct RootView: View {
         switch target {
         case "plus": sheet = .plus
         case "pad": cover = .type(income: values.bool(forKey: "shotIncome"))
-        case "profile": cover = .profile
+        case "profile":
+            // Mit Zustimmung zur KI-Auswertung, damit auch ihre Zeile zu sehen ist.
+            core.giveAIConsent()
+            cover = .profile
         case "statement": cover = .statement(DemoData.statement(store))
         case "imported": take(DemoData.statement(store))
-        case "edit": if let entry = store.entries.last(where: { $0.source == .receipt }) { sheet = .edit(entry) }
+        case "edit": if let entry = store.entries.first(where: { $0.photo != nil }) { sheet = .edit(entry) }
         case "undo":
             let entry = Entry(amount: Decimal(4.6).cents, category: .groceries, date: store.today)
             store.add(entry)
@@ -481,7 +488,7 @@ struct PlusMenu: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        MRSheetPage(fits: true) {
+        MRSheetPage(fits: true, bottom: 5) {
             MRCloseHead(title: T("plus.title")) { dismiss() }.padding(.bottom, 12)
             row(.camera, T("plus.scan"), T(premium ? "plus.scan.subPremium" : "plus.scan.sub", receiptsLeft), .scan)
             MRRule()

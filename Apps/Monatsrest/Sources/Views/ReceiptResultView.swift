@@ -4,7 +4,6 @@ import PhotoCore
 /// „Bon prüfen“: gelesen von der KI, gebucht wird erst mit „<Betrag> buchen“. Unsichere Felder zeigen neutral „● bitte prüfen“.
 struct ReceiptResultView: View {
     @Environment(BudgetStore.self) private var store
-    @Environment(\.dynamicTypeSize) private var typeSize
     let scan: ScanResult<ReceiptReading>
     let onConfirm: ([Entry]) -> Void
     let onShown: () -> Void
@@ -43,7 +42,7 @@ struct ReceiptResultView: View {
                             AfterLine(now: store.summary(), then: store.summary(adding: draft.amount, on: draft.date), isEmpty: draft.amount <= 0, currency: code)
                                 .padding(.top, 12)
                         }
-                        Text(T("receipt.privacy")).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 16).id("end")
+                        Text(T("receipt.privacy").mrTied).mr(.note).foregroundStyle(MR.sub).mrWrap().padding(.top, 16).id("end")
                     }
                     .padding(.horizontal, MRGrid.margin)
                     .padding(.top, MRGrid.top)
@@ -77,7 +76,7 @@ struct ReceiptResultView: View {
     private var head: some View {
         VStack(alignment: .leading, spacing: 0) {
             MRCloseHead(title: T("receipt.check.title"), label: T("receipt.discard"), id: "discard") { scan.close() }
-            Text(T("receipt.check.hint")).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
+            Text(T("receipt.check.hint").mrTied).mr(.text).foregroundStyle(MR.sub).mrWrap().padding(.top, 4)
             HStack(spacing: 12) {
                 Button { showPhoto = true } label: { MRLink(T("receipt.viewPhoto"), type: .link, glyph: .doc) }
                     .buttonStyle(.plain)
@@ -100,15 +99,26 @@ struct ReceiptResultView: View {
                 Text(T("receipt.total")).mr(.text).foregroundStyle(MR.sub)
                 if totalUnsure { MRCheckNote(text: T("stamp.check")) }
             }
-            HStack(alignment: .center, spacing: 0) {
-                if draft.amount > 0 {
-                    BigAmount(text: draft.amount.plain, currency: code, type: .figure)
-                } else {
-                    Text(T("receipt.unknown")).mr(.text).foregroundStyle(MR.over).frame(maxWidth: .infinity, alignment: .leading)
+            // Bei großer Schrift und langem Betrag steht der Verweis darunter.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .center, spacing: 0) {
+                    sum
+                    changeAmount
                 }
-                if !typeSize.isAccessibilitySize { changeAmount }
+                VStack(alignment: .leading, spacing: 0) {
+                    sum
+                    changeAmount
+                }
             }
-            if typeSize.isAccessibilitySize { changeAmount }
+        }
+    }
+
+    @ViewBuilder
+    private var sum: some View {
+        if draft.amount > 0 {
+            BigAmount(text: draft.amount.plain, currency: code, type: .figure)
+        } else {
+            Text(T("receipt.unknown")).mr(.text).foregroundStyle(MR.over).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

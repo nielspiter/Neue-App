@@ -127,12 +127,15 @@ struct MRIcon: View {
 enum MRInline {
     static func chevron(_ typeSize: DynamicTypeSize) -> Text {
         let side: CGFloat = typeSize.isAccessibilitySize ? 24 : 14
-        return Text(verbatim: "\u{00A0}") + Text(Image(uiImage: image(side))).baselineOffset(-2 * side / 14)
+        return Text(verbatim: "\u{00A0}") + Text(Image(uiImage: image(side)))
     }
 
+    /// Nur so hoch wie der Pfeil über der Grundlinie: Ein volles Quadrat machte die Textzeile höher.
     private static func image(_ side: CGFloat) -> UIImage {
         let box = CGRect(x: 0, y: 0, width: side, height: side)
-        return UIGraphicsImageRenderer(size: box.size).image { context in
+        let unit = side / 14
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: 8 * unit)).image { context in
+            context.cgContext.translateBy(x: 0, y: -4 * unit)
             context.cgContext.addPath(MRGlyphShape(glyph: .chevronDown).path(in: box).cgPath)
             context.cgContext.setLineWidth(2 * side / 24)
             context.cgContext.setLineCap(.round)

@@ -77,7 +77,7 @@ struct MonthView: View {
                 } else if s.rest < 0 {
                     negative
                 } else {
-                    perDay(s).padding(.top, 2)
+                    perDay(s).padding(.top, large ? -3 : 2)
                 }
                 if showCalc && index == nil { calculation(s).padding(.top, 8) }
             }
@@ -98,23 +98,32 @@ struct MonthView: View {
 
     /// „Übrig bis 31. Dez.“ und rechts „So gerechnet“; bei großer Schrift darunter.
     private func caption(_ s: MonthSummary, _ ramp: MonthRamp, _ month: BudgetMonth, _ index: Int?) -> some View {
-        MRRow(padding: 0, largePadding: 0) {
-            Text(label(s, month, index.map { ramp.days[$0] })).mr(.text).foregroundStyle(MR.sub).mrWrap()
-                .accessibilityHidden(true)
-        } value: {
-            if index == nil {
-                Button {
-                    withAnimation(.easeOut(duration: 0.2)) { showCalc.toggle() }
-                } label: {
-                    MRValue(text: T("month.how"), type: .link, turned: showCalc).lineLimit(1).fixedSize().mrTap(12, 8)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("month.how"))
-                .accessibilityValue(T(showCalc ? "a11y.expanded" : "a11y.collapsed"))
-                .accessibilityHint(T("month.calc.hint"))
-                .accessibilityIdentifier("how")
+        let text = Text(label(s, month, index.map { ramp.days[$0] })).mr(.text).foregroundStyle(MR.sub).accessibilityHidden(true)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) {
+                text.lineLimit(1).fixedSize()
+                Spacer(minLength: 8)
+                if index == nil { how }
             }
+            VStack(alignment: .leading, spacing: 0) {
+                text.mrWrap()
+                if index == nil { how }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    private var how: some View {
+        Button {
+            withAnimation(.easeOut(duration: 0.2)) { showCalc.toggle() }
+        } label: {
+            MRValue(text: T("month.how"), type: .link, turned: showCalc).lineLimit(1).fixedSize().mrTap(12, 8)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("month.how"))
+        .accessibilityValue(T(showCalc ? "a11y.expanded" : "a11y.collapsed"))
+        .accessibilityHint(T("month.calc.hint"))
+        .accessibilityIdentifier("how")
     }
 
     /// „109,29 € pro Tag, noch 8 Tage“; am letzten Tag wird die große Zahl nicht wiederholt.
@@ -127,7 +136,7 @@ struct MonthView: View {
             let amount = Text(s.perDay.shown(store.currency)).font(MRType.perDay.font(typeSize)).tracking(-0.25).foregroundStyle(MR.ac)
             line = amount + Text(verbatim: " " + T("month.perDayDays", s.daysLeft)).font(words).foregroundStyle(MR.ink)
         }
-        return line.mrWrap().mrSentenceLine()
+        return line.lineSpacing(large ? 5 : 0).mrWrap().mrSentenceLine()
     }
 
     private func daySpent(_ index: Int, _ ramp: MonthRamp) -> some View {
