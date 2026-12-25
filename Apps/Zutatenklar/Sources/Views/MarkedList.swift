@@ -113,7 +113,8 @@ struct MarkedText<Detail: View>: View {
                     .anchorPreference(key: StrokeAnchorKey.self, value: .bounds) {
                         word.marked ? [StrokeAnchor(run: word.run, verdict: word.verdict, bounds: $0)] : []
                     }
-                if !word.tail.isEmpty { tail(word) }
+                // Der Strich endet unten schräg: Das Satzzeichen steht dort dicht am Zusatz.
+                if !word.tail.isEmpty { Text(word.tail).padding(.leading, word.marked ? em * 0.05 : 0) }
             }
         }
     }
@@ -169,7 +170,7 @@ extension Verdict {
     /// Farbe des Leuchtstifts und seines dichteren Endes.
     var stroke: Color {
         switch self {
-        case .fits: return .clear
+        case .fits: return ZKStyle.calm
         case .unclear: return ZKStyle.unclear
         case .conflicts: return ZKStyle.conflicts
         }
@@ -177,7 +178,7 @@ extension Verdict {
 
     var strokeEnd: Color {
         switch self {
-        case .fits: return .clear
+        case .fits: return ZKStyle.calmEnd
         case .unclear: return ZKStyle.unclearEnd
         case .conflicts: return ZKStyle.conflictsEnd
         }
@@ -489,39 +490,31 @@ enum HeroLines {
     }
 }
 
-/// Das Urteil als großes Wort mit eigenem Zeichen. Ohne Strich nur, wenn nichts Fragliches gefunden wurde.
+/// Das Urteil als großes Wort im Strich mit eigenem Zeichen; der Strich ist grau, wenn nichts Fragliches gefunden wurde.
 struct VerdictHeadline: View {
     let verdict: Verdict
     let text: String
 
     var body: some View {
         let width = ZKStyle.contentWidth
-        let size = ZKStyle.fitting(text, size: 46, largest: 64, width: width * 0.8)
+        let long = text.count > 22
+        let size = ZKStyle.fitting(text, size: long ? 34 : 46, largest: long ? 48 : 64, width: width * 0.8)
+        let ink = verdict == .fits ? ZKStyle.ink : ZKStyle.onMark
+        let lines = HeroLines.wrap(text, size: size, width: width * 0.8)
         let symbol = Image(systemName: verdict.symbol)
             .symbolRenderingMode(.palette)
             .foregroundStyle(verdict == .fits ? ZKStyle.page : verdict.stroke, verdict == .fits ? ZKStyle.ink : ZKStyle.onMark)
             .font(.system(size: size * 0.8))
-        Group {
-            if verdict == .fits {
-                HStack(alignment: .firstTextBaseline, spacing: size * 0.22) {
-                    symbol
-                    Text(text).fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { number, line in
+                HStack(spacing: size * 0.22) {
+                    if number == 0 { symbol }
+                    Text(line).foregroundStyle(ink)
                 }
-                .foregroundStyle(ZKStyle.ink)
-            } else {
-                let lines = HeroLines.wrap(text, size: size, width: width * 0.8)
-                VStack(alignment: .leading, spacing: 2) {
-                    ForEach(Array(lines.enumerated()), id: \.offset) { number, line in
-                        HStack(spacing: size * 0.22) {
-                            if number == 0 { symbol }
-                            Text(line).foregroundStyle(ZKStyle.onMark)
-                        }
-                        .modifier(HeroStroke(verdict: verdict, font: size, progress: 1, animation: nil))
-                    }
-                }
-                .lineLimit(1)
+                .modifier(HeroStroke(verdict: verdict, font: size, progress: 1, animation: nil))
             }
         }
+        .lineLimit(1)
         .font(.system(size: size, weight: .semibold))
         .tracking(-size * 0.03)
         .accessibilityElement(children: .ignore)

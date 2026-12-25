@@ -178,7 +178,6 @@
 "ask.copied" = "Kopiert";
 "ask.share" = "Teilen oder per E-Mail senden";
 "ask.where" = "Die Kontaktadresse steht meist auf der Packung neben dem Herstellernamen oder auf der Internetseite der Marke. Listinta verschickt nichts selbst.";
-"ask.done.hint" = "Schon gefragt. Antwort da? Tippe bei der Zutat auf „Ich weiß mehr“.";
 "rem.answer" = "Hat der Hersteller von „%@“ geantwortet? Trag die Antwort ein, dann prüft Listinta neu.";
 "override.source" = "Woher stammt die Zutat?";
 "override.footer" = "Zum Beispiel aus der Antwort des Herstellers. Deine Angabe gilt nur für dieses Produkt und bleibt auf dem iPhone.";
@@ -347,3 +346,4 @@
 "paywall.link.privacy" = "Datenschutz";
 "paywall.yearly" = "im Jahr";
 "paywall.cta.start" = "Abo starten";
+"result.fits.profile" = "Für dein Profil nichts Fragliches";

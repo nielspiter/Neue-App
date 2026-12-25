@@ -178,7 +178,6 @@
 "ask.copied" = "Copiato";
 "ask.share" = "Condividi o invia per e-mail";
 "ask.where" = "L’indirizzo di contatto si trova di solito sulla confezione accanto al nome del produttore o sul sito web della marca. Listinta non invia nulla da sé.";
-"ask.done.hint" = "Già chiesto. Hai la risposta? Tocca «Ne so di più» sull'ingrediente.";
 "rem.answer" = "Il produttore di «%@» ha risposto? Inserisci la risposta e Listinta verifica di nuovo.";
 "override.source" = "Da dove proviene l'ingrediente?";
 "override.footer" = "Per esempio dalla risposta del produttore. La tua indicazione vale solo per questo prodotto e resta sull'iPhone.";
@@ -347,3 +346,4 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "all’anno";
 "paywall.cta.start" = "Attiva abbonamento";
+"result.fits.profile" = "Per il tuo profilo, niente di dubbio";

@@ -178,7 +178,6 @@
 "ask.copied" = "Skopiowano";
 "ask.share" = "Udostępnij lub wyślij e-mailem";
 "ask.where" = "Adres kontaktowy jest zwykle na opakowaniu obok nazwy producenta albo na stronie internetowej marki. Listinta sam niczego nie wysyła.";
-"ask.done.hint" = "Już zapytano. Jest odpowiedź? Stuknij przy składniku „Wiem więcej”.";
 "rem.answer" = "Czy producent „%@” odpowiedział? Wpisz odpowiedź, a Listinta sprawdzi ponownie.";
 "override.source" = "Skąd pochodzi składnik?";
 "override.footer" = "Na przykład z odpowiedzi producenta. Twoja informacja dotyczy tylko tego produktu i zostaje na iPhonie.";
@@ -347,3 +346,4 @@
 "paywall.link.privacy" = "Prywatność";
 "paywall.yearly" = "na rok";
 "paywall.cta.start" = "Rozpocznij subskrypcję";
+"result.fits.profile" = "Dla twojego profilu nic wątpliwego";

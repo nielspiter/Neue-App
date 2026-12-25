@@ -129,6 +129,12 @@ final class ListintaResultTests: XCTestCase {
         let list = results([item("Zucker"), item("Aroma")], halal)
         XCTAssertEqual(list.map(\.worst), [.fits, .fits])
         XCTAssertEqual(Rules.hints(list).map(\.displayName), ["Aroma"])
+        // In der Liste steht „strittig“ dabei, ohne Strich; Überschrift und Satz widersprechen dem nicht.
+        XCTAssertEqual(list.map(\.field), [nil, T("mark.disputed")])
+        XCTAssertFalse(MarkedWord.split(list).contains(where: \.marked))
+        XCTAssertEqual(ResultWording.headline(results: list, status: .fits), T("result.fits.profile"))
+        XCTAssertEqual(ResultWording.reason(results: list, products: [], status: .fits), T("result.hints", "Aroma") + " " + T("result.fits.d"))
+        XCTAssertEqual(ResultWording.headline(results: results([item("Zucker")], halal), status: .fits), CheckStatus.fits.headline)
     }
 
     func testReasonNamesTheIngredients() {

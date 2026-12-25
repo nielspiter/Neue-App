@@ -174,6 +174,7 @@ struct ShelfView: View {
                 .listRowBackground(ZKStyle.page)
                 .listRowSeparatorTint(ZKStyle.line)
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
                 .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
                 .swipeActions(allowsFullSwipe: false) {
                     Button { deleting = check } label: { Label(T("shelf.delete"), systemImage: "trash") }
@@ -311,6 +312,7 @@ struct ShoppingListView: View {
             .listRowBackground(ZKStyle.page)
             .listRowSeparatorTint(ZKStyle.line)
             .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            .alignmentGuide(.listRowSeparatorTrailing) { $0[.trailing] }
         }
         .listStyle(.plain)
         .environment(\.defaultMinListRowHeight, 1)

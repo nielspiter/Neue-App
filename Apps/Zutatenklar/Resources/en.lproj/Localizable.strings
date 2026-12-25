@@ -178,7 +178,6 @@
 "ask.copied" = "Copied";
 "ask.share" = "Share or send by email";
 "ask.where" = "The contact address is usually on the package next to the manufacturer’s name or on the brand’s website. Listinta does not send anything itself.";
-"ask.done.hint" = "Already asked. Got an answer? Tap “I know more” on the ingredient.";
 "rem.answer" = "Did the manufacturer of “%@” reply? Enter the reply and Listinta will recheck.";
 "override.source" = "Where does the ingredient come from?";
 "override.footer" = "For example from the manufacturer's answer. Your information applies to this product only and stays on your iPhone.";
@@ -347,3 +346,4 @@
 "paywall.link.privacy" = "Privacy";
 "paywall.yearly" = "per year";
 "paywall.cta.start" = "Start subscription";
+"result.fits.profile" = "For your profile, nothing questionable";

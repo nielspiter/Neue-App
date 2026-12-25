@@ -106,10 +106,13 @@ struct IngredientResult: Identifiable, Equatable {
     /// Auffällig, weil die Herkunft nirgends steht.
     var originOpen: Bool { worst != .fits && !disputed && knownOrigins.isEmpty }
 
-    /// Wort in der Lücke des Strichs: eigene Angabe, „strittig“ oder „woher?“.
+    /// Nach dem Profil nichts Fragliches, aber die Auslegungen gehen auseinander (z. B. Aroma).
+    var isHint: Bool { worst == .fits && disputed && !overridden }
+
+    /// Wort in der Lücke des Strichs: eigene Angabe, „strittig“ oder „woher?“. Bei `isHint` steht „strittig“ ohne Strich da.
     var field: String? {
         if let ownSource, ownSource != .unknown { return ownSource.title }
-        guard worst != .fits else { return nil }
+        guard worst != .fits else { return isHint ? T("mark.disputed") : nil }
         if disputed { return T("mark.disputed") }
         return knownOrigins.isEmpty ? T("mark.origin") : nil
     }
@@ -387,7 +390,7 @@ enum Rules {
 
     /// Zutaten ohne Beanstandung, bei denen die Auslegungen aber auseinandergehen (z. B. Aroma). Sie werden im Ergebnis genannt.
     static func hints(_ results: [IngredientResult]) -> [IngredientResult] {
-        results.filter { $0.worst == .fits && $0.perDiet.values.contains(where: \.disputed) && !$0.overridden }
+        results.filter(\.isHint)
     }
 
     /// Schlüssel für eigene Angaben je Zutat (unabhängig von der Reihenfolge).
