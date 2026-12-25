@@ -95,16 +95,21 @@ enum MissingFlow {
         questions(cells, items: items, showPrice: showPrice).count
     }
 
-    /// Dieselbe Zahl, bevor es die Inserate gibt: gerechnet an einer Kopie des Teils, wie es nach dem Tipp auf den Knopf aussieht
+    /// Mit dieser Angabe beginnen, die übrigen danach in ihrer Reihenfolge.
+    static func starting(with first: BoerseField?, _ questions: [MissingQuestion]) -> [MissingQuestion] {
+        questions.filter { $0.field == first } + questions.filter { $0.field != first }
+    }
+
+    /// Dieselben Fragen, bevor es die Inserate gibt: gerechnet an einer Kopie des Teils, wie es nach dem Tipp auf den Knopf aussieht
     /// (`decision` ist dann der Preis, auch der vorgeschlagene).
-    static func countBefore(_ analysis: ResaleAnalysis, confirmed: Set<String>, shipping: ShippingSelection, decision: PriceDecision?,
-                            boersen: [Boerse.ID], showPrice: Bool) -> Int {
-        guard !boersen.isEmpty else { return 0 }
+    static func questionsBefore(_ analysis: ResaleAnalysis, confirmed: Set<String>, shipping: ShippingSelection, decision: PriceDecision?,
+                                boersen: [Boerse.ID], showPrice: Bool) -> [MissingQuestion] {
+        guard !boersen.isEmpty else { return [] }
         let copy = ClosetItem(analysis: analysis, photo: nil, strategy: .fair)
         copy.confirmedFacts = confirmed
         copy.shippingSelection = shipping
         if let decision { PriceStep.apply(decision, to: copy) }
-        return count(Video12Offer.matrix(items: [copy.id], boersen: boersen), items: [copy], showPrice: showPrice)
+        return questions(Video12Offer.matrix(items: [copy.id], boersen: boersen), items: [copy], showPrice: showPrice)
     }
 
     /// Antwort speichern. Was zum Teil gehört (Größe, Preis, Zustand, Paket), steht am Teil und gilt für jede Börse in ihren Worten;

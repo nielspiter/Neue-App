@@ -315,14 +315,10 @@ enum Video12Offer {
         PriceStep.apply(PriceDecision(askingPrice: price, origin: .chosen, kind: item.priceKind), to: item)
     }
 
-    /// Aufschrift des Knopfs: Fehlt danach noch etwas, nennt er die Zahl der Angaben und führt gleich zur ersten.
+    /// Aufschrift des Knopfs: Fehlt danach noch etwas, heißt er „Weiter“; was, steht in der Liste darüber.
     static func createTitle(missing: Int, next: Bool) -> String {
         if next { return T("ww277.offer.createNext") }
-        switch missing {
-        case ...0: return T("ww277.offer.create")
-        case 1: return T("show.next.missing.one")
-        default: return T("show.next.missing.many", missing)
-        }
+        return T(missing > 0 ? "missing.next" : "ww277.offer.create")
     }
 
     // MARK: Nächste Schritte beim Veröffentlichen (F1, 23.12.2026)
@@ -433,6 +429,11 @@ enum Video12Offer {
     /// Hinweis vor der Übergabe an die App: Wo die Börse den Titel selbst setzt, ist nur die Beschreibung kopiert.
     static func handOverNoteKey(_ steps: [BoerseStep]) -> String {
         steps.contains { $0.field == .title } ? "ww277.publish.handOver.note" : "ww277.publish.handOver.note.text"
+    }
+
+    /// Steht statt des Standes „ließ sich nicht öffnen“ da? Bei offener Frage „Schon online?“ steht beides, bei „online“ nichts davon.
+    static func saysFailure(_ opened: PlatformOpening?, status: BoerseListing.Status?, doubt: Bool) -> Bool {
+        opened == .failed && status != .listed && !(status == .handedOver && doubt)
     }
 
     /// Text für die Zwischenablage bei der Übergabe: Titel (wo Wiederwert ihn schreibt) und Beschreibung.

@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Potwierdź";
 "setup.lead" = "Etikami zapamięta twój wybór.";
 "earn3.which" = "Co udało się sprzedać?";
-"earn3.online" = "Te przedmioty są w sieci.";
+"earn3.online" = "Te przedmioty są oznaczone jako dostępne w sieci.";
 "setup.privacy" = "Zostaje w aplikacji na tym iPhonie.";
 "pay.free" = "Bez subskrypcji";
 "pay.free.v" = "%d szt. gratis, bezterminowo";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Warunki korzystania";
 "pay.privacy" = "Prywatność";
 "core.settings.privacy.body.short" = "Bez konta. Do analizy zdjęcia i kilka danych trafiają przez naszego pośrednika do %@. Niczego z tego nie zapisujemy.";
-"show.next.missing.many" = "Dalej, pozostałe informacje: %d";
-"show.next.missing.one" = "Dalej, pozostała 1 informacja";
 "show.offer.notready" = "jeszcze niegotowe";
 "corner.hint" = "Dotknij dwa razy, aby zmienić";
 "facts.confirmed" = "potwierdzone";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Dla tego Apple ID nie ma teraz aktywnej subskrypcji tej aplikacji.";
 "pay.cta.plain" = "Zaczynam";
 "core.settings.cancel.helpFree" = "Nie masz teraz subskrypcji, więc nic nie zostanie pobrane. Subskrypcje zawierasz i anulujesz zawsze bezpośrednio w Apple: Ustawienia iPhone'a, Twoje imię i nazwisko, Subskrypcje.";
+"show.free.left" = "darmowe: %d";
+"show.ask.soon" = "za chwilę";
+"show.ask.enter" = "Podaj teraz";
+"show.ask.why.one" = "Wymagane przez: %@.";
+"show.ask.why.many" = "Wymagane przez: %@.";
+"show.ask.why.buyers" = "Kupujący pytają o to najpierw.";
+"show.markets.at" = "Wystaw na";
+"show.markets.count" = "serwisy: %d";
+"show.missing.names" = "Brakuje: %@";
+"show.row.facts.all" = "Wszystkie dane";
+"show.market.prefs" = "Ustawienia domyślne";

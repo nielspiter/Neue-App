@@ -10,14 +10,15 @@ enum StartLayout {
     static let rowsFrom = 12
     static let tileHeight: CGFloat = 158
 
-    static func soldHeight(_ size: CGSize) -> CGFloat { size.height < 700 ? 180 : 236 }
+    /// Fast quadratisch: Schuhe und Taschen liegen meist quer und wären in hohen Kacheln angeschnitten.
+    static func soldHeight(_ size: CGSize) -> CGFloat { size.height < 700 ? 160 : 176 }
 
     /// Höhe des großen Fotos nach der Größe des iPhones: Bis zu drei Teile stehen ganz über der Suche, ein einziges füllt die Seite.
     static func heroHeight(count: Int, size: CGSize) -> CGFloat {
         let narrow = size.width < 360, short = size.height < 700
         if count == 1 { return min(420, max(narrow ? 150 : 190, size.height - (short ? 359 : 432))) }
         if narrow { return 120 }
-        if short { return count >= rowsFrom ? 190 : 170 }
+        if short { return 200 }
         return 256
     }
 
@@ -507,6 +508,39 @@ struct SoldCaption: View {
 
     var body: some View {
         HeaderCaption(text: SoldHeader.caption(period), symbol: "chevron.down")
+    }
+}
+
+/// VoiceOver liest den Text schon mit der großen Zahl.
+/// „noch nicht verkauft“ und rechts daneben, wie viele Teile gratis sind; zu lang für eine Zeile, untereinander.
+struct TotalCaption: View {
+    let text: String
+    /// `nil`: Zugang ist frei, dann steht hier nur der Text.
+    let freeLeft: Int?
+
+    var body: some View {
+        if let freeLeft {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    Text(text).accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                    free(freeLeft)
+                }
+                .lineLimit(1)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(text).accessibilityHidden(true)
+                    free(freeLeft)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .font(.subheadline).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+        } else {
+            HeaderCaption(text: text).accessibilityHidden(true)
+        }
+    }
+
+    private func free(_ left: Int) -> some View {
+        Text(T("show.free.left", left)).accessibilityLabel(T("stack.free", left)).accessibilityIdentifier("freeLeft")
     }
 }
 

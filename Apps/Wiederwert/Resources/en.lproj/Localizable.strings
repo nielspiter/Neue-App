@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Confirm";
 "setup.lead" = "Etikami remembers your choice.";
 "earn3.which" = "What did you sell?";
-"earn3.online" = "These items are online.";
+"earn3.online" = "You marked these items as online.";
 "setup.privacy" = "Stays in the app on this iPhone.";
 "pay.free" = "Without subscription";
 "pay.free.v" = "%d items free, no expiry";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Terms of use";
 "pay.privacy" = "Privacy";
 "core.settings.privacy.body.short" = "No account. For the analysis, photos and a few details go through our relay to %@. We store none of it.";
-"show.next.missing.many" = "Next, %d details left";
-"show.next.missing.one" = "Next, 1 detail left";
 "show.offer.notready" = "not ready yet";
 "corner.hint" = "Double-tap to change";
 "facts.confirmed" = "confirmed";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "There is currently no active subscription for this app with this Apple ID.";
 "pay.cta.plain" = "Start now";
 "core.settings.cancel.helpFree" = "You have no subscription right now and nothing is charged. Subscriptions are always started and cancelled directly with Apple: iPhone Settings, your name, Subscriptions.";
+"show.free.left" = "%d free left";
+"show.ask.soon" = "coming up";
+"show.ask.enter" = "Add now";
+"show.ask.why.one" = "%@ asks for this.";
+"show.ask.why.many" = "%@ ask for this.";
+"show.ask.why.buyers" = "Buyers want to know this first.";
+"show.markets.at" = "List on";
+"show.markets.count" = "%d marketplaces";
+"show.missing.names" = "Still missing: %@";
+"show.row.facts.all" = "All details";
+"show.market.prefs" = "Defaults";

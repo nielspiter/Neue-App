@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Bestätigen";
 "setup.lead" = "Etikami merkt sich deine Auswahl.";
 "earn3.which" = "Was hast du verkauft?";
-"earn3.online" = "Diese Teile sind online.";
+"earn3.online" = "Laut deiner Angabe sind diese Teile online.";
 "setup.privacy" = "Bleibt in der App auf diesem iPhone.";
 "pay.free" = "Ohne Abo";
 "pay.free.v" = "%d Teile gratis, ohne Ablaufdatum";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Nutzungsbedingungen";
 "pay.privacy" = "Datenschutz";
 "core.settings.privacy.body.short" = "Kein Konto. Zur Auswertung gehen Fotos und einige Angaben über unseren Vermittler an %@. Wir speichern nichts davon.";
-"show.next.missing.many" = "Weiter, noch %d Angaben";
-"show.next.missing.one" = "Weiter, noch 1 Angabe";
 "show.offer.notready" = "noch nicht bereit";
 "corner.hint" = "Zum Ändern doppelt tippen";
 "facts.confirmed" = "bestätigt";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Mit dieser Apple-ID gibt es gerade kein aktives Abo für diese App.";
 "pay.cta.plain" = "Jetzt starten";
 "core.settings.cancel.helpFree" = "Du hast gerade kein Abo, dir wird nichts abgebucht. Abos schließt und kündigst du immer direkt bei Apple: iPhone-Einstellungen, dein Name, Abonnements.";
+"show.free.left" = "%d gratis übrig";
+"show.ask.soon" = "kommt gleich";
+"show.ask.enter" = "Jetzt angeben";
+"show.ask.why.one" = "%@ fragt danach.";
+"show.ask.why.many" = "%@ fragen danach.";
+"show.ask.why.buyers" = "Käufer wollen das zuerst wissen.";
+"show.markets.at" = "Einstellen bei";
+"show.markets.count" = "%d Börsen";
+"show.missing.names" = "Fehlt noch: %@";
+"show.row.facts.all" = "Alle Angaben";
+"show.market.prefs" = "Voreinstellungen";

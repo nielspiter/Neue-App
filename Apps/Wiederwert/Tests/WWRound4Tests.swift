@@ -99,8 +99,8 @@ final class WWRound4Tests: XCTestCase {
     /// Runde 6: Der Betrag steht in der Ecke; der Knopf nennt, wie viele Angaben danach noch fehlen.
     func testButtonNamesWhatIsMissing() {
         XCTAssertEqual(Video12Offer.createTitle(missing: 0, next: false), T("ww277.offer.create"))
-        XCTAssertEqual(Video12Offer.createTitle(missing: 1, next: false), T("show.next.missing.one"))
-        XCTAssertEqual(Video12Offer.createTitle(missing: 6, next: false), T("show.next.missing.many", 6))
+        XCTAssertEqual(Video12Offer.createTitle(missing: 1, next: false), T("missing.next"))
+        XCTAssertEqual(Video12Offer.createTitle(missing: 6, next: false), T("missing.next"), "was fehlt, steht in der Liste, nicht im Knopf")
         XCTAssertEqual(Video12Offer.createTitle(missing: 6, next: true), T("ww277.offer.createNext"))
     }
 
@@ -209,7 +209,7 @@ final class WWRound4Tests: XCTestCase {
 
     func testTextsInAllLanguages() throws {
         let keys = ["ww.window.offline.title", "ww.window.offline.body", "ww.window.failed.title", "ww.window.failed.body", "ww.window.loadAgain",
-                    "ww.window.trouble", "ww.window.photosPart", "show.next.missing.many", "show.next.missing.one", "show.offer.notready",
+                    "ww.window.trouble", "ww.window.photosPart", "show.ask.why.many", "show.ask.why.one", "show.offer.notready",
                     "show.offer.missing.one", "show.offer.missing.many", "show.publish.unsent", "show.publish.continue",
                     "show.publish.continue.many", "show.goal.left", "show.sold.at", "manual.title", "manual.note", "manual.save",
                     "safety.point.data", "core.settings.delete.message.window", "core.settings.privacy.window", "core.paywall.calm.cancel",

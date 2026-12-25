@@ -703,11 +703,15 @@ struct ItemResultView: View {
 
     private var showcaseDraft: some View {
         let cells = savedItem.map { Video12Offer.cells(items: [$0]) } ?? []
-        let rows = [
-            DraftRow(route: .facts, title: T("show.row.facts"), value: T(requiredConfirmed ? "facts.complete" : "check.proofs.open"), open: !requiredConfirmed),
-            DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false),
-            DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false),
-        ]
+        let asks = cells.isEmpty ? DraftAsk.list(createQuestions, analysis: current, confirmed: confirmed) : []
+        // Was fehlt, steht genau einmal da: als Frage und Liste oder unter dem Namen.
+        let told = !asks.isEmpty || !openMissing.isEmpty
+        var rows = [DraftRow(route: .facts, title: T(told ? "show.row.facts.all" : "show.row.facts"),
+                             value: told ? "" : T(requiredConfirmed ? "facts.complete" : "check.proofs.open"), open: !told && !requiredConfirmed)]
+        if !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
+            rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"), value: shipping.size == .unset ? "" : shipping.size.title, open: false))
+        }
+        rows.append(DraftRow(route: .notes, title: T("show.row.notes"), value: "", open: false))
         return DraftPage(
             photo: showcaseData, photos: [showcaseData].compactMap { $0 } + showcaseExtras,
             title: Selling.safeTitle(current, confirmed: confirmed), subtitle: DraftText.subtitle(current, confirmed: confirmed),
@@ -722,6 +726,7 @@ struct ItemResultView: View {
                 }
             },
             onRetake: onRetake,
+            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
             onSize: { size in
                 if let size {
                     sizeText = size
@@ -735,7 +740,7 @@ struct ItemResultView: View {
             },
             onWorks: { confirmed = ItemFunction.set($0, in: confirmed) }, route: $route,
             menu: { showcaseMenu },
-            head: { MissingCountLine(count: openMissing) },
+            head: { MissingNamesLine(fields: openMissing) },
             markets: { showcaseMarkets(cells) },
             notes: { showcaseNotes(cells) },
             destination: { showcaseSubpage($0) },
@@ -767,10 +772,9 @@ struct ItemResultView: View {
     @ViewBuilder
     private func showcaseMarkets(_ cells: [BoardCell]) -> some View {
         if cells.isEmpty {
-            MarketChips(title: T("boerse.setup.title"), markets: newMarkets, isOn: { checkedMarkets.contains($0) }) { id in
+            MarketsRow(markets: newMarkets, isOn: { checkedMarkets.contains($0) }) { id in
                 checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
             }
-            .padding(.top, 18).padding(.bottom, 12)
         } else if let savedItem {
             OfferRows(item: savedItem, showPrice: showPrice, deselected: $deselected, lastLine: true,
                       onOnline: { markListed(savedItem, on: $0, context: context) }, onNotOnline: { markNotOnline(savedItem, on: $0, context: context) },
@@ -838,7 +842,7 @@ struct ItemResultView: View {
         let create = createMarkets
         let waiting = savedItem.map { Video12Offer.publishOrder(Video12Offer.resumable($0)) } ?? []
         if !create.isEmpty || savedItem == nil {
-            CreateButton(missing: createMissing, next: onPutAway != nil) { createOffers(create) }.disabled(create.isEmpty)
+            CreateButton(missing: createQuestions.count, next: onPutAway != nil) { createOffers(create) }.disabled(create.isEmpty)
         } else if !openOffers.isEmpty {
             OfferButtons(action: offerAction, onComplete: { completing = MissingRun(cells: openOffers) }, onPublish: { publishOffers() })
         } else {
@@ -865,13 +869,16 @@ struct ItemResultView: View {
     private var offerAction: OfferAction { OfferAction.of(openOffers, items: [savedItem].compactMap { $0 }, showPrice: showPrice) }
     private func publishOffers() { publishing = PublishRun(cells: Video12Offer.publishOrder(openOffers)) }
 
-    /// Verschiedene Angaben, die den Inseraten fehlen, und wie viele es nach dem Erstellen wären (der Vorschlag zählt dann als Preis).
-    private var openMissing: Int { savedItem.map { MissingFlow.count(openOffers, items: [$0], showPrice: showPrice) } ?? 0 }
-    private var createMissing: Int {
-        MissingFlow.countBefore(current, confirmed: confirmed, shipping: shipping, decision: decision, boersen: createMarkets, showPrice: showPrice)
+    /// Verschiedene Angaben, die den Inseraten fehlen, und welche es nach dem Erstellen wären (der Vorschlag zählt dann als Preis).
+    private var openMissing: [BoerseField] {
+        savedItem.map { MissingFlow.questions(openOffers, items: [$0], showPrice: showPrice).map(\.field) } ?? []
+    }
+    private var createQuestions: [MissingQuestion] {
+        MissingFlow.questionsBefore(current, confirmed: confirmed, shipping: shipping, decision: decision, boersen: createMarkets, showPrice: showPrice)
     }
 
-    private func createOffers(_ boersen: [Boerse.ID]) {
+    /// `first`: die Frage, die der Nutzer in der Liste angetippt hat.
+    private func createOffers(_ boersen: [Boerse.ID], first: BoerseField? = nil) {
         guard !boersen.isEmpty else { return }
         // Der Vorschlag stand mit diesem Wort in der Ecke: Mit dem Tipp ist er der eigene Preis und kommt ins Inserat.
         if pricePreselected, listingPrice != nil, let decision { setDecision(decision) }
@@ -882,9 +889,9 @@ struct ItemResultView: View {
         try? context.save()
         Announce.say(T("ww277.offer.created", cells.count))
         // „Alle der Reihe nach auswerten“: gleich zur nächsten Sache.
-        if let onPutAway { return onPutAway() }
+        if first == nil, let onPutAway { return onPutAway() }
         // Fehlt noch etwas, gleich zur ersten Frage, ohne Zwischenhalt.
-        if MissingFlow.count(cells, items: [savedItem], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells) }
+        if MissingFlow.count(cells, items: [savedItem], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells, first: first) }
     }
 
     @ViewBuilder

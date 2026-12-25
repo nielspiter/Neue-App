@@ -52,7 +52,8 @@ enum BoerseDrafts {
             guard let own = overrides[step.field.rawValue] else { return step }
             return BoerseStep(field: step.field, value: own, source: .appText, copies: step.copies)
         }
-        guard let boerse else { return replaced }
+        // P2: Preis und Preisart dieser Börse gelten auch für die Preiszeile im Text.
+        guard let boerse else { return PriceLine.synced(replaced, proposal: proposal, boerse: nil) }
         let present = Set(proposal.map(\.field))
         let extra: [BoerseStep] = boerse.fields.compactMap { field -> BoerseStep? in
             // Eigener Titel nie dort, wo die Börse ihn selbst setzt (Kleinanzeigen-KI).
@@ -60,9 +61,9 @@ enum BoerseDrafts {
                   let own = overrides[field.rawValue] else { return nil }
             return BoerseStep(field: field, value: own, source: .appText, copies: BoerseAssistant.copies(field, on: boerse))
         }
-        guard !extra.isEmpty else { return replaced }
+        guard !extra.isEmpty else { return PriceLine.synced(replaced, proposal: proposal, boerse: boerse) }
         let all: [BoerseStep] = replaced + extra
-        return boerse.fields.compactMap { field in all.first { $0.field == field } }
+        return PriceLine.synced(boerse.fields.compactMap { field in all.first { $0.field == field } }, proposal: proposal, boerse: boerse)
     }
 
     /// WW-0220: Felder des Formulars, die in dieser Anzeige noch fehlen und sich eintragen lassen.
@@ -80,8 +81,12 @@ enum BoerseDrafts {
     /// den gemeinsamen Angaben.
     static func overriding(_ draft: BoerseDraft?, field: BoerseField, value: String, proposal: [BoerseStep]) -> BoerseDraft {
         var result = draft ?? BoerseDraft()
-        let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
-        let suggested = proposal.first { $0.field == field }?.value
+        var trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+        var suggested = proposal.first { $0.field == field }?.value
+        if field == .description {
+            trimmed = PriceLine.masked(trimmed, shown: applying(proposal, draft: draft))
+            suggested = suggested.map { PriceLine.masked($0, shown: proposal) }
+        }
         if trimmed.isEmpty || trimmed == suggested {
             result.overrides[field.rawValue] = nil
         } else {

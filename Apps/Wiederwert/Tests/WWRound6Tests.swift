@@ -215,13 +215,15 @@ final class WWRound6Tests: XCTestCase {
         let boersen: [Boerse.ID] = [.kleinanzeigen, .vinted, .ebay]
         let item = try item()
         let price = try XCTUnwrap(Video12Offer.suggestedPrice(of: item, showPrice: true))
-        let before = MissingFlow.countBefore(try XCTUnwrap(item.analysis), confirmed: item.confirmedFacts, shipping: item.shippingSelection,
-                                             decision: PriceDecision(askingPrice: price, origin: .chosen, kind: item.priceKind), boersen: boersen, showPrice: true)
+        let asked = MissingFlow.questionsBefore(try XCTUnwrap(item.analysis), confirmed: item.confirmedFacts, shipping: item.shippingSelection,
+                                                decision: PriceDecision(askingPrice: price, origin: .chosen, kind: item.priceKind), boersen: boersen, showPrice: true)
+        let before = asked.count
         Video12Offer.takeSuggestedPrice(item, showPrice: true)
         let cells = Video12Offer.create(on: item, boersen: boersen, now: now)
         let questions = MissingFlow.questions(cells, items: [item], showPrice: true)
         XCTAssertGreaterThan(before, 0)
-        XCTAssertEqual(before, questions.count, "der Knopf nennt so viele Angaben, wie danach gefragt werden")
+        XCTAssertEqual(before, questions.count, "die Liste nennt so viele Angaben, wie danach gefragt werden")
+        XCTAssertEqual(asked.map(\.field), questions.map(\.field), "und dieselben in derselben Reihenfolge")
         XCTAssertEqual(MissingFlow.count(cells, items: [item], showPrice: true), questions.count)
         XCTAssertEqual(Set(questions.map(\.field)).count, questions.count, "jede Angabe zählt einmal, auch wenn sie mehreren Börsen fehlt")
         // Nach jeder Antwort eine weniger.

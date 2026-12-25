@@ -37,7 +37,8 @@ enum PriceKind: String, CaseIterable, Identifiable {
             return shown == .giveaway ? T("listing.f.giveaway") : nil
         }
         guard let price, price > 0 else { return nil }
-        let amount = Money.format(price, currency: currency)
+        // P1: derselbe Betrag wie im Preisfeld, mit Cent.
+        let amount = Money.exact(price, currency: currency)
         switch shown {
         case .fixed?: return T("listing.f.price.fixed", amount)
         case .negotiable?: return T("listing.f.price.negotiable", amount)

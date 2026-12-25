@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Conferma";
 "setup.lead" = "Etikami ricorda la tua scelta.";
 "earn3.which" = "Cosa hai venduto?";
-"earn3.online" = "Questi articoli sono online.";
+"earn3.online" = "Hai segnato questi articoli come online.";
 "setup.privacy" = "Resta nell’app su questo iPhone.";
 "pay.free" = "Senza abbonamento";
 "pay.free.v" = "%d articoli gratis, senza scadenza";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Condizioni d’uso";
 "pay.privacy" = "Privacy";
 "core.settings.privacy.body.short" = "Nessun account. Per l’analisi, foto e alcuni dati passano dal nostro intermediario a %@. Non ne salviamo nulla.";
-"show.next.missing.many" = "Avanti, ancora %d dati";
-"show.next.missing.one" = "Avanti, ancora 1 dato";
 "show.offer.notready" = "non ancora pronto";
 "corner.hint" = "Tocca due volte per cambiare";
 "facts.confirmed" = "confermato";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Con questo ID Apple al momento non c'è nessun abbonamento attivo per questa app.";
 "pay.cta.plain" = "Inizia ora";
 "core.settings.cancel.helpFree" = "Al momento non hai nessun abbonamento e non ti verrà addebitato nulla. Gli abbonamenti si sottoscrivono e si annullano sempre direttamente presso Apple: Impostazioni dell'iPhone, il tuo nome, Abbonamenti.";
+"show.free.left" = "gratis: %d";
+"show.ask.soon" = "tra poco";
+"show.ask.enter" = "Inserisci ora";
+"show.ask.why.one" = "%@ lo chiede.";
+"show.ask.why.many" = "%@ lo chiedono.";
+"show.ask.why.buyers" = "È la prima cosa che chiedono gli acquirenti.";
+"show.markets.at" = "Pubblica su";
+"show.markets.count" = "%d piattaforme";
+"show.missing.names" = "Manca ancora: %@";
+"show.row.facts.all" = "Tutti i dettagli";
+"show.market.prefs" = "Impostazioni predefinite";

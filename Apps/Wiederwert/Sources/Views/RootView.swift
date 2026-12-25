@@ -63,7 +63,6 @@ struct RootView: View {
     /// Gratis-Teile verbraucht: Die Bezahlseite kommt, sobald die Kamera zu ist; nach dem Kauf geht es dort weiter, wo der Nutzer hinwollte.
     @State private var pendingPay = false
     @State private var payingFor: PaidWay?
-    private enum PaidWay { case scan, bargain }
     /// Neue Oberfläche: eigene Bezahlseite vor der Kamera (der Kern zeigte sonst in der Kamera seine).
     private var paysFirst: Bool { NewSurface.isOn && !core.gate.canScan }
 
@@ -254,9 +253,21 @@ struct RootView: View {
         .onChange(of: core.isPaywallPresented) { _, open in
             guard !open, let wanted = payingFor else { return }
             payingFor = nil
-            guard core.gate.canScan else { return }
+            guard let next = wanted.resumed(canScan: core.gate.canScan, entries: photoStack) else {
+                // Ohne Kauf geschlossen: Auch „Noch einmal so ein Teil“ ist damit vorbei, sonst gälte die Vorlage fürs nächste fremde Teil.
+                RepeatStore.pending = nil
+                return
+            }
             // Die Kamera braucht die geschlossene Bezahlseite.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { openScan(bargain: wanted == .bargain) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                switch next {
+                case .scan: openScan()
+                case .bargain: openScan(bargain: true)
+                case .entry(let id, let all):
+                    guard let entry = photoStack.first(where: { $0.id == id }) else { return openScan() }
+                    if all { startSequence() } else { startEntry(entry) }
+                }
+            }
         }
         .onChange(of: showPhotoStack) { _, open in if !open { photoStackUnreadable = nil } }  // WW-0166
         .sheet(item: $rootSheet) { sheet in
@@ -378,6 +389,8 @@ struct RootView: View {
         showPhotoStack = false
         // Zwei Blätter gleichzeitig gehen verloren: erst schließen, dann den Ablauf öffnen.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            // P4: Nach dem Kauf geht es mit genau diesen Fotos weiter, eine Folge mit dem Rest der Liste.
+            let way = PaidWay.entry(entry.id, all: photoSequence != nil && entry.id == photoStack.first?.id)
             // An der fairen Grenze bleibt der Artikel in der Warteschlange; `openScan` zeigt den ruhigen Satz.
             // WW-0226: Tagesgrenze oder Kaufhinweis beenden die Folge sauber.
             if FairCap.start(core) == .allowed, !paysFirst {
@@ -389,7 +402,7 @@ struct RootView: View {
                 if photoSequence != nil, !paysFirst { sequenceEnd = .capReached(remaining: photoStack.count) }
                 photoSequence = nil
             }
-            openScan()
+            openScan(way: way)
         }
     }
 
@@ -432,7 +445,7 @@ struct RootView: View {
 
     /// Jeder Weg zur Kamera: zuerst die faire Obergrenze (`FairCap`), danach der Ablauf des Kerns wie bisher
     /// (Zustimmung, Gratis-Teile, Bezahlseite).
-    private func openScan(bargain: Bool = false) {
+    private func openScan(bargain: Bool = false, way: PaidWay? = nil) {
         let start: AnalysisStart = FairCap.start(core)
         guard start == .allowed else {
             RepeatStore.pending = nil
@@ -442,7 +455,7 @@ struct RootView: View {
         }
         guard !paysFirst else {
             scanPreset = []
-            payingFor = bargain ? .bargain : .scan
+            payingFor = way ?? (bargain ? .bargain : .scan)
             core.isPaywallPresented = true
             return
         }
@@ -492,6 +505,24 @@ struct RootView: View {
         guard let start = pendingCap else { return }
         pendingCap = nil
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { capReached = start }
+    }
+}
+
+/// Wohin es nach der Bezahlseite weitergeht: dorthin, wo der Nutzer hinwollte (P4).
+enum PaidWay: Equatable {
+    case scan, bargain
+    /// Ein Artikel aus „Fotos sortieren“; `all`: der erste von „Alle der Reihe nach auswerten“.
+    case entry(UUID, all: Bool)
+
+    /// `nil`: ohne Kauf geschlossen. Steht der Artikel nicht mehr in der Liste, bleibt die Kamera.
+    func resumed(canScan: Bool, entries: [PhotoStack.Entry]) -> PaidWay? {
+        guard canScan else { return nil }
+        if case .entry(let id, let all) = self {
+            guard entries.contains(where: { $0.id == id }) else { return .scan }
+            // „Alle“ beginnt immer vorn; steht der Artikel dort nicht mehr, nur ihn allein.
+            return .entry(id, all: all && entries.first?.id == id)
+        }
+        return self
     }
 }
 

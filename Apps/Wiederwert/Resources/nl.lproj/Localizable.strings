@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Bevestigen";
 "setup.lead" = "Etikami onthoudt je keuze.";
 "earn3.which" = "Wat heb je verkocht?";
-"earn3.online" = "Deze items staan online.";
+"earn3.online" = "Je hebt deze items als online gemarkeerd.";
 "setup.privacy" = "Blijft in de app op deze iPhone.";
 "pay.free" = "Zonder abonnement";
 "pay.free.v" = "%d items gratis, zonder einddatum";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Gebruiksvoorwaarden";
 "pay.privacy" = "Privacy";
 "core.settings.privacy.body.short" = "Geen account. Voor de analyse gaan foto’s en enkele gegevens via onze tussendienst naar %@. Wij bewaren er niets van.";
-"show.next.missing.many" = "Verder, nog %d gegevens";
-"show.next.missing.one" = "Verder, nog 1 gegeven";
 "show.offer.notready" = "nog niet klaar";
 "corner.hint" = "Dubbeltik om te wijzigen";
 "facts.confirmed" = "bevestigd";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Met dit Apple-ID is er op dit moment geen actief abonnement voor deze app.";
 "pay.cta.plain" = "Nu starten";
 "core.settings.cancel.helpFree" = "Je hebt op dit moment geen abonnement, er wordt niets afgeschreven. Een abonnement neem je altijd rechtstreeks bij Apple af en zeg je daar ook op: iPhone-instellingen, je naam, Abonnementen.";
+"show.free.left" = "nog %d gratis";
+"show.ask.soon" = "zo meteen";
+"show.ask.enter" = "Nu invullen";
+"show.ask.why.one" = "%@ vraagt hierom.";
+"show.ask.why.many" = "%@ vragen hierom.";
+"show.ask.why.buyers" = "Dat willen kopers als eerste weten.";
+"show.markets.at" = "Plaatsen op";
+"show.markets.count" = "%d marktplaatsen";
+"show.missing.names" = "Ontbreekt nog: %@";
+"show.row.facts.all" = "Alle gegevens";
+"show.market.prefs" = "Standaardinstellingen";

@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Confirmar";
 "setup.lead" = "Etikami recuerda tu elección.";
 "earn3.which" = "¿Qué has vendido?";
-"earn3.online" = "Estos artículos están publicados.";
+"earn3.online" = "Marcaste estos artículos como publicados.";
 "setup.privacy" = "Se queda en la app en este iPhone.";
 "pay.free" = "Sin suscripción";
 "pay.free.v" = "%d artículos gratis, sin caducidad";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Condiciones de uso";
 "pay.privacy" = "Privacidad";
 "core.settings.privacy.body.short" = "Sin cuenta. Para el análisis, las fotos y algunos datos pasan por nuestro intermediario a %@. No guardamos nada.";
-"show.next.missing.many" = "Seguir, quedan %d datos";
-"show.next.missing.one" = "Seguir, queda 1 dato";
 "show.offer.notready" = "aún no está listo";
 "corner.hint" = "Toca dos veces para cambiar";
 "facts.confirmed" = "confirmado";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Con este ID de Apple no hay ahora mismo ninguna suscripción activa para esta app.";
 "pay.cta.plain" = "Empezar ahora";
 "core.settings.cancel.helpFree" = "Ahora mismo no tienes ninguna suscripción y no se te cobrará nada. Las suscripciones siempre se contratan y se cancelan directamente con Apple: Ajustes del iPhone, tu nombre, Suscripciones.";
+"show.free.left" = "gratis: %d";
+"show.ask.soon" = "a continuación";
+"show.ask.enter" = "Indicar ahora";
+"show.ask.why.one" = "%@ lo pide.";
+"show.ask.why.many" = "%@ lo piden.";
+"show.ask.why.buyers" = "Es lo primero que preguntan los compradores.";
+"show.markets.at" = "Publicar en";
+"show.markets.count" = "%d plataformas";
+"show.missing.names" = "Falta: %@";
+"show.row.facts.all" = "Todos los datos";
+"show.market.prefs" = "Ajustes predeterminados";

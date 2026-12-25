@@ -85,7 +85,7 @@ struct SellPlanView: View {
                 soldMoment = SaleMoment(price: TaskShots.soldPrice, total: SaleTotal(before: before, after: before + TaskShots.soldPrice, currency: "EUR", month: .now))
             }
             // Gleiches Blatt wie der Knopf im Schritt „Warten“, mit demselben vorbelegten Preis.
-            if asksSold, !askedSold, item.stage == .listed, !showSoldSheet {
+            if asksSold, !askedSold, Self.canRecordSale(item.stage), !showSoldSheet {
                 askedSold = true
                 soldPriceText = Selling.stackPrice(of: item).map { Selling.editablePrice($0.price) } ?? ""  // WW-0256: mit Cent
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { showSoldSheet = true }
@@ -1058,6 +1058,9 @@ struct SellPlanView: View {
         return value
     }
 
+    /// Verkaufen lässt sich jedes Teil, das noch nicht verkauft ist, auch wenn es laut Nutzer nirgends online ist (P3).
+    static func canRecordSale(_ stage: SaleStage) -> Bool { stage < .sold }
+
     private func markSold() {
         guard let price = parsedSoldPrice else { return }
         showSoldSheet = false
@@ -1159,7 +1162,7 @@ struct SellPlanView: View {
     // MARK: Speichern
 
     private func stepBack() {
-        guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return }
+        guard let previous = Self.previousStage(of: item) else { return }
         // Eigene Funktion statt Rumpf im Abschluss: Swift 6.3.3 stürzt sonst beim optimierten Bauen (TestFlight) ab
         // („verification error … OwnershipModelEliminator“ in stepBack, Build 124). Verhalten unverändert.
         // Über WWMotion (dort @inline(never)), nicht withAnimation direkt: WW0055QuietMotionTests verlangt das für diese Datei.
@@ -1168,6 +1171,13 @@ struct SellPlanView: View {
         // WW-0257 (N-1, nur Vorschau): Verkauf zurückgenommen, wieder online: Ladenhüter-Mitteilung neu planen (nur mit dem
         // Schalter im Profil, ab dem Tag „online“).
         if PreviewFlag.after.isOn, previous == .listed { scheduleStaleReminder(item) }
+    }
+
+    /// Eine Stufe zurück. Ein Verkauf ohne „online“ führt dorthin zurück, wo das Teil vorher stand, statt es online zu nennen (P3).
+    static func previousStage(of item: ClosetItem) -> SaleStage? {
+        guard let previous = SaleStage(rawValue: item.stage.rawValue - 1) else { return nil }
+        let neverOnline = NewSurface.isOn && item.stage == .sold && item.listedAt == nil && !Video12Offer.isOnlineSomewhere(item)
+        return neverOnline ? .priced : previous
     }
 
     private func applyStepBack(to previous: SaleStage) {

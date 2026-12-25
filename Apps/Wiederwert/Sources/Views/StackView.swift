@@ -567,9 +567,9 @@ struct StackView: View {
                     let open = cache.current.rows.filter { !$0.item.stage.isSold }.count
                     VStack(alignment: .leading, spacing: 0) {
                         BigNumber(text: total ?? String(open), size: 56)
-                        if !large { HeaderCaption(text: T(total == nil ? "show.total.items" : "show.total.money")) }
                     }
-                    .accessibilityElement(children: .combine)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel((total ?? String(open)) + " " + T(total == nil ? "show.total.items" : "show.total.money"))
                     .accessibilityAddTraits(.isHeader)
                 }
             }
@@ -605,11 +605,13 @@ struct StackView: View {
             .buttonStyle(.plain)
             .padding(.top, 9)
         }
-        // Sehr große Schrift: über die volle Breite unter den runden Knöpfen.
-        if wide {
-            if stageFilter == .sold, !searching { SoldCaption(period: soldPeriod) } else {
-                HeaderCaption(text: T(total == nil ? "show.total.items" : "show.total.money"))
-            }
+        // Über die volle Breite unter den runden Knöpfen.
+        if wide, stageFilter == .sold, !searching {
+            SoldCaption(period: soldPeriod)
+        } else if !items.isEmpty, stageFilter != .sold || searching {
+            // Sehr große Schrift: Wie viele Teile gratis sind, steht dann unter den Teilen, damit diese oben bleiben.
+            TotalCaption(text: T(total == nil ? "show.total.items" : "show.total.money"),
+                         freeLeft: large || core.purchases.hasAccess ? nil : core.gate.freeScansLeft)
         }
         }
     }
@@ -622,7 +624,7 @@ struct StackView: View {
             .accessibilityIdentifier("item")
     }
 
-    /// Ruhige Hinweise unter den Teilen statt darüber: Saison, Ladenhüter, offene Preise, Gratis-Teile.
+    /// Ruhige Hinweise unter den Teilen statt darüber: Saison, Ladenhüter, offene Preise; Gratis-Teile nur bei sehr großer Schrift.
     @ViewBuilder
     private var showcaseNotes: some View {
         let style = SurfaceStyle.current
@@ -643,7 +645,7 @@ struct StackView: View {
             if let hint = seasonHint, hint.season.showsCard(surfaceOn: newSurface) { seasonCard(hint) }
             VStack(alignment: .leading, spacing: 6) {
                 if showPrice, cache.current.openPriceCount > 0 { Text(T("stack.total.open", cache.current.openPriceCount)) }
-                if !core.purchases.hasAccess { Text(T("stack.free", core.gate.freeScansLeft)) }
+                if !core.purchases.hasAccess, stackTypeSize.isAccessibilitySize { Text(T("stack.free", core.gate.freeScansLeft)) }
                 if let capHint { Text(capHint) }
             }
             .font(.footnote).foregroundStyle(style.secondaryText.color)
@@ -1312,9 +1314,10 @@ struct StackItemView: View {
     private func showcasePage(_ analysis: ResaleAnalysis) -> some View {
         let cells = Video12Offer.cells(items: [item])
         let online = Video12Offer.isOnlineSomewhere(item)
-        // Solange „Fehlendes ergänzen“ sie abfragt, stehen Größe und weitere Börsen nicht noch einmal hier.
+        // Gibt es schon Inserate, fragt „Fehlendes ergänzen“; davor steht die nächste Frage hier.
         let asksHere = firstTime
-        let rows = showcaseRows(analysis)
+        let asks = asksHere ? DraftAsk.list(createQuestions, analysis: analysis, confirmed: item.confirmedFacts) : []
+        let rows = showcaseRows(analysis, asks: asks)
         return DraftPage(
             photo: item.showcasePhoto, photos: item.scanPhotos.isEmpty ? [item.photo].compactMap { $0 } : item.scanPhotos,
             title: Selling.safeTitle(of: item), subtitle: DraftText.subtitle(analysis, confirmed: item.confirmedFacts),
@@ -1322,6 +1325,7 @@ struct StackItemView: View {
             missing: asksHere ? MissingField.of(analysis, facts: item.confirmedFacts, dimensions: ItemDimensions.line(of: item)) : nil,
             rows: rows, closes: false, onClose: { dismiss() },
             onRetake: { if RetakeCamera.isAvailable { showsRetake = true } else { route = .photos } },
+            asks: asks, onAsk: { createOffers(createMarkets, first: $0) },
             onSize: { size in
                 if let size { item.analysisData = try? JSONEncoder().encode(PriceStep.withSize(analysis, size: size)) } else { confirmed.insert("size.none") }
                 try? context.save()
@@ -1332,7 +1336,7 @@ struct StackItemView: View {
                 if item.stage.isSold {
                     Text(WareLine.soldText(item)).font(.subheadline).foregroundStyle(Color.quietText).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    MissingCountLine(count: openMissing)
+                    MissingNamesLine(fields: openMissing)
                 }
             },
             markets: { if item.stage < .sold { showcaseMarkets(cells) } },
@@ -1380,11 +1384,14 @@ struct StackItemView: View {
         return showPrice && item.stage < .listed ? .open(currency: currency) : nil
     }
 
-    private func showcaseRows(_ analysis: ResaleAnalysis) -> [DraftRow] {
+    private func showcaseRows(_ analysis: ResaleAnalysis, asks: [DraftAsk]) -> [DraftRow] {
         let known = Selling.requiredFacts(analysis).allSatisfy { item.confirmedFacts.contains($0.id) }
         let photos = max(item.scanPhotos.count, item.photo == nil ? 0 : 1)
-        var rows = [DraftRow(route: .facts, title: T("show.row.facts"), value: T(known ? "facts.complete" : "check.proofs.open"), open: !known && item.stage < .listed)]
-        if item.stage < .sold {
+        // Was fehlt, steht genau einmal da: als Frage und Liste oder unter dem Namen. Dann ist diese Zeile nur der Weg zu allen Angaben.
+        let told = !asks.isEmpty || !openMissing.isEmpty
+        var rows = [DraftRow(route: .facts, title: T(told ? "show.row.facts.all" : "show.row.facts"),
+                             value: told ? "" : T(known ? "facts.complete" : "check.proofs.open"), open: !told && !known && item.stage < .listed)]
+        if item.stage < .sold, !asks.contains(where: { $0.field == .shipping || $0.field == .parcelSize }) {
             rows.append(DraftRow(route: .shipping, title: T("boerse.field.shipping"),
                                  value: item.shippingSelection.size == .unset ? "" : item.shippingSelection.size.title, open: false))
         }
@@ -1396,10 +1403,9 @@ struct StackItemView: View {
     @ViewBuilder
     private func showcaseMarkets(_ cells: [BoardCell]) -> some View {
         if firstTime {
-            MarketChips(title: T("boerse.setup.title"), markets: newMarkets, isOn: { checkedMarkets.contains($0) }) { id in
+            MarketsRow(markets: newMarkets, isOn: { checkedMarkets.contains($0) }) { id in
                 checkedRaw = Video12Offer.raw(Video12Offer.toggled(checkedMarkets, id))
             }
-            .padding(.top, 18).padding(.bottom, 12)
         } else if cells.isEmpty {
             alsoMarkets.padding(.top, 18).padding(.bottom, 12)
         } else {
@@ -1446,14 +1452,14 @@ struct StackItemView: View {
     /// Noch kein Inserat und noch nirgends online: Die Börsen sind mit der letzten Wahl vorbelegt.
     private var firstTime: Bool { item.stage < .listed && Video12Offer.cells(items: [item]).isEmpty }
 
-    /// Verschiedene Angaben, die den angehakten Inseraten fehlen, und wie viele es nach dem Erstellen wären.
-    private var openMissing: Int { MissingFlow.count(openOffers, items: [item], showPrice: showPrice) }
-    private var createMissing: Int {
-        guard let analysis = item.analysis else { return 0 }
+    /// Verschiedene Angaben, die den angehakten Inseraten fehlen, und welche es nach dem Erstellen wären.
+    private var openMissing: [BoerseField] { MissingFlow.questions(openOffers, items: [item], showPrice: showPrice).map(\.field) }
+    private var createQuestions: [MissingQuestion] {
+        guard let analysis = item.analysis else { return [] }
         let suggested = Video12Offer.suggestedPrice(of: item, showPrice: showPrice).map { PriceDecision(askingPrice: $0, origin: .chosen, kind: item.priceKind) }
-        return MissingFlow.countBefore(analysis, confirmed: item.confirmedFacts, shipping: item.shippingSelection,
-                                       decision: suggested ?? PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind),
-                                       boersen: createMarkets, showPrice: showPrice)
+        return MissingFlow.questionsBefore(analysis, confirmed: item.confirmedFacts, shipping: item.shippingSelection,
+                                           decision: suggested ?? PriceDecision(askingPrice: item.askingPrice, origin: item.origin, kind: item.priceKind),
+                                           boersen: createMarkets, showPrice: showPrice)
     }
 
     /// Welche Knöpfe unten stehen (reine Regel, testbar): höchstens ein schwarzer und ein ruhiger.
@@ -1482,7 +1488,7 @@ struct StackItemView: View {
         case .ship: Button { toPlan = .plan } label: { ButtonText(T("stack.task.ship")) }.buttonStyle(SurfacePrimaryButtonStyle())
         case .scan: Button { core.wantsImmediateScan = true } label: { ButtonText(T("stack.keepScanning")) }.buttonStyle(SurfaceSecondaryButtonStyle())
         case .create:
-            CreateButton(missing: createMissing) { createOffers(create) }.disabled(create.isEmpty)
+            CreateButton(missing: createQuestions.count) { createOffers(create) }.disabled(create.isEmpty)
             if item.stage == .listed { sellButton.buttonStyle(QuietTextButtonStyle()) }
         case .complete, .publish:
             // Ein nur vorgeschlagener Preis zählt als fehlend; „Fehlendes ergänzen“ zeigt ihn vorbelegt.
@@ -1513,7 +1519,8 @@ struct StackItemView: View {
         publishing = PublishRun(cells: [cell], opensFirst: opens)
     }
 
-    private func createOffers(_ boersen: [Boerse.ID]) {
+    /// `first`: die Frage, die der Nutzer in der Liste angetippt hat.
+    private func createOffers(_ boersen: [Boerse.ID], first: BoerseField? = nil) {
         guard !boersen.isEmpty else { return }
         Haptics.tick()
         Video12Offer.takeSuggestedPrice(item, showPrice: showPrice)
@@ -1522,14 +1529,15 @@ struct StackItemView: View {
         try? context.save()
         Announce.say(T("ww277.offer.created", cells.count))
         // Fehlt noch etwas, gleich zur ersten Frage, ohne Zwischenhalt.
-        if MissingFlow.count(cells, items: [item], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells) }
+        if MissingFlow.count(cells, items: [item], showPrice: showPrice) > 0 { completing = MissingRun(cells: cells, first: first) }
     }
 
     @ViewBuilder
     private var showcaseMenu: some View {
-        // „Als verkauft eintragen“ fehlt unten, solange dort etwas anderes ansteht (z. B. nach „Doch nicht online“).
+        // „Als verkauft eintragen“ fehlt unten, solange dort etwas anderes ansteht (z. B. nach „Doch nicht online“). Das Blatt ändert den
+        // Stand erst mit „Verkauft“; Abbrechen lässt ihn, wie er war (P3).
         if item.stage < .listed, item.listingReadyAt != nil {
-            Button { markOnline(item, context: context); toPlan = .sell } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
+            Button { toPlan = .sell } label: { Label(T("plan.s3.action"), systemImage: "banknote") }
                 .accessibilityIdentifier("sellFromMenu")
         } else if item.stage == .listed, offerAction != .nothing {
             Button { toPlan = .sell } label: { Label(T("plan.s3.action"), systemImage: "banknote") }

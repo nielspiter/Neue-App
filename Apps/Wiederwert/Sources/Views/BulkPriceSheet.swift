@@ -84,8 +84,8 @@ struct BulkPriceSheet: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(Selling.safeTitle(of: item)).textRole(.body)
                 Text(new != item.askingPrice && selected.contains(item.id)
-                     ? T("bulkPrice.from.to", Money.format(item.askingPrice, currency: currency), Money.format(new, currency: currency))
-                     : Money.format(item.askingPrice, currency: currency))
+                     ? T("bulkPrice.from.to", Money.exact(item.askingPrice, currency: currency), Money.exact(new, currency: currency))
+                     : Money.exact(item.askingPrice, currency: currency))
                     .textRole(.note).foregroundStyle(Color.quietText)
                 if suggestion != nil { Text(T("bulkPrice.stale")).textRole(.note).foregroundStyle(Color.openText) }
             }

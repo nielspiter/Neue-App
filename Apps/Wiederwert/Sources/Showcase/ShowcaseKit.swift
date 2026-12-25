@@ -72,6 +72,8 @@ struct FoldPage<Photo: View, Fold: View, Rest: View>: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .scrollBounceBehavior(.basedOnSize)
+            // Nur für Belegbilder (`-shotDraftEnd YES`): das untere Ende der Seite.
+            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotDraftEnd") ? .bottom : nil)
             // Auf kleinen iPhones zeigt der Rollbalken kurz, dass es unten weitergeht.
             .scrollIndicatorsFlash(onAppear: PhoneSize.isShort)
         }

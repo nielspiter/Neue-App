@@ -47,17 +47,20 @@ struct MarketStateSection: View {
         return HStack(spacing: 12) {
             Button { if row.chosen { openMarket(row.boerse) } } label: {
                 HStack(spacing: 8) {
-                    if special {
-                        ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
-                    } else {
-                        // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
-                        Text(row.name).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    }
-                    if row.chosen {
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-                            .foregroundStyle(SurfaceStyle.current.secondaryText.color)
-                            .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        if special {
+                            ProfileToggleLabel(title: row.name, note: row.stateText, stamp: row.stamp)
+                        } else {
+                            // Der Name ist ein Wort: Er wächst nur so weit, dass er nicht getrennt wird.
+                            Text(row.name).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        }
+                        // Als Wort statt als Pfeil mitten in der Zeile: Rechts steht nur der Schalter.
+                        if row.chosen {
+                            Text(T("show.market.prefs")).font(.footnote).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        }
                     }
                     Spacer(minLength: 0)
                 }

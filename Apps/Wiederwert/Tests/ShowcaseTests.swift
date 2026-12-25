@@ -31,8 +31,8 @@ final class ShowcaseTests: XCTestCase {
         XCTAssertEqual(StartLayout.style(count: 3, searching: false, sold: true, height: 667), .tiles)
         XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 393, height: 852)), 256)
         XCTAssertEqual(StartLayout.heroHeight(count: 1, size: CGSize(width: 393, height: 852)), 420, "ein Teil füllt die Seite")
-        XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 375, height: 667)), 170)
-        XCTAssertEqual(StartLayout.heroHeight(count: 30, size: CGSize(width: 375, height: 667)), 190)
+        XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 375, height: 667)), 200)
+        XCTAssertEqual(StartLayout.heroHeight(count: 30, size: CGSize(width: 375, height: 667)), 200)
         XCTAssertEqual(StartLayout.heroHeight(count: 3, size: CGSize(width: 320, height: 568)), 120)
         XCTAssertEqual(StartLayout.exampleHeight(CGSize(width: 393, height: 852)), 470)
     }

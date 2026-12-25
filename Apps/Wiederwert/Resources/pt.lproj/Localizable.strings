@@ -1713,7 +1713,7 @@
 "facts.confirm" = "Confirmar";
 "setup.lead" = "A Etikami lembra-se da tua escolha.";
 "earn3.which" = "O que vendeste?";
-"earn3.online" = "Estes artigos estão online.";
+"earn3.online" = "Marcaste estes artigos como online.";
 "setup.privacy" = "Fica na app neste iPhone.";
 "pay.free" = "Sem subscrição";
 "pay.free.v" = "%d artigos grátis, sem prazo";
@@ -1738,8 +1738,6 @@
 "pay.terms" = "Termos de utilização";
 "pay.privacy" = "Privacidade";
 "core.settings.privacy.body.short" = "Sem conta. Para a análise, fotos e alguns dados passam pelo nosso intermediário para a %@. Não guardamos nada.";
-"show.next.missing.many" = "Continuar, faltam %d dados";
-"show.next.missing.one" = "Continuar, falta 1 dado";
 "show.offer.notready" = "ainda não está pronto";
 "corner.hint" = "Toca duas vezes para alterar";
 "facts.confirmed" = "confirmado";
@@ -1753,3 +1751,14 @@
 "pay.restore.none.message" = "Com este ID Apple, não existe neste momento nenhuma subscrição ativa para esta app.";
 "pay.cta.plain" = "Começar agora";
 "core.settings.cancel.helpFree" = "De momento não tem nenhuma subscrição, por isso nada lhe é cobrado. As subscrições são sempre contratadas e canceladas diretamente na Apple: Definições do iPhone, o seu nome, Subscrições.";
+"show.free.left" = "grátis: %d";
+"show.ask.soon" = "já a seguir";
+"show.ask.enter" = "Indicar agora";
+"show.ask.why.one" = "%@ pede isto.";
+"show.ask.why.many" = "%@ pedem isto.";
+"show.ask.why.buyers" = "É o que os compradores perguntam primeiro.";
+"show.markets.at" = "Publicar em";
+"show.markets.count" = "%d plataformas";
+"show.missing.names" = "Falta: %@";
+"show.row.facts.all" = "Todos os dados";
+"show.market.prefs" = "Predefinições";

@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 // Design „Schaufenster“, Seite eines Teils: direkt nach dem Foto (`ItemResultView`) und später aus der Startseite
-// (`StackItemView`). Beide geben ihre Daten und Handlungen hinein, der Aufbau steht nur hier: Foto mit Preis-Ecke, Name,
-// was fehlt, Börsen, ruhige Zeilen zu Angaben und Versand, ein Hauptknopf unten. Selteneres steht unter „…“.
+// (`StackItemView`). Beide geben ihre Daten und Handlungen hinein, der Aufbau steht nur hier: Foto mit Preis-Ecke, Name, genau eine
+// Frage im Mittelpunkt, darunter Börsen und alles Übrige als ruhige Liste, ein Hauptknopf unten. Selteneres steht unter „…“.
 
 /// Unterseiten eines Teils.
 enum DraftRoute: String, Identifiable, Hashable {
@@ -88,12 +88,16 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     let price: DraftPrice?
     let shape: ItemShape
     let missing: MissingField?
-    /// Die erste Zeile (Angaben) steht noch über der Faltkante, die übrigen darunter.
+    /// Ruhige Zeilen zu den Unterseiten; vor dem ersten Inserat hinter den offenen Fragen.
     let rows: [DraftRow]
     /// Zeichen oben links („Schließen“ nach dem Foto, „Zurück“ aus der Startseite).
     let closes: Bool
     let onClose: () -> Void
     let onRetake: () -> Void
+    /// Was die Börsen noch wissen wollen, bevor es ein Inserat gibt; leer, sobald eines besteht.
+    var asks: [DraftAsk] = []
+    /// Eine Frage aus der Liste gleich beantworten.
+    var onAsk: (BoerseField) -> Void = { _ in }
     let onSize: (String?) -> Void
     let onWorks: (ItemFunction) -> Void
     @Binding var route: DraftRoute?
@@ -112,12 +116,48 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
     @State private var typesSize = false
     @State private var sizeText = ""
     @State private var portrait = false
+    /// „Funktioniert es?“ noch einmal gestellt, obwohl schon beantwortet.
+    @State private var asksWorks = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var large: Bool { typeSize.isAccessibilitySize }
     private var showsWeakness: PhotoWeakness? { price?.sold == true ? nil : weakness }
-    /// Auf den schmalsten iPhones stehen die Börsen ganz über dem Knopf, die Zeile „Angaben“ beginnt darunter.
-    private var firstRowBelow: Bool { PhoneSize.isNarrow && !large }
+    /// Vor dem ersten Inserat: eine Frage in der Mitte, der Rest als Liste.
+    private var asking: Bool { missing != nil || !asks.isEmpty }
+
+    /// Was am Teil selbst offen ist (Größe, „Funktioniert es?“, Maße) geht den Fragen der Börsen vor.
+    private var focus: MissingField? {
+        switch missing {
+        case .works(let value)? where value != nil && !asksWorks: return nil
+        case .dimensions(let text)? where !text.isEmpty: return nil
+        default: return missing
+        }
+    }
+    private var focusAsk: DraftAsk? { focus == nil ? asks.first : nil }
+
+    private enum Entry {
+        case ask(DraftAsk), works(ItemFunction), dimensions(String), page(DraftRow)
+    }
+
+    /// Alles außer der Frage in der Mitte, in einer Liste.
+    private var entries: [Entry] {
+        var list: [Entry] = []
+        switch missing {
+        case .works(let value?)? where !asksWorks: list.append(.works(value))
+        case .dimensions(let text)? where !text.isEmpty: list.append(.dimensions(text))
+        default: break
+        }
+        let sized: Bool = { if case .size? = focus { return true } else { return false } }()
+        list += asks.filter { $0.field != focusAsk?.field && !(sized && $0.field == .size) }.map { Entry.ask($0) }
+        return list + rows.map { Entry.page($0) }
+    }
+
+    /// So viele Zeilen der Liste stehen über dem Knopf; die übrigen folgen beim Rollen.
+    private var entriesAbove: Int {
+        if large { return 0 }
+        if !asking { return PhoneSize.isNarrow ? 0 : 1 }
+        return PhoneSize.isNarrow ? 0 : PhoneSize.isShort || portrait ? 1 : 2
+    }
 
     private var photoRange: ClosedRange<CGFloat> {
         if portrait, !large { let height: CGFloat = PhoneSize.isShort ? 210 : 342; return height...height }
@@ -126,7 +166,7 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
 
     var body: some View {
         FoldPage(range: photoRange, ownHeight: large) {
-            PhotoCorner(data: photo, label: price?.amount, kind: .draft, height: large ? LargePhoto.limit : nil, shape: shape,
+            PhotoCorner(data: photo, label: price?.amount, kind: .draft, height: large ? 150 : nil, shape: shape,
                         note: price?.note, editable: price?.editable ?? false, sold: price?.sold ?? false, quiet: price?.empty ?? false,
                         whole: portrait, onPhoto: photos.isEmpty ? nil : { enlarged = true }, onLabel: { route = .price },
                         spokenLabel: price?.spoken, onWeakness: { found in
@@ -138,18 +178,16 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
             VStack(alignment: .leading, spacing: 0) {
                 if let weakness = showsWeakness { WeakPhotoLine(weakness: weakness, onRetake: onRetake).padding(.top, 10) }
                 headline.padding(.top, showsWeakness == nil ? 18 : 12)
-                missingRow
-                markets()
-                if let first = rows.first, !firstRowBelow { row(first) } else { Color.clear.frame(height: 4) }
+                center
+                if asking, focus != nil || focusAsk != nil { RowLine().padding(.top, large ? 16 : 6) }
+                markets().padding(.top, asking && large ? 8 : 0)
+                list(from: 0, to: entriesAbove)
+                if entriesAbove == 0 { Color.clear.frame(height: 4) }
             }
             .padding(.horizontal, 20)
         } rest: {
             VStack(alignment: .leading, spacing: 0) {
-                if firstRowBelow, let first = rows.first { row(first) }
-                ForEach(Array(rows.dropFirst().enumerated()), id: \.offset) { _, entry in
-                    RowLine()
-                    row(entry)
-                }
+                list(from: entriesAbove, to: .max)
                 notes().padding(.top, 20)
             }
             .padding(.horizontal, 20)
@@ -170,10 +208,34 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         .onAppear { portrait = PhotoCorner.isPortrait(photo, shape: shape) ?? portrait }
     }
 
-    private func row(_ entry: DraftRow) -> some View {
-        Button { route = entry.route } label: { ShowcaseRow(title: entry.title, value: entry.value, open: entry.open) }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("draft." + entry.route.rawValue)
+    private func list(from start: Int, to end: Int) -> some View {
+        let shown = Array(entries.enumerated()).filter { $0.offset >= start && $0.offset < end }
+        return ForEach(shown, id: \.offset) { index, entry in
+            if index > 0 { RowLine() }
+            row(entry)
+        }
+    }
+
+    @ViewBuilder
+    private func row(_ entry: Entry) -> some View {
+        switch entry {
+        case .ask(let ask):
+            Button { onAsk(ask.field) } label: { ShowcaseRow(title: ask.title, value: ask.value.isEmpty ? T("show.ask.soon") : ask.value) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("ask." + ask.field.rawValue)
+        case .works(let value):
+            Button { WWMotion.change { asksWorks = true } } label: { ShowcaseRow(title: T("show.works.title"), value: value.label) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("draft.works")
+        case .dimensions(let text):
+            Button { route = .facts } label: { ShowcaseRow(title: T("show.dims.title"), value: text) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("draft.dimensions")
+        case .page(let page):
+            Button { route = page.route } label: { ShowcaseRow(title: page.title, value: page.value, open: page.open) }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("draft." + page.route.rawValue)
+        }
     }
 
     private var headline: some View {
@@ -210,56 +272,228 @@ struct DraftPage<Menu: View, Head: View, Markets: View, Notes: View, Destination
         .padding(.top, 12)
     }
 
-    // MARK: Fehlende Angabe
+    // MARK: Die eine Frage
 
     @ViewBuilder
-    private var missingRow: some View {
-        switch missing {
-        case .size(let shoes)?: sizeQuestion(shoes: shoes).padding(.top, large ? 20 : 12)
-        case .works(let value)?:
-            VStack(alignment: .leading, spacing: 10) {
-                question(T("show.works.title"), needed: value == nil)
-                ChipFlow {
-                    ForEach(ItemFunction.allCases) { option in
-                        ChoiceChip(label: option.label, on: option == value) { onWorks(option) }
-                    }
+    private var center: some View {
+        switch focus {
+        case .size(let shoes)?:
+            question(T("show.size.choose"), why: DraftAsk.why(asks.first { $0.field == .size }?.boersen ?? [])) {
+                VStack(alignment: .leading, spacing: large ? 12 : 0) {
+                    SizeChips(sizes: shoes ? MissingField.shoeSizes : MissingField.letterSizes, selected: nil, onPick: { onSize($0) })
+                    sizeLinks
                 }
             }
-            .padding(.top, 18)
-        case .dimensions(let text)?:
-            Button { route = .facts } label: {
-                ShowcaseRow(title: T("show.dims.title"), value: text.isEmpty ? T("show.dims.add") : text, open: text.isEmpty)
+        case .works(let value)?:
+            question(T("show.works.title"), why: DraftAsk.why([])) {
+                ChipFlow {
+                    ForEach(ItemFunction.allCases) { option in
+                        ChoiceChip(label: option.label, on: option == value) {
+                            asksWorks = false
+                            onWorks(option)
+                        }
+                    }
+                }
+                .padding(.bottom, 10)
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("draft.dimensions")
-            .padding(.top, 11)
+        case .dimensions?:
+            question(T("show.dims.title"), why: DraftAsk.why([])) {
+                AnswerButton(text: T("show.dims.add")) { route = .facts }.accessibilityIdentifier("draft.dimensions")
+            }
         case nil:
-            EmptyView()
-        }
-    }
-
-    private func question(_ title: String, needed: Bool) -> some View {
-        let style = SurfaceStyle.current
-        return Text(title).font(PhoneSize.isNarrow && !large ? .subheadline.weight(.semibold) : .body.weight(.semibold))
-            .foregroundStyle(needed ? style.accentText.color : style.primaryText.color)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-    }
-
-    /// „Größe wählen“ mit „Andere“ und „Ohne Größe“ in der Zeile, darunter die üblichen Größen.
-    private func sizeQuestion(shoes: Bool) -> some View {
-        let sizes = shoes ? MissingField.shoeSizes : MissingField.letterSizes
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: PhoneSize.isNarrow ? 6 : 8))
-        return VStack(alignment: .leading, spacing: large ? 12 : 6) {
-            layout {
-                question(T("show.size.choose"), needed: true)
-                if !large { Spacer(minLength: 0) }
-                if !shoes { QuietPill(label: T("show.size.other"), growsUp: true) { typesSize = true } }
-                QuietPill(label: T("show.size.without"), growsUp: true) { onSize(nil) }
+            if let ask = focusAsk {
+                question(ask.title, why: DraftAsk.why(ask.boersen)) {
+                    AnswerButton(text: ask.value.isEmpty ? T("show.ask.enter") : ask.value) { onAsk(ask.field) }
+                        .accessibilityIdentifier("ask." + ask.field.rawValue)
+                }
             }
-            .frame(minHeight: 44)
-            SizeChips(sizes: sizes, selected: nil, onOther: shoes ? { typesSize = true } : nil, onPick: { onSize($0) })
         }
+    }
+
+    /// Frage, wozu sie gut ist, Antwort. Sehr große Schrift: Der Grund steht unter der Antwort, damit sie ohne Rollen zu sehen ist.
+    private func question<Answer: View>(_ title: String, why: String, @ViewBuilder answer: () -> Answer) -> some View {
+        let style = SurfaceStyle.current
+        let reason = Text(why).font(.subheadline).foregroundStyle(style.secondaryText.color).fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(title).font((PhoneSize.isNarrow && !large ? Font.title3 : .title2).weight(.semibold)).foregroundStyle(style.accentText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            if !large { reason.padding(.top, 1) }
+            answer().padding(.top, 12)
+            if large { reason.padding(.top, 12) }
+        }
+        .padding(.top, large ? 24 : 20)
+    }
+
+    /// Unter den Größen, als ruhiger Text: Der Blick soll zuerst auf die Größen fallen.
+    private var sizeLinks: some View {
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 24))
+        return layout {
+            sizeLink(T("show.size.other")) { typesSize = true }
+            sizeLink(T("show.size.without")) { onSize(nil) }
+        }
+    }
+
+    private func sizeLink(_ title: String, action: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            Text(title).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.primaryText.color)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Eine Angabe, nach der die Börsen fragen, mit dem, was Etikami schon weiß (Vorschlag, noch nicht übernommen).
+struct DraftAsk: Equatable {
+    let field: BoerseField
+    let value: String
+    let boersen: [Boerse.ID]
+
+    var title: String { BoerseAssistant.fieldName(field) }
+
+    static func list(_ questions: [MissingQuestion], analysis: ResaleAnalysis, confirmed: Set<String>) -> [DraftAsk] {
+        questions.map { DraftAsk(field: $0.field, value: known($0.field, analysis: analysis, confirmed: confirmed), boersen: $0.boersen) }
+    }
+
+    /// Derselbe Vorschlag, mit dem die Frage nachher vorbelegt ist (`MissingPage.prefill`).
+    static func known(_ field: BoerseField, analysis: ResaleAnalysis, confirmed: Set<String>) -> String {
+        switch field {
+        case .category:
+            return PlatformCategory.kind(analysis, confirmed: confirmed)
+                .map { MissingFlow.categoryText($0, PlatformCategory.audience(analysis, confirmed: confirmed)) } ?? ""
+        case .price:
+            return Selling.orientationPrice(analysis).map { Money.exact($0, currency: analysis.price.normalized.currency) } ?? ""
+        case .parcelSize:
+            let size = Selling.suggestedParcel(for: analysis, profile: Selling.shipping)
+            return size == .unset ? "" : size.title
+        default:
+            return ""
+        }
+    }
+
+    /// Wozu die Frage gut ist: „Vinted und eBay fragen danach.“
+    static func why(_ boersen: [Boerse.ID]) -> String {
+        let names = boersen.map { Boerse.find($0).name }
+        switch names.count {
+        case 0: return T("show.ask.why.buyers")
+        case 1: return T("show.ask.why.one", names[0])
+        case 2, 3:
+            let formatter = ListFormatter()
+            formatter.locale = AppLanguage.locale
+            return T("show.ask.why.many", formatter.string(from: names) ?? names.joined(separator: ", "))
+        default: return T("show.ask.why.many", T("show.markets.count", names.count))
+        }
+    }
+}
+
+/// Antwort auf die Frage in der Mitte, wenn sie eine eigene Seite braucht: Vorschlag oder „Jetzt angeben“, ein Tipp öffnet die Seite.
+struct AnswerButton: View {
+    let text: String
+    let action: () -> Void
+
+    var body: some View {
+        let style = SurfaceStyle.current
+        Button {
+            Haptics.tick()
+            action()
+        } label: {
+            HStack(spacing: 12) {
+                Text(text).font(.body.weight(.medium)).foregroundStyle(style.primaryText.color)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(style.secondaryText.color)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 20).padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .overlay(RoundedRectangle(cornerRadius: 26, style: .continuous).strokeBorder(style.chipBorder.color, lineWidth: 1))
+            .contentShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .padding(.bottom, 10)
+    }
+}
+
+/// „Einstellen bei: Kleinanzeigen, Vinted, eBay“: die gemerkte Wahl in einer Zeile, ein Tipp klappt die Börsen auf.
+struct MarketsRow: View {
+    let markets: [Boerse.ID]
+    let isOn: (Boerse.ID) -> Bool
+    let onToggle: (Boerse.ID) -> Void
+    /// Für Belegbilder mit `-shotMarkets YES` gleich offen.
+    @State private var open = UserDefaults.standard.bool(forKey: "shotMarkets")
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let names = markets.filter(isOn).map { Boerse.find($0).name }
+        let shows = open || names.isEmpty
+        if !markets.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    Haptics.tick()
+                    WWMotion.change { open.toggle() }
+                } label: { face(names, shows: shows).contentShape(Rectangle()) }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("show.markets.at") + ", " + (names.isEmpty ? T("pick.choose") : names.joined(separator: ", ")))
+                    .accessibilityHint(T(shows ? "show.collapse" : "show.expand"))
+                    .accessibilityIdentifier("draft.markets")
+                if shows {
+                    MarketChips(markets: markets, isOn: isOn, onToggle: onToggle).padding(.top, 4).padding(.bottom, 14)
+                }
+                RowLine()
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func face(_ names: [String], shows: Bool) -> some View {
+        let all = names.isEmpty ? T("pick.choose") : names.joined(separator: ", ")
+        let open = names.isEmpty
+        if typeSize.isAccessibilitySize {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 2) {
+                    title
+                    value(all, open: open).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                arrow(shows)
+            }
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
+        } else {
+            // Schmales iPhone oder viele Börsen: die Zahl statt der Namen.
+            ViewThatFits(in: .horizontal) {
+                line(all, open: open, shows: shows)
+                line(T("show.markets.count", names.count), open: open, shows: shows)
+            }
+        }
+    }
+
+    private func line(_ text: String, open: Bool, shows: Bool) -> some View {
+        HStack(spacing: 8) {
+            title.lineLimit(1)
+            Spacer(minLength: 12)
+            value(text, open: open).lineLimit(1)
+            arrow(shows)
+        }
+        .frame(minHeight: 52)
+    }
+
+    private var title: some View {
+        Text(T("show.markets.at")).font(.body).foregroundStyle(SurfaceStyle.current.primaryText.color)
+    }
+
+    private func value(_ text: String, open: Bool) -> some View {
+        Text(text).font(.subheadline).foregroundStyle(open ? SurfaceStyle.current.accentText.color : SurfaceStyle.current.secondaryText.color)
+    }
+
+    private func arrow(_ shows: Bool) -> some View {
+        Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(SurfaceStyle.current.secondaryText.color)
+            .rotationEffect(.degrees(shows ? 180 : 0))
     }
 }
 
@@ -275,13 +509,10 @@ struct ChipFlow<Content: View>: View {
     }
 }
 
-/// Größen: sechs gleich breite Knöpfe in einer Zeile, Schuhgrößen in zwei Zeilen zu sieben mit „Andere“ im letzten Feld; bei sehr großer
-/// Schrift drei Spalten. Nichts läuft seitlich aus dem Bild.
+/// Größen: sechs gleich breite Knöpfe in einer Zeile, Schuhgrößen in zwei Zeilen zu sieben; bei sehr großer Schrift drei Spalten. Nichts läuft seitlich aus dem Bild.
 struct SizeChips: View {
     let sizes: [String]
     let selected: String?
-    /// „Andere“ als letztes Feld.
-    var onOther: (() -> Void)? = nil
     let onPick: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -295,9 +526,6 @@ struct SizeChips: View {
             ForEach(sizes, id: \.self) { size in
                 ChoiceChip(label: size, on: size == selected, wide: true) { onPick(size) }
                     .accessibilityLabel(T("result.size", size))
-            }
-            if let onOther {
-                ChoiceChip(label: large ? T("show.size.other") : "…", wide: true, action: onOther).accessibilityLabel(T("show.size.other"))
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
@@ -332,17 +560,25 @@ struct MarketChips: View {
     }
 }
 
-/// „Noch 6 Angaben“ in der Farbe offener Aufgaben, einmal je Teil.
-struct MissingCountLine: View {
-    let count: Int
+/// „Fehlt noch: Kategorie, Marke, Größe + 3“ in der Farbe offener Aufgaben, einmal je Teil; VoiceOver nennt alle.
+struct MissingNamesLine: View {
+    let fields: [BoerseField]
 
-    static func text(_ count: Int) -> String { count == 1 ? T("missing.left.one") : T("missing.left.many", count) }
+    /// „Noch 6 Angaben“ über den Fragen, die eine nach der anderen kommen.
+    static func count(_ count: Int) -> String { count == 1 ? T("missing.left.one") : T("missing.left.many", count) }
+
+    static func text(_ fields: [BoerseField], all: Bool = false) -> String {
+        let names = fields.map { BoerseAssistant.fieldName($0) }
+        let shown = all ? names : Array(names.prefix(3))
+        return T("show.missing.names", shown.joined(separator: ", ") + (names.count > shown.count ? " + \(names.count - shown.count)" : ""))
+    }
 
     var body: some View {
-        if count > 0 {
-            Text(Self.text(count)).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
+        if !fields.isEmpty {
+            Text(Self.text(fields)).font(.subheadline.weight(.medium)).foregroundStyle(SurfaceStyle.current.accentText.color)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityIdentifier("missingCount")
+                .accessibilityLabel(Self.text(fields, all: true))
+                .accessibilityIdentifier("missingNames")
         }
     }
 }
@@ -362,7 +598,7 @@ struct ResumeButton: View {
     }
 }
 
-/// „Inserat erstellen“; fehlt danach noch etwas, nennt der Knopf die Zahl und führt gleich dorthin.
+/// „Inserat erstellen“; fehlt danach noch etwas, heißt er „Weiter“ und führt gleich zur nächsten Frage (welche, steht in der Liste).
 struct CreateButton: View {
     let missing: Int
     /// „Alle der Reihe nach“: danach kommt sofort das nächste Teil.

@@ -362,7 +362,7 @@ struct OfferListSheet: View {
                 Text(row.title).font(.title2.weight(.semibold)).foregroundStyle(SurfaceStyle.current.primaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                MissingCountLine(count: missing(item, chosen: chosen)).padding(.top, 2)
+                MissingNamesLine(fields: missing(item, chosen: chosen)).padding(.top, 2)
                 rows(item).padding(.top, 6)
             }
             .padding(.horizontal, 20)
@@ -373,8 +373,8 @@ struct OfferListSheet: View {
         }
     }
 
-    private func missing(_ item: ClosetItem, chosen: [BoardCell]) -> Int {
-        MissingFlow.count(chosen.filter { $0.itemID == item.id }, items: [item], showPrice: showPrice)
+    private func missing(_ item: ClosetItem, chosen: [BoardCell]) -> [BoerseField] {
+        MissingFlow.questions(chosen.filter { $0.itemID == item.id }, items: [item], showPrice: showPrice).map(\.field)
     }
 
     private func rows(_ item: ClosetItem) -> some View {
@@ -405,11 +405,11 @@ struct OfferListSheet: View {
     private func publish(_ cells: [BoardCell]) { publishing = PublishRun(cells: Video12Offer.publishOrder(cells)) }
 }
 
-/// Ein Teil über seinen Inseraten: kleines Foto, Name, Preis und einmal, wie viele Angaben fehlen.
+/// Ein Teil über seinen Inseraten: kleines Foto, Name, Preis und einmal, welche Angaben fehlen.
 private struct OfferItemHeader: View {
     let item: ClosetItem
     let showPrice: Bool
-    let missing: Int
+    let missing: [BoerseField]
 
     var body: some View {
         let style = SurfaceStyle.current
@@ -419,7 +419,7 @@ private struct OfferItemHeader: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text([content.title, content.priceOpen ? nil : content.price].compactMap { $0 }.joined(separator: ", "))
                     .font(.body.weight(.semibold)).foregroundStyle(style.primaryText.color)
-                MissingCountLine(count: missing)
+                MissingNamesLine(fields: missing)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -769,7 +769,10 @@ struct OfferPublishSheet: View {
     @ViewBuilder
     private func state(boerse: Boerse, way: Way) -> some View {
         let style = SurfaceStyle.current
-        if way.status == .listed {
+        if Video12Offer.saysFailure(opened, status: way.status, doubt: way.doubt) {
+            // P5: Dass sich die Börse nicht öffnen ließ, geht dem alten Stand vor.
+            line(openedText(.failed, boerse: boerse), small: true)
+        } else if way.status == .listed {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(style.accentText.color).accessibilityHidden(true)
                 line(T("show.publish.online"))

@@ -121,6 +121,9 @@ final class FotoBisInseratUITests: XCTestCase {
         // Inserate je Börse → „Veröffentlichen“ → Blatt mit „An <Börse> übergeben“. Nur feste Namen, kein `isHittable`.
         step("Ergebnis prüfen")
         XCTAssertTrue(resultVisible(app), "Ergebnis mit „Angebot erstellen“ nicht erreicht. \(taps)")
+        // Die Börsen stehen in einer Zeile, ein Tipp klappt sie auf.
+        let choose = app.buttons["draft.markets"].firstMatch
+        if choose.waitForExistence(timeout: 10) { choose.tap() }
         let markets = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "offerMarket."))
         XCTAssertTrue(markets.firstMatch.waitForExistence(timeout: 10), "Keine Börsen mit Häkchen im Ergebnis")
         note("Börsen mit Häkchen: \(markets.count)")

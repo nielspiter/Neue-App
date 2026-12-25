@@ -302,6 +302,8 @@ enum TaskShots {
         // Noch nichts übergeben, also auch keine Frage „ist es online?“.
         pullover.listingReadyAt = nil
         price(pullover, 30)
+        // `-shotSized YES`: Die Größe steht schon fest, die nächste Frage ist dran.
+        if UserDefaults.standard.bool(forKey: "shotSized") { sized(pullover, "M") }
         // `-shotSuggested YES`: Der Preis ist nur vorgeschlagen („Angebot für 30 € erstellen“).
         if UserDefaults.standard.bool(forKey: "shotSuggested") { pullover.priceOrigin = PriceOrigin.orientation.rawValue }
         price(jacket, 40)

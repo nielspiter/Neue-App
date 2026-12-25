@@ -161,7 +161,7 @@ struct Bezahlseite: View {
         let style = SurfaceStyle.current
         let plans = PayPlan.all(core.purchases)
         let plan = plans.first { $0.id == picked } ?? (UserDefaults.standard.string(forKey: "shotPlan") == "month" && picked == nil ? plans.last : plans.first)
-        FoldPage(range: showsPhotos ? 66...150 : 0...0, top: 6) {
+        FoldPage(range: showsPhotos ? 66...116 : 0...0, top: 6) {
             if showsPhotos { photos.padding(.horizontal, 12) }
         } fold: {
             VStack(alignment: .leading, spacing: 0) {

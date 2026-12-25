@@ -145,6 +145,10 @@ privat-w02k-teil-online -shotStage 2 -seedDemo YES -newSurface YES -startTab hom
 privat-w02l-teil-online-weitere-boerse -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOnline YES -shotAlso YES -shotStackItem YES
 privat-w02m-teil-doch-nicht-online -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOnline YES -shotUndone YES -shotStackItem YES
 privat-w02n-teil-begonnen-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotOffers create -shotAsk YES -shotStackItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02o-teil-naechste-frage -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES
+privat-w02p-teil-boersen-offen -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotMarkets YES
+privat-w02q-teil-naechste-frage-groesste-schrift -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotSized YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+privat-w02r-teil-unten -shotStage 2 -seedDemo YES -newSurface YES -startTab home -shotStock schaufenster -shotStackItem YES -shotDraftEnd YES
 # Entwurf nach dem Foto
 privat-w03-entwurf-ergebnis -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES
 privat-w03a-entwurf-ergebnis-angaben -shotStage 2 -seedDemo YES -newSurface YES -shotScan YES -shotScrollTo facts

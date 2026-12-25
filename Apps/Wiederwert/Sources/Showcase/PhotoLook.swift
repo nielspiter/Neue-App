@@ -51,6 +51,13 @@ struct PhotoMap: Equatable {
         }
     }
 
+    /// Oberkante der Ware (0 bis 1): die erste Reihe mit mehr als zwei Feldern, einzelne Flecken zählen nicht.
+    var wareTop: CGFloat? {
+        guard let ware else { return nil }
+        let side = Self.side
+        return (0..<side).first { row in ware[(row * side)..<((row + 1) * side)].filter { $0 }.count > 2 }.map { CGFloat($0) / CGFloat(side) }
+    }
+
     /// Anteil der Ware in `rect` (0 bis 1).
     func wareShare(in rect: CGRect) -> Double {
         guard let ware else { return 0 }

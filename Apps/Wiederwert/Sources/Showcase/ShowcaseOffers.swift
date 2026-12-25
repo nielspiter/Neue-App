@@ -217,6 +217,8 @@ struct PublishRun: Identifiable {
 struct MissingRun: Identifiable {
     let id = UUID()
     let cells: [BoardCell]
+    /// Mit dieser Angabe beginnen (in der Liste angetippt).
+    var first: BoerseField? = nil
 }
 
 /// „Fehlendes ergänzen“: eine Frage je Seite, für alle Börsen zugleich. Jede Antwort ist sofort gespeichert; Schließen geht jederzeit.
@@ -231,7 +233,7 @@ struct MissingSheet: View {
     @State private var asked: Set<String> = []
 
     var body: some View {
-        let questions = MissingFlow.questions(run.cells, items: items, showPrice: showPrice, asked: asked)
+        let questions = MissingFlow.starting(with: run.first, MissingFlow.questions(run.cells, items: items, showPrice: showPrice, asked: asked))
         Group {
             if let question = questions.first, let item = items.first(where: { $0.id == question.itemID }) {
                 MissingPage(question: question, item: item, left: questions.count, namesItem: Set(run.cells.map(\.itemID)).count > 1,
@@ -332,7 +334,7 @@ private struct MissingPage: View {
         let names = question.boersen.map { Boerse.find($0).name }.joined(separator: ", ")
         return VStack(alignment: .leading, spacing: 3) {
             HStack(alignment: .center) {
-                Text(MissingCountLine.text(left))
+                Text(MissingNamesLine.count(left))
                     .font(.subheadline).foregroundStyle(style.secondaryText.color)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
