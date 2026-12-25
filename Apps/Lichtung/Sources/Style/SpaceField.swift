@@ -6,13 +6,12 @@ struct Tile: View {
     let item: LibItem
     var radius: CGFloat = LStyle.thumbRadius
     var corners: RectangleCornerRadii? = nil
-    /// Geht weg: blass und fast ohne Farbe (nur in Übersichten, wo ein Zeichen zu groß wäre).
+    /// Geht weg: etwas zurückgenommen (nur in Übersichten).
     var faded = false
 
     var body: some View {
         AssetThumb(item: item)
-            .saturation(faded ? 0.35 : 1)
-            .opacity(faded ? 0.38 : 1)
+            .goesAway(faded)
             .pictureEdge(corners ?? RectangleCornerRadii(topLeading: radius, bottomLeading: radius, bottomTrailing: radius, topTrailing: radius),
                          strong: item.isScreenshot)
     }
@@ -23,8 +22,6 @@ struct FieldArea: Identifiable {
     let id: String
     let bytes: Int64
     var items: [LibItem] = []
-    /// Anteil, der schon gelöscht ist (0 bis 1): Er ist hellblau.
-    var freed: Double = 0
 
     /// Die Bereiche der großen Zahl mit den Bildern ihrer größten Gruppen, der größte zuerst.
     @MainActor static func all(_ report: LibraryReport) -> [FieldArea] {
@@ -51,20 +48,14 @@ struct FieldCaption {
     var hint = ""
 }
 
-/// Das Feld: Fläche ist Speicherplatz. Jeder Bereich ist so groß wie sein Anteil in Megabyte, darin stehen seine eigenen Bilder. Was
-/// gelöscht ist, lässt helles Blau zurück. Mit Beschriftung ist jeder Bereich ein eigener Block mit Namen und Betrag darunter.
+/// Das Feld: Fläche ist Speicherplatz. Jeder Bereich ist so groß wie sein Anteil in Megabyte, darin stehen seine eigenen Bilder. Mit
+/// Beschriftung ist jeder Bereich ein eigener Block mit Namen und Betrag darunter.
 struct SpaceField: View {
     let areas: [FieldArea]
     /// Höhe der Flächen; Beschriftungen kommen dazu.
     let height: CGFloat
     /// Nach Bereich. Leer = zusammenhängendes Feld ohne Text.
     var captions: [String: FieldCaption] = [:]
-    /// Ohne Bilder (geteiltes Ergebnis): nur blaue und graue Flächen.
-    var showsPhotos = true
-    /// Bilder, die geblieben sind; stehen in der blauen Fläche der Serien.
-    var kept: [LibItem] = []
-    /// Beim Öffnen von „Gelöscht“: Die grauen Kacheln über dem Blau verschwinden nacheinander.
-    var isRevealed = true
     var onTap: ((String) -> Void)? = nil
 
     @ScaledMetric(relativeTo: .subheadline) private var captionHeight: CGFloat = 44
@@ -126,16 +117,8 @@ struct SpaceField: View {
     }
 
     private func block(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
-        let parts = split(area, rect)
-        return ZStack(alignment: .topLeading) {
-            if let free = parts.free { freeArea(area, free, in: outer) }
-            if let left = parts.left {
-                if showsPhotos, !area.items.isEmpty {
-                    photos(area, left, in: outer)
-                } else {
-                    plain(left, LStyle.line, in: outer)
-                }
-            }
+        ZStack(alignment: .topLeading) {
+            if area.items.isEmpty { plain(rect, LStyle.line, in: outer) } else { photos(area, rect, in: outer) }
             if let onTap {
                 Color.clear.contentShape(Rectangle())
                     .frame(width: rect.width, height: rect.height)
@@ -143,16 +126,6 @@ struct SpaceField: View {
                     .offset(x: rect.minX, y: rect.minY)
             }
         }
-    }
-
-    /// Teilt eine Fläche in den gelöschten (links) und den übrigen Teil.
-    private func split(_ area: FieldArea, _ rect: CGRect) -> (free: CGRect?, left: CGRect?) {
-        if area.freed <= 0 { return (nil, rect) }
-        if area.freed >= 0.995 { return (rect, nil) }
-        let width = max(6, min(rect.width - 6 - SpaceLayout.gap, rect.width * CGFloat(area.freed)))
-        let free = CGRect(x: rect.minX, y: rect.minY, width: width, height: rect.height)
-        let x = free.maxX + SpaceLayout.gap
-        return (free, CGRect(x: x, y: rect.minY, width: max(1, rect.maxX - x), height: rect.height))
     }
 
     private func plain(_ rect: CGRect, _ color: Color, in outer: CGRect) -> some View {
@@ -170,50 +143,10 @@ struct SpaceField: View {
                 .offset(x: tile.minX, y: tile.minY)
         }
     }
-
-    @ViewBuilder private func freeArea(_ area: FieldArea, _ rect: CGRect, in outer: CGRect) -> some View {
-        plain(rect, LStyle.tint, in: outer)
-        let covers = SpaceLayout.tiles(4, in: rect)
-        ForEach(covers.indices, id: \.self) { i in
-            plain(covers[i], LStyle.line, in: outer)
-                .opacity(isRevealed ? 0 : 1)
-                .animation(.easeOut(duration: 0.3).delay(0.06 * Double(i)), value: isRevealed)
-        }
-        if area.id == AreaKind.series.rawValue, !kept.isEmpty, rect.width > 120, rect.height > 100 {
-            keptPhotos(rect).opacity(isRevealed ? 1 : 0).animation(.easeOut(duration: 0.3).delay(0.35), value: isRevealed)
-        }
-    }
-
-    /// „41 beste Bilder bleiben dir“, darunter einige davon.
-    private func keptPhotos(_ rect: CGRect) -> some View {
-        let inner = rect.width - 28
-        let side = min(56, (inner - 6) / 2)
-        let rows = max(0, min(2, Int((rect.height - 88) / (side + 6))))
-        let columns = max(1, Int((inner + 6) / (side + 6)))
-        let shown = Array(kept.prefix(rows * columns))
-        return VStack(alignment: .leading, spacing: 0) {
-            Text("\(kept.count)").font(.custom(LType.light, fixedSize: 34)).tracking(-1).lineLimit(1).minimumScaleFactor(0.6)
-            Text(KeptText.label(kept.count)).font(.custom(LType.regular, fixedSize: 15)).lineLimit(1).minimumScaleFactor(0.6)
-            Spacer(minLength: 6)
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(0..<rows, id: \.self) { row in
-                    HStack(spacing: 6) {
-                        ForEach(shown.dropFirst(row * columns).prefix(columns)) { item in
-                            Tile(item: item, radius: 7).frame(width: side, height: side)
-                        }
-                    }
-                }
-            }
-        }
-        .foregroundStyle(LStyle.fg)
-        .padding(.horizontal, 14).padding(.vertical, 12)
-        .frame(width: rect.width, height: rect.height, alignment: .topLeading)
-        .offset(x: rect.minX, y: rect.minY)
-    }
 }
 
 enum KeptText {
-    /// „beste Bilder bleiben dir“, die Zahl steht groß darüber.
+    /// „beste Bilder bleiben dir“, die Zahl steht davor.
     static func label(_ count: Int) -> String { T(count == 1 ? "gone.kept.label.one" : "gone.kept.label") }
 }
 

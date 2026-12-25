@@ -24,8 +24,9 @@ struct ExpiredView: View {
             } else if shots.isEmpty {
                 Text(T("expired.empty")).lFont(.body).foregroundStyle(LStyle.mute).padding(.vertical, 16)
             } else {
+                StrokeBar(marks: (sure + check).map { selected.contains($0.id) ? .goes : .open }).padding(.top, 10)
                 if !sure.isEmpty {
-                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 10)
+                    SectionHead(title: T("expired.sureHead"), value: Fmt.size(sure.map(\.item))).padding(.top, 14)
                     grid(sure, height: 112).padding(.top, 10)
                 }
                 if !check.isEmpty {

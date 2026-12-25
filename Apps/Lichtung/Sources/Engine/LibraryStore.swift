@@ -618,7 +618,7 @@ final class LibraryStore {
         return await delete(warning.items.filter { !warning.keep.contains($0.id) }, area: nil, premium: warning.premium)
     }
 
-    /// Flächen für die Seite „Gelöscht“: je Bereich, was weg ist und was noch weg könnte, die größte zuerst. Jedes Bild zählt einmal.
+    /// Abschnitte für die Seite „Gelöscht“: je Bereich, was weg ist und was noch weg könnte, die größte zuerst. Jedes Bild zählt einmal.
     static func areas(for items: [LibItem], before: LibraryReport?, after: LibraryReport?) -> [DeletionResult.Area] {
         var place: [String: AreaKind] = [:]
         for kind in LibraryReport.counted {
@@ -633,13 +633,15 @@ final class LibraryStore {
             }
             for id in ids where place[id] == nil { place[id] = kind }
         }
-        var result = LibraryReport.counted.map { DeletionResult.Area(kind: $0, remaining: after?.bytes($0) ?? 0) }
+        var result = LibraryReport.counted.map { DeletionResult.Area(kind: $0, remaining: after?.bytes($0) ?? 0, remainingCount: after?.photos($0).count ?? 0) }
         var other = DeletionResult.Area(kind: nil)
         for item in items {
             if let kind = place[item.id], let i = result.firstIndex(where: { $0.kind == kind }) {
                 result[i].freed += item.bytes
+                result[i].freedCount += 1
             } else {
                 other.freed += item.bytes
+                other.freedCount += 1
             }
         }
         result.append(other)

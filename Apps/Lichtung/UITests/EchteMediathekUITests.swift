@@ -173,7 +173,7 @@ final class EchteMediathekUITests: XCTestCase {
         // Bestätigen: zwei Bilder weg, die Bilanz zählt genau diese
         delete.tap()
         answer(Self.delete, in: app)
-        let count = app.staticTexts["2 Bilder und Videos"]
+        let count = app.staticTexts["2 Bilder und Videos gelöscht"]
         XCTAssertTrue(count.waitForExistence(timeout: 20), "Bilanz fehlt")
         photo("bilanz")
         app.buttons["balance.done"].tap()

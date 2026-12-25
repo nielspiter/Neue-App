@@ -1,7 +1,7 @@
 import XCTest
 @testable import Lichtung
 
-/// „Fläche ist Speicherplatz“ (25.12.2026): Rechnung zum Feld, gerundete Beträge, Strichleiste.
+/// „Fläche ist Speicherplatz“ (25.12.2026): Rechnung zum Feld, gerundete Beträge, Strichband.
 final class FeldTests: XCTestCase {
     private let size = CGSize(width: 353, height: 266)
 
@@ -85,30 +85,70 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(PhotoCrop.place(.zero, in: frame, focus: PhotoCrop.center), CGRect(origin: .zero, size: frame))
     }
 
-    /// Anteil als Striche: gerundet, aber nie leer oder voll, wenn er es nicht ist.
-    func testShareAsStrokes() {
-        func blue(_ part: Int, _ whole: Int) -> Int { PassMark.share(part, of: whole).filter { $0 == .goes }.count }
-        XCTAssertEqual(PassMark.share(112, of: 386).count, 100)
-        XCTAssertEqual(blue(112, 386), 29)
-        XCTAssertEqual(blue(1, 5000), 1)
-        XCTAssertEqual(blue(4999, 5000), 99)
-        XCTAssertEqual(blue(0, 150), 0)
-        XCTAssertEqual(blue(150, 150), 100)
-        XCTAssertEqual(PassMark.share(1, of: 1), [.goes])
-        XCTAssertTrue(PassMark.share(0, of: 0).isEmpty)
+    /// Strichband: ein Strich je Bild, nach Bereichen getrennt, nichts ragt hinaus oder überlappt.
+    func testBandHasOneStrokePerPhoto() {
+        let size = CGSize(width: 353, height: 44)
+        let counts = [106, 63, 212, 5]
+        let band = SpaceLayout.band(counts.map { Array(repeating: PassMark.goes, count: $0) }, in: size, rows: 4)
+        XCTAssertEqual(band.strokes.count, 386)
+        XCTAssertEqual(band.slots.count, 4)
+        for slot in band.slots { XCTAssertGreaterThanOrEqual(slot.width, 43.99, "groß genug zum Antippen") }
+        for (a, b) in zip(band.slots, band.slots.dropFirst()) { XCTAssertLessThan(a.maxX, b.minX) }
+        var first = 0
+        for (count, slot) in zip(counts, band.slots) {
+            for stroke in band.strokes[first..<(first + count)] { XCTAssertTrue(slot.insetBy(dx: -0.01, dy: -0.01).contains(stroke.rect)) }
+            first += count
+        }
+        XCTAssertEqual(band.strokes.map(\.rect.maxX).max() ?? 0, 353, accuracy: 0.01, "schließt rechts bündig ab")
+        XCTAssertEqual(band.strokes[1].rect.minX, band.strokes[0].rect.minX, accuracy: 0.01, "erst nach unten, dann nach rechts")
     }
 
-    /// „Gelöscht“: Die Beträge an den Flächen ergeben zusammen „Kann noch weg“.
+    /// Sehr viele Bilder: Ein Strich steht für mehrere, in jedem Bereich für gleich viele. Sehr kleine Flächen stürzen nicht ab.
+    func testBandGroupsManyPhotosEvenly() {
+        let size = CGSize(width: 353, height: 44)
+        let band = SpaceLayout.band([8000, 4000].map { Array(repeating: PassMark.goes, count: $0) }, in: size, rows: 4)
+        XCTAssertLessThan(band.strokes.count, 700)
+        let left = band.strokes.filter { $0.rect.minX < band.slots[1].minX - 1 }.count
+        XCTAssertEqual(Double(left) / Double(band.strokes.count - left), 2, accuracy: 0.05)
+        for stroke in band.strokes { XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: -0.01, dy: -0.01).contains(stroke.rect)) }
+        XCTAssertTrue(SpaceLayout.band([], in: size).strokes.isEmpty)
+        XCTAssertTrue(SpaceLayout.band([[]], in: size).strokes.isEmpty)
+        XCTAssertTrue(SpaceLayout.band([[.goes]], in: .zero).strokes.isEmpty)
+        XCTAssertFalse(SpaceLayout.band([Array(repeating: .goes, count: 500)], in: CGSize(width: 1, height: 10)).strokes.isEmpty)
+        // Wenige Bilder stehen beisammen statt über die ganze Breite verstreut.
+        XCTAssertLessThan(SpaceLayout.band([[.stays, .goes, .goes]], in: size).strokes[2].rect.maxX, 30)
+    }
+
+    /// Start und Strichband zählen dieselben Bilder, jedes einmal.
+    func testBandCountsMatchTheBigNumber() {
+        let report = DemoLibrary.report()
+        XCTAssertEqual(LibraryReport.counted.map { report.photos($0).count }, [5, 106, 63, 212])
+        XCTAssertEqual(LibraryReport.counted.reduce(0) { $0 + report.photos($1).count }, report.proposedCount)
+    }
+
+    /// „Gelöscht“: Für jedes gelöschte Bild fällt ein Strich heraus, und der Platz heißt nie schon frei.
     @MainActor
-    func testBalanceCaptions() {
-        let result = DeletionResult(bytes: 1_054_000_000, count: 106, area: .series, date: .now, areas: [
-            DeletionResult.Area(kind: .series, freed: 1_054_000_000, remaining: 0),
-            DeletionResult.Area(kind: .duplicates, freed: 0, remaining: 1_008_000_000)
-        ])
-        let captions = BalanceView.captions(result, report: nil)
-        XCTAssertEqual(captions["series"]?.value, T("balance.title"))
-        XCTAssertEqual(captions["duplicates"]?.value, Fmt.bytes(1_008_000_000))
-        XCTAssertEqual(captions["duplicates"]?.title, AreaKind.duplicates.title)
+    func testStrokesAfterDeleting() {
+        let report = DemoLibrary.report(), items = DemoLibrary.deleted(report)
+        var after = report
+        after.remove(Set(items.map(\.id)))
+        let result = DeletionResult(bytes: ByteSum(items).bytes, count: items.count, area: .series, date: .now,
+                                    areas: LibraryStore.areas(for: items, before: report, after: after))
+        let marks = result.strokes.flatMap { $0 }
+        XCTAssertEqual(marks.filter { $0 == .gone }.count, 106)
+        XCTAssertEqual(marks.filter { $0 == .goes }.count, 280)
+        XCTAssertEqual(result.headline, TCount("gone.photos", 106))
+        XCTAssertEqual(result.freeLine, T("balance.helpLine", Fmt.bytes(result.bytes)))
+        XCTAssertEqual(DeletionResult(bytes: 1, count: 1, area: nil, date: .now).headline, T("gone.mixed.one"))
+    }
+
+    /// In jeder Serie bleibt mindestens ein Strich schwarz: das beste Bild.
+    func testSeriesStrokes() {
+        for s in DemoLibrary.report().series {
+            XCTAssertEqual(s.strokes.count, s.members.count)
+            XCTAssertEqual(s.strokes[s.keepIndex], .stays)
+            XCTAssertEqual(s.strokes.filter { $0 == .goes }.count, s.deletable().count)
+        }
     }
 
     func testVideoField() {
@@ -136,8 +176,11 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(field.past.count, 3)
         let now = try XCTUnwrap(field.current)
         XCTAssertEqual(now.maxY, 148, accuracy: 0.01)
-        XCTAssertEqual(now.minX, field.past[2].minX, accuracy: 0.01)
-        XCTAssertLessThanOrEqual(field.past[2].maxY + SpaceLayout.gap, now.minY + 0.01)
+        // Der laufende Monat hat seine eigene Fläche und sitzt nicht im Vormonat.
+        XCTAssertEqual(now.minY, field.past[2].minY, accuracy: 0.01)
+        XCTAssertEqual(now.minX, field.past[2].maxX + SpaceLayout.gap, accuracy: 0.01)
+        XCTAssertGreaterThanOrEqual(now.width, 80, "Name und Betrag passen hinein")
+        check(field.past + [now], in: size, "Monate")
         XCTAssertNil(SpaceLayout.months([5], current: 0, in: size).current)
         XCTAssertTrue(SpaceLayout.months([], current: 0, in: size).past.isEmpty)
         XCTAssertEqual(SpaceLayout.months([], current: 7, in: size).current?.size, size)
@@ -150,6 +193,7 @@ final class FeldTests: XCTestCase {
         XCTAssertEqual(PassMark.strokes([.stays, .goes, .open, .goes, .stays, .stays], limit: 3), [.goes, .open, .stays])
         XCTAssertEqual(PassMark.strokes(Array(repeating: .stays, count: 1000), limit: 117).count, 117)
         XCTAssertTrue(PassMark.strokes([], limit: 5).isEmpty)
+        XCTAssertEqual(PassMark.strokes([.gone, .gone, .gone, .goes], limit: 2), [.gone, .goes])
     }
 
     // MARK: Zahlen

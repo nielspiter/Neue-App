@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Może zniknąć: %@";
 "series.ask" = "Które zostaje?";
 "series.keepBadge" = "Zostaje";
-"balance.title" = "Usunięto";
 "balance.remaining" = "Można jeszcze usunąć";
 "balance.undoTitle" = "Do odzyskania przez 30 dni";
 "balance.notMeasured" = "Rozmiar usuniętych plików. Ile miejsca naprawdę się zwolni, mierzy iOS – FotoSaldo tego nie widzi.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS zapyta jeszcze raz przed usunięciem. Potem wszystko leży 30 dni w „Ostatnio usunięte”. Jeśli zdjęcie jest tylko w iCloud, usunięcie zwolni na iPhonie niewiele miejsca.";
 "pass.progress" = "zostało %1$d z %2$d";
 "series.keepAll" = "Zachowaj wszystkie";
-"balance.helpLine" = "Więcej miejsca, gdy „Ostatnio usunięte” będzie puste.";
+"balance.helpLine" = "Do %@ zwolni się, gdy „Ostatnio usunięte” będzie puste.";
 "balance.helpLink" = "Przywróć lub opróżnij";
 "balance.share" = "Udostępnij wynik";
 "delete.changed.title" = "Nic nie usunięto";
@@ -263,8 +262,6 @@
 "dups.hint" = "Stuknij kopię, aby ją zostawić. Przytrzymaj, aby powiększyć.";
 "gone.kept.label" = "zachowane najlepsze zdjęcia";
 "gone.kept.label.one" = "zachowane najlepsze zdjęcia";
-"gone.series" = "Zdjęcia z twoich serii: %d";
-"gone.series.one" = "Zdjęcia z twoich serii: 1";
 "intro.series.title" = "Seria";
 "intro.copy.title" = "Duplikat";
 "intro.copy" = "ta sama treść, oryginał zostaje";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "bo tak wybierasz";
 "keeps.kept" = "zgodnie z twoją decyzją";
 "keeps.similar" = "jako propozycja";
-"area.other" = "Pozostałe";
 "start.review.series" = "Przejrzyj serie";
 "start.review.duplicates" = "Przejrzyj duplikaty";
 "start.review.oldScreenshots" = "Przejrzyj stare zrzuty";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Przypomnienie";
 "pay.step.remind.ask" = "Przypomnienie, za zgodą";
 "pay.step.from" = "Od %@";
+"gone.photos" = "Usunięte zdjęcia: %d";
+"gone.photos.one" = "Usunięte zdjęcia: 1";
+"gone.mixed" = "Usunięte zdjęcia i filmy: %d";
+"gone.mixed.one" = "Usunięte zdjęcia i filmy: 1";
+"band.note" = "Każda kreska to jedno zdjęcie: niebieska może zniknąć, czarna zostaje, krótka i szara czeka na decyzję. Przy bardzo wielu zdjęciach jedna kreska oznacza kilka.";

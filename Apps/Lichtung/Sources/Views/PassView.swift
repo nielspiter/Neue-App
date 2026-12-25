@@ -119,11 +119,11 @@ struct PassView: View {
         .accessibilityAction(named: Text(T("pass.keep"))) { decide(item, keep: true) }
     }
 
-    /// Dieselben Farben und Zeichen wie auf den Bildern: Azur mit Minus geht, Schwarz mit Haken bleibt.
+    /// Dieselben Farben und Zeichen wie auf den Bildern: Azur mit Papierkorb geht, Schwarz mit Haken bleibt.
     private func buttons(_ item: LibItem) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            Button { decide(item, keep: false) } label: { label("minus", T("pass.away")) }
+            Button { decide(item, keep: false) } label: { label("trash", T("pass.away")) }
                 .buttonStyle(LButtonStyle())
                 .accessibilityIdentifier("pass.away")
             Button { decide(item, keep: true) } label: { label("checkmark", T("pass.keep")) }

@@ -145,13 +145,10 @@ enum SpaceLayout {
 
     // MARK: Gelöschtes je Monat
 
-    /// `values` = frühere Monate (ältester zuerst, höchstens fünf), `current` = laufender Monat. Er liegt unten in der letzten Fläche.
+    /// `values` = frühere Monate (ältester zuerst, höchstens fünf), `current` = laufender Monat. Er hat seine eigene Fläche ganz am Ende.
     static func months(_ values: [Int64], current: Int64, in size: CGSize) -> (past: [CGRect], current: CGRect?) {
-        guard !values.isEmpty else {
-            return ([], current > 0 ? CGRect(origin: .zero, size: size) : nil)
-        }
-        var numbers = values.map { Double(max(0, $0)) }
-        numbers[numbers.count - 1] += Double(max(0, current))
+        let numbers = (values + (current > 0 ? [current] : [])).map { Double(max(0, $0)) }
+        guard !numbers.isEmpty else { return ([], nil) }
         let width = size.width + gap, height = size.height + gap
         // Nie mehr als drei nebeneinander, sonst passt der Betrag nicht hinein.
         let first = numbers.count > 3 ? (numbers.count + 1) / 2 : numbers.count
@@ -167,12 +164,62 @@ enum SpaceLayout {
             }
             y += h
         }
-        guard current > 0, let last = result.last, let whole = numbers.last, whole > 0 else { return (result, nil) }
-        // Über dem laufenden Monat bleiben 50 Punkt für Name und Betrag des vorigen.
-        let room = last.height - gap
-        let h = min(max(10, room * CGFloat(Double(current) / whole)), max(10, room - 50))
-        result[result.count - 1].size.height = room - h
-        return (result, CGRect(x: last.minX, y: last.maxY - h, width: last.width, height: h))
+        guard current > 0, let last = result.popLast() else { return (result, nil) }
+        return (result, last)
+    }
+
+    // MARK: Strichband
+
+    struct Stroke: Equatable {
+        let rect: CGRect
+        let mark: PassMark
+    }
+
+    /// Ein Strich je Bild, nach Bereichen geteilt. Passen nicht alle in eine Reihe, gibt es bis zu `rows` Reihen; reicht auch das nicht,
+    /// steht überall gleich ein Strich für mehrere Bilder. `slots` = Fläche je Bereich zum Antippen, nie schmaler als 44.
+    static func band(_ sections: [[PassMark]], in size: CGSize, rows: Int = 1, maxPitch: CGFloat = 9) -> (strokes: [Stroke], slots: [CGRect]) {
+        let counts = sections.map(\.count)
+        guard let most = counts.max(), most > 0, size.width > 0, size.height > 0 else { return ([], []) }
+        let between: CGFloat = 10, minPitch: CGFloat = 2.3, rowGap: CGFloat = 3
+        var x: CGFloat = 0
+        var slots: [CGRect] = []
+        for w in split(counts.map(Double.init), length: size.width + between, minimum: counts.count > 1 ? 44 + between : 0) {
+            slots.append(CGRect(x: x, y: 0, width: max(1, w - between), height: size.height))
+            x += w
+        }
+        func up(_ a: Int, _ b: Int) -> Int { (a + b - 1) / b }
+        // So wenige Bilder je Strich und so wenige Reihen wie möglich.
+        var each = 1, lines = 1
+        var pitch: CGFloat = 0
+        while true {
+            for r in 1...max(1, rows) {
+                lines = r
+                pitch = zip(slots, counts).map { $0.width / CGFloat(max(1, up(up($1, each), r))) }.min() ?? 0
+                if pitch >= minPitch { break }
+            }
+            if pitch >= minPitch || each >= most { break }
+            each += 1
+        }
+        let isDense = pitch < maxPitch
+        // Jeder Abschnitt füllt seine Fläche, der Abstand der Striche bleibt dabei fast gleich.
+        let widest = min(maxPitch, pitch * 1.35)
+        pitch = min(pitch, maxPitch)
+        let width = min(4, max(1, pitch * 0.62))
+        let height = (size.height - rowGap * CGFloat(lines - 1)) / CGFloat(lines)
+        var strokes: [Stroke] = []
+        for (i, section) in sections.enumerated() {
+            let marks = PassMark.strokes(section, limit: up(section.count, each))
+            let columns = up(marks.count, lines)
+            let step = min(widest, slots[i].width / CGFloat(max(1, columns)))
+            // Der letzte Bereich schließt rechts bündig ab.
+            let isLast = i > 0 && i == sections.count - 1 && isDense
+            let start = isLast ? slots[i].maxX - CGFloat(max(0, columns - 1)) * step - width : slots[i].minX
+            for (n, mark) in marks.enumerated() {
+                strokes.append(Stroke(rect: CGRect(x: start + CGFloat(n / lines) * step, y: CGFloat(n % lines) * (height + rowGap),
+                                                   width: width, height: height), mark: mark))
+            }
+        }
+        return (strokes, slots)
     }
 }
 
@@ -198,27 +245,20 @@ enum PhotoCrop {
     }
 }
 
-/// Ein Strich je Bild des Monats, in der Reihenfolge des Durchgangs.
+/// Ein Strich im Strichband ist immer ein Bild: `stays` schwarz, bleibt; `goes` blau, kann weg oder ist vorgemerkt; `open` kurz und grau,
+/// noch nicht entschieden; `gone` nur noch ein heller Schatten, ist gelöscht.
 enum PassMark: Equatable {
-    case stays, goes, open
+    case stays, goes, open, gone
 
-    /// Anteil als Striche, höchstens hundert: `part` in Blau, der Rest offen. Ganz leer oder voll nur, wenn es so ist.
-    static func share(_ part: Int, of whole: Int) -> [PassMark] {
-        guard whole > 0 else { return [] }
-        let count = min(whole, 100), value = min(max(0, part), whole)
-        var on = Int((Double(value) * Double(count) / Double(whole)).rounded())
-        if value > 0 { on = max(1, on) }
-        if value < whole { on = min(count - 1, on) }
-        return (0..<count).map { $0 < on ? .goes : .open }
-    }
-
-    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst blau, wenn eines geht.
+    /// Bei vielen Bildern steht ein Strich für mehrere: offen, solange eines davon offen ist, sonst blau, wenn eines geht. Ganz gelöscht ist er erst,
+    /// wenn alle weg sind.
     static func strokes(_ marks: [PassMark], limit: Int) -> [PassMark] {
         guard limit > 0, marks.count > limit else { return marks }
         return (0..<limit).map { i in
             let part = marks[(i * marks.count / limit)..<((i + 1) * marks.count / limit)]
             if part.contains(.open) { return .open }
-            return part.contains(.goes) ? .goes : .stays
+            if part.contains(.goes) { return .goes }
+            return part.contains(.stays) ? .stays : .gone
         }
     }
 }

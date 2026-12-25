@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Kan weg: %@";
 "series.ask" = "Welke blijft?";
 "series.keepBadge" = "Blijft";
-"balance.title" = "Verwijderd";
 "balance.remaining" = "Kan nog weg";
 "balance.undoTitle" = "Nog 30 dagen terug te halen";
 "balance.notMeasured" = "Bestandsgrootte van de verwijderde foto's. Hoeveel opslag echt vrijkomt, meet iOS zelf – FotoSaldo kan dat niet zien.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS vraagt vóór het verwijderen nog één keer. Daarna staat alles 30 dagen in ‘Recent verwijderd’. Staat een foto alleen in iCloud, dan levert verwijderen op de iPhone weinig ruimte op.";
 "pass.progress" = "nog %1$d van %2$d";
 "series.keepAll" = "Alles houden";
-"balance.helpLine" = "Meer ruimte zodra ‘Recent verwijderd’ leeg is.";
+"balance.helpLine" = "Tot %@ komt vrij zodra ‘Recent verwijderd’ leeg is.";
 "balance.helpLink" = "Terughalen of legen";
 "balance.share" = "Resultaat delen";
 "delete.changed.title" = "Niets verwijderd";
@@ -263,8 +262,6 @@
 "dups.hint" = "Tik op een kopie om die toch te houden. Houd vast voor groot.";
 "gone.kept.label" = "beste foto’s blijven bij je";
 "gone.kept.label.one" = "beste foto blijft bij je";
-"gone.series" = "%d foto’s uit je series";
-"gone.series.one" = "1 foto uit je series";
 "intro.series.title" = "Serie";
 "intro.copy.title" = "Duplicaat";
 "intro.copy" = "zelfde inhoud, het origineel blijft";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "omdat jij die koos";
 "keeps.kept" = "zoals jij besliste";
 "keeps.similar" = "als voorstel";
-"area.other" = "Overig";
 "start.review.series" = "Series doorkijken";
 "start.review.duplicates" = "Duplicaten doorkijken";
 "start.review.oldScreenshots" = "Oude screenshots doorkijken";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Herinnering via melding";
 "pay.step.remind.ask" = "Herinnering, als dat mag";
 "pay.step.from" = "Vanaf %@";
+"gone.photos" = "%d foto’s verwijderd";
+"gone.photos.one" = "1 foto verwijderd";
+"gone.mixed" = "%d foto’s en video’s verwijderd";
+"gone.mixed.one" = "1 foto of video verwijderd";
+"band.note" = "Elk streepje is een foto: blauw kan weg, zwart blijft, kort en grijs is nog open. Bij heel veel foto’s staat één streepje voor meerdere.";

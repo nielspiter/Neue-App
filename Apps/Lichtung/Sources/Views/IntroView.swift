@@ -43,10 +43,10 @@ struct IntroView: View {
             Text(T("q.welcome.sub")).lFont(.body).foregroundStyle(LStyle.mute).fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8).padding(.bottom, 24)
             VStack(alignment: .leading, spacing: large ? 28 : 14) {
-                example(T("kind.boardingPass"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 12, 3)))) {
+                example(T("kind.boardingPass"), T("why.boardingPass", Fmt.dayMonth(DemoLibrary.date(2026, 12, 3))), [.goes]) {
                     signed(DemoLook(head: "OS 211 VIE-BER"), .goes)
                 }
-                example(T("intro.series.title"), T("intro.series")) {
+                example(T("intro.series.title"), T("intro.series"), [PassMark.stays] + [PassMark](repeating: .goes, count: 6)) {
                     HStack(spacing: 3) {
                         signed(DemoLook(palette: 5), .stays).frame(width: 112)
                         VStack(spacing: 3) {
@@ -56,7 +56,7 @@ struct IntroView: View {
                         }
                     }
                 }
-                example(T("intro.copy.title"), T("intro.copy")) {
+                example(T("intro.copy.title"), T("intro.copy"), [.stays, .goes]) {
                     HStack(spacing: 3) {
                         signed(DemoLook(palette: 2), .stays)
                         signed(DemoLook(palette: 2), .goes)
@@ -72,16 +72,18 @@ struct IntroView: View {
     }
 
     private func faded(_ look: DemoLook) -> some View {
-        DemoThumb(look: look).saturation(0.35).opacity(0.38).pictureEdge(5)
+        DemoThumb(look: look).goesAway().pictureEdge(5)
     }
 
-    private func example<Picture: View>(_ title: String, _ why: String, @ViewBuilder picture: () -> Picture) -> some View {
+    /// Unter jedem Beispiel sein Strichband: So lernt man es hier, ohne Erklärung.
+    private func example<Picture: View>(_ title: String, _ why: String, _ marks: [PassMark], @ViewBuilder picture: () -> Picture) -> some View {
         let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 18))
         return layout {
             picture().frame(width: 168, height: side).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(why).lFont(.small).foregroundStyle(LStyle.mute)
+                StrokeBar.small(marks).padding(.top, 6)
             }
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -149,7 +151,7 @@ private struct GoalPicture: View {
             HStack(spacing: 2) {
                 DemoThumb(look: DemoLook(palette: 6)).frame(width: 46)
                 VStack(spacing: 2) {
-                    ForEach(0..<3, id: \.self) { _ in DemoThumb(look: DemoLook(palette: 6)).saturation(0.35).opacity(0.38) }
+                    ForEach(0..<3, id: \.self) { _ in DemoThumb(look: DemoLook(palette: 6)).goesAway() }
                 }
             }
         default:

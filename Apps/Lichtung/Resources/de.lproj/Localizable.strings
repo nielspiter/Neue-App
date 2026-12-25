@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Könnte weg: %@";
 "series.ask" = "Welches bleibt?";
 "series.keepBadge" = "Bleibt";
-"balance.title" = "Gelöscht";
 "balance.remaining" = "Kann noch weg";
 "balance.undoTitle" = "Noch 30 Tage zurückholbar";
 "balance.notMeasured" = "Dateigröße der gelöschten Bilder. Wie viel Speicher tatsächlich frei wird, misst iOS selbst – FotoSaldo kann das nicht sehen.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS fragt vor dem Löschen noch einmal. Danach liegt alles 30 Tage in „Zuletzt gelöscht“. Liegt ein Bild nur in iCloud, spart es auf dem iPhone kaum Platz.";
 "pass.progress" = "noch %1$d von %2$d";
 "series.keepAll" = "Alle behalten";
-"balance.helpLine" = "Mehr Platz erst, wenn „Zuletzt gelöscht“ leer ist.";
+"balance.helpLine" = "Bis zu %@ werden frei, sobald „Zuletzt gelöscht“ leer ist.";
 "balance.helpLink" = "Zurückholen oder leeren";
 "balance.share" = "Ergebnis teilen";
 "delete.changed.title" = "Nichts gelöscht";
@@ -263,8 +262,6 @@
 "dups.hint" = "Antippen: Kopie doch behalten. Gedrückt halten zeigt groß.";
 "gone.kept.label" = "beste Bilder bleiben dir";
 "gone.kept.label.one" = "bestes Bild bleibt dir";
-"gone.series" = "%d Bilder aus deinen Serien";
-"gone.series.one" = "1 Bild aus deinen Serien";
 "intro.series.title" = "Serie";
 "intro.copy.title" = "Duplikat";
 "intro.copy" = "gleicher Inhalt, das Original bleibt";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "auf deinen Wunsch";
 "keeps.kept" = "wie von dir entschieden";
 "keeps.similar" = "als Vorschlag";
-"area.other" = "Weitere";
 "start.review.series" = "Serien durchsehen";
 "start.review.duplicates" = "Duplikate durchsehen";
 "start.review.oldScreenshots" = "Alte Screenshots durchsehen";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Erinnerung per Mitteilung";
 "pay.step.remind.ask" = "Erinnerung, falls erlaubt";
 "pay.step.from" = "Ab %@";
+"gone.photos" = "%d Bilder gelöscht";
+"gone.photos.one" = "1 Bild gelöscht";
+"gone.mixed" = "%d Bilder und Videos gelöscht";
+"gone.mixed.one" = "1 Bild oder Video gelöscht";
+"band.note" = "Jeder Strich ist ein Bild: Blau kann weg, Schwarz bleibt, kurz und grau ist noch offen. Bei sehr vielen Bildern steht ein Strich für mehrere.";

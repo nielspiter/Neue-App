@@ -47,7 +47,7 @@ enum LStyle {
     static let photoRadius: CGFloat = 18
 
     /// Höhe des Feldes auf Start und „Gelöscht“, ohne die Beschriftungen darunter
-    @MainActor static var fieldHeight: CGFloat { fitted(226, least: 168) }
+    @MainActor static var fieldHeight: CGFloat { fitted(200, least: 168) }
 
     /// Höhe der Kopfzeile: Um die runden Knöpfe bleibt immer Luft, sonst schneidet die Kante sie oben flach ab.
     static func headHeight(large: Bool) -> CGFloat { large ? 64 : 52 }
@@ -104,6 +104,9 @@ private struct LFontModifier: ViewModifier {
 
 extension View {
     func lFont(_ role: LFont) -> some View { modifier(LFontModifier(role: role)) }
+
+    /// Geht weg: etwas zurückgenommen, aber noch gut zu beurteilen (nur in Übersichten, wo ein Zeichen zu groß wäre).
+    func goesAway(_ on: Bool = true) -> some View { saturation(on ? 0.7 : 1).opacity(on ? 0.72 : 1) }
 
     /// Rundung und feine Kante eines Bildes. Die Kante folgt genau der Rundung; so wird sie an keiner Ecke abgeschnitten.
     func pictureEdge(_ radii: RectangleCornerRadii, strong: Bool = false) -> some View {
@@ -232,8 +235,8 @@ struct RoundButton: View {
 
 // MARK: Drei Zeichen
 
-/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Minus auf Azur = geht (vorgemerkt oder gewählt), leerer Kreis = nicht gewählt.
-/// Der Papierkorb steht nur an Knöpfen, die wirklich löschen.
+/// Auf jedem Bild dasselbe: Haken auf Schwarz = bleibt, Papierkorb auf Azur = geht (vorgemerkt oder gewählt), leerer Kreis = nicht
+/// gewählt. Ein Minus war mehrdeutig (Prüfung 25.12.2026). Was wirklich löscht, ist ein roter Knopf.
 struct Sign: View {
     enum Kind { case stays, goes, open }
     let kind: Kind
@@ -250,7 +253,7 @@ struct Sign: View {
                 Image(systemName: "checkmark").font(.system(size: side * 0.42, weight: .bold)).foregroundStyle(Color.white)
             case .goes:
                 Circle().fill(LStyle.acFill)
-                Image(systemName: "minus").font(.system(size: side * 0.46, weight: .bold)).foregroundStyle(LStyle.onFill)
+                Image(systemName: "trash").font(.system(size: side * 0.46, weight: .semibold)).foregroundStyle(LStyle.onFill)
             case .open:
                 Circle().fill(Color.white.opacity(0.94))
                 Circle().strokeBorder(LStyle.openRing, lineWidth: 1.5)
@@ -285,26 +288,64 @@ struct ShareBar: View {
     }
 }
 
-/// Markenzeichen: ein Strich je Bild, schwarz bleibt, blau geht, kurz und grau ist offen. Sind es sehr viele, steht einer für mehrere.
-struct StrokeBar: View {
-    let marks: [PassMark]
+/// Markenzeichen: das Strichband. Ein Strich ist immer ein Bild (`PassMark`), nie ein Anteil oder ein Kontingent; dafür gibt es `ShareBar`.
+/// Mehrere Abschnitte = mehrere Bereiche. `fall` von 0 bis 1 lässt die gelöschten Striche herausfallen.
+struct StrokeBar: View, Animatable {
+    let sections: [[PassMark]]
     var height: CGFloat = 26
+    var rows = 1
+    var maxPitch: CGFloat = 9
+    var fall: Double = 1
+    var onTap: ((Int) -> Void)? = nil
+
+    var animatableData: Double {
+        get { fall }
+        set { fall = newValue }
+    }
 
     var body: some View {
-        Canvas { context, size in
-            let strokes = PassMark.strokes(marks, limit: Int(size.width / 3))
-            guard !strokes.isEmpty else { return }
-            let step = size.width / CGFloat(strokes.count)
-            let width = min(8, max(2, step - 1))
-            for (i, mark) in strokes.enumerated() {
-                let high = mark == .open ? size.height * 0.36 : size.height
-                let color = mark == .open ? LStyle.line : (mark == .goes ? LStyle.ac : LStyle.fg)
-                let rect = CGRect(x: CGFloat(i) * step, y: (size.height - high) / 2, width: width, height: high)
-                context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color))
+        GeometryReader { geo in
+            let band = SpaceLayout.band(sections, in: CGSize(width: geo.size.width, height: height), rows: rows, maxPitch: maxPitch)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, size in
+                    for stroke in band.strokes { draw(stroke, context, size) }
+                }
+                if let onTap {
+                    ForEach(band.slots.indices, id: \.self) { i in
+                        Color.clear.contentShape(Rectangle())
+                            .frame(width: band.slots[i].width, height: height)
+                            .onTapGesture { onTap(i) }
+                            .offset(x: band.slots[i].minX)
+                    }
+                }
             }
         }
         .frame(height: height)
-        // Die Zahlen daneben sagen dasselbe.
+        // Die Texte daneben sagen dasselbe und führen zum selben Ziel.
         .accessibilityHidden(true)
+    }
+
+    private func draw(_ stroke: SpaceLayout.Stroke, _ context: GraphicsContext, _ size: CGSize) {
+        func fill(_ rect: CGRect, _ color: Color) { context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(color)) }
+        let rect = stroke.rect
+        switch stroke.mark {
+        case .stays: fill(rect, LStyle.fg)
+        case .goes: fill(rect, LStyle.ac)
+        case .open: fill(rect.insetBy(dx: 0, dy: rect.height * 0.32), LStyle.ring.opacity(0.5))
+        case .gone:
+            fill(rect, LStyle.ac.opacity(0.2))
+            // Von links nach rechts: Jeder Strich fällt in der halben Zeit, der letzte beginnt nach der Hälfte.
+            let part = min(1, max(0, fall * 2 - Double(rect.minX / max(1, size.width))))
+            if part < 1 { fill(rect.offsetBy(dx: 0, dy: CGFloat(part * part) * size.height), LStyle.ac.opacity(1 - part)) }
+        }
+    }
+}
+
+extension StrokeBar {
+    init(marks: [PassMark], height: CGFloat = 26) { self.init(sections: [marks], height: height) }
+
+    /// Das Band im Kleinen neben einem Text: eine Serie, ein Beispiel.
+    static func small(_ marks: [PassMark]) -> some View {
+        StrokeBar(sections: [marks], height: 15).frame(width: CGFloat(min(marks.count, 20)) * 5)
     }
 }

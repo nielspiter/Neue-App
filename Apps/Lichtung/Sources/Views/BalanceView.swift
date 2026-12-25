@@ -3,83 +3,54 @@ import UIKit
 import PhotoCore
 import UniformTypeIdentifiers
 
-/// Nach dem Löschen: die Zahl, gleich darunter, wann der Platz wirklich frei wird, dann dasselbe Feld wie am Start. Was weg ist, ist
-/// hellblau. Bewusst „Gelöscht“ und nicht „Frei“: Platz wird erst frei, wenn „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
+/// Nach dem Löschen: wie viele Bilder weg sind, das Strichband vom Start, aus dem ihre Striche herausfallen, und wann der Platz frei wird.
+/// Bewusst „gelöscht“ und nicht „frei“: Frei wird er erst, wenn „Zuletzt gelöscht“ geleert ist (Entscheidung 15.12.2026).
 struct BalanceView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     let result: DeletionResult
-    @State private var isRevealed = false
-    @State private var counted: Double = 0
+    @State private var fall: Double = 0
     @State private var showsHelp = false
 
     var body: some View {
-        LPage(title: T("balance.title"), trailing: AnyView(share), foot: AnyView(done)) {
-            CountingNumber(bytes: counted, isEstimate: result.isEstimate)
-                .padding(.top, 6)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Fmt.size(ByteSum(bytes: result.bytes, isEstimate: result.isEstimate)))
-            Text(TCount(result.area == .series ? "gone.series" : "balance.deleted", result.count)).lFont(.body).foregroundStyle(LStyle.mute)
-                .fixedSize(horizontal: false, vertical: true)
+        LPage(title: "", head: .bare, trailing: AnyView(share), foot: AnyView(done)) {
+            Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("balance.count")
-            Text(T("balance.helpLine")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 12)
-            TextLink(title: T("balance.helpLink")) { showsHelp = true }
-            SpaceField(areas: Self.field(result, report: store.report),
-                       height: typeSize.isAccessibilitySize ? 220 : LStyle.fieldHeight,
-                       captions: typeSize.isAccessibilitySize ? [:] : Self.captions(result, report: store.report),
-                       kept: result.kept, isRevealed: isRevealed || reduceMotion)
-                .padding(.top, 6)
-            // Bei Bedienhilfen-Schrift stehen Namen und Beträge als Zeilen darunter statt an den Flächen.
-            if typeSize.isAccessibilitySize {
-                let captions = Self.captions(result, report: store.report)
-                ForEach(result.areas.map { $0.kind?.rawValue ?? "other" }, id: \.self) { id in
-                    if let caption = captions[id] {
-                        LineRow(title: caption.title, value: caption.value)
-                        ThinRule()
-                    }
-                }
-            }
-            if result.remaining.bytes > 0 {
-                LineRow(title: T("balance.remaining"), value: Fmt.size(result.remaining), strongValue: true).padding(.top, 6)
+            StrokeBar(sections: result.strokes, height: 56, rows: 4, fall: reduceMotion ? 1 : fall).padding(.top, 18)
+            Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 20)
+            Button { showsHelp = true } label: { Text(T("balance.helpLink")).frame(maxWidth: .infinity) }
+                .buttonStyle(LButtonStyle(kind: .soft))
+                .padding(.top, 14)
+                .accessibilityIdentifier("balance.help")
+            if !result.kept.isEmpty {
+                keptPhotos.padding(.top, 28)
+                if result.remaining.bytes > 0 { left.padding(.top, 14) }
+            } else if result.remaining.bytes > 0, let report = store.report {
+                SectionHead(title: T("balance.remaining"), value: Fmt.size(result.remaining)).padding(.top, 28)
+                SpaceField(areas: FieldArea.all(report), height: LStyle.fieldHeight,
+                           captions: typeSize.isAccessibilitySize ? [:] : StartView.captions(report)).padding(.top, 10)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .onAppear(perform: reveal)
+        .onAppear { withAnimation(.easeIn(duration: 1.1).delay(0.35)) { fall = 1 } }
         .saldoDialog($showsHelp, title: T("balance.undoTitle"), message: helpText)
     }
 
-    /// Erst verschwinden die Kacheln, dann zählt die Zahl hoch.
-    private func reveal() {
-        isRevealed = true
-        if reduceMotion {
-            counted = Double(result.bytes)
-        } else {
-            withAnimation(.easeOut(duration: 0.6).delay(0.2)) { counted = Double(result.bytes) }
+    /// Aus jeder durchgesehenen Serie das Bild, das geblieben ist.
+    private var keptPhotos: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHead(title: "\(result.kept.count) " + KeptText.label(result.kept.count))
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
+                ForEach(result.kept.prefix(8)) { Tile(item: $0).frame(maxWidth: .infinity).frame(height: 80) }
+            }
+            .accessibilityHidden(true)
         }
     }
 
-    static func field(_ result: DeletionResult, report: LibraryReport?) -> [FieldArea] {
-        result.areas.map { area in
-            FieldArea(id: area.kind?.rawValue ?? "other", bytes: area.total,
-                      items: area.kind.flatMap { kind in report.map { FieldArea.pictures(kind, $0) } } ?? [],
-                      freed: Double(area.freed) / Double(max(1, area.total)))
-        }
-    }
-
-    /// Unter jeder Fläche: was davon noch weg kann, oder „Gelöscht“. Die Beträge ergeben zusammen „Kann noch weg“.
-    static func captions(_ result: DeletionResult, report: LibraryReport?) -> [String: FieldCaption] {
-        let left = ByteFormat.aligned(result.areas.map(\.remaining))
-        var captions: [String: FieldCaption] = [:]
-        for (area, bytes) in zip(result.areas, left) {
-            let isEstimate = area.kind.flatMap { report?.sum($0).isEstimate } ?? false
-            captions[area.kind?.rawValue ?? "other"] = FieldCaption(
-                title: area.kind?.title ?? T("area.other"),
-                value: area.remaining > 0 ? Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate)) : T("balance.title"))
-        }
-        return captions
-    }
+    private var left: some View { LineRow(title: T("balance.remaining"), value: Fmt.size(result.remaining), strongValue: true) }
 
     private var done: some View {
         Button { dismiss() } label: { Text(T("balance.done")).frame(maxWidth: .infinity) }
@@ -98,30 +69,24 @@ struct BalanceView: View {
     }
 }
 
-/// Große Zahl, die beim Öffnen hochzählt.
-private struct CountingNumber: View, Animatable {
-    var bytes: Double
-    let isEstimate: Bool
+extension DeletionResult {
+    /// „106 Bilder gelöscht“. Aus dem Durchgang und bei Videos können auch Videos dabei sein.
+    var headline: String { TCount(area == nil || area == .videos ? "gone.mixed" : "gone.photos", count) }
 
-    var animatableData: Double {
-        get { bytes }
-        set { bytes = newValue }
-    }
-
-    var body: some View { BigNumber(bytes: Int64(bytes), isEstimate: isEstimate) }
+    /// „Bis zu 1,05 GB werden frei, sobald …“: nie, dass der Platz schon frei ist.
+    var freeLine: String { T("balance.helpLine", Fmt.size(ByteSum(bytes: bytes, isEstimate: isEstimate))) }
 }
 
-/// Das Ergebnis als freistehendes Bild: Zahl und Feld, nur blaue und graue Flächen, keine Fotos.
+/// Das Ergebnis als freistehendes Bild: Anzahl, Strichband und Größe, keine Fotos.
 struct ResultCard: View {
     let result: DeletionResult
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("balance.title")).lFont(.title).foregroundStyle(LStyle.fg)
-            BigNumber(bytes: result.bytes, isEstimate: result.isEstimate)
-            Text(TCount("balance.deleted", result.count)).lFont(.body).foregroundStyle(LStyle.mute)
-            SpaceField(areas: BalanceView.field(result, report: nil), height: 220, showsPhotos: false).padding(.top, 16)
-            Text("FotoSaldo").lFont(.smallStrong).foregroundStyle(LStyle.mute).padding(.top, 14)
+            Text(result.headline).lFont(.welcome).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true)
+            StrokeBar(sections: result.strokes, height: 72, rows: 4).padding(.top, 18)
+            Text(result.freeLine).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.top, 18)
+            Text("FotoSaldo").lFont(.smallStrong).foregroundStyle(LStyle.mute).padding(.top, 18)
         }
         .padding(24)
         .background(LStyle.bg)

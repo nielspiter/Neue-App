@@ -1,11 +1,11 @@
-# FotoSaldo: Store-Paket (Entwurf, Stand 24.12.2026)
+# FotoSaldo: Store-Paket (Entwurf, Stand 25.12.2026)
 
 Nichts hiervon ist eingereicht. Eingereicht wird nur nach der Freigaberegel (Messlatte Nr. 11) und mit dem Ja des Inhabers.
-Grundlage: Name und Untertitel aus `marke/abstimmung-name.md` und `frage-name-lichtung-2` (Astra), Funktionen laut Code vom 24.12.2026.
+Grundlage: Name und Untertitel aus `marke/abstimmung-name.md` und `frage-name-lichtung-2` (Astra), Funktionen laut Code vom 25.12.2026.
 
 ## Regeln für diese Texte
 - Kein „Speicher frei machen“ als Versprechen, kein „beschleunigen“, „Virus“, „Akku“: Dateigröße ist nicht gleich freier Speicher.
-  Erlaubt: „zeigt, wie viele Megabyte du löschst“.
+  Erlaubt: „zeigt, wie viele Megabyte du löschst“ und „bis zu … werden frei, sobald „Zuletzt gelöscht“ leer ist“.
 - Größen sind zum Teil geschätzt (die App schreibt dann „ca.“): nie „echte“ oder „genaue Megabyte“ versprechen.
 - „Vorgewählt“ ist nur, was eindeutig vorbei ist (Bordkarten, Tickets). Nie behaupten, die App erkenne jeden Ablauf sicher.
 - Datenschutz ehrlich: „FotoSaldo lädt deine Fotos nicht hoch“ (nicht „nichts verlässt das iPhone“ – iCloud-Fotos synchronisieren selbst).
@@ -36,23 +36,27 @@ Stichwörter EN (≤ 100): `storage,cleaner,duplicate,screenshots,similar,photos
 FotoSaldo räumt deine Fotos auf – ehrlich und mit Begründung.
 
 **Abgelaufenes erkennen** – Bordkarten, Tickets, Abholcodes, Gutscheine: FotoSaldo liest das Datum im Bild direkt auf dem iPhone und nennt
-dir den Grund („Flug am 3.11. – vorbei“). Vorgewählt ist nur, was eindeutig vorbei ist. Alles andere steht unter „Zum Prüfen“, und du
+dir den Grund („Flug am 3.11., vorbei“). Vorgewählt ist nur, was eindeutig vorbei ist. Alles andere steht unter „Zum Prüfen“, und du
 entscheidest.
 
 **Das beste Foto behalten** – Bei Serien ähnlicher Fotos schlägt FotoSaldo das beste vor und zeigt den Grund: am schärfsten, Augen offen.
-Du entscheidest. „Alle behalten“ merkt sich die Serie.
+Tippst du ein anderes an, bleibt dieses. Der Rest wird nur vorgemerkt. „Alle behalten“ merkt sich die Serie.
 
 **Durchgang** – Einen Monat Foto für Foto durchgehen: nach links weg, nach rechts behalten. Gelöscht wird erst am Ende, gesammelt.
 
-**Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe; geschätzte Werte tragen ein „ca.“. Nach dem Löschen kommt ein Auszug: was gelöscht wurde, was noch weg kann,
-und wie du Fotos 30 Tage lang zurückholst.
+**Ein Strich je Bild** – Unter der großen Zahl steht für jedes Bild, das weg kann, ein blauer Strich. Schwarz heißt: bleibt. Nach dem Löschen
+fallen die Striche heraus. Bei sehr vielen Bildern steht ein Strich für mehrere.
+
+**Größe bei jedem Vorschlag** – Jeder Vorschlag zeigt seine Größe; geschätzte Werte tragen ein „ca.“. Nach dem Löschen siehst du, wie viele
+Bilder weg sind, was noch weg kann und wie viel Platz höchstens frei wird, sobald „Zuletzt gelöscht“ leer ist. Bis dahin, höchstens 30 Tage,
+holst du Bilder dort zurück.
 
 **Große Videos** – Die größten zuerst, nichts vorausgewählt.
 
 **Ehrlich** – FotoSaldo lädt deine Fotos nicht hoch, braucht kein Konto und zeigt keine Angst-Warnungen. Gelöscht wird nur, was du
 bestätigst; iOS fragt noch einmal nach.
 
-**Gratis und Voll** – Durchsicht, Begründungen und Auszug sind immer gratis, dazu 150 gelöschte Bilder im Monat. FotoSaldo Voll
+**Gratis und Voll** – Durchsicht, Begründungen und Größen sind immer gratis, dazu 150 gelöschte Bilder im Monat. FotoSaldo Voll
 (Jahr oder Monat) löscht ohne Grenze. Kein Wochenabo. Das Abo verlängert sich automatisch, wenn du es nicht mindestens 24 Stunden vor
 Ablauf in den Einstellungen deines Apple-Kontos kündigst.
 
@@ -61,28 +65,33 @@ Ablauf in den Einstellungen deines Apple-Kontos kündigst.
 FotoSaldo tidies your photos – honestly, and with a reason for every suggestion.
 
 **Spot what has expired** – boarding passes, tickets, pickup codes, vouchers: FotoSaldo reads the date in the image right on your iPhone and
-gives you the reason ("Flight on 3 Nov – over"). Only what is clearly over is preselected. Everything else is listed for you to check, and
+gives you the reason ("Flight on 3 Nov, over"). Only what is clearly over is preselected. Everything else is listed for you to check, and
 you decide.
 
-**Keep the best shot** – For series of similar photos, FotoSaldo suggests the best one and shows why: sharpest, eyes open. You decide.
-"Keep all" remembers the series.
+**Keep the best shot** – For series of similar photos, FotoSaldo suggests the best one and shows why: sharpest, eyes open. Tap another
+one and it stays instead. The rest is only marked. "Keep all" remembers the series.
 
 **Pass** – Go through one month photo by photo: left to delete, right to keep. Nothing is deleted until the end, all at once.
 
-**The size of every suggestion** – Every suggestion shows its size; estimates are marked "about". After deleting you get a statement: what was deleted, what can still go, and how
-to restore photos for 30 days.
+**One line per photo** – Below the big number, every photo that can go is a blue line. Black means it stays. After deleting, the lines drop out.
+With very many photos, one line stands for several.
+
+**The size of every suggestion** – Every suggestion shows its size; estimates are marked "about". After deleting you see how many photos are
+gone, what can still go, and how much space is freed at most once "Recently Deleted" is empty. Until then, for up to 30 days, you can restore
+photos there.
 
 **Large videos** – Biggest first, nothing preselected.
 
 **Honest** – FotoSaldo does not upload your photos, needs no account and shows no scare warnings. Only what you confirm is deleted;
 iOS asks once more.
 
-**Free and Full** – Browsing, reasons and statements are always free, plus 150 deleted photos per month. FotoSaldo Full (yearly or
+**Free and Full** – Browsing, reasons and sizes are always free, plus 150 deleted photos per month. FotoSaldo Full (yearly or
 monthly) deletes without limit. No weekly plan. The subscription renews automatically unless cancelled at least 24 hours before it ends
 in your Apple account settings.
 
 ## Bildschirmfotos (Reihenfolge im Store)
-3-start · 4-abgelaufen · 5-serie · 6-durchgang · 7-bilanz · 8-videos · 9-ich (aus `screenshots.txt`, Ablage `docs/screenshots/Lichtung-*.jpg`).
+02-start · 04-serie · 06-abgelaufen · 09-durchgang · 05-geloescht · 08-grosse-videos · 12-ich (Namen aus `screenshots.txt`). Die Bilder unter
+`docs/screenshots/Lichtung-*.jpg` zeigen noch die frühere Gestaltung und dürfen nicht in den Store.
 
 ## Datenblatt (App-Datenschutz bei Apple)
 „Keine Daten erfasst“. Fotozugriff nur auf dem Gerät; keine Analyse, kein Tracking, kein Konto. Kauf läuft über Apple.

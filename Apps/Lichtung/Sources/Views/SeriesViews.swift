@@ -16,7 +16,7 @@ struct SeriesTab: View {
     }
 }
 
-/// Alle Serien: das bleibende Bild groß, die anderen blass daneben. „Durchsehen“ führt der Reihe nach hindurch.
+/// Alle Serien: das bleibende Bild groß, die anderen daneben. „Durchsehen“ führt der Reihe nach hindurch.
 struct SeriesListView: View {
     @Environment(LibraryStore.self) private var store
     @Environment(CoreServices.self) private var core
@@ -76,14 +76,27 @@ struct SeriesListView: View {
     }
 }
 
-/// Eine Serie in der Liste: Tag und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen.
+/// Eine Serie in der Liste: Tag, ein Strich je Bild und Größe, darunter das bleibende Bild mit Haken und bis zu vier von denen, die gehen.
 private struct SeriesRow: View {
     let series: PhotoSeries
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let away = series.members.enumerated().filter { $0.offset != series.keepIndex }.map(\.element.item)
         VStack(alignment: .leading, spacing: 0) {
-            LineRow(title: SeriesText.title(series), value: Fmt.size(series.deletable().map(\.item)), strongTitle: true, opens: true, minHeight: 34)
+            if typeSize.isAccessibilitySize {
+                LineRow(title: SeriesText.title(series), value: size, strongTitle: true, opens: true)
+            } else {
+                HStack(spacing: 10) {
+                    Text(SeriesText.title(series)).lFont(.strong).foregroundStyle(LStyle.fg)
+                    StrokeBar.small(series.strokes)
+                    Spacer(minLength: 0)
+                    Text(size).lFont(.body).foregroundStyle(LStyle.mute)
+                    Chevron()
+                }
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .frame(minHeight: 34)
+            }
             GeometryReader { geo in
                 HStack(spacing: SpaceLayout.gap) {
                     Tile(item: series.members[series.keepIndex].item)
@@ -97,6 +110,8 @@ private struct SeriesRow: View {
         .contentShape(Rectangle())
     }
 
+    private var size: String { Fmt.size(series.deletable().map(\.item)) }
+
     /// Eins füllt die Fläche, zwei stehen untereinander, bei dreien ist das letzte breit.
     private func others(_ away: [LibItem]) -> some View {
         let shown = Array(away.prefix(4))
@@ -108,7 +123,8 @@ private struct SeriesRow: View {
                         Tile(item: item, faded: !item.isProtected)
                             .overlay {
                                 if away.count > 4, item.id == shown.last?.id {
-                                    Text("+\(away.count - 4)").font(.custom(LType.strong, fixedSize: 17)).foregroundStyle(LStyle.fg)
+                                    RoundedRectangle(cornerRadius: LStyle.thumbRadius, style: .continuous).fill(Color.black.opacity(0.5))
+                                    Text("+\(away.count - 4)").font(.custom(LType.strong, fixedSize: 17)).foregroundStyle(Color.white)
                                 }
                             }
                     }
@@ -122,6 +138,11 @@ private struct SeriesRow: View {
 enum SeriesText {
     /// „Montag, 12. Okt.“
     static func title(_ s: PhotoSeries) -> String { s.date.map { Fmt.weekday($0) } ?? TCount("series.count", s.members.count) }
+}
+
+extension PhotoSeries {
+    /// Ein Strich je Bild in der Reihenfolge der Aufnahme: schwarz bleibt, blau geht.
+    var strokes: [PassMark] { members.enumerated().map { $0.offset == keepIndex || $0.element.item.isProtected ? .stays : .goes } }
 }
 
 /// Kleines Herz: in der Fotos-App als Favorit markiert.
@@ -221,7 +242,7 @@ struct SeriesDetailView: View {
         let count = s.deletable().count
         let mark = Button { step(decided: count > 0) { store.markSeries(s) } } label: {
             HStack(spacing: 8) {
-                if count > 0 { Image(systemName: "minus").accessibilityHidden(true) }
+                if count > 0 { Image(systemName: "trash").accessibilityHidden(true) }
                 Text(count == 0 ? T("access.continue") : T("series.mark", count)).lineLimit(large ? nil : 1)
             }
             .frame(maxWidth: .infinity)
@@ -282,11 +303,20 @@ struct SeriesDetailView: View {
                 .accessibilityHint(T("viewer.open"))
                 .accessibilityIdentifier("series.keeper")
             // Der Grund steht unter dem Bild und nie darauf: Er hat sonst gerade die Augen verdeckt, um die es geht.
-            (Text(T("series.keepBadge")).font(.custom(LType.strong, size: 17, relativeTo: .body))
-                + Text(s.keepReasons.first.map { $0.keeps.hasPrefix(",") ? $0.keeps : " " + $0.keeps } ?? "").font(.custom(LType.regular, size: 17, relativeTo: .body)).foregroundColor(LStyle.mute))
-                .foregroundStyle(LStyle.fg)
-                .fixedSize(horizontal: false, vertical: true)
+            // Daneben ein Strich je Bild: Der schwarze wandert mit, wenn man ein anderes Bild wählt.
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                keptLine(s)
+                Spacer(minLength: 0)
+                if !large { StrokeBar.small(s.strokes).alignmentGuide(.firstTextBaseline) { $0[.bottom] } }
+            }
         }
+    }
+
+    private func keptLine(_ s: PhotoSeries) -> some View {
+        (Text(T("series.keepBadge")).font(.custom(LType.strong, size: 17, relativeTo: .body))
+            + Text(s.keepReasons.first.map { $0.keeps.hasPrefix(",") ? $0.keeps : " " + $0.keeps } ?? "").font(.custom(LType.regular, size: 17, relativeTo: .body)).foregroundColor(LStyle.mute))
+            .foregroundStyle(LStyle.fg)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private func others(_ s: PhotoSeries, _ k: Int) -> some View {

@@ -23,7 +23,7 @@ extension View {
     }
 }
 
-/// Start: die große Zahl und darunter, woraus sie besteht, als Feld aus den eigenen Bildern. Große Videos zählen nicht mit und stehen
+/// Start: die große Zahl, darunter ein Strich je Bild, das weg kann, und das Feld aus den eigenen Bildern. Große Videos zählen nicht mit und stehen
 /// darum als eigene Zeile darunter.
 struct StartView: View {
     @Environment(LibraryStore.self) private var store
@@ -185,6 +185,10 @@ struct StartView: View {
         let areas = FieldArea.all(report), amounts = Self.amounts(report)
         let kinds = areas.compactMap { AreaKind(rawValue: $0.id) }
         let go: (String) -> Void = { id in if let area = AreaKind(rawValue: id) { open(area) } }
+        // Dieselbe Reihenfolge wie im Feld; jeder Abschnitt führt in seinen Bereich.
+        StrokeBar(sections: kinds.map { [PassMark](repeating: .goes, count: report.photos($0).count) }, height: 44, rows: 4,
+                  onTap: { if kinds.indices.contains($0) { open(kinds[$0]) } })
+            .padding(.bottom, 8)
         if typeSize.isAccessibilitySize {
             SpaceField(areas: areas, height: 168, onTap: go).padding(.vertical, 8)
             ForEach(kinds, id: \.self) { area in
@@ -196,14 +200,15 @@ struct StartView: View {
                 ThinRule()
             }
         } else {
-            SpaceField(areas: areas, height: LStyle.fieldHeight, captions: captions(kinds, amounts, report), onTap: go).padding(.top, 4)
+            SpaceField(areas: areas, height: LStyle.fieldHeight, captions: Self.captions(report), onTap: go).padding(.top, 4)
         }
     }
 
-    private func captions(_ kinds: [AreaKind], _ amounts: [AreaKind: ByteSum], _ report: LibraryReport) -> [String: FieldCaption] {
+    /// Name und Betrag je Fläche; „Gelöscht“ zeigt damit, was noch weg kann.
+    static func captions(_ report: LibraryReport) -> [String: FieldCaption] {
         var result: [String: FieldCaption] = [:]
-        for area in kinds {
-            result[area.rawValue] = FieldCaption(title: area.title, value: amounts[area].map { Fmt.size($0) } ?? "", hint: AreaText.detail(area, report))
+        for (area, sum) in amounts(report) {
+            result[area.rawValue] = FieldCaption(title: area.title, value: Fmt.size(sum), hint: AreaText.detail(area, report))
         }
         return result
     }
@@ -224,7 +229,7 @@ struct StartView: View {
             ThinRule().padding(.top, 8)
             Button { open(.videos) } label: {
                 HStack(spacing: 12) {
-                    if let first = report.videos.first { Tile(item: first, radius: 8).frame(width: 44, height: 44) }
+                    if let first = report.videos.first { Tile(item: first, radius: 8).frame(width: 44, height: 44).overlay { PlayMark(size: 14) } }
                     VStack(alignment: .leading, spacing: 0) {
                         Text(AreaKind.videos.title).lFont(.body).foregroundStyle(LStyle.fg)
                         if typeSize.isAccessibilitySize { videoSum(report) }
@@ -234,7 +239,7 @@ struct StartView: View {
                     if !typeSize.isAccessibilitySize { videoSum(report) }
                     Chevron()
                 }
-                .frame(minHeight: 64)
+                .frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -284,7 +289,7 @@ struct StartView: View {
     /// Alles zur großen Zahl an einer Stelle: was sie zählt, was angesehen wurde und was noch nicht.
     private func explanation(_ report: LibraryReport) -> String {
         let whole = Fmt.size(ByteSum(bytes: report.scannedBytes, isEstimate: report.scannedIsEstimate))
-        var parts = [T("start.saldo.note"), T("start.footer", Fmt.number(report.scannedCount), whole)]
+        var parts = [T("start.saldo.note"), T("band.note"), T("start.footer", Fmt.number(report.scannedCount), whole)]
         if report.scannedIsEstimate { parts.append(T("start.footer.estimate")) }
         if report.seriesUnchecked > 0 { parts.append(T("start.seriesUnchecked", Fmt.number(report.seriesUnchecked))) }
         if report.copiesUnchecked > 0 { parts.append(T("start.copiesUnchecked", Fmt.number(report.copiesUnchecked))) }

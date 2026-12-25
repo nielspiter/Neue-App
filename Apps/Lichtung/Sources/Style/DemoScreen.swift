@@ -11,7 +11,10 @@ struct DemoScreen: View {
         Canvas { context, size in
             let scale = max(size.width / 100, size.height / 130)
             var inner = context
-            inner.translateBy(x: (size.width - 100 * scale) / 2, y: 0)
+            // Auf flachen Streifen rückt bei der Bordkarte die Strecke in die Mitte, statt unten angeschnitten zu sein.
+            let visible = size.height / scale
+            let up = head.hasPrefix("OS") && visible < 70 ? max(0, 45 - visible / 2) : 0
+            inner.translateBy(x: (size.width - 100 * scale) / 2, y: -up * scale)
             inner.scaleBy(x: scale, y: scale)
             DemoPen(context: inner, photo: photo).draw(head)
         }
@@ -53,6 +56,10 @@ private struct DemoPen {
                       anchor: UnitPoint = .leading) {
         let label = Text(text).font(.custom(strong ? LType.strong : LType.light, fixedSize: size)).foregroundColor(Self.tone(hex))
         context.draw(label, at: CGPoint(x: x, y: y), anchor: anchor)
+    }
+
+    private func width(_ text: String, _ size: CGFloat) -> CGFloat {
+        context.resolve(Text(text).font(.custom(LType.strong, fixedSize: size))).measure(in: CGSize(width: 100, height: 40)).width
     }
 
     /// Ein Muster, das wie ein Code aussieht, aber keiner ist.
@@ -106,8 +113,10 @@ private struct DemoPen {
                      with: color(0xC8102E))
         word(route.first ?? "", 14, 45, 15)
         word(route.last ?? "", 86, 45, 15, anchor: .trailing)
-        line([CGPoint(x: 46, y: 45.5), CGPoint(x: 54, y: 45.5)], 0x12151B, 1.5)
-        line([CGPoint(x: 51.5, y: 42.8), CGPoint(x: 54.3, y: 45.5), CGPoint(x: 51.5, y: 48.2)], 0x12151B, 1.5)
+        // Der Pfeil steht genau zwischen den beiden Wörtern, gleich welches breiter ist.
+        let middle = (14 + width(route.first ?? "", 15) + 86 - width(route.last ?? "", 15)) / 2
+        line([CGPoint(x: middle - 4, y: 45.5), CGPoint(x: middle + 4, y: 45.5)], 0x12151B, 1.5)
+        line([CGPoint(x: middle + 1.3, y: 42.8), CGPoint(x: middle + 4, y: 45.5), CGPoint(x: middle + 1.3, y: 48.2)], 0x12151B, 1.5)
         bar(15, 59, 24)
         bar(61, 59, 24)
         code(31, 72, 3.5)

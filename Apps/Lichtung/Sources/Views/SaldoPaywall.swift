@@ -59,7 +59,7 @@ struct PaywallOffer: Identifiable {
     #endif
 }
 
-/// Bezahlseite: wie viel jetzt gratis geht (ein Strich je Bild) und was ohne Abo gratis bleibt, die zwei Abos und der Ablauf in Zeilen:
+/// Bezahlseite: einige der eigenen Funde, wie viele davon jetzt gratis gehen und was ohne Abo gratis bleibt, die zwei Abos und der Ablauf in Zeilen:
 /// heutiger Betrag, Erinnerung, Abbuchungstag mit Preis.
 /// Ersetzt die Seite des Kerns, der Kauf selbst läuft über dessen `Purchases`.
 struct SaldoPaywall: View {
@@ -82,9 +82,9 @@ struct SaldoPaywall: View {
         let offers = PaywallOffer.all(core)
         let offer = offers.first { $0.id == chosenID } ?? offers.first
         let close = RoundButton(symbol: "xmark", label: T("action.close"), action: onClose).accessibilityIdentifier("paywall.close")
-        // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Knopf, Kleintext und Verweise folgen und rollen mit.
+        // Bei Bedienhilfen-Schrift stehen die Preise zuerst; Kleintext und Verweise rollen, der Knopf bleibt fest und ganz zu sehen.
         LPage(title: T(large ? "paywall.headline" : "me.plus"), trailing: AnyView(close),
-              foot: large ? nil : AnyView(foot(offer))) {
+              foot: large ? AnyView(buyButton(offer)) : AnyView(foot(offer)), footRolls: false) {
             if large {
                 Text(T("paywall.sub")).lFont(.body).foregroundStyle(LStyle.fg).fixedSize(horizontal: false, vertical: true).padding(.vertical, 10)
             } else {
@@ -101,8 +101,7 @@ struct SaldoPaywall: View {
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 16)
             }
             if large {
-                buyButton(offer).padding(.vertical, 20)
-                if offer != nil { small }
+                if offer != nil { small.padding(.top, 20) }
                 VStack(alignment: .leading, spacing: 0) { links }.padding(.top, 12)
             }
         }
@@ -118,16 +117,22 @@ struct SaldoPaywall: View {
 
     // MARK: Teile
 
-    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund stehen die Striche nicht da.
+    /// Bilder, die weg können. Ohne Durchsicht oder ohne Fund stehen Bilder und Balken nicht da.
     private var proposed: Int { store.report?.proposedCount ?? 0 }
 
     /// Was ohne Abo gratis bleibt, gehört auf jede Bezahlseite.
     private var own: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if proposed > 0 {
+            if proposed > 0, let report = store.report {
                 let free = min(proposed, store.freeLeft)
+                let pictures = Array(FieldArea.all(report).flatMap { $0.items.prefix(2) }.prefix(5))
+                HStack(spacing: SpaceLayout.gap) {
+                    ForEach(pictures.indices, id: \.self) { Tile(item: pictures[$0]).frame(maxWidth: .infinity).frame(height: LStyle.fitted(72, least: 48)) }
+                }
+                .padding(.bottom, 6)
                 LineRow(title: T("pay.now"), value: T("pay.now.count", free, proposed), strongValue: true, minHeight: 34)
-                StrokeBar(marks: PassMark.share(free, of: proposed), height: 32).padding(.top, 8).padding(.bottom, 10)
+                // Ein Kontingent, darum ein Balken und kein Strichband.
+                ShareBar(fraction: Double(free) / Double(proposed)).padding(.top, 2).padding(.bottom, 10)
             }
             Hint(T("kern.paywall.free"))
         }

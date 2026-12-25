@@ -384,14 +384,17 @@ struct LibraryReport: Codable {
 
     /// Die eine Rechenregel für alle Summen (Start, Feld, „Gelöscht“): Jedes Bild zählt einmal, im ersten Bereich, in dem es
     /// steht. Darum ergeben die Zeilen ohne Videos genau die große Zahl.
-    func sum(_ area: AreaKind) -> ByteSum {
-        guard Self.counted.contains(area) else { return ByteSum(candidates(area)) }
+    func sum(_ area: AreaKind) -> ByteSum { ByteSum(photos(area)) }
+
+    /// Die Bilder hinter dieser Summe, jedes einmal: So viele Striche hat der Bereich im Strichband.
+    func photos(_ area: AreaKind) -> [LibItem] {
+        guard Self.counted.contains(area) else { return candidates(area) }
         var seen = Set<String>()
         for other in Self.counted {
             let fresh = candidates(other).filter { seen.insert($0.id).inserted }
-            if other == area { return ByteSum(fresh) }
+            if other == area { return fresh }
         }
-        return ByteSum()
+        return []
     }
 
     /// „Können weg“: Summe der gezählten Bereiche, ohne große Videos.
@@ -564,12 +567,15 @@ struct WipeWarning: Equatable, Identifiable {
 
 /// Was gerade gelöscht wurde.
 struct DeletionResult: Identifiable, Equatable {
-    /// Eine Fläche des Feldes: was von einem Bereich gelöscht wurde und was davon noch weg könnte.
+    /// Ein Abschnitt des Strichbands: was von einem Bereich gelöscht wurde und was davon noch weg könnte.
     struct Area: Equatable {
         /// nil = Bilder und Videos, die in keinem gezählten Bereich standen.
         let kind: AreaKind?
         var freed: Int64 = 0
         var remaining: Int64 = 0
+        /// Dasselbe in Bildern.
+        var freedCount = 0
+        var remainingCount = 0
         var total: Int64 { freed + remaining }
     }
 
@@ -585,4 +591,11 @@ struct DeletionResult: Identifiable, Equatable {
     /// Was danach noch als Vorschlag übrig ist („Kann noch weg“), nach derselben Rechenregel wie auf dem Start.
     var remaining = ByteSum()
     var isEstimate = false
+
+    /// Das Strichband danach: je Bereich zuerst die gelöschten Bilder, dann die, die noch weg können.
+    var strokes: [[PassMark]] {
+        areas.filter { $0.freedCount + $0.remainingCount > 0 }.map { area -> [PassMark] in
+            [PassMark](repeating: .gone, count: area.freedCount) + [PassMark](repeating: .goes, count: area.remainingCount)
+        }
+    }
 }

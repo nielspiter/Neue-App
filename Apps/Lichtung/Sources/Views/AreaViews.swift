@@ -73,10 +73,13 @@ struct VideosView: View {
             .accessibilityIdentifier("video.play")
     }
 
-    /// Größe und Länge. Auf kleinen Flächen nur die Größe, sonst verdeckte das Schild das Bild.
+    /// Abspielzeichen, Größe und Länge. Auf kleinen Flächen ohne Länge, sonst verdeckte das Schild das Bild.
     private func mark(_ video: LibItem, isSmall: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(Fmt.size(video)).font(.custom(LType.strong, fixedSize: isSmall ? 12 : 14))
+            HStack(spacing: 5) {
+                Image(systemName: "play.fill").font(.system(size: isSmall ? 9 : 11))
+                Text(Fmt.size(video)).font(.custom(LType.strong, fixedSize: isSmall ? 12 : 14))
+            }
             if !isSmall { Text(ByteFormat.duration(video.duration)).font(.custom(LType.regular, fixedSize: 13)) }
         }
         .lineLimit(1).minimumScaleFactor(0.7)
@@ -88,7 +91,7 @@ struct VideosView: View {
     private func row(_ video: LibItem) -> some View {
         let on = selected.contains(video.id)
         return HStack(spacing: 14) {
-            Tile(item: video).frame(width: 104, height: 104)
+            Tile(item: video).frame(width: 104, height: 104).overlay { PlayMark(size: 26) }
             VStack(alignment: .leading, spacing: 2) {
                 Text(VideoText.title(video)).lFont(.strong).foregroundStyle(LStyle.fg)
                 Text(Fmt.size(video)).lFont(.body).foregroundStyle(LStyle.mute)
@@ -105,6 +108,17 @@ struct VideosView: View {
 
     private func toggle(_ video: LibItem) {
         if selected.contains(video.id) { selected.remove(video.id) } else { selected.insert(video.id) }
+    }
+}
+
+/// Dreieck auf einem Vorschaubild: Das ist ein Video.
+struct PlayMark: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: "play.fill").font(.system(size: size)).foregroundStyle(Color.white)
+            .shadow(color: .black.opacity(0.5), radius: 3)
+            .accessibilityHidden(true)
     }
 }
 
@@ -142,6 +156,7 @@ struct DuplicatesView: View {
             } else {
                 Text(TCount("dups.count", copies.count)).lFont(.body).foregroundStyle(LStyle.mute)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+                StrokeBar(marks: groups.flatMap { g in g.items.map { isGoing($0, in: g) ? PassMark.goes : .stays } }).padding(.top, 12)
                 LazyVStack(alignment: .leading, spacing: 16) {
                     ForEach(groups) { group($0) }
                 }
@@ -153,6 +168,10 @@ struct DuplicatesView: View {
         .mediaViewer($viewing)
     }
 
+    private func isGoing(_ item: LibItem, in g: DuplicateGroup) -> Bool {
+        item.id != g.items.first?.id && !item.isProtected && !spared.contains(item.id)
+    }
+
     private func group(_ g: DuplicateGroup) -> some View {
         let extras = Set(g.extras.map(\.id))
         let away = g.extras.filter { !spared.contains($0.id) }
@@ -161,7 +180,7 @@ struct DuplicatesView: View {
                     value: away.isEmpty ? ByteFormat.zero() : Fmt.size(away), strongTitle: true, minHeight: 36)
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: typeSize.isAccessibilitySize ? 3 : 4), spacing: 4) {
                 ForEach(g.items) { item in
-                    let goes = extras.contains(item.id) && !spared.contains(item.id)
+                    let goes = isGoing(item, in: g)
                     Tile(item: item)
                         .frame(maxWidth: .infinity)
                         .frame(height: 84)
@@ -209,6 +228,7 @@ struct OldScreenshotsView: View {
         LPage(title: AreaKind.oldScreenshots.title, head: .sub, foot: shots.isEmpty ? nil : AnyView(foot(chosen)), footRolls: false) {
             Text(TCount("old.detail", shots.count)).lFont(.body).foregroundStyle(LStyle.mute)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+            if !shots.isEmpty { StrokeBar(marks: shots.map { selected.contains($0.id) ? .goes : .open }).padding(.top, 12) }
             if !unread.isEmpty { unreadNote(unread.count).padding(.top, 14) }
             if !read.isEmpty {
                 TextLink(title: allOn ? T("expired.selectNone") : T("expired.selectAll")) {

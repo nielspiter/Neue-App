@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Potrebbe andare: %@";
 "series.ask" = "Quale resta?";
 "series.keepBadge" = "Resta";
-"balance.title" = "Eliminato";
 "balance.remaining" = "Si può ancora eliminare";
 "balance.undoTitle" = "Recuperabili per 30 giorni";
 "balance.notMeasured" = "Dimensione dei file eliminati. Quanto spazio si libera davvero lo misura iOS: FotoSaldo non può vederlo.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS chiede ancora una volta prima di eliminare. Poi tutto resta 30 giorni in «Eliminati di recente». Se una foto è solo su iCloud, eliminarla libera poco spazio sull’iPhone.";
 "pass.progress" = "ancora %1$d su %2$d";
 "series.keepAll" = "Tieni tutte";
-"balance.helpLine" = "Più spazio quando «Eliminati di recente» è vuoto.";
+"balance.helpLine" = "Si libereranno fino a %@ quando «Eliminati di recente» sarà vuoto.";
 "balance.helpLink" = "Recuperare o svuotare";
 "balance.share" = "Condividi risultato";
 "delete.changed.title" = "Non è stato eliminato nulla";
@@ -263,8 +262,6 @@
 "dups.hint" = "Tocca una copia per tenerla. Tieni premuto per vedere in grande.";
 "gone.kept.label" = "foto migliori ti restano";
 "gone.kept.label.one" = "foto migliore ti resta";
-"gone.series" = "%d foto dalle tue serie";
-"gone.series.one" = "1 foto dalle tue serie";
 "intro.series.title" = "Serie";
 "intro.copy.title" = "Duplicato";
 "intro.copy" = "stesso contenuto, resta l’originale";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "perché l’hai scelta tu";
 "keeps.kept" = "come hai deciso";
 "keeps.similar" = "come proposta";
-"area.other" = "Altri";
 "start.review.series" = "Rivedi le serie";
 "start.review.duplicates" = "Rivedi i duplicati";
 "start.review.oldScreenshots" = "Rivedi gli screenshot vecchi";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Promemoria con notifica";
 "pay.step.remind.ask" = "Promemoria, se consentito";
 "pay.step.from" = "Dal %@";
+"gone.photos" = "%d foto eliminate";
+"gone.photos.one" = "1 foto eliminata";
+"gone.mixed" = "%d foto e video eliminati";
+"gone.mixed.one" = "1 foto o video eliminato";
+"band.note" = "Ogni trattino è una foto: blu può andare, nero resta, corto e grigio è ancora da decidere. Se sono tantissime, un trattino ne rappresenta diverse.";

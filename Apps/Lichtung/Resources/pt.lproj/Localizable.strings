@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Pode sair: %@";
 "series.ask" = "Qual fica?";
 "series.keepBadge" = "Fica";
-"balance.title" = "Apagado";
 "balance.remaining" = "Ainda pode sair";
 "balance.undoTitle" = "Recuperável durante 30 dias";
 "balance.notMeasured" = "Tamanho dos ficheiros apagados. O espaço que fica realmente livre é medido pelo iOS – o FotoSaldo não o consegue ver.";
@@ -158,7 +157,7 @@
 "expired.hint" = "O iOS pergunta mais uma vez antes de apagar. Depois, tudo fica 30 dias em «Apagados recentemente». Se uma fotografia estiver só no iCloud, apagá-la poupa pouco espaço no iPhone.";
 "pass.progress" = "faltam %1$d de %2$d";
 "series.keepAll" = "Manter todas";
-"balance.helpLine" = "Mais espaço quando «Apagados recentemente» estiver vazio.";
+"balance.helpLine" = "Serão libertados até %@ quando «Apagados recentemente» estiver vazio.";
 "balance.helpLink" = "Recuperar ou esvaziar";
 "balance.share" = "Partilhar resultado";
 "delete.changed.title" = "Nada foi apagado";
@@ -263,8 +262,6 @@
 "dups.hint" = "Toca numa cópia para a manter. Mantém premido para ver em grande.";
 "gone.kept.label" = "melhores fotos ficam contigo";
 "gone.kept.label.one" = "melhor foto fica contigo";
-"gone.series" = "%d fotos das tuas séries";
-"gone.series.one" = "1 foto das tuas séries";
 "intro.series.title" = "Série";
 "intro.copy.title" = "Duplicado";
 "intro.copy" = "mesmo conteúdo, fica o original";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "porque a escolheste";
 "keeps.kept" = "como decidiste";
 "keeps.similar" = "como sugestão";
-"area.other" = "Outros";
 "start.review.series" = "Rever séries";
 "start.review.duplicates" = "Rever duplicados";
 "start.review.oldScreenshots" = "Rever capturas antigas";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Aviso por notificação";
 "pay.step.remind.ask" = "Aviso, se permitires";
 "pay.step.from" = "A partir de %@";
+"gone.photos" = "%d fotos apagadas";
+"gone.photos.one" = "1 foto apagada";
+"gone.mixed" = "%d fotos e vídeos apagados";
+"gone.mixed.one" = "1 foto ou vídeo apagado";
+"band.note" = "Cada traço é uma foto: azul pode sair, preto fica, curto e cinzento está por decidir. Se forem muitas, um traço representa várias.";

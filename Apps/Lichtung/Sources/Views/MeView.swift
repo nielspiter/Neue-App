@@ -54,7 +54,7 @@ struct MeView: View {
         } else {
             let left = store.freeLeft
             LineRow(title: T("me.left", Fmt.month(LichtClock.now)), value: T("count.of", left, FreeAllowance.limit), strongValue: true, minHeight: 36)
-            StrokeBar(marks: PassMark.share(left, of: FreeAllowance.limit)).padding(.top, 4).padding(.bottom, 14)
+            ShareBar(fraction: Double(left) / Double(FreeAllowance.limit)).padding(.top, 4).padding(.bottom, 14)
             ThinRule()
             row(T("me.plus"), value: Offer(core).year, strong: true, tint: LStyle.link) { core.isPaywallPresented = true }
         }
@@ -123,7 +123,7 @@ struct MeView: View {
     }
 }
 
-/// Gelöschtes je Monat, eine Fläche je Monat, der laufende in Azur. Bei Bedienhilfen-Schrift als Zeilen.
+/// Gelöschtes je Monat, jeder Monat mit eigener Fläche und eigenem Namen, der laufende in Azur. Bei Bedienhilfen-Schrift als Zeilen.
 private struct MonthField: View {
     let months: [Ledger.Past]
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -140,16 +140,9 @@ private struct MonthField: View {
                 }
             }
         } else {
-            VStack(alignment: .trailing, spacing: 6) {
-                field(past, current)
-                if let current {
-                    (Text(Fmt.monthShort(current.date)).font(.custom(LType.strong, size: 15, relativeTo: .subheadline))
-                        + Text(" " + amount(current)).font(.custom(LType.regular, size: 15, relativeTo: .subheadline)))
-                        .foregroundStyle(LStyle.fg)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel((past + (current.map { [$0] } ?? [])).map { Fmt.month($0.date) + " " + amount($0) }.joined(separator: ", "))
+            field(past, current)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel((past + (current.map { [$0] } ?? [])).map { Fmt.month($0.date) + " " + amount($0) }.joined(separator: ", "))
         }
     }
 
@@ -160,25 +153,25 @@ private struct MonthField: View {
             let layout = SpaceLayout.months(past.map(\.freed), current: current?.freed ?? 0, in: geo.size)
             ZStack(alignment: .topLeading) {
                 ForEach(Array(zip(past, layout.past)), id: \.0.id) { month, rect in
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(Fmt.monthShort(month.date)).lFont(.smallStrong)
-                        Text(amount(month)).lFont(.small)
-                    }
-                    .foregroundStyle(LStyle.fg)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .padding(.horizontal, 10).padding(.vertical, 8)
-                    .frame(width: rect.width, height: rect.height, alignment: .topLeading)
-                    .background(shape(rect, in: geo.size).fill(LStyle.tint))
-                    .offset(x: rect.minX, y: rect.minY)
+                    tile(month, rect, in: geo.size, isCurrent: false)
                 }
-                if let rect = layout.current {
-                    shape(rect, in: geo.size).fill(LStyle.ac)
-                        .frame(width: rect.width, height: rect.height)
-                        .offset(x: rect.minX, y: rect.minY)
-                }
+                if let current, let rect = layout.current { tile(current, rect, in: geo.size, isCurrent: true) }
             }
         }
         .frame(height: past.isEmpty ? 56 : 148)
+    }
+
+    private func tile(_ month: Ledger.Past, _ rect: CGRect, in size: CGSize, isCurrent: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(Fmt.monthShort(month.date)).lFont(.smallStrong)
+            Text(amount(month)).lFont(.small)
+        }
+        .foregroundStyle(isCurrent ? LStyle.onFill : LStyle.fg)
+        .lineLimit(1).minimumScaleFactor(0.6)
+        .padding(.horizontal, 10).padding(.vertical, 8)
+        .frame(width: rect.width, height: rect.height, alignment: .topLeading)
+        .background(shape(rect, in: size).fill(isCurrent ? LStyle.acFill : LStyle.tint))
+        .offset(x: rect.minX, y: rect.minY)
     }
 
     /// Außen im Feld 16 Punkt Rundung, innen 5.

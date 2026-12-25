@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Podría irse: %@";
 "series.ask" = "¿Cuál se queda?";
 "series.keepBadge" = "Se queda";
-"balance.title" = "Eliminado";
 "balance.remaining" = "Aún se puede borrar";
 "balance.undoTitle" = "Recuperable durante 30 días";
 "balance.notMeasured" = "Tamaño de los archivos eliminados. Cuánto espacio queda libre de verdad lo mide iOS: FotoSaldo no puede verlo.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS vuelve a preguntar antes de borrar. Después todo queda 30 días en «Eliminado». Si una foto solo está en iCloud, borrarla ahorra poco espacio en el iPhone.";
 "pass.progress" = "quedan %1$d de %2$d";
 "series.keepAll" = "Conservar todas";
-"balance.helpLine" = "Más espacio cuando «Eliminado» esté vacío.";
+"balance.helpLine" = "Se liberarán hasta %@ cuando «Eliminado» esté vacío.";
 "balance.helpLink" = "Recuperar o vaciar";
 "balance.share" = "Compartir resultado";
 "delete.changed.title" = "No se ha borrado nada";
@@ -263,8 +262,6 @@
 "dups.hint" = "Toca una copia para conservarla. Mantén pulsado para ver en grande.";
 "gone.kept.label" = "mejores fotos se quedan";
 "gone.kept.label.one" = "mejor foto se queda";
-"gone.series" = "%d fotos de tus series";
-"gone.series.one" = "1 foto de tus series";
 "intro.series.title" = "Serie";
 "intro.copy.title" = "Duplicado";
 "intro.copy" = "mismo contenido, queda el original";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "porque la elegiste tú";
 "keeps.kept" = "como decidiste";
 "keeps.similar" = "como propuesta";
-"area.other" = "Otros";
 "start.review.series" = "Revisar series";
 "start.review.duplicates" = "Revisar duplicados";
 "start.review.oldScreenshots" = "Revisar capturas antiguas";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Aviso por notificación";
 "pay.step.remind.ask" = "Aviso, si lo permites";
 "pay.step.from" = "Desde el %@";
+"gone.photos" = "%d fotos eliminadas";
+"gone.photos.one" = "1 foto eliminada";
+"gone.mixed" = "%d fotos y vídeos eliminados";
+"gone.mixed.one" = "1 foto o vídeo eliminado";
+"band.note" = "Cada raya es una foto: azul puede irse, negro se queda, corta y gris aún está por decidir. Si hay muchísimas, una raya representa varias.";

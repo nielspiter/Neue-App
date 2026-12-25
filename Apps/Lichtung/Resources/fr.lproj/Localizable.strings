@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Pourrait partir : %@";
 "series.ask" = "Laquelle garder ?";
 "series.keepBadge" = "Reste";
-"balance.title" = "Supprimé";
 "balance.remaining" = "Peut encore partir";
 "balance.undoTitle" = "Récupérable pendant 30 jours";
 "balance.notMeasured" = "Taille des fichiers supprimés. L’espace réellement libéré est mesuré par iOS – FotoSaldo ne peut pas le voir.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS redemande avant de supprimer. Ensuite, tout reste 30 jours dans « Supprimés récemment ». Si une photo n’est que dans iCloud, la supprimer libère peu d’espace sur l’iPhone.";
 "pass.progress" = "encore %1$d sur %2$d";
 "series.keepAll" = "Tout garder";
-"balance.helpLine" = "De la place dès que « Supprimés récemment » est vide.";
+"balance.helpLine" = "Jusqu’à %@ seront libérés dès que « Supprimés récemment » sera vide.";
 "balance.helpLink" = "Récupérer ou vider";
 "balance.share" = "Partager le résultat";
 "delete.changed.title" = "Rien n’a été supprimé";
@@ -263,8 +262,6 @@
 "dups.hint" = "Touche une copie pour la garder. Maintiens pour voir en grand.";
 "gone.kept.label" = "meilleures photos te restent";
 "gone.kept.label.one" = "meilleure photo te reste";
-"gone.series" = "%d photos de tes séries";
-"gone.series.one" = "1 photo de tes séries";
 "intro.series.title" = "Série";
 "intro.copy.title" = "Doublon";
 "intro.copy" = "même contenu, l’original reste";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = ", c’est ton choix";
 "keeps.kept" = ", tu l’avais gardée";
 "keeps.similar" = ", c’est notre suggestion";
-"area.other" = "Autres";
 "start.review.series" = "Trier les séries";
 "start.review.duplicates" = "Trier les doublons";
 "start.review.oldScreenshots" = "Trier les vieilles captures";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Rappel par notification";
 "pay.step.remind.ask" = "Rappel, si autorisé";
 "pay.step.from" = "À partir du %@";
+"gone.photos" = "%d photos supprimées";
+"gone.photos.one" = "1 photo supprimée";
+"gone.mixed" = "%d photos et vidéos supprimées";
+"gone.mixed.one" = "1 photo ou vidéo supprimée";
+"band.note" = "Chaque trait est une photo : bleu peut partir, noir reste, court et gris n’est pas encore décidé. S’il y en a beaucoup, un trait en représente plusieurs.";

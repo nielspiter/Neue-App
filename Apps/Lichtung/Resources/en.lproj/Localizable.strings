@@ -149,7 +149,6 @@
 "start.saldo.a11y" = "Could go: %@";
 "series.ask" = "Which one stays?";
 "series.keepBadge" = "Stays";
-"balance.title" = "Deleted";
 "balance.remaining" = "Could still go";
 "balance.undoTitle" = "Recoverable for 30 days";
 "balance.notMeasured" = "File size of the deleted photos. How much storage actually becomes free is measured by iOS – FotoSaldo can’t see that.";
@@ -158,7 +157,7 @@
 "expired.hint" = "iOS asks once more before deleting. Afterwards everything stays in “Recently Deleted” for 30 days. If a photo is only in iCloud, deleting it saves little space on the iPhone.";
 "pass.progress" = "%1$d of %2$d left";
 "series.keepAll" = "Keep all";
-"balance.helpLine" = "Space returns once “Recently Deleted” is empty.";
+"balance.helpLine" = "Up to %@ will be freed once “Recently Deleted” is empty.";
 "balance.helpLink" = "Restore or empty";
 "balance.share" = "Share result";
 "delete.changed.title" = "Nothing deleted";
@@ -263,8 +262,6 @@
 "dups.hint" = "Tap to keep a copy after all. Hold to view large.";
 "gone.kept.label" = "best photos stay with you";
 "gone.kept.label.one" = "best photo stays with you";
-"gone.series" = "%d photos from your series";
-"gone.series.one" = "1 photo from your series";
 "intro.series.title" = "Series";
 "intro.copy.title" = "Duplicate";
 "intro.copy" = "same content, the original stays";
@@ -306,7 +303,6 @@
 "keeps.yourChoice" = "because you chose it";
 "keeps.kept" = "as you decided";
 "keeps.similar" = "as our suggestion";
-"area.other" = "Other";
 "start.review.series" = "Review series";
 "start.review.duplicates" = "Review duplicates";
 "start.review.oldScreenshots" = "Review old screenshots";
@@ -316,3 +312,8 @@
 "pay.step.remind" = "Reminder notification";
 "pay.step.remind.ask" = "Reminder, if allowed";
 "pay.step.from" = "From %@";
+"gone.photos" = "%d photos deleted";
+"gone.photos.one" = "1 photo deleted";
+"gone.mixed" = "%d photos and videos deleted";
+"gone.mixed.one" = "1 photo or video deleted";
+"band.note" = "Each line is one photo: blue can go, black stays, short and grey is still open. With very many photos, one line stands for several.";
