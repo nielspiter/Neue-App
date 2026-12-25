@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bilanz der Woche: Gegessenes gestapelt, Weggeworfenes senkrecht im Rot. Je mehr weggeworfen, desto breiter das Rot.
+/// Bilanz der Woche: Gegessenes gestapelt, Weggeworfenes darunter im Rot. Das Brett dazwischen zeigt den Anteil.
 struct BalanceView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(BadgeStore.self) private var badges
@@ -29,16 +29,8 @@ struct BalanceView: View {
         pantry.filter { $0.usedAt == nil && thisWeek($0.discardedAt) }.sorted { ($0.discardedAt ?? .distantPast) > ($1.discardedAt ?? .distantPast) }
     }
 
-    /// Höchstens zwei Namen, der Rest als Zahl.
-    private var wastedText: String {
-        var parts = wasted.prefix(2).map(\.name)
-        if wasted.count > 2 { parts.append("+\(wasted.count - 2)") }
-        return parts.joined(separator: ", ")
-    }
-
     var body: some View {
         let balance = self.balance
-        let rot = Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Group {
@@ -46,25 +38,23 @@ struct BalanceView: View {
                     Text(balance.usedValue >= 0.5 ? T("balance.week.value", LocalMoney.local(balance.usedValue)) : T("balance.week"))
                         .font(.subheadline).foregroundStyle(Kante.grau).padding(.top, 6)
                 }
-                .padding(.leading, Kante.rand)
-                .padding(.trailing, rot + 8)
+                .padding(.horizontal, Kante.rand)
                 if eaten.isEmpty && wasted.isEmpty {
                     LeeresBrett(wort: T("pantry.used"), text: T("balance.empty"), schwarz: true)
                 } else {
-                    stack(rot: rot)
+                    stack(balance)
+                    if !wasted.isEmpty { wastedRows }
                 }
-                goalRow(rot: rot)
+                goalRow
                 if Achievements.cookedThisWeek(recipes) < Achievements.weeklyGoal {
                     Button(action: onScan) { Label(T("scan.title"), systemImage: "camera") }
                         .buttonStyle(KantenKnopf(hell: true))
-                        .padding(.leading, Kante.rand)
-                        .padding(.trailing, rot + 16)
+                        .padding(.horizontal, Kante.rand)
                         .padding(.top, 16)
                 }
             }
             .padding(.bottom, 20)
         }
-        .background(alignment: .trailing) { Kante.rot.frame(width: rot).accessibilityHidden(true) }
         .seite()
         .sheet(isPresented: $showBadges) { TotalsSheet(recipes: recipes, pantry: pantry).schriftgrenze() }
     }
@@ -73,9 +63,12 @@ struct BalanceView: View {
         balance.usedCount + balance.wastedCount == 0 ? T("balance.none") : T("balance.title", balance.usedCount, balance.wastedCount)
     }
 
-    private func stack(rot: CGFloat) -> some View {
+    private func stack(_ balance: Pantry.Balance) -> some View {
         let eaten = self.eaten
-        let platz = Kante.breite - rot - 2 * Kante.rand
+        let platz = Kante.breite - 2 * Kante.rand
+        // Ohne Gegessenes gibt es kein Schwarz auf dem Brett.
+        let rot = eaten.isEmpty ? Kante.breite
+            : Kante.bilanzRot(gegessen: balance.usedCount, weggeworfen: balance.wastedCount, breite: Kante.breite)
         return VStack(alignment: .leading, spacing: 0) {
             if eaten.isEmpty {
                 Text(T("balance.empty")).foregroundStyle(Kante.grau)
@@ -93,33 +86,42 @@ struct BalanceView: View {
                     .padding(.top, 6)
                 if index < eaten.count - 1 { Brett(dicke: 2) }
             }
-            Brett(dicke: 8, farbe: Kante.tinte)
+            Brett(dicke: 12, farbe: Kante.tinte).overlay(alignment: .trailing) { Kante.rot.frame(width: rot) }.accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, minHeight: wasted.isEmpty ? 0 : 190, alignment: .bottomLeading)
-        .padding(.trailing, rot)
-        .overlay(alignment: .trailing) { if rot > 0 { wastedWord(width: rot) } }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 36)
     }
 
-    /// Von oben nach unten zu lesen, endet am schwarzen Brett.
-    private func wastedWord(width: CGFloat) -> some View {
-        GeometryReader { geo in
-            Text(wastedText)
-                .font(.system(size: min(40, width * 0.72), weight: .semibold))
-                .tracking(-0.8)
-                .foregroundStyle(Color.white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.4)
-                .frame(width: geo.size.height, height: width, alignment: .trailing)
-                .rotationEffect(.degrees(90))
-                .position(x: geo.size.width / 2, y: geo.size.height / 2)
+    /// Direkt unter dem Brett, waagerecht: je Weggeworfenes eine Zeile, so hoch wie die Zeilen des Gegessenen darüber.
+    private var wastedRows: some View {
+        let platz = Kante.breite - 2 * Kante.rand
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(wasted.enumerated()), id: \.element.persistentModelID) { index, item in
+                let size = Kante.passend(item.name, wordSize, platz: platz)
+                layout {
+                    Text(item.name)
+                        .font(.system(size: size, weight: .semibold)).tracking(-0.025 * size)
+                        .lineLimit(isLarge ? 3 : 1)
+                        .minimumScaleFactor(0.55)
+                    if index == 0 {
+                        if !isLarge { Spacer(minLength: 0) }
+                        Text(T("pantry.wasted")).font(.body.weight(.semibold)).fixedSize(horizontal: !isLarge, vertical: true)
+                    }
+                }
+                .padding(.vertical, 4)
+            }
         }
-        .frame(width: width)
+        .foregroundStyle(Color.white)
+        .padding(.horizontal, Kante.rand)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Kante.rot)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("balance.wasted.spoken", wasted.map(\.name).joined(separator: ", ")))
     }
 
-    private func goalRow(rot: CGFloat) -> some View {
+    private var goalRow: some View {
         let done = Achievements.cookedThisWeek(recipes), goal = Achievements.weeklyGoal
         return VStack(spacing: 0) {
             line(T("balance.goal"), T("balance.of", done, goal), chevron: false)
@@ -129,8 +131,7 @@ struct BalanceView: View {
             }
             .buttonStyle(.plain)
         }
-        .padding(.leading, Kante.rand)
-        .padding(.trailing, rot + 16)
+        .padding(.horizontal, Kante.rand)
         .padding(.top, 16)
     }
 

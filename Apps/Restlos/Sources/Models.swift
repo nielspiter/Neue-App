@@ -471,6 +471,35 @@ enum DietCheck {
     }
 }
 
+/// Mitgeliefertes Foto zu einer Gerichtsart. Es zeigt nie das eigene Essen und steht in der App immer mit „Beispielbild“.
+/// Nur bei klarer Übereinstimmung: Im Zweifel `nil`, dann bleibt das Rezept ohne Bild.
+enum Beispielbild {
+    static func datei(_ idea: RecipeIdea) -> String? {
+        let titel = Pantry.normalized(idea.title)
+        let teile = ([idea.title] + idea.uses + idea.missing).map { Pantry.normalized($0) }
+        func imTitel(_ words: [String]) -> Bool { words.contains { titel.contains(Pantry.normalized($0)) } }
+        func drin(_ words: [String]) -> Bool {
+            words.contains { word in teile.contains { AllergyCheck.containsWord($0, Pantry.normalized(word)) } }
+        }
+        // Die Bilder zeigen echtes Ei, Hackfleisch oder Käse.
+        if drin(["vegan", "pflanzlich", "plant-based", "seitan", "tofu"]) { return nil }
+        let ei = drin(["ei", "egg"])
+        if imTitel(["spaghetti", "bolognese"]) {
+            return drin(["hackfleisch", "rinderhack", "hacksoße", "bolognese", "ground meat", "ground beef", "minced meat", "minced beef"])
+                ? "beispiel-nudeln" : nil
+        }
+        // Auf den übrigen Bildern ist weder Fleisch noch Fisch.
+        if drin(DietCheck.meatFish) { return nil }
+        if imTitel(["gebratener reis", "reispfanne", "fried rice"]) { return ei ? "beispiel-reis" : nil }
+        if imTitel(["curry"]) { return drin(["kichererbse", "chickpea"]) ? "beispiel-curry" : nil }
+        if imTitel(["salat", "salad"]) { return ei && drin(["grünkohl", "kale"]) ? "beispiel-salat" : nil }
+        if titel.hasPrefix("spiegelei") || titel.hasPrefix("fried egg") {
+            return idea.uses.count + idea.missing.count <= 2 ? "beispiel-eier" : nil
+        }
+        return nil
+    }
+}
+
 enum LocalMoney {
     /// Betrag in der Währung des iPhones, ohne Nachkommastellen ("ca. 12 €").
     static func local(_ value: Double) -> String {

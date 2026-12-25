@@ -42,8 +42,8 @@
    "confidence": "low"
   },
   {
-   "name": "Cauliflower",
-   "amount": "1 head",
+   "name": "Kale",
+   "amount": "1 bunch",
    "category": "produce",
    "use_within_days": 6,
    "est_value": 2.0,
@@ -67,74 +67,75 @@
    "uses": [
     "Leftover rice",
     "Zucchini",
+    "Cherry tomatoes",
     "Eggs"
    ],
    "uses_amounts": [
     "1 bowl",
     "1 piece",
+    "4",
     "2"
    ],
    "missing": [],
    "steps": [
-    "Dice 1 zucchini.",
+    "Cut 1 zucchini into thin strips and halve 4 tomatoes.",
     "Fry the rice in hot oil until crisp.",
-    "Add the zucchini and fry for 4 minutes.",
-    "Crack 2 eggs at the edge, let them set for 3 minutes, stir in.",
+    "Add the zucchini and tomatoes and fry for 4 minutes.",
+    "Fry 2 eggs in a little oil for 4 minutes and place them on the rice.",
     "Season with salt and pepper."
    ],
    "kcal_per_serving": 450
   },
   {
-   "title": "Zucchini feta omelette",
+   "title": "Kale salad with egg",
    "minutes": 15,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
-    "Zucchini",
-    "Eggs",
-    "Feta",
-    "Cherry tomatoes"
+    "Kale",
+    "Cherry tomatoes",
+    "Eggs"
    ],
    "uses_amounts": [
-    "1 piece",
-    "4",
-    "½ pack",
-    "1 handful"
+    "1 bunch",
+    "1 handful",
+    "2"
    ],
    "missing": [],
    "steps": [
-    "Cut 1 zucchini into thin slices.",
-    "Fry in a little oil for 4 minutes.",
-    "Whisk 4 eggs with salt and pepper and pour over.",
-    "Halve the tomatoes and spread on top with the feta.",
-    "Let it set over low heat for 5 minutes."
+    "Boil 2 eggs for 10 minutes until hard.",
+    "Pull the kale off the stems and chop it.",
+    "Knead it with oil and salt for 2 minutes until soft.",
+    "Halve the tomatoes, slice 1 onion and mix both in.",
+    "Peel and quarter the eggs and add them."
    ],
-   "kcal_per_serving": 380
+   "kcal_per_serving": 280
   },
   {
-   "title": "Pasta with cauliflower",
+   "title": "Spaghetti with meat sauce",
    "minutes": 25,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
-    "Cauliflower",
-    "Cherry tomatoes"
+    "Cherry tomatoes",
+    "Feta"
    ],
    "uses_amounts": [
-    "1 head",
-    "1 handful"
+    "1 handful",
+    "½ pack"
    ],
    "missing": [
-    "Pasta"
+    "Spaghetti",
+    "Ground meat"
    ],
    "steps": [
-    "Boil 200 g pasta in salted water.",
-    "Cut 1 cauliflower into small florets.",
-    "Fry the cauliflower in oil for 10 minutes until golden.",
-    "Halve the tomatoes and fry for 3 more minutes.",
-    "Fold in the pasta and season with pepper."
+    "Boil 200 g spaghetti in salted water.",
+    "Fry 200 g ground meat in oil until crumbly and cooked through.",
+    "Chop the tomatoes, add them and simmer for 10 minutes.",
+    "Season with salt and pepper.",
+    "Spoon the sauce over the spaghetti and crumble the feta on top."
    ],
-   "kcal_per_serving": 480
+   "kcal_per_serving": 650
   }
  ],
  "tip": "Keep cooked rice sealed in the fridge and use it within 1 to 2 days."

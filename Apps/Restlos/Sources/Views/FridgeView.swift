@@ -96,7 +96,7 @@ struct FridgeView: View {
     private func row(_ item: PantryItem) -> some View {
         Button { editing = item } label: {
             VStack(alignment: .leading, spacing: 0) {
-                FachZeile(name: item.name, rechts: Tage.kurz(item.daysLeft()))
+                FachZeile(name: item.name, rechts: Tage.kurz(item.daysLeft()), brett: Kante.brettDicke(tage: item.daysLeft()))
                 if item.category == "meat_fish" {
                     Warnung(text: T("pantry.meatWarn")).padding(.horizontal, Kante.rand).padding(.top, 6)
                 }
@@ -255,7 +255,7 @@ private struct FaelligZeile: View {
         VStack(alignment: .leading, spacing: 0) {
             KippWort(name: item.name, groesse: size, kante: rot, hoechsterUeberstand: ueber, grad: isLarge ? 7 : (isFirst ? 8 : 6), zeilen: isLarge ? 2 : 1)
                 .padding(.top, isFirst ? 32 : 18)
-            Brett(dicke: isLarge ? 7 : 4).padding(.trailing, rot)
+            Brett(dicke: Kante.brettDicke(tage: item.daysLeft()) * (isLarge ? 1.75 : 1)).padding(.trailing, rot)
             HStack(alignment: .firstTextBaseline, spacing: 0) {
                 VStack(alignment: .leading, spacing: 4) {
                     if isLarge { Text(tage).font(.title3.weight(.semibold)) }

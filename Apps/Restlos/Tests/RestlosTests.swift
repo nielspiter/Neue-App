@@ -213,6 +213,29 @@ final class RestlosTests: XCTestCase {
         XCTAssertEqual(Kante.kochRot(offen: 2, alle: 5, breite: 390), 156, accuracy: 0.01)
     }
 
+    func testShelfIsThickerTheMoreUrgent() {
+        XCTAssertEqual([-1, 0, 1, 2, 3, 14].map { Kante.brettDicke(tage: $0) }, [8, 8, 5, 3, 1, 1])
+    }
+
+    /// Ein Beispielbild erscheint nur, wenn es zur Gerichtsart passt, und jede Datei ist in der App.
+    func testExamplePhotoOnlyWhenItFits() throws {
+        XCTAssertEqual(Beispielbild.datei(idea("Gebratener Reis mit Ei", uses: ["Reis", "Eier"])), "beispiel-reis")
+        XCTAssertEqual(Beispielbild.datei(idea("Fried eggs with garlic", uses: ["Eggs", "Garlic"])), "beispiel-eier")
+        XCTAssertEqual(Beispielbild.datei(idea("Kichererbsen-Curry", uses: ["Kichererbsen", "Spinat"])), "beispiel-curry")
+        XCTAssertNil(Beispielbild.datei(idea("Gebratener Reis", uses: ["Reis", "Lauch"])))
+        XCTAssertNil(Beispielbild.datei(idea("Gebratener Reis mit Huhn", uses: ["Reis", "Eier", "Huhn"])))
+        XCTAssertNil(Beispielbild.datei(idea("Hähnchen-Curry", uses: ["Hähnchen", "Kichererbsen"])))
+        XCTAssertNil(Beispielbild.datei(idea("Spaghetti mit Linsen", uses: ["Spaghetti", "Linsen"])))
+        XCTAssertNil(Beispielbild.datei(idea("Vegane Spaghetti Bolognese", uses: ["Spaghetti", "Veganes Hackfleisch"])))
+        XCTAssertNil(Beispielbild.datei(idea("Gurkensalat", uses: ["Gurke"])))
+        let url = try XCTUnwrap(Bundle.main.url(forResource: "DemoFridge", withExtension: "json"))
+        let demo = try JSONDecoder().decode(FridgeAnalysis.self, from: Data(contentsOf: url))
+        XCTAssertEqual(demo.recipes.compactMap { Beispielbild.datei($0) }, ["beispiel-reis", "beispiel-salat", "beispiel-nudeln"])
+        for name in ["reis", "salat", "nudeln", "curry", "eier"] {
+            XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-" + name, withExtension: "jpg"), name)
+        }
+    }
+
     func testRescueSentenceFitsTheFood() {
         XCTAssertEqual(Rettung.satz("Reis vom Vortag"), T("result.saves.der"))
         XCTAssertEqual(Rettung.satz("Cherrytomaten"), T("result.saves.die"))

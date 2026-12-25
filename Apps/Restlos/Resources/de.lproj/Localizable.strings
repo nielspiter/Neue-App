@@ -240,7 +240,7 @@
 "balance.none" = "Diese Woche ist noch nichts weg";
 "balance.week" = "Diese Woche";
 "balance.week.value" = "Diese Woche, gerettet ca. %@ (geschätzt)";
-"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes steht rechts im Rot.";
+"balance.empty" = "Was du isst, stapelt sich hier. Weggeworfenes liegt darunter im Rot.";
 "balance.wasted.spoken" = "Weggeworfen: %@";
 "balance.goal" = "Wochenziel Reste-Gerichte";
 "balance.of" = "%1$d von %2$d";
@@ -292,10 +292,14 @@
 "paywall.reminder.ask" = "Erlaubst du Mitteilungen, erinnern wir dich an Tag %d.";
 
 /* Beispieldaten */
-"demo.used" = "Paprika|Kartoffeln|Brokkoli|Möhren";
+"demo.used" = "Kürbis|Spinat|Brokkoli|Möhren";
 "demo.wasted" = "Sahne";
-"demo.shopping" = "Nudeln|Basilikum";
+"demo.shopping" = "Spaghetti|Hackfleisch|Basilikum";
 "demo.example" = "Beispiel";
+"photo.example" = "Beispielbild";
 "demo.bought" = "Milch";
-"demo.cooked" = "Kartoffel-Paprika-Pfanne";
-"demo.cooked.step" = "Alles würfeln und 20 Minuten braten.";
+"demo.cooked" = "Kichererbsen-Kürbis-Curry";
+"demo.cooked.step" = "Kürbis würfeln, mit Kichererbsen in Currysoße 20 Minuten köcheln, Spinat zum Schluss unterrühren. Mit Reis servieren.";
+"demo.cooked2" = "Spiegeleier mit Knoblauch";
+"demo.cooked2.uses" = "Eier|Knoblauch";
+"demo.cooked2.step" = "Knoblauch in Scheiben 2 Minuten rösten, 2 Eier dazuschlagen und 4 Minuten braten.";

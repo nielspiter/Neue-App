@@ -120,7 +120,7 @@ enum DemoSeed {
         for item in Pantry.merge(demo.ingredients, into: []).new { context.insert(item) }
         seedWeek(context)
         for (index, idea) in demo.recipes.enumerated() {
-            // Das Omelett bleibt nur Vorschlag: Gespeichert sind das erste und das letzte Rezept.
+            // Der Grünkohlsalat bleibt nur Vorschlag: Gespeichert sind das erste und das letzte Rezept.
             guard index != 1 else { continue }
             let recipe = SavedRecipe(idea: idea, photo: nil)
             recipe.savedAt = Date.now.addingTimeInterval(Double(-index) * 60)
@@ -155,10 +155,17 @@ enum DemoSeed {
         context.insert(wasted)
         let steps = [T("demo.cooked.step")]
         let pan = SavedRecipe(idea: RecipeIdea(title: T("demo.cooked"), minutes: 25, difficulty: "easy", servings: 2, uses: Array(used.prefix(2)),
-                                               missing: [], steps: steps, kcalPerServing: 420), photo: nil)
+                                               missing: [], steps: steps, kcalPerServing: 520), photo: nil)
         pan.savedAt = moment(0.1)
         pan.cookedAt = moment(0.15)
         context.insert(pan)
+        // Vorige Woche, zählt also nicht zum Wochenziel.
+        let eggs = SavedRecipe(idea: RecipeIdea(title: T("demo.cooked2"), minutes: 10, difficulty: "easy", servings: 1,
+                                                uses: T("demo.cooked2.uses").split(separator: "|").map(String.init), missing: [],
+                                                steps: [T("demo.cooked2.step")], kcalPerServing: 220), photo: nil)
+        eggs.savedAt = start.addingTimeInterval(-3 * 86_400)
+        eggs.cookedAt = eggs.savedAt
+        context.insert(eggs)
     }
 
     /// Stand nach dem Abendessen: Reis und Zucchini gegessen, zwei Eier übrig.

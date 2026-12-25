@@ -24,6 +24,13 @@ enum Kante {
     /// Breite des roten Bereichs. Bei sehr großer Schrift schmaler, damit die Wörter Platz haben.
     static func rotBreite(gross: Bool) -> CGFloat { gross ? 44 : 109 }
 
+    /// Je dringender, desto kräftiger das Brett: heute 8, morgen 5, übermorgen 3, danach haarfein.
+    static func brettDicke(tage: Int) -> CGFloat {
+        if tage <= 0 { return 8 }
+        if tage == 1 { return 5 }
+        return tage == 2 ? 3 : 1
+    }
+
     /// Bildschirmbreite (die App läuft nur hochkant auf dem iPhone).
     @MainActor static var breite: CGFloat { UIScreen.main.bounds.width }
 

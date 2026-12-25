@@ -240,7 +240,7 @@
 "balance.none" = "Nothing gone yet this week";
 "balance.week" = "This week";
 "balance.week.value" = "This week, saved about %@ (estimated)";
-"balance.empty" = "What you eat piles up here. What you throw away stands on the right in red.";
+"balance.empty" = "What you eat piles up here. What you throw away lies below in red.";
 "balance.wasted.spoken" = "Thrown away: %@";
 "balance.goal" = "Weekly goal, leftover dishes";
 "balance.of" = "%1$d of %2$d";
@@ -292,10 +292,14 @@
 "paywall.reminder.ask" = "If you allow notifications, we'll remind you on day %d.";
 
 /* Beispieldaten */
-"demo.used" = "Peppers|Potatoes|Broccoli|Carrots";
+"demo.used" = "Pumpkin|Spinach|Broccoli|Carrots";
 "demo.wasted" = "Cream";
-"demo.shopping" = "Pasta|Basil";
+"demo.shopping" = "Spaghetti|Ground meat|Basil";
 "demo.example" = "Example";
+"photo.example" = "Example photo";
 "demo.bought" = "Milk";
-"demo.cooked" = "Potato and pepper pan";
-"demo.cooked.step" = "Dice everything and fry for 20 minutes.";
+"demo.cooked" = "Chickpea pumpkin curry";
+"demo.cooked.step" = "Dice the pumpkin, simmer it with chickpeas in curry sauce for 20 minutes, stir in the spinach at the end. Serve with rice.";
+"demo.cooked2" = "Fried eggs with garlic";
+"demo.cooked2.uses" = "Eggs|Garlic";
+"demo.cooked2.step" = "Toast sliced garlic for 2 minutes, crack in 2 eggs and fry for 4 minutes.";

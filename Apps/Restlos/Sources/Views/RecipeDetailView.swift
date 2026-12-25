@@ -83,6 +83,9 @@ struct RecipeDetailView: View {
                     .padding(.top, 24)
                     .padding(.bottom, 4)
                     .accessibilityAddTraits(.isHeader)
+                if let datei = Beispielbild.datei(idea) {
+                    GerichtFoto(datei: datei, hoehe: isLarge ? 200 : 280).padding(.top, 10)
+                }
                 Brett(dicke: 12, farbe: Kante.tinte)
                 VStack(alignment: .leading, spacing: 8) {
                     Text(facts(idea)).foregroundStyle(Kante.grau)
@@ -169,8 +172,8 @@ struct RecipeDetailView: View {
     private func useRow(_ idea: RecipeIdea, index: Int, use: String) -> some View {
         let days = pantry.first { Pantry.matches(use, $0.name) }?.daysLeft()
         let isUrgent = (days ?? 99) <= 2
-        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""), betont: isUrgent,
-                         rot: (days ?? 99) <= 0)
+        return FachZeile(name: use, rechts: isUrgent ? Tage.kurz(days ?? 0) : (idea.amount(ofUse: index) ?? ""),
+                         brett: Kante.brettDicke(tage: days ?? 99), betont: isUrgent, rot: (days ?? 99) <= 0)
             .accessibilityElement(children: .combine)
     }
 

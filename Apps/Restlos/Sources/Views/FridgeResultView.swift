@@ -154,6 +154,7 @@ struct FridgeResultView: View {
         } label: {
             VStack(alignment: .leading, spacing: 0) {
                 FachZeile(name: item.isUnsure ? item.name + "?" : item.name, rechts: Tage.kurz(item.useWithinDays), haken: isOn, gedimmt: !isOn,
+                          brett: Kante.brettDicke(tage: item.useWithinDays),
                           rot: isOn && item.useWithinDays <= 0)
                 if item.isUnsure {
                     Text(T("result.unsure.hint")).font(.subheadline).foregroundStyle(Kante.grau)
@@ -358,8 +359,17 @@ struct FridgeResultView: View {
     }
 
     private func hero(_ idea: RecipeIdea, word: Faellig?) -> some View {
-        Button { opened = saved(idea) } label: {
+        // Das Rot läuft neben dem Foto weiter bis aufs Brett: Die Kante schneidet das Gericht an.
+        let rot = (word?.days ?? 1) <= 0 ? Kante.rotBreite(gross: isLarge) : 0
+        return Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
+                // Größte Schrift: Der Name des Gerichts braucht den Platz im ersten Bild.
+                if !isLarge, let datei = Beispielbild.datei(idea) {
+                    GerichtFoto(datei: datei, hoehe: 224)
+                        .padding(.top, 8)
+                        .padding(.trailing, rot)
+                        .background(alignment: .trailing) { Kante.rot.frame(width: rot).accessibilityHidden(true) }
+                }
                 Brett(dicke: 12, farbe: Kante.tinte)
                 HStack(alignment: .top, spacing: 12) {
                     VStack(alignment: .leading, spacing: 8) {
@@ -384,13 +394,24 @@ struct FridgeResultView: View {
     private func row(_ idea: RecipeIdea) -> some View {
         Button { opened = saved(idea) } label: {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(idea.title).wort(24).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    chevron
+                if !isLarge, let datei = Beispielbild.datei(idea) {
+                    HStack(alignment: .bottom, spacing: 12) {
+                        Text(idea.title).wort(24).multilineTextAlignment(.leading)
+                            .padding(.leading, Kante.rand)
+                            .padding(.bottom, 4)
+                        Spacer(minLength: 0)
+                        GerichtFoto(datei: datei, hoehe: 112, klein: true).frame(width: 150)
+                    }
+                    .padding(.top, 20)
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        Text(idea.title).wort(24).multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                        chevron
+                    }
+                    .padding(.horizontal, Kante.rand)
+                    .padding(.top, 20)
                 }
-                .padding(.horizontal, Kante.rand)
-                .padding(.top, 20)
                 Brett(farbe: Kante.tinte)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(RecipeOrder.line(idea, things)).font(.subheadline).foregroundStyle(Kante.grau)

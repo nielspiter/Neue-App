@@ -104,6 +104,10 @@ struct RecipesView: View {
                 }
                 .padding(.top, 28)
                 .padding(.bottom, 4)
+                if let datei = Beispielbild.datei(entry.idea) {
+                    // Neben dem Fälligen läuft das Rot am Foto vorbei bis aufs Brett.
+                    GerichtFoto(datei: datei, hoehe: 160).padding(.top, 6).padding(.trailing, onRed ? rot : 0)
+                }
                 Brett(dicke: 8, farbe: Kante.tinte)
             }
             .contentShape(Rectangle())
@@ -136,6 +140,9 @@ struct RecipesView: View {
                 }
                 .padding(.horizontal, Kante.rand)
                 .padding(.top, 14)
+                if let datei = recipe.idea.flatMap({ Beispielbild.datei($0) }) {
+                    GerichtFoto(datei: datei, hoehe: 160).padding(.top, 10)
+                }
                 Brett(farbe: Kante.tinte)
                 if isLarge { Text(day(recipe.cookedAt)).foregroundStyle(Kante.grau).padding(.horizontal, Kante.rand).padding(.top, 6) }
             }

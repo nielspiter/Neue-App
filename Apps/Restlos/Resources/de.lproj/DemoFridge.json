@@ -42,8 +42,8 @@
    "confidence": "low"
   },
   {
-   "name": "Blumenkohl",
-   "amount": "1 Kopf",
+   "name": "Grünkohl",
+   "amount": "1 Bund",
    "category": "produce",
    "use_within_days": 6,
    "est_value": 2.0,
@@ -67,74 +67,75 @@
    "uses": [
     "Reis vom Vortag",
     "Zucchini",
+    "Cherrytomaten",
     "Eier"
    ],
    "uses_amounts": [
     "1 Schale",
     "1 Stück",
+    "4",
     "2"
    ],
    "missing": [],
    "steps": [
-    "1 Zucchini in kleine Würfel schneiden.",
+    "1 Zucchini in schmale Streifen schneiden, 4 Tomaten halbieren.",
     "Den Reis in heißem Öl knusprig braten.",
-    "Zucchini dazugeben, 4 Minuten mitbraten.",
-    "2 Eier an den Rand schlagen, 3 Minuten stocken lassen, unterrühren.",
+    "Zucchini und Tomaten dazugeben, 4 Minuten mitbraten.",
+    "2 Eier in etwas Öl 4 Minuten als Spiegeleier braten, auf den Reis legen.",
     "Mit Salz und Pfeffer abschmecken."
    ],
    "kcal_per_serving": 450
   },
   {
-   "title": "Zucchini-Feta-Omelett",
+   "title": "Grünkohlsalat mit Ei",
    "minutes": 15,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
-    "Zucchini",
-    "Eier",
-    "Feta",
-    "Cherrytomaten"
+    "Grünkohl",
+    "Cherrytomaten",
+    "Eier"
    ],
    "uses_amounts": [
-    "1 Stück",
-    "4",
-    "½ Packung",
-    "1 Handvoll"
+    "1 Bund",
+    "1 Handvoll",
+    "2"
    ],
    "missing": [],
    "steps": [
-    "1 Zucchini in dünne Scheiben schneiden.",
-    "In etwas Öl 4 Minuten anbraten.",
-    "4 Eier verquirlen, salzen, pfeffern und darübergießen.",
-    "Tomaten halbieren, mit dem Feta darauf verteilen.",
-    "Bei kleiner Hitze 5 Minuten stocken lassen."
+    "2 Eier 10 Minuten hart kochen.",
+    "Grünkohl von den Stielen zupfen und klein schneiden.",
+    "Mit Öl und Salz 2 Minuten kräftig kneten, bis er weich wird.",
+    "Tomaten halbieren, 1 Zwiebel in Streifen schneiden, beides untermischen.",
+    "Eier schälen, vierteln und dazulegen."
    ],
-   "kcal_per_serving": 380
+   "kcal_per_serving": 280
   },
   {
-   "title": "Nudeln mit Blumenkohl",
+   "title": "Spaghetti mit Hacksoße",
    "minutes": 25,
    "difficulty": "easy",
    "servings": 2,
    "uses": [
-    "Blumenkohl",
-    "Cherrytomaten"
+    "Cherrytomaten",
+    "Feta"
    ],
    "uses_amounts": [
-    "1 Kopf",
-    "1 Handvoll"
+    "1 Handvoll",
+    "½ Packung"
    ],
    "missing": [
-    "Nudeln"
+    "Spaghetti",
+    "Hackfleisch"
    ],
    "steps": [
-    "200 g Nudeln in Salzwasser kochen.",
-    "1 Blumenkohl in kleine Röschen teilen.",
-    "Blumenkohl in Öl 10 Minuten goldbraun braten.",
-    "Tomaten halbieren und 3 Minuten mitbraten.",
-    "Nudeln unterheben, mit Pfeffer abschmecken."
+    "200 g Spaghetti in Salzwasser kochen.",
+    "200 g Hackfleisch in Öl krümelig und ganz durchbraten.",
+    "Tomaten klein schneiden, dazugeben und 10 Minuten einkochen.",
+    "Mit Salz und Pfeffer abschmecken.",
+    "Soße auf die Spaghetti geben, Feta darüberbröseln."
    ],
-   "kcal_per_serving": 480
+   "kcal_per_serving": 650
   }
  ],
  "tip": "Gekochten Reis gut verschlossen kühlen und nach 1 bis 2 Tagen aufbrauchen."

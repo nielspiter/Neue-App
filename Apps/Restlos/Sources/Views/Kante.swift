@@ -118,7 +118,7 @@ struct FachZeile: View {
             .padding(.leading, Kante.rand)
             .padding(.trailing, rot && !isLarge ? 0 : Kante.rand)
             .padding(.top, isLarge ? 18 : 12)
-            Brett(dicke: isLarge ? 7 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
+            Brett(dicke: isLarge ? brett * 1.75 : brett, farbe: brettFarbe).padding(.trailing, rot && !isLarge ? Self.rotBreite : 0)
             if isLarge {
                 if rot {
                     tageImRot.padding(.horizontal, 12).padding(.vertical, 4).background(Kante.rot)
@@ -282,6 +282,38 @@ struct FortschrittsBrett: View {
 /// „Beispiel“ an allem, was nicht aus einem eigenen Foto stammt.
 struct BeispielZeile: View {
     var body: some View { Text(T("demo.example")).font(.subheadline).foregroundStyle(Kante.grau) }
+}
+
+/// Foto zur Gerichtsart. Es steht auf dem Brett, das darunter folgt; das Schild daran sagt immer, dass es ein Beispiel ist.
+struct GerichtFoto: View {
+    let datei: String
+    let hoehe: CGFloat
+    var klein = false
+
+    var body: some View {
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: hoehe)
+            .overlay {
+                if let bild = UIImage(named: datei + ".jpg") {
+                    Image(uiImage: bild).resizable().scaledToFill().accessibilityHidden(true)
+                }
+            }
+            .clipped()
+            .overlay(alignment: .bottomLeading) {
+                Text(T("photo.example"))
+                    .font(klein ? .caption2 : .footnote)
+                    .foregroundStyle(Kante.tinte)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, klein ? 6 : 8)
+                    .padding(.vertical, klein ? 2 : 4)
+                    .background(Kante.grund)
+                    .padding(.leading, klein ? 0 : Kante.rand)
+            }
+            // Das Foto ist größer als sein Rahmen und finge sonst Tipper daneben ab.
+            .allowsHitTesting(false)
+    }
 }
 
 /// Hinweis zum Schutz: Zeichen und Satz in Tinte, denn Rot bleibt dem Fälligen vorbehalten.
