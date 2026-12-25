@@ -387,15 +387,27 @@ final class BlattkundeTests: XCTestCase {
         XCTAssertEqual(Watering.waterLevel(for: first), 0)
     }
 
-    /// Spalten auf dem Start füllen die Breite genau, die große steht links.
-    @MainActor
-    func testStartColumnsFillWidth() {
-        for count in 1...3 {
-            let widths = StartView.widths(count, total: 393)
-            XCTAssertEqual(widths.count, count)
-            XCTAssertEqual(widths.reduce(0, +) + CGFloat(count - 1) * 2, 393, accuracy: 0.01)
-            XCTAssertEqual(widths.first, widths.max())
+    /// Die zwei Fotos je Reihe der Fotowand füllen die Breite genau; die große Seite wechselt von Reihe zu Reihe.
+    func testWallRowsFillWidth() {
+        for row in 0...3 {
+            let widths = WallRow.widths(row: row, total: 393)
+            XCTAssertEqual(widths.count, 2)
+            XCTAssertEqual(widths.reduce(0, +) + 2, 393, accuracy: 0.01)
+            XCTAssertEqual(widths.max(), row.isMultiple(of: 2) ? widths.first : widths.last)
         }
+    }
+
+    /// Fallstand auf dem Reiter „Doktor“: geplantes Foto, fällig, erledigt.
+    @MainActor
+    func testCaseStatusText() {
+        let now = Date.now
+        let diagnosis = Diagnosis(isPlant: true, plantName: "X", problem: "P", quickFix: "Q", causes: [], steps: [], recheckDays: 7, severity: "mild")
+        let item = DoctorCase(number: 1, diagnosis: diagnosis, photo: nil, createdAt: now)
+        XCTAssertNotEqual(item.statusText(now: now), T("doc.recheck.due"))
+        let later = Calendar.current.date(byAdding: .day, value: 8, to: now) ?? now
+        XCTAssertEqual(item.statusText(now: later), T("doc.recheck.due"))
+        item.closedAt = now
+        XCTAssertEqual(item.statusText(now: later), T("stamp.closed"))
     }
 
     // MARK: Giftangaben

@@ -92,7 +92,6 @@
 "doc.delete" = "Elimina caso";
 "doc.delete.confirm" = "Eliminare questo caso con tutte le foto di controllo?";
 "doc.disclaimer" = "Una stima, non una garanzia. Se un bambino o un animale ha mangiato parte della pianta: chiami il centro antiveleni o il veterinario.";
-"doc.empty" = "Ancora nessun caso. Foglie gialle, macchie, parassiti? Inizi qui.";
 "doc.followup" = "Scatta foto di controllo";
 "doc.healed" = "Guarita · chiudi caso";
 "doc.intro" = "Foto del punto danneggiato, della pianta intera e del terriccio: riceve l'unica cosa che aiuta adesso e una data di controllo.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Per gli avvisi di tossicità. Mai inviato.";
 "profile.language" = "Lingua";
 "profile.language.system" = "Come l'iPhone";
+"profile.member.caution" = "Attenzione a: %@";
 "profile.mild" = "%d piante lievemente\ntossiche in giardino";
 "profile.mild.few" = "%d piante lievemente\ntossiche in giardino";
 "profile.mild.one" = "%d pianta lievemente\ntossica in giardino";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: nuova foto il %@";
 "start.done" = "Per oggi è tutto fatto";
 "start.empty.body" = "Basta una foto. Poi vedrà qui quando annaffiare.";
-"start.grey" = "Grigio vuol dire:\nannaffiare";
+"start.grey" = "Grigio vuol dire: annaffiare";
 "start.next" = "%@: %@";
 "start.question" = "Che pianta è?";
 "start.today.more" = "Altre %d in giardino";

@@ -2,12 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Foto mit Wasserstand: Unten Farbe, darüber blass, dazwischen eine weiße Linie. Ganz blass = heute gießen.
+/// Foto mit Wasserstand: Unten Farbe, darüber ein helles Schwarzweißfoto, dazwischen eine weiße Linie. Ganz grau = heute gießen.
+/// Auch grau bleibt die Pflanze deutlich zu sehen: Sie ist die Hauptsache. Schrift auf dem Foto ist deshalb immer weiß.
 /// `level` kommt überall aus `Watering.waterLevel`; `nil` = kein Gießplan, das Foto steht voll und ohne Linie.
 struct WaterPhoto: View {
     let image: UIImage?
     let level: Double?
-    /// So viel der Höhe dunkelt unten ab, damit weiße Schrift lesbar ist (nur im farbigen Teil).
+    /// So viel der Höhe dunkelt unten ab, damit weiße Schrift lesbar ist; 0 = keine Schrift auf dem Foto.
     var shade: CGFloat = 0.6
     @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -19,11 +20,11 @@ struct WaterPhoto: View {
             let dry = (1 - filled) * size.height
             ZStack(alignment: .top) {
                 picture(size)
-                LinearGradient(colors: [Herb.shade.opacity(0), Herb.shade.opacity(0.77)], startPoint: .top, endPoint: .bottom)
-                    .frame(height: min(size.height * shade, size.height * filled))
-                    .frame(height: size.height, alignment: .bottom)
                 pale(size)
                     .mask(alignment: .top) { Rectangle().frame(height: dry) }
+                LinearGradient(colors: [Herb.shade.opacity(0), Herb.shade.opacity(0.77)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: size.height * shade)
+                    .frame(height: size.height, alignment: .bottom)
                 Rectangle().fill(Color.white)
                     .frame(height: 2)
                     .offset(y: dry - 1)
@@ -53,30 +54,10 @@ struct WaterPhoto: View {
 
     private func pale(_ size: CGSize) -> some View {
         let dark = scheme == .dark
-        return ZStack {
-            Herb.dry
-            picture(size)
-                .saturation(0)
-                .contrast(dark ? 0.675 : 0.88)
-                .brightness(dark ? -0.1125 : 0.21)
-                .opacity(0.5)
-        }
-    }
-}
-
-/// Name senkrecht, von unten nach oben, für schmale Spalten. Verkleinert sich, statt über die Wasserlinie zu laufen.
-struct UprightName: View {
-    let text: String
-    let length: CGFloat
-
-    var body: some View {
-        Text(text)
-            .herbFont(21, cap: 30)
-            .lineLimit(1)
-            .minimumScaleFactor(0.55)
-            .frame(width: length, height: 28, alignment: .leading)
-            .rotationEffect(.degrees(-90))
-            .frame(width: 28, height: length)
+        return picture(size)
+            .saturation(0)
+            .contrast(dark ? 0.85 : 0.92)
+            .brightness(dark ? 0 : 0.15)
     }
 }
 

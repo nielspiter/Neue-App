@@ -92,7 +92,6 @@
 "doc.delete" = "Geval verwijderen";
 "doc.delete.confirm" = "Dit geval met alle controlefoto's verwijderen?";
 "doc.disclaimer" = "Een inschatting, geen garantie. Heeft een kind of huisdier van de plant gegeten: bel een vergiftigingencentrum of een dierenarts.";
-"doc.empty" = "Nog geen geval. Gele bladeren, vlekken, plagen? Begin hier.";
 "doc.followup" = "Controlefoto maken";
 "doc.healed" = "Weer gezond · geval sluiten";
 "doc.intro" = "Foto's van de zieke plek, de hele plant en de grond: u krijgt het ene dat nu helpt en een datum voor controle.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Voor giftigheidswaarschuwingen. Nooit verstuurd.";
 "profile.language" = "Taal";
 "profile.language.system" = "Zoals de iPhone";
+"profile.member.caution" = "Voorzichtig met: %@";
 "profile.mild" = "%d licht giftige\nplanten in de tuin";
 "profile.mild.few" = "%d licht giftige\nplanten in de tuin";
 "profile.mild.one" = "%d licht giftige\nplant in de tuin";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: nieuwe foto op %@";
 "start.done" = "Klaar voor vandaag";
 "start.empty.body" = "Eén foto is genoeg. Daarna ziet u hier wanneer er weer water nodig is.";
-"start.grey" = "Grijs betekent:\nwater geven";
+"start.grey" = "Grijs betekent: water geven";
 "start.next" = "%@: %@";
 "start.question" = "Welke plant is dit?";
 "start.today.more" = "Nog %d in de tuin";

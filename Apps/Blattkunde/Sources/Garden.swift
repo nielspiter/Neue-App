@@ -18,7 +18,7 @@ enum Watering {
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: due).day
     }
 
-    /// Wasserstand auf dem Foto (0 = ganz blass, 1 = ganz farbig). EINE Regel für alle Seiten: Es zählt nur, wie viele Tage bis zum
+    /// Wasserstand auf dem Foto (0 = ganz grau, 1 = ganz farbig). EINE Regel für alle Seiten: Es zählt nur, wie viele Tage bis zum
     /// nächsten Gießen bleiben, nie der Abstand. Gleiche Resttage = gleiche Höhe. Je Tag 10 Prozent, ab sieben Tagen ganz farbig;
     /// am Gießtag selbst immer ganz farbig. Ohne Gießplan gibt es keinen Stand (`nil`): volles Foto ohne Linie.
     static func waterLevel(daysLeft: Int?, wateredToday: Bool) -> Double? {

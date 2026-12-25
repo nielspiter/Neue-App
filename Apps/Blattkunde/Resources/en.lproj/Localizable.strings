@@ -92,7 +92,6 @@
 "doc.delete" = "Delete case";
 "doc.delete.confirm" = "Delete this case and all its follow-up photos?";
 "doc.disclaimer" = "An estimate, not a guarantee. If a child or pet ate from the plant: call poison control or a vet.";
-"doc.empty" = "No case yet. Yellow leaves, spots, pests? Start here.";
 "doc.followup" = "Take check-up photo";
 "doc.healed" = "Healthy again · close case";
 "doc.intro" = "Photos of the damage, the whole plant and the soil: you get the one thing that helps now and a follow-up date.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "For toxicity warnings. Never sent.";
 "profile.language" = "Language";
 "profile.language.system" = "Same as iPhone";
+"profile.member.caution" = "Take care: %@";
 "profile.mild" = "%d mildly toxic\nplants in the garden";
 "profile.mild.few" = "%d mildly toxic\nplants in the garden";
 "profile.mild.one" = "%d mildly toxic\nplant in the garden";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: take a new photo on %@";
 "start.done" = "All done for today";
 "start.empty.body" = "One photo is enough. After that, you'll see here when the next watering is due.";
-"start.grey" = "Grey means:\nwater";
+"start.grey" = "Grey means: water";
 "start.next" = "%@: %@";
 "start.question" = "What plant is this?";
 "start.today.more" = "%d more in the garden";

@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: die eigenen Pflanzen als Fotos nebeneinander. Links groß die, die heute Wasser braucht, daneben die nächsten.
-/// Darunter ein Satz und die eine Handlung des Tages: „Gegossen“.
+/// Start: eine Pflanze, groß über die ganze Breite: die, die heute Wasser braucht, sonst die nächste.
+/// Darunter ein Satz und die eine Handlung des Tages: „Gegossen“. Die übrigen stehen klein mit ihrem Wasserstand in einer Zeile.
 struct StartView: View {
     let onScan: () -> Void
     /// Öffnet einen vorhandenen Fall (nicht die Kamera für einen neuen).
@@ -17,11 +17,11 @@ struct StartView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(WaterDesk.self) private var desk
-    /// Von Hand nach links geholte Pflanze (blasse schmale Spalte angetippt).
+    /// Pflanze, deren Gießen eben zurückgenommen wurde: Sie kommt wieder nach vorn.
     @State private var focus: PersistentIdentifier?
     /// Gerade gegossene Pflanze: bleibt noch groß stehen, bis die Farbe oben angekommen ist.
     @State private var filling: PersistentIdentifier?
-    /// Was Grau heißt, steht nur, bis zum ersten Mal „Gegossen“ getippt wurde.
+    /// Was Grau heißt, steht nur da, bis zum ersten Mal „Gegossen“ getippt wurde.
     @AppStorage(Household.greyKnownKey) private var greyKnown = false
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -38,18 +38,17 @@ struct StartView: View {
             ?? plants.first
     }
 
-    /// Links die große, daneben höchstens zwei (bei sehr großer Schrift eine).
-    private var shown: [Specimen] {
-        guard let main else { return [] }
-        return Array(([main] + garden.filter { $0.id != main.id }).prefix(isLarge ? 2 : 3))
-    }
+    /// Alle außer der großen, die nächsten zuerst.
+    private var others: [Specimen] { garden.filter { $0.id != main?.id } }
+    /// Die große Pflanze ist heute dran (oder gerade gegossen worden): Dann nennt der Satz darunter ihren Namen.
+    private var isTask: Bool { !due.isEmpty }
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    photos(top: proxy.safeAreaInsets.top)
-                        .frame(minHeight: isLarge ? 376 : 300, maxHeight: isLarge ? 376 : .infinity)
+                    photo
+                        .frame(minHeight: isLarge ? 300 : 280, maxHeight: isLarge ? 300 : .infinity)
                     VStack(alignment: .leading, spacing: 0) { words }
                         .padding(.horizontal, 20)
                         .padding(.top, 16)
@@ -64,85 +63,19 @@ struct StartView: View {
         .herbSheet()
     }
 
-    // MARK: Fotos
+    // MARK: Foto
 
-    @ViewBuilder private func photos(top: CGFloat) -> some View {
-        if shown.isEmpty {
-            empty(top: top)
-        } else {
-            GeometryReader { proxy in
-                let widths = Self.widths(shown.count, total: proxy.size.width)
-                HStack(spacing: 2) {
-                    ForEach(Array(shown.enumerated()), id: \.element.id) { index, plant in
-                        column(plant, isMain: index == 0, height: proxy.size.height, top: top)
-                            .frame(width: widths[index])
-                    }
-                }
-            }
-        }
+    @ViewBuilder private var photo: some View {
+        if let main { hero(main) } else { empty }
     }
 
-    /// Breiten der Spalten: eine füllt alles, zwei teilen 60 zu 40, drei 50 zu 25 zu 25; dazwischen 2 Punkt.
-    static func widths(_ count: Int, total: CGFloat) -> [CGFloat] {
-        switch count {
-        case ..<2: return [total]
-        case 2:
-            let first = ((total - 2) * 0.6).rounded()
-            return [first, max(0, total - 2 - first)]
-        default:
-            let first = ((total - 4) * 0.5).rounded()
-            let rest = max(0, (total - 4 - first) / 2)
-            return [first, rest, rest]
-        }
-    }
-
-    private func column(_ plant: Specimen, isMain: Bool, height: CGFloat, top: CGFloat) -> some View {
+    /// Ist die Pflanze heute dran, steht nichts auf dem Foto: Name und Aufgabe stehen direkt darunter.
+    private func hero(_ plant: Specimen) -> some View {
         let level = Watering.waterLevel(for: plant, now: today)
-        let isDry = level == 0
-        let ink = isDry ? Herb.ink : Color.white
-        let day = Watering.dayText(for: plant, short: !isMain, now: today)
-        return Button {
-            if !isMain, isDry {
-                withAnimation(.easeInOut(duration: 0.3)) { focus = plant.id; filling = nil }
-            } else {
-                onGarden()
-            }
-        } label: {
-            WaterPhoto(image: PhotoCache.image(plant.photo), level: level)
-                .overlay(alignment: .topLeading) {
-                    if isMain, isDry, !greyKnown {
-                        Text(T("start.grey"))
-                            .herbFont(17, cap: 26)
-                            .foregroundStyle(Herb.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 16)
-                            .padding(.top, top + 16)
-                    }
-                }
+        return Button(action: onGarden) {
+            WaterPhoto(image: PhotoCache.image(plant.photo), level: level, shade: isTask ? 0 : 0.6)
                 .overlay(alignment: .bottomLeading) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        if isMain {
-                            // Bei sehr großer Schrift steht der Name schon im Satz darunter.
-                            if !isLarge { Text(plant.displayName).herbFont(22).lineLimit(2).minimumScaleFactor(0.7) }
-                        } else if isLarge {
-                            Text(plant.displayName).herbFont(19, cap: 26).lineLimit(2).minimumScaleFactor(0.6)
-                        } else {
-                            // Der Name bleibt ganz im farbigen oder ganz im blassen Teil.
-                            let part = height * CGFloat(isDry ? 1 : (level ?? 1))
-                            UprightName(text: plant.displayName, length: min(230, max(84, part - 58)))
-                        }
-                        HStack(spacing: 5) {
-                            if isMain, level != nil { Image(systemName: "drop") }
-                            Text(day).lineLimit(isMain ? 2 : 1).minimumScaleFactor(0.6)
-                        }
-                        .herbFont(17, cap: 28)
-                        .foregroundStyle(isDry ? Herb.water : ink)
-                    }
-                    .foregroundStyle(ink)
-                    .multilineTextAlignment(.leading)
-                    .padding(.leading, isMain ? 16 : 12)
-                    .padding(.trailing, 6)
-                    .padding(.bottom, 16)
+                    if !isTask { heroCaption(plant, hasPlan: level != nil) }
                 }
         }
         .buttonStyle(.plain)
@@ -151,8 +84,23 @@ struct StartView: View {
         .accessibilityAddTraits(.isButton)
     }
 
+    private func heroCaption(_ plant: Specimen, hasPlan: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(plant.displayName).herbFont(28, cap: 40).lineLimit(2).minimumScaleFactor(0.7)
+            HStack(spacing: 5) {
+                if hasPlan { Image(systemName: "drop") }
+                Text(Watering.dayText(for: plant, now: today)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .herbFont(17, cap: 30)
+        }
+        .foregroundStyle(.white)
+        .multilineTextAlignment(.leading)
+        .padding(.horizontal, 20)
+        .padding(.bottom, 16)
+    }
+
     /// Noch keine Pflanze: ein Beispiel, als solches gekennzeichnet.
-    private func empty(top: CGFloat) -> some View {
+    private var empty: some View {
         WaterPhoto(image: PhotoCache.demo("demo-scan"), level: nil)
             .overlay(alignment: .bottomLeading) {
                 ExamplePill().padding(20)
@@ -175,24 +123,39 @@ struct StartView: View {
                 .buttonStyle(BlockButtonStyle())
                 .padding(.top, 16)
         } else {
-            if let main, filling == main.id, !due.isEmpty {
-                title(T("start.watered.title", main.displayName))
-            } else if let next = due.isEmpty ? nil : main {
-                title(T("start.water.title", next.displayName))
-            } else {
-                title(T(garden.contains { Watering.wateredToday($0, now: today) } ? "start.done" : "start.today.none"))
-                if let line = nextLine {
-                    Text(line).font(HerbFont.scaled(17)).foregroundStyle(Herb.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 4)
-                }
-            }
-            rows
-            mainButton.padding(.top, 8)
-            Button(action: onScan) { Label(T(isLarge ? "scan.button" : "scan.title"), systemImage: "camera") }
-                .buttonStyle(OutlineButtonStyle())
-                .padding(.top, 10)
+            headline
+            if !isLarge { hint }
+            if !isTask || dueCase != nil { caseRow }
+            mainButton.padding(.top, isTask ? 14 : 8)
+            if isLarge { hint }
+            gardenRow.padding(.top, 8)
         }
+    }
+
+    @ViewBuilder private var headline: some View {
+        if isTask, let main {
+            title(T(filling == main.id ? "start.watered.title" : "start.water.title", main.displayName))
+        } else {
+            title(T(garden.contains { Watering.wateredToday($0, now: today) } ? "start.done" : "start.today.none"))
+        }
+    }
+
+    /// Höchstens eine ruhige Zeile: seit wann es fällig ist, was Grau heißt, oder wer am nächsten Gießtag zusammen dran ist.
+    @ViewBuilder private var hint: some View {
+        if let text = hintText {
+            Text(text)
+                .font(HerbFont.scaled(17))
+                .foregroundStyle(Herb.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, isLarge ? 12 : 4)
+        }
+    }
+
+    private var hintText: String? {
+        guard isTask, let main else { return nextLine }
+        if filling == main.id { return nil }
+        if let days = Watering.daysUntilDue(main, now: today), days < 0 { return Watering.dayText(for: main, now: today).sentenceStart }
+        return greyKnown ? nil : T("start.grey")
     }
 
     private func title(_ text: String) -> some View {
@@ -201,9 +164,9 @@ struct StartView: View {
             .minimumScaleFactor(0.8)
     }
 
-    /// „Morgen: Basilikum“ oder „Montag: Farn, Basilikum“.
+    /// „Montag: Farn, Basilikum“. Ist es nur eine Pflanze, steht sie schon groß auf dem Foto.
     private var nextLine: String? {
-        guard let next = Watering.nextUp(garden, now: today) else { return nil }
+        guard let next = Watering.nextUp(garden, now: today), next.plants.count > 1 else { return nil }
         return T("start.next", Self.dayName(next.day, now: today), Watering.shortList(next.plants.map(\.displayName)))
     }
 
@@ -214,29 +177,43 @@ struct StartView: View {
         return day.formatted(style.locale(PlantLanguage.locale)).sentenceStart
     }
 
-    @ViewBuilder private var rows: some View {
-        let more = garden.count - shown.count
-        if !due.isEmpty, more > 0 {
+    /// Die übrigen Pflanzen, jede klein mit ihrem Wasserstand; führt in den Garten.
+    @ViewBuilder private var gardenRow: some View {
+        let count = others.count
+        if count > 0 {
             Button(action: onGarden) {
-                HStack(spacing: 6) {
-                    Text(TN("start.today.more", more, more)).fixedSize(horizontal: false, vertical: true)
-                    Image(systemName: "chevron.right").font(HerbFont.scaled(13, weight: .semibold)).accessibilityHidden(true)
+                HStack(spacing: 12) {
+                    if !isLarge {
+                        HStack(spacing: 2) {
+                            ForEach(others.prefix(3)) { plant in
+                                WaterPhoto(image: PhotoCache.image(plant.photo), level: Watering.waterLevel(for: plant, now: today), shade: 0)
+                                    .frame(width: 48, height: 56)
+                            }
+                        }
+                    }
+                    Text(TN("start.today.more", count, count)).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right").font(HerbFont.scaled(13, weight: .semibold)).foregroundStyle(Herb.mute)
+                        .accessibilityHidden(true)
                 }
-                .font(HerbFont.scaled(15))
+                .font(HerbFont.scaled(17))
                 .foregroundStyle(Herb.ink)
                 .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
+                .frame(minHeight: 56)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
         }
-        if due.isEmpty || dueCase != nil { caseRow }
     }
 
     @ViewBuilder private var mainButton: some View {
-        if let last = desk.recent.last, filling != nil || due.isEmpty {
+        if let last = desk.recent.last, filling != nil || !isTask {
             undoButton(last)
-        } else if let next = main, !due.isEmpty {
+        } else if !isTask {
+            // Heute nichts zu gießen: Dann ist Bestimmen die Handlung. Sonst liegt es in der Mitte der Menüleiste.
+            Button(action: onScan) { Label(T(isLarge ? "scan.button" : "scan.title"), systemImage: "camera") }
+                .buttonStyle(OutlineButtonStyle())
+        } else if let next = main {
             if let last = desk.recent.last { undoButton(last).padding(.bottom, 10) }
             Button { water(next) } label: { Label(T("watered.mark"), systemImage: "drop") }
                 .buttonStyle(BlockButtonStyle(water: true))

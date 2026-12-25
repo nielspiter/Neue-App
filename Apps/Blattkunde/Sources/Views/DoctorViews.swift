@@ -3,7 +3,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Reiter „Doktor“: offene und abgeschlossene Fälle, neuer Fall.
+/// Reiter „Doktor“: Gibt es einen offenen Fall, steht zuerst die Antwort: das Foto, was die Pflanze hat und was jetzt hilft.
+/// Darunter neuer Fall und die übrigen Fälle.
 struct DoctorView: View {
     let onNewCase: () -> Void
     /// Fall, den der Start öffnen will.
@@ -11,37 +12,51 @@ struct DoctorView: View {
     /// Nur für Bildschirmfotos (`-shotCase YES`): öffnet den Beispiel-Fall.
     @MainActor private static var didOpenShot = false
     @Query(sort: \DoctorCase.createdAt, order: .reverse) private var cases: [DoctorCase]
+    @Environment(\.herbToday) private var today
+
+    /// Zuerst ein Fall, dessen Nachkontrolle fällig ist, sonst der neueste offene (wie auf dem Start).
+    private var current: DoctorCase? { cases.first { $0.isRecheckDue(now: today) } ?? cases.first(where: \.isOpen) }
+
+    private var intro: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            PageTitle(T("doc.title"))
+            Text(T("doc.intro"))
+                .font(HerbFont.scaled(17))
+                .foregroundStyle(Herb.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: onNewCase) { Label(T("doc.new"), systemImage: "camera") }
+                .buttonStyle(BlockButtonStyle())
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .padding(.bottom, 20)
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        PageTitle(T("doc.title"))
-                        Text(T("doc.intro"))
-                            .font(HerbFont.scaled(17))
-                            .foregroundStyle(Herb.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Button(action: onNewCase) { Label(T("doc.new"), systemImage: "camera") }
-                            .buttonStyle(BlockButtonStyle())
-                        if cases.isEmpty {
-                            Text(T("doc.empty"))
-                                .font(HerbFont.scaled(15))
-                                .foregroundStyle(Herb.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 8)
-                    .padding(.bottom, 20)
-                    LazyVStack(spacing: 2) {
-                        ForEach(cases) { item in
-                            NavigationLink { CaseDetailView(doctorCase: item) } label: { CaseTile(doctorCase: item) }
+            GeometryReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if let current {
+                            NavigationLink { CaseDetailView(doctorCase: current) } label: { CurrentCase(doctorCase: current) }
                                 .buttonStyle(.plain)
+                            Button(action: onNewCase) { Label(T("doc.new"), systemImage: "camera") }
+                                .buttonStyle(OutlineButtonStyle())
+                                .padding(20)
+                        } else {
+                            intro
+                        }
+                        LazyVStack(spacing: 2) {
+                            ForEach(cases.filter { $0.id != current?.id }) { item in
+                                NavigationLink { CaseDetailView(doctorCase: item) } label: { CaseTile(doctorCase: item) }
+                                    .buttonStyle(.plain)
+                            }
                         }
                     }
+                    .padding(.bottom, 110)
                 }
-                .padding(.bottom, 110)
+                .ignoresSafeArea(edges: current == nil ? [] : .top)
+                .overlay(alignment: .top) { if current != nil { TopVeil(height: proxy.safeAreaInsets.top + 12) } }
             }
             .herbSheet()
             .toolbar(.hidden, for: .navigationBar)
@@ -52,6 +67,53 @@ struct DoctorView: View {
                 openCase = first
             }
         }
+    }
+}
+
+/// Der offene Fall auf dem Reiter: großes Foto mit dem Problem, darunter das eine, das jetzt hilft, und das nächste Foto.
+struct CurrentCase: View {
+    let doctorCase: DoctorCase
+    @Environment(\.herbToday) private var today
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let diagnosis = doctorCase.diagnosis {
+                CaseHeader(diagnosis: diagnosis, photo: PhotoCache.image(doctorCase.photo))
+                    .frame(height: typeSize.isAccessibilitySize ? 340 : 400)
+                if !diagnosis.quickFix.isEmpty {
+                    QuickFix(text: diagnosis.quickFix).padding(.horizontal, 20).padding(.top, 16)
+                }
+            }
+            ArrowRow(title: doctorCase.statusText(now: today)).padding(.horizontal, 20).padding(.top, 8)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Sofortmaßnahme als ein kurzer Satz, groß (Blattkunde-D6).
+struct QuickFix: View {
+    let text: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            FieldLabel(T("doc.quickfix"))
+            Text(text)
+                .herbFont(24, cap: 36)
+                .foregroundStyle(Herb.ink)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+extension DoctorCase {
+    /// „erledigt“, „Nachkontrolle jetzt fällig“ oder wann das nächste Foto dran ist.
+    func statusText(now: Date) -> String {
+        guard isOpen else { return T("stamp.closed") }
+        guard !isRecheckDue(now: now), let day = recheckAt else { return T("doc.recheck.due") }
+        return T("doc.recheck", day.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
     }
 }
 
@@ -68,7 +130,7 @@ struct CaseTile: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(doctorCase.diagnosis?.problem ?? "").herbFont(24, cap: 36).lineLimit(3).minimumScaleFactor(0.7)
                     Text(doctorCase.diagnosis?.shownName ?? T("plant.generic")).lineLimit(1)
-                    Text(status).fontWeight(.semibold).lineLimit(2)
+                    Text(doctorCase.statusText(now: today)).fontWeight(.semibold).lineLimit(2)
                 }
                 .font(HerbFont.scaled(17))
                 .foregroundStyle(.white)
@@ -76,12 +138,6 @@ struct CaseTile: View {
                 .padding(20)
             }
             .accessibilityElement(children: .combine)
-    }
-
-    private var status: String {
-        guard doctorCase.isOpen else { return T("stamp.closed") }
-        guard !doctorCase.isRecheckDue(now: today), let day = doctorCase.recheckAt else { return T("doc.recheck.due") }
-        return T("doc.recheck", day.formatted(.dateTime.day().month(.wide).locale(PlantLanguage.locale)))
     }
 }
 
@@ -117,14 +173,7 @@ struct CaseSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             if !diagnosis.quickFix.isEmpty {
-                // Sofortmaßnahme als ein kurzer Satz, groß (Blattkunde-D6).
-                VStack(alignment: .leading, spacing: 4) {
-                    FieldLabel(T("doc.quickfix"))
-                    Text(diagnosis.quickFix)
-                        .herbFont(24, cap: 36)
-                        .foregroundStyle(Herb.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
+                QuickFix(text: diagnosis.quickFix)
             }
             if let first = diagnosis.causes.first {
                 VStack(alignment: .leading, spacing: 8) {

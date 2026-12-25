@@ -66,6 +66,6 @@ complaintsboard.com/picturethis-plant-identifier-b149857 · justuseapp.com (Bewe
 - Weitere Videos: https://www.youtube.com/watch?v=sZC7CZx_O3M · https://www.youtube.com/watch?v=Fh4R5HgdTSA · https://www.youtube.com/watch?v=zdl60HyyQ0o
 
 ## Stand der Umsetzung 25.12.2026
-Der Start ist keine Liste mehr: Die eigenen Pflanzen stehen als Fotos nebeneinander, die Farbe sinkt bis zum nächsten Gießtag, grau heißt gießen.
-Eine Handlung am Tag („Gegossen“), Bestimmen als zweiter Knopf und in der Mitte der Menüleiste. Das kennt der Marktführer nicht.
+Der Start ist keine Liste mehr: Eine Pflanze steht groß, die übrigen klein darunter, die Farbe sinkt bis zum nächsten Gießtag, grau heißt gießen.
+Eine Handlung am Tag („Gegossen“), Bestimmen in der Mitte der Menüleiste und, wenn heute nichts zu gießen ist, auch als Knopf. Das kennt der Marktführer nicht.
 Doktor, Lichtmesser, Herbar, Etikett, Erinnerungen und Verlauf bleiben; der Lichtmesser liegt jetzt im Garten und auf der Pflanzenseite.

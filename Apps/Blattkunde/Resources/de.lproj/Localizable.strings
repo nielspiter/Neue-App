@@ -92,7 +92,6 @@
 "doc.delete" = "Fall löschen";
 "doc.delete.confirm" = "Diesen Fall mit allen Kontrollfotos löschen?";
 "doc.disclaimer" = "Einschätzung, keine Garantie. Hat ein Kind oder Tier von der Pflanze gegessen: Giftnotruf oder Tierarzt.";
-"doc.empty" = "Noch kein Fall. Gelbe Blätter, Flecken, Schädlinge? Hier anfangen.";
 "doc.followup" = "Kontrollfoto aufnehmen";
 "doc.healed" = "Wieder gesund · Fall schließen";
 "doc.intro" = "Fotos der kranken Stelle, der ganzen Pflanze und der Erde: Sie bekommen das eine, das jetzt hilft, und einen Termin zur Nachkontrolle.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Für Gift-Hinweise. Wird nie übertragen.";
 "profile.language" = "Sprache";
 "profile.language.system" = "Wie das iPhone";
+"profile.member.caution" = "Vorsicht: %@";
 "profile.mild" = "%d leicht giftige\nPflanzen im Garten";
 "profile.mild.few" = "%d leicht giftige\nPflanzen im Garten";
 "profile.mild.one" = "%d leicht giftige\nPflanze im Garten";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: am %@ neu fotografieren";
 "start.done" = "Für heute fertig";
 "start.empty.body" = "Ein Foto genügt. Danach sehen Sie hier, wann das nächste Gießen dran ist.";
-"start.grey" = "Grau heißt:\ngießen";
+"start.grey" = "Grau heißt: gießen";
 "start.next" = "%@: %@";
 "start.question" = "Welche Pflanze ist das?";
 "start.today.more" = "%d weitere im Garten";

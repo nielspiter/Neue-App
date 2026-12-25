@@ -92,7 +92,6 @@
 "doc.delete" = "Eliminar caso";
 "doc.delete.confirm" = "Eliminar este caso com todas as fotos de revisão?";
 "doc.disclaimer" = "Uma estimativa, não uma garantia. Se uma criança ou um animal comeu parte da planta: contacte o centro antivenenos ou o veterinário.";
-"doc.empty" = "Ainda sem casos. Folhas amarelas, manchas, pragas? Comece aqui.";
 "doc.followup" = "Tirar foto de controlo";
 "doc.healed" = "Recuperada · fechar caso";
 "doc.intro" = "Fotos da zona danificada, da planta inteira e da terra: recebe a única coisa que ajuda agora e uma data de revisão.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Para os avisos de toxicidade. Nunca é enviado.";
 "profile.language" = "Idioma";
 "profile.language.system" = "Igual ao iPhone";
+"profile.member.caution" = "Cuidado com: %@";
 "profile.mild" = "%d plantas pouco\ntóxicas no jardim";
 "profile.mild.few" = "%d plantas pouco\ntóxicas no jardim";
 "profile.mild.one" = "%d planta pouco\ntóxica no jardim";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: nova foto em %@";
 "start.done" = "Por hoje está tudo feito";
 "start.empty.body" = "Basta uma foto. Depois verá aqui quando regar.";
-"start.grey" = "Cinzento quer dizer:\nregar";
+"start.grey" = "Cinzento quer dizer: regar";
 "start.next" = "%@: %@";
 "start.question" = "Que planta é esta?";
 "start.today.more" = "Mais %d no jardim";

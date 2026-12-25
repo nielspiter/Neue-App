@@ -11,6 +11,7 @@ light
 02d-doktor-leer -shotStage 2 -startTab doctor
 02e-profil-leer -shotStage 2 -startTab profile
 02f-start-leer-gross -shotStage 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+06b-bezahlseite-ohne-pflanze -shotStage 2 -showPaywall YES
 # Hauptseiten.
 02-start -shotStage 2 -seedDemo YES
 03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
@@ -37,6 +38,7 @@ gross-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -
 gross-garten -shotStage 2 -seedDemo YES -startTab garden -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-herbar -shotStage 2 -seedDemo YES -startTab garden -gardenRegister herbar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-doktor-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -shotCameraPreview YES -doctorShot YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-doktor -shotStage 2 -seedDemo YES -startTab doctor -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-fall -shotStage 2 -seedDemo YES -startTab doctor -shotCase YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-profil -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 # Fremdsprachen auf den engsten Seiten: Polnisch (lange Wörter, eigene Mehrzahl) und Französisch.

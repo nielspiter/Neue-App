@@ -32,8 +32,6 @@ enum Herb {
     static let shieldInk = Color(hex: 0x121815)
     /// Abdunklung hinter weißer Schrift auf Fotos.
     static let shade = Color(hex: 0x0A1A12)
-    /// Grund der blassen Lage.
-    static let dry = dynamic(0xF3F6F5, 0x0D1110)
     static let radius: CGFloat = 20
 }
 
@@ -488,6 +486,15 @@ struct LeafGlyph: View {
     }
 }
 
+/// Breiten einer Reihe der Fotowand: 60 zu 40 und umgekehrt im Wechsel, dazwischen 2 Punkt.
+enum WallRow {
+    static func widths(row: Int, total: CGFloat) -> [CGFloat] {
+        let share: CGFloat = row.isMultiple(of: 2) ? 0.6 : 0.4
+        let first = ((total - 2) * share).rounded()
+        return [first, max(0, total - 2 - first)]
+    }
+}
+
 /// Zwei Fotos nebeneinander, 60 zu 40 und umgekehrt im Wechsel; ein einzelnes füllt die Breite.
 struct PhotoWall<Item: Identifiable, Tile: View>: View {
     let items: [Item]
@@ -510,11 +517,10 @@ struct PhotoWall<Item: Identifiable, Tile: View>: View {
     @ViewBuilder private func row(_ start: Int) -> some View {
         if start + 1 < items.count {
             GeometryReader { proxy in
-                let share: CGFloat = start % 4 == 0 ? 0.6 : 0.4
-                let first = ((proxy.size.width - 2) * share).rounded()
+                let widths = WallRow.widths(row: start / 2, total: proxy.size.width)
                 HStack(spacing: 2) {
-                    tile(items[start]).frame(width: first)
-                    tile(items[start + 1]).frame(width: max(0, proxy.size.width - 2 - first))
+                    tile(items[start]).frame(width: widths[0])
+                    tile(items[start + 1]).frame(width: widths[1])
                 }
             }
         } else {

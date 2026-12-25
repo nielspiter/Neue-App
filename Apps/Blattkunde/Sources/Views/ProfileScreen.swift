@@ -70,7 +70,7 @@ struct ProfileScreen: View {
                 } header: {
                     Text(T("profile.reminders.header"))
                 } footer: {
-                    Text(T("profile.reminders.footer"))
+                    if reminders { Text(T("profile.reminders.footer")) }
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
@@ -78,9 +78,19 @@ struct ProfileScreen: View {
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
-                    BadgeList(store: badges)
-                } header: {
-                    Text(T("profile.badges"))
+                    // Zugeklappt eine Zeile mit dem Stand; die ganze Liste einen Tipp tiefer.
+                    DisclosureGroup {
+                        BadgeList(store: badges)
+                    } label: {
+                        HStack {
+                            Text(T("profile.badges"))
+                            Spacer(minLength: 8)
+                            Text(verbatim: "\(badges.all.filter { badges.isUnlocked($0.id) }.count)/\(badges.all.count)")
+                                .foregroundStyle(Herb.mute)
+                                .monospacedDigit()
+                        }
+                    }
+                    .tint(Herb.mute)
                 }
                 .listRowBackground(Herb.sheet)
                 Section {
@@ -104,7 +114,7 @@ struct ProfileScreen: View {
         }
     }
 
-    /// „2 giftige Pflanzen im Garten“ mit genau diesen Fotos.
+    /// „2 giftige Pflanzen im Garten“ mit den zwei wichtigsten Fotos, groß; alle Namen stehen unten bei Kindern, Hund und Katze.
     private var summary: some View {
         let check = HouseholdCheck(garden: specimens.filter(\.inGarden), members: householdRevision >= 0 ? Household.members : [])
         return VStack(alignment: .leading, spacing: 0) {
@@ -119,17 +129,16 @@ struct ProfileScreen: View {
             .padding(.bottom, 14)
             if !check.plants.isEmpty {
                 if typeSize.isAccessibilitySize {
-                    VStack(spacing: 2) { ForEach(check.plants.prefix(3)) { tile($0).frame(height: 240) } }
+                    VStack(spacing: 2) { ForEach(check.plants.prefix(2)) { tile($0).frame(height: 260) } }
                 } else {
-                    HStack(spacing: 2) { ForEach(check.plants.prefix(3)) { tile($0) } }.frame(height: 200)
+                    HStack(spacing: 2) { ForEach(check.plants.prefix(2)) { tile($0) } }.frame(height: 240)
                 }
             }
         }
     }
 
     private func tile(_ plant: Specimen) -> some View {
-        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.photo), toxicity: plant.analysis?.shownToxicity ?? .unknown,
-                   nameSize: 16)
+        ShieldTile(name: plant.displayName, photo: PhotoCache.image(plant.photo), toxicity: plant.analysis?.shownToxicity ?? .unknown)
     }
 
     /// Verbietet iOS Mitteilungen, darf der Schalter nie „an“ zeigen; der Hinweis erklärt, wo man es erlaubt.
@@ -140,8 +149,15 @@ struct ProfileScreen: View {
         if !blocked { UserDefaults.standard.set(false, forKey: Household.blockedKey) }
     }
 
+    /// Welche Gartenpflanzen für dieses Mitglied giftig oder unbekannt sind; nichts davon, dann keine Zeile.
+    private func caution(_ id: String) -> String? {
+        guard household.contains(id) else { return nil }
+        let names = HouseholdCheck(garden: specimens.filter(\.inGarden), members: [id]).plants.map(\.displayName)
+        return names.isEmpty ? nil : T("profile.member.caution", PlantLanguage.list(names))
+    }
+
     private func memberToggle(_ id: String, _ title: String) -> some View {
-        Toggle(title, isOn: Binding(
+        Toggle(isOn: Binding(
             get: { household.contains(id) },
             set: { on in
                 if on { household.insert(id); household.remove("none") } else { household.remove(id) }
@@ -150,7 +166,14 @@ struct ProfileScreen: View {
                 OnboardingStore.save(answers)
                 householdRevision += 1
             }
-        ))
+        )) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let line = caution(id) {
+                    Text(line).font(HerbFont.scaled(15)).foregroundStyle(Herb.warn).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
         .tint(Herb.jade)
     }
 

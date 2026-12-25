@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis „Bestimmen“: Foto randlos mit Name und Sicherheit, direkt darunter das Giftfeld, dann woran die Pflanze erkannt wurde.
-/// Pflege, Doppelgänger, Quelle und Haftungssatz folgen beim Rollen. Unten ein Hauptknopf: in den Garten oder, solange die
+/// Ergebnis „Bestimmen“: Foto randlos mit Name und Sicherheit, direkt darunter das Giftfeld, dann was zu tun ist: wie oft gießen.
+/// Merkmale, Pflege, Doppelgänger, Quelle und Haftungssatz folgen beim Rollen. Unten ein Hauptknopf: in den Garten oder, solange die
 /// Bestimmung unsicher ist, erst das fehlende Foto.
 struct PlantResultView: View {
     let image: UIImage
@@ -45,7 +45,6 @@ struct PlantResultView: View {
                     ToxicBand(toxicity: analysis.shownToxicity, withholdsSafe: analysis.withholdsSafe)
                     VStack(alignment: .leading, spacing: 16) {
                         if let note { quiet(note) }
-                        recognised
                         if analysis.asksForMorePhotos { morePhoto }
                         careLink(reader)
                         if isLarge { actions }
@@ -152,7 +151,7 @@ struct PlantResultView: View {
                     VStack(alignment: .leading, spacing: 1) {
                         if analysis.care.waterEveryDays > 0 {
                             Text(TN("result.water", analysis.care.waterEveryDays, analysis.care.waterEveryDays))
-                                .font(HerbFont.scaled(17)).foregroundStyle(Herb.ink)
+                                .font(HerbFont.scaled(20, weight: .semibold)).foregroundStyle(Herb.ink)
                         }
                         Text(analysis.lookalikes.isEmpty ? T("result.more.care") : T("result.more"))
                             .font(HerbFont.scaled(15)).foregroundStyle(Herb.mute)
@@ -175,6 +174,7 @@ struct PlantResultView: View {
     private var details: some View {
         VStack(alignment: .leading, spacing: 20) {
             VStack(alignment: .leading, spacing: 12) {
+                recognised
                 SectionTitle(T("care.sheet"))
                 careLine(T("care.water"), analysis.care.water)
                 careLine(T("care.light"), analysis.care.light)

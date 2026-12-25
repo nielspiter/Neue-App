@@ -101,12 +101,18 @@ struct WelcomePage: View {
             .overlay {
                 GeometryReader { proxy in
                     HStack(alignment: .bottom, spacing: 12) {
-                        Text(T("demo.pill"))
+                        ExamplePill()
                         Spacer(minLength: 0)
-                        Label(T("q.welcome.days"), systemImage: "drop").multilineTextAlignment(.trailing)
+                        // Weißes Schild: Auf dem grauen Teil wäre bloße Schrift je nach Foto schlecht zu lesen.
+                        Label(T("q.welcome.days"), systemImage: "drop")
+                            .font(HerbFont.scaled(15, weight: .semibold))
+                            .foregroundStyle(Herb.shieldInk)
+                            .multilineTextAlignment(.trailing)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(Capsule().fill(Color.white.opacity(0.92)))
                     }
-                    .herbFont(17, cap: 24)
-                    .foregroundStyle(Herb.ink)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     .padding(.horizontal, 20)
                     .frame(width: proxy.size.width, height: max(0, proxy.size.height * (1 - level) - 12), alignment: .bottom)
                 }

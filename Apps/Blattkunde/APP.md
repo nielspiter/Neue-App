@@ -11,6 +11,9 @@ jede Bestimmung wird ein nummerierter Herbar-Beleg (Etikett teilbar).
   Gratis: 3 KI-Auswertungen; Gift-Einstufung, Pflege, Garten, Erinnerungen und Herbar immer gratis.
 - Grundstil: „Farbe ist Wasser“ (Meisterentwurf 25.12.2026): randlose eigene Fotos statt Karten, SF Pro, Jade = Hauptknopf, Blau = gießen,
   Orangerot = giftig. Alle Werte in `Sources/Views/Herbar.swift`. „Lichtblatt“, „Haarlinie“, „Kühlbogen“ und „Herbarbeleg“ sind verworfen.
+- Fotos groß (25.12.2026): Start zeigt eine Pflanze über die ganze Breite, die übrigen klein in einer Zeile; Grau ist ein helles Schwarzweißfoto,
+  Schrift auf Fotos immer weiß. Garten: heute fällige Pflanze in voller Breite. Doktor beginnt mit dem offenen Fall. Bezahlseite zeigt die zuletzt bestimmte
+  eigene Pflanze. Profil nennt je Kind, Hund und Katze die betroffenen Pflanzen. Entwurf: `meister/acht`.
 - Wasserregel (eine für alle Seiten, `Watering.waterLevel`): Es zählen nur die Tage bis zum nächsten Gießen. Fällig = 0, je Tag 30 % + 10 %,
   ab 7 Tagen voll; am Gießtag selbst immer voll; ohne Gießplan volles Foto ohne Linie.
 - Giftangaben: ein Schild für alle Fotos (`ToxicShield`, schlimmste Einstufung; „unbekannt“ wiegt schwerer als „ungiftig“), „giftig“ und

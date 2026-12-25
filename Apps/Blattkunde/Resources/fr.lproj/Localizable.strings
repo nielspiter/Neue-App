@@ -92,7 +92,6 @@
 "doc.delete" = "Supprimer le cas";
 "doc.delete.confirm" = "Supprimer ce cas et toutes ses photos de contrôle ?";
 "doc.disclaimer" = "Une estimation, pas une garantie. Si un enfant ou un animal a mangé de la plante : appelez le centre antipoison ou un vétérinaire.";
-"doc.empty" = "Aucun cas pour l'instant. Feuilles jaunes, taches, parasites ? Commencez ici.";
 "doc.followup" = "Prendre une photo de contrôle";
 "doc.healed" = "Guérie · clore le cas";
 "doc.intro" = "Photos de la zone abîmée, de la plante entière et du terreau : vous obtenez la mesure qui aide maintenant et une date de contrôle.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Pour les alertes de toxicité. Jamais transmis.";
 "profile.language" = "Langue";
 "profile.language.system" = "Comme l'iPhone";
+"profile.member.caution" = "Attention : %@";
 "profile.mild" = "%d plantes légèrement\ntoxiques au jardin";
 "profile.mild.few" = "%d plantes légèrement\ntoxiques au jardin";
 "profile.mild.one" = "%d plante légèrement\ntoxique au jardin";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@ : nouvelle photo le %@";
 "start.done" = "C'est fini pour aujourd'hui";
 "start.empty.body" = "Une photo suffit. Ensuite, vous verrez ici quand arroser.";
-"start.grey" = "Gris veut dire :\narroser";
+"start.grey" = "Gris veut dire : arroser";
 "start.next" = "%@ : %@";
 "start.question" = "Quelle est cette plante ?";
 "start.today.more" = "%d autres au jardin";

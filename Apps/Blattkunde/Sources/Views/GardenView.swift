@@ -74,9 +74,9 @@ struct GardenView: View {
                     if shown.isEmpty {
                         emptyState
                     } else if isGarden {
-                        PhotoWall(items: shown, height: typeSize.isAccessibilitySize ? 330 : 298) { gardenTile($0) }
+                        gardenWall
                     } else {
-                        PhotoWall(items: shown, height: typeSize.isAccessibilitySize ? 280 : 200) { herbarTile($0) }
+                        PhotoWall(items: shown, height: typeSize.isAccessibilitySize ? 300 : 240) { herbarTile($0) }
                     }
                     if isGarden {
                         Button { showsLight = true } label: { ArrowRow(title: T("light.open"), symbol: "sun.max") }
@@ -144,13 +144,26 @@ struct GardenView: View {
         .padding(.top, 6)
     }
 
+    /// Ist heute etwas zu gießen, steht die erste fällige Pflanze groß über die ganze Breite, die übrigen darunter zu zweit.
+    @ViewBuilder private var gardenWall: some View {
+        let plants = shown
+        let isLarge = typeSize.isAccessibilitySize
+        let leads = plants.first.map { desk.isRecent($0) || !Watering.dueToday([$0], now: today).isEmpty } ?? false
+        VStack(spacing: 2) {
+            if leads, let first = plants.first {
+                gardenTile(first, nameSize: 28).frame(height: isLarge ? 380 : 320)
+            }
+            PhotoWall(items: leads ? Array(plants.dropFirst()) : plants, height: isLarge ? 330 : 260) { gardenTile($0) }
+        }
+    }
+
     /// Foto mit Wasserstand; fällige Pflanzen tragen ihren eigenen Knopf „Gegossen“.
-    private func gardenTile(_ plant: Specimen) -> some View {
+    private func gardenTile(_ plant: Specimen, nameSize: CGFloat = 19) -> some View {
         let isDue = !Watering.dueToday([plant], now: today).isEmpty
         return NavigationLink {
             SpecimenDetailView(specimen: plant)
         } label: {
-            WaterTile(specimen: plant, leavesRoom: isDue)
+            WaterTile(specimen: plant, leavesRoom: isDue, nameSize: nameSize)
         }
         .buttonStyle(.plain)
         .overlay(alignment: .bottomLeading) {
@@ -159,7 +172,7 @@ struct GardenView: View {
                     desk.water(plant, context: context, reduceMotion: reduceMotion)
                     greyKnown = true
                 }
-                .padding(12)
+                .padding(WaterTile.inset(nameSize))
             }
         }
     }
@@ -191,25 +204,28 @@ struct WaterTile: View {
     let specimen: Specimen
     /// Platz für den Knopf „Gegossen“ freihalten.
     let leavesRoom: Bool
+    var nameSize: CGFloat = 19
     @Environment(\.herbToday) private var today
+    /// Die große Pflanze hält den Seitenrand der Überschrift.
+    static func inset(_ nameSize: CGFloat) -> CGFloat { nameSize > 19 ? 20 : 14 }
+    private var inset: CGFloat { Self.inset(nameSize) }
 
     var body: some View {
         let level = Watering.waterLevel(for: specimen, now: today)
-        let isDry = level == 0
         let day = Watering.dayText(for: specimen, now: today)
         let feeds = Watering.needsFeeding(specimen, now: today)
         WaterPhoto(image: PhotoCache.image(specimen.photo), level: level)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(specimen.displayName).herbFont(19, cap: 32).lineLimit(2).minimumScaleFactor(0.7)
-                    Text(day).foregroundStyle(isDry ? Herb.water : Color.white)
-                    if feeds { Label(T("fertilize.today"), systemImage: "leaf").foregroundStyle(isDry ? Herb.ink : Color.white) }
+                    Text(specimen.displayName).herbFont(nameSize, cap: 36).lineLimit(2).minimumScaleFactor(0.7)
+                    Text(day)
+                    if feeds { Label(T("fertilize.today"), systemImage: "leaf") }
                 }
                 .font(HerbFont.scaled(15, weight: .semibold))
-                .foregroundStyle(isDry ? Herb.ink : Color.white)
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
-                .padding(.horizontal, 14)
-                .padding(.bottom, leavesRoom ? 70 : 14)
+                .padding(.horizontal, inset)
+                .padding(.bottom, leavesRoom ? inset + 54 : inset)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("water.a11y", specimen.displayName, day) + (feeds ? ", " + T("fertilize.today") : ""))
@@ -363,7 +379,7 @@ struct SpecimenDetailView: View {
     }
 
     var body: some View {
-        PhotoPage(headerHeight: 380) { _ in
+        PhotoPage(headerHeight: 440) { _ in
             photo
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -394,7 +410,6 @@ struct SpecimenDetailView: View {
     /// Das Foto mit Wasserstand (nur im Garten), Name groß darauf.
     private var photo: some View {
         let level = specimen.inGarden ? Watering.waterLevel(for: specimen, now: today) : nil
-        let isDry = level == 0
         return WaterPhoto(image: PhotoCache.image(specimen.photo), level: level)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 6) {
@@ -407,10 +422,9 @@ struct SpecimenDetailView: View {
                     if specimen.inGarden {
                         Label(Watering.dayText(for: specimen, now: today), systemImage: "drop")
                             .herbFont(17, cap: 28)
-                            .foregroundStyle(isDry ? Herb.water : Color.white)
                     }
                 }
-                .foregroundStyle(isDry ? Herb.ink : Color.white)
+                .foregroundStyle(.white)
                 .padding(20)
             }
     }

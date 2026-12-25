@@ -92,7 +92,6 @@
 "doc.delete" = "Usuń przypadek";
 "doc.delete.confirm" = "Usunąć ten przypadek ze wszystkimi zdjęciami kontrolnymi?";
 "doc.disclaimer" = "Szacunek, nie gwarancja. Jeśli dziecko lub zwierzę zjadło część rośliny: ośrodek toksykologiczny lub weterynarz.";
-"doc.empty" = "Brak przypadków. Żółte liście, plamy, szkodniki? Tu można zacząć.";
 "doc.followup" = "Zrób zdjęcie kontrolne";
 "doc.healed" = "Zdrowa · zamknij przypadek";
 "doc.intro" = "Zdjęcia chorego miejsca, całej rośliny i ziemi: otrzymują Państwo jedną rzecz, która pomoże teraz, i termin kontroli.";
@@ -201,6 +200,7 @@
 "profile.household.footer" = "Do ostrzeżeń o toksyczności. Nigdy nie jest wysyłane.";
 "profile.language" = "Język";
 "profile.language.system" = "Jak w iPhonie";
+"profile.member.caution" = "Ostrożnie: %@";
 "profile.mild" = "%d lekko trujących\nroślin w ogrodzie";
 "profile.mild.few" = "%d lekko trujące\nrośliny w ogrodzie";
 "profile.mild.one" = "%d lekko trująca\nroślina w ogrodzie";
@@ -276,7 +276,7 @@
 "start.case.recheck" = "%@: nowe zdjęcie %@";
 "start.done" = "Na dziś gotowe";
 "start.empty.body" = "Wystarczy jedno zdjęcie. Potem widać tutaj, kiedy znów podlać.";
-"start.grey" = "Szary znaczy:\npodlać";
+"start.grey" = "Szary znaczy: podlać";
 "start.next" = "%@: %@";
 "start.question" = "Co to za roślina?";
 "start.today.more" = "Jeszcze %d w ogrodzie";
