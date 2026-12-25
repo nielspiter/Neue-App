@@ -51,6 +51,7 @@
 "ask.jonas" = "I’d be glad to come, and I’m always on time.";
 "ask.lena" = "That’s exactly the plan I was missing this week.";
 "ask.lukas" = "I live round the corner and know a quiet café for afterwards.";
+"ask.mara" = "Sounds lovely, and it fits nicely into my week.";
 "ask.nina" = "I’d love that, I’ll bring roasted chestnuts.";
 "ask.paula" = "I’ve been meaning to do that again for a while.";
 "ask.sophie" = "I’m off that day, and fresh air does me good.";
@@ -228,7 +229,7 @@
 "mine.empty.title" = "No plan and no request yet";
 "mine.joining.many" = "%d would like to join";
 "mine.joining.none" = "Everyone declined";
-"mine.joining.one" = "%@ would like to join";
+"mine.joining.single" = "%@ would like to join";
 "mine.joining.two" = "Two would like to join";
 "mine.more" = "More";
 "mine.noApplications" = "No requests yet. This preview has no real members yet.";

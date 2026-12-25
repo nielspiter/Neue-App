@@ -51,6 +51,7 @@
 "ask.jonas" = "Chętnie pójdę, i zawsze jestem na czas.";
 "ask.lena" = "Właśnie takiego planu brakowało mi w tym tygodniu.";
 "ask.lukas" = "Mieszkam za rogiem i znam spokojną kawiarnię na potem.";
+"ask.mara" = "Brzmi świetnie, pasuje mi w tym tygodniu.";
 "ask.nina" = "Bardzo to lubię, przyniosę pieczone kasztany.";
 "ask.paula" = "Od dawna mam ochotę znowu to zrobić.";
 "ask.sophie" = "Mam wtedy wolne, a świeże powietrze dobrze mi robi.";
@@ -228,7 +229,7 @@
 "mine.empty.title" = "Jeszcze brak planów i próśb";
 "mine.joining.many" = "Chętnych: %d";
 "mine.joining.none" = "Wszystkim odmówiono";
-"mine.joining.one" = "%@ chce iść z tobą";
+"mine.joining.single" = "%@ chce iść z tobą";
 "mine.joining.two" = "Dwie osoby chcą iść";
 "mine.more" = "Więcej";
 "mine.noApplications" = "Jeszcze brak próśb. W tej wersji podglądowej nie ma jeszcze prawdziwych użytkowników.";

@@ -51,6 +51,7 @@
 "ask.jonas" = "Je viens avec plaisir, et je suis toujours à l’heure.";
 "ask.lena" = "C’est exactement le projet qui me manquait cette semaine.";
 "ask.lukas" = "J’habite tout près et je connais un café calme pour après.";
+"ask.mara" = "Belle idée, ça tombe bien dans ma semaine.";
 "ask.nina" = "J’adore ça, j’apporte des marrons chauds.";
 "ask.paula" = "Ça fait longtemps que je voulais le refaire.";
 "ask.sophie" = "J’ai congé ce jour-là, et l’air frais me fait du bien.";
@@ -228,7 +229,7 @@
 "mine.empty.title" = "Pas encore de projet ni de demande";
 "mine.joining.many" = "%d personnes aimeraient venir";
 "mine.joining.none" = "Toutes les demandes refusées";
-"mine.joining.one" = "%@ aimerait venir";
+"mine.joining.single" = "%@ aimerait venir";
 "mine.joining.two" = "Deux personnes aimeraient venir";
 "mine.more" = "Plus";
 "mine.noApplications" = "Pas encore de demande. Dans cet aperçu, il n’y a pas encore de vrais membres.";

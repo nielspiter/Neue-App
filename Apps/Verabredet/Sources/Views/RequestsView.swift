@@ -227,7 +227,7 @@ private struct OwnPlanBlock: View {
     private func headline(_ pending: [PlanApplication]) -> String {
         switch pending.count {
         case 0: return T("mine.joining.none")
-        case 1: return T("mine.joining.one", dating.person(pending[0].applicantID)?.firstName ?? "")
+        case 1: return T("mine.joining.single", dating.person(pending[0].applicantID)?.firstName ?? "")
         case 2: return T("mine.joining.two")
         default: return T("mine.joining.many", pending.count)
         }

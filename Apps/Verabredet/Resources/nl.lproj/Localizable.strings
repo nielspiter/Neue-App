@@ -51,6 +51,7 @@
 "ask.jonas" = "Ik ga graag mee, en ik ben altijd op tijd.";
 "ask.lena" = "Precies zo’n plan miste ik nog deze week.";
 "ask.lukas" = "Ik woon om de hoek en ken een rustig café voor daarna.";
+"ask.mara" = "Klinkt leuk, het past goed in mijn week.";
 "ask.nina" = "Daar houd ik van, ik neem gepofte kastanjes mee.";
 "ask.paula" = "Dat wilde ik al langer weer eens doen.";
 "ask.sophie" = "Dan ben ik vrij, en frisse lucht doet me goed.";
@@ -228,7 +229,7 @@
 "mine.empty.title" = "Nog geen plan en geen verzoek";
 "mine.joining.many" = "%d willen graag mee";
 "mine.joining.none" = "Iedereen afgewezen";
-"mine.joining.one" = "%@ wil graag mee";
+"mine.joining.single" = "%@ wil graag mee";
 "mine.joining.two" = "Twee willen graag mee";
 "mine.more" = "Meer";
 "mine.noApplications" = "Nog geen verzoeken. In deze preview zijn er nog geen echte leden.";

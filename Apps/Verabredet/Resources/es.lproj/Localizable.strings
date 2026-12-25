@@ -51,6 +51,7 @@
 "ask.jonas" = "Voy encantado, y siempre soy puntual.";
 "ask.lena" = "Justo el plan que me faltaba esta semana.";
 "ask.lukas" = "Vivo al lado y conozco un café tranquilo para después.";
+"ask.mara" = "Suena bien, y me encaja en la semana.";
 "ask.nina" = "Me encanta, llevo castañas asadas.";
 "ask.paula" = "Hace tiempo que quería volver a hacerlo.";
 "ask.sophie" = "Ese día libro, y el aire fresco me sienta bien.";
@@ -228,7 +229,7 @@
 "mine.empty.title" = "Aún no hay planes ni solicitudes";
 "mine.joining.many" = "%d personas quieren ir";
 "mine.joining.none" = "Todas rechazadas";
-"mine.joining.one" = "%@ quiere ir contigo";
+"mine.joining.single" = "%@ quiere ir contigo";
 "mine.joining.two" = "Dos personas quieren ir";
 "mine.more" = "Más";
 "mine.noApplications" = "Aún no hay solicitudes. En esta versión previa todavía no hay miembros reales.";
