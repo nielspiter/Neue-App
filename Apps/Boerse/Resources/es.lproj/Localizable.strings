@@ -230,6 +230,7 @@
 "capture.foreign.converted" = "Documento en %1$@. Convertido: 1 %1$@ = %2$@ %3$@ según el documento.";
 "capture.foreign.missing" = "Documento en %1$@ sin tipo de cambio. Introduzca los importes en %2$@.";
 "capture.statement" = "Es un extracto de cartera con varios valores. Belego lee liquidaciones y abonos individuales; añádalos o introduzca sus posiciones a mano.";
+"capture.multiple" = "Hay varios justificantes en una misma página. Añada cada uno por separado.";
 "capture.ter.later" = "Más tarde";
 "capture.ter.text" = "En porcentaje anual, p. ej. 0,20. Figura en el documento de datos fundamentales del fondo, no en la liquidación.";
 "capture.ter.title" = "¿Gastos corrientes del fondo (TER)?";
@@ -369,6 +370,7 @@
 "capture.needed" = "Para guardar falta: %@.";
 "capture.partly" = "Belego apenas ha podido leer algo aquí. Lee documentos en alemán. Esta lectura no se descuenta.";
 "check.named" = "Revisar: %@";
+"check.storno" = "Este justificante anula una operación anterior.";
 "field.security" = "Valor";
 "field.sum" = "Importe";
 "field.taxcredit" = "Impuesto abonado";
@@ -423,5 +425,5 @@
 "booking.incl" = "incl. %@ de gastos";
 "analysis.locked.example" = "Ejemplo, no sus cifras";
 "common.example" = "Ejemplo";
-"payouts.figures.same" = "Hasta ahora no se ha descontado nada; por eso coincide con el neto.";
+"payouts.figures.same" = "En los últimos 12 meses no se ha descontado nada.";
 "payouts.figures.differ" = "El neto es lo que llegó tras impuestos y gastos.";

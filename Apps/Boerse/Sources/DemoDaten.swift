@@ -312,6 +312,7 @@ enum DemoDaten {
     ISIN IE00BK5BQT80
     Zahltag 15.12.2026
     Stück 85
+    Ausschüttung pro Stück EUR 0,19
     Bruttobetrag EUR 16,15
     Kapitalertragsteuer
     """

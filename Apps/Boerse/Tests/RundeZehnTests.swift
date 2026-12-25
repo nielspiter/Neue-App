@@ -13,7 +13,8 @@ final class RundeZehnTests: XCTestCase {
     }
 
     private func lies(_ text: String) -> Entwurf {
-        Entwurf(erkannt: DokumentLeser.parse(text: text, heim: "EUR"), quelltext: text)
+        // Gelesen wird am 15.01.2027, damit kein Tag dieser Belege in der Zukunft liegt.
+        Entwurf(erkannt: DokumentLeser.parse(text: text, heim: "EUR", heute: tag(2027, 1, 15)), quelltext: text)
     }
 
     private func istTag(_ e: Entwurf, _ soll: Date) -> Bool {
@@ -121,14 +122,15 @@ final class RundeZehnTests: XCTestCase {
         let halb = lies(neobroker("Kauf", "Fremdkostenzuschlag"))
         XCTAssertEqual(halb.offenePruefung, [.gebuehren])
         XCTAssertNil(halb.abgleich)
+        // Auch die gelesene Gebühr gilt ohne die zweite Summe nicht mehr ungefragt: Nichts beweist sie.
         let gelesen = lies(neobroker("Kauf", "Fremdkostenzuschlag -1,00 EUR"))
-        XCTAssertEqual(gelesen.offenePruefung, [])
+        XCTAssertEqual(gelesen.offenePruefung, [.gebuehren])
         XCTAssertEqual(gelesen.zahl(.gebuehren), 1)
         XCTAssertNil(gelesen.abgleich, "keine falsche Warnung")
 
         // Dasselbe für eine Steuer ohne Zahl.
         let steuer = verkauf("Schlusstag 18.11.2026").replacingOccurrences(of: "Ausmachender Betrag EUR 995,00", with: "Kapitalertragsteuer")
-        XCTAssertEqual(lies(steuer).offenePruefung, [.steuern])
+        XCTAssertEqual(lies(steuer).offenePruefung, [.gebuehren, .steuern], "ohne Summe ist beides unbelegt")
     }
 
     // „Berücksichtigte Ordergebühren“ stehen in der Steuerrechnung und sind keine Gebühr dieses Belegs.
@@ -323,7 +325,7 @@ final class RundeZehnTests: XCTestCase {
 
     func testCommissionFreeIsNotAFeeLine() {
         for text in ["Provisionsfreier Handel", "Gebührenfrei kaufen", "Keine Ordergebühr"] {
-            XCTAssertEqual(lies(kauf(text)).offenePruefung, [], text)
+            XCTAssertEqual(lies(kauf(text + "\nAusmachender Betrag EUR 1.000,00")).offenePruefung, [], text)
         }
         // Eine Gebühr in derselben Zeile zählt trotzdem.
         XCTAssertEqual(lies(kauf("Provisionsfrei, Fremde Spesen EUR 1,50")).zahl(.gebuehren), 1.50)
@@ -427,7 +429,8 @@ final class RundeZehnTests: XCTestCase {
         Gesamtbetrag zu Ihren Gunsten EUR 60,00
         """
         let e = lies(text)
-        XCTAssertEqual(e.offenePruefung, [.betrag])
+        // 100 × 1 $ = 100 $ = 80 €, weniger 12 € und 8 € ergibt die 60 €: Das beweist sich selbst.
+        XCTAssertEqual(e.offenePruefung, [])
         XCTAssertEqual(e.zahl(.betrag), 80)
         XCTAssertEqual(e.zahl(.kurs) ?? 0, 0.80, accuracy: 0.000_1)
         XCTAssertEqual(e.buchung.quellensteuer, 12, accuracy: 0.001)
@@ -438,7 +441,7 @@ final class RundeZehnTests: XCTestCase {
     // Eine Order in zwei Teilen: Es gilt die Zusammenfassung, wenn sie den Kurswert ergibt, sonst wird gefragt.
     func testPartialExecutionsNeverGiveTheFirstPart() {
         let teile = "Wertpapierabrechnung Kauf\nSiemens AG\nISIN DE0007236101\nSchlusstag 18.11.2026\nSt. 5 EUR 86,00 EUR 430,00\nSt. 95 EUR 86,00 EUR 8.170,00\n"
-        let e = lies(teile + "St. 100 EUR 86,00\nGesamtkurswert : EUR 8.600,00\nGesamtprovision : EUR 26,40\nBörsenplatzabhäng. Entgelt : EUR 1,50")
+        let e = lies(teile + "St. 100 EUR 86,00\nGesamtkurswert : EUR 8.600,00\nGesamtprovision : EUR 26,40\nBörsenplatzabhäng. Entgelt : EUR 1,50\nZu Ihren Lasten EUR 8.627,90")
         XCTAssertEqual(e.zahl(.stueck), 100)
         XCTAssertEqual(e.zahl(.kurs), 86)
         XCTAssertEqual(e.zahl(.gebuehren) ?? 0, 27.90, accuracy: 0.001)

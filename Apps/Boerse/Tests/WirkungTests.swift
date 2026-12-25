@@ -116,8 +116,9 @@ final class WirkungTests: XCTestCase {
         XCTAssertEqual(r.quellensteuer ?? 0, 3, accuracy: 0.001)
         XCTAssertEqual(r.steuern, 0)
         XCTAssertEqual(r.ausmachenderBetrag ?? 0, 17, accuracy: 0.001)
+        // 100 × 0,25 $ = 25 $, mit dem Kurs vom Beleg 20 €, weniger 3 € ergibt die 17 €, die ankamen: Das beweist sich selbst.
         let e = Entwurf(erkannt: r)
-        XCTAssertTrue(e.offenePruefung.contains(.betrag))
+        XCTAssertEqual(e.offenePruefung, [])
         XCTAssertEqual(e.buchung.quellensteuer, 3, accuracy: 0.001)
         XCTAssertEqual(Rechner.netto(e.buchung), 17, accuracy: 0.001)
     }
@@ -140,7 +141,7 @@ final class WirkungTests: XCTestCase {
 
     // P5
     func testMissingDateMustBeConfirmed() {
-        let r = DokumentLeser.parse(text: "Wertpapierabrechnung Kauf\nISIN IE00BK5BQT80\nStück 10\nKurs 100,00 EUR\nKurswert EUR 1.000,00", heim: "EUR")
+        let r = DokumentLeser.parse(text: "Wertpapierabrechnung Kauf\nISIN IE00BK5BQT80\nStück 10\nKurs 100,00 EUR\nKurswert EUR 1.000,00\nAusmachender Betrag EUR 1.000,00", heim: "EUR")
         XCTAssertNil(r.datum)
         var e = Entwurf(erkannt: r)
         XCTAssertEqual(e.offenePruefung, [.datum])
@@ -951,7 +952,7 @@ final class RundeSiebenTests: XCTestCase {
         XCTAssertEqual(r.art, .verkauf)
         XCTAssertNil(r.kapitalertragsteuer)
         XCTAssertEqual(r.steuern, -41.25, accuracy: 0.001)
-        XCTAssertEqual(DokumentLeser.probe(r), true)
+        XCTAssertTrue(r.summeBelegt)
         let e = Entwurf(erkannt: r, quelltext: beleg)
         XCTAssertTrue(e.steuerGutgeschrieben)
         XCTAssertEqual(e.titel(.steuern), T("field.taxes.credit"), "im Blatt steht, dass es eine Gutschrift ist")
@@ -1223,7 +1224,7 @@ final class RundeAchtTests: XCTestCase {
 
     // C1: Nennt der Beleg nur „Datum“ und noch einen anderen Tag, wird nachgefragt.
     func testUnlabelledDateAmongSeveralAsksBack() {
-        let text = "Wertpapierabrechnung Kauf\nDatum 19.11.2026\nISIN IE00BK5BQT80\nStück 5\nKurs EUR 126,10\nKurswert EUR 630,50\nAuftrag vom 17.11.2026"
+        let text = "Wertpapierabrechnung Kauf\nDatum 19.11.2026\nISIN IE00BK5BQT80\nStück 5\nKurs EUR 126,10\nKurswert EUR 630,50\nAusmachender Betrag EUR 630,50\nAuftrag vom 17.11.2026"
         let e = entwurf(text)
         XCTAssertEqual(e.offenePruefung, [.datum])
         XCTAssertFalse(e.istLeer(.datum))
@@ -1263,7 +1264,7 @@ final class RundeAchtTests: XCTestCase {
         XCTAssertEqual(stellen(gleich, .stueck), ["Stück 1"])
         let errechnet = entwurf("Wertpapierabrechnung Kauf\nISIN DE0007236101\nSchlusstag 18.11.2026\nStück 2\nKurs EUR 100,00\nAusmachender Betrag EUR 200,00")
         XCTAssertEqual(errechnet.zahl(.betrag), 200)
-        XCTAssertTrue(errechnet.unsicher.contains(.betrag))
+        XCTAssertFalse(errechnet.unsicher.contains(.betrag), "2 × 100 ergibt den ausmachenden Betrag")
         XCTAssertTrue(stellen(errechnet, .betrag).isEmpty, "der Kurswert ist gerechnet, nicht gelesen")
         // Von Hand gibt es nie eine Stelle, und nach einer Änderung verbindet kein Band mehr.
         XCTAssertTrue(Entwurf(quelle: .hand).belegStellen(.betrag).isEmpty)
@@ -1477,12 +1478,12 @@ final class RundeAchtTests: XCTestCase {
             XCTAssertEqual(alle.count, Set(alle).count)
         }
         // Bei einer Ausschüttung gilt danach der Bruttobetrag, der schon auf dem Beleg steht.
-        var brutto = entwurf("Mitteilung\nAllianz SE\nISIN DE0008404005\nStück 15\nZahltag 11.05.2026\nBruttobetrag EUR 231,00")
+        var brutto = entwurf("Mitteilung\nAllianz SE\nISIN DE0008404005\nStück 15\nZahltag 11.05.2026\nBruttobetrag EUR 231,00\nAusmachender Betrag EUR 231,00")
         XCTAssertTrue(brutto.istLeer(.betrag))
         brutto.waehle(art: .ausschuettung)
         XCTAssertEqual(brutto.zahl(.betrag), 231)
         XCTAssertEqual(stellen(brutto, .betrag), ["Bruttobetrag EUR 231,00"])
-        XCTAssertTrue(brutto.offenePruefung.isEmpty)
+        XCTAssertEqual(brutto.offenePruefung, [.stueck], "der Betrag je Stück fehlt, also beweist nichts die Stückzahl")
     }
 
     // C9: Was mitgerechnet wird, steht auch zum Prüfen da: Quellensteuer eines Verkaufs. Was nicht zur Art gehört, wird nicht gebucht.
@@ -1545,7 +1546,8 @@ final class RundeNeunTests: XCTestCase {
         DokumentLeser.kalender.date(from: DateComponents(year: jahr, month: monat, day: t, hour: 12))!
     }
 
-    private func lies(_ text: String) -> Entwurf { Entwurf(erkannt: DokumentLeser.parse(text: text, heim: "EUR"), quelltext: text) }
+    /// Gelesen wird am 15.01.2027, damit kein Tag dieser Belege in der Zukunft liegt.
+    private func lies(_ text: String) -> Entwurf { Entwurf(erkannt: DokumentLeser.parse(text: text, heim: "EUR", heute: tag(1, 15, jahr: 2027)), quelltext: text) }
 
     private func istTag(_ e: Entwurf, _ soll: Date) -> Bool { e.datum.map { DokumentLeser.kalender.isDate($0, inSameDayAs: soll) } ?? false }
 
@@ -1591,7 +1593,7 @@ final class RundeNeunTests: XCTestCase {
             XCTAssertFalse(e.tagIstNebentag)
         }
         // Bei einer Ausschüttung ist die Valuta der Tag, der zählt.
-        var dividende = lies("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nEx-Tag 07.05.2026\nValuta 11.05.2026\nBruttobetrag EUR 231,00")
+        var dividende = lies("Dividendengutschrift\nAllianz SE\nISIN DE0008404005\nStück 15\nDividende pro Stück EUR 15,40\nEx-Tag 07.05.2026\nValuta 11.05.2026\nBruttobetrag EUR 231,00\nAusmachender Betrag EUR 231,00")
         XCTAssertTrue(istTag(dividende, tag(5, 11)))
         XCTAssertTrue(dividende.offenePruefung.isEmpty)
         XCTAssertEqual(dividende.titel(.datum), T("field.date.pay"))
@@ -1618,11 +1620,11 @@ final class RundeNeunTests: XCTestCase {
         let zweiSeiten = lies(kauf("Provision EUR 4,90\nSeite 2\nProvision 4,90 EUR", ende: "1.004,90"))
         XCTAssertEqual(zweiSeiten.zahl(.gebuehren), 4.90)
         XCTAssertTrue(zweiSeiten.offenePruefung.isEmpty)
-        // Zwei echte Gebühren mit gleichem Betrag bleiben zwei, mit und ohne ausmachenden Betrag.
+        // Zwei echte Gebühren mit gleichem Betrag bleiben zwei, mit und ohne ausmachenden Betrag. Ohne ihn beweist sie nichts, also wird gefragt.
         for ende in ["1.009,80", nil] {
             let e = lies(kauf("Orderentgelt EUR 4,90\nBörsenentgelt EUR 4,90", ende: ende))
             XCTAssertEqual(e.zahl(.gebuehren) ?? 0, 9.80, accuracy: 0.001)
-            XCTAssertTrue(e.offenePruefung.isEmpty)
+            XCTAssertEqual(e.offenePruefung, ende == nil ? [.gebuehren] : [])
         }
         // Auch gleich benannt, wenn der ausmachende Betrag beide enthält.
         XCTAssertEqual(lies(kauf("Provision EUR 4,90\nProvision EUR 4,90", ende: "1.009,80")).zahl(.gebuehren) ?? 0, 9.80, accuracy: 0.001)
@@ -1654,7 +1656,7 @@ final class RundeNeunTests: XCTestCase {
         // Umgerechnet um Cents daneben: Es gilt der abgebuchte Betrag.
         let usd = DokumentLeser.parse(text: "Wertpapierabrechnung Kauf\nISIN US0378331005\nSchlusstag 14.05.2026\nStück 10\nKurs USD 100,00\nKurswert USD 1.000,00\nProvision USD 10,00\n"
             + "Devisenkurs EUR/USD 1,0850\nAusmachender Betrag EUR 930,90", heim: "EUR")
-        XCTAssertFalse(usd.abgleichOffen)
+        XCTAssertTrue(usd.summeBelegt)
         XCTAssertEqual((usd.kurswert ?? 0) + (usd.gebuehren ?? 0), 930.90, accuracy: 0.001)
     }
 
