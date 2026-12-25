@@ -13,8 +13,6 @@ struct TVFace: View {
     var busy = false
     /// Kurze Fehler stehen hier, wenn daneben kein Platz ist (kleines iPhone).
     var showsNote = false
-    /// Auf dem Pult steht die Lautstärke schon groß auf der Ton-Säule daneben: Hier genügen Füllung und Zeichen.
-    var showsLevel = true
     /// VoiceOver: Der Fernseher sagt „Am Fernseher einschalten“ mit. Nur wo der Satz nicht daneben schon vorgelesen wird.
     var saysTurnOn = false
     /// Ein Wort ist noch auf dem Weg hierher (Apps): Die Fläche füllt sich schon, das Wort folgt.
@@ -107,9 +105,9 @@ struct TVFace: View {
     @ViewBuilder private func view(for e: TVStore.Echo) -> some View {
         switch e {
         case .volume(let v):
-            if v.muted || !showsLevel {
-                Image(systemName: v.muted ? "speaker.slash" : "speaker.wave.2").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink)
-            } else { word("\(v.level)") }
+            if v.muted { Image(systemName: "speaker.slash").font(.system(size: echo * 0.85, weight: .semibold)).foregroundStyle(ink) } else {
+                TwoTone(level: v.share, height: size.height) { word("\(v.level)", $0) }
+            }
         case .text(let s): word(s).opacity(incoming ? 0 : 1)
         case .arrow(let key): arrow(key)
         case .off: tubeView(T("key.power"))
@@ -117,11 +115,11 @@ struct TVFace: View {
         }
     }
 
-    private func word(_ text: String) -> some View {
+    private func word(_ text: String, _ color: Color? = nil) -> some View {
         let e = EchoText.fitting(text, in: size, echo: echo)
         return Text(e.lines.joined(separator: "\n"))
             .font(.system(size: e.size, weight: .semibold)).monospacedDigit()
-            .foregroundStyle(ink)
+            .foregroundStyle(color ?? ink)
             .multilineTextAlignment(.center).lineLimit(e.lines.count).minimumScaleFactor(0.6)
     }
 
@@ -221,6 +219,22 @@ struct EchoScreen: View {
                 } else { Palette.mute }
             }
         }
+    }
+}
+
+/// Die Zahl über dem Pegel: Was auf der Füllung liegt, ist dunkel, der Rest darüber in der Farbe des Tons. So ist sie bei jeder Lautstärke zu lesen.
+struct TwoTone<Face: View>: View {
+    let level: CGFloat
+    let height: CGFloat
+    @ViewBuilder let face: (Color) -> Face
+
+    var body: some View {
+        part(Palette.onEchoTone, .top, 1 - level).overlay { part(Palette.onEchoLevel, .bottom, level).accessibilityHidden(true) }
+    }
+
+    private func part(_ color: Color, _ edge: Alignment, _ share: CGFloat) -> some View {
+        face(color).frame(maxWidth: .infinity).frame(height: height)
+            .mask(alignment: edge) { Rectangle().frame(height: height * share) }
     }
 }
 

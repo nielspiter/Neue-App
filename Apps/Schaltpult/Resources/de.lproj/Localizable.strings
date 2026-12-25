@@ -161,7 +161,7 @@
 "plus.buy.once" = "Zapuno Voll kaufen";
 "plus.buy.year" = "Jahresabo starten";
 "plus.loading.buy" = "Einen Moment …";
-"plus.fine.once" = "Einmalige Zahlung von %@. Keine weiteren Abbuchungen.";
+"plus.fine.once" = "Einmalig %@. Keine weiteren Abbuchungen.";
 "plus.fine.year" = "%@ pro Jahr. Verlängert sich automatisch, bis Sie bei Apple kündigen.";
 "plus.close" = "Schließen";
 "plus.loading" = "Preise werden geladen …";
@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Schalten Sie oben rechts den Blitz ein oder machen Sie mehr Licht.";
 "core.quality.blurry.tip" = "Halten Sie das iPhone ruhig und tippen Sie zum Scharfstellen auf das Schild.";
 "core.capture.freeLeft" = "Noch %d gratis";
+"search.stopped" = "Suche beendet";
+"cam.loading" = "Foto wird geladen …";
+"cam.noPhoto" = "Das hat nicht geklappt. Bitte lösen Sie noch einmal aus.";

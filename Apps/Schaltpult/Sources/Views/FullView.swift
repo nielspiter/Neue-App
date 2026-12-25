@@ -34,9 +34,9 @@ struct FullView: View {
                         // Kleines iPhone: neben dem Kreuz, damit beide Preise ohne Rollen zu sehen bleiben.
                         if tight && !narrow { Spacer(minLength: 0); Trio(height: 36) }
                     }
-                    if !tight && !large { Trio(height: 54).padding(.leading, 1).padding(.top, 8) }
+                    if !tight && !large { Trio(height: Trio.height(in: min(Screen.size.width, 480) - 50)).padding(.leading, 1).padding(.top, 6) }
                     Text(Fit.name(T("paywall.headline"), StyleFont.titlePoints(), in: Screen.size.width - 48)).font(StyleFont.title()).foregroundStyle(Palette.ink)
-                        .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 20)
+                        .accessibilityAddTraits(.isHeader).padding(.top, large || tight ? 0 : 14)
                     // Bei sehr großer Schrift zählt zuerst der Preis; was dazukommt, steht dann darunter.
                     if large { VStack(spacing: 0) { prices }.padding(.top, 12) }
                     VStack(alignment: .leading, spacing: narrow ? 6 : 12) {
@@ -45,7 +45,7 @@ struct FullView: View {
                     }
                     .font(StyleFont.text(17)).foregroundStyle(Palette.ink).padding(.top, large ? 24 : (tight ? 8 : 16))
                     if tight && !narrow { free.padding(.top, 10) }
-                    if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 32) }
+                    if !large { VStack(alignment: .leading, spacing: 0) { prices }.padding(.top, tight ? 14 : 24) }
                     if !tight || narrow { free.padding(.top, narrow ? 28 : 24) }
                     if large { small.padding(.top, 24) }
                 }
@@ -172,6 +172,9 @@ struct FullView: View {
 /// Mehrere Fernseher, jeder in einer Farbe des Pults: was „Voll“ dazugibt, ohne ein Wort.
 private struct Trio: View {
     let height: CGFloat
+
+    /// So hoch, dass die drei von Rand zu Rand reichen: dreimal 4 : 3 und zwei Lücken.
+    static func height(in width: CGFloat) -> CGFloat { width / (4 + 4 / 9) }
 
     var body: some View {
         HStack(spacing: height * 2 / 9) {

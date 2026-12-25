@@ -34,12 +34,21 @@ final class Connector {
     /// Zeigt auf die Dienste des Kerns; nach einem Sprachwechsel sind es neue.
     @ObservationIgnored var hasAccess: () -> Bool
     @ObservationIgnored private var searching: Task<Void, Never>?
+    /// Beendet die Suche ohne Treffer nach `patience`.
+    @ObservationIgnored private var ending: Task<Void, Never>?
     /// Laufendes Koppeln, damit „Abbrechen“ es wirklich beendet.
     @ObservationIgnored private var work: Task<Void, Never>?
-    /// Suche im WLAN und Mindestdauer der Suchseite; nur Tests setzen andere ein.
-    /// Meldet jeden Treffer, sobald er da ist, und am Ende alle.
+    /// Beginn der laufenden Suche: Daran zeigt die Seite, wann sie endet.
+    private(set) var since: Date?
+    /// Der Mensch hat sie beendet, nicht die Zeit.
+    private(set) var wasStopped = false
+    /// Ein Durchgang durch das WLAN: meldet jeden Treffer, sobald er da ist, und am Ende alle. Nur Tests setzen andere Werte ein.
     @ObservationIgnored var scan: (TVBrand?, (FoundTV) async -> Void) async -> [FoundTV] = { await TVFinder.scan(prefer: $0, onFound: $1) }
-    @ObservationIgnored var patience: Double = 8
+    /// So lange wird ohne Treffer von selbst weitergesucht: Wer den Fernseher erst jetzt einschaltet, wird noch gefunden.
+    @ObservationIgnored var patience: Double = 30
+    /// Durchgänge beginnen nie dichter hintereinander.
+    @ObservationIgnored var breath: Double = 2
+    @ObservationIgnored var onWifi: () -> Bool = { LocalNet.wifiAddress() != nil }
 
     init(store: TVStore, nav: AppNav, hasAccess: @escaping () -> Bool) {
         self.store = store
@@ -51,29 +60,61 @@ final class Connector {
 
     /// Startet die Suche sofort neu, auch wenn gerade eine läuft („Nochmal suchen“).
     func search() {
-        searching?.cancel()
-        phase = .searching; found = []; refound = nil
-        if ShotArgs.isActive { (phase, found) = ShotArgs.search; return }
+        halt()
+        phase = .searching; found = []; refound = nil; wasStopped = false
+        if ShotArgs.isActive { (phase, found) = ShotArgs.search; wasStopped = ShotArgs.has("stopped"); return }
         isSearching = true
+        since = Date()
         searching = Task {
-            let start = Date()
-            let list = await scan(nav.expectedBrand) { await self.take([$0], isLast: false) }
-            // Ein Treffer erscheint sofort. „Nichts gefunden“ erst nach einer Weile: So lange braucht ein Fernseher zum Einschalten.
-            let rest = patience - Date().timeIntervalSince(start)
-            if list.isEmpty && rest > 0 { try? await Task.sleep(for: .seconds(rest)) }
-            guard !Task.isCancelled else { return }
-            await take(list, isLast: true)
+            while !Task.isCancelled {
+                let began = ContinuousClock.now
+                // Ein Treffer erscheint sofort; der Durchgang läuft dann noch zu Ende.
+                let list = await scan(nav.expectedBrand) { await self.take([$0]) }
+                await take(list)
+                // Ohne WLAN hilft kein weiterer Durchgang.
+                if phase == .found || !onWifi() { break }
+                try? await Task.sleep(until: began + .seconds(breath), clock: .continuous)
+            }
+            if !Task.isCancelled { close() }
+        }
+        ending = Task {
+            try? await Task.sleep(for: .seconds(patience))
+            if !Task.isCancelled && phase == .searching { close() }
         }
     }
 
+    /// Wie weit die Suche ist, 0…1. Bei 1 endet sie von selbst.
+    func progress(at now: Date) -> Double {
+        if ShotArgs.isActive { return 0.4 }
+        guard let since else { return 0 }
+        return min(1, max(0, now.timeIntervalSince(since) / patience))
+    }
+
+    /// „Abbrechen“: Die Seite bleibt und bietet „Nochmal suchen“ an.
+    func cancelSearch() {
+        guard phase == .searching else { return }
+        wasStopped = true
+        close()
+    }
+
     func stopSearch() {
-        searching?.cancel()
+        halt()
+        phase = .idle; found = []; refound = nil; wasStopped = false
+    }
+
+    private func close() {
+        halt()
+        if phase != .found { phase = .nothing }
+    }
+
+    private func halt() {
+        searching?.cancel(); ending?.cancel()
         isSearching = false
-        phase = .idle; found = []; refound = nil
+        since = nil
     }
 
     /// Neue Treffer kommen unten dazu: Was schon dasteht, rückt nie unter dem Finger weg.
-    private func take(_ list: [FoundTV], isLast: Bool) async {
+    private func take(_ list: [FoundTV]) async {
         // Bekannte Fernseher, die ihre Adresse gewechselt haben, ohne Rückfrage übernehmen, wenn es sicher derselbe ist.
         var silent: Set<UUID> = []
         for b in Set(list.map(\.brand)) { silent.formUnion(await store.silent(b)) }
@@ -82,8 +123,7 @@ final class Connector {
             guard case .same(let d) = tv.match(store.devices, silent: silent) else { found.append(tv); continue }
             if d.host != tv.host { store.move(d, to: tv); refound = d.name }
         }
-        if isLast { isSearching = false }
-        if !found.isEmpty || refound != nil { phase = .found } else if isLast { phase = .nothing }
+        if !found.isEmpty || refound != nil { phase = .found }
     }
 
     // MARK: Verbinden

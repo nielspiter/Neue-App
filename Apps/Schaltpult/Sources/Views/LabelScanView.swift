@@ -76,7 +76,9 @@ struct LabelScanView: View {
         if core.gate.canScan { step = .camera } else { nav.open(.full) }
     }
 
+    /// Nur solange die Kamera offen ist: Ein spätes Bild ersetzt nie eine laufende Auswertung oder ihr Ergebnis.
     private func take(_ image: UIImage) {
+        guard case .camera = step else { return }
         if let issue = PhotoQuality.issue(in: image) {
             UINotificationFeedbackGenerator().notificationOccurred(.warning)
             step = .weak(image, issue)

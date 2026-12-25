@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Active el flash arriba a la derecha o ponga más luz.";
 "core.quality.blurry.tip" = "Sujete el iPhone con firmeza y toque la etiqueta para enfocar.";
 "core.capture.freeLeft" = "Quedan %d gratis";
+"search.stopped" = "Búsqueda detenida";
+"cam.loading" = "Cargando la foto …";
+"cam.noPhoto" = "No ha funcionado. Haga la foto otra vez, por favor.";

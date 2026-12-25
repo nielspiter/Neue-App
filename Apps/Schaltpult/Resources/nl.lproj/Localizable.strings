@@ -161,7 +161,7 @@
 "plus.buy.once" = "Zapuno Volledig kopen";
 "plus.buy.year" = "Jaarabonnement starten";
 "plus.loading.buy" = "Een moment …";
-"plus.fine.once" = "Eenmalige betaling van %@. Geen verdere afschrijvingen.";
+"plus.fine.once" = "Eenmalig %@. Geen verdere afschrijvingen.";
 "plus.fine.year" = "%@ per jaar. Wordt automatisch verlengd totdat u bij Apple opzegt.";
 "plus.close" = "Sluiten";
 "plus.loading" = "Prijzen laden …";
@@ -300,3 +300,6 @@
 "core.quality.dark.tip" = "Zet rechtsboven de flits aan of maak meer licht.";
 "core.quality.blurry.tip" = "Houd de iPhone stil en tik op het plaatje om scherp te stellen.";
 "core.capture.freeLeft" = "Nog %d gratis";
+"search.stopped" = "Zoeken gestopt";
+"cam.loading" = "Foto wordt geladen …";
+"cam.noPhoto" = "Dat is niet gelukt. Maak de foto alstublieft opnieuw.";
