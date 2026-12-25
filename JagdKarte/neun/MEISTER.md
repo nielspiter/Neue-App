@@ -30,3 +30,9 @@ Auf der Karte Ring, bei Wildart schwarze Marke, bei Alter und Geschlecht weißes
 
 ## Geändert vor dem Bau („muss“ beider Prüfer)
 01 Windpfeil 40 lang. 03/09 Hauptknopf, Haken frei vom Dach. 04 Stück getrennt vom Sitz, Knopf „Ort verschieben“, Uhr 17:20. 05 „Überläufer, weiblich“, Uhr 17:21. 06 Gratis-Satz 15 unter dem Untertitel. 07 „Beste Wahl heute“ über dem Namen, Grund je Sitz als zweite Zeile 17, Ebenen und Standort als eine Kapsel auf der Karte. Alter Stand: `arbeit/runde2/`.
+
+## Runde 3: Ursachen behoben (geht vor)
+- 10/11 Ansitz ist ein Zeitplan: Karte = wo jetzt, Ansitz = wann. Rose, Kartenausschnitt und zweites Lichtband entfallen.
+- 02/08: ein Satz je Sitz, der dasselbe sagt wie das Zeichen. „Passt ab“/„Braucht“ entfallen auf der Karte (Lichtband, Plan, Sitzseite).
+- 07: Kopf zwei Zeilen (46/36), „Beste Wahl“ und Restzeit entfallen, Ebenen und Standort neben den Reviernamen, Blatt eine Zeile. Namen 22, nie auf der Grenze.
+- 12/13: leere Strecke mit Plätzen im Revier, Ich mit großem Revier und drei statt fünf Zeilen. Rotwild: Geweih, kein Trittsiegel (Form unbestätigt).
