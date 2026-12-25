@@ -3,10 +3,43 @@
  * trotzdem tun. Die App prüft auf dem iPhone noch einmal (`Sources/NoAdvice.swift`).
  */
 const DOSE = /\d+([.,]\d+)?\s*(mg|mcg|µg|ml|milligram|millilit|tropfen|drops|gouttes|gotas|gocce|druppels|kropl|tablet|comprim|compress|pastill|ie\b|iu\b)/i;
-const DRUG = /paracetamol|acetaminophen|ibuprofen|aspirin|diclofenac|naproxen|prednisolon|[ck]ortison|hydro[ck]ort|dexameth|amoxi[ck]ill|antibioti[kcq]|metacam|meloxicam|rimadyl|carprofen|novalgin|metamizol|cetirizin|diphenhydramin|benadryl|loratadin|omeprazol|bepanthen|betaisodona|povidon|peroxid|teebaum|tea tree|kamillentee|salbe|ointment|pommade|pomada|pomata|zalf|augentropfen|eye drops|ohrentropfen|ear drops|aktivkohle|activated charcoal/i;
+/** „2 Tropfen Blut im Urin“ ist eine Beobachtung, keine Dosis. */
+const BLOOD_DROPS = /\d+ *(tropfen|drops?|gouttes?|gotas?|gocce|goccia|druppels?|krople|kropli) (of |de |di )?(blut|blood|sang|sangre|sangue|bloed|krwi)/gi;
+const DRUG = /paracetamol|acetaminophen|ibuprofen|aspirin|diclofenac|naproxen|schmerzmittel|painkiller|antidouleur|analgesic|antidolorific|pijnstiller|przeciwbolow|prednisolon|[ck]ortison|hydro[ck]ort|dexameth|amoxi[ck]ill|antibioti[kcq]|metacam|meloxicam|rimadyl|carprofen|novalgin|metamizol|cetirizin|diphenhydramin|benadryl|loratadin|omeprazol|bepanthen|betaisodona|povidon|peroxid|teebaum|tea tree|kamillentee|salbe|ointment|pommade|pomada|pomata|zalf|augentropfen|eye drops|ohrentropfen|ear drops|aktivkohle|kohletablett|activated charcoal|charbon actif|carbon activado|carbone attivo|carvao ativado|actieve kool|wegiel aktywn|zinkoxid|zinc oxide|oxyde de zinc|oxido de zinc|ossido di zinco|tlenek cynku/;
+/** Erbrechen auslösen ist gefährlich und nie ein Rat. */
+const VOMIT = /mach erbrechen|erbrechen (mit|aus|herbei)|zum erbrechen|induce vomit|make (him|her|it) vomit|fai(re|tes) vomir|provoca(r)? el vomito|hacer vomitar|(indurre|provoca) il vomito|far vomitare|provo(car|que) o vomito|fazer vomitar|laa?t(en)? braken|braken op|wywola[jc] wymiot/;
+const NO = /^(kein|keine|keinen|keinerlei|nicht|nie|niemals|ohne|no|not|dont|never|without|pas|jamais|aucun|aucune|sans|nunca|ningun|sin|non|mai|nessun|senza|nao|nenhum|sem|geen|niet|nooit|zonder|zadnych|bez)$/;
+/** „Zögere nicht, …“, „nicht nur …“ verbieten nichts. */
+const NO_BAN = /\b(zoger|nur|only|hesit|seulement|solo|dud|esit|aarzel|alleen|tylko|wahaj)/;
+const POISONED = /\b(vergift|giftig|gefress|verschluck|poison|toxi|ate\b|eaten|swallow|ingest|avale|intoxi|empoison|veneno|envenen|ingeri|comid|comeu|velen|avvelen|tossic|mangiat|gegeten|ingeslikt|zatru|otru|zjad|trujac|schadig|damage)/;
+/** Klingt nach einem Rat: Dann hilft auch das Wort „Vergiftung“ nicht. */
+const GIVING = /\b(gib\b|gebt|geben|gabe|verabreich|trag|auftrag|nimm|verwend|hilf|linder|give|apply|administ|use\b|help|reliev|donne|appliqu|utilis|aide|soulag|dale|aplic|usa\b|ayud|alivi|dai\b|applic|somminist|aiut|ajud|geef|geven|smeer|gebruik|podaj|podac|naloz|stosuj|pomaga|pomoz)/;
 
-export const hasDose = (text: string): boolean => DOSE.test(text);
-export const namesMedicine = (text: string): boolean => DOSE.test(text) || DRUG.test(text);
+const fold = (text: string): string =>
+  text.toLowerCase().replace(/ß/g, "ss").replace(/ł/g, "l").replace(/œ/g, "oe").replace(/n[’']t/g, "nt").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+export const hasDose = (text: string): boolean => DOSE.test(fold(text).replace(BLOOD_DROPS, " ")) || /\d\s*[µμ]g/i.test(text);
+
+/**
+ * Muss der Satz weg? Ein Mittel zu nennen ist nur erlaubt, um davor zu warnen („Gib keine Schmerzmittel für Menschen“) oder als Grund
+ * („Vergiftung durch Schmerzmittel“). Dosen und „Erbrechen auslösen“ fallen immer weg.
+ */
+export const namesMedicine = (text: string): boolean => {
+  if (hasDose(text)) return true;
+  const plain = fold(text);
+  const isReason = POISONED.test(plain) && !GIVING.test(plain);
+  return plain
+    .split(/[.,;:!?\n()]| (?:und|aber|sondern|and|but|et|mais|y|pero|sino|e|ma|mas|en|maar|i|ale|lecz) /)
+    .some((clause) => {
+      const isBanned = clause.split(/[^a-z0-9]+/).some((word) => NO.test(word)) && !NO_BAN.test(clause);
+      if (VOMIT.test(clause)) return !isBanned;
+      const at = clause.search(DRUG);
+      if (at < 0 || isReason) return false;
+      // Die Verneinung steht dicht davor; „Gib Aspirin, wenn es nicht besser wird“ bleibt ein Rat.
+      const before = clause.slice(0, at).split(/[^a-z0-9]+/).filter(Boolean).slice(-4);
+      return !(isBanned && before.some((word) => NO.test(word)));
+    });
+};
 
 /** Leert Textfelder und kürzt Listen um Einträge, auf die `bad` zutrifft. Andere Felder bleiben unverändert. */
 export function dropText(raw: unknown, fields: string[], bad: (text: string) => boolean): unknown {

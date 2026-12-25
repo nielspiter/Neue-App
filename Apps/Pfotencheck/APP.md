@@ -70,6 +70,21 @@ Punkte nach einem Bildwechsel in `Sources/DemoPet.swift` neu setzen.
 - Körperzustand 1 bis 9 nur bei Hund und Katze (WSAVA-Skala, MSD Veterinary Manual).
 - Hitzschlag erst kühlen, dann fahren: Hall u. a. 2023, PMC10385239.
 
+### Freie Notiz: nur Verstandenes bleibt ruhig (seit Lauf 2, 28.12.2026)
+Eine Liste des Gefährlichen reicht nicht (ABLAUF Nr. 23). `CalmNote` kennt alltägliche Wörter je Sprache; ist ein Wort unbekannt, fragt die App nach
+Atmung und Bewusstsein, Gift oder Medikament, Krampf, Unfall oder kein Urin (`NoteCheck.fixedQuestions`). Bis zur Antwort gilt „heute“. Nach dreimal „Nein“ bleibt der Satz „Im Zweifel die Praxis
+anrufen“ stehen, und „Weiter beobachten“ gibt es nur, wenn auch die KI die Notiz eindeutig harmlos findet. Neue Wörter nur aufnehmen, wenn sie in keinem Satz ein Notfall sein können.
+
+| Liste (vorher geschrieben) | Erste Messung |
+|---|---|
+| 76 neue Notfälle, alter Code | 16 erkannt, 1 nur „heute“, 59 still |
+| dieselben 76, neuer Code | 0 still; 18 über die Zeichenliste, 58 über die drei Fragen |
+| 25 Sätze mit Verneinung (Prüfer), alter Code | 11 Alarm oder Frage, 9 nur „heute“, 5 still; jetzt 25 Alarm |
+| 12 Lücken (Prüfer), alter Code | 0; jetzt 12 |
+| 28 Notfälle, Gegenprobe nach dem Bau | 1 still („one eye is bigger than the other“), danach behoben |
+| 30 harmlose, Gegenprobe | 20 ruhig, 10 mit Fragen; danach 29 ruhig |
+| 24 harmlose, zweite Gegenprobe, nichts nachgebessert | 19 ruhig, 5 mit Fragen, kein Alarm |
+
 ### Quellen je Eintrag, Stand 28.12.2026
 **Alle nur aus Suchauszügen**, nicht selbst gelesen: Die Seiten sind aus der Arbeitsumgebung gesperrt. Vor dem Start selbst öffnen und tierärztlich
 durchsehen lassen (B3).
@@ -86,17 +101,19 @@ durchsehen lassen (B3).
 | Atemnot, Zusammenbruch, Blutung, Augenverletzung, Hitze, kein Urin, Bruch, Erbrechen | alle | AVMA „13 animal emergencies“ | nur Suchauszug |
 | Dicker, harter Bauch | Hund; Kaninchen | AVMA; PetMD „Bloat in rabbits“ | nur Suchauszug; für Katze und Kleintier **Quelle offen** |
 | Blut in Urin, Kot, Erbrochenem; Unfall, Verschlucktes, Schwellung im Gesicht, blasses Zahnfleisch | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
-| Gewicht: 10 Prozent ungewollter Verlust | alle | AAHA, Leitlinien zur Ernährungsbeurteilung | nur Suchauszug; ab 5 Prozent benennt die App nur, ohne Beleg für eine Grenze |
+| Gewicht: 10 Prozent ungewollter Verlust | alle | AAHA, Leitlinien zur Ernährungsbeurteilung | nur Suchauszug; die Grenzen 7 Prozent (zweimal in Folge, nur benannt), 12 Prozent Zunahme und die höheren Grenzen unter 200 g sind eigene Festlegungen gegen das Schwanken der Waage |
+| Jungtier ohne Zunahme (Hund, Katze, Kaninchen, erste fünf Monate) | s. links | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
+| Maden im Fell | alle | **Quelle offen**, vorsichtige Festlegung | tierärztliche Durchsicht |
 
 ### Nummern (`Sources/PoisonHelp.swift`), Stand 28.12.2026, alle nur aus Suchauszügen
 Die eigene Praxis und der Notdienst stehen immer zuerst. Gewählt wird nach der Region des iPhones.
 
 | Land | Stelle und Nummer | Zeiten und Kosten | Beleg |
 |---|---|---|---|
-| AT | Vergiftungsinformationszentrale 01 406 43 43 | rund um die Uhr; Kosten nicht belegt | goeg.at, gesundheit.gv.at |
-| FR | CNITV 04 78 87 10 40 | täglich 8:30 bis 24 Uhr; Kosten nicht belegt | vetagro-sup.fr |
+| FR | CNITV 04 78 87 10 40 | täglich 8:30 bis 24 Uhr; laut Dritten kostenlos, von der Stelle selbst nicht belegt | vetagro-sup.fr, helloasso.com |
 | GB | Animal PoisonLine 01202 509000 | rund um die Uhr; etwa 30 Pfund je Fall | pdsa.org.uk |
 | US | ASPCA (888) 426-4435 | rund um die Uhr; Gebühr möglich | aspca.org |
+| AT | keine Nummer | Suche nach dem tierärztlichen Notdienst | die Vergiftungsinformationszentrale (01 406 43 43) berät Menschen; Beratung bei Tieren nicht belegt, deshalb seit Lauf 2 weggelassen |
 | DE, CH, BE, ES, IT, PT, NL, PL | keine Nummer | Suche nach dem tierärztlichen Notdienst | keine Nummer für Tierhalter belegt |
 
 ## Wünsche an den Kern
@@ -111,10 +128,10 @@ Gespeichert wird nur auf dem iPhone. Zur Auswertung werden Foto und diese Angabe
 | --- | --- | --- | --- |
 | Je Auswertung | 1 bis 3 Fotos des Tiers | Proxy → KI-Dienst (OpenAI) | Orientierung |
 | Je Auswertung | Körperbereich (`area`; Seite, Gegend und angetippter Punkt bleiben auf dem iPhone), seit wann (`since`), Allgemeinzustand (`general`) | Proxy → KI-Dienst | Dringlichkeit |
-| Je Auswertung, wenn angekreuzt oder in der Notiz erkannt | Warnzeichen als englische Stichworte (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
+| Je Auswertung, wenn angekreuzt, in der Notiz erkannt oder auf Nachfrage bejaht | Warnzeichen als englische Stichworte (`signs`) | Proxy → KI-Dienst | Notfall; das Gerät stuft unabhängig davon selbst auf „sofort“ |
 | Je Auswertung, wenn ein Tier angelegt ist | Tierart (`species`), Altersgruppe (`age_group`), Gewicht (`weight_kg`), Vorerkrankungen (`conditions`, freier Text, höchstens 200 Zeichen) | Proxy → KI-Dienst | Einordnung. **Nicht** gesendet: Name des Tiers (seit Runde 1) |
 | Nur beim Kontrollfoto | Früherer Befund: vor wie vielen Tagen, Überschrift, Stufe (`previous`) | Proxy → KI-Dienst | Vergleich. **Kann das Urteil färben** (Anker): offen, ob nur „vorher-Foto vorhanden“ gesendet werden soll; Prüfung im Freigabetest mit und ohne `previous` |
-| Je Auswertung, wenn eingetragen | Freie Notiz (`description`, höchstens 300 Zeichen) | Proxy → KI-Dienst | Zusatzinfo; das iPhone prüft sie vorher selbst auf Notfälle |
+| Je Auswertung, wenn eingetragen | Freie Notiz (`description`, höchstens 300 Zeichen) | Proxy → KI-Dienst | Zusatzinfo; das iPhone prüft sie vorher selbst. Die KI antwortet getrennt, ob darin ein Notfall steht (`note_emergency`), das iPhone wertet das aus |
 | Nur bei „Darf mein Tier das?“ mit Foto | 1 Foto des Etiketts, Lebensmittels oder der Pflanze, Tierart (`species`), Gewicht (`weight_kg`), „schon gefressen“ (`ate_already`), eingetippter Text (`description`) | Proxy (Rezept `petfood`) → KI-Dienst | Zutaten lesen, Giftiges nennen. Eintippen allein bleibt auf dem iPhone (feste Gift-Liste); nichts davon wird gespeichert |
 | Nie | Foto des Tiers für Start und Akte (`Pet.portrait`, `cutout`), erkannte Punkte, angetippte Stellen | bleibt auf dem iPhone | Freistellen und Erkennen macht iOS selbst (Vision); wird mit dem Tier gelöscht |
 | Nie | Impfungen, Wurmkuren, Termine, Gewichtsverlauf, „gestorben am“ | bleibt auf dem iPhone | Akte und Erinnerungen |

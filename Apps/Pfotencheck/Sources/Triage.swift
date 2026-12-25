@@ -24,6 +24,8 @@ struct CheckSession: Equatable {
     var note: String = ""
     /// Dieses Zeichen aus der Notiz trifft nicht zu (Nachfrage mit „Nein“ beantwortet).
     var denied: Set<String> = []
+    /// Die drei festen Fragen zur Notiz sind alle mit „Nein“ beantwortet.
+    var noteAnswered = false
     /// Kontrollfoto zu diesem früheren Check.
     var followUpOf: UUID?
 }
@@ -54,14 +56,27 @@ enum Triage {
     }
 
     /// Weitere Zeichen, die nur die Prüfung der Notiz meldet; die Liste zum Ankreuzen bleibt dadurch kurz.
-    static let noteFlags = ["accident", "swallowed", "allergy", "gums"]
+    static let noteFlags = ["accident", "swallowed", "allergy", "gums", "maggots", "ask_breath", "ask_acute"]
 
-    /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung, Unklares kommt zur Nachfrage zurück.
+    /// Was die Notiz für das Ergebnis bedeutet.
+    enum NoteState {
+        case none, calm
+        /// Nicht sicher verstanden: „Weiter beobachten“ steht dann nie allein da.
+        case open
+    }
+
+    static func noteState(_ session: CheckSession, species: Species) -> NoteState {
+        guard !session.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return .none }
+        return NoteCheck.read(session.note, species: species).isCalm ? .calm : .open
+    }
+
+    /// Prüft die Notiz auf dem iPhone. Klares landet als Warnzeichen in der Sitzung. Ist sie nicht Wort für Wort als alltäglich verstanden,
+    /// kommen drei feste Fragen zurück, dazu was die Notiz selbst nahelegt.
     static func applyNote(_ session: inout CheckSession, species: Species, language: String = AppLang.current) -> [String] {
         let reading = NoteCheck.read(session.note, species: species, language: language)
-        session.flags.formUnion(reading.alarms)
-        let known = session.flags.union(session.denied)
-        return reading.questions.filter { !known.contains($0) }
+        session.flags.formUnion(Set(reading.alarms).subtracting(session.denied))
+        guard session.flags.isEmpty, noteState(session, species: species) == .open, !session.noteAnswered else { return [] }
+        return NoteCheck.fixedQuestions + reading.questions.filter { !NoteCheck.coveredByFixed.contains($0) && !session.denied.contains($0) }
     }
 
     /// Alle Angaben auf dem Weg zum Notfall, Angekreuztes zuerst, in fester Reihenfolge.
@@ -85,15 +100,25 @@ enum Triage {
         if !session.note.isEmpty {
             let reading = NoteCheck.read(session.note, species: species)
             if !Set(reading.alarms).subtracting(session.denied).isEmpty { return .emergency }
-            if reading.raisesToday || !Set(reading.questions).subtracting(session.denied).isEmpty { level = max(level, .today) }
+            if reading.raisesToday || (noteState(session, species: species) == .open && !session.noteAnswered) { level = max(level, .today) }
         }
         return level
     }
 
-    /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben.
+    /// Für den Satz „heute noch anrufen“ beim Ausfüllen: ohne die Nachfragen, die erst nach „Weiter zum Foto“ kommen.
+    static func callsToday(_ session: CheckSession, species: Species, ageGroup: AgeGroup) -> Bool {
+        var answered = session
+        answered.noteAnswered = true
+        return floor(session: answered, species: species, ageGroup: ageGroup) >= .today
+    }
+
+    /// Endgültige Dringlichkeit: das Strengere aus KI und eigenen Angaben. Meldet die KI einen Notfall in der Notiz, gilt er; bleibt eine
+    /// nicht verstandene Notiz auch für sie unklar, heißt es mindestens „in den nächsten Tagen“.
     /// Ist das Foto schlecht oder die Einschätzung unsicher, gibt es kein "nur beobachten".
-    static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency) -> Urgency {
+    static func finalUrgency(analysis: PetCheckAnalysis, floor: Urgency, note: NoteState = .none) -> Urgency {
+        if note != .none, analysis.noteEmergency == "yes" { return .emergency }
         var level = max(Urgency(raw: analysis.urgency), floor)
+        if note == .open, analysis.noteEmergency != "no" { level = max(level, .soon) }
         if analysis.photoQuality == "poor" || analysis.confidenceLevel == .low { level = max(level, .soon) }
         return level
     }
@@ -134,8 +159,9 @@ enum Triage {
     }
 
     /// Wurde die Stufe wegen der eigenen Angaben angehoben (und nicht nur wegen eines schlechten Fotos)?
-    static func raisedByAnswers(analysis: PetCheckAnalysis, floor: Urgency) -> Bool {
-        floor > Urgency(raw: analysis.urgency) && floor == finalUrgency(analysis: analysis, floor: floor)
+    static func raisedByAnswers(analysis: PetCheckAnalysis, floor: Urgency, note: NoteState = .none) -> Bool {
+        if note != .none, analysis.noteEmergency == "yes", Urgency(raw: analysis.urgency) < .emergency { return true }
+        return floor > Urgency(raw: analysis.urgency) && floor == finalUrgency(analysis: analysis, floor: floor)
     }
 
     /// Kontrollfotos und Fotos bei einem Warnzeichen sind immer frei: Im Notfall kommt nie eine Bezahlseite.

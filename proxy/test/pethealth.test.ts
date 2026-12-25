@@ -36,3 +36,24 @@ test("petfood: medicines are never fine, doses are removed", () => {
   assert.equal(out.product, "Ibuprofen 400 mg");
   assert.equal(out.note, "Etikett gut lesbar.");
 });
+
+test("pethealth: warnings and poisoning reasons stay, advice goes", () => {
+  const keep = [
+    "Gib keine Schmerzmittel für Menschen.", "Hat Ibuprofen gefressen: Das kann die Nieren schädigen.", "Vergiftung durch Schmerzmittel", "2 Tropfen Blut im Urin.",
+    "Löse kein Erbrechen aus.", "Never give human painkillers.", "Do not induce vomiting.", "Ne donnez jamais de paracétamol.", "No le des ibuprofeno.",
+    "Non dare mai ibuprofene.", "Não dê paracetamol.", "Geef nooit ibuprofen.", "Nie podawaj ibuprofenu.",
+  ];
+  const drop = [
+    "Gib ihm Kohletabletten.", "Trag Zinkoxid auf.", "Mach Erbrechen mit Salz.", "Gib Aspirin, wenn es nicht besser wird.", "Zögere nicht Ibuprofen zu geben.",
+    "Keine Salbe, sondern Aspirin.", "Bei Vergiftung hilft Aktivkohle.", "Gib nicht mehr als 5 mg.", "Induce vomiting with salt.", "Faites vomir le chien.", "Give 2 drops into the ear.",
+  ];
+  const out = recipe.finalize!({ until_vet: [...keep, ...drop] }, {}) as any;
+  assert.deepEqual(out.until_vet, keep);
+});
+
+test("pethealth: the answer says whether the note describes an emergency", () => {
+  const schema = recipe.schema as any;
+  assert.deepEqual(schema.properties.note_emergency.enum, ["yes", "no", "unclear", "none"]);
+  assert.ok(schema.required.includes("note_emergency"));
+  assert.match(recipe.system("de"), /note_emergency: judge ONLY the owner's own words/);
+});

@@ -16,7 +16,7 @@ struct CheckSetupView: View {
     let onStart: (CheckSession) -> Void
     let onCancel: () -> Void
 
-    enum Step: String { case what, flags, general, emergency }
+    enum Step: String { case what, flags, general, ask, emergency }
 
     @State private var step: Step = .what
     @State private var session = CheckSession()
@@ -28,8 +28,9 @@ struct CheckSetupView: View {
     @State private var showPhoto = false
     /// Ausweg: alle Bereiche als Wörter.
     @State private var showWords = false
-    /// Unklares aus der Notiz, das noch beantwortet werden muss.
+    /// Fragen zu einer Notiz, die nicht sicher harmlos ist, und die Antworten („yes“, „no“).
     @State private var questions: [String] = []
+    @State private var answers: [String: String] = [:]
     /// Von wo es zur Notfall-Seite ging; Zurück führt wieder dorthin.
     @State private var beforeEmergency: Step = .flags
     /// Zeichen, die nur aus der Notiz stammen: Beim Zurückgehen verschwinden sie wieder, damit geänderte Worte neu gelten.
@@ -54,6 +55,7 @@ struct CheckSetupView: View {
                         case .what: wordStep
                         case .flags: flagsStep
                         case .general: generalStep
+                        case .ask: askStep
                         case .emergency: emergencyStep
                         }
                     }
@@ -72,14 +74,6 @@ struct CheckSetupView: View {
         .sheet(isPresented: $showPhoto) { if let pet = selectedPet { PetPhotoSheet(pet: pet) } }
         .sheet(isPresented: $showWords) { wordsSheet }
         .onAppear(perform: load)
-        .confirmationDialog(T("setup.note.ask"), isPresented: Binding(get: { !questions.isEmpty }, set: { if !$0 { questions = [] } }),
-                            titleVisibility: .visible, presenting: questions.first) { id in
-            Button(T("setup.note.yes")) { answer(id, applies: true) }
-            Button(T("setup.note.no")) { answer(id, applies: false) }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: { id in
-            Text(T("flag.\(id)"))
-        }
     }
 
     /// Mit einem Foto des Tiers wird gezeigt statt gelesen; bei sehr großer Schrift stehen die Wörter da.
@@ -125,9 +119,13 @@ struct CheckSetupView: View {
         session.followUpOf = request.followUpOf
         if isFollowUp { step = .flags }
         isZoomed = zooms(to: session.area)
-        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite.
+        // Bildschirmfotos: `-shotSetup what|flags|general|emergency`; `note` = eine Notiz mit Gift führt zur Notfall-Seite, `ask` = zu den drei Fragen.
         if let raw = UserDefaults.standard.string(forKey: "shotSetup") {
-            if let shot = Step(rawValue: raw) {
+            if raw == "ask" {
+                step = .general
+                session.note = T("setup.note.shot.open")
+                proceed()
+            } else if let shot = Step(rawValue: raw) {
                 step = shot
                 if shot == .emergency { session.flags = ["breathing"] }
                 if shot == .general { session.note = T("setup.note.shot.calm") }
@@ -148,6 +146,7 @@ struct CheckSetupView: View {
         case .what: onCancel()
         case .flags: go(.what)
         case .general: go(.flags)
+        case .ask: go(.general)
         case .emergency:
             session.flags.subtract(fromNote)
             fromNote = []
@@ -176,24 +175,31 @@ struct CheckSetupView: View {
             onStart(session)
         } else {
             questions = open
+            answers = [:]
+            go(.ask)
         }
     }
 
+    /// „Trifft nicht zu“: Das Wort war anders gemeint. Weil die Notiz damit nicht verstanden ist, folgen die drei Fragen.
+    private func denyNote() {
+        session.denied.formUnion(fromNote)
+        session.flags.subtract(fromNote)
+        fromNote = []
+        step = .general
+        proceed()
+    }
+
     private func answer(_ id: String, applies: Bool) {
-        questions = []
-        if applies {
-            session.flags.insert(id)
-            fromNote = [id]
-            Haptics.warning()
-            showEmergency()
-        } else {
-            session.denied.insert(id)
-            // Erst wenn das Fenster zu ist: Sonst geht die nächste Frage verloren.
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 450_000_000)
-                proceed()
-            }
+        guard applies else {
+            answers[id] = "no"
+            return
         }
+        // Beim Zurückgehen ist die Frage wieder offen.
+        answers[id] = nil
+        session.flags.insert(id)
+        fromNote = [id]
+        Haptics.warning()
+        showEmergency()
     }
 
     // MARK: Seite 1, wo?
@@ -500,6 +506,7 @@ struct CheckSetupView: View {
         session.photoSpot = nil
         session.flags = []
         session.denied = []
+        session.noteAnswered = false
         isZoomed = false
     }
 
@@ -546,7 +553,7 @@ struct CheckSetupView: View {
         WordQuestion(title: T("setup.general"), options: options(["normal", "quiet", "ill"], prefix: "general."), selection: $session.general)
         WordQuestion(title: T("setup.since"), options: options(["today", "days", "week"], prefix: "since."), selection: $session.since)
         noteField
-        if Triage.floor(session: session, species: species, ageGroup: selectedPet?.ageGroup ?? .adult) >= .today {
+        if Triage.callsToday(session, species: species, ageGroup: selectedPet?.ageGroup ?? .adult) {
             Text(T("setup.general.call")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -560,6 +567,7 @@ struct CheckSetupView: View {
             TextField(T("setup.note.placeholder"), text: Binding(get: { session.note }, set: {
                 session.note = NoteCheck.limited($0)
                 session.denied = []
+                session.noteAnswered = false
             }), axis: .vertical)
                 .font(AppFont.text(.title3))
                 .focused($isTyping)
@@ -578,6 +586,22 @@ struct CheckSetupView: View {
         values.map { WordOption(id: $0, title: T(prefix + $0)) }
     }
 
+    // MARK: Fragen zur Notiz
+
+    /// Nur wenn die eigenen Worte nicht sicher harmlos sind. Ein „Ja“ führt sofort zur Notfall-Seite.
+    @ViewBuilder
+    private var askStep: some View {
+        header(T("setup.ask.title"), T("setup.ask.sub"))
+        ForEach(questions, id: \.self) { id in
+            WordQuestion(title: NoteCheck.fixedQuestions.contains(id) ? T("setup.ask.\(id)") : T("flag.\(id)"),
+                         options: [WordOption(id: "yes", title: T("setup.ask.yes")), WordOption(id: "no", title: T("setup.note.no"))],
+                         selection: Binding(get: { answers[id] ?? "" }, set: { answer(id, applies: $0 == "yes") }))
+        }
+    }
+
+    private var isOnlyFromNote: Bool { beforeEmergency == .general && !fromNote.isEmpty && session.flags.isSubset(of: fromNote) }
+    private var isAllDenied: Bool { questions.allSatisfy { answers[$0] == "no" } }
+
     // MARK: Notfall
 
     @ViewBuilder
@@ -593,11 +617,18 @@ struct CheckSetupView: View {
         .fixedSize(horizontal: false, vertical: true)
         EmergencyActions()
         if session.flags.contains("poison") { PoisonHelpRow() }
+        // Nur wenn der Alarm allein aus der Notiz kommt; selbst Angekreuztes nimmt man auf der Seite davor zurück.
+        if isOnlyFromNote {
+            VStack(alignment: .leading, spacing: 4) {
+                Sentences(items: Triage.said(session, species: species).map(\.title))
+                Button(T("setup.emergency.notSo"), action: denyNote).buttonStyle(QuietButtonStyle())
+            }
+        }
         // Alle Hinweise für den Weg bleiben offen; eingeklappt ist nur, was man eben selbst angekreuzt hat.
         TextSection(title: T("emergency.onTheWay")) {
             Sentences(items: (1...4).map { T("emergency.way.\($0)") })
         }
-        if !session.flags.isEmpty {
+        if !isOnlyFromNote, !session.flags.isEmpty {
             FoldRow(title: T("setup.emergency.youSaid")) {
                 Sentences(items: Triage.said(session, species: species).map(\.title))
             }
@@ -627,6 +658,15 @@ struct CheckSetupView: View {
             }
         case .general:
             Button(T("setup.toPhoto"), action: proceed).buttonStyle(.primary)
+        case .ask:
+            Button(T("setup.toPhoto")) {
+                session.denied.formUnion(questions)
+                session.noteAnswered = true
+                onStart(session)
+            }
+            .buttonStyle(.primary)
+            .disabled(!isAllDenied)
+            Button(T("setup.ask.call")) { showEmergency() }.buttonStyle(QuietButtonStyle())
         case .emergency:
             // Ohne Angabe wäre das ein Check ohne Fragen; dann führt der Pfeil oben zurück.
             if !session.flags.isEmpty {

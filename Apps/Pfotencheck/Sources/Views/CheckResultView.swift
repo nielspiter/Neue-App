@@ -32,7 +32,8 @@ struct CheckResultView: View {
     private var floor: Urgency {
         Triage.floor(session: session, species: species, ageGroup: pet?.ageGroup ?? .adult)
     }
-    private var level: Urgency { Triage.finalUrgency(analysis: analysis, floor: floor) }
+    private var level: Urgency { Triage.finalUrgency(analysis: analysis, floor: floor, note: noteState) }
+    private var noteState: Triage.NoteState { Triage.noteState(session, species: species) }
     private var area: BodyArea { session.area == .other ? BodyArea(raw: analysis.areaSeen) : session.area }
     private var isPoor: Bool { analysis.photoQuality == "poor" }
 
@@ -55,12 +56,13 @@ struct CheckResultView: View {
                 Text(T("result.none.title")).font(AppFont.title).foregroundStyle(Palette.ink)
                 Text(analysis.note.isEmpty ? T("result.none.body") : analysis.note).font(AppFont.body).foregroundStyle(Palette.ink)
                 // Die eigenen Angaben gelten auch ohne brauchbares Foto, und der Weg zum Notfall steht immer da.
-                let told = max(floor, Urgency(raw: analysis.urgency) == .emergency ? .emergency : .watch)
+                let told = max(floor, level == .emergency ? .emergency : .watch)
                 if told >= .today {
                     DotLine(level: told, text: told.title)
                 } else {
                     Text(T("result.none.emergency")).font(AppFont.strong).foregroundStyle(Palette.ink)
                 }
+                if noteState == .open { Text(T("result.note.open")).font(AppFont.body).foregroundStyle(Palette.ink) }
                 EmergencyActions()
                 if session.flags.contains("poison") { PoisonHelpRow() }
             }
@@ -245,10 +247,14 @@ struct CheckResultView: View {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             }
             Text(finding).font(AppFont.body).foregroundStyle(Palette.ink)
-            if Triage.raisedByAnswers(analysis: analysis, floor: floor) {
+            if Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) {
                 Text(T("result.raised")).font(AppFont.body).foregroundStyle(Palette.ink)
             } else if Triage.raisedByDoubt(analysis: analysis, floor: floor) {
                 Text(T("result.unsure")).font(AppFont.body).foregroundStyle(Palette.ink)
+            }
+            // Die eigenen Worte hat die App nicht sicher verstanden: Das steht da, bis zur Stufe „heute“.
+            if noteState == .open, level < .today {
+                Text(T("result.note.open")).font(AppFont.body).foregroundStyle(Palette.ink)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -315,7 +321,7 @@ struct CheckResultView: View {
     }
 
     /// Warum es so dringend ist; haben die eigenen Angaben die Stufe erhöht, passt die Begründung zum Foto nicht mehr.
-    private var reason: String { Triage.raisedByAnswers(analysis: analysis, floor: floor) ? "" : analysis.urgencyReason }
+    private var reason: String { Triage.raisedByAnswers(analysis: analysis, floor: floor, note: noteState) ? "" : analysis.urgencyReason }
 
     private var forTheVet: some View {
         TextSection(title: T("result.vet")) {

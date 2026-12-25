@@ -10,18 +10,73 @@ enum NoAdvice {
         "prednisolon", "cortison", "kortison", "cortisone", "cortisona", "hydrocort", "dexameth", "amoxicill", "antibiotik", "antibiotic", "antibiotique", "antibiotico", "metacam",
         "meloxicam", "rimadyl", "carprofen", "novalgin", "metamizol", "cetirizin", "diphenhydramin", "benadryl", "loratadin", "omeprazol", "bepanthen", "betaisodona",
         "povidon", "peroxid", "wasserstoffperox", "teebaum", "tea tree", "kamillentee", "salbe", "ointment", "pommade", "pomada", "pomata", "zalf", "masc ", "augentropfen",
-        "eye drops", "ohrentropfen", "ear drops", "aktivkohle", "activated charcoal"
+        "eye drops", "ohrentropfen", "ear drops", "aktivkohle", "activated charcoal",
+        "kohletablett", "charbon actif", "carbon activado", "carbone attivo", "carvao ativado", "actieve kool", "wegiel aktywn", "zinkoxid", "zinksalbe", "zinc oxide", "oxyde de zinc",
+        "oxido de zinc", "ossido di zinco", "tlenek cynku"
+    ]
+    /// Erbrechen auslösen ist gefährlich und nie ein Rat dieser App.
+    private static let vomiting = [
+        "mach erbrechen", "erbrechen mit", "erbrechen aus", "erbrechen herbei", "zum erbrechen", "induce vomit", "make him vomit", "make her vomit", "make it vomit", "faire vomir", "faites vomir",
+        "provocar el vomito", "provoca el vomito", "hacer vomitar", "indurre il vomito", "provoca il vomito", "far vomitare", "provocar o vomito", "provoque o vomito", "fazer vomitar",
+        "laten braken", "laat braken", "braken op", "wywolaj wymiot", "wywolac wymiot"
+    ]
+    private static let negations: Set<String> = [
+        "kein", "keine", "keinen", "keinerlei", "nicht", "nie", "niemals", "ohne", "no", "not", "dont", "never", "without", "pas", "jamais", "aucun", "aucune", "sans", "nunca", "ningun", "sin", "non", "mai",
+        "nessun", "senza", "nao", "nenhum", "sem", "geen", "niet", "nooit", "zonder", "zadnych", "bez"
+    ]
+    /// „Zögere nicht, …“, „nicht nur …“ verbieten nichts.
+    private static let noBan = ["zoger", "nur", "only", "hesit", "seulement", "solo", "dud", "esit", "aarzel", "alleen", "tylko", "wahaj"]
+    private static let poisoned = [
+        "vergift", "giftig", "gefress", "verschluck", "poison", "toxi", "ate", "eaten", "swallow", "ingest", "avale", "intoxi", "empoison", "veneno", "envenen", "ingeri", "comid", "comeu", "velen", "avvelen",
+        "tossic", "mangiat", "gegeten", "ingeslikt", "zatru", "otru", "zjad", "trujac", "schadig", "damage"
+    ]
+    /// Klingt nach einem Rat: Dann hilft auch das Wort „Vergiftung“ nicht.
+    private static let giving = [
+        "gib", "gebt", "geben", "gabe", "verabreich", "trag", "auftrag", "nimm", "verwend", "hilf", "linder", "give", "apply", "administ", "use", "help", "reliev", "donne", "appliqu", "utilis", "aide", "soulag",
+        "dale", "aplic", "usa", "ayud", "alivi", "dai", "applic", "somminist", "aiut", "ajud", "geef", "geven", "smeer", "gebruik", "podaj", "podac", "naloz", "stosuj", "pomaga", "pomoz"
     ]
 
     static func hasDose(_ text: String) -> Bool {
-        dose?.firstMatch(in: text, range: NSRange(text.startIndex..., in: text)) != nil
+        // „2 Tropfen Blut im Urin“ ist eine Beobachtung.
+        let seen = Fold.text(text).replacingOccurrences(
+            of: "\\d+ *(tropfen|drops?|gouttes?|gotas?|gocce|goccia|druppels?|krople|kropli) (of |de |di )?(blut|blood|sang|sangre|sangue|bloed|krwi)", with: " ", options: .regularExpression)
+        return dose?.firstMatch(in: seen, range: NSRange(seen.startIndex..., in: seen)) != nil
     }
 
+    /// Muss der Satz weg? Ein Mittel zu nennen ist nur erlaubt, um davor zu warnen („Gib keine Schmerzmittel für Menschen“) oder als Grund
+    /// („Vergiftung durch Schmerzmittel“). Dosen und „Erbrechen auslösen“ fallen immer weg.
     static func names(_ text: String) -> Bool {
         if hasDose(text) { return true }
-        let folded = " " + Fold.text(text) + " "
-        if drugs.contains(where: { folded.contains(Fold.text($0)) }) { return true }
-        return FoodSafety.matches(in: [text], species: .dog).contains { $0.id == "painkiller" }
+        let words = Fold.words(Fold.text(text))
+        func has(_ stems: [String]) -> Bool { words.contains { word in stems.contains { $0.count <= 3 ? word == $0 : word.hasPrefix($0) } } }
+        let isReason = has(poisoned) && !has(giving)
+        return clauses(text).contains { clause in
+            let words = Fold.words(clause), line = " " + words.joined(separator: " ") + " "
+            let isBanned = words.contains(where: negations.contains) && !words.contains { word in noBan.contains { word.hasPrefix($0) } }
+            if vomiting.contains(where: line.contains) { return !isBanned }
+            guard !isReason, let at = drug(words) else { return false }
+            // Die Verneinung steht dicht davor; „Gib Aspirin, wenn es nicht besser wird“ bleibt ein Rat.
+            return !(isBanned && words[max(0, at - 4)..<at].contains(where: negations.contains))
+        }
+    }
+
+    /// Stelle des ersten Mittels im Teilsatz.
+    private static func drug(_ words: [String]) -> Int? {
+        let folded = drugs.map { Fold.text($0).trimmingCharacters(in: .whitespaces) }
+        return words.indices.first { i in
+            let rest = words[i...].joined(separator: " ") + " "
+            return folded.contains { $0 == "masc" ? words[i] == $0 : ($0.contains(" ") ? rest.hasPrefix($0) : words[i].contains($0)) }
+                || FoodSafety.matches(in: [words[i]], species: .dog).contains { $0.id == "painkiller" }
+        }
+    }
+
+    /// Auch „und“ und „aber“ trennen: „Keine Salbe, sondern Aspirin“, „kein Futter und Aspirin“.
+    private static func clauses(_ text: String) -> [String] {
+        var out = " " + Fold.text(text) + " "
+        for word in ["und", "aber", "sondern", "and", "but", "et", "mais", "y", "pero", "sino", "e", "ma", "mas", "en", "maar", "i", "ale", "lecz"] {
+            out = out.replacingOccurrences(of: " \(word) ", with: ". ")
+        }
+        return out.components(separatedBy: CharacterSet(charactersIn: ".,;:!?\n()"))
     }
 
     static func clean(_ lines: [String]) -> [String] { lines.filter { !names($0) } }

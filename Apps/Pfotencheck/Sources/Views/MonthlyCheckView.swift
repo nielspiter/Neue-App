@@ -131,6 +131,6 @@ struct MonthlyCheckView: View {
         try? context.save()
         CareReminders.refresh(context)
         Haptics.success()
-        withAnimation(.easeOut(duration: 0.2)) { saved = MonthlyCheck.findings(all, fragile: pet.species.isFragile) }
+        withAnimation(.easeOut(duration: 0.2)) { saved = pet.findings(all) }
     }
 }

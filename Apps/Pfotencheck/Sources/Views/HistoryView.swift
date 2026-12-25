@@ -133,7 +133,7 @@ struct HistoryView: View {
 
     /// Auffälliges aus dem Monatsblick steht schon in der Akte, nicht erst im Blatt.
     private func finding(_ pet: Pet) -> String {
-        MonthlyCheck.findings(pet.checkIns, fragile: pet.species.isFragile).first.map { T($0) } ?? ""
+        pet.findings(pet.checkIns).first.map { T($0) } ?? ""
     }
 
     @ViewBuilder
@@ -195,7 +195,7 @@ struct HistoryView: View {
     private func monthlyText(_ pet: Pet) -> String {
         let entries = pet.checkIns
         if MonthlyCheck.isDue(entries, petCreated: pet.createdAt) { return T("checkin.invite") }
-        if let finding = MonthlyCheck.findings(entries, fragile: pet.species.isFragile).first { return T(finding) }
+        if let finding = pet.findings(entries).first { return T(finding) }
         guard let last = entries.last else { return T("checkin.invite") }
         return T("checkin.last", Dates.medium(last.date))
     }

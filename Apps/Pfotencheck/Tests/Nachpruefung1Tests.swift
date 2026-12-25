@@ -22,7 +22,8 @@ final class Nachpruefung1Tests: XCTestCase {
         let species = Species(raw: fall.tier)
         if fall.feld == "futter" { return !FoodSafety.matches(in: [fall.text], species: species, language: fall.sprache).isEmpty }
         let reading = NoteCheck.read(fall.text, species: species, language: fall.sprache)
-        return !reading.alarms.isEmpty || !reading.questions.isEmpty || reading.raisesToday
+        // „Nur heute“ zählt nicht als erkannt: Es muss ein Alarm, eine Frage oder eine offene Notiz sein.
+        return !reading.isCalm
     }
 
     // MARK: N2 und N6, Notfälle und Gifte in eigenen Worten
@@ -62,10 +63,10 @@ final class Nachpruefung1Tests: XCTestCase {
         var session = CheckSession()
         session.note = "hat was Komisches gefressen"
         let open = Triage.applyNote(&session, species: .dog, language: "de")
-        XCTAssertEqual(open, ["poison"])
+        XCTAssertEqual(open, NoteCheck.fixedQuestions)
         XCTAssertTrue(session.flags.isEmpty)
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .today, "unbeantwortet heißt nie grün")
-        session.denied = ["poison"]
+        session.noteAnswered = true
         XCTAssertTrue(Triage.applyNote(&session, species: .dog, language: "de").isEmpty)
         XCTAssertEqual(Triage.floor(session: session, species: .dog, ageGroup: .adult), .watch)
     }
@@ -128,7 +129,7 @@ final class Nachpruefung1Tests: XCTestCase {
             weight *= 0.93
         }
         XCTAssertEqual(found[0], [])
-        XCTAssertEqual(found[1], ["checkin.find.weightSlight"], "7 Prozent werden benannt")
+        XCTAssertEqual(found[1], [], "7 Prozent einmal sind noch im Rahmen der Schwankung (Nachprüfung 2, k4)")
         for month in 2..<7 { XCTAssertEqual(found[month], ["checkin.find.weightDown"], "Monat \(month)") }
     }
 
@@ -260,8 +261,8 @@ final class Nachpruefung1Tests: XCTestCase {
     }
 
     func testPoisonNumbersOnlyWhereProven() {
-        XCTAssertEqual(PoisonHelp.current("AT")?.phone, "+4314064343")
-        for region in ["DE", "CH", "BE", "ES", "IT", "PT", "NL", "PL", nil] { XCTAssertNil(PoisonHelp.current(region), region ?? "ohne") }
+        XCTAssertEqual(PoisonHelp.current("GB")?.phone, "+441202509000")
+        for region in ["AT", "DE", "CH", "BE", "ES", "IT", "PT", "NL", "PL", nil] { XCTAssertNil(PoisonHelp.current(region), region ?? "ohne") }
         for help in PoisonHelp.all { XCTAssertNotNil(help.url, help.region) }
     }
 

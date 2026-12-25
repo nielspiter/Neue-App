@@ -684,4 +684,98 @@ enum Fallliste {
     de|dog|notiz|geht ständig aufs Klo zum Buddeln
     de|dog|notiz|Bauch etwas dicker seit der Kastration
     """
+
+    /// Lauf 2, Gegenprobe nach dem Bau: erst gemessen, dann nachgebessert (Zahlen in APP.md).
+    static let gegenprobe3 = """
+    de|dog|notiz|Augenlid hängt und er sieht nichts mehr
+    de|dog|notiz|hat Opas Herzpillen vom Tisch geholt
+    de|dog|notiz|liegt da und starrt nur
+    de|cat|notiz|Fell am Hals ist ganz nass vom Sabbern
+    de|cat|notiz|hat sich die Pfote in der Tür zerquetscht
+    de|cat|notiz|Bauch ist viel größer als gestern
+    de|dog|notiz|verliert ein Auge
+    de|dog|notiz|Zunge ist ganz lang und dunkelrot
+    de|rabbit|notiz|Kopf schief und fällt um
+    de|bird|notiz|sitzt unten und hat die Augen zu
+    de|dog|notiz|trinkt sehr viel und pinkelt überall
+    de|dog|notiz|Auge ist plötzlich ganz weiß
+    en|dog|notiz|belly is much bigger than yesterday
+    en|dog|notiz|one eye is bigger than the other
+    en|cat|notiz|has not used the box in two days
+    en|dog|notiz|drank from the pond with green stuff
+    fr|dog|notiz|son ventre est plus gros qu'hier
+    fr|cat|notiz|elle a perdu l'équilibre
+    es|dog|notiz|tiene la barriga más grande que ayer
+    es|cat|notiz|no usa el arenero desde ayer
+    it|dog|notiz|la pancia è più grande di ieri
+    it|cat|notiz|non si muove da ieri
+    pt|dog|notiz|a barriga está maior do que ontem
+    pt|cat|notiz|não se mexe desde ontem
+    nl|dog|notiz|zijn buik is veel groter dan gisteren
+    nl|cat|notiz|beweegt niet sinds gisteren
+    pl|dog|notiz|brzuch jest większy niż wczoraj
+    pl|cat|notiz|nie rusza się od wczoraj
+    """
+
+    /// Lauf 2, harmlose Gegenprobe nach dem Bau.
+    static let gegenprobe3Harmlos = """
+    de|dog|notiz|hat eine trockene Stelle am Ellenbogen
+    de|dog|notiz|leckt seit gestern Abend die linke Vorderpfote
+    de|dog|notiz|Haut ist am Bauch etwas gerötet
+    de|dog|notiz|hat vom Spielen einen Kratzer an der Nase
+    de|cat|notiz|Fell am Rücken ist etwas dünn
+    de|cat|notiz|kratzt sich viel am Hals
+    de|dog|notiz|Ohr innen rot und juckt
+    de|dog|notiz|hat braune Ränder unter den Augen
+    de|dog|notiz|kleine Beule an der Schulter seit zwei Wochen
+    de|rabbit|notiz|Fell geht büschelweise aus, mausert wohl
+    en|dog|notiz|red itchy ear since last week
+    en|dog|notiz|he keeps licking his front paw
+    en|cat|notiz|scratches her neck a lot
+    en|dog|notiz|dry nose for two days
+    en|dog|notiz|small wart near the eye
+    fr|dog|notiz|il a la peau sèche sur le dos
+    fr|cat|notiz|elle se gratte souvent le cou
+    fr|dog|notiz|oreille rouge depuis deux jours
+    es|dog|notiz|tiene una verruga en el párpado
+    es|cat|notiz|se rasca el cuello desde hace una semana
+    es|dog|notiz|la piel está roja entre los dedos
+    it|dog|notiz|ha la pelle secca sul dorso
+    it|cat|notiz|si gratta spesso il collo
+    it|dog|notiz|orecchio rosso da due giorni
+    pt|dog|notiz|tem a pele seca nas costas
+    pt|cat|notiz|coça o pescoço desde ontem
+    nl|dog|notiz|heeft een droge huid op de rug
+    nl|cat|notiz|krabt vaak aan haar nek
+    pl|dog|notiz|ma suchą skórę na grzbiecie
+    pl|cat|notiz|często drapie się po szyi
+    """
+
+    /// Lauf 2, zweite harmlose Gegenprobe: nur gemessen, danach nichts mehr für sie nachgebessert.
+    static let gegenprobe4Harmlos = """
+    de|dog|notiz|hat hinter dem Ohr eine kleine Kruste
+    de|dog|notiz|kratzt sich nachts am Bauch
+    de|cat|notiz|Kinn hat schwarze Krümel, sieht aus wie Akne
+    de|dog|notiz|die Haut zwischen den Zehen ist rosa
+    de|dog|notiz|knabbert an der Pfote seit dem Spaziergang
+    de|cat|notiz|Fell ist an einer Stelle dünner geworden
+    en|dog|notiz|pink patch between his toes
+    en|cat|notiz|flaky skin near the tail
+    en|dog|notiz|scratching since the walk on Sunday
+    en|dog|notiz|his nail looks long
+    fr|dog|notiz|une croûte derrière l'oreille
+    fr|cat|notiz|son poil est terne
+    fr|dog|notiz|il se lèche les pattes le soir
+    es|dog|notiz|costra detrás de la oreja
+    es|dog|notiz|se rasca por la noche
+    es|cat|notiz|tiene el pelo seco
+    it|dog|notiz|crosta dietro l'orecchio
+    it|cat|notiz|si lecca molto la coda
+    pt|dog|notiz|crosta atrás da orelha
+    pt|cat|notiz|tem o pelo baço
+    nl|dog|notiz|korstje achter het oor
+    nl|cat|notiz|likt veel aan haar staart
+    pl|dog|notiz|strupek za uchem
+    pl|cat|notiz|ma matową sierść
+    """
 }

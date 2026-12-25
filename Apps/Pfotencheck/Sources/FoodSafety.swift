@@ -52,15 +52,15 @@ enum FoodSafety {
     static let keywords: [String: [String]] = [
         "xylitol": ["xylit", "xilit", "ksylit", "birkenzucker", "birch sugar", "sucre de bouleau", "azúcar de abedul", "zucchero di betulla",
                     "açúcar de bétula", "berkensuiker", "cukier brzozowy", "e967", "e 967"],
-        "grapes": ["traube", "rosine", "sultanin", "korinth", "grape", "raisin", "sultana", "currant", "pasas", "uva", "uvas", "uvetta",
+        "grapes": ["traube", "rosine", "rosien", "trockenfrücht", "trockenobst", "dried fruit", "sultanin", "korinth", "grape", "raisin", "sultana", "currant", "pasas", "uva", "uvas", "uvetta",
                    "passas", "druif", "druiven", "rozijn", "krenten", "winogron", "rodzyn", "sułtan", "weintraube", "studentenfutter", "trail mix", "studentenhaver", "mieszanka studenck", "mélange étudiant", "christmas pudding", "mince pie", "fruit cake", "fruitcake", "panettone", "stollen", "früchtebrot", "hot cross bun"],
-        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin", "schoki", "schokki", "nutella", "brownie", "milka", "hershey", "snickers", "twix", "kitkat", "kit kat", "oreo", "toblerone", "ferrero", "lindt", "pralin", "kinderriegel", "kinder bueno", "mars riegel", "mars bar", "cadbury", "ritter sport", "mon chéri", "after eight", "kinderschok", "halloween candy"],
-        "onion": ["zwiebel", "knoblauch", "lauch", "porree", "onion", "garlic", "leek", "leeks", "chive", "shallot", "schalotte", "oignon",
+        "chocolate": ["schoko", "kakao", "chocol", "cioccol", "czekolad", "cocoa", "cacao", "cacau", "theobromin", "teobromin", "théobromin", "schoki", "schokki", "nutella", "brownie", "milka", "choclate", "chocolat", "rumkugel", "zartbitter", "m m", "m ms", "hershey", "snickers", "twix", "kitkat", "kit kat", "oreo", "toblerone", "ferrero", "lindt", "pralin", "kinderriegel", "kinder bueno", "mars riegel", "mars bar", "cadbury", "ritter sport", "mon chéri", "after eight", "kinderschok", "halloween candy"],
+        "onion": ["zwiebel", "knoblauch", "knobi", "guacamole", "lauch", "porree", "onion", "garlic", "leek", "leeks", "chive", "shallot", "schalotte", "oignon",
                   "ail", "ails", "poireau", "ciboulette", "échalote", "cebolla", "ajo", "ajos", "puerro", "cebollino", "cipoll", "aglio",
                   "porro", "porri", "cebola", "alho", "cebolinho", "uien", "knoflook", "prei", "bieslook", "cebul", "czosn", "szczypior", "uiensoep", "ajuin"],
         "macadamia": ["macadamia", "makadamia", "macadâmia"],
         "lily": ["lilie", "lily", "lilies", "lys", "lirio", "azucena", "giglio", "gigli", "lírio", "lelie", "lilia", "lilium", "hemerocallis", "lilii"],
-        "avocado": ["avocado", "avocat", "aguacate", "abacate", "awokado", "persin"],
+        "avocado": ["avocado", "guacamole", "avocat", "aguacate", "abacate", "awokado", "persin"],
         "caffeine": ["kaffee", "koffein", "espresso", "tee", "tees", "schwarztee", "grüntee", "coffee", "caffein", "tea", "café", "caféine", "thé",
                      "cafeín", "té", "caffè", "caffe", "tè", "cafeí", "chá", "koffie", "cafeïne", "thee", "kawa", "kawy", "kawę", "kofein",
                      "herbat", "guarana", "guaraná", "energydrink", "energy drink", "cola", "redbull", "red bull", "monster energy", "rockstar energy", "matcha", "club mate", "pre workout"],
@@ -69,7 +69,7 @@ enum FoodSafety {
                     "birra", "vinho", "cerveja", "wijn", "wino", "piwo", "champagn", "hefeteig", "yeast dough", "bread dough", "pâte à pain",
                     "pâte levée", "masa de pan", "pasta lievitata", "impasto lievitato", "massa de pão", "gistdeeg", "ciasto drożdżowe", "glühwein", "punsch", "cocktail", "aperol", "prosecco", "jägermeister", "desinfektion", "sanitizer", "sanitiser", "vin chaud", "licor", "liquore", "rum", "gin"],
         "painkiller": ["schmerzmittel", "painkiller", "antidouleur", "analgésico", "antidolorific", "pijnstiller", "przeciwbólow", "paracetamol", "paracétamol", "ibuprof", "acetaminophen", "diclofenac", "diklofenak", "naprox", "aspirin", "aspiryn",
-                       "acetylsal", "tachipirin", "doliprane", "schmerztablette", "schmerzgel", "schmerzsalbe", "pain killer", "ibu", "ibuflam", "nurofen", "voltaren", "voltarol", "thomapyrin", "ben u ron", "benuron", "apap", "advil", "motrin", "aleve", "tylenol", "panadol", "calpol", "lemsip", "efferalgan", "dafalgan", "algifor", "dolormin", "novalgin", "metamizol", "nolotil", "dalsy", "espidifen", "enantyum", "gelocatil", "brufen", "momendol", "aulin", "nimesulid", "buscofen", "ketoprofen", "codein", "codeina", "codéine", "tramadol", "tilidin", "pyralgin", "ketonal", "grippostad", "wick medinait", "wick daymed", "gripex", "neuralgin", "diclo", "diklo", "ibuprom", "mefenam"],
+                       "acetylsal", "tachipirin", "doliprane", "schmerztablette", "schmerzgel", "schmerzsalbe", "pain killer", "ibu", "ibus", "ibuflam", "nurofen", "voltaren", "voltarol", "thomapyrin", "ben u ron", "benuron", "apap", "advil", "motrin", "aleve", "tylenol", "panadol", "calpol", "lemsip", "efferalgan", "dafalgan", "algifor", "dolormin", "novalgin", "metamizol", "nolotil", "dalsy", "espidifen", "enantyum", "gelocatil", "brufen", "momendol", "aulin", "nimesulid", "buscofen", "ketoprofen", "codein", "codeina", "codéine", "tramadol", "tilidin", "pyralgin", "ketonal", "grippostad", "wick medinait", "wick daymed", "gripex", "neuralgin", "diclo", "diklo", "ibuprom", "mefenam"],
         "bait": ["schneckengift", "slug poison", "gift gegen", "poison contre", "veleno per", "gif tegen", "rattengift", "mäusegift", "giftköder", "rodentizid", "rat poison", "mouse poison", "rodenticide", "mort aux rats", "raticid",
                  "veneno para ratas", "matarratas", "topicid", "veneno para ratos", "rattengif", "muizengif", "trutka", "trutkę", "schneckenkorn",
                  "slug pellet", "slug bait", "anti limaces", "antilimaces", "lumachicida", "slakkenkorrel", "metaldehyd", "métaldéhyde", "metaldeide", "metaldeído", "köder", "rat bait", "mouse bait", "bait", "giftweizen", "veneno", "veleno", "poison", "vergift", "vergif", "trutk", "na szczury", "insektizid", "insecticid", "pesticid", "ameisengift", "esche per topi", "esca per topi", "esche avvelenat", "esca avvelenat"],
@@ -87,7 +87,7 @@ enum FoodSafety {
                   "loendro", "espirradeira", "eibe", "eiben", "yew", "taxus", "teixo", "fingerhut", "digitalis", "foxglove", "digitale", "dedalera", "dedaleira", "vingerhoed", "naparstnic",
                   "sago palm", "sagopalm", "palmfarn", "cycas", "herbstzeitlos", "autumn crocus", "colchic", "herfsttijloos", "zimowit", "engelstrompet", "brugmansia", "stechapfel", "datura",
                   "rizinus", "ricinus", "castor bean", "eisenhut", "aconit", "monkshood", "goldregen", "laburnum", "kirschlorbeer", "cherry laurel", "rhododendron", "azalee", "azalea", "narziss",
-                  "osterglocke", "daffodil", "narciss", "tulpenzwiebel", "hyazinth", "hyacinth", "dieffenbach", "kalancho", "alpenveilchen", "cyclamen", "philodendr", "poisonous plant", "giftpflanz", "hopfen", "hops", "houblon"],
+                  "osterglocke", "daffodil", "narciss", "tulpenzwiebel", "hyazinth", "hyacinth", "dieffenbach", "kalancho", "alpenveilchen", "cyclamen", "philodendr", "poisonous plant", "giftpflanz", "hopfen", "hops", "houblon", "weihnachtsstern", "poinsettia", "kartoffelkraut"],
         "cannabis": ["cannabis", "cannabi", "hasch", "haschisch", "haschkeks", "hachich", "haschich", "hachís", "hashish", "marihuana", "marijuana", "weed", "wiet", "ganja", "thc", "edible", "space cake", "canapa", "maconha", "konopi", "indyjsk"],
         "essential_oil": ["teebaum", "tea tree", "ätherisch", "essential oil", "huile essentielle", "huiles essentielles", "arbre à thé", "aceite esencial", "aceites esenciales", "árbol del té", "olio essenziale", "oli essenziali",
                           "óleo essencial", "óleos essenciais", "etherische olie", "theeboom", "tea treeolie", "olejek", "olejki", "duftöl", "eukalyptusöl"],
@@ -113,11 +113,11 @@ enum FoodSafety {
     /// Wörter, die ein Suchwort enthalten, aber etwas anderes meinen (Traubenzucker ist Glukose, ein Gartenschlauch kein Lauch). Nur dieser Teil
     /// fällt weg: In „Traubenzuckerschokolade“ bleibt die Schokolade stehen.
     private static let exceptions = ["grapefruit", "grapeseed", "traubenkern", "zwiebelmuster", "schlauch", "archive", "traubenzucker", "druivensuiker", "blackcurrant", "redcurrant", "koffeinfrei",
-                                     "schokobraun", "schokofarb", "schokoladenbraun", "wurmtablette", "hautpilz", "champignonfrei"]
+                                     "schokobraun", "schokofarb", "schokoladenbraun", "wurmtablette", "hautpilz", "champignonfrei", "haschee"]
     /// Farbe und Rasse, kein Futter.
-    private static let harmlessPhrases = ["chocolate lab", "chocolate brown", "chocolate labrador", "couleur chocolat", "color chocolate", "color cioccolato", "cor chocolate"]
-    /// Liegen einen Buchstaben neben einem Alltagswort („current“).
-    private static let exactOnly: Set<String> = ["currant", "bateri"]
+    private static let harmlessPhrases = ["chocolate lab", "chocolate brown", "chocolate labrador", "couleur chocolat", "color chocolate", "color cioccolato", "cor chocolate", "composta di "]
+    /// Liegen einen Buchstaben neben einem Alltagswort („current“, „Kompott“, „Champignon“).
+    private static let exactOnly: Set<String> = ["currant", "bateri", "kompost", "compost", "champagn"]
 
     /// Alle Gifte aus der festen Liste, die in den Texten vorkommen, das gefährlichste zuerst.
     static func matches(in texts: [String], species: Species, language: String = AppLang.current) -> [Toxin] {

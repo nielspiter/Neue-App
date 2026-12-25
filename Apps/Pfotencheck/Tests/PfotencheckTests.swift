@@ -695,10 +695,11 @@ final class PfotencheckTests: XCTestCase {
     func testWithoutServiceNothingIsShownAsAResult() async throws {
         let core = AppRecipe.services()
         XCTAssertFalse(core.analysis.isDemo)
-        guard core.config.proxy.baseURL == nil else { return }
+        // Eigene Verbindung ohne Adresse: Der Test läuft auch, wenn die App eine Adresse hat.
+        let client = AnalysisClient(appID: "pfotencheck", proxy: ProxyConfig(baseURL: nil, sharedSecret: ""))
         let before = core.gate.freeScansLeft
         do {
-            _ = try await core.analysis.analyzeDetailed(PetCheckAnalysis.self, imagesJPEG: [Data([1])], context: [:])
+            _ = try await client.analyzeDetailed(PetCheckAnalysis.self, imagesJPEG: [Data([1])], context: [:])
             XCTFail("ohne Dienst darf nichts herauskommen")
         } catch let error as AnalysisError {
             XCTAssertEqual(error, .notConfigured)

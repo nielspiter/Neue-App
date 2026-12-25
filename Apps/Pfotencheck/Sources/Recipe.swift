@@ -149,7 +149,8 @@ enum AppRecipe {
         "urine": "strains but cannot urinate", "fracture": "suddenly cannot use a leg", "vomit": "vomiting or diarrhea more than twice in 24 hours",
         "belly": "swollen hard belly or unproductive retching", "cat_food": "has not eaten for more than a day",
         "blood": "blood in urine, stool or vomit", "accident": "accident or fall from a height", "swallowed": "swallowed an object",
-        "allergy": "swelling of the face or a sting in the mouth", "gums": "pale, blue or grey gums",
+        "allergy": "swelling of the face or a sting in the mouth", "gums": "pale, blue or grey gums", "maggots": "maggots in the coat or a wound",
+        "ask_breath": "breathes hard, is unconscious or barely responsive", "ask_acute": "seizure, accident or cannot pass urine",
         "rabbit_food": "has not eaten for hours or passes no droppings", "bird_fluffed": "sits fluffed up on the cage floor"
     ]
 

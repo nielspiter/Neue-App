@@ -24,6 +24,8 @@ struct PetCheckAnalysis: Codable, Equatable {
     /// Wie sicher die Einschätzung ist ("high", "medium", "low") und warum. Fehlt bei älteren Checks.
     var confidence: String?
     var confidenceReason: String?
+    /// Steht in der freien Notiz ein Notfall ("yes", "no", "unclear", "none")? Fehlt bei älteren Checks und heißt dann „unklar“.
+    var noteEmergency: String?
 
     /// Sicherheitsstufe für die Anzeige: nie sicherer, als das Foto hergibt.
     var confidenceLevel: Confidence {
@@ -40,7 +42,7 @@ struct PetCheckAnalysis: Codable, Equatable {
         case photoQuality = "photo_quality", urgency, urgencyReason = "urgency_reason", headline, observations
         case possibleCauses = "possible_causes", warningSigns = "warning_signs", untilVet = "until_vet"
         case vetQuestions = "vet_questions", followUpDays = "follow_up_days", bodyCondition = "body_condition", note
-        case confidence, confidenceReason = "confidence_reason"
+        case confidence, confidenceReason = "confidence_reason", noteEmergency = "note_emergency"
     }
 
     /// Unbrauchbare Fotos (kein Tier) kosten keine Gratis-Analyse.
@@ -150,6 +152,14 @@ final class Pet {
     var species: Species { Species(raw: speciesRaw) }
     var ageGroup: AgeGroup { AgeGroup(raw: ageGroupRaw) }
     var hasPassed: Bool { passedAt != nil }
+
+    /// Auffälliges im Monatsblick, passend zu Tierart und Alter. Hamster und Vögel sind lange vor dem ersten Geburtstag ausgewachsen,
+    /// deshalb wird ausbleibende Zunahme nur bei Hund, Katze und Kaninchen gemeldet.
+    func findings(_ entries: [CheckIn]) -> [String] {
+        let isYoung = ageGroup == .young
+        return MonthlyCheck.findings(entries, fragile: species.isFragile, isYoung: isYoung, expectsGain: isYoung && [.dog, .cat, .rabbit].contains(species))
+    }
+
     var careDates: [CareDate] {
         get { careData.flatMap { try? JSONDecoder().decode([CareDate].self, from: $0) } ?? [] }
         set { careData = try? JSONEncoder().encode(newValue.sorted { $0.sortDate > $1.sortDate }) }
@@ -234,11 +244,13 @@ enum MonthlyCheck {
 
     /// Jede Abweichung als Text-Schlüssel, die wichtigste zuerst. Leer heißt: Alles war wie sonst.
     /// `fragile`: Kaninchen, Kleintiere und Vögel; weniger Appetit ist bei ihnen sofort ein Grund anzurufen.
-    static func findings(_ checkIns: [CheckIn], fragile: Bool = false) -> [String] {
+    /// `isYoung`: Zunahme gehört zum Wachsen. `expectsGain`: Bleibt sie aus, wird das gemeldet.
+    static func findings(_ checkIns: [CheckIn], fragile: Bool = false, isYoung: Bool = false, expectsGain: Bool = false) -> [String] {
         guard let latest = checkIns.last else { return [] }
         let previous = checkIns.dropLast().last
         var result: [String] = []
-        if fragile, latest.appetite == "less" { return ["checkin.find.fragile"] + weightFindings(checkIns) }
+        let weight = weightFindings(checkIns, isYoung: isYoung, expectsGain: expectsGain)
+        if fragile, latest.appetite == "less" { return ["checkin.find.fragile"] + weight }
         if latest.appetite == "less", latest.energy == "calmer" { result.append("checkin.find.both") }
         if latest.drinking == "more" { result.append("checkin.find.drinking") }
         if latest.appetite == "less", previous?.appetite == "less" { result.append("checkin.find.appetite") }
@@ -248,23 +260,41 @@ enum MonthlyCheck {
         if latest.drinking == "less" { result.append("checkin.find.drinkingLess") }
         if latest.appetite == "more" { result.append("checkin.find.more") }
         if latest.energy == "restless" { result.append("checkin.find.restless") }
-        result += weightFindings(checkIns)
+        result += weight
         return result.filter { !mild.contains($0) } + result.filter { mild.contains($0) }
     }
 
-    private static func weightFindings(_ checkIns: [CheckIn]) -> [String] {
+    /// Eine Küchen- oder Personenwaage schwankt um zwei bis drei Prozent, bei einem Hamster um mehr. Deshalb zählt nicht eine einzelne Wägung
+    /// gegen das höchste Gewicht, sondern: ein Sprung gegen den Schnitt der letzten beiden, oder zwei Wägungen in Folge unter dem früheren Gewicht
+    /// (Schnitt der drei höchsten in zwölf Monaten). 10 Prozent ungewollten Verlust nennt die Leitlinie der AAHA als Warnzeichen.
+    private static func weightFindings(_ checkIns: [CheckIn], isYoung: Bool, expectsGain: Bool) -> [String] {
+        let day: TimeInterval = 24 * 3600
         guard let latest = checkIns.last, latest.weightKg > 0 else { return [] }
         let earlier = checkIns.dropLast().filter { $0.weightKg > 0 }
-        guard let before = earlier.last?.weightKg else { return [] }
-        // Langsamer Verlust fällt nur gegen den höchsten Wert der letzten zwölf Monate auf: 7 Prozent im Monat sind im halben Jahr ein Drittel.
-        // 10 Prozent ungewollter Verlust nennt die Leitlinie der AAHA als Warnzeichen; ab 5 Prozent wird die Abweichung schon benannt.
-        let year = earlier.filter { latest.date.timeIntervalSince($0.date) <= 366 * 24 * 3600 }.map(\.weightKg)
-        let highest = max(before, year.max() ?? before)
-        let loss = (highest - latest.weightKg) / highest
+        guard let first = earlier.first, let before = earlier.last else { return [] }
+        let now = latest.weightKg
+        let year = earlier.filter { latest.date.timeIntervalSince($0.date) <= 366 * day }.map(\.weightKg)
+        func mean(_ values: [Double]) -> Double { values.reduce(0, +) / Double(max(values.count, 1)) }
+        // Wer beim ersten Wiegen jung war, ist nach einem Jahr ausgewachsen, auch wenn das Alter nicht nachgetragen ist.
+        let grows = isYoung && latest.date.timeIntervalSince(first.date) < 365 * day
+        let base = grows || year.isEmpty ? before.weightKg : mean(Array(year.suffix(2)))
+        let isTiny = now < 0.2
+        let sharp = isTiny ? 0.2 : 0.1, slow = isTiny ? 0.15 : 0.1, slight = isTiny ? 0.12 : 0.07, gain = isTiny ? 0.2 : 0.12
         // Kleiner Spielraum gegen Rundung: 4,5 statt 5,0 kg sind genau 10 Prozent.
-        if loss >= 0.0999 { return ["checkin.find.weightDown"] }
-        if (latest.weightKg - before) / before >= 0.0999 { return ["checkin.find.weightUp"] }
-        return loss >= 0.0499 ? ["checkin.find.weightSlight"] : []
+        func isBelow(_ value: Double, _ reference: Double, _ share: Double) -> Bool { value <= reference * (1 - share + 0.0001) }
+        if isBelow(now, base, sharp) { return ["checkin.find.weightDown"] }
+        let older = year.dropLast().sorted(by: >).prefix(3)
+        if !older.isEmpty {
+            let reference = mean(Array(older)), lastTwo = max(now, before.weightKg)
+            if isBelow(lastTwo, reference, slow) { return ["checkin.find.weightDown"] }
+            if isBelow(lastTwo, reference, slight) { return ["checkin.find.weightSlight"] }
+        }
+        if grows {
+            // Nur in den ersten fünf Monaten nach dem ersten Wiegen: Danach ist vor allem ein kleines Tier vielleicht schon ausgewachsen.
+            let isFlat = latest.date.timeIntervalSince(before.date) >= 14 * day && now <= before.weightKg * 1.01
+            return expectsGain && isFlat && latest.date.timeIntervalSince(first.date) <= 150 * day ? ["checkin.find.youngFlat"] : []
+        }
+        return now >= base * (1 + gain - 0.0001) ? ["checkin.find.weightUp"] : []
     }
 
     /// Neue Antwort anhängen. Ist die letzte keine drei Wochen her, ersetzt sie diese: Zweimal am selben Tag geantwortet
