@@ -48,7 +48,7 @@ enum ScreenshotSupport {
 
 /// Beispiel-Revier für Bildschirmfotos und den ersten Blick (Vogelsberg, Hessen; frei erfundene Namen und Zahlen).
 enum DemoData {
-    static let center = ScreenshotSupport.ground ?? Coord(lat: 50.5050, lon: 9.2400)
+    static let center = ScreenshotSupport.ground ?? Coord(lat: 50.5050, lon: 9.2520)
 
     private static func p(_ dLat: Double, _ dLon: Double) -> Coord { Coord(lat: center.lat + dLat, lon: center.lon + dLon) }
 
