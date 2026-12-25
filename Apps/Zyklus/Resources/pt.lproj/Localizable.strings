@@ -396,6 +396,7 @@
 "plant.day.possible" = "Menstruação possível, estimado";
 "plant.day.likely" = "Menstruação mais provável, estimado";
 "plant.day.likely.title" = "Menstruação mais provável";
+"legend.period.estimated" = "Menstruação, estimada";
 "legend.fertile.short" = "fértil";
 "cal.legend.title" = "O que significam os sinais";
 "cal.legend.flow" = "Quanto maior o fluxo, maior a flor";

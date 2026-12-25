@@ -66,8 +66,9 @@ enum BloomShape {
 }
 
 extension GraphicsContext {
+    /// `heart`: Punkt in der Mitte. Ohne Angabe nach der Größe; wo Blüten verschiedener Stärke zusammenstehen, haben ihn alle.
     func bloom(_ center: CGPoint, _ radius: CGFloat, color: Color = Palette.coral, outline: Bool = false, count: Int? = nil,
-               seed: Int? = nil) {
+               seed: Int? = nil, heart: Bool? = nil) {
         let count = count ?? BloomShape.count(radius)
         let move = CGAffineTransform(translationX: center.x, y: center.y)
         for index in 0..<count {
@@ -78,7 +79,7 @@ extension GraphicsContext {
                 fill(petal, with: .color(color))
             }
         }
-        if radius >= 15 { dot(center, radius * 0.17, color: color) }
+        if heart ?? (radius >= 15) { dot(center, radius * 0.17, color: color) }
     }
 
     func dot(_ center: CGPoint, _ radius: CGFloat, color: Color, ring: CGFloat = 0) {
@@ -146,10 +147,12 @@ struct BloomView: View {
     var color: Color = Palette.coral
     var outline = false
     var count: Int? = nil
+    var heart: Bool? = nil
 
     var body: some View {
         Canvas { context, size in
-            context.bloom(CGPoint(x: size.width / 2, y: size.height / 2), radius, color: color, outline: outline, count: count)
+            context.bloom(CGPoint(x: size.width / 2, y: size.height / 2), radius, color: color, outline: outline, count: count,
+                          heart: heart)
         }
         .frame(width: radius * 2 + 2, height: radius * 2 + 2)
         .accessibilityHidden(true)

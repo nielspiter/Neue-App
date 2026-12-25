@@ -104,7 +104,7 @@ struct PlantView: View {
                 .growsUp(growth, height: layout.height)
             Canvas { context, _ in PlantDrawing(layout: layout, selected: selected).tops(context) }
                 .opensLast(growth, zooms: true)
-            PlantLabels(layout: layout, width: width)
+            PlantLabels(layout: layout, width: width, showsStart: showsStart(layout))
                 .opensLast(growth)
         }
         .frame(width: width, height: layout.height, alignment: .topLeading)
@@ -112,17 +112,28 @@ struct PlantView: View {
 
     // MARK: Letzter Eintrag
 
+    private func entryY(_ entry: PlantEntry, _ layout: PlantLayout) -> CGFloat {
+        entry.day >= model.today ? layout.todayY + PlantLayout.gap : layout.y(entry.day)
+    }
+
+    /// „↑ Zyklustag 1“ steht links unten, wo der Zyklus beginnt; hängt der Eintrag so tief, dass er dort stünde, entfällt es.
+    private func showsStart(_ layout: PlantLayout) -> Bool {
+        guard model.stage != .period else { return false }
+        return entry.map { entryY($0, layout) + 78 < layout.y(1) } ?? true
+    }
+
+    /// Der Text steht rechtsbündig gleich neben seinem Blatt.
     private func entryButton(_ entry: PlantEntry, _ layout: PlantLayout) -> some View {
-        let y = entry.day >= model.today ? layout.todayY + PlantLayout.gap : layout.y(entry.day)
+        let y = entryY(entry, layout)
         return Button(action: openEntry) {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .trailing, spacing: 0) {
                 Text(entry.title).font(Typo.labelStrong).foregroundStyle(Palette.ink)
                 Text(entry.text).font(Typo.label).foregroundStyle(Palette.mute)
                     .lineLimit(3)
             }
-            .multilineTextAlignment(.leading)
-            .frame(width: max(80, layout.x - Metrics.gutter - 44), alignment: .topLeading)
-            .frame(minHeight: 44, alignment: .topLeading)
+            .multilineTextAlignment(.trailing)
+            .frame(width: max(80, layout.x - Metrics.gutter - 44), alignment: .topTrailing)
+            .frame(minHeight: 44, alignment: .topTrailing)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -221,7 +232,7 @@ private struct PlantDrawing {
         twig.move(to: CGPoint(x: x, y: y + 16))
         twig.addQuadCurve(to: CGPoint(x: x - distance + radius + 1, y: y + 1), control: CGPoint(x: x - 12, y: y + 14))
         c.stem(twig, width: 2.2, color: Palette.stem)
-        c.bloom(CGPoint(x: x - distance, y: y), radius, count: flow?.petals)
+        c.bloom(CGPoint(x: x - distance, y: y), radius, count: flow?.petals, heart: true)
     }
 
     func tops(_ c: GraphicsContext) {
@@ -258,7 +269,8 @@ private struct PlantDrawing {
         twig.move(to: CGPoint(x: x, y: y + 5))
         twig.addQuadCurve(to: CGPoint(x: x + side * 17, y: y - 2), control: CGPoint(x: x + side * 8, y: y + 4))
         c.stem(twig, width: 2.2, color: Palette.stem)
-        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius, count: model.flows[day - 1]?.petals)
+        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius, count: model.flows[day - 1]?.petals,
+                heart: model.stage == .period ? true : nil)
     }
 
     private func passed(_ top: PlantLayout.Top, _ c: GraphicsContext) {
@@ -275,6 +287,7 @@ private struct PlantDrawing {
 private struct PlantLabels: View {
     let layout: PlantLayout
     let width: CGFloat
+    let showsStart: Bool
 
     private var model: PlantModel { layout.model }
 
@@ -285,6 +298,7 @@ private struct PlantLabels: View {
             today
             fertile
             period
+            if showsStart { start }
         }
         .frame(width: width, height: layout.height)
     }
@@ -353,15 +367,25 @@ private struct PlantLabels: View {
         .position(x: rightX + rightWidth / 2, y: layout.todayY)
     }
 
+    /// Wo der Zyklus beginnt und dass er nach oben wächst.
+    private var start: some View {
+        let right = layout.x - 54
+        let arrow = Text(Image(systemName: "arrow.up")).font(Typo.label).foregroundColor(Palette.mute)
+        return place(arrow + mute(" " + T("today.cycleDay", 1)), x: right, y: layout.y(1), width: right - Metrics.gutter,
+                     anchor: .trailing)
+    }
+
     private var periodY: CGFloat { layout.y(min(3, max(1, model.periodDays))) }
 
-    /// Die Beschriftung der fruchtbaren Tage weicht der Periode nach oben aus; ist dort kein Platz, entfällt das Wort
-    /// „Periode“ (die Blüten stehen für sich).
-    private var fertileY: CGFloat? {
+    /// Lage der Worte zu vergangenen fruchtbaren Tagen (erste Zeile). Mit den Tagen sind es drei Zeilen; ist zwischen heute
+    /// und der obersten Blüte zu wenig Platz, entfallen die Tage, danach das Wort „Periode“ (die Blüten stehen für sich).
+    private var fertilePlace: (y: CGFloat, hasDates: Bool)? {
         let days = model.fertilePassed
         guard !model.isFertileFocus, model.fertileAhead.isEmpty, let first = days.first, let last = days.last else { return nil }
         let middle = (layout.y(first) + layout.y(last)) / 2
-        return max(layout.todayY + 34, min(middle - 6, periodY - 50))
+        let highest = layout.todayY + 34, lowest = layout.y(model.periodDays) - 60
+        if lowest >= highest { return (min(max(highest, middle - 19), lowest), true) }
+        return (max(highest, min(middle - 6, periodY - 50)), false)
     }
 
     /// Kinderwunsch: Die Worte stehen neben der Mitte der sieben Tage und weichen dem Punkt für heute aus.
@@ -372,24 +396,27 @@ private struct PlantLabels: View {
         return layout.todayY + (layout.todayY >= middle ? -52 : 52)
     }
 
-    private var showsPeriod: Bool { fertileY.map { $0 + 38 < periodY - 6 } ?? true }
+    private var showsPeriod: Bool { fertilePlace.map { $0.y + ($0.hasDates ? 60 : 44) < periodY } ?? true }
 
     private var aheadMiddle: CGFloat? {
         guard let first = model.fertileAhead.first, let last = model.fertileAhead.last else { return nil }
         return (layout.aheadY(first) + layout.aheadY(last)) / 2
     }
 
+    /// Was das Blau heißt, die Tage dazu und der Hinweis, vor und nach dem Fenster gleich.
     @ViewBuilder private var fertile: some View {
         if let middle = focusY ?? aheadMiddle {
-            let blue = Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText)
-            place(blue, x: rightX, y: middle - 19, width: rightWidth, anchor: .leading)
-            place(mute(PlantText.fertile(model)), x: rightX, y: middle, width: rightWidth, anchor: .leading)
-            place(mute(T("plant.notContraception")), x: rightX, y: middle + 19, width: rightWidth, anchor: .leading)
-        } else if let y = fertileY {
-            let blue = Text(T("flower.fertile")).font(Typo.label).foregroundColor(Palette.fertileText)
-            place(blue, x: rightX, y: y, width: rightWidth, anchor: .leading)
-            place(mute(T("plant.notContraception")), x: rightX, y: y + 19, width: rightWidth, anchor: .leading)
+            fertileLines(from: middle - 19, hasDates: true)
+        } else if let spot = fertilePlace {
+            fertileLines(from: spot.y, hasDates: spot.hasDates)
         }
+    }
+
+    @ViewBuilder private func fertileLines(from y: CGFloat, hasDates: Bool) -> some View {
+        let blue = Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText)
+        place(blue, x: rightX, y: y, width: rightWidth, anchor: .leading)
+        if hasDates { place(mute(PlantText.fertile(model)), x: rightX, y: y + 19, width: rightWidth, anchor: .leading) }
+        place(mute(T("plant.notContraception")), x: rightX, y: y + (hasDates ? 38 : 19), width: rightWidth, anchor: .leading)
     }
 
     @ViewBuilder private var period: some View {
@@ -439,7 +466,7 @@ struct PlantList: View {
                     .accessibilityHint(T("entry.edit.hint"))
             }
             if model.fertileAhead.isEmpty, !model.fertilePassed.isEmpty {
-                fertile(detail: T("plant.estimated") + ", " + T("plant.notContraception"))
+                fertile(detail: PlantText.fertile(model) + ", " + T("plant.estimated") + ", " + T("plant.notContraception"))
             }
             row(T("legend.period"), T("plant.from", NoBreak.all(model.start.dayMonthLong))) { BloomView(radius: 28) }
         }

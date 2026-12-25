@@ -396,6 +396,7 @@
 "plant.day.possible" = "Menstruatie mogelijk, geschat";
 "plant.day.likely" = "Menstruatie waarschijnlijk, geschat";
 "plant.day.likely.title" = "Menstruatie waarschijnlijk";
+"legend.period.estimated" = "Menstruatie, geschat";
 "legend.fertile.short" = "vruchtbaar";
 "cal.legend.title" = "Wat de tekens betekenen";
 "cal.legend.flow" = "Hoe heviger de bloeding, hoe groter";

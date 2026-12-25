@@ -229,7 +229,7 @@ struct BigNumber: View {
 
 // MARK: Knöpfe
 
-/// Knöpfe am Seitenende: `main` als Pille in Koralle (einer je Seite, 56 hoch), `second` nur als Schrift in Koralle (44),
+/// Knöpfe am Seitenende: `main` als Pille in Koralle (einer je Seite, 50 hoch), `second` nur als Schrift in Koralle (44),
 /// `idle` grau, solange es noch nichts zu tun gibt.
 struct PillStyle: ButtonStyle {
     enum Kind { case main, second, idle }
@@ -267,7 +267,7 @@ private struct PillBody<Label: View>: View {
 
     private var minHeight: CGFloat {
         if typeSize.isAccessibilitySize { return isTall ? 78 : 60 }
-        return isTall ? 56 : 44
+        return isTall ? 50 : 44
     }
 
     private var isTall: Bool { kind == .main || kind == .idle }
@@ -650,7 +650,7 @@ struct FlowTiles: View {
             Group {
                 if isRow {
                     HStack(spacing: 14) {
-                        BloomView(radius: flow.tileRadius * 1.2, count: flow.petals).frame(width: 72)
+                        BloomView(radius: flow.tileRadius * 1.2, count: flow.petals, heart: true).frame(width: 72)
                         name(flow, isOn: isOn, font: isOn ? Typo.bodyStrong : Typo.body)
                         Spacer(minLength: 0)
                     }
@@ -658,12 +658,17 @@ struct FlowTiles: View {
                     .frame(maxWidth: .infinity, minHeight: 92)
                 } else {
                     VStack(spacing: 2) {
-                        BloomView(radius: flow.tileRadius, count: flow.petals).frame(height: 62)
-                        name(flow, isOn: isOn, font: isOn ? Typo.labelStrong : Typo.label)
-                            .lineLimit(1)
-                            .fixedSize()
+                        BloomView(radius: flow.tileRadius, count: flow.petals, heart: true).frame(height: 62)
+                        // Kleine Schrift, damit das lange Wort seine Kachel kaum breiter macht. Der Platz für die halbfette
+                        // Schrift ist immer frei: Beim Antippen springt nichts.
+                        ZStack {
+                            name(flow, isOn: isOn, font: Typo.note.weight(.semibold)).hidden()
+                            name(flow, isOn: isOn, font: isOn ? Typo.note.weight(.semibold) : Typo.note)
+                        }
+                        .lineLimit(1)
+                        .fixedSize()
                     }
-                    .padding(.horizontal, 9)
+                    .padding(.horizontal, 5)
                     .frame(maxWidth: .infinity, minHeight: 104)
                 }
             }
@@ -683,13 +688,15 @@ struct FlowTiles: View {
 /// Zeilen, die umbrechen (Chips).
 struct FlowRows: Layout {
     var spacing: CGFloat = 8
+    /// Abstand der Zeilen, ohne Angabe wie `spacing`.
+    var lineSpacing: CGFloat? = nil
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? 360
         var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
         for s in subviews {
             let sz = s.sizeThatFits(ProposedViewSize(width: width, height: nil))
-            if x + sz.width > width, x > 0 { x = 0; y += rowH + spacing; rowH = 0 }
+            if x + sz.width > width, x > 0 { x = 0; y += rowH + (lineSpacing ?? spacing); rowH = 0 }
             x += sz.width + spacing
             rowH = max(rowH, sz.height)
         }
@@ -700,7 +707,7 @@ struct FlowRows: Layout {
         var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
         for s in subviews {
             let sz = s.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
-            if x + sz.width > bounds.maxX, x > bounds.minX { x = bounds.minX; y += rowH + spacing; rowH = 0 }
+            if x + sz.width > bounds.maxX, x > bounds.minX { x = bounds.minX; y += rowH + (lineSpacing ?? spacing); rowH = 0 }
             s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
             x += sz.width + spacing
             rowH = max(rowH, sz.height)

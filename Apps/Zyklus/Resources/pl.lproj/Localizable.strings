@@ -396,6 +396,7 @@
 "plant.day.possible" = "Okres możliwy, szacunek";
 "plant.day.likely" = "Okres najpewniej, szacunek";
 "plant.day.likely.title" = "Okres najpewniej";
+"legend.period.estimated" = "Okres, szacunek";
 "legend.fertile.short" = "dni płodne";
 "cal.legend.title" = "Co oznaczają znaki";
 "cal.legend.flow" = "Im silniejsze krwawienie, tym większy";

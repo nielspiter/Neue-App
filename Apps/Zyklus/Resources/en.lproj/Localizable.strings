@@ -396,6 +396,7 @@
 "plant.day.possible" = "Period possible, estimated";
 "plant.day.likely" = "Period most likely, estimated";
 "plant.day.likely.title" = "Period most likely";
+"legend.period.estimated" = "Period, estimated";
 "legend.fertile.short" = "fertile";
 "cal.legend.title" = "What the signs mean";
 "cal.legend.flow" = "The heavier the bleeding, the larger";

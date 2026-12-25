@@ -119,7 +119,7 @@ struct CyclePaywall: View {
                 if isLarge {
                     VStack(alignment: .leading, spacing: 18) {
                         purchase
-                        scope
+                        largeScope
                         VStack(alignment: .leading, spacing: 0) { links(Palette.coralText) }
                         sampleNote
                     }
@@ -190,22 +190,39 @@ struct CyclePaywall: View {
     private var scope: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                if !isLarge {
-                    Image(systemName: "doc.text")
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.ink)
-                        .frame(width: 28)
-                        .accessibilityHidden(true)
-                }
+                Image(systemName: "doc.text")
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .frame(width: 28)
+                    .accessibilityHidden(true)
                 Text(T("pay.report"))
-                    .font(isLarge ? Typo.body : Typo.bodyStrong)
+                    .font(Typo.bodyStrong)
                     .foregroundStyle(Palette.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            NoteText(T("pay.free"), font: isLarge ? Typo.body : Typo.label)
+            NoteText(T("pay.free"), font: Typo.label)
                 .padding(.top, 10)
                 .ruled()
         }
+    }
+
+    /// Bei sehr großer Schrift steht der Umfang weit weg vom Bild, unter dem Preis: mit eigener Überschrift und für sich
+    /// verständlich.
+    private var largeScope: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(T("me.premium"))
+            ForEach([T("pay.title"), T("paywall.b.reportAll")], id: \.self) { line in
+                Text(line)
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            NoteText(T("pay.free"), font: Typo.body)
+                .padding(.top, 10)
+                .ruled()
+        }
+        .padding(.top, 14)
+        .ruled()
     }
 
     // MARK: Preise

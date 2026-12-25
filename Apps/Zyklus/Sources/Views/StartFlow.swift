@@ -263,6 +263,12 @@ struct GoalPicker: View {
         .accessibilityLabel(T("me.goal"))
     }
 
+    /// „Periode, Beschwerden, Stimmung“ als drei Zeilen, das Komma bleibt am Ende der Zeile.
+    static func lines(_ list: String) -> [String] {
+        let parts = list.components(separatedBy: ", ")
+        return parts.enumerated().map { $0.offset < parts.count - 1 ? $0.element + "," : $0.element }
+    }
+
     private func tile(_ value: CycleSettings.Goal, _ title: String, _ sub: String) -> some View {
         let isOn = goal == value, isLarge = typeSize.isAccessibilitySize
         let shape = RoundedRectangle(cornerRadius: Metrics.goal, style: .continuous)
@@ -273,7 +279,12 @@ struct GoalPicker: View {
             HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(title).font(Typo.section).foregroundStyle(Palette.ink)
-                    Text(sub).font(Typo.body).foregroundStyle(Palette.mute)
+                    // Jeder Begriff auf eigener Zeile: Im Fließtext trennte das iPhone lange Wörter.
+                    VStack(alignment: .leading, spacing: 0) {
+                        ForEach(Self.lines(sub), id: \.self) { Text($0) }
+                    }
+                    .font(Typo.body)
+                    .foregroundStyle(Palette.mute)
                     Spacer(minLength: 12)
                     RadioMark(isOn: isOn)
                 }
@@ -306,9 +317,10 @@ private struct GoalPicture: View {
             } else {
                 c.stem(from: CGPoint(x: x, y: bottom), to: CGPoint(x: x, y: 72), width: 6)
                 c.bloom(CGPoint(x: x, y: 36), 26, outline: true)
-                for i in 0..<7 {
-                    c.dot(CGPoint(x: x, y: size.height - 14 - CGFloat(i) * 16), 7, color: Palette.fertile, ring: 2.5)
-                }
+                // Wie auf „Heute“: die blaue Linie am Stiel, darauf je Tag ein Punkt.
+                let days = (0..<7).map { size.height - 14 - CGFloat($0) * 17 }
+                c.stem(from: CGPoint(x: x, y: days[0]), to: CGPoint(x: x, y: days[6]), width: 6, color: Palette.fertile)
+                for y in days { c.dot(CGPoint(x: x, y: y), 7, color: Palette.fertile) }
             }
         }
         .frame(width: 148)

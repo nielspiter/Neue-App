@@ -3,8 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Unter jeder Ziffer steht dasselbe Zeichen
-/// wie auf „Heute“, in zwei festen Spuren: oben volle Blüte auf einem Band = eingetragene Periode, Umriss = möglich, Blatt =
-/// Eintrag; darunter mit Abstand die blaue Linie = fruchtbar.
+/// wie auf „Heute“: volle Blüte auf einem Band = eingetragene Periode, Umriss = möglich, blaue Linie dicht unter den Ziffern
+/// = fruchtbar, Blatt = Eintrag.
 /// Darunter der gewählte Tag, was als Nächstes kommt und der Knopf zum Eintragen.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -196,16 +196,16 @@ struct CalendarView: View {
     /// Größe der Zeichen neben Schrift: Sie wachsen mit.
     private var signScale: CGFloat { isLarge ? 1.7 : 1 }
 
-    /// Alle Zeichen des Rasters: erst was eingetragen ist, darunter was geschätzt ist.
+    /// Alle Zeichen des Rasters, jedes mit eigenem Namen. „nicht zur Verhütung“ steht bei den fruchtbaren Tagen; sind sie
+    /// ausgeblendet, bei der geschätzten Periode.
     private var legend: some View {
-        VStack(alignment: .leading, spacing: isLarge ? 10 : 4) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 18) { loggedSigns }
-                VStack(alignment: .leading, spacing: isLarge ? 10 : 4) { loggedSigns }
-            }
-            legendItem(T("me.display.note")) {
-                BloomView(radius: 8 * signScale, outline: true)
-                if store.showsFertile(logs) { FertileSign(width: 16 * signScale, height: 4 * signScale) }
+        let showsFertile = store.showsFertile(logs), note = ", " + T("plant.notContraception")
+        return FlowRows(spacing: 12, lineSpacing: isLarge ? 10 : 4) {
+            legendItem(T("legend.period")) { PeriodSign(scale: 0.75 * signScale) }
+            legendItem(T("legend.period.estimated") + (showsFertile ? "" : note)) { BloomView(radius: 8 * signScale, outline: true) }
+            legendItem(T("legend.entry")) { LeafView(length: 17 * signScale) }
+            if showsFertile {
+                legendItem(T("flower.fertile") + note) { FertileSign(width: 16 * signScale, height: 4 * signScale) }
             }
         }
         .font(isLarge ? Typo.label : Typo.note)
@@ -215,16 +215,12 @@ struct CalendarView: View {
         .accessibilityLabel(T("legend.period") + ", " + T("legend.entry") + ". " + T("cal.legend.note"))
     }
 
-    @ViewBuilder private var loggedSigns: some View {
-        legendItem(T("legend.period")) { PeriodSign(scale: 0.75 * signScale) }
-        legendItem(T("legend.entry")) { LeafView(length: 17 * signScale) }
-    }
-
     private func legendItem<Signs: View>(_ text: String, @ViewBuilder signs: () -> Signs) -> some View {
         HStack(spacing: 5 * signScale) {
             signs()
             Text(text).fixedSize(horizontal: false, vertical: true)
         }
+        .frame(minHeight: 18 * signScale)
     }
 
     private func cell(_ d: Date, _ marks: Marks) -> some View {
@@ -472,11 +468,14 @@ struct DayCell: View {
     let isLarge: Bool
     @ScaledMetric(relativeTo: .body) private var digits: CGFloat = 19
 
-    /// Zwei feste Spuren unter der Ziffer, bei normaler Schrift: oben Blüte oder Blatt, darunter mit Abstand die blaue Linie.
+    /// Streifen unter der Ziffer, bei normaler Schrift. Die blaue Linie liegt gleich unter den eigenen Ziffern, fast doppelt
+    /// so weit weg von der Woche darunter; das Blatt hängt darunter. Eine Blüte steht nie am selben Tag wie die Linie.
     static let signs: CGFloat = 22
     static let line: CGFloat = 4
-    static let lineY: CGFloat = 25
-    static let strip: CGFloat = 29
+    static let lineY: CGFloat = 3.5
+    static let leafY: CGFloat = 16
+    static let strip: CGFloat = 27
+    static let largeGap: CGFloat = 4
     static func circle(_ isLarge: Bool) -> CGFloat { isLarge ? 48 : 34 }
     static func scale(_ isLarge: Bool) -> CGFloat { isLarge ? 1.3 : 1 }
 
@@ -495,14 +494,13 @@ struct DayCell: View {
                 .frame(height: Self.strip * scale)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: circle + Self.strip * scale + (isLarge ? 4 : 0), alignment: .top)
+        .frame(height: circle + Self.strip * scale + (isLarge ? Self.largeGap : 0), alignment: .top)
         .contentShape(Rectangle())
     }
 
     private func draw(_ c: GraphicsContext, _ size: CGSize, _ z: CGFloat) {
         let y = Self.signs / 2 * z
-        // Auf der blauen Linie ist die obere Spur frei: Das Blatt steht dort allein und mittig. Neben einer Blüte rücken beide
-        // auseinander.
+        // Ohne Blüte steht das Blatt allein und mittig, unter der blauen Linie. Neben einer Blüte rücken beide auseinander.
         let isAlone = mark.kind == .none || mark.kind == .fertile
         let x = size.width / 2 - (mark.hasEntry && !isAlone ? 8 * z : 0)
         switch mark.kind {
@@ -518,7 +516,7 @@ struct DayCell: View {
         }
         if mark.hasEntry {
             let start = isAlone ? size.width / 2 - 8 * z : size.width / 2 + 4 * z
-            c.leaf(CGPoint(x: start, y: y + 4 * z), degrees: -28, length: (isAlone ? 18 : 16) * z)
+            c.leaf(CGPoint(x: start, y: (isAlone ? Self.leafY * z : y) + 4 * z), degrees: -28, length: (isAlone ? 18 : 16) * z)
         }
     }
 }

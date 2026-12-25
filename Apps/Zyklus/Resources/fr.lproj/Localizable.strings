@@ -396,6 +396,7 @@
 "plant.day.possible" = "Règles possibles, estimé";
 "plant.day.likely" = "Règles probables, estimé";
 "plant.day.likely.title" = "Règles probables";
+"legend.period.estimated" = "Règles, estimées";
 "legend.fertile.short" = "fertile";
 "cal.legend.title" = "Ce que veulent dire les signes";
 "cal.legend.flow" = "Plus le flux est abondant, plus elle est grande";

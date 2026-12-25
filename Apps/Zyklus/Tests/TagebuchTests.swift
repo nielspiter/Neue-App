@@ -522,10 +522,23 @@ final class RechnenTests: XCTestCase {
         for value in (0..<50).map({ BloomShape.vary($0, 3) }) { XCTAssertTrue((0..<1).contains(value)) }
     }
 
-    /// Kalender: Die blaue Linie liegt mit Abstand unter Blüte und Blatt und bleibt im Feld des Tages.
-    @MainActor func testFertileLineHasItsOwnTrack() {
-        XCTAssertGreaterThan(DayCell.lineY - DayCell.line / 2, DayCell.signs)
-        XCTAssertLessThan(DayCell.lineY + DayCell.line / 2, DayCell.strip)
+    /// Kalender: Die blaue Linie gehört sichtbar zu den Ziffern darüber. Sie berührt weder deren Kreis noch das Blatt und ist
+    /// zur Woche darunter mindestens 1,8-mal so weit weg wie zur eigenen.
+    @MainActor func testFertileLineBelongsToTheDigitsAbove() {
+        XCTAssertGreaterThan(DayCell.lineY - DayCell.line / 2, 0)
+        XCTAssertLessThan(DayCell.lineY + DayCell.line / 2, DayCell.leafY - 5)
+        XCTAssertLessThan(DayCell.leafY + 5, DayCell.strip)
+        for isLarge in [false, true] {
+            let half = DayCell.circle(isLarge) / 2, scale = DayCell.scale(isLarge)
+            let own = half + DayCell.lineY * scale
+            let next = (DayCell.strip - DayCell.lineY) * scale + (isLarge ? DayCell.largeGap : 0) + half
+            XCTAssertGreaterThan(next, own * 1.8, "große Schrift: \(isLarge)")
+        }
+    }
+
+    func testGoalLinesKeepWordsWhole() {
+        XCTAssertEqual(GoalPicker.lines("Periode, Beschwerden, Stimmung"), ["Periode,", "Beschwerden,", "Stimmung"])
+        XCTAssertEqual(GoalPicker.lines("Periode"), ["Periode"])
     }
 
     func testSentenceStart() {
