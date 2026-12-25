@@ -260,7 +260,10 @@ struct Z2PlateRing: View {
                 .dynamicTypeSize(.large) // 13 bzw. 17 pt, passend zu `width(of:)`
                 .foregroundColor(style.balanceGood.color)
                 .fixedSize()
-                .position(Self.point(turn: start - way / (2 * .pi * Double(middle)), distance: middle, middle: side / 2))
+                // Auf dem kleinen Teller ragte das Wort über den Rand ins Foto: Dort steht es unter der Kapsel, auf dem freien Porzellan.
+                .position(side >= 250
+                    ? Self.point(turn: start - way / (2 * .pi * Double(middle)), distance: middle, middle: side / 2)
+                    : Self.point(turn: start, distance: side / 2 * 0.72, middle: side / 2))
         }
     }
 

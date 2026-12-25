@@ -18,10 +18,11 @@ enum Z2PhotoRange {
 
     /// „Meist zwischen 520 und 640 kcal · geschätzt aus deinem Foto“, eine Zeile ohne zweites „ca.“.
     /// Leer (nil), wenn der Schalter aus ist oder keine brauchbare Spanne da ist.
-    static func line(low: Double, high: Double, enabled: Bool) -> String? {
+    static func line(low: Double, high: Double, enabled: Bool, showsOrigin: Bool = true) -> String? {
         guard enabled, let b = bounds(low: low, high: high) else { return nil }
         // GP-0348b: beide Zahlen einmal in die gewählte Einheit (vorher wurde mit kJ nur die zweite umgerechnet).
         let range = Z2Units.sentence("z2.range.line", Z2Units.energyNumber(Double(b.low)), Z2Units.energyNumber(Double(b.high)))
+        guard showsOrigin else { return range }
         return T("z2.range.joined", range, T("z2.range.origin"))
     }
 }

@@ -384,7 +384,7 @@ struct NewTodayView: View {
     }
 
     private var intakeCard: some View {
-        VStack(spacing: style.spacing.l) {
+        VStack(spacing: style.spacing.m) {
             // GP-0343 (H3): Meldung nach der Angleichung an den Sollbereich (nur mit eingeschaltetem Sollbereich).
             if rangeSyncNote {
                 Z2RangeSyncNoteCard { Z2Motion.change { rangeSyncNote = false } }

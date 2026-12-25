@@ -330,8 +330,8 @@ struct MealResultView: View {
 
     private var sheetBody: some View {
         let hasPlate: Bool = sheetPlateDay != nil
-        return VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 6) {
                 TextField(T("result.name"), text: $name, axis: .vertical)
                     .font(.title2.weight(.semibold))
                     .foregroundColor(SurfaceStyle.current.primaryText.color)
@@ -348,7 +348,8 @@ struct MealResultView: View {
             if analysis.isFood { eatenRow }
             // Der Regler erst nach „Andere“.
             if eaten == .custom { portionCard.id("portion") }
-            if let after = afterLine {
+            // Sonst steht die Folge fest über dem Knopf (`actions`); in den größten Schriften rollt sie hier mit.
+            if typeSize.isAccessibilitySize, let after = afterLine {
                 Text(after)
                     .font(.body)
                     .foregroundColor(SurfaceStyle.current.secondaryText.color)
@@ -400,11 +401,15 @@ struct MealResultView: View {
                     }
                 }
                 .contentTransition(.numericText())
-                if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()) {
-                    Text(rangeLine)
-                        .font(.subheadline)
-                        .foregroundColor(hintColor)
-                        .fixedSize(horizontal: false, vertical: true)
+                if let rangeLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: Z2PhotoRange.isOn()),
+                   let shortLine = Z2PhotoRange.line(low: range.low, high: range.high, enabled: true, showsOrigin: false) {
+                    // Die Herkunft steht dabei, wenn sie in die Zeile passt; das Foto darüber sagt sie ohnehin.
+                    ViewThatFits(in: .horizontal) {
+                        Text(rangeLine).lineLimit(1)
+                        Text(shortLine).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .font(.subheadline)
+                    .foregroundColor(hintColor)
                 }
                 if showsVeryRough {
                     Label(T("one.rough"), systemImage: "exclamationmark.circle")
@@ -441,24 +446,31 @@ struct MealResultView: View {
     }
 
     /// „Tofu, Brokkoli, Blumenkohl und 2 mehr“; alle Zutaten stehen in der Karte darunter.
-    static func found(_ names: [String]) -> String {
+    static func found(_ names: [String], first: Int = 3) -> String {
+        // „Tofu, gebraten“ heißt hier nur „Tofu“, sonst liest sich die Zubereitung wie eine eigene Zutat.
+        let names: [String] = names.map { $0.split(separator: ",").first.map(String.init) ?? $0 }
         guard names.count > 4 else { return names.joined(separator: ", ") }
-        return T("gp375.found.more", names.prefix(3).joined(separator: ", "), names.count - 3)
+        return T("gp375.found.more", names.prefix(first).joined(separator: ", "), names.count - first)
     }
 
     /// Was auf dem Foto erkannt wurde, mit dem Weg zum Berichtigen gleich daneben.
     @ViewBuilder private var foundLine: some View {
-        let names: String = Self.found(includedItems.map(\.name))
+        let all: [String] = includedItems.map(\.name)
+        let names: String = Self.found(all)
         if !names.isEmpty {
             Button {
                 Haptics.tick()
                 itemsFocus += 1
             } label: {
                 Z2TwoPart(alignment: .firstTextBaseline, minGap: 12) {
-                    Text(names)
-                        .foregroundColor(SurfaceStyle.current.primaryText.color)
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Lieber eine Zutat weniger nennen als ein einzelnes „mehr“ in die nächste Zeile brechen.
+                    ViewThatFits(in: .horizontal) {
+                        Text(names).lineLimit(1)
+                        Text(Self.found(all, first: 2)).lineLimit(1)
+                        Text(names).fixedSize(horizontal: false, vertical: true)
+                    }
+                    .foregroundColor(SurfaceStyle.current.primaryText.color)
+                    .multilineTextAlignment(.leading)
                 } trailing: {
                     Text(T("gp374.result.change"))
                         .fontWeight(.semibold)
@@ -1201,12 +1213,13 @@ struct MealResultView: View {
                     let on = !excluded.contains(index)
                     let item: MealItem = gramEdits[index].map { ItemGrams.scaled(original, toGrams: $0) } ?? original
                     // Bedienungshilfen-Größen: Name, Gramm und kcal untereinander, jedes über die ganze Breite.
-                    Z2XxlStack(alignment: .top, spacing: 10) {
+                    // Name, Gramm und kcal auf einer Linie; die kcal-Spalte ist gleich breit, damit die Felder untereinander stehen.
+                    Z2XxlStack(alignment: .firstTextBaseline, spacing: 10) {
                         Button {
                             Haptics.tick()
                             if on { excluded.insert(index) } else { excluded.remove(index) }
                         } label: {
-                            HStack(alignment: .top, spacing: 10) {
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
                                 Image(systemName: on ? "checkmark.circle.fill" : "circle")
                                     .foregroundStyle(on ? Color.primary : Color.secondary)
                                 Text(item.name).font(GPText.body.font)
@@ -1247,6 +1260,7 @@ struct MealResultView: View {
                             Text(ApproxDisplay.itemKcalText(item.kcal * amount))
                                 .font(GPText.body.font.monospacedDigit())
                                 .foregroundStyle(on ? .primary : .secondary)
+                                .frame(minWidth: typeSize.isAccessibilitySize ? nil : 76, alignment: .trailing)
                         }
                     }
                     // Bei Bedienungshilfen-Größen genügt das Gramm-Feld; drei weitere Knöpfe je Zutat machten die Liste endlos.
@@ -1365,6 +1379,14 @@ struct MealResultView: View {
                     Button(T("result.done"), action: scan.close).surfacePrimaryButton()
                 }
             } else {
+                if usesSheet, !typeSize.isAccessibilitySize, let after = afterLine {
+                    Text(after)
+                        .font(.subheadline)
+                        .foregroundColor(SurfaceStyle.current.primaryText.color)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                }
                 // Genau eine Aktion bucht. Menge und Fettantwort ändern nur den Entwurf (Urteil Aufgaben-1, Abschnitt 6).
                 Button {
                     save()
@@ -1375,7 +1397,8 @@ struct MealResultView: View {
             }
             }
         }
-        .padding(.horizontal, GPSpace.outer)
+        // Bündig mit dem Blatt darüber.
+        .padding(.horizontal, usesSheet ? 20 : GPSpace.outer)
         .padding(.vertical, GPSpace.row)
         // Fester Fuß wächst bei großer Schrift nur begrenzt mit, damit er den Inhalt nicht verdeckt.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -1433,7 +1456,7 @@ struct MealResultView: View {
         let fill: Color = small ? Color.cardBackground : Color.clear
         return VStack(alignment: .leading, spacing: Z2PhotoContrast.chipRowSpacing(stage2: Z2PhotoContrast.isStage2)) {
             Text(title).font(titleFont)
-                .foregroundStyle(small || usesSheet ? AnyShapeStyle(Color.primary) : AnyShapeStyle(Color.surfaceSecondary))
+                .foregroundStyle(small || usesSheet ? AnyShapeStyle(SurfaceStyle.current.primaryText.color) : AnyShapeStyle(Color.surfaceSecondary))
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if small {

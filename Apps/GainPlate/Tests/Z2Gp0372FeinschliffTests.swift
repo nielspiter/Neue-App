@@ -58,13 +58,16 @@ final class Z2Gp0372FeinschliffTests: XCTestCase {
 
     func testPaywallShowsThePlateAndTheMonthlyPrice() throws {
         let plate = try XCTUnwrap(Z2PaywallHero.examplePlate())
-        XCTAssertEqual(plate.segments.count, 5)
+        // Meisterentwurf (GP-0375): vier Mahlzeiten mit 680, 460, 1.020 und 600 kcal.
+        XCTAssertEqual(plate.segments.count, 4)
         XCTAssertEqual(plate.level, .inside, "der Beispieltag endet im Zielbereich")
         XCTAssertNotNil(plate.bandStart)
         XCTAssertNotNil(Z2PaywallHero.examplePhoto(), "Beispielbild liegt in der App")
         let content = Recipe.paywall()
         XCTAssertTrue(try XCTUnwrap(content.monthlyPriceFormat).contains("%@"))
-        XCTAssertNil(content.subheadline, "steht schon im Satz, was gratis bleibt")
+        // Meisterentwurf (GP-0375): Unter der Überschrift stehen die wahren Grenzen für Test und Abo.
+        let sub = try XCTUnwrap(content.subheadline)
+        XCTAssertTrue(sub.contains("\(PremiumGate.trialDailyCap)") && sub.contains("\(PremiumGate.dailyCap)"), sub)
         XCTAssertNotNil(content.freeNote)
     }
 }

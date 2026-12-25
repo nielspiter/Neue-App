@@ -375,7 +375,12 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     /// Die Bezahlseite erscheint nur vor einem neuen Foto, nie mitten in einer Auswertung.
     private var needsPaywall: Bool {
         switch phase {
-        case .capture, .quality, .redact: return !config.isFreeOfCharge && !core.gate.canScan
+        case .capture, .quality, .redact:
+            #if DEBUG
+            // Bildschirmfoto der Zustimmung (`-shotConsent YES`): Sie soll zu sehen sein, nicht die Bezahlseite davor.
+            if UserDefaults.standard.bool(forKey: "shotConsent") { return false }
+            #endif
+            return !config.isFreeOfCharge && !core.gate.canScan
         case .analyzing, .result, .rejected, .failed: return false
         }
     }

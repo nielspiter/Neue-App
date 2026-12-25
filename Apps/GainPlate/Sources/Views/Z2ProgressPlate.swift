@@ -172,7 +172,7 @@ struct Z2WeightHeadline: View {
             let start: Double = currentKg - changeKg
             guard (goalKg - currentKg) * (goalKg - start) > 0 else { return nil }
         }
-        return T("gp375.weight.left", Units.number(Units.displayMass(abs(goalKg - currentKg)), decimals: 1), Units.massText(goalKg))
+        return T("gp375.weight.left", Units.number(Units.displayMass(abs(goalKg - currentKg)), decimals: 1, signed: false), Units.massText(goalKg))
     }
 
     /// „1. September“: Tag und Monat bleiben in einer Zeile.

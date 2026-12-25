@@ -300,11 +300,9 @@ public struct PaywallView: View {
 
     private var headlineTexts: some View {
         VStack(spacing: 10) {
-            Text(content.headline)
-                .font(theme.heading(.title))
+            headlineText
                 .multilineTextAlignment(isBrief ? .leading : .center)
                 .frame(maxWidth: isBrief ? .infinity : nil, alignment: isBrief ? .leading : .center)
-                .fixedSize(horizontal: false, vertical: true)
             // Mit Kacheln steht der Satz an der Stelle der Vorteile.
             if let subheadline = content.subheadline, !usesTiles {
                 Text(subheadline)
@@ -313,6 +311,20 @@ public struct PaywallView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
+        }
+    }
+
+    /// Mit Kacheln und Bild: in einer Zeile, wenn sie dort noch groß genug steht; der Platz geht an das Bild.
+    @ViewBuilder private var headlineText: some View {
+        let full = Text(content.headline).font(theme.heading(.title)).fixedSize(horizontal: false, vertical: true)
+        if usesTiles, !dynamicTypeSize.isAccessibilitySize {
+            ViewThatFits(in: .horizontal) {
+                Text(content.headline).font(theme.heading(.title)).lineLimit(1)
+                Text(content.headline).font(.system(size: 26, weight: .bold)).lineLimit(1).dynamicTypeSize(.large)
+                full
+            }
+        } else {
+            full
         }
     }
 

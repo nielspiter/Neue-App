@@ -142,6 +142,8 @@ struct WelcomeStartView: View {
                 .font(.largeTitle.weight(.semibold))
                 .foregroundColor(SurfaceStyle.current.primaryText.color)
                 .fixedSize(horizontal: false, vertical: true)
+                // Zwei gleich lange Zeilen statt eines einzelnen letzten Worts.
+                .frame(maxWidth: typeSize > .large ? .infinity : 285, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             Text(T("own4.start.purpose"))
                 .font(.body)

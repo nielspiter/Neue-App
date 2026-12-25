@@ -35,6 +35,8 @@ enum Recipe {
         var made = premiumTheme
         // Fragebogen und Bezahlseite auf demselben Grund wie die übrigen Seiten.
         if chalkCobaltActive() { made.page = SurfaceStyle.stage2Chalk.background.color }
+        // Runde Knöpfe wie auf allen anderen Seiten.
+        made.buttonShape = .capsule
         return made
     }
 

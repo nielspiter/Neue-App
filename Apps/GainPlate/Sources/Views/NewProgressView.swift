@@ -72,6 +72,7 @@ struct NewProgressView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: style.spacing.m) {
                     Z2PageTitle(T("tab.progress"))
+                        .padding(.bottom, -style.spacing.s)
                     // GP-0355 Stufe 3 (Video 10.12., H25–H30): ab Werk Ziel → Verlauf Gewicht → Verlauf Kalorien. Die
                     // bisherige Seite (alle Karten darunter, bis „Alle Zahlen“) kommt über Archiv → „Bisherige
                     // Fortschritt-Seite“ zurück; der Text darunter ist bewusst nicht eingerückt (unverändert).

@@ -12,7 +12,10 @@ final class Z2Gp0195StagePathsTests: XCTestCase {
         for line in text.split(separator: "\n") where line.hasPrefix("\"") {
             let parts = line.components(separatedBy: "\" = \"")
             guard parts.count >= 2 else { continue }
-            out[String(parts[0].dropFirst())] = parts.dropFirst().joined(separator: "\" = \"")
+            var value = parts.dropFirst().joined(separator: "\" = \"")
+            // Zeilenende `";` gehört nicht zum Text, sonst passt kein Titel in einen Satz.
+            if value.hasSuffix("\";") { value.removeLast(2) }
+            out[String(parts[0].dropFirst())] = value
         }
         return out
     }

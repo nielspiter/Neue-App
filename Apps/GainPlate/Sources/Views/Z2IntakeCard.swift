@@ -22,8 +22,9 @@ struct Z2IntakeCard: View {
     private var style: SurfaceStyle { SurfaceStyle.current }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: style.sectionSpacing) {
-            VStack(alignment: .leading, spacing: style.spacing.xs) {
+        // Enger als zwischen Abschnitten: Zahl, Satz und Teller sind eine Aussage, und darunter bleibt die Liste zu sehen.
+        VStack(alignment: .leading, spacing: typeSize.isAccessibilitySize ? style.sectionSpacing : style.spacing.m) {
+            VStack(alignment: .leading, spacing: 0) {
                 Z2BigNumber(number: Z2Intake.secondNumber(shown).map { Z2Units.energyNumber($0) } ?? "–",
                             words: Z2Units.sentence(Z2Intake.plateLabelKey(shown)))
                 if !typeSize.isAccessibilitySize { sentence }
