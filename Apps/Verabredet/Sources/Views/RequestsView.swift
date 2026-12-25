@@ -210,7 +210,7 @@ private struct OwnPlanBlock: View {
                     Txt(plan.district, .note, Palette.sub)
                     Txt(Durations.text(plan.durationMinutes), .note, Palette.sub)
                 } else {
-                    Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub)
+                    PairLine(first: plan.district, second: Durations.text(plan.durationMinutes))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

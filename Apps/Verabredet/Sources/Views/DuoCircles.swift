@@ -214,7 +214,8 @@ struct DuoCircles: View {
 /// Der Stand klein in der Tagesleiste: ein Kreis je Plan, gezeichnet wie der Platz neben der anderen Person.
 struct StateMark: View {
     let state: PlanState
-    var size: CGFloat = 13
+    /// Drei nebeneinander passen auch auf dem schmalsten iPhone noch in einen Tag.
+    var size: CGFloat = 15
 
     var body: some View {
         SeatCircle(seat: .nobody, state: state, size: size, wordy: false).accessibilityHidden(true)

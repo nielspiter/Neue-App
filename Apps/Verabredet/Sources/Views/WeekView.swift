@@ -198,7 +198,7 @@ struct DayBar: View {
                     .scrollTargetLayout()
                 }
                 .scrollTargetBehavior(.paging)
-                .frame(height: all.isEmpty ? 56 : 74)
+                .frame(height: all.isEmpty ? 56 : 75)
             } else if let week = weeks.first {
                 row(week)
             }
@@ -225,7 +225,7 @@ struct DayBar: View {
                 Txt(day.weekdayShort, .foot, today ? Palette.ink : Palette.sub)
                 Txt(day.dayPlain, .day, isPast(day) ? Palette.sub : Palette.ink, weight: today ? .semibold : .regular)
                     .padding(.bottom, 5)
-                if !all.isEmpty { marks(here).frame(height: 15) }
+                if !all.isEmpty { marks(here).frame(height: 16) }
             }
             .frame(maxWidth: .infinity, minHeight: 44)
             .padding(.vertical, 7)
@@ -267,10 +267,10 @@ struct DayBar: View {
     private func marks(_ here: [DatePlan]) -> some View {
         let sorted = here.filter { dating.isMine($0) } + here.filter { !dating.isMine($0) }
         let shown = DayStrip.shown(sorted.count)
-        return HStack(spacing: 3) {
+        return HStack(spacing: 1.5) {
             ForEach(sorted.prefix(shown.circles)) { plan in
                 if dating.isMine(plan) {
-                    Image(systemName: "person").font(.system(size: 12, weight: .bold)).foregroundStyle(Palette.accent)
+                    Image(systemName: "person").font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.accent)
                 } else {
                     StateMark(state: dating.state(of: plan, now: nav.now))
                 }
@@ -351,7 +351,7 @@ struct LeadPlan: View {
                     DuoPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state, height: picture,
                                time: plan.start.timeText)
                     Txt(PlanText.title(plan.what), .plan).padding(.top, 14)
-                    Txt(withWhom, .note, Palette.sub).padding(.top, 1)
+                    PairLine(first: withWhom, second: plan.district).padding(.top, 1)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -365,11 +365,10 @@ struct LeadPlan: View {
         .padding(.top, 16)
     }
 
-    /// „heute mit Jonas, 36 · Neubau“
+    /// „heute mit Jonas, 36“
     private var withWhom: String {
         let day = plan.start.relativeDay(to: nav.now)
-        let who = dating.person(plan.ownerID).map { T("meeting.title", day, $0.nameAge) } ?? day
-        return who + " · " + plan.district
+        return dating.person(plan.ownerID).map { T("meeting.title", day, $0.nameAge) } ?? day
     }
 
     @ViewBuilder

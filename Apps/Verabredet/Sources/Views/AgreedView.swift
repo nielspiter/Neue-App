@@ -71,43 +71,63 @@ struct AgreedView: View {
             FootPage {
                 DuoCircles(left: partner(meeting).map(Seat.person) ?? .nobody, right: .me, state: state, size: 128, spoken: false)
                     .padding(.vertical, 14)
-                text(meeting)
+                largeText(meeting)
             } foot: {
-                foot(meeting)
+                toMeeting(meeting)
             }
         }
+    }
+
+    private func headline(_ meeting: Meeting) -> some View {
+        Txt(MeetingText.title(meeting, name: partner(meeting)?.firstName ?? "", now: nav.now), .hero)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func text(_ meeting: Meeting) -> some View {
         let plan = dating.plan(meeting.planID)
         let what = plan.map { PlanText.title($0.what) }
         return VStack(alignment: .leading, spacing: 0) {
-            Txt(MeetingText.title(meeting, name: partner(meeting)?.firstName ?? "", now: nav.now), .hero)
-                .accessibilityAddTraits(.isHeader)
-            if big {
-                // Jede Angabe für sich: So steht nie ein „·“ allein am Ende einer Zeile.
-                if let what { Txt(what, .lead).padding(.top, 10) }
-                Txt(meeting.start.timeText, .lead).padding(.top, 4)
-                if let plan {
-                    Txt(plan.district, .note, Palette.sub).padding(.top, 8)
-                    Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
-                }
-            } else {
-                Txt([what, meeting.start.timeText].compactMap { $0 }.joined(separator: ", "), .lead).padding(.top, 5)
-                if let plan { Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2) }
-            }
-            Txt(T("safety.first"), .note).padding(.top, big ? 20 : 13)
+            headline(meeting)
+            Txt([what, meeting.start.timeText].compactMap { $0 }.joined(separator: ", "), .lead).padding(.top, 5)
+            if let plan { PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 2) }
+            Txt(T("safety.first"), .note).padding(.top, 13)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Bei sehr großer Schrift steht der Knopf gleich unter Plan und Uhrzeit, direkt danach der Satz zur Sicherheit. Ort und Dauer
+    /// folgen, jede Angabe für sich.
+    private func largeText(_ meeting: Meeting) -> some View {
+        let plan = dating.plan(meeting.planID)
+        return VStack(alignment: .leading, spacing: 0) {
+            headline(meeting)
+            if let plan { Txt(PlanText.title(plan.what), .lead).padding(.top, 10) }
+            Txt(meeting.start.timeText, .lead).padding(.top, 4)
+            write(meeting).padding(.top, 16)
+            Txt(T("safety.first"), .note).padding(.top, 18)
+            if let plan {
+                Txt(plan.district, .note, Palette.sub).padding(.top, 18)
+                Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func write(_ meeting: Meeting) -> some View {
+        Pill(T("chat.write", partner(meeting)?.firstName ?? "")) { nav.write(to: meeting.id) }
+            .accessibilityIdentifier("agreedWrite")
+    }
+
     @ViewBuilder
     private func foot(_ meeting: Meeting) -> some View {
-        let other = partner(meeting)
-        Pill(T("chat.write", other?.firstName ?? "")) { nav.write(to: meeting.id) }
-            .accessibilityIdentifier("agreedWrite")
+        write(meeting)
+        toMeeting(meeting)
+    }
+
+    @ViewBuilder
+    private func toMeeting(_ meeting: Meeting) -> some View {
         Pill(T("apply.toMeeting"), big ? .second : .plain, height: 44) { nav.showMeeting(meeting.id) }
             .accessibilityIdentifier("agreedToMeeting")
-        if other?.isSample == true { FootLine(text: T("sample.meeting"), centered: !big) }
+        if partner(meeting)?.isSample == true { FootLine(text: T("sample.meeting"), centered: !big) }
     }
 }

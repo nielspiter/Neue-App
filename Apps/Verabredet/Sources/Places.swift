@@ -154,7 +154,8 @@ enum PlaceCrop: CaseIterable {
         let target = window(motif), drawing = Self.drawing
         let scale = max(frame.width / target.width, frame.height / target.height, frame.width / drawing.width, frame.height / drawing.height)
         let size = CGSize(width: drawing.width * scale, height: drawing.height * scale)
-        let x = min(0, max(frame.width - size.width, frame.width / 2 - target.midX * scale))
+        // Im breiten Bild stehen die zwei Dinge rechts: Wird der Rahmen höher, fällt links Kulisse weg, nie der freie Platz.
+        let x = self == .wide ? frame.width - size.width : min(0, max(frame.width - size.width, frame.width / 2 - target.midX * scale))
         let y = min(0, max(frame.height - size.height, frame.height / 2 - target.midY * scale))
         return CGRect(origin: CGPoint(x: x, y: y), size: size)
     }

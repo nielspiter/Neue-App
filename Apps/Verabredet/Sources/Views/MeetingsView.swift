@@ -181,7 +181,7 @@ struct MeetingDetail: View {
                 Txt(plan.district, .note, Palette.sub).padding(.top, 6)
                 Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
             } else {
-                Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 1)
+                PairLine(first: plan.district, second: Durations.text(plan.durationMinutes)).padding(.top, 1)
             }
         }
         if meeting.status == .cancelled || meeting.start <= nav.now {

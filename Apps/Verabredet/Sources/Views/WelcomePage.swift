@@ -13,7 +13,9 @@ struct WelcomePage: View {
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    BleedPicture(motif: .cafe, light: .day, left: guest, right: .me, state: .free, crop: .tall,
+                    BleedPicture(motif: .cafe, light: .day, left: guest, right: .me, state: .free,
+                                 // Im flachen Rahmen der ganze Tisch mit Lampe, nicht der hohe Ausschnitt: Der schnitte sie oben ab.
+                                 crop: big ? .head : .tall,
                                  // Bei sehr großer Schrift und auf kleinen Geräten flacher: Der Name der App steht auf der ersten Seite.
                                  height: min(424, Typo.screenHeight * (big ? 0.3 : 0.5)), circle: big ? 120 : 150, spoken: false)
                         .accessibilityHidden(true)

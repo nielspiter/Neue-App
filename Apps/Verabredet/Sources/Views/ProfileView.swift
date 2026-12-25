@@ -130,7 +130,7 @@ struct ProfileView: View {
     private var verifyDetail: String? {
         guard let check = me.verification, !check.isDemo else { return nil }
         switch check.standing(at: nav.now, photoFiles: me.photoFiles) {
-        case .valid: return T("verified.short.date", check.checkedAt.dayMonth) + " · " + T("me.verified.until", check.validUntil.numericDay)
+        case .valid: return T("verified.short.date", check.checkedAt.dayMonth) + ", " + T("me.verified.until", check.validUntil.numericDay)
         case .moveToFront(let number): return T("verify.first.body", number)
         case .notConfirmed: return T("me.verify.not")
         case .outdated: return T("me.verify.renew")

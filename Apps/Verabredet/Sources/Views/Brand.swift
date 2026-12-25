@@ -346,6 +346,24 @@ struct FootLine: View {
     }
 }
 
+/// Zwei Angaben hintereinander („Wieden · 2 Std.“). Passen sie nicht in eine Zeile, stehen sie untereinander: So bleibt nie ein „·“
+/// allein am Ende einer Zeile.
+struct PairLine: View {
+    let first: String
+    let second: String
+    var color: Color = Palette.sub
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Txt(first + " · " + second, .note, color).fixedSize()
+            VStack(alignment: .leading, spacing: 1) {
+                Txt(first, .note, color)
+                Txt(second, .note, color)
+            }
+        }
+    }
+}
+
 /// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Zurückziehen). Gebaut wie `RoundButton`.
 struct MoreMenu<Items: View>: View {
     var onPicture = false

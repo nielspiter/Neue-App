@@ -1284,6 +1284,22 @@ final class PlaceTests: XCTestCase {
         }
     }
 
+    /// Wächst das Bild der Woche, bleibt der freie Platz rechts im Bild; weg fällt nur Kulisse links.
+    func testTheWideCropAlwaysKeepsTheFreeSeat() {
+        for width in [375, 393, 440] as [CGFloat] {
+            for height in [162, 186, 266] as [CGFloat] {
+                let frame = CGSize(width: width - 2 * Palette.margin, height: height)
+                for motif in PlaceMotif.allCases {
+                    let place = PlaceCrop.wide.placed(motif, in: frame)
+                    let scale = place.width / PlaceCrop.drawing.width
+                    XCTAssertEqual(place.maxX, frame.width, accuracy: 0.01, "\(motif) \(frame)")
+                    // Der linke Rand liegt höchstens dort, wo der hohe Ausschnitt mit beiden Dingen beginnt.
+                    XCTAssertLessThanOrEqual(-place.minX / scale, 395, "\(motif) \(frame)")
+                }
+            }
+        }
+    }
+
     func testEveryWindowLiesInTheDrawing() {
         let drawing = CGRect(origin: .zero, size: PlaceCrop.drawing)
         for crop in PlaceCrop.allCases {

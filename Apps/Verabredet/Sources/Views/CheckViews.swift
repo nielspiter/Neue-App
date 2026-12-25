@@ -366,7 +366,7 @@ struct CheckResultView: View {
         return layout {
             photo(item.photo)
             VStack(alignment: .leading, spacing: 3) {
-                Txt(T("verify.photo", item.photo) + " · " + T(Self.kindKey(item.kind)), .note, item.isOK ? Palette.accent : Palette.sub)
+                PairLine(first: T("verify.photo", item.photo), second: T(Self.kindKey(item.kind)), color: item.isOK ? Palette.accent : Palette.sub)
                 Txt(item.advice, .body, weight: .semibold)
                 Txt(T("advice.because", item.because), .note, Palette.sub)
             }
