@@ -351,7 +351,7 @@
 "filing.file" = "Archiveren";
 "name.title" = "Heet de afzender zo?";
 "name.compare" = "Vergelijk het met het document.";
-"name.mixup" = "In het document kan ‘%@’ staan in plaats van ‘%@’.";
+"name.mixup" = "‘%@’ en ‘%@’ lijken op elkaar. Wat staat er in het document?";
 "name.write" = "Anders schrijven";
 "name.skip" = "Verder zonder naam";
 "name.use" = "Deze naam gebruiken";
@@ -377,5 +377,14 @@
 "months.left" = "nog %d maanden";
 "months.left.one" = "nog %d maand";
 "months.left.few" = "nog %d maanden";
+"years.left" = "nog %d jaar";
+"years.left.one" = "nog %d jaar";
+"years.left.few" = "nog %d jaar";
+"years.over" = "nog ruim %d jaar";
+"years.over.one" = "nog ruim %d jaar";
+"years.over.few" = "nog ruim %d jaar";
+"years.almost" = "nog bijna %d jaar";
+"years.almost.one" = "nog bijna %d jaar";
+"years.almost.few" = "nog bijna %d jaar";
 "access.with.title" = "Met Volledig:";
 "access.free.title" = "Blijft gratis:";

@@ -117,14 +117,14 @@ struct FilingView: View {
                         NameQuestionView(question: question, pdf: draft.pdf, preview: preview, onAnswer: answer).transition(.opacity)
                     } else {
                         form(draft ?? blankDraft).allowsHitTesting(draft != nil).transition(.opacity)
-                        if isLarge { fileButton.padding(.top, 24) }
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 20).padding(.top, 4).padding(.bottom, 12)
             }
         }
-        .bottomButton(isPinned: !isLarge && question == nil) { fileButton }
+        // Auch bei sehr großer Schrift fest: Der eine Schritt ist immer zu sehen, der Rest rollt darüber.
+        .bottomButton(isPinned: question == nil) { fileButton }
         .background(Palette.paper.ignoresSafeArea())
         .task { await process() }
         .task { await nav.refreshReminders() }

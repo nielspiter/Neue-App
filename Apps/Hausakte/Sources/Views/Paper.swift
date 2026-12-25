@@ -121,6 +121,8 @@ struct FoundLayout: Equatable {
         case tight
         /// Vom Briefkopf bis kurz unter die Fundstelle, höchstens so hoch (Ablegen).
         case top(CGFloat)
+        /// Nur die Klammer mit der Zeile, ohne Papier darum („Fristen“).
+        case line
         /// Ganze Seite, die Klammer breiter als das Papier.
         case page(lens: CGFloat)
     }
@@ -159,14 +161,17 @@ struct FoundLayout: Equatable {
         var from: CGFloat = 0, to = sheet.height
         switch frame {
         case .page: break
+        case .line:
+            from = sheet.cutTop
+            to = sheet.cutBottom
         case .tight:
-            from = sheet.airy(max(0, sheet.line.minY - 56))
+            from = sheet.belowHead(sheet.airy(max(0, sheet.line.minY - 56)))
             to = sheet.airy(min(sheet.height, sheet.cutBottom + 26))
         case .top(let limit):
             let taken = lens.height + 2 * air
             let free = max(0, limit - taken) / max(scale, 0.01), most = max(0, limit + slack - taken) / max(scale, 0.01)
-            from = sheet.airy(max(0, sheet.cutTop - max(0, free - 27)))
-            // Wo es passt, beginnt der Ausschnitt am Blattrand: Der Briefkopf ist ganz zu sehen.
+            // Der Briefkopf ist ganz zu sehen oder gar nicht: Wo es passt, beginnt der Ausschnitt am Blattrand, sonst erst unter ihm.
+            from = sheet.belowHead(sheet.airy(max(0, sheet.cutTop - max(0, free - 27))))
             if sheet.cutTop + 12 <= most { from = 0 }
             to = sheet.airy(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
             let last = sheet.cutBottom + max(0, most - (sheet.cutTop - from))
@@ -212,7 +217,7 @@ struct FoundLine: View {
             if isLarge && !keepsImage || missing {
                 fallback
             } else if let found {
-                if isLarge { lensOnly(found) } else { split(found) }
+                if isLarge { lensOnly(found) } else if frame == .line { strip(found) } else { split(found) }
             } else if let waiting, !isLarge {
                 PageTop(image: waiting, height: waitingHeight).frame(height: waitingHeight, alignment: .top)
             } else {
@@ -244,6 +249,7 @@ struct FoundLine: View {
     private var sheetRadius: CGFloat {
         switch frame {
         case .page: return isSmall ? 5 : 6
+        case .line: return 6
         case .top: return 8
         case .tight: return 14
         }
@@ -254,6 +260,7 @@ struct FoundLine: View {
         if isLarge { return 72 }
         switch frame {
         case .tight: return 118
+        case .line: return minLens
         case .top(let limit): return limit
         case .page: return width * Paper.ratio + (isSmall ? 24 : 62)
         }
@@ -277,6 +284,15 @@ struct FoundLine: View {
                 .offset(y: l.upper + l.air)
         }
         .frame(width: width, height: l.height, alignment: .top)
+    }
+
+    /// Nur die Zeile in der Klammer.
+    private func strip(_ found: QuoteLocator.Found) -> some View {
+        let l = FoundLayout.make(found.sheet, line: found.line.size, rows: found.rows, frame: frame, width: width, minLens: minLens)
+        return lens(found, l.line)
+            .frame(width: l.lens.width, height: l.lens.height)
+            .lensCard(closed: open)
+            .frame(width: width, height: l.lens.height)
     }
 
     private func piece(_ found: QuoteLocator.Found, _ l: FoundLayout, from: CGFloat, to: CGFloat) -> some View {
@@ -374,11 +390,14 @@ struct PageMini: View {
     }
 }
 
-/// Vorschau eines Papiers im Querformat: der Kopf mit dem Absender, bei Ausweisen die ganze Karte.
+/// Vorschau eines Papiers im Querformat: der Kopf mit dem Absender, bei Ausweisen die ganze Karte. Mit `quote` der Ausschnitt um die
+/// Fundstelle, sie selbst violett unterlegt („Fristen“).
 struct PaperPreview: View {
     let url: URL
     let width: CGFloat
     var radius: CGFloat = 6
+    var quote: String?
+    var page = 1
     @State private var image: UIImage?
 
     var body: some View {
@@ -389,7 +408,9 @@ struct PaperPreview: View {
         .frame(width: width, height: width * PaperHead.ratio)
         .paperSheet(radius, isMini: true)
         .accessibilityHidden(true)
-        .task(id: url) { image = await PageThumbs.head(for: url) }
+        .task(id: "\(url.path)|\(page)|\(quote ?? "")") {
+            if let quote { image = await PageThumbs.spot(for: url, quote: quote, page: page) } else { image = await PageThumbs.head(for: url) }
+        }
     }
 }
 

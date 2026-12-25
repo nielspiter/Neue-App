@@ -351,7 +351,7 @@
 "filing.file" = "File it";
 "name.title" = "Is this the sender’s name?";
 "name.compare" = "Please compare it with the document.";
-"name.mixup" = "The document may say “%@” instead of “%@”.";
+"name.mixup" = "“%@” and “%@” look alike. What does the document say?";
 "name.write" = "Spell it differently";
 "name.skip" = "Continue without a name";
 "name.use" = "Use this name";
@@ -377,5 +377,14 @@
 "months.left" = "%d months left";
 "months.left.one" = "%d month left";
 "months.left.few" = "%d months left";
+"years.left" = "%d years left";
+"years.left.one" = "%d years left";
+"years.left.few" = "%d years left";
+"years.over" = "over %d years left";
+"years.over.one" = "over %d years left";
+"years.over.few" = "over %d years left";
+"years.almost" = "almost %d years left";
+"years.almost.one" = "almost %d years left";
+"years.almost.few" = "almost %d years left";
 "access.with.title" = "With Full:";
 "access.free.title" = "Still free:";

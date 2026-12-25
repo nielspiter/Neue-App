@@ -351,7 +351,7 @@
 "filing.file" = "Archivar";
 "name.title" = "¿Se llama así el remitente?";
 "name.compare" = "Compárelo con el documento.";
-"name.mixup" = "En el documento puede poner «%@» en vez de «%@».";
+"name.mixup" = "«%@» y «%@» se parecen. ¿Qué pone en el documento?";
 "name.write" = "Escribir de otro modo";
 "name.skip" = "Continuar sin nombre";
 "name.use" = "Usar este nombre";
@@ -377,5 +377,14 @@
 "months.left" = "quedan %d meses";
 "months.left.one" = "queda %d mes";
 "months.left.few" = "quedan %d meses";
+"years.left" = "quedan %d años";
+"years.left.one" = "quedan %d años";
+"years.left.few" = "quedan %d años";
+"years.over" = "quedan más de %d años";
+"years.over.one" = "quedan más de %d años";
+"years.over.few" = "quedan más de %d años";
+"years.almost" = "quedan casi %d años";
+"years.almost.one" = "quedan casi %d años";
+"years.almost.few" = "quedan casi %d años";
 "access.with.title" = "Con Completo:";
 "access.free.title" = "Sigue gratis:";

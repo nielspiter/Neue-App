@@ -1,9 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“: die Zeitübersicht. Oben Abgelaufenes, die nächste Frist groß und die Papiere, denen eine Frist fehlt, dann alle übrigen
-/// Fristen nach Jahren, je Zeile Papier, Datum und Vorschau; Erledigtes zugeklappt am Ende (SOLL.md P6). Die Fundstelle steht auf dem
-/// Start und auf dem Papier.
+/// „Fristen“: die Zeitübersicht. Oben Abgelaufenes, die nächste Frist groß mit ihrer Originalzeile in der Klammer und die Papiere, denen
+/// eine Frist fehlt, dann alle übrigen Fristen nach Jahren, je Zeile Papier, Datum und der Ausschnitt, in dem es steht; Erledigtes
+/// zugeklappt am Ende (SOLL.md P6).
 struct DeadlinesView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -49,11 +49,25 @@ struct DeadlinesView: View {
     @ViewBuilder private func nextHead(_ doc: Doc) -> some View {
         if let d = doc.deadline {
             Button { nav.openDoc = doc } label: {
-                DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true).contentShape(Rectangle())
+                VStack(alignment: .leading, spacing: 0) {
+                    DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true)
+                    proof(doc, d).padding(.top, 12)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
             .modifier(DeadlineActions(doc: doc) { editing = doc })
+        }
+    }
+
+    /// Die Zeile aus dem Papier; das Papier selbst liegt auf dem Start und einen Tipp weiter.
+    @ViewBuilder private func proof(_ doc: Doc, _ d: Deadline) -> some View {
+        if let quote = d.quote {
+            FoundLine(source: .file(store.pdfURL(for: doc)), quote: quote, page: d.page ?? 1, frame: .line, width: Typo.contentWidth)
+        } else {
+            Text(T("certainty.manual").capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
         }
     }
 
@@ -125,7 +139,7 @@ struct DeadlinesView: View {
                     .accessibilityLabel(T("archive.all", missing.count) + ", " + T("deadline.missing"))
                 }
             }
-            .padding(.top, 6)
+            .padding(.top, 16)
         }
     }
 
@@ -236,7 +250,7 @@ struct DeadlineYear: Identifiable {
     }
 }
 
-/// Eine Frist als Zeile: Papier und Art, darunter das Datum; rechts der Kopf des Papiers und der Pfeil dorthin. Abgelaufenes nennt
+/// Eine Frist als Zeile: Papier und Art, darunter das Datum; rechts die Stelle im Papier, an der es steht, und der Pfeil dorthin. Abgelaufenes nennt
 /// statt der Vorschau, seit wann.
 struct DeadlineRow: View {
     let doc: Doc
@@ -250,7 +264,7 @@ struct DeadlineRow: View {
             let isLarge = typeSize.isAccessibilitySize
             HStack(spacing: 12) {
                 texts(d, isLarge)
-                if !isLarge, !isOverdue { PaperPreview(url: store.pdfURL(for: doc), width: 82, radius: 5) }
+                if !isLarge, !isOverdue { PaperPreview(url: store.pdfURL(for: doc), width: 82, radius: 5, quote: d.quote, page: d.page ?? 1) }
                 if isLarge || !isOverdue { Chevron() }
             }
             .multilineTextAlignment(.leading)

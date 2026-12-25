@@ -351,7 +351,7 @@
 "filing.file" = "Archivia";
 "name.title" = "Il mittente si chiama così?";
 "name.compare" = "Confrontare con il documento.";
-"name.mixup" = "Nel documento potrebbe esserci «%@» invece di «%@».";
+"name.mixup" = "“%@” e “%@” si somigliano. Che cosa c’è scritto nel documento?";
 "name.write" = "Scrivi diversamente";
 "name.skip" = "Continua senza nome";
 "name.use" = "Usa questo nome";
@@ -377,5 +377,14 @@
 "months.left" = "ancora %d mesi";
 "months.left.one" = "ancora %d mese";
 "months.left.few" = "ancora %d mesi";
+"years.left" = "ancora %d anni";
+"years.left.one" = "ancora %d anni";
+"years.left.few" = "ancora %d anni";
+"years.over" = "ancora oltre %d anni";
+"years.over.one" = "ancora oltre %d anni";
+"years.over.few" = "ancora oltre %d anni";
+"years.almost" = "ancora quasi %d anni";
+"years.almost.one" = "ancora quasi %d anni";
+"years.almost.few" = "ancora quasi %d anni";
 "access.with.title" = "Con Completo:";
 "access.free.title" = "Resta gratis:";

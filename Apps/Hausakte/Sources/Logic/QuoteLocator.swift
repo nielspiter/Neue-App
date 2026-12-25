@@ -76,6 +76,24 @@ struct SheetGeometry: Equatable, Sendable {
         return best.map { CGFloat($0.row) } ?? y
     }
 
+    /// Ende des Briefkopfs: Mitte der ersten deutlichen Lücke unter der ersten Schrift. 0, wenn oben keiner steht.
+    var headEnd: CGFloat {
+        let reach = min(blank.count, Int(height * 0.35))
+        guard let first = blank.prefix(reach).firstIndex(of: false) else { return 0 }
+        var run = 0
+        for row in first..<reach {
+            run = blank[row] ? run + 1 : 0
+            if run >= 16 { return CGFloat(row - run / 2) }
+        }
+        return 0
+    }
+
+    /// Ein Ausschnitt, der mitten im Briefkopf begänne, beginnt erst darunter.
+    func belowHead(_ y: CGFloat) -> CGFloat {
+        let end = headEnd
+        return y > 0 && y < end && end < cutTop ? end : y
+    }
+
     /// Letzte leere Zeile in diesem Bereich; gibt es keine, sein Anfang.
     func lastBlank(from: CGFloat, through: CGFloat) -> CGFloat {
         guard through > from else { return from }
@@ -351,6 +369,74 @@ enum PageThumbs {
         }.value
         if let made { cache.setObject(made, forKey: key) }
         return made
+    }
+
+    /// Letzter Ausschnitt in Arbeit. Einer nach dem anderen: Jeder zeichnet und liest eine ganze Seite, alle zugleich brauchten zu viel
+    /// Speicher.
+    @MainActor private static var spotInWork: Task<UIImage?, Never>?
+
+    /// Ausschnitt um die Fundstelle (`PaperSpot`); ist sie im Bild nicht zu finden, der Kopf der Seite.
+    @MainActor
+    static func spot(for url: URL, quote: String, page: Int) async -> UIImage? {
+        let key = "\(url.lastPathComponent)|\(page)|\(quote)|stelle" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let before = spotInWork
+        let work = Task { () -> UIImage? in
+            _ = await before?.value
+            guard let found = await QuoteLocator.find(.file(url), quote: quote, page: page) else { return await head(for: url) }
+            return await Task.detached(priority: .utility) { PaperSpot.cut(found) }.value
+        }
+        spotInWork = work
+        let made = await work.value
+        if let made { cache.setObject(made, forKey: key) }
+        return made
+    }
+}
+
+/// Ausschnitt einer Seite um die Fundstelle, so groß, dass das Datum auch in der kleinen Vorschau zu lesen ist.
+enum PaperSpot {
+    /// In Papierpunkten, im Verhältnis `PaperHead.ratio` und ganz auf der Seite. Passt die Stelle nicht hinein, zählt ihr Ende, denn dort
+    /// steht das Datum. Oben und unten liegt der Rand möglichst zwischen zwei Zeilen.
+    static func area(_ sheet: SheetGeometry, rows: Int) -> CGRect {
+        let line = sheet.line, ratio = PaperHead.ratio
+        let most = min(SheetGeometry.width, sheet.height / ratio)
+        let row = line.height / CGFloat(max(rows, 1))
+        let base = min(max(190, row * 12, line.height * 1.5 / ratio), min(420, most))
+        func cut(_ wide: CGFloat) -> CGRect {
+            let high = wide * ratio
+            let x = line.width + 24 <= wide ? line.midX - wide / 2 : line.maxX + 12 - wide
+            return CGRect(x: min(max(0, x), SheetGeometry.width - wide), y: min(max(0, line.midY - high / 2), sheet.height - high),
+                          width: wide, height: high)
+        }
+        func isClean(_ area: CGRect) -> Bool {
+            [Int(area.minY), Int(area.maxY)].allSatisfy { !sheet.blank.indices.contains($0) || sheet.blank[$0] }
+        }
+        for step in 0...12 {
+            let area = cut(min(base * (1 + 0.04 * CGFloat(step)), most))
+            if isClean(area) { return area }
+        }
+        return cut(base)
+    }
+
+    static func cut(_ found: QuoteLocator.Found) -> UIImage? {
+        guard let cg = found.page.cgImage else { return nil }
+        let area = Self.area(found.sheet, rows: found.rows)
+        let unit = CGFloat(cg.width) / SheetGeometry.width
+        let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
+        guard area.width > 0, let part = cg.cropping(to: pixels) else { return nil }
+        let size = CGSize(width: 480, height: (480 * PaperHead.ratio).rounded()), scale = size.width / area.width
+        let mark = found.sheet.line.insetBy(dx: -5, dy: -4).offsetBy(dx: -area.minX, dy: -area.minY)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+            UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: size))
+            ctx.cgContext.setBlendMode(.multiply)
+            ctx.cgContext.setFillColor(UIColor(red: 154 / 255, green: 59 / 255, blue: 217 / 255, alpha: 0.24).cgColor)
+            let box = CGRect(x: mark.minX * scale, y: mark.minY * scale, width: mark.width * scale, height: mark.height * scale)
+            ctx.cgContext.addPath(UIBezierPath(roundedRect: box, cornerRadius: 10).cgPath)
+            ctx.cgContext.fillPath()
+        }
     }
 }
 

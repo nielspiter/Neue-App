@@ -1623,6 +1623,51 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertEqual(timeLeftText(59), T("weeks.left", count: 8))
         XCTAssertEqual(timeLeftText(60), T("months.left", count: 2))
         XCTAssertEqual(timeLeftText(-4), T("doc.daysAgo", count: 4))
+        XCTAssertEqual(timeLeftText(700), T("months.left", count: 23))
+        XCTAssertEqual(timeLeftText(735), T("years.left", count: 2))
+        XCTAssertEqual(timeLeftText(824), T("years.over", count: 2))
+        XCTAssertEqual(timeLeftText(920), T("months.left", count: 30))
+        XCTAssertEqual(timeLeftText(1000), T("years.almost", count: 3))
+    }
+
+    /// Briefkopf ganz oder gar nicht: Liegt die Fundstelle tief, beginnt der Ausschnitt nicht mitten in ihm.
+    func testHeadIsWholeOrAbsent() {
+        // Kopf mit engen Zeilen von 40 bis 120, danach Luft, dann Text.
+        let blank: [Bool] = (0..<842).map { (row: Int) -> Bool in
+            if row < 40 { return true }
+            if row <= 120 { return row % 12 > 8 }
+            return row < 150 || row % 30 >= 11
+        }
+        for y in stride(from: CGFloat(160), to: 700, by: 30) {
+            let sheet = SheetGeometry(height: 842, line: CGRect(x: 60, y: y, width: 300, height: 10), blank: blank)
+            let l = FoundLayout.make(sheet, line: CGSize(width: 1000, height: 40), rows: 1, frame: .top(290), width: 353)
+            XCTAssertTrue(l.from == 0 || l.from > 120, "Zeile \(y): \(l.from)")
+        }
+    }
+
+    /// Vorschau in „Fristen“: Der Ausschnitt liegt auf der Seite, hat das Verhältnis der Vorschau und zeigt das Ende der Fundstelle.
+    func testSpotShowsTheEndOfTheLine() {
+        let blank = [Bool](repeating: true, count: 842)
+        for line in [CGRect(x: 60, y: 400, width: 290, height: 11), CGRect(x: 420, y: 250, width: 60, height: 30), CGRect(x: 50, y: 800, width: 340, height: 26)] {
+            let area = PaperSpot.area(SheetGeometry(height: 842, line: line, blank: blank), rows: 1)
+            XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
+            XCTAssertTrue(CGRect(x: -0.01, y: -0.01, width: 595.02, height: 842.02).contains(area))
+            XCTAssertGreaterThanOrEqual(area.maxX, line.maxX)
+            XCTAssertLessThanOrEqual(area.minY, line.minY)
+            XCTAssertGreaterThanOrEqual(area.maxY, line.maxY)
+        }
+    }
+
+    /// Notfallmappe: Alle Seiten stehen ganz neben dem Titelblatt.
+    func testAllBinderPagesFit() {
+        let area = CGSize(width: 201, height: 195)
+        for count in 1...12 {
+            let fit = PageFit.make(count, area: area, widest: 83)
+            let rows = (count + fit.columns - 1) / fit.columns
+            XCTAssertGreaterThan(fit.width, 30, "\(count)")
+            XCTAssertLessThanOrEqual(CGFloat(fit.columns) * fit.width + CGFloat(fit.columns - 1) * PageFit.gap, area.width)
+            XCTAssertLessThanOrEqual(CGFloat(rows) * fit.width * Paper.ratio + CGFloat(rows - 1) * PageFit.gap, area.height)
+        }
     }
 
     /// Das Jahr steht nur dort nicht, wo es sich von selbst versteht.

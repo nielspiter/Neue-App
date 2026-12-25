@@ -7,7 +7,7 @@ struct SharedFile: Identifiable {
     let url: URL
 }
 
-/// „Notfallmappe“: oben groß das Titelblatt, wie es im PDF aussieht, daneben die Seiten dahinter zum Durchblättern, dann in Zeilen, was fehlt und die Kontakte. Gratis ist die Mappe für die Familie, das steht unter dem Titelblatt; mit „Voll“ folgt die Frage,
+/// „Notfallmappe“: oben groß das Titelblatt, wie es im PDF aussieht, daneben alle Seiten dahinter, dann in Zeilen, was fehlt und die Kontakte. Gratis ist die Mappe für die Familie, das steht unter dem Titelblatt; mit „Voll“ folgt die Frage,
 /// für wen sie ist. Geteilt wird erst, wenn der Nutzer das PDF erstellt und selbst wählt, wohin.
 struct EmergencyView: View {
     enum Choice: Hashable {
@@ -113,7 +113,7 @@ struct EmergencyView: View {
         }
     }
 
-    /// So breit, dass daneben drei Spalten ganze Seiten Platz haben.
+    /// So breit, dass daneben alle Seiten ganz zu sehen sind.
     private var coverWidth: CGFloat { (Typo.contentWidth * 0.39).rounded() }
 
     /// Ohne „Voll“ gibt es nichts auszuwählen: Dann steht hier, für wen die Mappe ist und was hineinkommt.
@@ -134,50 +134,64 @@ struct EmergencyView: View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Was hinter dem Titelblatt kommt, daneben in zwei Reihen und zusammen so hoch wie dieses; zum Durchblättern bis an den Rand. Ein Tipp
-    /// öffnet das Papier. Weitere Seiten desselben Papiers als „+2“.
-    private var pages: some View {
-        let contacts = store.index.contacts
+    /// Was hinter dem Titelblatt kommt, daneben und höchstens so hoch wie dieses: jede Seite ganz, so groß wie es geht. Ein Tipp öffnet das
+    /// Papier. Erst ab 13 Papieren wird geblättert, sonst wären sie zu klein zum Antippen.
+    @ViewBuilder private var pages: some View {
         let docs = sections.flatMap(\.docs)
-        let rowCount = docs.count + (contacts.isEmpty ? 0 : 1) > 1 ? 2 : 1
-        let gap: CGFloat = 12
-        // Drei Spalten mit je 10 dazwischen; mehr Seiten lassen sich zur Seite schieben.
-        let width = ((Typo.contentWidth - coverWidth - 14 - 24) / 3).rounded(.down)
-        let height = width * Paper.ratio
-        return ScrollView(.horizontal, showsIndicators: false) {
-            LazyHGrid(rows: Array(repeating: GridItem(.fixed(height), spacing: gap), count: rowCount), alignment: .top, spacing: 10) {
-                ForEach(docs) { doc in
-                    Button { nav.openDoc = doc } label: {
-                        pageStack(rest: doc.pageCount - 1) { PageMini(url: store.pdfURL(for: doc), width: width, radius: 4) }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(doc.title)
-                }
-                if !contacts.isEmpty {
-                    Button { editContacts = true } label: {
-                        pageStack(rest: EmergencyBinder.contactPages(contacts).count - 1) { ContactMini(contacts: contacts, width: width) }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(T("emergency.pdf.contacts"))
-                }
+        let count = docs.count + (store.index.contacts.isEmpty ? 0 : 1)
+        let area = CGSize(width: Typo.contentWidth - coverWidth - 14, height: coverWidth * Paper.ratio)
+        if count <= 12 {
+            let fit = PageFit.make(count, area: area, widest: coverWidth * 0.6)
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(fit.width), spacing: PageFit.gap), count: fit.columns), alignment: .leading,
+                      spacing: PageFit.gap) {
+                pageTiles(docs, width: fit.width)
             }
-            .padding(.leading, 2).padding(.trailing, 20)
-            .padding(.vertical, 5)
+            .frame(width: area.width, alignment: .topLeading)
+        } else {
+            let fit = PageFit.make(12, area: area, widest: coverWidth * 0.6)
+            let height = fit.width * Paper.ratio, rows = 12 / fit.columns
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHGrid(rows: Array(repeating: GridItem(.fixed(height), spacing: PageFit.gap), count: rows), alignment: .top,
+                          spacing: PageFit.gap) {
+                    pageTiles(docs, width: fit.width)
+                }
+                .padding(.leading, 2).padding(.trailing, 20)
+                .padding(.vertical, 6)
+            }
+            // Rund um die Seiten bleibt Platz für ihren Schatten.
+            .frame(height: CGFloat(rows) * height + CGFloat(rows - 1) * PageFit.gap + 12)
+            .padding(.vertical, -6)
+            .padding(.trailing, -20)
         }
-        // Rund um die Seiten bleibt Platz für ihren Schatten.
-        .frame(height: (rowCount == 2 ? 2 * height + gap : height) + 10)
-        .padding(.vertical, -5)
-        .padding(.trailing, -20)
     }
 
-    private func pageStack<Page: View>(rest: Int, @ViewBuilder _ page: () -> Page) -> some View {
-        HStack(spacing: 5) {
-            page()
-            if rest > 0 {
-                Text("+\(rest)").font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub).fixedSize()
+    @ViewBuilder private func pageTiles(_ docs: [Doc], width: CGFloat) -> some View {
+        let contacts = store.index.contacts
+        ForEach(docs) { doc in
+            Button { nav.openDoc = doc } label: {
+                pageStack(doc.pageCount, width: width) { PageMini(url: store.pdfURL(for: doc), width: width, radius: 4) }
             }
+            .buttonStyle(.plain)
+            .accessibilityLabel(doc.pageCount > 1 ? doc.title + ", " + T("doc.pages", count: doc.pageCount) : doc.title)
         }
-        .contentShape(Rectangle())
+        if !contacts.isEmpty {
+            Button { editContacts = true } label: {
+                pageStack(EmergencyBinder.contactPages(contacts).count, width: width) { ContactMini(contacts: contacts, width: width) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("emergency.pdf.contacts"))
+        }
+    }
+
+    /// Mehrere Seiten: Hinter der ersten schaut der Rand der nächsten hervor. Wie viele es zusammen sind, steht darunter.
+    private func pageStack<Page: View>(_ count: Int, width: CGFloat, @ViewBuilder _ page: () -> Page) -> some View {
+        page()
+            .background {
+                if count > 1 {
+                    Color.white.frame(width: width, height: width * Paper.ratio).paperSheet(4, isMini: true).offset(x: 3, y: 3)
+                }
+            }
+            .contentShape(Rectangle())
     }
 
     /// Was noch fehlt (mit dem Weg zum Scannen), die Kontakte und, ohne „Voll“, die weiteren Empfänger.
@@ -185,7 +199,8 @@ struct EmergencyView: View {
         let missing = store.missingKinds(in: folders).count
         let contacts = store.index.contacts.count
         return VStack(spacing: 0) {
-            if missing > 0 {
+            // Solange gar nichts abgelegt ist, fehlt auch nichts.
+            if missing > 0, !store.docs.isEmpty {
                 Button { showMissing = true } label: { ValueRow(title: T("emergency.missing", count: missing)) }
                     .accessibilityIdentifier("missingPapers")
             }
@@ -194,7 +209,6 @@ struct EmergencyView: View {
             }
             .accessibilityIdentifier("editContacts")
             if !hasFull { lockedRow }
-            Hairline()
         }
         .buttonStyle(.plain)
     }
@@ -351,6 +365,26 @@ struct EmergencyView: View {
             shared = SharedFile(url: url)
             core.notePositiveMoment()
         }
+    }
+}
+
+/// Wie `count` ganze Seiten am größten in eine Fläche passen.
+struct PageFit: Equatable {
+    static let gap: CGFloat = 10
+    let columns: Int
+    let width: CGFloat
+
+    static func make(_ count: Int, area: CGSize, widest: CGFloat) -> PageFit {
+        let count = max(count, 1)
+        var best = PageFit(columns: count, width: 0)
+        for rows in 1...min(count, 4) {
+            let columns = (count + rows - 1) / rows
+            let wide = (area.width - CGFloat(columns - 1) * gap) / CGFloat(columns)
+            let high = (area.height - CGFloat(rows - 1) * gap) / CGFloat(rows) / Paper.ratio
+            let width = min(wide, high, widest).rounded(.down)
+            if width > best.width { best = PageFit(columns: columns, width: width) }
+        }
+        return best
     }
 }
 

@@ -351,7 +351,7 @@
 "filing.file" = "Ablegen";
 "name.title" = "Heißt der Absender so?";
 "name.compare" = "Bitte mit dem Papier vergleichen.";
-"name.mixup" = "Im Papier kann „%@“ statt „%@“ stehen.";
+"name.mixup" = "„%@“ und „%@“ sehen sich ähnlich. Was steht im Papier?";
 "name.write" = "Anders schreiben";
 "name.skip" = "Ohne Namen weiter";
 "name.use" = "Übernehmen";
@@ -377,5 +377,14 @@
 "months.left" = "noch %d Monate";
 "months.left.one" = "noch %d Monat";
 "months.left.few" = "noch %d Monate";
+"years.left" = "noch %d Jahre";
+"years.left.one" = "noch %d Jahre";
+"years.left.few" = "noch %d Jahre";
+"years.over" = "noch gut %d Jahre";
+"years.over.one" = "noch gut %d Jahre";
+"years.over.few" = "noch gut %d Jahre";
+"years.almost" = "noch fast %d Jahre";
+"years.almost.one" = "noch fast %d Jahre";
+"years.almost.few" = "noch fast %d Jahre";
 "access.with.title" = "Mit Voll:";
 "access.free.title" = "Gratis bleibt:";

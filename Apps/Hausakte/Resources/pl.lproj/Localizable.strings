@@ -351,7 +351,7 @@
 "filing.file" = "Zapisz w aktach";
 "name.title" = "Czy tak nazywa się nadawca?";
 "name.compare" = "Proszę porównać z dokumentem.";
-"name.mixup" = "W dokumencie może być „%@” zamiast „%@”.";
+"name.mixup" = "„%@” i „%@” wyglądają podobnie. Co jest w dokumencie?";
 "name.write" = "Wpisz inaczej";
 "name.skip" = "Dalej bez nazwy";
 "name.use" = "Użyj tej nazwy";
@@ -377,5 +377,14 @@
 "months.left" = "jeszcze %d miesięcy";
 "months.left.one" = "jeszcze %d miesiąc";
 "months.left.few" = "jeszcze %d miesiące";
+"years.left" = "jeszcze %d lat";
+"years.left.one" = "jeszcze %d rok";
+"years.left.few" = "jeszcze %d lata";
+"years.over" = "jeszcze ponad %d lat";
+"years.over.one" = "jeszcze ponad %d rok";
+"years.over.few" = "jeszcze ponad %d lata";
+"years.almost" = "jeszcze prawie %d lat";
+"years.almost.one" = "jeszcze prawie %d rok";
+"years.almost.few" = "jeszcze prawie %d lata";
 "access.with.title" = "W wersji Pełna:";
 "access.free.title" = "Nadal bezpłatnie:";

@@ -615,9 +615,14 @@ func daysLeftText(_ days: Int) -> String {
     return days == 0 ? T("days.today") : T("days.left", count: days)
 }
 
-/// Restzeit in der Einheit, in der man denkt: bis 13 Tage in Tagen, bis 59 in Wochen, dann in Monaten.
+/// Restzeit in der Einheit, in der man denkt: bis 13 Tage in Tagen, bis 59 in Wochen, dann in Monaten, ab zwei Jahren in Jahren,
+/// soweit das nicht zu grob wird („noch gut 2 Jahre“, „noch 30 Monate“, „noch fast 3 Jahre“).
 func timeLeftText(_ days: Int) -> String {
     if days < 14 { return daysLeftText(days) }
+    let years = days / 365, rest = days % 365
+    if years >= 2, rest < 30 { return T("years.left", count: years) }
+    if years >= 2, rest < 150 { return T("years.over", count: years) }
+    if years >= 2, rest >= 240 { return T("years.almost", count: years + 1) }
     return days < 60 ? T("weeks.left", count: days / 7) : T("months.left", count: days / 30)
 }
 

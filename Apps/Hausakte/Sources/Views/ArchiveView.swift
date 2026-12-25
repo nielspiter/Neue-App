@@ -169,6 +169,8 @@ struct FirstPaper: View {
             }
             .buttonStyle(.slabScan)
             .padding(.top, 20)
+            // Bei sehr großer Schrift zuerst der Knopf, dann das Beispiel als Zeile in der Klammer.
+            if isLarge { SampleStage(height: 220, isCentered: false).padding(.top, 28) }
             Menu {
                 Button { nav.request = .photos } label: { Label(T("import.photos"), systemImage: "photo") }
                 Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }

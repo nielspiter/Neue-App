@@ -10,8 +10,8 @@ und Foto-Auswertung durch einen KI-Dienst beschreiben. Kauf und Wiederherstellen
 
 Gestaltung seit 25.12.2026, Entwurf „Klammer“ in der Meister-Fassung: kühler heller Grund, darauf nur die echten Papiere. Das Papier öffnet sich an
 der Fundstelle, sie steht vergrößert in der violetten Klammer, das Datum groß und leicht. Violett heißt lesen (Klammer, Scannen), Rot nur Fristen,
-der Hauptknopf ist dunkel. Start: nächste Frist mit Beleg, Suche, Mappen als Stapel mit lesbaren Papierköpfen. „Fristen“: reine Zeitliste nach Jahren, ohne
-Papierausschnitt. Nach dem Ablegen zeigt `FiledView`, wann Folenda wirklich erinnert. Bezahlseite: höchstens fünf Papiere als Fächer und was gratis bleibt.
+der Hauptknopf ist dunkel. Start: nächste Frist mit Beleg, Suche, Mappen als Stapel mit lesbaren Papierköpfen. „Fristen“: die nächste
+Frist groß mit ihrer Originalzeile in der Klammer, darunter die Zeitliste nach Jahren, je Zeile der Ausschnitt mit der violett unterlegten Fundstelle. Nach dem Ablegen zeigt `FiledView`, wann Folenda wirklich erinnert. Bezahlseite: höchstens fünf Papiere als Fächer und was gratis bleibt.
 Ausweisbilder der Beispiele haben bewusst kein Gesicht. Farben in `Recipe.swift` (`Palette`), Bausteine in `Views/Brand.swift` und `Views/Paper.swift`,
 Suche der Fundstelle und Zuschnitt der Vorschau (`PaperHead`) in `Logic/QuoteLocator.swift`.
 Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
