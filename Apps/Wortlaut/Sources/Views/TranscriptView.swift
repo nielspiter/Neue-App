@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Abschrift: Der Titel steht zwischen den oberen Knöpfen, darunter fest Reiter und Streifen; Kopf und Abspieler sind auf allen drei
-/// Reitern dieselben. Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
+/// Reitern dieselben. In der Abschrift steht unter dem ganzen Streifen eine Lupe: die gehörte Stelle groß, in jedem Stück die Zeit seines
+/// Absatzes. Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
 /// Beim Abspielen rückt der nächste Absatz an seinen Platz; wer selbst blättert,
 /// wird nicht zurückgeholt. Ein Tipp in den Streifen springt an die Stelle.
 struct TranscriptView: View {
@@ -141,7 +142,7 @@ struct TranscriptView: View {
             Button(T("common.ok")) {}
         }
         .sheet(isPresented: $confirmRedo) {
-            RedoSheet(current: conversation.languageCode) { language in transcribeAgain(language) }
+            RedoSheet(current: conversation.languageCode, band: BandCache.band(for: conversation)) { language in transcribeAgain(language) }
                 .presentationDetents([.large])
         }
         .sheet(item: $speakerFor) { segment in
@@ -382,7 +383,7 @@ struct TranscriptView: View {
             if !segments.isEmpty {
                 HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded,
                           hits: tab == .marked ? segments.filter(\.marked).map(\.start) : [], cuts: cutLabels,
-                          hasThread: tab != .marked) { jump(to: $0, proxy) }
+                          hasThread: tab != .marked, hasLens: tab == .text) { jump(to: $0, proxy) }
                     .padding(.top, 10)
                     .padding(.horizontal, AppRecipe.margin)
             }
@@ -1094,14 +1095,18 @@ struct ShareSheet: UIViewControllerRepresentable {
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
-/// „Abschrift neu erstellen“: was dabei passiert und in welcher Sprache erkannt wird (falls sie bei der Aufnahme falsch war).
+/// „Abschrift neu erstellen“: oben der Streifen dieses Gesprächs mit Namen und Fähnchen, denn beides bleibt; darunter, was neu wird, und
+/// die Sprache, in der gesprochen wurde (falls sie bei der Aufnahme falsch war). Alle Sprachen stehen auf einen Blick da, die Länder erst
+/// unter der gewählten.
 struct RedoSheet: View {
+    let band: Band
     let onStart: (String) -> Void
     @State private var language: String
     @Environment(\.dismiss) private var dismiss
     private typealias P = AppRecipe.Palette
 
-    init(current: String, onStart: @escaping (String) -> Void) {
+    init(current: String, band: Band, onStart: @escaping (String) -> Void) {
+        self.band = band
         self.onStart = onStart
         _language = State(initialValue: current)
     }
@@ -1110,42 +1115,96 @@ struct RedoSheet: View {
         ProfileView.languages.contains(language) ? ProfileView.languages : [language] + ProfileView.languages
     }
 
+    /// Je Sprache die erste Fassung.
+    private var firsts: [String] {
+        var seen: Set<String> = []
+        return languages.filter { seen.insert(Self.base($0)).inserted }
+    }
+
+    /// Die Länder der gewählten Sprache, wenn es mehrere gibt.
+    private var countries: [String] {
+        let same = languages.filter { Self.base($0) == Self.base(language) }
+        return same.count > 1 ? same : []
+    }
+
+    private static func base(_ code: String) -> String { String(code.prefix(2)) }
+
+    private static func country(_ code: String) -> String {
+        AppLanguageChoice.locale.localizedString(forRegionCode: String(code.suffix(2))) ?? code
+    }
+
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    Text(T("transcript.redo.body")).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                Text(T("transcript.redo")).typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
+                    .bigTitle()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { dismiss() } label: { HeadIcon(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.cancel"))
+            }
+            .padding(.horizontal, AppRecipe.margin)
+            .padding(.top, 24).padding(.bottom, 8)
+            ScrollView { page }.scrollBounceBehavior(.basedOnSize)
+            Button(T("transcript.redo.go")) { dismiss(); onStart(language) }
+                .buttonStyle(PillButtonStyle())
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 12)
+                .padding(.bottom, ScreenEdge.gap(40))
+                .accessibilityIdentifier("redo.go")
+        }
+        .pageText()
+        .background(P.paper.ignoresSafeArea())
+        .presentationCornerRadius(36)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(P.paper)
+    }
+
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ConversationBand(band: band).padding(.top, 10)
+            Text(T("transcript.redo.body")).font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 14)
+            Text(T("transcript.redo.language")).paperHeading()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 28).padding(.bottom, 14)
+            ChipLayout(spacing: 8) {
+                ForEach(firsts, id: \.self) { code in
+                    let isSelected = Self.base(code) == Self.base(language)
+                    chip(ProfileView.shortLanguageName(code), isSelected: isSelected) { if !isSelected { language = code } }
                 }
-                Section(T("transcript.redo.language")) {
-                    ForEach(languages, id: \.self) { code in
-                        Button { language = code } label: {
-                            HStack {
-                                Text(ProfileView.languageName(code)).foregroundStyle(P.ink)
-                                Spacer()
-                                if code == language { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(P.ink) }
-                            }
-                            .contentShape(Rectangle())
-                        }
-                        .accessibilityAddTraits(code == language ? AccessibilityTraits.isSelected : AccessibilityTraits())
+            }
+            if !countries.isEmpty {
+                ChipLayout(spacing: 8) {
+                    ForEach(countries, id: \.self) { code in
+                        chip(Self.country(code), isSelected: code == language) { language = code }
+                            .accessibilityLabel(ProfileView.languageName(code))
                     }
                 }
-            }
-            .safeAreaInset(edge: .bottom) {
-                Button(T("transcript.redo.go")) { dismiss(); onStart(language) }
-                    .buttonStyle(PillButtonStyle())
-                    .padding(.horizontal, AppRecipe.margin)
-                    .padding(.vertical, 12)
-                    .background(P.paper)
-                    .accessibilityIdentifier("redo.go")
-            }
-            .scrollContentBackground(.hidden)
-            .background(P.paper)
-            .navigationTitle(T("transcript.redo"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } }
+                .padding(.top, 20)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+        .padding(.bottom, 16)
+    }
+
+    private func chip(_ title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return Button { Haptics.tick(); action() } label: {
+            Text(title).font(.callout.weight(isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? P.paper : P.ink)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .frame(minHeight: 44)
+                .background(isSelected ? P.ink : P.card, in: shape)
+                .overlay { if !isSelected { shape.strokeBorder(P.voice3, lineWidth: 1) } }
+                .contentShape(shape)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
@@ -1460,6 +1519,8 @@ private struct FocusWatcher: View {
 
 /// Der feste Streifen über der Abschrift. Tippen oder Ziehen springt an die Stelle; vom Ring läuft der Faden bis zur Unterkante,
 /// dort übernimmt ihn die Linie des Absatzes.
+/// Mit `hasLens` steht oben das ganze Gespräch klein, darunter vergrößert, was gerade zu hören ist: groß genug zum Antippen und mit
+/// der Zeit jedes Absatzes. Oben springt man weit, unten genau.
 private struct HeadStrip: View {
     let player: Player
     let band: Band
@@ -1470,34 +1531,45 @@ private struct HeadStrip: View {
     var cuts: [CutLabels.Label] = []
     /// Unter „Markiert“ läuft kein Faden; dann beginnt der Text höher.
     var hasThread = true
+    var hasLens = false
     let onJump: (Double) -> Void
     /// Beim Ziehen wandert der Ring mit, gesprungen wird beim Loslassen.
     @State private var dragged: Double?
+    /// Wer in der Lupe zieht, hält sie fest.
+    @State private var held: ClosedRange<Double>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Streifen, Bogen und ein kurzes gerades Stück.
     private static let height: CGFloat = 86
     private static let plainHeight: CGFloat = 62
+    /// Der kleine Streifen mit seinen Fähnchen, die Lupe samt Bogen und die Höhe einer Reihe darin.
+    private static let smallHeight: CGFloat = 32
+    private static let lensHeight: CGFloat = 74
+    private static let lensLane: CGFloat = 18
 
     var body: some View {
         // In einer Sprechpause bleibt der Ring am Ende seines Absatzes.
         let time = dragged ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
-        GeometryReader { geo in
-            ZStack(alignment: .top) {
-                ConversationBand(band: band, ring: time, hits: hits, hidesRingAtStart: focus == nil)
-                if !cuts.isEmpty { CutLabels(band: band, labels: cuts) }
-                if focus != nil, dragged == nil {
-                    ThreadCanvas(band: band, ring: time, runsOut: true)
-                }
+        let range = hasLens ? held ?? band.lens(at: time) : nil
+        return GeometryReader { geo in
+            Group {
+                if let range { magnified(time, in: range) } else { plain(time) }
             }
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { dragged = target($0, width: geo.size.width) }
+                .onChanged { value in
+                    let lens = touchedLens(value, range)
+                    dragged = target(value, width: geo.size.width, in: lens)
+                    held = lens
+                }
                 .onEnded { value in
+                    let time = target(value, width: geo.size.width, in: touchedLens(value, range))
                     dragged = nil
-                    onJump(target(value, width: geo.size.width))
+                    held = nil
+                    onJump(time)
                 })
         }
-        .frame(height: hasThread ? Self.height : Self.plainHeight)
+        .frame(height: !hasThread ? Self.plainHeight : range == nil ? Self.height : Self.smallHeight + gap + Self.lensHeight)
         .accessibilityElement()
         .accessibilityLabel(T("player.position"))
         .accessibilityValue(TimeText.clock(player.currentTime))
@@ -1506,9 +1578,97 @@ private struct HeadStrip: View {
         }
     }
 
+    private func plain(_ time: Double) -> some View {
+        ZStack(alignment: .top) {
+            ConversationBand(band: band, ring: time, hits: hits, hidesRingAtStart: focus == nil)
+            if !cuts.isEmpty { CutLabels(band: band, labels: cuts) }
+            if focus != nil, dragged == nil {
+                ThreadCanvas(band: band, ring: time, runsOut: true)
+            }
+        }
+    }
+
+    /// Zwischen Streifen und Lupe; mit Unterbrechungen ist dort Platz für ihre Worte. Gleich hoch, solange dieses Gespräch offen ist.
+    private var gap: CGFloat { cuts.isEmpty ? 16 : 36 }
+
+    /// Oben bleibt nur voll gefärbt, was die Lupe darunter zeigt.
+    private func magnified(_ time: Double, in range: ClosedRange<Double>) -> some View {
+        let shown = band.spans.filter { $0.end > range.lowerBound && $0.start < range.upperBound }
+        return VStack(spacing: 0) {
+            ConversationBand(band: band.meAndOthers, hits: shown.map { ($0.start + $0.end) / 2 }, lane: ConversationBand.smallLane)
+            ZStack(alignment: .bottom) {
+                LensEdges(band: band, range: range)
+                if !cuts.isEmpty { CutLabels(band: band.excerpt(range), labels: labels(in: range)) }
+            }
+            .frame(height: gap)
+            // Der nächste Absatz blendet über; liegen beide kurz aufeinander, bleibt die Höhe gleich.
+            ZStack(alignment: .top) { lens(time, in: range).id(shownParagraph(time)).transition(.opacity) }
+                .frame(height: Self.lensHeight, alignment: .top)
+                .animation(reduceMotion || dragged != nil ? nil : .easeInOut(duration: 0.25), value: shownParagraph(time))
+        }
+    }
+
+    private func lens(_ time: Double, in range: ClosedRange<Double>) -> some View {
+        let part = band.excerpt(range), ring = time - range.lowerBound
+        return ZStack(alignment: .top) {
+            ConversationBand(band: part, ring: ring, lane: Self.lensLane, showsFlags: false, hidesRingAtStart: focus == nil,
+                             timesFrom: range.lowerBound)
+            if focus != nil, dragged == nil {
+                ThreadCanvas(band: part, ring: ring, lane: Self.lensLane, showsFlags: false, runsOut: true)
+            }
+        }
+        .frame(height: Self.lensHeight, alignment: .top)
+    }
+
+    /// Beim Ziehen in der Lupe steht sie still, also bleibt es auch derselbe Absatz.
+    private func shownParagraph(_ time: Double) -> Double {
+        guard held == nil else { return -1 }
+        return band.spans.last { $0.start <= time + 0.01 }?.start ?? 0
+    }
+
+    private func labels(in range: ClosedRange<Double>) -> [CutLabels.Label] {
+        cuts.filter { $0.time > range.lowerBound && $0.time < range.upperBound }
+            .map { CutLabels.Label(time: $0.time - range.lowerBound, text: $0.text) }
+    }
+
+    /// Der festgehaltene Ausschnitt, wenn der Finger in der Lupe aufgesetzt hat; `nil` = im ganzen Streifen.
+    private func touchedLens(_ value: DragGesture.Value, _ range: ClosedRange<Double>?) -> ClosedRange<Double>? {
+        value.startLocation.y > Self.smallHeight + gap / 2 ? held ?? range : nil
+    }
+
     /// Zieh-Ort und Zeichnung benutzen dieselbe Umrechnung, auch über einen Schnitt hinweg.
-    private func target(_ value: DragGesture.Value, width: CGFloat) -> Double {
-        width > 0 ? BandLayout(band).time(at: Double(value.location.x / width)) : 0
+    private func target(_ value: DragGesture.Value, width: CGFloat, in lens: ClosedRange<Double>?) -> Double {
+        guard width > 0 else { return 0 }
+        let share = Double(value.location.x / width)
+        if let lens { return lens.lowerBound + BandLayout(band.excerpt(lens)).time(at: share) }
+        return BandLayout(band).time(at: share)
+    }
+}
+
+/// Zwei feine Linien vom kleinen Streifen zu den Rändern der Lupe: Dieses Stück steht darunter groß.
+private struct LensEdges: View {
+    let band: Band
+    let range: ClosedRange<Double>
+
+    var body: some View {
+        Canvas { context, size in
+            let layout = BandLayout(band)
+            let from = size.width * CGFloat(layout.position(of: range.lowerBound)), to = size.width * CGFloat(layout.position(of: range.upperBound))
+            var path = Path()
+            Self.add(from: from, to: 0.75, turn: -1, path: &path)
+            Self.add(from: to, to: size.width - 0.75, turn: 1, path: &path)
+            context.stroke(path, with: .color(AppRecipe.Palette.voice3), style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+        }
+        .accessibilityHidden(true)
+    }
+
+    private static func add(from x: CGFloat, to edge: CGFloat, turn: CGFloat, path: inout Path) {
+        path.move(to: CGPoint(x: x, y: 3))
+        guard abs(edge - x) > 7 else { path.addLine(to: CGPoint(x: edge, y: 11)); return }
+        path.addLine(to: CGPoint(x: x, y: 4))
+        path.addQuadCurve(to: CGPoint(x: x + 3 * turn, y: 7), control: CGPoint(x: x, y: 7))
+        path.addLine(to: CGPoint(x: edge - 3 * turn, y: 7))
+        path.addQuadCurve(to: CGPoint(x: edge, y: 11), control: CGPoint(x: edge, y: 7))
     }
 }
 

@@ -10,8 +10,8 @@ struct BandRows: Equatable {
     let lane: CGFloat
 
     init(_ band: Band, lane: CGFloat) {
-        let hasThird = band.spans.contains { $0.voice == .third }
-        voices = !hasThird ? [.first, .me] : band.spans.contains { $0.voice == .me } ? [.first, .third, .me] : [.first, .third]
+        func speaks(_ voice: Band.Voice) -> Bool { band.rowVoices.contains(voice) || band.spans.contains { $0.voice == voice } }
+        voices = !speaks(.third) ? [.first, .me] : speaks(.me) ? [.first, .third, .me] : [.first, .third]
         self.lane = voices.count > 2 && lane >= 8 ? (lane * 0.66).rounded(.down) : lane
     }
 
@@ -41,6 +41,9 @@ struct ConversationBand: View {
     var showsFlags = true
     /// Ganz am Anfang kein Ring: Er verdeckte sonst die ersten Stücke, und die Stelle ist ohnehin klar.
     var hidesRingAtStart = false
+    /// In der Lupe steht in jedem Stück, wann der Absatz beginnt, dieselbe Zeit wie an ihm im Text. Hier: der Anfang des Ausschnitts in
+    /// Sekunden; `nil` = keine Zeiten.
+    var timesFrom: Double?
 
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
@@ -98,9 +101,12 @@ struct ConversationBand: View {
                 let half: CGFloat = laneY == ringTop || ringVoice == .unknown ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
                 return (place.x - half)...(place.x + half)
             }
-            for part in Self.parts(of: rect, without: hidden) {
+            let parts = Self.parts(of: rect, without: hidden)
+            for part in parts {
                 draw(piece.voice, in: part, isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
             }
+            // Am Stück mit dem Ring steht die Zeit schon groß darunter.
+            if parts == [rect] { drawTime(of: piece, in: rect, layout: layout, context: context) }
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
         drawCuts(layout, in: context, width: size.width, middle: middle)
@@ -139,6 +145,19 @@ struct ConversationBand: View {
         // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
         if isLit == true, voice == .unknown { tone = P.muted }
         context.fill(Path(roundedRect: rect, cornerRadius: min(radius, rect.width / 2)), with: .color(tone.opacity(isLit == false ? 0.3 : 1)))
+    }
+
+    /// Der Beginn des Absatzes, wenn er in sein Stück passt. Am Rand der Lupe und hinter einem Schnitt beginnt kein Absatz.
+    private func drawTime(of piece: BandLayout.Piece, in rect: CGRect, layout: BandLayout, context: GraphicsContext) {
+        guard let timesFrom else { return }
+        let from = layout.time(at: piece.from)
+        guard let span = band.spans.first(where: { abs($0.start - from) < 0.1 }), span.start > 0 || timesFrom == 0 else { return }
+        let isPale = piece.voice == .third || piece.voice == .unknown
+        let size = min(11, rect.height - 1)
+        let text = context.resolve(Text(TimeText.clock(timesFrom + span.start + 0.01)).font(.system(size: size, weight: .semibold)).monospacedDigit()
+            .foregroundColor(isPale ? P.ink : P.paper))
+        guard text.measure(in: CGSize(width: 200, height: 40)).width + 12 <= rect.width else { return }
+        context.draw(text, at: CGPoint(x: rect.minX + 6, y: rect.midY), anchor: .leading)
     }
 
     private func rect(of piece: BandLayout.Piece, laneY: CGFloat, lane: CGFloat, width: CGFloat, least: CGFloat) -> CGRect {

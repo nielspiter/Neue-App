@@ -1,13 +1,13 @@
 import SwiftUI
 import PhotoCore
 
-/// „Wer spricht?“: ein Absatz nach dem anderen. Zu sehen sind der Satz, „Anhören“ und die Namen als große Tasten in Daumennähe.
-/// Ein Tipp vergibt den Namen und springt weiter. Im Streifen ist der Absatz kräftiger, von ihm läuft der Faden zum Satz; ein Tipp in
-/// den Streifen geht zu einem anderen Absatz.
-/// „Mehrere Absätze zuordnen“ ist ein eigener Schritt: Dort stehen zwei Griffe im Streifen, der nächste Name gilt für alles dazwischen,
-/// und „Ab hier abwechselnd“ benennt bei zwei Personen den ganzen Rest. Der Pfeil führt zurück zum einzelnen Absatz.
+/// „Wer spricht?“: das Gespräch als Liste, je Absatz Uhrzeit und Satz. Einer ist gewählt und lässt sich anhören; ein Tipp auf einen Namen
+/// unten vergibt ihn, und die Liste rückt zum nächsten Absatz ohne Namen. Ein Tipp auf einen anderen Satz wählt ihn.
+/// Mit „Mehrere wählen“ bekommt jede Zeile einen Haken; „Alle dazwischen wählen“ füllt auf. Bei zwei Personen benennt „Ab hier
+/// abwechselnd“ den ganzen Rest. Nichts muss gezogen werden; der Streifen oben zeigt, wie weit man ist, und ein Tipp geht dorthin.
 /// „Weiß ich nicht“ lässt den Absatz ohne Namen und kommt am Ende noch einmal darauf zurück. Der Pfeil oben geht einen Schritt zurück.
 /// Das Kreuz schließt jederzeit; vergebene Namen sind schon gesichert, der Rest bleibt grau.
+/// Bei größter Schrift steht statt der Liste ein Satz nach dem anderen da, die Namen darunter.
 /// (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
 struct SpeakerPicker: View {
     let band: Band
@@ -25,14 +25,12 @@ struct SpeakerPicker: View {
     /// Nach dem ersten Namen: derselbe auch für die übrigen Absätze. Kommt nur einmal.
     @State private var offer: Offer?
     @State private var hadOffer = false
-    /// Der Schritt „Mehrere Absätze zuordnen“ mit den Griffen im Streifen.
+    /// „Mehrere wählen“: Ein Tipp setzt oder löst den Haken.
     @State private var isMany = false
-    /// Dort zwischen den Griffen: Der nächste Name gilt für alle. Sonst leer.
+    /// Dort die Absätze mit Haken: Der nächste Name gilt für alle. Sonst leer.
     @State private var selection: [UUID] = []
-    /// Solange der Finger wischt, ändert sich die Höhe der Seite nicht, sonst bräche die Geste ab.
-    @GestureState private var isSelecting = false
-    /// Das feste Ende beim Ziehen: der Absatz am anderen Griff.
-    @State private var anchor: Double?
+    /// Dorthin rückt die Liste als Nächstes; angetippte Zeilen bleiben, wo sie sind.
+    @State private var scrollTarget: UUID?
     /// Gerade wurden mehrere Absätze auf einmal benannt: Dann steht „Rückgängig“ an der Stelle der Abkürzung.
     @State private var bulk = false
     /// Der Nutzer geht mit den Pfeilen durch die Absätze: Nach einem Namen geht es weiter, statt das Blatt zu schließen.
@@ -71,12 +69,12 @@ struct SpeakerPicker: View {
         _segments = State(initialValue: segments)
         _currentID = State(initialValue: start.id)
         #if DEBUG
-        // Nur für Bildschirmfotos: `-shotTurns YES` zeigt den Schritt für mehrere Absätze, `-shotGrips YES` dazu vier gewählte.
+        // Nur für Bildschirmfotos: `-shotGrips YES` zeigt vier gewählte Absätze, `-shotTurns YES` zwei mit einer Lücke dazwischen.
         let defaults = UserDefaults.standard
-        let shown = defaults.bool(forKey: "shotGrips") ? 4 : defaults.bool(forKey: "shotTurns") ? 1 : 0
-        if shown > 0, let first = segments.firstIndex(where: { $0.id == start.id }) {
+        let shown = defaults.bool(forKey: "shotGrips") ? [0, 1, 2, 3] : defaults.bool(forKey: "shotTurns") ? [0, 3] : []
+        if !shown.isEmpty, let first = segments.firstIndex(where: { $0.id == start.id }) {
             _isMany = State(initialValue: true)
-            _selection = State(initialValue: segments[first...].prefix(shown).map(\.id))
+            _selection = State(initialValue: shown.map { first + $0 }.filter { $0 < segments.count }.map { segments[$0].id })
         }
         #endif
     }
@@ -88,31 +86,33 @@ struct SpeakerPicker: View {
     var body: some View {
         VStack(spacing: 0) {
             header.padding(.horizontal, AppRecipe.margin)
-            if typeSize.isAccessibilitySize {
+            if typeSize.isAccessibilitySize, !isMany {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         page
                         choices.padding(.top, 24)
+                        countRow.padding(.horizontal, AppRecipe.margin).padding(.top, 12)
                     }
                     .padding(.bottom, 16)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             } else {
-                ViewThatFits(in: .vertical) {
-                    page
-                    ScrollView { page.padding(.bottom, 16) }
-                }
-                .frame(maxHeight: .infinity, alignment: .top)
+                strip.padding(.horizontal, AppRecipe.margin).padding(.top, 20)
+                countRow.padding(.horizontal, AppRecipe.margin).padding(.top, 4)
+                line
+                list
                 choices
                     .padding(.top, 12)
-                    .padding(.bottom, ScreenEdge.gap(40))
+                    .padding(.bottom, ScreenEdge.gap(36))
                     .background(P.paper)
+                    .overlay(alignment: .top) { line }
+                    .quietText()
             }
         }
         .padding(.top, 22)
         .pageText()
         .background(P.paper.ignoresSafeArea())
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(Self.height), .large])
+        .presentationDetents([.large])
         .presentationCornerRadius(36)
         .presentationDragIndicator(.visible)
         .presentationBackground(P.paper)
@@ -143,10 +143,160 @@ struct SpeakerPicker: View {
     /// Absätze ohne Namen.
     private var openCount: Int { segments.filter { ($0.speaker ?? "").isEmpty }.count }
 
-    /// Der Faden führt vom Absatz im Streifen zu seinem Satz, auch wenn mehrere gewählt sind.
+    private var line: some View { Rectangle().fill(P.line).frame(height: 1) }
+
+    // MARK: Liste
+
+    private var list: some View {
+        let voices = Band.voices(in: segments)
+        return ScrollViewReader { proxy in
+            ScrollView {
+                // Eigener LazyVStack: Bei stundenlangen Gesprächen wird nur gezeichnet, was zu sehen ist.
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(segments) { segment in row(segment, voice: Band.voice(of: segment, in: voices)) }
+                }
+                .padding(.horizontal, AppRecipe.margin - Self.rowInset)
+                .padding(.vertical, 6)
+            }
+            .onAppear {
+                scrollTarget = nil
+                // Weit entfernte Zeilen haben beim ersten Mal nur eine geschätzte Lage.
+                for delay in [0.05, 0.35] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { if scrollTarget == nil { proxy.scrollTo(currentID, anchor: Self.reading) } }
+                }
+            }
+            .onChange(of: scrollTarget) { _, target in
+                guard let target else { return }
+                withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { proxy.scrollTo(target, anchor: Self.reading) }
+                scrollTarget = nil
+            }
+        }
+    }
+
+    /// Der gefragte Satz steht im oberen Drittel: Darüber ist zu lesen, was davor gesagt wurde.
+    private static let reading = UnitPoint(x: 0.5, y: 0.3)
+    /// So weit reicht die Tönung über den Text hinaus.
+    private static let rowInset: CGFloat = 12
+
+    /// Links die Linie in der Farbe der Stimme wie in der Abschrift, grau ohne Namen. Rechts „Anhören“ oder der Haken.
+    private func row(_ segment: Segment, voice: Band.Voice) -> some View {
+        let isOn = isMany ? selection.contains(segment.id) : segment.id == currentID
+        let showsKey = isOn && !isMany
+        return Button { tap(segment) } label: {
+            HStack(alignment: .top, spacing: 12) {
+                rowText(segment, isOn: isOn)
+                if isMany { checkCircle(isOn).padding(.top, 8) } else if showsKey { Color.clear.frame(width: 44, height: 44) }
+            }
+            .padding(.leading, Self.rowInset + ThreadPath.indent).padding(.trailing, Self.rowInset)
+            .padding(.vertical, 11)
+            .background { if isOn { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(P.marker) } }
+            .overlay(alignment: .leading) {
+                Capsule().fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 12).padding(.leading, Self.rowInset)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .overlay(alignment: .topTrailing) {
+            if showsKey { playKey(segment).padding(.trailing, Self.rowInset).padding(.top, 11) }
+        }
+        .id(segment.id)
+    }
+
+    private func rowText(_ segment: Segment, isOn: Bool) -> some View {
+        let name = segment.speaker.map { Speaker.display($0) } ?? ""
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(name.isEmpty ? T("transcript.who") : name).fontWeight(name.isEmpty ? .regular : .semibold)
+                    .foregroundStyle(name.isEmpty && !isOn ? P.muted : P.ink)
+                Text(TimeText.clock(segment.start)).monospacedDigit().foregroundStyle(isOn ? P.ink : P.muted)
+            }
+            .font(.footnote)
+            // Der gewählte Satz steht ganz da.
+            Text(segment.text).font(.body).foregroundStyle(P.ink)
+                .multilineTextAlignment(.leading)
+                .lineLimit(isOn && !isMany ? 12 : 3)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func checkCircle(_ isOn: Bool) -> some View {
+        ZStack {
+            if isOn {
+                Circle().fill(P.ink)
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(P.paper)
+            } else {
+                Circle().strokeBorder(P.voice3, lineWidth: 1.8)
+            }
+        }
+        .frame(width: 26, height: 26)
+        .accessibilityHidden(true)
+    }
+
+    private func playKey(_ segment: Segment) -> some View {
+        Button { listen(to: segment) } label: { HeadIcon(symbol: player.isPlaying ? "pause.fill" : "play.fill") }
+            .buttonStyle(.plain)
+            .disabled(!player.hasAudio)
+            .opacity(player.hasAudio ? 1 : 0.4)
+            .accessibilityLabel(player.isPlaying ? T("player.pause") : T("transcript.playFrom", TimeText.clock(segment.start)))
+    }
+
+    private func listen(to segment: Segment) {
+        if player.isPlaying { player.pause() } else { player.play(from: segment.start, until: segment.end) }
+    }
+
+    /// Wählt diesen Satz, bei „Mehrere wählen“ setzt oder löst es seinen Haken.
+    private func tap(_ segment: Segment) {
+        guard chosen == nil else { return }
+        Haptics.tick()
+        player.pause()
+        bulk = false
+        offer = nil
+        withAnimation(quick) {
+            if isMany {
+                if let place = selection.firstIndex(of: segment.id) { selection.remove(at: place) } else { selection.append(segment.id) }
+            } else {
+                isBrowsing = true
+            }
+            currentID = segment.id
+        }
+    }
+
+    /// Links, wie weit man ist oder wie viele gewählt sind; rechts die Mehrfachauswahl und, nach vielen Namen auf einmal, „Rückgängig“.
+    private var countRow: some View {
+        stacked {
+            Text(isMany ? T("speaker.selected", selection.count) : T("speaker.progress", segments.count - openCount, segments.count))
+                .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if bulk {
+                countKey(T("speaker.undo"), id: "speaker.undo", action: undo)
+            } else if isMany {
+                countKey(T("common.cancel"), id: "speaker.single", action: back)
+            } else if segments.count > 1 {
+                countKey(T("speaker.many"), id: "speaker.many", action: startMany)
+            }
+        }
+        .frame(minHeight: 44)
+        .quietText()
+    }
+
+    private func countKey(_ title: String, id: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(P.ink).frame(minHeight: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(chosen != nil)
+        .accessibilityIdentifier(id)
+    }
+
+    // MARK: Größte Schrift
+
+    /// Der Faden führt vom Absatz im Streifen zu seinem Satz.
     private func threaded(_ segment: Segment) -> some View {
-        let band = liveBand
-        return VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             strip
             // Ein Satz ohne Anführungszeichen: Der Faden sagt schon, dass er dort gesprochen wurde.
             Text(TranscriptSearch.opening(segment.text, limit: 84))
@@ -157,39 +307,22 @@ struct SpeakerPicker: View {
                 .padding(.leading, ThreadPath.indent)
                 .padding(.top, 36)
         }
-        .overlay {
-            BandGrips(band: band, sentence: segment.start...max(segment.start, segment.end), grips: isMany ? grips(segment) : nil,
-                      lane: Self.lane, room: Self.gripRoom)
-        }
+        .overlay { BandGrips(band: liveBand, sentence: segment.start...max(segment.start, segment.end), lane: Self.lane) }
     }
 
-    /// Was gerade benannt wird: der Absatz oder alle zwischen den gezogenen Griffen.
-    private func grips(_ segment: Segment) -> ClosedRange<Double> {
-        let chosen = segments.filter { selection.contains($0.id) }
-        let from = chosen.map(\.start).min() ?? segment.start, to = chosen.map(\.end).max() ?? segment.end
-        return from...max(from, to)
-    }
-
-    /// Niedrig genug, dass Titel und Reiter des Gesprächs dahinter zu sehen bleiben. (Der sichere Bereich unten kommt dazu.)
-    private static let height: CGFloat = 620
     private static let lane: CGFloat = 14
-    /// Platz für die Griffe: Sie stehen über dem Streifen und verdecken keinen Absatz.
-    private static let gripRoom: CGFloat = 20
-    private static let gripFoot: CGFloat = 4
 
-    /// Unten in Daumennähe: die Namen, darunter leise „Neuer Name“ und „Weiß ich nicht“, zuletzt der Weg zu mehreren Absätzen. Alles, was
-    /// wechselt, steht unter den Namen und ist gleich hoch: So rücken sie nie unter dem Daumen weg.
+    // MARK: Namen vergeben
+
+    /// Unten in Daumennähe: die Namen, darunter leise „Neuer Name“ und „Weiß ich nicht“. Vorschläge für viele Absätze stehen darüber: So
+    /// rücken die Namen nie unter dem Daumen weg.
     private var choices: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if isMany {
-                Text(T("speaker.grips")).font(.subheadline).foregroundStyle(P.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .quietText()
-                    .padding(.bottom, 4)
-            }
+        VStack(alignment: .leading, spacing: 10) {
+            more
             names
+                .disabled(isMany && selection.isEmpty)
+                .opacity(isMany && selection.isEmpty ? 0.35 : 1)
             quietKeys
-            more.frame(minHeight: typeSize.isAccessibilitySize ? 0 : 66, alignment: .center)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -204,11 +337,11 @@ struct SpeakerPicker: View {
         return stacked {
             if hasTwoKeys, known.count == 2 {
                 quietKey(T("speaker.new"), symbol: "plus", id: "speaker.new") { newName = ""; asksName = true }
+                    .disabled(isMany && selection.isEmpty)
+                    .opacity(isMany && selection.isEmpty ? 0.35 : 1)
             }
             if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-            if isMany {
-                if bulk { undoKey }
-            } else {
+            if !isMany {
                 quietKey(T("speaker.skip"), id: "speaker.skip", action: skip)
                     .disabled(isLast)
                     .opacity(isLast ? 0.25 : 1)
@@ -218,37 +351,34 @@ struct SpeakerPicker: View {
         .quietText()
     }
 
-    private var undoKey: some View { quietKey(T("speaker.undo"), id: "speaker.undo", action: undo) }
-
-    /// Der Platz unter den Namen: der Weg zu mehreren Absätzen oder ein Vorschlag für viele auf einmal.
+    /// Ein Vorschlag für viele Absätze auf einmal, sonst nichts.
     @ViewBuilder
     private var more: some View {
         if isMany {
-            if let alternation {
-                let detail = T("speaker.alternate.how", order(alternation))
-                suggestion(T("speaker.alternate"), detail: detail, id: "speaker.alternate") { nameMany(alternation.segments) }
-            } else {
-                // Der Platz bleibt frei, damit die Namen stehen bleiben.
-                Color.clear.frame(height: typeSize.isAccessibilitySize ? 0 : 48)
+            if let between {
+                suggestion(T("speaker.between"), id: "speaker.between") { Haptics.tick(); withAnimation(quick) { selection = between } }
             }
         } else if !bulk, let offer {
             suggestion(offer.text, detail: Speaker.display(offer.name), id: "speaker.offer") { accept(offer) }
-        } else {
-            stacked {
-                if segments.count > 1 {
-                    quietKey(T("speaker.many"), symbol: "arrow.left.and.right", id: "speaker.many", action: startMany)
-                }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                if bulk { undoKey }
-            }
-            .quietText()
+        } else if !bulk, let alternation {
+            let detail = T("speaker.alternate.how", order(alternation))
+            suggestion(T("speaker.alternate"), detail: detail, id: "speaker.alternate") { nameMany(alternation.segments) }
         }
     }
 
-    /// Die Griffe stehen zuerst um den Absatz, der gerade gefragt ist.
+    /// Vom ersten bis zum letzten Haken alles, was dazwischen noch keinen Namen hat; `nil`, wenn dort nichts fehlt.
+    private var between: [UUID]? {
+        let places = segments.indices.filter { selection.contains(segments[$0].id) }
+        guard let first = places.first, let last = places.last, last - first + 1 > places.count else { return nil }
+        let inside = SpeakerScope.touched(from: segments[first].start, to: segments[last].end, in: segments).filter { !selection.contains($0) }
+        return inside.isEmpty ? nil : selection + inside
+    }
+
+    /// Der Absatz, der gerade gefragt ist, hat schon einen Haken.
     private func startMany() {
         guard let current, chosen == nil else { return }
         Haptics.tick()
+        player.pause()
         offer = nil
         bulk = false
         withAnimation(quick) {
@@ -260,12 +390,12 @@ struct SpeakerPicker: View {
     private var quick: Animation? { reduceMotion ? nil : .easeOut(duration: 0.18) }
 
     /// Ein Vorschlag für viele Absätze auf einmal; die zweite Zeile sagt, was dann passiert.
-    private func suggestion(_ title: String, detail: String, id: String, action: @escaping () -> Void) -> some View {
+    private func suggestion(_ title: String, detail: String? = nil, id: String, action: @escaping () -> Void) -> some View {
         let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return Button(action: action) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
-                Text(detail).font(.subheadline).foregroundStyle(P.muted)
+                if let detail { Text(detail).font(.subheadline).foregroundStyle(P.muted) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
@@ -314,85 +444,36 @@ struct SpeakerPicker: View {
         return result
     }
 
-    /// Der Streifen: Das Stück des Absatzes ist kräftiger, ein Tipp geht zu einem anderen. Bei mehreren Absätzen lassen sich die Griffe
-    /// ziehen, und alles außerhalb tritt zurück.
+    /// Der Streifen: Das Stück des Absatzes ist kräftiger, ein Tipp geht zu einem anderen. Sind mehrere gewählt, treten die übrigen zurück.
     private var strip: some View {
         let band = liveBand
-        let hits = segments.filter { selection.contains($0.id) }.map(\.start)
+        let hits = isMany ? segments.filter { selection.contains($0.id) }.map(\.start) : []
         return GeometryReader { geo in
-            ConversationBand(band: band, hits: hits, focus: current?.start, lane: Self.lane, showsFlags: false)
-                .padding(.top, Self.gripRoom)
-                .padding(.bottom, Self.gripFoot)
+            ConversationBand(band: band, hits: hits, focus: isMany ? nil : current?.start, lane: Self.lane, showsFlags: false)
                 .contentShape(Rectangle().inset(by: -8))
-                .gesture(gripDrag(width: geo.size.width), including: isMany ? .all : .subviews)
-                .onChange(of: isSelecting) { _, isOn in if !isOn { anchor = nil } }
                 .onTapGesture { place in touch(place.x, width: geo.size.width) }
         }
-        .frame(height: ConversationBand.height(of: band, lane: Self.lane, showsFlags: false, hasRing: false) + Self.gripRoom + Self.gripFoot)
+        .frame(height: ConversationBand.height(of: band, lane: Self.lane, showsFlags: false, hasRing: false))
         .disabled(chosen != nil)
     }
 
-    private func gripDrag(width: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 8)
-            .updating($isSelecting) { _, isOn, _ in isOn = true }
-            .onChanged { select($0, width: width) }
-            .onEnded { _ in
-                anchor = nil
-                guard let first = selection.first else { return }
-                bulk = false
-                show(first)
-            }
-    }
-
-    /// Ein Tipp geht zu diesem Absatz (bei mehreren mit den Griffen darum); dicht daneben oder in einer Pause bleibt es der jetzige.
+    /// Ein Tipp geht zu diesem Absatz; dicht daneben oder in einer Pause bleibt es der jetzige.
     private func touch(_ x: CGFloat, width: CGFloat) {
         guard width > 0, chosen == nil, let current else { return }
         let layout = BandLayout(liveBand)
+        let frame = BandGrips.frame(of: current.start...max(current.start, current.end), in: layout, width: width)
         let time = layout.time(at: Double(x / width))
-        let isHere = selection.count < 2 && isAtGrips(x, of: current, in: layout, width: width)
-        let id = isHere ? current.id : segments.first { $0.start <= time && time < $0.end }?.id ?? current.id
-        guard isMany || id != current.id else { return }
+        let id = frame.contains(x) ? current.id : segments.first { $0.start <= time && time < $0.end }?.id ?? current.id
+        guard id != current.id else { scrollTarget = id; return }
         Haptics.tick()
         bulk = false
         offer = nil
-        if isMany { withAnimation(quick) { selection = [id] } }
-        guard id != current.id else { return }
-        isBrowsing = true
+        if !isMany { isBrowsing = true }
         show(id)
     }
 
-    private func select(_ value: DragGesture.Value, width: CGFloat) {
-        guard width > 0, chosen == nil else { return }
-        let layout = BandLayout(liveBand)
-        let from = anchor ?? fixedEnd(value.startLocation.x, in: layout, width: width)
-        anchor = from
-        let touched = SpeakerScope.touched(from: from, to: layout.time(at: Double(value.location.x / width)), in: segments)
-        if touched != selection { selection = touched }
-    }
-
-    /// Wer einen Griff anfasst, bewegt ihn; der Absatz am anderen Griff bleibt dabei.
-    private func fixedEnd(_ x: CGFloat, in layout: BandLayout, width: CGFloat) -> Double {
-        guard let current else { return 0 }
-        let chosen = segments.filter { selection.contains($0.id) }
-        if let first = chosen.first, let last = chosen.last {
-            let edges = BandGrips.edges(of: first.start...max(first.start, last.end), in: layout, width: width)
-            let left = abs(x - edges.lowerBound), right = abs(x - edges.upperBound)
-            if min(left, right) < 24 {
-                let kept = left < right ? last : first
-                return (kept.start + kept.end) / 2
-            }
-        }
-        // Dicht am jetzigen Absatz angefasst: Er gehört immer dazu.
-        return isAtGrips(x, of: current, in: layout, width: width) ? (current.start + current.end) / 2 : layout.time(at: Double(x / width))
-    }
-
-    private func isAtGrips(_ x: CGFloat, of segment: Segment, in layout: BandLayout, width: CGFloat) -> Bool {
-        let frame = BandGrips.frame(of: segment.start...max(segment.start, segment.end), in: layout, width: width)
-        return x > frame.lowerBound - 18 && x < frame.upperBound + 18
-    }
-
     private var header: some View {
-        let canGoBack = isMany || !selection.isEmpty || !history.isEmpty || index > 0
+        let canGoBack = isMany || !history.isEmpty || index > 0
         return HStack(spacing: 14) {
             Button(action: back) { HeadIcon(symbol: "chevron.left") }
                 .buttonStyle(.plain)
@@ -400,18 +481,10 @@ struct SpeakerPicker: View {
                 .opacity(canGoBack ? 1 : 0.25)
                 .accessibilityLabel(T("q.back"))
                 .accessibilityIdentifier("speaker.back")
-            VStack(alignment: .leading, spacing: 0) {
-                Text(isMany ? T("speaker.many") : T("transcript.whoSpeaks"))
-                    .typo(isMany ? 18 : 24, .semibold, relativeTo: .title2).foregroundStyle(P.ink)
-                    .bigTitle()
-                    .frame(minHeight: 29, alignment: .leading)
-                // Mit den Griffen zählt dieselbe Zeile die gewählten Absätze.
-                Text(selection.isEmpty ? T("speaker.progress", segments.count - openCount, segments.count) : T("speaker.selected", selection.count))
-                    .font(.subheadline).monospacedDigit().foregroundStyle(selection.isEmpty ? P.muted : P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .quietText()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("transcript.whoSpeaks"))
+                .typo(24, .semibold, relativeTo: .title2).foregroundStyle(P.ink)
+                .bigTitle()
+                .frame(maxWidth: .infinity, alignment: .leading)
             Button { dismiss() } label: {
                 if openCount == 0 {
                     Text(T("folders.done")).typo(18, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
@@ -430,9 +503,7 @@ struct SpeakerPicker: View {
     }
 
     private func listenKey(_ segment: Segment) -> some View {
-        Button {
-            if player.isPlaying { player.pause() } else { player.play(from: segment.start, until: segment.end) }
-        } label: {
+        Button { listen(to: segment) } label: {
             HStack(spacing: 10) {
                 Image(systemName: player.isPlaying ? "pause.fill" : "play.fill").font(.system(size: 16)).accessibilityHidden(true)
                 Text(player.isPlaying ? T("player.pause") : T("speaker.listen"))
@@ -497,7 +568,7 @@ struct SpeakerPicker: View {
     /// Eine Taste je Person. Steht der Name schon an diesem Absatz, lässt er sich mit langem Druck wieder entfernen.
     @ViewBuilder
     private func nameChip(_ name: String, isWide: Bool) -> some View {
-        let isSelected = (chosen ?? (selection.isEmpty ? current?.speaker : nil)) == name
+        let isSelected = (chosen ?? (isMany ? nil : current?.speaker)) == name
         let key = chip(Speaker.display(name), voice: Speaker.isMe(name) ? .me : Band.voices(in: segments)[name] ?? .first,
                        isSelected: isSelected, isWide: isWide) { pick(name) }
         if isSelected, chosen == nil {
@@ -523,7 +594,7 @@ struct SpeakerPicker: View {
             }
             .foregroundStyle(isSelected ? P.paper : P.ink)
             .padding(.horizontal, isWide ? 12 : 20).padding(.vertical, 8)
-            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 76 : 52)
+            .frame(maxWidth: isWide ? .infinity : nil, minHeight: isWide ? 64 : 52)
             .background(isSelected ? P.ink : P.card, in: shape)
             .overlay { if !isSelected { shape.strokeBorder(P.voice3, lineWidth: 1) } }
             .contentShape(shape)
@@ -537,8 +608,9 @@ struct SpeakerPicker: View {
 
     /// Bei genau zwei Personen: die übrigen Absätze im Wechsel, beginnend mit dem, der eben nicht sprach.
     private var alternation: Alternation? {
-        // Während ein Name kurz gefüllt steht, gilt schon der nächste Absatz; so bleibt die Zeile ruhig stehen.
-        guard let start = isNamed ? nextUnnamed(after: index, in: segments) : current?.id,
+        // Während ein Name kurz gefüllt steht, gilt schon der nächste Absatz; so bleibt die Zeile ruhig stehen. „Ab hier“ gibt es sonst nur
+        // an einem Absatz ohne Namen.
+        guard !isNamed || chosen != nil, let start = isNamed ? nextUnnamed(after: index, in: segments) : current?.id,
               let changed = SpeakerScope.alternating(from: start, in: segments), changedCount(changed) > 1,
               let first = changed.first(where: { $0.id == start })?.speaker,
               let second = SpeakerScope.names(in: changed).first(where: { $0 != first }) else { return nil }
@@ -549,7 +621,7 @@ struct SpeakerPicker: View {
 
     /// Vergibt den Namen für diesen Absatz, zeigt ihn kurz gefüllt und geht weiter.
     private func pick(_ name: String) {
-        guard selection.isEmpty else { nameSelection(name); return }
+        guard !isMany else { nameSelection(name); return }
         guard let current, chosen == nil else { return }
         let wasNamed = isNamed
         guard current.speaker != name else { return }
@@ -568,7 +640,7 @@ struct SpeakerPicker: View {
         }
     }
 
-    /// Vergibt den Namen für alle Absätze zwischen den Griffen.
+    /// Vergibt den Namen für alle Absätze mit Haken.
     private func nameSelection(_ name: String) {
         guard chosen == nil else { return }
         let changed = SpeakerScope.assign(name, to: selection, in: segments)
@@ -582,14 +654,15 @@ struct SpeakerPicker: View {
     }
 
     /// Ein Schritt für viele Absätze. Das Blatt bleibt offen, damit „Rückgängig“ zu sehen ist, auch wenn alles benannt ist. Sind noch
-    /// Absätze offen, stehen die Griffe schon am nächsten.
+    /// Absätze offen, geht die Mehrfachauswahl weiter, ohne Haken.
     private func nameMany(_ changed: [Segment]) {
         offer = nil
         apply(changed)
         bulk = true
         let next = nextUnnamed(after: index, in: changed)
         if let next { show(next) }
-        if let next, isMany { selection = [next] } else { isMany = false; selection = [] }
+        selection = []
+        if next == nil { isMany = false }
     }
 
     private func changedCount(_ changed: [Segment]) -> Int {
@@ -599,7 +672,7 @@ struct SpeakerPicker: View {
     /// Das Angebot nach dem ersten Namen: alle Absätze dieses Sprechers (Umbenennung) oder alle danach ohne Namen.
     private func makeOffer(_ name: String, for segment: Segment, wasNamed: Bool) -> Offer? {
         guard !hadOffer else { return nil }
-        // Sind es zwei Personen, hilft der Wechsel mehr als ein Name für alle (`alternation`, unter „Mehrere Absätze zuordnen“).
+        // Sind es zwei Personen, hilft der Wechsel mehr als ein Name für alle (`alternation`).
         let known = Set(SpeakerScope.names(in: segments) + [name])
         if !wasNamed, known.count == 2 { return nil }
         let count = SpeakerScope.others(of: segment.id, scope: wasNamed ? .sameName : .unnamedAfter, in: segments)
@@ -646,7 +719,7 @@ struct SpeakerPicker: View {
         show(next)
     }
 
-    /// Aus „Mehrere Absätze zuordnen“ zurück zum einzelnen Absatz. Sonst nimmt der Pfeil den letzten Schritt zurück; gibt es keinen,
+    /// Aus „Mehrere wählen“ zurück zum einzelnen Absatz. Sonst nimmt der Pfeil den letzten Schritt zurück; gibt es keinen,
     /// geht es einen Absatz zurück.
     private func back() {
         guard !isMany else { withAnimation(quick) { isMany = false; selection = [] }; return }
@@ -660,6 +733,7 @@ struct SpeakerPicker: View {
     private func show(_ id: UUID) {
         player.pause()
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { currentID = id }
+        scrollTarget = id
     }
 
     private func undo() {
@@ -667,7 +741,7 @@ struct SpeakerPicker: View {
         // Ein zurückgenommener Name darf noch einmal angeboten werden.
         offer = nil
         bulk = false
-        selection = isMany ? [step.id] : []
+        selection = []
         hadOffer = false
         let hasChanged = step.segments != segments
         player.pause()
@@ -675,6 +749,7 @@ struct SpeakerPicker: View {
             segments = step.segments
             currentID = step.id
         }
+        scrollTarget = step.id
         if hasChanged { onSave(step.segments) }
     }
 
@@ -689,60 +764,34 @@ struct SpeakerPicker: View {
     }
 }
 
-/// Der Faden von einem Absatz im Streifen zu seinem Satz. Sind mehrere Absätze dran, stehen links und rechts davon zwei Griffe,
-/// dunkel wie alles, was sich anfassen lässt: ihre Linien genau in den Lücken, die Fähnchen über dem Streifen nach außen.
-/// So ist kein Nachbar angeschnitten. Der Faden bleibt bei dem einen Absatz, dessen Satz darunter steht.
+/// Der Faden von einem Absatz im Streifen zu seinem Satz, und wo ein Finger diesen Absatz trifft. (Früher standen hier auch zwei Griffe
+/// zum Ziehen; für mehrere Absätze gibt es jetzt die Liste.)
 struct BandGrips: View {
     let band: Band
     /// Der Absatz, dessen Satz zu lesen ist.
     let sentence: ClosedRange<Double>
-    /// Von wo bis wo die Griffe stehen; `nil` = keine.
-    let grips: ClosedRange<Double>?
     let lane: CGFloat
-    /// Platz über dem Streifen.
-    let room: CGFloat
-    private typealias P = AppRecipe.Palette
-    /// So weit darf ein Griff am Rand über den Streifen hinausstehen.
-    private static let overhang: CGFloat = 14
 
     var body: some View {
         Canvas { context, size in
-            context.translateBy(x: Self.overhang, y: 0)
-            let layout = BandLayout(band), width = size.width - 2 * Self.overhang
-            drawThread(layout, width: width, height: size.height, in: context)
-            if let grips { drawGrips(Self.edges(of: grips, in: layout, width: width), in: context) }
+            let rows = BandRows(band, lane: lane)
+            let voice = band.voice(at: (sentence.lowerBound + sentence.upperBound) / 2) ?? .unknown
+            let edges = Self.edges(of: sentence, in: BandLayout(band), width: size.width)
+            let start = CGPoint(x: (edges.lowerBound + edges.upperBound) / 2, y: rows.top(of: voice) + rows.lane - 1)
+            let path = ThreadPath.path(from: start, turn: rows.height + 16, to: size.height - 4)
+            context.stroke(path, with: .color(ConversationBand.ringColor(voice)), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         }
-        .padding(.horizontal, -Self.overhang)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 
-    private func drawThread(_ layout: BandLayout, width: CGFloat, height: CGFloat, in context: GraphicsContext) {
-        let rows = BandRows(band, lane: lane)
-        let voice = band.voice(at: (sentence.lowerBound + sentence.upperBound) / 2) ?? .unknown
-        let edges = Self.edges(of: sentence, in: layout, width: width)
-        let start = CGPoint(x: (edges.lowerBound + edges.upperBound) / 2, y: room + rows.top(of: voice) + rows.lane - 1)
-        let path = ThreadPath.path(from: start, turn: room + rows.height + 16, to: height - 4)
-        let style = StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)
-        context.stroke(path, with: .color(ConversationBand.ringColor(voice)), style: style)
-    }
-
-    private func drawGrips(_ edges: ClosedRange<CGFloat>, in context: GraphicsContext) {
-        let foot = room + BandRows(band, lane: lane).height
-        for (x, isLeft) in [(edges.lowerBound, true), (edges.upperBound, false)] {
-            context.fill(Path(CGRect(x: x - 1, y: 2, width: 2, height: foot + 2)), with: .color(P.ink))
-            let grip = CGRect(x: isLeft ? x - 11 : x - 1, y: 0, width: 12, height: 16)
-            context.fill(Path(roundedRect: grip, cornerRadius: 4), with: .color(P.ink))
-        }
-    }
-
-    /// Wo die Linien stehen: in den Lücken links und rechts der gewählten Stücke.
+    /// Die Lücken links und rechts dieses Absatzes.
     nonisolated static func edges(of range: ClosedRange<Double>, in layout: BandLayout, width: CGFloat) -> ClosedRange<CGFloat> {
         let from = width * CGFloat(layout.position(of: range.lowerBound)) - 1, to = width * CGFloat(layout.position(of: range.upperBound)) - 0.9
         return from...max(from + 2, to)
     }
 
-    /// Wo ein Finger die Griffe trifft: nie enger als 24 Punkt und nie außerhalb des Streifens.
+    /// Wo ein Finger ihn trifft: nie enger als 24 Punkt und nie außerhalb des Streifens.
     nonisolated static func frame(of range: ClosedRange<Double>, in layout: BandLayout, width: CGFloat) -> ClosedRange<CGFloat> {
         let edge: CGFloat = 4, least: CGFloat = 24
         guard width > least + 2 * edge else { return 0...max(0, width) }

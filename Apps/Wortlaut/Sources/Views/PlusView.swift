@@ -174,6 +174,7 @@ struct PlusView: View {
                 ViewThatFits(in: .vertical) {
                     page(showsSample: true)
                     page(showsSample: true, isTight: true)
+                    page(showsSample: true, isTight: true, isSmall: true)
                     // Auf kleinen Geräten zuerst ohne Beispiel: Was enthalten ist und was nicht, muss ohne Blättern zu sehen sein.
                     page(showsSample: false)
                     ScrollView { page(showsSample: true) }
@@ -205,11 +206,12 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// `isTight`: Das Beispiel steht enger, damit es neben dem Zeitstrahl Platz behält.
-    private func page(showsSample: Bool, isTight: Bool = false) -> some View {
+    /// Das Beispiel ist die Hauptsache. `isTight`: Alles steht enger, damit es neben dem Zeitstrahl Platz behält; `isSmall` macht auch
+    /// seinen Satz kleiner.
+    private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsSample { example(size: isTight ? 20 : 22, isShort: isTight).padding(.top, isTight ? 10 : 18) }
-            benefits(spacing: isTight ? 4 : 7).padding(.top, isTight ? 12 : 18)
+            if showsSample { example(size: isSmall ? 21 : canSummarize ? 26 : 24, lane: isSmall ? 14 : 18).padding(.top, isTight ? 8 : 18) }
+            benefits(spacing: isTight ? 4 : 8).padding(.top, isTight ? 12 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -223,7 +225,7 @@ struct PlusView: View {
             FitText(text: titleText.replacingOccurrences(of: "\n", with: " "), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
             benefits(spacing: 22).padding(.top, 22)
-            example(size: 25, isShort: true).padding(.top, 40)
+            example(size: 25).padding(.top, 40)
             FitText(text: T("plus.choose"), size: 34, weight: .semibold, style: .largeTitle).foregroundStyle(P.ink)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 48).padding(.bottom, 14)
@@ -252,22 +254,22 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht
+    /// Vom Streifen zum Ergebnis: die erste Aufgabe aus der Zusammenfassung des Beispiels, dieselbe wie in der App, oder, wo es die nicht
     /// gibt, ein markierter Satz. „Beispiel …“ steht nur da, wenn auch eines zu sehen ist; bei großer Schrift darunter, sonst bliebe
     /// das Wort allein am unteren Rand stehen.
     @ViewBuilder
-    private func example(size: CGFloat, isShort: Bool) -> some View {
-        let tasks = canSummarize ? SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text) : []
+    private func example(size: CGFloat, lane: CGFloat = 14) -> some View {
+        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first { !$0.isBullet }?.text : nil
         let highlight = canSummarize ? nil : Highlight.make(from: sample)
-        if let task = tasks.first {
-            labelled { taskExample(task, second: isShort || tasks.count < 2 ? nil : tasks[1], size: size) }
+        if let task {
+            labelled { taskExample(task, size: size, lane: lane) }
         } else if let highlight {
-            labelled { sentenceExample(highlight, size: size) }
+            labelled { sentenceExample(highlight, size: size, lane: lane) }
         }
     }
 
     private func labelled<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: 10) {
             if !scrollsAll { sampleNote }
             content()
             if scrollsAll { sampleNote }
@@ -277,30 +279,20 @@ struct PlusView: View {
 
     private var sampleBand: Band { Band.make(segments: sample, duration: DemoData.appointmentLength) }
 
-    private func taskExample(_ task: String, second: String?, size: CGFloat) -> some View {
+    private func taskExample(_ task: String, size: CGFloat, lane: CGFloat) -> some View {
         let band = sampleBand
         let ring = SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }
-        return SoundThread(band: band, ring: ring, showsFlags: false, depth: 14) {
-            VStack(alignment: .leading, spacing: 10) {
-                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
-                if let second { secondTask(second) }
-            }
+        return SoundThread(band: band, ring: ring, lane: lane, showsFlags: false) {
+            TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
         }
     }
 
-    private func sentenceExample(_ highlight: Highlight, size: CGFloat) -> some View {
-        SoundThread(band: sampleBand, ring: highlight.time, showsFlags: false) {
+    private func sentenceExample(_ highlight: Highlight, size: CGFloat, lane: CGFloat) -> some View {
+        SoundThread(band: sampleBand, ring: highlight.time, lane: lane, showsFlags: false) {
             VStack(alignment: .leading, spacing: 4) {
                 ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? "")
                 ThreadSentence(text: highlight.text, size: size)
             }
-        }
-    }
-
-    private func secondTask(_ text: String) -> some View {
-        HStack(spacing: 14) {
-            TaskBox().accessibilityHidden(true)
-            Text(text).font(.body).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -310,11 +302,9 @@ struct PlusView: View {
 
     // MARK: Was man bekommt
 
-    /// Drei Vorteile, die auf diesem iPhone wirklich gehen. Ohne Apple Intelligence kommt die Zusammenfassung hier nicht vor.
+    /// Was auf diesem iPhone wirklich geht, je Zeile zwei bis vier Wörter. Ohne Apple Intelligence fehlt die Zusammenfassung.
     private var advantages: [String] {
-        let talks = T("plus.f.talks", Allowance.freePerWeek)
-        if canSummarize { return [T("plus.f.ai"), talks, T("plus.f.more", FoldersView.freeFolders)] }
-        return [talks, T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
+        (canSummarize ? [T("plus.f.ai")] : []) + [T("plus.f.talks"), T("plus.f.more")]
     }
 
     /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.
@@ -356,7 +346,7 @@ struct PlusView: View {
         }
     }
 
-    /// Was nach einem Zeilenumbruch im Text steht („ab iOS 26“), kommt klein darunter.
+    /// Was nach einem Zeilenumbruch im Text steht („mit Apple Intelligence, ab iOS 26“), kommt klein darunter.
     private func checkRow(_ text: String, font: Font) -> some View {
         let lines = Self.joined(text).components(separatedBy: "\n")
         return HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -372,7 +362,7 @@ struct PlusView: View {
 
     private func largeCheck(_ text: String) -> some View {
         let side: CGFloat = typeSize.isAccessibilitySize ? 32 : 18
-        let line = Self.joined(text).replacingOccurrences(of: "\n", with: ", ")
+        let line = Self.joined(text).replacingOccurrences(of: "\n", with: " ")
         return HStack(alignment: .firstTextBaseline, spacing: 12) {
             Image(systemName: "checkmark").font(.system(size: side * 0.8, weight: .semibold)).frame(width: side).accessibilityHidden(true)
             FitText(text: line, style: .subheadline, isStyleSize: true, inset: side + 12).multilineTextAlignment(.leading)
@@ -705,7 +695,7 @@ struct PlusView: View {
     }
 }
 
-/// Die Wörter unter dem Zeitstrahl: Jedes beginnt links an seinem Feld.
+/// Die Wörter unter dem Zeitstrahl: Jedes beginnt links an seinem Feld oder, wenn es lang ist, wenige Punkte davor.
 private struct ChargeLabels: Layout {
     /// Anfänge als Anteil der Breite.
     let starts: [CGFloat]
@@ -716,10 +706,12 @@ private struct ChargeLabels: Layout {
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, start) in zip(subviews, starts) {
+        // Von rechts nach links: Das letzte Wort rückt so weit nach links, dass es ganz zu sehen ist, die davor weichen ihm aus.
+        var end = bounds.width
+        for (view, start) in zip(subviews, starts).reversed() {
             let size = view.sizeThatFits(.unspecified)
-            // Das letzte Wort rückt höchstens so weit nach links, dass es ganz zu sehen ist.
-            let x = max(0, min(bounds.width * start, bounds.width - size.width))
+            let x = max(0, min(bounds.width * start, end - size.width))
+            end = x - ChargeLine.air
             view.place(at: CGPoint(x: bounds.minX + x, y: bounds.minY), proposal: ProposedViewSize(size))
         }
     }
@@ -763,11 +755,16 @@ struct ChargeLine: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Bleiben zwischen diesem Wort und dem nächsten 8 Punkt?
+    /// Abstand zweier Wörter.
+    nonisolated static let air: CGFloat = 8
+    /// So weit darf ein langes Wort („Przypomnienie“) vor seinem Feld beginnen: gut ein halber Tag, es steht also noch bei ihm.
+    private static let shift: CGFloat = 24
+
+    /// Bleibt zwischen diesem Wort und dem nächsten genug Abstand?
     @MainActor
     static func hasRoom(for moment: Moment, before next: Moment, width: CGFloat) -> Bool {
         let nextStart = min(width * next.start, width - labelWidth(next))
-        return width * moment.start + labelWidth(moment) + 8 <= nextStart
+        return width * moment.start - shift + labelWidth(moment) + air <= nextStart
     }
 
     @MainActor

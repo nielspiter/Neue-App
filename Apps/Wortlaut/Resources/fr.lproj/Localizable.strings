@@ -108,7 +108,6 @@
 "me.plus" = "Fonotinta Plus";
 "me.plus.active" = "actif";
 "me.manage" = "Gérer ou résilier l’abonnement";
-"me.free.sub" = "%d conversations gratuites par semaine";
 "me.try" = "Essayer";
 "me.restore" = "Restaurer les achats";
 "me.restore.ok" = "Votre abonnement est de nouveau actif.";
@@ -352,18 +351,17 @@
 "plus.renews.monthly" = "Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";
 "speaker.listen" = "Écouter";
 "speaker.later" = "Plus tard";
-"plus.f.talks" = "Conversations illimitées, au lieu de %d par semaine";
-"plus.f.more" = "Plus de %d dossiers, PDF, sous-titres";
+"plus.f.talks" = "Conversations illimitées";
+"plus.f.more" = "Dossiers en plus, PDF, sous-titres";
 "me.bars.others" = "Les autres";
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
-"plus.f.ai" = "Résumés avec Apple Intelligence\ndès iOS 26";
+"plus.f.ai" = "Résumés\navec Apple Intelligence, dès iOS 26";
 "plus.due.from" = "Dès le %1$@ : %2$@";
 "gap.label" = "Interrompu à %@";
 "gap.label.pause" = "Pause à %@";
 "speaker.alternate.how" = "Jusqu’à la fin : %@";
-"speaker.grips" = "Faites glisser les poignées, puis touchez un nom pour tous.";
-"plus.f.folders" = "Créer plus de %d dossiers";
-"plus.f.files" = "Partager en PDF et sous-titres";
 "plus.f.noLanguage" = "Résumé : pas encore dans la langue de vos conversations.";
-"speaker.many" = "Attribuer plusieurs paragraphes";
+"speaker.many" = "En choisir plusieurs";
+"speaker.between" = "Choisir aussi ceux entre les deux";
+"me.export.preview" = "Aperçu du texte partagé";

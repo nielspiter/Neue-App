@@ -34,6 +34,8 @@ struct Band: Equatable {
     var marks: [Double]
     var duration: Double
     var holes: [Hole] = []
+    /// Nur im Ausschnitt gesetzt: alle Stimmen des ganzen Gesprächs. So behält jede ihre Reihe, auch wenn sie im Ausschnitt schweigt.
+    var rowVoices: Set<Voice> = []
 
     static func make(segments: [Segment], duration: Double, gaps: [Gap] = []) -> Band {
         Band(spans: spans(of: segments),
@@ -84,6 +86,40 @@ struct Band: Equatable {
 
     /// Ruhige Stücke auf `fields` Feldern (siehe `BandLayout`).
     func runs(fields: Int) -> [Run] { BandLayout(self, fields: fields).runs }
+
+    // MARK: Lupe
+
+    /// Wie viele Sekunden die Lupe über der Abschrift zeigt: rund sieben Absätze dieses Gesprächs. `nil` = kurz genug, der ganze
+    /// Streifen ist lesbar.
+    var lensLength: Double? {
+        let lengths = spans.map { $0.end - $0.start }.sorted()
+        guard lengths.count >= 8 else { return nil }
+        let length = max(60, lengths[lengths.count / 2] * 7)
+        return length < duration * 0.6 ? length : nil
+    }
+
+    /// Der Ausschnitt um den Absatz einer Stelle. Innerhalb eines Absatzes steht er still. Ist der Absatz zu kurz, um darin den Ring zu
+    /// sehen, rückt die Lupe näher heran; ist er länger als die Lupe, wandert sie mit der Stelle.
+    func lens(at time: Double) -> ClosedRange<Double>? {
+        guard var length = lensLength else { return nil }
+        let span = spans.last { $0.start <= time + 0.01 } ?? spans[0]
+        let own = max(1, span.end - span.start)
+        while own < length * 0.085, length > 45 { length /= 2 }
+        var middle = own <= length * 0.6 ? (span.start + span.end) / 2 : time
+        if abs(time - middle) > length / 2 { middle = time }
+        let from = min(max(0, middle - length / 2), duration - length)
+        return from...(from + length)
+    }
+
+    /// Nur dieser Ausschnitt, seine Zeiten ab null. Die Fähnchen stehen über dem ganzen Streifen.
+    func excerpt(_ range: ClosedRange<Double>) -> Band {
+        let from = range.lowerBound, to = range.upperBound
+        func place(_ time: Double) -> Double { min(max(time, from), to) - from }
+        return Band(spans: spans.filter { $0.end > from && $0.start < to }.map { Span(start: place($0.start), end: place($0.end), voice: $0.voice) },
+                    marks: [], duration: max(0.01, to - from),
+                    holes: holes.filter { $0.end > from && $0.start < to }.map { Hole(start: place($0.start), end: place($0.end)) },
+                    rowVoices: Set(spans.map(\.voice)))
+    }
 
     /// Mitte des Absatzes, zu dem eine Stelle gehört: Dort sitzen Ring und Fähnchen.
     func middle(at time: Double) -> Double {

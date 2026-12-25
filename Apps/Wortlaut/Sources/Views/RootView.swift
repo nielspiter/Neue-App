@@ -239,6 +239,7 @@ struct RootView: View {
         if defaults.bool(forKey: "shotRecord") || defaults.bool(forKey: "qaRecord") { consentConfirmed = true; showRecorder = true }
         if defaults.bool(forKey: "showPaywall") { showPlus = true }
         if defaults.bool(forKey: "shotConsent") { showConsent = true }
+        if defaults.string(forKey: "shotSheet") == "sharing" { path.append(Route.sharing) }
         if defaults.bool(forKey: "shotQuestions") { questions = OpenQuestions(microphone: false, speech: true); showQuestions = true }
         switch defaults.string(forKey: "shotRescue") {
         case "waiting": rescued = Rescue.Report(rescued: 0, waiting: 1, lost: 0)

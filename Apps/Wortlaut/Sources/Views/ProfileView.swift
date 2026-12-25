@@ -126,10 +126,11 @@ struct ProfileView: View {
 
     @ViewBuilder private var settings: some View {
         let hasPlus = core.purchases.hasAccess || DemoData.showsPlus
-        row(T("me.plus"), detail: hasPlus ? nil : T("me.free.sub", Allowance.freePerWeek), value: hasPlus ? T("me.plus.active") : T("me.try")) {
-            if hasPlus { showManage = true } else { openPlus() }
+        if hasPlus {
+            row(T("me.plus"), value: T("me.plus.active")) { showManage = true }.accessibilityHint(T("me.manage"))
+        } else {
+            freeWeek
         }
-        .accessibilityHint(hasPlus ? T("me.manage") : "")
         Menu {
             Picker(T("me.appLanguage"), selection: $appLanguage) {
                 Text(T("me.appLanguage.system")).tag("")
@@ -159,6 +160,39 @@ struct ProfileView: View {
         .overlay(alignment: .bottom) { line }
         .plainRow()
         smallPrint(T("me.consent.footer"))
+    }
+
+    /// Ohne Abo: je Gratis-Gespräch dieser Woche ein Stück, dunkel = schon aufgenommen.
+    private var freeWeek: some View {
+        let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
+        let left = Allowance.leftThisWeek(dates: dates, now: AppClock.now)
+        return Button { openPlus() } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    Text(T("me.plus")).font(.body).foregroundStyle(P.ink).frame(maxWidth: .infinity, alignment: .leading)
+                    Text(T("me.try")).font(.body.weight(.semibold)).foregroundStyle(P.ink)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted).iconSize()
+                        .frame(width: 16)
+                        .accessibilityHidden(true)
+                }
+                HStack(spacing: 3) {
+                    ForEach(0..<Allowance.freePerWeek, id: \.self) { index in
+                        RoundedRectangle(cornerRadius: 3.5).fill(index < Allowance.freePerWeek - left ? P.ink : P.voice3).frame(height: 12)
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(left > 1 ? T("home.left", left) : left == 1 ? T("home.left.one") : T("home.left.none"))
+                    .font(.footnote).foregroundStyle(P.muted)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.vertical, 14)
+            .overlay(alignment: .bottom) { line }
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .plainRow()
     }
 
     /// Selten gebraucht, deshalb als Wörter statt als vier weitere Zeilen.
@@ -464,25 +498,53 @@ struct DataSheetView: View {
     }
 }
 
-/// Teilen-Einstellungen: Sprecher und Zeitmarken in Text, PDF und Untertiteln.
+/// Teilen-Einstellungen: oben, wie der geteilte Text aussieht, darunter die zwei Schalter, die ihn ändern.
 struct ExportSettingsView: View {
     @State private var options = ExportOptions.saved
+    @State private var sample = Array(DemoData.appointment().prefix(3))
+    private typealias P = AppRecipe.Palette
 
     var body: some View {
-        List {
-            Section {
-                Toggle(T("me.export.speakers"), isOn: $options.speakers)
-                Toggle(T("me.export.timestamps"), isOn: $options.timestamps)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("me.export.preview")).font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                preview.padding(.top, 10).padding(.bottom, 14)
+                toggle(T("me.export.speakers"), $options.speakers)
+                toggle(T("me.export.timestamps"), $options.timestamps)
             }
-            .listRowBackground(AppRecipe.Palette.card)
-            .tint(AppRecipe.Palette.toggle)
+            .padding(.horizontal, AppRecipe.margin)
+            .padding(.vertical, 16)
         }
-        .scrollContentBackground(.hidden)
-        .background(AppRecipe.Palette.paper)
+        .pageText()
+        .background(P.paper.ignoresSafeArea())
         .navigationTitle(T("me.export"))
         .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(AppRecipe.Palette.paper, for: .navigationBar)
+        .toolbarBackground(P.paper, for: .navigationBar)
         .onChange(of: options) { _, value in value.save() }
+    }
+
+    /// Dieselben Kopfzeilen wie in der geteilten Datei (`Exporter.label`).
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(sample) { segment in
+                let label = Exporter.label(segment, options: options)
+                (Text(label.isEmpty ? "" : label + ": ").fontWeight(.semibold) + Text(segment.text))
+                    .font(.body).monospacedDigit().foregroundStyle(P.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .paperCard(padding: 18)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func toggle(_ title: String, _ isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) { Text(title).font(.body).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true) }
+            .tint(P.toggle)
+            .padding(.trailing, 4)
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1) }
     }
 }
 

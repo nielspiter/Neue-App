@@ -228,6 +228,39 @@ final class BandTests: XCTestCase {
         XCTAssertGreaterThan(edges.upperBound, edges.lowerBound)
     }
 
+    /// Die Lupe: Sie steht während eines Absatzes still, bleibt im Gespräch, und jede Stimme behält ihre Reihe.
+    func testLensShowsTheHeardParagraph() throws {
+        let spans = (0..<30).map { index -> (Double, Double, Band.Voice) in
+            let voice: Band.Voice = index == 29 ? .third : index % 2 == 0 ? .first : .me
+            return (Double(index) * 20, Double(index + 1) * 20, voice)
+        }
+        let talk = band(spans, duration: 600)
+        let lens = try XCTUnwrap(talk.lens(at: 301))
+        XCTAssertEqual(lens, try XCTUnwrap(talk.lens(at: 319)))
+        XCTAssertEqual(lens.upperBound - lens.lowerBound, 140, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(talk.lens(at: 0)).lowerBound, 0)
+        XCTAssertEqual(try XCTUnwrap(talk.lens(at: 600)).upperBound, 600, accuracy: 0.001)
+        let part = talk.excerpt(lens)
+        XCTAssertEqual(part.voice(at: 301 - lens.lowerBound), talk.voice(at: 301))
+        XCTAssertEqual(BandRows(part, lane: 18), BandRows(talk, lane: 18))
+        XCTAssertNil(band(Array(spans.prefix(5)), duration: 100).lens(at: 10), "Kurze Gespräche brauchen keine Lupe")
+    }
+
+    /// Ein sehr kurzer Absatz zwischen langen: Die Lupe rückt näher, bis sein Stück den Ring fasst.
+    func testLensMovesCloserForShortParagraphs() throws {
+        var spans = (0..<20).map { index -> (Double, Double, Band.Voice) in (Double(index) * 100, Double(index + 1) * 100, .first) }
+        spans[10] = (1000, 1005, .me)
+        let lens = try XCTUnwrap(band(spans, duration: 2000).lens(at: 1002))
+        XCTAssertGreaterThan(5 / (lens.upperBound - lens.lowerBound) * 353, 22)
+    }
+
+    /// Eine Unterbrechung bleibt im Ausschnitt an ihrer Stelle.
+    func testExcerptKeepsCuts() {
+        let talk = Band(spans: [Band.Span(start: 0, end: 100, voice: .first)], marks: [20], duration: 100, holes: [Band.Hole(start: 50, end: 50)])
+        XCTAssertEqual(talk.excerpt(40...80).holes, [Band.Hole(start: 10, end: 10)])
+        XCTAssertTrue(talk.excerpt(60...80).holes.isEmpty)
+    }
+
     /// „Unterbrochen 8:14“ steht über der Lücke und weicht Fähnchen aus; ohne Platz steht nichts da.
     func testCutLabelFindsRoomOrStaysAway() throws {
         XCTAssertEqual(try XCTUnwrap(CutLabels.place(at: 200, width: 100, total: 353, taken: [])), 150)

@@ -23,6 +23,7 @@ abschrift-anfang -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
 wer-spricht-wechsel -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotTurns YES
 wer-spricht-griffe -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -shotGrips YES
 luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoBreak YES -shotTime 298
+04-abschrift-neu-erstellen-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo -wortlaut.appLanguage fr -wortlaut.language fr-FR
 suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Tabletten
 profil -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 # Weitere Zustände, die echte Nutzer sehen
@@ -45,6 +46,8 @@ luecke-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -
 05-zusammenfassung-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -shotSheet summaryError
 suche-leer -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search
 profil-unten -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotEnd YES
+profil-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -startTab me
+teilen-einstellungen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet sharing
 profil-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet deleteAll
 ordner-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-17 -startTab folders
 # Engste Seiten in Französisch und Polnisch
