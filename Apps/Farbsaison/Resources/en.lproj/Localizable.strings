@@ -8,6 +8,7 @@
 "common.delete" = "Delete";
 "intro.title" = "Which colours suit you?";
 "intro.sub" = "A selfie in daylight shows which of the twelve colour types is yours.";
+"intro.examples" = "For every skin tone. The faces are sample images.";
 "intro.start" = "Get started";
 "intro.free" = "3 selfies free, no account";
 "q.birth.title" = "What year were you born?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Take a photo of an item and your iPhone compares its colour with your palette.";
 "plan.continue" = "Continue";
 "privacy.selfie" = "Your selfie and your answers go to the AI service for the analysis only. We do not store them; the service may keep requests briefly. Your result stays on your iPhone.";
-"privacy.long" = "Only your selfie, the optional wrist photo, your answers and the language go to the AI service %@. Clothing photos and the drape photo are not sent. Your iPhone holds results, history, saved items and, if you want, one drape photo.";
+"privacy.long" = "Only your selfie, the optional wrist photo, your answers and the language go to the AI service %@. Clothing photos and the drape photo are not sent. Your iPhone holds results, history, saved items and, if you want, one drape photo. Your latest selfie stays only in the phone’s working memory until you quit the app, so you can see drapes on it.";
 "privacy.link" = "Privacy";
 "consent.what.title" = "Your selfie and your answers are sent";
 "consent.what.lead" = "Plus the wrist photo if you take one. Encrypted, without location or camera data.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Keep selfie for the drapes";
 "reading.keepPhoto.sub" = "It is then stored on this iPhone and can be deleted at any time.";
 "reading.demo" = "Example result: the analysis is not set up in this version yet.";
-"demo.why" = "Skin, eyes and hair are cool and soft, without harsh contrasts. Smoky colours pick that up.";
-"demo.difference" = "Your hair has a slight golden sheen that would point to Soft Autumn. Your cool skin points to Soft Summer.";
-"demo.skin" = "Light, rosy tone without a golden sheen, which speaks for a cool undertone.";
-"demo.eyes" = "Grey-green and soft, without a sharp rim.";
-"demo.hair" = "Medium ash brown with little shine.";
-"demo.contrast" = "Skin, eyes and hair are close in lightness.";
+"demo.why" = "Skin, eyes and hair are warm and soft, and nothing about them is harsh. Earthy, muted colours pick that up.";
+"demo.difference" = "The slight redness of your skin would point to Soft Summer. The warm sheen in your hair points to Soft Autumn.";
+"demo.skin" = "Light tone with a golden cast and freckles, which speaks for a warm undertone.";
+"demo.eyes" = "Green-brown and soft, without a sharp rim.";
+"demo.hair" = "Dark brown with a warm sheen.";
+"demo.contrast" = "The hair is darker than the skin, but the transitions stay soft.";
 "correct.button" = "Hair or eyes not right?";
 "correct.title" = "Correct details";
 "correct.footer" = "The same selfie is analysed again with these details. It does not use up another free selfie.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "This also removes your colour type and any saved drape photo.";
 "reading.next.sure" = "If one more day shows this type, certainty is high.";
 "reading.selfie" = "Your selfie";
-"common.example" = "Example";
+"common.example" = "Sample image";
 "check.spot" = "Measure another spot? Tap the photo.";
 "type.items.one" = "1 saved item fits your palette.";
 "type.items" = "%d saved items fit your palette.";

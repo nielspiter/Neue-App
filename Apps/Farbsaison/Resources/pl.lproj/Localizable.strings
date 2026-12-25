@@ -8,6 +8,7 @@
 "common.delete" = "Usuń";
 "intro.title" = "W jakich kolorach Ci do twarzy?";
 "intro.sub" = "Selfie w świetle dziennym pokaże, który z dwunastu typów kolorystycznych jest Twój.";
+"intro.examples" = "Dla każdego odcienia skóry. Twarze to zdjęcia przykładowe.";
 "intro.start" = "Zaczynamy";
 "intro.free" = "3 selfie za darmo, bez konta";
 "q.birth.title" = "Podaj rok urodzenia";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Zrób zdjęcie, a iPhone porówna kolor z Twoją paletą.";
 "plan.continue" = "Dalej";
 "privacy.selfie" = "Selfie i odpowiedzi trafiają do usługi AI tylko na czas analizy. Nie zapisujemy ich; usługa może krótko przechowywać zapytania. Wynik zostaje na iPhonie.";
-"privacy.long" = "Do usługi AI %@ trafiają tylko selfie, opcjonalne zdjęcie nadgarstka, odpowiedzi i język. Zdjęcia ubrań i zdjęcie do chust nie są wysyłane. Na iPhonie są wyniki, historia, zapisane rzeczy i, jeśli chcesz, jedno zdjęcie do chust.";
+"privacy.long" = "Do usługi AI %@ trafiają tylko selfie, opcjonalne zdjęcie nadgarstka, odpowiedzi i język. Zdjęcia ubrań i zdjęcie do chust nie są wysyłane. Na iPhonie są wyniki, historia, zapisane rzeczy i, jeśli chcesz, jedno zdjęcie do chust. Twoje ostatnie selfie pozostaje tylko w pamięci operacyjnej do zamknięcia aplikacji, aby można było przymierzać na nim chusty.";
 "privacy.link" = "Prywatność";
 "consent.what.title" = "Wysyłamy selfie i Twoje odpowiedzi";
 "consent.what.lead" = "Oraz zdjęcie nadgarstka, jeśli je zrobisz. Szyfrowane, bez danych o miejscu i aparacie.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Zachowaj selfie do chust";
 "reading.keepPhoto.sub" = "Będzie zapisane na tym iPhonie, można je usunąć w każdej chwili.";
 "reading.demo" = "Przykładowy wynik: analiza nie jest jeszcze skonfigurowana w tej wersji.";
-"demo.why" = "Skóra, oczy i włosy są chłodne i miękkie, bez ostrych kontrastów. Przydymione kolory to podkreślają.";
-"demo.difference" = "Włosy mają lekki złoty połysk, co wskazywałoby na Stonowaną jesień. Chłodna skóra wskazuje na Stonowane lato.";
-"demo.skin" = "Jasny, różowawy ton bez złotego połysku wskazuje na chłodny odcień.";
-"demo.eyes" = "Szarozielone i miękkie, bez ostrej obwódki.";
-"demo.hair" = "Średni popielaty brąz z niewielkim połyskiem.";
-"demo.contrast" = "Skóra, oczy i włosy mają podobną jasność.";
+"demo.why" = "Skóra, oczy i włosy są ciepłe i miękkie, nic w nich nie jest jaskrawe. Ziemiste, przygaszone kolory to podkreślają.";
+"demo.difference" = "Lekkie zaczerwienienie skóry wskazywałoby na Stonowane lato. Ciepły połysk włosów wskazuje na Stonowaną jesień.";
+"demo.skin" = "Jasny ton ze złotą nutą i piegami wskazuje na ciepły odcień.";
+"demo.eyes" = "Zielonobrązowe i miękkie, bez ostrej obwódki.";
+"demo.hair" = "Ciemny brąz z ciepłym połyskiem.";
+"demo.contrast" = "Włosy są ciemniejsze od skóry, ale przejścia pozostają miękkie.";
 "correct.button" = "Włosy lub oczy się nie zgadzają?";
 "correct.title" = "Popraw dane";
 "correct.footer" = "To samo selfie zostanie przeanalizowane ponownie z tymi danymi. Nie zużywa to darmowego selfie.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "Usunie to także typ kolorystyczny i zapisane zdjęcie do chust.";
 "reading.next.sure" = "Jeśli jeszcze jeden dzień pokaże ten typ, pewność będzie wysoka.";
 "reading.selfie" = "Twoje selfie";
-"common.example" = "Przykład";
+"common.example" = "Zdjęcie przykładowe";
 "check.spot" = "Zmierzyć inne miejsce? Dotknij zdjęcia.";
 "type.items.one" = "1 zapisana rzecz pasuje do Twojej palety.";
 "type.items" = "Zapisane rzeczy pasujące do Twojej palety: %d.";

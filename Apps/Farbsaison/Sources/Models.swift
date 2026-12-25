@@ -48,11 +48,11 @@ struct ColorAnalysis: Codable, Equatable {
     /// Beispiel-Ergebnis (Vorschau ohne eingerichtete Auswertung, Bildschirmfotos) in der Sprache der App.
     static var example: ColorAnalysis {
         ColorAnalysis(
-            faceFound: true, lighting: "good", lightingIssue: "", subtype: "soft_summer", confidence: "medium",
-            runnerUp: "soft_autumn", runnerUpConfidence: "low", runnerUpDifference: T("demo.difference"),
-            undertone: "cool", depth: "medium", chroma: "soft", contrast: "low",
+            faceFound: true, lighting: "good", lightingIssue: "", subtype: "soft_autumn", confidence: "medium",
+            runnerUp: "soft_summer", runnerUpConfidence: "low", runnerUpDifference: T("demo.difference"),
+            undertone: "warm", depth: "medium", chroma: "soft", contrast: "medium",
             skin: T("demo.skin"), eyes: T("demo.eyes"), hair: T("demo.hair"), contrastNote: T("demo.contrast"),
-            metal: "silver", why: T("demo.why"), tip: ""
+            metal: "gold", why: T("demo.why"), tip: ""
         )
     }
 }

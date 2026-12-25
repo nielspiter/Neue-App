@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Tücher-Test: neun Mal zwei Tücher nebeneinander unter demselben Gesicht; angetippt wird das Bild selbst. Der Mensch entscheidet, die App zählt.
+/// Tücher-Test: neun Mal dasselbe Gesicht zweimal nebeneinander, links und rechts mit einem anderen Tuch; angetippt wird das Bild selbst. Der Mensch entscheidet, die App zählt.
 /// Ohne KI, ohne Netz; das Foto bleibt auf dem iPhone.
 struct DrapeTestView: View {
     @Environment(\.dismiss) private var dismiss
@@ -62,10 +62,11 @@ struct DrapeTestView: View {
     private var intro: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .top, spacing: 8) {
-                    SwatchFace(color: DrapeTest.pairs[3].minus).frame(height: 230)
-                    SwatchFace(color: DrapeTest.pairs[3].plus).frame(height: 200)
+                GeometryReader { proxy in
+                    faces(DrapeTest.pairs[3], size: CGSize(width: proxy.size.width, height: 240), gap: 8, tagTop: 12)
                 }
+                .frame(height: 240)
+                .clipShape(SwatchShape())
                 .accessibilityHidden(true)
                 Text(T("test.title")).heroText().padding(.top, 12)
                 Text(T("test.intro")).bodyText()
@@ -110,7 +111,7 @@ struct DrapeTestView: View {
             let whole = proxy.size.height + proxy.safeAreaInsets.top
             ScrollView {
                 VStack(spacing: 0) {
-                    stage(pair, size: CGSize(width: proxy.size.width, height: max(320, whole * 0.68)))
+                    stage(pair, size: CGSize(width: proxy.size.width, height: max(320, whole * 0.6)))
                     VStack(alignment: .leading, spacing: 8) {
                         Text(T("test.question")).sectionText().fixedSize(horizontal: false, vertical: true)
                         Text(T("test.tap")).bodyText(Ink.quiet).fixedSize(horizontal: false, vertical: true)
@@ -124,18 +125,27 @@ struct DrapeTestView: View {
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .ignoresSafeArea(edges: .top)
         }
         .overlay(alignment: .topLeading) { progress }
     }
 
-    /// Ein Gesicht, links und rechts je ein Tuch: Jede Hälfte ist ein Knopf.
-    private func stage(_ pair: ClothPair, size: CGSize) -> some View {
+    /// Zweimal dasselbe Gesicht, jedes mit einem der beiden Tücher.
+    private func faces(_ pair: ClothPair, size: CGSize, gap: CGFloat, tagTop: CGFloat) -> some View {
         let cloths = pair.cloths
-        return DrapeStage(photo: photo, face: face, size: size, color: cloths[1], other: cloths[0], label: "")
+        let half = CGSize(width: max(1, (size.width - gap) / 2), height: size.height)
+        return HStack(spacing: gap) {
+            ForEach(0..<2, id: \.self) { index in
+                DrapeStage(photo: photo, face: face, size: half, color: cloths[index], tagTop: index == 0 ? tagTop : nil, label: "")
+            }
+        }
+    }
+
+    /// Jedes der beiden Gesichter ist ein Knopf.
+    private func stage(_ pair: ClothPair, size: CGSize) -> some View {
+        faces(pair, size: size, gap: 2, tagTop: 48)
             .accessibilityHidden(true)
             .overlay {
-                HStack(spacing: 0) {
+                HStack(spacing: 2) {
                     ForEach(0..<2, id: \.self) { side($0) }
                 }
             }
@@ -293,7 +303,7 @@ struct DrapeTestView: View {
             [0, 1, nil].forEach { test.answer($0) }
             isRunning = true
         case "result":
-            result = DrapeTestResult(date: .now, warmth: -1, depth: 0, chroma: -3)
+            result = DrapeTestResult(date: .now, warmth: 1, depth: 0, chroma: -3)
         default: break
         }
     }

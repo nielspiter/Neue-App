@@ -73,7 +73,7 @@ struct SeasonRoot: View {
     }
 }
 
-/// Begrüßung: die zwölf Farbtypen als Streifen in vier Jahreszeiten, eine Frage, ein Satz, ein Knopf.
+/// Begrüßung: vier Menschen mit Tuch, darunter die zwölf Farbtypen als Streifen in vier Jahreszeiten, eine Frage, ein Satz, ein Knopf.
 struct WelcomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let onStart: () -> Void
@@ -82,21 +82,28 @@ struct WelcomeView: View {
         GeometryReader { proxy in
             // Größte Schrift: Streifen und Titel füllen das Bild bis zum Knopf, der Satz darunter kommt beim Scrollen ganz.
             let isLarge = typeSize.isAccessibilitySize
-            page(rail: isLarge ? max(140, proxy.size.height - 430) : min(404, max(150, proxy.size.height - 355)),
+            page(rail: isLarge ? max(140, proxy.size.height - 430) : min(404, max(150, proxy.size.height - 400)),
                  firstPage: isLarge ? proxy.size.height - 190 : 0)
         }
         .inkGround()
     }
 
     private func page(rail: CGFloat, firstPage: CGFloat) -> some View {
-        ScrollView {
+        // Wird es eng oder die Schrift sehr groß, bleiben nur die Streifen: Der Hinweis auf Beispielbilder soll immer mit im Bild stehen.
+        let faces: CGFloat = rail >= 240 && firstPage == 0 ? min(170, rail * 0.42) : 0
+        return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 12) {
-                    SeasonRails(height: rail).edgeToEdge()
+                    VStack(spacing: 0) {
+                        if faces > 0 { SampleFaces(height: faces) }
+                        SeasonRails(height: rail - faces)
+                    }
+                    .edgeToEdge()
                     Text(T("intro.title")).heroText().padding(.top, 22)
                 }
                 .frame(minHeight: max(0, firstPage), alignment: .top)
                 Text(T("intro.sub")).bodyText(Ink.quiet)
+                if faces > 0 { Text(T("intro.examples")).quietText(13) }
             }
             .padding(.horizontal, Ink.margin)
             .padding(.bottom, 16)
@@ -339,17 +346,14 @@ enum ScreenshotSupport {
     static var opensTest: Bool { UserDefaults.standard.string(forKey: "shotTest") != nil }
     static var isShot: Bool { UserDefaults.standard.string(forKey: "shotStage") != nil }
 
-    /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines Jeansbeins (QUELLEN.md).
+    /// Für das Bildschirmfoto der Kleidungsprüfung: mitgeliefertes, gemeinfreies Foto eines Strickpullovers (QUELLEN.md).
     static var checkPhoto: UIImage? {
         guard UserDefaults.standard.string(forKey: "shotCheck") == "photo" else { return nil }
         return picture("beispiel-pruefen")
     }
 
-    /// Porträt mit Veröffentlichungsrecht für Ergebnis und Anprobe. Fehlt die Datei noch, steht dort die Zeichnung (APP.md).
-    static var portrait: UIImage? { picture("beispiel-portraet") }
-
     /// Gemessene Stelle auf `checkPhoto`.
-    static let checkSpot = CGPoint(x: 0.42, y: 0.45)
+    static let checkSpot = CGPoint(x: 0.5, y: 0.72)
 
     private static func picture(_ name: String) -> UIImage? {
         Bundle.main.url(forResource: name, withExtension: "jpg").flatMap { UIImage(contentsOfFile: $0.path) }
@@ -363,7 +367,7 @@ enum ScreenshotSupport {
         didSeed = true
         ((try? context.fetch(FetchDescriptor<TypeReading>())) ?? []).forEach { context.delete($0) }
         ((try? context.fetch(FetchDescriptor<CheckedItem>())) ?? []).forEach { context.delete($0) }
-        SelfHints(hair: .ash, dyed: .natural).store()
+        SelfHints(hair: .darkBrown, dyed: .natural).store()
         seedReadings(context)
         seedItems(context)
         try? context.save()
@@ -377,20 +381,19 @@ enum ScreenshotSupport {
 
     /// Zwei Tage bestätigen den Typ, einer dazwischen wich ab und änderte nichts: überall „An 2 Tagen bestätigt“.
     private static func seedReadings(_ context: ModelContext) {
-        let samples: [(type: String, light: String, back: Int)] = [("soft_summer", "good", 6), ("soft_autumn", "ok", 2), ("soft_summer", "good", 0)]
+        let samples: [(type: String, light: String, back: Int)] = [("soft_autumn", "good", 6), ("soft_summer", "ok", 2), ("soft_autumn", "good", 0)]
         var previous: SeasonType?
         for (index, sample) in samples.enumerated() {
             var analysis = ColorAnalysis.example
             analysis.subtype = sample.type
             analysis.lighting = sample.light
-            if sample.type == "soft_autumn" { analysis.runnerUp = "soft_summer" }
+            if sample.type == "soft_summer" { analysis.runnerUp = "soft_autumn" }
             let reading = TypeReading(analysis: analysis, photoHash: "seed-\(index)", imageHash: "seed-\(index)")
             reading.date = day(sample.back)
             if let locked = ColorInsights.lockedChoice(previous: previous, detected: reading.detected) {
                 reading.chosenRaw = locked.rawValue
             }
             previous = reading.type
-            if index == samples.count - 1 { reading.photo = portrait?.jpegData(compressionQuality: 0.85) }
             context.insert(reading)
         }
     }
@@ -398,7 +401,7 @@ enum ScreenshotSupport {
     /// Farben mit der Messung der App aus den Beispielfotos gelesen.
     private static func seedItems(_ context: ModelContext) {
         let samples: [(color: UInt32, photo: String, back: Int)] = [
-            (0x60829E, "beispiel-jeans", 0), (0xE8EAF6, "beispiel-bluse", 3), (0xF60980, "beispiel-tuch", 5)
+            (0xDAC4A2, "beispiel-strick", 0), (0x63704F, "beispiel-mantel", 3), (0xF60980, "beispiel-tuch", 5)
         ]
         for sample in samples {
             let item = CheckedItem(color: sample.color, thumbnail: picture(sample.photo)?.jpegData(compressionQuality: 0.85))

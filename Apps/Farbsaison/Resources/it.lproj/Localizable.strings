@@ -8,6 +8,7 @@
 "common.delete" = "Elimina";
 "intro.title" = "Quali colori ti donano?";
 "intro.sub" = "Un selfie alla luce del giorno mostra quale dei dodici tipi di colore è il tuo.";
+"intro.examples" = "Per ogni tono di pelle. I volti sono immagini di esempio.";
 "intro.start" = "Inizia";
 "intro.free" = "3 selfie gratis, senza account";
 "q.birth.title" = "Qual è il tuo anno di nascita?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Fotografa il capo e l’iPhone confronta il colore con la tua palette.";
 "plan.continue" = "Continua";
 "privacy.selfie" = "Il selfie e le tue risposte vanno al servizio di IA solo per l’analisi. Noi non li salviamo; il servizio può conservare le richieste per breve tempo. Il risultato resta sull’iPhone.";
-"privacy.long" = "Al servizio di IA %@ vanno solo il selfie, la foto facoltativa del polso, le tue risposte e la lingua. Le foto dei vestiti e la foto per i drappi non vengono inviate. Sull’iPhone ci sono risultati, cronologia, capi salvati e, se vuoi, una foto per i drappi.";
+"privacy.long" = "Al servizio di IA %@ vanno solo il selfie, la foto facoltativa del polso, le tue risposte e la lingua. Le foto dei vestiti e la foto per i drappi non vengono inviate. Sull’iPhone ci sono risultati, cronologia, capi salvati e, se vuoi, una foto per i drappi. Il tuo ultimo selfie resta solo nella memoria temporanea finché non chiudi l’app, così puoi provarci i drappi.";
 "privacy.link" = "Privacy";
 "consent.what.title" = "Vengono inviati il selfie e le tue risposte";
 "consent.what.lead" = "E la foto del polso, se la fai. Cifrato, senza dati di posizione o fotocamera.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Conserva il selfie per i drappi";
 "reading.keepPhoto.sub" = "Viene salvato su questo iPhone e puoi eliminarlo quando vuoi.";
 "reading.demo" = "Risultato di esempio: l’analisi non è ancora configurata in questa versione.";
-"demo.why" = "Pelle, occhi e capelli sono freddi e morbidi, senza contrasti forti. I colori fumosi li riprendono.";
-"demo.difference" = "I tuoi capelli hanno un lieve riflesso dorato, da Autunno tenue. La pelle fredda indica Estate tenue.";
-"demo.skin" = "Tono chiaro e rosato senza riflessi dorati: indica un sottotono freddo.";
-"demo.eyes" = "Grigio-verdi e morbidi, senza bordo netto.";
-"demo.hair" = "Castano cenere medio, poco lucido.";
-"demo.contrast" = "Pelle, occhi e capelli hanno una luminosità simile.";
+"demo.why" = "Pelle, occhi e capelli sono caldi e morbidi, senza nulla di acceso. I colori terrosi e smorzati li riprendono.";
+"demo.difference" = "Il lieve rossore della pelle farebbe pensare a Estate tenue. Il riflesso caldo dei capelli indica Autunno tenue.";
+"demo.skin" = "Tono chiaro con sfumatura dorata e lentiggini: indica un sottotono caldo.";
+"demo.eyes" = "Verde-marroni e morbidi, senza bordo netto.";
+"demo.hair" = "Castano scuro con riflessi caldi.";
+"demo.contrast" = "I capelli sono più scuri della pelle, ma i passaggi restano morbidi.";
 "correct.button" = "Capelli o occhi sbagliati?";
 "correct.title" = "Correggi i dati";
 "correct.footer" = "Lo stesso selfie viene analizzato di nuovo con questi dati. Non consuma un altro selfie gratis.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "Elimina anche il tuo tipo e l’eventuale foto salvata per i drappi.";
 "reading.next.sure" = "Se un altro giorno mostra questo tipo, la certezza è alta.";
 "reading.selfie" = "Il tuo selfie";
-"common.example" = "Esempio";
+"common.example" = "Immagine di esempio";
 "check.spot" = "Misurare un altro punto? Tocca la foto.";
 "type.items.one" = "1 capo salvato rientra nella tua palette.";
 "type.items" = "%d capi salvati rientrano nella tua palette.";

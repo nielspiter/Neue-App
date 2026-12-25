@@ -156,9 +156,8 @@ struct ReadingResultView: View {
         typeSize.isAccessibilitySize ? max(180, size.height - 310) : min(440, max(240, size.height - 320))
     }
 
-    /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielporträt, solange keines da ist
-    /// die Zeichnung mit dem Wort „Beispiel“.
-    private var portrait: UIImage? { isDemo && ScreenshotSupport.isShot ? ScreenshotSupport.portrait : image }
+    /// Das eben gemachte Selfie; gespeichert wird es dadurch nicht. Nur im Bildschirmfoto das Beispielbild.
+    private var portrait: UIImage? { isDemo && ScreenshotSupport.isShot ? nil : image }
 
     private func stage(_ size: CGSize) -> some View {
         let colors = type.leadColors
@@ -169,16 +168,6 @@ struct ReadingResultView: View {
             .overlay(alignment: .bottomLeading) {
                 // Bei sehr großer Schrift stehen die Namen lesbar in der Liste darunter.
                 if !typeSize.isAccessibilitySize { panelNames(colors, width: size.width) }
-            }
-            .overlay(alignment: .topLeading) {
-                if portrait == nil {
-                    Text(T("common.example"))
-                        .font(Face.fixed(13, .medium))
-                        .foregroundStyle(Color(hex: 0x5B6070))
-                        .padding(.leading, Ink.margin)
-                        .padding(.top, 18)
-                        .accessibilityHidden(true)
-                }
             }
     }
 

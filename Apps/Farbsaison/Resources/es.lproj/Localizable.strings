@@ -8,6 +8,7 @@
 "common.delete" = "Eliminar";
 "intro.title" = "¿Qué colores te sientan bien?";
 "intro.sub" = "Un selfie con luz de día muestra cuál de los doce tipos de color es el tuyo.";
+"intro.examples" = "Para todos los tonos de piel. Las caras son imágenes de ejemplo.";
 "intro.start" = "Empezar";
 "intro.free" = "3 selfies gratis, sin cuenta";
 "q.birth.title" = "¿En qué año naciste?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Haz una foto de la prenda y el iPhone compara el color con tu paleta.";
 "plan.continue" = "Continuar";
 "privacy.selfie" = "Tu selfie y tus respuestas van al servicio de IA solo para el análisis. No los guardamos; el servicio puede conservar las solicitudes brevemente. Tu resultado se queda en el iPhone.";
-"privacy.long" = "Al servicio de IA %@ solo van tu selfie, la foto opcional de la muñeca, tus respuestas y el idioma. Las fotos de ropa y la foto para las telas no se envían. En el iPhone hay resultados, historial, prendas guardadas y, si quieres, una foto para las telas.";
+"privacy.long" = "Al servicio de IA %@ solo van tu selfie, la foto opcional de la muñeca, tus respuestas y el idioma. Las fotos de ropa y la foto para las telas no se envían. En el iPhone hay resultados, historial, prendas guardadas y, si quieres, una foto para las telas. Tu último selfie permanece solo en la memoria temporal hasta que cierras la app, para que puedas probar telas en él.";
 "privacy.link" = "Privacidad";
 "consent.what.title" = "Se envían tu selfie y tus respuestas";
 "consent.what.lead" = "Y la foto de la muñeca si la haces. Cifrado, sin datos de ubicación ni de cámara.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Guardar el selfie para las telas";
 "reading.keepPhoto.sub" = "Se guarda en este iPhone y puedes borrarlo cuando quieras.";
 "reading.demo" = "Resultado de ejemplo: el análisis aún no está configurado en esta versión.";
-"demo.why" = "Piel, ojos y pelo son fríos y suaves, sin contrastes duros. Los colores ahumados lo recogen.";
-"demo.difference" = "Tu pelo tiene un ligero brillo dorado que apuntaría a Otoño suave. Tu piel fría apunta a Verano suave.";
-"demo.skin" = "Tono claro y rosado sin brillo dorado, lo que indica un subtono frío.";
-"demo.eyes" = "Verde grisáceo y suave, sin borde marcado.";
-"demo.hair" = "Castaño ceniza medio con poco brillo.";
-"demo.contrast" = "Piel, ojos y pelo tienen una claridad parecida.";
+"demo.why" = "Piel, ojos y pelo son cálidos y suaves, sin nada estridente. Los colores tierra y apagados lo recogen.";
+"demo.difference" = "La ligera rojez de la piel apuntaría a Verano suave. El brillo cálido del pelo apunta a Otoño suave.";
+"demo.skin" = "Tono claro con matiz dorado y pecas, lo que indica un subtono cálido.";
+"demo.eyes" = "Verde pardo y suave, sin borde marcado.";
+"demo.hair" = "Castaño oscuro con brillo cálido.";
+"demo.contrast" = "El pelo es más oscuro que la piel, pero las transiciones son suaves.";
 "correct.button" = "¿Pelo u ojos incorrectos?";
 "correct.title" = "Corregir datos";
 "correct.footer" = "El mismo selfie se analiza de nuevo con estos datos. No gasta otro selfie gratis.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "También se borran tu tipo de color y la foto guardada para las telas.";
 "reading.next.sure" = "Si un día más muestra este tipo, la seguridad es alta.";
 "reading.selfie" = "Tu selfie";
-"common.example" = "Ejemplo";
+"common.example" = "Imagen de ejemplo";
 "check.spot" = "¿Medir otro punto? Toca la foto.";
 "type.items.one" = "1 prenda guardada encaja en tu paleta.";
 "type.items" = "%d prendas guardadas encajan en tu paleta.";

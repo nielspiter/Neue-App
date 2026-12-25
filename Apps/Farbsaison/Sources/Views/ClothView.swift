@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Umgelegtes Tuch: Farbe, weiche Falten vom Hals nach unten und feines Gewebe.
+/// Umgelegtes Tuch für das eigene Foto: Farbe, weiche Falten vom Hals nach unten und feines Gewebe.
 struct ClothView: View {
     let color: UInt32
     var center: CGFloat = 0.5
@@ -58,7 +58,8 @@ private struct ClothFolds: View {
     }
 }
 
-/// Das eigene Foto mit einem Tuch unter dem Kinn; `other` liegt links daneben zum Vergleichen. Ohne Foto die Zeichnung.
+/// Das eigene Foto mit einem Tuch unter dem Kinn; `other` liegt links daneben zum Vergleichen.
+/// Ohne Foto ein Beispielmensch, sichtbar als „Beispielbild“ gekennzeichnet.
 struct DrapeStage: View {
     let photo: UIImage?
     let face: FaceSpot?
@@ -67,6 +68,8 @@ struct DrapeStage: View {
     var other: UInt32? = nil
     /// Mehrere Farben nebeneinander auf einem Tuch; ersetzt `color` und `other`.
     var panels: [UInt32] = []
+    /// Abstand des Schilds „Beispielbild“ von oben; `nil`, wenn es schon daneben steht.
+    var tagTop: CGFloat? = 14
     let label: String
 
     var body: some View {
@@ -82,7 +85,8 @@ struct DrapeStage: View {
                     .offset(x: layout.imageFrame.minX, y: layout.imageFrame.minY)
                 cloth(size: clothSize, center: layout.clothCenter).offset(y: clothTop)
             } else {
-                FigureStage(colors: cloths, size: size)
+                SampleFace(colors: cloths, size: size)
+                if let tagTop { SampleTag().padding(.leading, Ink.margin).padding(.top, tagTop) }
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)

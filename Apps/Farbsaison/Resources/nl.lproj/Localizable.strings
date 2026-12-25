@@ -8,6 +8,7 @@
 "common.delete" = "Verwijder";
 "intro.title" = "Welke kleuren staan jou?";
 "intro.sub" = "Een selfie bij daglicht laat zien welk van de twaalf kleurtypes van jou is.";
+"intro.examples" = "Voor elke huidskleur. De gezichten zijn voorbeeldfoto’s.";
 "intro.start" = "Aan de slag";
 "intro.free" = "3 selfies gratis, geen account";
 "q.birth.title" = "In welk jaar ben je geboren?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Maak een foto en je iPhone vergelijkt de kleur met je palet.";
 "plan.continue" = "Verder";
 "privacy.selfie" = "Je selfie en je antwoorden gaan alleen voor de analyse naar de AI-dienst. Wij bewaren ze niet; de dienst kan verzoeken kort bewaren. Je resultaat blijft op je iPhone.";
-"privacy.long" = "Naar de AI-dienst %@ gaan alleen je selfie, de optionele polsfoto, je antwoorden en de taal. Kledingfoto’s en de doekenfoto worden niet verstuurd. Op je iPhone staan resultaten, geschiedenis, bewaarde items en, als je wilt, één doekenfoto.";
+"privacy.long" = "Naar de AI-dienst %@ gaan alleen je selfie, de optionele polsfoto, je antwoorden en de taal. Kledingfoto’s en de doekenfoto worden niet verstuurd. Op je iPhone staan resultaten, geschiedenis, bewaarde items en, als je wilt, één doekenfoto. Je laatste selfie blijft alleen in het werkgeheugen tot je de app afsluit, zodat je er doeken bij kunt bekijken.";
 "privacy.link" = "Privacy";
 "consent.what.title" = "Je selfie en je antwoorden worden verstuurd";
 "consent.what.lead" = "Plus de polsfoto als je die maakt. Versleuteld, zonder locatie- of cameragegevens.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Selfie bewaren voor de doeken";
 "reading.keepPhoto.sub" = "Hij staat dan op deze iPhone en is altijd te verwijderen.";
 "reading.demo" = "Voorbeeldresultaat: de analyse is in deze versie nog niet ingesteld.";
-"demo.why" = "Huid, ogen en haar zijn koel en zacht, zonder harde contrasten. Rokerige kleuren sluiten daarop aan.";
-"demo.difference" = "Je haar heeft een lichte goudglans, die op Zachte herfst zou wijzen. Je koele huid wijst op Zachte zomer.";
-"demo.skin" = "Lichte, rozige tint zonder goudglans, dat wijst op een koele ondertoon.";
-"demo.eyes" = "Grijsgroen en zacht, zonder scherpe rand.";
-"demo.hair" = "Middelbruin met een assige tint en weinig glans.";
-"demo.contrast" = "Huid, ogen en haar liggen qua lichtheid dicht bij elkaar.";
+"demo.why" = "Huid, ogen en haar zijn warm en zacht, niets eraan is fel. Aardse, gedempte kleuren sluiten daarop aan.";
+"demo.difference" = "De lichte roodheid van je huid zou op Zachte zomer wijzen. De warme glans in je haar wijst op Zachte herfst.";
+"demo.skin" = "Lichte tint met een gouden zweem en sproeten, dat wijst op een warme ondertoon.";
+"demo.eyes" = "Groenbruin en zacht, zonder scherpe rand.";
+"demo.hair" = "Donkerbruin met een warme glans.";
+"demo.contrast" = "Het haar is donkerder dan de huid, maar de overgangen blijven zacht.";
 "correct.button" = "Kloppen haar of ogen niet?";
 "correct.title" = "Gegevens corrigeren";
 "correct.footer" = "Dezelfde selfie wordt opnieuw geanalyseerd met deze gegevens. Het kost geen extra gratis selfie.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "Hiermee verdwijnen ook je kleurtype en een bewaarde doekenfoto.";
 "reading.next.sure" = "Laat nog één dag dit type zien, dan is de zekerheid hoog.";
 "reading.selfie" = "Je selfie";
-"common.example" = "Voorbeeld";
+"common.example" = "Voorbeeldfoto";
 "check.spot" = "Andere plek meten? Tik op de foto.";
 "type.items.one" = "1 bewaard item past in je palet.";
 "type.items" = "%d bewaarde items passen in je palet.";

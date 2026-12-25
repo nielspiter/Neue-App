@@ -47,7 +47,7 @@ begründet ist und morgen noch derselbe ist. Soll-Konzept und Bewertung: `SOLL.m
 - **Gesicht nur für die Analyse:** Das Selfie wird nicht gespeichert, nur das Ergebnis; Ausnahme nur auf
   ausdrücklichen Wunsch für die Tücher-Probe, dann nur lokal. Die KI-Anweisung verbietet Identifizierung und jede
   Aussage zu Alter, Herkunft, Aussehen oder Körper, und sie nennt keine Prozentwerte.
-- Kein Porträt in der App: Ohne eigenes Foto zeigt die Anprobe eine Zeichnung ohne Gesichtszüge mit dem Tuch darüber (`Views/FigureStage.swift`), Haar in der angegebenen Farbe. Im Ergebnis liegt ein Tuch aus vier Farben des Typs (`leadColors`) unter dem eigenen Selfie, alle zwölf folgen darunter. Bildquellen: `QUELLEN.md`.
+- Beispielmenschen: Ohne eigenes Foto zeigen Anprobe und Tücher-Test ein mit KI erzeugtes Gesicht mit dem Schild „Beispielbild“ (`Views/SampleFace.swift`); das Tuch wird über Umriss- und Faltenbild eingefärbt, das Gesicht bleibt unverändert. Die Begrüßung zeigt vier Menschen mit verschiedener Haut. Beispiel-Nutzerin ist Person 1: Sanfter Herbst. Im Ergebnis liegt ein Tuch aus vier Farben des Typs (`leadColors`) unter dem eigenen Selfie, alle zwölf folgen darunter. Bildquellen: `QUELLEN.md`.
 - Bewusst nicht gebaut: Live-Tücher im Kamerabild, Anprobe von Make-up und Haar, Kaufraster.
 
 ## Datenblatt (alles, was das Gerät verlässt)
@@ -75,12 +75,8 @@ Prüfung am gebauten Stand (kein Aufruf vor Zustimmung oder nach Ablehnung, kein
 - Farbsaison beantwortet eine Frage: welche Farben zum Gesicht passen, mit eigenem Test, Tüchern und Farbmessung auf dem iPhone.
 
 ## Fotos vor dem Store (Inhaber)
-- **Porträt mit Veröffentlichungsrecht** für Anprobe, Ergebnis und Tücher-Test: frontal, Tageslicht vom Fenster, ohne Filter,
-  kaum Make-up, weißes oder graues Oberteil, Hals und Schultern frei, ruhige hellgraue Wand, Gesicht etwa 45 % der Höhe,
-  mindestens 2000 × 2600 px, passend zu Sanfter Sommer. Als `Resources/beispiel-portraet.jpg` ablegen
-  (und in `QUELLEN.md` eintragen), dann erscheint es von selbst in den Bildschirmfotos von Ergebnis, Anprobe und Tücher-Test.
-  Bis dahin zeigen sie die Zeichnung, im Ergebnis mit dem Wort „Beispiel“.
-- **Zwei eigene Kleiderfotos** in Salbei und Altrosa: Jeans und Bluse stammen jetzt aus demselben Bild.
+- Porträts sind da (KI-Beispielbilder, `QUELLEN.md`).
+- **Zwei eigene Kleiderfotos** in Sand und Moos: Der Mantel ist jetzt ein KI-Bild, der Pullover steht zweimal.
 
 ## Offene Punkte
 - KI-Rezept `colortype.ts` ist geändert und muss veröffentlicht werden.

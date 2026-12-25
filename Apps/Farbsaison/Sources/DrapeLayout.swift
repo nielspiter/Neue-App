@@ -46,7 +46,12 @@ struct DrapeLayout: Equatable {
     /// Ohne Gesicht liegt das Tuch fest im unteren Teil.
     static let fallbackTop: CGFloat = 0.70
 
-    init(image: CGSize, view: CGSize, face: FaceSpot?) {
+    /// Ein mitgeliefertes Bild: Es füllt die Fläche auch unten, denn sein Tuch endet am Bildrand.
+    static func sample(_ person: SamplePerson, view: CGSize) -> DrapeLayout {
+        DrapeLayout(image: SamplePerson.imageSize, view: view, face: person.face, fillsBottom: true)
+    }
+
+    init(image: CGSize, view: CGSize, face: FaceSpot?, fillsBottom: Bool = false) {
         guard image.width > 0, image.height > 0, view.width > 0, view.height > 0 else {
             imageFrame = CGRect(origin: .zero, size: view)
             clothTop = view.height * Self.fallbackTop
@@ -59,12 +64,14 @@ struct DrapeLayout: Equatable {
             clothTop = view.height * Self.fallbackTop
             return
         }
-        // Das Gesicht soll etwa 45 Prozent der Höhe einnehmen; höchstens dreifach vergrößern, sonst wird es unscharf.
-        let wanted = view.height * 0.45 / (face.height * image.height)
+        // Das Gesicht soll etwa 45 Prozent der Höhe einnehmen und auch in einer schmalen Fläche ganz hineinpassen;
+        // höchstens dreifach vergrößern, sonst wird es unscharf.
+        let wanted = min(view.height * 0.45, view.width * 0.62) / (face.height * image.height)
         let scale = min(max(wanted, fill), fill * 3)
         let size = CGSize(width: image.width * scale, height: image.height * scale)
         let x = min(0, max(view.width - size.width, view.width / 2 - face.chin.x * size.width))
-        let y = min(0, view.height * 0.66 - face.chin.y * size.height)
+        let highest = fillsBottom ? view.height - size.height : -CGFloat.infinity
+        let y = min(0, max(highest, view.height * 0.66 - face.chin.y * size.height))
         imageFrame = CGRect(x: x, y: y, width: size.width, height: size.height)
         clothTop = y + face.chin.y * size.height + view.height * 0.015
         clothCenter = (x + face.chin.x * size.width) / view.width

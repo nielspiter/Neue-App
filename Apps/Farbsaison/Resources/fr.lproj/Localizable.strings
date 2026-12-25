@@ -8,6 +8,7 @@
 "common.delete" = "Supprimer";
 "intro.title" = "Quelles couleurs vous vont ?";
 "intro.sub" = "Un selfie à la lumière du jour montre lequel des douze types de couleurs est le vôtre.";
+"intro.examples" = "Pour toutes les carnations. Les visages sont des images d’exemple.";
 "intro.start" = "C’est parti";
 "intro.free" = "3 selfies gratuits, sans compte";
 "q.birth.title" = "Quelle est votre année de naissance ?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Photographiez un vêtement, l’iPhone compare sa couleur à votre palette.";
 "plan.continue" = "Continuer";
 "privacy.selfie" = "Votre selfie et vos réponses sont envoyés au service d’IA uniquement pour l’analyse. Nous ne les conservons pas ; le service peut garder les requêtes brièvement. Votre résultat reste sur l’iPhone.";
-"privacy.long" = "Seuls votre selfie, la photo facultative du poignet, vos réponses et la langue vont au service d’IA %@. Les photos de vêtements et la photo pour les tissus ne sont pas transmises. L’iPhone contient résultats, historique, articles gardés et, si vous le souhaitez, une photo pour les tissus.";
+"privacy.long" = "Seuls votre selfie, la photo facultative du poignet, vos réponses et la langue vont au service d’IA %@. Les photos de vêtements et la photo pour les tissus ne sont pas transmises. L’iPhone contient résultats, historique, articles gardés et, si vous le souhaitez, une photo pour les tissus. Votre dernier selfie reste uniquement dans la mémoire vive jusqu’à ce que vous quittiez l’app, pour y essayer des tissus.";
 "privacy.link" = "Confidentialité";
 "consent.what.title" = "Votre selfie et vos réponses sont envoyés";
 "consent.what.lead" = "Ainsi que la photo du poignet si vous en prenez une. Chiffré, sans données de lieu ni d’appareil.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Garder le selfie pour les tissus";
 "reading.keepPhoto.sub" = "Il est alors conservé sur cet iPhone et supprimable à tout moment.";
 "reading.demo" = "Résultat d’exemple : l’analyse n’est pas encore configurée dans cette version.";
-"demo.why" = "Peau, yeux et cheveux sont froids et doux, sans contraste dur. Les couleurs fumées s’y accordent.";
-"demo.difference" = "Vos cheveux ont un léger reflet doré, plutôt Automne doux. Votre peau froide indique l’Été doux.";
-"demo.skin" = "Teint clair et rosé, sans reflet doré, ce qui indique un sous-ton froid.";
-"demo.eyes" = "Gris-vert et doux, sans contour net.";
-"demo.hair" = "Châtain cendré moyen, peu brillant.";
-"demo.contrast" = "Peau, yeux et cheveux ont une clarté proche.";
+"demo.why" = "Peau, yeux et cheveux sont chauds et doux, sans rien de criard. Les couleurs terreuses et sourdes s’y accordent.";
+"demo.difference" = "La légère rougeur de la peau évoquerait l’Été doux. Le reflet chaud des cheveux indique l’Automne doux.";
+"demo.skin" = "Teint clair aux nuances dorées, avec des taches de rousseur, ce qui indique un sous-ton chaud.";
+"demo.eyes" = "Vert-brun et doux, sans contour net.";
+"demo.hair" = "Châtain foncé aux reflets chauds.";
+"demo.contrast" = "Les cheveux sont plus foncés que la peau, mais les transitions restent douces.";
 "correct.button" = "Cheveux ou yeux inexacts ?";
 "correct.title" = "Corriger les données";
 "correct.footer" = "Le même selfie est analysé à nouveau avec ces données. Cela ne consomme pas de selfie gratuit.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "Cela supprime aussi votre type et la photo enregistrée pour les tissus.";
 "reading.next.sure" = "Si un jour de plus montre ce type, la certitude est élevée.";
 "reading.selfie" = "Votre selfie";
-"common.example" = "Exemple";
+"common.example" = "Image d’exemple";
 "check.spot" = "Mesurer un autre endroit ? Touchez la photo.";
 "type.items.one" = "1 article gardé va avec votre palette.";
 "type.items" = "%d articles gardés vont avec votre palette.";

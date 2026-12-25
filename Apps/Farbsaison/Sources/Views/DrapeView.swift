@@ -29,8 +29,8 @@ struct DrapeScreen: View {
     }
 }
 
-/// Das letzte Selfie, nur im Arbeitsspeicher: So liegen Tücher und Anprobe gleich unter dem eigenen Gesicht statt unter der
-/// Zeichnung. Gespeichert wird es dadurch nicht; mit dem Beenden der App ist es weg.
+/// Das letzte Selfie, nur im Arbeitsspeicher: So liegen Tücher und Anprobe gleich unter dem eigenen Gesicht statt unter dem
+/// Beispielbild. Gespeichert wird es dadurch nicht; mit dem Beenden der App ist es weg.
 @MainActor
 @Observable
 final class SelfieMemory {
@@ -128,23 +128,23 @@ struct DrapeView: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    stage(size: CGSize(width: proxy.size.width, height: stageHeight(proxy)))
+                    stage(size: CGSize(width: proxy.size.width, height: stageHeight(proxy)), top: proxy.safeAreaInsets.top)
                     controls.padding(.top, 10)
                 }
             }
             .scrollBounceBehavior(.basedOnSize)
-            // Das Foto reicht bis unter die Uhr; die Zeichnung beginnt darunter.
-            .ignoresSafeArea(edges: photo == nil ? [] : .top)
+            // Das Bild reicht bis unter die Uhr.
+            .ignoresSafeArea(edges: .top)
         }
         .inkGround()
         .task(id: photoData) { await load() }
         .photoSource(picker: $showPicker, camera: $showCamera, front: true) { onPhoto($0) }
     }
 
-    /// Ohne Foto ist die Zeichnung kürzer, damit Satz und Knopf im ersten Bild stehen.
+    /// Ohne Foto ist das Beispielbild kürzer, damit Satz und Knopf im ersten Bild stehen.
     private func stageHeight(_ proxy: GeometryProxy) -> CGFloat {
         let whole = proxy.size.height + proxy.safeAreaInsets.top
-        return photo == nil ? max(220, min(350, whole - 400)) : max(320, whole * 0.62)
+        return photo == nil ? max(300, min(460, whole - 364)) : max(320, whole * 0.62)
     }
 
     private func load() async {
@@ -169,9 +169,10 @@ struct DrapeView: View {
 
     // MARK: Foto und Tuch
 
-    private func stage(size: CGSize) -> some View {
+    private func stage(size: CGSize, top: CGFloat) -> some View {
         DrapeStage(photo: photo, face: face, size: size, color: current.hex, other: pinned?.hex,
-                   label: photo == nil ? T("drape.none", current.name) : T("drape.a11y", current.name))
+                   tagTop: top + 8,
+                   label: photo == nil ? "\(T("common.example")). \(T("drape.none", current.name))" : T("drape.a11y", current.name))
             .overlay(alignment: .topTrailing) {
                 if photo != nil { photoMenu.padding(.top, 56) }
             }

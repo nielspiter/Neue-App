@@ -6,8 +6,16 @@ import PhotoCore
 
 final class FarbsaisonTests: XCTestCase {
     /// Wie die App selbst: Das Beispiel geht einmal durch dasselbe JSON-Format wie eine echte Antwort.
-    private func demo() throws -> ColorAnalysis {
+    private func example() throws -> ColorAnalysis {
         try JSONDecoder().decode(ColorAnalysis.self, from: JSONEncoder().encode(ColorAnalysis.example))
+    }
+
+    /// Dasselbe als Sanfter Sommer mit Nachbar Sanfter Herbst: Damit rechnen die übrigen Tests.
+    private func demo() throws -> ColorAnalysis {
+        var analysis = try example()
+        analysis.subtype = SeasonType.softSummer.rawValue
+        analysis.runnerUp = SeasonType.softAutumn.rawValue
+        return analysis
     }
 
     private func picture(width: Int = 100, height: Int = 100, _ draw: (UIGraphicsImageRendererContext) -> Void) -> UIImage {
@@ -23,12 +31,14 @@ final class FarbsaisonTests: XCTestCase {
     }
 
     func testDemoDecodes() throws {
-        let analysis = try demo()
+        let analysis = try example()
         XCTAssertTrue(analysis.isUsable)
-        XCTAssertEqual(analysis.type, .softSummer)
-        XCTAssertEqual(analysis.runnerUpType, .softAutumn)
+        // Passt zur Beispiel-Nutzerin: warmes braunes Haar, grünbraune Augen, goldener Hautton.
+        XCTAssertEqual(analysis.type, .softAutumn)
+        XCTAssertEqual(analysis.runnerUpType, .softSummer)
         XCTAssertFalse(analysis.runnerUpDifference.isEmpty)
-        XCTAssertEqual(analysis.metal, "silver")
+        XCTAssertEqual(analysis.metal, "gold")
+        XCTAssertEqual(analysis.undertone, "warm")
     }
 
     func testPoorLightAndNoFaceAreRejected() throws {
@@ -538,14 +548,49 @@ final class FarbsaisonTests: XCTestCase {
         XCTAssertEqual(AppRecipe.questions[1].id, "hair")
     }
 
-    /// Die Zeichnung passt samt Haar ins Bild, das Tuch beginnt unter dem Kinn.
-    func testFigureFitsItsStage() {
-        for size in [CGSize(width: 393, height: 220), CGSize(width: 393, height: 350), CGSize(width: 393, height: 480)] {
-            let layout = FigureLayout(size)
-            XCTAssertGreaterThan(layout.point(0, -1.05).y, 0)
-            let cloth = ShawlShape(layout: layout).path(in: CGRect(origin: .zero, size: size))
-            XCTAssertTrue(cloth.contains(CGPoint(x: size.width / 2, y: size.height - 2)))
-            XCTAssertFalse(cloth.contains(layout.point(0, 0.05)))
+    /// Die Beispielbilder füllen jede Fläche; Gesicht und Tuch sind immer zu sehen.
+    func testSampleFacesFitEveryStage() {
+        let sizes = [CGSize(width: 393, height: 340), CGSize(width: 393, height: 394), CGSize(width: 393, height: 440),
+                     CGSize(width: 195, height: 490), CGSize(width: 168, height: 240), CGSize(width: 94, height: 170), CGSize(width: 94, height: 110)]
+        for person in SamplePerson.allCases {
+            for size in sizes {
+                let frame = DrapeLayout.sample(person, view: size).imageFrame
+                XCTAssertEqual(frame.width / frame.height, 2.0 / 3.0, accuracy: 0.001)
+                XCTAssertLessThanOrEqual(frame.minX, 0.01)
+                XCTAssertLessThanOrEqual(frame.minY, 0.01)
+                XCTAssertGreaterThanOrEqual(frame.maxX, size.width - 0.01)
+                XCTAssertGreaterThanOrEqual(frame.maxY, size.height - 0.01)
+                let brows = frame.minY + (person.face.chin.y - person.face.height) * frame.height
+                XCTAssertGreaterThan(brows, 0, "\(person) \(size)")
+                XCTAssertLessThan(frame.minY + person.collar * frame.height, size.height * 0.86, "\(person) \(size)")
+            }
+        }
+        XCTAssertEqual(Set(SampleFaces.row).count, 4)
+        XCTAssertEqual(SampleFaces.types.map(\.season), Season.allCases)
+    }
+
+    /// Das Tuch deckt weder Kinn noch Gesicht, aber alles unter dem Halsausschnitt.
+    func testClothMaskLeavesTheFaceFree() throws {
+        for person in SamplePerson.allCases {
+            let photo = try XCTUnwrap(UIImage(named: person.photo))
+            XCTAssertEqual(photo.size.width / photo.size.height, 2.0 / 3.0, accuracy: 0.005)
+            XCTAssertNotNil(UIImage(named: person.folds))
+            let mask = try XCTUnwrap(UIImage(named: person.cloth))
+            // Auf Schwarz gezeichnet: weiß = Tuch.
+            let flat = picture(width: 200, height: 300) { context in
+                UIColor.black.setFill()
+                context.fill(CGRect(x: 0, y: 0, width: 200, height: 300))
+                mask.draw(in: CGRect(x: 0, y: 0, width: 200, height: 300))
+            }
+            let image = try XCTUnwrap(flat.cgImage)
+            func cover(_ y: CGFloat) throws -> Double {
+                let sample = try XCTUnwrap(ColorMath.sample(image, at: CGPoint(x: person.face.chin.x * 200, y: y * 300), radius: 2))
+                return ColorMath.luminance(sample.color)
+            }
+            XCTAssertLessThan(try cover(person.face.chin.y), 0.02, person.photo)
+            XCTAssertLessThan(try cover(person.face.chin.y - person.face.height / 2), 0.02, person.photo)
+            XCTAssertGreaterThan(try cover(person.collar + 0.03), 0.98, person.photo)
+            XCTAssertGreaterThan(try cover(0.97), 0.98, person.photo)
         }
     }
 
@@ -697,18 +742,18 @@ final class FarbsaisonTests: XCTestCase {
         let url = try XCTUnwrap(Bundle.main.url(forResource: "beispiel-pruefen", withExtension: "jpg"))
         let image = ImageTools.upright(try XCTUnwrap(UIImage(contentsOfFile: url.path)), maxSide: 1400)
         let cg = try XCTUnwrap(image.cgImage)
-        let spot = CGPoint(x: 0.42 * CGFloat(cg.width), y: 0.45 * CGFloat(cg.height))
-        let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softSummer)
-        XCTAssertEqual(verdict.nearest.key, "dove")
+        let spot = CGPoint(x: 0.5 * CGFloat(cg.width), y: 0.72 * CGFloat(cg.height))
+        let verdict = ColorVerdict(try XCTUnwrap(ColorMath.sample(cg, at: spot)).color, for: .softAutumn)
+        XCTAssertEqual(verdict.nearest.key, "sand")
         XCTAssertEqual(verdict.stage, .near)
-        for name in ["jeans", "bluse", "tuch"] {
+        for name in ["strick", "mantel", "tuch"] {
             XCTAssertNotNil(Bundle.main.url(forResource: "beispiel-\(name)", withExtension: "jpg"), name)
         }
         // Das pinke Halstuch liegt an der Meide-Farbe Neonpink, nicht an einer Palettenfarbe.
         let scarfFile = try XCTUnwrap(Bundle.main.url(forResource: "beispiel-tuch", withExtension: "jpg"))
         let scarf = try XCTUnwrap(UIImage(contentsOfFile: scarfFile.path)?.cgImage)
         let measured = try XCTUnwrap(ColorMath.sample(scarf, at: CGPoint(x: 0.55 * CGFloat(scarf.width), y: 0.62 * CGFloat(scarf.height))))
-        XCTAssertEqual(ColorVerdict(measured.color, for: .softSummer).avoid?.key, "neonpink")
+        XCTAssertEqual(ColorVerdict(measured.color, for: .softAutumn).avoid?.key, "neonpink")
         XCTAssertNotNil(UIImage(named: "stoff"))
     }
 

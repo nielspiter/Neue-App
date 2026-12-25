@@ -8,6 +8,7 @@
 "common.delete" = "Löschen";
 "intro.title" = "Welche Farben stehen dir?";
 "intro.sub" = "Ein Selfie bei Tageslicht zeigt, welcher der zwölf Farbtypen deiner ist.";
+"intro.examples" = "Für jeden Hautton. Die Gesichter sind Beispielbilder.";
 "intro.start" = "Los geht’s";
 "intro.free" = "3 Selfies gratis, kein Konto";
 "q.birth.title" = "In welchem Jahr bist du geboren?";
@@ -55,7 +56,7 @@
 "plan.step.3.d" = "Foto vom Teil, und das iPhone vergleicht die Farbe mit deiner Palette.";
 "plan.continue" = "Weiter";
 "privacy.selfie" = "Dein Selfie und deine Angaben gehen nur zur Auswertung an den KI-Dienst. Wir speichern sie nicht; der Dienst kann Anfragen kurz vorhalten. Dein Ergebnis bleibt auf dem iPhone.";
-"privacy.long" = "Zum KI-Dienst %@ gehen nur dein Selfie, das freiwillige Handgelenk-Foto, deine Angaben und die Sprache. Kleidungsfotos und das Tücher-Foto werden nicht übertragen. Auf dem iPhone liegen Ergebnisse, Verlauf, gemerkte Teile und, wenn du es willst, ein Tücher-Foto.";
+"privacy.long" = "Zum KI-Dienst %@ gehen nur dein Selfie, das freiwillige Handgelenk-Foto, deine Angaben und die Sprache. Kleidungsfotos und das Tücher-Foto werden nicht übertragen. Auf dem iPhone liegen Ergebnisse, Verlauf, gemerkte Teile und, wenn du es willst, ein Tücher-Foto. Dein letztes Selfie bleibt nur im Arbeitsspeicher, bis du die App beendest, damit du Tücher daran ansehen kannst.";
 "privacy.link" = "Datenschutz";
 "consent.what.title" = "Gesendet werden dein Selfie und deine Angaben";
 "consent.what.lead" = "Dazu das Handgelenk-Foto, falls du eines machst. Verschlüsselt, ohne Standort- und Kameradaten.";
@@ -237,12 +238,12 @@
 "reading.keepPhoto" = "Selfie für die Tücher behalten";
 "reading.keepPhoto.sub" = "Liegt dann auf diesem iPhone und ist jederzeit löschbar.";
 "reading.demo" = "Beispiel-Ergebnis: Die Auswertung ist in dieser Fassung noch nicht eingerichtet.";
-"demo.why" = "Haut, Augen und Haar sind kühl und weich, ohne harte Kontraste. Rauchige Farben nehmen das auf.";
-"demo.difference" = "Dein Haar hat einen leichten Goldschimmer, der für den Sanften Herbst spräche. Die kühle Haut spricht für den Sanften Sommer.";
-"demo.skin" = "Heller, rosiger Ton ohne Goldschimmer, das spricht für einen kühlen Unterton.";
-"demo.eyes" = "Graugrün und weich, ohne scharfen Rand.";
-"demo.hair" = "Mittleres Aschbraun mit wenig Glanz.";
-"demo.contrast" = "Haut, Augen und Haar liegen in der Helligkeit nah beieinander.";
+"demo.why" = "Haut, Augen und Haar sind warm und weich, nichts daran ist grell. Erdige, gedeckte Farben nehmen das auf.";
+"demo.difference" = "Die leichte Rötung der Haut spräche für den Sanften Sommer. Der warme Schimmer im Haar spricht für den Sanften Herbst.";
+"demo.skin" = "Heller Ton mit goldenem Einschlag und Sommersprossen, das spricht für einen warmen Unterton.";
+"demo.eyes" = "Grünbraun und weich, ohne scharfen Rand.";
+"demo.hair" = "Dunkelbraun mit warmem Schimmer.";
+"demo.contrast" = "Das Haar ist dunkler als die Haut, die Übergänge bleiben weich.";
 "correct.button" = "Haar oder Augen stimmen nicht?";
 "correct.title" = "Angaben berichtigen";
 "correct.footer" = "Dasselbe Selfie wird mit diesen Angaben noch einmal ausgewertet. Das kostet kein weiteres Gratis-Selfie.";
@@ -514,7 +515,7 @@
 "history.delete.last" = "Damit sind auch dein Farbtyp und ein gespeichertes Tücher-Foto weg.";
 "reading.next.sure" = "Zeigt noch ein Tag diesen Typ, ist die Sicherheit hoch.";
 "reading.selfie" = "Dein Selfie";
-"common.example" = "Beispiel";
+"common.example" = "Beispielbild";
 "check.spot" = "Andere Stelle messen? Tippe ins Foto.";
 "type.items.one" = "1 gemerktes Teil passt in deine Palette.";
 "type.items" = "%d gemerkte Teile passen in deine Palette.";
