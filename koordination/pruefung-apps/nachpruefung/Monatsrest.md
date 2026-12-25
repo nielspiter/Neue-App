@@ -189,3 +189,152 @@ Lauf 51604640922 selbst gelesen: grün, 92 Tests, 0 Fehler; App-Ordner `515d1f7b
 - Abnahme: Linie läuft ohne Lücke in die Punktmitte; unter der Nulllinie ist sie rot.
 
 Weitere Aufgaben habe ich nicht: Fixkosten, Vergleich, Buchungen, Bon, Kontoauszug, Bezahlseite und größte Schrift stören nicht.
+
+
+# Monatsrest (Quedo) – Funktionsprüfung Runde 4, 25.12.
+Programmstand `f6399e239` gegen `bce0d6a45`. Pfade ab `Apps/Monatsrest/Sources/`, V = `Views/`. Quelltext, Tests, Lauf und einzelne Fotos (04, 06, 28, 29, 41, probe-50) gelesen, Rechnung in Python nachgebaut. Auf keinem Gerät bedient.
+
+**Urteil: NICHT BESTANDEN. Nichts Schweres, 2 mittlere und 4 kleine Punkte offen.** Beide mittleren sind kleine Änderungen; danach reicht ein Mac-Lauf mit Fotos.
+
+## Mittel
+- **M1 Die Restlinie kann auf dem Startbildschirm ganz fehlen** (Foto 06; V`RampView.swift:149,157,162,177-179,209,218,226,231`).
+  - Eingrenzung: Es fehlen genau die vier Teile, die an `drawn` hängen (Linie, Fläche, Heute-Punkt, offene Punkte). Nulllinie und Achse hängen nicht daran und sind da. Daten und letzter Tag scheiden aus: probe-50 zeigt dieselben Daten auf Französisch mit Linie.
+  - Ursache: `drawn` startet bei 0; sichtbar wird alles nur, wenn das einmalige Einblenden in `onAppear` läuft und zu Ende kommt. Ob `onAppear` ausblieb oder das Einblenden stehen blieb, lässt ein Foto nicht erkennen; die Lösung ist in beiden Fällen dieselbe.
+  - iPhone: möglich, nicht bewiesen. Der Code ist kein Foto-Code und läuft bei jedem Öffnen. Reiter wechseln oder Auge antippen dürfte die Linie zurückholen (Schluss aus dem Code). Zahlen und Listen bleiben richtig. Die Stelle ist alt, nicht aus Runde 4.
+  - Lösung: `drawn`, `reduceMotion` und den ganzen `onAppear`-Block in `RampView` löschen; `RampDrawing(geometry: g)` ohne `drawn` aufrufen; `.opacity(...)` am `RampDot` streichen. In `RampDrawing` `drawn` samt `.opacity` und `.trim` entfernen. Das Einblenden entfällt ersatzlos. Der Vorschlag des Bauers (Einblenden als Zugabe darüber) geht nur, wenn die Linie darunter immer voll steht. Test: `RampView` mit `ImageRenderer` zeichnen und prüfen, dass Linienfarbe im Bild ist.
+- **M2 „Ja, gehört dazu“ bei schon Abgehaktem lässt den alten Betrag stehen, obwohl das Blatt das Gegenteil sagt** (`StatementImport.swift:434,453`, `BudgetStore+Views.swift:123-129`, V`StatementReviewView.swift:387`).
+  - Ablauf: Strom 64,00 € von Hand abgehakt, die Bank bucht 72,10 €. Die App fragt, darunter steht „Was dazugehört, ersetzt den geplanten Betrag“. Nach „Ja“ bleibt die Buchung bei 64,00 €. Bei 2.000 € Einkommen: Rest 1.936,00 € statt 1.927,90 €. Ohne vorheriges Abhaken stimmt es.
+  - Der falsche Betrag ist älter als Runde 4. Durch K4 ist die Zeile jetzt gemerkt und fragt nie wieder, der Fehler bleibt also still stehen. `testSlightlyDifferentFixedCostAsks` (66,10 gegen 64) prüft nur, dass der Haken aus ist, nicht den Betrag.
+  - Lösung: `StatementDraft.paid` um `abs(row.amount)` ergänzen; `mark` setzt `entry.amount` darauf und gibt die alte Buchung zurück; „Rückgängig“ schreibt diese ganz zurück statt nur `bankKey = nil`. Test: 64 abgehakt, 72,10 mit „Ja“, Rest 1.927,90; danach „Rückgängig“ 1.936,00.
+
+## Klein
+- **K1 „im Vormonat nichts“ stimmt im laufenden Monat nicht immer** (V`ComparisonView.swift:73`, neuer Text). Verglichen wird nur bis zum gleichen Tag. Foto 29 zeigt es: Freizeit „im Vormonat nichts“, die Beispieldaten haben am 26.11. Theater 34,00 €. Oben steht „bis zum gleichen Tag, ohne Fixkosten“, darum klein. Lösung: im laufenden Monat „bis dahin nichts“ (eigener Text, 8 Sprachen), `c.through != nil` durchreichen.
+- **K2 „vielleicht schon da“ wird beim Übernehmen nicht genannt** (V`StatementReviewView.swift:62`). Oben zählt die Zeile als „zu prüfen“, unter „Noch offen“ und „Nicht gebucht“ fehlt sie. Lösung: `.maybe` ohne Haken mitzählen.
+- **K3 Zahlung am Monatsende kann beim falschen Vertrag landen** (`StatementImport.swift:539`): Spotify fällig 1.1., gebucht 31.12., dazu Netflix mit gleichem Preis offen am 28.12. Der eigene Monat (1000) schlägt den Namen (100), gebucht wird still „Netflix“. Kommt die Netflix-Zeile in derselben Datei, stimmt die Summe. Lösung: Namenstreffer im Umkreis von 6 Tagen vor den eigenen Monat stellen.
+- **K4 „im Jahr“ zählt beendete Verträge mit** (V`FixedView.swift:88`; alt). Lösung: nur Zeilen mit `nextDue(from: today) != nil`.
+
+## K1 bis K5 der Prüfung 11
+- **K1 behoben:** Name schlägt Art, gleich gute Verträge stehen alle zur Wahl, Gewähltes fehlt in den anderen Zeilen (Rest: K3 oben). **K2 behoben:** Zeile bleibt antippbar, Zurücknehmen stellt sie exakt wieder her. **K3 behoben** für Fragen (Rest: K2 oben). **K4 behoben:** Kennung wird gemerkt und beim Rückgängigmachen gelöscht (Nebenwirkung: M2). **K5 behoben:** fester Maßstab, 23,40 € springt 4,1 pt, 240 € 41,7 pt.
+
+## „Topf ändern“ fehlte einmal
+Nur Foto-Eigenheit. In Runde 3 öffnete der Foto-Weg `-shotOpen pot` das Blatt in `onAppear`, während der Reiter noch umschaltete. Jetzt wartet er 1,2 s (V`PotsView.swift:33-38`). Nutzer öffnen es durch Antippen, dieser Weg ist unverändert. Das passt zum Bild, gemessen ist es nicht.
+
+## Funktionen alt gegen neu
+Eigene Liste aus allen Knöpfen, Menüs, Schaltern, Feldern, Gesten, Blättern und Rückfragen beider Stände: keine Funktion verloren. 14 Texte sind weg, alle haben einen Nachfolger oder waren Beschriftung (Heute-Strich im Topf und „schneller als der Monat“ entfallen, dafür „wird knapp“). „Abbrechen“ ist ein Kreuz, „Und künftig am …“ ein Schalter, Notiz ein Verweis. Eine Bauer-Zeile stimmt nicht: „Beispiel“ steht auch in der echten App, beim leeren Topf; das ist ehrlich.
+**Alte Daten lesbar:** `Budget.swift`, `Backup.swift` und das Speicherformat sind unverändert, ebenso die Schlüssel für Sprache, Aussehen, Sperre, Verbergen, Erinnerung und Einrichtung.
+
+## Nachgerechnet
+- 40.908 Kombinationen aus Tag und Monatsbeginn (2026 bis 2029, Beginn 1 bis 28; Monate mit 28 bis 31 Tagen, letzter Tag, Schaltjahr, Fixkosten am 31.): kein Fehler. 20.000 Zufallsmonate: Rest, Kurve und Tagesbetrag gehen auf, im Minus ist der Tagesbetrag 0.
+- Foto 04: 2.340 − 1.375,02 − 500,70 = 874,32, durch 8 = 109,29. Topf 25 − 22 bei 8 Tagen = 0,38. „wird knapp“ schaltet genau unter drei Vierteln, am ersten und letzten Tag auf den Cent.
+- Am Quelltext geprüft: Zeitzone (Fälligkeiten mittags), andere Währung (nie buchbar), Einlesen CSV und CAMT, Doppelte, Komma und Punkt. Außer M2 und K3 kein Befund. Doppelte Punkte: 8 Sprachen im Test. Kein weiterer Satz behauptet etwas, das die App nicht weiß.
+
+## Tests und Lauf
+92 → 112: 90 Namen gleich, 2 ersetzt, 20 neu. `testCurveWindowOnlyMagnifies` → `testCurveShowsTheTrueSizeOfTheAmount`, `testPotBarMarkAndWarningAgree` → `testPotWarningAgreesWithTheAmountPerDay`: folgen der neuen Darstellung und Warnregel. Keine Erwartung abgeschwächt; Lücken: M1, M2, K1.
+Lauf 51744268246 selbst gelesen: grün, 112 Tests, 0 Fehler. App-Ordner `725eede6b` und Packages `c7631cc2e` gleich dem Programmstand. „Kern-Tests“ übersprungen, Kern unverändert. `check_strings.py`: Übersetzungen OK, 380 Schlüssel; zu dieser App nur 59 Hinweise „unbenutzt“ (vorher ebenso viele), die gezeigten sind zusammengesetzte Schlüssel und in Benutzung.
+**Nur am iPhone:** Restlinie beim ersten Start, Bewegung, Face ID, Mitteilungen, Kauf, VoiceOver, echte Bankdateien und Bons.
+
+## Design Runde 4 (Mittel 9/9/9/8/8)
+
+### Prüfer 1
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+Stark: eine große Zahl, eine Linie bis Monatsende, offene Ringe für die restlichen Tage. Kaum Kästen, keine Symbolkreise; Hell, Dunkel und kleines iPhone sitzen sauber.
+Klarheit 8: `04-monat-mitte` sagt nicht, ob „Demnächst“ (15,00 € und 12,99 €) schon abgezogen ist. Man zieht es im Kopf ein zweites Mal ab.
+Handwerk 8: `06-monat-letzter-tag` hat rund 190 pt Leere, wo sonst die Linie steht (wirkt wie ein Ladefehler). In `probe-44-lang-toepfe` sehen alle überzogenen Töpfe gleich aus.
+
+#### Aufgaben nach Wirkung (Maße in pt, Bildbreite etwa 400 pt)
+
+**Monatsrest-D1 · Markenzeichen „Den Tag ziehen“** · `04-monat-mitte`, `16-tippen-betrag`
+- Stört: Die Linie ist das Gesicht der App, aber nur zum Ansehen. Bei 23,40 € liegen alte und neue Linie in `16` fast aufeinander, die Wirkung ist nicht zu sehen.
+- Lösung: In „Monat“ lässt sich der Heute-Punkt nach unten ziehen (Punkt 14, beim Ziehen 22, Greiffläche 44 × 44). Die Ringe rutschen mit, die alte Linie bleibt 1,5 stark in #B9ABE8 stehen. Die Zeile unter der großen Zahl wechselt zu „Heute 60 € ausgeben: danach 101,79 € pro Tag“ (Betrag 24, #6342CC). Schritte von 1 €, bei jedem Schritt leichtes Tippen spürbar. Loslassen öffnet „Ausgabe“ mit diesem Betrag, gebucht wird nichts von selbst. In `16` bekommt der Sprung mindestens 12 Höhe und links am Punkt die Beschriftung „−23,40 €“ (13, #6342CC). Für VoiceOver: Regler mit denselben Schritten.
+- Abnahme: Neues Bild „Monat, Punkt gezogen“ zeigt großen Punkt, zwei klar getrennte Linien und den Satz mit Betrag; in `16` ist der Sprung ohne Vergrößern zu sehen.
+
+**Monatsrest-D2 · Letzter Tag ohne Linie** · `06-monat-letzter-tag`
+- Stört: Zwischen „für heute, den letzten Tag“ und der Achse steht nichts.
+- Lösung: Verlauf des ganzen Monats zeichnen, Linie 3 in #6342CC, Fläche #F1EEFD, gleiche Höhe wie in `04`. Der Heute-Punkt (14) sitzt am rechten Rand auf 24 Abstand, keine Ringe. Fehlen Verlaufsdaten, entfällt das Feld samt Achse und „Zuletzt“ rückt auf 32 unter den Satz.
+- Abnahme: Linie reicht von links bis zum Punkt über „Heute“; nirgends mehr als 40 leere Höhe zwischen Satz und Inhalt.
+
+**Monatsrest-D3 · „Demnächst“ ist schon abgezogen** · `04-monat-mitte`, `05-monat-anfang`, `07-monat-minus`, `10-monat-so-gerechnet`
+- Stört: Offene Fixkosten stehen unter dem Rest, als gingen sie noch davon ab. Auch „So gerechnet“ löst es nicht auf.
+- Lösung: Rechts neben „Demnächst“, 8 Abstand, gleiche Grundlinie: „schon abgezogen“ (13, #5F6272). In `10` heißt die Zeile „Fixkosten, auch die offenen“. Bei großer Schrift rutscht der Zusatz unter den Titel.
+- Abnahme: „schon abgezogen“ steht auf allen Monatsbildern mit „Demnächst“ und bricht auf dem kleinen iPhone nicht um.
+
+**Monatsrest-D4 · Überzogen ist nicht ablesbar** · `25-toepfe-ueberzogen`, `probe-44-lang-toepfe`
+- Stört: −40,75 € von 20 € und −29,00 € von 60 € zeigen denselben leeren rosa Balken; das wirkt wie „noch nichts ausgegeben“.
+- Lösung: Bei Überzug steht die ganze Breite für das Ausgegebene: bis zur Topfgrenze #E9E9F0, darüber #BF3B55, an der Grenze ein 2 breiter, 16 hoher Strich in #20212B. Höhe 10 bleibt. Links unten „40,75 € über dem Topf“ statt „überzogen“, rechts oben entfällt dafür die Wiederholung: dort „60,75 €“ in #BF3B55, darunter „von 20,00 €“.
+- Abnahme: „Ausgehen“ ist zu etwa zwei Dritteln rot, „Haushalt“ zu etwa einem Drittel; der Grenzstrich ist sichtbar.
+
+**Monatsrest-D5 · Buchungen zu weit auseinander** · `21-buchungen`
+- Stört: Fast jede Buchung hat eine eigene Datumszeile; nur sechs passen auf den Schirm.
+- Lösung: Datumszeilen entfallen. Links eine 48 breite Spalte mit Tag (20, #20212B) und Wochentag (12, #5F6272), nur bei der ersten Buchung des Tages. Text beginnt bei 80, Zeilenhöhe 60, zwischen zwei Tagen eine 1 starke Linie #ECECF1. Bei größter Schrift bleibt die heutige Anordnung.
+- Abnahme: Mindestens neun Buchungen vollständig sichtbar, das Datum steht links statt dazwischen.
+
+### Prüfer 2
+Geprüft: Blatt und 38 Einzelbilder (hell, dunkel, größte Schrift, kleines Gerät, lange Werte, Französisch).
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **Leicht 9:** weißer Grund, eine große Zahl, eine Farbe, fast keine Karten. **Menschlich 9:** die Restlinie erzählt etwas; kurze Sätze, keine Symbolkästchen. **Eigenständig 9:** Linie mit einem offenen Punkt je Resttag ist im Haus einmalig, auch im Menüsymbol, auf Bezahlseite und Sperre.
+- **Klarheit 8:** „Demnächst“ (04) sagt nicht, ob 15,00 € und 12,99 € schon von den 874,32 € abgezogen sind; beim Minus (07) fehlt ein konkreter nächster Schritt.
+- **Handwerk 8:** 06 zeigt statt der Kurve ein rund 190 pt hohes Loch; bei 18 deutet die Fläche Geld an, das weg ist.
+#### Aufgaben nach Wirkung
+### Monatsrest-D1 · Kurve fehlt am letzten Tag (06-monat-letzter-tag)
+Stört: zwischen „für heute, den letzten Tag“ und der Achse ist alles leer. Dieselbe Lage auf Französisch (probe-50) zeigt die Kurve. Also Aussetzer oder zu früh aufgenommen; Ursache klären.
+Lösung: Kurve sofort im Endzustand zeichnen; eine Einblendung darf nur zusätzlich laufen und nie Voraussetzung der Anzeige sein. Linie 3 pt #6541CC, Fläche #F1EEFD, Heute-Punkt 14 pt wie in probe-50.
+Abnahme: 06 zeigt Linie, Fläche und Punkt wie probe-50; drei Aufnahmen hintereinander sind gleich.
+### Monatsrest-D2 · Markenzeichen: zwei Monate, zwei Linien (29-vergleich)
+Stört: ausgerechnet der Vergleich lässt die Restlinie weg und zeigt gewöhnliche Doppelbalken.
+Lösung: unter dem Satz „87,35 € mehr als im Vormonat …“ die Restlinien beider Monate übereinander, randlos, 150 pt hoch: Dezember 3 pt #6541CC mit Heute-Punkt und offenen Tagespunkten, November 2 pt #C9CBD6 bis Monatsende, ohne Fläche. Beide auf derselben Euro-Skala. Am heutigen Tag senkrechter Strich 1 pt zwischen den Linien, daneben „87,35 €“ in 15 pt #1C1C28. Dafür nur Ausgaben ohne Fixkosten abtragen, von gleicher Starthöhe, damit der Abstand genau dem Satz entspricht. Legende direkt an die Linien, Legendenzeile entfällt. Kategorien darunter mit nur einem Balken (6 pt) plus Text „11,85 € mehr“; grauer zweiter Balken entfällt. Ohne Vormonat (30) nur die Dezemberlinie.
+Abnahme: 29 zeigt zwei Linien mit beschriftetem Abstand 87,35 €, darunter mindestens drei Kategorien.
+### Monatsrest-D3 · Doppelt abgezogen? (04-monat-mitte, 05, 07)
+Stört: unter dem Rest stehen kommende Kosten ohne Hinweis; viele ziehen sie im Kopf noch einmal ab.
+Lösung: rechts neben „Demnächst“, 8 pt Abstand, auf gleicher Grundlinie „schon abgezogen“ in 14 pt #636675. „Alle“ bleibt rechts. Bei größter Schrift darunter.
+Abnahme: in 04 steht „Demnächst schon abgezogen“ in einer Zeile, „Alle“ unverändert.
+### Monatsrest-D4 · Minus ohne Ausweg (07-monat-minus)
+Stört: zuerst kommt der Rat zur Schuldnerberatung, dann nur „Töpfe ansehen“. Wie man auf null kommt, fehlt.
+Lösung: an der Stelle von „pro Tag“ in 17 pt #1C1C28: „Noch 8 Tage. Für null fehlen 285,68 €.“ Darunter „Töpfe ansehen“ 16 pt #6541CC. Der Beratungssatz wandert unter die Kurvenachse, 14 pt #636675, mit antippbarem Wort „Schuldnerberatung“ in #6541CC.
+Abnahme: in 07 steht direkt unter der roten Zahl der Satz mit Resttagen und Fehlbetrag; die Kurve beginnt mindestens 20 pt höher.
+### Monatsrest-D5 · Fläche zeigt Geld, das weg ist (18-tippen-danach-im-minus)
+Stört: überall heißt die violette Fläche „noch da“; hier füllt sie bei −25,68 € das ganze Dreieck. Der rote Punkt liegt fast auf der Nulllinie.
+Lösung: Fläche weglassen, alte Linie nur als 1,5 pt #C9CBD6. Senkrechter Abfall bis null 3 pt #6541CC, darunter #BE3E57. Nulllinie mit „0,00 €“ rechts (13 pt #636675) und mindestens 16 pt Abstand zum roten Punkt.
+Abnahme: 18 hat keine violette Fläche, der rote Punkt liegt klar unter der beschrifteten Nulllinie.
+### Monatsrest-D6 · Kleine Ausgabe bleibt unsichtbar (16-tippen-betrag)
+Stört: bei 23,40 € liegen alte und neue Linie fast aufeinander; der schönste Moment der App verpufft.
+Lösung: Skala ehrlich lassen, Wirkung als Satz: links „Danach pro Tag“, darunter „8 Tage je 2,93 € weniger“ in 14 pt #636675; rechts 106,36 € in 22 pt #6541CC. „statt 109,29 €“ entfällt.
+Abnahme: in 16 ist „8 Tage je 2,93 € weniger“ ohne Umbruch lesbar, nur eine Zahl steht rechts.
+
+### Prüfer 3
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- **Leicht/modern 9:** Weiß, eine Farbe, große dünne Zahl, fast keine Kästen (04, 21, 25).
+- **Menschlich 9:** Keine Karte-an-Karte-Optik, knappe Sätze; die Kurve hat in jedem Zustand eine Aufgabe.
+- **Eigenständig 9:** Kurve plus ein Ring je Resttag gibt es bei keiner anderen App des Hauses; sie trägt Start, Tippen, Bezahlseite und Sperre.
+- **Klarheit 9:** Betrag, Tagesbetrag und Plus sind sofort verstanden. Kleine Lücken: D3, D4.
+- **Handwerk 8:** In 06-monat-letzter-tag fehlt die Kurve ganz, rund 170 pt leere Fläche. Französisch (probe-50) und Polnisch (probe-63) zeigen sie bei gleichen Daten. Sonst sauber, auch dunkel, klein und mit größter Schrift.
+
+Geöffnet: Blatt, 2 Vergleichsblätter, 39 Einzelbilder (Start, Monat, Tippen, Buchungen, Töpfe, Vergleich, Fixkosten, Bon, Kontoauszug, Bezahlseite, Profil, Sperre, Proben).
+
+#### Aufgaben nach Wirkung
+**Monatsrest-D1 · 06-monat-letzter-tag** – Zwischen „für heute, den letzten Tag“ und der Grundlinie ist nichts zu sehen. Ob App-Fehler oder zu früh ausgelöste Aufnahme, ist am Bild nicht zu erkennen.
+Lösung: Ursache klären. Die Kurve muss im ersten Bild vollständig stehen; eine Einblendung darf nur die Linie nachzeichnen, nie bei leerer Fläche beginnen. Aufnahme erst nach Ende der Bewegung.
+Abnahme: 06 zeigt Linie, Fläche #F1EEFD und Heute-Punkt wie probe-50; drei Aufnahmen nacheinander sind gleich.
+
+**Monatsrest-D2 · Markenzeichen „Der Monat landet“ · 06, probe-50, probe-63** – Der letzte Tag ist der Höhepunkt der App, sieht aber aus wie jeder andere; die Punktlinie stürzt fast senkrecht auf null, als wäre das Geld weg.
+Lösung: Nur am letzten Tag die gepunktete Linie und den Ring auf der Grundlinie weglassen. Die Kurve läuft bis zum rechten Textrand (25 pt Abstand) und endet im gefüllten Punkt (16 pt, #6340CB). Von dort eine senkrechte Klammer, 2 pt, #6340CB, bis zur Grundlinie: Ihre Höhe ist der Rest. Links daneben auf der Fläche, rechtsbündig, 12 pt Abstand: „bleibt übrig“, 15 pt, #1C1B29. Den Betrag nicht wiederholen. Einmalige Bewegung: Punkt landet, Klammer wächst in 0,4 s; bei „Bewegung reduzieren“ sofort fertig. Bei Minus keine Klammer, Bild wie 07.
+Abnahme: 06 zeigt Fläche bis zum Heute-Punkt, Klammer und „bleibt übrig“, keine Punktlinie; 04 und 05 unverändert.
+
+**Monatsrest-D3 · 29-vergleich** – Über 500,70 € steht nicht, was die Zahl ist; in Töpfe bedeutet die Zahl an derselben Stelle „übrig“, hier „ausgegeben“.
+Lösung: Der Satz unter der Zahl beginnt mit der Bedeutung: „ausgegeben, ohne Fixkosten“ (17 pt, #5F6475). Zweite Zeile: „87,35 € mehr als im Vormonat bis zum gleichen Tag“ (15 pt, #5F6475). Der alte Satz entfällt.
+Abnahme: „ausgegeben“ steht direkt unter 500,70 €; Kopf höchstens drei Textzeilen.
+
+**Monatsrest-D4 · 27-toepfe-leer** – „Lebensmittel“ steht als Beispiel und gleich darunter noch einmal als Vorschlag; fünf Plus-Zeichen, ein großer Knopf und das Plus der Leiste stehen nebeneinander, der erste Schritt ist unklar.
+Lösung: Über die Vorschläge „Womit fängst du an?“ (20 pt, #1C1B29). Den gefüllten Knopf „Topf anlegen“ durch die letzte Zeile „Eigener Topf“ mit Plus ersetzen, gleiche Zeilenhöhe 56 pt. Das Beispiel auf 50 % Deckkraft nur beim Balken, Texte bleiben voll lesbar.
+Abnahme: Kein gefüllter Knopf im Inhalt, eine Liste mit sechs gleichen Zeilen, Beispiel klar von der Liste getrennt.
+
+Mehr Aufgaben wären Geschmack. Mit D1 steigt Handwerk auf 9; D2 ist der Schritt darüber hinaus.
