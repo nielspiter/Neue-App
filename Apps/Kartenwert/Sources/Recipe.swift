@@ -6,31 +6,36 @@ enum AppRecipe {
     static let appID = "cards"
 
     /// Alle Farben und Maße kommen aus `KWStyle` (`Style.swift`). Hauptknöpfe sind überall fast schwarz.
-    static let theme = Theme(
-        accent: KWStyle.fg,
-        accentSecondary: KWStyle.fg,
-        onAccent: KWStyle.onFg,
-        fontDesign: .default,
-        cornerRadius: KWStyle.radius,
-        scanSymbol: "viewfinder",
-        surface: .elevated,
-        buttonShape: .capsule,
-        buttonFill: .solid,
-        backdrop: .grouped,
-        headingWeight: .semibold,
-        layout: LayoutVariants(
-            shell: .quiet,
-            onboardingProgress: .counter,
-            onboardingOptions: .rows,
-            onboardingCentered: false,
-            entry: .straightToScan,
-            paywall: .calm,
-            discovery: .beam,
-            captureFrame: .portrait,
-            roadmap: .cards,
-            profile: .list
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: KWStyle.fg,
+            accentSecondary: KWStyle.fg,
+            onAccent: KWStyle.onFg,
+            fontDesign: .default,
+            cornerRadius: KWStyle.radius,
+            scanSymbol: "viewfinder",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .grouped,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .quiet,
+                onboardingProgress: .counter,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .straightToScan,
+                paywall: .calm,
+                discovery: .beam,
+                captureFrame: .portrait,
+                roadmap: .cards,
+                profile: .list
+            )
         )
-    )
+        // Begrüßung und Fragen auf demselben Weiß wie der Rest der App.
+        theme.page = KWStyle.bg
+        return theme
+    }()
 
     /// Kamera und Auswertung haben einen schwarzen Grund: Dort trägt der Akzent die Knöpfe, nicht die dunkle Schriftfarbe.
     static var scanTheme: Theme {

@@ -1,6 +1,7 @@
 # Beispielbilder Kartenwert: Herkunft
 
-Alle Bilder in diesem Ordner sind selbst erstellt (eigene 3D-Szenen, in Blender gerendert, 25.12.2026).
+Alle Bilder in diesem Ordner sind selbst erstellt (25.12.2026): Die Karten sind als Vektorgrafik gezeichnet, Tisch und
+Nahaufnahmen daraus zusammengesetzt (`entwuerfe/karten`: draw.py, shot.js, hi.js, scene.py); die Münze ist eine eigene 3D-Szene.
 Es sind erfundene Karten: keine echten Kartenbilder, keine Marken, keine Figuren aus bestehenden Spielen, keine fremden Fotos.
 
 | Datei | Inhalt |

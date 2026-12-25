@@ -269,13 +269,12 @@
 "history.a11y.few" = "Évolution sur %d mois";
 "history.a11y.one" = "Évolution sur %d mois";
 "history.a11y.other" = "Évolution sur %d mois";
-"history.month" = "Mois";
 "history.notYet" = "La courbe apparaît dès qu’il y a des prix sur deux mois.";
 "history.title" = "Prix du marché dans le temps";
-"history.value" = "Valeur";
 "history.change.one" = "%1$@ depuis %2$@ pour %3$d carte";
 "history.change.few" = "%1$@ depuis %2$@ pour les mêmes %3$d cartes";
 "history.change.other" = "%1$@ depuis %2$@ pour les mêmes %3$d cartes";
+"history.which" = "Cartes prises en compte : %@. Les cartes plus récentes et tes propres prix ne comptent pas ici.";
 
 /* inspect */
 "inspect.corner.bl" = "Coin inférieur gauche";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "Le bord de la carte n’était pas net sur cette photo. Sur un fond sombre et uni, la vue rapprochée fonctionne.";
 "inspect.score" = "%1$@ : %2$d sur 10";
 "inspect.surface" = "Agrandis la carte avec deux doigts. Les fines rayures se voient mieux sous une lampe.";
+"inspect.spot" = "Les deux traits au bord indiquent le point le plus clair.";
+"inspect.tap" = "Touche pour agrandir.";
 
 /* kind */
 "kind.coin" = "Pièce";
@@ -409,6 +410,8 @@
 "profile.export" = "Partager la collection en tableau";
 "profile.privacy" = "Confidentialité";
 "profile.support" = "Ouvrir la page d’aide";
+"profile.group.plan" = "Abonnement";
+"profile.group.app" = "App";
 
 /* q */
 "q.collects.game" = "Cartes de jeu";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d pièces dans une autre devise ne sont pas comptées.";
 "value.sources" = "%1$d issus de bases de données, %2$d saisis par toi";
 "value.trade.title" = "À vendre";
-"value.more" = "Vaut plus que le prix payé";
-"value.less" = "Vaut moins que le prix payé";
-"value.paidLine.one" = "%1$@ payés, aujourd’hui %2$@ (%3$d pièce avec prix d’achat)";
-"value.paidLine.few" = "%1$@ payés, aujourd’hui %2$@ (%3$d pièces avec prix d’achat)";
-"value.paidLine.other" = "%1$@ payés, aujourd’hui %2$@ (%3$d pièces avec prix d’achat)";
 "value.where" = "Où se trouve la valeur";
 "value.where.sub" = "Plus l’image est grande, plus la valeur est élevée";
+"value.paidLine" = "%1$@ payés, %2$@ aujourd’hui";
+"value.gainLine.one" = "%1$@ pour %2$d pièce avec prix d’achat";
+"value.gainLine.few" = "%1$@ pour %2$d pièces avec prix d’achat";
+"value.gainLine.other" = "%1$@ pour %2$d pièces avec prix d’achat";

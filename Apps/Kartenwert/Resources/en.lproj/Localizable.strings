@@ -269,13 +269,12 @@
 "history.a11y.few" = "Trend over %d months";
 "history.a11y.one" = "Trend over %d month";
 "history.a11y.other" = "Trend over %d months";
-"history.month" = "Month";
 "history.notYet" = "The line appears once there are prices from two months.";
 "history.title" = "Market prices over time";
-"history.value" = "Value";
 "history.change.one" = "%1$@ since %2$@ for %3$d card";
 "history.change.few" = "%1$@ since %2$@ for the same %3$d cards";
 "history.change.other" = "%1$@ since %2$@ for the same %3$d cards";
+"history.which" = "Included: %@. Newer cards and your own prices are not counted here.";
 
 /* inspect */
 "inspect.corner.bl" = "Bottom left corner";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "The card’s border was not clear in this photo. On a dark, plain surface the close-up works.";
 "inspect.score" = "%1$@: %2$d out of 10";
 "inspect.surface" = "Enlarge the card with two fingers. Fine scratches are easier to see under a lamp.";
+"inspect.spot" = "The two marks at the edge point to the brightest spot.";
+"inspect.tap" = "Tap to zoom in.";
 
 /* kind */
 "kind.coin" = "Coin";
@@ -409,6 +410,8 @@
 "profile.export" = "Share collection as a spreadsheet";
 "profile.privacy" = "Privacy";
 "profile.support" = "Open help page";
+"profile.group.plan" = "Subscription";
+"profile.group.app" = "App";
 
 /* q */
 "q.collects.game" = "Game cards";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d pieces in another currency are not included.";
 "value.sources" = "%1$d from databases, %2$d entered by you";
 "value.trade.title" = "Marked for sale";
-"value.more" = "Worth more than you paid";
-"value.less" = "Worth less than you paid";
-"value.paidLine.one" = "%1$@ paid, now %2$@ (%3$d piece with a purchase price)";
-"value.paidLine.few" = "%1$@ paid, now %2$@ (%3$d pieces with a purchase price)";
-"value.paidLine.other" = "%1$@ paid, now %2$@ (%3$d pieces with a purchase price)";
 "value.where" = "Where the value is";
 "value.where.sub" = "The bigger the picture, the more it is worth";
+"value.paidLine" = "Paid %1$@, worth %2$@ today";
+"value.gainLine.one" = "%1$@ on %2$d piece with a purchase price";
+"value.gainLine.few" = "%1$@ on %2$d pieces with a purchase price";
+"value.gainLine.other" = "%1$@ on %2$d pieces with a purchase price";

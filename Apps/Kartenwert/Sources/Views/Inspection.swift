@@ -83,7 +83,13 @@ struct InspectionScores: View {
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.6)
                             Spacer(minLength: 0)
-                            Text(shown(part)).font(KWStyle.figure(17, relativeTo: .body)).layoutPriority(1)
+                            VStack(alignment: .trailing, spacing: 0) {
+                                Text(verbatim: "\(part.score(condition))").font(KWStyle.figure(17, relativeTo: .body))
+                                if let ratio = Self.ratio(part, guides) {
+                                    Text(ratio).font(KWStyle.body(15, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(KWStyle.ac)
+                                }
+                            }
+                            .layoutPriority(1)
                         }
                         .foregroundStyle(selection == part ? KWStyle.ac : KWStyle.fg)
                         .frame(maxWidth: .infinity, minHeight: 66, alignment: .leading)
@@ -104,7 +110,7 @@ struct InspectionScores: View {
     private func tab(_ part: InspectionPart) -> some View {
         let isOn = selection == part
         return VStack(spacing: 0) {
-            Text(shown(part))
+            Text(verbatim: "\(part.score(condition))")
                 .font(KWStyle.figure(22, relativeTo: .title3))
                 .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
                 .lineLimit(1)
@@ -114,6 +120,9 @@ struct InspectionScores: View {
                 .foregroundStyle(isOn ? KWStyle.ac : KWStyle.mute)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
+            if let ratio = Self.ratio(part, guides) {
+                Text(ratio).font(.system(size: 13, weight: .medium)).monospacedDigit().foregroundStyle(KWStyle.ac).padding(.top, 1)
+            }
         }
         .padding(.horizontal, 2)
         .padding(.top, 4)
@@ -124,14 +133,14 @@ struct InspectionScores: View {
         }
     }
 
-    private func shown(_ part: InspectionPart) -> String {
-        if part == .centering, let guides { return CenteringGuides.text(guides.worst) }
-        return "\(part.score(condition))"
+    /// Selbst gemessenes Verhältnis unter der Note der Zentrierung („56:44“). Groß steht überall die Note, bis 10.
+    static func ratio(_ part: InspectionPart, _ guides: CenteringGuides?) -> String? {
+        part == .centering ? guides.map { CenteringGuides.text($0.worst) } : nil
     }
 
     @ViewBuilder
     private func button<Label: View>(_ part: InspectionPart, @ViewBuilder label: () -> Label) -> some View {
-        let spoken = part == .centering && guides != nil ? shown(part) : T("cond.score", part.score(condition))
+        let spoken = [T("cond.score", part.score(condition)), Self.ratio(part, guides) ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
         if let onTap {
             Button {
                 Haptics.tick()
@@ -195,8 +204,6 @@ struct InspectionPage<Tools: View>: View {
     @ViewBuilder var tools: Tools
 
     @State private var showMeasure = false
-    @State private var zoom: CGFloat = 1
-    @State private var zoomAnchor: UnitPoint = .center
 
     var body: some View {
         ScrollView {
@@ -243,17 +250,8 @@ struct InspectionPage<Tools: View>: View {
             EdgeMeasure(guides: guides) { CardFace(image: image, name: name, width: typeSize.isAccessibilitySize ? 170 : 230) }
                 .padding(.vertical, 32)
         default:
-            CardFace(image: image, name: name, width: 270)
-                .scaleEffect(zoom, anchor: zoomAnchor)
-                .zIndex(1)
-                .gesture(
-                    MagnifyGesture()
-                        .onChanged { value in
-                            zoomAnchor = value.startAnchor
-                            zoom = min(max(value.magnification, 1), 4)
-                        }
-                        .onEnded { _ in withAnimation(.easeOut(duration: 0.25)) { zoom = 1 } }
-                )
+            KWZoom { CardFace(image: image, name: name, width: 270) }
+                .clipShape(RoundedRectangle(cornerRadius: 13.5, style: .continuous))
         }
     }
 
@@ -286,52 +284,87 @@ struct InspectionPage<Tools: View>: View {
         case .centering:
             guard let guides else { return T("center.none") }
             return T("center.result", CenteringGuides.text(guides.horizontal), CenteringGuides.text(guides.vertical))
-        case .corners: return T("inspect.corners")
-        case .edges: return T("inspect.edges")
-        case .surface: return T("inspect.surface")
+        case .corners: return T("inspect.corners") + " " + T("inspect.tap")
+        case .edges: return T("inspect.edges") + " " + T("inspect.tap")
+        case .surface: return T("inspect.surface") + " " + T("inspect.tap")
         }
     }
 }
 
-/// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten.
+/// Eine Ecke des eigenen Fotos groß, darunter alle vier zum Antippen. Los geht es mit der auffälligsten; dort zeigen zwei
+/// Striche am Bildrand auf die hellste Stelle, so wie die Striche am Kartenrand das Maß zeigen.
 struct CornerLoupe: View {
     let images: [UIImage]
     @State private var selected: Int?
+    @State private var isZoomed = false
 
     private static let keys = ["inspect.corner.tl", "inspect.corner.tr", "inspect.corner.bl", "inspect.corner.br"]
     private static let places: [Alignment] = [.topLeading, .topTrailing, .bottomLeading, .bottomTrailing]
 
     var body: some View {
         if images.count == 4 {
-            let current = selected ?? CornerPick.first(images)
-            VStack(spacing: 11) {
-                crop(current, zoom: 1)
+            let finding = CornerPick.finding(images)
+            let current = selected ?? finding?.index ?? 0
+            let spot = finding.flatMap { $0.index == current ? $0.spot : nil }
+            VStack(spacing: 14) {
+                KWZoom(isZoomed: $isZoomed) { crop(current, zoom: 1) }
+                    .id(current)
                     .aspectRatio(353.0 / 350, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay {
+                        if let spot, !isZoomed { pointer(to: spot, corner: current) }
+                    }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(T(Self.keys[current]))
                     .accessibilityAddTraits(.isImage)
                 HStack(spacing: 11) {
                     ForEach(0..<4, id: \.self) { index in thumb(index, isOn: index == current) }
                 }
+                if spot != nil {
+                    Text(T("inspect.spot"))
+                        .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
             .frame(maxWidth: 420)
         }
     }
 
+    /// Ein Strich am seitlichen, einer am oberen oder unteren Bildrand, auf der Höhe der hellen Stelle.
+    private func pointer(to spot: UnitPoint, corner: Int) -> some View {
+        GeometryReader { proxy in
+            let image = images[corner].size
+            let point = Self.place(spot, corner: corner, image: image, frame: proxy.size)
+            Capsule().fill(KWStyle.ac).frame(width: 14, height: 2.5)
+                .position(x: corner % 2 == 0 ? 0 : proxy.size.width, y: point.y)
+            Capsule().fill(KWStyle.ac).frame(width: 2.5, height: 14)
+                .position(x: point.x, y: corner < 2 ? 0 : proxy.size.height)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Wo eine Stelle des Fotos im Rahmen liegt: Das Foto füllt den Rahmen und liegt an seiner Kartenecke an.
+    static func place(_ spot: UnitPoint, corner: Int, image: CGSize, frame: CGSize) -> CGPoint {
+        let ratio = image.width / max(image.height, 1)
+        let width = max(frame.width, frame.height * ratio), height = width / max(ratio, 0.01)
+        return CGPoint(x: corner % 2 == 0 ? spot.x * width : frame.width - (1 - spot.x) * width,
+                       y: corner < 2 ? spot.y * height : frame.height - (1 - spot.y) * height)
+    }
+
     private func thumb(_ index: Int, isOn: Bool) -> some View {
         Button {
             Haptics.tick()
+            isZoomed = false
             withAnimation(.easeOut(duration: 0.15)) { selected = index }
         } label: {
             crop(index, zoom: 1.4)
                 .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .padding(3)
-                .overlay {
-                    if isOn { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(KWStyle.ac, lineWidth: 2) }
-                }
+                .kwPicked(isOn)
                 .frame(maxWidth: .infinity)
-                .frame(height: 68)
+                .frame(height: 62)
+                .padding(.vertical, 5)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -368,10 +401,7 @@ struct EdgeStrips: View {
                     Text(T("inspect.edge.\(strip.id)"))
                         .font(KWStyle.body(13, relativeTo: .footnote))
                         .foregroundStyle(KWStyle.mute)
-                    Image(uiImage: strip.image)
-                        .resizable()
-                        .interpolation(.high)
-                        .scaledToFit()
+                    KWZoom { Image(uiImage: strip.image).resizable().interpolation(.high).scaledToFit() }
                         .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
                         .accessibilityHidden(true)
                 }
@@ -422,22 +452,12 @@ struct CenteringSheet: View {
     var body: some View {
         NavigationStack {
             KWPage(top: 0) {
-                board(width: typeSize.isAccessibilitySize ? 200 : 250)
-                    .padding(.vertical, 56)
-                    .frame(maxWidth: .infinity)
-                Text(T("center.help"))
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
-                    .foregroundStyle(KWStyle.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, typeSize.isAccessibilitySize ? 0 : 24)
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-                layout {
-                    ratio(guides.horizontal, T("center.leftRight"))
-                    ratio(guides.vertical, T("center.topBottom"))
+                KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [200] : [250, 230, 210, 190, 170]) { width in
+                    board(width: width)
+                        .padding(.vertical, 56)
+                        .frame(maxWidth: .infinity)
+                    explanation
                 }
-                .padding(.top, 24)
             } dock: {
                 Button(T("common.save")) {
                     Haptics.success()
@@ -458,6 +478,24 @@ struct CenteringSheet: View {
         }
         .onChange(of: guides.horizontal) { _, share in celebrate(share) }
         .onChange(of: guides.vertical) { _, share in celebrate(share) }
+    }
+
+    @ViewBuilder
+    private var explanation: some View {
+        let isLarge = typeSize.isAccessibilitySize
+        Text(T("center.help"))
+            .font(KWStyle.body(15, relativeTo: .subheadline))
+            .foregroundStyle(KWStyle.mute)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, isLarge ? 0 : 24)
+        let layout = isLarge ? AnyLayout(VStackLayout(spacing: 16)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        layout {
+            ratio(guides.horizontal, T("center.leftRight"))
+            ratio(guides.vertical, T("center.topBottom"))
+        }
+        .padding(.top, 24)
     }
 
     /// Genau mittig fühlt man.

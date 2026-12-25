@@ -29,7 +29,7 @@ struct CardDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.cards(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: image, onFix: { showEdit = true })
+                                photo: image, onFix: { showEdit = true }, onDelete: { confirmDelete = true })
                         .navigationTitle(T("choose.navTitle"))
                 }
             } else {
@@ -37,7 +37,10 @@ struct CardDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar { ToolbarItem(placement: .topBarTrailing) { tools } }
+        .toolbar {
+            // Solange die Ausgabe offen ist, gibt es nur diese eine Frage; Ändern und Entfernen stehen dort als Links.
+            if card.identityConfirmed || card.analysis == nil { ToolbarItem(placement: .topBarTrailing) { tools } }
+        }
         .navigationDestination(item: $inspected) { part in
             if let analysis = card.analysis {
                 InspectionPage(image: image, name: card.name, isCut: card.largePhoto != nil, corners: corners, condition: analysis.condition,
@@ -108,19 +111,26 @@ struct CardDetailView: View {
 
     private func content(_ analysis: CardAnalysis) -> some View {
         KWPage(top: 0) {
-            CardHeader(image: image, name: card.name, parts: analysis.card.parts, guides: card.centering, width: 190,
-                       onPicture: { inspected = .surface })
-            PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
-                       unknownText: UnknownPrice.text(analysis))
-                .padding(.top, 10)
-            if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
-            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
-            KWHairline().padding(.top, 8).padding(.bottom, 12)
-            InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
-            more(analysis)
+            KWFirstScreen(sizes: [190, 178, 166, 154, 142, 130, 116], next: "more") { width in first(analysis, width: width) }
+            more(analysis).id("more")
         } dock: {
             Button(T("listing.button")) { showListing = true }.buttonStyle(.kwFilled)
         }
+    }
+
+    /// Karte, Preis und die vier Noten: alles, was ohne Rollen zu sehen ist.
+    @ViewBuilder
+    private func first(_ analysis: CardAnalysis, width: CGFloat) -> some View {
+        CardHeader(image: image, name: card.name, parts: analysis.card.parts, guides: card.centering, width: width,
+                   onPicture: { inspected = .surface })
+        PriceBlock(basis: card.priceBasis, currency: card.currencyCode, isLoading: loadingLive, isWorn: !analysis.condition.isLikeNew,
+                   unknownText: UnknownPrice.text(analysis))
+            .padding(.top, 10)
+        if let url = Valuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.cards"), url: url) }
+        if !card.priceBasis.isProven, !loadingLive { KWJump(title: T("coin.price.add"), target: "own") }
+        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 8) }
+        KWHairline().padding(.top, 6).padding(.bottom, 10)
+        InspectionScores(condition: analysis.condition, guides: card.centering) { inspected = $0 }
     }
 
     /// Alles Weitere folgt beim Rollen.
@@ -134,6 +144,7 @@ struct CardDetailView: View {
                 KWSectionTitle(T("detail.mine"))
                 myCopy
             }
+            .id("own")
             .padding(.top, 10)
             if card.storage != "graded" {
                 VStack(alignment: .leading, spacing: 8) {
@@ -176,7 +187,7 @@ struct CardDetailView: View {
                     .foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
             }
             KWHairline()
-            KWMenuRow(title: T("detail.storage")) {
+            KWMenuRow(title: T("detail.storage"), value: T("storage.\(card.storage)")) {
                 Picker(T("detail.storage"), selection: Binding(get: { card.storage }, set: { card.storage = $0; save() })) {
                     ForEach(Self.storages, id: \.self) { Text(T("storage.\($0)")).tag($0) }
                 }
@@ -221,26 +232,16 @@ extension ModelContext {
     }
 }
 
-/// Zeile mit Auswahl-Menü; in großer Schrift steht die Auswahl darunter.
+/// Zeile mit Auswahl-Menü: rechts am Rand steht, was gewählt ist; in großer Schrift darunter.
 struct KWMenuRow<Content: View>: View {
     let title: String
+    let value: String
     @ViewBuilder var menu: Content
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) {
-                Text(title).fixedSize()
-                Spacer(minLength: 12)
-                menu.labelsHidden().fixedSize()
-            }
-            VStack(alignment: .leading, spacing: 4) {
-                Text(title).fixedSize(horizontal: false, vertical: true)
-                menu.labelsHidden()
-            }
-        }
-        .pickerStyle(.menu)
-        .tint(KWStyle.ac)
-        .frame(minHeight: 44)
+        Menu { menu } label: { KWListLabel(title: title, value: value, symbol: "chevron.up.chevron.down") }
+            .buttonStyle(.plain)
+            .foregroundStyle(KWStyle.fg)
     }
 }
 

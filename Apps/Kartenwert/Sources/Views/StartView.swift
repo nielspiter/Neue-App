@@ -32,7 +32,6 @@ struct StartView: View {
                 .padding(.bottom, 24)
             }
             .kwScreen()
-            .kwClockStrip()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showLookup) { PriceLookupView() }
         }

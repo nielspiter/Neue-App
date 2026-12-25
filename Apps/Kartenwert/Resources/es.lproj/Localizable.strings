@@ -269,13 +269,12 @@
 "history.a11y.few" = "Evolución de %d meses";
 "history.a11y.one" = "Evolución de %d mes";
 "history.a11y.other" = "Evolución de %d meses";
-"history.month" = "Mes";
 "history.notYet" = "La línea aparece cuando hay precios de dos meses.";
 "history.title" = "Precios de mercado en el tiempo";
-"history.value" = "Valor";
 "history.change.one" = "%1$@ desde %2$@ con %3$d carta";
 "history.change.few" = "%1$@ desde %2$@ con las mismas %3$d cartas";
 "history.change.other" = "%1$@ desde %2$@ con las mismas %3$d cartas";
+"history.which" = "Se cuentan: %@. Las cartas más nuevas y tus propios precios no cuentan aquí.";
 
 /* inspect */
 "inspect.corner.bl" = "Esquina inferior izquierda";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "El borde de la carta no se veía claro en esta foto. Sobre un fondo oscuro y liso funciona la vista de cerca.";
 "inspect.score" = "%1$@: %2$d de 10";
 "inspect.surface" = "Amplía la carta con dos dedos. Los arañazos finos se ven mejor bajo una lámpara.";
+"inspect.spot" = "Las dos marcas del borde señalan el punto más claro.";
+"inspect.tap" = "Toca para ampliar.";
 
 /* kind */
 "kind.coin" = "Moneda";
@@ -409,6 +410,8 @@
 "profile.export" = "Compartir la colección como tabla";
 "profile.privacy" = "Privacidad";
 "profile.support" = "Abrir la página de ayuda";
+"profile.group.plan" = "Suscripción";
+"profile.group.app" = "App";
 
 /* q */
 "q.collects.game" = "Cartas de juego";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d piezas en otra moneda no se cuentan.";
 "value.sources" = "%1$d de bases de datos, %2$d introducidos por ti";
 "value.trade.title" = "Para vender";
-"value.more" = "Vale más de lo que pagaste";
-"value.less" = "Vale menos de lo que pagaste";
-"value.paidLine.one" = "%1$@ pagados, hoy %2$@ (%3$d pieza con precio de compra)";
-"value.paidLine.few" = "%1$@ pagados, hoy %2$@ (%3$d piezas con precio de compra)";
-"value.paidLine.other" = "%1$@ pagados, hoy %2$@ (%3$d piezas con precio de compra)";
 "value.where" = "Dónde está el valor";
 "value.where.sub" = "Cuanto más grande la imagen, más vale";
+"value.paidLine" = "%1$@ pagados, hoy %2$@";
+"value.gainLine.one" = "%1$@ en %2$d pieza con precio de compra";
+"value.gainLine.few" = "%1$@ en %2$d piezas con precio de compra";
+"value.gainLine.other" = "%1$@ en %2$d piezas con precio de compra";

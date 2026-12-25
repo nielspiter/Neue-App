@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Wert: oben, was die Sammlung mehr wert ist als bezahlt, darunter die eigenen Bilder nach Wert, der Verlauf, die
+/// Wert: oben die Summe, darunter, was die Stücke mit Kaufpreis dazugewonnen haben, dann die eigenen Bilder nach Wert, der Verlauf, die
 /// Verkaufsliste und die Abzeichen. Gerechnet wird nur mit belegten Preisen.
 struct ValueView: View {
     @Environment(BadgeStore.self) private var badges
@@ -23,7 +23,6 @@ struct ValueView: View {
                 .padding(.bottom, 24)
             }
             .kwScreen()
-            .kwClockStrip()
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showBundle) { BundleListingSheet(cards: cards) }
         }
@@ -49,8 +48,7 @@ struct ValueView: View {
 
     private func gallery(_ summary: Valuation.Summary) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            // Steht die Summe schon oben, wiederholt sie sich hier nicht.
-            KWSectionTitle(T("value.where"), trailing: summary.hasGain ? valueText(shownAmount(summary.value), currency: summary.currency) : nil)
+            KWSectionTitle(T("value.where"))
             Text(T("value.where.sub")).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                 .fixedSize(horizontal: false, vertical: true)
             ValueGallery(pieces: ValueGallery.pieces(cards: cards, coins: coins, currency: summary.currency), currency: summary.currency)
@@ -120,25 +118,28 @@ struct ValueView: View {
     }
 }
 
-/// Die eine große Zahl: der Zuwachs seit dem Kauf. Ohne Kaufpreise steht hier die Summe wie auf dem Start.
+/// Die eine große Zahl ist dieselbe Summe wie auf dem Start. Darunter, sobald es Kaufpreise gibt, der Zuwachs seit dem Kauf
+/// und für wie viele Stücke er gilt.
 struct ValueHeadline: View {
     let summary: Valuation.Summary
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Text(T("start.total")).font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            if summary.pricedCount > 0 {
+                BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency))
+            } else {
+                Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
+            }
             if summary.hasGain {
                 let gain = summary.shownGain
-                Text(T(gain > 0 ? "value.more" : "value.less")).font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                BigNumber(text: signedMoney(gain, currency: summary.currency)).foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
-                line(TN("value.paidLine", summary.investedCount, valueText(shownAmount(summary.invested), currency: summary.currency),
-                        valueText(shownAmount(summary.investedNow), currency: summary.currency), summary.investedCount))
+                Text(TN("value.gainLine", summary.investedCount, signedMoney(gain, currency: summary.currency), summary.investedCount))
+                    .font(KWStyle.body(17, weight: .medium))
+                    .foregroundStyle(gain > 0 ? KWStyle.gain : KWStyle.mute)
+                line(T("value.paidLine", valueText(shownAmount(summary.invested), currency: summary.currency),
+                       valueText(shownAmount(summary.investedNow), currency: summary.currency)))
+                    .padding(.top, 2)
             } else {
-                Text(T("start.total")).font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
-                if summary.pricedCount > 0 {
-                    BigNumber(text: valueText(shownAmount(summary.value), currency: summary.currency))
-                } else {
-                    Text(T("start.noPrice")).font(KWStyle.head(30)).padding(.vertical, 4)
-                }
                 line(TN("start.priced", summary.pieceCount, summary.pricedCount, summary.pieceCount))
             }
         }

@@ -1,4 +1,5 @@
 import CoreImage
+import SwiftUI
 import UIKit
 import Vision
 
@@ -84,26 +85,39 @@ enum CardCutout {
 /// Sucht die Ecke, die man zuerst ansehen sollte: helle Punkte am äußersten Rand, wo die anderen drei keine haben.
 /// Das ist nur der Anfang der Ansicht, kein Urteil; ist nichts auffällig, geht es oben links los.
 enum CornerPick {
-    static func first(_ images: [UIImage]) -> Int {
-        guard images.count == 4 else { return 0 }
-        return first(contrast: images.enumerated().map { contrast($0.element, corner: $0.offset) })
+    /// Auffällige Ecke und wo auf ihrem Bild die hellsten Punkte liegen (0 bis 1, oben links beginnend).
+    struct Finding: Equatable {
+        var index: Int
+        var spot: UnitPoint
     }
+
+    static func first(_ images: [UIImage]) -> Int { finding(images)?.index ?? 0 }
+
+    /// `nil`, wenn keine Ecke heraussticht. Dann zeigt die App auch auf nichts.
+    static func finding(_ images: [UIImage]) -> Finding? {
+        guard images.count == 4 else { return nil }
+        let looks = images.enumerated().map { look($0.element, corner: $0.offset) }
+        return standout(contrast: looks.map(\.contrast)).map { Finding(index: $0, spot: looks[$0].spot) }
+    }
+
+    static func first(contrast: [Double]) -> Int { standout(contrast: contrast) ?? 0 }
 
     /// `contrast`: wie weit die hellsten Punkte je Ecke über der Umgebung liegen (0 bis 255).
-    static func first(contrast: [Double]) -> Int {
-        guard contrast.count == 4, let top = contrast.max(), let index = contrast.firstIndex(of: top) else { return 0 }
+    static func standout(contrast: [Double]) -> Int? {
+        guard contrast.count == 4, let top = contrast.max(), let index = contrast.firstIndex(of: top) else { return nil }
         let others = (contrast.reduce(0, +) - top) / 3
-        return top >= 40 && top >= others + 25 ? index : 0
+        return top >= 40 && top >= others + 25 ? index : nil
     }
 
-    private static func contrast(_ image: UIImage, corner: Int) -> Double {
-        guard let source = image.cgImage else { return 0 }
+    private static func look(_ image: UIImage, corner: Int) -> (contrast: Double, spot: UnitPoint) {
+        let nothing = (contrast: 0.0, spot: UnitPoint.center)
+        guard let source = image.cgImage else { return nothing }
         let width = CGFloat(source.width) * 0.3, height = CGFloat(source.height) * 0.3
         let area = CGRect(x: corner % 2 == 0 ? 0 : CGFloat(source.width) - width, y: corner < 2 ? 0 : CGFloat(source.height) - height,
                           width: width, height: height)
         let side = 24
         var pixels = [UInt8](repeating: 0, count: side * side)
-        guard let patch = source.cropping(to: area) else { return 0 }
+        guard let patch = source.cropping(to: area) else { return nothing }
         let isDrawn = pixels.withUnsafeMutableBytes { buffer -> Bool in
             guard let context = CGContext(data: buffer.baseAddress, width: side, height: side, bitsPerComponent: 8, bytesPerRow: side,
                                           space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
@@ -111,8 +125,16 @@ enum CornerPick {
             context.draw(patch, in: CGRect(x: 0, y: 0, width: side, height: side))
             return true
         }
-        guard isDrawn else { return 0 }
+        guard isDrawn else { return nothing }
         let sorted = pixels.sorted()
-        return Double(sorted[sorted.count - 6]) - Double(sorted[sorted.count / 2])
+        let middle = Double(sorted[sorted.count / 2]), contrast = Double(sorted[sorted.count - 6]) - middle
+        // Mitte der hellen Punkte; die erste Zeile im Speicher ist die oberste des Bildes.
+        let bright = pixels.indices.filter { contrast > 0 && Double(pixels[$0]) >= middle + contrast * 0.6 }
+        guard !bright.isEmpty else { return nothing }
+        let column = bright.reduce(0.0) { $0 + Double($1 % side) + 0.5 } / Double(bright.count) / Double(side)
+        let row = bright.reduce(0.0) { $0 + Double($1 / side) + 0.5 } / Double(bright.count) / Double(side)
+        let spot = UnitPoint(x: (area.minX + CGFloat(column) * width) / CGFloat(source.width),
+                             y: (area.minY + CGFloat(row) * height) / CGFloat(source.height))
+        return (contrast, spot)
     }
 }

@@ -89,7 +89,7 @@ final class BinderAndTextTests: XCTestCase {
         for code in AppLang.codes {
             let path = try XCTUnwrap(Bundle.main.path(forResource: code, ofType: "lproj"))
             let bundle = try XCTUnwrap(Bundle(path: path))
-            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.change", "value.paidLine", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
+            for key in ["start.free", "start.priced", "count.cards", "count.coins", "count.pieces", "history.change", "value.gainLine", "pile.title", "bundle.title", "binder.refreshed", "next.refresh.title", "value.foreign", "detail.total"] {
                 for form in ["one", "few", "other"] {
                     XCTAssertNotEqual(bundle.localizedString(forKey: "\(key).\(form)", value: "FEHLT", table: nil), "FEHLT", "\(code) \(key).\(form)")
                 }
@@ -113,6 +113,32 @@ final class BinderAndTextTests: XCTestCase {
         XCTAssertEqual(ValueHistoryChart.axisDates(six, isLarge: true), [days[0], days[5]], "Große Schrift: nur Anfang und Ende")
         XCTAssertEqual(ValueHistoryChart.axisDates(days), [days[0], days[6]], "Mehr als sechs Monate stoßen zusammen")
         XCTAssertEqual(ValueHistoryChart.axisDates([days[0]]), [days[0]])
+    }
+
+    /// Die Verlaufslinie reicht über die volle Breite, die Punkte stehen in zeitlicher Folge.
+    func testHistoryLineUsesTheWholeWidth() throws {
+        let points = ["2026-07", "2026-08", "2026-09", "2026-12"].enumerated().map { Valuation.MonthValue(month: $0.element, value: 48 + Double($0.offset)) }
+        let spots = HistoryLine.spots(points, width: 353)
+        XCTAssertEqual(try XCTUnwrap(spots.first).x, HistoryLine.inset, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(spots.last).x, 353 - HistoryLine.inset, accuracy: 0.01)
+        XCTAssertEqual(spots.map(\.x), spots.map(\.x).sorted())
+        XCTAssertGreaterThan(spots[3].x - spots[2].x, spots[2].x - spots[1].x, "Drei Monate Abstand sind breiter als einer")
+        XCTAssertLessThan(spots[3].y, spots[0].y, "Mehr wert steht höher")
+        XCTAssertTrue(HistoryLine.spots([], width: 353).isEmpty)
+    }
+
+    /// Fehlt der Preis, sagt die Liste, was zu tun ist.
+    func testListOffersTheNextStepInsteadOfUnknown() {
+        XCTAssertEqual(PieceRow.price(.unknown, currency: "EUR"), T("coin.price.add"))
+        XCTAssertEqual(PieceRow.price(.open, currency: "EUR"), T("choose.navTitle"))
+        XCTAssertEqual(PieceRow.price(.own(unit: 2, date: .now), currency: "EUR", quantity: 3), valueText(6))
+    }
+
+    /// Die Tastatur lässt das erste Bild einer Seite nicht schrumpfen, ein höherer Knopf schon.
+    func testPageHeightIgnoresTheKeyboard() {
+        XCTAssertEqual(KWPageSpace.settled(old: 0, new: 630), 630)
+        XCTAssertEqual(KWPageSpace.settled(old: 630, new: 330), 630)
+        XCTAssertEqual(KWPageSpace.settled(old: 630, new: 580), 580)
     }
 
     func testGradingCostSteps() {
@@ -161,7 +187,7 @@ final class BinderAndTextTests: XCTestCase {
             ("Knopf", KWStyle.onFg, KWStyle.fg, 4.5), ("Akzentknopf", KWStyle.onAc, KWStyle.ac, 4.5),
             ("gesperrter Knopf", KWStyle.onOff, KWStyle.off, 4.5), ("Link", KWStyle.ac, KWStyle.bg, 4.5),
             ("Text", KWStyle.fg, KWStyle.bg, 7), ("Nebentext", KWStyle.mute, KWStyle.bg, 4.5),
-            ("Nebentext auf Fläche", KWStyle.mute, KWStyle.soft, 4.5), ("Nebentext auf Auswahl", KWStyle.mute, KWStyle.acTint, 4.5),
+            ("Nebentext auf Fläche", KWStyle.mute, KWStyle.soft, 4.5), ("Akzent auf Auswahl", KWStyle.ac, KWStyle.soft, 4.5),
             ("Löschen", KWStyle.red, KWStyle.bg, 4.5), ("Zuwachs", KWStyle.gain, KWStyle.bg, 4.5)
         ]
         for style in [UIUserInterfaceStyle.light, .dark] {

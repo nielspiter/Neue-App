@@ -159,7 +159,7 @@ enum PriceRefresher {
     }
 }
 
-/// Zeile für Listen: Bild, Name, Angaben, rechts der Preis. In sehr großer Schrift steht der Preis unter dem Namen.
+/// Zeile für Listen: Bild, Name, Angaben mit Stückzahl, rechts der Preis; ohne Preis der nächste Schritt. In sehr großer Schrift steht der Preis unter dem Namen.
 struct PieceRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let photo: Data?
@@ -175,8 +175,9 @@ struct PieceRow: View {
         photo = card.photo
         isCoin = false
         title = card.name
-        detail = asLot ? TN("count.pieces", card.pieces) : [card.setName, card.number].filter { !$0.isEmpty }.joined(separator: " · ")
-        price = Valuation.priceText(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
+        let count = asLot || card.pieces > 1 ? TN("count.pieces", card.pieces) : ""
+        detail = (asLot ? [count] : [card.setName, card.number, count]).filter { !$0.isEmpty }.joined(separator: " · ")
+        price = Self.price(basis, currency: card.currencyCode, quantity: asLot ? card.pieces : 1)
         hasPrice = basis.isProven
     }
 
@@ -186,8 +187,17 @@ struct PieceRow: View {
         isCoin = true
         title = coin.name
         detail = coin.analysis?.coin.issueLine ?? coin.country
-        price = Valuation.priceText(basis, currency: coin.currencyCode)
+        price = Self.price(basis, currency: coin.currencyCode)
         hasPrice = basis.isProven
+    }
+
+    /// Betrag; fehlt er, steht dort, was zu tun ist, statt „unbekannt“.
+    static func price(_ basis: Valuation.PriceBasis, currency: String, quantity: Int = 1) -> String {
+        switch basis {
+        case .market, .own: return Valuation.priceText(basis, currency: currency, quantity: quantity)
+        case .unknown: return T("coin.price.add")
+        case .open: return T("choose.navTitle")
+        }
     }
 
     var body: some View {
@@ -230,7 +240,7 @@ struct PieceRow: View {
     private var priceView: some View {
         Text(price)
             .font(hasPrice ? KWStyle.price(17, relativeTo: .headline) : KWStyle.body(15, relativeTo: .subheadline))
-            .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.mute)
+            .foregroundStyle(hasPrice ? KWStyle.fg : KWStyle.ac)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
             .layoutPriority(1)

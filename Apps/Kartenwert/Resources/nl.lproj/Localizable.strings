@@ -269,13 +269,12 @@
 "history.a11y.few" = "Verloop over %d maanden";
 "history.a11y.one" = "Verloop over %d maand";
 "history.a11y.other" = "Verloop over %d maanden";
-"history.month" = "Maand";
 "history.notYet" = "De lijn verschijnt zodra er prijzen van twee maanden zijn.";
 "history.title" = "Marktprijzen door de tijd";
-"history.value" = "Waarde";
 "history.change.one" = "%1$@ sinds %2$@ voor %3$d kaart";
 "history.change.few" = "%1$@ sinds %2$@ voor dezelfde %3$d kaarten";
 "history.change.other" = "%1$@ sinds %2$@ voor dezelfde %3$d kaarten";
+"history.which" = "Meegeteld: %@. Nieuwere kaarten en je eigen prijzen tellen hier niet mee.";
 
 /* inspect */
 "inspect.corner.bl" = "Hoek linksonder";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "De rand van de kaart was op deze foto niet duidelijk. Op een donkere, rustige ondergrond werkt de close-up.";
 "inspect.score" = "%1$@: %2$d van 10";
 "inspect.surface" = "Vergroot de kaart met twee vingers. Fijne krasjes zie je beter onder een lamp.";
+"inspect.spot" = "De twee streepjes aan de rand wijzen naar de lichtste plek.";
+"inspect.tap" = "Tik om te vergroten.";
 
 /* kind */
 "kind.coin" = "Munt";
@@ -409,6 +410,8 @@
 "profile.export" = "Verzameling als tabel delen";
 "profile.privacy" = "Privacy";
 "profile.support" = "Hulppagina openen";
+"profile.group.plan" = "Abonnement";
+"profile.group.app" = "App";
 
 /* q */
 "q.collects.game" = "Spelkaarten";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d stuks in een andere valuta tellen niet mee.";
 "value.sources" = "%1$d uit databases, %2$d door jou ingevuld";
 "value.trade.title" = "Te koop gemarkeerd";
-"value.more" = "Meer waard dan je betaalde";
-"value.less" = "Minder waard dan je betaalde";
-"value.paidLine.one" = "%1$@ betaald, nu %2$@ (%3$d stuk met aankoopprijs)";
-"value.paidLine.few" = "%1$@ betaald, nu %2$@ (%3$d stuks met aankoopprijs)";
-"value.paidLine.other" = "%1$@ betaald, nu %2$@ (%3$d stuks met aankoopprijs)";
 "value.where" = "Waar de waarde zit";
 "value.where.sub" = "Hoe groter de foto, hoe meer waard";
+"value.paidLine" = "%1$@ betaald, nu %2$@";
+"value.gainLine.one" = "%1$@ bij %2$d stuk met aankoopprijs";
+"value.gainLine.few" = "%1$@ bij %2$d stuks met aankoopprijs";
+"value.gainLine.other" = "%1$@ bij %2$d stuks met aankoopprijs";

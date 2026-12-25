@@ -88,6 +88,30 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(CornerPick.first([UIImage()]), 0)
     }
 
+    /// Auf eine Stelle gezeigt wird nur, wenn eine Ecke wirklich heraussticht: im Beispiel unten links.
+    func testExampleCornerPointsToTheBrightSpot() throws {
+        XCTAssertNil(CornerPick.standout(contrast: [5, 6, 30, 4]))
+        let finding = try XCTUnwrap(CornerPick.finding(ScreenshotSupport.demoCorners.compactMap { UIImage(data: $0) }))
+        XCTAssertEqual(finding.index, 2)
+        XCTAssertLessThan(finding.spot.x, 0.3)
+        XCTAssertGreaterThan(finding.spot.y, 0.65)
+        XCTAssertLessThan(finding.spot.y, 0.85)
+    }
+
+    /// Das Foto füllt den Rahmen und liegt an seiner Kartenecke an.
+    func testSpotLandsInsideTheFrame() {
+        let image = CGSize(width: 200, height: 100), frame = CGSize(width: 100, height: 100)
+        XCTAssertEqual(CornerLoupe.place(UnitPoint(x: 0.25, y: 0.5), corner: 2, image: image, frame: frame), CGPoint(x: 50, y: 50))
+        XCTAssertEqual(CornerLoupe.place(UnitPoint(x: 0.75, y: 0.5), corner: 1, image: image, frame: frame), CGPoint(x: 50, y: 50))
+    }
+
+    /// Groß steht überall die Note; das Verhältnis nur nach eigener Messung.
+    func testCenteringShowsNoteAndRatio() {
+        XCTAssertEqual(InspectionScores.ratio(.centering, ScreenshotSupport.demoGuides), "56:44")
+        XCTAssertNil(InspectionScores.ratio(.centering, nil))
+        XCTAssertNil(InspectionScores.ratio(.corners, ScreenshotSupport.demoGuides))
+    }
+
     func testCornersKeepAStripOfTable() {
         let quad = [CGPoint(x: 0, y: 100), CGPoint(x: 100, y: 100), CGPoint(x: 0, y: 0), CGPoint(x: 100, y: 0)]
         let outer = CardCutout.widened(quad)

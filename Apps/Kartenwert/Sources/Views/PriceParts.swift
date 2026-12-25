@@ -1,6 +1,5 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 
 /// Der Preis eines Stücks: große Zahl, darunter was sie bedeutet und die Quelle mit Stand (antippbar als Beleg). Ohne
@@ -135,15 +134,15 @@ struct SoldItemsLink: View {
 
     var body: some View {
         Link(destination: url) {
-            HStack(spacing: 5) {
-                Text(title).multilineTextAlignment(.leading)
-                Image(systemName: "arrow.up.right").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
-            }
+            // Der Pfeil gehört zum letzten Wort und bricht mit ihm um.
+            (Text(title) + Text(verbatim: "\u{00A0}") + Text(Image(systemName: "arrow.up.right")).fontWeight(.bold))
             .font(KWStyle.body(15, weight: .semibold, relativeTo: .subheadline))
+            .multilineTextAlignment(.leading)
             .foregroundStyle(KWStyle.ac)
             .frame(minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
+        .accessibilityLabel(title)
         .accessibilityHint(T("sold.footnote"))
     }
 }
@@ -241,7 +240,12 @@ struct ValueHistoryChart: View {
                     .font(KWStyle.body(15, relativeTo: .subheadline))
                     .foregroundStyle(KWStyle.mute)
                     .fixedSize(horizontal: false, vertical: true)
-                chart(points, first: first, last: last)
+                HistoryLine(points: points, isLarge: typeSize.isAccessibilitySize).padding(.top, 8)
+                Text(T("history.which", Self.names(steady)))
+                    .font(KWStyle.body(13, relativeTo: .footnote))
+                    .foregroundStyle(KWStyle.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
             } else {
                 Text(T("history.notYet"))
                     .font(KWStyle.body(15, relativeTo: .subheadline))
@@ -252,43 +256,10 @@ struct ValueHistoryChart: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func chart(_ points: [Valuation.MonthValue], first: Valuation.MonthValue, last: Valuation.MonthValue) -> some View {
-        Chart {
-            ForEach(points) { point in
-                LineMark(x: .value(T("history.month"), point.date), y: .value(T("history.value"), point.value))
-                    .foregroundStyle(KWStyle.ac)
-                    .lineStyle(StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-            }
-            PointMark(x: .value(T("history.month"), first.date), y: .value(T("history.value"), first.value))
-                .symbol { Circle().fill(KWStyle.bg).overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2) }.frame(width: 10, height: 10) }
-                .annotation(position: .top, alignment: .leading, spacing: 6) { label(first.value, isLast: false) }
-            PointMark(x: .value(T("history.month"), last.date), y: .value(T("history.value"), last.value))
-                .symbol { Circle().fill(KWStyle.ac).frame(width: 10, height: 10) }
-                .annotation(position: .trailing, spacing: 6) { label(last.value, isLast: true) }
-        }
-        .chartYScale(domain: Self.yDomain(points.map(\.value)))
-        .chartXScale(range: .plotDimension(startPadding: 8, endPadding: 56))
-        .chartXAxis {
-            AxisMarks(values: Self.axisDates(points.map(\.date), isLarge: typeSize.isAccessibilitySize)) { value in
-                AxisValueLabel(centered: false, anchor: .top) {
-                    if let date = value.as(Date.self) {
-                        Text(Self.monthShort(date)).font(.system(size: 13)).foregroundStyle(KWStyle.mute)
-                    }
-                }
-            }
-        }
-        .chartYAxis(.hidden)
-        .frame(height: 124)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(TN("history.a11y", points.count))
-        .accessibilityValue(valueText(shownAmount(first.value)) + " → " + valueText(shownAmount(last.value)))
-    }
-
-    private func label(_ value: Double, isLast: Bool) -> some View {
-        Text(valueText(shownAmount(value)))
-            .font(.system(size: 13, weight: isLast ? .semibold : .regular)).monospacedDigit()
-            .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
-            .fixedSize()
+    /// Die Karten hinter der Linie, die ersten vier mit Namen: „Mons Albus, 4 × Vulcanus, +3“.
+    static func names(_ cards: [CollectedCard]) -> String {
+        let shown = cards.prefix(4).map { $0.pieces > 1 ? "\($0.pieces)\u{00A0}×\u{00A0}\($0.name)" : $0.name }
+        return (shown + (cards.count > 4 ? ["+\(cards.count - 4)"] : [])).joined(separator: ", ")
     }
 
     /// Bis sechs Monate einzeln beschriftet; bei mehr oder in großer Schrift nur Anfang und Ende, damit nichts zusammenstößt.
@@ -315,6 +286,68 @@ struct ValueHistoryChart: View {
         let isThisYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: now)
         let format = Date.FormatStyle().month(.wide)
         return date.formatted((isThisYear ? format : format.year()).locale(AppLang.locale))
+    }
+}
+
+/// Die Verlaufslinie über die volle Breite: jeder Monat steht mittig unter seinem Punkt, Anfang und Ende mit Betrag.
+struct HistoryLine: View {
+    let points: [Valuation.MonthValue]
+    let isLarge: Bool
+
+    /// Platz links und rechts, damit auch der erste und letzte Monatsname mittig unter seinem Punkt passt.
+    static let inset: CGFloat = 16
+    private static let plotTop: CGFloat = 26, plotHeight: CGFloat = 84, height: CGFloat = 160
+
+    var body: some View {
+        GeometryReader { proxy in
+            let spots = Self.spots(points, width: proxy.size.width)
+            let named = Set(ValueHistoryChart.axisDates(points.map(\.date), isLarge: isLarge))
+            ZStack(alignment: .topLeading) {
+                Path { path in path.addLines(spots) }
+                    .stroke(KWStyle.ac, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                ForEach(Array(points.enumerated()), id: \.element.id) { index, point in
+                    if named.contains(point.date) {
+                        Text(ValueHistoryChart.monthShort(point.date))
+                            .font(.system(size: 13)).foregroundStyle(KWStyle.mute)
+                            .fixedSize()
+                            .position(x: spots[index].x, y: Self.height - 9)
+                    }
+                }
+                if let first = spots.first, let last = spots.last, spots.count > 1 {
+                    Circle().fill(KWStyle.bg).overlay { Circle().strokeBorder(KWStyle.ac, lineWidth: 2) }
+                        .frame(width: 10, height: 10).position(first)
+                    Circle().fill(KWStyle.ac).frame(width: 10, height: 10).position(last)
+                    // Der Betrag steht auf der Seite des Punkts, auf der die Linie nicht verläuft.
+                    amount(0, isLast: false).position(x: first.x, y: first.y + (spots[1].y < first.y ? 17 : -17))
+                    amount(points.count - 1, isLast: true).position(x: last.x, y: last.y + (spots[spots.count - 2].y < last.y ? 17 : -17))
+                }
+            }
+        }
+        .frame(height: Self.height)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(TN("history.a11y", points.count))
+        .accessibilityValue(valueText(shownAmount(points.first?.value ?? 0)) + " → " + valueText(shownAmount(points.last?.value ?? 0)))
+    }
+
+    private func amount(_ index: Int, isLast: Bool) -> some View {
+        Text(valueText(shownAmount(points[index].value)))
+            .font(.system(size: 13, weight: isLast ? .semibold : .regular)).monospacedDigit()
+            .foregroundStyle(isLast ? KWStyle.fg : KWStyle.mute)
+            .fixedSize()
+            // Am Rand der Seite zeigt der Betrag nach innen.
+            .frame(width: 2 * Self.inset, alignment: isLast ? .trailing : .leading)
+    }
+
+    /// Lage der Punkte: nach Datum verteilt, vom linken bis zum rechten Rand.
+    static func spots(_ points: [Valuation.MonthValue], width: CGFloat) -> [CGPoint] {
+        guard let first = points.first?.date, let last = points.last?.date else { return [] }
+        let domain = ValueHistoryChart.yDomain(points.map(\.value))
+        let span = max(domain.upperBound - domain.lowerBound, 0.01), time = max(last.timeIntervalSince(first), 1)
+        let room = max(width - 2 * inset, 1)
+        return points.map { point in
+            CGPoint(x: inset + room * CGFloat(point.date.timeIntervalSince(first) / time),
+                    y: plotTop + plotHeight * CGFloat(1 - (point.value - domain.lowerBound) / span))
+        }
     }
 }
 

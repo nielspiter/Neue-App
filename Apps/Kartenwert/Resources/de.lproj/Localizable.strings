@@ -269,13 +269,12 @@
 "history.a11y.few" = "Verlauf über %d Monate";
 "history.a11y.one" = "Verlauf über %d Monat";
 "history.a11y.other" = "Verlauf über %d Monate";
-"history.month" = "Monat";
 "history.notYet" = "Die Linie erscheint, sobald es Preise aus zwei Monaten gibt.";
 "history.title" = "Marktpreise über die Zeit";
-"history.value" = "Wert";
 "history.change.one" = "%1$@ seit %2$@ bei %3$d Karte";
 "history.change.few" = "%1$@ seit %2$@ bei denselben %3$d Karten";
 "history.change.other" = "%1$@ seit %2$@ bei denselben %3$d Karten";
+"history.which" = "Dazu zählen: %@. Neuere Karten und eigene Preise zählen hier nicht mit.";
 
 /* inspect */
 "inspect.corner.bl" = "Ecke unten links";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "Der Kartenrand war auf diesem Foto nicht klar zu sehen. Auf dunklem, ruhigem Untergrund klappt die Nahansicht.";
 "inspect.score" = "%1$@: %2$d von 10";
 "inspect.surface" = "Zieh die Karte mit zwei Fingern groß. Feine Kratzer siehst du besser unter einer Lampe.";
+"inspect.spot" = "Die beiden Striche am Bildrand zeigen auf die hellste Stelle.";
+"inspect.tap" = "Antippen vergrößert.";
 
 /* kind */
 "kind.coin" = "Münze";
@@ -409,6 +410,8 @@
 "profile.export" = "Sammlung als Tabelle teilen";
 "profile.privacy" = "Datenschutz";
 "profile.support" = "Hilfeseite öffnen";
+"profile.group.plan" = "Abo";
+"profile.group.app" = "App";
 
 /* q */
 "q.collects.game" = "Spielkarten";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d Stück in anderer Währung zählen nicht mit.";
 "value.sources" = "%1$d aus Datenbanken, %2$d von dir eingetragen";
 "value.trade.title" = "Zum Verkaufen vorgemerkt";
-"value.more" = "Mehr wert als bezahlt";
-"value.less" = "Weniger wert als bezahlt";
-"value.paidLine.one" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
-"value.paidLine.few" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
-"value.paidLine.other" = "%1$@ bezahlt, heute %2$@ (%3$d Stück mit Kaufpreis)";
 "value.where" = "Wo der Wert steckt";
 "value.where.sub" = "Je größer das Bild, desto mehr wert";
+"value.paidLine" = "%1$@ bezahlt, heute %2$@";
+"value.gainLine.one" = "%1$@ bei %2$d Stück mit Kaufpreis";
+"value.gainLine.few" = "%1$@ bei %2$d Stück mit Kaufpreis";
+"value.gainLine.other" = "%1$@ bei %2$d Stück mit Kaufpreis";

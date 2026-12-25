@@ -86,11 +86,14 @@ struct CoinResultView: View {
 
     private var result: some View {
         KWPage(top: 0) {
-            CoinHeader(image: image, analysis: analysis) { showEdit = true }
-            PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 14)
-            if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
-            CoinFactsSection(analysis: analysis).padding(.top, 8)
+            KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
+                CoinHeader(image: image, analysis: analysis, size: size) { showEdit = true }
+                PriceBlock(basis: .unknown, currency: currency, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
+                if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
+                CoinFactsSection(analysis: analysis).padding(.top, 6)
+            }
             VStack(alignment: .leading, spacing: 18) {
+                CoinPhotoNotes(analysis: analysis)
                 Stepper(value: $quantity, in: 1...99) {
                     Text(T("result.quantity", quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }
@@ -98,6 +101,7 @@ struct CoinResultView: View {
                 if isDemo { small(T("result.demo")) }
             }
             .padding(.top, 18)
+            .id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
         }

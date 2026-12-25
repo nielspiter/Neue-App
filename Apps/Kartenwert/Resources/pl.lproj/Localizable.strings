@@ -269,13 +269,12 @@
 "history.a11y.few" = "Przebieg z %d miesięcy";
 "history.a11y.one" = "Przebieg z %d miesiąca";
 "history.a11y.other" = "Przebieg z %d miesięcy";
-"history.month" = "Miesiąc";
 "history.notYet" = "Linia pojawi się, gdy będą ceny z dwóch miesięcy.";
 "history.title" = "Ceny rynkowe w czasie";
-"history.value" = "Wartość";
 "history.change.one" = "%1$@ od: %2$@, %3$d karta";
 "history.change.few" = "%1$@ od: %2$@, te same %3$d karty";
 "history.change.other" = "%1$@ od: %2$@, tych samych %3$d kart";
+"history.which" = "Uwzględnione: %@. Nowsze karty i Twoje własne ceny nie są tu liczone.";
 
 /* inspect */
 "inspect.corner.bl" = "Lewy dolny róg";
@@ -291,6 +290,8 @@
 "inspect.notCut" = "Brzeg karty nie był wyraźny na tym zdjęciu. Na ciemnym, gładkim tle zbliżenie zadziała.";
 "inspect.score" = "%1$@: %2$d na 10";
 "inspect.surface" = "Powiększ kartę dwoma palcami. Drobne rysy lepiej widać pod lampą.";
+"inspect.spot" = "Dwie kreski przy krawędzi wskazują najjaśniejsze miejsce.";
+"inspect.tap" = "Dotknij, aby powiększyć.";
 
 /* kind */
 "kind.coin" = "Moneta";
@@ -409,6 +410,8 @@
 "profile.export" = "Udostępnij kolekcję jako tabelę";
 "profile.privacy" = "Prywatność";
 "profile.support" = "Otwórz stronę pomocy";
+"profile.group.plan" = "Subskrypcja";
+"profile.group.app" = "Aplikacja";
 
 /* q */
 "q.collects.game" = "Karty z gier";
@@ -553,10 +556,9 @@
 "value.foreign.other" = "%d sztuk w innej walucie nie jest liczonych.";
 "value.sources" = "%1$d z baz danych, %2$d wpisane przez ciebie";
 "value.trade.title" = "Na sprzedaż";
-"value.more" = "Warte więcej, niż zapłacono";
-"value.less" = "Warte mniej, niż zapłacono";
-"value.paidLine.one" = "Zapłacono %1$@, dziś %2$@ (%3$d sztuka z ceną zakupu)";
-"value.paidLine.few" = "Zapłacono %1$@, dziś %2$@ (%3$d sztuki z ceną zakupu)";
-"value.paidLine.other" = "Zapłacono %1$@, dziś %2$@ (%3$d sztuk z ceną zakupu)";
 "value.where" = "Gdzie kryje się wartość";
 "value.where.sub" = "Im większe zdjęcie, tym większa wartość";
+"value.paidLine" = "Zapłacono %1$@, dziś %2$@";
+"value.gainLine.one" = "%1$@ przy %2$d sztuce z ceną zakupu";
+"value.gainLine.few" = "%1$@ przy %2$d sztukach z ceną zakupu";
+"value.gainLine.other" = "%1$@ przy %2$d sztukach z ceną zakupu";

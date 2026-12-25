@@ -13,7 +13,22 @@ struct FiledMoment: View {
     var body: some View {
         let entries = cards.map { BinderEntry(id: $0.id, game: $0.game, set: $0.setName, number: $0.number) }
         let sheet = BinderPages.sheets(entries).first { $0.pockets.contains(.card(card.id)) }
-        let pocket: CGFloat = typeSize.isAccessibilitySize ? 74 : 98
+        KWFirstScreen(sizes: typeSize.isAccessibilitySize ? [74] : [98, 90, 82, 74, 64]) { pocket in
+            moment(sheet, pocket: pocket)
+        }
+        .task {
+            guard step == 0 else { return }
+            if reduceMotion {
+                step = 2
+                return
+            }
+            withAnimation(.easeOut(duration: 0.45)) { step = 1 }
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            withAnimation(.easeInOut(duration: 0.3)) { step = 2 }
+        }
+    }
+
+    private func moment(_ sheet: BinderSheet?, pocket: CGFloat) -> some View {
         VStack(spacing: 0) {
             Text(T("result.added")).font(KWStyle.head(30)).tracking(-0.6).accessibilityAddTraits(.isHeader)
             if let sheet, !sheet.set.isEmpty {
@@ -30,16 +45,6 @@ struct FiledMoment: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity)
-        .task {
-            guard step == 0 else { return }
-            if reduceMotion {
-                step = 2
-                return
-            }
-            withAnimation(.easeOut(duration: 0.45)) { step = 1 }
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            withAnimation(.easeInOut(duration: 0.3)) { step = 2 }
-        }
     }
 
     private func line(_ sheet: BinderSheet) -> String {
@@ -89,6 +94,8 @@ enum PriceWords {
 struct PieceFan: View {
     let photos: [Data]
     var coin: Data?
+    /// Breite einer Karte; alle anderen Maße folgen ihr.
+    var width: CGFloat = 94
 
     /// Höchstens vier Karten.
     static func pictures(_ own: [Data]) -> [Data] { Array(own.prefix(4)) }
@@ -101,27 +108,28 @@ struct PieceFan: View {
     var body: some View {
         let shown = Self.pictures(photos)
         let turn = UnitPoint(x: 0.5, y: 2.2)
+        let scale = width / 94
         ZStack(alignment: .top) {
             if shown.isEmpty {
                 if coin == nil {
-                    CardBack(width: 140).kwShade(0.8).rotationEffect(.degrees(4))
+                    CardBack(width: width).kwShade(0.6).rotationEffect(.degrees(4))
                 }
             } else {
                 ForEach(Array(shown.enumerated()), id: \.offset) { index, data in
-                    CardThumb(data: data, name: "", width: 140)
-                        .kwShade(0.55)
+                    CardThumb(data: data, name: "", width: width)
+                        .kwShade(0.4)
                         .rotationEffect(.degrees(Self.angle(index, of: shown.count)), anchor: turn)
                 }
             }
             if let coin {
-                CoinPicture(data: coin, size: shown.isEmpty ? 150 : 90)
-                    .shadow(color: KWStyle.shade.opacity(0.45), radius: 11, y: 9)
-                    .padding(.top, shown.isEmpty ? 30 : 138)
+                CoinPicture(data: coin, size: (shown.isEmpty ? 100 : 60) * scale)
+                    .shadow(color: KWStyle.shade.opacity(0.45), radius: 8 * scale, y: 6 * scale)
+                    .padding(.top, (shown.isEmpty ? 20 : 92) * scale)
             }
         }
         .padding(.top, 8)
         .frame(maxWidth: .infinity)
-        .frame(height: 244, alignment: .top)
+        .frame(height: 160 * scale + 8, alignment: .top)
         .accessibilityHidden(true)
     }
 }

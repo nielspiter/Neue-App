@@ -21,7 +21,7 @@ struct CoinDetailView: View {
                     content(analysis)
                 } else {
                     EditionPage(options: EditionOption.coins(analysis, onConfirm: { confirm(nil) }, onChoose: { confirm($0) }),
-                                photo: picture, isCoin: true, onFix: { showEdit = true })
+                                photo: picture, isCoin: true, onFix: { showEdit = true }, onDelete: { confirmDelete = true })
                         .navigationTitle(T("coin.choose.navTitle"))
                 }
             } else {
@@ -30,16 +30,18 @@ struct CoinDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    if coin.analysis != nil {
-                        Button { showEdit = true } label: { Label(T("coin.fix.title"), systemImage: "pencil") }
+            if coin.identityConfirmed || coin.analysis == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Menu {
+                        if coin.analysis != nil {
+                            Button { showEdit = true } label: { Label(T("coin.fix.title"), systemImage: "pencil") }
+                        }
+                        Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
+                    } label: {
+                        KWMenuDots()
                     }
-                    Button(role: .destructive) { confirmDelete = true } label: { Label(T("detail.delete"), systemImage: "trash") }
-                } label: {
-                    KWMenuDots()
+                    .accessibilityLabel(T("detail.more"))
                 }
-                .accessibilityLabel(T("detail.more"))
             }
         }
         .confirmationDialog(T("coin.delete.confirm", coin.name), isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -69,12 +71,15 @@ struct CoinDetailView: View {
 
     private func content(_ analysis: CoinAnalysis) -> some View {
         KWPage(top: 0) {
-            CoinHeader(image: picture, analysis: analysis)
-            PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis)).padding(.top, 14)
-            PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
-            if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
-            CoinFactsSection(analysis: analysis).padding(.top, 8)
+            KWFirstScreen(sizes: CoinHeader.sizes, next: "more") { size in
+                CoinHeader(image: picture, analysis: analysis, size: size)
+                PriceBlock(basis: coin.priceBasis, currency: coin.currencyCode, unknownText: UnknownPrice.text(analysis)).padding(.top, 12)
+                PriceNotes(basis: coin.priceBasis, currency: coin.currencyCode, quantity: coin.quantity).padding(.top, coin.quantity > 1 ? 6 : 0)
+                if let url = CoinValuation.soldItemsURL(analysis) { SoldItemsLink(title: T("sold.coins"), url: url) }
+                CoinFactsSection(analysis: analysis).padding(.top, 6)
+            }
             VStack(alignment: .leading, spacing: 18) {
+                CoinPhotoNotes(analysis: analysis)
                 Stepper(value: Binding(get: { coin.quantity }, set: { coin.quantity = $0; save() }), in: 1...999) {
                     Text(T("result.quantity", coin.quantity)).font(KWStyle.body(17)).monospacedDigit()
                 }
@@ -82,6 +87,7 @@ struct CoinDetailView: View {
                     .font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
             }
             .padding(.top, 18)
+            .id("more")
         } dock: {
             Button(T(coin.priceBasis.isProven ? "coin.price.change" : "coin.price.add")) { showPrice = true }.buttonStyle(.kwFilled)
         }
@@ -139,7 +145,11 @@ struct CoinHeader: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let image: UIImage?
     let analysis: CoinAnalysis
+    /// Durchmesser der Münze in normaler Schrift.
+    var size: CGFloat = 236
     var onEdit: (() -> Void)?
+
+    static let sizes: [CGFloat] = [236, 218, 200, 182, 164, 146, 128]
 
     var body: some View {
         if typeSize.isAccessibilitySize {
@@ -150,11 +160,11 @@ struct CoinHeader: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 0) {
-                face(236)
+                face(size)
                     .shadow(color: KWStyle.shade.opacity(0.34), radius: 18, y: 18)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8)
-                    .padding(.bottom, 40)
+                    .padding(.bottom, 36)
                 HStack(alignment: .top, spacing: 12) {
                     texts
                     Spacer(minLength: 0)
@@ -182,12 +192,11 @@ struct CoinHeader: View {
     }
 }
 
-/// Zustand, Seltenheit, Metall: alles nach dem Foto eingeschätzt, ohne Beträge.
+/// Zustand, Seltenheit, Metall als Zeilen, ohne Beträge.
 struct CoinFactsSection: View {
     let analysis: CoinAnalysis
 
     var body: some View {
-        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].filter { !$0.isEmpty }
         VStack(alignment: .leading, spacing: 0) {
             if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.bottom, 16) }
             KWHairline()
@@ -200,16 +209,24 @@ struct CoinFactsSection: View {
                 KWHairline()
                 FactRow(title: T("coin.metal"), value: analysis.coin.metalLine)
             }
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(notes, id: \.self) { Text(ConditionText.sentence($0)) }
-                Text(T("coin.photoNote"))
-            }
-            .font(KWStyle.body(15, relativeTo: .subheadline))
-            .foregroundStyle(KWStyle.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 14)
         }
         .foregroundStyle(KWStyle.fg)
+    }
+}
+
+/// Was auf dem Münzfoto auffällt, und dass es nur nach dem Foto eingeschätzt ist.
+struct CoinPhotoNotes: View {
+    let analysis: CoinAnalysis
+
+    var body: some View {
+        let notes = [analysis.condition.wear, analysis.condition.scratches, analysis.condition.toning].filter { !$0.isEmpty }
+        VStack(alignment: .leading, spacing: 6) {
+            ForEach(notes, id: \.self) { Text(ConditionText.sentence($0)) }
+            Text(T("coin.photoNote"))
+        }
+        .font(KWStyle.body(15, relativeTo: .subheadline))
+        .foregroundStyle(KWStyle.mute)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 

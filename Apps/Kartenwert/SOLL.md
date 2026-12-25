@@ -319,7 +319,7 @@ Grundlage: `docs/qualitaet/gegenlesen/app-kartenwert-1.md`. Keine Selbstbewertun
 3. **Ergebnis**: Foto klein neben Name und Set, darunter sofort Preis mit Herkunft und Laien-Urteil; „Erkennung der Karte“ steht beim
    Namen, nicht beim Preis. Beispielkarte ohne „Demo:“.
 4. **Kartenbild überall**: eigenes Foto in Fach, Listen, Inserat; Beispiel-Ordner mit selbst erstellten, erfundenen Kartenbildern
-   (`Resources/DemoPhotos`, Herkunft in `LIZENZEN.md`, selbst in Blender gerendert).
+   (`Resources/DemoPhotos`, Herkunft in `LIZENZEN.md`, selbst gezeichnet, Quelle `entwuerfe/karten`).
 6. **Unsichere Erkennung bleibt offen**: kein Preis, „Ja, es ist …“ oder Alternative antippen (neu auswerten bzw. im Ordner Angaben
    übernehmen, alte Schätzung verworfen); offene Karten nicht in Summe, Verlauf, Bestenliste; „Als Nächstes“ zeigt sie zuerst.
 7. **Wertverlauf** je Monat aus gespeicherten Marktpreisen derselben Quelle; Diagramm erst ab zwei Monaten; „Gleiche Karten: +x € seit …“.

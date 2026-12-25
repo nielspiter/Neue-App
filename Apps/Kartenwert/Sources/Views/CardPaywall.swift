@@ -91,43 +91,33 @@ struct CardPaywall: View {
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
     var body: some View {
-        KWPage(top: isLarge ? 52 : 36) {
-            if !isLarge {
-                PieceFan(photos: Array(cards.suffix(4)).compactMap(\.photo), coin: coins.first?.photo)
-            }
-            VStack(spacing: 8) {
-                Text(T("paywall.headline")).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
-                if !isLarge {
-                    Text(promiseLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+        NavigationStack {
+            KWPage(top: 0) {
+                if isLarge {
+                    offer(fan: 0)
+                    small(promiseLine).padding(.top, 18)
+                    finePrint.padding(.top, 14)
+                } else {
+                    // Der Fächer wird kleiner oder entfällt, bevor Preise oder Bedingungen abgeschnitten würden.
+                    KWFirstScreen(sizes: [94, 82, 70, 58, 0]) { width in offer(fan: width) }
+                }
+            } dock: {
+                VStack(spacing: 0) {
+                    if let offer = selected { buyButton(offer) }
+                    if !isLarge { finePrint.padding(.top, 8) }
                 }
             }
-            .multilineTextAlignment(isLarge ? .leading : .center)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
-            .padding(.top, isLarge ? 0 : 16)
-            plans.padding(.top, isLarge ? 18 : 24)
-            if let note = reminderNote {
-                small(note).frame(maxWidth: .infinity).multilineTextAlignment(isLarge ? .leading : .center).padding(.top, 12)
-            }
-            if isLarge {
-                small(promiseLine).padding(.top, 18)
-                finePrint.padding(.top, 14)
-            }
-        } dock: {
-            VStack(spacing: 0) {
-                if let offer = selected { buyButton(offer) }
-                if !isLarge { finePrint.padding(.top, 10) }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                // In der Kopfleiste wie überall: So rollt nie Text unter das Kreuz.
+                ToolbarItem(placement: .cancellationAction) {
+                    KWIconButton(symbol: "xmark", label: T("common.close")) {
+                        Haptics.tap()
+                        onClose()
+                    }
+                }
             }
         }
-        .overlay(alignment: .topLeading) {
-            KWIconButton(symbol: "xmark", label: T("common.close")) {
-                Haptics.tap()
-                onClose()
-            }
-            .background(KWStyle.bg.opacity(isLarge ? 0.94 : 0), in: Circle())
-            .padding(.leading, 8)
-        }
-        .kwClockStrip()
         .tint(KWStyle.fg)
         .task {
             await core.purchases.loadProducts()
@@ -139,6 +129,27 @@ struct CardPaywall: View {
         .alert(notice?.title ?? "", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } }), presenting: notice) { _ in
             Button(coreText("common.ok"), role: .cancel) {}
         } message: { Text($0.message) }
+    }
+
+    /// Fächer, Titel, beide Preise und der Hinweis auf die Erinnerung.
+    @ViewBuilder
+    private func offer(fan width: CGFloat) -> some View {
+        if width > 0 {
+            PieceFan(photos: Array(cards.suffix(4)).compactMap(\.photo), coin: coins.first?.photo, width: width).padding(.bottom, 14)
+        }
+        VStack(spacing: 6) {
+            Text(T("paywall.headline")).font(KWStyle.head(30)).tracking(-0.6).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+            if !isLarge {
+                Text(promiseLine).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
+            }
+        }
+        .multilineTextAlignment(isLarge ? .leading : .center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+        plans.padding(.top, isLarge ? 18 : 24)
+        if let note = reminderNote {
+            small(note).frame(maxWidth: .infinity).multilineTextAlignment(isLarge ? .leading : .center).padding(.top, 16)
+        }
     }
 
     /// Was Premium bringt; wer alle Gratis-Bestimmungen verbraucht hat, liest das zuerst.
@@ -173,7 +184,8 @@ struct CardPaywall: View {
                 }
             }
         } else {
-            VStack(spacing: 10) {
+            // Platz für die Striche der Auswahl.
+            VStack(spacing: 18) {
                 ForEach(offers) { planRow($0) }
             }
         }
@@ -192,9 +204,10 @@ struct CardPaywall: View {
             .foregroundStyle(KWStyle.fg)
             .padding(.horizontal, 18)
             .padding(.vertical, isLarge ? 14 : 8)
-            .frame(maxWidth: .infinity, minHeight: offer.isYearly ? 74 : 66)
-            .background(isOn ? KWStyle.acTint : KWStyle.soft, in: shape)
-            .overlay { shape.strokeBorder(KWStyle.ac, lineWidth: isLarge ? 2 : 1.5).opacity(isOn ? 1 : 0) }
+            .frame(maxWidth: .infinity, minHeight: offer.isYearly ? 70 : 62)
+            .background(isOn ? KWStyle.soft : KWStyle.bg, in: shape)
+            .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
+            .kwPicked(isOn)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -205,18 +218,8 @@ struct CardPaywall: View {
     /// Links der Zeitraum, rechts groß der Betrag, der wirklich abgebucht wird.
     private func plan(_ offer: Offer, isOn: Bool) -> some View {
         HStack(spacing: 14) {
-            ZStack {
-                if isOn {
-                    Circle().fill(KWStyle.ac)
-                    Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(KWStyle.onAc)
-                } else {
-                    Circle().strokeBorder(KWStyle.ring, lineWidth: 1.5)
-                }
-            }
-            .frame(width: 24, height: 24)
-            .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
-                Text(offer.title).font(KWStyle.body(17, weight: .semibold, relativeTo: .headline))
+                Text(offer.title).font(KWStyle.body(17, weight: isOn ? .semibold : .medium, relativeTo: .headline))
                 if let perMonth = offer.perMonth {
                     Text(T("paywall.perMonth", perMonth)).font(KWStyle.body(15, relativeTo: .subheadline)).foregroundStyle(KWStyle.mute)
                         .fixedSize(horizontal: false, vertical: true)
@@ -225,7 +228,7 @@ struct CardPaywall: View {
             .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 0) {
-                Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(offer.price).font(KWStyle.figure(24, relativeTo: .title2)).foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg).lineLimit(1).minimumScaleFactor(0.7)
                 Text(offer.period).font(KWStyle.body(13, relativeTo: .footnote)).foregroundStyle(KWStyle.mute)
             }
             .layoutPriority(1)

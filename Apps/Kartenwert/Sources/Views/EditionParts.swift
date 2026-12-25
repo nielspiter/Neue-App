@@ -118,6 +118,8 @@ struct EditionPage: View {
     let photo: UIImage?
     var isCoin = false
     let onFix: () -> Void
+    /// Ein Stück der Sammlung entfernen; `nil` = noch nicht abgelegt.
+    var onDelete: (() -> Void)?
     @State private var answers: [EditionAnswer] = []
     /// Nichts ist vorausgewählt: Der Nutzer vergleicht mit seiner Karte.
     @State private var selected: Int? = ScreenshotSupport.sheet == "edition" ? 0 : nil
@@ -131,23 +133,10 @@ struct EditionPage: View {
         let state = EditionQuiz.evaluate(optionIDs: options.map(\.id), askableIDs: asks.map(\.optionID), answers: answers)
         let question = state.question.flatMap { $0 < asks.count ? asks[$0].question : nil }
         let decided = state.decided.flatMap { id in options.first { $0.id == id } }
-        let numbers = Set(options.map(\.imprint)).count > 1
         KWPage(top: 10) {
-            picture(showsNumber: question == nil && !options.allSatisfy(\.imprint.isEmpty))
-            VStack(alignment: .leading, spacing: 10) {
-                if !answers.isEmpty { backButton }
-                if let question {
-                    heading(question.text(coin: isCoin))
-                } else if let decided {
-                    heading(options.count > 1 ? T("choose.found") : T("choose.check"))
-                    rowLabel(decided, isOn: true).accessibilityElement(children: .combine)
-                } else {
-                    heading(numbers ? T(isCoin ? "choose.pick.year" : "choose.pick.number") : T("choose.pick"))
-                    ForEach(options.filter { state.remaining.contains($0.id) }) { row($0) }
-                }
-                Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
+            KWFirstScreen(sizes: sizes) { height in
+                first(height, question: question, decided: decided, remaining: state.remaining)
             }
-            .padding(.top, answers.isEmpty ? 26 : 12)
         } dock: {
             if question != nil {
                 VStack(spacing: 4) {
@@ -170,20 +159,69 @@ struct EditionPage: View {
         }
     }
 
+    /// Höhe des Bildes: Viele Ausgaben machen es flacher, damit alle mit auf die Seite passen.
+    private var sizes: [CGFloat] {
+        if typeSize.isAccessibilitySize { return [isCoin ? 130 : 196] }
+        return isCoin ? [196, 170, 144, 118] : [196, 170, 144, 118, 92]
+    }
+
+    @ViewBuilder
+    private func first(_ height: CGFloat, question: EditionQuestion?, decided: EditionOption?, remaining: [Int]) -> some View {
+        picture(showsNumber: question == nil && !options.allSatisfy(\.imprint.isEmpty), height: height)
+        VStack(alignment: .leading, spacing: 10) {
+            if !answers.isEmpty { backButton }
+            if let question {
+                heading(question.text(coin: isCoin))
+            } else if let decided {
+                heading(options.count > 1 ? T("choose.found") : T("choose.check"))
+                rowLabel(decided, isOn: true).accessibilityElement(children: .combine)
+            } else {
+                heading(pickTitle)
+                // Platz für die Striche der Auswahl.
+                VStack(spacing: 18) {
+                    ForEach(options.filter { remaining.contains($0.id) }) { row($0) }
+                }
+                .padding(.vertical, 2)
+            }
+            Button(T("choose.none"), action: onFix).buttonStyle(.kwCenteredLink)
+            if let onDelete { deleteLink(onDelete) }
+        }
+        .padding(.top, answers.isEmpty ? 24 : 12)
+    }
+
+    private var pickTitle: String {
+        guard Set(options.map(\.imprint)).count > 1 else { return T("choose.pick") }
+        return isCoin ? T("choose.pick.year") : T("choose.pick.number")
+    }
+
+    private func deleteLink(_ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(T("detail.delete"))
+                .font(KWStyle.body(15, relativeTo: .subheadline))
+                .foregroundStyle(KWStyle.red)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.top, -10)
+    }
+
     // MARK: Foto
 
     /// Zum Vergleichen der Nummer der untere Rand der Karte, sonst die ganze Karte; Münzen immer ganz.
     @ViewBuilder
-    private func picture(showsNumber: Bool) -> some View {
+    private func picture(showsNumber: Bool, height: CGFloat) -> some View {
         if isCoin {
-            CoinFace(image: photo, size: typeSize.isAccessibilitySize ? 130 : 196)
+            CoinFace(image: photo, size: height)
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("choose.photo"))
                 .accessibilityAddTraits(.isImage)
         } else if showsNumber, let photo {
             Color.clear
-                .aspectRatio(353.0 / 196, contentMode: .fit)
+                .frame(maxWidth: .infinity)
+                .frame(height: height)
                 .overlay(alignment: .bottom) {
                     Image(uiImage: photo).resizable().interpolation(.high).scaledToFill()
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
@@ -196,7 +234,7 @@ struct EditionPage: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 10)
         } else {
-            CardFace(image: photo, name: T("choose.photo"), width: 170).frame(maxWidth: .infinity)
+            CardFace(image: photo, name: T("choose.photo"), width: min(height * 0.87, 170)).frame(maxWidth: .infinity)
         }
     }
 
@@ -251,25 +289,24 @@ struct EditionPage: View {
                         .font(KWStyle.number(32, relativeTo: .title))
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .foregroundStyle(isOn ? KWStyle.ac : KWStyle.fg)
                         .frame(minWidth: 46, alignment: .leading)
                         .layoutPriority(1)
                 }
                 Text([option.title, option.detail, option.hint].filter { !$0.isEmpty }.joined(separator: " · "))
-                    .font(KWStyle.body(15, relativeTo: .subheadline))
+                    .font(KWStyle.body(15, weight: isOn ? .semibold : .regular, relativeTo: .subheadline))
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            if isOn {
-                Image(systemName: "checkmark").font(.system(size: 19, weight: .semibold)).foregroundStyle(KWStyle.ac).accessibilityHidden(true)
-            }
         }
         .foregroundStyle(KWStyle.fg)
         .padding(.horizontal, 18)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 76, alignment: .leading)
-        .background(isOn ? KWStyle.acTint : KWStyle.soft, in: shape)
-        .overlay { shape.strokeBorder(KWStyle.ac, lineWidth: 1.5).opacity(isOn ? 1 : 0) }
+        .background(isOn ? KWStyle.soft : KWStyle.bg, in: shape)
+        .overlay { shape.strokeBorder(KWStyle.line, lineWidth: KWStyle.hairline).opacity(isOn ? 0 : 1) }
+        .kwPicked(isOn)
         .contentShape(Rectangle())
     }
 }

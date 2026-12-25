@@ -67,7 +67,8 @@ struct BinderView: View {
 
     private var tools: some View {
         HStack(spacing: 0) {
-            if !cards.isEmpty {
+            // In der Liste steht das Suchfeld schon da.
+            if !cards.isEmpty, layout != .list {
                 KWIconButton(symbol: "magnifyingglass", label: T("binder.search")) {
                     Haptics.tick()
                     layoutRaw = Layout.list.rawValue
@@ -142,12 +143,12 @@ struct BinderView: View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
                 searchField.padding(.vertical, 8)
-                KWMenuRow(title: T("binder.sort")) {
+                KWMenuRow(title: T("binder.sort"), value: T("binder.sort.\((Sort(rawValue: sortRaw) ?? .newest).rawValue)")) {
                     Picker(T("binder.sort"), selection: $sortRaw) {
                         ForEach(Sort.allCases, id: \.rawValue) { Text(T("binder.sort.\($0.rawValue)")).tag($0.rawValue) }
                     }
                 }
-                .font(KWStyle.body(15, relativeTo: .subheadline))
+                KWHairline()
                 let found = shown
                 if found.isEmpty {
                     Text(T("binder.noMatch"))

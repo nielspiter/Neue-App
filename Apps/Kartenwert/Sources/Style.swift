@@ -22,10 +22,8 @@ enum KWStyle {
     static let mute = dynamic(0x5F6673, 0xA0A6B2)
     /// Trennlinien.
     static let line = dynamic(0xE9EAEE, 0x26282F)
-    /// Akzent: Randmaß, Auswahl, Links, Verlaufslinie.
+    /// Akzent: Randmaß, Auswahl (dieselben vier Striche wie am Kartenrand), Links, Verlaufslinie.
     static let ac = dynamic(0x4F5BFF, 0x8F98FF)
-    /// Helle Tönung des Akzents (gewählte Zeilen).
-    static let acTint = dynamic(0xEEF0FF, 0x1D2040)
     /// Schrift auf `ac`.
     static let onAc = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Getönter Kartenrand beim Messen, auf jedem Foto gleich.
@@ -37,8 +35,6 @@ enum KWStyle {
     /// Gesperrter Knopf: deutlich blasser, die Schrift bleibt lesbar.
     static let off = dynamic(0xE3E5EB, 0x2B2D36)
     static let onOff = dynamic(0x4A5160, 0xB4BAC4)
-    /// Rand eines leeren Auswahlkreises.
-    static let ring = dynamic(0x8A909C, 0x7A808C)
     /// Weicher Schatten unter der Hauptkarte.
     static let shade = dynamic(0x111328, 0x000000)
 
@@ -142,14 +138,14 @@ extension View {
     /// Bildschirmgrund.
     func kwScreen() -> some View {
         background(KWStyle.bg.ignoresSafeArea())
+            .overlay(alignment: .top) {
+                // Beim Rollen verschwindet der Inhalt unter Uhr und Kopfleiste, statt durch sie hindurchzuscheinen.
+                Color.clear.frame(height: 1)
+                    .background(KWStyle.bg, ignoresSafeAreaEdges: .top)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .toolbarBackground(KWStyle.bg, for: .navigationBar)
-    }
-
-    /// Für Bildschirme ohne Titelleiste: Beim Rollen verschwindet der Inhalt unter der Uhr, statt sich mit ihr zu mischen.
-    func kwClockStrip() -> some View {
-        overlay(alignment: .top) {
-            Color.clear.frame(height: 1).background(KWStyle.bg, ignoresSafeAreaEdges: .top)
-        }
     }
 
     /// Ruhige Fläche für Texte zum Kopieren.
@@ -162,7 +158,23 @@ extension View {
         shadow(color: KWStyle.shade.opacity(0.3 * strength), radius: 20 * strength, y: 16 * strength)
     }
 
-    /// Fester Knopf am unteren Rand: Grund deckend, darüber läuft der Inhalt weich aus. Bei großer Schrift rollt der Knopf
+    /// Auswahl: dieselben vier Striche, mit denen die App den Rand einer Karte misst.
+    func kwPicked(_ isOn: Bool) -> some View {
+        overlay {
+            if isOn {
+                ZStack {
+                    KWPickMark(edge: .leading)
+                    KWPickMark(edge: .trailing)
+                    KWPickMark(edge: .top)
+                    KWPickMark(edge: .bottom)
+                }
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+            }
+        }
+    }
+
+    /// Fester Knopf am unteren Rand: Grund deckend, oben eine feine Linie. Bei großer Schrift rollt der Knopf
     /// stattdessen mit (`KWPage`).
     func kwBottomBar() -> some View {
         padding(.horizontal, KWStyle.side)
@@ -170,13 +182,54 @@ extension View {
             .padding(.bottom, 4)
             .frame(maxWidth: .infinity)
             .background(KWStyle.bg.ignoresSafeArea(edges: .bottom))
-            .overlay(alignment: .top) {
-                LinearGradient(colors: [KWStyle.bg.opacity(0), KWStyle.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28)
-                    .offset(y: -28)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
+            .overlay(alignment: .top) { KWHairline() }
+    }
+}
+
+/// Ein Strich mitten auf einer Seite, halb innen, halb außen.
+private struct KWPickMark: View {
+    let edge: Edge
+
+    var body: some View {
+        let isSide = edge == .leading || edge == .trailing
+        let shift: CGFloat = edge == .leading || edge == .top ? -7 : 7
+        Capsule()
+            .fill(KWStyle.ac)
+            .frame(width: isSide ? 14 : 2.5, height: isSide ? 2.5 : 14)
+            .offset(x: isSide ? shift : 0, y: isSide ? 0 : shift)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: place)
+    }
+
+    private var place: Alignment {
+        switch edge {
+        case .leading: return .leading
+        case .trailing: return .trailing
+        case .top: return .top
+        case .bottom: return .bottom
+        }
+    }
+}
+
+/// Was eine Seite ihrem Inhalt mitgibt: die sichtbare Höhe und den Weg zu einer Stelle weiter unten.
+struct KWPageSpace {
+    /// Sichtbare Höhe zwischen Kopfleiste und festem Knopf; 0 = unbekannt.
+    var height: CGFloat = 0
+    var reader: ScrollViewProxy?
+
+    /// Die Tastatur verkleinert die Seite stark; dann bleibt die Höhe, sonst sprängen die Bilder beim Tippen.
+    static func settled(old: CGFloat, new: CGFloat) -> CGFloat {
+        old - new > 160 ? old : new
+    }
+}
+
+private struct KWPageSpaceKey: EnvironmentKey {
+    static var defaultValue: KWPageSpace { KWPageSpace() }
+}
+
+extension EnvironmentValues {
+    var kwPage: KWPageSpace {
+        get { self[KWPageSpaceKey.self] }
+        set { self[KWPageSpaceKey.self] = newValue }
     }
 }
 
@@ -184,29 +237,185 @@ extension View {
 /// damit er nicht den halben Bildschirm verdeckt.
 struct KWPage<Content: View, Dock: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var settledHeight: CGFloat = 0
     var top: CGFloat = 8
     @ViewBuilder var content: Content
     @ViewBuilder var dock: Dock
 
     var body: some View {
         let rolls = typeSize.isAccessibilitySize
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                content
-                if rolls { dock.padding(.top, 28) }
+        GeometryReader { proxy in
+            let height = KWPageSpace.settled(old: settledHeight, new: proxy.size.height)
+            ScrollViewReader { reader in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        content
+                        if rolls { dock.padding(.top, 28) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .foregroundStyle(KWStyle.fg)
+                    .environment(\.kwPage, KWPageSpace(height: max(height - top, 0), reader: reader))
+                    .padding(.horizontal, KWStyle.side)
+                    .padding(.top, top)
+                    .padding(.bottom, KWFirstScreenLayout.pageEnd)
+                }
+                .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(KWStyle.fg)
-            .padding(.horizontal, KWStyle.side)
-            .padding(.top, top)
-            .padding(.bottom, 32)
+            .onChange(of: proxy.size.height, initial: true) { _, new in
+                settledHeight = KWPageSpace.settled(old: settledHeight, new: new)
+            }
         }
-        .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
-        .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !rolls { dock.kwBottomBar() }
         }
         .kwScreen()
+    }
+}
+
+/// Erstes Bild einer Seite: Es füllt genau die Höhe über dem festen Knopf, darum ist dort nie eine Zeile durchgeschnitten.
+/// Passt der Text nicht (kleines iPhone, lange Sprache), wird das Bild kleiner. In sehr großer Schrift rollt alles frei.
+struct KWFirstScreen<Content: View>: View {
+    @Environment(\.kwPage) private var page
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Bildgrößen zum Probieren, die größte zuerst.
+    let sizes: [CGFloat]
+    /// Kennung der Stelle, an der es weitergeht; `nil` = hier endet die Seite.
+    var next: String?
+    @ViewBuilder let content: (CGFloat) -> Content
+
+    var body: some View {
+        if typeSize.isAccessibilitySize || page.height <= 0 {
+            block(sizes.first ?? 0)
+        } else {
+            KWFirstScreenLayout(height: page.height - (next == nil ? KWFirstScreenLayout.pageEnd : 0)) {
+                ViewThatFits(in: .vertical) {
+                    ForEach(sizes, id: \.self) { block($0) }
+                }
+                if let next { KWJump(title: T("detail.more"), target: next, isCentered: true) }
+            }
+        }
+    }
+
+    private func block(_ size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 0) { content(size) }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Oben der Inhalt, am unteren Rand der Weg zum Rest; zusammen mindestens `height` hoch.
+struct KWFirstScreenLayout: Layout {
+    /// Freier Raum am Ende jeder Seite.
+    static let pageEnd: CGFloat = 32
+    let height: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 353, height: height)).width
+        let parts = measure(width: width, subviews: subviews)
+        return CGSize(width: width, height: max(height, parts.main + parts.foot))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let parts = measure(width: bounds.width, subviews: subviews)
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(width: bounds.width, height: room(parts.foot)))
+        if subviews.count > 1 {
+            subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.maxY - parts.foot), anchor: .topLeading,
+                              proposal: ProposedViewSize(width: bounds.width, height: parts.foot))
+        }
+    }
+
+    private func room(_ foot: CGFloat) -> CGFloat { max(height - foot, 0) }
+
+    private func measure(width: CGFloat, subviews: Subviews) -> (main: CGFloat, foot: CGFloat) {
+        let foot = subviews.count > 1 ? subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil)).height : 0
+        let main = subviews.first?.sizeThatFits(ProposedViewSize(width: width, height: room(foot))).height ?? 0
+        return (main, foot)
+    }
+}
+
+/// Textlink, der auf derselben Seite nach unten rollt.
+struct KWJump: View {
+    @Environment(\.kwPage) private var page
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let title: String
+    /// Kennung (`id`) der Stelle.
+    let target: String
+    var isCentered = false
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.35)) { page.reader?.scrollTo(target, anchor: .top) }
+        } label: {
+            HStack(spacing: 5) {
+                Text(title)
+                Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).accessibilityHidden(true)
+            }
+        }
+        .buttonStyle(KWLinkButtonStyle(isCentered: isCentered))
+    }
+}
+
+/// Bild zum Vergrößern: Antippen holt genau diese Stelle nah heran, noch einmal Antippen geht zurück; zwei Finger gehen auch.
+/// Der Rahmen bleibt gleich groß, zuschneiden muss ihn die aufrufende Ansicht.
+struct KWZoom<Content: View>: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Binding var isZoomed: Bool
+    let content: Content
+    @State private var zoom: CGFloat = 1
+    @State private var pinchStart: CGFloat?
+    @State private var anchor: UnitPoint = .center
+
+    init(isZoomed: Binding<Bool> = .constant(false), @ViewBuilder content: () -> Content) {
+        _isZoomed = isZoomed
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .scaleEffect(zoom, anchor: anchor)
+            .overlay {
+                GeometryReader { proxy in
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .gesture(pinch)
+                        .simultaneousGesture(SpatialTapGesture().onEnded { tap in
+                            let size = proxy.size
+                            guard size.width > 0, size.height > 0 else { return }
+                            if zoom > 1 {
+                                settle(1)
+                            } else {
+                                anchor = UnitPoint(x: tap.location.x / size.width, y: tap.location.y / size.height)
+                                settle(2.5)
+                            }
+                        })
+                }
+                .accessibilityHidden(true)
+            }
+    }
+
+    private var pinch: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                let start = pinchStart ?? zoom
+                if pinchStart == nil {
+                    pinchStart = start
+                    if start <= 1 { anchor = value.startAnchor }
+                }
+                zoom = min(max(start * value.magnification, 1), 4)
+                isZoomed = zoom > 1
+            }
+            .onEnded { _ in
+                pinchStart = nil
+                if zoom < 1.3 { settle(1) }
+            }
+    }
+
+    private func settle(_ target: CGFloat) {
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) {
+            zoom = target
+            isZoomed = target > 1
+        }
     }
 }
 

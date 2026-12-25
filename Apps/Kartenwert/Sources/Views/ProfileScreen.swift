@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// Profil: alle eigenen Karten als Reihe, was da ist, Stand des Abos, darunter eine ruhige Liste ohne Kästen.
+/// Profil: alle eigenen Karten als Reihe, was da ist, Stand des Abos, darunter drei kurze Gruppen ohne Kästen.
 struct ProfileScreen: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -28,16 +28,15 @@ struct ProfileScreen: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
                     SubscriptionReceipt().padding(.top, 3)
-                    rows.padding(.top, 14)
+                    rows.padding(.top, 26)
                     version.padding(.top, 20)
                 }
                 .foregroundStyle(KWStyle.fg)
                 .padding(.horizontal, KWStyle.side)
-                .padding(.top, 19)
+                .padding(.top, 11)
                 .padding(.bottom, 24)
             }
             .kwScreen()
-            .kwClockStrip()
             .toolbar(.hidden, for: .navigationBar)
             .manageSubscriptionsSheet(isPresented: $showManage)
             .sheet(item: $exportFile, onDismiss: CollectionExport.removeFiles) { ShareSheet(items: [$0.url]) }
@@ -62,34 +61,37 @@ struct ProfileScreen: View {
         return parts.isEmpty ? T("binder.empty.title") : parts.joined(separator: ", ")
     }
 
-    @ViewBuilder
+    /// Drei kurze Gruppen statt einer langen Liste: was die Sammlung betrifft, das Abo, die App.
     private var rows: some View {
-        VStack(spacing: 0) {
-            if !core.purchases.hasAccess {
-                KWListRow(title: T("profile.premium")) { core.isPaywallPresented = true }
+        VStack(alignment: .leading, spacing: 30) {
+            group(T("tab.binder")) {
+                gradingRow
                 KWHairline()
-            } else if core.purchases.developerUnlock, !core.purchases.isPremium, ScreenshotSupport.samplePayment == nil {
-                KWListRow(title: coreText("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
-                KWHairline()
+                NavigationLink { SourcesPage() } label: { KWListLabel(title: T("profile.sources")) }.buttonStyle(.plain)
+                if !(cards.isEmpty && coins.isEmpty) {
+                    KWHairline()
+                    KWListRow(title: T("profile.export"), action: export)
+                }
             }
-            KWListRow(title: coreText("settings.cancel")) { showManage = true }
-            KWHairline()
-            settingRows
-            KWHairline()
-            if !(cards.isEmpty && coins.isEmpty) {
-                KWListRow(title: T("profile.export"), action: export)
-                KWHairline()
+            group(T("profile.group.plan")) {
+                if !core.purchases.hasAccess {
+                    KWListRow(title: T("profile.premium")) { core.isPaywallPresented = true }
+                    KWHairline()
+                } else if core.purchases.developerUnlock, !core.purchases.isPremium, ScreenshotSupport.samplePayment == nil {
+                    KWListRow(title: coreText("settings.devOff")) { core.purchases.setDeveloperUnlock(false) }
+                    KWHairline()
+                }
+                KWListRow(title: coreText("settings.cancel")) { showManage = true }
             }
-            NavigationLink { SourcesPage() } label: { KWListLabel(title: T("profile.sources")) }.buttonStyle(.plain)
-            KWHairline()
-            NavigationLink { PrivacyPage() } label: { KWListLabel(title: T("profile.privacy")) }.buttonStyle(.plain)
-        }
-        VStack(spacing: 0) {
-            KWHairline()
-            NavigationLink { HelpPage() } label: { KWListLabel(title: coreText("settings.support")) }.buttonStyle(.plain)
-            KWHairline()
-            NavigationLink { LegalPage() } label: { KWListLabel(title: coreText("settings.legal")) }.buttonStyle(.plain)
-            KWHairline()
+            group(T("profile.group.app")) {
+                languageRow
+                KWHairline()
+                NavigationLink { HelpPage() } label: { KWListLabel(title: coreText("settings.support")) }.buttonStyle(.plain)
+                KWHairline()
+                NavigationLink { PrivacyPage() } label: { KWListLabel(title: T("profile.privacy")) }.buttonStyle(.plain)
+                KWHairline()
+                NavigationLink { LegalPage() } label: { KWListLabel(title: coreText("settings.legal")) }.buttonStyle(.plain)
+            }
             Button { confirmDelete = true } label: {
                 KWListLabel(title: coreText("settings.delete"), symbol: nil).foregroundStyle(KWStyle.red)
             }
@@ -97,8 +99,17 @@ struct ProfileScreen: View {
         }
     }
 
-    @ViewBuilder
-    private var settingRows: some View {
+    private func group<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(title).font(KWStyle.head(22, relativeTo: .title2))
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 4)
+            rows()
+        }
+    }
+
+    private var gradingRow: some View {
         Menu {
             // Die Erklärung steht als Überschrift im Menü.
             Section(T("profile.gradingCost.footer")) {
@@ -110,8 +121,10 @@ struct ProfileScreen: View {
             KWListLabel(title: T("profile.gradingCost"), value: money(gradingCost, currency: gradingCurrency), symbol: "chevron.up.chevron.down")
         }
         .buttonStyle(.plain)
-        KWHairline()
-        Menu {
+    }
+
+    private var languageRow: some View {
+        KWMenuRow(title: T("profile.language"), value: AppLang.names[languageRaw] ?? T("profile.language.system")) {
             Picker(T("profile.language"), selection: Binding(
                 get: { languageRaw },
                 set: { AppLang.set($0.isEmpty ? nil : $0); languageRaw = $0 }
@@ -121,10 +134,7 @@ struct ProfileScreen: View {
                     Text(AppLang.names[code] ?? code).tag(code)
                 }
             }
-        } label: {
-            KWListLabel(title: T("profile.language"), value: AppLang.names[languageRaw] ?? T("profile.language.system"), symbol: "chevron.up.chevron.down")
         }
-        .buttonStyle(.plain)
     }
 
     /// Siebenmal antippen schaltet den Testzugang (nur Testfassungen, nie im App Store).

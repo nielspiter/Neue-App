@@ -120,21 +120,27 @@ struct CardResultView: View {
 
     private var result: some View {
         KWPage(top: 0) {
-            CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, guides: guides, width: 196,
-                       onEdit: { showEdit = true }, onPicture: { inspected = .surface })
-            PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
-                       unknownText: UnknownPrice.text(analysis))
-                .padding(.top, 10)
-            if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 16) }
-            KWHairline().padding(.top, 20).padding(.bottom, 16)
-            conditionTitle
-            InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }.padding(.top, 8)
-            if typeSize.isAccessibilitySize {
-                Button(T("fix.title")) { showEdit = true }.buttonStyle(.kwLink).padding(.top, 12)
-            }
-            more
+            KWFirstScreen(sizes: [196, 182, 168, 154, 140, 124], next: "more") { width in first(width) }
+            more.id("more")
         } dock: {
             Button(T("result.add")) { save() }.buttonStyle(.kwFilled)
+        }
+    }
+
+    /// Karte, Preis und die vier Noten: alles, was ohne Rollen zu sehen ist.
+    @ViewBuilder
+    private func first(_ width: CGFloat) -> some View {
+        CardHeader(image: picture, name: analysis.card.name, parts: analysis.card.parts, guides: guides, width: width,
+                   onEdit: { showEdit = true }, onPicture: { inspected = .surface })
+        PriceBlock(basis: basis, currency: currency, isLoading: isLoading, isWorn: !analysis.condition.isLikeNew,
+                   unknownText: UnknownPrice.text(analysis))
+            .padding(.top, 10)
+        if analysis.authenticity.concerns { AuthenticityNote(authenticity: analysis.authenticity).padding(.top, 16) }
+        KWHairline().padding(.top, 16).padding(.bottom, 14)
+        conditionTitle
+        InspectionScores(condition: analysis.condition, guides: guides) { inspected = $0 }.padding(.top, 8)
+        if typeSize.isAccessibilitySize {
+            Button(T("fix.title")) { showEdit = true }.buttonStyle(.kwLink).padding(.top, 12)
         }
     }
 
