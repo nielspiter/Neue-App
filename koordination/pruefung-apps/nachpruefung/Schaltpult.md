@@ -502,3 +502,150 @@ Mehr Aufgaben gibt es nicht; der Rest wäre Geschmack.
 
 ## Muss unbedingt bleiben
 Aufbau des Pults mit Fernseher in der Mitte (01) · feste Farben je Aufgabe, auch dunkel (90) · Ausgehen als Linie, Punkt, „Aus“ (22a–c) · „Prüfen“/„Koppeln“ an der Stelle von OK (06, 23) · große, beschriftete Tasten der Tafel samt Sperre (02) · kleine Fernseher als Geräteliste (04) · ruhige, ehrliche Bezahlseite (07) · eigener Umbau für größte Schrift und 320.
+
+
+# Schaltpult (Zapuno) – Funktionsprüfung Runde 9, 25.12.
+**Urteil: BESTANDEN. Nichts Schweres und nichts Mittleres offen.** S1–S5 sind behoben. Neu: 5 kleine Punkte (T1–T5), keiner hält das Einreichen auf.
+
+**Stand:** Programmstand 36bb7a1e4; der Kopf 1e755d074 ändert nur Bilder. Kern und Proxy sind gegenüber c0056d0a5 unverändert. Geprüft: ganzer Unterschied am Quelltext, Tests, Protokolle, 9 Fotos in voller Größe. Pfade ab `Apps/Schaltpult/Sources/`.
+**Lauf 51677275963 selbst gelesen:** grün im ersten Anlauf, 154 Tests, 0 Fehler, 1 übersprungen. Prüfstand a67d5301e: App-Ordner, `Packages` und `proxy` haben dieselben Git-Kennungen wie 36bb7a1e4; anders nur `ci.yml`, `screenshots.yml`, `aktive_apps.txt`, `screenshots.sh`. Kern-Tests liefen nicht mit (Kern unverändert). `check_strings.py`: „Übersetzungen OK“, die Warnungen betreffen andere Apps.
+
+## S1–S5
+- **S1 behoben:** `Recipe.swift:97`, ein Satz in 8 Sprachen, dauerhaft in der Kamera (30a–c). Er verdeckt die Modellnummer auch bei 320 pt nicht. Rest: T3.
+- **S2 behoben:** `TV/Store.swift:728-732` fragt nach guter Antwort nach dem Einschalten, auch unter neuer Adresse und beim Philips ohne bisher angenommene Taste. „Bereit“ und „aus“ schließen sich aus (`TV/Discovery.swift:307-308`). Rest: T2.
+- **S3 behoben:** `Store.swift:616-631`. Ohne WLAN keine Suche und keine verbrauchte Minute; auf Druck immer; eine laufende Suche wird abgewartet, nie doppelt. Die Ein-Minuten-Grenze gilt weiter für die Suche von selbst.
+- **S4 behoben:** In `STORE.md` keine Du-Form mehr im Italienischen und Niederländischen (alle Du-Wörter gesucht).
+- **S5 behoben:** `brauche` wirft beim ersten Hänger. Der rote Lauf zeigt für diesen Test nur noch eine Zeile mit der Ursache.
+
+## Offen, alles klein
+- **T1 „Ton einschalten“ kann bei Samsung, Roku und Google TV falsch sein, und VoiceOver sagt „Stumm, ein“.** Beleg: `Store.swift:369,195`; `Views/PultView.swift:192`. Die App zählt nur eigene Drücke. Ablauf: Fernseher mit der alten Fernbedienung stumm, dann in Zapuno „Stumm“: Der Ton geht an, die Taste sagt „Ton einschalten“, VoiceOver „ein“. Umgekehrt ebenso, wenn jemand den Ton mit der alten Fernbedienung zurückholt: Der nächste Druck schaltet stumm. „Lauter“ oder „Leiser“ setzt die Anzeige zurück, darum klein. LG, Sony und Philips melden es selbst. · Lösung: Wo nichts gemeldet ist, bei `accessibilityValue` nichts sagen und VoiceOver die Taste mit ihrer Aufschrift vorlesen lassen; auf der Tafel dort „Ton ein / aus“ statt „Ton einschalten“.
+- **T2 „Bereit“, obwohl die Frage unbeantwortet blieb (LG, Philips).** Beleg: `Store.swift:201-202,731-732`; `TV/Clients.swift:480-484` (nach 1,5 s ohne Antwort: „weiß nicht“). Ablauf: „Aus“ gedrückt, der LG antwortet auf die Nachfrage zu langsam oder kennt sie nicht: „aus“ wird vergessen, die Prüfung sagt „Alles in Ordnung – das Pult ist bereit“, das Pult wird farbig. Kein versehentliches Senden. · Lösung: In `check()` vor der Frage merken, ob er als aus galt. Kommt keine Auskunft, statt „bereit“ sagen: „Die Verbindung steht. Ob er an ist, verrät er nicht.“
+- **T3 Die Schriftgrenze trifft auch die Zustimmungsseite.** Beleg: `Views/LabelScanView.swift:35` begrenzt den ganzen Ablauf; die Zustimmung liegt darin (`PhotoCore/Capture/ScanFlow.swift:376`), dazu Auswertung und Fehlerseiten. Wer die größten Schriften braucht, liest gerade den Datenschutz-Text kleiner als bisher. Dort verdeckt nichts ein Schild. Der Bauer nennt die Zustimmung nicht. · Lösung: Grenze erst nach der Zustimmung: `.dynamicTypeSize(...(core.hasAIConsent ? .xxLarge : .accessibility5))`.
+- **T4 Ausgeschaltetes Beispiel: Eine Taste bleibt ohne jede Rückmeldung in Worten.** Beleg: `Store.swift:384-387`. Angesagt wird nur bei `needsTurnOn`; das Beispiel ist aber `turnsOn`. VoiceOver schweigt nach dem Druck, vorher kam „… gesendet“. Dazu sagt `Views/CheckView.swift:102` dort „Bitte am Fernseher einschalten“, der Knopf darunter heißt „Einschalten“. · Lösung: Für `turnsOn` „Aus“ ansagen (`key.power`), in der Prüfung beim Beispiel ebenso.
+- **T5 Der Schloss-Hinweis verschwindet beim zweiten Antippen zu früh.** Beleg: `Views/TafelView.swift:147-150`. Jeder Tipp startet eine eigene Uhr, die erste löscht den Hinweis. Wer nach 3 s noch einmal tippt, sieht ihn nur 1 s. · Lösung: die laufende Uhr vor dem Neustart abbrechen.
+
+## Neues, durchgesehen ohne weiteren Befund
+- **Einschalten je Marke:** Nur LG und Philips bekommen den Satz, das Beispiel „Ein“. Samsung, Sony, Roku und Google TV behalten „Ein / Aus“ und werden nie „aus“ genannt; die Prüfung fragt sie nicht.
+- **Stumm und keine Verbindung oder Kopplung:** „Prüfen“ bzw. „Koppeln“ geht vor (`Views/StageSide.swift:19-24`; `offersUnmute` verlangt eine stehende Leitung), auch auf dem kleinen iPhone (`TafelView.swift:129`). Beim Verlassen der App, Wechsel des Fernsehers und „Aus“ endet die Anzeige.
+- **Ankunft (`Views/Arrival.swift`):** nur bei neuem Eintrag, Berühren beendet, VoiceOver überspringt, „Bewegung reduzieren“ blendet. Ein App-Wechsel mittendrin bricht nichts ab; die Uhr läuft weiter und endet nach der Rückkehr. Die Tasten bleiben in keinem Weg gesperrt, höchstens rund 1,3 s; die erste Berührung beendet nur und sendet nichts.
+- **Leere Kreise ohne Schloss:** Tippen öffnet die Eingabe. Danach bleibt alles offen, mit „Offen“, blauem Rand und Hinweis; beim Verlassen der Tafel wieder gesperrt. Roku ohne Lieblingssender unverändert.
+- **Taste am ausgeschalteten LG/Philips:** fragt nach; bleibt er aus, steht kein „ARD“. Meldet er sich, ist das Pult gleich wieder farbig.
+- **Suchzeile:** „Nochmal suchen“ kommt nach der Suche immer zurück. **Verlorene Funktion:** keine gefunden. `tafel.firstHint` ist überall sauber entfernt. Das Ergebnis vom Typenschild behält die volle Schrift.
+
+## Tests
+- 145 → 154: 9 neue, kein Name verschwunden, keine Erwartung gelockert. Entfernte Zeilen einzeln gelesen: neuer Satz, `warte` → `brauche`, „localhost“ → 127.0.0.1. Die vorgegebene WLAN-Adresse in drei Tests ist nötig und berechtigt.
+- **`testAbrissNachDemSenden`: kein Fehler der App gefunden, sehr wahrscheinlich ein stockender Mac; nicht bewiesen.** Im roten Lauf 51651623930 hing der Schritt „nach 3 s geht wieder eine hinaus“. Der Test dauerte 20,6 s; davon erklären feste Pausen und dieser Hänger nur rund 12 s. Also stockten auch die ersten Schritte, die sonst sofort fertig sind. `testPfeileStehenGleichHoch` (reine Rechnung) brauchte 7,4 s, im grünen Lauf 0,57 s.
+- Zeitgrenze und Wettlauf im Programm nachgerechnet: Die Sperre von 3 s beginnt vor der Pause des Tests; hinter der ersten Taste wartet nichts (`Store.swift:327-366`). Eine Anfrage lebt 4 s (`Clients.swift:102`): Stockt sie länger, meldet die App „Keine Verbindung“ und sendet absichtlich nicht nach. Das ist richtig, ein zweites „Ein / Aus“ könnte zurückschalten. Der Test wartet dann vergeblich. · Empfehlung: `lastError` und `said` in die Fehlermeldung aufnehmen, dann ist die Ursache beim nächsten Mal belegt. Ein grüner Lauf mit 127.0.0.1 beweist noch nichts.
+- Lücken: Ablauf der Ankunft (nur Maße und Auslöser geprüft), T1, T2.
+
+**Nur am Gerät:** LG/Philips in Bereitschaft, Stumm bei Samsung/Roku/Google TV, Ankunft mit Berühren und VoiceOver, Kamera, echter Kauf. **Inhaber:** unverändert (echte Fernseher, Anschrift für die Netzseiten, Datenschutz rechtlich, sein Ja zum Einreichen).
+
+## Design Runde 9 (einstimmig 9/9/9/8/8)
+
+### Prüfer 1
+Grundlage: Blatt (erste Reihe), 56 Einzelbilder in voller Größe, Vergleich mit start-1/start-2.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- **leicht/modern 9:** weißer Grund, drei klare Farbflächen, ein kräftiger Knopf, keine Karten und Schatten (20, 04, 09).
+- **menschlich 9:** gezeichneter Fernseher mit Füßchen zeigt Sender, Ton, Stumm, Aus und Fehler. Kurze, normale Sätze.
+- **eigenständig 9:** Koralle/Blau/Gelb und die Halbrund-Formen gibt es in keiner anderen App des Hauses.
+- **Klarheit 8:** Pult und Große Tasten versteht man sofort. „Tastatur“ (13, 43, 57) öffnet aber keine Tastatur, sondern vor allem eine Wischfläche.
+- **Handwerk 8:** Die Kamera (30a, 30b, 30c) verlangt „in den Rahmen“, zeigt aber keinen Rahmen und verdeckt das Schild. Bei Große Tasten (02) klebt der Fernseher am Titel.
+
+#### Aufgaben nach Wirkung
+**Schaltpult-D1 · 30a, 30b, 30c Kamera.** Stört: kein Rahmen trotz Aufforderung; zwei schwarze Textkästen liegen auf dem Schild, unten ein dritter.
+Lösung: Rahmen in Fernsehform wie auf 09 (Breite Bildschirm minus 48 pt, Seitenverhältnis 16:10, Ecken 28 pt, Linie 3 pt #FFFFFF, zwei Füßchen), mittig zwischen Hinweis und Auslöser; außerhalb Abdunklung #0A0C14 mit 55 %. Darüber nur „Typenschild in den Rahmen“, 17 pt halbfett weiß, ohne Kasten. „Leicht schräg halten“ entfällt dort. Unter dem Rahmen eine Textzeile „Schild nicht erreichbar?“ (15 pt), Antippen zeigt den Tipp mit der alten Fernbedienung. Der Datenhinweis unten bleibt im Wortlaut, ohne Kasten auf der Abdunklung.
+Abnahme: Fernseh-Rahmen sichtbar, im Rahmen liegt kein Text, höchstens eine Hinweiszeile darüber; gilt auch bei 320 pt und großer Schrift.
+
+**Schaltpult-D2 · 13, 43, 57, 86 Tastatur.** Stört: Wer „Tastatur“ antippt, sieht keine Tastatur, sondern ein Wischfeld über zwei Drittel der Höhe.
+Lösung: Beim Öffnen Feld sofort aktiv (Rand 2 pt #2F55F0) und iPhone-Tastatur offen. Wischfeld und Ton-Säule füllen nur den Platz zwischen Feld und Tastatur (mindestens 160 pt); wird es enger, entfällt die Ton-Säule. Untere Tastenreihe erst nach Schließen der Tastatur. Pfeile im Wischfeld #14172F statt Blau, wie auf dem Pult.
+Abnahme: Das erste Bild nach dem Antippen zeigt Schreibmarke und Tastatur; Pfeile dunkel wie auf 20.
+
+**Schaltpult-D3 · 20, 01, 21, 35a Pult: Markenzeichen „Die Ton-Säule ist der Pegel“.** Stört: Der Fernseher reagiert schön (35a), die gelbe Säule selbst bleibt in Ruhe wie jede andere Taste.
+Lösung: Säule #FFEFB3 füllt sich von unten mit #FFDB5E genau bis zur Lautstärke (18 von 100 = 18 % der Höhe), Oberkante gerade, an der Säulenform beschnitten. Plus/Minus, „18“ und „Ton“ bleiben an ihrem Platz. Ziehen auf der Säule ändert den Ton in Einerschritten mit feinem Tick. Stumm: Füllung fällt in 0,25 s auf 0. Kein bekannter Wert: keine Füllung. Dunkel: #3D3300 mit Füllung #665600.
+Abnahme: Auf 20 steht unten ein kräftigeres Gelb von 18 % Höhe, auf 21 keines; Zahl und Zeichen sind gleich gut lesbar.
+
+**Schaltpult-D4 · 02, 22f, 24a, 36, 37, 92 Große Tasten.** Stört: Fernseher sitzt rund 10 pt unter dem Titel, darunter bleiben 40 pt leer; der Kopf wirkt gequetscht.
+Lösung: Fernseher samt Nebentext 14 pt tiefer setzen: 24 pt Abstand zum Titel, rund 26 pt von den Füßchen zur gelben Taste. Tasten bleiben unverändert.
+Abnahme: Luft über und unter dem Fernseher wirkt gleich; das „ß“ und „g“ des Titels berühren optisch nichts.
+
+**Schaltpult-D5 · 22c, 22a Pult ausgeschaltet.** Stört: „Am Fernseher einschalten“ klemmt mit etwa 12 pt zwischen Füßchen und der wirkungslosen Taste „Stumm“; der einzige wichtige Satz geht unter.
+Lösung: „Stumm“ in diesem Zustand ausblenden. Der Satz steht an ihrer Stelle: 17 pt halbfett #14172F, zweizeilig, mittig, 24 pt unter den Füßchen.
+Abnahme: Zwischen den grauen Säulen stehen nur Fernseher und Satz. 22g mit „Ein“ bleibt, wie es ist.
+
+**Schaltpult-D6 · 05 Suche.** Stört: „Jetzt ist er an“ ist der größte Knopf, während die App schon sucht; unklar, ob man ihn drücken muss.
+Lösung: Überschrift während der Suche „Wir suchen Ihren Fernseher“ (28 pt), darunter „Bitte einschalten, falls er aus ist.“ (17 pt #5B5F7F). Knopf entfällt, bis die Suche endet; danach gelten 25 und 26 unverändert.
+Abnahme: Auf 05 kein blauer Knopf, die drei Zeilen bleiben erreichbar.
+
+### Prüfer 2
+Geprüft: Übersichtsblatt, 47 Einzelbilder in voller Größe, Vergleich mit start-1 und start-2. Maße in pt, etwa am Bild abgelesen.
+
+| leicht/modern | menschlich | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+- Leicht/modern 9: weißer Grund, drei klare Farben, keine Schatten, keine Kartenstapel; auch dunkel stimmig (90).
+- Menschlich 9: Der gezeichnete Fernseher zeigt Sender, Ton, Stumm, Aus und Fehler. Das ist eine Idee, kein Baukasten.
+- Eigenständig 9: Rosa Senderwippe, blaues Rad, gelbe Tonwippe kehren als Zeichen im Fernseher wieder; im Haus unverwechselbar.
+- Klarheit 8: 30a verlangt „in den Rahmen", zeigt aber keinen Rahmen. In 05 läuft die Suche schon, der Hauptknopf „Jetzt ist er an" sagt nicht, was er tut.
+- Handwerk 8: In 30a verdecken zwei schwarze Textblöcke das Schild; in 02 klebt der Fernseher am Titel.
+#### Aufgaben nach Wirkung
+**Schaltpult-D1 · Kamera (30a, 30b, 30c)** Stört: Der angesprochene Rahmen fehlt, Hinweise liegen auf dem Motiv.
+Lösung: Rahmen mit 24 Seitenrand, Verhältnis 16:10, Radius 28, Linie 3 #FFFFFF, zwei kurze Fernseherfüße darunter; außerhalb 45 % #0B0D17. Über dem Rahmen nur „Typenschild in den Rahmen, leicht schräg halten" (17 halbfett, weiß, ohne Kasten). Unter dem Rahmen einzeilig „Nicht erreichbar? Alte Fernbedienung geht auch." (15, weiß). Der lange zweite Kasten entfällt; der Datenhinweis bleibt unten.
+Abnahme: Rahmen sichtbar, kein Text oder Kasten in seiner Fläche, auch bei 320 Breite und großer Schrift.
+
+**Schaltpult-D2 · Suche (05, 85)** Stört: „Wir suchen im WLAN …" und „Jetzt ist er an" widersprechen sich als Zustand und Handlung.
+Lösung: Titel „Fernseher wird gesucht", darunter „Bitte schalten Sie ihn ein." (17, #5A5F80). Während der Suche kein blauer Knopf; die drei Zeilen bleiben. Bleibt die Suche leer, erscheint wie in 26 „Nochmal suchen".
+Abnahme: Auf 05 steht eine Aussage, kein Knopf „Jetzt ist er an"; auf 26 genau ein blauer Knopf.
+
+**Schaltpult-D3 · Markenzeichen: Die Tonwippe ist der Pegel (01, 20, 35a, 13, 90)** Stört: Beim Lautstellen steht die 18 zweimal nebeneinander, die große gelbe Fläche selbst zeigt nichts.
+Lösung: Wippe #FFEFB0 von unten bis zum Tonwert mit #FFD95A füllen (18 = 18 % der Höhe, gerade Oberkante, in der Wippenform beschnitten). Bei Tastendruck gleitet die Kante in 0,2 s. Im Fernseher statt der zweiten 18 nur die Füllung und das Lautsprecherzeichen (32). Stumm: Füllung weg, Zahl durchgestrichen wie jetzt. Tonwert unbekannt: keine Füllung. Dunkel: Füllung #6B5C00 auf #3D3500.
+Abnahme: Auf 01 ist die Wippe unten sichtbar kräftiger gelb; auf 35a steht 18 nur einmal; Plus, Minus und Zahl bleiben gut lesbar.
+
+**Schaltpult-D4 · Große Tasten, Kopf (02, 22f, 36, 37, 52)** Stört: Zwischen Titel und Fernseher nur etwa 14 Luft, darunter etwa 40; der Kopf wirkt zusammengeschoben.
+Lösung: Fernseher samt Text daneben um 12 nach unten, Abstand zur gelben Reihe 28. Tasten bleiben an ihrem Platz.
+Abnahme: Luft über und unter dem Fernseher unterscheidet sich um höchstens 4.
+
+**Schaltpult-D5 · Tastatur (13, 57, 93b)** Stört: Der Titel verspricht eine Tastatur, zu sehen ist vor allem eine Wischfläche; blaue Pfeile neben sonst dunklen.
+Lösung: Titel „Tippen und Wischen", am Pult-Knopf bleibt „Tastatur". Im Feld „Suchwort eintippen" statt „Suchwort", davor das Tastaturzeichen (20, #5A5F80). Pfeile hell #12152E wie auf dem Pult. Platzhalter bei großer Schrift höchstens 28.
+Abnahme: Titel nennt beide Funktionen; Pfeile auf 13 und 01 haben dieselbe Farbe; nichts abgeschnitten auf 57.
+
+**Schaltpult-D6 · Ausgeschaltet (22c)** Stört: „Am Fernseher einschalten" sitzt eng (etwa 12) auf „Stumm", und Stumm ist ohne Bild nutzlos.
+Lösung: In diesem Zustand „Stumm" ausblenden, den zweizeiligen Hinweis (17 halbfett, #12152E) 20 unter die Fernseherfüße setzen.
+Abnahme: Zwischen den Wippen stehen nur Fernseher und Hinweis; Wippen und Rad verschieben sich nicht.
+
+### Prüfer 3
+Grundlage: Übersichtsblatt, 58 Einzelbilder in voller Größe, Vergleichsblätter start-1/start-2.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+- **Leicht/modern 9:** weißer Grund, drei helle Farben mit fester Bedeutung (Rosa Sender, Gelb Ton, Blau Steuern).
+- **Menschlich 9:** gezeichneter Fernseher statt Symbolkästchen, kurze Sätze.
+- **Eigenständig 9:** Der Fernseher zeigt Sender, Lautstärke, Stumm und Aus selbst; im Haus sieht keine App so aus.
+- **Klarheit 8:** Das Pult (01) versteht man sofort. Mangel: 30a verlangt „Typenschild in den Rahmen“, es ist kein Rahmen zu sehen. Dazu 28: Punkt nötig, Taste zeigt Komma.
+- **Handwerk 8:** Mangel: In 30a/30b/30c liegen Hinweiskästen auf dem Schild, das man treffen soll. Dazu 02: Fernseher klebt unter dem Titel.
+
+#### Aufgaben nach Wirkung (Maße in pt, Bildbreite 414)
+**Schaltpult-D1 – Markenzeichen: Der Fernseher ist der Kamerarahmen** (30a, 30b, 30c)
+- Stört: Der Text nennt einen Rahmen, den es nicht gibt; man weiß nicht, wie nah man heran soll.
+- Lösung: Zapuno-Fernseher als Sucher: 358 × 206, mittig, Oberkante y 300, Ecken 32, Linie 4 #FFFFFF, zwei schräge Beinchen (14 lang). Innen klares Kamerabild, außen #000000 mit 45 %. Beim Auslösen füllt er sich in 0,4 s von unten mit #2F55EE bei 25 % und wandert an die Fotostelle von 11. Bei 320 Breite 280 × 161, mittig zwischen Hinweis und Auslöser. Bei „Bewegung reduzieren“ wechselt nur die Linienfarbe.
+- Abnahme: In allen drei Bildern steht ein weißer Fernseher mit Beinchen; innen kein Text, kein Knopf.
+
+**Schaltpult-D2 – Kamera: ein Hinweis statt gestapelter Kästen** (30a, 30b, 30c)
+- Stört: Drei schwarze Textkästen plus „Noch 3 gratis“ verdecken das Schild.
+- Lösung: Über dem Rahmen nur „Typenschild in den Rahmen“ (20 halbfett, #FFFFFF, ohne Kasten). Unter dem Rahmen Textknopf „Schild nicht erreichbar?“ (16, #FFFFFF, 44 hoch), öffnet den Satz zur Fernbedienung und „leicht schräg halten“. Unten einzeilig „Foto geht an OpenAI · Einzelheiten“ (14, #FFFFFF), antippbar mit dem bisherigen vollen Text (ausführlich schon in 30).
+- Abnahme: Höchstens vier kurze Texte, keiner liegt im Rahmen.
+
+**Schaltpult-D3 – Adresse: Punkt statt Komma** (28, 28a)
+- Stört: Die Tastatur bietet nur „,“; „Komma wird zum Punkt.“ muss das erklären.
+- Lösung: Tastatur mit Ziffern und Punkttaste; Erklärzeile entfällt, die Umwandlung bleibt still erhalten. Hilfetext 12 unter dem Feld.
+- Abnahme: Taste „.“ sichtbar, das Wort „Komma“ kommt nicht mehr vor.
+
+**Schaltpult-D4 – Große Tasten: Kopf ordnen** (02, 22f, 36, 36a, 37, 52, 92)
+- Stört: Über dem Fernseher rund 14 Luft, darunter rund 42. Lösung: Fernseher samt Text 12 tiefer (Oberkante y 130 statt 118), Tasten bleiben. Abnahme: oben mindestens 24, unter den Beinchen etwa 30.
+
+**Schaltpult-D5 – Suche: Knopf sagt, was passiert** (05)
+- Stört: Die Suche läuft schon, der größte Knopf heißt trotzdem „Jetzt ist er an“. Lösung: Knopf „Neu suchen“, #FFFFFF mit Umriss 1,5 und Schrift #2F55EE, Größe und Stelle gleich. Abnahme: Der Knopf benennt eine Handlung.
