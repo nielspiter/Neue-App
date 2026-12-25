@@ -316,7 +316,8 @@ struct TalkShare: Identifiable, Equatable {
 }
 
 /// Das Bild des Profils: je Gespräch ein Balken, so lang wie gesprochen wurde. Über der Linie die anderen, darunter „Ich“, in den
-/// Farben des Streifens; ohne Namen liegt er grau auf der Linie. Unter jedem Balken steht sein Tag. Ein Tipp wählt einen Balken: Der
+/// Farben des Streifens; ohne Namen liegt er grau auf der Linie. Unter jedem Balken steht sein Tag, bei
+/// mehreren am selben Tag auch die Uhrzeit. Ein Tipp wählt einen Balken: Der
 /// Faden führt von ihm zum Namen des Gesprächs und wer wie lange sprach; ein Tipp darauf öffnet es. Gewählt ist zuerst das neueste.
 struct TalkBars: View {
     let talks: [Conversation]
@@ -327,6 +328,8 @@ struct TalkBars: View {
     private static let gap: CGFloat = 8
     /// Höhe des Bogens zwischen den Tagen und dem Namen.
     private static let bend: CGFloat = 20
+    /// Höhe einer Zeile unter den Balken.
+    private static let dayLine: CGFloat = 16
     private typealias P = AppRecipe.Palette
 
     var body: some View {
@@ -357,15 +360,24 @@ struct TalkBars: View {
         return CGFloat(index) * (bar + 8) + bar / 2
     }
 
+    /// Welche Gespräche den Tag mit einem anderen teilen: Dort steht die Uhrzeit dabei.
+    nonisolated static func sharesDay(_ dates: [Date], calendar: Calendar = .current) -> [Bool] {
+        dates.map { date in dates.filter { calendar.isDate($0, inSameDayAs: date) }.count > 1 }
+    }
+
     /// „17. Dez.“ unter jedem Balken, der gewählte kräftig.
     private func days(_ selected: Int) -> some View {
-        HStack(spacing: Self.gap) {
+        let shared = Self.sharesDay(talks.map(\.createdAt))
+        return HStack(alignment: .top, spacing: Self.gap) {
             ForEach(Array(talks.enumerated()), id: \.element.id) { index, talk in
-                Text(PlusPlan.shortDay(talk.createdAt))
-                    .font(.footnote.weight(index == selected ? .semibold : .regular)).monospacedDigit()
-                    .foregroundStyle(index == selected ? P.ink : P.muted)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity)
+                VStack(spacing: 0) {
+                    Text(PlusPlan.shortDay(talk.createdAt)).frame(height: Self.dayLine)
+                    if shared[index] { Text(DayText.time(talk.createdAt)).frame(height: Self.dayLine) }
+                }
+                .font(.footnote.weight(index == selected ? .semibold : .regular)).monospacedDigit()
+                .foregroundStyle(index == selected ? P.ink : P.muted)
+                .lineLimit(1).minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
             }
             // Dieselben Plätze wie die Balken.
             ForEach(talks.count..<max(talks.count, 6), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
@@ -420,10 +432,15 @@ struct TalkBars: View {
     }
 
     private func thread(_ index: Int) -> some View {
-        Canvas { context, size in
-            let path = ThreadPath.path(from: CGPoint(x: Self.middle(of: index, count: talks.count, in: size.width), y: 2), turn: Self.bend - 4, to: size.height - 3)
+        let shared = Self.sharesDay(talks.map(\.createdAt))
+        // Haben nur andere Balken eine zweite Zeile, beginnt der Faden trotzdem direkt unter dem eigenen Tag.
+        let lift: CGFloat = shared.contains(true) && !shared[index] ? Self.dayLine : 0
+        return Canvas { context, size in
+            let start = CGPoint(x: Self.middle(of: index, count: talks.count, in: size.width), y: 2)
+            let path = ThreadPath.path(from: start, turn: lift + Self.bend - 4, to: size.height - 3)
             context.stroke(path, with: .color(P.muted), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
         }
+        .padding(.top, -lift)
     }
 
     private func key(_ voice: Band.Voice, _ name: String, _ seconds: Double) -> some View {

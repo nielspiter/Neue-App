@@ -56,7 +56,7 @@ struct WelcomeView: View {
 
     // MARK: 1 – Was die App tut
 
-    /// Der Anfang eines Beispielgesprächs. Der Ring sitzt im ersten Stück, der Faden führt zu dem Satz, der dort gesagt wurde.
+    /// Der Anfang eines Beispielgesprächs. Der Punkt sitzt im ersten Stück, der Faden führt zu dem Satz, der dort gesagt wurde.
     /// Wer oben und wer unten steht, sagt die Zeile direkt über dem Streifen; dass die Namen nicht von selbst kommen, der Fuß.
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {

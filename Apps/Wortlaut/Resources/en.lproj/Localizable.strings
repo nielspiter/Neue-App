@@ -360,11 +360,12 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Summaries\nwith Apple Intelligence, iOS 26 or later";
-"plus.due.from" = "From %1$@: %2$@";
+"plus.f.all" = "Unlimited conversations and folders\nshare as PDF and subtitles too";
+"plus.due.then" = "Then %@";
 "gap.label" = "Interrupted at %@";
 "gap.label.pause" = "Paused at %@";
 "speaker.alternate.how" = "To the end: %@";
 "plus.f.noLanguage" = "Summary: not yet in the language of your conversations.";
-"speaker.many" = "Select several";
-"speaker.between" = "Select all in between";
+"speaker.many" = "Name several paragraphs";
+"speaker.grips" = "Drag the handles, then tap one name for all of them.";
 "me.export.preview" = "How the shared text looks";

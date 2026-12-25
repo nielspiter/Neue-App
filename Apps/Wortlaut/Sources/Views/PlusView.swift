@@ -89,12 +89,7 @@ struct PlusPlan: Identifiable {
         date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide)).replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 
-    /// „24. Dezember 2026“, nie umbrochen.
-    private static func fullDay(_ date: Date) -> String {
-        date.formatted(Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.wide).year()).replacingOccurrences(of: " ", with: "\u{00A0}")
-    }
-
-    /// Die Pflichtzeile am Kaufknopf: wann wie viel abgebucht wird. Ganz in der Sprache der App.
+    /// Wann wie viel abgebucht wird, in einem Satz. So liest VoiceOver die Zeile am Kaufknopf vor. Ganz in der Sprache der App.
     static func due(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.due.yearly" : "plus.due.monthly", price) }
         let amount = T(isYearly ? "plus.perYear" : "plus.perMonth", price)
@@ -108,10 +103,11 @@ struct PlusPlan: Identifiable {
         return T("plus.due.trial.short", longDay(chargeDay(after: trialDays, from: today)), amount)
     }
 
-    /// Die Zeile unter dem Knopf: „Ab 24. Dezember 2026: 29,99 € pro Jahr“. Ohne Gratis-Tage die ganze Pflichtzeile.
-    static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
+    /// Die Zeile unter „7 Tage gratis testen“: „Danach 29,99 € pro Jahr“. Der Tag steht im Zeitstrahl darüber, der immer mit im Bild ist.
+    /// Ohne Gratis-Tage die ganze Pflichtzeile.
+    static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int) -> String {
         guard trialDays > 0 else { return due(isYearly: isYearly, price: price, trialDays: 0) }
-        return T("plus.due.from", fullDay(chargeDay(after: trialDays, from: today)), T(isYearly ? "plus.perYear" : "plus.perMonth", price))
+        return T("plus.due.then", T(isYearly ? "plus.perYear" : "plus.perMonth", price))
     }
 
     /// Verlängerung und Kündigung, das Kleingedruckte darunter.
@@ -128,8 +124,8 @@ struct PlusPlan: Identifiable {
 /// Aufgabe; die Voraussetzung steht gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
-/// Der Tag steht einmal hervorgehoben im Zeitstrahl, der Betrag einmal in der Karte. Unter dem Knopf stehen beide noch einmal klein, aber
-/// in voller Schriftfarbe, mit vollem Datum, Verlängerung und Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Der Tag der Abbuchung steht einmal, im Zeitstrahl; der Betrag in der Karte und deutlich unter dem Knopf, darunter Verlängerung und
+/// Kündigung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -207,11 +203,14 @@ struct PlusView: View {
 
     private var titleText: String { canSummarize ? T("plus.title.todo") : T("plus.title") }
 
-    /// Das Beispiel ist die Hauptsache. `isTight`: Alles steht enger, damit es neben dem Zeitstrahl Platz behält; `isSmall` macht auch
-    /// seinen Satz kleiner. Die Häkchen (`gap`) rücken erst zuletzt zusammen.
+    /// Mit Zusammenfassung: zwei Aufgaben als Beispiel, `isTight` nur noch eine. Ohne sie: ein markierter Satz; `isTight` stellt alles enger,
+    /// `isSmall` macht ihn kleiner, die Häkchen (`gap`) rücken erst zuletzt zusammen.
     private func page(showsSample: Bool, isTight: Bool = false, isSmall: Bool = false, gap: CGFloat = 11) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsSample { example(size: isSmall ? 21 : canSummarize ? 26 : 24, lane: isSmall ? 14 : 18).padding(.top, isTight ? 8 : 18) }
+            if showsSample {
+                example(size: canSummarize ? (isSmall ? 20 : 22) : (isSmall ? 21 : 24), lane: canSummarize || isSmall ? 14 : 18, isShort: isTight)
+                    .padding(.top, isTight ? 8 : 18)
+            }
             benefits(spacing: gap).padding(.top, isTight ? 14 : 20)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -255,15 +254,15 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Vom Streifen zum Ergebnis: die erste Aufgabe aus der Zusammenfassung des Beispiels, dieselbe wie in der App, oder, wo es die nicht
+    /// Vom Streifen zum Ergebnis: die Aufgaben aus der Zusammenfassung des Beispiels, dieselben wie in der App, oder, wo es die nicht
     /// gibt, ein markierter Satz. „Beispiel …“ steht nur da, wenn auch eines zu sehen ist; bei großer Schrift darunter, sonst bliebe
     /// das Wort allein am unteren Rand stehen.
     @ViewBuilder
-    private func example(size: CGFloat, lane: CGFloat = 14) -> some View {
-        let task = canSummarize ? SummaryLine.parse(T("demo.1.summary")).first { !$0.isBullet }?.text : nil
+    private func example(size: CGFloat, lane: CGFloat = 14, isShort: Bool = true) -> some View {
+        let tasks = canSummarize ? SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.map(\.text) : []
         let highlight = canSummarize ? nil : Highlight.make(from: sample)
-        if let task {
-            labelled { taskExample(task, size: size, lane: lane) }
+        if let task = tasks.first {
+            labelled { taskExample(task, second: isShort || tasks.count < 2 ? nil : tasks[1], size: size, lane: lane) }
         } else if let highlight {
             labelled { sentenceExample(highlight, size: size, lane: lane) }
         }
@@ -280,11 +279,21 @@ struct PlusView: View {
 
     private var sampleBand: Band { Band.make(segments: sample, duration: DemoData.appointmentLength) }
 
-    private func taskExample(_ task: String, size: CGFloat, lane: CGFloat) -> some View {
+    private func taskExample(_ task: String, second: String?, size: CGFloat, lane: CGFloat) -> some View {
         let band = sampleBand
         let ring = SummaryLine.time(of: task, in: sample).map { band.middle(at: $0) }
         return SoundThread(band: band, ring: ring, lane: lane, showsFlags: false) {
-            TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
+            VStack(alignment: .leading, spacing: 10) {
+                TaskAtThread(text: task, size: size) { TaskBox().accessibilityHidden(true) } detail: { EmptyView() }
+                if let second { secondTask(second) }
+            }
+        }
+    }
+
+    private func secondTask(_ text: String) -> some View {
+        HStack(spacing: 14) {
+            TaskBox().accessibilityHidden(true)
+            Text(text).font(.body).foregroundStyle(P.ink).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -305,8 +314,9 @@ struct PlusView: View {
 
     /// Was auf diesem iPhone wirklich geht. Ohne Apple Intelligence fehlt die Zusammenfassung; dann stehen die übrigen Vorteile mit Zahlen da.
     private var advantages: [String] {
-        canSummarize ? [T("plus.f.ai"), T("plus.f.talks"), T("plus.f.more")]
-            : [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
+        // Bei großer Schrift einzeln: Kurze Zeilen brechen besser um.
+        if canSummarize { return scrollsAll ? [T("plus.f.ai"), T("plus.f.talks"), T("plus.f.more")] : [T("plus.f.ai"), T("plus.f.all")] }
+        return [T("plus.f.talks.week", Allowance.freePerWeek), T("plus.f.folders", FoldersView.freeFolders), T("plus.f.files")]
     }
 
     /// Warum es hier keine Zusammenfassung gibt: Dem Modell fehlt nur die Sprache, oder es gibt keines.
@@ -355,7 +365,7 @@ struct PlusView: View {
             Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(lines[0]).font(font).foregroundStyle(P.ink).lineLimit(1).minimumScaleFactor(0.8)
-                if lines.count > 1 { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1) }
+                if lines.count > 1 { Text(lines[1]).font(.footnote).foregroundStyle(P.muted).lineLimit(1).minimumScaleFactor(0.8) }
             }
         }
         .foregroundStyle(P.ink)
@@ -516,7 +526,7 @@ struct PlusView: View {
             if scrollsAll {
                 dueLine.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 10)
             } else {
-                dueLine.padding(.top, 10)
+                dueLine.padding(.top, 7)
                 finePrint.padding(.top, 1)
                 links
             }
@@ -529,13 +539,14 @@ struct PlusView: View {
         .overlay(alignment: .top) { if scrollsAll { edge } }
     }
 
-    /// Betrag und Tag, immer am Knopf, klein wie die Zeile darunter, aber nie blass: Das Kleingedruckte darf sie nicht allein tragen.
+    /// Der Betrag, immer am Knopf und deutlich größer als das Kleingedruckte. Bei großer Schrift steht auch der Tag hier, denn dort rollt der
+    /// Zeitstrahl mit weg.
     @ViewBuilder
     private var dueLine: some View {
         if let selected {
             let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
                 : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
-            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .footnote).monospacedDigit().foregroundStyle(P.ink)
+            Text(text).font(scrollsAll ? .subheadline.weight(.medium) : .callout.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
@@ -758,7 +769,7 @@ struct ChargeLine: View {
     }
 
     /// Abstand zweier Wörter.
-    nonisolated static let air: CGFloat = 8
+    nonisolated static let air: CGFloat = 14
     /// So weit darf ein langes Wort („Przypomnienie“) vor seinem Feld beginnen: gut ein halber Tag, es steht also noch bei ihm.
     private static let shift: CGFloat = 24
 

@@ -3,7 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Abschrift: Der Titel steht zwischen den oberen Knöpfen, darunter fest Reiter und Streifen; Kopf und Abspieler sind auf allen drei
-/// Reitern dieselben. In Ruhe ist der Streifen einer; beim Ziehen und Abspielen steht an seiner Stelle die Lupe (`HeadStrip`). Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
+/// Reitern dieselben. In Ruhe zeigt der Streifen das ganze Gespräch; beim Ziehen und Abspielen steht an seiner Stelle die Lupe (`HeadStrip`). Wer welche Farbe hat, sagt der Name an jedem Absatz. Der Punkt steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
 /// Beim Abspielen rückt der nächste Absatz an seinen Platz; wer selbst blättert,
 /// wird nicht zurückgeholt. Ein Tipp in den Streifen springt an die Stelle.
 struct TranscriptView: View {
@@ -325,7 +325,7 @@ struct TranscriptView: View {
         }
     }
 
-    /// In der Zusammenfassung zeigt der Ring auf die nächste Aufgabe: Dort beginnt auch das Abspielen, solange nichts gehört wurde.
+    /// In der Zusammenfassung zeigt der Punkt auf die nächste Aufgabe: Dort beginnt auch das Abspielen, solange nichts gehört wurde.
     private func cueToTask(_ proxy: ScrollViewProxy) {
         if !player.isPlaying, player.currentTime < 1, let text = conversation.summary {
             let lines = SummaryLine.parse(text)
@@ -373,7 +373,7 @@ struct TranscriptView: View {
     /// Der Absatz, zu dem der Faden gerade läuft. „Markiert“ ist eine Auswahl, dort läuft keiner.
     private var threaded: Segment? { isAttached && tab != .marked ? segments.first { $0.id == focusID } : nil }
 
-    /// Fester Kopf, auf allen drei Reitern derselbe: Reiter und der Streifen mit dem Ring an der gehörten Stelle. Bei „Markiert“
+    /// Fester Kopf, auf allen drei Reitern derselbe: Reiter und der Streifen mit dem Punkt an der gehörten Stelle. Bei „Markiert“
     /// bleiben im Streifen nur die markierten Stücke voll gefärbt.
     private func head(_ proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -740,7 +740,7 @@ struct TranscriptView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Die wichtigste Zeile mit der Linie der Stimme, die sie gesagt hat. Steht der Ring im Kopf an ihrer Stelle, schließt der Faden
+    /// Die wichtigste Zeile mit der Linie der Stimme, die sie gesagt hat. Steht der Punkt im Kopf an ihrer Stelle, schließt der Faden
     /// oben an. Ohne eindeutige Stelle gibt es keine Linie.
     @ViewBuilder
     private func summaryLead(_ text: String?, isTask: Bool) -> some View {
@@ -1521,11 +1521,11 @@ private struct FocusWatcher: View {
     }
 }
 
-/// Der feste Streifen über der Abschrift. Tippen oder Ziehen springt an die Stelle; vom Ring läuft der Faden bis zur Unterkante,
+/// Der feste Streifen über der Abschrift. Tippen oder Ziehen springt an die Stelle; vom gehörten Stück läuft der Faden bis zur Unterkante,
 /// dort übernimmt ihn die Linie des Absatzes.
-/// In Ruhe ist es ein einziger Streifen. Mit `hasLens` steht beim Ziehen und beim Abspielen an derselben Stelle die Lupe: was gerade
-/// zu hören ist, groß und mit der Zeit jedes Absatzes, darüber im Platz der Fähnchen klein das ganze Gespräch. Die Höhe bleibt
-/// immer gleich, der Text darunter bewegt sich nicht.
+/// Es steht immer nur ein Streifen da. Mit `hasLens` ist es beim Abspielen die Lupe: was gerade zu hören ist, groß, mit Fähnchen und der
+/// Zeit jedes Absatzes. Erst wer zieht, sieht darüber im Platz der Fähnchen klein das ganze Gespräch und wo er darin ist. Die Höhe
+/// bleibt immer gleich, der Text darunter bewegt sich nicht.
 private struct HeadStrip: View {
     let player: Player
     let band: Band
@@ -1538,7 +1538,7 @@ private struct HeadStrip: View {
     var hasThread = true
     var hasLens = false
     let onJump: (Double) -> Void
-    /// Beim Ziehen wandert der Ring mit, gesprungen wird beim Loslassen. Bricht das System die Geste ab, ist er von selbst zurück.
+    /// Beim Ziehen wandert der Punkt mit, gesprungen wird beim Loslassen. Bricht das System die Geste ab, ist er von selbst zurück.
     @GestureState private var drag: Drag? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -1546,7 +1546,9 @@ private struct HeadStrip: View {
         var time: Double
         /// Wo der Finger steht, als Anteil der Breite.
         var share: Double
-        /// Wer in der Lupe aufsetzt, hält sie fest; `nil` = im ganzen Streifen.
+        /// Was beim Aufsetzen zu sehen war; `nil` = der ganze Streifen.
+        var shown: ClosedRange<Double>?
+        /// Wer in der Lupe zieht, hält sie fest; `nil` = im ganzen Streifen.
         var lens: ClosedRange<Double>?
         /// Ein bloßer Tipp zeigt keine Lupe.
         var hasMoved: Bool
@@ -1559,7 +1561,7 @@ private struct HeadStrip: View {
 
     var body: some View {
         let drag = drag
-        // In einer Sprechpause bleibt der Ring am Ende seines Absatzes.
+        // In einer Sprechpause bleibt der Punkt am Ende seines Absatzes.
         let time = drag?.time ?? focus.map { min(max(player.currentTime, $0.start), max($0.start, $0.end - 0.01)) } ?? player.currentTime
         let range = lensRange(at: time, drag: drag)
         return GeometryReader { geo in
@@ -1574,12 +1576,14 @@ private struct HeadStrip: View {
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0)
                 .updating($drag) { value, state, _ in
-                    let lens = state == nil ? touchedLens(value, range) : state?.lens
-                    state = Drag(time: target(value, width: geo.size.width, in: lens), share: share(value, width: geo.size.width), lens: lens,
-                                 hasMoved: state?.hasMoved == true || abs(value.translation.width) > 4)
+                    let shown = state == nil ? range : state?.shown
+                    let hasMoved = state?.hasMoved == true || abs(value.translation.width) > 4
+                    let lens = draggedLens(value, shown: shown, hasMoved: hasMoved)
+                    state = Drag(time: target(value, width: geo.size.width, in: lens), share: share(value, width: geo.size.width),
+                                 shown: shown, lens: lens, hasMoved: hasMoved)
                 }
                 .onEnded { value in
-                    let lens = drag == nil ? touchedLens(value, range) : drag?.lens
+                    let lens = drag == nil ? range : drag?.lens
                     onJump(target(value, width: geo.size.width, in: lens))
                 })
         }
@@ -1596,7 +1600,7 @@ private struct HeadStrip: View {
     private func lensRange(at time: Double, drag: Drag?) -> ClosedRange<Double>? {
         guard hasLens else { return nil }
         if let lens = drag?.lens { return lens }
-        // Im ganzen Streifen gezogen: Der Ring bleibt unter dem Finger, die Lupe wandert mit.
+        // Im ganzen Streifen gezogen: Der Punkt bleibt unter dem Finger, die Lupe wandert mit.
         if let drag, drag.hasMoved { return band.lens(at: time, under: drag.share) }
         return player.isPlaying ? band.lens(at: time) : nil
     }
@@ -1618,24 +1622,28 @@ private struct HeadStrip: View {
         return (2 * lane - BandRows.gap) / 3
     }
 
-    /// Oben bleibt nur voll gefärbt, was die Lupe darunter zeigt.
+    /// Beim Ziehen steht darüber das ganze Gespräch; voll gefärbt bleibt dort nur, was die Lupe zeigt.
     private func magnified(_ time: Double, in range: ClosedRange<Double>) -> some View {
         let shown = band.spans.filter { $0.end > range.lowerBound && $0.start < range.upperBound }
         return ZStack(alignment: .top) {
-            ConversationBand(band: band, hits: shown.map { ($0.start + $0.end) / 2 }, lane: overviewLane, showsFlags: false)
+            if drag?.hasMoved == true {
+                ConversationBand(band: band, hits: shown.map { ($0.start + $0.end) / 2 }, lane: overviewLane, showsFlags: false)
+            }
             // Der nächste Absatz blendet über.
             ZStack(alignment: .top) { lens(time, in: range).id(shownParagraph(time)).transition(.opacity) }
                 .animation(reduceMotion || drag != nil ? nil : .easeInOut(duration: 0.25), value: shownParagraph(time))
         }
     }
 
-    /// Der Ausschnitt trägt keine Fähnchen, behält aber ihren Platz: So liegt er genau dort, wo in Ruhe der ganze Streifen liegt.
+    /// Der Ausschnitt liegt genau dort, wo in Ruhe der ganze Streifen liegt. Beim Ziehen gehört der Platz seiner Fähnchen der Übersicht.
     private func lens(_ time: Double, in range: ClosedRange<Double>) -> some View {
-        let part = band.excerpt(range), ring = time - range.lowerBound
+        var part = band.excerpt(range)
+        if drag?.hasMoved == true { part.marks = [] }
+        let shown = part, ring = time - range.lowerBound
         return ZStack(alignment: .top) {
-            ConversationBand(band: part, ring: ring, hidesRingAtStart: focus == nil, timesFrom: range.lowerBound)
+            ConversationBand(band: shown, ring: ring, hidesRingAtStart: focus == nil, timesFrom: range.lowerBound)
             if focus != nil, drag == nil {
-                ThreadCanvas(band: part, ring: ring, depth: Self.depth, runsOut: true)
+                ThreadCanvas(band: shown, ring: ring, depth: Self.depth, runsOut: true)
             }
         }
     }
@@ -1646,9 +1654,10 @@ private struct HeadStrip: View {
         return band.spans.last { $0.start <= time + 0.01 }?.start ?? 0
     }
 
-    /// Der gezeigte Ausschnitt, wenn der Finger in der Lupe aufsetzt; `nil` = im ganzen Streifen.
-    private func touchedLens(_ value: DragGesture.Value, _ range: ClosedRange<Double>?) -> ClosedRange<Double>? {
-        value.startLocation.y > ConversationBand.flagRoom - 4 ? range : nil
+    /// Ein Tipp gilt immer dort, wo er zu sehen war. Wer oberhalb der Lupe ansetzt und zieht, bewegt sich in der Übersicht, die dann dort
+    /// erscheint: `nil` = im ganzen Streifen.
+    private func draggedLens(_ value: DragGesture.Value, shown: ClosedRange<Double>?, hasMoved: Bool) -> ClosedRange<Double>? {
+        hasMoved && value.startLocation.y <= ConversationBand.flagRoom - 4 ? nil : shown
     }
 
     private func share(_ value: DragGesture.Value, width: CGFloat) -> Double {

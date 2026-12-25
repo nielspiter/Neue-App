@@ -95,7 +95,7 @@ final class BandTests: XCTestCase {
         }
     }
 
-    /// Der Ring in der Mitte eines Absatzes sitzt in einem Stück seiner Stimme, auch neben einem Schnitt.
+    /// Der Punkt in der Mitte eines Absatzes sitzt in einem Stück seiner Stimme, auch neben einem Schnitt.
     func testRingSitsInThePieceOfItsVoice() {
         let segments = DemoData.appointment()
         for gaps in [[], [Gap(kind: .interruption, start: 298, missing: 120)]] {
@@ -263,7 +263,7 @@ final class BandTests: XCTestCase {
         XCTAssertNil(band([(0, 50, .first), (50, 100, .me)], duration: 100).lens(at: 10, under: 0.1))
     }
 
-    /// Ein sehr kurzer Absatz zwischen langen: Die Lupe rückt näher, bis sein Stück den Ring fasst.
+    /// Ein sehr kurzer Absatz zwischen langen: Die Lupe rückt näher, bis sein Stück den Punkt fasst.
     func testLensMovesCloserForShortParagraphs() throws {
         var spans = (0..<20).map { index -> (Double, Double, Band.Voice) in (Double(index) * 100, Double(index + 1) * 100, .first) }
         spans[10] = (1000, 1005, .me)
@@ -276,6 +276,42 @@ final class BandTests: XCTestCase {
         let talk = Band(spans: [Band.Span(start: 0, end: 100, voice: .first)], marks: [20], duration: 100, holes: [Band.Hole(start: 50, end: 50)])
         XCTAssertEqual(talk.excerpt(40...80).holes, [Band.Hole(start: 10, end: 10)])
         XCTAssertTrue(talk.excerpt(60...80).holes.isEmpty)
+    }
+
+    /// Der Ausschnitt behält die Fähnchen, die in ihm stehen, an ihrer Stelle.
+    func testExcerptKeepsItsFlags() {
+        let talk = Band(spans: [Band.Span(start: 0, end: 40, voice: .first), Band.Span(start: 40, end: 60, voice: .me),
+                                Band.Span(start: 60, end: 100, voice: .first)], marks: [0, 40], duration: 100)
+        XCTAssertEqual(talk.excerpt(30...80).marks, [20])
+    }
+
+    /// Das hervorgehobene Stück ist so breit wie sein Absatz: Es verdeckt und schneidet keinen anderen, und Punkt und Faden bleiben darin.
+    func testMarkerCoversNoOtherPiece() throws {
+        for gaps in [[], [Gap(kind: .interruption, start: 298, missing: 120)]] {
+            let talk = Band.make(segments: DemoData.appointment(), duration: DemoData.appointmentLength, gaps: gaps)
+            let layout = BandLayout(talk), rows = BandRows(talk, lane: 14)
+            let pieces = ConversationBand.calm(layout.pieces(of: talk), width: 353)
+            let rects = ConversationBand.rects(of: pieces, rows: rows, top: 20, width: 353, least: 2)
+            for span in talk.spans {
+                for time in [span.start, (span.start + span.end) / 2, span.end - 0.01] {
+                    let marker = try XCTUnwrap(ConversationBand.marker(at: time, in: talk, layout: layout, pieces: pieces, rects: rects, width: 353))
+                    XCTAssertEqual(marker.voice, span.voice, "\(time)")
+                    XCTAssertEqual(marker.rect.minX, rects[marker.index].minX, accuracy: 0.001)
+                    XCTAssertEqual(marker.rect.width, rects[marker.index].width, accuracy: 0.001)
+                    for (index, rect) in rects.enumerated() where index != marker.index {
+                        XCTAssertFalse(marker.rect.insetBy(dx: 0.1, dy: 0).intersects(rect), "\(time)")
+                    }
+                    XCTAssertGreaterThanOrEqual(marker.dot.x - marker.radius, marker.rect.minX)
+                    XCTAssertLessThanOrEqual(marker.dot.x + marker.radius, marker.rect.maxX)
+                }
+            }
+        }
+    }
+
+    /// Zwei Gespräche an einem Tag bekommen im Profil eine Uhrzeit dazu.
+    func testBarsOfOneDayAreToldApart() {
+        let day = Date(timeIntervalSince1970: 1_797_940_800)
+        XCTAssertEqual(TalkBars.sharesDay([day.addingTimeInterval(-86_400 * 2), day, day.addingTimeInterval(60)]), [false, true, true])
     }
 
     /// „Unterbrochen 8:14“ steht über der Lücke und weicht Fähnchen aus; ohne Platz steht nichts da.

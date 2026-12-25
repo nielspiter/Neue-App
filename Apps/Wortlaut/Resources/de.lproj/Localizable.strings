@@ -360,11 +360,12 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Zusammenfassungen\nmit Apple Intelligence, ab iOS 26";
-"plus.due.from" = "Ab %1$@: %2$@";
+"plus.f.all" = "Unbegrenzt Gespräche und Ordner\nauch als PDF und Untertitel teilen";
+"plus.due.then" = "Danach %@";
 "gap.label" = "Unterbrochen um %@ Uhr";
 "gap.label.pause" = "Pause um %@ Uhr";
 "speaker.alternate.how" = "Bis zum Ende: %@";
 "plus.f.noLanguage" = "Zusammenfassung: noch nicht in der Sprache Ihrer Gespräche.";
-"speaker.many" = "Mehrere wählen";
-"speaker.between" = "Alle dazwischen wählen";
+"speaker.many" = "Mehrere Absätze zuordnen";
+"speaker.grips" = "Griffe ziehen, dann einen Namen für alle antippen.";
 "me.export.preview" = "So sieht der geteilte Text aus";

@@ -15,29 +15,29 @@ Ton und Text werden von der App nie übertragen.
 - Aufbau (Meisterbau 25.12.2026, Welt „Hellzeile“): eigene Menüleiste `AppShell` (vier Bereiche mit Wort, nur bei den
   Gesprächen darüber „Aufnehmen“) · Einstieg in drei Schritten (`WelcomeView`: Beispiel, wofür, die zwei Fragen des iPhones) · eigene Bezahlseite
   `PlusView` · alle Seiten auf einem Seitenstapel (`RootView`) · Grund weiß, eine Schrift: San Francisco (`typo`).
-- Farbregel: Kopiertinte gehört nur dem, was andere gesagt haben (Streifen, Ring, Faden). Rot steht nur für die laufende Aufnahme
+- Farbregel: Kopiertinte gehört nur dem, was andere gesagt haben (Streifen, Faden). Rot steht nur für die laufende Aufnahme
   (Punkt am Wort und Schreibpunkt), deren Spur und Faden sind grau. Alles zum Tippen ist Tinte.
-- Der Faden (`SoundThread`): Vom Ring im Streifen läuft eine Linie zu genau dem Satz, der dort gesagt wurde. Auf der Startseite zur
+- Der Faden (`SoundThread`): Das Stück, um das es geht, ist im Streifen höher und trägt den Punkt (`ConversationBand.Marker`; es verdeckt kein anderes). Von ihm läuft eine Linie zu genau dem Satz, der dort gesagt wurde. Auf der Startseite zur
   markierten Stelle, in der Abschrift zum laufenden Absatz
   (er steht größer, die anderen bleiben dunkel), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
-  Stelle kein Ring und kein Faden. Im Profil führt er vom gewählten Balken zum Namen des Gesprächs.
-- Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie groß die erste Aufgabe einer Zusammenfassung und nennt die Voraussetzung (Apple
+  Stelle kein Punkt und kein Faden. Im Profil führt er vom gewählten Balken zum Namen des Gesprächs.
+- Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie zwei Aufgaben einer Zusammenfassung, darunter zwei Häkchen, und nennt die Voraussetzung (Apple
   Intelligence, ab iOS 26); sonst nennt sie nur die drei Vorteile, die dort gehen, mit Zahlen, und sagt es vor dem Kauf. Dasselbe gilt, wenn das Modell die Sprache der
   Gespräche nicht kann (`OnDeviceSummary.speaks`).
-- Der Zeitstrahl (`ChargeLine`) über den Preisen zeigt nur die Tage, der Betrag steht hervorgehoben nur in der Karte; unter dem Kaufknopf stehen klein, in voller Schriftfarbe, Betrag und
-  voller Tag der ersten Abbuchung mit Jahr (`PlusPlan.dueBelowLine`).
+- Der Zeitstrahl (`ChargeLine`) über den Preisen nennt als Einziger den Tag der Abbuchung; er steht fest über dem Knopf und ist immer im Bild. Unter dem Kaufknopf steht deutlich
+  „Danach 29,99 € pro Jahr“ (`PlusPlan.dueBelowLine`), darunter Verlängerung und Kündigung. VoiceOver liest dort Betrag und Tag; bei großer Schrift steht beides am Knopf.
 - Abschrift, Markiert und Zusammenfassung haben denselben Kopf und denselben Abspieler: Titel zwischen den oberen Knöpfen, Reiter,
   Streifen. Eine Legende hat nur die Zusammenfassung, wenn sie in eine Zeile passt; in der Abschrift steht der Name an jedem Absatz. Lücken ohne Ton tragen im Streifen Grund und Uhrzeit (`CutLabels`).
 - „Markiert“ zeigt jede Stelle groß, dazu leise den Satz davor und danach (`MarkedPassage`); im Streifen bleiben nur die Stellen gefärbt.
 - Listen ohne Legende zeigen nur zwei Farben: alle anderen und „Ich“ (`Band.meAndOthers`). Profil: `TalkBars`, je Gespräch ein Balken
-  mit Tag (die letzten acht), antippbar.
+  mit Tag (die letzten acht), antippbar; mehrere an einem Tag tragen dazu die Uhrzeit.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
-- „Wer spricht?“: Hauptweg ist eine Textliste (Uhrzeit und Satz): antippen, unten den Namen wählen, die Liste rückt weiter. „Mehrere wählen“ setzt Haken,
-  „Alle dazwischen wählen“ füllt auf, „Ab hier abwechselnd“ benennt bei zwei Personen den Rest. Nichts muss gezogen werden. „Weiß ich nicht“ lässt
-  einen Absatz offen; Vergebenes ist gesichert. Bei Bedienungshilfen-Größen ein Satz nach dem anderen statt der Liste.
-- Lupe (`Band.lens`, `HeadStrip`): In Ruhe hat die Abschrift nur einen Streifen. Beim Ziehen und Abspielen steht an derselben Stelle, in derselben Höhe, die
-  gehörte Stelle vergrößert mit den Zeiten der Absätze, darüber klein das ganze Gespräch. Kurze Gespräche haben keine Lupe.
+- „Wer spricht?“: ein Satz nach dem anderen, groß, mit „Anhören“ und den Namen. „Ab hier abwechselnd“ (zwei Personen, benennt den Rest) erscheint
+  erst nach zwei Namen in dieser Sitzung, vorher steht es im Menü „…“, ebenso „Mehrere Absätze zuordnen“ mit zwei Griffen im Streifen. „Weiß ich nicht“
+  lässt einen Absatz offen; Vergebenes ist gesichert. Bei Bedienungshilfen-Größen stehen die Menüpunkte unter den Namen.
+- Lupe (`Band.lens`, `HeadStrip`): Es steht immer nur ein Streifen da. Beim Ziehen und Abspielen steht an derselben Stelle, in derselben Höhe, die
+  gehörte Stelle vergrößert mit Zeiten und Fähnchen; darüber klein das ganze Gespräch nur, solange gezogen wird. Kurze Gespräche haben keine Lupe.
 - Sprung im Text: `JumpAim` misst nach, bis der Absatz ruhig unter dem Kopf steht, auch wenn das iPhone langsam ist.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit

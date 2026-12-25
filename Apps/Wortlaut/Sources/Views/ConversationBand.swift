@@ -26,11 +26,11 @@ struct BandRows: Equatable {
 
 /// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Jede Stimme hat ihre Reihe, „Ich“ die unterste;
 /// grau in der Mitte liegt, wer noch keinen Namen hat. Er füllt immer die volle Breite: je Absatz ein Stück, genau so
-/// lang, wie gesprochen wurde. Fähnchen schweben über markierten Stellen, der Ring zeigt die Stelle, um die es geht. Fundstellen
-/// stehen in voller Farbe, der Rest tritt zurück. Der Faden zum Satz kommt von `SoundThread`.
+/// lang, wie gesprochen wurde. Fähnchen schweben über markierten Stellen. Das Stück, um das es geht, ist höher und
+/// trägt den Punkt genau an der Stelle (`Marker`); so verdeckt nichts einen Redebeitrag. Fundstellen stehen in voller Farbe, der Rest tritt zurück. Der Faden zum Satz kommt von `SoundThread`.
 struct ConversationBand: View {
     let band: Band
-    /// Stelle des Rings in Sekunden; `nil` = kein Ring.
+    /// Stelle des Punkts in Sekunden; `nil` = keiner.
     var ring: Double?
     /// Fundstellen in Sekunden: Ihre Stücke bleiben voll gefärbt, alle anderen verblassen.
     var hits: [Double] = []
@@ -39,7 +39,7 @@ struct ConversationBand: View {
     /// Höhe einer Reihe bei zwei Stimmen.
     var lane: CGFloat = 14
     var showsFlags = true
-    /// Ganz am Anfang kein Ring: Er verdeckte sonst die ersten Stücke, und die Stelle ist ohnehin klar.
+    /// Ganz am Anfang kein Punkt: Die Stelle ist ohnehin klar.
     var hidesRingAtStart = false
     /// In der Lupe steht in jedem Stück, wann der Absatz beginnt, dieselbe Zeit wie an ihm im Text. Hier: der Anfang des Ausschnitts in
     /// Sekunden; `nil` = keine Zeiten.
@@ -47,12 +47,13 @@ struct ConversationBand: View {
 
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
+    /// Halbe Höhe, die für das hervorgehobene Stück frei bleibt.
     static let ringRadius: CGFloat = 11
     /// Reihe der Miniatur in den Listen. Dort ohne Legende, deshalb nur zwei Farben: oben alle anderen, unten „Ich“ (`meAndOthers`).
     static let smallLane: CGFloat = 5
     private typealias P = AppRecipe.Palette
 
-    /// Freier Raum über dem Streifen, damit Fähnchen und Ring ganz zu sehen sind.
+    /// Freier Raum über dem Streifen, damit Fähnchen und das höhere Stück ganz zu sehen sind.
     static func top(_ rows: BandRows, showsFlags: Bool, hasRing: Bool) -> CGFloat {
         max(showsFlags ? flagRoom : 0, hasRing ? max(0, ringRadius - rows.lane / 2) : 0)
     }
@@ -81,47 +82,74 @@ struct ConversationBand: View {
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
         let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) })
         let aimed = focus.flatMap { layout.piece(at: $0, voice: band.voice(at: $0), in: pieces) }
-        let ringPlace = shownRing.map { Self.place(of: $0, in: band, layout: layout, width: size.width, rows: rows, top: top) }
-        let ringVoice = shownRing.map { band.voice(at: $0) ?? .unknown }
-        let ringTop = shownRing.map { top + rows.top(of: band.voice(at: $0) ?? .unknown) }
-        // Wo die Reihe vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
-        var ends: [CGFloat: CGFloat] = [:]
-        for (index, piece) in pieces.enumerated() {
-            let laneY = top + rows.top(of: piece.voice)
-            var rect = rect(of: piece, laneY: laneY, lane: rows.lane, width: size.width, least: least)
-            if let end = ends[laneY], rect.minX < end + 1.8 {
-                let from = min(end + 1.8, size.width - least)
-                rect = CGRect(x: from, y: laneY, width: max(least, rect.maxX - from), height: rows.lane)
-            }
-            ends[laneY] = rect.maxX
-            // Der Ring steht frei: In seiner Reihe bleiben neben ihm nur Stücke, die noch als Stück zu lesen sind; in den Reihen
-            // darunter weicht das Stück, durch das sein Faden läuft.
-            let hidden: ClosedRange<CGFloat>? = ringPlace.map { place in
-                // Ohne Namen liegt der Ring zwischen den Reihen und weicht in beiden aus.
-                let half: CGFloat = laneY == ringTop || ringVoice == .unknown ? Self.ringRadius + 1 : laneY > (ringTop ?? 0) ? 3.5 : 0
-                return (place.x - half)...(place.x + half)
-            }
-            let parts = Self.parts(of: rect, without: hidden)
-            for part in parts {
-                draw(piece.voice, in: part, isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
-            }
-            // Am Stück mit dem Ring steht die Zeit schon groß darunter.
-            if parts == [rect] { drawTime(of: piece, in: rect, layout: layout, context: context) }
+        let rects = Self.rects(of: pieces, rows: rows, top: top, width: size.width, least: least)
+        let marker = shownRing.flatMap { Self.marker(at: $0, in: band, layout: layout, pieces: pieces, rects: rects, width: size.width) }
+        for (index, piece) in pieces.enumerated() where index != marker?.index {
+            draw(piece.voice, in: rects[index], isLit: index == aimed ? true : lit.map { $0.contains(index) }, context: context)
+            drawTime(of: piece, in: rects[index], layout: layout, context: context)
         }
         drawEmptyPlaces(layout, in: context, width: size.width, top: top, height: rows.height)
         drawCuts(layout, in: context, width: size.width, middle: middle)
         if showsFlags { drawFlags(layout, in: context, width: size.width, top: top) }
-        if let ring = shownRing, let ringPlace {
-            Self.drawRing(at: ringPlace, color: Self.ringColor(band.voice(at: ring)), in: context)
+        // Seine Zeit steht schon groß darunter.
+        if let marker { Self.draw(marker, in: context) }
+    }
+
+    /// Wo die Stücke liegen, eines je `pieces`.
+    static func rects(of pieces: [BandLayout.Piece], rows: BandRows, top: CGFloat, width: CGFloat, least: CGFloat) -> [CGRect] {
+        // Wo die Reihe vorher endete: Zwischen zwei Stücken bleibt immer eine sichtbare Lücke.
+        var ends: [CGFloat: CGFloat] = [:]
+        return pieces.map { piece in
+            let y = top + rows.top(of: piece.voice)
+            let from = min(width * CGFloat(piece.from), width - least), to = width * CGFloat(piece.to)
+            // Das letzte Stück endet genau am Rand.
+            var rect = CGRect(x: from, y: y, width: max(least, to - from - (to > width - 0.5 ? 0 : 1.8)), height: rows.lane)
+            if let end = ends[y], rect.minX < end + 1.8 {
+                let start = min(end + 1.8, width - least)
+                rect = CGRect(x: start, y: y, width: max(least, rect.maxX - start), height: rows.lane)
+            }
+            ends[y] = rect.maxX
+            return rect
         }
     }
 
-    /// Was von einem Stück neben der verdeckten Stelle übrig bleibt; Splitter unter 4 Punkt entfallen.
-    nonisolated static func parts(of rect: CGRect, without hidden: ClosedRange<CGFloat>?) -> [CGRect] {
-        guard let hidden, rect.maxX > hidden.lowerBound, rect.minX < hidden.upperBound, hidden.upperBound > hidden.lowerBound else { return [rect] }
-        let left = CGRect(x: rect.minX, y: rect.minY, width: max(0, hidden.lowerBound - rect.minX), height: rect.height)
-        let right = CGRect(x: hidden.upperBound, y: rect.minY, width: max(0, rect.maxX - hidden.upperBound), height: rect.height)
-        return [left, right].filter { $0.width >= 4 }
+    /// Das hervorgehobene Stück: genau so breit wie der Absatz, nur etwas höher, mit dem Punkt darin.
+    struct Marker: Equatable {
+        var index: Int
+        var voice: Band.Voice
+        var rect: CGRect
+        var dot: CGPoint
+        /// 0 = Das Stück ist zu schmal für einen Punkt.
+        var radius: CGFloat
+    }
+
+    static func marker(at time: Double, in band: Band, layout: BandLayout, pieces: [BandLayout.Piece], rects: [CGRect], width: CGFloat) -> Marker? {
+        guard let index = layout.piece(at: time, voice: band.voice(at: time), in: pieces), rects.indices.contains(index) else { return nil }
+        let own = rects[index]
+        let rect = own.insetBy(dx: 0, dy: -min(4, max(0, ringRadius - own.height / 2)))
+        let wanted = min(own.height >= 24 ? 6.5 : 4.7, rect.width / 2 - 1.8)
+        let radius: CGFloat = wanted >= 1.5 ? wanted : 0
+        // Der Punkt und der Faden darunter bleiben ganz im Stück.
+        let edge = radius > 0 ? radius + 1.8 : min(1.5, rect.width / 2)
+        let x = max(rect.minX + edge, min(rect.maxX - edge, width * CGFloat(layout.position(of: time))))
+        return Marker(index: index, voice: pieces[index].voice, rect: rect, dot: CGPoint(x: x, y: rect.midY), radius: radius)
+    }
+
+    /// Dasselbe Stück für den Faden, der daraus wächst.
+    static func marker(at time: Double, in band: Band, lane: CGFloat, showsFlags: Bool, width: CGFloat) -> Marker? {
+        let layout = BandLayout(band), rows = BandRows(band, lane: lane)
+        let isSmall = lane <= smallLane
+        let pieces = calm(layout.pieces(of: band), width: width, isSmall: isSmall)
+        let rects = rects(of: pieces, rows: rows, top: top(rows, showsFlags: showsFlags, hasRing: true), width: width, least: isSmall ? 4 : 2)
+        return marker(at: time, in: band, layout: layout, pieces: pieces, rects: rects, width: width)
+    }
+
+    private static func draw(_ marker: Marker, in context: GraphicsContext) {
+        let corner = min(marker.rect.height >= 24 ? 6 : 5, marker.rect.width / 2)
+        context.fill(Path(roundedRect: marker.rect, cornerRadius: corner), with: .color(ringColor(marker.voice)))
+        guard marker.radius > 0 else { return }
+        let dot = CGRect(x: marker.dot.x, y: marker.dot.y, width: 0, height: 0).insetBy(dx: -marker.radius, dy: -marker.radius)
+        context.fill(Path(ellipseIn: dot), with: .color(P.paper))
     }
 
     /// Splitter verschmelzen mit dem Nachbarn derselben Stimme. In der Miniatur gilt das für alles unter 9 Punkt, sonst wäre sie Rauschen.
@@ -162,12 +190,6 @@ struct ConversationBand: View {
         context.draw(text, at: CGPoint(x: rect.minX + 6, y: rect.midY), anchor: .leading)
     }
 
-    private func rect(of piece: BandLayout.Piece, laneY: CGFloat, lane: CGFloat, width: CGFloat, least: CGFloat) -> CGRect {
-        let from = min(width * CGFloat(piece.from), width - least), to = width * CGFloat(piece.to)
-        // Das letzte Stück endet genau am Rand.
-        return CGRect(x: from, y: laneY, width: max(least, to - from - (to > width - 0.5 ? 0 : 1.8)), height: lane)
-    }
-
     /// Hier fehlt der Ton: eine gestrichelte Lücke.
     private func drawCuts(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat, middle: CGFloat) {
         let step = width / CGFloat(layout.fields)
@@ -200,37 +222,10 @@ struct ConversationBand: View {
         min(width - 10, max(0, width * CGFloat(layout.position(of: band.middle(at: mark))) - 0.9))
     }
 
-    /// Wo der Ring sitzt: in der Reihe dessen, der dort spricht, und nie am Rand abgeschnitten.
-    static func place(of time: Double, in band: Band, layout: BandLayout, width: CGFloat, rows: BandRows, top: CGFloat) -> CGPoint {
-        var x = width * CGFloat(layout.position(of: time))
-        // Neben einem Schnitt rückt der Ring zur Seite, damit die gestrichelte Lücke zu sehen bleibt.
-        for cut in layout.cuts {
-            let from = width * CGFloat(cut.lowerBound) / CGFloat(layout.fields), to = width * CGFloat(cut.upperBound) / CGFloat(layout.fields)
-            if x >= to - 0.5 { x = max(x, to + ringRadius) } else { x = min(x, from - ringRadius) }
-            if x < to { break }
-        }
-        let voice = band.voice(at: time) ?? .unknown
-        // Noch ohne Namen: Der Ring rückt hinter das letzte benannte Stück, damit jedes schon benannte sichtbar bleibt.
-        if voice == .unknown, let last = layout.pieces(of: band).last(where: { $0.voice != .unknown && width * CGFloat($0.from) < x }) {
-            x = max(x, width * CGFloat(last.to) + ringRadius + 1)
-        }
-        x = min(width - ringRadius, max(ringRadius, x))
-        return CGPoint(x: x, y: top + rows.top(of: voice) + rows.lane / 2)
-    }
-
-    /// Farbe von Ring und Faden.
+    /// Farbe des hervorgehobenen Stücks und seines Fadens.
     static func ringColor(_ voice: Band.Voice?) -> Color {
         guard let voice, voice != .unknown else { return P.muted }
         return color(voice)
-    }
-
-    static func drawRing(at place: CGPoint, color: Color, in context: GraphicsContext) {
-        func disc(_ radius: CGFloat) -> Path {
-            Path(ellipseIn: CGRect(x: place.x - radius, y: place.y - radius, width: radius * 2, height: radius * 2))
-        }
-        context.fill(disc(ringRadius), with: .color(P.paper))
-        context.fill(disc(9), with: .color(color))
-        context.fill(disc(4.7), with: .color(P.paper))
     }
 
     nonisolated static func dash(from: CGFloat, to: CGFloat, y: CGFloat) -> Path {
@@ -478,7 +473,7 @@ enum DurationText {
 
 /// Der wichtigste Satz eines Gesprächs: die erste markierte Stelle, sonst der erste Absatz, der etwas sagt.
 struct Highlight: Equatable {
-    /// Mitte des Absatzes; dort sitzt der Ring.
+    /// Mitte des Absatzes; dort sitzt der Punkt.
     var time: Double
     var speaker: String?
     var text: String

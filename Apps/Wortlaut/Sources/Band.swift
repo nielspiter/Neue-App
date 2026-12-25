@@ -98,7 +98,7 @@ struct Band: Equatable {
         return length < duration * 0.6 ? length : nil
     }
 
-    /// Der Ausschnitt um den Absatz einer Stelle. Innerhalb eines Absatzes steht er still. Ist der Absatz zu kurz, um darin den Ring zu
+    /// Der Ausschnitt um den Absatz einer Stelle. Innerhalb eines Absatzes steht er still. Ist der Absatz zu kurz, um darin den Punkt zu
     /// sehen, rückt die Lupe näher heran; ist er länger als die Lupe, wandert sie mit der Stelle.
     func lens(at time: Double) -> ClosedRange<Double>? {
         guard var length = lensLength else { return nil }
@@ -118,17 +118,18 @@ struct Band: Equatable {
         return from...(from + length)
     }
 
-    /// Nur dieser Ausschnitt, seine Zeiten ab null. Die Fähnchen stehen über dem ganzen Streifen.
+    /// Nur dieser Ausschnitt mit den Fähnchen, die darin stehen; seine Zeiten ab null.
     func excerpt(_ range: ClosedRange<Double>) -> Band {
         let from = range.lowerBound, to = range.upperBound
         func place(_ time: Double) -> Double { min(max(time, from), to) - from }
+        let flags: [Double] = marks.map { middle(at: $0) }.filter { $0 > from && $0 < to }.map { $0 - from }
         return Band(spans: spans.filter { $0.end > from && $0.start < to }.map { Span(start: place($0.start), end: place($0.end), voice: $0.voice) },
-                    marks: [], duration: max(0.01, to - from),
+                    marks: flags, duration: max(0.01, to - from),
                     holes: holes.filter { $0.end > from && $0.start < to }.map { Hole(start: place($0.start), end: place($0.end)) },
                     rowVoices: Set(spans.map(\.voice)))
     }
 
-    /// Mitte des Absatzes, zu dem eine Stelle gehört: Dort sitzen Ring und Fähnchen.
+    /// Mitte des Absatzes, zu dem eine Stelle gehört: Dort sitzen Punkt und Fähnchen.
     func middle(at time: Double) -> Double {
         spans.last { $0.start <= time && time < $0.end }.map { ($0.start + $0.end) / 2 } ?? time
     }

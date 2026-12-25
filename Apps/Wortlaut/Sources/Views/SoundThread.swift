@@ -2,10 +2,10 @@ import SwiftUI
 import PhotoCore
 
 /// Der Gedanke der App: Aus einem Stück Ton läuft ein Faden zu genau dem Satz, der dort gesagt wurde. Oben der Streifen mit dem
-/// Ring an der Stelle, darunter der Inhalt, links daran der Faden bis zu seiner letzten Zeile.
+/// Punkt an der Stelle, darunter der Inhalt, links daran der Faden bis zu seiner letzten Zeile.
 struct SoundThread<Content: View>: View {
     let band: Band
-    /// Stelle des Rings in Sekunden; `nil` = nur der Streifen, der Inhalt steht ohne Faden darunter.
+    /// Stelle des Punkts in Sekunden; `nil` = nur der Streifen, der Inhalt steht ohne Faden darunter.
     let ring: Double?
     var lane: CGFloat = 14
     var showsFlags = true
@@ -38,7 +38,7 @@ struct ThreadEnd: PreferenceKey {
     static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) { value = value ?? nextValue() }
 }
 
-/// Zeichnet Faden und Ring über Streifen und Inhalt. Fängt keine Berührungen ab.
+/// Zeichnet den Faden vom hervorgehobenen Stück des Streifens über den Inhalt. Fängt keine Berührungen ab.
 struct ThreadCanvas: View {
     let band: Band
     let ring: Double
@@ -54,11 +54,12 @@ struct ThreadCanvas: View {
         Canvas { context, size in
             let rows = BandRows(band, lane: lane)
             let top = ConversationBand.top(rows, showsFlags: showsFlags, hasRing: true)
-            let place = ConversationBand.place(of: ring, in: band, layout: BandLayout(band), width: size.width, rows: rows, top: top)
-            let color = ConversationBand.ringColor(band.voice(at: ring))
-            let path = ThreadPath.path(from: place, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
+            guard let marker = ConversationBand.marker(at: ring, in: band, lane: lane, showsFlags: showsFlags, width: size.width) else { return }
+            let color = ConversationBand.ringColor(marker.voice)
+            // Er beginnt an der Unterkante: Der Punkt darüber bleibt frei.
+            let start = CGPoint(x: marker.dot.x, y: marker.rect.maxY - 1)
+            let path = ThreadPath.path(from: start, turn: top + rows.height + depth, to: runsOut ? size.height + 2 : size.height - 4, box: box)
             context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            ConversationBand.drawRing(at: place, color: color, in: context)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)

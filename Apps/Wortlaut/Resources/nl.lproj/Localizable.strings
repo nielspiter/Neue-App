@@ -360,11 +360,12 @@
 
 /* Dritte Runde (25.12.2026): Lücke mit Uhrzeit, Griffe erst nach Tipp, voller Tag am Knopf */
 "plus.f.ai" = "Samenvattingen\nmet Apple Intelligence, vanaf iOS 26";
-"plus.due.from" = "Vanaf %1$@: %2$@";
+"plus.f.all" = "Onbeperkt gesprekken en mappen\nook te delen als pdf en ondertitels";
+"plus.due.then" = "Daarna %@";
 "gap.label" = "Onderbroken om %@ uur";
 "gap.label.pause" = "Pauze om %@ uur";
 "speaker.alternate.how" = "Tot het einde: %@";
 "plus.f.noLanguage" = "Samenvatting: nog niet in de taal van uw gesprekken.";
-"speaker.many" = "Meerdere kiezen";
-"speaker.between" = "Alles ertussen kiezen";
+"speaker.many" = "Meerdere alinea’s toewijzen";
+"speaker.grips" = "Versleep de grepen en tik op één naam voor alle.";
 "me.export.preview" = "Zo ziet de gedeelde tekst eruit";
