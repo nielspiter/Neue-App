@@ -159,7 +159,6 @@ struct DrapeTestView: View {
         .frame(minHeight: 36)
         .background(Ink.ground.opacity(0.92), in: Capsule())
         .padding(.leading, Ink.margin - 6)
-        .padding(.top, 4)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
