@@ -267,7 +267,6 @@
 "import.date.missing" = "Geen datum in de foto, stel die in";
 "import.remove" = "Foto weghalen";
 "import.failed" = "Deze foto kon niet worden gebruikt. Probeer het opnieuw.";
-"progress.sentence" = "Check-ins: %d, trainingen: %d.";
 "progress.metric" = "Verloop";
 "progress.region" = "Spiergroep";
 "progress.metric.bf" = "Lichaamsvet";

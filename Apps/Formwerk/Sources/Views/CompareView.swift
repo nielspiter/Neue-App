@@ -99,7 +99,7 @@ struct CompareView: View {
                 }
                 .id("\(before.id)\(after.id)")
             } else {
-                viewer(before, after)
+                viewer(before, after, height: height)
             }
             // Wählbar ist jedes Foto; auf der Zeitleiste stecken die Menüs in den beiden Daten.
             if !hasTimeline || isLarge { pickers(before, after) }
@@ -187,7 +187,7 @@ struct CompareView: View {
     }
 
     @ViewBuilder
-    private func viewer(_ before: CheckIn, _ after: CheckIn) -> some View {
+    private func viewer(_ before: CheckIn, _ after: CheckIn, height: CGFloat) -> some View {
         switch mode {
         case .line:
             // Mindestens eine Linie fehlt: Was da ist, steht grau da, denn es ist kein Vergleich.
@@ -201,7 +201,12 @@ struct CompareView: View {
             }
             .frame(height: 300)
         case .slider:
-            slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
+            if isLarge {
+                slider(before, after).aspectRatio(AlignedPhoto.aspect, contentMode: .fit)
+            } else {
+                // Foto und Daten füllen die Seite genau; die nächste Überschrift beginnt erst beim Scrollen.
+                slider(before, after).frame(height: min(max(height - 150, 300), 600))
+            }
         case .pair:
             HStack(spacing: 6) {
                 photo(before)

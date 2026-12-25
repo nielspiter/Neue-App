@@ -267,7 +267,6 @@
 "import.date.missing" = "Kein Datum im Foto, bitte einstellen";
 "import.remove" = "Foto entfernen";
 "import.failed" = "Dieses Foto ließ sich nicht übernehmen. Bitte noch einmal versuchen.";
-"progress.sentence" = "Check-ins: %d, Einheiten: %d.";
 "progress.metric" = "Verlauf";
 "progress.region" = "Muskelgruppe";
 "progress.metric.bf" = "Körperfett";

@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Tage bis zum nächsten Foto, daneben die halbe Körperlinie nah herangeholt, links die Übungen bis dahin.
-/// Darunter die Trainingswoche; die zwei Knöpfe stehen fest über der Leiste.
+/// Start: Tage bis zum nächsten Foto, daneben die halbe Körperlinie nah herangeholt mit den zwei gemessenen Veränderungen groß.
+/// Darunter in je einer Zeile, was bis dahin dran ist, und die Trainingswoche; die zwei Knöpfe stehen fest über der Leiste.
 struct HomeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -17,6 +17,8 @@ struct HomeView: View {
     let now: Date
     let onCheckIn: () -> Void
     let onCompare: () -> Void
+
+    @State private var showsExercises = false
 
     private var plan: BodyPlan? { planStore.plan }
     private var latest: CheckIn? { checkIns.last }
@@ -47,7 +49,7 @@ struct HomeView: View {
         return GeometryReader { geo in
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if isLarge { largePage(story, width: geo.size.width) } else { page(story, size: geo.size) }
+                    if isLarge { largePage(story) } else { page(story, size: geo.size) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, 24)
@@ -73,14 +75,14 @@ struct HomeView: View {
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 9)
         }
-        // So hoch, dass die Trainingswoche noch über dem Auslauf der Knöpfe steht.
-        stage(story, width: size.width, height: min(max(size.height - 84 - 86, 470), 620), showsHeader: careText == nil)
-        belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 16)
+        // So hoch, dass Übungen und Trainingswoche noch über dem Auslauf der Knöpfe stehen.
+        stage(story, width: size.width, height: min(max(size.height - 84 - 140, 400), 620), showsHeader: careText == nil)
+        belowStage.padding(.horizontal, FormLayout.margin).padding(.top, 8)
     }
 
-    /// Größte Schrift: alles untereinander, Datum gleich unter dem Titel, beide Knöpfe rollen mit.
+    /// Größte Schrift: ohne Figur, alles untereinander, Datum gleich unter dem Titel, beide Knöpfe rollen mit.
     @ViewBuilder
-    private func largePage(_ story: LineStory?, width: CGFloat) -> some View {
+    private func largePage(_ story: LineStory?) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             header
             if let careText { CareNote(text: careText) }
@@ -88,24 +90,27 @@ struct HomeView: View {
         }
         .padding(.horizontal, FormLayout.margin)
         .padding(.top, 9)
-        figure(story, place: FigurePlace(height: 1100, axisX: width + 27, crownY: -166), lineWidth: 2.6)
-            .frame(height: 104)
-            .fadesOut(top: 20, bottom: 34)
-            .padding(.vertical, 12)
+        // Für die Figur ist hier kein Platz; ein angeschnittener Rest sagt nichts. Die Veränderung steht als Text da.
         VStack(alignment: .leading, spacing: 20) {
-            exercises
-            if let since = sinceText(story) { sinceLabel(since) }
             belowStage
+            if let story { changesInWords(story) }
+            disclaimer
         }
         .padding(.horizontal, FormLayout.margin)
+        .padding(.top, 24)
     }
 
     private var belowStage: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: isLarge ? 20 : 8) {
+            exercises
             training
             planOver
-            Text(T("home.disclaimer")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
+            if !isLarge { disclaimer.padding(.top, 12) }
         }
+    }
+
+    private var disclaimer: some View {
+        Text(T("home.disclaimer")).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Kopf
@@ -128,28 +133,24 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Figur mit Übungen
+    // MARK: Figur mit den zwei Veränderungen
 
     private func stage(_ story: LineStory?, width: CGFloat, height: CGFloat, showsHeader: Bool) -> some View {
-        // Halbe Figur: Die Körpermitte liegt am rechten Rand, links bleibt Platz für die Übungen.
-        let place = FigurePlace(height: 1420, axisX: width + 9, crownY: -92)
+        // Halbe Figur, mit der Höhe der Fläche vergrößert: links bleibt Platz für die Schulter-Zahl, rechts für die Taille.
+        let place = FigurePlace(height: height * 2.5, axisX: width - 30, crownY: height * -0.155)
         return ZStack(alignment: .topLeading) {
             figure(story, place: place, lineWidth: 2.6)
                 .frame(width: width, height: height)
-                .fadesOut(top: 40, bottom: 90)
-            if let story { changes(story, place: place, width: width, height: height) }
-            VStack(alignment: .leading, spacing: 0) {
-                if showsHeader { header.frame(maxWidth: min(width - 100, 290), alignment: .leading) }
-                Spacer(minLength: 20)
-                exercises.frame(width: max(width - 256, 132), alignment: .leading)
-                Spacer(minLength: 20)
-                if let since = sinceText(story) { sinceLabel(since).frame(width: 110, alignment: .leading) }
+                .fadesOut(top: 40, bottom: 70)
+            if let story { changes(story, place: place, width: width) }
+            if showsHeader {
+                header
+                    .frame(maxWidth: width - 140, alignment: .leading)
+                    .padding(.horizontal, FormLayout.margin)
+                    .padding(.top, 9)
             }
-            .padding(.horizontal, FormLayout.margin)
-            .padding(.top, 9)
-            .padding(.bottom, 14)
         }
-        .frame(height: height)
+        .frame(width: width, height: height, alignment: .topLeading)
         .contentShape(Rectangle())
         .onTapGesture { if checkIns.count >= 2 { onCompare() } }
         .accessibilityElement(children: .contain)
@@ -167,35 +168,65 @@ struct HomeView: View {
         }
     }
 
-    /// Die gemessenen Werte gleich neben ihrem Spalt.
+    /// Die zwei gemessenen Werte groß neben ihrem Spalt: Schulter links außen, Taille im Rumpf.
     @ViewBuilder
-    private func changes(_ story: LineStory, place: FigurePlace, width: CGFloat, height: CGFloat) -> some View {
-        if plan?.hideBodyFat != true, let comparison = story.comparison {
-            if let change = comparison.shoulders, !change.isSame,
-               let edge = LineGap.edge(story.newest, part: .shoulders, right: false, at: 0.215) {
-                changeLabel(change, .shoulders, at: place.point(edge), width: width)
-            }
-            if let change = comparison.waist, !change.isSame,
-               let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378), place.point(edge).y < height - 80 {
-                changeLabel(change, .waist, at: place.point(edge), width: width)
+    private func changes(_ story: LineStory, place: FigurePlace, width: CGFloat) -> some View {
+        let shoulder: CGPoint = place.point(CGPoint(x: LineGap.edge(story.newest, part: .shoulders, right: false, at: 0.215)?.x ?? -0.14, y: 0.215))
+        let wider = shownChange(story.comparison?.shoulders)
+        VStack(alignment: .leading, spacing: 10) {
+            if let wider { changeLabel(wider, .shoulders) }
+            if let since = sinceText(story) { sinceLabel(since) }
+        }
+        .frame(width: max(shoulder.x - FormLayout.margin - 10, 80), alignment: .leading)
+        .offset(x: FormLayout.margin, y: shoulder.y - 8)
+        if let narrower = shownChange(story.comparison?.waist),
+           let edge = LineGap.edge(story.newest, part: .waist, right: false, at: 0.378) {
+            let spot: CGPoint = place.point(edge)
+            changeLabel(narrower, .waist)
+                .frame(width: max(width - spot.x - 26, 70), alignment: .leading)
+                .offset(x: spot.x + 16, y: spot.y - 32)
+        }
+    }
+
+    /// `nil` bei „gleich“ und bei „Zahlen ausblenden“.
+    private func shownChange(_ change: OutlineComparison.Change?) -> OutlineComparison.Change? {
+        guard plan?.hideBodyFat != true, let change, !change.isSame else { return nil }
+        return change
+    }
+
+    /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe.
+    private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(change.text).font(.system(size: 44, weight: .semibold)).monospacedDigit().tracking(-1)
+                .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
+            Text(change.word(part)).font(.subheadline).foregroundStyle(Ink.text)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.5)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([partTitle(part), change.text, change.word(part)].joined(separator: " "))
+    }
+
+    private func partTitle(_ part: LineGap.Part) -> String {
+        part == .shoulders ? T("measure.shoulders") : T("measure.waist")
+    }
+
+    /// Größte Schrift: dieselben zwei Werte als Sätze.
+    @ViewBuilder
+    private func changesInWords(_ story: LineStory) -> some View {
+        if story.showsGap {
+            VStack(alignment: .leading, spacing: 8) {
+                if let change = shownChange(story.comparison?.shoulders) { changeSentence(change, .shoulders) }
+                if let change = shownChange(story.comparison?.waist) { changeSentence(change, .waist) }
+                if let since = sinceText(story) { sinceLabel(since) }
             }
         }
     }
 
-    /// Zahl und Wort: Die Richtung steht nicht nur in der Farbe.
-    private func changeLabel(_ change: OutlineComparison.Change, _ part: LineGap.Part, at point: CGPoint, width: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(change.text).font(.subheadline.weight(.semibold)).monospacedDigit()
-                .foregroundStyle(change.percent > 0 ? Ink.gapText : Ink.text)
-            Text(change.word(part)).font(.footnote).foregroundStyle(Ink.sub)
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
-        .frame(maxWidth: max(width - point.x - 24, 60), alignment: .leading)
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([part == .shoulders ? T("measure.shoulders") : T("measure.waist"), change.text, change.word(part)].joined(separator: " "))
-        .offset(x: point.x + 16, y: point.y - 18)
+    private func changeSentence(_ change: OutlineComparison.Change, _ part: LineGap.Part) -> some View {
+        Text([partTitle(part), change.text, change.word(part)].joined(separator: " "))
+            .font(.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
     }
 
     private func sinceText(_ story: LineStory?) -> String? {
@@ -207,30 +238,73 @@ struct HomeView: View {
         Text(text).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
     }
 
+    // MARK: Übungen
+
+    /// Eine Zeile: was bis zum nächsten Foto dran ist. Die einzelnen Übungen klappen auf.
     @ViewBuilder
     private var exercises: some View {
         if !focus.isEmpty {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(isDue ? T("home.focus") : T("home.until"))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Ink.text)
-                    // Darf etwas breiter stehen als die Übungen: Hier oben ist die Figur noch weit weg.
-                    .padding(.trailing, -16)
-                    .padding(.bottom, 10)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(focus) { area in
+            let hasDetails = focus.contains { !$0.exercises.isEmpty }
+            VStack(alignment: .leading, spacing: 8) {
+                if hasDetails {
+                    Button { withAnimation(.easeInOut(duration: 0.2)) { showsExercises.toggle() } } label: { focusRow(hasDetails: true) }
+                        .buttonStyle(.plain)
+                        .accessibilityValue(showsExercises ? T("a11y.open") : T("a11y.closed"))
+                } else {
+                    focusRow(hasDetails: false)
+                }
+                if showsExercises { exerciseList }
+            }
+        }
+    }
+
+    private func focusRow(hasDetails: Bool) -> some View {
+        let names: String = focus.map { BodyRegion.title(for: $0.region) }.joined(separator: ", ")
+        return HStack(spacing: 8) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) {
+                    focusTitle.lineLimit(1)
+                    Spacer(minLength: 0)
+                    Text(names).font(.subheadline).lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    focusTitle
+                    Text(names).font(.subheadline)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if hasDetails {
+                Image(systemName: "chevron.down").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.sub)
+                    .rotationEffect(.degrees(showsExercises ? 180 : 0))
+                    .accessibilityHidden(true)
+            }
+        }
+        .foregroundStyle(Ink.text)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var focusTitle: some View {
+        Text(isDue ? T("home.focus") : T("home.until")).font(.body.weight(.semibold))
+    }
+
+    private var exerciseList: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            ForEach(focus) { area in
+                if !area.exercises.isEmpty {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(BodyRegion.title(for: area.region)).font(.body.weight(.semibold)).foregroundStyle(Ink.text)
-                        ForEach(area.exercises.prefix(2), id: \.self) { exercise in
-                            Text(exercise).font(.subheadline).foregroundStyle(Ink.sub)
-                        }
+                        Text(BodyRegion.title(for: area.region)).font(.subheadline.weight(.semibold))
+                        Text(area.exercises.prefix(2).joined(separator: ", ")).font(.subheadline)
                     }
-                    .padding(.bottom, area.id == focus.last?.id ? 0 : 26)
                     .accessibilityElement(children: .combine)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
+        .foregroundStyle(Ink.text)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.bottom, 8)
     }
 
     // MARK: Training

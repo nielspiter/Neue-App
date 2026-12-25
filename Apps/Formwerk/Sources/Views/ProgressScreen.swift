@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Verlauf: jedes Foto als Körperseite auf seinem Datum, der blaue Spalt wächst mit. Dazu Körperfett, Muskeln, Gewicht und Maßband,
+/// Verlauf: die Körperlinie über die volle Breite, die Startlinie blass dahinter; antippen auf der Zeitachse wechselt das Foto. Dazu Körperfett, Muskeln, Gewicht und Maßband,
 /// alle Fotos als Liste, der 12-Wochen-Plan und die Abzeichen.
 struct ProgressScreen: View {
     enum Metric: String, CaseIterable, Identifiable {
@@ -34,6 +34,8 @@ struct ProgressScreen: View {
     @State private var showMeasure = false
     @State private var showImport = false
     @State private var showsAllBadges = false
+    /// Angetipptes Foto auf der Zeitachse; `nil` = das neueste.
+    @State private var picked: Int?
 
     private var plan: BodyPlan? { planStore.plan }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -59,9 +61,7 @@ struct ProgressScreen: View {
                 if isLarge { measureButton }
                 photosBlock
                 if let plan { planBlock(plan) }
-                Text(T("progress.sentence", checkIns.count, workouts.count))
-                    .font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
-                badgeBlock
+                badgeBlock(lines)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !isLarge {
@@ -152,15 +152,27 @@ struct ProgressScreen: View {
             if shown.isEmpty {
                 Text(emptyText).font(.body).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
             } else {
-                HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil, firstEdge: lines.firstEdge(current.part))
-                    .padding(.horizontal, -FormLayout.margin)
-                    .id("\(current.rawValue)\(region.rawValue)")
+                VStack(spacing: 0) {
+                    if let part = current.part, let index = shownIndex(shown) {
+                        HistoryFigure(mark: shown[index].mark, part: part)
+                    }
+                    HistoryChart(entries: shown, axis: axis(shown), domain: current == .level ? 0.6...3.4 : nil,
+                                 isAxisOnly: current.part != nil, selected: current.part == nil ? nil : shownIndex(shown)) { picked = $0 }
+                }
+                .padding(.horizontal, -FormLayout.margin)
+                .id("\(current.rawValue)\(region.rawValue)")
             }
             controls
             if let caption, !shown.isEmpty {
                 Text(caption).font(.footnote).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+
+    /// Foto, dessen Linie groß steht: das angetippte, sonst das neueste mit brauchbarer Linie.
+    private func shownIndex(_ entries: [HistoryChart.Entry]) -> Int? {
+        if let picked, entries.indices.contains(picked), entries[picked].hasLine { return picked }
+        return entries.lastIndex { $0.hasLine }
     }
 
     private func axis(_ entries: [HistoryChart.Entry]) -> HistoryAxis {
@@ -289,7 +301,7 @@ struct ProgressScreen: View {
 
     // MARK: Abzeichen
 
-    private var badgeBlock: some View {
+    private func badgeBlock(_ lines: HistoryLines) -> some View {
         let all = AppRecipe.badges
         let open = all.filter { badges.unlocked[$0.id] == nil }
         // Erreichte und das nächste offene; der Rest auf Wunsch.
@@ -298,7 +310,7 @@ struct ProgressScreen: View {
             FormHeading(T("progress.badges"), trailing: T("progress.badges.count", badges.unlocked.count, all.count)).padding(.bottom, 8)
             ForEach(shown) { badge in
                 Hairline()
-                badgeRow(badge)
+                badgeRow(badge, sign: sign(badge.id, lines))
             }
             if shown.count < all.count {
                 Hairline()
@@ -307,22 +319,129 @@ struct ProgressScreen: View {
         }
     }
 
-    private func badgeRow(_ badge: Badge) -> some View {
+    /// Zeichen vor dem Abzeichen: die eigene Linie oder ein Maßband mit dem Stand.
+    private func sign(_ id: String, _ lines: HistoryLines) -> BadgeSign.Kind {
+        let isDone = badges.unlocked[id] != nil
+        func tape(_ done: Int, _ goal: Int) -> BadgeSign.Kind { .tape(done: isDone ? goal : min(max(done, 0), goal), goal: goal) }
+        let goal = max(plan?.trainingDays ?? 1, 1)
+        switch id {
+        case "first_checkin":
+            if isDone, let start = lines.lines.first(where: { $0.isStart })?.story { return .figure(start.newest) }
+            return tape(checkIns.count, 1)
+        case "compare_ready":
+            if isDone, let story = lines.lines.last(where: { $0.story != nil && !$0.isStart })?.story { return .shoulder(story) }
+            return tape(checkIns.count, 2)
+        case "checkins_4": return tape(checkIns.count, 4)
+        case "workouts_10": return tape(workouts.count, 10)
+        case "workouts_50": return tape(workouts.count, 50)
+        case "week_goal": return tape(workouts.inWeek(of: now).count, goal)
+        case "block_done": return tape((plan?.week(now: now) ?? 1) - 1, BodyPlan.blockWeeks)
+        default: return tape(0, 1)
+        }
+    }
+
+    @ViewBuilder
+    private func badgeRow(_ badge: Badge, sign: BadgeSign.Kind) -> some View {
         let date = badges.unlocked[badge.id]
-        return HStack(alignment: .firstTextBaseline, spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(badge.title).font(.body.weight(.medium)).foregroundStyle(date == nil ? Ink.sub : Ink.text)
-                Text(badge.detail).font(.footnote).foregroundStyle(Ink.sub)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if let date {
-                Text(date.shortDay).font(.subheadline.weight(.semibold)).foregroundStyle(Ink.text)
+        let state: String = date?.shortDay ?? sign.progress ?? ""
+        Group {
+            if isLarge {
+                VStack(alignment: .leading, spacing: 4) {
+                    badgeText(badge, isOpen: date == nil)
+                    if !state.isEmpty { Text(state).font(.subheadline).foregroundStyle(Ink.text) }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                HStack(spacing: 16) {
+                    BadgeSign(kind: sign)
+                    badgeText(badge, isOpen: date == nil)
+                    Spacer(minLength: 8)
+                    Text(state).font(.subheadline.weight(date == nil ? .regular : .semibold)).foregroundStyle(Ink.text).lineLimit(1).fixedSize()
+                }
             }
         }
         .padding(.vertical, 10)
         .accessibilityElement(children: .combine)
         .accessibilityValue(date == nil ? T("badge.open") : "")
+    }
+
+    /// Was zu tun ist, steht nur bei offenen Abzeichen; bei erreichten genügt das Datum.
+    private func badgeText(_ badge: Badge, isOpen: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(badge.title).font(.body.weight(.medium)).foregroundStyle(Ink.text)
+            if isOpen { Text(badge.detail).font(.subheadline).foregroundStyle(Ink.sub) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kleines Zeichen vor einem Abzeichen. Es zeigt etwas: die Linie vom ersten Foto, den Spalt an der Schulter oder den Stand bis zum Ziel.
+struct BadgeSign: View {
+    enum Kind {
+        case figure([CGPoint])
+        case shoulder(LineStory)
+        case tape(done: Int, goal: Int)
+
+        /// „3 von 4“; bei einem einzigen Schritt sagt eine Zahl nichts.
+        var progress: String? {
+            guard case .tape(let done, let goal) = self, goal > 1 else { return nil }
+            return T("progress.badges.count", done, goal)
+        }
+    }
+
+    let kind: Kind
+    private static let side: CGFloat = 56
+
+    var body: some View {
+        drawing
+            .frame(width: Self.side, height: Self.side)
+            .clipped()
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private var drawing: some View {
+        switch kind {
+        case .figure(let points):
+            GapFigure(newest: points, place: FigurePlace(height: 176, axisX: 28, crownY: -8), lineWidth: 1.8)
+        case .shoulder(let story):
+            // Nah an der Schulter, sonst wäre der Spalt nicht zu sehen.
+            GapFigure(first: story.first, newest: story.newest, sides: story.sides, showsFirst: true,
+                      place: FigurePlace(height: 560, axisX: -36, crownY: -82), lineWidth: 2, oldWidth: 1.2)
+        case .tape(let done, let goal):
+            tape(done: done, goal: goal)
+        }
+    }
+
+    /// Höchstens zehn Marken, damit sie einzeln zu sehen sind.
+    private func tape(done: Int, goal: Int) -> some View {
+        let count = min(max(goal, 1), 10)
+        let share: CGFloat = CGFloat(done) / CGFloat(max(goal, 1))
+        return ZStack {
+            marks(from: 0, to: count, of: count).stroke(Ink.lineOld, style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+            base(1).stroke(Ink.lineOld, lineWidth: 1.2)
+            if done > 0 {
+                marks(from: 0, to: Int(share * CGFloat(count)), of: count).stroke(Ink.text, style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
+                base(share).stroke(Ink.text, lineWidth: 2.2)
+            }
+        }
+    }
+
+    private func base(_ share: CGFloat) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: 3, y: 38))
+        path.addLine(to: CGPoint(x: 3 + 50 * share, y: 38))
+        return path
+    }
+
+    private func marks(from first: Int, to last: Int, of count: Int) -> Path {
+        var path = Path()
+        for index in first...max(last, first) {
+            let x: CGFloat = 3 + 50 * CGFloat(index) / CGFloat(count)
+            path.move(to: CGPoint(x: x, y: 38))
+            path.addLine(to: CGPoint(x: x, y: index == 0 || index == count ? 20 : 28))
+        }
+        return path
     }
 }
 
@@ -336,7 +455,6 @@ struct HistoryLines {
     }
 
     let lines: [Line]
-    private let start: LineStory?
 
     /// - Parameter checkIns: ältester zuerst.
     init(_ checkIns: [CheckIn]) {
@@ -348,17 +466,10 @@ struct HistoryLines {
             let story = LineStory(newest: outline, first: (date: checkIns[first].date, outline: outlines[first]))
             return Line(date: checkIns[index].date, story: story, isStart: false)
         }
-        start = lines.first { $0.isStart }?.story
     }
 
     /// Neueste Linie gegen die erste; `nil`, solange es nur eine gibt oder die Aufnahmen nicht zusammenpassen.
     var latest: OutlineComparison? { lines.last { $0.story != nil }?.story?.comparison }
-
-    /// Halbe Breite der ersten Linie: Alle Bögen stehen so zu ihrem Punkt, dass man die Veränderung sieht.
-    func firstEdge(_ part: LineGap.Part?) -> CGFloat {
-        guard let part, let start else { return 0 }
-        return LineGap.edge(start.newest, part: part, right: true, at: part == .shoulders ? 0.215 : 0.378)?.x ?? 0
-    }
 
     func entries(_ part: LineGap.Part, hidesNumbers: Bool) -> [HistoryChart.Entry] {
         lines.map { line in
@@ -367,17 +478,44 @@ struct HistoryLines {
             let change = part == .shoulders ? story.comparison?.shoulders : story.comparison?.waist
             let label: String
             if line.isStart { label = T("hist.start") } else if hidesNumbers { label = "" } else { label = change?.text ?? "–" }
-            return HistoryChart.Entry(date: line.date, label: label, mark: .edge(part, direction, new: story.newest, old: direction == .same ? [] : story.first),
+            return HistoryChart.Entry(date: line.date, label: label, mark: .edge(direction, new: story.newest, old: story.first),
                                       change: hidesNumbers ? .same : direction)
         }
+    }
+}
+
+/// Eine Körperlinie über die volle Breite: Schultern oder Taille, dahinter blass die Linie vom ersten Foto.
+struct HistoryFigure: View {
+    let mark: HistoryChart.Mark
+    let part: LineGap.Part
+
+    var body: some View {
+        GeometryReader { geo in
+            if case .edge(let direction, let new, let old) = mark {
+                GapFigure(first: old, newest: new, sides: sides(direction), showsFirst: true, place: place(geo.size.width), lineWidth: 3, oldWidth: 1.8)
+            }
+        }
+        .frame(height: 240)
+        .fadesOut(top: 26, bottom: 64)
+    }
+
+    private func sides(_ direction: LineGap.Direction) -> LineGap.Sides {
+        part == .shoulders ? LineGap.Sides(shoulders: direction) : LineGap.Sides(waist: direction)
+    }
+
+    /// So groß, dass die Schultern von Rand zu Rand reichen.
+    private func place(_ width: CGFloat) -> FigurePlace {
+        let height: CGFloat = min(width, 440) / 0.31
+        let top: CGFloat = part == .shoulders ? 0.118 : 0.27
+        return FigurePlace(height: height, axisX: width / 2, crownY: -top * height)
     }
 }
 
 /// Zeitachse mit echten Abständen: ausgelassene Termine bleiben als offener Kreis stehen, der nächste ist schon eingetragen.
 struct HistoryChart: View {
     enum Mark {
-        /// Körperseite; `old` leer = ohne Vergleich.
-        case edge(LineGap.Part, LineGap.Direction, new: [CGPoint], old: [CGPoint])
+        /// Körperlinie, steht groß über der Achse; `old` leer = ohne Vergleich.
+        case edge(LineGap.Direction, new: [CGPoint], old: [CGPoint])
         case range(Double, Double)
         case point(Double)
         case none
@@ -389,17 +527,26 @@ struct HistoryChart: View {
         let mark: Mark
         /// Messbar verändert: Der Wert steht halbfett, „breiter“ dazu in Blau.
         var change = LineGap.Direction.same
+
+        var hasLine: Bool {
+            if case .edge = mark { return true }
+            return false
+        }
     }
 
     let entries: [Entry]
     let axis: HistoryAxis
     /// Fester Wertebereich; `nil` = aus den Einträgen.
     var domain: ClosedRange<Double>?
-    let firstEdge: CGFloat
+    /// Körperlinien stehen in `HistoryFigure`; hier bleibt dann nur die Achse.
+    var isAxisOnly = false
+    /// Foto, dessen Linie gerade groß darüber steht.
+    var selected: Int?
+    let onSelect: (Int) -> Void
 
-    private static let axisY: CGFloat = 292
-    private static let bodyHeight: CGFloat = 1480
-    /// Oberer Rand der gezeichneten Kante.
+    private var axisY: CGFloat { isAxisOnly ? 14 : 292 }
+    private var height: CGFloat { axisY + 56 }
+    /// Oberer Rand der Balken und Punkte.
     private static let topY: CGFloat = 38
 
     var body: some View {
@@ -408,25 +555,29 @@ struct HistoryChart: View {
                 ZStack(alignment: .topLeading) {
                     drawing
                     Path { path in
-                        path.move(to: CGPoint(x: FormLayout.margin, y: Self.axisY))
-                        path.addLine(to: CGPoint(x: max(axis.width, geo.size.width) - FormLayout.margin, y: Self.axisY))
+                        path.move(to: CGPoint(x: FormLayout.margin, y: axisY))
+                        path.addLine(to: CGPoint(x: max(axis.width, geo.size.width) - FormLayout.margin, y: axisY))
                     }
                     .stroke(Ink.hair, lineWidth: 1.5)
                     ForEach(axis.stops) { stop in
-                        dot(stop).position(x: stop.x, y: Self.axisY)
-                        if stop.isLabelled { label(stop).position(x: stop.x, y: Self.axisY + 32) }
+                        dot(stop).position(x: stop.x, y: axisY)
+                        if stop.isLabelled {
+                            // Bei Fotos liest der Knopf darüber Datum und Wert vor.
+                            label(stop).accessibilityHidden(isAxisOnly && isPhoto(stop)).position(x: stop.x, y: axisY + 32)
+                        }
+                    }
+                    if isAxisOnly {
+                        ForEach(axis.stops) { stop in pick(stop) }
                     }
                 }
-                .frame(width: max(axis.width, geo.size.width), height: Self.height, alignment: .topLeading)
+                .frame(width: max(axis.width, geo.size.width), height: height, alignment: .topLeading)
             }
             .defaultScrollAnchor(.trailing)
         }
-        .frame(height: Self.height)
+        .frame(height: height)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .accessibilityElement(children: .contain)
     }
-
-    private static let height: CGFloat = 348
 
     // MARK: Punkte und Daten
 
@@ -438,12 +589,27 @@ struct HistoryChart: View {
     @ViewBuilder
     private func dot(_ stop: HistoryAxis.Stop) -> some View {
         switch stop.kind {
-        case .entry:
-            Circle().fill(Ink.text).frame(width: 9, height: 9)
+        case .entry(let index):
+            Circle().fill(Ink.text).frame(width: index == selected ? 16 : 9, height: index == selected ? 16 : 9)
         case .missed:
             Circle().strokeBorder(Ink.lineOld, lineWidth: 1.6).background(Ink.ground, in: Circle()).frame(width: 9.6, height: 9.6)
         case .planned:
             Circle().strokeBorder(Ink.text, lineWidth: 1.8).background(Ink.ground, in: Circle()).frame(width: 9.8, height: 9.8)
+        }
+    }
+
+    /// Unsichtbarer Knopf über Punkt und Datum: zeigt die Linie dieses Fotos.
+    @ViewBuilder
+    private func pick(_ stop: HistoryAxis.Stop) -> some View {
+        if case .entry(let index) = stop.kind, entries.indices.contains(index) {
+            Button { onSelect(index) } label: {
+                Color.clear.frame(width: 60, height: height).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!entries[index].hasLine)
+            .position(x: stop.x, y: height / 2)
+            .accessibilityLabel(stop.date.fullDay + ", " + entries[index].label)
+            .accessibilityAddTraits(index == selected ? .isSelected : [])
         }
     }
 
@@ -493,63 +659,15 @@ struct HistoryChart: View {
     private var drawing: some View {
         let marks = placed
         return ZStack(alignment: .topLeading) {
-            // Erst alle Flächen, dann alle Linien: So deckt bei dichten Terminen keine Fläche eine Linie zu.
-            ForEach(marks) { item in fill(item) }
             valueLine(marks)
             ForEach(marks) { item in line(item) }
         }
         .accessibilityHidden(true)
     }
 
-    private func place(_ part: LineGap.Part, x: CGFloat) -> FigurePlace {
-        let top: CGFloat = part == .shoulders ? 0.17 : 0.29
-        return FigurePlace(height: Self.bodyHeight, axisX: x - (firstEdge + 0.005) * Self.bodyHeight, crownY: Self.topY - top * Self.bodyHeight)
-    }
-
-    /// Kante von der Schulterkuppe abwärts; der flache Ansatz zum Hals bleibt weg.
-    private func edge(_ points: [CGPoint], _ part: LineGap.Part) -> [CGPoint] {
-        let rows: ClosedRange<Double> = part == .shoulders ? 0.17...0.335 : 0.29...0.455
-        let found = LineGap.edge(points, part: part, right: true, rows: rows).compactMap { $0 }
-        return part == .shoulders ? Array(found.drop(while: { $0.x < firstEdge * 0.78 })) : found
-    }
-
-    @ViewBuilder
-    private func fill(_ item: Placed) -> some View {
-        if case .edge(let part, _, let new, _) = item.mark {
-            let spot = place(part, x: item.x)
-            let points = edge(new, part).map(spot.point)
-            if let first = points.first, let last = points.last, let far = points.map(\.x).max(), let near = points.map(\.x).min() {
-                let left = part == .shoulders ? first.x : near - 44
-                Path { path in
-                    path.addPath(SmoothLine.open(points))
-                    path.addLine(to: CGPoint(x: left, y: last.y))
-                    path.addLine(to: CGPoint(x: left, y: first.y))
-                    path.closeSubpath()
-                }
-                .fill(LinearGradient(colors: [Ink.body.opacity(0), Ink.bodyDeep], startPoint: UnitPoint(x: left / drawingWidth, y: 0),
-                                     endPoint: UnitPoint(x: (far - 12) / drawingWidth, y: 0)))
-                .frame(width: drawingWidth, height: Self.height)
-            }
-        }
-    }
-
-    private var drawingWidth: CGFloat { max(axis.width, 1) }
-
     @ViewBuilder
     private func line(_ item: Placed) -> some View {
         switch item.mark {
-        case .edge(let part, let direction, let new, let old):
-            let spot = place(part, x: item.x)
-            let newest = edge(new, part), oldest = edge(old, part)
-            if !oldest.isEmpty {
-                if direction == .narrower {
-                    Hatch.path(oldest.map(spot.point), newest.map(spot.point)).stroke(Ink.text, lineWidth: Hatch.width)
-                } else {
-                    SmoothLine.between(oldest.map(spot.point), newest.map(spot.point)).fill(Ink.gap)
-                }
-                SmoothLine.open(oldest.map(spot.point)).stroke(Ink.lineOld, lineWidth: 1.4)
-            }
-            SmoothLine.open(newest.map(spot.point)).stroke(Ink.text, style: StrokeStyle(lineWidth: 2.8, lineCap: .round, lineJoin: .round))
         case .range(let low, let high):
             // Nur die Spanne, keine Linie durch die Mitte: Einen genauen Wert gibt es nicht.
             let top = y(high), bottom = y(low)
@@ -559,7 +677,7 @@ struct HistoryChart: View {
                 .position(x: item.x, y: (top + bottom) / 2)
         case .point(let value):
             Circle().fill(Ink.text).frame(width: 11, height: 11).position(x: item.x, y: y(value))
-        case .none:
+        case .edge, .none:
             EmptyView()
         }
     }
@@ -593,6 +711,6 @@ struct HistoryChart: View {
     private func y(_ value: Double) -> CGFloat {
         let range = values
         let share = (value - range.lowerBound) / (range.upperBound - range.lowerBound)
-        return Self.axisY - 24 - CGFloat(share) * (Self.axisY - 24 - Self.topY)
+        return axisY - 24 - CGFloat(share) * (axisY - 24 - Self.topY)
     }
 }

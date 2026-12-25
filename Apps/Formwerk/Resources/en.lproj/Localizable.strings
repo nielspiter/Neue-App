@@ -267,7 +267,6 @@
 "import.date.missing" = "No date in the photo, please set it";
 "import.remove" = "Remove photo";
 "import.failed" = "This photo couldn't be used. Please try again.";
-"progress.sentence" = "Check-ins: %d, sessions: %d.";
 "progress.metric" = "Chart";
 "progress.region" = "Muscle group";
 "progress.metric.bf" = "Body fat";

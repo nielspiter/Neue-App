@@ -267,7 +267,6 @@
 "import.date.missing" = "Pas de date dans la photo, à régler";
 "import.remove" = "Retirer la photo";
 "import.failed" = "Cette photo n'a pas pu être utilisée. Réessayez.";
-"progress.sentence" = "Bilans : %d, séances : %d.";
 "progress.metric" = "Courbe";
 "progress.region" = "Groupe musculaire";
 "progress.metric.bf" = "Graisse";

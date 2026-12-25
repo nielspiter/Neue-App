@@ -36,6 +36,8 @@ struct CheckInResultView: View {
     /// Das eigene Foto statt der Linie zeigen.
     @State private var showsPhoto = false
     @State private var showsDetails = false
+    /// Höhe von Werten und Hinweis, solange nichts aufgeklappt ist.
+    @State private var restHeight: CGFloat = 0
     @AppStorage(CheckInReminder.storageKey) private var remindNext = false
     /// Die Frage nach der Erinnerung nur zeigen, solange sie noch aus ist (beim ersten Speichern anbieten).
     @State private var offerReminder = !CheckInReminder.isOn
@@ -141,29 +143,61 @@ struct CheckInResultView: View {
     // MARK: Ergebnis
 
     private var content: some View {
+        GeometryReader { geo in page(height: geo.size.height) }
+            .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+    }
+
+    private func page(height: CGFloat) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                hero(story)
+                hero(story, height: heroHeight(height))
                 VStack(alignment: .leading, spacing: 0) {
                     // Der Hinweis auf Hilfe steht vor allen Werten.
                     if needsCare { CareNote(text: T("care.result")).padding(.vertical, 12) }
                     facts(story)
                     if showsDetails { details }
+                    if typeSize.isAccessibilitySize, !showsPhoto, let story { wholeFigure(story) }
                     footnotes.padding(.top, 14)
                 }
                 .padding(.horizontal, FormLayout.margin)
+                .background {
+                    GeometryReader { inner in
+                        Color.clear
+                            .onAppear { keepRest(inner.size.height) }
+                            .onChange(of: inner.size.height) { _, new in keepRest(new) }
+                    }
+                }
             }
             .padding(.bottom, 24)
         }
         .scrollDismissesKeyboard(.interactively)
         .coversStatusBar()
-        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+    }
+
+    private func keepRest(_ height: CGFloat) {
+        if !showsDetails { restHeight = height }
+    }
+
+    /// Die Figur nimmt, was Werte und Hinweis übrig lassen: So endet die Seite über den Knöpfen nie mitten in einer Zeile.
+    private func heroHeight(_ page: CGFloat) -> CGFloat {
+        guard restHeight > 0 else { return 432 }
+        return min(max(page - restHeight - 32, 360), 432)
+    }
+
+    /// Größte Schrift: Die Figur steht ganz da, unter den Werten.
+    private func wholeFigure(_ story: LineStory) -> some View {
+        GeometryReader { geo in
+            GapFigure(first: story.first, newest: story.newest, sides: story.sides,
+                      place: FigurePlace(height: geo.size.height - 8, axisX: geo.size.width / 2, crownY: 4), lineWidth: 2.4)
+        }
+        .frame(height: 460)
+        .padding(.top, 20)
     }
 
     // MARK: Schulter und große Zahl
 
     @ViewBuilder
-    private func hero(_ story: LineStory?) -> some View {
+    private func hero(_ story: LineStory?, height: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 16) {
                 headline(story)
@@ -171,7 +205,8 @@ struct CheckInResultView: View {
             }
             .padding(.horizontal, FormLayout.margin)
             .padding(.top, 9)
-            if showsPhoto { photos } else { shoulder(story).frame(height: 220).fadesOut(top: 30, bottom: 60) }
+            // Statt eines angeschnittenen Rests steht die ganze Figur unter den Werten.
+            if showsPhoto { photos.padding(.top, 16) }
         } else {
             ZStack(alignment: .topLeading) {
                 if showsPhoto {
@@ -188,7 +223,7 @@ struct CheckInResultView: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .frame(height: 432)
+            .frame(height: height)
             .overlay(alignment: .topTrailing) {
                 photoTile.padding(.trailing, FormLayout.margin).padding(.top, 9)
             }

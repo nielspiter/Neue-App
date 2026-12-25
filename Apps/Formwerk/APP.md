@@ -23,7 +23,7 @@
   oder Armhaltung ab, nennt die App den Grund und zeigt keine Zahl. Unter 2 % gilt als gleich.
 - **Der Spalt:** überall dieselbe Rechnung (`LineGap`, `LineStory`): neueste gegen erste brauchbare Linie. Er steht nur an Schulter
   und Rumpfseite, nur in der gemessenen Richtung und nie bei „gleich“ oder ungleichen Aufnahmen. Bewegte Arme zählen nicht.
-- **Verlauf mit echten Abständen:** jedes Foto auf seinem Datum, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
+- **Verlauf mit echten Abständen:** die Linie über die volle Breite, die Startlinie blass dahinter (`HistoryFigure`); jedes Foto auf seinem Datum, antippen zeigt seine Linie, ausgelassene Termine als offener Kreis, der nächste ist eingetragen
   (`HistoryAxis`). Umschaltbar auf Taille, Körperfett, Muskeln, Gewicht und Maßband.
 - **Zeitleiste im Vergleich:** Am Punkt ziehen, und die Linie wandert von Foto zu Foto. Zwischenstände sind als gerechnet
   beschriftet, nach dem Loslassen rastet der Punkt am nächsten Foto ein (`LineMorph`, `LineTimeline`).

@@ -35,7 +35,7 @@ enum ExampleBody {
     private static let inner: [Double] = [
         0.0985, 0.2495, 0.0985, 0.262, 0.09709, 0.28281, 0.09474, 0.3045, 0.09136, 0.32706, 0.08783, 0.34994, 0.08547, 0.37269,
         0.08536, 0.39538, 0.08776, 0.41856, 0.09184, 0.443, 0.09631, 0.46925, 0.1005, 0.497, 0.1025, 0.53, 0.1022, 0.565,
-        0.0992, 0.605, 0.0938, 0.648, 0.0925, 0.659, 0.0915, 0.666, 0.0878, 0.688, 0.0838, 0.718, 0.0832, 0.742, 0.0862, 0.768, 0.0885, 0.798,
+        0.0992, 0.605, 0.0938, 0.648, 0.0878, 0.688, 0.0838, 0.718, 0.0832, 0.742, 0.0862, 0.768, 0.0885, 0.798,
         0.086, 0.834, 0.0785, 0.874, 0.07, 0.912, 0.0668, 0.94, 0.072, 0.962, 0.085, 0.98, 0.089, 0.991,
         0.08, 0.999, 0.06, 1, 0.047, 0.992, 0.043, 0.972, 0.044, 0.945, 0.043, 0.91, 0.0405, 0.872,
         0.0395, 0.832, 0.0425, 0.795, 0.0425, 0.757, 0.0395, 0.724, 0.0345, 0.69, 0.0275, 0.645, 0.0185, 0.6,
@@ -71,8 +71,8 @@ enum ExampleBody {
         return index < outer.count / 2 ? .innerArm : .trunk
     }
 
-    /// Mensch statt Schablone: eine Schulter tiefer, Kopf leicht geneigt, Muskeln, Ellenbogen und Armhaltung je Seite anders,
-    /// Saum einer kurzen Hose. Gilt für jede Beispiel-Linie gleich, die gemessenen Unterschiede bleiben also dieselben.
+    /// Mensch statt Schablone: eine Schulter tiefer, Kopf leicht geneigt, Armhaltung je Seite anders. Alle Übergänge sind weit
+    /// und flach, damit der Umriss nirgends eine Kerbe hat. Gilt für jede Beispiel-Linie gleich, die gemessenen Unterschiede bleiben also dieselben.
     private static func human(_ point: CGPoint, _ piece: Piece, isLeft: Bool) -> CGPoint {
         let x = Double(point.x), y = Double(point.y)
         let force: Double = isLeft ? 0.8 : 1
@@ -80,18 +80,14 @@ enum ExampleBody {
         var out: Double
         switch piece {
         case .outerArm:
-            let shoulder: Double = 0.003 * bell(y, 0.258 + lower, 0.022) - 0.0045 * bell(y, 0.312 + lower, 0.018)
-            let forearm: Double = 0.0045 * bell(y, 0.392 + lower, 0.03) - 0.003 * bell(y, 0.462 + lower, 0.014)
-            out = shoulder + forearm
+            let shoulder: Double = 0.002 * bell(y, 0.258 + lower, 0.03) - 0.0015 * bell(y, 0.322 + lower, 0.03)
+            out = shoulder + 0.0045 * bell(y, 0.395 + lower, 0.045)
         case .innerArm:
-            let upper: Double = 0.003 * bell(y, 0.372 + lower, 0.014) - 0.004 * bell(y, 0.325 + lower, 0.026)
-            out = upper - 0.0035 * bell(y, 0.41 + lower, 0.022)
+            out = -0.003 * bell(y, 0.33 + lower, 0.04) - 0.0055 * bell(y, 0.41 + lower, 0.045)
         case .trunk:
-            let ribs: Double = 0.0035 * bell(y, 0.285 + lower, 0.02) - 0.002 * bell(y, 0.325 + lower, 0.012)
-            out = ribs + 0.0025 * bell(y, 0.475, 0.016)
+            out = 0.0015 * bell(y, 0.285 + lower, 0.03)
         }
         out *= force
-        if piece == .trunk, y > 0.55, y < 0.662, abs(x) > 0.05 { out += 0.006 }
         if piece != .trunk, y > 0.24 {
             // Der linke Arm hängt weiter vom Körper weg und ist leicht gebeugt.
             let away: Double = ramp(y, 0.26, 0.44)

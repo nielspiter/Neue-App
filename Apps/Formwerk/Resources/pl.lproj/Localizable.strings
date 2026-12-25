@@ -267,7 +267,6 @@
 "import.date.missing" = "Brak daty w zdjęciu, ustaw ją";
 "import.remove" = "Usuń zdjęcie";
 "import.failed" = "Nie udało się użyć tego zdjęcia. Spróbuj ponownie.";
-"progress.sentence" = "Check-iny: %d, treningi: %d.";
 "progress.metric" = "Wykres";
 "progress.region" = "Grupa mięśni";
 "progress.metric.bf" = "Tkanka tłuszczowa";
