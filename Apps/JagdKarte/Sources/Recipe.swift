@@ -6,30 +6,49 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "jagdkarte"
 
-    /// Grundstil „Warnlicht“ nach Projektstandard Design 23:25 (`koordination/DESIGN_STANDARD.md`, Stilregister): weiße/kühl-helle Grundlage,
-    /// feine Karten, SF Pro; EIN Akzent Warnwesten-Gelb nur als Fläche (Markierung, Balken, Schild), nie als Schrift. Hauptknopf Schwarz.
-    /// Frühere Fassung „Drückjagd-Signal“ (Orange, Anton, harte Rahmen) bleibt in `entwuerfe/v3/` erhalten.
-    static let signal = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xFF / 255, green: 0xD2 / 255, blue: 0x3F / 255, alpha: 1)
-            : UIColor(red: 0xFF / 255, green: 0xC7 / 255, blue: 0x00 / 255, alpha: 1)
-    })
-    /// Helle Tönung des Akzents für Hintergründe von Markierungen.
-    static let signalTint = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x2A / 255, green: 0x24 / 255, blue: 0x0C / 255, alpha: 1) : UIColor(red: 0xFF / 255, green: 0xF7 / 255, blue: 0xD6 / 255, alpha: 1) })
-    /// Schrift auf Gelb: immer fast Schwarz (Kontrast über 12:1).
-    static let onSignal = Color(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255)
-    /// Haupt-Tinte für Knöpfe, Zeichen und Linien: hell fast Schwarz, dunkel fast Weiß.
-    static let ink = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0xF2 / 255, green: 0xF3 / 255, blue: 0xF5 / 255, alpha: 1)
-            : UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1)
-    })
+    /// Grundstil „Windkarte“ (25.12.2026): das Revier als gezeichnetes Bild mit Witterungsfahnen trägt jede Seite. Kühles Kartengrün als Grund,
+    /// Fichten-Tinte für Text und den einen Hauptknopf je Seite, Ampelfarben nur für den Wind, Gelb nur für Büchsenlicht.
+    ///
+    /// Tinte für Knöpfe, Zeichen und Linien: hell fast schwarzes Fichtengrün, dunkel gedämpftes Weiß, das in der Dämmerung nicht blendet.
+    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xDC / 255, green: 0xE5 / 255, blue: 0xDF / 255, alpha: 1)
+        : UIColor(red: 0x13 / 255, green: 0x20 / 255, blue: 0x1A / 255, alpha: 1) })
     /// Schrift auf `ink`-Flächen (Hauptknopf).
-    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 0x11 / 255, green: 0x12 / 255, blue: 0x14 / 255, alpha: 1) : .white })
-    /// Feine Linie #ECEDF0 (dunkel #26272C) und Kartenradius 20 nach Standard.
+    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x12 / 255, green: 0x1A / 255, blue: 0x16 / 255, alpha: 1)
+        : UIColor(red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, alpha: 1) })
+    /// Feine Trennlinie.
     static let hairline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x26 / 255, green: 0x27 / 255, blue: 0x2C / 255, alpha: 1) : UIColor(red: 0xEC / 255, green: 0xED / 255, blue: 0xF0 / 255, alpha: 1) })
+        ? UIColor(red: 0x2A / 255, green: 0x36 / 255, blue: 0x30 / 255, alpha: 1)
+        : UIColor(red: 0xDB / 255, green: 0xE4 / 255, blue: 0xDE / 255, alpha: 1) })
+    /// Grund aller Seiten, kühl wie eine gedruckte Wanderkarte.
+    static let page = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x0D / 255, green: 0x13 / 255, blue: 0x11 / 255, alpha: 1)
+        : UIColor(red: 0xF2 / 255, green: 0xF6 / 255, blue: 0xF3 / 255, alpha: 1) })
+    /// Felder, die auf der Karte oder dem Grund liegen.
+    static let card = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x17 / 255, green: 0x20 / 255, blue: 0x1C / 255, alpha: 1)
+        : UIColor(red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, alpha: 1) })
+    /// Gelände außerhalb des Reviers.
+    static let ground = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x12 / 255, green: 0x1A / 255, blue: 0x17 / 255, alpha: 1)
+        : UIColor(red: 0xE6 / 255, green: 0xEF / 255, blue: 0xE9 / 255, alpha: 1) })
+    /// Fläche des Reviers.
+    static let land = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x1F / 255, green: 0x35 / 255, blue: 0x29 / 255, alpha: 1)
+        : UIColor(red: 0xD3 / 255, green: 0xE6 / 255, blue: 0xD6 / 255, alpha: 1) })
+    /// Windfäden über dem Gelände.
+    static let windLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x3A / 255, green: 0x4C / 255, blue: 0x42 / 255, alpha: 1)
+        : UIColor(red: 0xB9 / 255, green: 0xCB / 255, blue: 0xC0 / 255, alpha: 1) })
+    /// Nacht im Lichtband.
+    static let night = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x26 / 255, green: 0x33 / 255, blue: 0x2D / 255, alpha: 1)
+        : UIColor(red: 0x22 / 255, green: 0x33 / 255, blue: 0x2B / 255, alpha: 1) })
+    /// Dämmerung im Lichtband.
+    static let twilight = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x6B / 255, green: 0x53 / 255, blue: 0x12 / 255, alpha: 1)
+        : UIColor(red: 0xC9 / 255, green: 0x9A / 255, blue: 0x2E / 255, alpha: 1) })
     static let cardRadius: CGFloat = 20
     static let good = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0.44, green: 0.85, blue: 0.62, alpha: 1) : UIColor(red: 0x00 / 255, green: 0x47 / 255, blue: 0x2E / 255, alpha: 1) })
@@ -38,31 +57,39 @@ enum AppRecipe {
     static let bad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 1.0, green: 0.45, blue: 0.47, alpha: 1) : UIColor(red: 0xAD / 255, green: 0x0A / 255, blue: 0x22 / 255, alpha: 1) })
 
-    /// Revierfläche in Vorschauen #E6F0E9 (dunkel #1E2B23) und deren Grund #F2F4F3 – Designprüfung D16, kein Creme.
-    static let revierFill = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x1E / 255, green: 0x2B / 255, blue: 0x23 / 255, alpha: 1) : UIColor(red: 0xE6 / 255, green: 0xF0 / 255, blue: 0xE9 / 255, alpha: 1) })
-    static let previewGround = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x1C / 255, green: 0x1C / 255, blue: 0x1E / 255, alpha: 1) : UIColor(red: 0xF2 / 255, green: 0xF4 / 255, blue: 0xF3 / 255, alpha: 1) })
-
-    /// Feine Linie unausgewählter Auswahl-Knöpfe #D5DADD (Designprüfung D6).
+    /// Feine Linie unausgewählter Auswahl-Knöpfe (Designprüfung D6).
     static let chipLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x3A / 255, green: 0x3C / 255, blue: 0x42 / 255, alpha: 1) : UIColor(red: 0xD5 / 255, green: 0xDA / 255, blue: 0xDD / 255, alpha: 1) })
+        ? UIColor(red: 0x45 / 255, green: 0x55 / 255, blue: 0x4C / 255, alpha: 1) : UIColor(red: 0xC3 / 255, green: 0xD0 / 255, blue: 0xC8 / 255, alpha: 1) })
 
     /// Gesperrter Knopf: graue Fläche, dunkle Schrift (Kontrast hell 5,5:1, dunkel 6:1).
     static let disabledFill = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0x2C / 255, green: 0x2D / 255, blue: 0x31 / 255, alpha: 1) : UIColor(red: 0xDD / 255, green: 0xDF / 255, blue: 0xE3 / 255, alpha: 1) })
     static let disabledText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
         ? UIColor(red: 0xB0 / 255, green: 0xB2 / 255, blue: 0xB8 / 255, alpha: 1) : UIColor(red: 0x50 / 255, green: 0x53 / 255, blue: 0x5A / 255, alpha: 1) })
-    /// Büchsenlicht-Bogen und sein Punkt in der Erklärung.
-    static let light = Color(red: 1, green: 0xC4 / 255, blue: 0)
+    /// Büchsenlicht im Lichtband, die einzige gelbe Fläche der App.
+    static let light = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xC9 / 255, green: 0x9A / 255, blue: 0x1A / 255, alpha: 1)
+        : UIColor(red: 0xFF / 255, green: 0xC4 / 255, blue: 0x00 / 255, alpha: 1) })
 
-    /// Farben der Geruchsfahne (Designprüfung D2): passt #1F6B4A, knapp #C98200, passt nicht #C62828.
+    /// Farben der Witterungsfahne, dunkel aufgehellt, damit sie auf der Nachtkarte sichtbar bleiben.
+    static let flagGood = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x70 / 255, green: 0xD9 / 255, blue: 0x9E / 255, alpha: 1)
+        : UIColor(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255, alpha: 1) })
+    /// Knapp.
+    static let flagBorderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xFA / 255, green: 0xC7 / 255, blue: 0x54 / 255, alpha: 1)
+        : UIColor(red: 0xB2 / 255, green: 0x72 / 255, blue: 0x00 / 255, alpha: 1) })
+    /// Passt nicht.
+    static let flagBad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0xFF / 255, green: 0x73 / 255, blue: 0x78 / 255, alpha: 1)
+        : UIColor(red: 0xC6 / 255, green: 0x28 / 255, blue: 0x28 / 255, alpha: 1) })
+
     static func flagColor(_ fit: WindFit) -> Color {
         switch fit {
-        case .good: return Color(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255)
-        case .borderline: return Color(red: 0xC9 / 255, green: 0x82 / 255, blue: 0x00 / 255)
-        case .bad: return Color(red: 0xC6 / 255, green: 0x28 / 255, blue: 0x28 / 255)
-        case .unknown: return Color.gray
+        case .good: return flagGood
+        case .borderline: return flagBorderline
+        case .bad: return flagBad
+        case .unknown: return .readableSecondary
         }
     }
 
@@ -97,7 +124,7 @@ enum AppRecipe {
                 shell: .dock,
                 onboardingProgress: .segments,
                 onboardingOptions: .tiles,
-                onboardingCentered: true,
+                onboardingCentered: false,
                 entry: .planThenMain,
                 // Tabelle „Gratis gegen Premium“: die App ist gratis nutzbar, der Unterschied muss genau dastehen.
                 paywall: .comparison,
@@ -107,6 +134,7 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
+        theme.page = AppRecipe.page
         theme.typeface = Theme.Typeface(regular: JKFont.regular, strong: JKFont.strong)
         return theme
     }()
@@ -152,15 +180,14 @@ enum AppRecipe {
         usesAI: false
     ) }
 
+    /// Inhalt für `PremiumView` (eigene Bezahlseite der App); der Kern verlangt ihn beim Start.
     static var paywall: PaywallContent { PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
         benefits: [
-            PaywallBenefit(systemImage: "map", text: T("paywall.b.reviere"), freeValue: "1", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "chair.lounge", text: T("paywall.b.facilities"), freeValue: "\(freeFacilities)", premiumValue: "∞"),
+            PaywallBenefit(systemImage: "map", text: T("paywall.b.unlimited")),
             PaywallBenefit(systemImage: "chart.bar", text: T("paywall.b.wind")),
-            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export")),
-            PaywallBenefit(systemImage: "list.bullet", text: T("paywall.b.log"), freeValue: "∞", premiumValue: "∞")
+            PaywallBenefit(systemImage: "square.and.arrow.up", text: T("paywall.b.export"))
         ],
         symbol: "map",
         freeNote: T("paywall.free")
@@ -171,7 +198,8 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "map", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                // Statt Häkchen das Ergebnis selbst: `WelcomeHero` zeigt ein Beispiel-Revier mit Wind.
+                kind: .info(systemImage: "map", bullets: [])
             )
         ]
     }

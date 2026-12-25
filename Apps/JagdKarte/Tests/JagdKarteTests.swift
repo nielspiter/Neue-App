@@ -638,4 +638,76 @@ final class JagdKarteTests: XCTestCase {
             XCTAssertGreaterThan((max(text, fill) + 0.05) / (min(text, fill) + 0.05), 4.5)
         }
     }
+
+    // MARK: Zeichnungen und Aussehen
+
+    /// Die Fahne läuft vom Sitz bis zur Spitze bei 1, bleibt im Winkel von 20° und liegt symmetrisch zur Zugrichtung.
+    func testScentPlumeShape() {
+        XCTAssertEqual(ScentPlume.outline.map { Double($0.x) }.max() ?? 0, 1, accuracy: 0.001)
+        for p in ScentPlume.outline + ScentPlume.threads.flatMap({ $0 }) {
+            XCTAssertLessThanOrEqual(abs(atan2(Double(p.y), Double(p.x))) * 180 / .pi, ScentFlag.halfAngle + 0.01)
+        }
+        let sum = ScentPlume.outline.reduce(0) { $0 + Double($1.y) }
+        XCTAssertEqual(sum, 0, accuracy: 0.001)
+    }
+
+    /// Auf der Karte zeigt die Spitze in die Richtung, in die der Geruch zieht: Südwestwind → Nordosten.
+    func testScentPlumeOnMap() {
+        let seat = Coord(lat: 50.5, lon: 9.24)
+        let tip = ScentPlume.coords([CGPoint(x: 1, y: 0)], from: seat, bearing: WindDir.sw.scentDegrees, meters: 300)[0]
+        XCTAssertEqual(seat.distance(to: tip), 300, accuracy: 6)
+        XCTAssertGreaterThan(tip.lat, seat.lat)
+        XCTAssertGreaterThan(tip.lon, seat.lon)
+    }
+
+    func testRevierFitKeepsNorthUpAndInside() throws {
+        let size = CGSize(width: 300, height: 200)
+        let fit = try XCTUnwrap(RevierFit(DemoData.boundary, size: size, padding: 20))
+        for c in DemoData.boundary {
+            XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: 19.9, dy: 19.9).contains(fit.point(c)))
+        }
+        let south = fit.point(DemoData.center), north = fit.point(Coord(lat: DemoData.center.lat + 0.002, lon: DemoData.center.lon))
+        XCTAssertLessThan(north.y, south.y)
+        XCTAssertNil(RevierFit([DemoData.center], size: size, padding: 20))
+    }
+
+    func testDaylightScaleOrder() throws {
+        let day = Astro.day(date(2026, 12, 14), lat: 50.11, lon: 8.68, calendar: berlin)
+        let scale = try XCTUnwrap(DaylightScale(day))
+        XCTAssertGreaterThan(scale.dawn, 0)
+        XCTAssertLessThan(scale.dawn, scale.sunrise)
+        XCTAssertLessThan(scale.sunrise, scale.sunset)
+        XCTAssertLessThan(scale.sunset, scale.dusk)
+        XCTAssertLessThan(scale.dusk, 1)
+        XCTAssertEqual(scale.position(date(2026, 12, 13)), 0)
+        XCTAssertEqual(scale.position(date(2026, 12, 15)), 1)
+        XCTAssertNil(DaylightScale(Astro.Day()))
+    }
+
+    func testDuskMode() {
+        let place = Coord(lat: 50.11, lon: 8.68)
+        let noon = date(2026, 12, 14), night = date(2026, 12, 14, 21)
+        XCTAssertNil(DuskMode.auto.scheme(at: noon, place: place, calendar: berlin))
+        XCTAssertEqual(DuskMode.auto.scheme(at: night, place: place, calendar: berlin), .dark)
+        XCTAssertNil(DuskMode.auto.scheme(at: night, place: nil, calendar: berlin))
+        XCTAssertNil(DuskMode.system.scheme(at: night, place: place, calendar: berlin))
+        XCTAssertEqual(DuskMode.dark.scheme(at: noon, place: nil, calendar: berlin), .dark)
+        for mode in DuskMode.allCases { XCTAssertFalse(mode.title.hasPrefix("look.")) }
+    }
+
+    /// Unter dem Kaufknopf stehen Betrag und, mit Gratis-Test, der Tag der ersten Abbuchung.
+    func testPremiumFinePrint() {
+        let yearly = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: nil, trialDays: 7, product: nil)
+        let text = yearly.finePrint(today: date(2026, 12, 25), calendar: berlin)
+        XCTAssertTrue(text.contains("22,99 €"))
+        XCTAssertTrue(text.contains("2027"))
+        XCTAssertFalse(text.contains("%"))
+        let monthly = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
+        XCTAssertTrue(monthly.finePrint(today: date(2026, 12, 25), calendar: berlin).contains("2,99 €"))
+    }
+
+    func testDemoNamesAreTranslated() {
+        XCTAssertTrue(DemoData.seats.contains { $0.name == DemoData.photoSeat })
+        for seat in DemoData.seats { XCTAssertFalse(seat.name.hasPrefix("demo.")) }
+    }
 }

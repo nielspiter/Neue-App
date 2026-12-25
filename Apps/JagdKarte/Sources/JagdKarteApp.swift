@@ -16,7 +16,10 @@ struct JagdKarteApp: App {
     @MainActor
     private static func services() -> CoreServices {
         LanguageChoice.syncCore()
-        return CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        // Die App zeigt ihre eigene Bezahlseite (`PremiumView`, geöffnet über `MapFocus`), nie die des Kerns.
+        core.isPaywallPresented = false
+        return core
     }
 
     var body: some Scene {
@@ -28,6 +31,7 @@ struct JagdKarteApp: App {
                 plan: { _, next in PlanView(onContinue: next) },
                 main: { RootView() }
             )
+            .modifier(DuskLook())
             .environment(core)
             .environment(wind)
             .environment(location)

@@ -127,7 +127,7 @@ enum Backup {
 /// „Alle Daten löschen“: Einträge samt Fotos und die Einstellungen dieser App. Das Abo liegt bei Apple und bleibt.
 enum Wipe {
     /// Eigene Einstellungen der App (Wind räumt `WindStore.reset` selbst auf).
-    static let settingKeys = ["map.kind", "map.facilities", "map.harvests.on", "map.sightings.on", "map.revier", LanguageChoice.storageKey]
+    static let settingKeys = ["map.kind", "map.facilities", "map.harvests.on", "map.sightings.on", "map.revier", LanguageChoice.storageKey, DuskMode.storageKey]
 
     @MainActor
     static func entries(in context: ModelContext) throws {

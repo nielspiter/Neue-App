@@ -289,6 +289,44 @@ enum ScentFlag {
     }
 }
 
+/// Form der Witterungsfahne, für Karte und Zeichnungen dieselbe: x längs in Zugrichtung (0 = Sitz, 1 = Spitze), y quer dazu.
+/// Zwei Geraden im Winkel von 20°, vorn mit einem Kreis geschlossen, der beide berührt.
+enum ScentPlume {
+    static let outline: [CGPoint] = {
+        let half = ScentFlag.halfAngle * .pi / 180
+        let center = 1 / (1 + sin(half)), radius = center * sin(half)
+        let first = Double.pi / 2 + half
+        return (0...20).map { i -> CGPoint in
+            let a = -first + 2 * first * Double(i) / 20
+            return CGPoint(x: center + radius * cos(a), y: radius * sin(a))
+        }
+    }()
+
+    /// Drei Windfäden in der Fahne, leicht geschwungen.
+    static let threads: [[CGPoint]] = [
+        thread(lane: -0.5, from: 0.42, to: 0.86), thread(lane: 0, from: 0.34, to: 0.95), thread(lane: 0.5, from: 0.42, to: 0.86)
+    ]
+
+    private static func thread(lane: Double, from: Double, to: Double) -> [CGPoint] {
+        let slope = tan(ScentFlag.halfAngle * .pi / 180) * lane
+        return (0...12).map { i -> CGPoint in
+            let x = from + (to - from) * Double(i) / 12
+            let y = slope * x + sin((x - from) * 13) * 0.022
+            return CGPoint(x: x, y: y)
+        }
+    }
+
+    /// Auf der Karte gibt es keinen Verlauf: fünf Lagen übereinander ergeben das Auslaufen.
+    static let layers: [(scale: Double, opacity: Double)] = [(1, 0.13), (0.84, 0.13), (0.68, 0.15), (0.52, 0.18), (0.36, 0.22)]
+
+    static func coords(_ shape: [CGPoint], from c: Coord, bearing: Double, meters: Double) -> [Coord] {
+        shape.map { p in
+            let x = Double(p.x), y = Double(p.y)
+            return c.offset(meters: hypot(x, y) * meters, bearing: bearing + atan2(y, x) * 180 / .pi)
+        }
+    }
+}
+
 extension Coord {
     /// Punkt in `meters` Entfernung in Richtung `bearing` (flache Näherung, auf Reviergröße genau genug).
     func offset(meters: Double, bearing: Double) -> Coord {

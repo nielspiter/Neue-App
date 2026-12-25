@@ -3,11 +3,15 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut (SOLL 5, Prüfung 22.12. P2).
+/// Was alle Reiter voneinander wissen müssen. Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut (SOLL 5, Prüfung 22.12. P2).
 @MainActor
 @Observable
 final class MapFocus {
     var center: Coord?
+    /// Auf der Karte steht gerade ein eigener Hauptknopf (Sitz gewählt, Zeichnen, noch kein Revier): das Plus tritt zurück.
+    var hidesPlus = false
+    /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.
+    var showsPremium = UserDefaults.standard.bool(forKey: "showPaywall")
 }
 
 /// Ort auf der Karte wählen: Karte verschieben, bis das Fadenkreuz auf der Stelle liegt, dann „Ort übernehmen“.
@@ -31,7 +35,7 @@ struct PlacePicker: View {
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
                         MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                            .foregroundStyle(AppRecipe.signal.opacity(0.08))
+                            .foregroundStyle(AppRecipe.land.opacity(0.35))
                             .stroke(AppRecipe.ink, lineWidth: 2.5)
                     }
                 }
@@ -62,7 +66,7 @@ struct PlacePicker: View {
                 }
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .padding(PremiumMetrics.outer)
-                .background(Color(uiColor: .systemBackground))
+                .background(AppRecipe.page)
             }
             .navigationTitle(T("place.title"))
             .navigationBarTitleDisplayMode(.inline)

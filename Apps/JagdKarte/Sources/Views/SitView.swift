@@ -14,12 +14,13 @@ enum SeatRanking {
     }
 }
 
-/// Ansitz: Windscheibe des besten Sitzes, Wind und Büchsenlicht als zwei große Angaben, dann die übrigen Sitze mit Begründung,
-/// Sonne und Mond. Alles auf dem iPhone gerechnet.
+/// Ansitz: die Sitzscheibe mit dem Stück Revier rund um den besten Sitz, darunter Name und Wind, dann der Tag als Lichtband,
+/// die übrigen Sitze und der Mond. Eine Seite ohne Kästen: Linien trennen, was nicht zusammengehört.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
     @Environment(CoreServices.self) private var core
+    @Environment(MapFocus.self) private var focus
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Revier.created) private var reviere: [Revier]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -48,22 +49,19 @@ struct SitView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: PremiumMetrics.section) {
-                    if !seats.isEmpty { bestSeatDial }
-                    headline
+                VStack(alignment: .leading, spacing: 0) {
+                    if seats.isEmpty { noSeats } else { bestSeat }
+                    windRow
+                    lightPart
                     seatSection
-                    if day != nil {
-                        lightCard
-                        moonTile
-                    } else {
-                        JKHint(title: T("sit.noPlace.title"), message: T("sit.noPlace.message"))
-                    }
+                    moonPart
                     perSeatSection
                     footer
                 }
-                .padding(PremiumMetrics.outer)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 24)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppRecipe.page.ignoresSafeArea())
             .navigationTitle(T("sit.title"))
             .toolbar {
                 if reviere.count > 1 {
@@ -75,7 +73,8 @@ struct SitView: View {
                             Text(isToday ? T("sit.day.today") : date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
                             Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                         }
-                        .jkRole(.bodyStrong)
+                        .font(JKFont.bodyStrong)
+                        .frame(minHeight: 44)
                     }
                     .accessibilityLabel(T("sit.day.pick"))
                 }
@@ -131,6 +130,7 @@ struct SitView: View {
 
     private var footer: some View {
         VStack(alignment: .leading, spacing: 4) {
+            line.padding(.top, 28).padding(.bottom, 16)
             Text(T("sit.footer.short")).font(JKFont.note).foregroundStyle(Color.readableSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             NavigationLink { AboutView() } label: {
@@ -142,62 +142,74 @@ struct SitView: View {
         }
     }
 
-    /// Anteil des Büchsenlichts, der heute noch bleibt (für den Bogen um die Scheibe).
-    private var lightLeft: Double {
-        guard let day, let dawn = day.civilDawn, let dusk = day.civilDusk, dusk > dawn else { return 0 }
-        guard isToday else { return 1 }
-        return min(max(dusk.timeIntervalSince(date) / dusk.timeIntervalSince(dawn), 0), 1)
-    }
-
     private var lightStatus: Astro.LightStatus? {
         isToday ? place.flatMap { Astro.light(date, lat: $0.lat, lon: $0.lon) } : day?.civilDusk.map { Astro.LightStatus.until($0) }
     }
 
-    // MARK: Windscheibe des besten Sitzes
+    private var line: some View { Rectangle().fill(AppRecipe.hairline).frame(height: 1) }
 
-    private var bestSeatDial: some View {
+    // MARK: Der beste Sitz
+
+    private var bestSeat: some View {
         let best = SeatRanking.best(seats, wind: dir)
-        return VStack(spacing: 14) {
-            ZStack {
-                Circle().stroke(AppRecipe.hairline, lineWidth: 6).frame(width: 220, height: 220)
-                Circle().trim(from: 0, to: lightLeft)
-                    .stroke(AppRecipe.light, style: StrokeStyle(lineWidth: 6, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                    .frame(width: 220, height: 220)
-                WindCompass(good: best?.goodWinds ?? [], wind: dir, size: 196)
-            }
-            .accessibilityHidden(true)
-            .padding(.top, 8)
-            VStack(spacing: 4) {
+        let fit = best?.fit(dir) ?? .unknown
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return VStack(alignment: .leading, spacing: 4) {
+            Button { showWind = true } label: { dial(best, size: big ? 250 : 330) }
+                .buttonStyle(.plain)
+                .allowsHitTesting(isToday)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
                 if let best {
-                    let fit = best.fit(dir)
                     Text(T("sit.best")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
-                    Text(best.name).font(JKFont.heading(30))
-                    if let symbol = fit.symbol {
-                        Label(fit.title, systemImage: symbol).font(JKFont.bodyStrong).foregroundStyle(AppRecipe.color(fit))
+                    layout {
+                        Text(best.name).font(JKFont.heading(34)).foregroundStyle(AppRecipe.ink)
+                        if !big { Spacer(minLength: 0) }
+                        Text(fit.title).font(JKFont.heading(20)).foregroundStyle(AppRecipe.color(fit))
                     }
+                    // Der Wind selbst steht schon an der Scheibe und in der Zeile darunter.
+                    Text(fit == .good ? T("seat.goodWinds", orList(best.goodWinds.map(\.title))) : reason(best)).font(JKFont.body).foregroundStyle(Color.readableSecondary)
                 } else {
-                    Text(noBestText).font(JKFont.heading(24))
+                    Text(noBestText).font(JKFont.heading(30)).foregroundStyle(AppRecipe.ink)
                 }
             }
-            .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityElement(children: .combine)
             if dir == nil, isToday {
-                Button(T("wind.choose")) { showWind = true }.buttonStyle(.jkPrimary)
-            }
-            // Der gelbe Bogen braucht eine Erklärung; ohne Bogen auch keine.
-            if isToday, lightLeft > 0 {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Circle().fill(AppRecipe.light).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(T("sit.lightRing"))
-                }
-                .font(JKFont.note).foregroundStyle(Color.readableSecondary)
+                Button(T("wind.choose")) { showWind = true }.buttonStyle(.jkPrimary).padding(.top, 16)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(16)
-        .jkCard()
+    }
+
+    /// Mit bestem Sitz die Scheibe um ihn herum; passt keiner, das ganze Revier mit allen Zeichen.
+    @ViewBuilder private func dial(_ best: Facility?, size: CGFloat) -> some View {
+        if let best {
+            WindCompass(good: best.goodWinds, wind: dir, size: size, rim: true, strength: shown?.strength,
+                        boundary: revier?.boundary ?? [], center: best.coord,
+                        others: seats.filter { $0.id != best.id }.map { RevierPicture.Seat($0) })
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, -10)
+        } else {
+            RevierPicture(boundary: revier?.boundary ?? seats.map(\.coord), seats: seats.map { RevierPicture.Seat($0) }, wind: dir,
+                          showsNames: true, markRadius: 13, padding: 34)
+                .frame(height: size - 30)
+                .padding(.horizontal, -20)
+                .padding(.bottom, 16)
+        }
+    }
+
+    /// Noch kein Sitz: das Revier ohne Zeichen, dazu der nächste Schritt.
+    private var noSeats: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            RevierPicture(boundary: revier?.boundary ?? RevierPicture.sampleBoundary, wind: dir, isPlaceholder: revier == nil)
+                .frame(height: 240)
+                .padding(.horizontal, -20)
+                .padding(.bottom, 10)
+            Text(T("sit.noSeats.title")).font(JKFont.heading(30)).foregroundStyle(AppRecipe.ink)
+            Text(T("sit.noSeats.message")).font(JKFont.body).foregroundStyle(Color.readableSecondary)
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Warum kein Sitz vorn steht: Wind fehlt, Windrichtungen fehlen oder es passt wirklich keiner.
@@ -207,30 +219,45 @@ struct SitView: View {
         return isToday ? T("map.fitNone") : T("sit.fitNone.day")
     }
 
-    // MARK: Kopf: Wind und Büchsenlicht als zwei große Angaben
+    // MARK: Wind
 
-    private var headline: some View {
-        let stacked = typeSize.isAccessibilitySize
-        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
-        return VStack(alignment: .leading, spacing: 0) {
-            layout {
-                Button { showWind = true } label: { windFigure }
-                    .buttonStyle(.plain)
-                    // Kein `disabled`: das würde die Vorhersage blass zeichnen.
-                    .allowsHitTesting(isToday)
-                    .accessibilityRemoveTraits(isToday ? [] : .isButton)
-                Rectangle().fill(AppRecipe.hairline)
-                    .frame(width: stacked ? nil : 1, height: stacked ? 1 : nil)
-                    .padding(.vertical, stacked ? 0 : 12)
-                    .accessibilityHidden(true)
-                lightFigure
+    /// Wert, Herkunft und Uhrzeit des Windes; heute zum Ändern antippbar.
+    @ViewBuilder private var windRow: some View {
+        if dir != nil || !isToday || seats.isEmpty {
+            line.padding(.top, 20)
+            Button { showWind = true } label: {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(windTitle).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
+                        Text(windNote).font(JKFont.sub).monospacedDigit().foregroundStyle(Color.readableSecondary)
+                        if let duskWind {
+                            Text(T("sit.windLater", WindText.short(duskWind.direction, duskWind.strength))).font(JKFont.sub).foregroundStyle(AppRecipe.ink)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    if isToday {
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.readableSecondary)
+                    }
+                }
+                .padding(.vertical, 14)
+                .frame(minHeight: 64)
+                .contentShape(Rectangle())
             }
-            .fixedSize(horizontal: false, vertical: true)
-            if showsAppleWind {
-                WeatherCredit().padding(.horizontal, 12).padding(.bottom, 10)
-            }
+            .buttonStyle(.plain)
+            // Kein `disabled`: das würde die Vorhersage blass zeichnen.
+            .allowsHitTesting(isToday)
+            .accessibilityElement(children: .combine)
+            .accessibilityRemoveTraits(isToday ? [] : .isButton)
+            if showsAppleWind { WeatherCredit().padding(.bottom, 14) }
         }
-        .jkCard()
+    }
+
+    private var windTitle: String {
+        guard let shown else { return isToday ? T("wind.choose") : T("sit.wind.unknownDay") }
+        let value = WindText.short(shown.direction, shown.strength)
+        return isToday ? T("map.wind", value) : T("sit.windAtDusk") + " " + value
     }
 
     /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
@@ -244,44 +271,6 @@ struct SitView: View {
         guard isToday, wind.fromForecast, let dusk = day?.civilDusk, dusk.timeIntervalSince(date) > 3600,
               let later = wind.forecast(at: dusk), later.direction != dir else { return nil }
         return later
-    }
-
-    private var windFigure: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(isToday ? T("sit.windNow") : T("sit.windAtDusk")).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-            if let shown {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(WindText.short(shown.direction, shown.strength)).font(JKFont.display(36))
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Image(systemName: "location.north.fill")
-                        .rotationEffect(.degrees(shown.direction.scentDegrees))
-                        .accessibilityHidden(true)
-                }
-            } else {
-                Text(isToday ? T("wind.choose") : T("sit.wind.unknownDay")).font(JKFont.heading(20))
-            }
-            Text(windNote).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-            if let duskWind {
-                Text(T("sit.windLater", WindText.short(duskWind.direction, duskWind.strength))).font(JKFont.note)
-            }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-        .padding(12)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var lightFigure: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(lightTitle).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-            Text(lightTime?.clock ?? "–").font(JKFont.display(36)).monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
-            Text(lightNote).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-        .padding(12)
-        .accessibilityElement(children: .combine)
     }
 
     private var lightTitle: String {
@@ -301,8 +290,9 @@ struct SitView: View {
     }
 
     private var lightNote: String {
-        if isToday, case .some(.until(let dusk)) = lightStatus { return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes) }
-        return T("sit.guide")
+        // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
+        guard isToday, case .some(.until(let dusk)) = lightStatus else { return T("sit.guide") }
+        return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes) + " · " + T("sit.guide")
     }
 
     /// Herkunft und Uhrzeit des Windes (P1/P4).
@@ -314,45 +304,51 @@ struct SitView: View {
 
     // MARK: Licht
 
-    @ViewBuilder private var lightCard: some View {
+    @ViewBuilder private var lightPart: some View {
+        line
         if let day {
-            VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                Text(T("sit.light")).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-                if let dawn = day.civilDawn, let dusk = day.civilDusk {
-                    Text("\(dawn.clock) – \(dusk.clock)").font(JKFont.heading(20)).monospacedDigit()
+            VStack(alignment: .leading, spacing: 4) {
+                if let lightTime {
+                    Text(lightTitle + "\u{00A0}" + lightTime.clock).font(JKFont.heading(24)).monospacedDigit().foregroundStyle(AppRecipe.ink)
+                    Text(lightNote).font(JKFont.sub).monospacedDigit().foregroundStyle(Color.readableSecondary)
+                    DaylightBand(day: day, now: isToday ? date : nil).padding(.vertical, 10)
                 } else {
-                    Text(T("sit.noLight")).font(JKFont.bodyStrong)
+                    Text(T(day.civilDusk == nil ? "sit.noLight" : "light.over")).font(JKFont.heading(24)).foregroundStyle(AppRecipe.ink)
                 }
-                SunArc(day: day, now: date)
-                    .frame(height: 84)
-                    .accessibilityHidden(true)
                 FactRow(facts: [(T("sit.sunrise"), day.sunrise?.clock), (T("sit.sunset"), day.sunset?.clock), (T("sit.night"), day.nightStarts?.clock)])
             }
-            .padding(PremiumMetrics.outer)
-            .jkCard()
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 18)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(T("sit.noPlace.title")).font(JKFont.heading(22)).foregroundStyle(AppRecipe.ink)
+                Text(T("sit.noPlace.message")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 18)
         }
     }
 
     // MARK: Mond
 
-    @ViewBuilder private var moonTile: some View {
+    @ViewBuilder private var moonPart: some View {
         if let place {
             let moon = Astro.moon(date)
             let times = Astro.moonTimes(date, lat: place.lat, lon: place.lon)
-            VStack(alignment: .leading, spacing: PremiumMetrics.row) {
-                HStack(spacing: 14) {
-                    MoonDisc(moon: moon).frame(width: 44, height: 44).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 14) {
+                line
+                HStack(spacing: 16) {
+                    MoonDisc(moon: moon).frame(width: 56, height: 56).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(T(moon.phaseKey)).font(JKFont.heading(20))
-                        Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).font(JKFont.note).foregroundStyle(Color.readableSecondary)
+                        Text(T(moon.phaseKey)).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
+                        Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
+                .accessibilityElement(children: .combine)
                 FactRow(facts: [(T("sit.moonrise"), times.rise?.clock), (T("sit.moonset"), times.set?.clock)])
             }
-            .padding(PremiumMetrics.outer)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .jkCard()
+            .padding(.top, 22)
         }
     }
 
@@ -362,18 +358,16 @@ struct SitView: View {
         let best = SeatRanking.best(seats, wind: dir)
         // Der beste Sitz steht schon groß in der Scheibe; hier die übrigen.
         let others = seats.filter { $0.id != best?.id }
-        return VStack(alignment: .leading, spacing: PremiumMetrics.tight) {
-            if seats.isEmpty {
-                JKHint(title: T("sit.noSeats.title"), message: T("sit.noSeats.message"))
-            } else if !others.isEmpty {
-                Text(T(best == nil ? "sit.seats" : "sit.which")).font(JKFont.heading(22)).accessibilityAddTraits(.isHeader)
-                VStack(spacing: 0) {
-                    ForEach(others) { f in
-                        SeatRow(seat: f, wind: dir, reason: reason(f))
-                        if f.id != others.last?.id { Divider().padding(.leading, 80) }
-                    }
+        return VStack(alignment: .leading, spacing: 0) {
+            if !others.isEmpty {
+                line
+                Text(T(best == nil ? "sit.seats" : "sit.which")).font(JKFont.heading(22)).foregroundStyle(AppRecipe.ink)
+                    .padding(.top, 20).padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(others) { f in
+                    SeatRow(seat: f, wind: dir, reason: reason(f))
+                    if f.id != others.last?.id { line.padding(.leading, 74) }
                 }
-                .jkCard()
             }
         }
     }
@@ -396,6 +390,7 @@ struct SitView: View {
         let rows = seats.map { SeatCount(seat: $0, count: counts[$0.id] ?? 0) }.filter { $0.count > 0 }.sorted { $0.count > $1.count }
         let maxCount = rows.first?.count ?? 1
         return VStack(alignment: .leading, spacing: 14) {
+            line.padding(.bottom, 6)
             Text(T("sit.perSeat")).font(JKFont.heading(22)).accessibilityAddTraits(.isHeader)
             if core.purchases.hasAccess {
                 if rows.isEmpty {
@@ -410,7 +405,7 @@ struct SitView: View {
                         }
                         .font(JKFont.bodyStrong)
                         GeometryReader { g in
-                            Capsule().fill(AppRecipe.signal).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
+                            Capsule().fill(AppRecipe.ink).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
                         }
                         .frame(height: 8)
                         .accessibilityHidden(true)
@@ -418,15 +413,13 @@ struct SitView: View {
                     .accessibilityElement(children: .combine)
                 }
             } else {
-                Button { core.isPaywallPresented = true } label: {
-                    Label(T("sit.perSeat.locked"), systemImage: "lock").font(JKFont.bodyStrong)
-                        .frame(maxWidth: .infinity, minHeight: 52)
-                        .overlay(Capsule().strokeBorder(AppRecipe.chipLine, lineWidth: 1))
-                        .contentShape(Capsule())
+                Button { focus.showsPremium = true } label: {
+                    Text(T("sit.perSeat.locked")).frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.jkOutline)
             }
         }
+        .padding(.top, 22)
     }
 }
 
@@ -441,8 +434,8 @@ private struct SeatRow: View {
         let fit = seat.fit(wind)
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        HStack(alignment: .top, spacing: 14) {
-            WindCompass(good: seat.goodWinds, wind: wind, size: 52)
+        HStack(alignment: .center, spacing: 16) {
+            WindCompass(good: seat.goodWinds, wind: wind, size: 58).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 layout {
                     Text(seat.name).font(JKFont.heading(20))
@@ -455,7 +448,7 @@ private struct SeatRow: View {
             }
             .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(14)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
@@ -510,38 +503,6 @@ struct MoonDisc: View {
             lit.closeSubpath()
             ctx.fill(lit, with: .color(Color(red: 0xF4 / 255, green: 0xF1 / 255, blue: 0xE4 / 255)))
             ctx.stroke(disc, with: .color(AppRecipe.chipLine), lineWidth: 1)
-        }
-    }
-}
-
-/// Sonnenbogen vom Aufgang bis zum Untergang; die helle Fläche reicht von Dämmerungsbeginn bis -ende.
-struct SunArc: View {
-    let day: Astro.Day
-    let now: Date
-
-    var body: some View {
-        Canvas { ctx, size in
-            guard let rise = day.sunrise, let set = day.sunset, let dawn = day.civilDawn, let dusk = day.civilDusk else { return }
-            let start = dawn.timeIntervalSince1970, end = dusk.timeIntervalSince1970
-            func x(_ d: Date) -> CGFloat { CGFloat((d.timeIntervalSince1970 - start) / (end - start)) * size.width }
-            let base = size.height - 6
-            var horizon = Path()
-            horizon.move(to: CGPoint(x: 0, y: base))
-            horizon.addLine(to: CGPoint(x: size.width, y: base))
-            ctx.stroke(horizon, with: .color(.secondary.opacity(0.4)), lineWidth: 1)
-            var arc = Path()
-            let x0 = x(rise), x1 = x(set)
-            arc.move(to: CGPoint(x: x0, y: base))
-            arc.addQuadCurve(to: CGPoint(x: x1, y: base), control: CGPoint(x: (x0 + x1) / 2, y: -size.height * 0.6))
-            ctx.stroke(arc, with: .color(AppRecipe.borderline), lineWidth: 3)
-            var twilight = Path()
-            twilight.addRoundedRect(in: CGRect(x: 0, y: base - 3, width: size.width, height: 6), cornerSize: CGSize(width: 3, height: 3))
-            ctx.fill(twilight, with: .color(AppRecipe.ink.opacity(0.35)))
-            let t = min(max(now.timeIntervalSince1970, start), end)
-            let tx = CGFloat((t - start) / (end - start)) * size.width
-            let p = (tx - x0) / max(x1 - x0, 1)
-            let ty: CGFloat = (p >= 0 && p <= 1) ? base - 4 * p * (1 - p) * (base + size.height * 0.6) / 2 : base
-            ctx.fill(Path(ellipseIn: CGRect(x: tx - 7, y: ty - 7, width: 14, height: 14)), with: .color(AppRecipe.borderline))
         }
     }
 }

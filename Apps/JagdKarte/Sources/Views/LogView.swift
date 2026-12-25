@@ -7,6 +7,7 @@ import PhotoCore
 struct LogView: View {
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
+    @Environment(MapFocus.self) private var focus
     @Query(sort: \Harvest.date, order: .reverse) private var harvests: [Harvest]
     @Query(sort: \Sighting.date, order: .reverse) private var sightings: [Sighting]
     @Query(sort: \Facility.name) private var facilities: [Facility]
@@ -43,15 +44,17 @@ struct LogView: View {
     var body: some View {
         NavigationStack {
             List {
-                Section {
+                Group {
                     Picker(T("tab.log"), selection: $showSightings) {
                         Text(T("log.harvests.count", yearHarvests.count)).tag(false)
                         Text(T("log.sightings.count", yearSightings.reduce(0) { $0 + $1.count })).tag(true)
                     }
                     .pickerStyle(.segmented)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
+                    .controlSize(.large)
+                    .padding(.vertical, 6)
+                    if !isEmpty { groundPicture }
                 }
+                .logRow()
                 if isEmpty {
                     emptySection
                 } else if showSightings {
@@ -61,7 +64,8 @@ struct LogView: View {
                     harvestRows
                 }
             }
-            .listSectionSpacing(.compact)
+            .listStyle(.plain)
+            .jkPage()
             .navigationTitle(T("tab.log"))
             .toolbar {
                 if !showSightings, !yearHarvests.isEmpty {
@@ -112,29 +116,70 @@ struct LogView: View {
             if core.purchases.hasAccess {
                 ShareLink(item: csvFile, preview: SharePreview(listTitle)) { Label(T("log.csv"), systemImage: "tablecells") }
             } else {
-                Button { core.isPaywallPresented = true } label: { Label(T("log.csv.locked"), systemImage: "lock") }
+                Button { focus.showsPremium = true } label: { Label(T("log.csv.locked"), systemImage: "lock") }
             }
         } label: {
             Label(T("log.share"), systemImage: "square.and.arrow.up")
         }
     }
 
+    // MARK: Bild
+
+    /// Revier, dessen Umriss oben steht: das gefilterte, sonst das mit den meisten Einträgen.
+    private var pictured: Revier? {
+        if let activeRevier { return activeRevier }
+        let used = Tally.perFacility(showSightings ? yearSightings.map(\.revierID) : yearHarvests.map(\.revierID))
+        return reviere.filter { $0.boundary.count >= 3 }.max { (used[$0.id] ?? 0) < (used[$1.id] ?? 0) }
+    }
+
+    /// Wo im Revier etwas erlegt oder gesehen wurde, dazu groß die Zahl des Jagdjahres.
+    @ViewBuilder private var groundPicture: some View {
+        let total = showSightings ? yearSightings.reduce(0) { $0 + $1.count } : yearHarvests.count
+        let number = VStack(alignment: .leading, spacing: 0) {
+            Text("\(total)").font(JKFont.display(56)).monospacedDigit().foregroundStyle(AppRecipe.ink)
+            Text(T(showSightings ? "log.seen" : "log.pieces")).font(JKFont.body).foregroundStyle(Color.readableSecondary)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 10) {
+            if let pictured {
+                let places = showSightings ? yearSightings.map(\.coord) : yearHarvests.map(\.coord)
+                RevierPicture(boundary: pictured.boundary, spots: places.filter { Geo.contains(pictured.boundary, $0) }, padding: 20)
+                    .frame(height: 230)
+                    .overlay(alignment: .bottomLeading) { number.padding(.leading, 20).padding(.bottom, 12) }
+                    .padding(.horizontal, -20)
+            } else {
+                number
+            }
+            Text(periodLine).font(JKFont.note).foregroundStyle(Color.readableSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 6)
+    }
+
     // MARK: Leer
 
-    @ViewBuilder private var emptySection: some View {
-        Section {
-            if isFiltered || pickedYear != nil {
-                JKHint(title: T("log.none.title"), message: periodLine, actionTitle: T("log.filter.reset")) {
+    private var emptySection: some View {
+        let filtered = isFiltered || pickedYear != nil
+        return VStack(alignment: .leading, spacing: 8) {
+            RevierPicture(boundary: pictured?.boundary ?? RevierPicture.sampleBoundary, isPlaceholder: pictured == nil)
+                .frame(height: 240)
+                .padding(.horizontal, -20)
+                .padding(.bottom, 14)
+            Text(T(filtered ? "log.none.title" : "log.empty.title")).font(JKFont.heading(28)).foregroundStyle(AppRecipe.ink)
+            Text(filtered ? periodLine : T("log.empty.message")).font(JKFont.body).foregroundStyle(Color.readableSecondary)
+            if filtered {
+                Button(T("log.filter.reset")) {
                     filter = nil
                     revierFilter = nil
                     pickedYear = nil
                 }
-            } else {
-                JKHint(title: T("log.empty.title"), message: T("log.empty.message"))
+                .buttonStyle(.jkOutline)
+                .padding(.top, 10)
             }
         }
-        .listRowBackground(Color.clear)
-        .listRowInsets(EdgeInsets())
+        .fixedSize(horizontal: false, vertical: true)
+        .logRow()
     }
 
     // MARK: Zusammenfassung
@@ -150,18 +195,8 @@ struct LogView: View {
         let groups = Dictionary(grouping: tally, by: \.species)
             .map { SpeciesCount(species: $0.key, count: $0.value.reduce(0) { $0 + $1.count }) }
             .sorted { ($1.count, $0.species.title) < ($0.count, $1.species.title) }
-        return Section {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("\(yearHarvests.count)").font(JKFont.display(44)).monospacedDigit()
-                    Text(T("log.pieces")).font(JKFont.body).foregroundStyle(Color.readableSecondary)
-                }
-                .accessibilityElement(children: .combine)
-                ForEach(groups) { speciesBlock($0) }
-            }
-            .padding(.vertical, 6)
-        } header: {
-            Text(periodLine).font(JKFont.note).foregroundStyle(Color.readableSecondary).textCase(nil)
+        return ForEach(groups) { group in
+            speciesBlock(group).padding(.vertical, 8).logRow(separator: true)
         }
     }
 
@@ -170,7 +205,7 @@ struct LogView: View {
         let lines = tally.filter { $0.species == item.species }
         // Bei nur einer Zeile, die nichts Neues sagt („Feldhase, offen“), genügt die Wildart.
         let showsLines = lines.count > 1 || lines.first.map { $0.sex != .unknown || $0.age != .unknown } == true
-        return VStack(alignment: .leading, spacing: 6) {
+        return VStack(alignment: .leading, spacing: 4) {
             HStack(alignment: .firstTextBaseline) {
                 Text(item.species.title).font(JKFont.heading(20))
                 Spacer()
@@ -205,12 +240,14 @@ struct LogView: View {
 
     private var harvestRows: some View {
         ForEach(MonthGroup.make(yearHarvests, date: \.date)) { group in
-            Section(monthTitle(group.month)) {
+            Group {
+                monthHeader(group.month)
                 ForEach(group.items) { h in
                     Button { editingHarvest = h } label: {
                         LogRow(date: h.date, title: h.displayName, detail: harvestDetail(h), hasPhoto: h.photo != nil)
                     }
                     .buttonStyle(.plain)
+                    .logRow(separator: true)
                     .swipeActions(allowsFullSwipe: false) { deleteButton(h) }
                 }
             }
@@ -228,13 +265,15 @@ struct LogView: View {
 
     private var sightingRows: some View {
         ForEach(MonthGroup.make(yearSightings, date: \.date)) { group in
-            Section(monthTitle(group.month)) {
+            Group {
+                monthHeader(group.month)
                 ForEach(group.items) { s in
                     Button { editingSighting = s } label: {
                         LogRow(date: s.date, title: T("log.sighting.title", s.count, s.species.title),
                                detail: [s.date.clock, seatName(s.facilityID)].compactMap { $0 }.joined(separator: " · "))
                     }
                     .buttonStyle(.plain)
+                    .logRow(separator: true)
                     .swipeActions(allowsFullSwipe: false) { deleteButton(s) }
                 }
             }
@@ -248,6 +287,13 @@ struct LogView: View {
         } label: {
             Label(T("common.delete"), systemImage: "trash")
         }
+    }
+
+    private func monthHeader(_ month: Date) -> some View {
+        Text(monthTitle(month)).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
+            .padding(.top, 26).padding(.bottom, 2)
+            .accessibilityAddTraits(.isHeader)
+            .logRow()
     }
 
     private func monthTitle(_ month: Date) -> String {
@@ -282,6 +328,16 @@ struct LogView: View {
     }
 }
 
+private extension View {
+    /// Zeile ohne Kasten auf dem Grund der App, Rand wie auf allen Seiten.
+    func logRow(separator: Bool = false) -> some View {
+        listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: 4, leading: 20, bottom: 4, trailing: 20))
+            .listRowSeparator(separator ? .visible : .hidden)
+            .listRowSeparatorTint(AppRecipe.hairline)
+    }
+}
+
 /// Zeile in der Strecke: Tag links, daneben Name und Einzelheiten. Bei sehr großer Schrift untereinander.
 private struct LogRow: View {
     let date: Date
@@ -299,7 +355,7 @@ private struct LogRow: View {
                 .frame(minWidth: 34, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(title).font(JKFont.bodyStrong)
+                    Text(title).font(JKFont.bodyStrong).foregroundStyle(AppRecipe.ink)
                     if hasPhoto {
                         Image(systemName: "photo").font(.footnote).foregroundStyle(Color.readableSecondary)
                             .accessibilityLabel(T("form.photo.label"))
@@ -308,7 +364,13 @@ private struct LogRow: View {
                 if !detail.isEmpty { Text(detail).font(JKFont.sub).foregroundStyle(Color.readableSecondary) }
             }
             .fixedSize(horizontal: false, vertical: true)
+            if !typeSize.isAccessibilitySize {
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.readableSecondary)
+                    .accessibilityHidden(true)
+            }
         }
+        .padding(.vertical, 8)
         .frame(maxWidth: .infinity, alignment: .leading)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)

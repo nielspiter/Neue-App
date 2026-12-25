@@ -53,9 +53,15 @@ struct RootView: View {
             ],
             selection: $tab,
             scanLabel: T("entry.title"),
+            // Steht auf der Karte schon ein Hauptknopf, gibt es keinen zweiten.
+            hidesScanButtonOn: focus.hidesPlus ? ["map"] : [],
+            hidesDockScan: true,
             onScan: { showMenu = true }
         )
         .environment(focus)
+        .fullScreenCover(isPresented: $focus.showsPremium) {
+            PremiumView { focus.showsPremium = false }.environment(core)
+        }
         .sheet(isPresented: $showMenu, onDismiss: {
             if let kind = pendingKind {
                 pendingKind = nil
@@ -66,9 +72,8 @@ struct RootView: View {
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(420), .large])
-            // Blindtest Runde 2, Nr. 2: heller, leicht unscharfer Grund statt grauer Fläche.
-            .presentationBackground(.regularMaterial)
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(440), .large])
+            .presentationBackground(AppRecipe.page)
         }
         .sheet(item: $request) { req in
             EntryForm(request: req)
@@ -82,7 +87,7 @@ struct RootView: View {
             case "harvest", "harvestFilled":
                 // Kurz warten, bis die Beispieldaten geladen sind (sonst fehlt der Sitz und das Blatt öffnet zu früh).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    if let f = facilities.first(where: { $0.name == "Bachsitz" }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
+                    if let f = facilities.first(where: { $0.name == DemoData.photoSeat }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
                 }
             case "sighting": openEntry(.sighting, nil, nil)
             case "facility": openEntry(.facility, nil, nil)
@@ -101,14 +106,14 @@ struct RootView: View {
         switch kind {
         case .revier:
             if !premium, reviere.count >= AppRecipe.freeReviere {
-                core.isPaywallPresented = true
+                focus.showsPremium = true
                 return
             }
             tab = "map"
             drawRequest += 1
         case .facility:
             if !premium, facilities.count >= AppRecipe.freeFacilities {
-                core.isPaywallPresented = true
+                focus.showsPremium = true
                 return
             }
             request = EntryRequest(kind: kind, coord: coord ?? here, facilityID: nil)
@@ -118,8 +123,7 @@ struct RootView: View {
     }
 }
 
-/// Auswahl hinter dem Plus (Blindtest-Runde 2, `entwuerfe/v4/blindtest.md`): ruhiges Raster aus vier Kacheln mit eigenen Linien-Symbolen,
-/// Abschuss oben über die ganze Breite zuerst (gelbe Fläche, schwarze Schrift), darunter Sichtung, Einrichtung und Revier zeichnen.
+/// Auswahl hinter dem Plus: vier hohe Zeilen (80 pt, auch mit Handschuhen zu treffen), Abschuss zuerst.
 struct EntryMenu: View {
     let onPick: (EntryKind) -> Void
     @Environment(\.dismiss) private var dismiss
@@ -128,41 +132,40 @@ struct EntryMenu: View {
         ScrollView {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(T("entry.title")).font(JKFont.heading(22))
+                Text(T("entry.title")).font(JKFont.heading(28)).foregroundStyle(AppRecipe.ink)
                 Spacer()
                 Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.readableSecondary)
-                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                    Image(systemName: "xmark").font(.system(size: 19, weight: .semibold)).foregroundStyle(AppRecipe.ink)
+                        .frame(width: 52, height: 52).contentShape(Rectangle())
                 }
                 .accessibilityLabel(T("common.close"))
             }
-            // Runde 5, Nr. 2: vier gleichwertige Zeilen statt großer Kachel + Raster; Abschuss zuerst und als einziger mit Akzent-Kreis.
             VStack(spacing: 0) {
                 ForEach([EntryKind.harvest, .sighting, .facility, .revier]) { kind in
                     Button { onPick(kind) } label: {
                         HStack(spacing: 14) {
-                            // Designprüfung D17: Symbole frei stehend 22 pt statt im runden Kästchen; Abschuss als einziges in Akzentfarbe.
-                            Image(systemName: kind.symbol).font(.system(size: 22, weight: .medium))
-                                .foregroundStyle(AppRecipe.ink)  // Lauf 4 (D20): eine Akzentfarbe, kein Gold
-                                .frame(width: 32)
+                            Image(systemName: kind.symbol).font(.system(size: 26, weight: .regular))
+                                .foregroundStyle(AppRecipe.ink)
+                                .frame(width: 36)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title).jkRole(.bodyStrong).foregroundStyle(.primary)
+                                Text(kind.title).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
                                 Text(kind.detail).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
-                                    .fixedSize(horizontal: false, vertical: true)
                             }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
                             Spacer(minLength: 0)
-                            Image(systemName: "chevron.right").foregroundStyle(.tertiary).accessibilityHidden(true)
                         }
-                        .padding(.horizontal, 16).padding(.vertical, 12)
+                        .padding(.vertical, 12)
+                        .frame(minHeight: 80)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    if kind != .revier { Divider().padding(.leading, 62) }
+                    if kind != .revier { Rectangle().fill(AppRecipe.hairline).frame(height: 1).padding(.leading, 50) }
                 }
             }
-            .jkCard()
         }
-        .padding(16)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
         }
         .scrollBounceBehavior(.basedOnSize)
     }

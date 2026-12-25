@@ -31,30 +31,53 @@ func orList(_ items: [String]) -> String {
 enum DemoData {
     static let center = Coord(lat: 50.5050, lon: 9.2400)
 
+    private static func p(_ dLat: Double, _ dLon: Double) -> Coord { Coord(lat: center.lat + dLat, lon: center.lon + dLon) }
+
+    static let boundary: [Coord] = [
+        p(0.0080, -0.0120), p(0.0095, 0.0060), p(0.0040, 0.0140), p(-0.0060, 0.0125), p(-0.0090, -0.0020), p(-0.0030, -0.0135)
+    ]
+
+    struct Place {
+        /// `demo.<key>` ist der Name in der App-Sprache.
+        let key: String
+        let kind: FacilityKind
+        let coord: Coord
+        let winds: [WindDir]
+
+        var name: String { T("demo.\(key)") }
+    }
+
+    /// Der Sitz auf den Fotos der Sitzkarte und des Abschusses.
+    static var photoSeat: String { T("demo.stream") }
+
+    static let seats: [Place] = [
+        Place(key: "oak", kind: .pulpit, coord: p(0.0045, -0.0060), winds: [.sw, .w, .s]),
+        Place(key: "meadow", kind: .highSeat, coord: p(0.0060, 0.0070), winds: [.n, .ne]),
+        Place(key: "stream", kind: .highSeat, coord: p(-0.0020, 0.0040), winds: [.w, .nw]),
+        Place(key: "thicket", kind: .highSeat, coord: p(-0.0055, -0.0070), winds: [.sw, .s]),
+        Place(key: "bait", kind: .bait, coord: p(-0.0005, -0.0030), winds: []),
+        Place(key: "camera", kind: .camera, coord: p(-0.0045, 0.0090), winds: [])
+    ]
+
     @MainActor
     static func seedIfNeeded(_ context: ModelContext) {
+        #if DEBUG
+        // Fotos laufen nacheinander in derselben App: Leere Seiten brauchen einen leeren Speicher, andere Sprachen eigene Namen.
+        if UserDefaults.standard.object(forKey: "shotStage") != nil, let old = try? context.fetch(FetchDescriptor<Revier>()).first,
+           !ScreenshotSupport.seedDemo || old.name != T("demo.revier") {
+            try? Wipe.entries(in: context)
+        }
+        #endif
         guard ScreenshotSupport.seedDemo else { return }
         let existing = (try? context.fetchCount(FetchDescriptor<Revier>())) ?? 0
         guard existing == 0 else { return }
-        let c = center
-        func p(_ dLat: Double, _ dLon: Double) -> Coord { Coord(lat: c.lat + dLat, lon: c.lon + dLon) }
-        let revier = Revier(name: "Hirschberg", boundary: [
-            p(0.0080, -0.0120), p(0.0095, 0.0060), p(0.0040, 0.0140), p(-0.0060, 0.0125), p(-0.0090, -0.0020), p(-0.0030, -0.0135)
-        ])
+        let revier = Revier(name: T("demo.revier"), boundary: boundary)
         context.insert(revier)
-        let seats: [(String, FacilityKind, Coord, [WindDir])] = [
-            ("Eichenkanzel", .pulpit, p(0.0045, -0.0060), [.sw, .w, .s]),
-            ("Wiesenleiter", .highSeat, p(0.0060, 0.0070), [.n, .ne]),
-            ("Bachsitz", .highSeat, p(-0.0020, 0.0040), [.w, .nw]),
-            ("Dickungsrand", .highSeat, p(-0.0055, -0.0070), [.sw, .s]),
-            ("Kirrung Buche", .bait, p(-0.0005, -0.0030), []),
-            ("Wildkamera Suhle", .camera, p(-0.0045, 0.0090), [])
-        ]
         var ids: [String: UUID] = [:]
-        for (name, kind, coord, winds) in seats {
-            let f = Facility(name: name, kind: kind, at: coord, goodWinds: winds, revierID: revier.id)
+        for seat in seats {
+            let f = Facility(name: seat.name, kind: seat.kind, at: seat.coord, goodWinds: seat.winds, revierID: revier.id)
             context.insert(f)
-            ids[name] = f.id
+            ids[seat.key] = f.id
         }
         let cal = Calendar.current
         func day(_ m: Int, _ d: Int, _ h: Int, _ min: Int) -> Date {
@@ -62,13 +85,13 @@ enum DemoData {
         }
         // Einträge über bzw. unter dem Namen des Sitzes, damit sie ihn auf dem Foto nicht verdecken (Fotos 20.12.).
         let harvests: [(Species, Sex, AgeClass, Double?, Date, String, Coord, HuntType)] = [
-            (.reh, .male, .yearling, 14, day(12, 2, 16, 31), "Eichenkanzel", p(0.0061, -0.0047), .stand),
-            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "Bachsitz", p(-0.0004, 0.0054), .stand),
-            (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "Dickungsrand", p(-0.0039, -0.0056), .stand),
-            (.reh, .female, .adult, 16, day(11, 9, 16, 50), "Wiesenleiter", p(0.0076, 0.0083), .stand),
-            (.reh, .female, .young, 9, day(11, 9, 16, 58), "Wiesenleiter", p(0.0078, 0.0058), .stand),
-            (.schwarzwild, .female, .young, 21, day(10, 17, 19, 20), "Bachsitz", p(-0.0003, 0.0026), .stand),
-            (.reh, .male, .adult, 17, day(5, 12, 5, 50), "Eichenkanzel", p(0.0063, -0.0075), .stand)
+            (.reh, .male, .yearling, 14, day(12, 2, 16, 31), "oak", p(0.0061, -0.0047), .stand),
+            (.schwarzwild, .male, .yearling, 38, day(11, 28, 17, 5), "stream", p(-0.0004, 0.0054), .stand),
+            (.fuchs, .male, .adult, nil, day(11, 21, 7, 40), "thicket", p(-0.0039, -0.0056), .stand),
+            (.reh, .female, .adult, 16, day(11, 9, 16, 50), "meadow", p(0.0076, 0.0083), .stand),
+            (.reh, .female, .young, 9, day(11, 9, 16, 58), "meadow", p(0.0078, 0.0058), .stand),
+            (.schwarzwild, .female, .young, 21, day(10, 17, 19, 20), "stream", p(-0.0003, 0.0026), .stand),
+            (.reh, .male, .adult, 17, day(5, 12, 5, 50), "oak", p(0.0063, -0.0075), .stand)
         ]
         for (s, x, a, w, d, seat, coord, hunt) in harvests {
             let h = Harvest(species: s, sex: x, age: a, date: d, at: coord)
@@ -79,10 +102,10 @@ enum DemoData {
             context.insert(h)
         }
         let sightings: [(Species, Int, Date, String, Coord)] = [
-            (.reh, 3, day(12, 8, 16, 10), "Eichenkanzel", p(0.0016, -0.0045)),
-            (.schwarzwild, 2, day(12, 8, 17, 20), "Bachsitz", p(-0.0050, 0.0028)),
-            (.rotwild, 1, day(12, 1, 7, 30), "Dickungsrand", p(-0.0040, -0.0090)),
-            (.fuchs, 1, day(11, 30, 16, 45), "Wiesenleiter", p(0.0030, 0.0088))
+            (.reh, 3, day(12, 8, 16, 10), "oak", p(0.0016, -0.0045)),
+            (.schwarzwild, 2, day(12, 8, 17, 20), "stream", p(-0.0050, 0.0028)),
+            (.rotwild, 1, day(12, 1, 7, 30), "thicket", p(-0.0040, -0.0090)),
+            (.fuchs, 1, day(11, 30, 16, 45), "meadow", p(0.0030, 0.0088))
         ]
         for (s, n, d, seat, coord) in sightings {
             let v = Sighting(species: s, count: n, date: d, at: coord)
@@ -113,11 +136,11 @@ struct SelectChip: View {
             }
             .padding(.horizontal, fills ? 4 : 14)
             .padding(.vertical, 8)
-            .frame(maxWidth: fills ? .infinity : nil, minHeight: 44)
+            .frame(maxWidth: fills ? .infinity : nil, minHeight: 50)
             // Ausgewählt Tinte mit weißer Schrift, sonst weiß mit feinem Rand: die Wahl ist eindeutig, nichts wirkt gesperrt.
             .foregroundStyle(selected ? AppRecipe.onInk : Color.primary)
-            .background(selected ? AppRecipe.ink : Color(uiColor: .systemBackground), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
+            .background(selected ? AppRecipe.ink : AppRecipe.card, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 25, style: .continuous).strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? .isSelected : [])
@@ -173,49 +196,51 @@ struct WeatherCredit: View {
     }
 }
 
-/// Zeichen einer Einrichtung auf der Karte (Designprüfung D3): Sitz als runder Punkt 32 pt mit Rand in der Wind-Farbe,
-/// andere Einrichtungen kleiner. Name 13 pt mit weißem Rand; vor dem Sitznamen Haken, Welle oder Kreuz (lesbar ohne Farben, D2).
+/// Zeichen einer Einrichtung auf der Karte: Sitze gefüllt in der Windfarbe mit Haken, Welle oder Kreuz (auch ohne Farben lesbar),
+/// andere Einrichtungen klein und weiß. Die Tippfläche ist größer als das Zeichen, damit sie mit Handschuhen zu treffen ist.
 struct FacilityPin: View {
     let facility: Facility
     let wind: WindDir?
     var selected = false
     var showName = true
 
+    /// Durchmesser des Zeichens; `MapScreen` rechnet damit, welche Namen Platz haben.
+    static func size(isSeat: Bool, selected: Bool) -> CGFloat { isSeat ? (selected ? 42 : 34) : (selected ? 32 : 26) }
+
     var body: some View {
-        let fit = facility.kind.isSeat ? facility.fit(wind) : .unknown
-        let color = facility.kind.isSeat ? AppRecipe.color(fit) : AppRecipe.ink
-        let size: CGFloat = facility.kind.isSeat ? (selected ? 38 : 32) : (selected ? 30 : 24)
-        VStack(spacing: 3) {
-            ZStack {
-                Circle()
-                    .fill(Color(uiColor: .systemBackground))
-                    .frame(width: size, height: size)
-                    .overlay(Circle().stroke(color, lineWidth: facility.kind.isSeat ? 3 : 2))
-                    .shadow(color: .black.opacity(0.18), radius: 2, y: 1)
-                Image(systemName: facility.kind.symbol)
-                    .font(.system(size: size * 0.42, weight: .semibold))
-                    .foregroundStyle(color)
+        let isSeat = facility.kind.isSeat
+        let fit = isSeat ? facility.fit(wind) : .unknown
+        let size = Self.size(isSeat: isSeat, selected: selected)
+        Circle()
+            .fill(isSeat ? (fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit)) : AppRecipe.card)
+            .overlay(Circle().strokeBorder(isSeat ? AppRecipe.card : AppRecipe.ink, lineWidth: isSeat ? 3 : 2))
+            .overlay {
+                Image(systemName: fit.symbol ?? facility.kind.symbol)
+                    .font(.system(size: size * 0.4, weight: .bold))
+                    .foregroundStyle(isSeat ? AppRecipe.card : AppRecipe.ink)
             }
-            if showName {
-                HStack(spacing: 3) {
-                    if facility.kind.isSeat, let symbol = fit.symbol {
-                        Image(systemName: symbol).font(.system(size: 10, weight: .heavy)).foregroundStyle(color)
-                    }
-                    Text(facility.name).font(.custom(JKFont.strong, fixedSize: 13)).foregroundStyle(.primary)
+            .shadow(color: .black.opacity(0.2), radius: 2, y: 1)
+            .frame(width: size, height: size)
+            .frame(width: 52, height: 52)
+            .contentShape(Circle())
+            .overlay(alignment: .top) {
+                if showName {
+                    Text(facility.name).font(.custom(JKFont.strong, fixedSize: 14)).foregroundStyle(AppRecipe.ink)
+                        .lineLimit(1)
+                        .fixedSize()
+                        .modifier(Halo())
+                        .offset(y: 26 + size / 2 + 3)
                 }
-                .lineLimit(1)
-                .modifier(Halo())
             }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(facility.name), \(facility.kind.title)\(facility.kind.isSeat ? ", " + fit.title : "")")
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(facility.name), \(facility.kind.title)\(isSeat ? ", " + fit.title : "")")
     }
 }
 
 /// Weißer Rand (etwa 3 pt) um Schrift auf der Karte, wie auf gedruckten Karten.
 struct Halo: ViewModifier {
     func body(content: Content) -> some View {
-        let bg = Color(uiColor: .systemBackground)
+        let bg = AppRecipe.card
         content
             .shadow(color: bg, radius: 0, x: 1.5, y: 0).shadow(color: bg, radius: 0, x: -1.5, y: 0)
             .shadow(color: bg, radius: 0, x: 0, y: 1.5).shadow(color: bg, radius: 0, x: 0, y: -1.5)
@@ -243,91 +268,4 @@ struct EntryDot: View {
 extension Date {
     var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)) }
     var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
-}
-
-/// Wind-Kompass je Sitz (Markenzeichen nach Blindtest Runde 1, `entwuerfe/v4/blindtest.md`): Kreis mit den guten Windrichtungen
-/// des Sitzes als Sektoren und dem heutigen Wind als Pfeil (zeigt, wohin die Witterung zieht). Die Farbe der Sektoren ist das einzige
-/// Ampel-Signal: passt = Sektor unter dem Pfeil gefüllt, sonst nur angedeutet.
-struct WindCompass: View {
-    let good: [WindDir]
-    let wind: WindDir?
-    var size: CGFloat = 44
-
-    var body: some View {
-        let fit = WindFit.rate(wind: wind, good: good)
-        Canvas { ctx, sz in
-            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
-            let r = min(sz.width, sz.height) / 2 - 1
-            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-            ctx.fill(ring, with: .color(Color(uiColor: .secondarySystemGroupedBackground)))
-            for d in good {
-                // Kompass: 0° = Norden oben, im Uhrzeigersinn; Sektor ±22,5° um die Richtung, aus der der Wind kommt.
-                let start = Angle.degrees(d.degrees - 22.5 - 90), end = Angle.degrees(d.degrees + 22.5 - 90)
-                var p = Path()
-                p.move(to: c)
-                p.addArc(center: c, radius: r, startAngle: start, endAngle: end, clockwise: false)
-                p.closeSubpath()
-                // Blindtest R5: Sektoren zeigen immer die GUTEN Richtungen in Grün (Rot für „gut“ war missverständlich); passt der Wind, leuchtet sein Sektor.
-                ctx.fill(p, with: .color(AppRecipe.good.opacity(d == wind ? 0.9 : 0.28)))
-            }
-            ctx.stroke(ring, with: .color(AppRecipe.hairline), lineWidth: 1)
-            // Nordstrich
-            if r < 40 {  // große Scheibe trägt „N“ statt Strich (v7: Strich strich das N durch)
-                var n = Path(); n.move(to: CGPoint(x: c.x, y: c.y - r)); n.addLine(to: CGPoint(x: c.x, y: c.y - r + r * 0.25))
-                ctx.stroke(n, with: .color(.secondary), lineWidth: max(1, r * 0.02))
-            }
-            // Runde 4, Nr. 4: ab mittlerer Größe Himmelsrichtungen, damit die Scheibe ohne Vorwissen lesbar ist.
-            if r >= 40 {
-                for d in [WindDir.n, .e, .s, .w] {
-                    let a = Angle.degrees(d.degrees - 90).radians
-                    let p = CGPoint(x: c.x + cos(a) * r * 0.78, y: c.y + sin(a) * r * 0.78)
-                    ctx.draw(Text(d.title).font(.custom(JKFont.strong, fixedSize: max(10, r * 0.16))).foregroundColor(.primary), at: p)
-                }
-            }
-            if let w = wind {
-                let a = Angle.degrees(w.scentDegrees - 90).radians
-                let tip = CGPoint(x: c.x + cos(a) * r * 0.8, y: c.y + sin(a) * r * 0.8)
-                let tail = CGPoint(x: c.x - cos(a) * r * 0.55, y: c.y - sin(a) * r * 0.55)
-                var shaft = Path(); shaft.move(to: tail); shaft.addLine(to: tip)
-                ctx.stroke(shaft, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: min(max(2, r * 0.05), 2.5), lineCap: .round))
-                let l = a + .pi * 0.82, rr = r * 0.32
-                var head = Path()
-                head.move(to: tip)
-                head.addLine(to: CGPoint(x: tip.x + cos(l) * rr, y: tip.y + sin(l) * rr))
-                head.addLine(to: CGPoint(x: tip.x + cos(a - .pi * 0.82) * rr, y: tip.y + sin(a - .pi * 0.82) * rr))
-                head.closeSubpath()
-                ctx.fill(head, with: .color(AppRecipe.ink))
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityLabel(fit.title)
-    }
-}
-
-/// Markenzeichen Windfahne (Designprüfung D18): weißer Kreis mit 40°-Keil in die Richtung, in die die Witterung zieht.
-struct WindFlagBadge: View {
-    let wind: WindDir?
-    var fit: WindFit = .good
-    var size: CGFloat = 44
-
-    var body: some View {
-        Canvas { ctx, sz in
-            let c = CGPoint(x: sz.width / 2, y: sz.height / 2), r = min(sz.width, sz.height) / 2 - 1
-            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-            ctx.fill(ring, with: .color(Color(uiColor: .systemBackground)))
-            ctx.stroke(ring, with: .color(Color(uiColor: .separator)), lineWidth: 1)
-            if let wind {
-                let a = Angle.degrees(wind.scentDegrees - 90).radians, half = Angle.degrees(20).radians
-                for (outer, alpha) in [(0.92, 0.28), (0.6, 0.6)] {
-                    var p = Path()
-                    p.move(to: c)
-                    p.addArc(center: c, radius: r * outer, startAngle: .radians(a - half), endAngle: .radians(a + half), clockwise: false)
-                    p.closeSubpath()
-                    ctx.fill(p, with: .color(AppRecipe.flagColor(fit == .unknown ? .good : fit).opacity(alpha)))
-                }
-            }
-            ctx.fill(Path(ellipseIn: CGRect(x: c.x - 3, y: c.y - 3, width: 6, height: 6)), with: .color(AppRecipe.ink))
-        }
-        .frame(width: size, height: size)
-    }
 }

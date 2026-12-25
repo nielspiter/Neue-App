@@ -1,80 +1,29 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos: 15 hell, 4 größte Schrift, 3 Sprachen, 4 dunkel.
 1-begruessung -shotStage 0
 2-plan -shotStage 1 -seedDemo YES
 3-karte -shotStage 2 -seedDemo YES -shotWind sw
 3-karte-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
 4-plus -shotStage 2 -seedDemo YES -shotWind sw -shotOpen menu
-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest
-5-strecke -shotStage 2 -seedDemo YES -startTab log
-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
-7-ich -shotStage 2 -seedDemo YES -startTab me
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-4-abschuss-ausgefuellt -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvestFilled
-4-abschuss-bearbeiten -shotStage 2 -seedDemo YES -startTab log -shotOpen editHarvest
-4-sichtung -shotStage 2 -seedDemo YES -shotWind sw -shotOpen sighting
+4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvestFilled
 4-einrichtung -shotStage 2 -seedDemo YES -shotWind sw -shotOpen facility
 4-revier-zeichnen -shotStage 2 -seedDemo YES -shotOpen draw
 4-wind -shotStage 2 -seedDemo YES -shotWind sw -shotOpen wind
-5-sichtungen -shotStage 2 -seedDemo YES -startTab log -shotOpen logSightings
-6-ansitz-ohne-wind -shotStage 2 -seedDemo YES -startTab sit
-6-ansitz-kein-sitz -shotStage 2 -seedDemo YES -shotWind e -startTab sit
-7-rechnung -shotStage 2 -seedDemo YES -startTab me -shotOpen about
+5-strecke -shotStage 2 -seedDemo YES -startTab log
+6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
+7-ich -shotStage 2 -seedDemo YES -shotWind sw -startTab me
+8-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES
 10-karte-leer -shotStage 2
 10-strecke-leer -shotStage 2 -startTab log
 11-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-plan -shotStage 1 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-gross-karte -shotStage 2 -seedDemo YES -shotWind sw -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-plus -shotStage 2 -seedDemo YES -shotWind sw -shotOpen menu -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvestFilled -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-strecke -shotStage 2 -seedDemo YES -startTab log -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11-gross-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Bildschirmfotos je Sprache (Store, Aufgabe 26): App-eigene Sprachwahl jk.language, Auswahl „L-“
-L-en-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language en -AppleLanguages (en) -AppleLocale en_GB
-L-en-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language en -AppleLanguages (en) -AppleLocale en_GB
-L-en-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language en -AppleLanguages (en) -AppleLocale en_GB
-L-en-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language en -AppleLanguages (en) -AppleLocale en_GB
-L-en-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language en -AppleLanguages (en) -AppleLocale en_GB
+11-gross-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Fremdsprachen (Auswahl „L-“)
 L-fr-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-fr-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-fr-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-fr-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-es-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-es-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-es-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-es-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-es-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language es -AppleLanguages (es) -AppleLocale es_ES
-L-it-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-it-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-it-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-it-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-it-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language it -AppleLanguages (it) -AppleLocale it_IT
-L-pt-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-pt-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-pt-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-pt-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-pt-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pt -AppleLanguages (pt) -AppleLocale pt_PT
-L-nl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-nl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-nl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-nl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-nl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language nl -AppleLanguages (nl) -AppleLocale nl_NL
-L-pl-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-L-pl-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvest -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-L-pl-5-strecke -shotStage 2 -seedDemo YES -startTab log -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
 L-pl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-L-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+L-es-8-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES -jk.language es -AppleLanguages (es) -AppleLocale es_ES
 dark
 9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
 9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
-9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
-9-begruessung-dunkel -shotStage 0
-9-plan-dunkel -shotStage 1
-9-sitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
-9-abschuss-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvestFilled
-9-wind-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotOpen wind
 9-strecke-dunkel -shotStage 2 -seedDemo YES -startTab log
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES

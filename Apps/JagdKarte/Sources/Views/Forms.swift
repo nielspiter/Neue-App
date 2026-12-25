@@ -100,7 +100,7 @@ private struct SaveBar: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, PremiumMetrics.outer)
         .padding(.vertical, PremiumMetrics.tight)
-        .background(Color(uiColor: .systemGroupedBackground))
+        .jkFooter()
     }
 }
 
@@ -164,6 +164,7 @@ struct HarvestForm: View {
                 }
             }
             .contentMargins(.top, 8, for: .scrollContent)
+            .jkPage()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(editing == nil ? T("entry.harvest") : T("form.edit.harvest"))
             .navigationBarTitleDisplayMode(.inline)
@@ -181,8 +182,9 @@ struct HarvestForm: View {
             }
             .sheet(isPresented: $showAll) { SpeciesPicker(selection: species) { pick($0) } }
             .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
-            .confirmationDialog(T("form.delete.harvest.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog(T("form.delete.named", titleText), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("common.delete"), role: .destructive, action: deleteEntry)
+                Button(T("common.cancel"), role: .cancel) {}
             }
             .onChange(of: photoItem) { _, item in
                 guard let item else { return }
@@ -288,8 +290,10 @@ struct HarvestForm: View {
                 Image(uiImage: photoImage)
                     .resizable()
                     .scaledToFit()
-                    .frame(maxWidth: .infinity, maxHeight: 280)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    // Helle Fotos verlieren sonst auf dem hellen Grund ihren Rand.
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(AppRecipe.ink.opacity(0.18), lineWidth: 1))
+                    .frame(maxWidth: .infinity, maxHeight: 280)
                     .accessibilityLabel(T("form.photo.label"))
             }
             PhotosPicker(selection: $photoItem, matching: .images) {
@@ -474,6 +478,7 @@ struct SightingForm: View {
                 }
             }
             .contentMargins(.top, 8, for: .scrollContent)
+            .jkPage()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(editing == nil ? T("entry.sighting") : T("form.edit.sighting"))
             .navigationBarTitleDisplayMode(.inline)
@@ -486,8 +491,9 @@ struct SightingForm: View {
             }
             .sheet(isPresented: $showAll) { SpeciesPicker(selection: species) { species = $0 } }
             .sheet(isPresented: $pickPlace) { PlacePicker(start: coord) { picked = $0 } }
-            .confirmationDialog(T("form.delete.sighting.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog(T("form.delete.named", T("log.sighting.title", count, species?.title ?? T("entry.sighting"))), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("common.delete"), role: .destructive, action: deleteEntry)
+                Button(T("common.cancel"), role: .cancel) {}
             }
             .onAppear(perform: load)
         }
@@ -576,15 +582,13 @@ struct FacilityForm: View {
                 }
                 if kind.isSeat {
                     Section {
-                        VStack(spacing: 16) {
-                            // Die Scheibe zeigt beim Antippen sofort, aus welchen Richtungen der Wind gut ist.
-                            WindCompass(good: winds, wind: nil, size: 132).accessibilityHidden(true)
-                            WindGrid(isOn: { winds.contains($0) }) { d in
-                                if let i = winds.firstIndex(of: d) { winds.remove(at: i) } else { winds.append(d) }
-                            }
+                        // Beim Antippen wird der Bogen außen an der Scheibe grün: aus diesen Richtungen ist der Wind gut.
+                        WindRose(wind: nil, good: winds, isOn: { winds.contains($0) }) { d in
+                            if let i = winds.firstIndex(of: d) { winds.remove(at: i) } else { winds.append(d) }
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
+                        .listRowInsets(EdgeInsets(top: 8, leading: 8, bottom: 8, trailing: 8))
                     } header: {
                         Text(T("facility.winds"))
                     } footer: {
@@ -602,6 +606,7 @@ struct FacilityForm: View {
                     }
                 }
             }
+            .jkPage()
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(facility == nil ? T("entry.facility") : T("facility.edit"))
             .navigationBarTitleDisplayMode(.inline)
@@ -612,11 +617,12 @@ struct FacilityForm: View {
                 SaveBar(title: facility == nil ? T("form.save.facility") : T("form.update"), enabled: hasName && (facility != nil || newCoord != nil),
                         missing: hasName ? T("place.pick") : T("form.missing.name"), action: save)
             }
-            .confirmationDialog(T("facility.delete.q"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            .confirmationDialog(T("form.delete.named", facility?.name ?? T("entry.facility")), isPresented: $confirmDelete, titleVisibility: .visible) {
                 Button(T("common.delete"), role: .destructive) {
                     dismiss()
                     if let facility { context.deleteAfterDismiss(facility) }
                 }
+                Button(T("common.cancel"), role: .cancel) {}
             } message: {
                 Text(T("facility.delete.note"))
             }
@@ -695,6 +701,7 @@ struct SpeciesPicker: View {
                 }
                 .accessibilityAddTraits(s == selection ? .isSelected : [])
             }
+            .jkPage()
             .navigationTitle(T("form.species"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button(T("common.cancel")) { dismiss() } } }

@@ -343,10 +343,6 @@
   "de": "Einrichtung bearbeiten",
   "en": "Edit facility"
  },
- "facility.delete.q": {
-  "de": "Einrichtung löschen?",
-  "en": "Delete facility?"
- },
  "wind.n": {
   "de": "N",
   "en": "N"
@@ -396,8 +392,8 @@
   "en": "Set by hand it is valid until midnight and takes priority over Apple Weather."
  },
  "wind.strength": {
-  "de": "Stärke: %d Bft",
-  "en": "Strength: %d Bft"
+  "de": "Stärke: %d Bft",
+  "en": "Strength: %d Bft"
  },
  "fit.good": {
   "de": "passt",
@@ -512,8 +508,8 @@
   "en": "e.g. Deer Hill"
  },
  "draw.name.message": {
-  "de": "Etwa %@ ha",
-  "en": "About %@ ha"
+  "de": "Etwa %@ ha",
+  "en": "About %@ ha"
  },
  "draw.defaultName": {
   "de": "Revier %d",
@@ -536,8 +532,8 @@
   "en": "Weight (dressed)"
  },
  "form.kg": {
-  "de": "%@ kg",
-  "en": "%@ kg"
+  "de": "%@ kg",
+  "en": "%@ kg"
  },
  "form.date": {
   "de": "Datum, Uhrzeit",
@@ -659,10 +655,6 @@
   "de": "Ansitz",
   "en": "Hunt"
  },
- "sit.light": {
-  "de": "Büchsenlicht (Richtwert)",
-  "en": "Shooting light (guide)"
- },
  "sit.noLight": {
   "de": "Heute keine Dämmerung berechenbar",
   "en": "No twilight can be calculated today"
@@ -722,10 +714,6 @@
  "map.fitNone": {
   "de": "Heute passt kein Sitz",
   "en": "No stand fits today"
- },
- "sit.windNow": {
-  "de": "Wind jetzt",
-  "en": "Wind now"
  },
  "sit.lightUntil": {
   "de": "Büchsenlicht bis",
@@ -816,8 +804,8 @@
   "en": "%d stands and facilities"
  },
  "me.hectares": {
-  "de": "%@ ha",
-  "en": "%@ ha"
+  "de": "%@ ha",
+  "en": "%@ ha"
  },
  "me.noReviere": {
   "de": "Noch kein Revier. Zeichne es auf der Karte.",
@@ -834,10 +822,6 @@
  "me.backup.name": {
   "de": "VentoMap Sicherung",
   "en": "VentoMap backup"
- },
- "me.premium.active": {
-  "de": "Premium ist aktiv",
-  "en": "Premium is active"
  },
  "me.premium.show": {
   "de": "Premium ansehen",
@@ -876,20 +860,12 @@
   "en": "Delete all grounds, facilities and entries?"
  },
  "paywall.headline": {
-  "de": "VentoMap Premium",
-  "en": "VentoMap Premium"
+  "de": "Mehr als ein Revier",
+  "en": "More than one ground"
  },
  "paywall.sub": {
   "de": "Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.",
   "en": "All grounds and stands on one map, the right stand for the wind every day."
- },
- "paywall.b.reviere": {
-  "de": "Reviere",
-  "en": "Hunting grounds"
- },
- "paywall.b.facilities": {
-  "de": "Einrichtungen",
-  "en": "Facilities"
  },
  "paywall.b.wind": {
   "de": "Strecke je Sitz",
@@ -899,33 +875,17 @@
   "de": "Streckenliste als Tabelle",
   "en": "Harvest list as table"
  },
- "paywall.b.log": {
-  "de": "Strecke und Sichtungen unbegrenzt",
-  "en": "Unlimited harvests and sightings"
- },
  "paywall.free": {
   "de": "Gratis bleiben ein Revier, acht Einrichtungen, Strecke, Sichtungen und „Welcher Sitz passt heute?“. Das Kartenbild kommt von Apple-Karten und braucht Netz; deine Einträge gehen immer auch ohne Netz.",
   "en": "Free forever: one ground, eight facilities, harvests, sightings and “Which stand fits today?”. Map imagery comes from Apple Maps and needs a connection; your entries always work offline."
  },
  "q.welcome.title": {
-  "de": "Dein Revier auf einer Karte",
-  "en": "Your hunting ground on one map"
+  "de": "Welcher Sitz passt heute zum Wind?",
+  "en": "Which stand suits today’s wind?"
  },
  "q.welcome.sub": {
-  "de": "Grenze, Hochsitze, Strecke und Sichtungen – ohne Konto.",
-  "en": "Boundary, stands, harvests and sightings – no account."
- },
- "q.welcome.b1": {
-  "de": "Revier zeichnen und Sitze setzen",
-  "en": "Draw your ground and place stands"
- },
- "q.welcome.b2": {
-  "de": "Vor dem Ansitz sehen, welcher Sitz zum Wind passt",
-  "en": "See which stand fits the wind before you go"
- },
- "q.welcome.b3": {
-  "de": "Streckenliste zum Jagdjahresende teilen",
-  "en": "Share the harvest list at the end of the season"
+  "de": "Auf der Karte deines Reviers siehst du, wohin dein Geruch zieht.",
+  "en": "The map of your ground shows where your scent drifts."
  },
  "q.finish": {
   "de": "Weiter",
@@ -1199,10 +1159,6 @@
   "de": "Richtwert",
   "en": "Guide value"
  },
- "sit.lightRing": {
-  "de": "Gelber Bogen: Licht, das heute noch bleibt",
-  "en": "Yellow arc: light left today"
- },
  "sit.fitNone.day": {
   "de": "An diesem Tag passt kein Sitz",
   "en": "No stand fits on this day"
@@ -1288,8 +1244,8 @@
   "en": "The map and your entries are free. Premium for more grounds and stands; you see the price before you buy."
  },
  "q.hero": {
-  "de": "Beispiel: Wind aus Südwest, dieser Sitz passt",
-  "en": "Example: wind from the southwest, this stand fits"
+  "de": "Beispiel: Wind aus Südwest",
+  "en": "Example: wind from the southwest"
  },
  "form.missing.species": {
   "de": "Bitte die Wildart wählen",
@@ -1319,17 +1275,9 @@
   "de": "Abschuss löschen",
   "en": "Delete harvest"
  },
- "form.delete.harvest.q": {
-  "de": "Diesen Abschuss löschen?",
-  "en": "Delete this harvest?"
- },
  "form.delete.sighting": {
   "de": "Sichtung löschen",
   "en": "Delete sighting"
- },
- "form.delete.sighting.q": {
-  "de": "Diese Sichtung löschen?",
-  "en": "Delete this sighting?"
  },
  "form.edit.sighting": {
   "de": "Sichtung bearbeiten",
@@ -1395,10 +1343,6 @@
   "de": "Neue Grenze für %@",
   "en": "New boundary for %@"
  },
- "me.abo.short": {
-  "de": "Kündigen geht jederzeit in den iPhone-Einstellungen.",
-  "en": "You can cancel any time in iPhone Settings."
- },
  "me.deleteAll.failed": {
   "de": "Das Löschen hat nicht geklappt. Bitte versuche es noch einmal.",
   "en": "Deleting didn’t work. Please try again."
@@ -1427,10 +1371,6 @@
   "de": "Revier löschen",
   "en": "Delete hunting ground"
  },
- "me.revier.delete.q": {
-  "de": "Dieses Revier löschen?",
-  "en": "Delete this hunting ground?"
- },
  "me.revier.delete.note": {
   "de": "Name und Grenze werden gelöscht. Sitze, Abschüsse und Sichtungen bleiben.",
   "en": "The name and boundary are deleted. Stands, harvests and sightings are kept."
@@ -1443,6 +1383,138 @@
   "de": "Woher der Wind kommen soll, damit dein Geruch nicht zum Wild zieht. Daraus wird jeden Tag „passt“, „knapp“ oder „passt nicht“.",
   "en": "Where the wind should come from so your scent doesn’t drift to the game. Each day this becomes “good”, “borderline” or “no fit”."
  },
+ "map.empty.title": {
+  "de": "Wo jagst du?",
+  "en": "Where do you hunt?"
+ },
+ "map.empty.message": {
+  "de": "Zeichne die Grenze deines Reviers. Danach setzt du deine Sitze.",
+  "en": "Draw the boundary of your ground. Then you place your stands."
+ },
+ "map.wind": {
+  "de": "Wind %@",
+  "en": "Wind %@"
+ },
+ "wind.weaker": {
+  "de": "Schwächer",
+  "en": "Weaker"
+ },
+ "wind.stronger": {
+  "de": "Stärker",
+  "en": "Stronger"
+ },
+ "form.delete.named": {
+  "de": "„%@“ löschen?",
+  "en": "Delete “%@”?"
+ },
+ "log.seen": {
+  "de": "gesehen",
+  "en": "seen"
+ },
+ "look.title": {
+  "de": "Aussehen",
+  "en": "Appearance"
+ },
+ "look.auto": {
+  "de": "Nachts dunkel",
+  "en": "Dark at night"
+ },
+ "look.system": {
+  "de": "Wie das iPhone",
+  "en": "Same as iPhone"
+ },
+ "look.dark": {
+  "de": "Immer dunkel",
+  "en": "Always dark"
+ },
+ "look.footer": {
+  "de": "Nachts dunkel: Ab der Dämmerung wird die App dunkel, damit das Display dich nicht blendet.",
+  "en": "Dark at night: from dusk the app turns dark so the screen doesn’t dazzle you."
+ },
+ "me.data": {
+  "de": "Daten sichern und löschen",
+  "en": "Back up and delete data"
+ },
+ "me.premium.name": {
+  "de": "Premium",
+  "en": "Premium"
+ },
+ "me.premium.on": {
+  "de": "aktiv",
+  "en": "active"
+ },
+ "me.premium.off": {
+  "de": "nicht aktiv",
+  "en": "not active"
+ },
+ "about.offline": {
+  "de": "Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen auch ohne.",
+  "en": "The map image comes from Apple Maps and needs a connection. Your entries work without one."
+ },
+ "paywall.b.unlimited": {
+  "de": "Beliebig viele Reviere und Einrichtungen",
+  "en": "As many grounds and facilities as you like"
+ },
+ "pay.yearly": {
+  "de": "Jährlich",
+  "en": "Yearly"
+ },
+ "pay.monthly": {
+  "de": "Monatlich",
+  "en": "Monthly"
+ },
+ "pay.perMonth": {
+  "de": "%@ im Monat",
+  "en": "%@ a month"
+ },
+ "pay.fine.trial": {
+  "de": "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.",
+  "en": "First charge on %1$@: %2$@ per %3$@. Renews automatically, cancel up to 24 hours before it ends."
+ },
+ "pay.free": {
+  "de": "Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge.",
+  "en": "One ground, eight facilities and all your entries stay free."
+ },
+ "pay.example": {
+  "de": "Beispielrevier",
+  "en": "Example ground"
+ },
+ "pay.remind": {
+  "de": "An Tag %d erinnern wir dich, dass der Test bald endet.",
+  "en": "On day %d we remind you that the trial ends soon."
+ },
+ "pay.remind.ask": {
+  "de": "Wenn du Mitteilungen erlaubst, erinnern wir dich an Tag %d, dass der Test bald endet.",
+  "en": "If you allow notifications, we remind you on day %d that the trial ends soon."
+ },
+ "demo.revier": {
+  "de": "Hirschberg",
+  "en": "Deer Hill"
+ },
+ "demo.oak": {
+  "de": "Eichenkanzel",
+  "en": "Oak Stand"
+ },
+ "demo.meadow": {
+  "de": "Wiesenleiter",
+  "en": "Meadow Ladder"
+ },
+ "demo.stream": {
+  "de": "Bachsitz",
+  "en": "Brook Stand"
+ },
+ "demo.thicket": {
+  "de": "Dickungsrand",
+  "en": "Thicket Edge"
+ },
+ "demo.bait": {
+  "de": "Kirrung Buche",
+  "en": "Beech Bait"
+ },
+ "demo.camera": {
+  "de": "Wildkamera Suhle",
+  "en": "Wallow Camera"
+ },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",
   "en": "VentoMap shows your location on the map and uses it for new entries. It is saved on your iPhone only."
@@ -1450,5 +1522,9 @@
  "plist.NSPhotoLibraryUsageDescription": {
   "de": "Für Fotos zu einem Abschuss (nur auf deinem iPhone).",
   "en": "For photos of a harvest (on your iPhone only)."
+ },
+ "plist.NSCameraUsageDescription": {
+  "de": "Die Kamera wird nur für Fotos verwendet, die in der App aufgenommen werden.",
+  "en": "The camera is used only for photos taken in the app."
  }
 }
