@@ -340,7 +340,8 @@ struct BeforeAfterSlider: View {
 
     var body: some View {
         Color.clear
-            .aspectRatio(CGFloat(393.0 / 480.0), contentMode: .fit)
+            // Etwas flacher als das Foto, damit der ganze Satz darunter über dem Knopf steht.
+            .aspectRatio(CGFloat(393.0 / 446.0), contentMode: .fit)
             .frame(maxWidth: .infinity)
             .overlay {
                 GeometryReader { geo in

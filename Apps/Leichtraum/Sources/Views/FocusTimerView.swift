@@ -63,8 +63,9 @@ struct FocusTimerView: View {
 
     private var block: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let image = PhotoStore.image(space.beforePhoto) {
-                FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box, height: typeSize.isAccessibilitySize ? 96 : 206)
+            // In größter Schrift gehört der Platz der Aufgabe und dem nächsten Schritt.
+            if !typeSize.isAccessibilitySize, let image = PhotoStore.image(space.beforePhoto) {
+                FocusPhoto(image: image, box: space.zones.first { $0.name == task.zone }?.box, height: 206)
             }
             VStack(alignment: .leading, spacing: 0) {
                 clock.padding(.top, 8)
@@ -118,8 +119,8 @@ struct FocusTimerView: View {
                     Haptics.tick()
                     if isOn { checked.remove(index) } else { checked.insert(index) }
                 } label: {
-                    HStack(spacing: 12) {
-                        CheckCircle(isOn: isOn)
+                    HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
+                        CheckCircle(isOn: isOn).padding(.top, typeSize.isAccessibilitySize ? 16 : 0)
                         Text(step).font(.body).foregroundStyle(isOn ? Style.mute : Style.ink)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
