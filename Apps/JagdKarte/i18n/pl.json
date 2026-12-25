@@ -417,5 +417,10 @@
  "plan.fit": "Pasujące ambony: %1$d z %2$d.",
  "plan.next": "Potem narysujesz własne łowisko i ustawisz ambony.",
  "log.first.harvest": "Dodaj pierwszy odstrzał",
- "log.first.sighting": "Dodaj pierwszą obserwację"
+ "log.first.sighting": "Dodaj pierwszą obserwację",
+ "wind.from.short": "z",
+ "wind.byHand": "Ustaw ręcznie",
+ "wind.useApple": "Użyj Pogody Apple",
+ "form.weight.less": "1 kg mniej",
+ "form.weight.more": "1 kg więcej"
 }

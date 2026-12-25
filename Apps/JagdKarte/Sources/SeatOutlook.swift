@@ -164,9 +164,9 @@ enum SeatText {
         return T("seat.better", orList(good.map(\.title)))
     }
 
-    /// „SW 3 Bft“, ohne Stärke nur „SW“.
+    /// „aus SW 3 Bft“, ohne Stärke nur „aus SW“.
     static func wind(_ dir: WindDir, _ strength: Int?) -> String {
-        strength.map { "\(dir.title)\u{00A0}\($0)\u{00A0}Bft" } ?? dir.title
+        WindText.from(dir, strength) + (strength == nil ? "" : "\u{00A0}Bft")
     }
 }
 

@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Última verificação em %@";
 "wind.spoken" = "Vento de %@";
 "wind.spoken.strength" = "Vento de %1$@, força %2$d";
+"wind.from.short" = "de";
+"wind.byHand" = "Definir à mão";
+"wind.useApple" = "Usar o Tempo da Apple";
+"form.weight.less" = "1 kg a menos";
+"form.weight.more" = "1 kg a mais";
 "wind.now.hand" = "Vento agora, à mão";
 "wind.at.hand" = "Vento às %@, à mão";
 "map.fit.now" = "%d postos servem agora";

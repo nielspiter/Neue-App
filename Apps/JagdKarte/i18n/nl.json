@@ -417,5 +417,10 @@
  "plan.fit": "%1$d van %2$d zitplaatsen passen.",
  "plan.next": "Daarna teken je je eigen jachtveld en plaats je je zitplaatsen.",
  "log.first.harvest": "Eerste afschot invoeren",
- "log.first.sighting": "Eerste waarneming invoeren"
+ "log.first.sighting": "Eerste waarneming invoeren",
+ "wind.from.short": "uit",
+ "wind.byHand": "Met de hand instellen",
+ "wind.useApple": "Apple Weer gebruiken",
+ "form.weight.less": "1 kg minder",
+ "form.weight.more": "1 kg meer"
 }

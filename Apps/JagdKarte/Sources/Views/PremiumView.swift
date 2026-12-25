@@ -124,12 +124,16 @@ struct PremiumView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
+                Spacer(minLength: 0)
                 Button { Haptics.tap(); onClose() } label: { RoundIcon(symbol: "xmark") }
                     .buttonStyle(.plain)
                     .accessibilityLabel(T("common.close"))
-                Spacer(minLength: 0)
             }
+            .padding(.top, 2)
             .padding(.horizontal, 20)
+            .padding(.bottom, big ? 8 : 0)
+            // Hier endet der rollende Teil: eine klare Kante statt einer halben Zeile mitten im Weiß.
+            if big { JKLine() }
             Group {
                 if big {
                     scrolling { largeContent }

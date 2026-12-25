@@ -41,7 +41,7 @@ private struct JKTextModifier: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.font(.system(size: min(scaled, cap), weight: weight)).monospacedDigit()
+        content.font(.system(size: min(scaled, cap), weight: weight))
     }
 }
 

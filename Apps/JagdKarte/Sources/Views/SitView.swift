@@ -218,7 +218,7 @@ struct SitView: View {
             .accessibilityRemoveTraits(isToday ? [] : .isButton)
             .accessibilityHint(isToday ? T("wind.choose") : "")
             // Apples Hinweis steht beim Windwert, nicht erst am Ende der Seite.
-            if showsAppleWind { WeatherCredit(compact: true) }
+            if showsAppleWind { WeatherCredit() }
             JKLine().padding(.top, 8)
         }
     }
@@ -277,7 +277,7 @@ struct SitView: View {
                     Text(lightTitle).jk(15).foregroundStyle(AppRecipe.muted)
                     let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 12))
                     layout {
-                        Text(lightTime.clock).jk(52, .light).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+                        Text(lightTime.clock).jk(52, .light).monospacedDigit().foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
                         if !big { Spacer(minLength: 0) }
                         // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
                         VStack(alignment: big ? .leading : .trailing, spacing: 1) {
@@ -469,7 +469,7 @@ private struct FactRow: View {
             ForEach(Array(facts.enumerated()), id: \.offset) { item in
                 VStack(alignment: .leading, spacing: 1) {
                     Text(item.element.title).jk(13).foregroundStyle(AppRecipe.muted)
-                    Text(item.element.value ?? "–").jk(17).foregroundStyle(AppRecipe.ink)
+                    Text(item.element.value ?? "–").jk(17).monospacedDigit().foregroundStyle(AppRecipe.ink)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Dernier contrôle le %@";
 "wind.spoken" = "Vent de secteur %@";
 "wind.spoken.strength" = "Vent de secteur %1$@, force %2$d";
+"wind.from.short" = "de";
+"wind.byHand" = "Régler à la main";
+"wind.useApple" = "Utiliser Météo Apple";
+"form.weight.less" = "1 kg de moins";
+"form.weight.more" = "1 kg de plus";
 "wind.now.hand" = "Vent actuel, à la main";
 "wind.at.hand" = "Vent à %@, à la main";
 "map.fit.now" = "%d postes sont bons maintenant";

@@ -165,6 +165,13 @@ enum WeightInput {
         return (value * 10).rounded() / 10
     }
 
+    /// Ein Kilogramm mehr oder weniger, zwischen 1 und 400. Steht noch nichts da, beginnt „mehr“ bei 1; Unlesbares bleibt, wie es ist.
+    static func step(_ text: String, by delta: Double) -> String {
+        guard !text.trimmingCharacters(in: .whitespaces).isEmpty else { return delta > 0 ? self.text(1) : text }
+        guard let value = parse(text) else { return text }
+        return self.text(min(max(value + delta, 1), 400))
+    }
+
     static func text(_ value: Double?) -> String {
         guard let value else { return "" }
         return value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never).locale(LanguageChoice.locale))

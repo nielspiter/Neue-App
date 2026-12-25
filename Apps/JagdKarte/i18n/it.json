@@ -417,5 +417,10 @@
  "plan.fit": "Postazioni adatte: %1$d su %2$d.",
  "plan.next": "Poi disegni la tua riserva e posizioni le tue postazioni.",
  "log.first.harvest": "Aggiungi il primo abbattimento",
- "log.first.sighting": "Aggiungi il primo avvistamento"
+ "log.first.sighting": "Aggiungi il primo avvistamento",
+ "wind.from.short": "da",
+ "wind.byHand": "Imposta a mano",
+ "wind.useApple": "Usa Meteo Apple",
+ "form.weight.less": "1 kg in meno",
+ "form.weight.more": "1 kg in più"
 }

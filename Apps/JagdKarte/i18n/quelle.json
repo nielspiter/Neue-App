@@ -1451,6 +1451,26 @@
   "de": "Wind aus %1$@, Stärke %2$d",
   "en": "Wind from the %1$@, force %2$d"
  },
+ "wind.from.short": {
+  "de": "aus",
+  "en": "from"
+ },
+ "wind.byHand": {
+  "de": "Von Hand einstellen",
+  "en": "Set by hand"
+ },
+ "wind.useApple": {
+  "de": "Apple Wetter verwenden",
+  "en": "Use Apple Weather"
+ },
+ "form.weight.less": {
+  "de": "1 kg weniger",
+  "en": "1 kg less"
+ },
+ "form.weight.more": {
+  "de": "1 kg mehr",
+  "en": "1 kg more"
+ },
  "wind.now.hand": {
   "de": "Wind jetzt, von Hand",
   "en": "Wind now, set by hand"
@@ -1533,7 +1553,7 @@
  },
  "sit.windTurns": {
   "de": "Wind %1$@, ab %2$@ %3$@",
-  "en": "Wind %1$@, from %2$@ %3$@"
+  "en": "Wind %1$@, at %2$@ %3$@"
  },
  "log.others": {
   "de": "Andere",

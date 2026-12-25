@@ -169,6 +169,16 @@ enum WindText {
         strength.map { "\(dir.title)\u{00A0}\($0)" } ?? dir.title
     }
 
+    /// „aus SW 3“: Überall steht dabei, dass die Richtung die Herkunft des Windes ist. Französisch kürzt vor E und O („d’O“).
+    static func from(_ dir: WindDir, _ strength: Int? = nil, language: String = LanguageChoice.effective) -> String {
+        word(dir, language: language) + short(dir, strength)
+    }
+
+    /// Nur das Wort davor, mit geschütztem Leerzeichen: „aus “.
+    static func word(_ dir: WindDir, language: String = LanguageChoice.effective) -> String {
+        language == "fr" && [.e, .w].contains(dir) ? "d’" : T("wind.from.short") + "\u{00A0}"
+    }
+
     /// Vorgelesen: „Wind aus Südwesten, Stärke 3“.
     static func spoken(_ dir: WindDir, _ strength: Int?) -> String {
         strength.map { T("wind.spoken.strength", dir.longTitle, $0) } ?? T("wind.spoken", dir.longTitle)
@@ -204,8 +214,6 @@ extension Astro.LightStatus {
 
 /// Pflicht-Hinweis von Apple Wetter: Zeichen und Verweis auf die Datenquellen, überall dort, wo Apple-Wind steht.
 struct WeatherCredit: View {
-    /// Klein direkt unter dem Windwert auf der Karte.
-    var compact = false
     @Environment(WindStore.self) private var wind
     @Environment(\.colorScheme) private var scheme
     private static let legalPage = URL(string: "https://weatherkit.apple.com/legal-attribution.html")!
@@ -223,18 +231,17 @@ struct WeatherCredit: View {
             } else {
                 fallback
             }
-            if !compact { Spacer(minLength: 8) }
             Link(destination: wind.attribution?.legalPageURL ?? Self.legalPage) {
                 Text(T("wind.legal")).underline()
                     // Tippfläche 44, ohne die Zeile höher zu machen.
-                    .padding(.vertical, compact ? 14 : 12).padding(.trailing, 10)
+                    .padding(.vertical, 14).padding(.trailing, 10)
                     .contentShape(Rectangle())
-                    .padding(.vertical, compact ? -14 : 0)
+                    .padding(.vertical, -14)
             }
         }
-        .jk(compact ? 11 : 13)
+        .jk(11)
         .foregroundStyle(AppRecipe.muted)
-        .fixedSize(horizontal: compact, vertical: false)
+        .fixedSize(horizontal: true, vertical: false)
     }
 
     private var fallback: some View {
@@ -256,11 +263,13 @@ struct FacilityPin: View {
     let wind: WindDir?
     /// Lage des Namens unter dem Zeichen, `nil` = kein Platz.
     var nameOffset: CGPoint?
+    /// Windfäden der Geruchsfahne in Bildpunkten, `nil` = keine.
+    var threads: ScentThreads?
 
     static let seatRadius: CGFloat = 16
     static let ringRadius: CGFloat = 6.5
     static func radius(isSeat: Bool) -> CGFloat { isSeat ? seatRadius : ringRadius }
-    static func nameSize(isSeat: Bool, large: Bool) -> CGFloat { isSeat ? (large ? 18.5 : 14) : 11.5 }
+    static func nameSize(isSeat: Bool, large: Bool) -> CGFloat { isSeat ? (large ? 18.5 : 14) : (large ? 15 : 11.5) }
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -275,6 +284,7 @@ struct FacilityPin: View {
         }
         .frame(width: 48, height: 48)
         .contentShape(Circle())
+        .background { threads }
         .overlay {
             if let nameOffset {
                 Text(facility.name)
@@ -289,6 +299,32 @@ struct FacilityPin: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(facility.name), \(facility.kind.title)\(isSeat ? ", " + fit.title : "")")
+    }
+}
+
+/// Windfäden in der Fahne auf der Karte. Als Kartenlinie macht Apple sie eckig, darum werden sie hier selbst gezeichnet, wie in allen Bildern der App.
+struct ScentThreads: View {
+    /// Vom Sitz bis zur Spitze der Fahne auf dem Bildschirm; enthält Maßstab und Drehung der Karte.
+    let reach: CGVector
+    let color: Color
+
+    /// Kürzer verschwimmen die Fäden; länger ist die Karte so nah, dass Apples Linien glatt genug sind.
+    static let lengths: ClosedRange<CGFloat> = 40...300
+
+    var body: some View {
+        let length = hypot(reach.dx, reach.dy)
+        // Nur so groß wie die Fahne selbst, samt ihrer Breite.
+        let side = length * 0.3
+        Canvas { ctx, size in
+            let seat = CGPoint(x: (size.width - reach.dx) / 2, y: (size.height - reach.dy) / 2)
+            let bearing = atan2(Double(reach.dy), Double(reach.dx)) * 180 / .pi + 90
+            WindArt.threads(ctx, at: seat, length: length, bearing: bearing, color: color)
+        }
+        .frame(width: abs(reach.dx) + 2 * side, height: abs(reach.dy) + 2 * side)
+        .offset(x: reach.dx / 2, y: reach.dy / 2)
+        .fixedSize()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -348,14 +384,16 @@ enum NameLayout {
 
     /// Versatz der Namensmitte gegenüber dem Zeichen; fehlt der Eintrag, hat der Name keinen Platz.
     /// `keepsSeats`: Namen von Sitzen entfallen nie (sehr große Schrift).
-    static func place(_ items: [Item], in bounds: CGRect, keepsSeats: Bool = false) -> [UUID: CGPoint] {
+    /// `borders`: Reviergrenzen (geschlossene Linienzüge). Ein Name steht nur darauf, wenn es sonst keinen Platz gibt.
+    static func place(_ items: [Item], in bounds: CGRect, avoiding borders: [[CGPoint]] = [], keepsSeats: Bool = false) -> [UUID: CGPoint] {
         var taken = items.map { CGRect(x: $0.point.x - $0.radius, y: $0.point.y - $0.radius, width: 2 * $0.radius, height: 2 * $0.radius) }
         var result: [UUID: CGPoint] = [:]
         for item in items.filter(\.isSeat) + items.filter({ !$0.isSeat }) {
             let down = item.radius + 5 + item.size.height / 2
             let side = max(item.size.width / 2 - item.radius, 0)
             let tries = [CGPoint(x: 0, y: down), CGPoint(x: -side / 2, y: down), CGPoint(x: side / 2, y: down), CGPoint(x: -side, y: down),
-                         CGPoint(x: side, y: down), CGPoint(x: 0, y: -down - 4)]
+                         CGPoint(x: side, y: down), CGPoint(x: 0, y: -down - 4), CGPoint(x: -side, y: -down - 4), CGPoint(x: side, y: -down - 4),
+                         CGPoint(x: -item.radius - 8 - item.size.width / 2, y: 0), CGPoint(x: item.radius + 8 + item.size.width / 2, y: 0)]
             func box(_ offset: CGPoint) -> CGRect {
                 CGRect(x: item.point.x + offset.x - item.size.width / 2, y: item.point.y + offset.y - item.size.height / 2,
                        width: item.size.width, height: item.size.height)
@@ -368,12 +406,34 @@ enum NameLayout {
                 return CGPoint(x: offset.x + dx, y: offset.y)
             }
             let options = tries.map(inside)
-            let free = options.first { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -2, dy: -1)) } }
+            // Etwas Luft ringsum, damit kein fremder Punkt am Namen klebt.
+            let open = options.filter { offset in !taken.contains { $0.intersects(box(offset).insetBy(dx: -5, dy: -2)) } }
+            let free = open.first { offset in !borders.contains { crosses($0, box(offset).insetBy(dx: -4, dy: -3)) } } ?? open.first
             guard let spot = free ?? (keepsSeats && item.isSeat ? options.first : nil) else { continue }
             result[item.id] = spot
             taken.append(box(spot))
         }
         return result
+    }
+
+    /// Läuft der geschlossene Linienzug durch das Rechteck?
+    static func crosses(_ border: [CGPoint], _ box: CGRect) -> Bool {
+        border.indices.contains { i in
+            let a = border[i], b = border[(i + 1) % border.count]
+            // Die Strecke wird an jeder Seite des Rechtecks gekürzt; bleibt etwas übrig, liegt es darin.
+            var from: CGFloat = 0, to: CGFloat = 1
+            let dx = b.x - a.x, dy = b.y - a.y
+            for (step, room) in [(-dx, a.x - box.minX), (dx, box.maxX - a.x), (-dy, a.y - box.minY), (dy, box.maxY - a.y)] {
+                if step == 0 {
+                    if room < 0 { return false }
+                } else if step < 0 {
+                    from = max(from, room / step)
+                } else {
+                    to = min(to, room / step)
+                }
+            }
+            return from <= to
+        }
     }
 }
 
@@ -395,6 +455,9 @@ struct EntryDot: View {
 }
 
 extension Date {
-    var shortDay: String { formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)) }
+    /// „20. Dez.“, der Tag bricht nie vom Monat ab.
+    var shortDay: String {
+        formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
     var clock: String { formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: LanguageChoice.locale)) }
 }

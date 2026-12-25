@@ -417,5 +417,10 @@
  "plan.fit": "Puestos adecuados: %1$d de %2$d.",
  "plan.next": "Después dibujas tu coto y colocas tus puestos.",
  "log.first.harvest": "Añadir la primera captura",
- "log.first.sighting": "Añadir el primer avistamiento"
+ "log.first.sighting": "Añadir el primer avistamiento",
+ "wind.from.short": "del",
+ "wind.byHand": "Ajustar a mano",
+ "wind.useApple": "Usar El Tiempo de Apple",
+ "form.weight.less": "1 kg menos",
+ "form.weight.more": "1 kg más"
 }

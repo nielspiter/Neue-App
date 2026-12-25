@@ -182,6 +182,7 @@ struct MapScreen: View {
     private var map: some View {
         MapReader { proxy in
             let names = nameOffsets(proxy)
+            let reach = threadReach(proxy)
             Map(position: $position) {
                 UserAnnotation()
                 if !drawing, let veil {
@@ -189,12 +190,12 @@ struct MapScreen: View {
                 }
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
-                        MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                            .foregroundStyle(.clear)
-                            .stroke(lineColor, style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
+                        // Nur die Linie: Mit durchsichtiger Fläche darunter war auf dem Gerät ein grauer zweiter Rand zu sehen.
+                        MapPolyline(coordinates: (r.boundary + [r.boundary[0]]).map(\.clCoordinate))
+                            .stroke(lineColor, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                     }
                 }
-                if let slot, showFacilities, !drawing { scent(slot) }
+                if let slot, showFacilities, !drawing { scent(slot, drawn: Set(reach.keys)) }
                 if drawing { draftContent }
                 if showHarvests || near {
                     ForEach(harvests) { h in
@@ -216,7 +217,8 @@ struct MapScreen: View {
                     ForEach(facilities) { f in
                         Annotation(f.name, coordinate: f.coord.clCoordinate) {
                             Button { focus.seatID = f.id } label: {
-                                FacilityPin(facility: f, wind: slot?.direction, nameOffset: names[f.id])
+                                FacilityPin(facility: f, wind: slot?.direction, nameOffset: names[f.id],
+                                            threads: reach[f.id].map { ScentThreads(reach: $0, color: threadColor(f)) })
                             }
                             .buttonStyle(.plain)
                             .allowsHitTesting(!drawing && moving == nil)
@@ -230,7 +232,7 @@ struct MapScreen: View {
             .mapControls { MapCompass(); MapScaleView() }
             // Karten-Zeichen und „Rechtliche Informationen“ von Apple stehen dadurch frei über der unteren Karte.
             // Beim Zeichnen und Verschieben oben und unten gleich viel: Nur dann ist die gemeldete Kartenmitte genau die Bildmitte mit dem Fadenkreuz.
-            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : reviere.isEmpty ? 120 : big ? 262 : 214, leading: 16,
+            .safeAreaPadding(EdgeInsets(top: isAiming ? 266 : reviere.isEmpty ? 120 : big ? 262 : 230, leading: 16,
                                         bottom: isAiming ? 266 : big ? 296 : 266, trailing: 16))
             .onMapCameraChange(frequency: .continuous) { ctx in
                 let c = Coord(ctx.camera.centerCoordinate)
@@ -287,21 +289,42 @@ struct MapScreen: View {
     }
 
     /// Fahnen aller Sitze: Lagen übereinander ergeben das Auslaufen, darüber die Windfäden.
-    @MapContentBuilder private func scent(_ slot: WindSlot) -> some MapContent {
+    /// `drawn`: Sitze, deren Fäden `ScentThreads` am Sitz selbst zeichnet.
+    @MapContentBuilder private func scent(_ slot: WindSlot, drawn: Set<UUID>) -> some MapContent {
         ForEach(facilities.filter { $0.kind.isSeat }) { f in
             let color = scentColor(f, slot.direction)
             ForEach(Array(ScentPlume.layers.enumerated()), id: \.offset) { item in
                 MapPolygon(coordinates: plume(ScentPlume.outline, f.coord, slot, scale: item.element.scale, closes: true))
                     .foregroundStyle(color.opacity(item.element.opacity))
             }
-            ForEach(Array(ScentPlume.threads.enumerated()), id: \.offset) { item in
-                MapPolyline(coordinates: plume(item.element, f.coord, slot, scale: 1, closes: false))
-                    .stroke(kind == .standard ? color.opacity(0.85) : Color.white.opacity(0.9), lineWidth: 1.5)
+            if !drawn.contains(f.id) {
+                ForEach(Array(ScentPlume.threads.enumerated()), id: \.offset) { item in
+                    MapPolyline(coordinates: plume(item.element, f.coord, slot, scale: 1, closes: false))
+                        .stroke(threadColor(f), lineWidth: 1.5)
+                }
             }
         }
     }
 
-    private func scentColor(_ f: Facility, _ w: WindDir) -> Color {
+    private func threadColor(_ f: Facility) -> Color {
+        kind == .standard ? scentColor(f, slot?.direction).opacity(0.85) : .white.opacity(0.9)
+    }
+
+    /// Wie weit und wohin die Fahne jedes Sitzes auf dem Bildschirm reicht. Gemessen wird nur der Abstand zweier Punkte, ein Versatz der Karte hebt sich auf.
+    private func threadReach(_ proxy: MapProxy) -> [UUID: CGVector] {
+        guard let slot, showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return [:] }
+        var result: [UUID: CGVector] = [:]
+        for f in facilities where f.kind.isSeat {
+            guard let tip = plume([CGPoint(x: 1, y: 0)], f.coord, slot, scale: 1, closes: false).first,
+                  let from = proxy.convert(f.coord.clCoordinate, to: .named(Self.space)),
+                  let to = proxy.convert(tip, to: .named(Self.space)) else { continue }
+            let reach = CGVector(dx: to.x - from.x, dy: to.y - from.y)
+            if ScentThreads.lengths.contains(hypot(reach.dx, reach.dy)) { result[f.id] = reach }
+        }
+        return result
+    }
+
+    private func scentColor(_ f: Facility, _ w: WindDir?) -> Color {
         let fit = f.fit(w)
         return fit == .unknown ? lineColor : AppRecipe.flagColor(fit)
     }
@@ -312,7 +335,7 @@ struct MapScreen: View {
         return ((closes ? [seat] : []) + points).map(\.clCoordinate)
     }
 
-    /// Namen dort, wo sie nichts verdecken. Bei sehr großer Schrift nur die Sitze, dafür alle; die übrigen Namen stehen dann im Menü „Ebenen“.
+    /// Namen dort, wo sie nichts verdecken und nicht auf der Grenze stehen. Bei sehr großer Schrift stehen die Sitze immer da.
     private func nameOffsets(_ proxy: MapProxy) -> [UUID: CGPoint] {
         guard showFacilities, !drawing, mapSize.width > 0, span < 0.2 else { return [:] }
         let items = facilities.compactMap { f -> NameLayout.Item? in
@@ -322,10 +345,10 @@ struct MapScreen: View {
             let size = (f.name as NSString).size(withAttributes: [.font: font])
             return NameLayout.Item(id: f.id, isSeat: isSeat, point: p, radius: FacilityPin.radius(isSeat: isSeat), size: size)
         }
-        let result = NameLayout.place(items, in: CGRect(origin: .zero, size: mapSize).insetBy(dx: 8, dy: 0), keepsSeats: big && span < 0.06)
-        guard big else { return result }
-        let seats = Set(items.filter(\.isSeat).map(\.id))
-        return result.filter { seats.contains($0.key) }
+        let borders = reviere.map(\.boundary).filter { $0.count >= 3 }.map { points in
+            points.compactMap { proxy.convert($0.clCoordinate, to: .named(Self.space)) }
+        }
+        return NameLayout.place(items, in: CGRect(origin: .zero, size: mapSize).insetBy(dx: 8, dy: 0), avoiding: borders, keepsSeats: big && span < 0.06)
     }
 
     // MARK: Kopf
@@ -348,9 +371,10 @@ struct MapScreen: View {
         .padding(.top, 2)
         .padding(.horizontal, 20)
         .background(alignment: .top) {
-            LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: 0.7),
+            // Deckt bis unter die letzte Zeile, dann schnell aus, damit die Grenze oben klar bleibt.
+            LinearGradient(stops: [.init(color: AppRecipe.page, location: 0), .init(color: AppRecipe.page.opacity(0.94), location: reviere.isEmpty ? 0.7 : 0.88),
                                    .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .frame(height: reviere.isEmpty ? 130 : big ? 290 : 250)
+                .frame(height: reviere.isEmpty ? 130 : big ? 275 : 252)
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
@@ -407,22 +431,18 @@ struct MapScreen: View {
         let light = place.flatMap { Astro.light(now, lat: $0.lat, lon: $0.lon) }.map(\.line)
         let value: String = slot.map { WindText.spoken($0.direction, $0.strength) } ?? T("wind.choose")
         let spoken: [String?] = [value, windCaption, countLine, light]
-        let credit = wind.fromForecast && wind.direction != nil
         return VStack(alignment: .leading, spacing: 0) {
-            if !big {
-                // Die Quelle steht genau einmal: als Apples Zeichen neben „Wind jetzt“.
-                HStack(spacing: 10) {
-                    Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
-                    if credit { WeatherCredit(compact: true) }
-                }
-            }
+            // Apples Zeichen und die Datenquellen stehen unten bei den Angaben zur Karte (`footer`).
+            if !big { Text(windCaption).jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true) }
             Button { showWind = true } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     windValue
                     if !big {
-                        summaryLine(countLine, light).jk(15)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
+                        Group {
+                            if let countLine { Text(countLine).jk(20, .semibold).foregroundStyle(AppRecipe.ink) }
+                            if let light { Text(light).jk(15).foregroundStyle(AppRecipe.muted) }
+                        }
+                        .lineLimit(1).minimumScaleFactor(0.7)
                     }
                     if big, let light { Text(light).jk(20).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true) }
                 }
@@ -433,27 +453,21 @@ struct MapScreen: View {
             .accessibilityLabel(spoken.compactMap { $0 }.joined(separator: ", "))
             .accessibilityHint(T("wind.choose"))
             .accessibilityAddTraits(.isButton)
-            if big, credit { WeatherCredit(compact: true).padding(.top, 4) }
         }
-    }
-
-    /// „2 Sitze passen jetzt · Büchsenlicht bis 16:59“ in einer Zeile.
-    private func summaryLine(_ count: String?, _ light: String?) -> Text {
-        let first = Text(count ?? "").fontWeight(.semibold).foregroundColor(AppRecipe.ink)
-        guard let light else { return first }
-        let rest: String = count == nil ? light : " · " + light
-        return first + Text(rest).foregroundColor(AppRecipe.muted)
     }
 
     @ViewBuilder private var windValue: some View {
         if let slot {
             HStack(alignment: .firstTextBaseline, spacing: 7) {
+                Text(WindText.word(slot.direction).trimmingCharacters(in: .whitespaces)).jk(17).foregroundStyle(AppRecipe.muted)
                 Text(WindText.short(slot.direction, slot.strength)).jk(52, .light).foregroundStyle(AppRecipe.ink)
                     .contentTransition(reduceMotion ? .identity : .opacity)
                 if slot.strength != nil { Text("Bft").jk(17).foregroundStyle(AppRecipe.muted) }
             }
             .lineLimit(1)
-            .fixedSize()
+            .minimumScaleFactor(0.6)
+            // Große Ziffern bringen viel leere Zeilenhöhe mit.
+            .padding(.vertical, -4)
         } else {
             HStack(spacing: 6) {
                 Text(T("wind.choose")).jk(26, .semibold)
@@ -497,16 +511,18 @@ struct MapScreen: View {
             } else if drawing {
                 drawBar.padding(.bottom, 20)
             } else {
-                if !big {
-                    HStack {
-                        Spacer()
+                HStack(alignment: .bottom, spacing: 12) {
+                    // Woher der Wind kommt, gleich über Apples Zeichen zur Karte.
+                    if !reviere.isEmpty, wind.fromForecast, wind.direction != nil { WeatherCredit().modifier(Halo()) }
+                    Spacer(minLength: 0)
+                    if !big {
                         Button(action: locate) { RoundIcon(symbol: "location", floats: true) }
                             .buttonStyle(.plain)
                             .accessibilityLabel(T("map.locate"))
                     }
-                    // Etwas höher als im Entwurf: darunter stehen Apples rechtliche Hinweise.
-                    .padding(.bottom, 32)
                 }
+                // Etwas höher als im Entwurf: darunter stehen Apples rechtliche Hinweise.
+                .padding(.bottom, 32)
                 Group { if reviere.isEmpty { firstRevier } else { choiceCard } }
                     .padding(.bottom, 106)
             }
@@ -612,11 +628,7 @@ struct MapScreen: View {
                     VStack(spacing: 2) {
                         Text(title(s)).font(.system(size: 13, weight: chosen ? .semibold : .regular))
                             .foregroundStyle(chosen ? AppRecipe.ink : AppRecipe.muted)
-                        HStack(spacing: 4) {
-                            ScentArrow(wind: s.direction, size: 13)
-                            Text(WindText.short(s.direction, s.strength)).font(.system(size: 15, weight: .semibold))
-                        }
-                        .foregroundStyle(AppRecipe.ink)
+                        Text(WindText.from(s.direction, s.strength)).font(.system(size: 15, weight: .semibold)).foregroundStyle(AppRecipe.ink)
                     }
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, minHeight: 52)
@@ -639,12 +651,9 @@ struct MapScreen: View {
         let s = picks[index]
         return HStack(spacing: 0) {
             arrow("chevron.left", "map.hour.before", index > 0) { choose(picks, index - 1) }
-            HStack(spacing: 8) {
-                ScentArrow(wind: s.direction, size: 20)
-                Text(title(s) + ", " + WindText.short(s.direction, s.strength)).jk(17, .semibold).minimumScaleFactor(0.7).lineLimit(1)
-            }
-            .foregroundStyle(AppRecipe.ink)
-            .frame(maxWidth: .infinity)
+            Text(title(s) + ", " + WindText.from(s.direction, s.strength)).jk(17, .semibold).minimumScaleFactor(0.7).lineLimit(1)
+                .foregroundStyle(AppRecipe.ink)
+                .frame(maxWidth: .infinity)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(title(s) + ", " + WindText.spoken(s.direction, s.strength))
             arrow("chevron.right", "map.hour.after", index < picks.count - 1) { choose(picks, index + 1) }
@@ -775,10 +784,10 @@ struct MapScreen: View {
         let lats = b.map(\.lat), lons = b.map(\.lon)
         let south = lats.min() ?? 0, north = lats.max() ?? 0, west = lons.min() ?? 0, east = lons.max() ?? 0
         let tall = north - south, wide = east - west
-        // Unten etwas mehr Rand, damit die Grenze nicht durch Apples Zeichen und „Rechtliche Informationen“ läuft.
-        let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * 0.05, longitude: (west + east) / 2)
+        // Unten mehr Rand: Dort stehen Apples Zeichen, „Rechtliche Informationen“ und die Wetterquelle, die Grenze läuft nicht hindurch.
+        let center = CLLocationCoordinate2D(latitude: (south + north) / 2 - tall * 0.06, longitude: (west + east) / 2)
         // Mindestens etwa 200 m, falls die Ecken aus Versehen fast aufeinander liegen.
-        let span = MKCoordinateSpan(latitudeDelta: max(tall * 1.14, 0.002), longitudeDelta: max(wide * 1.03, 0.002))
+        let span = MKCoordinateSpan(latitudeDelta: max(tall * 1.17, 0.002), longitudeDelta: max(wide * 1.03, 0.002))
         position = .region(MKCoordinateRegion(center: center, span: span))
     }
 }
@@ -860,32 +869,67 @@ struct WindPicker: View {
     @AppStorage(WindStore.forecastKey) private var forecast = false
     @AppStorage("map.revier") private var revierRaw = ""
 
+    /// Jemand stellt den Wind gerade selbst, obwohl Apple Wetter eingeschaltet ist.
+    @State private var byHand = false
+
     private var place: Coord? { (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first)?.center }
+    /// Immer nur eine Quelle auf der Seite: Kommt der Wind von Apple, ist hier nichts von Hand zu stellen.
+    private var showsApple: Bool { forecast && !byHand && wind.fromForecast && wind.direction != nil }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(spacing: 22) {
-                    RosePicker(selected: wind.direction.map { [$0] } ?? [], color: AppRecipe.ink, onColor: AppRecipe.onInk) {
-                        wind.set(direction: $0)
-                    } center: {
-                        rose
-                    }
-                    .padding(.top, 8)
-                    words
-                    strengthRow
-                    forecastPart
+        ScrollView {
+            VStack(spacing: 22) {
+                PageHead(title: T("wind.title")) {
+                    Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
                 }
-                .frame(maxWidth: .infinity)
-                .padding(20)
+                if showsApple { applePart } else { handPart }
+                forecastPart
             }
-            .background(AppRecipe.page.ignoresSafeArea())
-            .navigationTitle(T("wind.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 20)
         }
+        .background(AppRecipe.page.ignoresSafeArea())
         .tint(AppRecipe.ink)
         .presentationBackground(AppRecipe.page)
+    }
+
+    /// Wind aus Apple Wetter: ansehen, nicht stellen. Der Keil am Kranz zeigt, woher er kommt.
+    @ViewBuilder private var applePart: some View {
+        ZStack {
+            rose
+            WindRing(good: [], wind: wind.direction, radius: 108)
+        }
+        .frame(maxWidth: .infinity)
+        words
+        VStack(spacing: 6) {
+            if let t = wind.updatedAt { Text(T("wind.asOf.apple", t.clock)).jk(15).foregroundStyle(AppRecipe.muted) }
+            WeatherCredit()
+        }
+        Button(T("wind.byHand")) { byHand = true }.buttonStyle(.jkQuiet)
+    }
+
+    @ViewBuilder private var handPart: some View {
+        RosePicker(selected: wind.direction.map { [$0] } ?? [], color: AppRecipe.ink, onColor: AppRecipe.onInk) {
+            wind.set(direction: $0)
+        } center: {
+            rose
+        }
+        words
+        strengthRow
+        VStack(spacing: 12) {
+            Text(T("wind.footer")).jk(13).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            if forecast, let c = place {
+                Button(T("wind.useApple")) {
+                    byHand = false
+                    if !wind.fromForecast { Task { await wind.refresh(at: c, force: true) } }
+                }
+                .buttonStyle(.jkQuiet)
+            }
+        }
     }
 
     /// In der Mitte die Fahne: dorthin zieht der Geruch bei diesem Wind.
@@ -905,7 +949,7 @@ struct WindPicker: View {
     private var words: some View {
         VStack(spacing: 4) {
             if let d = wind.direction {
-                Text(T("map.wind", d.title)).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
+                Text(T("map.wind", showsApple ? SeatText.wind(d, wind.strength) : WindText.from(d))).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
                 Text(T("wind.scentTo", WindDir.nearest(d.scentDegrees).longTitle)).jk(16).foregroundStyle(AppRecipe.muted)
             } else {
                 Text(T("wind.from")).jk(28, .semibold).foregroundStyle(AppRecipe.ink)
@@ -919,7 +963,6 @@ struct WindPicker: View {
     /// Windstärke mit zwei großen Knöpfen statt des kleinen Systemschalters.
     private var strengthRow: some View {
         VStack(spacing: 0) {
-            JKLine()
             HStack(spacing: 12) {
                 strengthButton("minus", label: "wind.weaker", step: -1)
                     .disabled((wind.strength ?? 0) == 0)
@@ -937,8 +980,6 @@ struct WindPicker: View {
                 strengthButton("plus", label: "wind.stronger", step: 1)
                     .disabled((wind.strength ?? 0) == 8)
             }
-            .padding(.vertical, 14)
-            JKLine()
         }
     }
 
@@ -958,10 +999,14 @@ struct WindPicker: View {
     /// Wind aus Apple Wetter, nur auf Wunsch (Datenblatt: gerundeter Ort an Apple).
     private var forecastPart: some View {
         VStack(alignment: .leading, spacing: 8) {
+            JKLine()
             Toggle(isOn: $forecast) { Text(T("wind.forecast")).jk(16, .semibold).foregroundStyle(AppRecipe.ink) }
                 .tint(AppRecipe.flagGood)
+                // Der Schalter bleibt innerhalb der Trennlinie.
+                .padding(.trailing, 2)
                 .frame(minHeight: 54)
                 .onChange(of: forecast) { _, on in
+                    byHand = false
                     if on, let c = place { Task { await wind.refresh(at: c, force: true) } }
                     if !on { wind.forecastSwitchedOff() }
                 }
@@ -970,12 +1015,8 @@ struct WindPicker: View {
                 Text(T("wind.noPlace")).foregroundStyle(AppRecipe.bad)
             } else if forecast, wind.forecastFailed {
                 Text(T("wind.unavailable")).foregroundStyle(AppRecipe.bad)
-            } else if wind.fromForecast, let t = wind.updatedAt {
-                Text(T("wind.asOf.apple", t.clock))
             }
-            if wind.fromForecast, wind.direction != nil { WeatherCredit() }
             Text(T("wind.forecast.footer"))
-            Text(T("wind.footer"))
         }
         .jk(13)
         .foregroundStyle(AppRecipe.muted)

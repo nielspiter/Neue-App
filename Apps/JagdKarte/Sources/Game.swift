@@ -102,6 +102,14 @@ enum Species: String, CaseIterable, Identifiable, Codable, Sendable {
     }
 }
 
+extension Species {
+    /// Die drei Kacheln im Formular. Eine Art aus der ganzen Liste nimmt den letzten Platz ein, damit die Wahl immer zu sehen ist.
+    static func tiles(quick: [Species], picked: Species?) -> [Species] {
+        guard let picked, !quick.contains(picked) else { return quick }
+        return Array(quick.prefix(2)) + [picked]
+    }
+}
+
 enum Sex: String, CaseIterable, Identifiable, Codable, Sendable {
     case male, female, unknown
     var id: String { rawValue }

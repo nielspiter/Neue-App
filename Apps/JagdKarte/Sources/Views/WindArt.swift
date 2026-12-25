@@ -3,7 +3,7 @@ import MapKit
 import PhotoCore
 
 // Das Bild der App: der eigene Geruch als Fahne am Sitz. Dieselbe Form steht auf der echten Karte (MapScreen), in jedem Ausschnitt des Reviers
-// (RevierCutout) und als Pfeil in Listen (ScentArrow).
+// (RevierCutout). Regel: Die Fahne zeigt, wohin der Geruch zieht, der Keil am Kranz und jedes Wort („aus SW“), woher der Wind kommt.
 
 /// Gemeinsame Zeichenteile für alle Bilder der App.
 enum WindArt {
@@ -28,11 +28,15 @@ enum WindArt {
         let fade = Gradient(colors: [color.opacity(0.72), color.opacity(0.36), color.opacity(0.07)])
         ctx.fill(shape(at: c, length: length, bearing: bearing), with: .linearGradient(fade, startPoint: c, endPoint: tip))
         // Kleine Fahnen bleiben ohne Fäden, sonst verschwimmen sie.
-        guard length > 64 else { return }
+        if length > 64 { threads(ctx, at: c, length: length, bearing: bearing, color: color.opacity(0.85), lineWidth: lineWidth) }
+    }
+
+    /// Drei Windfäden in der Fahne.
+    static func threads(_ ctx: GraphicsContext, at c: CGPoint, length: CGFloat, bearing: Double, color: Color, lineWidth: CGFloat = 1.5) {
         for thread in ScentPlume.threads {
             var line = Path()
             line.addLines(thread.map { place($0, from: c, length: length, bearing: bearing) })
-            ctx.stroke(line, with: .color(color.opacity(0.85)), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+            ctx.stroke(line, with: .color(color), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
         }
     }
 
@@ -108,25 +112,6 @@ struct GroundGlyph: Shape {
             path.addLine(to: CGPoint(x: b.x - dx, y: b.y - dy))
         }
         return path
-    }
-}
-
-/// Kleiner Pfeil in Listen und der Stundenleiste: zeigt wie die Fahne dorthin, wohin der Geruch zieht.
-struct ScentArrow: View {
-    let wind: WindDir
-    var size: CGFloat = 13
-
-    var body: some View {
-        Canvas { ctx, area in
-            let mid = CGPoint(x: area.width / 2, y: area.height / 2)
-            func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { WindArt.place(CGPoint(x: x, y: y), from: mid, length: size, bearing: wind.scentDegrees) }
-            var arrow = Path()
-            arrow.addLines([p(-0.45, 0), p(0.45, 0)])
-            arrow.addLines([p(0.08, -0.36), p(0.45, 0), p(0.08, 0.36)])
-            ctx.stroke(arrow, with: .foreground, style: StrokeStyle(lineWidth: size * 0.14, lineCap: .round, lineJoin: .round))
-        }
-        .frame(width: size + 2, height: size + 2)
-        .accessibilityHidden(true)
     }
 }
 
@@ -459,7 +444,7 @@ struct WindRing: View {
                     ctx.draw(text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted), at: p)
                 }
             }
-            if let wind { WindPointer(wind: wind, radius: radius - width / 2, size: max(8, width * 1.55)) }
+            if let wind { WindPointer(wind: wind, radius: radius - width / 2, size: max(12, width * 2.2)) }
         }
         .frame(width: 2 * (radius + room), height: 2 * (radius + room))
         .accessibilityHidden(true)

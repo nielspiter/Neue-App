@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Laatst gecontroleerd op %@";
 "wind.spoken" = "Wind uit het %@";
 "wind.spoken.strength" = "Wind uit het %1$@, kracht %2$d";
+"wind.from.short" = "uit";
+"wind.byHand" = "Met de hand instellen";
+"wind.useApple" = "Apple Weer gebruiken";
+"form.weight.less" = "1 kg minder";
+"form.weight.more" = "1 kg meer";
 "wind.now.hand" = "Wind nu, handmatig";
 "wind.at.hand" = "Wind om %@, handmatig";
 "map.fit.now" = "%d zitplaatsen passen nu";

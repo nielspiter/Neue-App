@@ -29,27 +29,43 @@ func entryDates(calendar: Calendar = .current, now: Date = ScreenshotSupport.now
     return start...end.addingTimeInterval(-1)
 }
 
-/// Wahlfelder für die Wildart: die drei zuletzt genutzten, die gewählte und „Mehr …“ für die ganze Liste.
-struct SpeciesChips: View {
+/// Wildart wählen: Kacheln mit Tierzeichen für die drei zuletzt genutzten Arten, „Mehr …“ öffnet die ganze Liste.
+struct SpeciesTiles: View {
     let quick: [Species]
     let picked: Species?
     let onPick: (Species) -> Void
     let onMore: () -> Void
-
-    private var other: Species? { picked.flatMap { quick.contains($0) ? nil : $0 } }
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        FlowLayout(spacing: 6) {
-            ForEach(quick) { s in
-                SelectChip(title: s.title, selected: picked == s) { onPick(s) }
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 6), count: typeSize.isAccessibilitySize ? 2 : 4)
+        LazyVGrid(columns: columns, spacing: 6) {
+            ForEach(Species.tiles(quick: quick, picked: picked)) { s in
+                tile(s, title: s.title, isOn: s == picked) { onPick(s) }
             }
-            if let other { SelectChip(title: other.title, selected: true, action: onMore) }
-            SelectChip(title: T("form.more"), selected: false, action: onMore)
+            tile(nil, title: T("form.more"), isOn: false, action: onMore)
         }
+    }
+
+    private func tile(_ species: Species?, title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button { Haptics.tick(); action() } label: {
+            VStack(spacing: 5) {
+                GameIcon(species: species)
+                Text(title).jk(13, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(isOn ? AppRecipe.onInk : AppRecipe.ink)
+            .padding(.horizontal, 5)
+            .frame(maxWidth: .infinity, minHeight: 74)
+            .background(isOn ? AppRecipe.ink : AppRecipe.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(title)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
-/// Grundgerüst aller Formulare: „Abbrechen“ oben links, darunter der Titel, unten fest der Hauptknopf mit dem Grund, solange etwas fehlt.
+/// Grundgerüst aller Formulare: Kopf wie auf allen Seiten (Titel links, rundes Kreuz rechts), unten fest der Hauptknopf mit dem Grund, solange etwas fehlt.
 /// Bei sehr großer Schrift rollt der Knopf mit.
 private struct FormPage<Title: View, Content: View>: View {
     let save: String
@@ -69,11 +85,14 @@ private struct FormPage<Title: View, Content: View>: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Button { dismiss() } label: {
-                        Text(T("common.cancel")).jk(16).foregroundStyle(AppRecipe.ink).frame(minHeight: 44).contentShape(Rectangle())
+                    HStack(alignment: .top, spacing: 10) {
+                        VStack(alignment: .leading, spacing: 0) { title }.frame(minHeight: 44)
+                        Spacer(minLength: 0)
+                        Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(T("common.cancel"))
                     }
-                    .buttonStyle(.plain)
-                    title
+                    .padding(.top, 2)
                     content
                     if big { saveButton.padding(.top, 24) }
                 }
@@ -113,6 +132,17 @@ private struct FormTitle: View {
         Text(text).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zeichen im Feld: Tinte, gesperrt blass.
+private struct QuietSymbolStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(isEnabled ? AppRecipe.ink : AppRecipe.muted.opacity(0.5))
+            .opacity(configuration.isPressed ? 0.5 : 1)
     }
 }
 
@@ -263,7 +293,7 @@ private struct PlaceCard: View {
                 AppRecipe.soft
             }
         }
-        .frame(height: 128)
+        .frame(height: 116)
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .accessibilityHidden(true)
     }
@@ -388,18 +418,16 @@ struct HarvestForm: View {
     private var speciesSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             FormLabel(text: T("form.species")).padding(.top, 14).padding(.bottom, 8)
-            SpeciesChips(quick: Species.quick(recent: harvests.map(\.species)), picked: species, onPick: pick) { showAll = true }
+            SpeciesTiles(quick: Species.quick(recent: harvests.map(\.species)), picked: species, onPick: pick) { showAll = true }
             if let species {
                 FormLabel(text: T(species.isHoofed ? "form.sexAge" : "csv.sex")).padding(.top, 16).padding(.bottom, 8)
                 if species.isHoofed {
-                    // Je Alter eine Reihe, links männlich, rechts weiblich.
-                    let big = typeSize.isAccessibilitySize
-                    let layout = big ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
+                    // Je Alter eine Reihe, links männlich, rechts weiblich; ein Feld ohne Geschlecht („Rehkitz“) füllt sie ganz.
+                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 6))
                     VStack(spacing: 6) {
                         ForEach(GameName.rows(for: species), id: \.self) { row in
                             layout {
                                 ForEach(row) { choiceChip($0, species, fills: true) }
-                                if row.count == 1, !big { Color.clear.frame(maxWidth: .infinity, maxHeight: 1) }
                             }
                         }
                     }
@@ -430,28 +458,48 @@ struct HarvestForm: View {
     private var weightSection: some View {
         VStack(alignment: .leading, spacing: 0) {
             JKLine().padding(.top, 18)
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 Text(T("form.weight")).jk(16).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
                 if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    TextField("–", text: $weight)
-                        .keyboardType(.decimalPad)
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                        .focused($weightFocused)
-                        .jk(36, .light)
-                        .foregroundStyle(weightInvalid ? AppRecipe.bad : AppRecipe.ink)
-                        .frame(maxWidth: 130)
-                        .accessibilityLabel(T("form.weight"))
-                    Text("kg").jk(16).foregroundStyle(AppRecipe.muted)
-                }
+                weightField
             }
-            .padding(.vertical, 8)
-            .frame(minHeight: 60)
-            .contentShape(Rectangle())
-            .onTapGesture { weightFocused = true }
+            .padding(.vertical, 10)
             if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad).padding(.bottom, 8) }
         }
+    }
+
+    /// Ein Feld mit Minus und Plus: Man sieht, dass es zu bedienen ist. Tipp auf die Zahl öffnet die Tasten.
+    private var weightField: some View {
+        HStack(spacing: 0) {
+            weightButton("minus", -1, "form.weight.less").disabled((WeightInput.parse(weight) ?? 0) <= 1)
+            HStack(alignment: .firstTextBaseline, spacing: 5) {
+                TextField("–", text: $weight)
+                    .keyboardType(.decimalPad)
+                    .multilineTextAlignment(.trailing)
+                    .focused($weightFocused)
+                    .jk(26)
+                    .foregroundStyle(weightInvalid ? AppRecipe.bad : AppRecipe.ink)
+                    .fixedSize()
+                    .accessibilityLabel(T("form.weight"))
+                Text("kg").jk(15).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
+            }
+            .lineLimit(1)
+            .frame(minWidth: 74, minHeight: 48)
+            .contentShape(Rectangle())
+            .onTapGesture { weightFocused = true }
+            weightButton("plus", 1, "form.weight.more").disabled((WeightInput.parse(weight) ?? 0) >= 400)
+        }
+        .fixedSize()
+        .background(AppRecipe.soft, in: Capsule())
+    }
+
+    private func weightButton(_ symbol: String, _ delta: Double, _ label: String) -> some View {
+        Button { Haptics.tick(); weight = WeightInput.step(weight, by: delta) } label: {
+            Image(systemName: symbol).font(.system(size: 17, weight: .medium)).frame(width: 48, height: 48).contentShape(Rectangle())
+        }
+        .buttonStyle(QuietSymbolStyle())
+        .accessibilityLabel(T(label))
     }
 
     /// Foto und Notiz: zwei ruhige Knöpfe, mit Inhalt zeigen sie ihn.
@@ -668,7 +716,7 @@ struct SightingForm: View {
             }
             JKLine()
             FormLabel(text: T("form.species")).padding(.top, 14).padding(.bottom, 8)
-            SpeciesChips(quick: Species.quick(recent: sightings.map(\.species)), picked: species, onPick: { species = $0 }) { showAll = true }
+            SpeciesTiles(quick: Species.quick(recent: sightings.map(\.species)), picked: species, onPick: { species = $0 }) { showAll = true }
             JKLine().padding(.top, 18)
             HStack(spacing: 14) {
                 Text(T("form.number")).jk(16).foregroundStyle(AppRecipe.ink)
@@ -984,7 +1032,8 @@ struct SpeciesPicker: View {
                     onPick(s)
                     dismiss()
                 } label: {
-                    HStack {
+                    HStack(spacing: 12) {
+                        GameIcon(species: s, height: 24).foregroundStyle(AppRecipe.ink)
                         Text(s.title).jk(16).foregroundStyle(AppRecipe.ink)
                         Spacer()
                         if s == selection { Image(systemName: "checkmark").foregroundStyle(AppRecipe.ink) }

@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Última revisión el %@";
 "wind.spoken" = "Viento del %@";
 "wind.spoken.strength" = "Viento del %1$@, fuerza %2$d";
+"wind.from.short" = "del";
+"wind.byHand" = "Ajustar a mano";
+"wind.useApple" = "Usar El Tiempo de Apple";
+"form.weight.less" = "1 kg menos";
+"form.weight.more" = "1 kg más";
 "wind.now.hand" = "Viento ahora, a mano";
 "wind.at.hand" = "Viento a las %@, a mano";
 "map.fit.now" = "%d puestos van bien ahora";

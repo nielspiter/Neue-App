@@ -417,5 +417,10 @@
  "plan.fit": "Bons postes : %1$d sur %2$d.",
  "plan.next": "Ensuite, tu dessines ton territoire et tu places tes postes.",
  "log.first.harvest": "Ajouter un premier prélèvement",
- "log.first.sighting": "Ajouter une première observation"
+ "log.first.sighting": "Ajouter une première observation",
+ "wind.from.short": "de",
+ "wind.byHand": "Régler à la main",
+ "wind.useApple": "Utiliser Météo Apple",
+ "form.weight.less": "1 kg de moins",
+ "form.weight.more": "1 kg de plus"
 }

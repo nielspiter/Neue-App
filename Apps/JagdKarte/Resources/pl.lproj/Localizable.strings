@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Ostatnia kontrola: %@";
 "wind.spoken" = "Kierunek wiatru: %@";
 "wind.spoken.strength" = "Kierunek wiatru: %1$@, siła %2$d";
+"wind.from.short" = "z";
+"wind.byHand" = "Ustaw ręcznie";
+"wind.useApple" = "Użyj Pogody Apple";
+"form.weight.less" = "1 kg mniej";
+"form.weight.more" = "1 kg więcej";
 "wind.now.hand" = "Wiatr teraz, ręcznie";
 "wind.at.hand" = "Wiatr o %@, ręcznie";
 "map.fit.now" = "Pasujące teraz ambony: %d";

@@ -316,7 +316,7 @@ struct LogView: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
             Spacer()
-            Text("\(count)")
+            Text("\(count)").monospacedDigit()
         }
     }
 
@@ -450,15 +450,10 @@ private struct LogRow: View {
             .fixedSize(horizontal: false, vertical: true)
             if !big { Spacer(minLength: 0) }
             VStack(alignment: big ? .leading : .trailing, spacing: 1) {
-                if let weight { Text(weight).jk(16).foregroundStyle(AppRecipe.ink) }
+                if let weight { Text(weight).jk(16).monospacedDigit().foregroundStyle(AppRecipe.ink) }
                 if let wind {
-                    HStack(spacing: 4) {
-                        ScentArrow(wind: wind, size: big ? 18 : 13)
-                        Text(wind.title).jk(13)
-                    }
-                    .foregroundStyle(AppRecipe.muted)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(WindText.spoken(wind, nil))
+                    Text(big ? T("map.wind", WindText.from(wind)) : WindText.from(wind)).jk(13).foregroundStyle(AppRecipe.muted)
+                        .accessibilityLabel(WindText.spoken(wind, nil))
                 }
             }
             .fixedSize()

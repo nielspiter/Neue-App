@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Last checked on %@";
 "wind.spoken" = "Wind from the %@";
 "wind.spoken.strength" = "Wind from the %1$@, force %2$d";
+"wind.from.short" = "from";
+"wind.byHand" = "Set by hand";
+"wind.useApple" = "Use Apple Weather";
+"form.weight.less" = "1 kg less";
+"form.weight.more" = "1 kg more";
 "wind.now.hand" = "Wind now, set by hand";
 "wind.at.hand" = "Wind at %@, set by hand";
 "map.fit.now" = "%d stands fit now";
@@ -382,7 +387,7 @@
 "sit.nowTitle" = "Now";
 "sit.next" = "%1$@ is good from %2$@";
 "sit.wind.why" = "Without the wind, the app can’t suggest a stand.";
-"sit.windTurns" = "Wind %1$@, from %2$@ %3$@";
+"sit.windTurns" = "Wind %1$@, at %2$@ %3$@";
 "log.others" = "Others";
 "log.breakdown" = "Breakdown";
 "entry.revier.more" = "Another ground";

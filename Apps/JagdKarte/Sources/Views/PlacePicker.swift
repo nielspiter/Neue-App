@@ -41,9 +41,8 @@ struct PlacePicker: View {
                     UserAnnotation()
                     ForEach(reviere) { r in
                         if r.boundary.count >= 3 {
-                            MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                                .foregroundStyle(.clear)
-                                .stroke(AppRecipe.ink, lineWidth: 2.5)
+                            MapPolyline(coordinates: (r.boundary + [r.boundary[0]]).map(\.clCoordinate))
+                                .stroke(AppRecipe.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                         }
                     }
                     ForEach(facilities.filter(\.kind.isSeat)) { f in

@@ -362,6 +362,11 @@
 "seat.checkedOn" = "Ultimo controllo il %@";
 "wind.spoken" = "Vento da %@";
 "wind.spoken.strength" = "Vento da %1$@, forza %2$d";
+"wind.from.short" = "da";
+"wind.byHand" = "Imposta a mano";
+"wind.useApple" = "Usa Meteo Apple";
+"form.weight.less" = "1 kg in meno";
+"form.weight.more" = "1 kg in più";
 "wind.now.hand" = "Vento ora, a mano";
 "wind.at.hand" = "Vento alle %@, a mano";
 "map.fit.now" = "%d postazioni vanno bene ora";

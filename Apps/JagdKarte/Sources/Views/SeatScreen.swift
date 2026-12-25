@@ -120,10 +120,32 @@ struct SeatScreen: View {
                                    .init(color: AppRecipe.page.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
                 .frame(height: fade)
         }
-        .overlay(alignment: .bottomTrailing) { MapCredit().modifier(Halo()).fixedSize().padding(.trailing, 20).padding(.bottom, SeatFrame.overlap + 6) }
         .clipped()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(slot.map { WindText.spoken($0.direction, $0.strength) + ", " + outlook.fit.title } ?? seat.kind.title)
+        // Nach dem Vorlesetext: Der Verweis auf die Datenquellen bleibt so für VoiceOver erreichbar.
+        .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 6) }
+    }
+
+    /// Quellen von Wind und Karte in einer Zeile, in langen Sprachen untereinander.
+    private var credits: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                weatherCredit
+                Spacer(minLength: 0)
+                MapCredit()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                weatherCredit
+                MapCredit()
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .modifier(Halo())
+    }
+
+    @ViewBuilder private var weatherCredit: some View {
+        if isSeat, wind.fromForecast, slot != nil { WeatherCredit() }
     }
 
     /// Rose, Entfernungen und Zeichen, alle um denselben Mittelpunkt.
@@ -159,7 +181,6 @@ struct SeatScreen: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(isSeat ? windLine : seat.kind.title).jk(15).foregroundStyle(AppRecipe.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                if isSeat, wind.fromForecast, slot != nil { WeatherCredit(compact: true).padding(.top, 2) }
             }
             Spacer(minLength: 0)
             Button(action: close) { RoundIcon(symbol: "xmark", floats: true) }

@@ -417,5 +417,10 @@
  "plan.fit": "Postos que servem: %1$d de %2$d.",
  "plan.next": "Depois desenhas a tua zona de caça e colocas os teus postos.",
  "log.first.harvest": "Registar o primeiro abate",
- "log.first.sighting": "Registar o primeiro avistamento"
+ "log.first.sighting": "Registar o primeiro avistamento",
+ "wind.from.short": "de",
+ "wind.byHand": "Definir à mão",
+ "wind.useApple": "Usar o Tempo da Apple",
+ "form.weight.less": "1 kg a menos",
+ "form.weight.more": "1 kg a mais"
 }

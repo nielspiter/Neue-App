@@ -748,6 +748,48 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(WindText.short(.n, 3), "\(WindDir.n.title)\u{00A0}3")
     }
 
+    /// Jede Windangabe sagt, dass sie die Herkunft meint.
+    func testWindIsAlwaysNamedByOrigin() {
+        XCTAssertTrue(WindText.from(.sw, 3).hasSuffix(WindText.short(.sw, 3)))
+        XCTAssertGreaterThan(WindText.from(.sw).count, WindDir.sw.title.count + 1)
+        XCTAssertFalse(WindText.from(.sw).contains("wind."))
+        XCTAssertTrue(WindText.from(.w, language: "fr").hasPrefix("d’"))
+        XCTAssertFalse(WindText.from(.sw, language: "fr").hasPrefix("d’"))
+        XCTAssertEqual(SeatText.wind(.sw, 3), WindText.from(.sw, 3) + "\u{00A0}Bft")
+        XCTAssertEqual(SeatText.wind(.sw, nil), WindText.from(.sw))
+    }
+
+    /// Jede Wildart außer „Sonstige“ hat ein Zeichen, und alle Punkte liegen im Raster.
+    func testGameGlyphs() {
+        for s in Species.allCases { XCTAssertEqual(s.glyph == nil, s == .sonstige, s.rawValue) }
+        let grid = CGRect(origin: .zero, size: GameGlyph.grid)
+        for g in GameGlyph.allCases {
+            XCTAssertGreaterThanOrEqual(g.parts.count, 2, g.rawValue)
+            for part in g.parts {
+                XCTAssertGreaterThanOrEqual(part.points.count, part.line == nil ? 3 : 2, g.rawValue)
+                XCTAssertTrue(part.points.allSatisfy { grid.contains($0) }, g.rawValue)
+            }
+        }
+    }
+
+    func testSpeciesTiles() {
+        let quick: [Species] = [.reh, .schwarzwild, .fuchs]
+        XCTAssertEqual(Species.tiles(quick: quick, picked: nil), quick)
+        XCTAssertEqual(Species.tiles(quick: quick, picked: .reh), quick)
+        XCTAssertEqual(Species.tiles(quick: quick, picked: .dachs), [.reh, .schwarzwild, .dachs])
+    }
+
+    func testWeightSteps() {
+        XCTAssertEqual(WeightInput.step("16", by: 1), "17")
+        XCTAssertEqual(WeightInput.step("16", by: -1), "15")
+        XCTAssertEqual(WeightInput.parse(WeightInput.step("14,5", by: 1)), 15.5)
+        XCTAssertEqual(WeightInput.step("", by: 1), "1")
+        XCTAssertEqual(WeightInput.step("", by: -1), "")
+        XCTAssertEqual(WeightInput.step("1", by: -1), "1")
+        XCTAssertEqual(WeightInput.step("400", by: 1), "400")
+        XCTAssertEqual(WeightInput.step("abc", by: 1), "abc")
+    }
+
     /// Jede Schriftgröße wächst, aber nur bis zu ihrer Obergrenze.
     func testTypeCaps() {
         for size in [11, 13, 15, 16, 17, 20, 22, 26, 30, 34, 40, 52, 68] as [CGFloat] {
@@ -889,6 +931,21 @@ final class JagdKarteTests: XCTestCase {
         let crowd = (0..<6).map { _ in item(200, 200) }
         XCTAssertLessThan(NameLayout.place(crowd, in: bounds).count, 6)
         XCTAssertEqual(NameLayout.place(crowd, in: bounds, keepsSeats: true).count, 6)
+    }
+
+    /// Läuft die Grenze unter dem Zeichen durch, rückt der Name zur Seite; ein Linienzug außerhalb stört nicht.
+    func testNamesStayOffTheBorder() throws {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        let border = [CGPoint(x: 170, y: 100), CGPoint(x: 170, y: 700), CGPoint(x: 380, y: 700), CGPoint(x: 380, y: 100)]
+        let item = NameLayout.Item(id: UUID(), isSeat: true, point: CGPoint(x: 200, y: 400), radius: 16, size: CGSize(width: 90, height: 18))
+        func box(_ o: CGPoint) -> CGRect { CGRect(x: 200 + o.x - 45, y: 400 + o.y - 9, width: 90, height: 18) }
+        let plain = try XCTUnwrap(NameLayout.place([item], in: bounds)[item.id])
+        XCTAssertTrue(NameLayout.crosses(border, box(plain)))
+        let moved = try XCTUnwrap(NameLayout.place([item], in: bounds, avoiding: [border])[item.id])
+        XCTAssertFalse(NameLayout.crosses(border, box(moved)))
+        XCTAssertFalse(NameLayout.crosses(border, CGRect(x: 200, y: 200, width: 50, height: 50)), "ganz innerhalb")
+        XCTAssertFalse(NameLayout.crosses(border, CGRect(x: 0, y: 200, width: 50, height: 50)), "ganz außerhalb")
+        XCTAssertFalse(NameLayout.crosses([], CGRect(x: 0, y: 0, width: 50, height: 50)))
     }
 
     func testSpotsSpreadApart() {
