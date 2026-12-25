@@ -59,13 +59,13 @@
 "plan.rhythm.monthly" = "every four weeks";
 "plan.rhythm.detail" = "Same place, same time of day. We'll remind you.";
 "plan.diary.title" = "Log stainers";
-"plan.diary.detail" = "One tap per cup is enough. Your tips will then fit %@.";
+"plan.diary.detail" = "One tap per cup is enough. Your tips will then cover: %@.";
 "plan.diary.none" = "If coffee or red wine does come up: one tap is enough.";
 "plan.dentist.title" = "Dentist check-up";
 "plan.dentist.detail" = "We'll remind you of your next check-up.";
 "plan.dentist.soon" = "Best book an appointment soon. The app does not replace a check-up.";
 "plan.honest" = "Honest up front: a phone photo is not a measuring device. That's why we show ranges and say when a change might just be the light.";
-"plan.go" = "Let's go";
+"plan.go" = "Let’s go";
 "today.first.action" = "Take first photo";
 "today.photo.due" = "A comparison photo is due today";
 "today.photo.next" = "Next photo: %@";

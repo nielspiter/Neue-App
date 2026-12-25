@@ -98,7 +98,7 @@ struct HistoryView: View {
             layout {
                 CheckStrip(check: check, height: 96, isSmall: true)
                 value(check)
-                    .frame(width: isLarge ? nil : 97, alignment: .leading)
+                    .frame(width: isLarge ? nil : 107, alignment: .leading)
                     .padding(.horizontal, isLarge ? Smile.margin : 0)
                     // `CheckStrip` spricht Datum, Spanne und Vergleichbarkeit schon vor.
                     .accessibilityHidden(true)
@@ -115,7 +115,7 @@ struct HistoryView: View {
     @ViewBuilder
     private func value(_ check: SmileCheck) -> some View {
         if check.countsInTrend {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(Color.shade(check.stage))
                     .overlay { RoundedRectangle(cornerRadius: 4, style: .continuous).strokeBorder(Color.black.opacity(0.15), lineWidth: 1) }

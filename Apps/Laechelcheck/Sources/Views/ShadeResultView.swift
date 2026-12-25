@@ -98,6 +98,19 @@ struct ShadeResultView: View {
         VStack(alignment: .leading, spacing: isLarge ? 10 : 0) {
             SmileStrip(picture: picture, height: first == nil ? 320 : 232, label: isLarge ? nil : T("result.today"),
                        anchorY: 0.6, labelY: 0.69)
+                // Oben liegt der Schließen-Knopf, deshalb steht „Heute“ bei größter Schrift unten im Foto.
+                .overlay(alignment: .bottomLeading) {
+                    if isLarge {
+                        Text(T("result.today"))
+                            .font(.title3.weight(.semibold))
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                            .foregroundStyle(Smile.paperInk)
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 4)
+                            .background(.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .padding(12)
+                    }
+                }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(T("result.photo.a11y"))
             if let below = isMisleading ? last : first {

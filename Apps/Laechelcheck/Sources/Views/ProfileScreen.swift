@@ -150,7 +150,7 @@ struct ProfileScreen: View {
             layout {
                 Text(title).font(.body).foregroundStyle(Smile.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if let value { Text(value).font(.body).foregroundStyle(Smile.mute).multilineTextAlignment(.trailing) }
+                if let value { Text(value).font(.body).foregroundStyle(Smile.mute).multilineTextAlignment(.trailing).layoutPriority(1) }
             }
             .fixedSize(horizontal: false, vertical: true)
             if let symbol {

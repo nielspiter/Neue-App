@@ -59,13 +59,13 @@
 "plan.rhythm.monthly" = "alle vier Wochen";
 "plan.rhythm.detail" = "Gleicher Ort, gleiche Uhrzeit. Wir erinnern dich.";
 "plan.diary.title" = "Färber eintragen";
-"plan.diary.detail" = "Ein Tipp pro Tasse genügt. Deine Tipps passen dann zu %@.";
+"plan.diary.detail" = "Ein Tipp pro Tasse genügt. Deine Tipps gehen dann darauf ein: %@.";
 "plan.diary.none" = "Wenn doch mal Kaffee oder Rotwein dabei ist: ein Tipp genügt.";
 "plan.dentist.title" = "Kontrolle beim Zahnarzt";
 "plan.dentist.detail" = "Wir erinnern dich an die nächste Kontrolle.";
 "plan.dentist.soon" = "Am besten bald einen Termin ausmachen. Die App ersetzt keine Kontrolle.";
 "plan.honest" = "Ehrlich vorab: Ein Handyfoto ist kein Messgerät. Deshalb zeigen wir Spannen und sagen, wenn eine Veränderung nur am Licht liegen kann.";
-"plan.go" = "Los geht's";
+"plan.go" = "Los geht’s";
 "today.first.action" = "Erstes Foto machen";
 "today.photo.due" = "Heute ist ein Vergleichsfoto dran";
 "today.photo.next" = "Nächstes Foto: %@";
@@ -355,7 +355,7 @@
 "kt.paywall.terms" = "Bedingungen";
 "paywall.sample" = "Nachgestelltes Beispiel";
 "paywall.sample.first" = "Erstes Foto";
-"paywall.sample.last" = "Vier Wochen später";
+"paywall.sample.last" = "Nach 4 Wochen";
 "paywall.claim" = "3 Stufen heller, nicht nur Licht";
 "paywall.year" = "Jährlich";
 "paywall.month" = "Monatlich";

@@ -267,6 +267,13 @@ extension View {
                     .padding(.bottom, 12)
                     .frame(maxWidth: .infinity)
                     .background(Smile.page)
+                    // Was darunter weiterrollt, läuft weich aus statt mitten in der Zeile zu enden.
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Smile.page.opacity(0), Smile.page], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 16)
+                            .offset(y: -16)
+                            .allowsHitTesting(false)
+                    }
             }
         }
     }
