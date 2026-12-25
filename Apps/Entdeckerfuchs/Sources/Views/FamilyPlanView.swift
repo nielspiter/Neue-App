@@ -67,23 +67,19 @@ struct FamilyPlanView: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         VStack(spacing: 0) {
-            ScrollView {
-                VStack(spacing: 0) {
-                    title
-                    scene(big: big)
-                    VStack(spacing: 14) {
-                        plansRoom
-                        fine
-                        if big { linkRow }
+            Group {
+                if big {
+                    rolling { offerPage(k: 1, big: true) }
+                } else {
+                    // Lange Sprachen: Erst wird die Wiese niedriger, damit alle Bedingungen über dem Knopf stehen.
+                    ViewThatFits(in: .vertical) {
+                        offerPage(k: 1, big: false)
+                        offerPage(k: 0.7, big: false)
+                        rolling { offerPage(k: 0.7, big: false) }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 20)
-                    .background(Color.earth)
                 }
-                .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
             }
-            .scrollIndicators(.hidden)
-            .scrollBounceBehavior(.basedOnSize)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .background(Color.earth)
             EarthFooter(spacing: 0) {
                 buyButton
@@ -110,9 +106,32 @@ struct FamilyPlanView: View {
         }
     }
 
-    private var title: some View {
+    private func rolling<Page: View>(@ViewBuilder _ page: () -> Page) -> some View {
+        ScrollView { page() }
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// Alles über dem Kaufknopf. `k` staucht Überschrift und Wiese.
+    private func offerPage(k: CGFloat, big: Bool) -> some View {
+        VStack(spacing: 0) {
+            title(compact: k < 1)
+            scene(big: big, k: k)
+            VStack(spacing: 14) {
+                plansRoom
+                fine
+                if big { linkRow }
+            }
+            .padding(.horizontal, 12)
+            .padding(.bottom, 20)
+            .background(Color.earth)
+        }
+        .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -300) }
+    }
+
+    private func title(compact: Bool) -> some View {
         Text(T("paywall.headline"))
-            .font(.fox(.largeTitle, .heavy))
+            .font(.fox(compact ? .title : .largeTitle, .heavy))
             .foregroundStyle(Color.foxInk)
             .minimumScaleFactor(0.6)
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -126,18 +145,18 @@ struct FamilyPlanView: View {
     }
 
     /// Der Fuchs läuft los, vor ihm liegt mehr als ein Fund. Bei großer Schrift bleibt nur die Graslinie, damit der Preis zu sehen ist.
-    @ViewBuilder private func scene(big: Bool) -> some View {
+    @ViewBuilder private func scene(big: Bool, k: CGFloat) -> some View {
         if big {
-            HillStage(height: 72) { EmptyView() }
+            HillStage(height: 60) { EmptyView() }
         } else {
-            HillStage(height: 142, tufts: [0.05, 0.13, 0.29, 0.95]) {
+            HillStage(height: 40 + 102 * k, tufts: [0.05, 0.13, 0.29, 0.95]) {
                 HStack(alignment: .bottom, spacing: 0) {
-                    FoxView(pose: .leap, width: 148, look: CGPoint(x: 1, y: -0.2))
-                        .padding(.bottom, -5)
+                    FoxView(pose: .leap, width: 148 * k, look: CGPoint(x: 1, y: -0.2))
+                        .padding(.bottom, -2)
                     Spacer(minLength: 8)
-                    find("ladybird", size: 64, tilt: -5, drop: 0)
-                    find("cat", size: 62, tilt: 3, drop: 3)
-                    find("dandelion", size: 54, tilt: -3, drop: 7)
+                    find("ladybird", size: 64 * k, tilt: -5, drop: 0)
+                    find("cat", size: 62 * k, tilt: 3, drop: 3)
+                    find("dandelion", size: 54 * k, tilt: -3, drop: 7)
                 }
                 .padding(.leading, 24)
                 .padding(.trailing, 18)
@@ -218,10 +237,14 @@ struct FamilyPlanView: View {
                             mark(active)
                             Text(offer.title).font(.fox(.headline, .heavy))
                         }
-                        Text(offer.price).font(.fox(.headline, .heavy))
-                        planNote(C("plan.per", offer.period))
+                        // Preis und Zeitraum in einer Zeile, damit auch das zweite Abo gleich zu sehen ist.
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .firstTextBaseline, spacing: 8) { priceParts(offer) }
+                            VStack(alignment: .leading, spacing: 2) { priceParts(offer) }
+                        }
                         planNote(offer.note)
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 } else {
                     HStack(spacing: 12) {
                         mark(active)
@@ -246,6 +269,11 @@ struct FamilyPlanView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(active ? [.isSelected, .isButton] : [.isButton])
+    }
+
+    @ViewBuilder private func priceParts(_ offer: Offer) -> some View {
+        Text(offer.price).font(.fox(.headline, .heavy)).fixedSize()
+        Text(C("plan.per", offer.period)).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxQuiet).lineLimit(1)
     }
 
     private func mark(_ active: Bool) -> some View {

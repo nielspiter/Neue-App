@@ -20,51 +20,32 @@ struct ParentGateView: View {
     @State private var input = ""
     @State private var misses = 0
     @FocusState private var focused: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Spacer()
-                CloseButton(action: onCancel)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 2)
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(T("gate.title"))
-                        .font(.fox(.largeTitle, .heavy))
-                        .accessibilityAddTraits(.isHeader)
-                    Text(reason).font(.fox(.body)).foregroundStyle(Color.foxQuiet)
-                    if paused {
-                        Text(T("gate.pause")).font(.fox(.title2, .bold)).padding(.top, 12)
-                    } else {
-                        Text(task.prompt).font(.fox(.title2, .bold)).padding(.top, 12)
-                        TextField(T("gate.placeholder"), text: $input)
-                            .keyboardType(.numberPad)
-                            .font(.fox(.title2, .bold))
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 56)
-                            .background(Color.room, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.foxOutline, lineWidth: 1.5))
-                            .focused($focused)
-                        if misses > 0 {
-                            Text(T("gate.wrong")).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxAccentText)
-                        }
-                    }
+                VStack(spacing: 0) {
+                    entrance
+                    room
                 }
-                .foregroundStyle(Color.foxInk)
-                .padding(.horizontal, 24)
-                .padding(.top, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 24)
+                .background(alignment: .top) { Color.burrowSky.frame(height: 400).offset(y: -399) }
             }
+            .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)
-            Button(T("gate.confirm")) { check() }
-                .buttonStyle(FoxButtonStyle())
-                .disabled(paused || input.trimmingCharacters(in: .whitespaces).isEmpty)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+            .background(Color.earth)
+            EarthFooter {
+                Button(T("gate.confirm")) { check() }
+                    .buttonStyle(FoxButtonStyle())
+                    .disabled(paused || input.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
         }
-        .foxBackground()
+        .topBar(.burrowSky)
+        .overlay(alignment: .topTrailing) {
+            CloseButton(action: onCancel).padding(.trailing, 20).padding(.top, 2)
+        }
+        .background { SkyAndEarth() }
         .onAppear {
             focused = !paused
             if speaks, FamilyProfile(answers: OnboardingStore.load()).autoRead {
@@ -79,6 +60,62 @@ struct ParentGateView: View {
             paused = false
             focused = true
         }
+    }
+
+    /// Der Fuchs sitzt vor dem Bau und passt auf. Bei sehr großer Schrift bleibt nur die Wiese, damit die Aufgabe zu sehen ist.
+    private var entrance: some View {
+        let big = typeSize.isAccessibilitySize
+        return VStack(spacing: 0) {
+            Text(T("gate.title"))
+                .font(.fox(.largeTitle, .heavy))
+                .foregroundStyle(Color.foxInk)
+                .minimumScaleFactor(0.6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 20)
+                .padding(.trailing, 76)
+                .padding(.top, 4)
+                .background(Color.burrowSky)
+            HillStage(height: big ? 56 : 112) {
+                if !big {
+                    FoxView(pose: .sit, width: 74, look: CGPoint(x: -0.6, y: 0.4), mood: misses > 0 ? .unsure : .calm)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.trailing, 44)
+                }
+            }
+        }
+    }
+
+    /// Die Kammer mit der Rechenaufgabe.
+    private var room: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(reason).font(.fox(.body)).foregroundStyle(Color.foxQuiet)
+            if paused {
+                Text(T("gate.pause")).font(.fox(.title2, .bold))
+            } else {
+                Text(task.prompt).font(.fox(.title2, .bold)).fixedSize(horizontal: false, vertical: true)
+                TextField(T("gate.placeholder"), text: $input)
+                    .keyboardType(.numberPad)
+                    .font(.fox(.title2, .bold))
+                    .padding(.horizontal, 16)
+                    .frame(minHeight: 56)
+                    .background(Color.burrowSky, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.foxOutline, lineWidth: 1.5))
+                    .focused($focused)
+                if misses > 0 {
+                    Text(T("gate.wrong")).font(.fox(.subheadline, .semibold)).foregroundStyle(Color.foxAccentText)
+                }
+            }
+        }
+        .foregroundStyle(Color.foxInk)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 30)
+        .padding(.top, 26)
+        .padding(.bottom, 24)
+        .chamber(seed: 3)
+        .padding(.horizontal, 12)
     }
 
     private func check() {

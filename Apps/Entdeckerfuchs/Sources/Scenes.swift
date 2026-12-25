@@ -70,6 +70,12 @@ struct Hill {
     func scaled(_ k: CGFloat) -> Hill { Hill(left: left * k, top: top * k, right: right * k, peak: peak) }
 }
 
+/// Die Erde unter der Graslinie als Form.
+struct HillGround: Shape {
+    let hill: Hill
+    func path(in rect: CGRect) -> Path { hill.ground(in: rect.size) }
+}
+
 /// Fester, vorhersehbarer Zufall für die Zeichnungen: Jede Kammer sieht immer gleich aus.
 struct DrawingRandom {
     private var state: Double
@@ -188,8 +194,8 @@ struct Meadow: View {
     /// Halme an diesen Stellen (0 bis 1).
     var tufts: [CGFloat] = [0.06, 0.12, 0.86, 0.93]
     var stones = 0
-    /// Erde unter der Linie, Himmel darüber (als feste Kante, unter der eine Seite durchrollt).
-    enum Fill { case earth, sky }
+    /// Erde unter der Linie, Himmel darüber (als feste Kante, unter der eine Seite durchrollt) oder nur das Gras.
+    enum Fill { case earth, sky, none }
     var fill = Fill.earth
     /// Beim Wechsel zwischen hell und dunkel neu zeichnen.
     @Environment(\.colorScheme) private var scheme
@@ -203,6 +209,8 @@ struct Meadow: View {
             case .earth:
                 context.fill(hill.ground(in: size), with: .color(.earth))
                 drawStones(context, size)
+            case .none:
+                break
             }
             context.stroke(hill.line(width: size.width), with: .color(.grass), style: StrokeStyle(lineWidth: 7, lineCap: .square))
             for (index, tuft) in tufts.enumerated() { drawTuft(context, x: size.width * tuft, width: size.width, seed: index + 3) }
@@ -384,6 +392,8 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
     var stand: CGFloat = 0.4
     /// Fund, den der Fuchs auf dem Kopf trägt.
     var carries: UIImage?
+    /// Gesicht des Fuchses; `nil` = passend zur Haltung.
+    var mood: FoxView.Mood?
     @ViewBuilder var top: Top
     @ViewBuilder var extra: Extra
     @ViewBuilder var buttons: Buttons
@@ -416,13 +426,13 @@ struct MessagePage<Top: View, Extra: View, Buttons: View>: View {
         let room = stage - HillStage<EmptyView>.depth - 8
         let box = pose.box
         let width = min(300, max(80, room / 1.3 * box.width / box.height))
-        return FoxView(pose: pose, width: width, look: look)
+        return FoxView(pose: pose, width: width, look: look, mood: mood)
             .padding(.bottom, -width * (pose.foot - 1) / box.width)
             .overlay(alignment: .topLeading) {
                 // Der Fund liegt auf dem Kopf des sitzenden Fuchses.
                 if let carries {
-                    StickerImage(image: carries, size: width * 0.36, tilt: -6)
-                        .position(x: width * 0.46, y: width * -0.02)
+                    StickerImage(image: carries, size: width * 0.32, tilt: -6)
+                        .position(x: width * 0.55, y: width * 0.055)
                 }
             }
     }

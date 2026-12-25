@@ -146,8 +146,9 @@ struct FindResultView: View {
         let fox = height * 0.87
         let find = height * 0.67
         return HillStage(height: height, tufts: [0.05, 0.93]) {
-            HStack(alignment: .bottom, spacing: -fox * 0.3) {
-                FoxView(pose: .sniff, width: fox, look: CGPoint(x: 1, y: -0.4))
+            HStack(alignment: .bottom, spacing: -fox * 0.16) {
+                // Er staunt über den Fund; rät er nur, sieht man es ihm an.
+                FoxView(pose: .sniff, width: fox, look: CGPoint(x: 1, y: -0.4), mood: asksFirst ? .unsure : nil)
                     .padding(.bottom, fox * -8 / 330)
                     .zIndex(1)
                 Group {

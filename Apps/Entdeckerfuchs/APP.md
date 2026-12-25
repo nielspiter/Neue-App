@@ -16,7 +16,7 @@ Eltern** (Familien-App, nicht Apples Kinder-Kategorie, siehe „Offene Punkte“
 | Aufbau | Leiste mit drei Zielen (Start, Bau, Quiz), „Eltern“ mit Schloss oben rechts, eigene Begrüßung vor dem Fragebogen (`WelcomePage`), eigener Entdecken-Ablauf, eigene Bezahlseite hinter der Elternsperre, Elternbereich mit vier Unterseiten |
 | Farben | Eine Aktionsfarbe `#D9480F` (flach). Himmel `#EDF6FF`, Erde `#C9E6FF`, Kammern weiß, Gras nur als Kante; dunkel = Nacht (`Sources/Scenes.swift`). SF Rounded |
 | Bildmotiv | Der Fuchsbau im Querschnitt: oben die Wiese, darunter Kammern mit Gängen. Jedes Thema ist eine Kammer, der Fuchs winkt, sitzt, springt, schnüffelt, schaut heraus oder schläft (`Views/FoxView.swift`) |
-| Markenzeichen | Das iPhone schneidet den Fund aus (Apple Vision), ohne Rand, mit weichem Schatten, leicht schief. Findet es kein sauberes Motiv: runder Ausschnitt. Einzelheiten: `LEITBILD.md` |
+| Markenzeichen | Das iPhone schneidet den Fund aus (Apple Vision), ohne Rand, mit weichem Schatten, leicht schief. Findet es kein sauberes, ganzes Motiv (`SubjectForm`): das Foto in einer runden Öffnung. Einzelheiten: `LEITBILD.md` |
 | Sprachen | Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch; Auswahl im Elternbereich (`entdeckerfuchs.language`), auch für Vorlesen und Antworten |
 
 ## Eigener Nutzen
@@ -73,7 +73,7 @@ Nicht übertragen: Name, genaues Alter, Ort, Funde im Bau, Quizergebnisse, Erlau
 Alle Beispielfotos sind gemeinfrei (`Resources/DemoPhotos/LIZENZEN.md`). Für die Store-Bilder besser ersetzen:
 - **Marienkäfer:** das Tier mindestens 1200 px breit und ganz scharf (jetzt nur rund 180 px, auf Hinschauen und Ergebnis sichtbar weich).
 - **Bagger oder Spielzeugauto:** seitlich, freigestellt; zeigt, dass die App nicht nur Natur kann.
-- **Pusteblume** mit Stiel und **Katze** als ganzes Tier (jetzt nur Kugel und Büste).
+- **Pusteblume** mit Stiel und **Katze** als ganzes Tier (jetzt nur Kugel und Porträt in der runden Öffnung).
 
 ## Wünsche an den Kern
 - `ScanFlowView`: Prüfschritt vor dem Senden (`beforeUpload: (UIImage) async -> Bool`), z. B. Gesichter-Sperre, damit

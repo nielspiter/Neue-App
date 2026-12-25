@@ -576,6 +576,18 @@ final class EntdeckerfuchsTests: XCTestCase {
         for seed in 0..<40 { XCTAssertTrue((2.0...6.0).contains(abs(StickerMaker.tilt(seed: seed)))) }
     }
 
+    /// Nur ganze, ruhige Motive werden ausgeschnitten, sonst liegt das Foto in der runden Öffnung.
+    func testUncleanSubjectsStayInTheRoundOpening() {
+        func form(_ inside: (Int, Int) -> Bool) -> SubjectForm {
+            SubjectForm(cells: (0..<10_000).map { inside($0 % 100, $0 / 100) }, width: 100, height: 100)
+        }
+        XCTAssertTrue(form { x, y in (30..<70).contains(x) && (30..<70).contains(y) }.isWhole)
+        XCTAssertFalse(form { x, y in (10..<90).contains(x) && y >= 30 }.isWhole, "unten breit angeschnitten")
+        XCTAssertFalse(form { x, y in (30..<70).contains(y) && ((10..<40).contains(x) || (60..<90).contains(x)) }.isWhole, "zwei Stücke")
+        XCTAssertFalse(form { x, y in (10..<90).contains(x) && (10..<90).contains(y) && (y == 50 || x % 2 == 0) }.isWhole, "ausgefranst")
+        XCTAssertFalse(form { _, _ in false }.isWhole)
+    }
+
     private func alpha(of image: UIImage, x: Int, y: Int) -> Int {
         guard let cg = image.cgImage, let dot = cg.cropping(to: CGRect(x: x, y: y, width: 1, height: 1)),
               let context = CGContext(data: nil, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,

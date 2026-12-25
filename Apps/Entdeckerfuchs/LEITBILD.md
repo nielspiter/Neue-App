@@ -6,12 +6,14 @@ mit jedem Fund, jedes Thema ist eine Kammer. Himmel und Wiese oben, Erde und Kam
 **Figur:** Ein Fuchs, acht Haltungen: winkt (Begrüßung), sitzt mit schiefem Kopf (fragt nach), springt (geschafft, Bezahlseite),
 schnüffelt (sucht, Ergebnis), steht, sitzt von hinten, schaut aus dem Bau, schläft. Er wohnt hier und tut auf jeder
 Seite etwas anderes. Schläft er, ist es Nacht.
+Woran man ihn erkennt: ein Ohr mit geknickter Spitze, das blaue Halstuch, Buntstift-Haarstriche, dreiviertel gedrehter Kopf. Fünf Gesichter:
+ruhig, staunend (neuer Fund), unsicher (er rät oder fragt nach), stolz (geschafft), ruhend. Dieselbe Figur wie im App-Symbol.
 
 **Farbe (hell / dunkel)**
 | Wofür | Wert |
 |---|---|
 | Knopf und Auswahl, sonst nichts | `#D9480F` (Schrift dunkel `#FF8A57`) |
-| Fuchsfell | `#F0672A` |
+| Fuchsfell, Brust, Halstuch (nur am Fuchs) | `#EE6A2C`, `#FFF4E4`, `#2F5DA8` / `#4A7BCB` |
 | Himmel | `#EDF6FF` / `#0C0F1C` |
 | Erde | `#C9E6FF` / `#1A2036` |
 | Kammer | `#FFFFFF` / `#2D3656` |
@@ -26,7 +28,8 @@ Kammern sind weiche, leicht unregelmäßige Hohlräume, nie Karten mit Schlagsch
 reduzieren“ nur weiches Überblenden.
 
 **Verbote**
-- Kein weißer Rand um Funde: sauber ausgeschnitten, weicher Schatten, nachts ein leiser Schein.
+- Kein weißer Rand um Funde: sauber ausgeschnitten, weicher Schatten, nachts ein leiser Schein. Angeschnitten, zerfallen oder ausgefranst?
+  Dann das Foto in einer runden Öffnung, nie ein schlechter Ausschnitt.
 - Nur Funde sind Fotos, nur der Fuchs und seine Welt sind gezeichnet. Keine Bildzeichen anstelle von Fotos.
 - Keine Farbverläufe auf Knöpfen oder als Schmuck, keine zweite Aktionsfarbe, keine grünen Flächen.
 - Keine Wörter wie „Album“ oder „Sticker“: Es heißt Fund, Bau und Kammer.

@@ -141,6 +141,10 @@ struct BurrowScene: View {
                 .offset(x: 12, y: 208 * k)
             Tunnel(width: 98 * k, gap: 124 * k - 2 * TunnelShape.overlap, mouthTop: false)
                 .offset(x: entrance - 49 * k - 24, y: 102 * k - 4)
+                .frame(width: width, height: Self.height * k, alignment: .topLeading)
+                // Der Gang beginnt erst unter dem Gras: Die Wiese läuft hinter dem Fuchs weiter.
+                .mask { HillGround(hill: hill) }
+            Meadow(hill: hill, tufts: [], fill: .none)
             chamberContent
             if let solution { found(solution) }
             if asleep {

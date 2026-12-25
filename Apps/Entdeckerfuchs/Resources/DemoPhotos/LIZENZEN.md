@@ -7,7 +7,7 @@ Nur gemeinfreie Fotos (CC0 oder Public Domain), vom Test-Strang einzeln angesehe
 | demo-kaefer.jpg | CC0 | Michel Bosma michelbosma | https://commons.wikimedia.org/wiki/File:Red-ladybug-apeldoorn_(Unsplash).jpg |
 | demo-pusteblume.jpg | CC0 | W.carter | https://commons.wikimedia.org/wiki/File:Dandelion_seed_heads_1_-_cropped.jpg |
 
-Von Hand freigestellte Ausschnitte (für Begrüßung, Bezahlseite und Beispiel-Bau):
+Von Hand freigestellte Ausschnitte, die Katze als Foto in runder Öffnung (für Begrüßung, Bezahlseite und Beispiel-Bau):
 
 | Datei | Lizenz | Urheber | Quelle |
 | --- | --- | --- | --- |
