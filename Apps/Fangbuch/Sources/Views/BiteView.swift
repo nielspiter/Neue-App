@@ -199,6 +199,9 @@ struct BiteClock: View {
         var left: CGFloat { isLarge ? FangStyle.gutter : 112 }
         var row: CGFloat { isLarge ? 64 : 46 }
         var name: CGFloat { isLarge ? 22 : 13 }
+        /// Stundenzahlen, und die Höhe der Skala mit ihren Strichen.
+        var hours: CGFloat { isLarge ? 20 : 13 }
+        var scale: CGFloat { BiteClock.scale + (isLarge ? 8 : 0) }
         /// Mitte der Punkte in ihrer Zeile.
         var middle: CGFloat { isLarge ? 46 : 23 }
         /// Halbe Höhe der Tönung um die Punkte; `nil` = eine Fläche über alle Zeilen. Bei großer Schrift steht der Name über seinem Streifen
@@ -221,10 +224,10 @@ struct BiteClock: View {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(lanes) { label($0.species, frame) }
             }
-            .padding(.top, Self.scale + Self.air)
+            .padding(.top, frame.scale + Self.air)
             .padding(.leading, FangStyle.gutter)
         }
-        .frame(height: Self.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption * CGFloat(frame.captions) + 4)
+        .frame(height: frame.scale + Self.air * 2 + CGFloat(lanes.count) * frame.row + Self.caption * CGFloat(frame.captions) + 4)
         .accessibilityElement(children: .ignore)
         // Wie im Bild: keine „beste Zeit“ unter fünf Fängen, auch nicht beim Vorlesen.
         .accessibilityLabel(([Self.accessibilityText(counts)] + (frame.isLarge ? [] : sunWords)).joined(separator: " "))
@@ -253,7 +256,7 @@ struct BiteClock: View {
 
     private func draw(_ context: inout GraphicsContext, _ size: CGSize, _ frame: Frame) {
         let width = size.width
-        let top = Self.scale
+        let top = frame.scale
         let ground = size.height - Self.caption * CGFloat(frame.captions) - 4
         func area(_ from: Double, _ to: Double) -> Path {
             let left = frame.x(from, width), wide = frame.x(to, width) - frame.x(from, width)
@@ -276,8 +279,8 @@ struct BiteClock: View {
             let x = frame.x(Double(hour), width)
             context.fill(Path(CGRect(x: x - 0.5, y: top - tick, width: 1, height: tick)), with: .color(FangStyle.tick))
             if major {
-                let number = Text(String(hour)).font(.system(size: 13).monospacedDigit()).foregroundColor(FangStyle.sub)
-                context.draw(number, at: CGPoint(x: x, y: 8))
+                let number = Text(String(hour)).font(.system(size: frame.hours).monospacedDigit()).foregroundColor(FangStyle.sub)
+                context.draw(number, at: CGPoint(x: x, y: frame.isLarge ? 12 : 8))
             }
         }
         for span in spans {
@@ -291,7 +294,7 @@ struct BiteClock: View {
 
     /// Mitte der Punkte einer Zeile.
     private func middle(_ index: Int, _ frame: Frame) -> CGFloat {
-        Self.scale + Self.air + CGFloat(index) * frame.row + frame.middle
+        frame.scale + Self.air + CGFloat(index) * frame.row + frame.middle
     }
 
     /// Links endet das Wort am Sonnenaufgang, rechts beginnt es am Untergang oder steht am Seitenrand. Auf eigenem Grund, damit die

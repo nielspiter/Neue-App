@@ -168,7 +168,8 @@ struct HangingScale: View {
         let step = TapeMath.labelStep(scale: scale, room: digits + 9)
         var cm = step
         while cm <= top + 0.001 {
-            let near = minSize > 0 && abs(y(cm) - y(minSize)) < digits + 2
+            // Neben dem Schonmaß bleibt Luft: „26“ und „30“ stehen sonst gedrängt.
+            let near = minSize > 0 && abs(y(cm) - y(minSize)) < digits + 7
             if !near {
                 let label = Text(cm.whole).font(.system(size: digits).monospacedDigit()).foregroundColor(FangStyle.sub)
                 context.draw(label, at: CGPoint(x: HangMath.tape - 8, y: y(cm)), anchor: .trailing)
