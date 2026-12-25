@@ -59,6 +59,13 @@ struct Band: Equatable {
         return result
     }
 
+    /// Für Stellen ohne Legende: Alle anderen Personen teilen sich Farbe und Reihe, so bleibt kein Ton ungeklärt.
+    var meAndOthers: Band {
+        var result = self
+        result.spans = spans.map { Span(start: $0.start, end: $0.end, voice: $0.voice == .third ? .first : $0.voice) }
+        return result
+    }
+
     /// Absätze ohne Namen liegen grau auf der Mittellinie, bis jemand sie benennt.
     static func voice(of segment: Segment, in voices: [String: Voice]) -> Voice {
         voices[segment.speaker ?? ""] ?? .unknown

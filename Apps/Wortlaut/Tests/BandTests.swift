@@ -191,6 +191,40 @@ final class BandTests: XCTestCase {
         XCTAssertEqual(boxed.boundingRect.maxY, 90, accuracy: 0.01, "Nichts läuft am Kästchen vorbei")
     }
 
+    /// In der Zusammenfassung zeichnet der Kopf den Anfang des Fadens, das Ende läuft genauso ins Kästchen.
+    func testThreadTailEndsInTheBox() throws {
+        let end = try XCTUnwrap(ThreadPath.tail(from: -2, to: 150, box: CGPoint(x: 22, y: 60)).currentPoint)
+        XCTAssertEqual(end.x, 22, accuracy: 0.01)
+        XCTAssertEqual(end.y, 60, accuracy: 0.01)
+        XCTAssertEqual(try XCTUnwrap(ThreadPath.tail(from: 18, to: 150).currentPoint).y, 150, accuracy: 0.01)
+    }
+
+    /// Ohne Legende gibt es nur zwei Farben: alle anderen und „Ich“.
+    func testListsShowOnlyMeAndOthers() {
+        let talk = band([(0, 5, .first), (5, 9, .me), (9, 12, .third), (12, 14, .unknown)], duration: 14)
+        XCTAssertEqual(talk.meAndOthers.spans.map(\.voice), [.first, .me, .first, .unknown])
+        XCTAssertEqual(BandRows(talk.meAndOthers, lane: 5).voices, [.first, .me])
+    }
+
+    /// Die Griffe bleiben auch an kurzen Absätzen und an den Rändern greifbar und ganz im Bild.
+    func testGripsStayInsideAndApart() {
+        let layout = BandLayout(band([(0, 300, .unknown)], duration: 300))
+        for range in [0.0...2.0, 150.0...150.0, 298.0...300.0, 40.0...220.0, 0.0...300.0] {
+            let frame = BandGrips.frame(of: range, in: layout, width: 353)
+            XCTAssertGreaterThanOrEqual(frame.lowerBound, 4)
+            XCTAssertLessThanOrEqual(frame.upperBound, 349)
+            XCTAssertGreaterThanOrEqual(frame.upperBound - frame.lowerBound, 23.9)
+        }
+    }
+
+    /// Das Bild im Profil: Redezeit der anderen, die eigene und die ohne Namen.
+    func testTalkShareAddsUpTheTimes() {
+        let share = TalkShare(band([(0, 5, .first), (5, 9, .me), (9, 12, .third), (12, 14, .unknown)], duration: 14))
+        XCTAssertEqual(share.others, 8, accuracy: 0.001)
+        XCTAssertEqual(share.me, 4, accuracy: 0.001)
+        XCTAssertEqual(share.unknown, 2, accuracy: 0.001)
+    }
+
     /// Bei größter Schrift wird ein Text nur so weit kleiner, dass sein längstes Wort in eine Zeile passt.
     func testLongWordsShrinkInsteadOfBreaking() {
         XCTAssertEqual(WordFit.size(wanted: 53, measured: 300, width: 331), 53, "Kurze Wörter bleiben groß")
@@ -199,8 +233,8 @@ final class BandTests: XCTestCase {
         XCTAssertLessThanOrEqual(fitted * 8, 331)
         XCTAssertEqual(WordFit.words("Dr.\u{00A0}Brandt kommt am Eltern-Abend\num acht"), ["Dr.\u{00A0}Brandt", "kommt", "am", "Eltern", "Abend", "um", "acht"])
         let word = "Eisentabletten"
-        let size = WordFit.size(of: word, size: 27, weight: .regular, style: .title, isSystem: false, typeSize: .accessibility5, width: 331)
-        let font = UIFont(name: "Gantari-Regular", size: size) ?? .systemFont(ofSize: size)
+        let size = WordFit.size(of: word, size: 27, weight: .regular, style: .title, isStyleSize: false, typeSize: .accessibility5, width: 331)
+        let font = UIFont.systemFont(ofSize: size)
         XCTAssertLessThanOrEqual((word as NSString).size(withAttributes: [.font: font]).width, 331)
         XCTAssertGreaterThan(size, 40, "Die größte Stufe bleibt groß")
     }

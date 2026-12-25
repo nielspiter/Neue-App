@@ -105,7 +105,9 @@ struct ConversationsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         ThreadCaption(name: highlight.speaker.map { Speaker.display($0) } ?? T("home.unnamed"),
                                       detail: highlight.isMarked ? T("home.marked") : nil, isUnnamed: highlight.speaker == nil)
-                        ThreadSentence(text: highlight.text, size: 27)
+                        // Bei größter Schrift vier Zeilen: Darunter bleibt das nächste Gespräch angeschnitten zu sehen.
+                        ThreadSentence(text: highlight.text, size: 26)
+                            .lineLimit(typeSize.isAccessibilitySize ? 4 : nil)
                     }
                 }
                 .padding(.top, 15)
@@ -202,13 +204,13 @@ struct ConversationsView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
             Text(T("home.empty.title"))
-                .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
+                .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                 .bigTitle()
                 .padding(.top, 34)
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
-            Text(T("home.tips")).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+            Text(T("home.tips")).typo(19, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                 .keepsWordsWhole()
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

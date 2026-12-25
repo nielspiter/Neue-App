@@ -463,6 +463,18 @@ final class LanguageAndPlusTests: XCTestCase {
         }
     }
 
+    /// Der Tag der Abbuchung steht auf der Seite einmal, im Zeitstrahl; die Zeile unter dem Knopf nennt Betrag und Zeitraum.
+    func testLineBelowTheButtonNamesTheWholePrice() {
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let yearly = PlusPlan.dueBelowLine(isYearly: true, price: "29,99", trialDays: 7)
+            XCTAssertTrue(yearly.contains(T("plus.perYear", "29,99")), "\(code): \(yearly)")
+            XCTAssertTrue(PlusPlan.dueBelowLine(isYearly: false, price: "4,99", trialDays: 7).contains(T("plus.perMonth", "4,99")), code)
+            XCTAssertEqual(PlusPlan.dueBelowLine(isYearly: false, price: "4,99", trialDays: 0),
+                           PlusPlan.due(isYearly: false, price: "4,99", trialDays: 0), "Ohne Gratis-Tage die ganze Pflichtzeile")
+        }
+    }
+
     /// Ohne Gratis-Tage steht der Betrag von heute da; das Kleingedruckte sagt in jeder Sprache Zeitraum und Kündigung.
     func testDueLineWithoutTrialAndRenewal() {
         for code in AppLanguageChoice.codes {

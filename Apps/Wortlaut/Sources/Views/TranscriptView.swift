@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Abschrift: Titel, Reiter, wer welche Farbe hat und darunter fest der Streifen. Der Ring steht an der gehörten Stelle, der
-/// Faden führt zu ihrem Absatz. Alle Absätze sind gleich gesetzt; beim Abspielen treten die anderen zurück, so bricht nichts um.
+/// Abschrift: Titel, Reiter, wer welche Farbe hat und darunter fest der Streifen; Kopf und Abspieler sind auf allen drei Reitern
+/// dieselben. Der Ring steht an der gehörten Stelle, der Faden führt zu ihrem Absatz, der größer gesetzt ist; der Rest bleibt gut lesbar.
 /// Beim Abspielen rückt der nächste Absatz an seinen Platz; wer selbst blättert,
 /// wird nicht zurückgeholt. Ein Tipp in den Streifen springt an die Stelle.
 struct TranscriptView: View {
@@ -49,6 +49,8 @@ struct TranscriptView: View {
     @State private var isFollowing = true
     /// Der Absatz steht wirklich direkt unter dem Streifen, also darf der Faden zu ihm laufen.
     @State private var isAttached = false
+    /// Es ist Text unter den festen Kopf gewandert.
+    @State private var isScrolled = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     enum Tab: Hashable { case text, summary, marked }
@@ -103,10 +105,7 @@ struct TranscriptView: View {
             .background(FocusWatcher(player: player, segments: segments) { _ in
                 if isFollowing { show(player.currentTime, proxy) }
             })
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                // Die Zusammenfassung liest man; die Tasten stehen dort nur, solange noch etwas läuft.
-                if tab != .summary || player.isPlaying { playerCard(proxy) }
-            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { playerCard(proxy) }
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(P.paper, ignoresSafeAreaEdges: .top) }
             .onAppear {
@@ -130,7 +129,7 @@ struct TranscriptView: View {
                 jump(to: target, proxy)
             }
             .onChange(of: tab) { _, tab in
-                if tab == .text { followAgain(proxy) } else if tab == .summary { cueToTask() }
+                if tab == .text { followAgain(proxy) } else if tab == .summary { cueToTask(proxy) }
             }
             .onChange(of: conversation.segmentsData) { _, _ in reload() }
             .onChange(of: conversation.gapsData) { _, _ in reload() }
@@ -278,7 +277,12 @@ struct TranscriptView: View {
     private func show(_ seconds: Double, _ proxy: ScrollViewProxy) {
         guard let target = Self.paragraph(at: seconds, in: segments) else { return }
         let changed = focusID != target.id
-        guard tab == .text else { focusID = target.id; return }
+        guard tab == .text else {
+            focusID = target.id
+            // Erst wenn die Zusammenfassung gezeichnet ist, hat ihre Aufgabe eine Lage.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { checkThread(mayDetach: true) }
+            return
+        }
         if !changed, isAttached { return }
         let isFirst = target.id == segments.first?.id
         scroll.pausedUntil = .now.addingTimeInterval(0.8)
@@ -292,7 +296,7 @@ struct TranscriptView: View {
             DispatchQueue.main.async {
                 guard number == scroll.jumps, tab == .text else { return }
                 // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
-                let guess = 40 + CGFloat(target.text.count / 34 + 1) * 28
+                let guess = 40 + CGFloat(target.text.count / 27 + 1) * 32
                 let share = scroll.tabHeight / max(200, scroll.viewHeight - guess)
                 withAnimation(motion) {
                     if isFirst { proxy.scrollTo(Self.titleID, anchor: .top) } else { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: share)) }
@@ -326,19 +330,24 @@ struct TranscriptView: View {
     }
 
     /// In der Zusammenfassung zeigt der Ring auf die nächste Aufgabe: Dort beginnt auch das Abspielen, solange nichts gehört wurde.
-    private func cueToTask() {
-        guard !player.isPlaying, player.currentTime < 1, let text = conversation.summary else { return }
-        let lines = SummaryLine.parse(text)
-        let open = lines.first { !$0.isBullet && !$0.text.hasSuffix(":") && !conversation.doneTasks.contains($0.text) }
-        if let time = open.flatMap({ SummaryLine.time(of: $0.text, in: segments) }) { player.cue(to: time) }
+    private func cueToTask(_ proxy: ScrollViewProxy) {
+        if !player.isPlaying, player.currentTime < 1, let text = conversation.summary {
+            let lines = SummaryLine.parse(text)
+            let open = lines.first { !$0.isBullet && !$0.text.hasSuffix(":") && !conversation.doneTasks.contains($0.text) }
+            if let time = open.flatMap({ SummaryLine.time(of: $0.text, in: segments) }) { player.cue(to: time) }
+        }
+        isFollowing = true
+        show(player.currentTime, proxy)
     }
 
     /// Läuft der Faden zum richtigen Absatz? Während einer Bewegung bleibt er stehen, damit er nicht flackert.
     private func checkThread(mayDetach: Bool) {
         let start = segments.first { $0.id == focusID }?.start
         let place = scroll.frames.first { $0.start == start }?.top
-        let touches = place.map { abs($0 - max(scroll.tabHeight, scroll.head)) < 8 } ?? false
-        let attached = isFollowing && tab == .text && touches
+        let head = max(scroll.tabHeight, scroll.head)
+        // In der Zusammenfassung wandert die Linie der Aufgabe unter den Kopf und bleibt dabei am Faden.
+        let touches = place.map { $0 - head < 8 && $0 - head > (tab == .summary ? -40 : -8) } ?? false
+        let attached = isFollowing && tab != .marked && touches
         guard attached != isAttached, attached || mayDetach || !isFollowing else { return }
         isAttached = attached
     }
@@ -348,6 +357,8 @@ struct TranscriptView: View {
         defer { scroll.offset = value.offset }
         scroll.frames = value.frames
         scroll.head = value.head
+        let isUnder = value.offset < -8
+        if isUnder != isScrolled { isScrolled = isUnder }
         let isAway = !pinsTitle && value.offset < -40
         if isAway != isTitleAway { withAnimation(.easeOut(duration: 0.15)) { isTitleAway = isAway } }
         let isSettled = Date.now > scroll.pausedUntil
@@ -364,22 +375,23 @@ struct TranscriptView: View {
         player.cue(to: reached.start + (reached.end - reached.start) * Double(share))
     }
 
-    /// Fester Kopf: Reiter und, bei Abschrift und Markiertem, der Streifen mit dem Ring. Die Zusammenfassung zeichnet ihren
-    /// Streifen selbst, dort zeigt der Ring auf die nächste Aufgabe.
+    /// Der Absatz, zu dem der Faden gerade läuft. „Markiert“ ist eine Auswahl, dort läuft keiner.
+    private var threaded: Segment? { isAttached && tab != .marked ? segments.first { $0.id == focusID } : nil }
+
+    /// Fester Kopf, auf allen drei Reitern derselbe: Titel, Reiter, Farben und der Streifen mit dem Ring an der gehörten Stelle.
     private func head(_ proxy: ScrollViewProxy) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if pinsTitle { titleBlock.padding(.horizontal, AppRecipe.margin) }
             tabBar
-            if pinsTitle, tab != .summary { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 12) }
-            if tab != .summary, !segments.isEmpty {
-                HeadStrip(player: player, band: BandCache.band(for: conversation),
-                          focus: isAttached && tab == .text ? segments.first { $0.id == focusID } : nil) { jump(to: $0, proxy) }
+            if pinsTitle { whoLine.padding(.horizontal, AppRecipe.margin).padding(.top, 12) }
+            if !segments.isEmpty {
+                HeadStrip(player: player, band: BandCache.band(for: conversation), focus: threaded) { jump(to: $0, proxy) }
                     .padding(.top, 10)
                     .padding(.horizontal, AppRecipe.margin)
             }
         }
         .background(alignment: .bottom) {
-            Rectangle().fill(P.line).frame(height: 1).opacity(isAttached && tab == .text ? 0 : 1)
+            Rectangle().fill(P.line).frame(height: 1).opacity(isScrolled && threaded == nil ? 1 : 0)
         }
         .background(P.paper)
         .background(HeightReader { scroll.tabHeight = $0 })
@@ -417,7 +429,7 @@ struct TranscriptView: View {
         } label: {
             HStack(spacing: 8) {
                 Text(tabTitle(tab))
-                    .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .subheadline))
+                    .typo(16, .semibold, relativeTo: .subheadline)
                     .lineLimit(1)
                 Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).iconSize()
             }
@@ -442,7 +454,7 @@ struct TranscriptView: View {
             tab = value
         } label: {
             Text(title)
-                .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .subheadline))
+                .typo(16, .semibold, relativeTo: .subheadline)
                 .foregroundStyle(selected ? P.ink : P.muted)
                 .lineLimit(1)
                 .fixedSize()
@@ -523,8 +535,7 @@ struct TranscriptView: View {
     }
 
     private func paragraph(_ segment: Segment, voice: Band.Voice, named: Bool) -> some View {
-        ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: tab == .text && segment.id == focusID,
-                     stepsBack: tab == .text && isAttached && segment.id != focusID, player: player,
+        ParagraphRow(segment: segment, voice: voice, showsWho: named, isAtThread: tab == .text && segment.id == focusID, player: player,
                      onSpeaker: { speakerFor = segment }, onPlay: { play(segment) })
             .background(GeometryReader { geo in
                 let frame = geo.frame(in: .named(Self.space))
@@ -634,7 +645,7 @@ struct TranscriptView: View {
         }
     }
 
-    /// Oben derselbe Streifen wie in der Abschrift; sein Faden endet im Kästchen der nächsten offenen Aufgabe. Dann die übrigen
+    /// Oben derselbe Kopf wie in der Abschrift; sein Faden endet im Kästchen der nächsten offenen Aufgabe. Dann die übrigen
     /// Aufgaben und worüber gesprochen wurde, jeweils mit der Stelle im Gespräch, wenn sie eindeutig ist.
     private func summaryText(_ lines: [SummaryLine]) -> some View {
         // Zwischenüberschriften des Modells („Aufgaben:“) sind keine Aufgabe.
@@ -646,12 +657,13 @@ struct TranscriptView: View {
         let lead = open.first ?? (tasks.isEmpty ? points.first : nil)
         let others = Array(open.dropFirst()) + tasks.filter { done.contains($0) }
         let rest = tasks.isEmpty ? Array(points.dropFirst()) : points
+        let leadHasPlace = lead.flatMap { SummaryLine.time(of: $0, in: segments) } != nil
         return VStack(alignment: .leading, spacing: 0) {
             summaryState.pageText()
-            summaryLead(lead, isTask: !open.isEmpty).padding(.top, 16)
+            summaryLead(lead, isTask: !open.isEmpty)
             if open.isEmpty, !tasks.isEmpty { summaryHeading(T("summary.todo")).padding(.top, 22) }
             ForEach(Array(others.enumerated()), id: \.offset) { _, text in
-                taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty ? 0 : ThreadPath.indent)
+                taskRow(text, isDone: done.contains(text)).padding(.leading, open.isEmpty || !leadHasPlace ? 0 : ThreadPath.indent)
             }
             if !rest.isEmpty {
                 // Steht schon der erste Punkt am Faden, trägt er die Überschrift.
@@ -697,27 +709,46 @@ struct TranscriptView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    /// Streifen mit der wichtigsten Zeile. Ohne eindeutige Stelle gibt es keinen Ring und keinen Faden.
+    /// Die wichtigste Zeile mit der Linie der Stimme, die sie gesagt hat. Steht der Ring im Kopf an ihrer Stelle, schließt der Faden
+    /// oben an. Ohne eindeutige Stelle gibt es keine Linie.
     @ViewBuilder
     private func summaryLead(_ text: String?, isTask: Bool) -> some View {
-        let band = BandCache.band(for: conversation)
         if let text {
-            let time = SummaryLine.time(of: text, in: segments)
-            SoundThread(band: band, ring: time.map { band.middle(at: $0) }, onTap: { summaryJump = $0 }) {
-                VStack(alignment: .leading, spacing: 12) {
-                    summaryHeading(isTask ? T("summary.todo") : T("summary.talked"), inset: ThreadPath.indent)
-                    if isTask {
-                        TaskAtThread(text: text, size: 28) { checkbox(text, isDone: false) } detail: { placeButton(text) }
-                    } else {
-                        VStack(alignment: .leading, spacing: 3) {
-                            ThreadSentence(text: text, size: 27)
-                            placeButton(text)
-                        }
+            let place = SummaryLine.time(of: text, in: segments).flatMap { Self.paragraph(at: $0, in: segments) }
+            VStack(alignment: .leading, spacing: 12) {
+                summaryHeading(isTask ? T("summary.todo") : T("summary.talked"), inset: ThreadPath.indent)
+                if isTask {
+                    TaskAtThread(text: text, size: 24) { checkbox(text, isDone: false) } detail: { placeButton(text) }
+                } else {
+                    VStack(alignment: .leading, spacing: 3) {
+                        ThreadSentence(text: text, size: 24)
+                        placeButton(text)
                     }
                 }
             }
-        } else {
-            ConversationBand(band: band)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, place == nil ? 0 : ThreadPath.indent)
+            .padding(.top, 14)
+            .overlayPreferenceValue(ThreadEnd.self) { box in
+                if let place {
+                    GeometryReader { geo in
+                        ThreadTail(color: ConversationBand.ringColor(Band.voice(of: place, in: Band.voices(in: segments))),
+                                   isAttached: threaded?.id == place.id, box: box.map { geo[$0] })
+                    }
+                    .allowsHitTesting(false)
+                }
+            }
+            .background { if let place { leadFrame(place) } }
+        }
+    }
+
+    /// Meldet die Lage der Aufgabe wie die eines Absatzes, damit der Faden weiß, ob er sie erreicht.
+    private func leadFrame(_ place: Segment) -> some View {
+        GeometryReader { geo in
+            let frame = geo.frame(in: .named(Self.space))
+            Color.clear.preference(key: ParagraphFrames.self, value: ParagraphFrames.Value(offset: 0, head: 0, frames: [
+                ParagraphFrames.Item(start: place.start, end: place.end, top: frame.minY, height: frame.height)
+            ]))
         }
     }
 
@@ -741,7 +772,7 @@ struct TranscriptView: View {
             // Drei Punkt höher als der Text: Die Mitte des Kästchens liegt auf der ersten Zeile.
             checkbox(text, isDone: isDone).padding(.top, isLarge ? 0 : -3)
             VStack(alignment: .leading, spacing: 0) {
-                FitText(text: text, isSystem: true, inset: ThreadPath.indent)
+                FitText(text: text, isStyleSize: true, inset: ThreadPath.indent)
                     .strikethrough(isDone)
                     .foregroundStyle(isDone ? P.muted : P.ink)
                     // Das Kästchen sagt denselben Satz.
@@ -757,7 +788,7 @@ struct TranscriptView: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 14))
         return layout {
-            FitText(text: text, isSystem: true).foregroundStyle(P.ink)
+            FitText(text: text, isStyleSize: true).foregroundStyle(P.ink)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
             placeButton(text, showsSpeaker: false)
@@ -787,7 +818,7 @@ struct TranscriptView: View {
         ToolbarItem(placement: .principal) {
             // Der Titel erscheint hier, sobald der große weggeblättert ist.
             Text(conversation.title)
-                .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+                .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                 .lineLimit(1)
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .opacity(isTitleAway ? 1 : 0)
@@ -1285,28 +1316,34 @@ struct ParagraphRow: View {
     let voice: Band.Voice
     /// „Wer?“ zeigen, solange erst ein Teil benannt ist.
     var showsWho = true
-    /// Der Absatz am Faden: Seine Linie schließt oben an den Faden an.
+    /// Der Absatz am Faden: größer gesetzt, seine Linie schließt oben an den Faden an.
     var isAtThread = false
-    /// Ein anderer Absatz hängt am Faden: Läuft der Ton, tritt dieser zurück. Größe und Umbruch bleiben immer gleich.
-    var stepsBack = false
     let player: Player
     let onSpeaker: () -> Void
     let onPlay: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
     private var name: String { segment.speaker.map(Speaker.display) ?? "" }
+
+    /// Die laufende Stelle hebt die Größe ab, nicht ein Verblassen der anderen: Alles bleibt dunkel und lesbar. Sehr lange Absätze
+    /// füllten groß den ganzen Bildschirm; bei sehr großer Schrift sind ohnehin alle groß.
+    private var size: CGFloat {
+        guard isAtThread, !typeSize.isAccessibilitySize else { return typeSize.isAccessibilitySize ? 18 : 17 }
+        return segment.text.count > 240 ? 20 : 24
+    }
 
     private var isCurrent: Bool {
         player.isPlaying && player.currentTime >= segment.start && player.currentTime < segment.end + 0.3
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: isAtThread ? 4 : 2) {
             VoiceLine(name: name, time: segment.start, asksWho: showsWho, isMarked: segment.marked, isActive: isCurrent && !isAtThread,
                       onName: onSpeaker, onTime: onPlay)
-            FitText(text: segment.text, size: 20, style: .title3, inset: ThreadPath.indent)
-                .lineSpacing(3)
-                .foregroundStyle(stepsBack && player.isPlaying ? P.faded : P.ink)
+            FitText(text: segment.text, size: size, style: .body, inset: ThreadPath.indent)
+                .lineSpacing(isAtThread ? 2 : 1)
+                .foregroundStyle(P.ink)
                 .modifier(WholeWords())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1329,7 +1366,7 @@ struct ParagraphRow: View {
         }
     }
 
-    private static let space: CGFloat = 10
+    private static let space: CGFloat = 9
 
     /// Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab. Mit „en“ trennte iOS
     /// nach englischen Regeln („spä-ter“); für Indonesisch hat es kein Trennwörterbuch.

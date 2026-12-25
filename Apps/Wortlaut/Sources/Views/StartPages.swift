@@ -104,7 +104,7 @@ struct PageTitle: View {
 
     var body: some View {
         Text(text)
-            .font(AppRecipe.Typo.gantari(34, .semibold, relativeTo: .largeTitle))
+            .typo(34, .semibold, relativeTo: .largeTitle)
             .foregroundStyle(AppRecipe.Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
             // Schon in der Grundgröße groß: So bleibt auch „automaticamente“ in einer Zeile, und der Titel ist größer als der Text.
@@ -134,7 +134,7 @@ struct ConsentSheet: View {
                     .accessibilityIdentifier("consent.go")
                 Button(action: onCancel) {
                     Text(T("common.cancel"))
-                        .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+                        .typo(17, .semibold, relativeTo: .headline).foregroundStyle(P.ink)
                         .frame(maxWidth: .infinity, minHeight: 48)
                         .contentShape(Rectangle())
                 }
@@ -157,10 +157,10 @@ struct ConsentSheet: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("consent.title"))
-                .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
+                .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                 .bigTitle()
             Text(AppLanguageChoice.quoted(T("q.consent.phrase")))
-                .font(AppRecipe.Typo.gantari(22, .regular, relativeTo: .title2)).foregroundStyle(P.ink)
+                .typo(22, .regular, relativeTo: .title2).foregroundStyle(P.ink)
                 .lineSpacing(3)
                 .quietText()
                 .fixedSize(horizontal: false, vertical: true)

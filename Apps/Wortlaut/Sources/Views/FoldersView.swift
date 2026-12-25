@@ -101,7 +101,7 @@ struct FoldersView: View {
                 if editMode.isEditing {
                     Button { withAnimation { editMode = .inactive } } label: {
                         Text(T("folders.done"))
-                            .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
+                            .typo(17, .semibold, relativeTo: .headline)
                             .foregroundStyle(P.ink)
                             .frame(minHeight: 46)
                             .contentShape(Rectangle())
@@ -168,7 +168,7 @@ struct FolderRow: View {
             Rectangle().fill(P.line).frame(height: 1)
             layout {
                 Text(folder.name)
-                    .font(AppRecipe.Typo.gantari(21, .semibold, relativeTo: .title3))
+                    .typo(21, .semibold, relativeTo: .title3)
                     .foregroundStyle(P.ink)
                     .fixedSize(horizontal: false, vertical: true)
                     .keepsWordsWhole()
@@ -181,7 +181,7 @@ struct FolderRow: View {
                     .font(.subheadline).monospacedDigit()
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 3)
-                ConversationBand(band: BandCache.band(for: newest), lane: 10, showsFlags: false)
+                ConversationBand(band: BandCache.band(for: newest).meAndOthers, lane: 10, showsFlags: false)
                     .padding(.top, 9)
             }
         }

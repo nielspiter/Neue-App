@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Terminar y guardar";
 "rec.halt.resume" = "Seguir grabando";
 "speaker.progress" = "%1$d de %2$d párrafos con nombre";
-"speaker.swipe" = "Varios a la vez: deslice por la banda.";
 "speaker.selected" = "Párrafos elegidos: %d";
-"speaker.done" = "Párrafos con nombre nuevo: %d";
 "speaker.undo" = "Deshacer";
 "speaker.alternate" = "Por turnos desde aquí";
 "speaker.rest.one" = "También para el párrafo siguiente";
@@ -328,7 +326,6 @@
 "me.total.one" = "de 1 conversación, solo en este iPhone";
 "me.total" = "de %d conversaciones, solo en este iPhone";
 "me.used" = "%@ ocupados";
-"me.sent.none" = "Nada enviado";
 "me.backup" = "Solo la copia de su propio iPhone, por ejemplo iCloud, incluye audio y texto.";
 "me.datasheet.open" = "Ver la ficha de datos";
 "plus.noTrial" = "sin días gratis";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Aún sin nombres";
 "plus.title.todo" = "Saber después\nqué hay que hacer";
 "plus.sample" = "Ejemplo de una cita médica";
-"plus.f.needs" = "con Apple Intelligence, desde iOS 26";
 "plus.f.noSummary" = "Resumen: por ahora no en este iPhone. Requiere Apple Intelligence, desde iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Tareas y puntos clave";
-"plus.f.unlimited" = "Conversaciones y carpetas sin límite";
-"plus.f.instead" = "en vez de %1$d conversaciones por semana y %2$d carpetas. Compartir también en PDF y subtítulos.";
 "plus.choose" = "Elegir precio";
 "plus.line.charge" = "Cargo";
 "plus.line.firstCharge" = "primer cargo %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Se renueva cada mes. Puede cancelar con Apple hasta 24 horas antes del próximo cargo.";
 "speaker.listen" = "Escuchar";
 "speaker.later" = "Seguir luego";
+"plus.f.ai" = "Resúmenes con Apple Intelligence";
+"plus.f.talks" = "Conversaciones sin límite, no %d por semana";
+"plus.f.more" = "Más de %d carpetas, PDF y subtítulos";
+"plus.due.after" = "Después, %@";
+"me.bars.others" = "Los demás";
+"me.bars.each" = "una barra por conversación";

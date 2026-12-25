@@ -4,7 +4,7 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Profil: groß die Dauer aller Gespräche, darunter der belegte Speicher und „Nichts gesendet“. Dann eine
+/// Profil: groß die Dauer aller Gespräche, darunter ihr Bild: je Gespräch ein Balken, oben die anderen, unten „Ich“ (`TalkBars`). Dann eine
 /// kurze Liste: Abo, Sprachen, Teilen und die Frage nach dem Einverständnis; darunter Rechtliches als Wörter und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
@@ -81,7 +81,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 0) {
             if !conversations.isEmpty {
                 let total = conversations.reduce(0) { $0 + $1.duration }
-                DurationLabel(seconds: total, size: 56, style: .largeTitle)
+                DurationLabel(seconds: total, size: 52, style: .largeTitle)
                     .tracking(-1)
                     .fixedSize(horizontal: false, vertical: true)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -90,30 +90,35 @@ struct ProfileView: View {
                     .font(.body).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            layout {
-                Text(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(T("me.sent.none"))
-            }
-            .font(.subheadline).foregroundStyle(P.ink)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, conversations.isEmpty ? 4 : 20)
+            if !talks.isEmpty { TalkBars(talks: talks).padding(.top, 20) }
             Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 16)
-            Button { path.append(Route.dataSheet) } label: {
-                HStack(spacing: 6) {
-                    Text(T("me.datasheet.open"))
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
+                .padding(.top, conversations.isEmpty ? 4 : 18)
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
+                Text(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
+                    .foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button { path.append(Route.dataSheet) } label: {
+                    HStack(spacing: 6) {
+                        Text(T("me.datasheet.open"))
+                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
+                    }
+                    .fontWeight(.semibold).foregroundStyle(P.ink)
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
                 }
-                .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .font(.subheadline)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Die letzten Gespräche, ältestes links.
+    private var talks: [TalkShare] {
+        conversations.sorted { $0.createdAt < $1.createdAt }.suffix(TalkBars.most).map { TalkShare(BandCache.band(for: $0), id: $0.id) }
     }
 
     // MARK: Liste
@@ -250,6 +255,85 @@ struct ProfileView: View {
             NotificationCenter.default.post(name: RecentSearches.didChange, object: nil)
             bytes = Storage.usedBytes()
             restoreMessage = done ? T("me.delete.done") : T("me.delete.failed")
+        }
+    }
+}
+
+/// Wie lange in einem Gespräch wer sprach, in Sekunden (reine Rechnung).
+struct TalkShare: Identifiable, Equatable {
+    let id: UUID
+    var others: Double = 0
+    var me: Double = 0
+    /// Ohne Namen.
+    var unknown: Double = 0
+
+    init(_ band: Band, id: UUID = UUID()) {
+        self.id = id
+        for span in band.spans {
+            let length = max(0, span.end - span.start)
+            switch span.voice {
+            case .first, .third: others += length
+            case .me: me += length
+            case .unknown: unknown += length
+            }
+        }
+    }
+}
+
+/// Das Bild des Profils: je Gespräch ein Balken, so lang wie gesprochen wurde. Über der Linie die anderen, darunter „Ich“, in den
+/// Farben des Streifens; ohne Namen liegt er grau auf der Linie.
+struct TalkBars: View {
+    let talks: [TalkShare]
+    static let most = 12
+    private static let height: CGFloat = 116
+    private static let gap: CGFloat = 8
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Canvas { context, size in draw(in: context, size: size) }.frame(height: Self.height)
+            ChipLayout(spacing: 18, rowSpacing: 2) {
+                if talks.contains(where: { $0.others > 0 }) { key(.first, T("me.bars.others")) }
+                if talks.contains(where: { $0.me > 0 }) { key(.me, T("speaker.me")) }
+                if talks.contains(where: { $0.unknown > 0 }) { key(.unknown, T("home.unnamed")) }
+                Text(T("me.bars.each")).font(.subheadline).foregroundStyle(P.muted)
+            }
+            .quietText()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityHidden(true)
+    }
+
+    private func key(_ voice: Band.Voice, _ name: String) -> some View {
+        HStack(spacing: 7) {
+            RoundedRectangle(cornerRadius: 3).fill(ConversationBand.color(voice)).frame(width: 16, height: 9)
+            Text(name).font(.subheadline).foregroundStyle(P.muted)
+        }
+    }
+
+    private func draw(in context: GraphicsContext, size: CGSize) {
+        // Ohne Namen zählt je zur Hälfte nach oben und unten.
+        let above = talks.map { $0.others + $0.unknown / 2 }.max() ?? 0, below = talks.map { $0.me + $0.unknown / 2 }.max() ?? 0
+        guard above + below > 0 else { return }
+        let scale = (size.height - 3) / CGFloat(above + below)
+        let line = CGFloat(above) * scale + 1.5
+        // Wenige Gespräche werden keine breiten Klötze.
+        let count = CGFloat(max(talks.count, 6))
+        let width = (size.width - (count - 1) * Self.gap) / count
+        context.fill(Path(CGRect(x: 0, y: line - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
+        for (index, talk) in talks.enumerated() {
+            let x = CGFloat(index) * (width + Self.gap)
+            func bar(_ y: CGFloat, _ height: CGFloat, _ voice: Band.Voice) {
+                let rect = CGRect(x: x, y: y, width: width, height: height)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(4, height / 2)), with: .color(ConversationBand.color(voice)))
+            }
+            let half = CGFloat(talk.unknown / 2) * scale
+            if talk.unknown > 0 { bar(line - max(1.5, half), max(3, half * 2), .unknown) }
+            if talk.others > 0 {
+                let length = max(3, CGFloat(talk.others) * scale)
+                bar(line - half - 1 - length, length, .first)
+            }
+            if talk.me > 0 { bar(line + half + 1, max(3, CGFloat(talk.me) * scale), .me) }
         }
     }
 }

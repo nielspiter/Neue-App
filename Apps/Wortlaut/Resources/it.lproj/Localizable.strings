@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Termina e salva";
 "rec.halt.resume" = "Continua a registrare";
 "speaker.progress" = "%1$d paragrafi su %2$d con nome";
-"speaker.swipe" = "Più insieme: scorra sulla striscia.";
 "speaker.selected" = "Paragrafi scelti: %d";
-"speaker.done" = "Paragrafi con nome nuovo: %d";
 "speaker.undo" = "Annulla";
 "speaker.alternate" = "Alternati da qui in poi";
 "speaker.rest.one" = "Anche per il paragrafo seguente";
@@ -328,7 +326,6 @@
 "me.total.one" = "da 1 conversazione, solo su questo iPhone";
 "me.total" = "da %d conversazioni, solo su questo iPhone";
 "me.used" = "%@ occupati";
-"me.sent.none" = "Nulla di inviato";
 "me.backup" = "Solo il backup del Suo iPhone, ad esempio iCloud, contiene anche audio e testo.";
 "me.datasheet.open" = "Vedi la scheda dei dati";
 "plus.noTrial" = "senza giorni gratis";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Ancora senza nomi";
 "plus.title.todo" = "Sapere poi che cosa fare";
 "plus.sample" = "Esempio da una visita medica";
-"plus.f.needs" = "con Apple Intelligence, da iOS 26";
 "plus.f.noSummary" = "Riepilogo: per ora non su questo iPhone. Richiede Apple Intelligence, da iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Attività e punti chiave";
-"plus.f.unlimited" = "Conversazioni e cartelle illimitate";
-"plus.f.instead" = "invece di %1$d conversazioni a settimana e %2$d cartelle. Condivisione anche in PDF e sottotitoli.";
 "plus.choose" = "Scegli il prezzo";
 "plus.line.charge" = "Addebito";
 "plus.line.firstCharge" = "primo addebito %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Si rinnova ogni mese. Può disdire con Apple fino a 24 ore prima del prossimo addebito.";
 "speaker.listen" = "Ascolta";
 "speaker.later" = "Continua dopo";
+"plus.f.ai" = "Riepiloghi con Apple Intelligence";
+"plus.f.talks" = "Conversazioni illimitate invece di %d a settimana";
+"plus.f.more" = "Più di %d cartelle, PDF, sottotitoli";
+"plus.due.after" = "Poi %@";
+"me.bars.others" = "Gli altri";
+"me.bars.each" = "una barra per conversazione";

@@ -31,8 +31,8 @@ enum Route: Hashable {
     case dataSheet, recognitionLanguage, sharing
 }
 
-/// Menüleiste nach dem Entwurf: oben über die volle Breite „Aufnehmen“, darunter die vier Bereiche mit Wort. Sie sieht auf
-/// allen vier Seiten gleich aus. (Eigene Leiste statt `TabShell`, weil Grund, Maße und Farben dort feststehen.)
+/// Menüleiste nach dem Entwurf: die vier Bereiche mit Wort. „Aufnehmen“ steht nur bei den Gesprächen über der Leiste, dort ist es
+/// die Hauptsache; in Ordnern, Suche und Profil geht es um etwas anderes. (Eigene Leiste statt `TabShell`, weil Grund, Maße und Farben dort feststehen.)
 struct AppShell<Content: View>: View {
     /// Kennung aus `AppTab`.
     @Binding var selection: String
@@ -73,28 +73,32 @@ struct AppShell<Content: View>: View {
 
     private var bar: some View {
         VStack(spacing: 8) {
-            Button {
-                Haptics.tap()
-                onRecord()
-            } label: {
-                HStack(spacing: 14) {
-                    Image(systemName: "mic.fill").accessibilityHidden(true)
-                    Text(T("tab.record")).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .padding(.vertical, typeSize.isAccessibilitySize ? 6 : 0)
-            }
-            .buttonStyle(PillButtonStyle())
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .accessibilityLabel(T("tab.record"))
-            .accessibilityIdentifier("tab.record")
-            .padding(.horizontal, AppRecipe.margin)
+            if selection == AppTab.home.rawValue { recordKey }
             HStack(spacing: 0) {
                 ForEach(AppTab.allCases) { tab in button(tab) }
             }
             .padding(.horizontal, 6)
         }
-        .padding(.top, 13)
+        .padding(.top, selection == AppTab.home.rawValue ? 13 : 8)
         .padding(.bottom, ScreenEdge.gap(34))
+    }
+
+    private var recordKey: some View {
+        Button {
+            Haptics.tap()
+            onRecord()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "mic.fill").accessibilityHidden(true)
+                Text(T("tab.record")).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(.vertical, typeSize.isAccessibilitySize ? 6 : 0)
+        }
+        .buttonStyle(PillButtonStyle())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityLabel(T("tab.record"))
+        .accessibilityIdentifier("tab.record")
+        .padding(.horizontal, AppRecipe.margin)
     }
 
     private func button(_ tab: AppTab) -> some View {

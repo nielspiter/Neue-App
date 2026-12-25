@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Terminer et sauvegarder";
 "rec.halt.resume" = "Continuer l’enregistrement";
 "speaker.progress" = "%1$d paragraphes nommés sur %2$d";
-"speaker.swipe" = "Plusieurs à la fois : glissez sur la bande.";
 "speaker.selected" = "Paragraphes choisis : %d";
-"speaker.done" = "Paragraphes nommés : %d";
 "speaker.undo" = "Annuler";
 "speaker.alternate" = "En alternance à partir d’ici";
 "speaker.rest.one" = "Aussi pour le paragraphe suivant";
@@ -328,7 +326,6 @@
 "me.total.one" = "dans 1 conversation, uniquement sur cet iPhone";
 "me.total" = "dans %d conversations, uniquement sur cet iPhone";
 "me.used" = "%@ utilisés";
-"me.sent.none" = "Rien d’envoyé";
 "me.backup" = "Seule la sauvegarde de votre iPhone, iCloud par exemple, contient aussi le son et le texte.";
 "me.datasheet.open" = "Voir la fiche des données";
 "plus.noTrial" = "sans jours gratuits";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Encore sans noms";
 "plus.title.todo" = "Savoir ensuite quoi faire";
 "plus.sample" = "Exemple d’un rendez-vous médical";
-"plus.f.needs" = "avec Apple Intelligence, dès iOS 26";
 "plus.f.noSummary" = "Résumé : pas sur cet iPhone pour le moment. Il nécessite Apple Intelligence, dès iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Tâches et points clés";
-"plus.f.unlimited" = "Conversations et dossiers illimités";
-"plus.f.instead" = "au lieu de %1$d conversations par semaine et %2$d dossiers. Partage aussi en PDF et sous-titres.";
 "plus.choose" = "Choisir un tarif";
 "plus.line.charge" = "Prélèvement";
 "plus.line.firstCharge" = "premier prélèvement %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Renouvellement mensuel. Résiliable auprès d’Apple jusqu’à 24 heures avant le prochain prélèvement.";
 "speaker.listen" = "Écouter";
 "speaker.later" = "Plus tard";
+"plus.f.ai" = "Résumés avec Apple Intelligence";
+"plus.f.talks" = "Conversations illimitées, au lieu de %d par semaine";
+"plus.f.more" = "Plus de %d dossiers, PDF, sous-titres";
+"plus.due.after" = "Ensuite %@";
+"me.bars.others" = "Les autres";
+"me.bars.each" = "une barre par conversation";

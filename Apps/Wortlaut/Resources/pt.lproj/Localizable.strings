@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Terminar e guardar";
 "rec.halt.resume" = "Continuar a gravar";
 "speaker.progress" = "%1$d de %2$d parágrafos com nome";
-"speaker.swipe" = "Vários de uma vez: deslize sobre a faixa.";
 "speaker.selected" = "Parágrafos escolhidos: %d";
-"speaker.done" = "Parágrafos com nome novo: %d";
 "speaker.undo" = "Anular";
 "speaker.alternate" = "Alternadamente a partir daqui";
 "speaker.rest.one" = "Também para o parágrafo seguinte";
@@ -328,7 +326,6 @@
 "me.total.one" = "de 1 conversa, apenas neste iPhone";
 "me.total" = "de %d conversas, apenas neste iPhone";
 "me.used" = "%@ ocupados";
-"me.sent.none" = "Nada enviado";
 "me.backup" = "Só a cópia de segurança do seu iPhone, por exemplo iCloud, inclui áudio e texto.";
 "me.datasheet.open" = "Ver a ficha de dados";
 "plus.noTrial" = "sem dias grátis";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Ainda sem nomes";
 "plus.title.todo" = "Saber depois o que fazer";
 "plus.sample" = "Exemplo de uma consulta médica";
-"plus.f.needs" = "com Apple Intelligence, a partir do iOS 26";
 "plus.f.noSummary" = "Resumo: de momento não neste iPhone. Requer Apple Intelligence, a partir do iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Tarefas e pontos principais";
-"plus.f.unlimited" = "Conversas e pastas sem limite";
-"plus.f.instead" = "em vez de %1$d conversas por semana e %2$d pastas. Partilhar também em PDF e legendas.";
 "plus.choose" = "Escolher o preço";
 "plus.line.charge" = "Cobrança";
 "plus.line.firstCharge" = "primeira cobrança %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Renova-se mensalmente. Pode cancelar na Apple até 24 horas antes da próxima cobrança.";
 "speaker.listen" = "Ouvir";
 "speaker.later" = "Continuar depois";
+"plus.f.ai" = "Resumos com Apple Intelligence";
+"plus.f.talks" = "Conversas ilimitadas em vez de %d por semana";
+"plus.f.more" = "Mais de %d pastas, PDF, legendas";
+"plus.due.after" = "Depois, %@";
+"me.bars.others" = "Os outros";
+"me.bars.each" = "uma barra por conversa";

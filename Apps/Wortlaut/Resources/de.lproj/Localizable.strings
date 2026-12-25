@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Beenden und sichern";
 "rec.halt.resume" = "Weiter aufnehmen";
 "speaker.progress" = "%1$d von %2$d Absätzen benannt";
-"speaker.swipe" = "Mehrere auf einmal: über den Streifen wischen.";
 "speaker.selected" = "Gewählte Absätze: %d";
-"speaker.done" = "Benannte Absätze: %d";
 "speaker.undo" = "Rückgängig";
 "speaker.alternate" = "Ab hier abwechselnd";
 "speaker.rest.one" = "Auch für den Absatz danach";
@@ -328,7 +326,6 @@
 "me.total.one" = "aus 1 Gespräch, nur auf diesem iPhone";
 "me.total" = "aus %d Gesprächen, nur auf diesem iPhone";
 "me.used" = "%@ belegt";
-"me.sent.none" = "Nichts gesendet";
 "me.backup" = "Nur Ihre eigene iPhone-Sicherung, etwa iCloud, enthält Ton und Text mit.";
 "me.datasheet.open" = "Datenblatt ansehen";
 "plus.noTrial" = "ohne Gratis-Tage";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Noch ohne Namen";
 "plus.title.todo" = "Danach wissen,\nwas zu tun ist";
 "plus.sample" = "Beispiel aus einem Arzttermin";
-"plus.f.needs" = "mit Apple Intelligence, ab iOS 26";
 "plus.f.noSummary" = "Zusammenfassung: zurzeit nicht auf diesem iPhone. Sie braucht Apple Intelligence, ab iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Aufgaben und Kernpunkte";
-"plus.f.unlimited" = "Unbegrenzt Gespräche und Ordner";
-"plus.f.instead" = "statt %1$d Gespräche je Woche und %2$d Ordner. Teilen auch als PDF und Untertitel.";
 "plus.choose" = "Preis wählen";
 "plus.line.charge" = "Abbuchung";
 "plus.line.firstCharge" = "erste Abbuchung %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vor der nächsten Abbuchung.";
 "speaker.listen" = "Anhören";
 "speaker.later" = "Später weiter";
+"plus.f.ai" = "Zusammenfassung mit Apple Intelligence";
+"plus.f.talks" = "Unbegrenzt Gespräche statt %d je Woche";
+"plus.f.more" = "Mehr als %d Ordner, PDF, Untertitel";
+"plus.due.after" = "Danach %@";
+"me.bars.others" = "Andere";
+"me.bars.each" = "je Balken ein Gespräch";

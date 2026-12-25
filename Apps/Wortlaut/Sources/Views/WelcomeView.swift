@@ -103,7 +103,7 @@ struct WelcomeView: View {
             ForEach([("health", T("q.use.health")), ("school", T("q.use.school")), ("work", T("q.use.work")), ("other", T("q.use.other"))], id: \.0) { id, name in
                 Button { use = id; Haptics.tick(); move(to: 2) } label: {
                     HStack {
-                        Text(name).font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3)).foregroundStyle(P.ink)
+                        Text(name).typo(20, .semibold, relativeTo: .title3).foregroundStyle(P.ink)
                             .multilineTextAlignment(.leading)
                             .keepsWordsWhole()
                         Spacer(minLength: 8)

@@ -11,13 +11,11 @@ struct SoundThread<Content: View>: View {
     var showsFlags = true
     /// So weit unter dem Streifen läuft der Faden nach links.
     var depth: CGFloat = 16
-    /// Tipp auf den Streifen, als Zeit im Gespräch.
-    var onTap: ((Double) -> Void)?
     @ViewBuilder let content: Content
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ThreadStrip(band: band, ring: ring, lane: lane, showsFlags: showsFlags, onTap: onTap)
+            ConversationBand(band: band, ring: ring, lane: lane, showsFlags: showsFlags)
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, ring == nil ? 0 : ThreadPath.indent)
@@ -38,32 +36,6 @@ struct SoundThread<Content: View>: View {
 struct ThreadEnd: PreferenceKey {
     static var defaultValue: Anchor<CGPoint>? { nil }
     static func reduce(value: inout Anchor<CGPoint>?, nextValue: () -> Anchor<CGPoint>?) { value = value ?? nextValue() }
-}
-
-/// Der Streifen allein; ein Tipp meldet die Stelle.
-struct ThreadStrip: View {
-    let band: Band
-    let ring: Double?
-    var lane: CGFloat = 14
-    var showsFlags = true
-    var onTap: ((Double) -> Void)?
-
-    var body: some View {
-        let strip = ConversationBand(band: band, ring: ring, lane: lane, showsFlags: showsFlags)
-        if let onTap {
-            GeometryReader { geo in
-                strip
-                    .contentShape(Rectangle())
-                    .onTapGesture { place in
-                        guard geo.size.width > 0 else { return }
-                        onTap(BandLayout(band).time(at: Double(place.x / geo.size.width)))
-                    }
-            }
-            .frame(height: ConversationBand.height(of: band, lane: lane, showsFlags: showsFlags, hasRing: ring != nil))
-        } else {
-            strip
-        }
-    }
 }
 
 /// Zeichnet Faden und Ring über Streifen und Inhalt. Fängt keine Berührungen ab.
@@ -93,15 +65,33 @@ struct ThreadCanvas: View {
     }
 }
 
+/// Das Ende des Fadens in der Zusammenfassung: am Text hinab und, bei einer Aufgabe, in ihr Kästchen. Den Anfang zeichnet der feste Kopf.
+struct ThreadTail: View {
+    let color: Color
+    /// Schließt oben an den Faden im Kopf an.
+    let isAttached: Bool
+    /// Mitte der linken Kante des Kästchens; `nil` = bis zur letzten Zeile.
+    let box: CGPoint?
+
+    var body: some View {
+        Canvas { context, size in
+            context.stroke(ThreadPath.tail(from: isAttached ? -2 : 18, to: size.height - 4, box: box), with: .color(color),
+                           style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 /// Der Weg des Fadens, überall derselbe.
 enum ThreadPath {
     /// Abstand des Textes zum linken Rand.
     static let indent: CGFloat = 22
+    /// Mitte der Linie am linken Rand.
+    private static let left: CGFloat = 1.5
 
     /// Vom Punkt senkrecht nach unten, bei `turn` im Bogen nach links bis zum Rand, dann senkrecht am Text entlang.
     /// Mit `box` biegt er am Ende nach rechts in die Mitte des Kästchens.
     static func path(from dot: CGPoint, turn: CGFloat, to bottom: CGFloat, box: CGPoint? = nil) -> Path {
-        let left: CGFloat = 1.5
         var path = Path()
         path.move(to: dot)
         // Steht der Punkt schon am linken Rand, läuft der Faden fast gerade hinunter.
@@ -110,15 +100,27 @@ enum ThreadPath {
         path.addQuadCurve(to: CGPoint(x: dot.x - arc, y: turn), control: CGPoint(x: dot.x, y: turn))
         path.addLine(to: CGPoint(x: left + arc, y: turn))
         path.addQuadCurve(to: CGPoint(x: left, y: turn + arc), control: CGPoint(x: left, y: turn))
+        finish(&path, from: turn + arc, to: bottom, box: box)
+        return path
+    }
+
+    /// Nur das Stück am Text entlang, ab `top`.
+    static func tail(from top: CGFloat, to bottom: CGFloat, box: CGPoint? = nil) -> Path {
+        var path = Path()
+        path.move(to: CGPoint(x: left, y: top))
+        finish(&path, from: top, to: bottom, box: box)
+        return path
+    }
+
+    private static func finish(_ path: inout Path, from top: CGFloat, to bottom: CGFloat, box: CGPoint?) {
         guard let box else {
-            path.addLine(to: CGPoint(x: left, y: max(turn + arc, bottom)))
-            return path
+            path.addLine(to: CGPoint(x: left, y: max(top, bottom)))
+            return
         }
-        let bend = min(12, max(0, box.y - turn - arc), max(0, box.x - left))
+        let bend = min(12, max(0, box.y - top), max(0, box.x - left))
         path.addLine(to: CGPoint(x: left, y: box.y - bend))
         path.addQuadCurve(to: CGPoint(x: left + bend, y: box.y), control: CGPoint(x: left, y: box.y))
         path.addLine(to: CGPoint(x: box.x, y: box.y))
-        return path
     }
 }
 
@@ -145,7 +147,7 @@ struct ThreadCaption: View {
     }
 }
 
-/// Der große Satz am Faden (Gantari). Er wächst bis zur größten Stufe mit und wird nie gekürzt.
+/// Der große Satz am Faden. Er wächst bis zur größten Stufe mit.
 struct ThreadSentence: View {
     let text: String
     let size: CGFloat

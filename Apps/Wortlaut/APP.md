@@ -12,21 +12,25 @@ Ton und Text werden von der App nie übertragen.
 - Gratis: 3 neue Gespräche je Woche, beliebig lang, Lesen, Suche, Teilen als Text und Ton. Abo: unbegrenzt, eigene
   Ordner (über die 2 Start-Ordner hinaus), Teilen als PDF und Untertitel, Zusammenfassung (nur wo das iPhone sie kann).
   Bezahlseite erscheint von selbst genau einmal: nach der ersten fertigen Abschrift.
-- Aufbau (Meisterbau 25.12.2026, Welt „Hellzeile“): eigene Menüleiste `AppShell` (über die volle Breite „Aufnehmen“, darunter vier
-  Bereiche mit Wort) · Einstieg in drei Schritten (`WelcomeView`: Beispiel, wofür, die zwei Fragen des iPhones) · eigene Bezahlseite
-  `PlusView` · alle Seiten auf einem Seitenstapel (`RootView`) · Grund weiß, Überschriften in Gantari, Fließtext in der Systemschrift.
+- Aufbau (Meisterbau 25.12.2026, Welt „Hellzeile“): eigene Menüleiste `AppShell` (vier Bereiche mit Wort, nur bei den
+  Gesprächen darüber „Aufnehmen“) · Einstieg in drei Schritten (`WelcomeView`: Beispiel, wofür, die zwei Fragen des iPhones) · eigene Bezahlseite
+  `PlusView` · alle Seiten auf einem Seitenstapel (`RootView`) · Grund weiß, eine Schrift: San Francisco (`typo`).
 - Farbregel: Kopiertinte gehört nur dem, was andere gesagt haben (Streifen, Ring, Faden). Rot steht nur für die laufende Aufnahme
   (Punkt am Wort und Schreibpunkt), deren Spur und Faden sind grau. Alles zum Tippen ist Tinte.
 - Der Faden (`SoundThread`): Vom Ring im Streifen läuft eine Linie zu genau dem Satz, der dort gesagt wurde. Auf der Startseite zur
   markierten Stelle, in der Abschrift zum laufenden Absatz
-  (alle Absätze gleich groß, beim Abspielen treten die anderen zurück), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
+  (er steht größer, die anderen bleiben dunkel), in der Zusammenfassung bis ins Kästchen der nächsten Aufgabe. Ohne eindeutige
   Stelle kein Ring und kein Faden.
 - Bezahlseite in zwei Fassungen: Kann das iPhone zusammenfassen, zeigt sie eine Aufgabe und nennt die Voraussetzung (Apple
   Intelligence, ab iOS 26); sonst wirbt sie nicht damit und sagt es vor dem Kauf.
-- Betrag und Tag der Abbuchung stehen immer direkt am Kaufknopf (`PlusPlan.due`), der Zeitstrahl (`ChargeLine`) wiederholt sie nur.
+- Der Tag der Abbuchung steht einmal, im Zeitstrahl (`ChargeLine`) über den Preisen; unter dem Kaufknopf steht der Betrag
+  (`PlusPlan.dueBelowLine`). Bei großer Schrift und für VoiceOver nennt die Zeile am Knopf beides.
+- Abschrift, Markiert und Zusammenfassung haben denselben Kopf (Titel, Reiter, Legende, Streifen) und denselben Abspieler.
+- Listen ohne Legende zeigen nur zwei Farben: alle anderen und „Ich“ (`Band.meAndOthers`). Profil: `TalkBars`, je Gespräch ein Balken.
 - Größte Schrift: Startseite, Abschrift, Zusammenfassung und Bezahlseite wachsen bis zur letzten Stufe mit; `FitText` macht einen
   Text nur so viel kleiner, dass sein längstes Wort in eine Zeile passt. Die übrigen Seiten sind weiter begrenzt.
-- „Wer spricht?“: „Weiß ich nicht“ lässt einen Absatz offen und geht weiter, „Später weiter“ schließt das Blatt; Vergebenes ist gesichert.
+- „Wer spricht?“: „Weiß ich nicht“ lässt einen Absatz offen und geht weiter, das Kreuz schließt das Blatt; Vergebenes ist gesichert.
+  Zurück ist der Pfeil oben. Mehrere Absätze benennt, wer die zwei Griffe im Streifen (`BandGrips`) zieht.
 - Technik: `AVAudioEngine` → m4a (mono, 44,1 kHz, 64 kbit/s, bleibt bei Kopfhörer-Wechsel gleich); Abschrift nur auf dem Gerät:
   ab iOS 26 `SpeechAnalyzer`, wenn das Sprachpaket geladen ist, sonst `SFSpeechRecognizer` mit
   `requiresOnDeviceRecognition = true`. Zusammenfassung über `FoundationModels` (iOS 26), Abschnitt für Abschnitt.

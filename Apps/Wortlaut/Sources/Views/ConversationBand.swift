@@ -43,7 +43,7 @@ struct ConversationBand: View {
     /// Platz für die Fähnchen: 15 hoch, 5 über dem Streifen.
     static let flagRoom: CGFloat = 20
     static let ringRadius: CGFloat = 11
-    /// Reihe der Miniatur in den Listen.
+    /// Reihe der Miniatur in den Listen. Dort ohne Legende, deshalb nur zwei Farben: oben alle anderen, unten „Ich“ (`meAndOthers`).
     static let smallLane: CGFloat = 5
     private typealias P = AppRecipe.Palette
 
@@ -307,13 +307,17 @@ struct BandLegend: View {
 /// Dauer als leichte große Zahl, die Einheit kleiner und ruhiger: „19 Min.“, „4 Std. 28 Min.“.
 struct DurationLabel: View {
     let seconds: Double
-    let size: CGFloat
-    var style: Font.TextStyle = .title2
+    @ScaledMetric private var size: CGFloat
+
+    init(seconds: Double, size: CGFloat, style: Font.TextStyle = .title2) {
+        self.seconds = seconds
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+    }
 
     var body: some View {
         parts.reduce(Text(verbatim: "")) { text, part in
             text + Text(verbatim: part.text)
-                .font(AppRecipe.Typo.gantari(part.isNumber ? size : size * 0.68, part.isNumber ? .light : .regular, relativeTo: style))
+                .font(.system(size: part.isNumber ? size : size * 0.6, weight: part.isNumber ? .light : .regular))
                 .foregroundColor(part.isNumber ? AppRecipe.Palette.ink : AppRecipe.Palette.muted)
         }
         .monospacedDigit()
@@ -414,11 +418,10 @@ struct ConversationRow: View {
             } else {
                 ConversationHeading(conversation: conversation, now: now).padding(.top, 11)
                 HStack(spacing: 14) {
-                    ConversationBand(band: BandCache.band(for: conversation), lane: ConversationBand.smallLane, showsFlags: false)
+                    ConversationBand(band: BandCache.band(for: conversation).meAndOthers, lane: ConversationBand.smallLane, showsFlags: false)
                     Text(DurationText.full(conversation.duration)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                         .lineLimit(1).fixedSize()
                 }
-                // So hoch wie drei Reihen: Alle Zeilen sind gleich hoch.
                 .frame(minHeight: 19)
                 .padding(.top, 6).padding(.bottom, 11)
             }
@@ -447,8 +450,8 @@ struct ConversationHeading: View {
                     // Tag und Dauer in einer Zeile, wenn sie passen: Darunter bleibt mehr Platz für den Satz.
                     Text(when + ", " + DurationText.full(conversation.duration)).font(.subheadline).lineLimit(1).fixedSize()
                     VStack(alignment: .leading, spacing: 0) {
-                        FitText(text: when, style: .subheadline, isSystem: true)
-                        FitText(text: DurationText.full(conversation.duration), style: .subheadline, isSystem: true)
+                        FitText(text: when, style: .subheadline, isStyleSize: true)
+                        FitText(text: DurationText.full(conversation.duration), style: .subheadline, isStyleSize: true)
                     }
                 }
                 .monospacedDigit().foregroundStyle(P.muted)

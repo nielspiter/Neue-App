@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Stop and save";
 "rec.halt.resume" = "Keep recording";
 "speaker.progress" = "%1$d of %2$d paragraphs named";
-"speaker.swipe" = "Several at once: swipe across the strip.";
 "speaker.selected" = "Paragraphs selected: %d";
-"speaker.done" = "Paragraphs named: %d";
 "speaker.undo" = "Undo";
 "speaker.alternate" = "Take turns from here";
 "speaker.rest.one" = "Also for the paragraph after it";
@@ -328,7 +326,6 @@
 "me.total.one" = "from 1 conversation, only on this iPhone";
 "me.total" = "from %d conversations, only on this iPhone";
 "me.used" = "%@ used";
-"me.sent.none" = "Nothing sent";
 "me.backup" = "Only your own iPhone backup, such as iCloud, includes audio and text.";
 "me.datasheet.open" = "View data sheet";
 "plus.noTrial" = "no free days";
@@ -340,13 +337,9 @@
 "home.unnamed" = "No names yet";
 "plus.title.todo" = "Know what to do next";
 "plus.sample" = "Example from a doctor’s visit";
-"plus.f.needs" = "with Apple Intelligence, iOS 26 or later";
 "plus.f.noSummary" = "Summary: not on this iPhone at the moment. It needs Apple Intelligence, iOS 26 or later.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Tasks and key points";
-"plus.f.unlimited" = "Unlimited conversations and folders";
-"plus.f.instead" = "instead of %1$d conversations a week and %2$d folders. Share as PDF and subtitles too.";
 "plus.choose" = "Choose a price";
 "plus.line.charge" = "Charge";
 "plus.line.firstCharge" = "first charge %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Renews monthly. Cancel with Apple up to 24 hours before the next charge.";
 "speaker.listen" = "Listen";
 "speaker.later" = "Finish later";
+"plus.f.ai" = "Summaries with Apple Intelligence";
+"plus.f.talks" = "Unlimited conversations, not %d a week";
+"plus.f.more" = "More than %d folders, PDF, subtitles";
+"plus.due.after" = "Then %@";
+"me.bars.others" = "Others";
+"me.bars.each" = "one bar per conversation";

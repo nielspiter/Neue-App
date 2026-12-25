@@ -101,7 +101,7 @@ final class TitleTests: XCTestCase {
             UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
             let text = PlusPlan.due(isYearly: true, price: "4,99 €", trialDays: 7, today: today)
             XCTAssertTrue(text.contains("29") && text.contains("4,99 €"), "\(code): \(text)")
-            XCTAssertTrue(T("plus.f.needs").contains("Apple Intelligence") && T("plus.f.noSummary").contains("Apple Intelligence"), code)
+            XCTAssertTrue(T("plus.f.ai").contains("Apple Intelligence") && T("plus.f.noSummary").contains("Apple Intelligence"), code)
         }
     }
 }

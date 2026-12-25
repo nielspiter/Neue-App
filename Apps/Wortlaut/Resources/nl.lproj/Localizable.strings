@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Stoppen en bewaren";
 "rec.halt.resume" = "Verder opnemen";
 "speaker.progress" = "%1$d van %2$d alinea’s met naam";
-"speaker.swipe" = "Meerdere tegelijk: veeg over de strook.";
 "speaker.selected" = "Gekozen alinea’s: %d";
-"speaker.done" = "Benoemde alinea’s: %d";
 "speaker.undo" = "Ongedaan maken";
 "speaker.alternate" = "Vanaf hier om de beurt";
 "speaker.rest.one" = "Ook voor de alinea erna";
@@ -328,7 +326,6 @@
 "me.total.one" = "uit 1 gesprek, alleen op deze iPhone";
 "me.total" = "uit %d gesprekken, alleen op deze iPhone";
 "me.used" = "%@ in gebruik";
-"me.sent.none" = "Niets verstuurd";
 "me.backup" = "Alleen uw eigen iPhone-reservekopie, zoals iCloud, bevat ook geluid en tekst.";
 "me.datasheet.open" = "Gegevensblad bekijken";
 "plus.noTrial" = "zonder gratis dagen";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Nog zonder namen";
 "plus.title.todo" = "Daarna weten wat u moet doen";
 "plus.sample" = "Voorbeeld uit een artsbezoek";
-"plus.f.needs" = "met Apple Intelligence, vanaf iOS 26";
 "plus.f.noSummary" = "Samenvatting: nu niet op deze iPhone. Vereist Apple Intelligence, vanaf iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Taken en kernpunten";
-"plus.f.unlimited" = "Onbeperkt gesprekken en mappen";
-"plus.f.instead" = "in plaats van %1$d gesprekken per week en %2$d mappen. Delen ook als pdf en ondertitels.";
 "plus.choose" = "Kies een prijs";
 "plus.line.charge" = "Afschrijving";
 "plus.line.firstCharge" = "eerste afschrijving %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur voor de volgende afschrijving.";
 "speaker.listen" = "Beluisteren";
 "speaker.later" = "Later verder";
+"plus.f.ai" = "Samenvattingen met Apple Intelligence";
+"plus.f.talks" = "Onbeperkt gesprekken in plaats van %d per week";
+"plus.f.more" = "Meer dan %d mappen, pdf, ondertitels";
+"plus.due.after" = "Daarna %@";
+"me.bars.others" = "Anderen";
+"me.bars.each" = "per gesprek één balk";

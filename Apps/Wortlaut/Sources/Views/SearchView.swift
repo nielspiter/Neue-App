@@ -64,7 +64,7 @@ struct SearchView: View {
     private func groupHeader(_ group: HitGroup) -> some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
         return layout {
-            Text(group.title).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+            Text(group.title).typo(19, .semibold, relativeTo: .headline)
                 .foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .keepsWordsWhole()
@@ -101,7 +101,7 @@ struct SearchView: View {
 
     private func suggestionTitle(_ text: String) -> some View {
         Text(text)
-            .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
+            .typo(15, .semibold, relativeTo: .subheadline)
             .foregroundStyle(P.ink)
             .accessibilityAddTraits(.isHeader)
             .plainRow(top: 18, bottom: 2)
@@ -299,8 +299,7 @@ struct HitRow: View {
                 // Dieselbe Kopfzeile wie in der Abschrift: Name, dann die Zeit im Gespräch.
                 VoiceLine(name: speaker ?? "", time: hit.time)
                 Text(highlighted)
-                    // Gesprochenes steht überall in der Hausschrift.
-                    .font(AppRecipe.Typo.gantari(17, .regular, relativeTo: .body))
+                    .font(.body)
                     .foregroundStyle(P.ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -322,7 +321,7 @@ struct HitRow: View {
         var text = AttributedString(hit.snippet)
         if !query.isEmpty, let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
             text[range].backgroundColor = P.marker
-            text[range].font = AppRecipe.Typo.gantari(17, .semibold, relativeTo: .body)
+            text[range].font = Font.body.weight(.semibold)
         }
         return text
     }

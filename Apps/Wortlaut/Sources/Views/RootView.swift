@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menüleiste mit Gespräche, Ordner, Suche, Profil und darüber „Aufnehmen“. Ein einziger Seitenstapel liegt um sie herum, deshalb
+/// Menüleiste mit Gespräche, Ordner, Suche und Profil, bei den Gesprächen darüber „Aufnehmen“. Ein einziger Seitenstapel liegt um sie herum, deshalb
 /// verschwindet die Leiste, sobald ein Gespräch, ein Ordner oder eine Einstellung offen ist.
 struct RootView: View {
     @Environment(CoreServices.self) private var core

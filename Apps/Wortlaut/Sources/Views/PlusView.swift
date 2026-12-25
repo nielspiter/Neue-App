@@ -103,6 +103,13 @@ struct PlusPlan: Identifiable {
         return T("plus.due.trial.short", longDay(chargeDay(after: trialDays, from: today)), amount)
     }
 
+    /// Die Zeile unter dem Knopf, wenn der Zeitstrahl darüber den Tag schon nennt: „Danach 29,99 € pro Jahr“. Ohne Gratis-Tage die
+    /// ganze Pflichtzeile.
+    static func dueBelowLine(isYearly: Bool, price: String, trialDays: Int) -> String {
+        guard trialDays > 0 else { return due(isYearly: isYearly, price: price, trialDays: 0) }
+        return T("plus.due.after", T(isYearly ? "plus.perYear" : "plus.perMonth", price))
+    }
+
     /// Verlängerung und Kündigung, das Kleingedruckte darunter.
     static func renewal(isYearly: Bool, trialDays: Int) -> String {
         guard trialDays > 0 else { return T(isYearly ? "plus.renews.yearly" : "plus.renews.monthly") }
@@ -117,7 +124,7 @@ struct PlusPlan: Identifiable {
 /// gleich darunter. Kann es das nicht, wirbt die Seite nicht damit und sagt es vor dem Kauf.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
-/// Am Knopf steht immer, wann wie viel abgebucht wird, auch ohne Zeitstrahl. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
+/// Am Knopf steht immer der Betrag; den Tag nennt der Zeitstrahl direkt darüber, bei großer Schrift die Zeile am Knopf selbst. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
 struct PlusView: View {
     let onClose: () -> Void
     @Environment(CoreServices.self) private var core
@@ -195,7 +202,7 @@ struct PlusView: View {
     private func page(showsSample: Bool, isTight: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if showsSample { example(size: isTight ? 20 : 25).padding(.top, isTight ? 12 : 24) }
-            benefits(spacing: isTight ? 8 : 14).padding(.top, isTight ? 12 : 20)
+            benefits(spacing: isTight ? 5 : 9).padding(.top, isTight ? 12 : 24)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, AppRecipe.margin)
@@ -262,27 +269,32 @@ struct PlusView: View {
     }
 
     private var sampleNote: some View {
-        FitText(text: T("plus.sample"), style: .subheadline, isSystem: true, inset: ThreadPath.indent).foregroundStyle(P.muted)
+        FitText(text: T("plus.sample"), style: .subheadline, isStyleSize: true, inset: ThreadPath.indent).foregroundStyle(P.muted)
     }
 
-    /// Was sich gegenüber gratis ändert. Kann das iPhone nicht zusammenfassen, steht das als letzte Zeile da.
+    /// Was sich gegenüber gratis ändert, je eine Zeile. Kann das iPhone nicht zusammenfassen, steht das als letzte Zeile da.
     private func benefits(spacing: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: spacing) {
-            if canSummarize { benefit(T("plus.f.tasks"), T("plus.f.needs")) }
-            benefit(T("plus.f.unlimited"), T("plus.f.instead", Allowance.freePerWeek, FoldersView.freeFolders))
+            if canSummarize { benefit(T("plus.f.ai")) }
+            benefit(T("plus.f.talks", Allowance.freePerWeek))
+            benefit(T("plus.f.more", FoldersView.freeFolders))
             if !canSummarize {
-                FitText(text: T("plus.f.noSummary"), style: .subheadline, isSystem: true).foregroundStyle(P.ink)
+                FitText(text: T("plus.f.noSummary"), style: .subheadline, isStyleSize: true).foregroundStyle(P.ink)
             }
         }
     }
 
-    private func benefit(_ name: String, _ detail: String) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            FitText(text: name, size: 18, weight: .semibold, style: .headline).foregroundStyle(P.ink)
-            FitText(text: detail, style: .subheadline, isSystem: true).foregroundStyle(P.muted)
+    @ViewBuilder
+    private func benefit(_ text: String) -> some View {
+        if scrollsAll {
+            FitText(text: text, isStyleSize: true).foregroundStyle(P.ink).multilineTextAlignment(.leading)
+        } else {
+            HStack(spacing: 10) {
+                Image(systemName: "checkmark").font(.system(size: 14, weight: .semibold)).frame(width: 18).accessibilityHidden(true)
+                Text(text).font(.body).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(P.ink)
         }
-        .multilineTextAlignment(.leading)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Wann wie viel
@@ -316,9 +328,9 @@ struct PlusView: View {
         return VStack(alignment: .leading, spacing: 18) {
             ForEach(shown) { moment in
                 VStack(alignment: .leading, spacing: 0) {
-                    FitText(text: moment.day.replacingOccurrences(of: " ", with: "\u{00A0}"), weight: .semibold, isSystem: true).foregroundStyle(P.ink)
+                    FitText(text: moment.day.replacingOccurrences(of: " ", with: "\u{00A0}"), weight: .semibold, isStyleSize: true).foregroundStyle(P.ink)
                     FitText(text: plan.trialDays > 0 && moment.id == shown.last?.id ? T("plus.line.firstCharge", plan.price) : moment.text,
-                            style: .subheadline, isSystem: true).foregroundStyle(P.muted)
+                            style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
                 }
                 .monospacedDigit()
                 .accessibilityElement(children: .combine)
@@ -376,8 +388,8 @@ struct PlusView: View {
                     mark.opacity(isSelected ? 1 : 0)
                 }
                 if isLarge {
-                    FitText(text: plan.priceLine, weight: .semibold, isSystem: true, inset: 40).monospacedDigit().foregroundStyle(P.ink)
-                    FitText(text: planNote(plan), style: .subheadline, isSystem: true, inset: 40).monospacedDigit().foregroundStyle(P.muted)
+                    FitText(text: plan.priceLine, weight: .semibold, isStyleSize: true, inset: 40).monospacedDigit().foregroundStyle(P.ink)
+                    FitText(text: planNote(plan), style: .subheadline, isStyleSize: true, inset: 40).monospacedDigit().foregroundStyle(P.muted)
                 } else {
                     Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
                         .lineLimit(isWide ? nil : 1)
@@ -443,16 +455,18 @@ struct PlusView: View {
         .overlay(alignment: .top) { if scrollsAll { edge } }
     }
 
-    /// Betrag und Tag, immer am Knopf und nie blass: Das Kleingedruckte darf sie nicht allein tragen.
+    /// Der Betrag, immer am Knopf und nie blass: Das Kleingedruckte darf ihn nicht allein tragen. Der Tag steht genau einmal.
     @ViewBuilder
     private var dueLine: some View {
         if let selected {
             let text = scrollsAll ? PlusPlan.dueShort(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
-                : PlusPlan.due(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
+                : PlusPlan.dueBelowLine(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays)
             Text(text).font(.subheadline.weight(.medium)).monospacedDigit().foregroundStyle(P.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity)
+                // Vorgelesen immer mit Tag und Betrag.
+                .accessibilityLabel(PlusPlan.due(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays))
                 .accessibilityIdentifier("plus.due")
         }
     }
@@ -462,7 +476,7 @@ struct PlusView: View {
         if let selected {
             let text = [spokenReminder, PlusPlan.renewal(isYearly: selected.isYearly, trialDays: selected.trialDays)].compactMap { $0 }.joined(separator: " ")
             if typeSize.isAccessibilitySize {
-                FitText(text: text, style: .subheadline, isSystem: true).foregroundStyle(P.muted)
+                FitText(text: text, style: .subheadline, isStyleSize: true).foregroundStyle(P.muted)
             } else {
                 Text(text).font(.footnote).foregroundStyle(P.muted)
                     .multilineTextAlignment(scrollsAll ? .leading : .center)
@@ -507,7 +521,7 @@ struct PlusView: View {
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             if scrollsAll {
-                FitText(text: title, style: .subheadline, isSystem: true).multilineTextAlignment(.leading)
+                FitText(text: title, style: .subheadline, isStyleSize: true).multilineTextAlignment(.leading)
                     .padding(.vertical, 14)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                     .contentShape(Rectangle())

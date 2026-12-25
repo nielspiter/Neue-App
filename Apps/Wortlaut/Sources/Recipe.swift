@@ -55,22 +55,6 @@ enum AppRecipe {
         static let recording = AppRecipe.dynamic(0xD92D20, 0xFF6B5E)
     }
 
-    /// Eigene Schrift Gantari (OFL, Resources/Fonts, `UIAppFonts` in project.yml). Wächst mit der Textgröße mit.
-    enum Typo {
-        static func gantari(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> Font {
-            Font.custom(name(weight), size: size, relativeTo: style)
-        }
-
-        static func name(_ weight: Font.Weight) -> String {
-            switch weight {
-            case .light, .thin, .ultraLight: return "Gantari-Light"
-            case .medium: return "Gantari-Medium"
-            case .semibold, .bold, .heavy, .black: return "Gantari-SemiBold"
-            default: return "Gantari-Regular"
-            }
-        }
-    }
-
     /// Ecken aller Karten und Knöpfe.
     static let radius: CGFloat = 18
     /// Seitenrand aller Seiten.
@@ -104,8 +88,7 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
-        // Knöpfe und Überschriften des Kerns in derselben Schrift und auf demselben Grund wie die eigenen Seiten.
-        theme.typeface = Theme.Typeface(regular: "Gantari-Regular", strong: "Gantari-SemiBold")
+        // Die Seiten des Kerns stehen auf demselben Grund wie die eigenen.
         theme.page = Palette.paper
         return theme
     }()
@@ -146,7 +129,20 @@ enum AppRecipe {
     }
 }
 
-/// Hauptknopf der App: Kapsel, 56 hoch, Gantari 19. Gefüllt in Tinte oder nur als Umriss.
+/// `Font.system(size:)` wüchse allein nicht mit. Obergrenzen (`quietText` und andere) gelten, wenn sie außen herum stehen.
+private struct ScaledFont: ViewModifier {
+    @ScaledMetric private var size: CGFloat
+    private let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight, style: Font.TextStyle) {
+        _size = ScaledMetric(wrappedValue: size, relativeTo: style)
+        self.weight = weight
+    }
+
+    func body(content: Content) -> some View { content.font(.system(size: size, weight: weight)) }
+}
+
+/// Hauptknopf der App: Kapsel, 56 hoch, Schrift 18. Gefüllt in Tinte oder nur als Umriss.
 struct PillButtonStyle: ButtonStyle {
     var isOutline = false
     @Environment(\.isEnabled) private var isEnabled
@@ -154,7 +150,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+            .typo(18, .semibold, relativeTo: .headline)
             .multilineTextAlignment(.center)
             .foregroundStyle(isOutline ? P.ink : P.paper)
             .padding(.horizontal, 20).padding(.vertical, 10)
@@ -181,12 +177,17 @@ struct HeadIcon: View {
     }
 }
 
-/// Bausteine der Welt „Hellzeile“ (Namen aus der ersten Fassung beibehalten): Gantari für Überschriften,
-/// Systemschrift für Fließtext, Karten weiß mit Haarlinie und Ecken 18.
+/// Bausteine der Welt „Hellzeile“ (Namen aus der ersten Fassung beibehalten): überall San Francisco,
+/// Karten weiß mit Haarlinie und Ecken 18.
 extension View {
+    /// San Francisco in einer festen Größe, die mit der Textgröße mitwächst. Eine Schrift für die ganze App.
+    func typo(_ size: CGFloat, _ weight: Font.Weight = .regular, relativeTo style: Font.TextStyle = .body) -> some View {
+        modifier(ScaledFont(size: size, weight: weight, style: style))
+    }
+
     /// Große Seitenüberschrift.
     func paperTitle() -> some View {
-        font(AppRecipe.Typo.gantari(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(AppRecipe.Palette.ink)
+        typo(34, .semibold, relativeTo: .largeTitle).foregroundStyle(AppRecipe.Palette.ink)
             .bigTitle()
     }
 
@@ -203,7 +204,7 @@ extension View {
     }
 
     func paperHeading() -> some View {
-        font(AppRecipe.Typo.gantari(20, .semibold, relativeTo: .title3)).foregroundStyle(AppRecipe.Palette.ink)
+        typo(20, .semibold, relativeTo: .title3).foregroundStyle(AppRecipe.Palette.ink)
             .keepsWordsWhole()
     }
 

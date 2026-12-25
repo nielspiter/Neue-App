@@ -310,9 +310,7 @@
 "rec.halt.stop" = "Zakończ i zapisz";
 "rec.halt.resume" = "Nagrywaj dalej";
 "speaker.progress" = "Akapity z imieniem: %1$d z %2$d";
-"speaker.swipe" = "Kilka naraz: przesuń palcem po pasku.";
 "speaker.selected" = "Wybrane akapity: %d";
-"speaker.done" = "Nazwane akapity: %d";
 "speaker.undo" = "Cofnij";
 "speaker.alternate" = "Odtąd na zmianę";
 "speaker.rest.one" = "Także dla następnego akapitu";
@@ -328,7 +326,6 @@
 "me.total.one" = "z 1 rozmowy, tylko na tym iPhonie";
 "me.total" = "rozmowy: %d, tylko na tym iPhonie";
 "me.used" = "Zajęte: %@";
-"me.sent.none" = "Nic nie wysłano";
 "me.backup" = "Tylko kopia zapasowa iPhone’a, na przykład iCloud, zawiera też dźwięk i tekst.";
 "me.datasheet.open" = "Zobacz kartę danych";
 "plus.noTrial" = "bez darmowych dni";
@@ -340,13 +337,9 @@
 "home.unnamed" = "Jeszcze bez imion";
 "plus.title.todo" = "Wiedzieć potem,\nco zrobić";
 "plus.sample" = "Przykład z wizyty u lekarza";
-"plus.f.needs" = "z Apple Intelligence, od iOS 26";
 "plus.f.noSummary" = "Podsumowanie: obecnie nie na tym iPhonie. Wymaga Apple Intelligence, od iOS 26.";
 
 /* Entwurf „neun“ (25.12.2026): Betrag und Tag am Knopf, je Stimme eine Reihe */
-"plus.f.tasks" = "Zadania i najważniejsze punkty";
-"plus.f.unlimited" = "Rozmowy i foldery bez limitu";
-"plus.f.instead" = "zamiast %1$d rozmów tygodniowo i %2$d folderów. Udostępnianie także jako PDF i napisy.";
 "plus.choose" = "Wybierz cenę";
 "plus.line.charge" = "Opłata";
 "plus.line.firstCharge" = "pierwsza opłata %@";
@@ -360,3 +353,9 @@
 "plus.renews.monthly" = "Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin przed następną opłatą.";
 "speaker.listen" = "Posłuchaj";
 "speaker.later" = "Dokończ później";
+"plus.f.ai" = "Podsumowania z Apple Intelligence";
+"plus.f.talks" = "Rozmowy bez limitu zamiast %d w tygodniu";
+"plus.f.more" = "Więcej niż %d foldery, PDF, napisy";
+"plus.due.after" = "Potem %@";
+"me.bars.others" = "Inni";
+"me.bars.each" = "jeden słupek to jedna rozmowa";

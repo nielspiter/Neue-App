@@ -102,7 +102,7 @@ struct RecordView: View {
                 Circle().fill(isRunning ? P.recording : P.voice3).frame(width: 13, height: 13)
             }
             Text(statusText)
-                .font(AppRecipe.Typo.gantari(23, .semibold, relativeTo: .title2))
+                .typo(23, .semibold, relativeTo: .title2)
                 .foregroundStyle(P.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -150,7 +150,7 @@ struct RecordView: View {
 
     private var bigTime: some View {
         Text(TimeText.clock(recorder.elapsed))
-            .font(AppRecipe.Typo.gantari(60, .light, relativeTo: .largeTitle))
+            .typo(60, .light, relativeTo: .largeTitle)
             .monospacedDigit()
             .tracking(-1.5)
             .foregroundStyle(recorder.phase == .interrupted || recorder.phase == .paused ? P.muted : P.ink)
@@ -209,7 +209,7 @@ struct RecordView: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
                 Text(text)
-                    .font(AppRecipe.Typo.gantari(18, .regular, relativeTo: .body))
+                    .typo(18, .regular, relativeTo: .body)
                     .foregroundStyle(P.faded)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -279,7 +279,7 @@ struct RecordView: View {
             VStack(alignment: .leading, spacing: 0) {
                 track(1).frame(height: RecordingTrack.axis + 16).padding(.top, 22)
                 Text(isFull ? T("rec.halt.full.title") : T("rec.halt.mic.title"))
-                    .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
+                    .typo(28, .semibold, relativeTo: .title).foregroundStyle(P.ink)
                     .bigTitle()
                     .padding(.top, 28)
                 Text(isFull ? T("rec.halt.full.body") : recorder.offersResume ? T("rec.halt.mic.retry") : T("rec.halt.mic.body"))
@@ -432,7 +432,7 @@ struct RecordView: View {
 private extension Text {
     /// Der Satz, der gerade entsteht (34/42).
     func liveStyle(_ color: Color) -> some View {
-        font(AppRecipe.Typo.gantari(34, .regular, relativeTo: .title))
+        typo(34, .regular, relativeTo: .title)
             .foregroundStyle(color)
             .lineSpacing(1)
             .fixedSize(horizontal: false, vertical: true)
@@ -442,7 +442,7 @@ private extension Text {
 
     /// Hinweise und der letzte Satz vor einer Unterbrechung (23/31).
     func noticeStyle(_ color: Color) -> some View {
-        font(AppRecipe.Typo.gantari(23, .regular, relativeTo: .title3))
+        typo(23, .regular, relativeTo: .title3)
             .foregroundStyle(color)
             .lineSpacing(3.5)
             .fixedSize(horizontal: false, vertical: true)
@@ -485,7 +485,7 @@ struct RoundKey: View {
                 .frame(width: size, height: size)
                 .frame(height: 84)
                 Text(title)
-                    .font(AppRecipe.Typo.gantari(16, .semibold, relativeTo: .callout))
+                    .typo(16, .semibold, relativeTo: .callout)
                     .foregroundStyle(P.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

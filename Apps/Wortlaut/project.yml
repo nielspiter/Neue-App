@@ -38,7 +38,6 @@ targets:
         CFBundleDevelopmentRegion: de
         CFBundleLocalizations: [de, en, fr, es, it, pt, nl, pl]
         UILaunchScreen: {}
-        UIAppFonts: [Gantari-Light.ttf, Gantari-Regular.ttf, Gantari-Medium.ttf, Gantari-SemiBold.ttf]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [audio]
         NSMicrophoneUsageDescription: "Fonotinta nimmt Gespräche auf, damit Sie sie später nachlesen können. Der Ton bleibt auf diesem iPhone."

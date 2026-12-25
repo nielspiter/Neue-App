@@ -6,27 +6,33 @@ import PhotoCore
 /// eine Zeile, wird genau dieser Text so viel kleiner, dass es passt. In den normalen Größen ist es gewöhnlicher Text.
 struct FitText: View {
     let text: String
-    /// Größe in der Grundeinstellung. Bei der Systemschrift gilt die des Stils.
+    /// Größe in der Grundeinstellung.
     var size: CGFloat = 17
     var weight: Font.Weight = .regular
     var style: Font.TextStyle = .body
-    /// Systemschrift statt Gantari.
-    var isSystem = false
+    /// Die Größe des Stils statt `size`.
+    var isStyleSize = false
     /// So viel schmaler als die Seite ist der Platz (Einzug, Karte, Kästchen).
     var inset: CGFloat = 0
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Text(text).font(font).fixedSize(horizontal: false, vertical: true)
+        sized.fixedSize(horizontal: false, vertical: true)
     }
 
-    private var font: Font {
-        guard typeSize.isAccessibilitySize else {
-            return isSystem ? Font.system(style, weight: weight) : AppRecipe.Typo.gantari(size, weight, relativeTo: style)
+    @ViewBuilder private var sized: some View {
+        if typeSize.isAccessibilitySize {
+            Text(text).font(.system(size: fitted, weight: weight))
+        } else if isStyleSize {
+            Text(text).font(.system(style, weight: weight))
+        } else {
+            Text(text).typo(size, weight, relativeTo: style)
         }
-        let fitted = WordFit.size(of: text, size: size, weight: weight, style: style, isSystem: isSystem, typeSize: typeSize,
-                                  width: UIScreen.main.bounds.width - AppRecipe.margin * 2 - inset)
-        return isSystem ? Font.system(size: fitted, weight: weight) : Font.custom(AppRecipe.Typo.name(weight), fixedSize: fitted)
+    }
+
+    private var fitted: CGFloat {
+        WordFit.size(of: text, size: size, weight: weight, style: style, isStyleSize: isStyleSize, typeSize: typeSize,
+                     width: UIScreen.main.bounds.width - AppRecipe.margin * 2 - inset)
     }
 }
 
@@ -41,18 +47,17 @@ enum WordFit {
     /// `wanted` oder kleiner, wenn das breiteste Wort sonst nicht in `width` passt. `measured` = seine Breite bei 100 Punkt.
     static func size(wanted: CGFloat, measured: CGFloat, width: CGFloat) -> CGFloat {
         guard measured > 0, width > 0 else { return wanted }
-        // Zwei Prozent Luft: Kleine Größen laufen etwas weiter als die gemessenen 100 Punkt.
-        return min(wanted, (width / measured * 98).rounded(.down))
+        // Vier Prozent Luft: San Francisco läuft in kleineren Größen etwas weiter als bei den gemessenen 100 Punkt.
+        return min(wanted, (width / measured * 96).rounded(.down))
     }
 
-    static func size(of text: String, size: CGFloat, weight: Font.Weight, style: Font.TextStyle, isSystem: Bool,
+    static func size(of text: String, size: CGFloat, weight: Font.Weight, style: Font.TextStyle, isStyleSize: Bool,
                      typeSize: DynamicTypeSize, width: CGFloat) -> CGFloat {
         let traits = UITraitCollection(preferredContentSizeCategory: category(typeSize))
         let metrics = uiStyle(style)
-        let wanted = isSystem ? UIFont.preferredFont(forTextStyle: metrics, compatibleWith: traits).pointSize
+        let wanted = isStyleSize ? UIFont.preferredFont(forTextStyle: metrics, compatibleWith: traits).pointSize
             : UIFontMetrics(forTextStyle: metrics).scaledValue(for: size, compatibleWith: traits)
-        let sample = isSystem ? UIFont.systemFont(ofSize: 100, weight: isStrong(weight) ? .semibold : .regular)
-            : UIFont(name: AppRecipe.Typo.name(weight), size: 100) ?? UIFont.systemFont(ofSize: 100)
+        let sample = UIFont.systemFont(ofSize: 100, weight: isStrong(weight) ? .semibold : .regular)
         let widest = words(text).map { ($0 as NSString).size(withAttributes: [NSAttributedString.Key.font: sample]).width }.max() ?? 0
         return self.size(wanted: wanted, measured: widest, width: width)
     }
