@@ -32,7 +32,7 @@
 "apply.none.monday" = "W poniedziałek liczenie zaczyna się od nowa.";
 "apply.placeholder" = "Jedno zdanie, dlaczego chcesz iść";
 "apply.prompt" = "Napisz jedno zdanie do: %@";
-"apply.send" = "Chcę iść";
+"apply.send" = "Wyślij prośbę";
 "apply.sent.kicker" = "Wysłano: %@";
 "apply.start1" = "Od dawna mam ochotę tam pójść, bo";
 "apply.start2" = "Znam tam";
@@ -87,8 +87,7 @@
 "circles.free" = "Wolne miejsce";
 "circles.free.body" = "Wystarczy jedno zdanie, żeby zapytać.";
 "circles.lead" = "Po lewej jest osoba, która coś planuje. Po prawej widzisz, co z twoim miejscem.";
-"circles.nobody" = "Nie ma jeszcze prawdziwych użytkowników. To, co tu robisz, do nikogo jeszcze nie dociera.";
-"circles.samples" = "Osoby przykładowe, zmyślone";
+"circles.nobody" = "To, co tu robisz, do nikogo jeszcze nie dociera.";
 "circles.start" = "Zobacz plany: %@";
 "circles.title" = "Dwa koła. Jedno jest dla ciebie.";
 "common.back" = "Wstecz";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "Zobacz przykładową zgodę";
 "sample.applications" = "Zobacz przykładowe prośby";
 "sample.applications.none" = "Wszystkie pasujące przykładowe osoby są zablokowane. Możesz to cofnąć w: „Ja”, „Ustawienia”, „Zablokowane osoby”.";
-"sample.chat" = "Przykład, wiadomości do nikogo nie docierają";
-"sample.meeting" = "Przykład, nie idź tam";
-"sample.person.a11y" = "Osoba przykładowa, zmyślona";
-"sample.plan" = "Przykład: twoja prośba do nikogo jeszcze nie dociera";
+"sample.meeting" = "Przykład, to nie jest prawdziwa osoba. Nie idź tam.";
+"sample.person" = "Przykład, to nie jest prawdziwa osoba";
 "sample.reply" = "Super! Czekam przy wejściu, w czerwonym szaliku.";
 "sample.replyButton" = "Zobacz przykładową odpowiedź";
 "sample.settings" = "Ta wersja to podgląd z osobami przykładowymi. Plany, prośby, wiadomości i skargi jeszcze do nikogo nie docierają.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Zaproponuj spotkanie: co, kiedy, jaka dzielnica.";
 "week.empty.title" = "Teraz brak planów: %@";
 "week.join" = "Idę z tobą";
-"week.left.few" = "Zostały jeszcze %d prośby";
-"week.left.one" = "Została jeszcze %d prośba";
-"week.left.other" = "Zostało jeszcze %d próśb";
-"week.samples" = "Osoby przykładowe";
+"week.samples" = "Przykłady, to nie są prawdziwe osoby";
 "week.samples.hint" = "Objaśnia dwa koła i przykłady";
 "week.seeRequest" = "Zobacz prośbę";
 "week.title" = "Ten tydzień: %@";

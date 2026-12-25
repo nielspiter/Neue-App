@@ -235,9 +235,8 @@ private struct OwnPlanBlock: View {
 
     private func accept(_ application: PlanApplication) {
         do {
-            try dating.accept(applicationID: application.id, now: nav.now)
-            Haptics.success()
-            nav.tab = .meetings
+            let meeting = try dating.accept(applicationID: application.id, now: nav.now)
+            nav.agreed = AppNav.Agreed(id: meeting.id)
         } catch {
             self.error = T("propose.error")
         }

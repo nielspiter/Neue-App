@@ -197,7 +197,7 @@ struct PlusView: View {
                 .buttonStyle(PillButtonStyle())
                 .disabled(isBuying)
                 .accessibilityIdentifier("buyPlus")
-                FootLine(text: fine(selected), centered: !big)
+                FootLine(text: fine(selected))
             }
         } else if core.purchases.isLoading {
             ProgressView().frame(maxWidth: .infinity, minHeight: 80)
@@ -285,9 +285,9 @@ struct PlusView: View {
         } else {
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 16) { linkButtons }.fixedSize()
-                VStack(spacing: 0) { linkButtons }
+                VStack(alignment: .leading, spacing: 0) { linkButtons }
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

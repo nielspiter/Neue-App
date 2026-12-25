@@ -32,7 +32,7 @@
 "apply.none.monday" = "Le compteur repart lundi.";
 "apply.placeholder" = "Une phrase pour dire pourquoi vous voulez venir";
 "apply.prompt" = "Écrivez une phrase à %@";
-"apply.send" = "Je veux venir";
+"apply.send" = "Envoyer la demande";
 "apply.sent.kicker" = "Envoyée : %@";
 "apply.start1" = "Je voulais y aller depuis longtemps, parce que";
 "apply.start2" = "Là-bas, je connais";
@@ -87,8 +87,7 @@
 "circles.free" = "Place libre";
 "circles.free.body" = "Une phrase suffit pour demander à venir.";
 "circles.lead" = "À gauche, la personne qui a un projet. À droite, où en est votre place.";
-"circles.nobody" = "Il n’y a pas encore de vrais membres. Ce que vous faites ici n’atteint encore personne.";
-"circles.samples" = "Personnes d’exemple, inventées";
+"circles.nobody" = "Ce que vous faites ici n’atteint encore personne.";
 "circles.start" = "Voir les projets à %@";
 "circles.title" = "Deux cercles. L’un est pour vous.";
 "common.back" = "Retour";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "Voir un oui d’exemple";
 "sample.applications" = "Voir des demandes d’exemple";
 "sample.applications.none" = "Toutes les personnes d’exemple correspondantes sont bloquées. Vous pouvez annuler cela sous « Moi », « Réglages », « Personnes bloquées ».";
-"sample.chat" = "Exemple, les messages n’atteignent personne";
-"sample.meeting" = "Exemple, n’y allez pas";
-"sample.person.a11y" = "Personne d’exemple, inventée";
-"sample.plan" = "Exemple : votre demande n’atteint encore personne";
+"sample.meeting" = "Exemple, pas une vraie personne. N’y allez pas.";
+"sample.person" = "Exemple, pas une vraie personne";
 "sample.reply" = "Avec plaisir ! J’attends à l’entrée, avec une écharpe rouge.";
 "sample.replyButton" = "Voir une réponse d’exemple";
 "sample.settings" = "Cette version est un aperçu avec des personnes d’exemple. Projets, demandes, messages et signalements n’atteignent encore personne.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Proposez vous-même un rendez-vous : quoi, quand, quel quartier.";
 "week.empty.title" = "Aucun projet à %@ en ce moment";
 "week.join" = "Venir aussi";
-"week.left.few" = "Encore %d demandes libres";
-"week.left.one" = "Encore %d demande libre";
-"week.left.other" = "Encore %d demandes libres";
-"week.samples" = "Personnes d’exemple";
+"week.samples" = "Exemples, pas de vraies personnes";
 "week.samples.hint" = "Explique les deux cercles et les exemples";
 "week.seeRequest" = "Voir la demande";
 "week.title" = "Cette semaine à %@";

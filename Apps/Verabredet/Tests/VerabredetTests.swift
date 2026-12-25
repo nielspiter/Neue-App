@@ -706,11 +706,43 @@ final class TextGuardTests: XCTestCase {
         for key in ApplicationText.starterKeys { XCTAssertLessThan(ApplicationText.progress(T(key) + " "), 1, key) }
     }
 
-    /// Der Knopf verspricht die Anfrage erst, wenn es einen Satz zum Senden gibt.
-    func testTheButtonAsksForTheSentenceFirst() {
-        XCTAssertEqual(ApplicationText.buttonKey("  "), "apply.first")
-        XCTAssertEqual(ApplicationText.buttonKey(T("apply.start1") + " "), "apply.first")
-        XCTAssertEqual(ApplicationText.buttonKey("Ich komme gern mit."), "apply.send")
+    /// „Anfrage senden“ ist gesperrt, bis es einen Satz zum Senden gibt.
+    func testTheButtonWaitsForTheSentence() {
+        XCTAssertFalse(ApplicationText.isValid("  "))
+        XCTAssertFalse(ApplicationText.isValid(T("apply.start1") + " "))
+        XCTAssertTrue(ApplicationText.isValid("Ich komme gern mit."))
+    }
+
+    /// Über der Leiste endet immer eine ganze Zeile: Danach liegt genau eine Unterkante auf dem Rand.
+    func testTheWeekEndsWithAWholeRow() {
+        let rows: [CGFloat] = [506, 593, 680, 767, 854]
+        for viewport in stride(from: CGFloat(510), through: 853, by: 1) {
+            let stretch = PageFit.stretch(bottoms: rows, viewport: viewport)
+            XCTAssertTrue(rows.contains { abs($0 + stretch - viewport) < 0.001 }, "\(viewport)")
+            XCTAssertGreaterThanOrEqual(stretch, -PageFit.shrink)
+            XCTAssertLessThanOrEqual(stretch, PageFit.grow)
+        }
+        XCTAssertEqual(PageFit.stretch(bottoms: rows, viewport: 854), 0, "alles passt")
+        XCTAssertEqual(PageFit.stretch(bottoms: rows, viewport: 400), 0, "nicht einmal der erste Plan passt")
+        XCTAssertEqual(PageFit.stretch(bottoms: [], viewport: 700), 0)
+        XCTAssertEqual(PageFit.stretch(bottoms: rows, viewport: 0), 0, "noch nicht gemessen")
+    }
+
+    /// Messen mit Anpassung ergibt dieselbe Anpassung: Die Seite kommt nach einem Schritt zur Ruhe.
+    func testTheWeekSettlesAfterOneStep() {
+        let rows: [CGFloat] = [506.0 + 1.0 / 3, 593.5, 680 + 2.0 / 3, 767]
+        let first = PageFit.stretch(bottoms: rows.map(PageFit.snapped), viewport: PageFit.snapped(720 + 1.0 / 3))
+        let again = PageFit.stretch(bottoms: rows.map { PageFit.snapped(($0 + first) - first) }, viewport: PageFit.snapped(720 + 1.0 / 3))
+        XCTAssertEqual(first, again)
+    }
+
+    @MainActor func testStartAgainClosesTheAgreedMoment() {
+        let nav = AppNav()
+        nav.agreed = AppNav.Agreed(id: UUID())
+        nav.shownMeeting = UUID()
+        nav.reset()
+        XCTAssertNil(nav.agreed)
+        XCTAssertNil(nav.shownMeeting)
     }
 
     func testDayAndMonthStayInOneLine() {

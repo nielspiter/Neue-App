@@ -15,6 +15,7 @@ light
 04b-vorschlagen-voll -shotStage 2 -seedDemo YES -showPropose YES
 05-von-mir -shotStage 2 -seedDemo YES -startTab mine
 06-treffen -shotStage 2 -seedDemo YES -startTab meetings
+06c-zusage -shotStage 2 -seedDemo YES -shotAgreed YES
 06b-gespraech -shotStage 2 -seedDemo YES -shotChat YES
 07b-filter -shotStage 2 -seedDemo YES -shotFilter YES
 09-ich -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
@@ -41,6 +42,7 @@ light
 25-von-mir-groesste-schrift -shotStage 2 -seedDemo YES -startTab mine -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 26-treffen-groesste-schrift -shotStage 2 -seedDemo YES -startTab meetings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 27-gespraech-groesste-schrift -shotStage 2 -seedDemo YES -shotChat YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+32-zusage-groesste-schrift -shotStage 2 -seedDemo YES -shotAgreed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 28-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 29-einstellungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 30-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -64,6 +66,7 @@ dark
 03-plan-dunkel -shotStage 2 -seedDemo YES -openPlan free
 04-vorschlagen-dunkel -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES
 05-von-mir-dunkel -shotStage 2 -seedDemo YES -startTab mine
+06c-zusage-dunkel -shotStage 2 -seedDemo YES -shotAgreed YES
 06b-gespraech-dunkel -shotStage 2 -seedDemo YES -shotChat YES
 07-leer-filter-dunkel -shotStage 2 -seedDemo YES -shotNoMatch YES
 09-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES

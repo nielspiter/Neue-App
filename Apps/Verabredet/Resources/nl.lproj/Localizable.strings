@@ -32,7 +32,7 @@
 "apply.none.monday" = "Maandag begint de telling opnieuw.";
 "apply.placeholder" = "Eén zin waarom je mee wilt";
 "apply.prompt" = "Schrijf %@ één zin";
-"apply.send" = "Ik wil graag mee";
+"apply.send" = "Verzoek versturen";
 "apply.sent.kicker" = "Verstuurd: %@";
 "apply.start1" = "Daar wilde ik al lang heen, omdat";
 "apply.start2" = "Daar ken ik";
@@ -87,8 +87,7 @@
 "circles.free" = "Plek vrij";
 "circles.free.body" = "Eén zin is genoeg om mee te vragen.";
 "circles.lead" = "Links staat wie iets van plan is. Rechts zie je hoe het met jouw plek staat.";
-"circles.nobody" = "Er zijn nog geen echte leden. Wat je hier doet, bereikt nog niemand.";
-"circles.samples" = "Voorbeeldpersonen, verzonnen";
+"circles.nobody" = "Wat je hier doet, bereikt nog niemand.";
 "circles.start" = "Plannen in %@ bekijken";
 "circles.title" = "Twee cirkels. Eén is voor jou.";
 "common.back" = "Terug";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "Voorbeeld-ja bekijken";
 "sample.applications" = "Voorbeeldverzoeken bekijken";
 "sample.applications.none" = "Alle passende voorbeeldpersonen zijn geblokkeerd. Je kunt dat opheffen onder ‘Ik’, ‘Instellingen’, ‘Geblokkeerde personen’.";
-"sample.chat" = "Voorbeeld, berichten bereiken niemand";
-"sample.meeting" = "Voorbeeld, ga er niet heen";
-"sample.person.a11y" = "Voorbeeldpersoon, verzonnen";
-"sample.plan" = "Voorbeeld: je verzoek bereikt nog niemand";
+"sample.meeting" = "Voorbeeld, geen echte persoon. Ga er niet heen.";
+"sample.person" = "Voorbeeld, geen echte persoon";
 "sample.reply" = "Leuk! Ik wacht bij de ingang en draag een rode sjaal.";
 "sample.replyButton" = "Voorbeeldantwoord bekijken";
 "sample.settings" = "Deze versie is een preview met voorbeeldpersonen. Plannen, verzoeken, berichten en meldingen bereiken nog niemand.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Stel zelf een afspraak voor: wat, wanneer, welke wijk.";
 "week.empty.title" = "Nu geen plannen in %@";
 "week.join" = "Meegaan";
-"week.left.few" = "Nog %d verzoeken vrij";
-"week.left.one" = "Nog %d verzoek vrij";
-"week.left.other" = "Nog %d verzoeken vrij";
-"week.samples" = "Voorbeeldpersonen";
+"week.samples" = "Voorbeelden, geen echte personen";
 "week.samples.hint" = "Legt de twee cirkels en de voorbeelden uit";
 "week.seeRequest" = "Verzoek bekijken";
 "week.title" = "Deze week in %@";

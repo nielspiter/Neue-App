@@ -98,6 +98,11 @@ final class AppNav {
     var weekPath: [UUID] = []
     /// „Mitkommen“ in der Woche: Der Plan öffnet sich gleich mit dem Cursor im Satzfeld.
     var focusSentence = false
+    /// Gerade zugesagt: Die zwei Kreise rücken einmal groß zusammen (`AgreedView`).
+    struct Agreed: Identifiable, Equatable { let id: UUID }
+    var agreed: Agreed?
+    /// Welches Treffen der Reiter „Treffen“ groß zeigt; `nil` = das nächste.
+    var shownMeeting: UUID?
     /// Offenes Gespräch (Kennung des Treffens).
     var meetPath: [UUID] = []
     /// Seiten über „Ich“. Ein Pfad statt `navigationDestination(isPresented:)`: War der Bool beim ersten Zeichnen schon wahr,
@@ -128,6 +133,8 @@ final class AppNav {
         tab = .plans
         weekPath = []
         meetPath = []
+        agreed = nil
+        shownMeeting = nil
         focusSentence = false
         showSettings = false
         showFilter = false

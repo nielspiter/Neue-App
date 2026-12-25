@@ -7,6 +7,17 @@ struct WeekView: View {
     @Environment(CoreServices.self) private var core
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// Gemessene Unterkanten der Pläne und die sichtbare Höhe, siehe `stretch`.
+    @State private var edges: [RowEdge] = []
+    @State private var viewport: CGFloat = 0
+
+    /// Um so viel wird das Bild des ersten Plans höher (oder flacher), damit über der Leiste eine ganze Zeile endet. Gerechnet wird mit
+    /// den Kanten ohne diese Anpassung, deshalb kann sich das Messen nicht selbst anstoßen.
+    private var stretch: CGFloat {
+        guard !typeSize.isAccessibilitySize else { return 0 }
+        return PageFit.stretch(bottoms: edges.map { PageFit.snapped($0.bottom - $0.stretch) }, viewport: PageFit.snapped(viewport))
+    }
 
     private var now: Date { nav.now }
     private var city: City { Cities.city(dating.me.cityID) }
@@ -35,8 +46,15 @@ struct WeekView: View {
                     }
                     .padding(.horizontal, Palette.margin)
                     .padding(.bottom, 24)
+                    .coordinateSpace(name: RowEdge.space)
+                    .onPreferenceChange(RowEdges.self) { edges = $0 }
                 }
                 .scrollForScreenshots()
+                .background {
+                    GeometryReader { geo in
+                        Color.clear.onChange(of: geo.size.height, initial: true) { _, height in viewport = height }
+                    }
+                }
             }
             .clearStatusBar()
             .paperBackground()
@@ -54,10 +72,10 @@ struct WeekView: View {
     @ViewBuilder
     private func content(_ plans: [DatePlan]) -> some View {
         if let lead = plans.first {
-            LeadPlan(plan: lead).id(lead.id)
+            LeadPlan(plan: lead, picture: 104 + stretch).reportsBottom(stretch: stretch).id(lead.id)
             ForEach(plans.dropFirst()) { plan in
                 Hair()
-                PlanRow(plan: plan).id(plan.id)
+                PlanRow(plan: plan).reportsBottom(stretch: stretch).id(plan.id)
             }
             // Die eigene Verabredung bleibt immer stehen; passt sonst kein Plan zum Filter, steht das hier.
             if filterHidesAll(plans) {
@@ -72,7 +90,30 @@ struct WeekView: View {
     }
 }
 
-/// Titel und die Marke „Beispiel-Personen“ (öffnet die Erklärung), rechts der Filter. Wie viele Anfragen noch frei sind, steht dort,
+/// Unterkante eines Plans in der Woche und die Anpassung, mit der gerade gezeichnet wurde.
+struct RowEdge: Equatable {
+    static let space = "week"
+    let bottom: CGFloat
+    let stretch: CGFloat
+}
+
+struct RowEdges: PreferenceKey {
+    static let defaultValue: [RowEdge] = []
+    static func reduce(value: inout [RowEdge], nextValue: () -> [RowEdge]) { value += nextValue() }
+}
+
+private extension View {
+    func reportsBottom(stretch: CGFloat) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.preference(key: RowEdges.self,
+                                       value: [RowEdge(bottom: geo.frame(in: .named(RowEdge.space)).maxY, stretch: stretch)])
+            }
+        }
+    }
+}
+
+/// Titel und die Marke „Beispiele“ (öffnet die Erklärung), rechts der Filter. Wie viele Anfragen noch frei sind, steht dort,
 /// wo man anfragt: unter „Mitkommen“.
 private struct WeekHeader: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -218,17 +259,60 @@ struct LeadPlan: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     let plan: DatePlan
+    /// Höhe des Ortsbilds.
+    var picture: CGFloat = 104
 
     var body: some View {
         let state = dating.state(of: plan, now: nav.now)
         let parts = PlanText.parts(plan.what)
+        if typeSize.isAccessibilitySize { large(state, parts.title, parts.rest) } else { regular(state, parts.title, parts.rest) }
+    }
+
+    /// Bei sehr großer Schrift stehen Kreise und Uhrzeit nebeneinander und der Knopf gleich unter dem Titel, damit man „Mitkommen“
+    /// ohne Blättern sieht. Person und Ort folgen darunter.
+    private func large(_ state: PlanState, _ title: String, _ rest: String?) -> some View {
+        let seats = dating.seats(for: plan)
+        let inset = 2 * Palette.margin + DuoCircles.width(88, state: .free) + 16
+        return VStack(alignment: .leading, spacing: 0) {
+            Button { nav.open(planID: plan.id) } label: {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(alignment: .center, spacing: 16) {
+                        DuoCircles(left: seats.left, right: seats.right, state: state, size: 88)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Txt(plan.start.timeText, .time, inset: inset)
+                            Txt(plan.start.relativeDay(to: nav.now), .note, Palette.sub, inset: inset)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    Txt(title, .heading)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("plan.open.hint"))
+            action(state).padding(.top, 14)
+            VStack(alignment: .leading, spacing: 4) {
+                if let rest { Txt(rest, .note, Palette.sub) }
+                Txt(PlanText.line(plan, person: dating.person(plan.ownerID)), .note, Palette.sub)
+            }
+            .accessibilityElement(children: .combine)
+            .padding(.top, 14)
+            .padding(.bottom, 20)
+        }
+        .padding(.top, 20)
+    }
+
+    private func regular(_ state: PlanState, _ title: String, _ rest: String?) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Button { nav.open(planID: plan.id) } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 104, circle: 88,
+                    DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: picture, circle: 88,
                                when: (plan.start.relativeDay(to: nav.now), plan.start.timeText))
-                    Txt(parts.title, .heading).padding(.top, 12)
-                    if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
+                    Txt(title, .heading).padding(.top, 12)
+                    if let rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
                     Txt(PlanText.line(plan, person: dating.person(plan.ownerID)), .note, Palette.sub).padding(.top, 2)
                 }
                 .multilineTextAlignment(.leading)
@@ -251,7 +335,7 @@ struct LeadPlan: View {
             VStack(spacing: 8) {
                 Pill(T("week.join"), height: 48) { nav.open(planID: plan.id, writing: true) }
                     .accessibilityIdentifier("joinButton")
-                FootLine(text: left == 0 ? T("apply.none") : P("week.left", left), centered: !typeSize.isAccessibilitySize)
+                FootLine(text: left == 0 ? T("apply.none") : P("apply.left", left), centered: !typeSize.isAccessibilitySize)
             }
         case .applied:
             Pill(T("week.seeRequest"), .second, height: 48) { nav.open(planID: plan.id) }

@@ -32,7 +32,7 @@
 "apply.none.monday" = "El lunes empieza la cuenta de nuevo.";
 "apply.placeholder" = "Una frase sobre por qué quieres ir";
 "apply.prompt" = "Escribe una frase a %@";
-"apply.send" = "Quiero ir";
+"apply.send" = "Enviar solicitud";
 "apply.sent.kicker" = "Enviada: %@";
 "apply.start1" = "Hace tiempo que quería ir, porque";
 "apply.start2" = "Allí conozco";
@@ -87,8 +87,7 @@
 "circles.free" = "Sitio libre";
 "circles.free.body" = "Basta una frase para pedir ir.";
 "circles.lead" = "A la izquierda, quien tiene un plan. A la derecha ves cómo está tu sitio.";
-"circles.nobody" = "Aún no hay miembros reales. Lo que haces aquí todavía no llega a nadie.";
-"circles.samples" = "Personas de ejemplo, inventadas";
+"circles.nobody" = "Lo que haces aquí todavía no llega a nadie.";
 "circles.start" = "Ver planes en %@";
 "circles.title" = "Dos círculos. Uno es para ti.";
 "common.back" = "Atrás";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "Ver un sí de ejemplo";
 "sample.applications" = "Ver solicitudes de ejemplo";
 "sample.applications.none" = "Todas las personas de ejemplo adecuadas están bloqueadas. Puedes deshacerlo en «Yo», «Ajustes», «Personas bloqueadas».";
-"sample.chat" = "Ejemplo, los mensajes no llegan a nadie";
-"sample.meeting" = "Ejemplo, no acudas";
-"sample.person.a11y" = "Persona de ejemplo, inventada";
-"sample.plan" = "Ejemplo: tu solicitud aún no llega a nadie";
+"sample.meeting" = "Ejemplo, no es una persona real. No acudas.";
+"sample.person" = "Ejemplo, no es una persona real";
 "sample.reply" = "¡Genial! Espero en la entrada, con una bufanda roja.";
 "sample.replyButton" = "Ver una respuesta de ejemplo";
 "sample.settings" = "Esta versión es una vista previa con personas de ejemplo. Planes, solicitudes, mensajes y denuncias aún no llegan a nadie.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Propón tú una cita: qué, cuándo, qué barrio.";
 "week.empty.title" = "Ahora no hay planes en %@";
 "week.join" = "Apuntarme";
-"week.left.few" = "Te quedan %d solicitudes";
-"week.left.one" = "Te queda %d solicitud";
-"week.left.other" = "Te quedan %d solicitudes";
-"week.samples" = "Personas de ejemplo";
+"week.samples" = "Ejemplos, no son personas reales";
 "week.samples.hint" = "Explica los dos círculos y los ejemplos";
 "week.seeRequest" = "Ver solicitud";
 "week.title" = "Esta semana en %@";

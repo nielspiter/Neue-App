@@ -205,10 +205,10 @@ struct Mark: View {
     }
 }
 
-/// Marke „Beispiel“ an einer erfundenen Person.
+/// Marke an einer erfundenen Person, überall derselbe Wortlaut.
 struct SampleMark: View {
     var body: some View {
-        Mark(text: T("common.sample")).accessibilityLabel(T("sample.person.a11y"))
+        Mark(text: T("sample.person"))
     }
 }
 

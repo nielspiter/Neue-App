@@ -151,11 +151,9 @@ struct DuoCircles: View {
     @ViewBuilder
     private var place: some View {
         switch state {
-        case .agreed:
-            // Von unten gefüllt; dieselbe Ansicht wie „angefragt“, damit der Übergang gleitet.
-            pending(fill: 1)
-        case .applied:
-            pending(fill: 0.5)
+        case .applied, .agreed:
+            // Ein Zweig für beide Stände: Nur so ist es für SwiftUI derselbe Kreis, der sich bei der Zusage von unten füllt.
+            pending(fill: state == .agreed ? 1 : 0.5)
         case .free:
             ZStack {
                 Circle().fill(Palette.paper)
@@ -178,6 +176,8 @@ struct DuoCircles: View {
             Circle().strokeBorder(Palette.accent, lineWidth: 2)
             if fill < 1 {
                 word(right == .me ? T("circle.you") : "?", Palette.accent)
+            } else if right == .me, myPhoto == nil {
+                word(T("circle.you"), Palette.onAccent)
             } else {
                 filled(right)
             }

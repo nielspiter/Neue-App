@@ -328,7 +328,7 @@ struct CheckResultView: View {
 
     private var demoNote: some View {
         VStack(alignment: .leading, spacing: 6) {
-            SampleMark()
+            Mark(text: T("common.sample"))
             FootLine(text: T("check.demo"))
         }
         .padding(.top, 12)

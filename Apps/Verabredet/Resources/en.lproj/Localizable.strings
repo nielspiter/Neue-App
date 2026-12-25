@@ -32,7 +32,7 @@
 "apply.none.monday" = "The count starts again on Monday.";
 "apply.placeholder" = "One sentence on why you'd like to come";
 "apply.prompt" = "Write %@ a sentence";
-"apply.send" = "I’d like to join";
+"apply.send" = "Send request";
 "apply.sent.kicker" = "Sent: %@";
 "apply.start1" = "I've wanted to go there for ages because";
 "apply.start2" = "I know a place there:";
@@ -87,8 +87,7 @@
 "circles.free" = "Spot free";
 "circles.free.body" = "One sentence is enough to ask to join.";
 "circles.lead" = "On the left is the person with the plan. On the right you see how things stand with your spot.";
-"circles.nobody" = "There are no real members yet. What you do here doesn’t reach anyone yet.";
-"circles.samples" = "Sample people, invented";
+"circles.nobody" = "What you do here doesn’t reach anyone yet.";
 "circles.start" = "See plans in %@";
 "circles.title" = "Two circles. One is for you.";
 "common.back" = "Back";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "See a sample yes";
 "sample.applications" = "See sample requests";
 "sample.applications.none" = "All matching sample people are blocked. You can undo this under “Me”, “Settings”, “Blocked people”.";
-"sample.chat" = "Sample, messages reach nobody";
-"sample.meeting" = "Sample, please don’t go there";
-"sample.person.a11y" = "Sample person, invented";
-"sample.plan" = "Sample: your request doesn’t reach anyone yet";
+"sample.meeting" = "Sample, not a real person. Please don’t go there.";
+"sample.person" = "Sample, not a real person";
 "sample.reply" = "Great! I'll wait at the entrance, wearing a red scarf.";
 "sample.replyButton" = "See a sample reply";
 "sample.settings" = "This version is a preview with sample people. Plans, requests, messages and reports don't reach anyone yet.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Propose a meeting yourself: what, when, which district.";
 "week.empty.title" = "No plans in %@ right now";
 "week.join" = "Join";
-"week.left.few" = "%d requests left";
-"week.left.one" = "%d request left";
-"week.left.other" = "%d requests left";
-"week.samples" = "Sample people";
+"week.samples" = "Samples, not real people";
 "week.samples.hint" = "Explains the two circles and the samples";
 "week.seeRequest" = "See request";
 "week.title" = "This week in %@";

@@ -2,18 +2,17 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Treffen: das nächste Treffen groß, darunter „Jemandem Bescheid geben“ und die Rückmelde-Erinnerung, dann die letzten Nachrichten
-/// (dort steht, wo man sich trifft; der Verlauf hat eine eigene Seite) und das Absagen. Melden steht im Drei-Punkte-Menü. Ein Gespräch
-/// gibt es nur mit Zusage; es schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
+/// Treffen: das nächste Treffen groß, darunter die letzte Nachricht mit „Mara schreiben“ (der Verlauf hat eine eigene Seite), dann
+/// „Jemandem Bescheid geben“ und die Rückmelde-Erinnerung. Absagen und Melden stehen im Drei-Punkte-Menü. Ein Gespräch gibt es nur
+/// mit Zusage; es schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
-    @State private var selected: UUID?
 
     var body: some View {
         @Bindable var nav = nav
         let meetings = dating.visibleMeetings(now: nav.now)
-        let current = meetings.first { $0.id == selected } ?? meetings.first
+        let current = meetings.first { $0.id == nav.shownMeeting } ?? meetings.first
         NavigationStack(path: $nav.meetPath) {
             ScrollViewReader { proxy in
                 ScrollView {
@@ -22,7 +21,7 @@ struct MeetingsView: View {
                         if let current {
                             MeetingDetail(meeting: current).id(current.id)
                             others(meetings.filter { $0.id != current.id }) { id in
-                                selected = id
+                                nav.shownMeeting = id
                                 withAnimation { proxy.scrollTo("top", anchor: .top) }
                             }
                         } else {
@@ -40,6 +39,8 @@ struct MeetingsView: View {
             .navigationDestination(for: UUID.self) { id in ChatView(meetingID: id) }
         }
         .tint(Palette.ink)
+        // Beim nächsten Besuch steht wieder das nächste Treffen oben.
+        .onDisappear { nav.shownMeeting = nil }
     }
 
     @ViewBuilder
@@ -122,10 +123,13 @@ struct MeetingDetail: View {
                 if let partner { menu(partner) }
             }
             facts(partner)
-            Hair().padding(.top, 14)
+            if ChatRule.isOpen(meeting, now: nav.now) {
+                writeRow(partner).padding(.top, 18).padding(.bottom, 6)
+            } else {
+                Hair().padding(.top, 14)
+                chatRow(partner)
+            }
             if meeting.status == .agreed { companion(partner) }
-            if ChatRule.isOpen(meeting, now: nav.now) { recentMessages(partner) } else { chatRow(partner) }
-            if meeting.status == .agreed, meeting.start > nav.now { cancelRow }
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -144,8 +148,12 @@ struct MeetingDetail: View {
         }
     }
 
+    /// Absagen steht zuerst; davor kommt immer eine Rückfrage.
     private func menu(_ partner: Person) -> some View {
         MoreMenu {
+            if meeting.status == .agreed, meeting.start > nav.now {
+                Button(T("meeting.cancel.confirm"), systemImage: "calendar.badge.minus", role: .destructive) { confirmCancel = true }
+            }
             Button(T("safety.report.person", partner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
         }
     }
@@ -156,7 +164,7 @@ struct MeetingDetail: View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
         DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 138, circle: 88,
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 172, circle: 88,
                    when: (meeting.start.relativeDay(to: nav.now), meeting.start.timeText))
             .padding(.top, 6)
         Txt(parts.title, .heading).padding(.top, 12).accessibilityAddTraits(.isHeader)
@@ -168,46 +176,29 @@ struct MeetingDetail: View {
         if partner?.isSample == true { Mark(text: T("sample.meeting")).padding(.top, 8) }
     }
 
-    /// Die letzten zwei Nachrichten und „Mara schreiben“; ein Tipp öffnet das ganze Gespräch.
-    private func recentMessages(_ partner: Person?) -> some View {
-        let recent = Array(meeting.messages.suffix(2))
-        return VStack(alignment: .leading, spacing: 0) {
-            if let first = recent.first {
-                Button { nav.meetPath = [meeting.id] } label: {
-                    VStack(alignment: .leading, spacing: 0) {
-                        FootLine(text: (first.fromMe ? T("chat.you") : partner?.firstName ?? "") + ", "
-                            + MeetingText.stamp(first.sentAt, now: nav.now))
-                        ForEach(recent) { message in ChatBubble(text: message.text, fromMe: message.fromMe) }
-                    }
-                    .contentShape(Rectangle())
+    /// Die letzte Nachricht und „Mara schreiben“ in einem: Ein Tipp öffnet das ganze Gespräch.
+    private func writeRow(_ partner: Person?) -> some View {
+        let last = meeting.messages.last.map { ($0.fromMe ? T("chat.you") : partner?.firstName ?? "") + ": " + $0.text }
+        return Button { nav.meetPath = [meeting.id] } label: {
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Txt(T("chat.write", partner?.firstName ?? ""), .body, weight: .semibold, inset: 110)
+                    Txt(last ?? T("chat.empty"), .note, inset: 110)
                 }
-                .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
-                .accessibilityHint(T("chat.title"))
-            } else {
-                Txt(T("chat.empty"), .note, Palette.sub)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
+                    .accessibilityHidden(true)
             }
-            Pill(T("chat.write", partner?.firstName ?? ""), .second, height: 48) { nav.meetPath = [meeting.id] }
-                .padding(.top, 14)
-                .accessibilityIdentifier("openChat")
+            .padding(.horizontal, 18)
+            .padding(.vertical, 14)
+            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+            .contentShape(Rectangle())
         }
-        .padding(.top, 18)
-        .padding(.bottom, 10)
-    }
-
-    /// Sichtbar statt im Menü: Wer nicht kann, soll es leicht sagen können. Davor kommt immer eine Rückfrage.
-    private var cancelRow: some View {
-        VStack(spacing: 0) {
-            Hair()
-            Button { confirmCancel = true } label: {
-                Txt(T("meeting.cancel.confirm"), .body, Palette.warn)
-                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("cancelMeeting")
-        }
-        .padding(.top, 8)
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint(T("chat.title"))
+        .accessibilityIdentifier("openChat")
     }
 
     /// „Gespräch zum Treffen“ zum Nachlesen, wenn es geschlossen ist.
@@ -326,7 +317,7 @@ struct ChatView: View {
             VStack(alignment: .leading, spacing: 1) {
                 Txt(partner?.firstName ?? "", .heading, inset: 170).accessibilityAddTraits(.isHeader)
                 Txt([when, plan.map { PlanText.title($0.what) }].compactMap { $0 }.joined(separator: " · "), .note, Palette.sub, inset: 170)
-                if partner?.isSample == true { Mark(text: T("sample.chat")).padding(.top, 5) }
+                if partner?.isSample == true { SampleMark().padding(.top, 5) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

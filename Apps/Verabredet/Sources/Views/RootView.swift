@@ -44,8 +44,13 @@ struct RootView: View {
                 .environment(dating)
                 .environment(nav)
         }
+        .fullScreenCover(item: $nav.agreed) { moment in
+            AgreedView(meetingID: moment.id)
+                .environment(dating)
+                .environment(nav)
+        }
         .paywallCover($nav.showPlus)
-        .reviewPrompt(core: core, isBusy: nav.showPropose || nav.showCircles)
+        .reviewPrompt(core: core, isBusy: nav.showPropose || nav.showCircles || nav.agreed != nil)
         .onAppear(perform: start)
         // „Begrüßung neu starten“ zeigt die heutigen Werte (`OnboardingSync`).
         .onChange(of: OnboardingSync.values(me: dating.me, filter: dating.filter), initial: true) { _, values in
@@ -107,6 +112,9 @@ struct RootView: View {
             nav.tab = .meetings
             nav.meetPath = [meeting.id]
         }
+        if defaults.bool(forKey: "shotAgreed"), let meeting = dating.visibleMeetings(now: nav.now).first {
+            nav.agreed = AppNav.Agreed(id: meeting.id)
+        }
         if defaults.bool(forKey: "showPaywall") { nav.showPlus = true }
         if defaults.bool(forKey: "shotCircles") { nav.showCircles = true }
         if defaults.bool(forKey: "showPropose") { nav.showPropose = true }
@@ -133,6 +141,8 @@ struct TabBar: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
 
+    private static let iconHeight: CGFloat = 30
+
     var body: some View {
         HStack(spacing: 0) {
             tab(.plans, "tab.plans") { icon("calendar", $0) }
@@ -157,7 +167,7 @@ struct TabBar: View {
             VStack(spacing: 3) {
                 Image(systemName: "plus").font(.system(size: 18, weight: .semibold))
                     .foregroundStyle(Palette.onAccent)
-                    .frame(width: 52, height: 30)
+                    .frame(width: 52, height: Self.iconHeight)
                     .background(Palette.accent, in: Capsule())
                 label("tab.propose", on: false).foregroundStyle(Palette.ink)
             }
@@ -192,11 +202,13 @@ struct TabBar: View {
             }
             nav.tab = tab
         } label: {
-            VStack(spacing: 6) {
+            VStack(spacing: 3) {
                 icon(on)
                     .overlay(alignment: .topTrailing) {
                         if badge > 0 { badgeMark(badge) }
                     }
+                    // So hoch wie die Kapsel „Vorschlagen“: Alle fünf Beschriftungen stehen auf einer Linie.
+                    .frame(height: Self.iconHeight)
                 label(key, on: on)
             }
             .foregroundStyle(on ? Palette.accent : Palette.sub)
@@ -220,7 +232,7 @@ struct TabBar: View {
 }
 
 /// Erklärt einmal, was die zwei Kreise bedeuten, mit den echten Kreisen. Sagt zugleich, dass alle Personen Beispiele sind und
-/// noch nichts jemanden erreicht. Danach jederzeit über die Marke „Beispiel-Personen“ in der Woche.
+/// noch nichts jemanden erreicht. Danach jederzeit über die Marke „Beispiele“ in der Woche.
 struct CirclesView: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -249,7 +261,7 @@ struct CirclesView: View {
                     Hair()
                     row(people[2], .agreed, T("circles.agreed"), T("circles.agreed.body"))
                 }
-                Txt(T("circles.samples") + ". " + T("circles.nobody"), .note, Palette.sub).padding(.top, 14)
+                Txt(T("week.samples") + ". " + T("circles.nobody"), .note, Palette.sub).padding(.top, 14)
             } foot: {
                 Pill(T("circles.start", Cities.city(dating.me.cityID).name)) { dismiss() }
                     .accessibilityIdentifier("circlesDone")

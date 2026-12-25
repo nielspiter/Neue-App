@@ -63,7 +63,7 @@ struct PlanDetailView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(plan, sample: !mine && owner?.isSample == true, canApply: canApply)
+                    header(plan, sample: !mine && owner?.isSample == true)
                     if let owner, !mine { personBlock(owner).padding(.top, 24) }
                     middle(plan, owner: owner, canApply: canApply)
                     if writes, isLarge, let owner {
@@ -100,7 +100,7 @@ struct PlanDetailView: View {
         }
     }
 
-    private func header(_ plan: DatePlan, sample: Bool, canApply: Bool) -> some View {
+    private func header(_ plan: DatePlan, sample: Bool) -> some View {
         let state = dating.state(of: plan, now: nav.now)
         let parts = PlanText.parts(plan.what)
         let place = plan.district + " · " + Durations.text(plan.durationMinutes)
@@ -112,12 +112,8 @@ struct PlanDetailView: View {
                 .padding(.top, 16)
             if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
             if sample {
-                // Ehrlich, bevor man schreibt: Der Satz erreicht niemanden. Danach sagt das der Stand der Anfrage.
-                Group {
-                    if canApply { Mark(text: T("sample.plan")) } else { SampleMark() }
-                }
-                .padding(.top, 8)
-                .padding(.bottom, 4)
+                // Ehrlich, bevor man schreibt: Hier liest niemand mit. Nach dem Senden sagt es auch der Stand der Anfrage.
+                SampleMark().padding(.top, 8).padding(.bottom, 4)
             }
             if isLarge {
                 Txt(plan.start.weekdayStart + ", " + plan.start.timeText).padding(.top, 10)
@@ -153,11 +149,7 @@ struct PlanDetailView: View {
     private func sendBlock(_ plan: DatePlan, owner: Person) -> some View {
         let left = dating.applicationsLeft(plus: plus, now: nav.now)
         if left > 0 {
-            applyField(owner)
-            // Ohne Satz ist der Knopf grau, sagt, was zuerst kommt, und setzt den Cursor; mit Satz wird er voll grün und schickt ab.
-            Pill(T(ApplicationText.buttonKey(text)), ApplicationText.isValid(text) ? .main : .second) { send(plan) }
-                .accessibilityIdentifier("applyButton")
-            if !focused || isLarge { FootLine(text: P("apply.left", left), centered: !isLarge) }
+            applyField(plan, owner: owner, left: left)
         } else if plus || !AppRecipe.sellsPlus {
             Pill(T("apply.none")) {}.disabled(true)
             FootLine(text: T("apply.none.monday"), centered: !isLarge)
@@ -167,29 +159,55 @@ struct PlanDetailView: View {
         }
     }
 
-    private func applyField(_ owner: Person) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+    /// Feld und Knopf in einem Rahmen: Der Knopf bleibt grau und gesperrt, bis ein Satz dasteht. Die kleine Zeile darüber sagt, was
+    /// zuerst kommt, und mit fertigem Satz, wie viele Anfragen noch frei sind.
+    private func applyField(_ plan: DatePlan, owner: Person, left: Int) -> some View {
+        let ready = ApplicationText.isValid(text)
+        let shape = RoundedRectangle(cornerRadius: 29, style: .continuous)
+        return VStack(alignment: .leading, spacing: 8) {
             if text.isEmpty, focused { starters }
-            TextField(T("apply.label", owner.firstName), text: $text, prompt: fieldPrompt(T("apply.prompt", owner.firstName)), axis: .vertical)
-                .lineLimit(1...5)
-                .modifier(FieldBox())
-                .focused($focused)
-                .submitLabel(.done)
-                .accessibilityHint(T("apply.placeholder"))
-                .accessibilityIdentifier("applyField")
-                .onChange(of: text) { _, new in
-                    // Zeilenumbruch auf der Tastatur heißt hier „fertig“.
-                    if new.contains("\n") { focused = false }
-                    let limited = ApplicationText.limited(new)
-                    if limited != new { text = limited }
-                    error = nil
-                }
+            FootLine(text: ready ? P("apply.left", left) : T("apply.first"))
+            VStack(spacing: 4) {
+                sentenceField(owner)
+                Pill(T("apply.send"), height: 48) { send(plan) }
+                    .disabled(!ready)
+                    .accessibilityHint(ready ? "" : T("apply.first"))
+                    .accessibilityIdentifier("applyButton")
+            }
+            .padding(5)
+            .background(Palette.paper, in: shape)
+            .overlay { shape.strokeBorder(focused ? Palette.accent : Palette.ring, lineWidth: 1) }
+            .contentShape(shape)
+            // Ein Tipp irgendwo in den Rahmen setzt den Cursor ins Feld.
+            .onTapGesture { focused = true }
             if text.count > ApplicationText.limit / 2 {
                 Txt(T("apply.count.a11y", text.count, ApplicationText.limit), .foot,
                     text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
             }
             if let error { Txt(error, .note, Palette.warn, weight: .medium) }
         }
+    }
+
+    private func sentenceField(_ owner: Person) -> some View {
+        TextField(T("apply.label", owner.firstName), text: $text, prompt: fieldPrompt(T("apply.prompt", owner.firstName)), axis: .vertical)
+            .lineLimit(1...5)
+            .fieldFont()
+            .foregroundStyle(Palette.ink)
+            .tint(Palette.accent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .frame(minHeight: 46)
+            .focused($focused)
+            .submitLabel(.done)
+            .accessibilityHint(T("apply.placeholder"))
+            .accessibilityIdentifier("applyField")
+            .onChange(of: text) { _, new in
+                // Zeilenumbruch auf der Tastatur heißt hier „fertig“.
+                if new.contains("\n") { focused = false }
+                let limited = ApplicationText.limited(new)
+                if limited != new { text = limited }
+                error = nil
+            }
     }
 
     /// Drei Satzanfänge, sobald der Cursor im leeren Feld steht.
@@ -286,8 +304,8 @@ struct PlanDetailView: View {
 
     private func showSampleAcceptance(_ application: PlanApplication) {
         do {
-            try dating.addSampleAcceptance(applicationID: application.id, now: nav.now)
-            Haptics.success()
+            let meeting = try dating.addSampleAcceptance(applicationID: application.id, now: nav.now)
+            nav.agreed = AppNav.Agreed(id: meeting.id)
         } catch {
             self.error = T("propose.error")
         }

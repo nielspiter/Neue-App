@@ -140,9 +140,6 @@ enum ApplicationText {
         return !c.isEmpty && c.count <= limit && !isOnlyStarter(c)
     }
 
-    /// Was auf dem Knopf steht: erst der Satz, dann die Anfrage.
-    static func buttonKey(_ text: String) -> String { isValid(text) ? "apply.send" : "apply.first" }
-
     /// Angebotene Satzanfänge. Ein Anfang allein ist noch kein Satz.
     static let starterKeys = ["apply.start1", "apply.start2", "apply.start3"]
 
@@ -320,6 +317,27 @@ enum DayStrip {
         let order: [PlanState] = [.agreed, .applied, .free, .closed]
         return order.first { states.contains($0) }
     }
+}
+
+/// Die Woche endet am unteren Rand mit einer ganzen Zeile: Das Bild des nächsten Plans wird dafür etwas höher oder flacher.
+enum PageFit {
+    /// So viel darf das Bild flacher werden, damit eine fast ganz sichtbare Zeile noch passt.
+    static let shrink: CGFloat = 24
+    /// So viel darf es höchstens wachsen (die Zeichnung ist rund 200 hoch, das Bild von sich aus 104).
+    static let grow: CGFloat = 80
+
+    /// - Parameters:
+    ///   - bottoms: Unterkanten der Pläne von oben nach unten, gemessen ohne diese Anpassung.
+    ///   - viewport: sichtbare Höhe über der Leiste.
+    static func stretch(bottoms: [CGFloat], viewport: CGFloat) -> CGFloat {
+        guard viewport > 0, let next = bottoms.first(where: { $0 > viewport }),
+              let whole = bottoms.last(where: { $0 <= viewport }) else { return 0 }
+        let missing = next - viewport
+        return missing <= shrink ? -missing : min(viewport - whole, grow)
+    }
+
+    /// Auf Sechstelpunkte gerundet: Bildpunkte liegen auf Halben oder Dritteln. So schwankt der Wert beim Messen nie.
+    static func snapped(_ value: CGFloat) -> CGFloat { (value * 6).rounded() / 6 }
 }
 
 /// Treffen-Begleiter (SOLL.md V3): Rückmelde-Erinnerung 2 Std. nach Beginn, nur auf dem iPhone.

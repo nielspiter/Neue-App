@@ -32,7 +32,7 @@
 "apply.none.monday" = "Am Montag beginnt die Zählung neu.";
 "apply.placeholder" = "Ein Satz, warum Sie mitkommen möchten";
 "apply.prompt" = "Schreiben Sie %@ einen Satz";
-"apply.send" = "Ich möchte mitkommen";
+"apply.send" = "Anfrage senden";
 "apply.sent.kicker" = "Gesendet: %@";
 "apply.start1" = "Da wollte ich schon lange hin, weil";
 "apply.start2" = "Ich kenne dort";
@@ -87,8 +87,7 @@
 "circles.free" = "Platz frei";
 "circles.free.body" = "Ein Satz genügt, um mitzukommen.";
 "circles.lead" = "Links steht, wer etwas vorhat. Rechts sehen Sie, wie es um Ihren Platz steht.";
-"circles.nobody" = "Es gibt noch keine echten Mitglieder. Was Sie hier tun, erreicht noch niemanden.";
-"circles.samples" = "Beispiel-Personen, frei erfunden";
+"circles.nobody" = "Was Sie hier tun, erreicht noch niemanden.";
 "circles.start" = "Pläne in %@ ansehen";
 "circles.title" = "Zwei Kreise. Einer ist für Sie.";
 "common.back" = "Zurück";
@@ -407,10 +406,8 @@
 "sample.acceptance" = "Beispiel-Zusage ansehen";
 "sample.applications" = "Beispiel-Anfragen ansehen";
 "sample.applications.none" = "Alle passenden Beispiel-Personen sind blockiert. Unter „Ich“, „Einstellungen“, „Blockierte Personen“ können Sie das aufheben.";
-"sample.chat" = "Beispiel, Nachrichten erreichen niemanden";
-"sample.meeting" = "Beispiel, bitte nicht hingehen";
-"sample.person.a11y" = "Beispiel-Person, erfunden";
-"sample.plan" = "Beispiel: Ihre Anfrage erreicht noch niemanden";
+"sample.meeting" = "Beispiel, keine echte Person. Bitte nicht hingehen.";
+"sample.person" = "Beispiel, keine echte Person";
 "sample.reply" = "Gern! Ich warte beim Eingang und trage einen roten Schal.";
 "sample.replyButton" = "Beispiel-Antwort ansehen";
 "sample.settings" = "Diese Fassung ist eine Vorschau mit Beispiel-Personen. Pläne, Anfragen, Nachrichten und Meldungen erreichen noch niemanden.";
@@ -496,10 +493,7 @@
 "week.empty.body" = "Schlagen Sie selbst ein Treffen vor: was, wann, welcher Stadtteil.";
 "week.empty.title" = "Gerade keine Pläne in %@";
 "week.join" = "Mitkommen";
-"week.left.few" = "Noch %d Anfragen frei";
-"week.left.one" = "Noch %d Anfrage frei";
-"week.left.other" = "Noch %d Anfragen frei";
-"week.samples" = "Beispiel-Personen";
+"week.samples" = "Beispiele, keine echten Personen";
 "week.samples.hint" = "Erklärt die zwei Kreise und die Beispiele";
 "week.seeRequest" = "Anfrage ansehen";
 "week.title" = "Diese Woche in %@";
