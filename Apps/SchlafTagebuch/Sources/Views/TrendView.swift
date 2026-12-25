@@ -223,16 +223,17 @@ struct TrendView: View {
         }
     }
 
-    /// Zeit im Bett, Zubettgehzeit und Gefühl als eine gezeichnete Nacht; bei sehr großer Schrift als Zeilen.
+    /// Zeit im Bett, Zubettgehzeit und Gefühl als eine gezeichnete Nacht. Bei 7 und 30 Tagen steht sie unter der Leiste
+    /// angeschnitten, bei sehr großer Schrift ist sie zu breit: dann als Zeilen.
     @ViewBuilder private func averageNight(_ facts: [NightFacts]) -> some View {
         let length = SleepMath.averageInBed(facts).map { SleepMath.durationText($0) }
         let regular = SleepMath.bedtimeRegularity(facts)
         let bed = regular.map { SleepMath.clockLabel(minutesOfDay: $0.eveningMinutes + 18 * 60) }
         let spread = facts.count > 1 ? regular.map { T("trend.spread.short", $0.spread) } : nil
         let feeling = SleepMath.averageFeeling(facts)
-        if !typeSize.isAccessibilitySize, let length, let bed {
+        if range == .all, !typeSize.isAccessibilitySize, let length, let bed {
             AverageNight(bed: bed, spread: spread, length: length, feeling: feeling)
-                .padding(.top, range == .all ? 24 : 0)
+                .padding(.top, 24)
         } else {
             if let length { valueRow(T("trend.inbed"), length) }
             if let bed { valueRow(T("trend.bedtime"), bed, detail: spread) }

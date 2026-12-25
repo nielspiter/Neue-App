@@ -234,8 +234,8 @@ struct AlarmFactsSheet: View {
                 RoundHeadButton(label: T("common.done")) { dismiss() }.padding(.top, 4)
                 PageTitle(T("facts.title"), size: 28).padding(.top, 14)
                 picture.padding(.top, 28)
-                list(T("facts.also"), rings: true, Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
-                list(T("facts.not"), rings: false, Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
+                list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
+                list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
                 InlineAction { action.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
@@ -262,16 +262,9 @@ struct AlarmFactsSheet: View {
 
     // MARK: Listen
 
-    /// Vor dem Titel: Die Sonne geht mit Ringen auf, oder es bleibt beim leeren Horizont.
-    private func list(_ title: String, rings: Bool, _ facts: [Fact]) -> some View {
+    private func list(_ title: String, _ facts: [Fact]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                SunScene(visible: rings ? 0.88 : 0, radius: 8, rings: rings ? 2 : 0, ringScale: 0.15,
-                         line: rings ? Palette.skyline : Palette.horizon, height: 24)
-                    .frame(width: 34)
-                PageTitle(title, size: 21)
-            }
-            .padding(.bottom, 5)
+            PageTitle(title, size: 21).padding(.bottom, 5)
             ForEach(facts) { fact in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fact.title).font(Typo.text(17)).foregroundStyle(Palette.ink)
