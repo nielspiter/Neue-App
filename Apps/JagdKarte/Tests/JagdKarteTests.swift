@@ -235,20 +235,14 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertEqual(startCoord(given, location: LocationProvider(), reviere: [r]), given)
     }
 
-    /// Designprüfung D2: die Geruchsfahne zeigt in die Richtung, in die die Witterung zieht, 40° breit.
+    /// Je stärker der Wind, desto länger die Fahne; ohne Stärke der mittlere Wert.
     func testScentFlag() {
-        let seat = Coord(lat: 50.5, lon: 9.24)
-        let wedge = ScentFlag.polygon(from: seat, bearing: WindDir.sw.scentDegrees, inner: 0, outer: 450)
-        XCTAssertEqual(wedge.last, seat)
-        // Spitze des Keils in der Mitte des Bogens: Nordosten (Wind aus Südwest).
-        let tip = wedge[4]
-        XCTAssertGreaterThan(tip.lat, seat.lat)
-        XCTAssertGreaterThan(tip.lon, seat.lon)
-        XCTAssertEqual(seat.distance(to: tip), 450, accuracy: 5)
-        XCTAssertEqual(seat.distance(to: wedge[0]), 450, accuracy: 5)
-        let band = ScentFlag.polygon(from: seat, bearing: 0, inner: 270, outer: 360)
-        XCTAssertEqual(band.count, 18)
-        XCTAssertEqual(seat.distance(to: band.last!), 270, accuracy: 5)
+        XCTAssertEqual(ScentFlag.halfAngle, 20)
+        XCTAssertLessThan(ScentFlag.length(2), ScentFlag.length(3))
+        XCTAssertLessThan(ScentFlag.length(3), ScentFlag.length(4))
+        XCTAssertEqual(ScentFlag.length(0), ScentFlag.length(2))
+        XCTAssertEqual(ScentFlag.length(8), ScentFlag.length(4))
+        XCTAssertEqual(ScentFlag.length(nil), ScentFlag.length(3))
     }
 
     /// Beaufort-Umrechnung für die Wind-Vorhersage (Aufgabe 30).
@@ -384,17 +378,138 @@ final class JagdKarteTests: XCTestCase {
 
     // MARK: Sitze und Reviere
 
-    /// Ein Sitz, an dem der Wind nicht passt, wird nie als „bester“ gezeigt.
-    func testBestSeatOnlyWhenWindFits() {
-        let here = Coord(lat: 50, lon: 9)
-        let a = Facility(name: "A", kind: .highSeat, at: here, goodWinds: [.n])
-        let b = Facility(name: "B", kind: .pulpit, at: here, goodWinds: [.sw])
-        let c = Facility(name: "C", kind: .pulpit, at: here)
-        XCTAssertEqual(SeatRanking.best([a, b, c], wind: .sw)?.name, "B")
-        XCTAssertEqual(SeatRanking.best([a, b, c], wind: .ne)?.name, "A", "knapp zählt noch")
-        XCTAssertNil(SeatRanking.best([a, b, c], wind: .e))
-        XCTAssertNil(SeatRanking.best([a, b, c], wind: nil))
-        XCTAssertEqual(SeatRanking.sorted([c, a, b], wind: .sw).map(\.name), ["B", "A", "C"])
+    // MARK: Beste Wahl
+
+    private func hours(_ day: Date, from: Int, _ winds: [(WindDir, Int?)]) -> [WindStore.HourWind] {
+        let start = berlin.startOfDay(for: day)
+        return winds.enumerated().map { item in
+            WindStore.HourWind(date: start.addingTimeInterval(Double(from + item.offset) * 3600), direction: item.element.0, strength: item.element.1)
+        }
+    }
+
+    /// 9:41, Lichtende 16:59: Südwest bis 15 Uhr, um 16 Uhr West.
+    private func turningDay(_ current: WindDir = .sw) -> WindTimeline {
+        let now = at(2026, 12, 20, 9, 41), dusk = at(2026, 12, 20, 16, 59)
+        let list = hours(now, from: 9, [(.sw, 3), (.sw, 3), (.sw, 3), (.sw, 3), (.sw, 3), (.sw, 3), (.sw, 4), (.w, 4)])
+        return WindTimeline.make(now: now, current: WindStore.HourWind(date: now, direction: current, strength: 3), isForecast: true, hourly: list,
+                                 dusk: dusk, calendar: berlin)
+    }
+
+    func testTimelineRunsToTheEndOfLight() {
+        let day = turningDay()
+        XCTAssertTrue(day.hasForecast)
+        XCTAssertEqual(day.lightEnd, at(2026, 12, 20, 16, 59))
+        XCTAssertEqual(day.slots.count, 8)
+        XCTAssertEqual(day.now?.isNow, true)
+        XCTAssertEqual(day.slots.last?.date, at(2026, 12, 20, 16, 0))
+        XCTAssertEqual(day.turn?.date, at(2026, 12, 20, 16, 0))
+        // Stundenleiste: jetzt, 13, 15 und 16 Uhr.
+        XCTAssertEqual(day.picks.map(\.date), [at(2026, 12, 20, 9, 41), at(2026, 12, 20, 13, 0), at(2026, 12, 20, 15, 0), at(2026, 12, 20, 16, 0)])
+        let later = day.starting(at: at(2026, 12, 20, 16, 0))
+        XCTAssertEqual(later.now?.direction, .w)
+        XCTAssertEqual(later.slots.count, 1)
+        XCTAssertEqual(day.starting(at: at(2026, 12, 20, 22, 0)), day, "unbekannte Stunde ändert nichts")
+    }
+
+    /// Ohne lückenlose Vorhersage, bei Handwind und nach dem Büchsenlicht sagt die App nichts über später.
+    func testTimelineStaysHonest() {
+        let now = at(2026, 12, 20, 9, 41), dusk = at(2026, 12, 20, 16, 59)
+        let current = WindStore.HourWind(date: now, direction: .sw, strength: nil)
+        let full = hours(now, from: 9, Array(repeating: (WindDir.sw, 3), count: 8))
+        var gap = full
+        gap.remove(at: 4)
+        let cases: [WindTimeline] = [
+            WindTimeline.make(now: now, current: current, isForecast: false, hourly: full, dusk: dusk, calendar: berlin),
+            WindTimeline.make(now: now, current: current, isForecast: true, hourly: gap, dusk: dusk, calendar: berlin),
+            WindTimeline.make(now: now, current: current, isForecast: true, hourly: [], dusk: dusk, calendar: berlin),
+            WindTimeline.make(now: now, current: current, isForecast: true, hourly: full, dusk: nil, calendar: berlin),
+            WindTimeline.make(now: at(2026, 12, 20, 17, 30), current: current, isForecast: true, hourly: full, dusk: dusk, calendar: berlin)
+        ]
+        for day in cases {
+            XCTAssertEqual(day.slots.count, 1)
+            XCTAssertFalse(day.hasForecast)
+            XCTAssertTrue(day.picks.isEmpty)
+            let outlook = day.outlook(good: [.sw])
+            XCTAssertEqual(outlook.fit, .good)
+            XCTAssertNil(outlook.goodUntil)
+            XCTAssertEqual(SeatText.state(outlook), WindFit.good.title)
+        }
+        XCTAssertTrue(WindTimeline.make(now: now, current: nil, isForecast: true, hourly: full, dusk: dusk, calendar: berlin).slots.isEmpty)
+    }
+
+    func testSeatOutlook() {
+        let day = turningDay()
+        let whole = day.outlook(good: [.sw, .w])
+        XCTAssertTrue(whole.fitsToTheEnd)
+        XCTAssertEqual(whole.goodUntil, day.lightEnd)
+        let turning = day.outlook(good: [.sw, .s])
+        XCTAssertFalse(turning.fitsToTheEnd)
+        XCTAssertEqual(turning.goodUntil, at(2026, 12, 20, 16, 0))
+        XCTAssertEqual(turning.change?.fit, .borderline)
+        let later = day.outlook(good: [.w, .nw])
+        XCTAssertEqual(later.fit, .borderline)
+        XCTAssertNil(later.goodUntil)
+        XCTAssertEqual(later.nextGood?.date, at(2026, 12, 20, 16, 0))
+        XCTAssertEqual(day.outlook(good: []).fit, .unknown)
+    }
+
+    /// Passt länger vor passt kürzer, dann der nähere Sitz, dann der Name. „Knapp“ ist nie die beste Wahl.
+    func testBestChoice() {
+        let day = turningDay()
+        let near = Coord(lat: 50.0, lon: 9.0), far = Coord(lat: 50.01, lon: 9.0)
+        let short = Facility(name: "A kurz", kind: .highSeat, at: near, goodWinds: [.sw, .s])
+        let long = Facility(name: "Z lang", kind: .pulpit, at: far, goodWinds: [.sw, .w])
+        let twin = Facility(name: "B lang", kind: .pulpit, at: near, goodWinds: [.sw, .w])
+        let tight = Facility(name: "C knapp", kind: .highSeat, at: near, goodWinds: [.w])
+        let open = Facility(name: "D offen", kind: .highSeat, at: near)
+        XCTAssertEqual(SeatRanking.best([short, long, tight, open], timeline: day)?.name, "Z lang")
+        XCTAssertEqual(SeatRanking.best([long, twin], timeline: day)?.name, "B lang", "gleich lang: nach Name")
+        XCTAssertEqual(SeatRanking.best([long, twin], timeline: day, near: far)?.name, "Z lang", "gleich lang: der nähere")
+        XCTAssertEqual(SeatRanking.best([long, twin], timeline: day, near: Coord(lat: 52, lon: 9))?.name, "B lang", "zu weit weg: Entfernung zählt nicht")
+        XCTAssertNil(SeatRanking.best([tight, open], timeline: day))
+        XCTAssertNil(SeatRanking.best([long], timeline: WindTimeline()))
+        let next = SeatRanking.next([open, tight, long], timeline: turningDay(.nw))
+        XCTAssertEqual(next?.seat.name, "Z lang")
+        XCTAssertEqual(next?.slot.date, at(2026, 12, 20, 10, 0))
+        XCTAssertNil(SeatRanking.next([open], timeline: day))
+        XCTAssertEqual(SeatRanking.sorted([open, tight, long], wind: .sw).map(\.name), ["Z lang", "C knapp", "D offen"])
+    }
+
+    func testHourText() {
+        let full = at(2026, 12, 20, 16, 0)
+        XCTAssertEqual(SeatText.hour(full, language: "de", calendar: berlin), "16\u{00A0}Uhr")
+        XCTAssertEqual(SeatText.hour(full, language: "fr", calendar: berlin), "16\u{00A0}h")
+        XCTAssertEqual(SeatText.hour(full, language: "nl", calendar: berlin), "16\u{00A0}uur")
+        XCTAssertEqual(SeatText.hour(at(2026, 12, 20, 16, 59), language: "de", calendar: berlin), at(2026, 12, 20, 16, 59).clock)
+    }
+
+    @MainActor
+    func testStoreTimelineAndAge() {
+        let now = at(2026, 12, 20, 9, 41), dusk = at(2026, 12, 20, 16, 59)
+        let store = WindStore(defaults: windDefaults(), now: now, calendar: berlin)
+        XCTAssertTrue(store.timeline(now: now, dusk: dusk).slots.isEmpty)
+        store.setHourly(hours(now, from: 9, Array(repeating: (WindDir.sw, 3), count: 8)))
+        store.set(direction: .sw, now: now)
+        XCTAssertFalse(store.timeline(now: now, dusk: dusk).hasForecast, "Handwind gilt nur für jetzt")
+        store.applyForecast(.sw, strength: 3, at: now)
+        XCTAssertTrue(store.timeline(now: now, dusk: dusk).hasForecast)
+        XCTAssertFalse(store.isOld(now: now))
+        XCTAssertTrue(store.isOld(now: now.addingTimeInterval(3700)))
+    }
+
+    /// Beispielwind der Fotos: Südwest bis zur vorletzten Stunde, dann West.
+    func testDemoHours() {
+        let list = DemoData.hours(after: at(2026, 12, 20, 9, 41), calendar: berlin)
+        XCTAssertEqual(list.first?.date, at(2026, 12, 20, 9, 0))
+        XCTAssertEqual(list.last?.date, at(2026, 12, 20, 16, 0))
+        XCTAssertEqual(list.last?.direction, .w)
+        XCTAssertTrue(list.dropLast().allSatisfy { $0.direction == .sw })
+    }
+
+    func testQuickSpecies() {
+        XCTAssertEqual(Species.quick(recent: []), [.reh, .schwarzwild, .fuchs])
+        XCTAssertEqual(Species.quick(recent: [.fasan, .fasan, .reh]), [.fasan, .reh, .schwarzwild])
+        XCTAssertEqual(Species.quick(recent: [.dachs, .iltis, .fuchs, .reh]), [.dachs, .iltis, .fuchs])
     }
 
     private func square(_ lat: Double, _ lon: Double) -> [Coord] {
@@ -485,11 +600,11 @@ final class JagdKarteTests: XCTestCase {
         XCTAssertFalse(narrow.matches(date: date(2026, 5, 1), species: .fuchs, revierID: nil, calendar: berlin))
     }
 
-    func testMonthGroups() {
-        let days = [at(2026, 12, 2, 16, 0), at(2026, 11, 28, 17, 0), at(2026, 11, 9, 16, 0), at(2025, 11, 30, 23, 30)]
-        let groups = MonthGroup.make(days, date: { $0 }, calendar: berlin)
-        XCTAssertEqual(groups.map(\.items.count), [1, 2, 1])
-        XCTAssertEqual(groups[1].items, [days[1], days[2]])
+    /// Häufigste Wildart zuerst, bei Gleichstand immer dieselbe Reihenfolge.
+    func testSpeciesRanking() {
+        let ranked = SpeciesCount.ranked([(.fuchs, 1), (.reh, 1), (.schwarzwild, 2), (.reh, 1), (.dachs, 1)])
+        XCTAssertEqual(ranked.map(\.species), [.reh, .schwarzwild, .fuchs, .dachs])
+        XCTAssertEqual(ranked.map(\.count), [2, 2, 1, 1])
     }
 
     func testCSVFileStartsWithMarkForExcel() {
@@ -615,12 +730,17 @@ final class JagdKarteTests: XCTestCase {
 
     func testWindText() {
         XCTAssertEqual(WindText.short(.n, nil), WindDir.n.title)
-        XCTAssertEqual(WindText.short(.n, 3), "\(WindDir.n.title) 3")
+        XCTAssertEqual(WindText.short(.n, 3), "\(WindDir.n.title)\u{00A0}3")
     }
 
-    func testFontsAreBundled() {
-        XCTAssertNotNil(UIFont(name: JKFont.regular, size: 17))
-        XCTAssertNotNil(UIFont(name: JKFont.strong, size: 17))
+    /// Jede Schriftgröße wächst, aber nur bis zu ihrer Obergrenze.
+    func testTypeCaps() {
+        for size in [11, 13, 15, 16, 17, 20, 22, 26, 30, 34, 40, 52, 68] as [CGFloat] {
+            XCTAssertGreaterThan(JKType.cap(size), size)
+            XCTAssertLessThanOrEqual(JKType.cap(size), size * 2.1)
+        }
+        XCTAssertEqual(JKType.style(16), .body)
+        XCTAssertEqual(JKType.style(52), .largeTitle)
     }
 
     /// Gesperrte Knöpfe bleiben lesbar (mindestens 4,5:1), hell und dunkel.
@@ -700,10 +820,86 @@ final class JagdKarteTests: XCTestCase {
         let yearly = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: nil, trialDays: 7, product: nil)
         let text = yearly.finePrint(today: date(2026, 12, 25), calendar: berlin)
         XCTAssertTrue(text.contains("22,99 €"))
-        XCTAssertTrue(text.contains("2027"))
+        XCTAssertFalse(text.contains("2027"), "Tag und Monat genügen, das Jahr macht die Zeile nur länger")
+        XCTAssertTrue(text.contains("1"))
+        XCTAssertFalse(text.contains("25"), "abgebucht wird sieben Tage später")
         XCTAssertFalse(text.contains("%"))
         let monthly = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
         XCTAssertTrue(monthly.finePrint(today: date(2026, 12, 25), calendar: berlin).contains("2,99 €"))
+    }
+
+    /// Ohne Gratis-Test steht der Betrag auf dem Knopf; über dem Knopf und auf der Einstiegsseite immer der Preis von Apple.
+    func testPremiumWords() {
+        let trial = PremiumPlan(id: "y", isYearly: true, price: "22,99 €", perMonth: "1,92 €", trialDays: 7, product: nil)
+        let plain = PremiumPlan(id: "m", isYearly: false, price: "2,99 €", perMonth: nil, trialDays: 0, product: nil)
+        XCTAssertFalse(trial.button().contains("%"))
+        XCTAssertFalse(trial.button(short: true).contains("22,99"))
+        XCTAssertTrue(plain.button().contains("2,99 €"))
+        XCTAssertTrue(trial.foot.contains("22,99 €"))
+        XCTAssertTrue(trial.foot.contains("7"))
+        XCTAssertTrue(plain.foot.contains("2,99 €"))
+        XCTAssertTrue(PremiumPlan.intro(trial).contains("22,99 €"))
+        XCTAssertFalse(PremiumPlan.intro(nil).contains("€"))
+    }
+
+    /// Die eigene Begrüßung hängt am Schlüssel des Kerns: „Alle Daten löschen“ muss sie zurückbringen.
+    @MainActor
+    func testResetShowsWelcomeAgain() {
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
+        let before = UserDefaults.standard.object(forKey: StartView.stageKey)
+        defer { UserDefaults.standard.set(before, forKey: StartView.stageKey) }
+        UserDefaults.standard.set(2, forKey: StartView.stageKey)
+        core.resetOnboarding()
+        XCTAssertEqual(UserDefaults.standard.integer(forKey: StartView.stageKey), 0)
+    }
+
+    // MARK: Karte
+
+    /// Namen überdecken weder Zeichen noch einander; ohne Platz fehlt der Name, bei sehr großer Schrift bleiben die der Sitze.
+    func testNameLayout() {
+        let bounds = CGRect(x: 0, y: 0, width: 390, height: 800)
+        func item(_ x: CGFloat, _ y: CGFloat, isSeat: Bool = true) -> NameLayout.Item {
+            NameLayout.Item(id: UUID(), isSeat: isSeat, point: CGPoint(x: x, y: y), radius: 16, size: CGSize(width: 90, height: 18))
+        }
+        let items = [item(100, 200), item(130, 230), item(380, 400), item(250, 600, isSeat: false)]
+        let spots = NameLayout.place(items, in: bounds)
+        XCTAssertGreaterThanOrEqual(spots.count, 3)
+        let boxes = items.compactMap { i in
+            spots[i.id].map { CGRect(x: i.point.x + $0.x - 45, y: i.point.y + $0.y - 9, width: 90, height: 18) }
+        }
+        for (n, box) in boxes.enumerated() {
+            XCTAssertLessThanOrEqual(box.maxX, bounds.maxX + 0.01)
+            for other in boxes.dropFirst(n + 1) { XCTAssertFalse(box.intersects(other)) }
+        }
+        let crowd = (0..<6).map { _ in item(200, 200) }
+        XCTAssertLessThan(NameLayout.place(crowd, in: bounds).count, 6)
+        XCTAssertEqual(NameLayout.place(crowd, in: bounds, keepsSeats: true).count, 6)
+    }
+
+    func testSpotsSpreadApart() {
+        let same = CGPoint(x: 50, y: 50)
+        let result = SpotLayout.spread([same, same, CGPoint(x: 52, y: 50), CGPoint(x: 150, y: 90)])
+        XCTAssertEqual(result.count, 4)
+        XCTAssertEqual(result[3], CGPoint(x: 150, y: 90))
+        for i in 0..<3 {
+            for j in (i + 1)..<3 { XCTAssertGreaterThan(hypot(result[i].x - result[j].x, result[i].y - result[j].y), 10) }
+        }
+        XCTAssertEqual(SpotLayout.spread([same]), [same])
+    }
+
+    func testRevierFitRoundTrip() throws {
+        let fit = try XCTUnwrap(RevierFit(DemoData.boundary, size: CGSize(width: 226, height: 232), padding: 2))
+        let back = fit.coord(at: fit.point(DemoData.center))
+        XCTAssertEqual(back.lat, DemoData.center.lat, accuracy: 0.000001)
+        XCTAssertEqual(back.lon, DemoData.center.lon, accuracy: 0.000001)
+    }
+
+    /// Die Zustandsmarke weicht der Fahne aus.
+    @MainActor
+    func testMarkAvoidsPlume() {
+        XCTAssertTrue(SeatPin.markLeads(.sw))
+        XCTAssertFalse(SeatPin.markLeads(.se))
+        XCTAssertTrue(SeatPin.markLeads(nil))
     }
 
     func testDemoNamesAreTranslated() {

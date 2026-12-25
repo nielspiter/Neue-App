@@ -6,90 +6,62 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "jagdkarte"
 
-    /// Grundstil „Windkarte“ (25.12.2026): das Revier als gezeichnetes Bild mit Witterungsfahnen trägt jede Seite. Kühles Kartengrün als Grund,
-    /// Fichten-Tinte für Text und den einen Hauptknopf je Seite, Ampelfarben nur für den Wind, Gelb nur für Büchsenlicht.
-    ///
-    /// Tinte für Knöpfe, Zeichen und Linien: hell fast schwarzes Fichtengrün, dunkel gedämpftes Weiß, das in der Dämmerung nicht blendet.
-    static let ink = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xDC / 255, green: 0xE5 / 255, blue: 0xDF / 255, alpha: 1)
-        : UIColor(red: 0x13 / 255, green: 0x20 / 255, blue: 0x1A / 255, alpha: 1) })
+    /// Grundstil „Dein Geruch auf der Karte“ (Entwurf 25.12.2026): Weiß, fast schwarze Schrift, Gelb nur für Plus, Büchsenlicht, Premium-Marke und
+    /// Fuchs-Punkt. Farbe trägt sonst allein der Wind (passt, knapp, passt nicht). Kein Grün als Grund.
+    private static func tone(_ light: UInt32, _ dark: UInt32) -> Color {
+        func color(_ hex: UInt32) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255, blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        }
+        let day = color(light), night = color(dark)
+        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? night : day })
+    }
+
+    /// Schrift, Linien und Hauptknopf.
+    static let ink = tone(0x111214, 0xF2F4F5)
     /// Schrift auf `ink`-Flächen (Hauptknopf).
-    static let onInk = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x12 / 255, green: 0x1A / 255, blue: 0x16 / 255, alpha: 1)
-        : UIColor(red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, alpha: 1) })
+    static let onInk = tone(0xFFFFFF, 0x111214)
+    /// Nebentext.
+    static let muted = tone(0x5C6370, 0xA6ABB5)
     /// Feine Trennlinie.
-    static let hairline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x2A / 255, green: 0x36 / 255, blue: 0x30 / 255, alpha: 1)
-        : UIColor(red: 0xDB / 255, green: 0xE4 / 255, blue: 0xDE / 255, alpha: 1) })
-    /// Grund aller Seiten, kühl wie eine gedruckte Wanderkarte.
-    static let page = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x0D / 255, green: 0x13 / 255, blue: 0x11 / 255, alpha: 1)
-        : UIColor(red: 0xF2 / 255, green: 0xF6 / 255, blue: 0xF3 / 255, alpha: 1) })
-    /// Felder, die auf der Karte oder dem Grund liegen.
-    static let card = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x17 / 255, green: 0x20 / 255, blue: 0x1C / 255, alpha: 1)
-        : UIColor(red: 0xFF / 255, green: 0xFF / 255, blue: 0xFF / 255, alpha: 1) })
-    /// Gelände außerhalb des Reviers.
-    static let ground = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x12 / 255, green: 0x1A / 255, blue: 0x17 / 255, alpha: 1)
-        : UIColor(red: 0xE6 / 255, green: 0xEF / 255, blue: 0xE9 / 255, alpha: 1) })
-    /// Fläche des Reviers.
-    static let land = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x1F / 255, green: 0x35 / 255, blue: 0x29 / 255, alpha: 1)
-        : UIColor(red: 0xD3 / 255, green: 0xE6 / 255, blue: 0xD6 / 255, alpha: 1) })
-    /// Windfäden über dem Gelände.
-    static let windLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x3A / 255, green: 0x4C / 255, blue: 0x42 / 255, alpha: 1)
-        : UIColor(red: 0xB9 / 255, green: 0xCB / 255, blue: 0xC0 / 255, alpha: 1) })
-    /// Nacht im Lichtband.
-    static let night = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x26 / 255, green: 0x33 / 255, blue: 0x2D / 255, alpha: 1)
-        : UIColor(red: 0x22 / 255, green: 0x33 / 255, blue: 0x2B / 255, alpha: 1) })
-    /// Dämmerung im Lichtband.
-    static let twilight = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x6B / 255, green: 0x53 / 255, blue: 0x12 / 255, alpha: 1)
-        : UIColor(red: 0xC9 / 255, green: 0x9A / 255, blue: 0x2E / 255, alpha: 1) })
-    static let cardRadius: CGFloat = 20
-    static let good = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.44, green: 0.85, blue: 0.62, alpha: 1) : UIColor(red: 0x00 / 255, green: 0x47 / 255, blue: 0x2E / 255, alpha: 1) })
-    static let borderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0.98, green: 0.78, blue: 0.33, alpha: 1) : UIColor(red: 0xA2 / 255, green: 0x68 / 255, blue: 0x00 / 255, alpha: 1) })
-    static let bad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 1.0, green: 0.45, blue: 0.47, alpha: 1) : UIColor(red: 0xAD / 255, green: 0x0A / 255, blue: 0x22 / 255, alpha: 1) })
+    static let hairline = tone(0xE7E9ED, 0x26282F)
+    /// Grund aller Seiten.
+    static let page = tone(0xFFFFFF, 0x0B0B0F)
+    /// Felder, die über der Karte schweben.
+    static let card = tone(0xFFFFFF, 0x17181D)
+    /// Ruhige Fläche: Auswahlpillen, zweiter Knopf, Kartenbild ohne Netz.
+    static let soft = tone(0xF3F5F7, 0x1B1D23)
+    /// Kranz der Windrose, Rest des Lichtbands.
+    static let ring = tone(0xDDE1E5, 0x33363E)
+    /// Ab der vierten Wildart im Bild der Strecke.
+    static let other = tone(0x9AA1AD, 0x7C8390)
+    /// Gelb nur als Fläche, nie als Schrift.
+    static let yellow = tone(0xFFC700, 0xFFC700)
+    /// Schrift auf Gelb, hell und dunkel gleich.
+    static let onYellow = tone(0x111214, 0x111214)
+    /// Schleier außerhalb des Reviers.
+    static let veil = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+        ? UIColor(red: 0x0B / 255, green: 0x0B / 255, blue: 0x0F / 255, alpha: 0.60) : UIColor(white: 1, alpha: 0.56) })
+    static let cardRadius: CGFloat = 24
 
-    /// Feine Linie unausgewählter Auswahl-Knöpfe (Designprüfung D6).
-    static let chipLine = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x45 / 255, green: 0x55 / 255, blue: 0x4C / 255, alpha: 1) : UIColor(red: 0xC3 / 255, green: 0xD0 / 255, blue: 0xC8 / 255, alpha: 1) })
+    /// Zustand als Schrift.
+    static let good = tone(0x0B7A50, 0x4FD69A)
+    static let borderline = tone(0xB34700, 0xFFAA55)
+    static let bad = tone(0xCB1F3B, 0xFF7083)
+    /// Zustand als Fläche und Fahne.
+    static let flagGood = tone(0x12935F, 0x3CCB8C)
+    static let flagBorderline = tone(0xEA7A0B, 0xFF9838)
+    static let flagBad = tone(0xD62843, 0xFF6176)
 
-    /// Gesperrter Knopf: graue Fläche, dunkle Schrift (Kontrast hell 5,5:1, dunkel 6:1).
-    static let disabledFill = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x2C / 255, green: 0x2D / 255, blue: 0x31 / 255, alpha: 1) : UIColor(red: 0xDD / 255, green: 0xDF / 255, blue: 0xE3 / 255, alpha: 1) })
-    static let disabledText = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xB0 / 255, green: 0xB2 / 255, blue: 0xB8 / 255, alpha: 1) : UIColor(red: 0x50 / 255, green: 0x53 / 255, blue: 0x5A / 255, alpha: 1) })
-    /// Büchsenlicht im Lichtband, die einzige gelbe Fläche der App.
-    static let light = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xC9 / 255, green: 0x9A / 255, blue: 0x1A / 255, alpha: 1)
-        : UIColor(red: 0xFF / 255, green: 0xC4 / 255, blue: 0x00 / 255, alpha: 1) })
-
-    /// Farben der Witterungsfahne, dunkel aufgehellt, damit sie auf der Nachtkarte sichtbar bleiben.
-    static let flagGood = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0x70 / 255, green: 0xD9 / 255, blue: 0x9E / 255, alpha: 1)
-        : UIColor(red: 0x1F / 255, green: 0x6B / 255, blue: 0x4A / 255, alpha: 1) })
-    /// Knapp.
-    static let flagBorderline = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xFA / 255, green: 0xC7 / 255, blue: 0x54 / 255, alpha: 1)
-        : UIColor(red: 0xB2 / 255, green: 0x72 / 255, blue: 0x00 / 255, alpha: 1) })
-    /// Passt nicht.
-    static let flagBad = Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 0xFF / 255, green: 0x73 / 255, blue: 0x78 / 255, alpha: 1)
-        : UIColor(red: 0xC6 / 255, green: 0x28 / 255, blue: 0x28 / 255, alpha: 1) })
+    /// Gesperrter Knopf: graue Fläche, dunkle Schrift (Kontrast über 4,5:1, siehe Tests).
+    static let disabledFill = tone(0xDDDFE3, 0x2C2D31)
+    static let disabledText = tone(0x50535A, 0xB0B2B8)
 
     static func flagColor(_ fit: WindFit) -> Color {
         switch fit {
         case .good: return flagGood
         case .borderline: return flagBorderline
         case .bad: return flagBad
-        case .unknown: return .readableSecondary
+        case .unknown: return ink
         }
     }
 
@@ -98,18 +70,15 @@ enum AppRecipe {
         case .good: return good
         case .borderline: return borderline
         case .bad: return bad
-        case .unknown: return .readableSecondary
+        case .unknown: return muted
         }
     }
 
-    /// Aufbau-Variante (Vorschlag für `docs/VARIANTEN.md`, Abstand 8 von 15 zu jeder vergebenen Zeile):
-    /// dock · segments · tiles · mittig · planThenMain · comparison · calm · none · cards · outlined · capsule, solid · grouped · default, bold
-    /// (Knopf-Form/-Füllung am 14.12. auf Projektstandard Design umgestellt; Abstand zu `docs/VARIANTEN.md` neu prüfen).
-    /// Strenge Gestaltung (`system = .premium`) wie alle neuen Apps (Handbuch Schritt 6).
+    /// Aufbau: eigene schwebende Leiste mit Plus (`FloatingBar`), eigene Begrüßung und eigene Bezahlseite. Der Kern zeichnet davon nichts mehr,
+    /// liefert aber Kauf, Fragebogen-Stand und Texte. `system = .premium` wie alle neuen Apps (Handbuch Schritt 6).
     static let theme: Theme = {
         var theme = Theme(
             accent: AppRecipe.ink,
-            // Gleiche Tinte statt Gelb: der Kern zeichnet Kopf und Symbol sonst als Verlauf von Schwarz nach Gold.
             accentSecondary: AppRecipe.ink,
             onAccent: AppRecipe.onInk,
             fontDesign: .default,
@@ -135,7 +104,6 @@ enum AppRecipe {
         )
         theme.system = .premium
         theme.page = AppRecipe.page
-        theme.typeface = Theme.Typeface(regular: JKFont.regular, strong: JKFont.strong)
         return theme
     }()
 
@@ -198,7 +166,7 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Statt Häkchen das Ergebnis selbst: `WelcomeHero` zeigt ein Beispiel-Revier mit Wind.
+                // Die Seite selbst zeichnet `WelcomeView`; der Kern braucht nur den Eintrag.
                 kind: .info(systemImage: "map", bullets: [])
             )
         ]

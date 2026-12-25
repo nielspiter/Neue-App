@@ -1,53 +1,76 @@
 import SwiftUI
-import UIKit
 import PhotoCore
 
-/// Schrift der App: Public Sans (SIL Open Font License, `Resources/Fonts/PublicSans-OFL.txt`) in zwei Schnitten.
-/// Alle Größen hängen an einer Textstufe von iOS und wachsen darum mit der eingestellten Schriftgröße.
-enum JKFont {
-    static let regular = "PublicSans-Regular"
-    static let strong = "PublicSans-SemiBold"
-
-    /// Große Zahl (Wind „SW 2“, Büchsenlicht „16:59“).
-    static func display(_ size: CGFloat = 40) -> Font { .custom(strong, size: size, relativeTo: .largeTitle) }
-    /// Titel und Sitznamen.
-    static func heading(_ size: CGFloat = 22) -> Font { .custom(strong, size: size, relativeTo: size >= 28 ? .title : .title3) }
-    static let body: Font = .custom(regular, size: 17, relativeTo: .body)
-    static let bodyStrong: Font = .custom(strong, size: 17, relativeTo: .body)
-    static let sub: Font = .custom(regular, size: 15, relativeTo: .subheadline)
-    static let small: Font = .custom(regular, size: 12, relativeTo: .caption)
-    static let note: Font = .custom(regular, size: 13, relativeTo: .footnote)
-
-    /// Titel der Navigationsleiste in derselben Schrift (SwiftUI kennt dafür keinen eigenen Weg).
-    @MainActor
-    static func applyToNavigationBars() {
-        if let large = UIFont(name: strong, size: 32) {
-            UINavigationBar.appearance().largeTitleTextAttributes = [.font: UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: large, maximumPointSize: 44)]
+/// Schrift der App: San Francisco in festen Größen, die mit der eingestellten Schriftgröße wachsen, aber nur so weit, dass Wörter ganz bleiben.
+enum JKType {
+    /// Textstufe von iOS, an der eine Größe hängt.
+    static func style(_ size: CGFloat) -> Font.TextStyle {
+        switch size {
+        case 40...: return .largeTitle
+        case 26..<40: return .title
+        case 20..<26: return .title3
+        case 16..<20: return .body
+        case 14..<16: return .subheadline
+        case 12..<14: return .footnote
+        default: return .caption2
         }
-        if let inline = UIFont(name: strong, size: 17) {
-            UINavigationBar.appearance().titleTextAttributes = [.font: UIFontMetrics(forTextStyle: .headline).scaledFont(for: inline, maximumPointSize: 22)]
+    }
+
+    /// Obergrenze: Titel bis 46, Text bis 31, kleine Schrift bis 27, große Zahlen bis zum 1,4-Fachen.
+    static func cap(_ size: CGFloat) -> CGFloat {
+        switch size {
+        case 40...: return size * 1.4
+        case 26..<40: return 46
+        case 20..<26: return 36
+        case 14..<20: return 31
+        case 12..<14: return 27
+        default: return 22
         }
     }
 }
 
-/// Textrollen der App: große Zahl → Titel → Text → Nebentext.
-private struct JKRoleModifier: ViewModifier {
-    let role: TextRole
+private struct JKTextModifier: ViewModifier {
+    @ScaledMetric private var scaled: CGFloat
+    private let cap: CGFloat
+    private let weight: Font.Weight
+
+    init(size: CGFloat, weight: Font.Weight) {
+        _scaled = ScaledMetric(wrappedValue: size, relativeTo: JKType.style(size))
+        cap = JKType.cap(size)
+        self.weight = weight
+    }
 
     func body(content: Content) -> some View {
-        switch role {
-        case .title: content.font(JKFont.heading(32))
-        case .figure: content.font(JKFont.display(40)).monospacedDigit()
-        case .body: content.font(JKFont.body).monospacedDigit()
-        case .bodyStrong: content.font(JKFont.bodyStrong).monospacedDigit()
-        case .note: content.font(JKFont.note).monospacedDigit()
-        }
+        content.font(.system(size: min(scaled, cap), weight: weight)).monospacedDigit()
+    }
+}
+
+/// Fläche, die über der Karte schwebt: hell mit Schatten, dunkel mit feiner Linie.
+private struct JKFloat<Outline: InsettableShape>: ViewModifier {
+    let shape: Outline
+    @Environment(\.colorScheme) private var scheme
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                shape.fill(AppRecipe.card)
+                    .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.13), radius: 12, y: 6)
+                    .shadow(color: .black.opacity(scheme == .dark ? 0 : 0.08), radius: 1.5, y: 1)
+            }
+            .overlay {
+                if scheme == .dark { shape.strokeBorder(AppRecipe.hairline, lineWidth: 1).allowsHitTesting(false) }
+            }
     }
 }
 
 extension View {
-    /// Grund der App unter Listen und Formularen.
-    func jkPage() -> some View { scrollContentBackground(.hidden).background(AppRecipe.page.ignoresSafeArea()) }
+    /// Schrift der App in Punkt, z. B. `.jk(30, .semibold)`.
+    func jk(_ size: CGFloat, _ weight: Font.Weight = .regular) -> some View { modifier(JKTextModifier(size: size, weight: weight)) }
+
+    func jkFloat(_ shape: some InsettableShape) -> some View { modifier(JKFloat(shape: shape)) }
+
+    /// Karte über der Karte, Radius 24.
+    func jkCard() -> some View { jkFloat(RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous)) }
 
     /// Inhalt läuft beim Blättern nicht unter Uhr und Akku.
     func jkCoversStatusBar(_ color: Color = AppRecipe.page) -> some View {
@@ -58,63 +81,149 @@ extension View {
 
     /// Feste Fläche am unteren Rand mit weichem Übergang statt harter Kante.
     func jkFooter() -> some View {
-        background(AppRecipe.page)
+        background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
             .overlay(alignment: .top) {
                 LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 20).offset(y: -20).allowsHitTesting(false)
+                    .frame(height: 18).offset(y: -18).allowsHitTesting(false)
             }
     }
 
-    /// Textrolle der App.
-    func jkRole(_ role: TextRole) -> some View { modifier(JKRoleModifier(role: role)) }
-
-    /// Feld über der Karte: Fläche, Radius 20, feine Linie, kaum Schatten.
-    func jkCard() -> some View {
-        self
-            .background(AppRecipe.card, in: RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: AppRecipe.cardRadius, style: .continuous).stroke(AppRecipe.hairline, lineWidth: 1))
-            .shadow(color: .black.opacity(0.04), radius: 8, y: 3)
+    /// Unterseite: Titel klein in der Leiste, Grund der App.
+    func jkSubpage(_ title: String) -> some View {
+        background(AppRecipe.page.ignoresSafeArea())
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar(.visible, for: .navigationBar)
     }
 }
 
-/// Hauptknopf der App. Anders als der Kern-Knopf bleibt er gesperrt gut lesbar (Grau mit dunkler Schrift statt blasser Tinte).
+/// 1-pt-Linie zwischen Zeilen.
+struct JKLine: View {
+    var body: some View { Rectangle().fill(AppRecipe.hairline).frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Kopf jeder Hauptseite: Titel links 20, Oberkante 60, rechts die Knöpfe.
+struct PageHead<Trailing: View>: View {
+    let title: String
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Text(title).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+                .lineLimit(1).minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            trailing
+        }
+        .frame(minHeight: 44)
+        .padding(.top, 2)
+    }
+}
+
+/// Runder Knopf 44, bei sehr großer Schrift 56.
+struct RoundIcon: View {
+    let symbol: String
+    /// Schwebt über der Karte (Schatten) oder liegt ruhig auf der Seite.
+    var floats = false
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let icon = Image(systemName: symbol)
+            .font(.system(size: big ? 25 : 18, weight: .medium))
+            .foregroundStyle(AppRecipe.ink)
+            .frame(width: big ? 56 : 44, height: big ? 56 : 44)
+        if floats {
+            icon.jkFloat(Circle()).contentShape(Circle())
+        } else {
+            icon.background(AppRecipe.soft, in: Circle()).contentShape(Circle())
+        }
+    }
+}
+
+/// Gelbe Marke „Premium“ mit Schloss.
+struct PremiumTag: View {
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: "lock").imageScale(.small)
+            Text(T("me.premium.name")).lineLimit(1).fixedSize()
+        }
+        .jk(14, .semibold)
+        .foregroundStyle(AppRecipe.onYellow)
+        .padding(.leading, 9).padding(.trailing, 12)
+        .frame(minHeight: 30)
+        .background(AppRecipe.yellow, in: Capsule())
+    }
+}
+
+/// Zeile einer Liste ohne Kasten: links der Name, rechts Wert und Pfeil. Bei sehr großer Schrift untereinander.
+struct JKRow: View {
+    let title: String
+    var value: String?
+    var symbol = "chevron.right"
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 12))
+        HStack(spacing: 8) {
+            layout {
+                Text(title).jk(16).foregroundStyle(AppRecipe.ink)
+                if !stacked { Spacer(minLength: 0) }
+                if let value {
+                    Text(value).jk(16).foregroundStyle(AppRecipe.muted).multilineTextAlignment(stacked ? .leading : .trailing)
+                }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            if stacked { Spacer(minLength: 0) }
+            Image(systemName: symbol).jk(13, .semibold).foregroundStyle(AppRecipe.muted).accessibilityHidden(true)
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 54)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Hauptknopf: 54 hoch, voll rund. Gesperrt bleibt er gut lesbar (Grau mit dunkler Schrift statt blasser Tinte).
 struct JKPrimaryStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(JKFont.bodyStrong)
+            .jk(17, .semibold)
             .multilineTextAlignment(.center)
             .foregroundStyle(isEnabled ? AppRecipe.onInk : AppRecipe.disabledText)
             .padding(.horizontal, PremiumMetrics.outer)
             .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 60)
-            .background(isEnabled ? AppRecipe.ink : AppRecipe.disabledFill, in: Capsule())
-            .contentShape(Capsule())
+            .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? 76 : 54)
+            .background(isEnabled ? AppRecipe.ink : AppRecipe.disabledFill, in: RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 38 : 27, style: .continuous))
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.82 : 1)
     }
 }
 
-/// Zweiter Knopf: nur Umriss, gleiche Höhe wie der Hauptknopf (mit Handschuhen zu treffen).
-struct JKOutlineStyle: ButtonStyle {
+/// Zweiter Knopf: ruhige graue Fläche, gleiche Höhe.
+struct JKQuietStyle: ButtonStyle {
+    var minHeight: CGFloat = 54
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(JKFont.bodyStrong)
+            .jk(16, .semibold)
             .multilineTextAlignment(.center)
             .foregroundStyle(isEnabled ? AppRecipe.ink : AppRecipe.disabledText)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .frame(minWidth: 60, minHeight: 60)
-            .overlay(Capsule().strokeBorder(AppRecipe.chipLine, lineWidth: 1.5))
-            .contentShape(Capsule())
+            .frame(maxWidth: .infinity, minHeight: minHeight)
+            .background(AppRecipe.soft, in: RoundedRectangle(cornerRadius: minHeight / 2, style: .continuous))
+            .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
-extension ButtonStyle where Self == JKOutlineStyle {
-    static var jkOutline: JKOutlineStyle { JKOutlineStyle() }
+extension ButtonStyle where Self == JKQuietStyle {
+    static var jkQuiet: JKQuietStyle { JKQuietStyle() }
 }
 
 extension ButtonStyle where Self == JKPrimaryStyle {

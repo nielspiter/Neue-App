@@ -22,17 +22,80 @@ struct PremiumPlan: Identifiable {
     var title: String { T(isYearly ? "pay.yearly" : "pay.monthly") }
     /// „Jahr“ oder „Monat“ für „22,99 € pro Jahr“.
     private var period: String { coreText(isYearly ? "period.year" : "period.month") }
+    /// „pro Jahr“
+    var perPeriod: String { T(isYearly ? "pay.perYear" : "pay.perMonth.short") }
+
+    /// Beschriftung des Kaufknopfs: Ohne Gratis-Test steht der Betrag gleich darauf.
+    func button(short: Bool = false) -> String {
+        if trialDays > 0 { return short ? T("pay.cta.short") : coreText("paywall.cta.trial", trialDays) }
+        return T(isYearly ? "pay.cta.year" : "pay.cta.month", price)
+    }
+
+    /// Eine Zeile über dem Knopf bei sehr großer Schrift: „7 Tage gratis, dann 22,99 € pro Jahr“.
+    var foot: String { trialDays > 0 ? T("pay.foot.trial", trialDays, price, perPeriod) : price + " " + perPeriod }
+
+    /// Satz auf der Einstiegsseite: was gratis ist und was Premium kostet.
+    static func intro(_ plan: PremiumPlan?) -> String {
+        guard let plan else { return T("core.price.unknown") }
+        return plan.trialDays > 0 ? T("core.price.trial", plan.price, plan.period, plan.trialDays) : T("core.price", plan.price, plan.period)
+    }
 
     /// Der eine Satz unter dem Knopf: erster Abbuchungstag, Betrag, Verlängerung, Kündigung.
-    func finePrint(today: Date = CoreClock.now, calendar: Calendar = .current) -> String {
+    func finePrint(today: Date = ScreenshotSupport.isShot ? ScreenshotSupport.now : CoreClock.now, calendar: Calendar = .current) -> String {
         guard trialDays > 0 else { return coreText("paywall.fine.plain", price, period) }
         let charge = calendar.date(byAdding: .day, value: trialDays, to: today) ?? today
-        let day = charge.formatted(Date.FormatStyle(date: .long, time: .omitted, locale: LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        let day = charge.formatted(.dateTime.day().month(.wide).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
         return T("pay.fine.trial", day, price, period)
+    }
+
+    /// Nur für automatische Bildschirmfotos: Der Simulator bekommt von Apple keine Preise. Nie in der App aus dem App Store.
+    static var showsSamples: Bool {
+        #if DEBUG
+        return ScreenshotSupport.isShot
+        #else
+        return false
+        #endif
+    }
+
+    /// Jahr zuerst. Leer, solange Apple nicht geantwortet hat.
+    @MainActor
+    static func all(_ purchases: Purchases) -> [PremiumPlan] {
+        if showsSamples {
+            let config = purchases.config
+            func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(LanguageChoice.locale)) }
+            return [
+                PremiumPlan(id: "yearly", isYearly: true, price: money(config.sampleYearlyPrice), perMonth: money(config.sampleYearlyPrice / 12),
+                            trialDays: config.trialDays, product: nil),
+                PremiumPlan(id: "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0, product: nil)
+            ]
+        }
+        var result: [PremiumPlan] = []
+        if let yearly = purchases.yearly {
+            result.append(PremiumPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
+                                      perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
+                                      trialDays: purchases.trialDays(for: yearly), product: yearly))
+        }
+        if let monthly = purchases.monthly {
+            result.append(PremiumPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
+                                      trialDays: purchases.trialDays(for: monthly), product: monthly))
+        }
+        return result
     }
 }
 
-/// Bezahlseite. Oben das eigene Revier, daneben gestrichelt das nächste: genau das ist es, was Premium öffnet.
+extension Purchases.RestoreOutcome {
+    /// Was nach „Käufe wiederherstellen“ dasteht; nach einem Abbruch nichts.
+    var text: String? {
+        switch self {
+        case .restored: return T("me.restore.ok")
+        case .notFound: return T("me.restore.none")
+        case .unreachable: return T("me.restore.offline")
+        case .cancelled: return nil
+        }
+    }
+}
+
+/// Bezahlseite. Links das eigene Revier, rechts ein zweites als Beispiel: genau das ist es, was Premium öffnet.
 /// Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt. Der Tag der ersten Abbuchung steht
 /// unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Wer schließt, bekommt kein zweites Angebot.
 struct PremiumView: View {
@@ -51,47 +114,37 @@ struct PremiumView: View {
     @State private var reminder: Reminders.Promise = .none
 
     private var purchases: Purchases { core.purchases }
-    /// Bei großer Schrift bleibt unten nur der Knopf fest, alles andere scrollt mit.
-    private var scrollsAll: Bool { typeSize >= .xxLarge }
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var plans: [PremiumPlan] { PremiumPlan.all(purchases) }
+    private var selected: PremiumPlan? { plans.first { $0.id == selectedID } ?? plans.first }
     private var revier: Revier? {
         (reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first).flatMap { $0.boundary.count >= 3 ? $0 : nil }
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                picture
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(T("paywall.headline")).font(JKFont.heading(32)).foregroundStyle(AppRecipe.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(T("paywall.b.unlimited"))
-                        Text(T("paywall.b.wind"))
-                        Text(T("paywall.b.export"))
-                    }
-                    .font(JKFont.body)
-                    .foregroundStyle(AppRecipe.ink)
-                    .padding(.top, 14)
-                    Text(T("pay.free")).font(JKFont.sub).foregroundStyle(Color.readableSecondary).padding(.top, 14)
-                    if let reminderText {
-                        Text(reminderText).font(JKFont.sub).foregroundStyle(Color.readableSecondary).padding(.top, 8)
-                    }
-                    if scrollsAll {
-                        planList.padding(.top, 24)
-                        VStack(spacing: 8) { finePrint; links }.padding(.top, 16)
-                    }
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24)
-                .padding(.top, 20)
+        VStack(spacing: 0) {
+            HStack {
+                Button { Haptics.tap(); onClose() } label: { RoundIcon(symbol: "xmark") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("common.close"))
+                Spacer(minLength: 0)
             }
-            .padding(.bottom, 24)
+            .padding(.horizontal, 20)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if big { largeContent } else { content }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20)
+                .padding(.top, 14)
+                .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(ScreenshotSupport.scrolled ? .bottom : .top)
+            .safeAreaInset(edge: .bottom, spacing: 0) { if big { largeFoot } else { foot } }
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
-        .jkCoversStatusBar(AppRecipe.ground)
-        .overlay(alignment: .topLeading) { closeButton }
         .background(AppRecipe.page.ignoresSafeArea())
+        .tint(AppRecipe.ink)
         .task { await purchases.loadProducts() }
         .task { reminder = await Reminders.promise() }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
@@ -100,36 +153,103 @@ struct PremiumView: View {
         }
     }
 
-    // MARK: Teile
+    // MARK: Übliche Schrift
 
-    private var picture: some View {
-        let seats = facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: reviere) }.map { RevierPicture.Seat($0) }
-        return RevierPicture(boundary: revier?.boundary ?? RevierPicture.sampleBoundary,
-                             seats: revier == nil ? RevierPicture.sampleSeats : seats,
-                             wind: revier == nil ? .sw : wind.direction,
-                             markRadius: 11, padding: 24, showsNeighbour: true)
-            .frame(height: scrollsAll ? 180 : 230)
-            .overlay(alignment: .bottomTrailing) {
-                if revier == nil {
-                    Text(T("pay.example")).font(JKFont.note).foregroundStyle(Color.readableSecondary).padding(12)
-                }
+    @ViewBuilder private var content: some View {
+        pictures
+        Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 18).accessibilityAddTraits(.isHeader)
+        Text(T("paywall.sub")).jk(16).lineSpacing(3).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
+        planList.padding(.top, 16)
+        Text(T("pay.free")).jk(15).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
+        if let reminderText { Text(reminderText).jk(13).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4) }
+    }
+
+    /// Zwei Reviere nebeneinander; Beispiele tragen das Wort „Beispiel“.
+    private var pictures: some View {
+        let own = revier.map { r in facilities.filter { $0.kind.isSeat && $0.belongs(to: r, known: reviere) }.map { SeatMark($0) } }
+        let sampleWind = wind.direction ?? .sw
+        return VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .top, spacing: 33) {
+                ground(revier?.boundary ?? SampleGround.boundary, own ?? SampleGround.seats, revier == nil ? sampleWind : wind.direction,
+                       name: revier?.name ?? T("demo.revier"), isExample: revier == nil)
+                ground(SampleGround.neighbour, SampleGround.neighbourSeats, sampleWind, name: T("demo.revier2"), isExample: true)
             }
+            MapCredit()
+        }
+        .accessibilityHidden(true)
     }
 
-    private var closeButton: some View {
-        Button { Haptics.tap(); onClose() } label: {
-            Image(systemName: "xmark").font(.system(size: 18, weight: .semibold))
-                .foregroundStyle(AppRecipe.ink)
-                .frame(width: 48, height: 48)
-                .background(AppRecipe.card, in: Circle())
-                .overlay(Circle().strokeBorder(AppRecipe.hairline, lineWidth: 1))
-                .contentShape(Circle())
+    private func ground(_ boundary: [Coord], _ seats: [SeatMark], _ wind: WindDir?, name: String, isExample: Bool) -> some View {
+        let label = Text(name).fontWeight(.semibold).foregroundColor(AppRecipe.ink)
+            + Text(isExample ? " " + T("map.example") : "").foregroundColor(AppRecipe.muted)
+        return VStack(spacing: 8) {
+            RevierCutout(boundary: boundary, seats: seats, wind: wind, strength: self.wind.strength, markRadius: 8.5)
+                .frame(height: 165)
+            label.jk(15).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .buttonStyle(.plain)
-        .padding(.leading, 16)
-        .padding(.top, 8)
-        .accessibilityLabel(T("common.close"))
+        .frame(maxWidth: .infinity)
     }
+
+    private var foot: some View {
+        VStack(spacing: 8) {
+            buyButton
+            finePrint(center: true)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 0) { linkButtons(spread: true) }
+                VStack(spacing: 0) { linkButtons(spread: false) }
+            }
+            .jk(13)
+            .foregroundStyle(AppRecipe.muted)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 8)
+        .jkFooter()
+    }
+
+    // MARK: Sehr große Schrift
+
+    /// Kein Bild; beide Preise stehen im ersten Blick, danach rollt alles Übrige.
+    @ViewBuilder private var largeContent: some View {
+        Text(T("paywall.headline")).jk(30, .semibold).foregroundStyle(AppRecipe.ink)
+            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        planList.padding(.top, 12)
+        VStack(alignment: .leading, spacing: 8) {
+            Text(T("paywall.b.unlimited"))
+            Text(T("paywall.b.wind"))
+            Text(T("paywall.b.export"))
+        }
+        .jk(16).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true).padding(.vertical, 20)
+        JKLine()
+        VStack(alignment: .leading, spacing: 14) {
+            Text(T("pay.free"))
+            finePrint(center: false)
+            if let reminderText { Text(reminderText) }
+        }
+        .jk(16).foregroundStyle(AppRecipe.muted).fixedSize(horizontal: false, vertical: true).padding(.vertical, 18)
+        JKLine()
+        VStack(alignment: .leading, spacing: 4) { linkButtons(spread: false) }
+            .jk(16, .medium).foregroundStyle(AppRecipe.ink).padding(.top, 8)
+    }
+
+    private var largeFoot: some View {
+        VStack(spacing: 0) {
+            JKLine()
+            VStack(spacing: 12) {
+                if let selected {
+                    Text(selected.foot).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                }
+                buyButton
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+        }
+        .background(AppRecipe.page.ignoresSafeArea(edges: .bottom))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    // MARK: Teile
 
     @ViewBuilder private var planList: some View {
         if plans.isEmpty {
@@ -137,47 +257,34 @@ struct PremiumView: View {
                 if purchases.isLoading {
                     ProgressView().frame(maxWidth: .infinity, minHeight: 80)
                 } else {
-                    Text(coreText("paywall.unavailable")).font(JKFont.sub).foregroundStyle(AppRecipe.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Button(coreText("common.retry")) { Task { await purchases.reloadProducts() } }.buttonStyle(.jkOutline)
+                    Text(coreText("paywall.unavailable")).jk(15).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
+                    Button(coreText("common.retry")) { Task { await purchases.reloadProducts() } }.buttonStyle(.jkQuiet)
                     if purchases.canUseDeveloperUnlock {
                         Button(coreText("paywall.devUnlock")) { purchases.setDeveloperUnlock(true) }
-                            .font(JKFont.note).foregroundStyle(Color.readableSecondary).frame(minHeight: 44)
+                            .jk(13).foregroundStyle(AppRecipe.muted).frame(minHeight: 44)
                     }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            VStack(spacing: 4) { ForEach(plans) { planRow($0) } }
+            VStack(spacing: 10) { ForEach(plans) { planRow($0) } }
         }
     }
 
-    /// Der gewählte Tarif ist umrandet wie das Revier auf der Karte.
     private func planRow(_ plan: PremiumPlan) -> some View {
         let isSelected = plan.id == selected?.id
-        let stacks = typeSize.isAccessibilitySize
-        let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
         return Button { Haptics.tick(); selectedID = plan.id } label: {
-            layout {
-                Text(plan.title).font(JKFont.heading(20))
-                if !stacks { Spacer(minLength: 0) }
-                VStack(alignment: stacks ? .leading : .trailing, spacing: 1) {
-                    Text(plan.price).font(JKFont.heading(20)).monospacedDigit()
-                    if let perMonth = plan.perMonth {
-                        Text(T("pay.perMonth", perMonth)).font(JKFont.sub).monospacedDigit().foregroundStyle(Color.readableSecondary)
-                    }
-                }
+            Group {
+                if big { largePlan(plan, isSelected) } else { smallPlan(plan, isSelected) }
             }
             .foregroundStyle(AppRecipe.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 58, alignment: .leading)
-            .background {
-                if isSelected {
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).fill(AppRecipe.land.opacity(0.55))
-                    RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppRecipe.ink, lineWidth: 2.5)
-                }
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .overlay {
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .strokeBorder(isSelected ? AppRecipe.ink : AppRecipe.hairline, lineWidth: isSelected ? 2 : 1.5)
             }
             .contentShape(Rectangle())
         }
@@ -186,55 +293,70 @@ struct PremiumView: View {
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private var buyBar: some View {
-        VStack(spacing: 8) {
-            if !scrollsAll { planList.padding(.bottom, 6) }
-            Button { Task { await buy() } } label: {
-                if isBuying {
-                    ProgressView().tint(AppRecipe.onInk)
-                } else {
-                    let days = selected?.trialDays ?? 0
-                    Text(days > 0 ? coreText("paywall.cta.trial", days) : coreText("paywall.cta.start"))
-                }
+    private func smallPlan(_ plan: PremiumPlan, _ isSelected: Bool) -> some View {
+        HStack(spacing: 14) {
+            radio(isSelected, 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(plan.title).jk(16, .semibold)
+                Text(plan.perMonth.map { T("pay.perMonth", $0) } ?? T("pay.cancel")).jk(13).foregroundStyle(AppRecipe.muted)
             }
-            .buttonStyle(.jkPrimary)
-            .disabled(selected == nil || isBuying)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            if !scrollsAll { finePrint; links }
+            Spacer(minLength: 0)
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(plan.price).jk(22)
+                Text(plan.perPeriod).jk(13).foregroundStyle(AppRecipe.muted)
+            }
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, scrollsAll ? 8 : 0)
-        .jkFooter()
     }
 
-    @ViewBuilder private var finePrint: some View {
+    private func largePlan(_ plan: PremiumPlan, _ isSelected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack {
+                Text(plan.title).jk(20, .semibold)
+                Spacer(minLength: 0)
+                radio(isSelected, 32)
+            }
+            Text(plan.price).jk(26, .light)
+            Text(plan.perMonth.map { plan.perPeriod + ", " + T("pay.perMonth", $0) } ?? plan.perPeriod).jk(16).foregroundStyle(AppRecipe.muted)
+        }
+    }
+
+    private func radio(_ isOn: Bool, _ size: CGFloat) -> some View {
+        Circle().strokeBorder(isOn ? AppRecipe.ink : AppRecipe.other, lineWidth: isOn ? size * 0.31 : 2)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+
+    private var buyButton: some View {
+        Button { Task { await buy() } } label: {
+            if isBuying {
+                ProgressView().tint(AppRecipe.onInk)
+            } else {
+                Text(selected?.button(short: big) ?? coreText("paywall.cta.start"))
+            }
+        }
+        .buttonStyle(.jkPrimary)
+        .disabled(selected == nil || isBuying)
+    }
+
+    @ViewBuilder private func finePrint(center: Bool) -> some View {
         if let selected {
-            VStack(spacing: 4) {
+            VStack(alignment: center ? .center : .leading, spacing: 4) {
                 Text(selected.finePrint())
-                if showsSamples { Text(coreText("paywall.fine.sample")) }
+                if PremiumPlan.showsSamples { Text(coreText("paywall.fine.sample")) }
             }
-            .font(JKFont.small)
-            .foregroundStyle(Color.readableSecondary)
-            .multilineTextAlignment(.center)
+            .jk(center ? 13 : 16)
+            .foregroundStyle(AppRecipe.muted)
+            .multilineTextAlignment(center ? .center : .leading)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: center ? .center : .leading)
         }
     }
 
-    private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 18) { linkButtons }
-            VStack(spacing: 0) { linkButtons }
-        }
-        .font(JKFont.small)
-        .foregroundStyle(Color.readableSecondary)
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private var linkButtons: some View {
+    @ViewBuilder private func linkButtons(spread: Bool) -> some View {
         link(T("me.restore")) { Task { await restore() } }.disabled(isRestoring)
-        link(coreText("paywall.terms")) { openURL(core.config.legal.terms) }
+        if spread { Spacer(minLength: 12) }
+        link(T("pay.terms")) { openURL(core.config.legal.terms) }
+        if spread { Spacer(minLength: 12) }
         link(coreText("paywall.privacy")) { openURL(core.config.legal.privacy) }
     }
 
@@ -244,45 +366,6 @@ struct PremiumView: View {
         }
         .buttonStyle(.plain)
     }
-
-    // MARK: Tarife
-
-    /// Nur für automatische Bildschirmfotos (`-showPaywall YES`): Der Simulator bekommt von Apple keine Preise. Nie in der App aus dem App Store.
-    private var showsSamples: Bool {
-        #if DEBUG
-        return UserDefaults.standard.bool(forKey: "showPaywall")
-        #else
-        return false
-        #endif
-    }
-
-    private var plans: [PremiumPlan] { showsSamples ? samplePlans : applePlans }
-
-    private var samplePlans: [PremiumPlan] {
-        let config = purchases.config
-        func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(LanguageChoice.locale)) }
-        return [
-            PremiumPlan(id: "yearly", isYearly: true, price: money(config.sampleYearlyPrice), perMonth: money(config.sampleYearlyPrice / 12),
-                        trialDays: config.trialDays, product: nil),
-            PremiumPlan(id: "monthly", isYearly: false, price: money(config.sampleMonthlyPrice), perMonth: nil, trialDays: 0, product: nil)
-        ]
-    }
-
-    private var applePlans: [PremiumPlan] {
-        var result: [PremiumPlan] = []
-        if let yearly = purchases.yearly {
-            result.append(PremiumPlan(id: yearly.id, isYearly: true, price: yearly.displayPrice,
-                                      perMonth: (yearly.price / 12).formatted(yearly.priceFormatStyle),
-                                      trialDays: purchases.trialDays(for: yearly), product: yearly))
-        }
-        if let monthly = purchases.monthly {
-            result.append(PremiumPlan(id: monthly.id, isYearly: false, price: monthly.displayPrice, perMonth: nil,
-                                      trialDays: purchases.trialDays(for: monthly), product: monthly))
-        }
-        return result
-    }
-
-    private var selected: PremiumPlan? { plans.first { $0.id == selectedID } ?? plans.first }
 
     // MARK: Kauf
 
@@ -323,11 +406,6 @@ struct PremiumView: View {
     private func restore() async {
         isRestoring = true
         defer { isRestoring = false }
-        switch await purchases.restorePurchases() {
-        case .restored: message = T("me.restore.ok")
-        case .notFound: message = T("me.restore.none")
-        case .unreachable: message = T("me.restore.offline")
-        case .cancelled: break
-        }
+        message = await purchases.restorePurchases().text
     }
 }

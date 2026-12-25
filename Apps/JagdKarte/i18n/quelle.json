@@ -52,16 +52,16 @@
   "en": "Sighting"
  },
  "entry.sighting.d": {
-  "de": "Wild gesehen: Art, Anzahl, Uhrzeit",
-  "en": "Game seen: species, number, time"
+  "de": "Art, Anzahl, Uhrzeit",
+  "en": "Species, number, time"
  },
  "entry.facility": {
   "de": "Einrichtung",
   "en": "Facility"
  },
  "entry.facility.d": {
-  "de": "Hochsitz, Kanzel, Kirrung, Wildkamera …",
-  "en": "High seat, blind, bait site, trail camera …"
+  "de": "Hochsitz, Kirrung, Wildkamera …",
+  "en": "High seat, bait site, trail camera …"
  },
  "entry.revier": {
   "de": "Revier zeichnen",
@@ -439,10 +439,6 @@
   "de": "Sichtungen",
   "en": "Sightings"
  },
- "map.noRevier": {
-  "de": "Kein Revier",
-  "en": "No hunting ground"
- },
  "map.empty": {
   "de": "Erstes Revier zeichnen",
   "en": "Draw your first hunting ground"
@@ -450,10 +446,6 @@
  "map.press.title": {
   "de": "Hier eintragen",
   "en": "Add here"
- },
- "seat.checked": {
-  "de": "kontrolliert %@",
-  "en": "checked %@"
  },
  "seat.rings": {
   "de": "Ringe 100–300 m",
@@ -470,10 +462,6 @@
  "seat.goodWinds": {
   "de": "Gute Windrichtungen: %@",
   "en": "Good wind directions: %@"
- },
- "seat.scentOnly": {
-  "de": "Wind %1$@ · dein Geruch zieht nach %2$@",
-  "en": "Wind %1$@ · your scent drifts %2$@"
  },
  "seat.lastHarvest": {
   "de": "Zuletzt: %1$@ am %2$@",
@@ -528,8 +516,8 @@
   "en": "Sex and age"
  },
  "form.weight": {
-  "de": "Gewicht (aufgebr.)",
-  "en": "Weight (dressed)"
+  "de": "Gewicht, aufgebrochen",
+  "en": "Weight, dressed"
  },
  "form.kg": {
   "de": "%@ kg",
@@ -574,18 +562,6 @@
  "form.save.harvest": {
   "de": "Abschuss sichern",
   "en": "Save harvest"
- },
- "form.count": {
-  "de": "Anzahl: %d",
-  "en": "Number: %d"
- },
- "log.harvests.count": {
-  "de": "Abschüsse · %d",
-  "en": "Harvests · %d"
- },
- "log.sightings.count": {
-  "de": "Sichtungen · %d",
-  "en": "Sightings · %d"
  },
  "log.year": {
   "de": "Jagdjahr",
@@ -671,17 +647,9 @@
   "de": "Nachtzeit ab",
   "en": "Night from"
  },
- "sit.wind.manual": {
-  "de": "Tippen zum Wählen",
-  "en": "Tap to set"
- },
  "sit.moonLit": {
   "de": "%d %% beleuchtet",
   "en": "%d %% lit"
- },
- "map.fitShort": {
-  "de": "%d Sitze passen heute",
-  "en": "%d stands fit today"
  },
  "sit.best": {
   "de": "Bester Sitz",
@@ -707,10 +675,6 @@
   "de": "Tag wählen",
   "en": "Choose day"
  },
- "map.fitOne": {
-  "de": "1 Sitz passt heute",
-  "en": "1 stand fits today"
- },
  "map.fitNone": {
   "de": "Heute passt kein Sitz",
   "en": "No stand fits today"
@@ -722,10 +686,6 @@
  "sit.remaining": {
   "de": "noch %@",
   "en": "%@ left"
- },
- "sit.which": {
-  "de": "Weitere Sitze",
-  "en": "Other stands"
  },
  "sit.noSeats.title": {
   "de": "Noch keine Sitze",
@@ -739,18 +699,6 @@
   "de": "Gute Windrichtungen fehlen noch",
   "en": "Good wind directions missing"
  },
- "sit.reason.good": {
-  "de": "Wind %1$@ passt (gut bei %2$@)",
-  "en": "Wind %1$@ fits (good with %2$@)"
- },
- "sit.reason.borderline": {
-  "de": "Knapp daneben, gut bei %@",
-  "en": "Just off, good with %@"
- },
- "sit.reason.bad": {
-  "de": "Geruch zieht nach %1$@ (gut bei %2$@)",
-  "en": "Scent drifts %1$@ (good with %2$@)"
- },
  "sit.perSeat": {
   "de": "Strecke je Sitz",
   "en": "Harvest per stand"
@@ -758,10 +706,6 @@
  "sit.perSeat.empty": {
   "de": "Noch keine Abschüsse an Sitzen.",
   "en": "No harvests at stands yet."
- },
- "sit.perSeat.locked": {
-  "de": "Mit Premium: Strecke je Sitz",
-  "en": "With Premium: harvest per stand"
  },
  "moon.new": {
   "de": "Neumond",
@@ -799,14 +743,6 @@
   "de": "Reviere",
   "en": "Grounds"
  },
- "me.facilityCount": {
-  "de": "%d Sitze und Einrichtungen",
-  "en": "%d stands and facilities"
- },
- "me.hectares": {
-  "de": "%@ ha",
-  "en": "%@ ha"
- },
  "me.noReviere": {
   "de": "Noch kein Revier. Zeichne es auf der Karte.",
   "en": "No hunting ground yet. Draw it on the map."
@@ -822,10 +758,6 @@
  "me.backup.name": {
   "de": "VentoMap Sicherung",
   "en": "VentoMap backup"
- },
- "me.premium.show": {
-  "de": "Premium ansehen",
-  "en": "See Premium"
  },
  "me.manage": {
   "de": "Abo verwalten oder kündigen",
@@ -864,8 +796,8 @@
   "en": "More than one ground"
  },
  "paywall.sub": {
-  "de": "Alle Reviere und Sitze auf einer Karte, jeden Tag der passende Sitz zum Wind.",
-  "en": "All grounds and stands on one map, the right stand for the wind every day."
+  "de": "Beliebig viele Reviere und Einrichtungen, dazu Strecke je Sitz und Streckenliste als Tabelle.",
+  "en": "As many grounds and facilities as you like, plus harvest per stand and the harvest list as a table."
  },
  "paywall.b.wind": {
   "de": "Strecke je Sitz",
@@ -983,10 +915,6 @@
   "de": "Punkt am Fadenkreuz setzen",
   "en": "Add point at crosshair"
  },
- "wind.asOf": {
-  "de": "Stand %@",
-  "en": "as of %@"
- },
  "wind.asOf.apple": {
   "de": "Apple Wetter · Stand %@",
   "en": "Apple Weather · as of %@"
@@ -1035,10 +963,6 @@
   "de": "Ort auf der Karte wählen",
   "en": "Choose place on map"
  },
- "place.missing": {
-  "de": "Ort fehlt",
-  "en": "No place"
- },
  "place.title": {
   "de": "Ort wählen",
   "en": "Choose place"
@@ -1070,10 +994,6 @@
  "list.or": {
   "de": "oder",
   "en": "or"
- },
- "form.whichGame": {
-  "de": "Welches Wild?",
-  "en": "Which game?"
  },
  "form.todayAt": {
   "de": "heute %@",
@@ -1162,14 +1082,6 @@
  "sit.fitNone.day": {
   "de": "An diesem Tag passt kein Sitz",
   "en": "No stand fits on this day"
- },
- "sit.seats": {
-  "de": "Alle Sitze",
-  "en": "All stands"
- },
- "sit.windLater": {
-  "de": "Zum Lichtende %@",
-  "en": "At last light: %@"
  },
  "sit.moonrise": {
   "de": "Mondaufgang",
@@ -1351,10 +1263,6 @@
   "de": "Das lässt sich nicht rückgängig machen. Sichere vorher, was du behalten willst. Ein Abo läuft weiter, bis du es kündigst.",
   "en": "This can’t be undone. Back up first what you want to keep. A subscription continues until you cancel it."
  },
- "me.facilityCount.one": {
-  "de": "1 Sitz oder Einrichtung",
-  "en": "1 stand or facility"
- },
  "me.import.nothing": {
   "de": "Alles aus dieser Sicherung ist schon da.",
   "en": "Everything in this backup is already here."
@@ -1439,14 +1347,6 @@
   "de": "Premium",
   "en": "Premium"
  },
- "me.premium.on": {
-  "de": "aktiv",
-  "en": "active"
- },
- "me.premium.off": {
-  "de": "nicht aktiv",
-  "en": "not active"
- },
  "about.offline": {
   "de": "Das Kartenbild kommt von Apple-Karten und braucht Netz. Deine Einträge gehen auch ohne.",
   "en": "The map image comes from Apple Maps and needs a connection. Your entries work without one."
@@ -1468,16 +1368,12 @@
   "en": "%@ a month"
  },
  "pay.fine.trial": {
-  "de": "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, kündbar bis 24 Stunden vor Ablauf.",
-  "en": "First charge on %1$@: %2$@ per %3$@. Renews automatically, cancel up to 24 hours before it ends."
+  "de": "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich, kündbar bis 24 Stunden vor Ablauf.",
+  "en": "First charge on %1$@: %2$@ per %3$@. Renews, cancel up to 24 hours before it ends."
  },
  "pay.free": {
   "de": "Gratis bleiben ein Revier, acht Einrichtungen und alle Einträge.",
   "en": "One ground, eight facilities and all your entries stay free."
- },
- "pay.example": {
-  "de": "Beispielrevier",
-  "en": "Example ground"
  },
  "pay.remind": {
   "de": "An Tag %d erinnern wir dich, dass der Test bald endet.",
@@ -1511,9 +1407,273 @@
   "de": "Kirrung Buche",
   "en": "Beech Bait"
  },
- "demo.camera": {
-  "de": "Wildkamera Suhle",
-  "en": "Wallow Camera"
+ "list.and": {
+  "de": "und",
+  "en": "and"
+ },
+ "fit.goodUntil": {
+  "de": "passt bis %@",
+  "en": "good until %@"
+ },
+ "fit.until": {
+  "de": "bis %@",
+  "en": "until %@"
+ },
+ "seat.fitsFrom": {
+  "de": "Passt ab %@",
+  "en": "Good from %@"
+ },
+ "seat.tightFrom": {
+  "de": "Ab %@ knapp",
+  "en": "Borderline from %@"
+ },
+ "seat.badFrom": {
+  "de": "Ab %@ passt nicht",
+  "en": "No fit from %@"
+ },
+ "seat.goodWith": {
+  "de": "Gut bei %@",
+  "en": "Good with %@"
+ },
+ "seat.fitsFromWind": {
+  "de": "Passt ab %1$@, dann kommt der Wind aus %2$@.",
+  "en": "Good from %1$@, when the wind comes from %2$@."
+ },
+ "seat.showBetter": {
+  "de": "Passenden Sitz zeigen",
+  "en": "Show a stand that fits"
+ },
+ "seat.checkedOn": {
+  "de": "Zuletzt kontrolliert am %@",
+  "en": "Last checked on %@"
+ },
+ "wind.spoken": {
+  "de": "Wind aus %@",
+  "en": "Wind from the %@"
+ },
+ "wind.spoken.strength": {
+  "de": "Wind aus %1$@, Stärke %2$d",
+  "en": "Wind from the %1$@, force %2$d"
+ },
+ "wind.now.apple": {
+  "de": "Wind jetzt, Apple Wetter",
+  "en": "Wind now, Apple Weather"
+ },
+ "wind.at.apple": {
+  "de": "Wind um %@, Apple Wetter",
+  "en": "Wind at %@, Apple Weather"
+ },
+ "wind.now.hand": {
+  "de": "Wind jetzt, von Hand",
+  "en": "Wind now, set by hand"
+ },
+ "wind.at.hand": {
+  "de": "Wind um %@, von Hand",
+  "en": "Wind at %@, set by hand"
+ },
+ "map.fit.now": {
+  "de": "%d Sitze passen jetzt",
+  "en": "%d stands fit now"
+ },
+ "map.fit.now.one": {
+  "de": "1 Sitz passt jetzt",
+  "en": "1 stand fits now"
+ },
+ "map.fit.now.none": {
+  "de": "Jetzt passt kein Sitz",
+  "en": "No stand fits now"
+ },
+ "map.fit.at": {
+  "de": "%1$d Sitze passen um %2$@",
+  "en": "%1$d stands fit at %2$@"
+ },
+ "map.fit.at.one": {
+  "de": "1 Sitz passt um %@",
+  "en": "1 stand fits at %@"
+ },
+ "map.fit.at.none": {
+  "de": "Um %@ passt kein Sitz",
+  "en": "No stand fits at %@"
+ },
+ "map.credit": {
+  "de": "Kartenbild: Apple Karten",
+  "en": "Map image: Apple Maps"
+ },
+ "map.example": {
+  "de": "Beispiel",
+  "en": "Example"
+ },
+ "map.others": {
+  "de": "Weitere Einrichtungen",
+  "en": "Other facilities"
+ },
+ "map.seat.add": {
+  "de": "Ersten Sitz setzen",
+  "en": "Place your first stand"
+ },
+ "map.hour.before": {
+  "de": "Frühere Stunde",
+  "en": "Earlier hour"
+ },
+ "map.hour.after": {
+  "de": "Spätere Stunde",
+  "en": "Later hour"
+ },
+ "sit.best.today": {
+  "de": "Beste Wahl heute",
+  "en": "Best choice today"
+ },
+ "sit.best.now": {
+  "de": "Beste Wahl jetzt",
+  "en": "Best choice now"
+ },
+ "sit.now": {
+  "de": "jetzt",
+  "en": "now"
+ },
+ "sit.nowTitle": {
+  "de": "Jetzt",
+  "en": "Now"
+ },
+ "sit.next": {
+  "de": "%1$@ passt ab %2$@",
+  "en": "%1$@ is good from %2$@"
+ },
+ "sit.wind.why": {
+  "de": "Ohne Wind kann die App keinen Sitz empfehlen.",
+  "en": "Without the wind, the app can’t suggest a stand."
+ },
+ "sit.windTurns": {
+  "de": "Wind %1$@, ab %2$@ %3$@",
+  "en": "Wind %1$@, from %2$@ %3$@"
+ },
+ "log.others": {
+  "de": "Andere",
+  "en": "Others"
+ },
+ "log.breakdown": {
+  "de": "Aufschlüsselung",
+  "en": "Breakdown"
+ },
+ "entry.revier.more": {
+  "de": "Weiteres Revier",
+  "en": "Another ground"
+ },
+ "entry.revier.free": {
+  "de": "Ein Revier ist gratis",
+  "en": "One ground is free"
+ },
+ "entry.facility.free": {
+  "de": "Acht Einrichtungen sind gratis",
+  "en": "Eight facilities are free"
+ },
+ "form.whereWhen": {
+  "de": "Ort und Zeit",
+  "en": "Place and time"
+ },
+ "form.number": {
+  "de": "Anzahl",
+  "en": "Number"
+ },
+ "form.photo.short": {
+  "de": "Foto",
+  "en": "Photo"
+ },
+ "facility.new": {
+  "de": "Neu: %@",
+  "en": "New: %@"
+ },
+ "facility.name.short": {
+  "de": "Name",
+  "en": "Name"
+ },
+ "facility.winds.tap": {
+  "de": "Tippe an, woher der Wind kommen darf.",
+  "en": "Tap where the wind may come from."
+ },
+ "facility.scentTo": {
+  "de": "Dein Geruch zieht dann nach %@.",
+  "en": "Your scent then drifts %@."
+ },
+ "facility.check.remove": {
+  "de": "Kontrolle entfernen",
+  "en": "Remove check"
+ },
+ "me.help": {
+  "de": "Hilfe und Datenschutz",
+  "en": "Help and privacy"
+ },
+ "me.premium.active": {
+  "de": "Premium, aktiv",
+  "en": "Premium, active"
+ },
+ "me.free": {
+  "de": "Gratis: 1 Revier, %1$d von %2$d Einrichtungen",
+  "en": "Free: 1 ground, %1$d of %2$d facilities"
+ },
+ "me.unit.hectares": {
+  "de": "Hektar",
+  "en": "hectares"
+ },
+ "me.unit.seat": {
+  "de": "Sitz",
+  "en": "stand"
+ },
+ "me.unit.seats": {
+  "de": "Sitze",
+  "en": "stands"
+ },
+ "me.unit.harvest": {
+  "de": "Stück Strecke",
+  "en": "harvested"
+ },
+ "pay.perYear": {
+  "de": "pro Jahr",
+  "en": "per year"
+ },
+ "pay.perMonth.short": {
+  "de": "pro Monat",
+  "en": "per month"
+ },
+ "pay.cancel": {
+  "de": "jederzeit kündbar",
+  "en": "cancel any time"
+ },
+ "pay.cta.short": {
+  "de": "Kostenlos testen",
+  "en": "Try for free"
+ },
+ "pay.cta.year": {
+  "de": "Premium für %@ im Jahr",
+  "en": "Premium for %@ a year"
+ },
+ "pay.cta.month": {
+  "de": "Premium für %@ im Monat",
+  "en": "Premium for %@ a month"
+ },
+ "pay.foot.trial": {
+  "de": "%1$d Tage gratis, dann %2$@ %3$@",
+  "en": "%1$d days free, then %2$@ %3$@"
+ },
+ "pay.terms": {
+  "de": "Nutzung",
+  "en": "Terms"
+ },
+ "q.welcome.sub.short": {
+  "de": "Du siehst, wohin dein Geruch zieht.",
+  "en": "You see where your scent drifts."
+ },
+ "demo.wallow": {
+  "de": "Suhle",
+  "en": "Wallow"
+ },
+ "demo.new": {
+  "de": "Buchenleiter",
+  "en": "Beech Ladder"
+ },
+ "demo.revier2": {
+  "de": "Erlengrund",
+  "en": "Alder Hollow"
  },
  "plist.NSLocationWhenInUseUsageDescription": {
   "de": "VentoMap zeigt deinen Standort auf der Karte und übernimmt ihn für neue Einträge. Er wird nur auf deinem iPhone gespeichert.",

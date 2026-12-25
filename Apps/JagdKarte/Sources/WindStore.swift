@@ -62,6 +62,10 @@ final class WindStore {
             direction = WindDir(rawValue: shot)
             strength = 3
             updatedAt = ScreenshotSupport.now
+            if defaults.bool(forKey: "shotForecast") {
+                fromForecast = true
+                hourly = DemoData.hours(after: ScreenshotSupport.now, calendar: calendar)
+            }
             return
         }
         pinned = false
@@ -213,6 +217,14 @@ final class WindStore {
         guard let near, abs(near.date.timeIntervalSince(target)) <= 90 * 60 else { return nil }
         return near
     }
+
+    /// Wind von jetzt bis zum Ende des Büchsenlichts (Regel siehe `WindTimeline`).
+    func timeline(now: Date, dusk: Date?) -> WindTimeline {
+        WindTimeline.make(now: now, current: wind(at: now, now: now), isForecast: fromForecast, hourly: hourly, dusk: dusk, calendar: calendar)
+    }
+
+    /// Ist der jetzige Wert älter als eine Stunde? Dann steht seine Uhrzeit dabei statt „jetzt“.
+    func isOld(now: Date) -> Bool { updatedAt.map { now.timeIntervalSince($0) > 3600 } ?? false }
 
     /// Beaufort aus m/s (obere Grenzen 0–7, darüber 8).
     nonisolated static func beaufort(_ ms: Double) -> Int {

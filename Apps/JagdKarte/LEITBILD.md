@@ -67,6 +67,10 @@ Altersklassen je Bundesland, Abschussplan Soll/Ist, Heatmap der Erlegungen je Ho
   Einrichtungen, Strecke) liegen immer auf dem iPhone und gehen ohne Netz; das Kartenbild selbst braucht Netz oder den
   Zwischenspeicher von Apple. Das steht ehrlich in der App und auf der Bezahlseite.
 
+### Stand der Gestaltung (25.12.2026)
+„Dein Geruch auf der Karte“: Karte vollflächig, an jedem Sitz die Geruchsfahne (Länge nach Windstärke), unten eine Karte „Beste Wahl heute“ mit
+Stundenleiste. Das ist unser Abstand zu Jagdgefährte (Witterung nur je Ansitz und ab PLUS) und onX (Wind je Punkt). Regel und Farben: `APP.md`.
+
 ## 3. Offen (nach der Video-Auswertung nachtragen)
 - Genaue Namen und Reihenfolge der Reiter bei Jagdgefährte; Felder des Abschuss-Formulars; ob es eine Probezeit gibt.
 - Bildunterschriften der App-Store-Bilder (App Store hier gesperrt).

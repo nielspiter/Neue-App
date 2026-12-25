@@ -1,29 +1,33 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos: 15 hell, 4 größte Schrift, 3 Sprachen, 4 dunkel.
-1-begruessung -shotStage 0
-2-plan -shotStage 1 -seedDemo YES
-3-karte -shotStage 2 -seedDemo YES -shotWind sw
-3-karte-sitz -shotStage 2 -seedDemo YES -shotWind sw -shotOpen seat
-4-plus -shotStage 2 -seedDemo YES -shotWind sw -shotOpen menu
-4-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotOpen harvestFilled
-4-einrichtung -shotStage 2 -seedDemo YES -shotWind sw -shotOpen facility
-4-revier-zeichnen -shotStage 2 -seedDemo YES -shotOpen draw
-4-wind -shotStage 2 -seedDemo YES -shotWind sw -shotOpen wind
-5-strecke -shotStage 2 -seedDemo YES -startTab log
-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
-7-ich -shotStage 2 -seedDemo YES -shotWind sw -startTab me
-8-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES
-10-karte-leer -shotStage 2
-10-strecke-leer -shotStage 2 -startTab log
-11-gross-begruessung -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-karte -shotStage 2 -seedDemo YES -shotWind sw -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-gross-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Fremdsprachen (Auswahl „L-“)
-L-fr-3-karte -shotStage 2 -seedDemo YES -shotWind sw -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-L-pl-6-ansitz -shotStage 2 -seedDemo YES -shotWind sw -startTab sit -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-L-es-8-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES -jk.language es -AppleLanguages (es) -AppleLocale es_ES
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Nummern 01 bis 18 wie die Entwurfsbilder, leere Seiten zuerst.
+# „-jk.dusk system“ in jeder Zeile: Sonst würde die App nach Sonnenuntergang von selbst dunkel und helle Fotos kämen dunkel heraus.
+light
+09-karte-leer -shotStage 2 -jk.dusk system
+19-strecke-leer -shotStage 2 -startTab log -jk.dusk system
+12-begruessung -shotStage 0 -jk.dusk system
+20-einstieg -shotStage 1 -jk.dusk system
+01-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
+02-karte-16-uhr -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotHour last -jk.dusk system
+03-sitz-knapp -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen seat -jk.dusk system
+04-eintragen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen menu -jk.dusk system
+05-abschuss -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen harvestFilled -jk.dusk system
+06-einrichtung -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen facilityFilled -jk.dusk system
+07-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
+08-strecke -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab log -jk.dusk system
+10-ich -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab me -jk.dusk system
+11-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
+21-revier-zeichnen -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen draw -jk.dusk system
+22-wind -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -shotOpen wind -jk.dusk system
+14-karte-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+15-ansitz-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+16-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+17-bezahlseite-gross-gerollt -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -shotScroll YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+18-begruessung-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL -jk.dusk system
+# Fremdsprachen: die engsten Seiten (Auswahl „L-“)
+L-fr-01-karte -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.language fr -AppleLanguages (fr) -AppleLocale fr_FR -jk.dusk system
+L-pl-07-ansitz -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
+L-pl-11-bezahlseite -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.language pl -AppleLanguages (pl) -AppleLocale pl_PL -jk.dusk system
 dark
-9-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw
-9-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -startTab sit
-9-strecke-dunkel -shotStage 2 -seedDemo YES -startTab log
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -showPaywall YES
+13-karte-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -jk.dusk system
+23-ansitz-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -startTab sit -jk.dusk system
+24-bezahlseite-dunkel -shotStage 2 -seedDemo YES -shotWind sw -shotForecast YES -showPaywall YES -jk.dusk system
+light

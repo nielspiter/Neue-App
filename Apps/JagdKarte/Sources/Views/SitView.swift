@@ -2,20 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bester Sitz für einen Wind. Ein Sitz, an dem der Wind nicht passt, ist nie „der beste“.
-enum SeatRanking {
-    /// Passende zuerst, dann knappe, dann unpassende, zuletzt Sitze ohne Angabe; bei Gleichstand nach Name.
-    static func sorted(_ seats: [Facility], wind: WindDir?) -> [Facility] {
-        seats.sorted { ($0.fit(wind), $0.name) < ($1.fit(wind), $1.name) }
-    }
-
-    static func best(_ seats: [Facility], wind: WindDir?) -> Facility? {
-        sorted(seats, wind: wind).first.flatMap { [.good, .borderline].contains($0.fit(wind)) ? $0 : nil }
-    }
-}
-
-/// Ansitz: die Sitzscheibe mit dem Stück Revier rund um den besten Sitz, darunter Name und Wind, dann der Tag als Lichtband,
-/// die übrigen Sitze und der Mond. Eine Seite ohne Kästen: Linien trennen, was nicht zusammengehört.
+/// Ansitz: die Rose um den besten Sitz, darunter Name, Wind und Büchsenlicht, dann alle übrigen Sitze. Weiter unten Sonne, Mond und Strecke je Sitz.
+/// Eine Seite ohne Kästen: Linien trennen, was nicht zusammengehört.
 struct SitView: View {
     @Environment(WindStore.self) private var wind
     @Environment(LocationProvider.self) private var location
@@ -27,73 +15,94 @@ struct SitView: View {
     @Query private var harvests: [Harvest]
     @AppStorage("map.revier") private var revierRaw = ""
     @State private var date = ScreenshotSupport.now
-    /// Heute gewählt: die Uhr läuft mit (Restzeit zählt herunter, nach Mitternacht der neue Tag) – Nachprüfung P4/D5.
+    /// Heute gewählt: die Uhr läuft mit (Restzeit zählt herunter, nach Mitternacht der neue Tag).
     @State private var followNow = true
     @State private var showWind = false
-    @Environment(\.scenePhase) private var scenePhase
     @State private var pickDay = false
+    @State private var showAbout = false
+    @Environment(\.scenePhase) private var scenePhase
 
+    private var big: Bool { typeSize.isAccessibilitySize }
     private var revier: Revier? { reviere.first { $0.id.uuidString == revierRaw } ?? reviere.first }
-    /// Ort für Licht und Mond: gewähltes Revier, sonst eigener Standort. Ohne Ort kein erfundener Ort (Prüfung 22.12., P2).
+    /// Ort für Licht und Mond: gewähltes Revier, sonst eigener Standort. Ohne Ort kein erfundener Ort.
     private var place: Coord? { revier?.center ?? location.last }
     private var day: Astro.Day? { place.map { Astro.day(date, lat: $0.lat, lon: $0.lon) } }
     private var isToday: Bool { Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) }
-    /// Wind für den gewählten Tag: heute der aktuelle, sonst Apple-Stundenwert zum Lichtende – nie der heutige Handwert (P4).
-    private var shown: WindStore.HourWind? { wind.wind(at: isToday ? date : (day?.civilDusk ?? date), now: ScreenshotSupport.now) }
-    private var dir: WindDir? { shown?.direction }
+
+    /// Heute: Wind von jetzt bis zum Lichtende. An anderen Tagen nur der Apple-Stundenwert zum Lichtende, nie der heutige Handwert.
+    private var timeline: WindTimeline {
+        if isToday { return wind.timeline(now: date, dusk: day?.civilDusk) }
+        guard let h = wind.wind(at: day?.civilDusk ?? date, now: ScreenshotSupport.now) else { return WindTimeline() }
+        return WindTimeline(slots: [WindSlot(date: h.date, isNow: false, direction: h.direction, strength: h.strength)], lightEnd: nil)
+    }
+
     /// Nur Sitze des gewählten Reviers: Wind und Licht oben gelten für dieses.
     private var seats: [Facility] {
-        SeatRanking.sorted(facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: reviere) }, wind: dir)
+        SeatRanking.sorted(facilities.filter { $0.kind.isSeat && $0.belongs(to: revier, known: reviere) }, wind: timeline.now?.direction)
     }
 
     var body: some View {
-        NavigationStack {
+        // Einmal je Zeichnung gerechnet und weitergereicht.
+        let timeline = self.timeline, seats = self.seats
+        let best = SeatRanking.best(seats, timeline: timeline, near: location.last)
+        return NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    if seats.isEmpty { noSeats } else { bestSeat }
-                    windRow
+                    PageHead(title: T("sit.title")) {
+                        if reviere.count > 1 { revierMenu }
+                        dayButton
+                    }
+                    if seats.isEmpty { noSeats } else { choice(best, seats, timeline) }
                     lightPart
-                    seatSection
+                    seatRows(seats.filter { $0.id != best?.id }, timeline)
+                    sunPart
                     moonPart
-                    perSeatSection
+                    perSeatSection(seats)
                     footer
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 24)
+                .padding(.bottom, FloatingBar.reserve)
             }
+            .jkCoversStatusBar()
             .background(AppRecipe.page.ignoresSafeArea())
-            .navigationTitle(T("sit.title"))
-            .toolbar {
-                if reviere.count > 1 {
-                    ToolbarItem(placement: .topBarLeading) { revierMenu }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { pickDay = true } label: {
-                        HStack(spacing: 4) {
-                            Text(isToday ? T("sit.day.today") : date.formatted(.dateTime.day().month(.abbreviated).locale(LanguageChoice.locale)))
-                            Image(systemName: "chevron.down").font(.caption.weight(.semibold))
-                        }
-                        .font(JKFont.bodyStrong)
-                        .frame(minHeight: 44)
-                    }
-                    .accessibilityLabel(T("sit.day.pick"))
-                }
-            }
-            .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.large]) }
-            .task {
-                while !Task.isCancelled {
-                    // Nachprüfung R2: ein vorab gewählter Tag, der inzwischen heute ist, läuft ebenfalls mit.
-                    if followNow || Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) {
-                        followNow = true
-                        date = ScreenshotSupport.now
-                    }
-                    try? await Task.sleep(for: .seconds(60))
-                }
-            }
-            .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
-            .onChange(of: scenePhase) { _, phase in if phase == .active, followNow { date = ScreenshotSupport.now } }
-            .sheet(isPresented: $pickDay) { dayPicker }
+            .toolbar(.hidden, for: .navigationBar)
         }
+        .sheet(isPresented: $showWind) { WindPicker().presentationDetents([.large]) }
+        .sheet(isPresented: $pickDay) { dayPicker }
+        .sheet(isPresented: $showAbout) {
+            NavigationStack {
+                AboutView().toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { showAbout = false } } }
+            }
+            .tint(AppRecipe.ink)
+        }
+        .task {
+            while !Task.isCancelled {
+                // Ein vorab gewählter Tag, der inzwischen heute ist, läuft ebenfalls mit.
+                if followNow || Calendar.current.isDate(date, inSameDayAs: ScreenshotSupport.now) {
+                    followNow = true
+                    date = ScreenshotSupport.now
+                }
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
+        .onChange(of: date) { _, d in followNow = Calendar.current.isDate(d, inSameDayAs: ScreenshotSupport.now) }
+        .onChange(of: scenePhase) { _, phase in if phase == .active, followNow { date = ScreenshotSupport.now } }
+    }
+
+    // MARK: Kopf
+
+    private var dayButton: some View {
+        Button { pickDay = true } label: {
+            HStack(spacing: 6) {
+                Text(isToday ? T("sit.day.today") : date.shortDay).jk(16)
+                Image(systemName: "chevron.down").jk(12, .semibold)
+            }
+            .foregroundStyle(AppRecipe.ink)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(T("sit.day.pick"))
     }
 
     private var revierMenu: some View {
@@ -104,7 +113,7 @@ struct SitView: View {
                 }
             }
         } label: {
-            Label(revier?.name ?? T("me.reviere"), systemImage: "map").labelStyle(.titleOnly)
+            Text(revier?.name ?? T("me.reviere")).jk(16).lineLimit(1).foregroundStyle(AppRecipe.muted).frame(minHeight: 44).contentShape(Rectangle())
         }
     }
 
@@ -125,152 +134,115 @@ struct SitView: View {
                 ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } }
             }
         }
+        .tint(AppRecipe.ink)
         .presentationDetents([.large])
+        .presentationBackground(AppRecipe.page)
     }
 
-    private var footer: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            line.padding(.top, 28).padding(.bottom, 16)
-            Text(T("sit.footer.short")).font(JKFont.note).foregroundStyle(Color.readableSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            NavigationLink { AboutView() } label: {
-                Text(T("about.title")).font(JKFont.note).underline().foregroundStyle(Color.primary)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-        }
-    }
+    // MARK: Beste Wahl
 
-    private var lightStatus: Astro.LightStatus? {
-        isToday ? place.flatMap { Astro.light(date, lat: $0.lat, lon: $0.lon) } : day?.civilDusk.map { Astro.LightStatus.until($0) }
-    }
-
-    private var line: some View { Rectangle().fill(AppRecipe.hairline).frame(height: 1) }
-
-    // MARK: Der beste Sitz
-
-    private var bestSeat: some View {
-        let best = SeatRanking.best(seats, wind: dir)
-        let fit = best?.fit(dir) ?? .unknown
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        return VStack(alignment: .leading, spacing: 4) {
-            Button { showWind = true } label: { dial(best, size: big ? 250 : 330) }
+    @ViewBuilder private func choice(_ best: Facility?, _ seats: [Facility], _ timeline: WindTimeline) -> some View {
+        let slot = timeline.now
+        if let best, let slot {
+            let outlook = timeline.outlook(good: best.goodWinds)
+            Button { focus.seatID = best.id; focus.tab = "map" } label: { rose(best, slot) }
                 .buttonStyle(.plain)
                 .allowsHitTesting(isToday)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                if let best {
-                    Text(T("sit.best")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
-                    layout {
-                        Text(best.name).font(JKFont.heading(34)).foregroundStyle(AppRecipe.ink)
-                        if !big { Spacer(minLength: 0) }
-                        Text(fit.title).font(JKFont.heading(20)).foregroundStyle(AppRecipe.color(fit))
-                    }
-                    // Der Wind selbst steht schon an der Scheibe und in der Zeile darunter.
-                    Text(fit == .good ? T("seat.goodWinds", orList(best.goodWinds.map(\.title))) : reason(best)).font(JKFont.body).foregroundStyle(Color.readableSecondary)
-                } else {
-                    Text(noBestText).font(JKFont.heading(30)).foregroundStyle(AppRecipe.ink)
+                if !big {
+                    Text(T(!isToday ? "sit.best" : timeline.hasForecast ? "sit.best.today" : "sit.best.now")).jk(13, .medium).foregroundStyle(AppRecipe.muted)
                 }
+                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+                layout {
+                    Text(best.name).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
+                    if !big { Spacer(minLength: 0) }
+                    // Groß geschrieben „passt bis 16:59“, sonst reicht „bis 16:59“ neben dem Haken.
+                    FitLabel(fit: .good, text: big ? SeatText.state(outlook) : SeatText.until(outlook).map { T("fit.until", $0) } ?? outlook.fit.title, size: big ? 20 : 17)
+                        .accessibilityLabel(SeatText.state(outlook))
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
+            windLine(timeline)
+        } else if let slot {
+            RevierCutout(boundary: revier?.boundary ?? [], seats: seats.map { SeatMark($0) }, wind: slot.direction, strength: slot.strength)
+                .frame(width: 226, height: 232)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+            if revier != nil { MapCredit() }
+            let message = NoSeat(seats: seats, timeline: timeline)
+            Text(isToday || seats.allSatisfy { $0.goodWinds.isEmpty } ? message.title : T("sit.fitNone.day"))
+                .jk(26, .semibold).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            if let detail = message.detail { Text(detail).jk(16).foregroundStyle(AppRecipe.muted) }
+            windLine(timeline)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(isToday ? T("sit.reason.noWind") : T("sit.wind.unknownDay")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
+                Text(isToday ? T(wind.forecastFailed ? "wind.unavailable" : "sit.wind.why") : T("sit.wind.unknownDay.note")).jk(16).foregroundStyle(AppRecipe.muted)
+                if isToday { Button(T("wind.choose")) { showWind = true }.buttonStyle(.jkPrimary).padding(.top, 14) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityElement(children: .combine)
-            if dir == nil, isToday {
-                Button(T("wind.choose")) { showWind = true }.buttonStyle(.jkPrimary).padding(.top, 16)
-            }
+            .padding(.top, 14)
         }
     }
 
-    /// Mit bestem Sitz die Scheibe um ihn herum; passt keiner, das ganze Revier mit allen Zeichen.
-    @ViewBuilder private func dial(_ best: Facility?, size: CGFloat) -> some View {
-        if let best {
-            WindCompass(good: best.goodWinds, wind: dir, size: size, rim: true, strength: shown?.strength,
-                        boundary: revier?.boundary ?? [], center: best.coord,
-                        others: seats.filter { $0.id != best.id }.map { RevierPicture.Seat($0) })
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, -10)
-        } else {
-            RevierPicture(boundary: revier?.boundary ?? seats.map(\.coord), seats: seats.map { RevierPicture.Seat($0) }, wind: dir,
-                          showsNames: true, markRadius: 13, padding: 34)
-                .frame(height: size - 30)
-                .padding(.horizontal, -20)
-                .padding(.bottom, 16)
+    private func rose(_ best: Facility, _ slot: WindSlot) -> some View {
+        ZStack {
+            SeatLens(center: best.coord, boundary: revier?.boundary ?? [], radius: 84, reach: 690,
+                     plumes: [(bearing: slot.direction.scentDegrees, color: AppRecipe.flagGood)], plumeMeters: ScentFlag.length(slot.strength), fit: .good)
+            WindRing(good: best.goodWinds, wind: slot.direction, radius: 96, labels: big ? .four : .all, labelSize: big ? 22 : 15)
         }
+        .frame(height: big ? 268 : 250)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .bottomTrailing) { MapCredit().fixedSize() }
+        .padding(.bottom, 8)
     }
 
-    /// Noch kein Sitz: das Revier ohne Zeichen, dazu der nächste Schritt.
-    private var noSeats: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            RevierPicture(boundary: revier?.boundary ?? RevierPicture.sampleBoundary, wind: dir, isPlaceholder: revier == nil)
-                .frame(height: 240)
-                .padding(.horizontal, -20)
-                .padding(.bottom, 10)
-            Text(T("sit.noSeats.title")).font(JKFont.heading(30)).foregroundStyle(AppRecipe.ink)
-            Text(T("sit.noSeats.message")).font(JKFont.body).foregroundStyle(Color.readableSecondary)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Warum kein Sitz vorn steht: Wind fehlt, Windrichtungen fehlen oder es passt wirklich keiner.
-    private var noBestText: String {
-        if dir == nil { return isToday ? T("sit.reason.noWind") : T("sit.wind.unknownDay") }
-        if seats.allSatisfy({ $0.goodWinds.isEmpty }) { return T("sit.reason.noWinds") }
-        return isToday ? T("map.fitNone") : T("sit.fitNone.day")
-    }
-
-    // MARK: Wind
-
-    /// Wert, Herkunft und Uhrzeit des Windes; heute zum Ändern antippbar.
-    @ViewBuilder private var windRow: some View {
-        if dir != nil || !isToday || seats.isEmpty {
-            line.padding(.top, 20)
+    /// „Wind SW 3 Bft, ab 16 Uhr W 4 Bft“, darunter Herkunft und Uhrzeit. Heute zum Ändern antippbar.
+    private func windLine(_ timeline: WindTimeline) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
             Button { showWind = true } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(windTitle).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
-                        Text(windNote).font(JKFont.sub).monospacedDigit().foregroundStyle(Color.readableSecondary)
-                        if let duskWind {
-                            Text(T("sit.windLater", WindText.short(duskWind.direction, duskWind.strength))).font(JKFont.sub).foregroundStyle(AppRecipe.ink)
-                        }
-                    }
+                Text(windText(timeline)).jk(big ? 17 : 15).foregroundStyle(AppRecipe.muted)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    if isToday {
-                        Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Color.readableSecondary)
-                    }
-                }
-                .padding(.vertical, 14)
-                .frame(minHeight: 64)
-                .contentShape(Rectangle())
+                    .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                    .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            // Kein `disabled`: das würde die Vorhersage blass zeichnen.
             .allowsHitTesting(isToday)
-            .accessibilityElement(children: .combine)
             .accessibilityRemoveTraits(isToday ? [] : .isButton)
-            if showsAppleWind { WeatherCredit().padding(.bottom, 14) }
+            .accessibilityHint(isToday ? T("wind.choose") : "")
+            // Apples Hinweis steht beim Windwert, nicht erst am Ende der Seite.
+            if showsAppleWind { WeatherCredit(compact: true) }
+            JKLine().padding(.top, 8)
         }
     }
 
-    private var windTitle: String {
-        guard let shown else { return isToday ? T("wind.choose") : T("sit.wind.unknownDay") }
-        let value = WindText.short(shown.direction, shown.strength)
-        return isToday ? T("map.wind", value) : T("sit.windAtDusk") + " " + value
+    private func windText(_ timeline: WindTimeline) -> String {
+        guard let slot = timeline.now else { return "" }
+        let value = SeatText.wind(slot.direction, slot.strength)
+        if !isToday { return T("sit.windAtDusk") + " " + value }
+        if let turn = timeline.turn { return T("sit.windTurns", value, SeatText.hour(turn.date), SeatText.wind(turn.direction, turn.strength)) }
+        return T("map.wind", value)
     }
 
-    /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
-    private var showsAppleWind: Bool {
-        guard shown != nil else { return false }
-        return isToday ? (wind.fromForecast || duskWind != nil) : true
+    /// Noch kein Sitz: der nächste Schritt.
+    private var noSeats: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T("sit.noSeats.title")).jk(26, .semibold).foregroundStyle(AppRecipe.ink)
+            Text(T("sit.noSeats.message")).jk(16).foregroundStyle(AppRecipe.muted)
+            JKLine().padding(.top, 16)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.top, 14)
     }
 
-    /// Heute, noch vor Lichtende: Apple-Vorhersage für das Lichtende, wenn sie sich von jetzt unterscheidet.
-    private var duskWind: WindStore.HourWind? {
-        guard isToday, wind.fromForecast, let dusk = day?.civilDusk, dusk.timeIntervalSince(date) > 3600,
-              let later = wind.forecast(at: dusk), later.direction != dir else { return nil }
-        return later
+    // MARK: Licht
+
+    private var lightStatus: Astro.LightStatus? {
+        isToday ? place.flatMap { Astro.light(date, lat: $0.lat, lon: $0.lon) } : day?.civilDusk.map { Astro.LightStatus.until($0) }
     }
 
     private var lightTitle: String {
@@ -289,167 +261,193 @@ struct SitView: View {
         }
     }
 
-    private var lightNote: String {
-        // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
-        guard isToday, case .some(.until(let dusk)) = lightStatus else { return T("sit.guide") }
-        return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes) + " · " + T("sit.guide")
+    /// „noch 7 Std. 18 Min.“, nur solange heute Licht ist.
+    private var remaining: String? {
+        guard isToday, case .some(.until(let dusk)) = lightStatus else { return nil }
+        return T("sit.remaining", dusk.timeIntervalSince(date).hoursMinutes)
     }
-
-    /// Herkunft und Uhrzeit des Windes (P1/P4).
-    private var windNote: String {
-        guard let shown else { return isToday ? T("sit.wind.manual") : T("sit.wind.unknownDay.note") }
-        if !isToday { return T("wind.forecastHour", shown.date.clock) }
-        return wind.updatedAt.map { T(wind.fromForecast ? "wind.asOf.apple" : "wind.asOf.hand", $0.clock) } ?? T("sit.wind.manual")
-    }
-
-    // MARK: Licht
 
     @ViewBuilder private var lightPart: some View {
-        line
         if let day {
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 0) {
                 if let lightTime {
-                    Text(lightTitle + "\u{00A0}" + lightTime.clock).font(JKFont.heading(24)).monospacedDigit().foregroundStyle(AppRecipe.ink)
-                    Text(lightNote).font(JKFont.sub).monospacedDigit().foregroundStyle(Color.readableSecondary)
-                    DaylightBand(day: day, now: isToday ? date : nil).padding(.vertical, 10)
+                    Text(lightTitle).jk(15).foregroundStyle(AppRecipe.muted)
+                    let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .lastTextBaseline, spacing: 12))
+                    layout {
+                        Text(lightTime.clock).jk(52, .light).foregroundStyle(AppRecipe.ink).lineLimit(1).fixedSize()
+                        if !big { Spacer(minLength: 0) }
+                        // „Richtwert“ steht immer dabei: gerechnet, nicht gemessen.
+                        VStack(alignment: big ? .leading : .trailing, spacing: 1) {
+                            if let remaining { Text(remaining) }
+                            Text(T("sit.guide"))
+                        }
+                        .jk(15).foregroundStyle(AppRecipe.muted)
+                    }
+                    if !big { DaylightBand(day: day, now: isToday ? date : nil).padding(.top, 4) }
                 } else {
-                    Text(T(day.civilDusk == nil ? "sit.noLight" : "light.over")).font(JKFont.heading(24)).foregroundStyle(AppRecipe.ink)
+                    Text(T(day.civilDusk == nil ? "sit.noLight" : "light.over")).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
                 }
-                FactRow(facts: [(T("sit.sunrise"), day.sunrise?.clock), (T("sit.sunset"), day.sunset?.clock), (T("sit.night"), day.nightStarts?.clock)])
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 18)
+            .padding(.top, 14)
+            .padding(.bottom, 12)
         } else {
             VStack(alignment: .leading, spacing: 4) {
-                Text(T("sit.noPlace.title")).font(JKFont.heading(22)).foregroundStyle(AppRecipe.ink)
-                Text(T("sit.noPlace.message")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+                Text(T("sit.noPlace.title")).jk(20, .semibold).foregroundStyle(AppRecipe.ink)
+                Text(T("sit.noPlace.message")).jk(15).foregroundStyle(AppRecipe.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, 18)
+            .padding(.vertical, 16)
+        }
+        JKLine()
+    }
+
+    // MARK: Übrige Sitze
+
+    private func seatRows(_ others: [Facility], _ timeline: WindTimeline) -> some View {
+        ForEach(others) { f in
+            SeatRow(name: f.name, outlook: timeline.outlook(good: f.goodWinds), good: f.goodWinds) {
+                focus.seatID = f.id
+                focus.tab = "map"
+            }
+            JKLine()
         }
     }
 
-    // MARK: Mond
+    // MARK: Sonne und Mond
+
+    @ViewBuilder private var sunPart: some View {
+        if let day {
+            // Bei sehr großer Schrift entfällt das Band; der Morgen steht dann hier.
+            let dawn: [(String, String?)] = big ? [(T("sit.lightFrom"), day.civilDawn?.clock)] : []
+            let sun: [(String, String?)] = [(T("sit.sunrise"), day.sunrise?.clock), (T("sit.sunset"), day.sunset?.clock), (T("sit.night"), day.nightStarts?.clock)]
+            FactRow(facts: dawn + sun)
+            .padding(.vertical, 16)
+            JKLine()
+        }
+    }
 
     @ViewBuilder private var moonPart: some View {
         if let place {
             let moon = Astro.moon(date)
             let times = Astro.moonTimes(date, lat: place.lat, lon: place.lon)
             VStack(alignment: .leading, spacing: 14) {
-                line
-                HStack(spacing: 16) {
-                    MoonDisc(moon: moon).frame(width: 56, height: 56).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(T(moon.phaseKey)).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
-                        Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+                HStack(spacing: 14) {
+                    MoonDisc(moon: moon).frame(width: 44, height: 44).accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T(moon.phaseKey)).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                        Text(T("sit.moonLit", Int((moon.illumination * 100).rounded()))).jk(15).foregroundStyle(AppRecipe.muted)
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)
                 FactRow(facts: [(T("sit.moonrise"), times.rise?.clock), (T("sit.moonset"), times.set?.clock)])
             }
-            .padding(.top, 22)
+            .padding(.vertical, 16)
+            JKLine()
         }
     }
 
-    // MARK: Sitze
+    // MARK: Strecke je Sitz, mit Premium
 
-    private var seatSection: some View {
-        let best = SeatRanking.best(seats, wind: dir)
-        // Der beste Sitz steht schon groß in der Scheibe; hier die übrigen.
-        let others = seats.filter { $0.id != best?.id }
-        return VStack(alignment: .leading, spacing: 0) {
-            if !others.isEmpty {
-                line
-                Text(T(best == nil ? "sit.seats" : "sit.which")).font(JKFont.heading(22)).foregroundStyle(AppRecipe.ink)
-                    .padding(.top, 20).padding(.bottom, 4)
-                    .accessibilityAddTraits(.isHeader)
-                ForEach(others) { f in
-                    SeatRow(seat: f, wind: dir, reason: reason(f))
-                    if f.id != others.last?.id { line.padding(.leading, 74) }
-                }
-            }
-        }
-    }
-
-    private func reason(_ f: Facility) -> String {
-        let good = orList(f.goodWinds.map(\.title))
-        if f.goodWinds.isEmpty { return T("sit.reason.noWinds") }
-        guard let w = dir else { return T("seat.goodWinds", good) }
-        switch f.fit(w) {
-        case .good: return T("sit.reason.good", w.title, good)
-        case .borderline: return T("sit.reason.borderline", good)
-        case .bad: return T("sit.reason.bad", WindDir.nearest(w.scentDegrees).title, good)
-        case .unknown: return T("seat.goodWinds", good)
-        }
-    }
-
-    /// Strecke je Sitz – mit Premium.
-    private var perSeatSection: some View {
-        let counts = Tally.perFacility(harvests.map(\.facilityID))
-        let rows = seats.map { SeatCount(seat: $0, count: counts[$0.id] ?? 0) }.filter { $0.count > 0 }.sorted { $0.count > $1.count }
-        let maxCount = rows.first?.count ?? 1
-        return VStack(alignment: .leading, spacing: 14) {
-            line.padding(.bottom, 6)
-            Text(T("sit.perSeat")).font(JKFont.heading(22)).accessibilityAddTraits(.isHeader)
-            if core.purchases.hasAccess {
-                if rows.isEmpty {
-                    Text(T("sit.perSeat.empty")).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
-                }
+    @ViewBuilder private func perSeatSection(_ seats: [Facility]) -> some View {
+        if core.purchases.hasAccess {
+            let counts = Tally.perFacility(harvests.map(\.facilityID))
+            let rows = seats.map { SeatCount(seat: $0, count: counts[$0.id] ?? 0) }.filter { $0.count > 0 }.sorted { $0.count > $1.count }
+            let most = rows.first?.count ?? 1
+            VStack(alignment: .leading, spacing: 12) {
+                Text(T("sit.perSeat")).jk(17, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                if rows.isEmpty { Text(T("sit.perSeat.empty")).jk(15).foregroundStyle(AppRecipe.muted) }
                 ForEach(rows) { row in
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(alignment: .firstTextBaseline) {
                             Text(row.seat.name)
                             Spacer()
-                            Text("\(row.count)").monospacedDigit()
+                            Text("\(row.count)")
                         }
-                        .font(JKFont.bodyStrong)
-                        GeometryReader { g in
-                            Capsule().fill(AppRecipe.ink).frame(width: max(8, g.size.width * CGFloat(row.count) / CGFloat(maxCount)))
-                        }
-                        .frame(height: 8)
-                        .accessibilityHidden(true)
+                        .jk(16).foregroundStyle(AppRecipe.ink)
+                        Capsule().fill(AppRecipe.ring).frame(height: 6)
+                            .overlay(alignment: .leading) {
+                                GeometryReader { g in
+                                    Capsule().fill(AppRecipe.ink).frame(width: max(6, g.size.width * CGFloat(row.count) / CGFloat(most)))
+                                }
+                            }
+                            .accessibilityHidden(true)
                     }
                     .accessibilityElement(children: .combine)
                 }
-            } else {
-                Button { focus.showsPremium = true } label: {
-                    Text(T("sit.perSeat.locked")).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.jkOutline)
             }
+            .padding(.vertical, 16)
+            JKLine()
+        } else {
+            Button { focus.showsPremium = true } label: {
+                let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    Text(T("sit.perSeat")).jk(16).foregroundStyle(AppRecipe.ink).fixedSize(horizontal: false, vertical: true)
+                    if !big { Spacer(minLength: 0) }
+                    PremiumTag()
+                }
+                .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            JKLine()
         }
-        .padding(.top, 22)
+    }
+
+    private var footer: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { showAbout = true } label: { JKRow(title: T("about.title")) }.buttonStyle(.plain)
+            JKLine()
+            VStack(alignment: .leading, spacing: 4) {
+                Text(windSource)
+                Text(T("sit.footer.short"))
+            }
+            .jk(13)
+            .foregroundStyle(AppRecipe.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+        }
+    }
+
+    /// Steht hier gerade ein Wert von Apple Wetter? Dann gehört der Hinweis dazu.
+    private var showsAppleWind: Bool { timeline.now != nil && (!isToday || wind.fromForecast) }
+
+    /// Herkunft und Uhrzeit des Windes.
+    private var windSource: String {
+        guard let slot = timeline.now else { return isToday ? T("sit.wind.why") : T("sit.wind.unknownDay.note") }
+        if !isToday { return T("wind.forecastHour", slot.date.clock) }
+        return T(wind.fromForecast ? "wind.asOf.apple" : "wind.asOf.hand", (wind.updatedAt ?? date).clock)
     }
 }
 
-/// Ein Sitz in der Liste: kleine Windscheibe, Name, Urteil und Begründung.
+/// Ein Sitz in der Liste: Name und was sich heute noch ändert, rechts das Urteil.
 private struct SeatRow: View {
-    let seat: Facility
-    let wind: WindDir?
-    let reason: String
+    let name: String
+    let outlook: SeatOutlook
+    let good: [WindDir]
+    let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let fit = seat.fit(wind)
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        HStack(alignment: .center, spacing: 16) {
-            WindCompass(good: seat.goodWinds, wind: wind, size: 58).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 4) {
-                layout {
-                    Text(seat.name).font(JKFont.heading(20))
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                    if fit != .unknown {
-                        Text(fit.title).font(JKFont.bodyStrong).foregroundStyle(AppRecipe.color(fit))
-                    }
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+        Button(action: action) {
+            layout {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(name).jk(big ? 20 : 16, .semibold).foregroundStyle(AppRecipe.ink)
+                    Text(SeatText.note(outlook, good: good)).jk(13).foregroundStyle(AppRecipe.muted)
                 }
-                Text(reason).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                if !big { Spacer(minLength: 0) }
+                if outlook.fit != .unknown { FitLabel(fit: outlook.fit, text: outlook.fit.title, size: 16) }
             }
-            .fixedSize(horizontal: false, vertical: true)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 60, alignment: .leading)
+            .contentShape(Rectangle())
         }
-        .padding(.vertical, 14)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 }
@@ -459,14 +457,16 @@ private struct FactRow: View {
     let facts: [(title: String, value: String?)]
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    init(facts: [(String, String?)]) { self.facts = facts.map { (title: $0.0, value: $0.1) } }
+
     var body: some View {
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
         layout {
             ForEach(Array(facts.enumerated()), id: \.offset) { item in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.element.value ?? "–").font(JKFont.bodyStrong).monospacedDigit()
-                    Text(item.element.title).font(JKFont.note).foregroundStyle(Color.readableSecondary)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(item.element.title).jk(13).foregroundStyle(AppRecipe.muted)
+                    Text(item.element.value ?? "–").jk(17).foregroundStyle(AppRecipe.ink)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -502,7 +502,7 @@ struct MoonDisc: View {
             }
             lit.closeSubpath()
             ctx.fill(lit, with: .color(Color(red: 0xF4 / 255, green: 0xF1 / 255, blue: 0xE4 / 255)))
-            ctx.stroke(disc, with: .color(AppRecipe.chipLine), lineWidth: 1)
+            ctx.stroke(disc, with: .color(AppRecipe.hairline), lineWidth: 1)
         }
     }
 }

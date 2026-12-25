@@ -93,8 +93,13 @@ enum Species: String, CaseIterable, Identifiable, Codable, Sendable {
         }
     }
 
-    /// Kurze Auswahl ganz oben im Formular.
-    static let quick: [Species] = [.reh, .schwarzwild, .fuchs, .rotwild, .damwild, .feldhase]
+    /// Schnellwahl im Formular: die drei zuletzt eingetragenen Arten, beim ersten Start Rehwild, Schwarzwild und Fuchs.
+    /// `recent` ist nach Zeit sortiert, das Neueste zuerst.
+    static func quick(recent: [Species]) -> [Species] {
+        var result: [Species] = []
+        for s in recent + [.reh, .schwarzwild, .fuchs] where !result.contains(s) && result.count < 3 { result.append(s) }
+        return result
+    }
 }
 
 enum Sex: String, CaseIterable, Identifiable, Codable, Sendable {
@@ -184,24 +189,6 @@ enum FacilityKind: String, CaseIterable, Identifiable, Codable, Sendable {
 
     /// Ansitz-Einrichtungen bekommen Windrichtungen und den Witterungspfeil.
     var isSeat: Bool { [.highSeat, .pulpit, .driveStand, .groundBlind].contains(self) }
-
-    var symbol: String {
-        switch self {
-        case .highSeat: return "chair.lounge"
-        case .pulpit: return "house.lodge"
-        case .driveStand: return "chair"
-        case .groundBlind: return "tent"
-        case .bait: return "circle.grid.cross"
-        case .feeder: return "basket"
-        case .saltLick: return "cube"
-        case .camera: return "video"
-        case .trap: return "square.split.diagonal"
-        case .foodPlot: return "leaf"
-        case .water: return "drop"
-        case .parking: return "parkingsign"
-        case .rescue: return "cross.case"
-        }
-    }
 }
 
 /// Acht Windrichtungen. `degrees` ist die Richtung, AUS der der Wind kommt (Meteorologie).
@@ -252,12 +239,12 @@ enum WindFit: Int, Comparable, Sendable {
         }
     }
 
-    /// Zeichen für Farbenblinde: Haken, Welle, Kreuz.
+    /// Zeichen für Farbenblinde: Kreis mit Haken, halb gefüllter Kreis, Kreis mit Kreuz.
     var symbol: String? {
         switch self {
-        case .good: return "checkmark"
-        case .borderline: return "water.waves"
-        case .bad: return "xmark"
+        case .good: return "checkmark.circle.fill"
+        case .borderline: return "circle.righthalf.filled"
+        case .bad: return "xmark.circle.fill"
         case .unknown: return nil
         }
     }
@@ -272,20 +259,14 @@ enum WindFit: Int, Comparable, Sendable {
     }
 }
 
-/// Geruchsfahne (Designprüfung D2): Keil von 40° in die Richtung, in die die Witterung zieht, außen in drei Stufen auslaufend.
+/// Geruchsfahne: Keil von 40° in die Richtung, in die die Witterung zieht.
 enum ScentFlag {
     static let halfAngle = 20.0
-    /// Länge in Metern (bei Revier-Zoom etwa 90 pt).
-    static let length = 450.0
-    /// Stufen als Anteil der Länge mit Deckkraft (innen 28 %).
-    static let bands: [(inner: Double, outer: Double, opacity: Double)] = [(0, 0.6, 0.28), (0.6, 0.8, 0.17), (0.8, 1.0, 0.08)]
 
-    /// Ringstück zwischen `inner` und `outer` Metern um `bearing` (Grad, 0 = Nord, im Uhrzeigersinn).
-    static func polygon(from c: Coord, bearing: Double, inner: Double, outer: Double, steps: Int = 8) -> [Coord] {
-        let angles = (0...steps).map { bearing - halfAngle + Double($0) * 2 * halfAngle / Double(steps) }
-        let outerArc = angles.map { c.offset(meters: outer, bearing: $0) }
-        let innerArc = inner <= 0 ? [c] : angles.reversed().map { c.offset(meters: inner, bearing: $0) }
-        return outerArc + innerArc
+    /// Länge in Metern: je stärker der Wind, desto weiter trägt er den Geruch. Ohne Stärke der mittlere Wert. Ein Bild, keine Messung.
+    static func length(_ strength: Int?) -> Double {
+        guard let strength else { return 450 }
+        return strength <= 2 ? 330 : strength == 3 ? 450 : 570
     }
 }
 

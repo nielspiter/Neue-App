@@ -1,8 +1,9 @@
 import SwiftUI
+import MapKit
 import PhotoCore
 
-// Das Bild der App: ein Revier mit fester Grenze, Sitze als runde Zeichen und die Witterungsfahne, die jeder Sitz heute zieht.
-// Dieselbe Form steht auf der echten Karte (MapScreen), in jedem gezeichneten Revier (RevierPicture) und in der Sitzscheibe (WindCompass).
+// Das Bild der App: der eigene Geruch als Fahne am Sitz. Dieselbe Form steht auf der echten Karte (MapScreen), in jedem Ausschnitt des Reviers
+// (RevierCutout) und klein in Listen (MiniPlume).
 
 /// Gemeinsame Zeichenteile für alle Bilder der App.
 enum WindArt {
@@ -13,15 +14,19 @@ enum WindArt {
         return CGPoint(x: c.x + x * cos(a) - y * sin(a), y: c.y + x * sin(a) + y * cos(a))
     }
 
-    /// Witterungsfahne: am Sitz dicht, nach außen auslaufend; `bearing` ist die Richtung, in die der Geruch zieht.
-    static func plume(_ ctx: GraphicsContext, at c: CGPoint, length: CGFloat, bearing: Double, color: Color, lineWidth: CGFloat = 1.5) {
+    static func shape(at c: CGPoint, length: CGFloat, bearing: Double) -> Path {
         var shape = Path()
         shape.move(to: c)
         for p in ScentPlume.outline { shape.addLine(to: place(p, from: c, length: length, bearing: bearing)) }
         shape.closeSubpath()
+        return shape
+    }
+
+    /// Geruchsfahne: am Sitz dicht, nach außen auslaufend; `bearing` ist die Richtung, in die der Geruch zieht.
+    static func plume(_ ctx: GraphicsContext, at c: CGPoint, length: CGFloat, bearing: Double, color: Color, lineWidth: CGFloat = 1.5) {
         let tip = place(CGPoint(x: 1, y: 0), from: c, length: length, bearing: bearing)
-        let fade = Gradient(colors: [color.opacity(0.75), color.opacity(0.38), color.opacity(0.10)])
-        ctx.fill(shape, with: .linearGradient(fade, startPoint: c, endPoint: tip))
+        let fade = Gradient(colors: [color.opacity(0.72), color.opacity(0.36), color.opacity(0.07)])
+        ctx.fill(shape(at: c, length: length, bearing: bearing), with: .linearGradient(fade, startPoint: c, endPoint: tip))
         // Kleine Fahnen bleiben ohne Fäden, sonst verschwimmen sie.
         guard length > 64 else { return }
         for thread in ScentPlume.threads {
@@ -31,61 +36,98 @@ enum WindArt {
         }
     }
 
-    /// Feine Windfäden über den Grund, in Zugrichtung. Ohne Wind gibt es keine.
-    static func field(_ ctx: GraphicsContext, size: CGSize, bearing: Double, gap: CGFloat = 26) {
-        let a = CGFloat((bearing - 90) * .pi / 180)
-        let reach = hypot(size.width, size.height)
-        let mid = CGPoint(x: size.width / 2, y: size.height / 2)
-        let rows = Int((reach / 2 / gap).rounded(.up))
-        var lines = Path()
-        for k in -rows...rows {
-            let base = CGFloat(k) * gap
-            let shift = CGFloat(((k * 79) % 100 + 100) % 100)
-            var start = -reach / 2 - shift
-            while start < reach / 2 {
-                for i in 0...12 {
-                    let x = start + 76 * CGFloat(i) / 12
-                    let y = base + sin(x / 19 + CGFloat(k)) * 2.6
-                    let p = CGPoint(x: mid.x + x * cos(a) - y * sin(a), y: mid.y + x * sin(a) + y * cos(a))
-                    if i == 0 { lines.move(to: p) } else { lines.addLine(to: p) }
-                }
-                start += 120
-            }
-        }
-        ctx.stroke(lines, with: .color(AppRecipe.windLine), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
-    }
-
-    /// Zeichen eines Sitzes: gefüllt in der Windfarbe, mit Haken, Welle oder Kreuz (auch ohne Farben lesbar).
-    static func mark(_ ctx: GraphicsContext, at c: CGPoint, radius r: CGFloat, fit: WindFit) {
+    /// Sitz als gefüllter Kreis mit dem Hochsitz-Zeichen, ohne Marke (kleine Bilder).
+    static func seat(_ ctx: GraphicsContext, at c: CGPoint, radius r: CGFloat, fit: WindFit) {
         let disc = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-        let color = fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit)
-        ctx.fill(disc, with: .color(color))
-        ctx.stroke(disc, with: .color(AppRecipe.card), lineWidth: max(1.5, r * 0.18))
-        guard let glyph = glyph(fit, center: c, radius: r) else { return }
-        ctx.stroke(glyph, with: .color(AppRecipe.card), style: StrokeStyle(lineWidth: max(1.6, r * 0.2), lineCap: .round, lineJoin: .round))
+        ctx.fill(disc, with: .color(fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit)))
+        ctx.stroke(disc, with: .color(AppRecipe.page), lineWidth: max(1.2, r * 0.15))
+        let side = r * 1.35
+        let glyph = SeatGlyph().path(in: CGRect(x: c.x - side / 2, y: c.y - side / 2, width: side, height: side))
+        ctx.stroke(glyph, with: .color(AppRecipe.page), style: StrokeStyle(lineWidth: max(1, side * 0.088), lineCap: .round, lineJoin: .round))
     }
 
-    private static func glyph(_ fit: WindFit, center c: CGPoint, radius r: CGFloat) -> Path? {
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: c.x + x * r, y: c.y + y * r) }
+    /// Geglätteter Linienzug durch Punkte (für die Zeichnung der Begrüßung).
+    static func smooth(_ p: [CGPoint], tension k: CGFloat, closed: Bool) -> Path {
         var path = Path()
-        switch fit {
-        case .good:
-            path.move(to: p(-0.38, 0.03))
-            path.addLine(to: p(-0.08, 0.33))
-            path.addLine(to: p(0.42, -0.3))
-        case .borderline:
-            path.move(to: p(-0.48, 0.02))
-            path.addQuadCurve(to: p(0, 0.02), control: p(-0.24, -0.42))
-            path.addQuadCurve(to: p(0.48, 0.02), control: p(0.24, 0.46))
-        case .bad:
-            path.move(to: p(-0.3, -0.3))
-            path.addLine(to: p(0.3, 0.3))
-            path.move(to: p(0.3, -0.3))
-            path.addLine(to: p(-0.3, 0.3))
-        case .unknown:
-            return nil
+        guard p.count > 2 else { return path }
+        let n = p.count
+        func at(_ i: Int) -> CGPoint { closed ? p[(i + n) % n] : p[min(max(i, 0), n - 1)] }
+        path.move(to: p[0])
+        for i in 0..<(closed ? n : n - 1) {
+            let a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2)
+            path.addCurve(to: c, control1: CGPoint(x: b.x + (c.x - a.x) * k / 3, y: b.y + (c.y - a.y) * k / 3),
+                          control2: CGPoint(x: c.x - (e.x - b.x) * k / 3, y: c.y - (e.y - b.y) * k / 3))
+        }
+        if closed { path.closeSubpath() }
+        return path
+    }
+}
+
+/// Eigenes Zeichen für jeden Sitz: Hochsitz mit Dach, Kanzel, Beinen und Sprossen (Raster 24).
+struct SeatGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        let x0 = rect.midX - 12 * s, y0 = rect.midY - 12 * s
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x0 + x * s, y: y0 + y * s) }
+        var path = Path()
+        path.addLines([p(4.6, 5.4), p(19.4, 3.4)])
+        path.addLines([p(7, 5.3), p(7, 11.3), p(17, 11.3), p(17, 3.9)])
+        path.addLines([p(8.2, 11.3), p(5, 21)])
+        path.addLines([p(15.8, 11.3), p(19, 21)])
+        path.addLines([p(7, 15), p(17, 15)])
+        path.addLines([p(5.9, 18.4), p(18.1, 18.4)])
+        return path
+    }
+}
+
+struct SeatIcon: View {
+    var size: CGFloat = 25
+    /// Strichstärke im Raster 24.
+    var line: CGFloat = 1.8
+
+    var body: some View {
+        SeatGlyph().stroke(style: StrokeStyle(lineWidth: line * size / 24, lineCap: .round, lineJoin: .round))
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zeichen „Revier“: Vieleck mit Eckpunkten.
+struct GroundGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 24
+        let points = [CGPoint(x: 8, y: 5), CGPoint(x: 17, y: 4.5), CGPoint(x: 20.5, y: 13), CGPoint(x: 15, y: 19.5), CGPoint(x: 6, y: 17.5), CGPoint(x: 3.5, y: 10.5)]
+            .map { CGPoint(x: rect.midX + ($0.x - 12) * s, y: rect.midY + ($0.y - 12) * s) }
+        var path = Path()
+        for (i, a) in points.enumerated() {
+            let b = points[(i + 1) % points.count]
+            let length = max(hypot(b.x - a.x, b.y - a.y), 0.1), r = 1.7 * s
+            path.addEllipse(in: CGRect(x: a.x - r, y: a.y - r, width: 2 * r, height: 2 * r))
+            let dx = (b.x - a.x) / length * r, dy = (b.y - a.y) / length * r
+            path.move(to: CGPoint(x: a.x + dx, y: a.y + dy))
+            path.addLine(to: CGPoint(x: b.x - dx, y: b.y - dy))
         }
         return path
+    }
+}
+
+/// Kleine Fahne in Listen und der Stundenleiste: das spitze Ende ist der Sitz, das breite zeigt, wohin der Geruch zieht.
+struct MiniPlume: View {
+    let wind: WindDir
+    var size: CGFloat = 13
+
+    var body: some View {
+        Canvas { ctx, area in
+            let mid = CGPoint(x: area.width / 2, y: area.height / 2)
+            let start = WindArt.place(CGPoint(x: -0.5, y: 0), from: mid, length: size, bearing: wind.scentDegrees)
+            // Etwas breiter als die große Fahne, damit man die Richtung auch klein erkennt.
+            var shape = WindArt.shape(at: .zero, length: size, bearing: 90)
+            shape = shape.applying(CGAffineTransform(scaleX: 1, y: 1.35))
+            let turn = CGAffineTransform(translationX: start.x, y: start.y).rotated(by: CGFloat((wind.scentDegrees - 90) * .pi / 180))
+            ctx.fill(shape.applying(turn), with: .foreground)
+        }
+        .frame(width: size + 2, height: size + 2)
+        .accessibilityHidden(true)
     }
 }
 
@@ -124,6 +166,11 @@ struct RevierFit {
         CGPoint(x: mid.x + CGFloat((c.lon - midLon) * narrow * scale), y: mid.y - CGFloat((c.lat - midLat) * scale))
     }
 
+    /// Umkehrung von `point`: welche Stelle liegt an diesem Bildpunkt?
+    func coord(at p: CGPoint) -> Coord {
+        Coord(lat: midLat - Double(p.y - mid.y) / scale, lon: midLon + Double(p.x - mid.x) / scale / narrow)
+    }
+
     func length(meters: Double) -> CGFloat { CGFloat(meters / 111_320 * scale) }
 
     func path(_ points: [Coord]) -> Path {
@@ -134,291 +181,433 @@ struct RevierFit {
     }
 }
 
-/// Das Revier als Bild: Grenze, Sitze mit ihrer Witterungsfahne oder die Orte der Strecke. Keine erfundenen Wege oder Wälder.
-struct RevierPicture: View {
-    struct Seat {
-        var coord: Coord
-        var name: String
-        var goodWinds: [WindDir]
+/// Kartenbilder von Apple für die Ausschnitte des Reviers, einmal geholt und gemerkt.
+@MainActor
+final class MapImages {
+    static let shared = MapImages()
+    private var cache: [String: UIImage] = [:]
 
-        init(coord: Coord, name: String, goodWinds: [WindDir]) {
-            self.coord = coord
-            self.name = name
-            self.goodWinds = goodWinds
-        }
-
-        init(_ f: Facility) { self.init(coord: f.coord, name: f.name, goodWinds: f.goodWinds) }
+    static func key(_ a: Coord, _ b: Coord, _ size: CGSize, dark: Bool) -> String {
+        String(format: "%.5f %.5f %.5f %.5f %d %d %d", a.lat, a.lon, b.lat, b.lon, Int(size.width.rounded()), Int(size.height.rounded()), dark ? 1 : 0)
     }
 
-    let boundary: [Coord]
-    var seats: [Seat] = []
-    var wind: WindDir?
-    /// Orte von Abschüssen oder Sichtungen; dann treten die Sitze zurück (außer mit `keepsSeats`).
-    var spots: [Coord]?
-    var keepsSeats = false
-    var showsNames = false
-    var markRadius: CGFloat = 11
-    var padding: CGFloat = 26
-    /// Verschiebt das Revier nach links und zeigt daneben ein zweites, noch leeres (Bezahlseite).
-    var showsNeighbour = false
-    /// Noch kein Revier: nur ein gestrichelter Umriss.
-    var isPlaceholder = false
+    func cached(_ key: String) -> UIImage? { cache[key] }
+
+    /// `nil` ohne Netz: Dann bleibt die ruhige Fläche stehen.
+    func image(from a: Coord, to b: Coord, size: CGSize, dark: Bool) async -> UIImage? {
+        let key = Self.key(a, b, size, dark: dark)
+        if let known = cache[key] { return known }
+        guard a.isValid, b.isValid, size.width > 8, size.height > 8 else { return nil }
+        let p = MKMapPoint(a.clCoordinate), q = MKMapPoint(b.clCoordinate)
+        let options = MKMapSnapshotter.Options()
+        options.mapRect = MKMapRect(x: min(p.x, q.x), y: min(p.y, q.y), width: abs(p.x - q.x), height: abs(p.y - q.y))
+        options.size = size
+        options.mapType = .mutedStandard
+        options.pointOfInterestFilter = .excludingAll
+        options.traitCollection = UITraitCollection(traitsFrom: [
+            UITraitCollection(userInterfaceStyle: dark ? .dark : .light), UITraitCollection(displayScale: 3)
+        ])
+        guard let shot = try? await MKMapSnapshotter(options: options).start() else { return nil }
+        if cache.count > 40 { cache.removeAll() }
+        cache[key] = shot.image
+        return shot.image
+    }
+}
+
+/// Stück der Apple-Karte hinter einer Zeichnung; ohne Netz eine ruhige Fläche.
+struct MapImage: View {
+    let fit: RevierFit
+    let size: CGSize
+    @Environment(\.colorScheme) private var scheme
+    @State private var image: UIImage?
 
     var body: some View {
-        Canvas { ctx, size in
-            let shift: CGFloat = showsNeighbour ? -size.width * 0.16 : 0
-            if let wind { WindArt.field(ctx, size: size, bearing: wind.scentDegrees) }
-            guard let fit = RevierFit(boundary, size: size, padding: padding, shift: shift) else { return }
-            let border = fit.path(boundary)
-            if showsNeighbour {
-                let move = CGAffineTransform(translationX: size.width * 0.56, y: -size.height * 0.2)
-                ctx.stroke(border.applying(move), with: .color(AppRecipe.ink.opacity(0.75)), style: Self.dashed)
+        let a = fit.coord(at: .zero), b = fit.coord(at: CGPoint(x: size.width, y: size.height))
+        let dark = scheme == .dark
+        let key = MapImages.key(a, b, size, dark: dark)
+        ZStack {
+            AppRecipe.soft
+            if let picture = MapImages.shared.cached(key) ?? image {
+                Image(uiImage: picture).resizable()
             }
-            if isPlaceholder {
-                ctx.stroke(border, with: .color(AppRecipe.ink.opacity(0.75)), style: Self.dashed)
-                return
-            }
-            ctx.fill(border, with: .color(AppRecipe.land))
-            ctx.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-            if spots == nil || keepsSeats { drawSeats(ctx, fit) }
-            if let spots { drawSpots(ctx, spots.map { fit.point($0) }) }
         }
-        .background(AppRecipe.ground)
+        .frame(width: size.width, height: size.height)
+        .task(id: key) {
+            image = nil
+            image = await MapImages.shared.image(from: a, to: b, size: size, dark: dark)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Sitz in einem gezeichneten Revier.
+struct SeatMark {
+    var coord: Coord
+    var name: String
+    var goodWinds: [WindDir]
+
+    init(coord: Coord, name: String, goodWinds: [WindDir]) {
+        self.coord = coord
+        self.name = name
+        self.goodWinds = goodWinds
+    }
+
+    init(_ f: Facility) { self.init(coord: f.coord, name: f.name, goodWinds: f.goodWinds) }
+}
+
+/// Punkt eines Eintrags: Farbe nach Rang der Wildart.
+struct SpotMark {
+    var coord: Coord
+    var rank: Int
+}
+
+/// Das eigene Revier, aus der Karte ausgeschnitten: Kartenbild nur innerhalb der Grenze, darüber Sitze mit Fahne oder die Orte der Strecke.
+struct RevierCutout: View {
+    let boundary: [Coord]
+    var seats: [SeatMark] = []
+    var wind: WindDir?
+    var strength: Int?
+    var spots: [SpotMark] = []
+    var markRadius: CGFloat = 10
+    /// Fahnen dürfen über den Rand des Bildes stehen.
+    private static let over: CGFloat = 30
+
+    var body: some View {
+        GeometryReader { g in
+            if let fit = RevierFit(boundary, size: g.size, padding: 1.5) {
+                let border = fit.path(boundary)
+                MapImage(fit: fit, size: g.size).clipShape(border)
+                Canvas { ctx, _ in
+                    var c = ctx
+                    c.translateBy(x: Self.over, y: Self.over)
+                    c.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+                    drawSeats(c, fit)
+                    drawSpots(c, fit)
+                }
+                .padding(-Self.over)
+            }
+        }
         .accessibilityHidden(true)
     }
 
-    private static let dashed = StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round, dash: [2, 7])
-
-    private func drawSpots(_ ctx: GraphicsContext, _ points: [CGPoint]) {
-        for p in points {
-            let dot = Path(ellipseIn: CGRect(x: p.x - 6.5, y: p.y - 6.5, width: 13, height: 13))
-            ctx.fill(dot, with: .color(AppRecipe.ink))
-            ctx.stroke(dot, with: .color(AppRecipe.card), lineWidth: 2)
-        }
-    }
-
     private func drawSeats(_ ctx: GraphicsContext, _ fit: RevierFit) {
-        let length = min(fit.length(meters: ScentFlag.length), markRadius * 9)
+        let length = fit.length(meters: ScentFlag.length(strength))
         if let wind {
             for s in seats {
                 let rating = WindFit.rate(wind: wind, good: s.goodWinds)
-                let color = rating == .unknown ? AppRecipe.ink : AppRecipe.flagColor(rating)
-                WindArt.plume(ctx, at: fit.point(s.coord), length: length, bearing: wind.scentDegrees, color: color)
+                WindArt.plume(ctx, at: fit.point(s.coord), length: length, bearing: wind.scentDegrees, color: AppRecipe.flagColor(rating))
             }
         }
-        var taken: [CGRect] = []
-        for s in seats {
-            let p = fit.point(s.coord)
-            WindArt.mark(ctx, at: p, radius: markRadius, fit: WindFit.rate(wind: wind, good: s.goodWinds))
-            taken.append(CGRect(x: p.x - markRadius, y: p.y - markRadius, width: 2 * markRadius, height: 2 * markRadius))
-        }
-        guard showsNames else { return }
-        for s in seats {
-            let p = fit.point(s.coord)
-            let text = ctx.resolve(Text(s.name).font(.custom(JKFont.strong, fixedSize: 14)).foregroundColor(AppRecipe.ink))
-            let size = text.measure(in: CGSize(width: 220, height: 40))
-            let box = CGRect(x: p.x - size.width / 2, y: p.y + markRadius + 5, width: size.width, height: size.height)
-            // Zwei Namen übereinander wären beide unlesbar: der zweite entfällt.
-            guard !taken.contains(where: { $0.intersects(box) }) else { continue }
-            taken.append(box)
-            let plate = Path(roundedRect: box.insetBy(dx: -4, dy: -1), cornerRadius: 5)
-            ctx.fill(plate, with: .color(AppRecipe.land.opacity(0.85)))
-            ctx.draw(text, in: box)
-        }
+        for s in seats { WindArt.seat(ctx, at: fit.point(s.coord), radius: markRadius, fit: WindFit.rate(wind: wind, good: s.goodWinds)) }
+    }
+
+    private func drawSpots(_ ctx: GraphicsContext, _ fit: RevierFit) {
+        let points = SpotLayout.spread(spots.map { fit.point($0.coord) })
+        for (spot, p) in zip(spots, points) { SpotDot.draw(ctx, at: p, rank: spot.rank) }
     }
 }
 
-extension RevierPicture {
-    /// Das Beispiel-Revier aus `DemoData` für Begrüßung, Leerzustände und die Bezahlseite ohne eigenes Revier.
-    static let sampleBoundary = DemoData.boundary
-    static var sampleSeats: [Seat] {
-        DemoData.seats.filter { $0.kind.isSeat }.map { Seat(coord: $0.coord, name: $0.name, goodWinds: $0.winds) }
-    }
-}
-
-/// Sitzscheibe: der Sitz in der Mitte, außen grün die guten Windrichtungen, innen die Witterungsfahne von heute.
-/// Groß (`rim`) mit Himmelsrichtungen, Windmarke und dem Stück Revier rund um den Sitz, wie durch eine Lupe.
-struct WindCompass: View {
-    let good: [WindDir]
-    let wind: WindDir?
-    var size: CGFloat = 44
-    /// Nur den Wind zeigen, ohne Urteil über einen Sitz (Wind-Kopf, Windwahl).
-    var neutral = false
-    var rim = false
-    var strength: Int?
-    var boundary: [Coord] = []
-    var center: Coord?
-    var others: [RevierPicture.Seat] = []
-
-    /// So viel Gelände zeigt die große Scheibe vom Sitz bis zum Rand.
-    private static let reach = 690.0
+/// Farbe eines Eintrags: häufigste Wildart schwarz, zweite weiß mit Ring, dritte gelb, alle weiteren grau.
+struct SpotDot: View {
+    let rank: Int
 
     var body: some View {
-        let fit = WindFit.rate(wind: wind, good: good)
-        Canvas { ctx, sz in
-            let c = CGPoint(x: sz.width / 2, y: sz.height / 2)
-            let r = min(sz.width, sz.height) / 2 - (rim ? 42 : 1.5)
-            let ring = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r))
-            var inner = ctx
-            inner.clip(to: ring)
-            inner.fill(ring, with: .color(AppRecipe.ground))
-            if rim, let wind { WindArt.field(inner, size: sz, bearing: wind.scentDegrees, gap: 24) }
-            if let center, boundary.count >= 3 { drawLand(inner, center: center, mid: c, radius: r) }
-            drawGoodWinds(inner, mid: c, radius: r)
-            let color: Color = neutral || fit == .unknown ? AppRecipe.ink : AppRecipe.flagColor(fit)
-            if let wind {
-                WindArt.plume(inner, at: c, length: r * 0.86, bearing: wind.scentDegrees, color: color, lineWidth: rim ? 2 : 1.5)
-            }
-            ctx.stroke(ring, with: .color(AppRecipe.ink), lineWidth: rim ? 2.5 : (sz.width > 80 ? 2 : 1.25))
-            if rim {
-                WindArt.mark(ctx, at: c, radius: 18, fit: neutral ? .unknown : fit)
-                drawRim(ctx, mid: c, radius: r)
-            } else {
-                let dot = max(3, sz.width * 0.075)
-                let circle = Path(ellipseIn: CGRect(x: c.x - dot, y: c.y - dot, width: 2 * dot, height: 2 * dot))
-                ctx.fill(circle, with: .color(color))
-                ctx.stroke(circle, with: .color(AppRecipe.card), lineWidth: max(1, dot * 0.3))
-            }
-        }
-        .frame(width: size, height: size)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(fit.title)
+        Canvas { ctx, size in Self.draw(ctx, at: CGPoint(x: size.width / 2, y: size.height / 2), rank: rank) }
+            .frame(width: 18, height: 18)
+            .accessibilityHidden(true)
     }
 
-    private func drawLand(_ ctx: GraphicsContext, center: Coord, mid: CGPoint, radius r: CGFloat) {
-        let map = RevierFit(around: center, meters: Self.reach, radius: r, mid: mid)
-        let border = map.path(boundary)
-        ctx.fill(border, with: .color(AppRecipe.land))
-        ctx.stroke(border, with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.5, lineJoin: .round))
-        for s in others {
-            WindArt.mark(ctx, at: map.point(s.coord), radius: 8, fit: WindFit.rate(wind: wind, good: s.goodWinds))
+    static func draw(_ ctx: GraphicsContext, at p: CGPoint, rank: Int) {
+        func disc(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: 2 * r, height: 2 * r)) }
+        ctx.fill(disc(8), with: .color(AppRecipe.page))
+        switch rank {
+        case 0: ctx.fill(disc(6.5), with: .color(AppRecipe.ink))
+        case 1: ctx.stroke(disc(5.6), with: .color(AppRecipe.ink), lineWidth: 1.8)
+        case 2:
+            ctx.fill(disc(6), with: .color(AppRecipe.yellow))
+            ctx.stroke(disc(5.8), with: .color(AppRecipe.ink), lineWidth: 1.5)
+        default: ctx.fill(disc(6.5), with: .color(AppRecipe.other))
         }
-    }
-
-    /// Kompass: 0° = Norden oben, im Uhrzeigersinn; Bogen ±22,5° um die Richtung, aus der der Wind kommen soll.
-    private func drawGoodWinds(_ ctx: GraphicsContext, mid c: CGPoint, radius r: CGFloat) {
-        let width: CGFloat = rim ? 13 : max(4, r * 0.2)
-        for d in good {
-            var arc = Path()
-            arc.addArc(center: c, radius: r - width / 2, startAngle: .degrees(d.degrees - 112.5), endAngle: .degrees(d.degrees - 67.5), clockwise: false)
-            ctx.stroke(arc, with: .color(AppRecipe.flagColor(.good)), lineWidth: width)
-        }
-    }
-
-    /// Himmelsrichtungen außen; wo der Wind herkommt, steht statt des Buchstabens die Windmarke („SW 3“).
-    private func drawRim(_ ctx: GraphicsContext, mid c: CGPoint, radius r: CGFloat) {
-        for d in [WindDir.n, .e, .s, .w] where d != wind {
-            let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r + 17, bearing: d.degrees)
-            ctx.draw(Text(d.title).font(.custom(JKFont.strong, fixedSize: 15)).foregroundColor(Color.readableSecondary), at: p)
-        }
-        guard let wind else { return }
-        let tip = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r - 11, bearing: wind.degrees)
-        let left = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r + 11, bearing: wind.degrees - 5.5)
-        let right = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r + 11, bearing: wind.degrees + 5.5)
-        var arrow = Path()
-        arrow.addLines([tip, left, right])
-        arrow.closeSubpath()
-        ctx.fill(arrow, with: .color(AppRecipe.ink))
-        ctx.stroke(arrow, with: .color(AppRecipe.page), style: StrokeStyle(lineWidth: 2, lineJoin: .round))
-        let isDiagonal = [WindDir.ne, .se, .sw, .nw].contains(wind)
-        let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: r + (isDiagonal ? 36 : 26), bearing: wind.degrees)
-        let label = Text(WindText.short(wind, strength)).font(.custom(JKFont.strong, fixedSize: 20)).foregroundColor(AppRecipe.ink)
-        ctx.draw(label, at: p)
     }
 }
 
-/// Acht große Windrichtungen rund um die Scheibe, auch mit Handschuhen zu treffen (je 64 pt). Bei sehr großer Schrift ein Raster.
-struct WindRose: View {
-    /// Wind von heute (Windwahl) oder `nil` (gute Richtungen eines Sitzes).
-    let wind: WindDir?
+/// Einträge an fast derselben Stelle auseinanderrücken, damit jeder Punkt zu sehen ist.
+enum SpotLayout {
+    static func spread(_ points: [CGPoint], gap: CGFloat = 14) -> [CGPoint] {
+        var result = points
+        guard points.count > 1, points.count <= 60 else { return points }
+        for _ in 0..<40 {
+            var moved = false
+            for i in result.indices {
+                for j in result.indices where j > i {
+                    var dx = result[j].x - result[i].x, dy = result[j].y - result[i].y
+                    var distance = hypot(dx, dy)
+                    guard distance < gap - 0.05 else { continue }
+                    if distance < 0.01 {
+                        // Genau dieselbe Stelle: jedes Paar in eine andere Richtung.
+                        let angle = CGFloat(i * 7 + j) * 2.4
+                        dx = cos(angle)
+                        dy = sin(angle)
+                        distance = 1
+                    }
+                    let push = (gap - min(distance, gap)) / 2 + 0.05
+                    let ux = dx / distance, uy = dy / distance
+                    result[i].x -= ux * push
+                    result[i].y -= uy * push
+                    result[j].x += ux * push
+                    result[j].y += uy * push
+                    moved = true
+                }
+            }
+            if !moved { break }
+        }
+        return result
+    }
+}
+
+/// Beispiele für Leerzustände und die Bezahlseite.
+enum SampleGround {
+    static let boundary = DemoData.boundary
+    static var seats: [SeatMark] {
+        DemoData.seats.filter { $0.kind.isSeat }.map { SeatMark(coord: $0.coord, name: $0.name, goodWinds: $0.winds) }
+    }
+
+    /// Zweites Beispiel-Revier „Erlengrund“ (Meter östlich, nördlich der Mitte).
+    static let neighbour: [Coord] = corners.map { spot($0.0, $0.1) }
+    private static let corners: [(Double, Double)] = [
+        (-700, 520), (-360, 820), (90, 700), (380, 860), (760, 560), (640, 180), (820, -200), (520, -640), (60, -520), (-240, -760),
+        (-620, -560), (-560, -120), (-860, 140)
+    ]
+    static let neighbourSeats: [SeatMark] = [
+        SeatMark(coord: spot(-330, 560), name: "", goodWinds: [.n]), SeatMark(coord: spot(420, 430), name: "", goodWinds: [.sw]),
+        SeatMark(coord: spot(120, -260), name: "", goodWinds: [.sw])
+    ]
+
+    private static func spot(_ east: Double, _ north: Double) -> Coord {
+        let lat = 50.53, lon = 9.30
+        return Coord(lat: lat + north / 111_320, lon: lon + east / (111_320 * cos(lat * .pi / 180)))
+    }
+}
+
+/// Windrose um einen Sitz: Kranz, gute Richtungen als grüner Bogen, Dreieck auf der Seite, von der der Wind kommt.
+struct WindRing: View {
+    enum Labels { case none, four, all }
+
     let good: [WindDir]
-    let isOn: (WindDir) -> Bool
+    let wind: WindDir?
+    /// Mitte des Kranzes.
+    let radius: CGFloat
+    var width: CGFloat = 8
+    var labels: Labels = .all
+    var labelSize: CGFloat = 14
+
+    private var room: CGFloat { labels == .none ? width / 2 + 2 : labelSize + 24 }
+
+    var body: some View {
+        ZStack {
+            Canvas { ctx, size in
+                let c = CGPoint(x: size.width / 2, y: size.height / 2)
+                let ring = Path(ellipseIn: CGRect(x: c.x - radius, y: c.y - radius, width: 2 * radius, height: 2 * radius))
+                ctx.stroke(ring, with: .color(AppRecipe.ring), lineWidth: width)
+                for d in good {
+                    var arc = Path()
+                    // 0° = Norden oben, im Uhrzeigersinn; ein halbes Grad Überlappung schließt die Naht zwischen Nachbarn.
+                    arc.addArc(center: c, radius: radius, startAngle: .degrees(d.degrees - 113), endAngle: .degrees(d.degrees - 67), clockwise: false)
+                    ctx.stroke(arc, with: .color(AppRecipe.flagGood), lineWidth: width)
+                }
+                guard labels != .none else { return }
+                for d in labels == .all ? WindDir.allCases : [.n, .e, .s, .w] {
+                    let isGood = good.contains(d)
+                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: radius + width / 2 + labelSize * 0.95 + 2, bearing: d.degrees)
+                    let text = Text(d.title).font(.system(size: labelSize, weight: isGood ? .bold : .regular))
+                    ctx.draw(text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted), at: p)
+                }
+            }
+            if let wind { WindPointer(wind: wind, radius: radius - width / 2, size: max(8, width * 1.55)) }
+        }
+        .frame(width: 2 * (radius + room), height: 2 * (radius + room))
+        .accessibilityHidden(true)
+    }
+}
+
+/// Dreieck am Kranz; dreht beim Wechsel des Windes auf dem kürzeren Weg mit.
+private struct WindPointer: View {
+    let wind: WindDir
+    let radius: CGFloat
+    let size: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turned: Double?
+
+    var body: some View {
+        Triangle()
+            .fill(AppRecipe.ink)
+            .overlay(Triangle().stroke(AppRecipe.page, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round)))
+            .frame(width: size * 1.25, height: size)
+            .offset(y: -radius - size * 0.12)
+            .rotationEffect(.degrees(turned ?? wind.degrees))
+            .onChange(of: wind) { old, new in
+                let from = turned ?? old.degrees
+                var step = (new.degrees - from).truncatingRemainder(dividingBy: 360)
+                if step > 180 { step -= 360 }
+                if step < -180 { step += 360 }
+                if reduceMotion { turned = from + step } else { withAnimation(.easeOut(duration: 0.28)) { turned = from + step } }
+            }
+    }
+}
+
+/// Spitze unten: zeigt vom Kranz zur Mitte.
+private struct Triangle: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.addLines([CGPoint(x: rect.minX, y: rect.minY), CGPoint(x: rect.maxX, y: rect.minY), CGPoint(x: rect.midX, y: rect.maxY)])
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Runder Kartenausschnitt um einen Sitz mit Grenze und Fahnen (Ansitz, Einrichtung).
+struct SeatLens: View {
+    let center: Coord
+    var boundary: [Coord] = []
+    let radius: CGFloat
+    /// So viele Meter sind es vom Sitz bis zum Rand.
+    var reach = 600.0
+    /// Fahnen ab dem Sitz: Zugrichtung und Farbe.
+    var plumes: [(bearing: Double, color: Color)] = []
+    var plumeMeters = 450.0
+    let fit: WindFit
+
+    var body: some View {
+        let size = CGSize(width: 2 * radius, height: 2 * radius)
+        let mid = CGPoint(x: radius, y: radius)
+        let map = RevierFit(around: center, meters: reach, radius: radius, mid: mid)
+        ZStack {
+            MapImage(fit: map, size: size)
+            Canvas { ctx, _ in
+                if boundary.count >= 3 {
+                    ctx.stroke(map.path(boundary), with: .color(AppRecipe.ink), style: StrokeStyle(lineWidth: 2.2, lineJoin: .round))
+                }
+                let length = min(map.length(meters: plumeMeters), radius - 4)
+                for p in plumes { WindArt.plume(ctx, at: mid, length: length, bearing: p.bearing, color: p.color) }
+            }
+            SeatPin(fit: fit, radius: 18, showsMark: false)
+        }
+        .frame(width: size.width, height: size.height)
+        .clipShape(Circle())
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ein Feld der großen Windrose als Ringstück.
+private struct RoseField: Shape {
+    let bearing: Double
+    let inner: CGFloat
+    let outer: CGFloat
+    /// Halbe Lücke zum Nachbarn.
+    var gap: CGFloat = 1.25
+
+    func path(in rect: CGRect) -> Path {
+        let c = CGPoint(x: rect.midX, y: rect.midY)
+        func edge(_ r: CGFloat) -> Double { 22.5 - Double(gap / r) * 180 / .pi }
+        var p = Path()
+        p.addArc(center: c, radius: outer, startAngle: .degrees(bearing - 90 - edge(outer)), endAngle: .degrees(bearing - 90 + edge(outer)), clockwise: false)
+        p.addArc(center: c, radius: inner, startAngle: .degrees(bearing - 90 + edge(inner)), endAngle: .degrees(bearing - 90 - edge(inner)), clockwise: true)
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Acht Felder rund um ein Bild zum Antippen: gute Winde eines Sitzes oder der Wind von heute. Bei sehr großer Schrift ein Raster.
+struct RosePicker<Center: View>: View {
+    let selected: [WindDir]
+    let color: Color
+    let onColor: Color
     let action: (WindDir) -> Void
+    @ViewBuilder var center: Center
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// Kranz 26 breit um Radius 112.
+    private let inner: CGFloat = 99
+    private let outer: CGFloat = 125
 
     var body: some View {
         if typeSize.isAccessibilitySize {
             VStack(spacing: 16) {
-                disc(132)
-                WindGrid(isOn: isOn, action: action)
+                center.accessibilityHidden(true)
+                WindGrid(isOn: { selected.contains($0) }, action: action)
             }
         } else {
             ZStack {
-                disc(170)
-                ForEach(WindDir.allCases) { d in
-                    let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: 126, bearing: d.degrees)
-                    RoseButton(title: d.title, name: d.longTitle, selected: isOn(d)) {
-                        Haptics.tick()
-                        action(d)
-                    }
-                    .offset(x: p.x, y: p.y)
-                }
+                center.accessibilityHidden(true)
+                ForEach(WindDir.allCases) { d in field(d) }
             }
-            .frame(width: 320, height: 320)
+            .frame(width: 2 * outer, height: 2 * outer)
         }
     }
 
-    private func disc(_ size: CGFloat) -> some View {
-        WindCompass(good: good, wind: wind, size: size, neutral: true).accessibilityHidden(true)
-    }
-}
-
-private struct RoseButton: View {
-    let title: String
-    let name: String
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).font(JKFont.heading(20))
-                .foregroundStyle(selected ? AppRecipe.onInk : AppRecipe.ink)
-                .frame(width: 64, height: 64)
-                .background(selected ? AppRecipe.ink : AppRecipe.card, in: Circle())
-                .overlay(Circle().strokeBorder(selected ? Color.clear : AppRecipe.chipLine, lineWidth: 1))
-                .contentShape(Circle())
+    private func field(_ d: WindDir) -> some View {
+        let isOn = selected.contains(d)
+        let p = WindArt.place(CGPoint(x: 1, y: 0), from: .zero, length: (inner + outer) / 2, bearing: d.degrees)
+        // Tippfläche reicht nach innen bis auf 44.
+        let touch = RoseField(bearing: d.degrees, inner: outer - 44, outer: outer, gap: 0)
+        return Button {
+            Haptics.tick()
+            action(d)
+        } label: {
+            ZStack {
+                RoseField(bearing: d.degrees, inner: inner, outer: outer).fill(isOn ? color : AppRecipe.ring)
+                Text(d.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(isOn ? onColor : AppRecipe.ink).offset(x: p.x, y: p.y)
+            }
+            .contentShape([.interaction, .accessibility], touch)
         }
         .buttonStyle(.plain)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .accessibilityLabel(name)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityLabel(d.longTitle)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
-/// Der Tag als Lichtband: Nacht, Dämmerung, Büchsenlicht, Dämmerung, Nacht, mit einer Marke für jetzt.
+/// Der Tag als Band: gelb, solange Büchsenlicht ist, mit einer Marke für jetzt und den Uhrzeiten darunter.
 struct DaylightBand: View {
     let day: Astro.Day
     /// `nil` an anderen Tagen.
     let now: Date?
 
     var body: some View {
-        Canvas { ctx, size in
-            guard let scale = DaylightScale(day) else { return }
-            let bar = CGRect(x: 0, y: 7, width: size.width, height: size.height - 14)
-            let shape = Path(roundedRect: bar, cornerRadius: 9)
-            let stops: [Gradient.Stop] = [
-                .init(color: AppRecipe.night, location: 0),
-                .init(color: AppRecipe.night, location: scale.dawn),
-                .init(color: AppRecipe.twilight, location: scale.dawn),
-                .init(color: AppRecipe.light, location: scale.sunrise),
-                .init(color: AppRecipe.light, location: scale.sunset),
-                .init(color: AppRecipe.twilight, location: scale.dusk),
-                .init(color: AppRecipe.night, location: scale.dusk),
-                .init(color: AppRecipe.night, location: 1)
-            ]
-            ctx.fill(shape, with: .linearGradient(Gradient(stops: stops), startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0)))
-            guard let now else { return }
-            let x = min(max(scale.position(now) * size.width, 3), size.width - 3)
-            let needle = Path(roundedRect: CGRect(x: x - 2.5, y: 0, width: 5, height: size.height), cornerRadius: 2.5)
-            ctx.stroke(needle, with: .color(AppRecipe.page), lineWidth: 4)
-            ctx.fill(needle, with: .color(AppRecipe.ink))
+        if let scale = DaylightScale(day) {
+            GeometryReader { g in
+                let w = g.size.width
+                let from = scale.dawn * w, to = scale.dusk * w
+                Capsule().fill(AppRecipe.ring).frame(height: 10).offset(y: 5)
+                Capsule().fill(AppRecipe.yellow).frame(width: to - from, height: 10).offset(x: from, y: 5)
+                if let now {
+                    let x = min(max(scale.position(now) * w, 2), w - 2)
+                    RoundedRectangle(cornerRadius: 1.5).fill(AppRecipe.ink).frame(width: 3, height: 20)
+                        .background(RoundedRectangle(cornerRadius: 3).fill(AppRecipe.page).padding(-2))
+                        .offset(x: x - 1.5)
+                    mark(T("sit.now"), at: x, width: w)
+                    if abs(x - from) > 50 { time(day.civilDawn, at: from, width: w) }
+                    if abs(x - to) > 50 { time(day.civilDusk, at: to, width: w) }
+                } else {
+                    time(day.civilDawn, at: from, width: w)
+                    time(day.civilDusk, at: to, width: w)
+                }
+            }
+            .frame(height: 42)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .accessibilityHidden(true)
         }
-        .frame(height: 48)
-        .accessibilityHidden(true)
+    }
+
+    private func time(_ date: Date?, at x: CGFloat, width: CGFloat) -> some View { mark(date?.clock ?? "", at: x, width: width) }
+
+    private func mark(_ text: String, at x: CGFloat, width: CGFloat) -> some View {
+        Text(text).font(.system(size: 13)).monospacedDigit().foregroundStyle(AppRecipe.muted).fixedSize()
+            .frame(width: 60)
+            .position(x: min(max(x, 24), width - 24), y: 34)
     }
 }
 
-/// Lage der Tageszeiten auf dem Lichtband (0…1), von einer Dreiviertelstunde vor Dämmerungsbeginn bis nach Beginn der Nachtzeit.
+/// Lage der Tageszeiten auf dem Lichtband (0…1), von gut anderthalb Stunden vor der Dämmerung bis zwei Stunden danach.
 struct DaylightScale {
     private let start: TimeInterval
     private let length: TimeInterval
@@ -430,8 +619,8 @@ struct DaylightScale {
     init?(_ day: Astro.Day) {
         guard let first = day.civilDawn, let up = day.sunrise, let down = day.sunset, let last = day.civilDusk,
               first < up, up < down, down < last else { return nil }
-        let from = first.timeIntervalSince1970 - 45 * 60
-        let to = max(day.nightStarts ?? last, last).timeIntervalSince1970 + 15 * 60
+        let from = first.timeIntervalSince1970 - 100 * 60
+        let to = last.timeIntervalSince1970 + 120 * 60
         start = from
         length = to - from
         func at(_ d: Date) -> CGFloat { CGFloat((d.timeIntervalSince1970 - from) / (to - from)) }

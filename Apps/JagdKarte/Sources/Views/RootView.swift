@@ -8,14 +8,6 @@ enum EntryKind: String, Identifiable, CaseIterable {
     var id: String { rawValue }
     var title: String { T("entry.\(rawValue)") }
     var detail: String { T("entry.\(rawValue).d") }
-    var symbol: String {
-        switch self {
-        case .harvest: return "scope"
-        case .sighting: return "eye"
-        case .facility: return "chair.lounge"
-        case .revier: return "pencil.and.outline"
-        }
-    }
 }
 
 /// Offenes Formular mit Startwerten.
@@ -26,7 +18,7 @@ struct EntryRequest: Identifiable {
     var facilityID: UUID?
 }
 
-/// Menü wie beim Leitbild: Karte · Strecke · [+] · Ansitz · Ich (Kern-Leiste `.dock`).
+/// Karte · Strecke · [+] · Ansitz · Ich, unten die schwebende Leiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LocationProvider.self) private var location
@@ -34,7 +26,6 @@ struct RootView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var reviere: [Revier]
     @Query private var facilities: [Facility]
-    @State private var tab = ScreenshotSupport.startTab
     @State private var showMenu = false
     @State private var pendingKind: EntryKind?
     @State private var request: EntryRequest?
@@ -42,23 +33,19 @@ struct RootView: View {
     @State private var focus = MapFocus()
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "map", title: T("tab.map"), systemImage: "map") {
-                    MapScreen(drawRequest: drawRequest, onEntry: openEntry)
-                },
-                ShellTab(id: "log", title: T("tab.log"), systemImage: "list.bullet") { LogView() },
-                ShellTab(id: "sit", title: T("tab.sit"), systemImage: "binoculars") { SitView() },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") { ProfileScreen() }
-            ],
-            selection: $tab,
-            scanLabel: T("entry.title"),
-            // Steht auf der Karte schon ein Hauptknopf, gibt es keinen zweiten.
-            hidesScanButtonOn: focus.hidesPlus ? ["map"] : [],
-            hidesDockScan: true,
-            onScan: { showMenu = true }
-        )
-        .environment(focus)
+        TabView(selection: $focus.tab) {
+            MapScreen(drawRequest: drawRequest, onEntry: openEntry).toolbar(.hidden, for: .tabBar).tag("map")
+            LogView().toolbar(.hidden, for: .tabBar).tag("log")
+            SitView().toolbar(.hidden, for: .tabBar).tag("sit")
+            ProfileScreen().toolbar(.hidden, for: .tabBar).tag("me")
+        }
+        .overlay(alignment: .bottom) {
+            if !focus.hidesBar {
+                FloatingBar(tab: $focus.tab, fades: focus.tab != "map") { showMenu = true }
+            }
+        }
+        // Die Leiste bleibt unten stehen, wenn die Tastatur kommt.
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .fullScreenCover(isPresented: $focus.showsPremium) {
             PremiumView { focus.showsPremium = false }.environment(core)
         }
@@ -68,16 +55,18 @@ struct RootView: View {
                 openEntry(kind, nil, nil)
             }
         }) {
-            EntryMenu { kind in
+            EntryMenu(revierLocked: revierLocked, facilityLocked: facilityLocked) { kind in
                 pendingKind = kind
                 showMenu = false
             }
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(440), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(438), .large])
+            .presentationCornerRadius(30)
             .presentationBackground(AppRecipe.page)
         }
-        .sheet(item: $request) { req in
+        .fullScreenCover(item: $request) { req in
             EntryForm(request: req)
         }
+        .environment(focus)
         .onAppear {
             DemoData.seedIfNeeded(context)
             location.request()
@@ -87,35 +76,31 @@ struct RootView: View {
             case "harvest", "harvestFilled":
                 // Kurz warten, bis die Beispieldaten geladen sind (sonst fehlt der Sitz und das Blatt öffnet zu früh).
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
-                    if let f = facilities.first(where: { $0.name == DemoData.photoSeat }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
+                    if let f = facilities.first(where: { $0.name == DemoData.bestSeat }) { openEntry(.harvest, f.coord, f.id) } else { openEntry(.harvest, nil, nil) }
                 }
             case "sighting": openEntry(.sighting, nil, nil)
-            case "facility": openEntry(.facility, nil, nil)
+            case "facility", "facilityFilled": openEntry(.facility, DemoData.center, nil)
             case "draw": openEntry(.revier, nil, nil)
             default: break
             }
         }
     }
 
-    /// Ort für [+]: auf der Karte die Kartenmitte (dort schaut man hin), sonst der eigene Standort (P2).
-    private var here: Coord? { (tab == "map" ? focus.center : nil) ?? location.last }
+    private var revierLocked: Bool { !core.purchases.hasAccess && reviere.count >= AppRecipe.freeReviere }
+    private var facilityLocked: Bool { !core.purchases.hasAccess && facilities.count >= AppRecipe.freeFacilities }
+
+    /// Ort für [+]: auf der Karte die Kartenmitte (dort schaut man hin), sonst der eigene Standort.
+    private var here: Coord? { (focus.tab == "map" ? focus.center : nil) ?? location.last }
 
     /// Öffnet ein Formular oder das Zeichnen. Gratis: ein Revier und `AppRecipe.freeFacilities` Einrichtungen.
     private func openEntry(_ kind: EntryKind, _ coord: Coord?, _ facilityID: UUID?) {
-        let premium = core.purchases.hasAccess
         switch kind {
         case .revier:
-            if !premium, reviere.count >= AppRecipe.freeReviere {
-                focus.showsPremium = true
-                return
-            }
-            tab = "map"
+            if revierLocked { focus.showsPremium = true; return }
+            focus.tab = "map"
             drawRequest += 1
         case .facility:
-            if !premium, facilities.count >= AppRecipe.freeFacilities {
-                focus.showsPremium = true
-                return
-            }
+            if facilityLocked { focus.showsPremium = true; return }
             request = EntryRequest(kind: kind, coord: coord ?? here, facilityID: nil)
         case .harvest, .sighting:
             request = EntryRequest(kind: kind, coord: coord ?? (facilityID == nil ? here : nil), facilityID: facilityID)
@@ -123,51 +108,147 @@ struct RootView: View {
     }
 }
 
-/// Auswahl hinter dem Plus: vier hohe Zeilen (80 pt, auch mit Handschuhen zu treffen), Abschuss zuerst.
+/// Schwebende Leiste: fünf gleiche Spalten, das gelbe Plus ganz innerhalb. Wächst nicht mit der Schrift; langes Drücken zeigt jedes Feld groß.
+struct FloatingBar: View {
+    @Binding var tab: String
+    /// Seiten laufen vor der Leiste weich aus; auf der Karte nicht.
+    let fades: Bool
+    let onPlus: () -> Void
+
+    /// Platz, den rollende Seiten unten freihalten.
+    static let reserve: CGFloat = 92
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
+            bar
+        }
+        .ignoresSafeArea(edges: .bottom)
+    }
+
+    private var bar: some View {
+        HStack(spacing: 0) {
+            item("map", "tab.map") { Image(systemName: "map") }
+            item("log", "tab.log") { Image(systemName: "list.bullet") }
+            Button { Haptics.tap(); onPlus() } label: {
+                Image(systemName: "plus").font(.system(size: 21, weight: .medium)).foregroundStyle(AppRecipe.onYellow)
+                    .frame(width: 48, height: 48)
+                    .background(AppRecipe.yellow, in: Circle())
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("entry.title"))
+            .accessibilityShowsLargeContentViewer { Label(T("entry.title"), systemImage: "plus") }
+            item("sit", "tab.sit") { SeatIcon(size: 24, line: tab == "sit" ? 2.2 : 1.8) }
+            item("me", "tab.me") { Image(systemName: "person") }
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 66)
+        .jkFloat(RoundedRectangle(cornerRadius: 33, style: .continuous))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 28)
+        .background(alignment: .bottom) {
+            if fades {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [AppRecipe.page.opacity(0), AppRecipe.page], startPoint: .top, endPoint: .bottom).frame(height: 18)
+                    AppRecipe.page.frame(height: 108)
+                }
+                .allowsHitTesting(false)
+            }
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func item(_ id: String, _ key: String, @ViewBuilder icon: () -> some View) -> some View {
+        let isOn = tab == id
+        return Button { Haptics.tick(); tab = id } label: {
+            VStack(spacing: 3) {
+                icon().font(.system(size: 20, weight: isOn ? .semibold : .regular)).frame(height: 25)
+                Text(T(key)).font(.system(size: 11, weight: isOn ? .semibold : .regular)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .foregroundStyle(isOn ? AppRecipe.ink : AppRecipe.muted)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T(key))
+        .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { tab = id }
+        .accessibilityShowsLargeContentViewer { Text(T(key)) }
+    }
+}
+
+/// Auswahl hinter dem Plus: vier hohe Zeilen (76, auch mit Handschuhen zu treffen), Abschuss zuerst.
 struct EntryMenu: View {
+    let revierLocked: Bool
+    let facilityLocked: Bool
     let onPick: (EntryKind) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text(T("entry.title")).font(JKFont.heading(28)).foregroundStyle(AppRecipe.ink)
-                Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark").font(.system(size: 19, weight: .semibold)).foregroundStyle(AppRecipe.ink)
-                        .frame(width: 52, height: 52).contentShape(Rectangle())
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text(T("entry.title")).jk(30, .semibold).foregroundStyle(AppRecipe.ink).accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    Button { dismiss() } label: { RoundIcon(symbol: "xmark") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
                 }
-                .accessibilityLabel(T("common.close"))
-            }
-            VStack(spacing: 0) {
-                ForEach([EntryKind.harvest, .sighting, .facility, .revier]) { kind in
-                    Button { onPick(kind) } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: kind.symbol).font(.system(size: 26, weight: .regular))
-                                .foregroundStyle(AppRecipe.ink)
-                                .frame(width: 36)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(kind.title).font(JKFont.heading(20)).foregroundStyle(AppRecipe.ink)
-                                Text(kind.detail).font(JKFont.sub).foregroundStyle(Color.readableSecondary)
-                            }
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.vertical, 12)
-                        .frame(minHeight: 80)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    if kind != .revier { Rectangle().fill(AppRecipe.hairline).frame(height: 1).padding(.leading, 50) }
+                .padding(.bottom, 8)
+                ForEach(EntryKind.allCases) { kind in
+                    row(kind)
+                    if kind != .revier { JKLine().padding(.leading, 46) }
                 }
             }
-        }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func row(_ kind: EntryKind) -> some View {
+        let locked = kind == .revier ? revierLocked : kind == .facility && facilityLocked
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return Button { onPick(kind) } label: {
+            HStack(spacing: 18) {
+                icon(kind).foregroundStyle(AppRecipe.ink).frame(width: 28)
+                layout {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(kind == .revier && locked ? T("entry.revier.more") : kind.title).jk(17, .semibold).foregroundStyle(AppRecipe.ink)
+                        Text(detail(kind, locked)).jk(15).foregroundStyle(AppRecipe.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    if locked {
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                        PremiumTag()
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 10)
+            .frame(minHeight: 76)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func detail(_ kind: EntryKind, _ locked: Bool) -> String {
+        guard locked else { return kind.detail }
+        return T(kind == .revier ? "entry.revier.free" : "entry.facility.free")
+    }
+
+    @ViewBuilder private func icon(_ kind: EntryKind) -> some View {
+        switch kind {
+        case .harvest: Image(systemName: "scope").font(.system(size: 23))
+        case .sighting: Image(systemName: "eye").font(.system(size: 21))
+        case .facility: SeatIcon(size: 26)
+        case .revier: GroundGlyph().stroke(style: StrokeStyle(lineWidth: 1.8, lineCap: .round, lineJoin: .round)).frame(width: 27, height: 27)
+        }
     }
 }
 

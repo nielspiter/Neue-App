@@ -10,11 +10,10 @@ struct JagdKarteApp: App {
     @AppStorage(LanguageChoice.storageKey) private var language = ""
     @Environment(\.scenePhase) private var scenePhase
 
-    init() { JKFont.applyToNavigationBars() }
-
     /// Dienste des Kerns mit allen Texten in der gewählten Sprache.
     @MainActor
     private static func services() -> CoreServices {
+        ScreenshotSupport.prepare()
         LanguageChoice.syncCore()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall)
         // Die App zeigt ihre eigene Bezahlseite (`PremiumView`, geöffnet über `MapFocus`), nie die des Kerns.
@@ -24,37 +23,27 @@ struct JagdKarteApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { _, next in PlanView(onContinue: next) },
-                main: { RootView() }
-            )
-            .modifier(DuskLook())
-            .environment(core)
-            .environment(wind)
-            .environment(location)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeHero()))
-            .font(JKFont.body)
-            // Abschnittsköpfe in Satzschreibung statt grauer Großbuchstaben.
-            .textCase(nil)
-            // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfallen auch kurze Wörter in Bruchstücke.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            .environment(\.locale, LanguageChoice.locale)
-            .id(language)
-            .onChange(of: language) { _, _ in core = Self.services() }
-            // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.
-            .onChange(of: scenePhase) { _, phase in
-                if phase == .active { Task { await refreshWind() } }
-            }
-            .task {
-                while !Task.isCancelled {
-                    try? await Task.sleep(for: .seconds(600))
-                    await refreshWind()
+            StartView()
+                .modifier(DuskLook())
+                .environment(core)
+                .environment(wind)
+                .environment(location)
+                .environment(\.theme, AppRecipe.theme)
+                // Schrift wächst bis gut zur doppelten Größe mit; darüber zerfallen auch kurze Wörter in Bruchstücke.
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .environment(\.locale, LanguageChoice.locale)
+                .id(language)
+                .onChange(of: language) { _, _ in core = Self.services() }
+                // Prüfung 22.12. (P1): beim Zurückkehren und alle 10 Minuten alten Wind verwerfen und Apple Wetter neu fragen.
+                .onChange(of: scenePhase) { _, phase in
+                    if phase == .active { Task { await refreshWind() } }
                 }
-            }
+                .task {
+                    while !Task.isCancelled {
+                        try? await Task.sleep(for: .seconds(600))
+                        await refreshWind()
+                    }
+                }
         }
         .modelContainer(for: [Revier.self, Facility.self, Harvest.self, Sighting.self])
     }
@@ -63,5 +52,26 @@ struct JagdKarteApp: App {
     private func refreshWind() async {
         wind.revalidate()
         if let place = wind.lastPlace { await wind.refresh(at: place) }  // nur Reviermitte, nie der eigene Standort
+    }
+}
+
+/// Einstieg: eigene Begrüßung, dann die Einstiegsseite und die App über den Kern.
+struct StartView: View {
+    /// Schlüssel, unter dem der Kern den Stand des Einstiegs merkt (0 Begrüßung, 1 Einstiegsseite, 2 App). `resetOnboarding()` löscht ihn (Test).
+    static let stageKey = "core.stage"
+    @AppStorage(StartView.stageKey) private var stage = 0
+
+    var body: some View {
+        if stage == 0 {
+            WelcomeView { stage = 1 }
+        } else {
+            CoreRoot(
+                questions: AppRecipe.questions,
+                finishTitle: T("q.finish"),
+                onAnswers: { _ in },
+                plan: { _, next in PlanView(onContinue: next) },
+                main: { RootView() }
+            )
+        }
     }
 }

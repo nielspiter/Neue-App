@@ -3,15 +3,21 @@ import SwiftData
 import MapKit
 import PhotoCore
 
-/// Was alle Reiter voneinander wissen müssen. Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut (SOLL 5, Prüfung 22.12. P2).
+/// Was alle Reiter voneinander wissen müssen. Mitte der Hauptkarte: das [+] trägt neue Einträge dort ein, wo man gerade auf die Karte schaut.
 @MainActor
 @Observable
 final class MapFocus {
+    var tab = ScreenshotSupport.startTab
     var center: Coord?
-    /// Auf der Karte steht gerade ein eigener Hauptknopf (Sitz gewählt, Zeichnen, noch kein Revier): das Plus tritt zurück.
-    var hidesPlus = false
+    /// Offenes Sitzblatt auf der Karte.
+    var seatID: UUID?
+    /// Zeichnen oder Verschieben auf der Karte.
+    var isEditingMap = false
     /// Öffnet die eigene Bezahlseite `PremiumView` (nicht die des Kerns). `-showPaywall YES` öffnet sie für Bildschirmfotos sofort.
     var showsPremium = UserDefaults.standard.bool(forKey: "showPaywall")
+
+    /// Sitzblatt, Zeichnen und Verschieben haben ihren eigenen Hauptknopf: die ganze Leiste tritt zurück.
+    var hidesBar: Bool { tab == "map" && (seatID != nil || isEditingMap) }
 }
 
 /// Ort auf der Karte wählen: Karte verschieben, bis das Fadenkreuz auf der Stelle liegt, dann „Ort übernehmen“.
@@ -35,19 +41,19 @@ struct PlacePicker: View {
                 ForEach(reviere) { r in
                     if r.boundary.count >= 3 {
                         MapPolygon(coordinates: r.boundary.map(\.clCoordinate))
-                            .foregroundStyle(AppRecipe.land.opacity(0.35))
+                            .foregroundStyle(.clear)
                             .stroke(AppRecipe.ink, lineWidth: 2.5)
                     }
                 }
                 ForEach(facilities.filter(\.kind.isSeat)) { f in
                     Annotation(f.name, coordinate: f.coord.clCoordinate) {
-                        Circle().fill(AppRecipe.ink).frame(width: 10, height: 10).overlay(Circle().stroke(.white, lineWidth: 2))
+                        Circle().fill(AppRecipe.ink).frame(width: 10, height: 10).overlay(Circle().stroke(AppRecipe.page, lineWidth: 2))
                     }
                 }
             }
-            .mapStyle(.standard(elevation: .realistic, emphasis: .muted))
+            .mapStyle(.standard(elevation: .flat, emphasis: .muted, pointsOfInterest: .excludingAll))
             .onMapCameraChange(frequency: .continuous) { ctx in
-                center = Crosshair.coordinate(proxy, size: mapSize) ?? Coord(ctx.region.center)
+                center = Crosshair.coordinate(proxy, size: mapSize, in: .local) ?? Coord(ctx.region.center)
                 span = ctx.region.span.latitudeDelta
             }
             .onGeometryChange(for: CGSize.self) { $0.size } action: { mapSize = $0 }
@@ -55,7 +61,7 @@ struct PlacePicker: View {
             }
             .safeAreaInset(edge: .bottom) {
                 VStack(spacing: PremiumMetrics.tight) {
-                    Text(T(span < 0.05 ? "place.hint" : "place.zoom")).font(JKFont.sub).multilineTextAlignment(.center)
+                    Text(T(span < 0.05 ? "place.hint" : "place.zoom")).jk(15).foregroundStyle(AppRecipe.muted).multilineTextAlignment(.center)
                     Button {
                         if let center { onPick(center); dismiss() }
                     } label: {

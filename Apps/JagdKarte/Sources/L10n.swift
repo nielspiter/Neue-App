@@ -65,14 +65,3 @@ extension Double {
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(LanguageChoice.locale)) }
 }
 
-/// Zeile „Sprache“ im Profil.
-struct LanguagePicker: View {
-    @AppStorage(LanguageChoice.storageKey) private var code = ""
-
-    var body: some View {
-        Picker(T("me.language"), selection: $code) {
-            Text(T("me.language.system")).tag("")
-            ForEach(LanguageChoice.codes, id: \.self) { Text(LanguageChoice.ownName($0)).tag($0) }
-        }
-    }
-}
