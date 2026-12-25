@@ -116,8 +116,9 @@ struct RingPicture: Sendable, Equatable {
         guard ringsToo, count > 0 else { return out }
 
         let layout = RingLayout(count: count, best: best, style: style)
-        let reach = Double(layout.outer + style.round)
-        let grid = RingGrid(RingField(line, closed: !out.isOpen), reach: reach, cell: style.cell)
+        let least = layout.core?.lowerBound ?? layout.rings.map(\.radius).min() ?? 0
+        let levels = Double(least + style.round)...Double(layout.outer + style.round)
+        let grid = RingGrid(RingField(line, closed: !out.isOpen), levels: levels, cell: style.cell)
         func ring(_ r: CGFloat) -> [CGPoint] { grid.ring(radius: Double(r), round: Double(style.round)) }
         if let core = layout.core { out.core = [ring(core.upperBound), ring(core.lowerBound)] }
         out.rings = layout.rings.map { one in
@@ -301,8 +302,8 @@ struct RingField {
         (x: (xs.min() ?? 0)...(xs.max() ?? 0), y: (ys.min() ?? 0)...(ys.max() ?? 0))
     }
 
-    /// Der nächste Ort auf der Strecke.
-    func foot(_ x: Double, _ y: Double) -> Foot {
+    /// Der nächste Ort auf der Strecke. `exact`: Nur in diesem Bereich muss die Entfernung stimmen, darunter und darüber genügt, dass sie es auch ist.
+    func foot(_ x: Double, _ y: Double, exact: ClosedRange<Double> = 0...Double.infinity) -> Foot {
         // Zuerst der Kreis, der am nächsten liegt: Danach fallen fast alle anderen weg.
         var first = 0, least = Double.infinity
         for i in blocks.indices {
@@ -310,7 +311,9 @@ struct RingField {
             if away < least { least = away; first = i }
         }
         var best = Foot(away: .infinity, x: 0, y: 0)
+        if least > exact.upperBound { return best }
         search(blocks[first], x, y, &best)
+        if best.away < exact.lowerBound { return best }
         for i in blocks.indices where i != first {
             let dx = blocks[i].x - x, dy = blocks[i].y - y, near = best.away + blocks[i].reach
             if dx * dx + dy * dy < near * near { search(blocks[i], x, y, &best) }
@@ -358,10 +361,12 @@ struct RingGrid {
     private let rows: Int
     private var away: [Double]
 
-    init(_ field: RingField, reach: Double, cell: Double) {
+    /// `levels`: kleinster und größter Umriss, der gebraucht wird.
+    init(_ field: RingField, levels: ClosedRange<Double>, cell: Double) {
         self.field = field
         self.cell = cell
-        let margin = reach + 1.5 * cell, bounds = field.bounds
+        let margin = levels.upperBound + 1.5 * cell, bounds = field.bounds
+        let exact = max(0, levels.lowerBound - 1.5 * cell)...margin
         x0 = bounds.x.lowerBound - margin
         y0 = bounds.y.lowerBound - margin
         columns = Int((bounds.x.upperBound - bounds.x.lowerBound + 2 * margin) / cell) + 2
@@ -374,7 +379,7 @@ struct RingGrid {
                 let x = x0 + Double(i) * cell
                 while passed < edges.count, edges[passed].x <= x { turns -= edges[passed].turn; passed += 1 }
                 if turns != 0 { continue }
-                away[j * columns + i] = field.foot(x, y).away
+                away[j * columns + i] = field.foot(x, y, exact: exact).away
             }
         }
     }
@@ -410,9 +415,9 @@ struct RingGrid {
         for j in 0..<(rows - 1) {
             for i in 0..<(columns - 1) {
                 let a = j * columns + i
-                let inside = [away[a] < level, away[a + 1] < level, away[a + columns + 1] < level, away[a + columns] < level]
-                let count = inside.filter { $0 }.count
-                if count == 0 || count == 4 { continue }
+                let one = away[a] < level, two = away[a + 1] < level, three = away[a + columns + 1] < level, four = away[a + columns] < level
+                if one == two, two == three, three == four { continue }
+                let inside = [one, two, three, four]
                 let edges = [2 * a, 2 * (a + 1) + 1, 2 * (a + columns), 2 * a + 1]
                 for k in 0..<4 where inside[k] && !inside[(k + 1) % 4] {
                     var m = (k + 1) % 4
