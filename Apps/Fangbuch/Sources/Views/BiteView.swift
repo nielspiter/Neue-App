@@ -332,30 +332,19 @@ struct BiteClock: View {
         }
     }
 
-    /// Berührt ein Punkt dieser Zeile die Linie „Jetzt“?
-    private func isNear(_ lane: BiteLanes.Lane, x: CGFloat, width: CGFloat, _ frame: Frame) -> Bool {
-        lane.hours.contains { abs(frame.x($0, width) - x) < Self.dot + 5 }
-    }
-
     /// Jetzt: eine Linie vom Lineal bis unter die Fläche, dort steht das Wort.
     private func drawNow(_ context: inout GraphicsContext, at x: CGFloat, width: CGFloat, top: CGFloat, ground: CGFloat, _ frame: Frame) {
         var line = Path()
         let word = ground + 13 + Self.caption * CGFloat(frame.captions - 1)
         if let strip = frame.strip {
             // Nur in den Streifen, nicht durch die Namen.
-            for index in lanes.indices where !isNear(lanes[index], x: x, width: width, frame) {
+            for index in lanes.indices {
                 line.move(to: CGPoint(x: x, y: middle(index, frame) - strip))
                 line.addLine(to: CGPoint(x: x, y: middle(index, frame) + strip))
             }
         } else {
-            // Ein Fang kurz vor oder nach „Jetzt“ läge sonst auf der Linie: Neben ihm setzt sie aus.
-            var from = top
-            for index in lanes.indices where isNear(lanes[index], x: x, width: width, frame) {
-                line.move(to: CGPoint(x: x, y: from))
-                line.addLine(to: CGPoint(x: x, y: middle(index, frame) - Self.dot * 2.4))
-                from = middle(index, frame) + Self.dot * 2.4
-            }
-            line.move(to: CGPoint(x: x, y: from))
+            // Durchgehend; ein Fang genau „Jetzt“ liegt mit seinem hellen Rand darüber.
+            line.move(to: CGPoint(x: x, y: top))
             line.addLine(to: CGPoint(x: x, y: word - 10))
         }
         context.stroke(line, with: .color(FangStyle.ink), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))

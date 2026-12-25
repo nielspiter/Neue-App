@@ -33,7 +33,8 @@ struct FangTabTitle: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
+        // Eine Zeile Titel steht auf der Mitte des Knopfs.
+        HStack(alignment: subtitle == nil ? .center : .top, spacing: 12) {
             FangTitle(text: text, subtitle: subtitle, size: 28)
             if typeSize.isAccessibilitySize {
                 FangCircleButton(symbol: "camera", label: T("scan.button"), action: scan)
