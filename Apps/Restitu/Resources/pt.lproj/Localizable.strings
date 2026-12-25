@@ -177,7 +177,7 @@
 "letter.f.route" = "Percurso";
 "letter.f.booking" = "Código de reserva";
 "letter.f.amount" = "Montante";
-"letter.hint" = "Leia a carta toda uma vez. Envie-a por e-mail ou pelo formulário da empresa e guarde um comprovativo.";
+"letter.hint" = "Leia-a antes por inteiro e guarde um comprovativo do envio.";
 "letter.share" = "Partilhar ou enviar";
 "letter.copy" = "Copiar";
 "letter.copied" = "Copiado";
@@ -479,9 +479,9 @@
 "check.upToKm" = "até %@ km";
 "check.overKm" = "mais de %@ km";
 "check.notClaimed" = "ainda não pedido";
-"check.sentence.flight" = "A partir de **3 horas** de atraso, tem muitas vezes direito a 250 a 600 €.";
-"check.sentence.rail" = "A partir de **60 minutos** de atraso, recebe de volta parte do preço do bilhete.";
-"check.sentence.bus" = "Mais de **120 minutos** de atraso sem escolha entre continuar e reembolso: 50% do preço do bilhete.";
+"check.sentence.flight" = "A partir de **3 horas** de atraso, tem muitas vezes direito a dinheiro.";
+"check.sentence.rail" = "Em caso de atraso, recebe de volta **parte do preço do bilhete**.";
+"check.sentence.bus" = "Partida atrasada e **sem escolha** entre continuar e reembolso? Então recebe de volta parte do preço do bilhete.";
 "check.note.flight" = "Por pessoa, no máximo 400 € dentro da UE. Também em caso de cancelamento ou recusa de embarque.";
 "check.note.flight.half" = "Mais de 3500 km e 3 a 4 horas de atraso: a companhia pode reduzir para 300 €.";
 "check.note.rail" = "Montantes inferiores a 4 € não têm de ser pagos. Para passes há valores fixos.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "A sua viagem de autocarro";
 "check.submit" = "Verificar o meu direito";
 "check.exceptions" = "Exceções";
-"check.short.flight" = "Por pessoa. No máximo 400 € na UE; até 4 horas de atraso, por vezes só 300 €.";
-"check.short.flight2026" = "Por pessoa. No máximo 400 € na UE; até 4 horas de atraso, por vezes só metade.";
+"check.short.flight" = "Por pessoa. Até 4 horas de atraso, por vezes só 300 €.";
+"check.short.flight2026" = "Por pessoa. Até 4 horas de atraso, por vezes só metade.";
 "other.title" = "Outra resposta";
 "other.part.title" = "Só chegou uma parte";
 "other.part" = "Peça o resto por escrito e deixe o processo aberto. Se essa parte lhe bastar, encerre-o com esse montante.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "a partir de %@";
 "case.tl.applied" = "Pedido apresentado";
 "case.tl.result" = "Resultado";
+"check.euMax" = "no máximo %@ na UE";

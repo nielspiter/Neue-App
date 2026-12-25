@@ -177,7 +177,7 @@
 "letter.f.route" = "Tratta";
 "letter.f.booking" = "Codice di prenotazione";
 "letter.f.amount" = "Importo";
-"letter.hint" = "Rilegga tutta la lettera. La invii via e-mail o con il modulo dell’impresa e conservi una prova.";
+"letter.hint" = "La rilegga prima per intero e conservi una prova dell’invio.";
 "letter.share" = "Condividi o invia";
 "letter.copy" = "Copia";
 "letter.copied" = "Copiato";
@@ -479,9 +479,9 @@
 "check.upToKm" = "fino a %@ km";
 "check.overKm" = "oltre %@ km";
 "check.notClaimed" = "non ancora richiesto";
-"check.sentence.flight" = "Da **3 ore** di ritardo spesso Le spettano da 250 a 600 €.";
-"check.sentence.rail" = "Da **60 minuti** di ritardo si recupera una parte del prezzo del biglietto.";
-"check.sentence.bus" = "Oltre **120 minuti** di ritardo senza scelta tra proseguire e rimborso: 50% del prezzo del biglietto.";
+"check.sentence.flight" = "Da **3 ore** di ritardo spesso Le spetta del denaro.";
+"check.sentence.rail" = "In caso di ritardo si recupera una **parte del prezzo del biglietto**.";
+"check.sentence.bus" = "Partenza in ritardo e **nessuna scelta** tra proseguire e rimborso? Allora si recupera una parte del prezzo del biglietto.";
 "check.note.flight" = "A persona, al massimo 400 € all’interno dell’UE. Anche in caso di cancellazione o negato imbarco.";
 "check.note.flight.half" = "Oltre 3.500 km e da 3 a 4 ore di ritardo: la compagnia può ridurre a 300 €.";
 "check.note.rail" = "Gli importi inferiori a 4 € possono non essere pagati. Per gli abbonamenti valgono importi fissi.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Il Suo viaggio in autobus";
 "check.submit" = "Verifica il diritto";
 "check.exceptions" = "Eccezioni";
-"check.short.flight" = "A persona. Al massimo 400 € nell’UE; fino a 4 ore di ritardo a volte solo 300 €.";
-"check.short.flight2026" = "A persona. Al massimo 400 € nell’UE; fino a 4 ore di ritardo a volte solo la metà.";
+"check.short.flight" = "A persona. Fino a 4 ore di ritardo a volte solo 300 €.";
+"check.short.flight2026" = "A persona. Fino a 4 ore di ritardo a volte solo la metà.";
 "other.title" = "Altra risposta";
 "other.part.title" = "È arrivata solo una parte";
 "other.part" = "Chieda il resto per iscritto e lasci aperta la pratica. Se la parte Le basta, la chiuda con questo importo.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "dal %@";
 "case.tl.applied" = "Domanda presentata";
 "case.tl.result" = "Esito";
+"check.euMax" = "al massimo %@ nell’UE";

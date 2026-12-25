@@ -51,7 +51,7 @@ struct LetterView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
                 status
                 if !gaps.isEmpty { gapBlock }
                 Group {
@@ -75,10 +75,11 @@ struct LetterView: View {
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .padding(.bottom, 32)
+            .padding(.top, 8)
+            .padding(.bottom, 24)
         }
         .background(Palette.card)
+        .statusBarShield(Palette.card)
         .fixedFooter(shown: !mode.isSent && !typeSize.isAccessibilitySize, color: Palette.card) { footer }
         .navigationTitle(T(mode.isReminder ? "letter.title.reminder" : "letter.title"))
         .navigationBarTitleDisplayMode(.inline)
@@ -93,8 +94,7 @@ struct LetterView: View {
                         handedOver = true
                         askOnReturn = !mode.isSent
                         Haptics.tick()
-                    } label: { Image(systemName: copied ? "checkmark" : "doc.on.doc") }
-                    .accessibilityLabel(copied ? T("letter.copied") : T("letter.copy"))
+                    } label: { Text(T(copied ? "letter.copied" : "letter.copy")).foregroundStyle(Palette.accent) }
                     .accessibilityIdentifier("copyLetter")
                 }
             }
@@ -127,7 +127,7 @@ struct LetterView: View {
         }
     }
 
-    /// Stand des Briefs, mit dem Zeichen aus den Listen. Wohin er geht, steht nur hier und nie im Brief.
+    /// Stand des Briefs, mit dem Zeichen aus den Listen.
     private var status: some View {
         HStack(alignment: .center, spacing: 14) {
             MiniLane(look: mode.isSent ? MiniLane.look(file, now: today) : .draft)
@@ -138,7 +138,6 @@ struct LetterView: View {
                     }
                 } else {
                     Text(T("letter.notSent")).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
-                    Text(T("letter.channel")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
                     if !file.counterparty.isEmpty {
                         Text(T("letter.thenDays", file.counterparty, mode.isReminder ? Deadlines.secondDays : Deadlines.firstDays))
                             .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -165,15 +164,9 @@ struct LetterView: View {
         .accessibilityIdentifier("letterGaps")
     }
 
-    /// Alles, was nicht der Brief ist, steht darunter und rollt mit.
+    /// Alles, was nicht der Brief ist, steht darunter und rollt mit; auch, wohin er geht (nie im Brief selbst).
     private var belowSheet: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(T("letter.hint")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            if file.persons > 1 {
-                Text(T("letter.hint.persons")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+        VStack(alignment: .leading, spacing: 6) {
             if gaps.isEmpty {
                 TextLink(title: T("letter.edit")) { editing = true }
                     .accessibilityIdentifier("letterDetails")
@@ -181,6 +174,12 @@ struct LetterView: View {
                     TextLink(title: T(mode.isReminder ? "case.markReminded" : "case.markSent")) { dating = step }
                         .accessibilityIdentifier("markSent")
                 }
+            }
+            Text(T("letter.channel") + " " + T("letter.hint")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if file.persons > 1 {
+                Text(T("letter.hint.persons")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }

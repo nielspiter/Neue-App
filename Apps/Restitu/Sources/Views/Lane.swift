@@ -14,6 +14,8 @@ struct LaneMetrics: Equatable {
     static let deadline = LaneMetrics(band: 18, radius: 64, headLength: 26, headHalf: 20)
     static let empty = LaneMetrics(band: 22, radius: 124, headLength: 34, headHalf: 26)
     static let result = LaneMetrics(band: 18, radius: 74, headLength: 28, headHalf: 21)
+    /// „Prüfen“: eine Kehre um alle Beträge, für jedes Verkehrsmittel gleich hoch.
+    static let check = LaneMetrics(band: 18, radius: 90, headLength: 28, headHalf: 21, bleed: 20)
     static let claim = LaneMetrics(band: 26, radius: 70, headLength: 28, headHalf: 23)
     static let welcome = LaneMetrics(band: 42, radius: 88, headLength: 48, headHalf: 42, bleed: 20)
     static let paid = LaneMetrics(band: 44, radius: 104, headLength: 54, headHalf: 46, bleed: 20)
@@ -470,7 +472,9 @@ struct MiniLane: View {
     /// Gefüllter Anteil, Farbe der Füllung, Farbe des Pfeils.
     private var style: (CGFloat, Color, Color) {
         switch look {
-        case .draft, .conciliation, .claimRegistered: return (1, Palette.accent, Palette.accent)
+        // Noch nichts geschickt: alles hell. Bei der Stelle oder angemeldet: der Weg ist gegangen, das Geld (Spitze) steht aus.
+        case .draft: return (1, Palette.bandOpen, Palette.bandOpen)
+        case .conciliation, .claimRegistered: return (1, Palette.accent, Palette.bandOpen)
         case .paid: return (1, Palette.paid, Palette.paid)
         case .rejected: return (0.5, Palette.muted, Palette.bandOpen)
         case .running(let f): return (CGFloat(f), Palette.accent, f >= 1 ? Palette.accent : Palette.bandOpen)
@@ -532,10 +536,10 @@ struct ReturnSymbol: Shape {
     }
 }
 
-/// Gerader Pfeil nach rechts: der Hinweg einer Reise (Eingabe von Start und Ziel).
+/// Gerader Pfeil nach rechts: der Hinweg einer Reise (Eingabe von Start und Ziel). Der Schaft ist hoch genug für eine Zeile Text.
 struct TripArrow: Shape {
     func path(in rect: CGRect) -> Path {
-        let half: CGFloat = 4, neck = max(rect.maxX - 16, rect.minX)
+        let half = min(rect.height / 3, 12), neck = max(rect.maxX - 20, rect.minX)
         // Ein einziger Umriss: Zwei Teile übereinander ergäben eine sichtbare Naht.
         return Path { path in
             path.addLines([
@@ -622,10 +626,10 @@ struct YearArrow: View {
                 }
             }
             .frame(height: 50)
-            HStack(spacing: 12) {
-                Text(parts.first?.party ?? "").padding(.leading, Self.head)
+            HStack(alignment: .top, spacing: 12) {
+                if let first = parts.first { label(first, .leading).padding(.leading, Self.head) }
                 Spacer(minLength: 0)
-                if parts.count > 1 { Text(parts.last?.party ?? "") }
+                if parts.count > 1, let last = parts.last { label(last, .trailing) }
             }
             .font(Typo.fixed(13, max: 18)).foregroundStyle(Palette.muted)
             .lineLimit(1).minimumScaleFactor(0.8)
@@ -634,21 +638,31 @@ struct YearArrow: View {
         .accessibilityLabel(parts.map { "\($0.party): \($0.amount.money())" }.joined(separator: ", "))
         .accessibilityIdentifier("yearArrow")
     }
+
+    /// Unternehmen und Betrag; der Betrag steht in eigener Zeile, damit ihn kein langer Name abschneidet.
+    private func label(_ part: Part, _ side: HorizontalAlignment) -> some View {
+        VStack(alignment: side, spacing: 0) {
+            Text(part.party)
+            Text(part.amount.money()).foregroundStyle(Palette.ink)
+        }
+    }
 }
 
 // MARK: - Prüfen: was wem zusteht
 
-/// Ineinanderliegende Bahnen vom Bildschirmrand: Jede endet genau vor ihrem Betrag. Gleiche Höhe für jedes Verkehrsmittel.
-struct NestedLanes: View {
+/// Eine helle Kehre (das Geld steht noch aus) um die möglichen Beträge, je Zeile Betrag und Bedingung. Gleiche Höhe für jedes Verkehrsmittel.
+struct ClaimRates: View {
     struct Row: Equatable {
         let amount: String
         let condition: String
+        /// Einschränkung, die genau zu diesem Betrag gehört.
+        var note = ""
     }
 
     let rows: [Row]
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Sätze nach Verkehrsmittel, die innerste Bahn zuerst (dieselben Zahlen rechnet `Rules.swift`).
+    /// Sätze nach Verkehrsmittel, der kleinste zuerst (dieselben Zahlen rechnet `Rules.swift`).
     static func rows(_ mode: TransportMode) -> [Row] {
         func euro(_ v: Double) -> String { v.formatted(.currency(code: "EUR").precision(.fractionLength(0)).locale(AppLang.locale)) }
         func percent(_ v: Double) -> String { v.formatted(.percent.precision(.fractionLength(0)).locale(AppLang.locale)) }
@@ -656,7 +670,8 @@ struct NestedLanes: View {
         case .flight:
             return [Row(amount: euro(FlightRules.band(distanceKm: 1500, bothInScope: false)), condition: T("check.upToKm", 1500.0.whole)),
                     Row(amount: euro(FlightRules.band(distanceKm: 3500, bothInScope: false)), condition: T("check.upToKm", 3500.0.whole)),
-                    Row(amount: euro(FlightRules.band(distanceKm: 3501, bothInScope: false)), condition: T("check.overKm", 3500.0.whole))]
+                    Row(amount: euro(FlightRules.band(distanceKm: 3501, bothInScope: false)), condition: T("check.overKm", 3500.0.whole),
+                        note: T("check.euMax", euro(FlightRules.band(distanceKm: 3501, bothInScope: true))))]
         case .rail:
             return [Row(amount: percent(RailRules.share(delayMinutes: 60)), condition: T("check.fromMin", 60)),
                     Row(amount: percent(RailRules.share(delayMinutes: 120)), condition: T("check.fromMin", 120))]
@@ -665,71 +680,55 @@ struct NestedLanes: View {
         }
     }
 
-    private var isFlight: Bool { rows.count > 2 }
-    private var band: CGFloat { isFlight ? 14 : 20 }
-    /// Radien von innen nach außen; der äußere Rand liegt bei jedem Verkehrsmittel gleich.
-    private var radii: [CGFloat] { isFlight ? [26, 62, 98] : rows.count == 2 ? [43, 95] : [95] }
-    private var middle: CGFloat { (radii.last ?? 95) + band / 2 + 1 }
-    /// Pfeilspitzen: 167 vom rechten Rand, genau vor den Texten.
-    private func tip(_ width: CGFloat) -> CGFloat { max(width - 167, 120) }
-
     var body: some View {
         if typeSize.isAccessibilitySize { list } else { drawing }
     }
 
     private var drawing: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            ZStack(alignment: .topLeading) {
+        let m = LaneMetrics.check
+        return ZStack(alignment: .topLeading) {
+            ReturnLane(metrics: m, value: 0)
+            VStack(alignment: .leading, spacing: 0) {
                 ForEach(rows.indices, id: \.self) { i in
-                    lane(radii[i], width: w).fill(color(i))
-                    HStack(alignment: .firstTextBaseline, spacing: 9) {
-                        Text(rows[i].amount).font(Typo.fixed(28, max: 32)).monospacedDigit().foregroundStyle(Palette.ink)
-                        Text(rows[i].condition).font(Typo.fixed(13, max: 16)).foregroundStyle(Palette.muted)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(width: tip(w) - 10, height: 34, alignment: .leading)
-                    .offset(y: middle + radii[i] - 17)
-                    .accessibilityElement(children: .combine)
+                    if i > 0 { Hairline() }
+                    line(rows[i])
                 }
             }
+            // Bis kurz vor den Bogen; die unterste Zeile liegt dort, wo er schon enger wird.
+            .padding(.trailing, m.band + m.radius * 0.55)
+            .frame(height: 2 * m.radius - m.band)
+            .offset(y: m.top + m.band / 2)
         }
-        .frame(height: 2 * middle + 10)
+        .frame(height: m.height)
     }
 
-    /// Bahn und Pfeil als eine Form.
-    private func lane(_ r: CGFloat, width: CGFloat) -> Path {
-        let xr = width - (radii.last ?? 95) - band / 2, tip = self.tip(width)
-        let long: CGFloat = isFlight ? 21 : 27, half: CGFloat = isFlight ? 15 : 19
-        var line = Path()
-        line.move(to: CGPoint(x: -20, y: middle - r))
-        line.addLine(to: CGPoint(x: xr, y: middle - r))
-        line.addArc(center: CGPoint(x: xr, y: middle), radius: r, startAngle: .degrees(-90), endAngle: .degrees(90), clockwise: false)
-        line.addLine(to: CGPoint(x: tip + long, y: middle + r))
-        var out = line.strokedPath(StrokeStyle(lineWidth: band, lineCap: .butt))
-        out.move(to: CGPoint(x: tip, y: middle + r))
-        out.addLine(to: CGPoint(x: tip + long, y: middle + r - half))
-        out.addLine(to: CGPoint(x: tip + long, y: middle + r + half))
-        out.closeSubpath()
-        return out
-    }
-
-    private func color(_ i: Int) -> Color {
-        [Palette.accent3, Palette.accent2, Palette.accent][i + 3 - rows.count]
+    /// Beträge in fester Spalte, damit alle Bedingungen an derselben Kante beginnen.
+    private func line(_ row: Row) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(row.amount).font(Typo.fixed(28, max: 32)).foregroundStyle(Palette.ink)
+                .frame(width: 84, alignment: .leading)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(row.condition).font(Typo.fixed(15, max: 18)).foregroundStyle(Palette.ink)
+                if !row.note.isEmpty { Text(row.note).font(Typo.fixed(13, max: 16)).foregroundStyle(Palette.muted) }
+            }
+            Spacer(minLength: 0)
+        }
+        .lineLimit(1).minimumScaleFactor(0.7)
+        .padding(.vertical, 4)
+        .accessibilityElement(children: .combine)
     }
 
     private var list: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(rows.indices, id: \.self) { i in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(rows[i].amount).font(Typo.fixed(36, max: 40)).monospacedDigit().foregroundStyle(Palette.ink)
-                    Text(rows[i].condition).font(Typo.text(17)).foregroundStyle(Palette.muted)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .overlay(alignment: .trailing) { MiniLane(look: .running(1)) }
-                .padding(.vertical, 10)
-                .accessibilityElement(children: .combine)
+        RowStack(items: rows) { row in
+            VStack(alignment: .leading, spacing: 2) {
+                Text(row.amount).font(Typo.fixed(36, max: 40)).foregroundStyle(Palette.ink)
+                Text(row.condition).font(Typo.text(17)).foregroundStyle(Palette.ink)
+                if !row.note.isEmpty { Text(row.note).font(Typo.text(17)).foregroundStyle(Palette.muted) }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 10)
+            .accessibilityElement(children: .combine)
         }
     }
 }

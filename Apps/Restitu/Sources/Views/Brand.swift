@@ -15,7 +15,7 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// Deckt den Streifen unter der Uhr ab, damit gescrollter Text dort nicht durchläuft.
+    /// Deckt die Kopfleiste (oder nur den Streifen unter der Uhr) ab, damit gescrollter Text dort nicht durchscheint.
     func statusBarShield(_ color: Color) -> some View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
     }
@@ -342,6 +342,14 @@ extension View {
             .contentShape(Rectangle())
     }
 
+    /// Die eine Feldform beim Eintippen: Beschriftung klein oben, Wert darunter, runder Rahmen.
+    func editorField(isOn: Bool = false, alignment: Alignment = .leading) -> some View {
+        font(Typo.text(17)).foregroundStyle(Palette.ink)
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 64, maxHeight: .infinity, alignment: alignment)
+            .fieldBox(isOn: isOn)
+    }
+
     /// Formular in den Farben der App, mit einem Hauptknopf darunter.
     func formSheet<Footer: View>(@ViewBuilder _ footer: () -> Footer) -> some View {
         scrollContentBackground(.hidden).background(Palette.card).fixedFooter(color: Palette.card, footer)
@@ -353,18 +361,48 @@ extension View {
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// Fester Fuß über der Leiste oder dem Bildschirmrand: deckend mit feiner Linie, damit kein Satz halb ausgeblendet dasteht. Bei Bedienungshilfe-Schriftgrößen
-    /// stehen die Knöpfe stattdessen im Inhalt (`shown: false`) und rollen mit.
+    /// Fester Fuß über der Leiste oder dem Bildschirmrand, deckend: Kein Satz steht halb ausgeblendet da. Bei
+    /// Bedienungshilfe-Schriftgrößen stehen die Knöpfe stattdessen im Inhalt (`shown: false`) und rollen mit.
     func fixedFooter<Footer: View>(shown: Bool = true, color: Color = Palette.paper, @ViewBuilder _ footer: () -> Footer) -> some View {
-        let content = footer()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            if shown {
-                content
-                    .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 14)
-                    .frame(maxWidth: .infinity)
-                    .background(color)
-                    .overlay(alignment: .top) { Hairline() }
+        modifier(FixedFooter(shown: shown, color: color, footer: footer()))
+    }
+}
+
+private struct FixedFooter<Footer: View>: ViewModifier {
+    let shown: Bool
+    let color: Color
+    let footer: Footer
+    @State private var hidesContent = false
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(HiddenBelow(isHidden: $hidesContent))
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if shown {
+                    footer
+                        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 14)
+                        .frame(maxWidth: .infinity)
+                        .background(color)
+                        .overlay(alignment: .top) { if hidesContent { Hairline() } }
+                }
             }
+    }
+}
+
+/// Meldet, ob unter dem Fuß noch Inhalt liegt: Nur dann trägt er eine Linie. Vor iOS 18 ist das nicht messbar, dort steht sie immer.
+private struct HiddenBelow: ViewModifier {
+    @Binding var isHidden: Bool
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(for: Bool.self) { geo in
+                // 24 = der leere Rand am Ende jeder Seite.
+                geo.visibleRect.maxY < geo.contentSize.height - 25
+            } action: { _, new in
+                isHidden = new
+            }
+        } else {
+            content.onAppear { isHidden = true }
         }
     }
 }

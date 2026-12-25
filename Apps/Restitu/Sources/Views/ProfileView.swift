@@ -338,6 +338,7 @@ struct DataSheetView: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .navigationTitle(T("me.datasheet"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -388,6 +389,7 @@ struct HelpView: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .navigationTitle(T("me.help"))
         .navigationBarTitleDisplayMode(.inline)
     }

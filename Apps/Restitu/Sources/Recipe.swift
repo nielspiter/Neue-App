@@ -100,9 +100,6 @@ enum Palette {
     static let subtle = dynamic(0x6B7280, 0x9CA3AF)
     /// Offener Teil einer Bahn (≥ 3:1 auf dem Grund und gegen den gefüllten Teil).
     static let bandOpen = dynamic(0x7F93CC, 0x5F6DA3)
-    /// Die beiden inneren Bahnen auf „Prüfen“, innen am hellsten (≥ 3:1).
-    static let accent2 = dynamic(0x5C74B9, 0x788DD4)
-    static let accent3 = dynamic(0x7F93CC, 0x5F6DA3)
     /// Platzhalter in Eingabefeldern (≥ 3:1 auf Weiß).
     static let placeholder = dynamic(0x8E8E93, 0x8E8E93)  // ≥3:1 auf Weiß (3,3:1) und auf Dunkel
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)

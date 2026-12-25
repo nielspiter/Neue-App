@@ -177,7 +177,7 @@
 "letter.f.route" = "Route";
 "letter.f.booking" = "Booking code";
 "letter.f.amount" = "Amount";
-"letter.hint" = "Please read the whole letter once. Send it by email or via the company’s form and keep proof of it.";
+"letter.hint" = "Please read it all first and keep proof of sending.";
 "letter.share" = "Share or send";
 "letter.copy" = "Copy";
 "letter.copied" = "Copied";
@@ -479,9 +479,9 @@
 "check.upToKm" = "up to %@ km";
 "check.overKm" = "over %@ km";
 "check.notClaimed" = "not claimed yet";
-"check.sentence.flight" = "From **3 hours** of delay you are often owed €250 to €600.";
-"check.sentence.rail" = "From **60 minutes** of delay you get back part of the ticket price.";
-"check.sentence.bus" = "More than **120 minutes** late and no choice between travelling on and a refund: 50% of the ticket price.";
+"check.sentence.flight" = "From **3 hours** of delay you are often owed money.";
+"check.sentence.rail" = "If your train is late, you get back **part of the ticket price**.";
+"check.sentence.bus" = "Late departure and **no choice** between travelling on and a refund? Then you get back part of the ticket price.";
 "check.note.flight" = "Per person, at most €400 within the EU. Also for cancellations or if you were denied boarding.";
 "check.note.flight.half" = "Over 3,500 km and 3 to 4 hours late: the airline may reduce this to €300.";
 "check.note.rail" = "Amounts under €4 need not be paid out. Fixed amounts apply to season tickets.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Your coach journey";
 "check.submit" = "Check my claim";
 "check.exceptions" = "Exceptions";
-"check.short.flight" = "Per person. At most €400 within the EU; up to 4 hours late sometimes only €300.";
-"check.short.flight2026" = "Per person. At most €400 within the EU; up to 4 hours late sometimes only half.";
+"check.short.flight" = "Per person. Up to 4 hours late, sometimes only €300.";
+"check.short.flight2026" = "Per person. Up to 4 hours late, sometimes only half.";
 "other.title" = "Something else";
 "other.part.title" = "Only part arrived";
 "other.part" = "Ask for the rest in writing and leave the file open. If the part is enough for you, close it with that amount.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "from %@";
 "case.tl.applied" = "Application filed";
 "case.tl.result" = "Result";
+"check.euMax" = "at most %@ within the EU";

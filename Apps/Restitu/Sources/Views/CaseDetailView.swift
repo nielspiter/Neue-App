@@ -54,6 +54,7 @@ struct CaseDetailView: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
         .fullScreenCover(item: $letter) { mode in NavigationStack { LetterView(file: file, mode: mode) } }
         .sheet(isPresented: $editingDetails) { DetailsSheet(file: file) }
@@ -418,6 +419,7 @@ struct ReasonsPage: View {
             .padding(.horizontal, 20).padding(.vertical, 12)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .navigationTitle(T("case.why"))
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -454,6 +456,7 @@ struct LimitPage: View {
                 .accessibilityIdentifier("limitText")
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .navigationTitle(T(Self.isOver(limit, now: today) ? "case.limit.over" : "case.limit"))
         .navigationBarTitleDisplayMode(.inline)
     }

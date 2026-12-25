@@ -3,8 +3,8 @@ import SwiftData
 import VisionKit
 import PhotoCore
 
-/// „Prüfen“: zuerst, was wem zusteht (ineinanderliegende Kehren, je Verkehrsmittel), dann scannen oder eintippen.
-/// Danach das Ergebnis als Kehre: der Hinweg ist geschehen, der Rückweg noch offen; darunter die Gründe und die Angaben.
+/// „Prüfen“: zuerst, was wem zusteht (eine Kehre um die Beträge, je Verkehrsmittel), dann scannen oder eintippen.
+/// Danach das Ergebnis als helle Kehre, denn gefordert ist noch nichts; darunter die Gründe und die Angaben.
 @MainActor
 struct CheckView: View {
     @Environment(CoreServices.self) private var core
@@ -101,7 +101,7 @@ struct CheckView: View {
     }
 
     /// Nur für automatische Bildschirmfotos: `-shotMode rail|bus` wählt das Verkehrsmittel, `-shotCheckDemo YES` zeigt den
-    /// Beispielfall (Eurowings HAM → PMI, 3:40 h später), `-shotEditor YES` öffnet das Eintippen, `-shotStep 2|3` dort den Schritt
+    /// Beispielfall (Eurowings HAM → PMI, 3:40 h später), `-shotEditor YES` öffnet das Eintippen, `-shotStep 1|2|3` dort den Schritt
     /// mit dem Beispielfall.
     private func shotDemo() {
         let defaults = UserDefaults.standard
@@ -130,7 +130,7 @@ struct CheckView: View {
             Sentence.marked(T("check.sentence.\(input.mode.rawValue)")).sentenceStyle()
                 .padding(.top, 18)
                 .accessibilityIdentifier("modeSentence")
-            NestedLanes(rows: NestedLanes.rows(input.mode))
+            ClaimRates(rows: ClaimRates.rows(input.mode))
                 .padding(.top, 20)
             Text(Self.shortNote(input.mode, on: today))
                 .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -148,7 +148,7 @@ struct CheckView: View {
         }
     }
 
-    /// Unter den Bahnen: beim Flug die beiden Grenzen (400 € innerhalb der EU, Kürzung bis 4 Stunden) in einem Satz, sonst der ganze Hinweis.
+    /// Unter den Beträgen: beim Flug die Kürzung bis 4 Stunden (die Grenze innerhalb der EU steht direkt beim höchsten Betrag), sonst der ganze Hinweis.
     static func shortNote(_ mode: TransportMode, on day: Date) -> String {
         guard mode == .flight else { return T("check.note.\(mode.rawValue)") }
         return T(FlightLaw.on(DayKey.string(day)) == .eu2026 ? "check.short.flight2026" : "check.short.flight")
@@ -226,7 +226,7 @@ struct CheckView: View {
         return VStack(alignment: .leading, spacing: 4) {
             tripLabels
             ZStack(alignment: .topLeading) {
-                GeometryReader { geo in ReturnLane(metrics: m, value: Double(m.half(geo.size.width))) }
+                ReturnLane(metrics: m, value: 0)
                 LaneInner(metrics: m) {
                     BigNumber(text: amountText(r), size: r.isFixed ? 52 : 40)
                         .accessibilityIdentifier("resultAmount")
@@ -419,6 +419,7 @@ struct ExceptionsSheet: View {
                 .padding(.horizontal, 20).padding(.bottom, 24)
             }
             .background(Palette.paper)
+            .statusBarShield(Palette.paper)
             .navigationTitle(T("check.exceptions"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
@@ -463,8 +464,6 @@ struct CheckEditor: View {
     @State private var draft: CheckInput
     @State private var steps: [EditorStep]
     @State private var index: Int
-    private enum Place { case from, to }
-    @FocusState private var place: Place?
 
     init(input: Binding<CheckInput>, hasInput: Binding<Bool>, afterScan: Bool = false) {
         _input = input
@@ -525,6 +524,7 @@ struct CheckEditor: View {
             .scrollDismissesKeyboard(.interactively)
             .fixedFooter(shown: !big) { forward }
             .background(Palette.paper)
+            .statusBarShield(Palette.paper)
             .navigationTitle(T("check.title.\(draft.mode.rawValue)"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -544,87 +544,90 @@ struct CheckEditor: View {
     /// Der eine Hauptknopf: „Weiter“, am Ende „Anspruch prüfen“.
     private var forward: some View {
         let isLast = index == steps.count - 1
+        let isBlocked = steps[index] == .route && !Self.hasRoute(draft)
         return MainButton(title: T(isLast ? "check.submit" : "common.next")) {
             guard isLast else { index += 1; return }
             input = draft
             hasInput = true
             dismiss()
         }
+        .disabled(isBlocked)
+        .opacity(isBlocked ? 0.4 : 1)
         .accessibilityIdentifier(isLast ? "editorDone" : "editorNext")
+    }
+
+    /// Ohne Start und Ziel geht es nicht weiter.
+    static func hasRoute(_ input: CheckInput) -> Bool {
+        [input.from, input.to].allSatisfy { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
     }
 
     // MARK: Strecke
 
     private var routeBlock: some View {
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        let isKnown = !draft.from.isEmpty && !draft.to.isEmpty
-        return VStack(alignment: .leading, spacing: 0) {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        return VStack(alignment: .leading, spacing: 10) {
             layout {
                 if draft.mode == .flight {
                     airportEnd(T("check.f.from"), $draft.from)
                     airportEnd(T("check.need.to"), $draft.to)
                 } else {
-                    placeEnd(T("check.f.fromPlace"), $draft.from, hint: "Hamburg", .from)
-                    placeEnd(T("check.f.toPlace"), $draft.to, hint: "Köln", .to)
+                    LabeledField(title: T("check.f.fromPlace"), text: $draft.from, hint: "Hamburg", isBoxed: true)
+                    LabeledField(title: T("check.f.toPlace"), text: $draft.to, hint: "Köln", isBoxed: true)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
-            TripArrow().fill(isKnown ? Palette.accent : Palette.bandOpen)
-                .frame(height: 22)
-                .padding(.top, 14)
-                .accessibilityHidden(true)
-            Group {
-                if draft.mode == .flight {
-                    NavigationLink {
-                        AirportPicker(title: T("check.f.via"), code: $draft.via, optional: true)
-                    } label: {
-                        EditorRow(title: T("check.f.via"), value: draft.via.isEmpty ? T("check.f.via.none") : Airports.label(draft.via))
-                    }
-                    .buttonStyle(.plain)
-                    flightQuestions
-                } else if draft.mode == .bus {
-                    AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong)
+            tripArrow.padding(.vertical, 6)
+            if draft.mode == .flight {
+                NavigationLink {
+                    AirportPicker(title: T("check.f.via"), code: $draft.via, optional: true)
+                } label: {
+                    EditorRow(title: T("check.f.via"), value: draft.via.isEmpty ? T("check.f.via.none") : Airports.label(draft.via))
                 }
+                .buttonStyle(.plain)
+                flightQuestions
+            } else if draft.mode == .bus {
+                AnswerPicker(title: T("check.f.busLong"), answer: $draft.busLong)
             }
-            .padding(.top, 8)
         }
     }
 
+    /// Hell, bis Start und Ziel feststehen; beim Flug trägt er die gewählten Codes. Orte von Bahn und Bus stehen ganz im Feld darüber.
+    private var tripArrow: some View {
+        let isKnown = Self.hasRoute(draft)
+        return TripArrow().fill(isKnown ? Palette.accent : Palette.bandOpen)
+            .frame(height: 36)
+            .overlay {
+                if draft.mode == .flight {
+                    HStack(spacing: 12) {
+                        Text(draft.from.uppercased())
+                        Spacer(minLength: 0)
+                        Text(draft.to.uppercased())
+                    }
+                    .font(Typo.fixed(15, .semibold, max: 19)).foregroundStyle(isKnown ? Palette.onAccent : Palette.ink)
+                    .lineLimit(1)
+                    .padding(.leading, 14).padding(.trailing, 26)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+
     private func airportEnd(_ title: String, _ code: Binding<String>) -> some View {
-        let known = Airports.find(code.wrappedValue)
         let isOpen = code.wrappedValue.isEmpty
-        let name = isOpen ? T("check.choose") : known?.localCity ?? code.wrappedValue.uppercased()
+        let name = isOpen ? T("check.choose") : Airports.find(code.wrappedValue)?.localCity ?? code.wrappedValue.uppercased()
         return NavigationLink {
             AirportPicker(title: title, code: code)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                Text(name).font(Typo.text(20, .semibold, .title3)).foregroundStyle(isOpen ? Palette.accent : Palette.ink)
-                if known != nil { Text(code.wrappedValue.uppercased()).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted) }
+                Text(name).font(Typo.text(17)).foregroundStyle(isOpen ? Palette.accent : Palette.ink)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 14).padding(.vertical, 10)
-            .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
-            .fieldBox()
-            .accessibilityElement(children: .combine)
+            .editorField(alignment: .topLeading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([title, name, isOpen ? "" : code.wrappedValue.uppercased()].filter { !$0.isEmpty }.joined(separator: ", "))
         }
         .buttonStyle(.plain)
-    }
-
-    private func placeEnd(_ title: String, _ text: Binding<String>, hint: String, _ end: Place) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
-                .accessibilityHidden(true)
-            TextField(title, text: text, prompt: Text(hint).foregroundColor(Palette.placeholder))
-                .font(Typo.text(20, .semibold, .title3)).foregroundStyle(Palette.ink)
-                .focused($place, equals: end)
-                .frame(minHeight: 32)
-        }
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .frame(maxWidth: .infinity, minHeight: 72, maxHeight: .infinity, alignment: .topLeading)
-        .fieldBox(isOn: place == end)
-        .onTapGesture { place = end }
     }
 
     /// Nur bei Flughäfen, die nicht in der Liste stehen.
@@ -632,7 +635,7 @@ struct CheckEditor: View {
         let noStart = !draft.from.isEmpty && Airports.find(draft.from) == nil
         let noEnd = !draft.to.isEmpty && Airports.find(draft.to) == nil
         if !draft.from.isEmpty, !draft.to.isEmpty, noStart || noEnd {
-            AmountField(title: T("check.f.distance"), value: $draft.distanceKm, fraction: 0).editorLine()
+            AmountField(title: T("check.f.distance"), value: $draft.distanceKm, fraction: 0, isBoxed: true)
         }
         if noStart { AnswerPicker(title: T("check.f.departsEU"), answer: $draft.departsEU) }
         if noEnd { AnswerPicker(title: T("check.f.arrivesEU"), answer: $draft.arrivesEU) }
@@ -641,16 +644,17 @@ struct CheckEditor: View {
     // MARK: Was ist passiert
 
     private var whatBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 10) {
             RowStack(items: CheckInput.disruptions(for: draft.mode)) { disruptionRow($0) }
+                .padding(.horizontal, 14)
+                .fieldBox()
             if draft.asksDelay {
                 DurationField(title: T(draft.mode == .bus ? "check.f.departureDelay" : "check.f.delay"), minutes: $draft.delayMinutes, isLarge: true)
-                    .padding(.top, 12)
+                    .padding(.top, 8)
             }
             if let hint {
                 Text(hint).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
             }
             if draft.mode == .flight, draft.disruption == .cancellation {
                 ChoiceRow(title: T("check.f.notice"), selection: $draft.notice,
@@ -661,16 +665,15 @@ struct CheckEditor: View {
                 AnswerPicker(title: T("check.f.reroute"), answer: $draft.rerouteOffered)
                 if draft.rerouteOffered == .yes {
                     if draft.disruption == .cancellation {
-                        DurationField(title: T("check.f.rerouteEarlier"), minutes: $draft.rerouteEarlier).padding(.top, 12)
+                        DurationField(title: T("check.f.rerouteEarlier"), minutes: $draft.rerouteEarlier)
                     }
-                    DurationField(title: T("check.f.rerouteLater"), minutes: $draft.rerouteLater).padding(.top, 12)
+                    DurationField(title: T("check.f.rerouteLater"), minutes: $draft.rerouteLater)
                 }
             }
             if draft.mode == .bus { AnswerPicker(title: T("check.f.choice"), answer: $draft.choiceOffered) }
             if draft.asksCause {
                 ChoiceRow(title: T("check.f.cause"), selection: $draft.cause,
                           options: Cause.allCases.map { ($0, T(draft.mode == .flight ? "cause.\($0.rawValue)" : "cause.rail.\($0.rawValue)")) })
-                    .padding(.top, 8)
             }
         }
     }
@@ -705,18 +708,16 @@ struct CheckEditor: View {
         let isFlight = draft.mode == .flight
         let company = isFlight ? T("check.f.carrier.hint") : draft.mode == .rail ? "Deutsche Bahn" : "FlixBus"
         let number = isFlight ? "1172" : draft.mode == .rail ? "ICE 597" : "N42"
-        return VStack(alignment: .leading, spacing: 0) {
-            LabeledField(title: T(isFlight ? "check.f.carrier" : "check.f.company"), text: $draft.carrier, hint: company)
+        return VStack(alignment: .leading, spacing: 10) {
+            LabeledField(title: T(isFlight ? "check.f.carrier" : "check.f.company"), text: $draft.carrier, hint: company, isBoxed: true)
                 .autocorrectionDisabled()
-                .editorLine()
-            LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number)
+            LabeledField(title: T(isFlight ? "check.f.number" : "check.f.train"), text: $draft.flightNumber, hint: number, isBoxed: true)
                 .keyboardType(isFlight ? .numbersAndPunctuation : .default)
-                .editorLine()
-            // Eigene Zeile: Neben der Flugnummer säße der Datumsknopf immer auf einer anderen Höhe.
-            DatePicker(T("check.f.date"), selection: $draft.date, in: ...Date.now, displayedComponents: .date)
-                .font(Typo.text(17)).foregroundStyle(Palette.ink)
-                .frame(minHeight: 58)
-                .overlay(alignment: .bottom) { Hairline() }
+            // Eigenes Feld: Neben der Flugnummer säße der Datumsknopf immer auf einer anderen Höhe.
+            DatePicker(selection: $draft.date, in: ...Date.now, displayedComponents: .date) {
+                Text(T("check.f.date")).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
+            }
+            .editorField()
             if draft.needsCarrierQuestion { AnswerPicker(title: T("check.f.carrierEU"), answer: $draft.carrierEU) }
             if draft.mode == .rail {
                 ChoiceRow(title: T("check.f.ticket"), selection: $draft.ticket, options: TicketKind.allCases.map { ($0, T("ticket.\($0.rawValue)")) })
@@ -724,13 +725,13 @@ struct CheckEditor: View {
             if draft.mode == .rail, draft.ticket == .season {
                 ChoiceRow(title: T("check.f.season"), selection: $draft.seasonRate, options: SeasonRate.allCases.map { ($0, T("season.\($0.rawValue)")) })
             } else if !isFlight {
-                AmountField(title: T("check.f.price"), value: $draft.ticketPrice).editorLine()
+                AmountField(title: T("check.f.price"), value: $draft.ticketPrice, isBoxed: true)
             }
         }
     }
 }
 
-/// Zeile der Eingabe: Beschriftung immer klein und grau darüber, Wert immer dunkel; nur was noch offen ist, steht in Akzentfarbe.
+/// Auswahl der Eingabe in der Feldform (`editorField`): Beschriftung immer klein und grau darüber, Wert immer dunkel; nur was noch offen ist, steht in Akzentfarbe.
 struct EditorRow: View {
     let title: String
     let value: String
@@ -747,21 +748,8 @@ struct EditorRow: View {
             Spacer(minLength: 0)
             Chevron()
         }
-        .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-        .overlay(alignment: .bottom) { Hairline() }
-        .contentShape(Rectangle())
+        .editorField()
         .accessibilityElement(children: .combine)
-    }
-}
-
-extension View {
-    /// Textfeld mit derselben Schrift, demselben Abstand und derselben Linie wie `EditorRow`.
-    func editorLine() -> some View {
-        font(Typo.text(17)).foregroundStyle(Palette.ink)
-            .padding(.vertical, 9)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .overlay(alignment: .bottom) { Hairline() }
     }
 }
 
@@ -852,12 +840,24 @@ struct LabeledField: View {
     @Binding var text: String
     var hint = ""
     var lines = false
+    /// In den Schritten beim Eintippen; in Formularen trägt schon die Zeile das Feld.
+    var isBoxed = false
+    @FocusState private var isOn: Bool
 
     var body: some View {
+        if isBoxed {
+            field.editorField(isOn: isOn).onTapGesture { isOn = true }
+        } else {
+            field
+        }
+    }
+
+    private var field: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
             TextField(title, text: $text, prompt: Text(hint).foregroundColor(Palette.placeholder), axis: lines ? .vertical : .horizontal)
+                .focused($isOn)
         }
     }
 }
@@ -924,7 +924,9 @@ struct AmountField: View {
     let title: String
     @Binding var value: Double
     var fraction = 2
+    var isBoxed = false
     @State private var text = ""
+    @FocusState private var isOn: Bool
 
     /// „1.250,50“, „1250.5“ und „89,90 €“. Ein einzelnes Zeichen vor genau drei Ziffern zählt als Tausenderpunkt, wenn die Sprache es so schreibt.
     static func parse(_ raw: String, locale: Locale = AppLang.locale) -> Double {
@@ -943,10 +945,19 @@ struct AmountField: View {
     }
 
     var body: some View {
+        if isBoxed {
+            field.editorField(isOn: isOn).onTapGesture { isOn = true }
+        } else {
+            field
+        }
+    }
+
+    private var field: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(Typo.text(13, .regular, .footnote)).foregroundStyle(Palette.muted)
             TextField(title, text: $text, prompt: Text("–").foregroundColor(Palette.placeholder))
                 .keyboardType(fraction > 0 ? .decimalPad : .numberPad)
+                .focused($isOn)
         }
         .onAppear {
             guard value > 0, text.isEmpty else { return }

@@ -177,7 +177,7 @@
 "letter.f.route" = "Strecke";
 "letter.f.booking" = "Buchungscode";
 "letter.f.amount" = "Betrag";
-"letter.hint" = "Bitte lesen Sie den Brief einmal ganz durch. Senden Sie ihn per E-Mail oder über das Formular des Unternehmens und behalten Sie einen Nachweis.";
+"letter.hint" = "Bitte vorher ganz durchlesen und danach einen Nachweis behalten.";
 "letter.share" = "Teilen oder senden";
 "letter.copy" = "Kopieren";
 "letter.copied" = "Kopiert";
@@ -479,9 +479,9 @@
 "check.upToKm" = "bis %@ km";
 "check.overKm" = "über %@ km";
 "check.notClaimed" = "noch nicht gefordert";
-"check.sentence.flight" = "Ab **3 Stunden** Verspätung stehen Ihnen oft 250 bis 600 € zu.";
-"check.sentence.rail" = "Ab **60 Minuten** Verspätung gibt es einen Teil des Ticketpreises zurück.";
-"check.sentence.bus" = "Mehr als **120 Minuten** Verspätung und keine Wahl zwischen Weiterfahrt und Erstattung: 50 % des Ticketpreises.";
+"check.sentence.flight" = "Ab **3 Stunden** Verspätung steht Ihnen oft Geld zu.";
+"check.sentence.rail" = "Bei Verspätung gibt es einen **Teil des Ticketpreises** zurück.";
+"check.sentence.bus" = "Abfahrt zu spät und **keine Wahl** zwischen Weiterfahrt und Erstattung? Dann gibt es einen Teil des Ticketpreises zurück.";
 "check.note.flight" = "Je Person, innerhalb der EU höchstens 400 €. Auch bei Ausfall oder wenn Sie nicht mitgenommen wurden.";
 "check.note.flight.half" = "Über 3.500 km und 3 bis 4 Stunden Verspätung: Die Airline darf auf 300 € kürzen.";
 "check.note.rail" = "Beträge unter 4 € müssen nicht ausgezahlt werden. Für Zeitkarten gelten feste Beträge.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Ihre Busfahrt";
 "check.submit" = "Anspruch prüfen";
 "check.exceptions" = "Ausnahmen";
-"check.short.flight" = "Je Person. In der EU höchstens 400 €, bis 4 Stunden Verspätung teils nur 300 €.";
-"check.short.flight2026" = "Je Person. In der EU höchstens 400 €, bis 4 Stunden Verspätung teils nur die Hälfte.";
+"check.short.flight" = "Je Person. Bis 4 Stunden Verspätung teils nur 300 €.";
+"check.short.flight2026" = "Je Person. Bis 4 Stunden Verspätung teils nur die Hälfte.";
 "other.title" = "Etwas anderes";
 "other.part.title" = "Nur ein Teil ist da";
 "other.part" = "Fordern Sie den Rest schriftlich ein und lassen Sie die Akte offen. Genügt Ihnen der Teil, schließen Sie sie mit diesem Betrag ab.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "ab %@";
 "case.tl.applied" = "Antrag gestellt";
 "case.tl.result" = "Ergebnis";
+"check.euMax" = "in der EU höchstens %@";

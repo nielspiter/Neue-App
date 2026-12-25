@@ -90,6 +90,7 @@ struct RestituPlusView: View {
         // Nur für automatische Bildschirmfotos (`-shotBottom YES`): zeigt das untere Ende der Seite.
         .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "shotBottom") ? .bottom : nil)
         .background(Palette.paper.ignoresSafeArea())
+        .statusBarShield(Palette.paper)
     }
 
     // MARK: Die Rechnung

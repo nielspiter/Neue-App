@@ -177,7 +177,7 @@
 "letter.f.route" = "Trayecto";
 "letter.f.booking" = "Código de reserva";
 "letter.f.amount" = "Importe";
-"letter.hint" = "Lea la carta entera una vez. Envíela por correo electrónico o con el formulario de la empresa y guarde un justificante.";
+"letter.hint" = "Léala antes entera y guarde un justificante del envío.";
 "letter.share" = "Compartir o enviar";
 "letter.copy" = "Copiar";
 "letter.copied" = "Copiado";
@@ -479,9 +479,9 @@
 "check.upToKm" = "hasta %@ km";
 "check.overKm" = "más de %@ km";
 "check.notClaimed" = "aún sin reclamar";
-"check.sentence.flight" = "A partir de **3 horas** de retraso suelen corresponderle de 250 a 600 €.";
-"check.sentence.rail" = "A partir de **60 minutos** de retraso se devuelve una parte del precio del billete.";
-"check.sentence.bus" = "Más de **120 minutos** de retraso sin poder elegir entre continuar y el reembolso: 50 % del precio del billete.";
+"check.sentence.flight" = "A partir de **3 horas** de retraso suele corresponderle dinero.";
+"check.sentence.rail" = "Si hay retraso, se devuelve una **parte del precio del billete**.";
+"check.sentence.bus" = "¿Salida con retraso y **sin poder elegir** entre continuar y el reembolso? Entonces se devuelve una parte del precio del billete.";
 "check.note.flight" = "Por persona, como máximo 400 € dentro de la UE. También por cancelación o si le denegaron el embarque.";
 "check.note.flight.half" = "Más de 3500 km y de 3 a 4 horas de retraso: la aerolínea puede reducirlo a 300 €.";
 "check.note.rail" = "Los importes inferiores a 4 € no tienen que pagarse. Para los abonos hay importes fijos.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Su viaje en autobús";
 "check.submit" = "Comprobar mi derecho";
 "check.exceptions" = "Excepciones";
-"check.short.flight" = "Por persona. Máximo 400 € en la UE; hasta 4 horas de retraso, a veces solo 300 €.";
-"check.short.flight2026" = "Por persona. Máximo 400 € en la UE; hasta 4 horas de retraso, a veces solo la mitad.";
+"check.short.flight" = "Por persona. Hasta 4 horas de retraso, a veces solo 300 €.";
+"check.short.flight2026" = "Por persona. Hasta 4 horas de retraso, a veces solo la mitad.";
 "other.title" = "Otra respuesta";
 "other.part.title" = "Solo ha llegado una parte";
 "other.part" = "Reclame el resto por escrito y deje el expediente abierto. Si esa parte le basta, ciérrelo con ese importe.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "desde el %@";
 "case.tl.applied" = "Solicitud presentada";
 "case.tl.result" = "Resultado";
+"check.euMax" = "máximo %@ dentro de la UE";

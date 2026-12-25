@@ -177,7 +177,7 @@
 "letter.f.route" = "Trajet";
 "letter.f.booking" = "Code de réservation";
 "letter.f.amount" = "Montant";
-"letter.hint" = "Relisez la lettre en entier. Envoyez-la par e-mail ou via le formulaire de l’entreprise et gardez une preuve.";
+"letter.hint" = "Relisez-la d’abord en entier et gardez une preuve de l’envoi.";
 "letter.share" = "Partager ou envoyer";
 "letter.copy" = "Copier";
 "letter.copied" = "Copié";
@@ -479,9 +479,9 @@
 "check.upToKm" = "jusqu’à %@ km";
 "check.overKm" = "plus de %@ km";
 "check.notClaimed" = "pas encore réclamé";
-"check.sentence.flight" = "Dès **3 heures** de retard, vous avez souvent droit à 250 à 600 €.";
-"check.sentence.rail" = "Dès **60 minutes** de retard, une partie du prix du billet est remboursée.";
-"check.sentence.bus" = "Plus de **120 minutes** de retard sans choix entre continuer et être remboursé : 50 % du prix du billet.";
+"check.sentence.flight" = "Dès **3 heures** de retard, vous avez souvent droit à de l’argent.";
+"check.sentence.rail" = "En cas de retard, une **partie du prix du billet** est remboursée.";
+"check.sentence.bus" = "Départ en retard et **aucun choix** entre continuer et être remboursé ? Une partie du prix du billet vous revient.";
 "check.note.flight" = "Par personne, 400 € au maximum au sein de l’UE. Aussi en cas d’annulation ou de refus d’embarquement.";
 "check.note.flight.half" = "Plus de 3 500 km et 3 à 4 heures de retard : la compagnie peut réduire à 300 €.";
 "check.note.rail" = "Les montants inférieurs à 4 € ne doivent pas obligatoirement être versés. Montants fixes pour les abonnements.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Votre trajet en car";
 "check.submit" = "Vérifier mes droits";
 "check.exceptions" = "Exceptions";
-"check.short.flight" = "Par personne. 400 € maximum dans l’UE ; jusqu’à 4 heures de retard, parfois 300 €.";
-"check.short.flight2026" = "Par personne. 400 € maximum dans l’UE ; jusqu’à 4 heures de retard, parfois la moitié.";
+"check.short.flight" = "Par personne. Jusqu’à 4 heures de retard, parfois 300 € seulement.";
+"check.short.flight2026" = "Par personne. Jusqu’à 4 heures de retard, parfois la moitié seulement.";
 "other.title" = "Autre réponse";
 "other.part.title" = "Une partie seulement";
 "other.part" = "Réclamez le reste par écrit et laissez le dossier ouvert. Si cette partie vous suffit, clôturez-le avec ce montant.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "dès le %@";
 "case.tl.applied" = "Demande déposée";
 "case.tl.result" = "Résultat";
+"check.euMax" = "%@ maximum dans l’UE";

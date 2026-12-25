@@ -177,7 +177,7 @@
 "letter.f.route" = "Trasa";
 "letter.f.booking" = "Kod rezerwacji";
 "letter.f.amount" = "Kwota";
-"letter.hint" = "Proszę przeczytać całe pismo. Można je wysłać e-mailem lub przez formularz firmy; warto zachować potwierdzenie.";
+"letter.hint" = "Najpierw proszę przeczytać całość, a potem zachować potwierdzenie wysłania.";
 "letter.share" = "Udostępnij lub wyślij";
 "letter.copy" = "Kopiuj";
 "letter.copied" = "Skopiowano";
@@ -479,9 +479,9 @@
 "check.upToKm" = "do %@ km";
 "check.overKm" = "ponad %@ km";
 "check.notClaimed" = "jeszcze bez wezwania do zapłaty";
-"check.sentence.flight" = "Od **3 godzin** opóźnienia często przysługuje od 250 do 600 €.";
-"check.sentence.rail" = "Od **60 minut** opóźnienia przysługuje zwrot części ceny biletu.";
-"check.sentence.bus" = "Ponad **120 minut** opóźnienia i brak wyboru między dalszą podróżą a zwrotem: 50% ceny biletu.";
+"check.sentence.flight" = "Od **3 godzin** opóźnienia często przysługują pieniądze.";
+"check.sentence.rail" = "Przy opóźnieniu przysługuje zwrot **części ceny biletu**.";
+"check.sentence.bus" = "Opóźniony odjazd i **brak wyboru** między dalszą podróżą a zwrotem? Wtedy przysługuje zwrot części ceny biletu.";
 "check.note.flight" = "Na osobę, w obrębie UE najwyżej 400 €. Także przy odwołaniu lotu lub odmowie wejścia na pokład.";
 "check.note.flight.half" = "Ponad 3500 km i od 3 do 4 godzin opóźnienia: linia może obniżyć kwotę do 300 €.";
 "check.note.rail" = "Kwoty poniżej 4 € nie muszą być wypłacane. Dla biletów okresowych obowiązują stałe kwoty.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Podróż autobusem";
 "check.submit" = "Sprawdź roszczenie";
 "check.exceptions" = "Wyjątki";
-"check.short.flight" = "Na osobę. W UE najwyżej 400 €; do 4 godzin opóźnienia czasem tylko 300 €.";
-"check.short.flight2026" = "Na osobę. W UE najwyżej 400 €; do 4 godzin opóźnienia czasem tylko połowa.";
+"check.short.flight" = "Na osobę. Do 4 godzin opóźnienia czasem tylko 300 €.";
+"check.short.flight2026" = "Na osobę. Do 4 godzin opóźnienia czasem tylko połowa.";
 "other.title" = "Coś innego";
 "other.part.title" = "Wpłynęła tylko część";
 "other.part" = "Proszę pisemnie zażądać reszty i zostawić sprawę otwartą. Jeśli ta część wystarczy, można zamknąć ją z tą kwotą.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "od %@";
 "case.tl.applied" = "Wniosek złożony";
 "case.tl.result" = "Wynik";
+"check.euMax" = "w UE najwyżej %@";

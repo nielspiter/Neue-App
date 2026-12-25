@@ -371,6 +371,7 @@ struct OtherAnswerSheet: View {
                 .padding(.horizontal, 20).padding(.bottom, 24)
             }
             .background(Palette.paper)
+            .statusBarShield(Palette.paper)
             .navigationTitle(T("other.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }

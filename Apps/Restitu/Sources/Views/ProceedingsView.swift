@@ -89,8 +89,8 @@ struct ProceedingsView: View {
 
     private func featuredBlock(_ p: Proceeding) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(p.localTitle()).font(Typo.text(22, .semibold, .title2)).tracking(-0.4).foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
+            // Leicht und groß wie jeder Hauptsatz: Halbfett stünde sie gleich stark unter dem Seitentitel.
+            Text(p.localTitle()).font(Typo.sentence()).sentenceStyle()
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("featuredClaim")
             Text(p.shortAffected).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.muted)
@@ -278,6 +278,7 @@ struct ProceedingDetail: View {
             .padding(.bottom, 32)
         }
         .background(Palette.paper)
+        .statusBarShield(Palette.paper)
         .fixedFooter(shown: state != .closed && !big) { prepareButton }
         .toolbar { ToolbarItem(placement: .cancellationAction) { CloseButton { dismiss() } } }
     }

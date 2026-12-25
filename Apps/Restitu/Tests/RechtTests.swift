@@ -645,7 +645,7 @@ final class RechtTests: XCTestCase {
         inLanguage("de") {
             for mode in TransportMode.allCases {
                 XCTAssertEqual(Sentence.parts(T("check.sentence.\(mode.rawValue)")).filter(\.strong).count, 1, mode.rawValue)
-                XCTAssertFalse(NestedLanes.rows(mode).isEmpty)
+                XCTAssertFalse(ClaimRates.rows(mode).isEmpty)
             }
             var input = DemoData.newCheck()
             XCTAssertTrue(CheckView.tripLines(input).route.hasPrefix("Hamburg →\u{00A0}"), CheckView.tripLines(input).route)
@@ -661,14 +661,20 @@ final class RechtTests: XCTestCase {
         }
     }
 
-    /// Unter den Bahnen stehen beide Grenzen in jeder Sprache; „Ausnahmen“ nennt sie in ganzen Sätzen, auch die Kürzung.
+    /// Beide Grenzen stehen in jeder Sprache da: 400 € innerhalb der EU direkt beim höchsten Betrag, die Kürzung darunter; „Ausnahmen“ nennt sie in ganzen Sätzen, auch die Kürzung.
     func testLimitsOnTheStartAreAlwaysNamed() {
         let now = day(2026, 12, 25)
         for lang in AppLang.codes {
             inLanguage(lang) {
                 let short = CheckView.shortNote(.flight, on: now)
-                for part in ["400", "300", "4"] { XCTAssertTrue(short.contains(part), "\(lang): \(short)") }
-                XCTAssertTrue(CheckView.shortNote(.flight, on: day(2027, 11, 1)).contains("400"), lang)
+                for part in ["300", "4"] { XCTAssertTrue(short.contains(part), "\(lang): \(short)") }
+                let rows = ClaimRates.rows(.flight)
+                XCTAssertEqual(rows.count, 3, lang)
+                XCTAssertTrue(rows[2].amount.contains("600") && rows[2].note.contains("400") && rows[2].note.count > 8, "\(lang): \(rows[2])")
+                XCTAssertTrue(rows[0].note.isEmpty && rows[1].note.isEmpty, lang)
+                // Kein Betrag steht zweimal da.
+                for part in ["250", "600"] { XCTAssertFalse(T("check.sentence.flight").contains(part), lang) }
+                XCTAssertTrue(CheckView.shortNote(.flight, on: day(2027, 11, 1)).contains("4"), lang)
                 XCTAssertTrue(CheckView.exceptions(.flight, on: now).contains(CheckView.reductionNote(on: now)), lang)
                 XCTAssertEqual(CheckView.shortNote(.bus, on: now), T("check.note.bus"), lang)
             }
@@ -752,11 +758,23 @@ final class RechtTests: XCTestCase {
         for need in CheckInput.Need.allCases { XCTAssertTrue(steps.contains(EditorStep.of(need)), need.rawValue) }
     }
 
+    /// „Weiter“ geht erst, wenn Start und Ziel genannt sind; Leerzeichen zählen nicht.
+    func testRouteNeedsBothEnds() {
+        var input = CheckInput()
+        XCTAssertFalse(CheckEditor.hasRoute(input))
+        input.from = "HAM"
+        XCTAssertFalse(CheckEditor.hasRoute(input))
+        input.to = "  "
+        XCTAssertFalse(CheckEditor.hasRoute(input))
+        input.to = "PMI"
+        XCTAssertTrue(CheckEditor.hasRoute(input))
+    }
+
     /// Schaft und Spitze sind ein Umriss: Genau am Übergang ist der Pfeil gefüllt, und die Länge folgt dem Anteil.
     func testStraightArrowsHaveNoSeam() {
         let rect = CGRect(x: 0, y: 0, width: 200, height: 24)
         let there = TripArrow().path(in: rect), back = BackArrow(share: 0.7).path(in: rect)
-        for x in stride(from: 183.0, through: 185, by: 0.25) { XCTAssertTrue(there.contains(CGPoint(x: x, y: 12)), "\(x)") }
+        for x in stride(from: 178.0, through: 185, by: 0.25) { XCTAssertTrue(there.contains(CGPoint(x: x, y: 12)), "\(x)") }
         for x in stride(from: 21.0, through: 23, by: 0.25) { XCTAssertTrue(back.contains(CGPoint(x: x, y: 12)), "\(x)") }
         XCTAssertEqual(back.boundingRect.maxX, 140, accuracy: 0.01)
         XCTAssertEqual(there.boundingRect.width, 200, accuracy: 0.01)

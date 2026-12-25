@@ -177,7 +177,7 @@
 "letter.f.route" = "Traject";
 "letter.f.booking" = "Boekingscode";
 "letter.f.amount" = "Bedrag";
-"letter.hint" = "Lees de brief één keer helemaal door. Stuur hem per e-mail of via het formulier van het bedrijf en bewaar een bewijs.";
+"letter.hint" = "Lees hem eerst helemaal door en bewaar een bewijs van verzending.";
 "letter.share" = "Delen of versturen";
 "letter.copy" = "Kopiëren";
 "letter.copied" = "Gekopieerd";
@@ -479,9 +479,9 @@
 "check.upToKm" = "tot %@ km";
 "check.overKm" = "meer dan %@ km";
 "check.notClaimed" = "nog niet geclaimd";
-"check.sentence.flight" = "Vanaf **3 uur** vertraging hebt u vaak recht op € 250 tot € 600.";
-"check.sentence.rail" = "Vanaf **60 minuten** vertraging krijgt u een deel van de ticketprijs terug.";
-"check.sentence.bus" = "Meer dan **120 minuten** vertraging en geen keuze tussen verder reizen en geld terug: 50% van de ticketprijs.";
+"check.sentence.flight" = "Vanaf **3 uur** vertraging hebt u vaak recht op geld.";
+"check.sentence.rail" = "Bij vertraging krijgt u een **deel van de ticketprijs** terug.";
+"check.sentence.bus" = "Te laat vertrokken en **geen keuze** tussen verder reizen en geld terug? Dan krijgt u een deel van de ticketprijs terug.";
 "check.note.flight" = "Per persoon, binnen de EU hoogstens € 400. Ook bij annulering of als u niet mee mocht.";
 "check.note.flight.half" = "Meer dan 3500 km en 3 tot 4 uur vertraging: de maatschappij mag verlagen tot € 300.";
 "check.note.rail" = "Bedragen onder € 4 hoeven niet te worden uitbetaald. Voor abonnementen gelden vaste bedragen.";
@@ -569,8 +569,8 @@
 "check.title.bus" = "Uw busreis";
 "check.submit" = "Recht controleren";
 "check.exceptions" = "Uitzonderingen";
-"check.short.flight" = "Per persoon. In de EU hoogstens € 400; tot 4 uur vertraging soms maar € 300.";
-"check.short.flight2026" = "Per persoon. In de EU hoogstens € 400; tot 4 uur vertraging soms maar de helft.";
+"check.short.flight" = "Per persoon. Tot 4 uur vertraging soms maar € 300.";
+"check.short.flight2026" = "Per persoon. Tot 4 uur vertraging soms maar de helft.";
 "other.title" = "Iets anders";
 "other.part.title" = "Er is maar een deel ontvangen";
 "other.part" = "Vraag de rest schriftelijk op en laat het dossier open. Is dit deel genoeg voor u, sluit het dan af met dit bedrag.";
@@ -605,3 +605,4 @@
 "case.tl.from" = "vanaf %@";
 "case.tl.applied" = "Aanvraag ingediend";
 "case.tl.result" = "Uitkomst";
+"check.euMax" = "binnen de EU hoogstens %@";
