@@ -142,15 +142,35 @@ struct EntwurfFormular: View {
         .padding(.horizontal, 16)
     }
 
-    /// Unter einem offenen Feld ohne Wert: ein Satz, warum es leer ist, und beim Kurs das Ergebnis aus Kurswert und Stückzahl.
+    /// Unter einem offenen Feld ohne Wert: ein Satz, warum es leer ist, bei Gebühren und Steuern „Keine Gebühren“ oder „Keine Steuern“ und beim Kurs das Ergebnis aus Kurswert
+    /// und Stückzahl.
     @ViewBuilder
     private func nichtErkannt(_ feld: PruefFeld) -> some View {
         let ohneKurs = feld.istGeld && entwurf.fremdwaehrung != nil && entwurf.umrechnung == nil
-        Text(T(ohneKurs ? "open.norate" : "open.unread"))
+        let grund = Text(T(ohneKurs ? "open.norate" : "open.unread"))
             .font(stil.notiz).foregroundStyle(stil.pruefen)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, -6).padding(.bottom, 8)
+        if entwurf.kannEntfallen(feld) {
+            FlexZeile(ausrichtung: .center) {
+                grund
+                FlexLuecke()
+                keine(feld)
+            }
+            .padding(.top, -10)
+        } else {
+            grund.padding(.top, -6).padding(.bottom, 8)
+        }
         if let vorschlag = entwurf.vorschlag(feld) { uebernehmen(feld, vorschlag.rechnung, vorschlag.wert) }
+    }
+
+    /// Gebühren und Steuern dürfen fehlen: Die Taste trägt 0 ein.
+    private func keine(_ feld: PruefFeld) -> some View {
+        kurzTaste(feld == .gebuehren ? T("open.none.fees") : T("open.none.taxes")) {
+            fokus = nil
+            entwurf.keine(feld)
+            zuletzt = entwurf.offenePruefung.first ?? feld
+        }
+        .accessibilityIdentifier("keine-" + feld.rawValue)
     }
 
     /// Links, woher der Vorschlag kommt, rechts die Taste; bei größter Schrift und langen Beträgen die Rechnung darüber, nie umgebrochen.

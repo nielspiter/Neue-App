@@ -63,8 +63,9 @@ struct RootView: View {
             .toolbar(.hidden, for: .tabBar)
     }
 
-    /// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen` mit einem Ziel aus `FotoZiel.erfassen`).
+    /// Kürzt einmal die Belegzeilen früherer Fassungen. Der Rest nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`, `-seedOne YES`, `-startTab ausschuettungen`, `-shotOpen` mit einem Ziel aus `FotoZiel.erfassen`).
     private func vorbereiten() {
+        Verbuchung.kuerzeBelegzeilen(in: context)
         let defaults = UserDefaults.standard
         if let start = defaults.string(forKey: "startTab").flatMap({ Reiter(rawValue: $0) }) { tab = start }
         if defaults.bool(forKey: "seedDemo"), !Self.didSeed,

@@ -390,6 +390,8 @@
 "open.pick" = "wählen";
 "open.price" = "Kurs eintragen";
 "open.enter" = "eintragen";
+"open.none.fees" = "Keine Gebühren";
+"open.none.taxes" = "Keine Steuern";
 "open.optional" = "optional";
 "open.kind" = "Buchung wählen";
 "open.unread" = "Auf dem Beleg nicht erkannt";

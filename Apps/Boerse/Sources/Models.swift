@@ -250,6 +250,24 @@ enum Verbuchung {
         return true
     }
 
+    static let gekuerztKey = "depot.belegzeilen.gekuerzt"
+
+    /// Frühere Fassungen behielten ganze Zeilen, bei manchen Banken steht darin der Name („… Auftraggeber Max Mustermann“). Einmal beim Start:
+    /// Von jeder gespeicherten Zeile bleiben Beschriftung, Zahl, Währung und Tag. Sonst ändert sich nichts.
+    static func kuerzeBelegzeilen(in context: ModelContext, defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: gekuerztKey) else { return }
+        do {
+            for buchung in try context.fetch(FetchDescriptor<Buchung>()) where !buchung.belegZeilen.isEmpty {
+                let kurz = DokumentLeser.kuerze(gespeichert: buchung.belegZeilen, isin: buchung.isin.uppercased())
+                if kurz != buchung.belegZeilen { buchung.belegZeilen = kurz }
+            }
+            try context.save()
+            defaults.set(true, forKey: gekuerztKey)
+        } catch {
+            // Nicht gespeichert: beim nächsten Start noch einmal.
+        }
+    }
+
     /// Ist genau dieser Beleg schon erfasst (gleiches Papier, gleiche Art, gleicher Tag, gleiche Stückzahl und gleicher Betrag)?
     static func istDublette(_ neu: BuchungsDaten, in context: ModelContext, calendar: Calendar = .current) -> Bool {
         alle(context).contains { alt in

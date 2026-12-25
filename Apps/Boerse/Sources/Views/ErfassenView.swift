@@ -126,6 +126,9 @@ struct ErfassenView: View {
             // Der Beleg nennt nur die Valuta, und die Gebühr ist verwischt.
             let tag = Beispielbeleg.datum.formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(Locale(identifier: "de_DE")))
             entwurf = macheEntwurf(aus: Beispielbeleg.seite(verwischt: ["Ordergebühr"], ersetze: ["Schlusstag " + tag: "Valuta 20.11.2026"]))
+        // Der Beleg nennt eine Provision ohne lesbare Zahl und keinen ausmachenden Betrag.
+        case "pruefen-keine": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.ohneSummeText))
+        case "pruefen-zwei-summen": entwurf = macheEntwurf(aus: Beispielbeleg.zeichne(DemoDaten.zweiSummenText))
         case "pruefen-ganz": entwurf = macheEntwurf(aus: Beispielbeleg.seite())
         case "hand": entwurf = Entwurf(quelle: .hand)
         case "hand-frage":
@@ -578,7 +581,9 @@ struct Entwurf {
                 felder.formUnion([.stueck, .kurs, .betrag])
             }
         }
+        if e.stueckUnsicher { felder.insert(.stueck) }
         if e.gebuehrenUnsicher { felder.insert(.gebuehren) }
+        if e.steuernUnsicher && art != .kauf { felder.insert(.steuern) }
         if e.abgleichOffen {
             // Der ausmachende Betrag passt nicht: Was dazwischen steht, wird geprüft statt geraten.
             if art != .ausschuettung || e.gebuehren != nil { felder.insert(.gebuehren) }
@@ -673,6 +678,14 @@ struct Entwurf {
         if neu.trimmingCharacters(in: .whitespaces).isEmpty { bestaetigt.remove(feld) } else { bestaetigt.insert(feld) }
     }
 
+    /// „Keine Gebühren“, „Keine Steuern“: Auf dem Beleg steht keine Gebühr oder Steuer. Eingetragen wird 0. Steht dort eine in fremder Währung ohne Kurs, geht das nicht.
+    func kannEntfallen(_ feld: PruefFeld) -> Bool { (feld == .gebuehren || feld == .steuern) && erkannt?.ohneKurs.contains(feld) != true }
+
+    mutating func keine(_ feld: PruefFeld) {
+        guard kannEntfallen(feld) else { return }
+        setze(feld, 0.0.feld())
+    }
+
     mutating func waehle(datum neu: Date) {
         datum = neu
         bestaetigt.insert(.datum)
@@ -738,7 +751,8 @@ struct Entwurf {
             guard let k = kursVorschlag, let b = zahl(.betrag), let st = zahl(.stueck) else { return nil }
             return (b.geldImmer + " ÷ " + st.eingabe, k)
         case .gebuehren:
-            guard art == .kauf, fremdwaehrung == nil, offenePruefung.contains(.gebuehren), istLeer(.gebuehren), !offenePruefung.contains(.betrag),
+            // Bei einer Anleihe können im Rest Stückzinsen stecken: nichts vorschlagen, was keine Gebühr ist.
+            guard art == .kauf, fremdwaehrung == nil, erkannt?.stueckzinsen != true, offenePruefung.contains(.gebuehren), istLeer(.gebuehren), !offenePruefung.contains(.betrag),
                   let a = abgleich, let b = zahl(.betrag) else { return nil }
             let rest = Rechner.runde(a.beleg - b)
             guard rest > 0 else { return nil }

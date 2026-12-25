@@ -34,6 +34,8 @@
 3e-position-wert -shotStage 2 -seedDemo YES -shotOpen positionswert
 4b-ganzer-beleg -shotStage 2 -shotOpen pruefen-ganz
 4c-pruefen-nachfrage -shotStage 2 -shotOpen pruefen-nachfrage
+4c-pruefen-keine -shotStage 2 -shotOpen pruefen-keine
+4c-pruefen-zwei-summen -shotStage 2 -shotOpen pruefen-zwei-summen -shotFeld gebuehren
 4d-rueckfrage-zahl -shotStage 2 -shotOpen hand-frage -app.language en
 9-en-depot -shotStage 2 -seedDemo YES -app.language en
 9-fr-depot -shotStage 2 -seedDemo YES -app.language fr

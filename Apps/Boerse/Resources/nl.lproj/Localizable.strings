@@ -390,6 +390,8 @@
 "open.pick" = "Kiezen";
 "open.price" = "Koers invullen";
 "open.enter" = "Invullen";
+"open.none.fees" = "Geen kosten";
+"open.none.taxes" = "Geen belasting";
 "open.optional" = "Optioneel";
 "open.kind" = "Boeking kiezen";
 "open.unread" = "Niet herkend op het document";

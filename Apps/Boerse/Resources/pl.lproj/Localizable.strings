@@ -390,6 +390,8 @@
 "open.pick" = "Wybierz";
 "open.price" = "Wpisz kurs";
 "open.enter" = "Wpisz";
+"open.none.fees" = "Brak opłat";
+"open.none.taxes" = "Brak podatków";
 "open.optional" = "Opcjonalnie";
 "open.kind" = "Wybierz rodzaj";
 "open.unread" = "Nie rozpoznano w dokumencie";

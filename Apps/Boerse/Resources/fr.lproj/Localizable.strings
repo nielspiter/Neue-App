@@ -390,6 +390,8 @@
 "open.pick" = "Choisir";
 "open.price" = "Saisir le cours";
 "open.enter" = "Saisir";
+"open.none.fees" = "Aucuns frais";
+"open.none.taxes" = "Aucun impôt";
 "open.optional" = "Facultatif";
 "open.kind" = "Choisir l’opération";
 "open.unread" = "Non reconnu sur le document";

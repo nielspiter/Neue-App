@@ -26,7 +26,8 @@ final class FotoZiel {
     static let shared = FotoZiel()
 
     /// Ziele, die im Erfassen liegen.
-    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "gutschrift",
+    nonisolated static let erfassen = ["erfassen", "pruefen", "pruefen-unsicher", "pruefen-summe", "pruefen-nachfrage", "pruefen-ganz", "pruefen-keine",
+                                               "pruefen-zwei-summen", "gutschrift",
                                                "hand", "hand-frage"]
 
     var wartet = Foto.an && (["auswertung", "kosten", "position", "positionswert", "belege", "belegzeile", "summe"] + FotoZiel.erfassen)
@@ -240,6 +241,32 @@ enum DemoDaten {
     Börsengebühr EUR 1,50
     Valuta 20.11.2026
     Ausmachender Betrag EUR 1.106,40
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Abrechnung eines Neobrokers. „GESAMT“ steht zweimal da, vor und nach der Gebühr.
+    static let zweiSummenText = """
+    WERTPAPIERABRECHNUNG
+    Datum 19.11.2026
+    Market-Order Kauf am 18.11.2026, um 17:39 Uhr
+    Siemens AG 4 Stk. 121,20 EUR 484,80 EUR
+    Namens-Aktien o.N.
+    ISIN DE0007236101
+    GESAMT 484,80 EUR
+    ABRECHNUNG
+    Fremdkostenzuschlag -1,00 EUR
+    GESAMT -485,80 EUR
+    """
+
+    /// Nur für Bildschirmfotos und Tests: Die Gebühr ist nicht zu lesen, und kein ausmachender Betrag hilft weiter.
+    static let ohneSummeText = """
+    Wertpapierabrechnung Kauf
+    Siemens AG
+    ISIN DE0007236101
+    Schlusstag 18.11.2026
+    Stück 5
+    Kurs EUR 220,00
+    Kurswert EUR 1.100,00
+    Provision
     """
 
     /// Nur für Bildschirmfotos (`-seedSale YES`): zehn Stück der größten Position verkauft.

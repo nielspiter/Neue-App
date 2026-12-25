@@ -390,6 +390,8 @@
 "open.pick" = "Escolher";
 "open.price" = "Introduzir a cotação";
 "open.enter" = "Introduzir";
+"open.none.fees" = "Sem comissões";
+"open.none.taxes" = "Sem impostos";
 "open.optional" = "Opcional";
 "open.kind" = "Escolher o movimento";
 "open.unread" = "Não reconhecido no documento";

@@ -390,6 +390,8 @@
 "open.pick" = "Pick";
 "open.price" = "Enter price";
 "open.enter" = "Enter";
+"open.none.fees" = "No fees";
+"open.none.taxes" = "No taxes";
 "open.optional" = "Optional";
 "open.kind" = "Pick a type";
 "open.unread" = "Not recognised on the document";

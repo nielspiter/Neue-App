@@ -142,7 +142,7 @@ struct Herkunft: Identifiable {
 
     /// Beschriftung links, Zahl mit Währung rechts.
     static func teile(_ zeile: String) -> Zeile {
-        guard let schnitt = zeile.range(of: "(?:\\b(?:EUR|USD|CHF|GBP)\\b|[€$£]|\\b[A-Z]{2}[A-Z0-9]{9}[0-9]\\b|\\d)", options: .regularExpression),
+        guard let schnitt = zeile.range(of: "(?:\\b(?:EUR|USD|CHF|GBP)\\b|[€$£]|\\b[A-Z]{2}[A-Z0-9]{9}[0-9]\\b|(?<=\\s)[-+–−]\\d|\\d)", options: .regularExpression),
               schnitt.lowerBound > zeile.startIndex else { return Zeile(links: zeile, rechts: "") }
         return Zeile(links: zeile[..<schnitt.lowerBound].trimmingCharacters(in: .whitespaces.union(CharacterSet(charactersIn: ":"))),
                      rechts: String(zeile[schnitt.lowerBound...]))
