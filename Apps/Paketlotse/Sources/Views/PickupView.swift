@@ -377,7 +377,7 @@ struct PickupEditor: View {
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(titel)
                         .accessibilityAddTraits(.isHeader)
-                        .padding(.top, Mass.eng).padding(.bottom, ohneCode ? Mass.knopf : Mass.luecke)
+                        .padding(.top, Mass.eng).padding(.bottom, ohneCode ? 20 : Mass.luecke)
                     if ohneCode {
                         codeFeld(T("pickup.code")).schrift(.titel).padding(.vertical, 6).frame(minHeight: 52)
                             // Liegt auf der hellen Linie der nächsten Zeile.
