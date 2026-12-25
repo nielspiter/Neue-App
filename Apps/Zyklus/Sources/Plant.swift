@@ -139,20 +139,25 @@ struct PlantModel: Equatable, Sendable {
     var fertile: ClosedRange<Int>?
     var span: StartSpan
     var stage: Stage
+    /// Kinderwunsch: Die fruchtbaren Tage stehen groß in der Mitte, die nächste Periode nur klein darüber.
+    var isFertileFocus = false
 
-    static func make(spans: [PeriodSpan], flows: [Date: Flow], forecast f: Forecast, showFertile: Bool) -> PlantModel? {
+    static func make(spans: [PeriodSpan], flows: [Date: Flow], forecast f: Forecast, showFertile: Bool,
+                     focusFertile: Bool = false) -> PlantModel? {
         guard let last = spans.max(by: { $0.start < $1.start }), let cycleDay = f.cycleDay else { return nil }
         let today = max(1, cycleDay), span = StartSpan.make(f)
         let stage: Stage = f.periodDay != nil ? .period : today > span.last ? .late : .waiting
         var fertile: ClosedRange<Int>?
-        // Überfällig zählt nur noch, dass jeden Tag etwas möglich ist.
-        if showFertile, stage != .late, let window = f.fertile {
+        // Überfällig zählt nur noch, dass jeden Tag etwas möglich ist, während der Periode nur die Periode.
+        if showFertile, stage == .waiting, let window = f.fertile {
             let a = max(1, CycleMath.days(from: last.start, to: window.lowerBound) + 1)
             let b = CycleMath.days(from: last.start, to: window.upperBound) + 1
             if a <= b { fertile = a...b }
         }
         let days: [Flow?] = (0..<max(1, last.length)).map { flows[CycleMath.add($0, to: last.start)] }
-        return PlantModel(start: last.start, today: today, flows: days, fertile: fertile, span: span, stage: stage)
+        let isFocus = focusFertile && fertile.map { $0.lowerBound > days.count && $0.upperBound >= today } == true
+        return PlantModel(start: last.start, today: today, flows: days, fertile: fertile, span: span, stage: stage,
+                          isFertileFocus: isFocus)
     }
 
     var periodDays: Int { flows.count }
@@ -207,6 +212,11 @@ struct PlantLayout: Equatable, Sendable {
     static let gap: CGFloat = 28
     static let periodStep: CGFloat = 13
     static let dotStep: CGFloat = 9
+    /// Kinderwunsch: Abstand und Größe der fruchtbaren Tage.
+    static let focusStep: CGFloat = 28
+    static let focusRadius: CGFloat = 13
+    /// Kinderwunsch: Lage des ersten fruchtbaren Tages.
+    private let focusBase: CGFloat
 
     init(_ model: PlantModel, width: CGFloat = 393) {
         self.model = model
@@ -214,27 +224,48 @@ struct PlantLayout: Equatable, Sendable {
         let today = model.today
         let bloomed = min(model.periodDays, max(0, today - 1))
         var anchors: [Anchor] = []
-        if model.stage == .late {
-            todayY = 140
-            fork = 97
+        if model.isFertileFocus, let fertile = model.fertile {
+            let base = 88 + CGFloat(fertile.count - 1) * Self.focusStep
+            focusBase = base
+            fork = 64
+            tops = [Top(day: model.span.expected, center: CGPoint(x: x, y: 34), radius: 18, isLikely: true)]
+            passed = []
+            labelsPeriodDays = false
+            let isBefore = today < fertile.lowerBound
+            // Tiefster Punkt über dem Stück bis zur Periode: heute oder der erste fruchtbare Tag.
+            let low = isBefore ? base + 34 : base
+            let lowDay = isBefore ? today : fertile.lowerBound
+            let now = isBefore ? low : base - CGFloat(today - fertile.lowerBound) * Self.focusStep
+            todayY = now
+            anchors = [Anchor(day: today, y: now)]
+            if today > lowDay { anchors.append(Anchor(day: lowDay, y: low)) }
+            let between = max(0, lowDay - 1 - bloomed)
+            let step = between == 0 ? 0 : min(6.2, 30 / CGFloat(between))
+            if between > 0 { anchors.append(Anchor(day: lowDay - 1, y: low + 26)) }
+            anchors += Self.period(bloomed, from: low + 26 + CGFloat(between) * step, step: Self.periodStep)
+        } else if model.stage == .late {
+            focusBase = 0
+            todayY = 118
+            fork = 87
             let span = model.span
-            tops = [Top(day: today, center: CGPoint(x: x, y: 52), radius: 38, isLikely: true)]
-            let days: [(Int, CGFloat, CGFloat)] = [(span.last, 192, 1), (span.expected, 218, -1), (span.first, 244, 1)]
+            tops = [Top(day: today, center: CGPoint(x: x, y: 44), radius: 34, isLikely: true)]
+            let days: [(Int, CGFloat, CGFloat)] = [(span.last, 164, 1), (span.expected, 188, -1), (span.first, 212, 1)]
             let stem = x
             passed = days.map { Top(day: $0.0, center: CGPoint(x: stem + $0.2 * 33, y: $0.1 - 3), radius: 12.5, isLikely: false) }
-            anchors = [Anchor(day: today, y: 140), Anchor(day: span.last, y: 192), Anchor(day: span.expected, y: 218),
-                       Anchor(day: span.first, y: 244)]
+            anchors = [Anchor(day: today, y: 118), Anchor(day: span.last, y: 164), Anchor(day: span.expected, y: 188),
+                       Anchor(day: span.first, y: 212)]
             let between = max(1, span.first - bloomed)
-            let top = 244 + CGFloat(between) * min(2.7, 65 / CGFloat(between))
+            let top = 212 + CGFloat(between) * min(2.7, 50 / CGFloat(between))
             anchors += Self.period(bloomed, from: top, step: Self.periodStep)
             labelsPeriodDays = false
         } else {
+            focusBase = 0
             let ahead = !model.fertileAhead.isEmpty
-            fork = ahead ? 214 : 236
-            let now: CGFloat = ahead ? 324 : 240
+            fork = ahead ? 206 : 218
+            let now: CGFloat = ahead ? 306 : 222
             todayY = now
             let span = model.span
-            tops = [Top(day: span.first, center: CGPoint(x: x - 120, y: 146), radius: 24, isLikely: false),
+            tops = [Top(day: span.first, center: CGPoint(x: x - 120, y: 130), radius: 24, isLikely: false),
                     Top(day: span.expected, center: CGPoint(x: x, y: 110), radius: 38, isLikely: true),
                     Top(day: span.last, center: CGPoint(x: x + 136, y: 70), radius: 24, isLikely: false)]
             passed = []
@@ -247,8 +278,8 @@ struct PlantLayout: Equatable, Sendable {
             } else {
                 labelsPeriodDays = false
                 let between = max(0, today - 1 - bloomed)
-                var room = 164 - CGFloat(max(0, bloomed - 1)) * Self.periodStep
-                if ahead { room -= 72 }
+                var room = 158 - CGFloat(max(0, bloomed - 1)) * Self.periodStep
+                if ahead { room -= 80 }
                 let step = between == 0 ? 0 : min(6.2, max(24, room) / CGFloat(between))
                 if between > 0 { anchors.append(Anchor(day: today - 1, y: now + Self.gap)) }
                 anchors += Self.period(bloomed, from: now + Self.gap + CGFloat(between) * step, step: Self.periodStep)
@@ -281,6 +312,9 @@ struct PlantLayout: Equatable, Sendable {
 
     /// Punkt eines fruchtbaren Tages, der noch kommt: zwischen heute und der Teilung, der nächste unten.
     func aheadY(_ day: Int) -> CGFloat {
+        if model.isFertileFocus, let first = model.fertile?.lowerBound {
+            return focusBase - CGFloat(day - first) * Self.focusStep
+        }
         guard let first = model.fertileAhead.first else { return fork }
         return todayY - 30 - CGFloat(day - first) * Self.dotStep
     }

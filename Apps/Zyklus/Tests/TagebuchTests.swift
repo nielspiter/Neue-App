@@ -416,10 +416,11 @@ final class RechnenTests: XCTestCase {
 
     // MARK: Die Pflanze
 
-    private func model(_ day: Date, lengths: [Int] = [28, 29, 30, 29, 28], showFertile: Bool = true) throws -> PlantModel {
+    private func model(_ day: Date, lengths: [Int] = [28, 29, 30, 29, 28], showFertile: Bool = true,
+                       focus: Bool = false) throws -> PlantModel {
         let p = spans(lengths)
         return try XCTUnwrap(PlantModel.make(spans: p, flows: [d(11, 27): .heavy], forecast: CycleMath.forecast(periods: p, today: day),
-                                             showFertile: showFertile))
+                                             showFertile: showFertile, focusFertile: focus))
     }
 
     func testPlantModel() throws {
@@ -451,7 +452,7 @@ final class RechnenTests: XCTestCase {
                 let ys = (1...m.today).map(layout.y)
                 for (older, newer) in zip(ys, ys.dropFirst()) { XCTAssertGreaterThan(older, newer, name) }
                 XCTAssertEqual(layout.y(m.today), layout.todayY, name)
-                XCTAssertLessThanOrEqual(layout.height, 461, name)
+                XCTAssertLessThanOrEqual(layout.height, 430, name)
                 XCTAssertLessThan(layout.fork, layout.todayY, name)
                 for day in m.fertileAhead {
                     XCTAssertLessThan(layout.aheadY(day), layout.todayY - 20, name)
@@ -465,6 +466,35 @@ final class RechnenTests: XCTestCase {
                 XCTAssertEqual(layout.day(at: CGPoint(x: layout.x, y: layout.todayY)), m.today, name)
             }
         }
+    }
+
+    /// Während der Periode zeigt die Pflanze nur die Periode.
+    func testPlantShowsNoFertileDaysDuringThePeriod() throws {
+        let m = try model(d(11, 28))
+        XCTAssertEqual(m.stage, .period)
+        XCTAssertNil(m.fertile)
+        XCTAssertEqual(PlantText.todayDetail(m), "", "ohne eingetragene Stärke steht auch keine da")
+        XCTAssertEqual(PlantText.todayDetail(try model(d(11, 27))), Flow.heavy.title)
+    }
+
+    /// Kinderwunsch: sieben große Tage mit Abstand, die Periode klein darüber; nach dem Fenster wieder das gewohnte Bild.
+    func testPlantPutsFertileDaysFirstWhenTryingToConceive() throws {
+        for day in [d(12, 1), d(12, 4), d(12, 6), d(12, 9), d(12, 12)] {
+            let m = try model(day, focus: true), layout = PlantLayout(m)
+            XCTAssertTrue(m.isFertileFocus)
+            XCTAssertEqual(m.fertilePassed.count + m.fertileAhead.count, 7)
+            XCTAssertLessThanOrEqual(layout.height, 430)
+            XCTAssertEqual(layout.tops.count, 1)
+            let ys = m.fertilePassed.map(layout.y) + m.fertileAhead.map(layout.aheadY)
+            for (older, newer) in zip(ys, ys.dropFirst()) { XCTAssertEqual(older - newer, PlantLayout.focusStep, accuracy: 0.01) }
+            let all = (1...m.today).map(layout.y)
+            for (older, newer) in zip(all, all.dropFirst()) { XCTAssertGreaterThan(older, newer) }
+            for d in m.fertileAhead { XCTAssertEqual(layout.day(at: CGPoint(x: layout.x, y: layout.aheadY(d))), d) }
+            XCTAssertEqual(layout.day(at: CGPoint(x: layout.x, y: layout.todayY)), m.today)
+        }
+        XCTAssertFalse(try model(d(12, 13), focus: true).isFertileFocus)
+        XCTAssertFalse(try model(d(12, 4), showFertile: false, focus: true).isFertileFocus)
+        XCTAssertFalse(try model(d(12, 4)).isFertileFocus)
     }
 
     /// Links der früheste und niedrigste, rechts der späteste und höchste Beginn, in der Mitte groß der wahrscheinlichste.
@@ -501,6 +531,36 @@ final class RechnenTests: XCTestCase {
         XCTAssertEqual(kind(possible: true, fertile: true), .possible)
         XCTAssertEqual(kind(fertile: true), .fertile)
         XCTAssertEqual(kind(), CalendarMark.Kind.none)
+    }
+
+    /// Band und blaue Linie laufen ohne Lücke, auch über das Ende der Woche.
+    func testWeekRuns() {
+        func week(_ columns: Set<Int>) -> [Bool] { (-1...7).map { columns.contains($0) } }
+        XCTAssertEqual(WeekRun.make(week([])), [])
+        XCTAssertEqual(WeekRun.make(week([2, 3, 4])), [WeekRun(first: 2, last: 4)])
+        XCTAssertEqual(WeekRun.make(week([0, 1, 5])), [WeekRun(first: 0, last: 1), WeekRun(first: 5, last: 5)])
+        XCTAssertEqual(WeekRun.make(week([-1, 0, 6, 7])),
+                       [WeekRun(first: 0, last: 0, continuesBefore: true), WeekRun(first: 6, last: 6, continuesAfter: true)])
+        XCTAssertEqual(WeekRun.make(week([-1, 1, 5, 7])), [WeekRun(first: 1, last: 1), WeekRun(first: 5, last: 5)])
+        XCTAssertTrue(CalendarMark(kind: .period(nil)).isOnBand)
+        XCTAssertFalse(CalendarMark(kind: .period(.spotting)).isOnBand)
+    }
+
+    /// Je stärker, desto größer und voller, in jeder Größe gleich viele Blätter.
+    func testStrongerFlowHasLargerBlooms() {
+        for (a, b) in zip(Flow.allCases, Flow.allCases.dropFirst()) {
+            XCTAssertLessThan(a.bloomRadius, b.bloomRadius)
+            XCTAssertLessThan(a.tileRadius, b.tileRadius)
+            XCTAssertLessThan(a.petals, b.petals)
+        }
+    }
+
+    /// Über den Jahreswechsel stehen keine Jahreszahlen in der Spanne.
+    func testRangeOverNewYearHasNoYears() throws {
+        let end = try XCTUnwrap(CycleMath.calendar.date(from: DateComponents(year: 2027, month: 1, day: 2)))
+        let text = DayRange.text(d(12, 27)...end)
+        XCTAssertFalse(text.contains("202"), text)
+        XCTAssertTrue(text.contains(d(12, 27).dayMonth) && text.contains(end.dayMonth), text)
     }
 
     // MARK: Verlauf

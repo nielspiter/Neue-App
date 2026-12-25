@@ -3,7 +3,8 @@ import SwiftData
 import PhotoCore
 
 /// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Unter jeder Ziffer steht dasselbe Zeichen
-/// wie auf „Heute“: volle Blüte = eingetragene Periode, Umriss = möglich, blauer Punkt = fruchtbar, Blatt = Eintrag.
+/// wie auf „Heute“: volle Blüte auf einem Band = eingetragene Periode, Umriss = möglich, blaue Linie = fruchtbar, Blatt =
+/// Eintrag.
 /// Darunter der gewählte Tag, was als Nächstes kommt und der Knopf zum Eintragen.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
@@ -40,8 +41,9 @@ struct CalendarView: View {
                 grid(marks)
                     .simultaneousGesture(swipe)
                     .padding(.top, 6)
-                NoteText(T("cal.legend.note"), font: isLarge ? Typo.label : Typo.note)
-                    .padding(.bottom, 10)
+                legend
+                    .padding(.top, 10)
+                    .padding(.bottom, 12)
                 if editing {
                     NoteText(T("cal.edit.hint"), font: Typo.body)
                         .padding(.top, 12)
@@ -56,6 +58,7 @@ struct CalendarView: View {
         } foot: {
             foot
         }
+        .clearsTabBar()
         .coversStatusBar()
         .sheet(isPresented: $showLegend) { LegendSheet() }
         // Neuer Tag oder neue Zeitzone: wieder heute zeigen, außer es wird gerade bearbeitet.
@@ -94,7 +97,7 @@ struct CalendarView: View {
                 IconButton(systemImage: "chevron.left", label: T("cal.prev")) { shift(-1) }
                 IconButton(systemImage: "chevron.right", label: T("cal.next"), alignment: .trailing) { shift(1) }
             }
-            .frame(minHeight: 52)
+            .frame(minHeight: 46)
             if !CycleMath.calendar.isDate(month, equalTo: today, toGranularity: .month) {
                 LinkButton(title: T("cal.backToday")) {
                     withAnimation(Motion.selectAnimation) {
@@ -178,7 +181,41 @@ struct CalendarView: View {
                 HStack(spacing: 0) {
                     ForEach(0..<7, id: \.self) { i in cell(CycleMath.add(i, to: monday), marks) }
                 }
+                .background { bands(monday, marks) }
             }
+        }
+    }
+
+    /// Band der Periode und Linie der fruchtbaren Tage hinter einer Woche.
+    private func bands(_ monday: Date, _ marks: Marks) -> some View {
+        let week = (-1...7).map { mark(CycleMath.add($0, to: monday), marks) }
+        return WeekBands(period: WeekRun.make(week.map(\.isOnBand)), fertile: WeekRun.make(week.map { $0.kind == .fertile }),
+                         isLarge: isLarge)
+    }
+
+    /// Erklärt, was man im Raster nicht von selbst versteht; alle Zeichen stehen hinter dem Info-Zeichen.
+    private var legend: some View {
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 12))
+        return ViewThatFits(in: .horizontal) {
+            layout { legendItems }
+            VStack(alignment: .leading, spacing: 4) { legendItems }
+        }
+        .font(isLarge ? Typo.label : Typo.note)
+        .foregroundStyle(Palette.mute)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(T("legend.entry") + ". " + T("cal.legend.note"))
+    }
+
+    @ViewBuilder private var legendItems: some View {
+        HStack(spacing: 5) {
+            LeafView(length: 17)
+            Text(T("legend.entry"))
+        }
+        HStack(spacing: 5) {
+            BloomView(radius: 8, outline: true)
+            if store.showsFertile(logs) { FertileSign(width: 16, height: 5) }
+            Text(T("me.display.note"))
         }
     }
 
@@ -366,7 +403,7 @@ struct CalendarView: View {
                 .foregroundStyle(Palette.ink)
             }
             .padding(.vertical, 6)
-            .frame(minHeight: 46)
+            .frame(minHeight: 44)
             .ruled()
             .accessibilityElement(children: .combine)
         }
@@ -375,7 +412,7 @@ struct CalendarView: View {
     @ViewBuilder private func sign(_ sign: Sign) -> some View {
         switch sign {
         case .possible: BloomView(radius: 12.5, outline: true)
-        case .fertile: DotView(radius: 5)
+        case .fertile: FertileSign()
         // Der Eisprung liegt im fruchtbaren Fenster: derselbe Punkt mit Ring.
         case .ovulation: DotView(radius: 4).padding(4).overlay { Circle().strokeBorder(Palette.fertile, lineWidth: 1.5) }
         }
@@ -427,9 +464,13 @@ struct DayCell: View {
     let isLarge: Bool
     @ScaledMetric(relativeTo: .body) private var digits: CGFloat = 19
 
+    /// Höhe des Streifens mit den Zeichen unter der Ziffer, bei normaler Schrift.
+    static let strip: CGFloat = 24
+    static func circle(_ isLarge: Bool) -> CGFloat { isLarge ? 48 : 36 }
+    static func scale(_ isLarge: Bool) -> CGFloat { isLarge ? 1.3 : 1 }
+
     var body: some View {
-        let circle: CGFloat = isLarge ? 48 : 38
-        let scale: CGFloat = isLarge ? 1.3 : 1
+        let circle = Self.circle(isLarge), scale = Self.scale(isLarge)
         VStack(spacing: 0) {
             Text(verbatim: "\(day)")
                 .font(.system(size: isLarge ? 28 : min(digits, 23), weight: isToday || isSelected ? .semibold : .regular))
@@ -440,10 +481,10 @@ struct DayCell: View {
                 .background { if isSelected { Circle().fill(Palette.ink) } }
                 .overlay { if isToday, !isSelected { Circle().strokeBorder(Palette.ink, lineWidth: 1.5) } }
             Canvas { context, size in draw(context, size, scale) }
-                .frame(height: 27 * scale)
+                .frame(height: Self.strip * scale)
         }
         .frame(maxWidth: .infinity)
-        .frame(height: isLarge ? 84 : 65, alignment: .top)
+        .frame(height: circle + Self.strip * scale + (isLarge ? 4 : 0), alignment: .top)
         .contentShape(Rectangle())
     }
 
@@ -456,17 +497,57 @@ struct DayCell: View {
         switch mark.kind {
         case .period(let flow):
             // Neben dem Blatt höchstens so groß, dass beide in die Spalte passen.
-            let radius = (flow?.bloomRadius ?? Flow.unknownRadius) * z
-            c.bloom(CGPoint(x: x, y: y), mark.hasEntry ? min(radius, 10 * z) : radius)
-        case .likely: c.bloom(CGPoint(x: x, y: y), 13 * z, outline: true)
-        case .possible: c.bloom(CGPoint(x: x, y: y), 9 * z, outline: true)
-        case .fertile: c.dot(CGPoint(x: x, y: y), 4 * z, color: Palette.fertile)
-        case .none: break
+            let radius = (flow?.bloomRadius ?? Flow.unknownRadius) * 0.8 * z
+            c.bloom(CGPoint(x: x, y: y), mark.hasEntry ? min(radius, 9 * z) : radius,
+                    color: mark.isOnBand ? Palette.action : Palette.coral, count: flow?.petals)
+        case .likely: c.bloom(CGPoint(x: x, y: y), 11.5 * z, outline: true)
+        case .possible: c.bloom(CGPoint(x: x, y: y), 8 * z, outline: true)
+        // Die blaue Linie zeichnet `WeekBands` für die ganze Woche.
+        case .fertile, .none: break
         }
         if mark.hasEntry {
-            let start = isEmpty ? size.width / 2 - 8 * z : size.width / 2 + 5 * z
-            c.leaf(CGPoint(x: start, y: y + 4 * z), degrees: -28, length: (isEmpty ? 18 : 16) * z)
+            // Allein mittig; an der blauen Linie wächst das Blatt aus ihr heraus.
+            let isAlone = isEmpty || mark.kind == .fertile
+            let start = isAlone ? size.width / 2 - 8 * z : size.width / 2 + 4 * z
+            c.leaf(CGPoint(x: start, y: mark.kind == .fertile ? y - 1 * z : y + 4 * z), degrees: -28, length: (isEmpty ? 18 : 16) * z)
         }
+    }
+}
+
+extension CalendarMark {
+    /// Periodentage liegen auf dem Band; Schmierblutung zählt nicht dazu.
+    var isOnBand: Bool {
+        if case .period(let flow) = kind { return flow != .spotting }
+        return false
+    }
+}
+
+/// Hinter einer Kalenderwoche: das Band der Periodentage und die blaue Linie der fruchtbaren Tage, beide ohne Lücke.
+private struct WeekBands: View {
+    let period: [WeekRun]
+    let fertile: [WeekRun]
+    let isLarge: Bool
+
+    var body: some View {
+        Canvas { context, size in
+            let scale = DayCell.scale(isLarge), y = DayCell.circle(isLarge) + DayCell.strip * scale / 2
+            for run in period { bar(run, context, size.width / 7, y, height: DayCell.strip * scale, inset: 3, color: Palette.band) }
+            for run in fertile { bar(run, context, size.width / 7, y, height: 5 * scale, inset: 10, color: Palette.fertile) }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Runde Enden, wo die Tage beginnen und aufhören; gerade, wo es in der nächsten Woche weitergeht.
+    private func bar(_ run: WeekRun, _ c: GraphicsContext, _ column: CGFloat, _ y: CGFloat, height: CGFloat, inset: CGFloat,
+                     color: Color) {
+        let left = CGFloat(run.first) * column + (run.continuesBefore ? 0 : inset)
+        let right = CGFloat(run.last + 1) * column - (run.continuesAfter ? 0 : inset)
+        let rect = CGRect(x: left, y: y - height / 2, width: right - left, height: height)
+        let before: CGFloat = run.continuesBefore ? 0 : height / 2, after: CGFloat = run.continuesAfter ? 0 : height / 2
+        let shape = UnevenRoundedRectangle(topLeadingRadius: before, bottomLeadingRadius: before, bottomTrailingRadius: after,
+                                           topTrailingRadius: after)
+        c.fill(shape.path(in: rect), with: .color(color))
     }
 }
 
@@ -482,11 +563,11 @@ struct LegendSheet: View {
                     IconButton(systemImage: "xmark", label: T("core.common.close"), alignment: .trailing) { dismiss() }
                 }
                 .padding(.bottom, 8)
-                row(T("legend.measured"), T("cal.legend.flow")) { BloomView(radius: 14) }
+                row(T("legend.measured"), T("cal.legend.flow")) { PeriodSign() }
                 row(T("plant.day.likely.title"), T("plant.estimated")) { BloomView(radius: 16, outline: true) }
                 row(T("cal.upcoming.start"), T("plant.estimated")) { BloomView(radius: 11, outline: true) }
                 if FertileWindow.enabled {
-                    row(T("legend.fertile.short"), T("me.display.note")) { DotView(radius: 5) }
+                    row(T("legend.fertile.short"), T("me.display.note")) { FertileSign() }
                 }
                 row(T("legend.entry"), T("cal.legend.entry")) { LeafView(length: 25) }
             }

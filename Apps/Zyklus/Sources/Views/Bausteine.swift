@@ -33,6 +33,24 @@ extension View {
         }
     }
 
+    /// Platz für die Menüleiste. Steht auf den vier Hauptseiten selbst, nicht außen um den `NavigationStack`: Dort käme der
+    /// Abstand auf der Seite nicht an, und ihr Knopf läge hinter der Leiste.
+    func clearsTabBar() -> some View {
+        safeAreaInset(edge: .bottom, spacing: 0) {
+            Color.clear.frame(height: TabBar.height).allowsHitTesting(false).accessibilityHidden(true)
+        }
+    }
+
+    /// Meldet die Höhe der Ansicht.
+    func readsHeight(_ report: @escaping (CGFloat) -> Void) -> some View {
+        background {
+            GeometryReader { geo in
+                Color.clear.onChange(of: geo.size.height, initial: true) { _, height in report(height) }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+
     /// Schrift wächst mit, höchstens bis zur zweiten der fünf besonders großen Stufen: Darüber bräche jedes längere Wort
     /// mitten im Wort um.
     func limitsLargestType() -> some View {
@@ -64,6 +82,8 @@ struct FootPage<Content: View, Foot: View>: View {
     let content: Content
     let foot: Foot
     @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var contentHeight: CGFloat = 0
+    @State private var pageHeight: CGFloat = 0
 
     init(@ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
         self.content = content()
@@ -82,38 +102,37 @@ struct FootPage<Content: View, Foot: View>: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, Metrics.pageBottom)
+            .padding(.bottom, rolls ? Metrics.pageBottom : 12)
+            .readsHeight { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .shotScroll()
+        .readsHeight { pageHeight = $0 }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !rolls { FootBar { foot } }
+            if !rolls { FootBar(isCut: contentHeight > pageHeight + 1) { foot } }
         }
         .appBackground()
     }
 }
 
-/// Knöpfe am unteren Rand; der Inhalt läuft darüber weich aus.
+/// Knöpfe am unteren Rand auf deckendem Grund. Rollt Inhalt darunter durch (`isCut`), trennt ihn eine Haarlinie.
 struct FootBar<Content: View>: View {
+    let isCut: Bool
     let content: Content
 
-    init(@ViewBuilder content: () -> Content) { self.content = content() }
+    init(isCut: Bool, @ViewBuilder content: () -> Content) {
+        self.isCut = isCut
+        self.content = content()
+    }
 
     var body: some View {
-        VStack(spacing: 8) { content }
+        VStack(spacing: 6) { content }
             .padding(.horizontal, Metrics.gutter)
-            .padding(.top, 4)
-            .padding(.bottom, 12)
-            .background(alignment: .top) {
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [Palette.bg.opacity(0), Palette.bg], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 20)
-                    Palette.bg
-                }
-                .padding(.top, -20)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-            }
+            .padding(.top, 10)
+            .padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background { Palette.bg.ignoresSafeArea(edges: .bottom) }
+            .overlay(alignment: .top) { if isCut { Hairline() } }
     }
 }
 
@@ -210,10 +229,10 @@ struct BigNumber: View {
 
 // MARK: Knöpfe
 
-/// Pillenknopf: `main` in Koralle (einer je Seite, 56 hoch), `second` auf ruhiger Fläche (48), `due` mit Rand in Koralle,
-/// wenn gerade diese Handlung ansteht, `idle` grau, solange es noch nichts zu tun gibt.
+/// Knöpfe am Seitenende: `main` als Pille in Koralle (einer je Seite, 56 hoch), `second` nur als Schrift in Koralle (44),
+/// `idle` grau, solange es noch nichts zu tun gibt.
 struct PillStyle: ButtonStyle {
-    enum Kind { case main, second, due, idle }
+    enum Kind { case main, second, idle }
     var kind: Kind = .main
 
     func makeBody(configuration: Configuration) -> some View {
@@ -239,7 +258,6 @@ private struct PillBody<Label: View>: View {
             .padding(.vertical, 10)
             .frame(maxWidth: .infinity, minHeight: minHeight)
             .background(background, in: shape)
-            .overlay { if kind == .due { shape.strokeBorder(Palette.action, lineWidth: 2) } }
             .contentShape(shape)
             .opacity(isPressed ? 0.7 : 1)
     }
@@ -248,8 +266,8 @@ private struct PillBody<Label: View>: View {
     private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 39 : 28, style: .circular) }
 
     private var minHeight: CGFloat {
-        if typeSize.isAccessibilitySize { return 78 }
-        return isTall ? 56 : 48
+        if typeSize.isAccessibilitySize { return isTall ? 78 : 60 }
+        return isTall ? 56 : 44
     }
 
     private var isTall: Bool { kind == .main || kind == .idle }
@@ -258,18 +276,17 @@ private struct PillBody<Label: View>: View {
         guard isEnabled else { return Palette.mute }
         switch kind {
         case .main: return Palette.onAction
-        case .second: return Palette.ink
+        case .second: return Palette.coralText
         case .idle: return Palette.mute
-        case .due: return Palette.coralText
         }
     }
 
     private var background: Color {
-        guard isEnabled else { return Palette.soft }
+        guard isEnabled || kind == .second else { return Palette.soft }
         switch kind {
         case .main: return Palette.action
-        case .second, .idle: return Palette.soft
-        case .due: return Palette.bg
+        case .second: return Color.clear
+        case .idle: return Palette.soft
         }
     }
 }
@@ -430,8 +447,10 @@ struct ToggleRow<Icon: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
             }
             .tint(Palette.action)
+            // Der Schalter zeichnet etwas über seinen Rahmen hinaus: So endet er mit der Trennlinie.
+            .padding(.trailing, 2)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
         .frame(minHeight: 66)
         .ruled()
     }
@@ -631,7 +650,7 @@ struct FlowTiles: View {
             Group {
                 if isRow {
                     HStack(spacing: 14) {
-                        BloomView(radius: flow.tile.radius * 1.2, count: flow.tile.count).frame(width: 72)
+                        BloomView(radius: flow.tileRadius * 1.2, count: flow.petals).frame(width: 72)
                         name(flow, isOn: isOn, font: isOn ? Typo.bodyStrong : Typo.body)
                         Spacer(minLength: 0)
                     }
@@ -639,7 +658,7 @@ struct FlowTiles: View {
                     .frame(maxWidth: .infinity, minHeight: 92)
                 } else {
                     VStack(spacing: 2) {
-                        BloomView(radius: flow.tile.radius, count: flow.tile.count).frame(height: 62)
+                        BloomView(radius: flow.tileRadius, count: flow.petals).frame(height: 62)
                         name(flow, isOn: isOn, font: isOn ? Typo.labelStrong : Typo.label)
                             .lineLimit(1)
                             .fixedSize()

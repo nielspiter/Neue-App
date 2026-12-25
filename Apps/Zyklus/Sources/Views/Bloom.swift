@@ -1,7 +1,7 @@
 import SwiftUI
 
 // Die Zeichen von Calendula, überall gleich: volle Blüte = eingetragene Periode (Größe = Stärke der Blutung), Blüte als
-// Umriss = möglich, blauer Punkt = fruchtbar (geschätzt), Blatt = eigener Eintrag, Punkt in Tinte = heute.
+// Umriss = möglich, blaue Linie = fruchtbar (geschätzt), Blatt = eigener Eintrag, Punkt in Tinte = heute.
 
 /// Formen als Pfade, damit Canvas und Ansichten dieselben benutzen.
 enum BloomShape {
@@ -103,13 +103,23 @@ extension Flow {
     /// Eingetragen, aber ohne Stärke.
     static let unknownRadius: CGFloat = 8
 
-    /// Größe und Blätterzahl auf den Kacheln.
-    var tile: (radius: CGFloat, count: Int) {
+    /// Zahl der Blütenblätter, in jeder Größe gleich: Eine Stärke sieht überall gleich aus.
+    var petals: Int {
         switch self {
-        case .spotting: return (8, 6)
-        case .light: return (14, 8)
-        case .medium: return (20, 12)
-        case .heavy: return (27, 16)
+        case .spotting: return 6
+        case .light: return 8
+        case .medium: return 10
+        case .heavy: return 12
+        }
+    }
+
+    /// Radius der Blüte auf den Kacheln.
+    var tileRadius: CGFloat {
+        switch self {
+        case .spotting: return 8
+        case .light: return 14
+        case .medium: return 20
+        case .heavy: return 27
         }
     }
 }
@@ -148,6 +158,25 @@ struct DotView: View {
 
     var body: some View {
         Circle().fill(color).frame(width: radius * 2, height: radius * 2).accessibilityHidden(true)
+    }
+}
+
+/// Fruchtbare Tage (geschätzt) als Stück der blauen Linie, wie im Kalender und am Stiel.
+struct FertileSign: View {
+    var width: CGFloat = 24
+    var height: CGFloat = 6
+
+    var body: some View {
+        Capsule().fill(Palette.fertile).frame(width: width, height: height).accessibilityHidden(true)
+    }
+}
+
+/// Eingetragene Periode als Stück des Bandes im Kalender.
+struct PeriodSign: View {
+    var body: some View {
+        BloomView(radius: 10, color: Palette.action, count: Flow.medium.petals)
+            .frame(width: 38, height: 24)
+            .background(Palette.band, in: Capsule())
     }
 }
 

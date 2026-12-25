@@ -217,6 +217,8 @@ enum Palette {
     static let passed = dyn(0x8A919D, 0x8A919D)
     /// Koralle der Blüten, nie Text auf Hell (3,1:1 auf Weiß).
     static let coral = dyn(0xF2655A, 0xF2655A)
+    /// Band der Periodentage im Kalender; darauf stehen die Blüten in `action` (mindestens 3:1).
+    static let band = dyn(0xFDE6E3, 0x3A1C1A)
     /// Koralle für Schrift und Verweise.
     static let coralText = dyn(0xB8392F, 0xFF8A80)
     /// Fläche des Hauptknopfs und der Schalter: hell mit weißer Schrift 4,52:1, dunkel mit dunkler Schrift 6,4:1.

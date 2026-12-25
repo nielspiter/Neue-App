@@ -355,7 +355,7 @@ final class DesignV31LogicTests: XCTestCase {
             }
             let signs: [(String, Color, Color)] = [
                 ("Blüte", Palette.coral, Palette.bg), ("Punkt", Palette.fertile, Palette.bg), ("Blume", Palette.passed, Palette.bg),
-                ("Rand", Palette.action, Palette.bg)
+                ("Rand", Palette.action, Palette.bg), ("Blüte auf dem Band", Palette.action, Palette.band)
             ]
             for (name, sign, ground) in signs {
                 XCTAssertGreaterThanOrEqual(contrast(sign, ground, style), 3, "\(name) \(style.rawValue)")

@@ -28,7 +28,9 @@ enum PlantText {
     }
 
     static func todayDetail(_ model: PlantModel) -> String {
-        model.stage == .period ? T("today.fig.period", model.today) : T("today.cycleDay", model.today)
+        // Während der Periode steht „Tag 3“ schon groß darüber; hier zählt, wie stark sie heute ist.
+        if model.stage == .period { return (model.flows.indices.contains(model.today - 1) ? model.flows[model.today - 1] : nil)?.title ?? "" }
+        return T("today.cycleDay", model.today)
     }
 }
 
@@ -152,8 +154,11 @@ private struct PlantDrawing {
     private var model: PlantModel { layout.model }
     private var x: CGFloat { layout.x }
 
-    /// Periodentage abwechselnd rechts und links, Tag 1 rechts.
-    static func side(_ day: Int) -> CGFloat { day.isMultiple(of: 2) ? -1 : 1 }
+    /// Periodentage abwechselnd rechts und links, Tag 1 rechts. Läuft die Periode, steht heute links (rechts steht das Wort).
+    static func side(_ day: Int, _ model: PlantModel) -> CGFloat {
+        if model.stage == .period { return (model.today - day).isMultiple(of: 2) ? -1 : 1 }
+        return day.isMultiple(of: 2) ? -1 : 1
+    }
 
     static func radius(_ flow: Flow?, _ model: PlantModel) -> CGFloat {
         (flow?.bloomRadius ?? Flow.unknownRadius) * (model.stage == .period ? 1.35 : 1)
@@ -163,17 +168,35 @@ private struct PlantDrawing {
         c.stem(from: CGPoint(x: x, y: layout.bottom), to: CGPoint(x: x, y: layout.todayY))
         for top in layout.passed { passed(top, c) }
         for day in 1...max(1, model.periodDays) where day < model.today { period(day, c) }
-        for day in model.fertilePassed { c.dot(CGPoint(x: x, y: layout.y(day)), 3.6, color: Palette.fertile, ring: 1.2) }
         shoots(c)
-        for day in model.fertileAhead { c.dot(CGPoint(x: x, y: layout.aheadY(day)), 3.8, color: Palette.fertile, ring: 1.2) }
-        if model.stage == .period, model.today <= model.periodDays {
-            c.bloom(CGPoint(x: x - 30, y: layout.todayY), min(13, Self.radius(model.flows[model.today - 1], model)))
-        }
+        fertile(c)
+        if model.stage == .period, model.today <= model.periodDays { bloomOfToday(c) }
         c.dot(CGPoint(x: x, y: layout.todayY), 11, color: Palette.ink, ring: 3)
         if let selected, selected < model.today || model.fertileAhead.contains(selected) {
             let y = selected < model.today ? layout.y(selected) : layout.aheadY(selected)
             c.dot(CGPoint(x: x, y: y), 9, color: Palette.ink, ring: 3)
         }
+    }
+
+    /// Fruchtbare Tage als blaue Linie am Stiel; beim Kinderwunsch dazu je Tag ein großer Punkt.
+    private func fertile(_ c: GraphicsContext) {
+        for ys in [model.fertilePassed.map { layout.y($0) }, model.fertileAhead.map { layout.aheadY($0) }] {
+            guard let first = ys.first, let last = ys.last else { continue }
+            c.stem(from: CGPoint(x: x, y: first), to: CGPoint(x: x, y: last), width: 7, color: Palette.fertile)
+            guard model.isFertileFocus else { continue }
+            for y in ys { c.dot(CGPoint(x: x, y: y), PlantLayout.focusRadius, color: Palette.fertile) }
+        }
+    }
+
+    /// Die Blüte von heute sitzt wie die anderen an einem Zweig, frei neben dem Punkt für heute.
+    private func bloomOfToday(_ c: GraphicsContext) {
+        let y = layout.todayY, flow = model.flows[model.today - 1], radius = Self.radius(flow, model)
+        let distance = 30 + radius * 0.75
+        var twig = Path()
+        twig.move(to: CGPoint(x: x, y: y + 16))
+        twig.addQuadCurve(to: CGPoint(x: x - distance + radius + 1, y: y + 1), control: CGPoint(x: x - 12, y: y + 14))
+        c.stem(twig, width: 2.2, color: Palette.stem)
+        c.bloom(CGPoint(x: x - distance, y: y), radius, count: flow?.petals)
     }
 
     func tops(_ c: GraphicsContext) {
@@ -205,12 +228,12 @@ private struct PlantDrawing {
     }
 
     private func period(_ day: Int, _ c: GraphicsContext) {
-        let y = layout.y(day), side = Self.side(day), radius = Self.radius(model.flows[day - 1], model)
+        let y = layout.y(day), side = Self.side(day, model), radius = Self.radius(model.flows[day - 1], model)
         var twig = Path()
         twig.move(to: CGPoint(x: x, y: y + 5))
         twig.addQuadCurve(to: CGPoint(x: x + side * 17, y: y - 2), control: CGPoint(x: x + side * 8, y: y + 4))
         c.stem(twig, width: 2.2, color: Palette.stem)
-        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius)
+        c.bloom(CGPoint(x: x + side * (20 + radius / 2), y: y - 3), radius, count: model.flows[day - 1]?.petals)
     }
 
     private func passed(_ top: PlantLayout.Top, _ c: GraphicsContext) {
@@ -233,7 +256,7 @@ private struct PlantLabels: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             Color.clear
-            if model.stage == .late { lateLabels } else { topLabels }
+            if model.isFertileFocus { focusLabels } else if model.stage == .late { lateLabels } else { topLabels }
             today
             fertile
             period
@@ -257,15 +280,24 @@ private struct PlantLabels: View {
 
     private func mute(_ s: String) -> Text { Text(s).font(Typo.label).foregroundColor(Palette.mute) }
 
-    private var rightX: CGFloat { layout.x + 22 }
-    private var rightWidth: CGFloat { width - rightX - 12 }
+    private var rightX: CGFloat { layout.x + (model.isFertileFocus ? 28 : 22) }
+    /// Bis zum rechten Rand der Seite, nicht des iPhones.
+    private var rightWidth: CGFloat { width - rightX - Metrics.gutter }
+
+    /// Kinderwunsch: Die nächste Periode steht klein ganz oben, als Spanne in Worten.
+    @ViewBuilder private var focusLabels: some View {
+        if let top = layout.tops.first {
+            place(ink(PlantText.span(model)), x: rightX, y: top.center.y - 9, width: rightWidth, anchor: .leading)
+            place(mute(T("cal.upcoming.start")), x: rightX, y: top.center.y + 10, width: rightWidth, anchor: .leading)
+        }
+    }
 
     @ViewBuilder private var topLabels: some View {
         ForEach(layout.tops, id: \.day) { top in
             // In der Spanne: Tage, die schon ohne Periode vorbei sind, heißen auch so.
             let word = top.day < model.today ? T("plant.passed") : top.day == model.today ? T("today.rel.today")
                 : top.isLikely ? T("plant.likely") : T("plant.possible")
-            let room = min(130, 2 * min(top.center.x, width - top.center.x) - 6)
+            let room = min(130, 2 * min(top.center.x, width - top.center.x) - 2 * Metrics.gutter)
             place(ink(NoBreak.all(model.date(top.day).dayMonth), strong: top.isLikely, size: Typo.body),
                   x: top.center.x, y: top.center.y - top.radius - 32, width: room, anchor: .center)
             place(mute(word), x: top.center.x, y: top.center.y - top.radius - 13, width: room, anchor: .center)
@@ -275,8 +307,8 @@ private struct PlantLabels: View {
     @ViewBuilder private var lateLabels: some View {
         if let top = layout.tops.first {
             let x = top.center.x + top.radius + 12
-            place(ink(T("cal.upcoming.anyDay"), size: Typo.body), x: x, y: 44, width: width - x - 8, anchor: .leading)
-            place(mute(T("plant.estimated")), x: x, y: 65, width: width - x - 8, anchor: .leading)
+            place(ink(T("cal.upcoming.anyDay")), x: x, y: top.center.y - 9, width: width - x - Metrics.gutter, anchor: .leading)
+            place(mute(T("plant.estimated")), x: x, y: top.center.y + 10, width: width - x - Metrics.gutter, anchor: .leading)
         }
         ForEach(layout.passed, id: \.day) { top in
             let isLeft = top.center.x < layout.x
@@ -302,16 +334,28 @@ private struct PlantLabels: View {
     /// „Periode“ (die Blüten stehen für sich).
     private var fertileY: CGFloat? {
         let days = model.fertilePassed
-        guard model.fertileAhead.isEmpty, let first = days.first, let last = days.last else { return nil }
+        guard !model.isFertileFocus, model.fertileAhead.isEmpty, let first = days.first, let last = days.last else { return nil }
         let middle = (layout.y(first) + layout.y(last)) / 2
         return max(layout.todayY + 34, min(middle - 6, periodY - 50))
     }
 
+    /// Kinderwunsch: Die Worte stehen neben der Mitte der sieben Tage und weichen dem Punkt für heute aus.
+    private var focusY: CGFloat? {
+        guard model.isFertileFocus, let days = model.fertile else { return nil }
+        let top = layout.aheadY(days.upperBound), bottom = layout.aheadY(days.lowerBound), middle = (top + bottom) / 2
+        guard abs(layout.todayY - middle) < 52 else { return middle }
+        return layout.todayY + (layout.todayY >= middle ? -52 : 52)
+    }
+
     private var showsPeriod: Bool { fertileY.map { $0 + 38 < periodY - 6 } ?? true }
 
+    private var aheadMiddle: CGFloat? {
+        guard let first = model.fertileAhead.first, let last = model.fertileAhead.last else { return nil }
+        return (layout.aheadY(first) + layout.aheadY(last)) / 2
+    }
+
     @ViewBuilder private var fertile: some View {
-        if let first = model.fertileAhead.first, let last = model.fertileAhead.last {
-            let middle = (layout.aheadY(first) + layout.aheadY(last)) / 2
+        if let middle = focusY ?? aheadMiddle {
             let blue = Text(T("flower.fertile")).font(Typo.labelStrong).foregroundColor(Palette.fertileText)
             place(blue, x: rightX, y: middle - 19, width: rightWidth, anchor: .leading)
             place(mute(PlantText.fertile(model)), x: rightX, y: middle, width: rightWidth, anchor: .leading)
@@ -330,14 +374,14 @@ private struct PlantLabels: View {
             }
         } else if model.stage != .period, showsPeriod {
             let x = layout.x + 58
-            place(ink(T("legend.period")), x: x, y: periodY - 3, width: width - x - 12, anchor: .leading)
-            place(mute(T("plant.from", NoBreak.all(model.start.dayMonthLong))), x: x, y: periodY + 15, width: width - x - 12,
+            place(ink(T("legend.period")), x: x, y: periodY - 3, width: width - x - Metrics.gutter, anchor: .leading)
+            place(mute(T("plant.from", NoBreak.all(model.start.dayMonthLong))), x: x, y: periodY + 15, width: width - x - Metrics.gutter,
                   anchor: .leading)
         }
     }
 
     @ViewBuilder private func periodDay(_ day: Int) -> some View {
-        let side = PlantDrawing.side(day), y = layout.y(day)
+        let side = PlantDrawing.side(day, model), y = layout.y(day)
         let anchor: Alignment = side > 0 ? .leading : .trailing
         let flow = model.flows[day - 1]
         place(ink(T("today.fig.period", day)), x: layout.x + side * 54, y: flow == nil ? y : y - 6, width: 120, anchor: anchor)
@@ -393,11 +437,7 @@ struct PlantList: View {
 
     private func fertile(detail: String) -> some View {
         row(T("legend.fertile.short"), detail) {
-            VStack(spacing: 6) {
-                DotView(radius: 6)
-                DotView(radius: 6)
-                DotView(radius: 6)
-            }
+            FertileSign(width: 10, height: 44)
         }
     }
 
@@ -406,7 +446,7 @@ struct PlantList: View {
             icon().frame(width: 72)
             VStack(alignment: .leading, spacing: 0) {
                 Text(title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
-                Text(detail).font(Typo.body).foregroundStyle(Palette.mute)
+                if !detail.isEmpty { Text(detail).font(Typo.body).foregroundStyle(Palette.mute) }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)

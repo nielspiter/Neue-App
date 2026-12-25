@@ -55,6 +55,7 @@ struct HistoryView: View {
                         .buttonStyle(PillStyle())
                 }
             }
+            .clearsTabBar()
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: HistoryPage.self) { page in
@@ -133,7 +134,7 @@ struct HistoryView: View {
                 .padding(.top, 14)
         }
         .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 12)
+        .padding(.top, 8)
         BedView(examples: [28, 31, 29], running: running)
             .padding(.top, 14)
             .padding(.bottom, 14)
@@ -297,8 +298,8 @@ struct BedView: View {
 
 // MARK: Unterseiten
 
-/// Rahmen einer Unterseite: Zurück-Pfeil des Systems, großer Titel im Inhalt.
-private struct SubPage<Content: View>: View {
+/// Rahmen jeder Unterseite in Verlauf und „Ich“: Zurück-Pfeil des Systems, großer Titel im Inhalt.
+struct SubPage<Content: View>: View {
     let title: String
     let content: Content
 

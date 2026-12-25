@@ -112,6 +112,10 @@ enum DayRange {
     static func text(_ r: ClosedRange<Date>) -> String {
         let a = CycleMath.day(r.lowerBound), b = CycleMath.day(r.upperBound)
         if a == b { return a.dayMonth }
+        // Über den Jahreswechsel schriebe das System beide Jahreszahlen dazu; das ist hier nur Ballast und zu breit.
+        if CycleMath.calendar.component(.year, from: a) != CycleMath.calendar.component(.year, from: b) {
+            return a.dayMonth + " – " + b.dayMonth
+        }
         let f = DateIntervalFormatter()
         f.locale = AppLanguageChoice.locale
         f.calendar = CycleMath.calendar

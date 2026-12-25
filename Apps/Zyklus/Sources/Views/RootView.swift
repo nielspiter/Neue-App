@@ -32,10 +32,10 @@ struct RootView: View {
         let showsBar = !store.deepTabs.contains(store.tab)
         ZStack(alignment: .bottom) {
             TabView(selection: $store.tab) {
-                page("today", bar: showsBar) { TodayView { entryDay = EntryDay(day: $0) } }
-                page("calendar", bar: showsBar) { CalendarView { entryDay = EntryDay(day: $0) } }
-                page("history", bar: showsBar) { HistoryView() }
-                page("me", bar: showsBar) { MeView() }
+                page("today") { TodayView { entryDay = EntryDay(day: $0) } }
+                page("calendar") { CalendarView { entryDay = EntryDay(day: $0) } }
+                page("history") { HistoryView() }
+                page("me") { MeView() }
             }
             if showsBar { TabBar(selection: $store.tab) }
         }
@@ -67,12 +67,9 @@ struct RootView: View {
         .limitsLargestType()
     }
 
-    /// Eine Seite mit Platz für die Leiste, damit das Ende jeder Liste erreichbar bleibt.
-    private func page<Content: View>(_ id: String, bar: Bool, @ViewBuilder content: () -> Content) -> some View {
+    /// Eine Seite ohne Leiste des Systems. Den Platz für die eigene hält jede Hauptseite selbst frei (`clearsTabBar`).
+    private func page<Content: View>(_ id: String, @ViewBuilder content: () -> Content) -> some View {
         content()
-            .safeAreaInset(edge: .bottom, spacing: 0) {
-                Color.clear.frame(height: bar ? TabBar.height : 0).allowsHitTesting(false)
-            }
             .tag(id)
             .toolbar(.hidden, for: .tabBar)
     }

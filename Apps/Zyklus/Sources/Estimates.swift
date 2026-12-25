@@ -109,6 +109,31 @@ struct CalendarMark: Equatable, Sendable {
     }
 }
 
+/// Zusammenhängende Tage in einer Kalenderwoche (Spalten 0 bis 6), für das Band der Periode und die blaue Linie.
+struct WeekRun: Equatable, Sendable {
+    var first: Int
+    var last: Int
+    /// Geht in der Woche davor oder danach weiter: Dort bleibt das Ende offen.
+    var continuesBefore = false
+    var continuesAfter = false
+
+    /// `days`: neun Tage, der Sonntag davor, Montag bis Sonntag, der Montag danach.
+    static func make(_ days: [Bool]) -> [WeekRun] {
+        guard days.count == 9 else { return [] }
+        var runs: [WeekRun] = []
+        for column in 0..<7 where days[column + 1] {
+            if let last = runs.last, last.last == column - 1 {
+                runs[runs.count - 1].last = column
+            } else {
+                runs.append(WeekRun(first: column, last: column))
+            }
+        }
+        if days[0], let first = runs.first, first.first == 0 { runs[0].continuesBefore = true }
+        if days[8], let last = runs.last, last.last == 6 { runs[runs.count - 1].continuesAfter = true }
+        return runs
+    }
+}
+
 /// Muster vor der Periode (Premium): je Beschwerde, in welchen Zyklen sie in den Tagen vor der Periode notiert war.
 struct PatternModel: Equatable, Sendable {
     struct Row: Equatable, Identifiable, Sendable {

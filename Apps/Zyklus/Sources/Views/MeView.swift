@@ -46,10 +46,11 @@ struct MeView: View {
                     moreRows.padding(.top, 14)
                 }
                 .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 12)
+                .padding(.top, 8)
                 .padding(.bottom, Metrics.pageBottom)
             }
             .shotScroll()
+            .clearsTabBar()
             .appBackground()
             .coversStatusBar()
             .toolbar(.hidden, for: .navigationBar)
@@ -208,21 +209,10 @@ struct MeView: View {
     }
 
     private func subpage<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        ScrollView {
+        SubPage(title) {
             VStack(alignment: .leading, spacing: 0) { content() }
-                .padding(.horizontal, Metrics.gutter)
-                .padding(.top, 14)
-                .padding(.bottom, Metrics.pageBottom)
+                .padding(.top, 18)
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .shotScroll()
-        .appBackground()
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(.visible, for: .navigationBar)
-        .toolbarBackground(Palette.bg, for: .navigationBar)
-        .toolbar { ToolbarItem(placement: .principal) { SheetTitle(text: title) } }
-        .toolbarRole(.editor)
     }
 
     // MARK: Werte
@@ -291,7 +281,7 @@ struct MeView: View {
             }
             if FertileWindow.enabled, settings.showFertile, !store.hidesFertileForPill(logs) {
                 ToggleRow(title: T("me.rem.fertile"), detail: nextText(next.fertile), isOn: reminder(\.fertile)) {
-                    DotView(radius: 5).frame(width: 32)
+                    FertileSign().frame(width: 32)
                 }
             }
             ToggleRow(title: T("me.rem.pill"), isOn: reminder(\.pill)) { PillSign().frame(width: 32) }

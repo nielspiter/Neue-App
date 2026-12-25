@@ -35,6 +35,8 @@ struct CyclePaywall: View {
     @State private var isBusy = false
     @State private var notice: Notice?
     @State private var promise: Reminders.Promise = .none
+    @State private var contentHeight: CGFloat = 0
+    @State private var pageHeight: CGFloat = 0
 
     /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`): Beispielpreise, sichtbar so benannt.
     private var isSample: Bool {
@@ -97,15 +99,17 @@ struct CyclePaywall: View {
                 }
             }
             .padding(.horizontal, Metrics.gutter)
-            .padding(.bottom, 20)
+            .padding(.bottom, 12)
+            .readsHeight { contentHeight = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
         .shotScroll()
+        .readsHeight { pageHeight = $0 }
         .appBackground()
         .safeAreaInset(edge: .top, spacing: 0) { closeBar }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if !isLarge {
-                FootBar {
+                FootBar(isCut: contentHeight > pageHeight + 1) {
                     purchase
                     ViewThatFits(in: .horizontal) {
                         HStack(spacing: 0) { links(Palette.ink) }
@@ -138,20 +142,23 @@ struct CyclePaywall: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Metrics.gutter)
+        // Bei sehr großer Schrift rollt Text bis hierher: Abstand und Linie halten ihn vom Kreuz fern.
+        .padding(.bottom, isLarge ? 8 : 0)
         .background(Palette.bg.ignoresSafeArea(edges: .top))
+        .overlay(alignment: .bottom) { if isLarge { Hairline() } }
     }
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
             AppTitle(T("pay.title"))
-            PatternPicture(days: Self.exampleDays, pitch: isLarge ? 13 : 23, radius: isLarge ? 22 : 24)
+            PatternPicture(days: Self.exampleDays, pitch: isLarge ? 13 : 14, radius: isLarge ? 22 : 24)
                 .padding(.horizontal, -Metrics.gutter)
-                .padding(.top, 18)
+                .padding(.top, 14)
             found
-                .padding(.top, 12)
-            if !isLarge { scope.padding(.top, 8) }
+                .padding(.top, 8)
+            if !isLarge { scope.padding(.top, 6) }
         }
-        .padding(.bottom, 20)
+        .padding(.bottom, 16)
     }
 
     /// „Heißhunger in 4 von 5 Zyklen“ mit dem Wort „Beispiel“: Die Zyklen im Bild sind erfunden.
@@ -236,8 +243,8 @@ struct CyclePaywall: View {
                 if isLarge { Spacer(minLength: 0) }
             }
             .padding(.horizontal, isLarge ? 16 : 18)
-            .padding(.vertical, 12)
-            .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+            .padding(.vertical, isLarge ? 12 : 9)
+            .frame(maxWidth: .infinity, minHeight: 62, alignment: .leading)
             .overlay { shape.strokeBorder(isOn ? Palette.action : Palette.line, lineWidth: isOn ? 2 : 1) }
             .contentShape(shape)
         }

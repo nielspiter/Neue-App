@@ -42,6 +42,7 @@ struct TodayView: View {
         } foot: {
             foot(forecast, spans)
         }
+        .clearsTabBar()
         .coversStatusBar()
         .onChange(of: store.today) { _, _ in
             chosenDay = nil
@@ -104,8 +105,10 @@ struct TodayView: View {
     // MARK: Pflanze
 
     @ViewBuilder private func cycle(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
-        if let head = TodayHead.make(f, today: today, fertile: store.headlineFertile(f, logs)),
-           let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs)) {
+        let fertile = store.headlineFertile(f, logs)
+        if let head = TodayHead.make(f, today: today, fertile: fertile),
+           let model = PlantModel.make(spans: spans, flows: flows, forecast: f, showFertile: store.showsFertile(logs),
+                                       focusFertile: fertile != nil) {
             self.head(head, detail: chosenDay.map { PlantText.day($0, model) } ?? head.detail, isChosen: chosenDay != nil, info: true)
             if head.isLate {
                 NoteText(LateText.make(f))
@@ -120,7 +123,6 @@ struct TodayView: View {
             } else {
                 PlantView(model: model, entry: entry, selected: $chosenDay, openEntry: openLast)
                     .padding(.top, head.isLate ? 6 : 0)
-                if entry == nil, let lastEntry { entryRow(lastEntry) }
             }
             undoRow
             if let note = periodNote(f, spans) {
@@ -167,30 +169,6 @@ struct TodayView: View {
         return entry.day > model.periodDays ? entry : nil
     }
 
-    private func entryRow(_ entry: PlantEntry) -> some View {
-        Button(action: openLast) {
-            HStack(spacing: 12) {
-                LeafView(length: 26)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(entry.title).font(Typo.labelStrong).foregroundStyle(Palette.ink)
-                    Text(entry.text).font(Typo.label).foregroundStyle(Palette.mute)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Chevron()
-            }
-            .padding(.vertical, 8)
-            .frame(minHeight: 54)
-            .ruled()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityHint(T("entry.edit.hint"))
-        .padding(.horizontal, Metrics.gutter)
-        .padding(.top, 16)
-    }
-
     // MARK: Erster Tag der Periode
 
     @ViewBuilder private func firstDay(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
@@ -212,9 +190,9 @@ struct TodayView: View {
     private func openFlower(lastCycle: Int?) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         return VStack(spacing: 0) {
-            OpeningBloom(radius: isLarge ? 70 : 98, isOpen: !opens)
+            OpeningBloom(radius: isLarge ? 70 : 88, isOpen: !opens)
             ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 3).fill(Palette.stem).frame(width: 6, height: 62)
+                RoundedRectangle(cornerRadius: 3).fill(Palette.stem).frame(width: 6, height: 54)
                 if let lastCycle, !isLarge {
                     HStack(spacing: 0) {
                         Color.clear
@@ -222,7 +200,7 @@ struct TodayView: View {
                             .padding(.leading, 20)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(height: 62)
+                    .frame(height: 54)
                 }
             }
             .padding(.top, 6)
@@ -282,13 +260,17 @@ struct TodayView: View {
 
     // MARK: Knöpfe
 
-    /// Immer zuerst „Eintragen“, darunter die Handlung, die gerade passt. Vor der ersten Periode steht dort der eine
-    /// Schritt, der daraus eine Vorausschau macht.
+    /// Ein breiter Knopf, darunter als Schrift die zweite Handlung. Meist ist der Knopf „Eintragen“; ist die Periode fällig
+    /// oder überfällig, ist es „Periode hat heute begonnen“, vor der ersten Periode ihr erster Tag.
     @ViewBuilder private func foot(_ f: Forecast, _ spans: [PeriodSpan]) -> some View {
         if !settings.paused, spans.isEmpty {
             Button { pickFirst = true } label: { Text(T("today.first.choose")) }
                 .buttonStyle(PillStyle())
             second(T("today.start"), action: startTapped)
+        } else if isDue(f, spans) {
+            Button(action: startTapped) { Text(T("today.start")) }
+                .buttonStyle(PillStyle())
+            second(T("entry.add")) { onAdd(today) }
         } else {
             Button { onAdd(today) } label: { Text(T("entry.add")) }
                 .buttonStyle(PillStyle())
@@ -302,15 +284,21 @@ struct TodayView: View {
             } else if let last = spans.last, CycleMath.days(from: last.end, to: today) <= 2 {
                 second(T("today.start.again"), action: startTapped)
             } else {
-                let isDue = PeriodStartEmphasis.isEmphasized(f, today: today) || f.lateDays > 0
-                second(T("today.start"), kind: isDue ? .due : .second, action: startTapped)
+                second(T("today.start"), action: startTapped)
             }
         }
     }
 
-    private func second(_ title: String, kind: PillStyle.Kind = .second, action: @escaping () -> Void) -> some View {
+    /// Der Beginn der nächsten Periode steht an. Nicht direkt nach einer beendeten: Dort heißt es „doch noch nicht vorbei“.
+    private func isDue(_ f: Forecast, _ spans: [PeriodSpan]) -> Bool {
+        guard !settings.paused, f.periodDay == nil, let last = spans.last,
+              CycleMath.days(from: last.end, to: today) > 2 else { return false }
+        return PeriodStartEmphasis.isEmphasized(f, today: today) || f.lateDays > 0
+    }
+
+    private func second(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(title) }
-            .buttonStyle(PillStyle(kind: kind))
+            .buttonStyle(PillStyle(kind: .second))
     }
 
     private func startTapped() {
