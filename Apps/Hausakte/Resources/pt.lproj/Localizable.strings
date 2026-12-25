@@ -52,7 +52,6 @@
 "common.discard" = "Descartar";
 "common.save" = "Guardar";
 "archive.noDeadlines" = "Ainda não há prazos. Digitalize um documento de identificação ou um contrato. A Folenda procura os prazos.";
-"archive.recent" = "Arquivados recentemente";
 "folder.emptyHint" = "Ainda não há nada. Toque em «Digitalizar» em baixo.";
 "check.notNeeded" = "não preciso";
 "check.markNotNeeded" = "Não preciso";
@@ -79,7 +78,7 @@
 "filing.folder" = "Pasta";
 "filing.person" = "Pessoa";
 "filing.deadline" = "Prazo";
-"filing.remind" = "Lembrar";
+"filing.remind" = "Lembrete";
 "filing.storedHere" = "A Folenda guarda o PDF apenas neste iPhone, sem marca de água.";
 "filing.saveFailed" = "Não foi possível arquivar. O armazenamento do iPhone está cheio?";
 "filing.idNote" = "Cópia do documento de identificação: para uso pessoal. Antes de a partilhar, verifique de que dados o destinatário necessita.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "Falta: %@";
 "check.elsewhere" = "%@ está em “%@”.";
 "remind.asks" = "Ao guardar, o iPhone pergunta se o Folenda pode enviar-lhe lembretes.";
-"q.welcome.body" = "Digitaliza um documento. O Folenda sugere a pasta e avisa antes de o prazo terminar.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Excerto do documento: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d meses antes";
 "deadline.inspection.short" = "até";
 "deadline.warrantyEnd.short" = "até";
-"deadline.expires.list" = "fim da validade";
-"deadline.cancelBy.list" = "cancelável";
-"deadline.inspection.list" = "inspeção";
-"deadline.warrantyEnd.list" = "fim da garantia";
 "folder.empty" = "Ainda vazia";
 "folder.complete" = "Completa";
 "folder.deadlines" = "Faltam %d prazos";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d resultado";
 "search.results.few" = "%d resultados";
 "import.title" = "Importar";
-"archive.next" = "Próximo prazo";
 "archive.all" = "Ver os %d";
-"archive.allDeadlines" = "Os %d prazos";
 "archive.overdue" = "%d prazos ultrapassados";
 "archive.overdue.one" = "%d prazo ultrapassado";
 "archive.overdue.few" = "%d prazos ultrapassados";
-"archive.complete" = "%d de %d completas";
 "archive.empty.body" = "A Folenda encontra o prazo, sugere uma pasta e avisa-o a tempo.";
 "archive.empty.import" = "Importar uma fotografia ou um PDF";
 "import.failed" = "Não é possível importar. São aceites PDF e imagens.";
-"deadline.enter" = "Introduzir";
 "deadline.notFound" = "Prazo não detetado. Introduza a data.";
 "deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como tratado";
 "deadline.cancelledOn" = "Cancelado em %@";
 "deadline.doneOn" = "Tratado em %@";
 "deadline.markDone" = "Tratado";
-"deadlines.allRemind" = "Vai receber um lembrete dos %d.";
-"deadlines.allRemind.one" = "Vai receber um lembrete deste prazo.";
-"deadlines.allRemind.few" = "Vai receber um lembrete dos %d.";
 "deadlines.someRemind" = "Vai receber um lembrete de %d de %d.";
 "doc.showText" = "Ver o texto";
 "doc.showOriginal" = "Ver o original";
@@ -369,9 +356,26 @@
 "name.skip" = "Continuar sem nome";
 "name.use" = "Usar este nome";
 "q.sample.label" = "Exemplo, %@";
-"access.full" = "Documentos sem limite e todas as pastas de emergência.";
-"access.free" = "Prazos, pesquisa, exportação e bloqueio continuam grátis.";
+"access.full" = "Documentos sem limite, pastas de emergência também para o médico e os vizinhos.";
+"access.free" = "%d documentos, todos os prazos e a pasta de emergência para a família.";
 "access.lifetime.detail" = "sem subscrição";
 "access.perYear" = "por ano";
 "access.fine.yearly" = "Renova-se todos os anos por %@ até cancelar nas definições do iPhone.";
 "paywall.places" = "%d arquivados, ainda %d grátis";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Aviso prévio de 1 mês antes de %@";
+"common.sample" = "Exemplo";
+"common.done" = "Concluído";
+"filing.paper" = "Documento";
+"filed.title" = "%@ está no arquivo";
+"filed.reminds" = "%@ lembra-o em";
+"filed.next" = "Digitalizar o próximo documento";
+"weeks.left" = "faltam %d semanas";
+"weeks.left.one" = "falta %d semana";
+"weeks.left.few" = "faltam %d semanas";
+"months.left" = "faltam %d meses";
+"months.left.one" = "falta %d mês";
+"months.left.few" = "faltam %d meses";
+"access.with.title" = "Com Completo:";
+"access.free.title" = "Continua grátis:";

@@ -73,6 +73,17 @@ extension View {
         modifier(LensCard(size: size, closed: closed, ground: ground, tinted: tinted, hasShadow: hasShadow))
     }
 
+    /// Läuft unten auf dieser Höhe weich aus; Schatten und Rand oben und an den Seiten bleiben.
+    func fadesOut(_ height: CGFloat) -> some View {
+        mask {
+            VStack(spacing: 0) {
+                Color.black
+                if height > 0 { LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: height) }
+            }
+            .padding(.horizontal, -20).padding(.top, -20).padding(.bottom, height > 0 ? 0 : -20)
+        }
+    }
+
     /// Ein Blatt Papier: feiner Rand und weicher Schatten; im Dunkeln etwas gedämpft und ohne Schatten.
     func paperSheet(_ radius: CGFloat, isMini: Bool = false) -> some View {
         modifier(PaperLook(radius: radius, isMini: isMini))
@@ -155,8 +166,8 @@ struct FoundLayout: Equatable {
             let taken = lens.height + 2 * air
             let free = max(0, limit - taken) / max(scale, 0.01), most = max(0, limit + slack - taken) / max(scale, 0.01)
             from = sheet.airy(max(0, sheet.cutTop - max(0, free - 27)))
-            // Fast oben: dann gleich vom Blattrand an, sonst klebt das Firmenzeichen an der Kante.
-            if from < 60, sheet.cutTop + 12 <= most { from = 0 }
+            // Wo es passt, beginnt der Ausschnitt am Blattrand: Der Briefkopf ist ganz zu sehen.
+            if sheet.cutTop + 12 <= most { from = 0 }
             to = sheet.airy(min(sheet.height, sheet.cutBottom + max(12, free - (sheet.cutTop - from))))
             let last = sheet.cutBottom + max(0, most - (sheet.cutTop - from))
             if to > last { to = sheet.lastBlank(from: sheet.cutBottom, through: last) }
@@ -178,6 +189,8 @@ struct FoundLine: View {
     /// Lesarten des Namens: Ihre unsicheren Buchstaben werden im Bild gesucht und genau dort unterstrichen (Namensfrage).
     var readings: [LineInk.Reading] = []
     var minLens: CGFloat = 48
+    /// Läuft unten weich aus statt mit einer Kante (Ablegen).
+    var fades = false
     /// Auch bei sehr großer Schrift das Bild zeigen, dann nur die Klammer ohne Seite.
     var keepsImage = false
     /// Das Papier, solange die Stelle gesucht wird; ohne Angabe ein leeres Blatt.
@@ -229,8 +242,11 @@ struct FoundLine: View {
     }
 
     private var sheetRadius: CGFloat {
-        if case .page = frame { return isSmall ? 5 : 6 }
-        return 14
+        switch frame {
+        case .page: return isSmall ? 5 : 6
+        case .top: return 8
+        case .tight: return 14
+        }
     }
 
     /// Solange die Stelle gesucht wird, steht schon ein leeres Blatt in etwa dieser Höhe da.
@@ -253,6 +269,7 @@ struct FoundLine: View {
             }
             .background(Color.white)
             .paperSheet(sheetRadius)
+            .fadesOut(fades ? min(38, l.lower) : 0)
             lens(found, l.line)
                 .frame(width: l.lens.width, height: l.lens.height)
                 .lensCard(l.lens.width < 240 ? .small : .normal, closed: open)
@@ -326,24 +343,21 @@ struct QuoteText: View {
     }
 }
 
-/// Ganze erste Seite, nie beschnitten. Mit `quote` ist die Zeile mit der Frist hell violett hinterlegt.
+/// Ganze erste Seite, nie beschnitten.
 struct PageMini: View {
     let source: PaperSource
     let width: CGFloat
     var radius: CGFloat = 2.5
-    var quote: String?
     @State private var image: UIImage?
-    @State private var mark: CGRect?
 
-    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5, quote: String? = nil) {
+    init(source: PaperSource, width: CGFloat, radius: CGFloat = 2.5) {
         self.source = source
         self.width = width
         self.radius = radius
-        self.quote = quote
     }
 
-    init(url: URL, width: CGFloat, radius: CGFloat = 2.5, quote: String? = nil) {
-        self.init(source: .file(url), width: width, radius: radius, quote: quote)
+    init(url: URL, width: CGFloat, radius: CGFloat = 2.5) {
+        self.init(source: .file(url), width: width, radius: radius)
     }
 
     var body: some View {
@@ -351,28 +365,109 @@ struct PageMini: View {
             Color.white
             if let image {
                 Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit)
-                    .overlay { GeometryReader { geo in highlight(geo.size) } }
             }
         }
         .frame(width: width, height: width * Paper.ratio)
         .paperSheet(radius, isMini: width < 200)
         .accessibilityHidden(true)
-        .task(id: source.key + (quote ?? "")) {
-            image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360)
-            if let quote, case .file(let url) = source { mark = await QuoteLocator.mark(url, quote: quote) }
+        .task(id: source.key) { image = await PageThumbs.page(for: source, pixels: width > 60 ? 760 : 360) }
+    }
+}
+
+/// Vorschau eines Papiers im Querformat: der Kopf mit dem Absender, bei Ausweisen die ganze Karte.
+struct PaperPreview: View {
+    let url: URL
+    let width: CGFloat
+    var radius: CGFloat = 6
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            Color.white
+            if let image { Image(uiImage: image).resizable().interpolation(.high) }
+        }
+        .frame(width: width, height: width * PaperHead.ratio)
+        .paperSheet(radius, isMini: true)
+        .accessibilityHidden(true)
+        .task(id: url) { image = await PageThumbs.head(for: url) }
+    }
+}
+
+/// Eine Mappe von oben: das neueste Papier, dahinter der Rand des nächsten. Höchstens zwei, nichts gedreht. Leer: gestrichelter Platz.
+struct PaperPile: View {
+    let urls: [URL]
+    let width: CGFloat
+    private static let peek: CGFloat = 7
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            if urls.count > 1 {
+                PaperPreview(url: urls[1], width: width).scaleEffect(0.88, anchor: .top)
+            }
+            Group {
+                if let first = urls.first {
+                    PaperPreview(url: first, width: width)
+                } else {
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .strokeBorder(Palette.empty, style: StrokeStyle(lineWidth: 1.25, dash: [3.5, 3]))
+                        .frame(width: width, height: width * PaperHead.ratio)
+                }
+            }
+            .padding(.top, Self.peek)
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// Aufgefächerte Papiere der Bezahlseite: vorn das neueste mit Fundstelle in der Klammer, dahinter höchstens zwei je Seite. Unten läuft
+/// der Fächer weich aus.
+struct PaperFan: View {
+    struct Front {
+        let source: PaperSource
+        var quote: String?
+    }
+
+    let front: Front
+    /// Von innen nach außen, abwechselnd rechts und links.
+    let others: [PaperSource]
+    var sheet: CGFloat = 150
+    let height: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isOpen = false
+
+    var body: some View {
+        // Gedreht wird um einen Punkt weit unter dem Papier, damit der Fächer wie in einer Hand liegt.
+        let anchor = UnitPoint(x: 0.5, y: 2)
+        ZStack(alignment: .top) {
+            ForEach(Array(others.enumerated().reversed()), id: \.offset) { i, source in
+                PageMini(source: source, width: sheet, radius: 5)
+                    .rotationEffect(.degrees(isOpen ? Self.angle(i) : 0), anchor: anchor)
+                    .padding(.top, 14)
+            }
+            Group {
+                if let quote = front.quote {
+                    FoundLine(source: front.source, quote: quote, frame: .page(lens: sheet + 32), width: sheet)
+                } else {
+                    PageMini(source: front.source, width: sheet, radius: 5)
+                }
+            }
+            .padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: height, alignment: .top)
+        .mask {
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                           startPoint: .top, endPoint: .bottom)
+                .padding(.horizontal, -20)
+        }
+        .accessibilityHidden(true)
+        .onAppear {
+            if reduceMotion { isOpen = true } else { withAnimation(.easeOut(duration: 0.5)) { isOpen = true } }
         }
     }
 
-    @ViewBuilder private func highlight(_ size: CGSize) -> some View {
-        if let mark {
-            let box = CGRect(x: mark.minX * size.width, y: mark.minY * size.height, width: mark.width * size.width, height: mark.height * size.height)
-                .insetBy(dx: -1, dy: -0.75)
-            Rectangle().fill(Paper.violet.opacity(0.32))
-                .blendMode(.multiply)
-                .frame(width: box.width, height: box.height)
-                .position(x: box.midX, y: box.midY)
-        }
-    }
+    /// 7,5° und 15°, abwechselnd nach rechts und links.
+    static func angle(_ i: Int) -> Double { (i % 2 == 0 ? 7.5 : -7.5) * Double(i / 2 + 1) }
 }
 
 /// Leerer Platz für ein Papier: gestrichelt, ohne Zeichen.

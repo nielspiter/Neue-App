@@ -66,12 +66,10 @@ struct DocumentView: View {
 
     private var closeButton: some View {
         Button { dismiss() } label: {
-            Text(T("common.close")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
+            RoundLabel(glyph: .close)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
     }
 
     private func bar(_ doc: Doc) -> some View {
@@ -211,7 +209,7 @@ struct DocumentView: View {
                         }
                     }
                     .padding(.top, 4)
-                    Text(daysLeftText(days).capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(isUrgent(days) ? Palette.warn : Palette.sub)
+                    Text(timeLeftText(days).capitalizedFirst).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(isUrgent(days) ? Palette.warn : Palette.sub)
                         .padding(.top, 8)
                     if let reckoning = d.reckoning?.text { note(reckoning).padding(.top, 2) }
                     if d.quote == nil { note(T("certainty.manual").capitalizedFirst).padding(.top, 2) }
@@ -292,7 +290,6 @@ struct DocumentView: View {
             } label: { ValueRow(title: reading ? T("doc.rereading") : T("doc.reread")) }
                 .disabled(reading)
             Button { confirmDelete = true } label: { ValueRow(title: T("doc.delete"), color: Palette.warn, isLink: false) }
-            Hairline()
         }
         .buttonStyle(.plain)
     }
@@ -352,7 +349,7 @@ struct MissingDeadline: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             FlowRow(spacing: 10) {
-                Button(T("deadline.enter"), action: onEnter).buttonStyle(.pill)
+                Button(T("deadline.add"), action: onEnter).buttonStyle(.pill)
                 Button(T("deadline.none"), action: onNone).buttonStyle(.pill)
             }
         }
@@ -369,14 +366,21 @@ struct ValueRow: View {
     /// Kleiner Hinweis unter dem Wert.
     var hint: String?
     var minHeight: CGFloat = 50
+    /// Breite der Beschriftung; dann steht der Wert links daneben statt am rechten Rand.
+    var labelWidth: CGFloat?
+    /// Linie darüber.
+    var hasLine = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(label: String, value: String, hint: String? = nil, isLink: Bool = true, minHeight: CGFloat = 50) {
+    init(label: String, value: String, hint: String? = nil, isLink: Bool = true, minHeight: CGFloat = 50, labelWidth: CGFloat? = nil,
+         hasLine: Bool = true) {
         self.label = label
         self.value = value
         self.hint = hint
         self.isLink = isLink
         self.minHeight = minHeight
+        self.labelWidth = labelWidth
+        self.hasLine = hasLine
     }
 
     init(title: String, color: Color = Palette.ink, isLink: Bool = true, minHeight: CGFloat = 50) {
@@ -389,7 +393,13 @@ struct ValueRow: View {
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         HStack(spacing: 8) {
-            if let label, !isLarge {
+            if let label, let labelWidth, !isLarge {
+                Text(label).font(Typo.text(16)).foregroundStyle(Palette.quiet)
+                    .lineLimit(1).minimumScaleFactor(0.75)
+                    .frame(width: labelWidth, alignment: .leading)
+                texts(.leading)
+                Spacer(minLength: 8)
+            } else if let label, !isLarge {
                 Text(label).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub).fixedSize()
                 Spacer(minLength: 8)
                 texts(.trailing)
@@ -405,14 +415,14 @@ struct ValueRow: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, isLarge ? 14 : 8)
         .frame(maxWidth: .infinity, minHeight: minHeight)
-        .overlay(alignment: .top) { Hairline() }
+        .overlay(alignment: .top) { if hasLine { Hairline() } }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 
     private func texts(_ side: HorizontalAlignment) -> some View {
         VStack(alignment: side, spacing: 1) {
-            Text(value).font(Typo.fitting(value, 17, label == nil ? .medium : .regular, inset: label == nil || typeSize.isAccessibilitySize ? 90 : 190))
+            Text(value).font(Typo.fitting(value, 17, label == nil || labelWidth != nil ? .medium : .regular, inset: label == nil || typeSize.isAccessibilitySize ? 90 : 190))
                 .foregroundStyle(color)
             if let hint { Text(hint).font(Typo.text(14, .regular, .footnote)).foregroundStyle(Palette.sub) }
         }

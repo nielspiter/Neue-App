@@ -166,16 +166,15 @@ enum DemoPaper {
         p.stroke()
     }
 
-    /// Umriss statt eines Gesichts.
+    /// Platz des Fotos: eine neutrale Fläche, bewusst kein Gesicht und kein Umriss.
     private static func portrait(_ x: CGFloat, _ y: CGFloat) {
-        let size = CGSize(width: 150, height: 193)
-        box(x, y, size.width, size.height, hex(0xF4F7F9))
-        guard let cg = UIGraphicsGetCurrentContext() else { return }
+        let area = CGRect(x: x, y: y, width: 150, height: 193)
+        guard let cg = UIGraphicsGetCurrentContext(),
+              let tone = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: [hex(0xDFE5E9).cgColor, hex(0xC3CCD3).cgColor] as CFArray,
+                                    locations: [0, 1]) else { return }
         cg.saveGState()
-        UIBezierPath(rect: CGRect(origin: CGPoint(x: x, y: y), size: size)).addClip()
-        hex(0xA9B6C1).setFill()
-        UIBezierPath(ovalIn: CGRect(x: x + 42, y: y + 46, width: 66, height: 66)).fill()
-        UIBezierPath(ovalIn: CGRect(x: x + 15, y: y + 128, width: 120, height: 130)).fill()
+        UIBezierPath(roundedRect: area, cornerRadius: 4).addClip()
+        cg.drawLinearGradient(tone, start: area.origin, end: CGPoint(x: area.maxX, y: area.maxY), options: [])
         cg.restoreGState()
     }
 
@@ -186,13 +185,12 @@ enum DemoPaper {
         put(value, x, y + small + 2, size, bold: bold, width: 175)
     }
 
-    private static func table(_ rows: [(String, String)], y: CGFloat, step: CGFloat = 30, striped: Bool = true) {
+    private static func table(_ rows: [(String, String)], y: CGFloat, step: CGFloat = 30) {
         for (i, row) in rows.enumerated() {
             let top = y + CGFloat(i) * step
-            if striped, i % 2 == 0 { box(60, top, 475, step, hex(0xF3F5F8)) }
+            if i % 2 == 0 { box(60, top, 475, step, hex(0xF3F5F8)) }
             put(row.0, 72, top + 7, 12.5, width: 300)
             put(row.1, 405, top + 7, 12.5, width: 120, right: true)
-            if !striped { rule(top + step - 1, hex(0xE3E6EA)) }
         }
     }
 
@@ -276,6 +274,7 @@ enum DemoPaper {
 
     private static func contents(_ quote: String) {
         let blue = hex(0x0F5B8C)
+        box(0, 0, 596, 124, hex(0xDCEBF5))
         fill([CGPoint(x: 63, y: 83), CGPoint(x: 63, y: 65), CGPoint(x: 79, y: 52), CGPoint(x: 95, y: 65), CGPoint(x: 95, y: 83)], blue)
         box(73, 71, 12, 12, .white)
         put("Halvern Versicherung AG", 110, 56, 17, bold: true, blue, width: 270)
@@ -321,36 +320,45 @@ enum DemoPaper {
         put("Lumera Strom", 118, 52, 21, bold: true, blue)
         letterhead("Lumera Strom GmbH\n" + w("service") + "\nPostfach 40 10\n20001 Musterstadt", y: 46)
         put("Alex Muster\nMusterstraße 1\n20099 Musterstadt", 60, 150, 12.5, width: 240, leading: 3)
+        let year = WelcomeSample.year()
+        put(day(2, 10, year - 1), 375, 206, 11, gray, width: 160, right: true)
         put(w("electricity"), 60, 262, 20, bold: true)
         rule(300)
-        fields([(w("customerNo"), "40 118 27"), (w("specimen"), "1.900 kWh")], y: 318)
-        deadline(quote, y: 372)
-        fields([(w("premium"), "62,00 € " + w("perMonth")), (w("payment"), w("debit"))], y: 399)
-        paragraphs(["electricity1", "renewal"], y: 480)
+        fields([(w("customerNo"), "40 118 27"), (w("start"), day(1, 1, year)), (w("term"), T("span.months", count: 12))], y: 318)
+        deadline(quote, y: 399)
+        fields([(w("premium"), "62,00 € " + w("perMonth")), (w("payment"), w("debit"))], y: 426)
+        rule(484)
+        paragraphs(["electricity1"], y: 512)
     }
 
     private static func receipt(_ quote: String) {
-        put("Elektro Lindner", 60, 54, 26, bold: true, hex(0xC2321F))
-        letterhead("Bahnhofstraße 8\n20099 Musterstadt", y: 56)
-        address("Jana Berger")
-        put(w("invoice") + " 25-0318", 60, 262, 20, bold: true)
-        put(day(19, 3, 2025), 375, 268, 11, gray, width: 160, right: true)
-        box(60, 310, 475, 28, hex(0xF2F3F5))
-        put(w("item"), 72, 316, 12, bold: true)
-        put(w("amount"), 405, 316, 12, bold: true, width: 120, right: true)
-        table([(w("washer") + " Kalmo W7, 8 kg", "499,00 €"), (w("delivery"), "39,00 €"), (w("oldDevice"), "0,00 €")], y: 344, striped: false)
-        put(w("total"), 72, 448, 15, bold: true)
-        put("538,00 €", 405, 448, 15, bold: true, width: 120, right: true)
-        put(quote, 60, 510, 13, bold: true)
-        paragraphs(["receipt1", "receipt2"], y: 546)
+        // Ein Kassenbeleg: wenig Text, groß gedruckt.
+        box(0, 0, 596, 150, hex(0xC2321F))
+        put("Halmbeck", 50, 28, 50, bold: true, .white)
+        put("Bahnhofstraße 8, 20099 Musterstadt", 52, 96, 18, .white)
+        put(w("invoice") + " 25-0318", 50, 190, 22, bold: true, width: 320)
+        put(day(19, 3, 2025), 375, 192, 20, width: 170, right: true)
+        rule(236, ink, x: 50, width: 495, height: 2)
+        let rows = [(w("washer") + " Kalmo W7", "499,00 €"), (w("delivery"), "39,00 €"), (w("oldDevice"), "0,00 €")]
+        for (i, row) in rows.enumerated() {
+            let y = 256 + CGFloat(i) * 40
+            put(row.0, 50, y, 20, width: 370)
+            put(row.1, 425, y, 20, width: 120, right: true)
+        }
+        rule(384, ink, x: 50, width: 495, height: 2)
+        put(w("total"), 50, 402, 26, bold: true, width: 300)
+        put("538,00 €", 365, 402, 26, bold: true, width: 180, right: true)
+        put(quote, 50, 480, 20, bold: true, width: 520)
+        paragraphs(["receipt1", "receipt2"], y: 546, size: 14)
     }
 
     private static func lease() {
-        put(w("lease"), 60, 56, 26, bold: true)
-        rule(108, ink, height: 1.5)
-        fields([(w("landlord"), "Hausverwaltung Sommer"), (w("tenant"), "Jana & Tobias Berger"), (w("home"), "Lindenstraße 12")], y: 130)
+        box(0, 0, 596, 132, hex(0xE7E9F1))
+        put(w("lease"), 60, 36, 34, bold: true)
+        put("Lindenstraße 12, 20099 Musterstadt", 62, 86, 15, hex(0x5D574C))
+        fields([(w("landlord"), "Hausverwaltung Sommer"), (w("tenant"), "Jana & Tobias Berger"), (w("home"), "Lindenstraße 12")], y: 152)
         for i in 1...5 {
-            let y = 240 + CGFloat(i - 1) * 110
+            let y = 252 + CGFloat(i - 1) * 108
             put("§ \(i)  " + w("lease.h\(i)"), 60, y, 13.5, bold: true)
             paragraphs(["lease.p\(i)", "written"], y: y + 22, gap: 3)
         }
@@ -380,9 +388,9 @@ enum DemoPaper {
     }
 
     private static func livingWill() {
-        box(60, 58, 42, 4, hex(0x2B8C8C))
-        put(w("will"), 60, 74, 24, bold: true, hex(0x17605F))
-        put("Jana Berger, " + day(6, 9, 1986), 60, 112, 13)
+        box(0, 0, 596, 136, hex(0xDFF0EE))
+        put(w("will"), 60, 42, 25, bold: true, hex(0x17605F))
+        put("Jana Berger, " + day(6, 9, 1986), 60, 88, 13)
         paragraphs(["will1", "will2", "will3", "will4", "will5"], y: 156, size: 13, gap: 18, hex(0x33363E))
         signature(x: 60, y: 620)
         rule(672, gray, width: 220)
@@ -390,10 +398,11 @@ enum DemoPaper {
     }
 
     private static func payslip() {
-        put("Muster Logistik GmbH", 60, 50, 13, bold: true)
-        put(w("payslip"), 60, 78, 22, bold: true)
-        put("12/2026", 60, 110, 13, gray)
-        put("Tobias Berger, Nr. 1184", 60, 150, 12.5)
+        box(36, 36, 523, 150, hex(0xE9EDF2))
+        put("Muster Logistik GmbH", 60, 50, 15, bold: true)
+        put(w("payslip"), 60, 76, 27, bold: true)
+        put("12/2026", 60, 116, 15, gray)
+        put("Tobias Berger, Nr. 1184", 60, 150, 13)
         box(60, 186, 475, 28, hex(0x35506E))
         put(w("payItem"), 72, 192, 12, bold: true, .white, width: 250)
         put(w("amount"), 405, 192, 12, bold: true, .white, width: 120, right: true)
@@ -406,9 +415,9 @@ enum DemoPaper {
     }
 
     private static func carInsurance() {
-        box(0, 0, 596, 92, hex(0x1C2F6B))
-        put("Tarno", 60, 26, 30, bold: true, .white, width: 200)
-        put(w("carInsurance"), 275, 36, 15, .white, width: 260, right: true)
+        box(0, 0, 596, 124, hex(0x1C2F6B))
+        fill([CGPoint(x: 435, y: 124), CGPoint(x: 507, y: 0), CGPoint(x: 596, y: 0), CGPoint(x: 596, y: 124)], hex(0xF2B632))
+        put("Tarno", 60, 36, 40, bold: true, .white, width: 250)
         address("Tobias Berger")
         put(w("carInsurance"), 60, 262, 20, bold: true)
         fields([(w("plate"), "MU SB 204"), (w("policyNo"), "KF 7790 031"), (w("cover"), w("partial")), (w("premium"), "318,40 € " + w("perYear"))], y: 310)

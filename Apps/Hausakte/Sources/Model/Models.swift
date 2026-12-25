@@ -143,17 +143,6 @@ struct Deadline: Codable, Hashable, Sendable {
             }
         }
 
-        /// Steht ohne Datum dahinter („…, noch 67 Tage“) und endet deshalb nie auf „bis“ oder „do“.
-        var listLabel: String {
-            switch self {
-            case .expires: return T("deadline.expires.list")
-            case .cancelBy: return T("deadline.cancelBy.list")
-            case .contractEnd: return T("deadline.contractEnd")
-            case .inspection: return T("deadline.inspection.list")
-            case .warrantyEnd: return T("deadline.warrantyEnd.list")
-            }
-        }
-
         /// Wie viele Tage vorher erinnert wird (Vorschlag, änderbar).
         var defaultLeadDays: Int {
             switch self {
@@ -356,6 +345,20 @@ struct Doc: Codable, Identifiable, Hashable, Sendable {
     /// Braucht dieses Papier eine Frist, die nicht erkannt wurde? (Fristen-Bildschirm: „nicht erkannt – bitte eintragen“)
     var missingDeadline: Bool {
         deadline == nil && noDeadline != true && kind.expectsDeadline
+    }
+}
+
+extension Doc {
+    /// Name in Listen: nur der erste Teil („Haftpflicht“ statt „Haftpflicht, Kornau Versicherung AG“). Der ganze Titel, wenn sonst zwei
+    /// Papiere gleich hießen.
+    func listTitle(among docs: [Doc]) -> String {
+        let short = shortTitle
+        return docs.contains { $0.id != id && $0.shortTitle == short } ? title : short
+    }
+
+    var shortTitle: String {
+        let first = title.components(separatedBy: ", ").first ?? title
+        return first.isEmpty ? title : first
     }
 }
 

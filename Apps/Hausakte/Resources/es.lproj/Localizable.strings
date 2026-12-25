@@ -52,7 +52,6 @@
 "common.discard" = "Descartar";
 "common.save" = "Guardar";
 "archive.noDeadlines" = "Aún no hay plazos. Escanee un documento de identidad o un contrato. Folenda buscará los plazos.";
-"archive.recent" = "Archivados recientemente";
 "folder.emptyHint" = "Aún no hay nada. Toque «Escanear» abajo.";
 "check.notNeeded" = "no es necesario";
 "check.markNotNeeded" = "No es necesario";
@@ -79,7 +78,7 @@
 "filing.folder" = "Carpeta";
 "filing.person" = "Persona";
 "filing.deadline" = "Plazo";
-"filing.remind" = "Avisar";
+"filing.remind" = "Recordatorio";
 "filing.storedHere" = "Folenda guarda el PDF solo en este iPhone, sin marca de agua.";
 "filing.saveFailed" = "No se pudo archivar. ¿Está lleno el almacenamiento del iPhone?";
 "filing.idNote" = "Copia del documento de identidad: consérvela para uso personal. Antes de compartirla, compruebe qué datos necesita el destinatario.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "Falta: %@";
 "check.elsewhere" = "%@ está en «%@».";
 "remind.asks" = "Al guardar, el iPhone pregunta si Folenda puede enviarle avisos.";
-"q.welcome.body" = "Usted escanea un documento. Folenda propone la carpeta y le avisa antes de que venza el plazo.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Fragmento del documento: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d meses antes";
 "deadline.inspection.short" = "a más tardar el";
 "deadline.warrantyEnd.short" = "hasta";
-"deadline.expires.list" = "caducidad";
-"deadline.cancelBy.list" = "cancelable";
-"deadline.inspection.list" = "inspección";
-"deadline.warrantyEnd.list" = "fin de la garantía";
 "folder.empty" = "Todavía vacía";
 "folder.complete" = "Completa";
 "folder.deadlines" = "Faltan %d plazos";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d resultado";
 "search.results.few" = "%d resultados";
 "import.title" = "Importar";
-"archive.next" = "Próximo plazo";
 "archive.all" = "Ver los %d";
-"archive.allDeadlines" = "Los %d plazos";
 "archive.overdue" = "%d plazos vencidos";
 "archive.overdue.one" = "%d plazo vencido";
 "archive.overdue.few" = "%d plazos vencidos";
-"archive.complete" = "%d de %d completas";
 "archive.empty.body" = "Folenda encuentra el plazo, propone una carpeta y le avisa a tiempo.";
 "archive.empty.import" = "Importar una foto o un PDF";
 "import.failed" = "No se puede importar. Se admiten PDF e imágenes.";
-"deadline.enter" = "Introducir";
 "deadline.notFound" = "Plazo no reconocido. Introdúzcalo, por favor.";
 "deadline.setCancelled" = "Marcar como cancelado";
 "deadline.setDone" = "Marcar como hecho";
 "deadline.cancelledOn" = "Cancelado el %@";
 "deadline.doneOn" = "Hecho el %@";
 "deadline.markDone" = "Hecho";
-"deadlines.allRemind" = "Recibirá un recordatorio de los %d.";
-"deadlines.allRemind.one" = "Recibirá un recordatorio de este plazo.";
-"deadlines.allRemind.few" = "Recibirá un recordatorio de los %d.";
 "deadlines.someRemind" = "Recibirá un recordatorio de %d de %d.";
 "doc.showText" = "Ver el texto";
 "doc.showOriginal" = "Ver el original";
@@ -369,9 +356,26 @@
 "name.skip" = "Continuar sin nombre";
 "name.use" = "Usar este nombre";
 "q.sample.label" = "Ejemplo, %@";
-"access.full" = "Documentos sin límite y todas las carpetas de emergencia.";
-"access.free" = "Plazos, búsqueda, exportación y bloqueo siguen siendo gratis.";
+"access.full" = "Documentos sin límite, carpetas de emergencia también para el médico y los vecinos.";
+"access.free" = "%d documentos, todos los plazos y la carpeta de emergencia para la familia.";
 "access.lifetime.detail" = "sin suscripción";
 "access.perYear" = "al año";
 "access.fine.yearly" = "Se renueva cada año por %@ hasta que la cancele en los ajustes del iPhone.";
 "paywall.places" = "%d archivados, quedan %d gratis";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Preaviso de 1 mes antes del %@";
+"common.sample" = "Ejemplo";
+"common.done" = "Listo";
+"filing.paper" = "Documento";
+"filed.title" = "%@ ya está archivado";
+"filed.reminds" = "%@ se lo recuerda el";
+"filed.next" = "Escanear el siguiente documento";
+"weeks.left" = "quedan %d semanas";
+"weeks.left.one" = "queda %d semana";
+"weeks.left.few" = "quedan %d semanas";
+"months.left" = "quedan %d meses";
+"months.left.one" = "queda %d mes";
+"months.left.few" = "quedan %d meses";
+"access.with.title" = "Con Completo:";
+"access.free.title" = "Sigue gratis:";

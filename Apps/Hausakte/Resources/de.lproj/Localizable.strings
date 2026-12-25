@@ -52,7 +52,6 @@
 "common.discard" = "Verwerfen";
 "common.save" = "Sichern";
 "archive.noDeadlines" = "Noch keine Fristen. Scannen Sie einen Ausweis oder Vertrag. Folenda sucht nach Fristen.";
-"archive.recent" = "Zuletzt abgelegt";
 "folder.emptyHint" = "Hier liegt noch nichts. Tippen Sie unten auf „Scannen“.";
 "check.notNeeded" = "brauche ich nicht";
 "check.markNotNeeded" = "Brauche ich nicht";
@@ -79,7 +78,7 @@
 "filing.folder" = "Mappe";
 "filing.person" = "Person";
 "filing.deadline" = "Frist";
-"filing.remind" = "Erinnern";
+"filing.remind" = "Erinnerung";
 "filing.storedHere" = "Folenda speichert das PDF nur auf diesem iPhone, ohne Wasserzeichen.";
 "filing.saveFailed" = "Ablegen hat nicht geklappt. Ist der iPhone-Speicher voll?";
 "filing.idNote" = "Ausweiskopie: Bewahren Sie sie für den eigenen Gebrauch auf. Prüfen Sie vor dem Teilen, welche Angaben der Empfänger benötigt.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "%@ fehlt";
 "check.elsewhere" = "%@ liegt in „%@“.";
 "remind.asks" = "Beim Ablegen fragt das iPhone, ob Folenda Sie erinnern darf.";
-"q.welcome.body" = "Sie scannen ein Papier. Folenda schlägt die Mappe vor und erinnert Sie, bevor die Frist abläuft.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Stelle im Papier: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d Monate vorher";
 "deadline.inspection.short" = "fällig";
 "deadline.warrantyEnd.short" = "endet";
-"deadline.expires.list" = "läuft ab";
-"deadline.cancelBy.list" = "kündbar";
-"deadline.inspection.list" = "fällig";
-"deadline.warrantyEnd.list" = "endet";
 "folder.empty" = "Noch leer";
 "folder.complete" = "Vollständig";
 "folder.deadlines" = "%d Fristen fehlen";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d Treffer";
 "search.results.few" = "%d Treffer";
 "import.title" = "Importieren";
-"archive.next" = "Nächste Frist";
 "archive.all" = "Alle %d";
-"archive.allDeadlines" = "Alle %d Fristen";
 "archive.overdue" = "%d Fristen abgelaufen";
 "archive.overdue.one" = "%d Frist abgelaufen";
 "archive.overdue.few" = "%d Fristen abgelaufen";
-"archive.complete" = "%d von %d vollständig";
 "archive.empty.body" = "Folenda findet die Frist, schlägt eine Mappe vor und erinnert Sie rechtzeitig.";
 "archive.empty.import" = "Foto oder PDF importieren";
 "import.failed" = "Das lässt sich nicht importieren. Möglich sind PDFs und Bilder.";
-"deadline.enter" = "Eintragen";
 "deadline.notFound" = "Keine Frist erkannt. Bitte eintragen.";
 "deadline.setCancelled" = "Als gekündigt markieren";
 "deadline.setDone" = "Als erledigt markieren";
 "deadline.cancelledOn" = "Gekündigt am %@";
 "deadline.doneOn" = "Erledigt am %@";
 "deadline.markDone" = "Erledigt";
-"deadlines.allRemind" = "Zu allen %d kommt eine Erinnerung.";
-"deadlines.allRemind.one" = "Zu dieser Frist kommt eine Erinnerung.";
-"deadlines.allRemind.few" = "Zu allen %d kommt eine Erinnerung.";
 "deadlines.someRemind" = "Zu %d von %d kommt eine Erinnerung.";
 "doc.showText" = "Text anzeigen";
 "doc.showOriginal" = "Original anzeigen";
@@ -369,9 +356,26 @@
 "name.skip" = "Ohne Namen weiter";
 "name.use" = "Übernehmen";
 "q.sample.label" = "Beispiel, %@";
-"access.full" = "Papiere ohne Limit und alle Notfallmappen.";
-"access.free" = "Fristen, Suche, Export und Sperre bleiben gratis.";
+"access.full" = "Papiere ohne Limit, Notfallmappen auch für Hausarztpraxis und Nachbarn.";
+"access.free" = "%d Papiere, alle Fristen und die Notfallmappe für die Familie.";
 "access.lifetime.detail" = "kein Abo";
 "access.perYear" = "im Jahr";
 "access.fine.yearly" = "Verlängert sich jedes Jahr für %@, bis Sie in den iPhone-Einstellungen kündigen.";
 "paywall.places" = "%d abgelegt, %d noch gratis";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Kündigungsfrist 1 Monat zum %@";
+"common.sample" = "Beispiel";
+"common.done" = "Fertig";
+"filing.paper" = "Papier";
+"filed.title" = "%@ ist abgelegt";
+"filed.reminds" = "%@ erinnert Sie am";
+"filed.next" = "Nächstes Papier scannen";
+"weeks.left" = "noch %d Wochen";
+"weeks.left.one" = "noch %d Woche";
+"weeks.left.few" = "noch %d Wochen";
+"months.left" = "noch %d Monate";
+"months.left.one" = "noch %d Monat";
+"months.left.few" = "noch %d Monate";
+"access.with.title" = "Mit Voll:";
+"access.free.title" = "Gratis bleibt:";

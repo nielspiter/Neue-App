@@ -183,8 +183,8 @@ extension ReminderPlanner {
 func reminderText(_ d: Deadline, docID: UUID, status: ReminderStatus) -> String {
     guard status == .on, d.remind else { return T("remind.off") }
     let ledger = ReminderPlanner.ledger()
-    if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T("remind.on", at.numeric) }
-    if let sent = ledger[ReminderPlanner.key(docID, d)] { return T("remind.on", sent.numeric) }
+    if let at = ReminderPlanner.date(for: d, docID: docID, ledger: ledger) { return T("remind.on", at.plainDay()) }
+    if let sent = ledger[ReminderPlanner.key(docID, d)] { return T("remind.on", sent.plainDay()) }
     return T("remind.tooLate")
 }
 

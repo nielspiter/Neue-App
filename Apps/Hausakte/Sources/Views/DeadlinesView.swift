@@ -1,15 +1,18 @@
 import SwiftUI
 import PhotoCore
 
-/// „Fristen“: die Zeitübersicht. Oben, was noch zu tun ist (Abgelaufenes und Papiere, denen eine Frist fehlt), dann alle Fristen nach
-/// Jahren, je Zeile das Datum, das Papier und seine echte Seite mit der hinterlegten Stelle, Erledigtes zugeklappt am Ende (SOLL.md P6).
-/// Die nächste Frist groß mit ihrer Fundstelle steht nur auf dem Start.
+/// „Fristen“: die Zeitübersicht. Oben Abgelaufenes, die nächste Frist groß und die Papiere, denen eine Frist fehlt, dann alle übrigen
+/// Fristen nach Jahren, je Zeile Papier, Datum und Vorschau; Erledigtes zugeklappt am Ende (SOLL.md P6). Die Fundstelle steht auf dem
+/// Start und auf dem Papier.
 struct DeadlinesView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var editing: Doc?
     @State private var showDone = false
+    @State private var showAllMissing = false
+    /// So viele Papiere ohne Frist stehen gleich da; der Rest auf Tippen, damit die Zeitliste sichtbar bleibt.
+    private static let missingShown = 2
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
@@ -20,16 +23,18 @@ struct DeadlinesView: View {
             VStack(alignment: .leading, spacing: 0) {
                 ScreenHeader(title: T("tab.deadlines"))
                 if !overdue.isEmpty { overdueList(overdue) }
-                missingList
-                if !upcoming.isEmpty { ReminderLine(text: remindSentence(upcoming)).padding(.top, store.missingDeadlines.isEmpty ? 2 : 16) }
-                if upcoming.isEmpty {
+                if let next = upcoming.first {
+                    nextHead(next).padding(.top, overdue.isEmpty ? 12 : 20)
+                    reminders(upcoming)
+                } else {
                     Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("deadlines.empty") : T("deadlines.noneUpcoming"))
                         .font(Typo.text(16)).foregroundStyle(Palette.quiet)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 20)
+                        .padding(.top, 14)
                 }
-                ForEach(DeadlineYear.groups(upcoming)) { group in
-                    head(String(group.year)).padding(.top, 16)
+                missingList
+                ForEach(DeadlineYear.groups(Array(upcoming.dropFirst()))) { group in
+                    head(String(group.year)).padding(.top, 20)
                     rows(group.docs)
                 }
                 doneList
@@ -41,18 +46,37 @@ struct DeadlinesView: View {
         .deadlineEditor($editing)
     }
 
-    /// Gezählt wird nur, was wirklich geplant ist. Papiere ohne Frist zählen mit: „Zu allen“ wäre sonst eine falsche Beruhigung.
-    private func remindSentence(_ docs: [Doc]) -> String {
-        let active = ReminderPlanner.activeCount(docs: docs, status: .on, ledger: ReminderPlanner.ledger())
-        return Self.remindSentence(active: active, dated: docs.count, missing: store.missingDeadlines.count)
+    @ViewBuilder private func nextHead(_ doc: Doc) -> some View {
+        if let d = doc.deadline {
+            Button { nav.openDoc = doc } label: {
+                DeadlineHead(doc: doc, deadline: d, today: nav.today, hasTimeLeft: true).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .modifier(DeadlineActions(doc: doc) { editing = doc })
+        }
     }
 
-    static func remindSentence(active: Int, dated: Int, missing: Int) -> String {
-        active == dated && missing == 0 ? T("deadlines.allRemind", count: dated) : T("deadlines.someRemind", active, dated + missing)
+    /// Nur wenn etwas zu wissen oder zu tun ist: Erinnerungen sind aus, oder nicht zu jeder Frist kommt eine.
+    @ViewBuilder private func reminders(_ docs: [Doc]) -> some View {
+        let active = ReminderPlanner.activeCount(docs: docs, status: .on, ledger: ReminderPlanner.ledger())
+        if let status = nav.reminders {
+            if status != .on {
+                ReminderLine(text: "").padding(.top, 14)
+            } else if let text = Self.remindSentence(active: active, dated: docs.count) {
+                ReminderLine(text: text).padding(.top, 14)
+            }
+        }
+    }
+
+    /// Gezählt wird nur, was wirklich geplant ist. Kommt zu jeder Frist eine Erinnerung, braucht es keinen Satz.
+    static func remindSentence(active: Int, dated: Int) -> String? {
+        active < dated ? T("deadlines.someRemind", active, dated) : nil
     }
 
     private func head(_ title: String) -> some View {
-        Text(title).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+        Text(title).font(Typo.section).foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
             .padding(.bottom, 2)
     }
@@ -72,24 +96,37 @@ struct DeadlinesView: View {
         ForEach(Array(docs.enumerated()), id: \.element.id) { i, doc in
             let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 10))
             layout {
-                Button { nav.openDoc = doc } label: { DeadlineRow(doc: doc, today: nav.today, hasMini: false) }.buttonStyle(.plain)
+                Button { nav.openDoc = doc } label: { DeadlineRow(doc: doc, today: nav.today, isOverdue: true) }.buttonStyle(.plain)
                 Button(T("deadline.markDone")) { store.finish(doc) }.buttonStyle(.pill).padding(.bottom, isLarge ? 16 : 0)
                     .fixedSize(horizontal: !isLarge, vertical: false)
             }
             .modifier(DeadlineActions(doc: doc) { editing = doc })
             .overlay(alignment: .top) { if i > 0 { Hairline() } }
         }
-        Hairline()
     }
 
     /// Nicht erkannt: eintragen oder „Hat keine Frist“.
     @ViewBuilder private var missingList: some View {
         let missing = store.missingDeadlines
-        ForEach(Array(missing.enumerated()), id: \.element.id) { i, doc in
-            MissingDeadlineRow(doc: doc) { editing = doc }
-                .overlay(alignment: .top) { if i > 0 { Hairline() } }
+        let shown = showAllMissing ? missing : Array(missing.prefix(Self.missingShown))
+        if !missing.isEmpty {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { i, doc in
+                    MissingDeadlineRow(doc: doc) { editing = doc }
+                        .overlay(alignment: .top) { if i > 0 { Hairline() } }
+                }
+                if shown.count < missing.count {
+                    Button { withAnimation(.easeOut(duration: 0.2)) { showAllMissing = true } } label: {
+                        Text(T("archive.all", missing.count)).font(Typo.text(16, .medium)).foregroundStyle(Palette.quiet)
+                            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("archive.all", missing.count) + ", " + T("deadline.missing"))
+                }
+            }
+            .padding(.top, 6)
         }
-        if !missing.isEmpty { Hairline() }
     }
 
     /// Abgehakt, zugeklappt; jede Frist lässt sich zurückholen.
@@ -150,7 +187,7 @@ struct MissingDeadlineRow: View {
         layout {
             Button { nav.openDoc = doc } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: isLarge ? 40 : 190)).foregroundStyle(Palette.ink)
+                    Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: isLarge ? 40 : 235)).foregroundStyle(Palette.ink)
                     Text(T("deadline.missing")).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
                 }
                 .multilineTextAlignment(.leading)
@@ -160,13 +197,13 @@ struct MissingDeadlineRow: View {
             }
             .buttonStyle(.plain)
             .accessibilityElement(children: .combine)
-            Button(T("deadline.enter"), action: onEnter)
+            Button(T("deadline.add"), action: onEnter)
                 .buttonStyle(.pill)
                 .fixedSize(horizontal: !isLarge, vertical: false)
-                .accessibilityLabel(T("deadline.enter") + ": " + doc.title)
+                .accessibilityLabel(T("deadline.add") + ": " + doc.title)
         }
-        .padding(.vertical, 12)
-        .frame(minHeight: 70)
+        .padding(.vertical, isLarge ? 14 : 9)
+        .frame(minHeight: 62)
         .contextMenu {
             Button(action: onEnter) { Label(T("deadline.add"), systemImage: "calendar") }
             Button(action: setNone) { Label(T("deadline.none"), systemImage: "minus.circle") }
@@ -199,80 +236,60 @@ struct DeadlineYear: Identifiable {
     }
 }
 
-/// Eine Frist: links das Datum, dann Titel und Art mit den Resttagen, rechts die echte Seite mit der hinterlegten Stelle.
+/// Eine Frist als Zeile: Papier und Art, darunter das Datum; rechts der Kopf des Papiers und der Pfeil dorthin. Abgelaufenes nennt
+/// statt der Vorschau, seit wann.
 struct DeadlineRow: View {
     let doc: Doc
     let today: Date
-    var hasMini = true
+    var isOverdue = false
     @Environment(DocStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let d = doc.deadline {
-            let days = daysUntil(d.date, from: today)
-            Group {
-                if typeSize.isAccessibilitySize { stacked(d, days) } else { row(d, days) }
+            let isLarge = typeSize.isAccessibilitySize
+            HStack(spacing: 12) {
+                texts(d, isLarge)
+                if !isLarge, !isOverdue { PaperPreview(url: store.pdfURL(for: doc), width: 82, radius: 5) }
+                if isLarge || !isOverdue { Chevron() }
             }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, isLarge ? 18 : 11)
             .contentShape(Rectangle())
             .accessibilityElement(children: .combine)
         }
     }
 
-    private func date(_ d: Deadline, _ days: Int, size: CGFloat, width: CGFloat) -> some View {
-        BigText(text: d.date.shortDay, size: size, limit: 52, width: width, color: isUrgent(days) ? Palette.warn : Palette.ink)
-            .accessibilityLabel(d.date.numeric)
-    }
-
-    @ViewBuilder private func mini(_ d: Deadline, width: CGFloat) -> some View {
-        if hasMini {
-            PageMini(url: store.pdfURL(for: doc), width: width, quote: (d.page ?? 1) == 1 ? d.quote : nil)
-        }
-    }
-
-    private func row(_ d: Deadline, _ days: Int) -> some View {
-        HStack(spacing: 10) {
-            date(d, days, size: 27, width: 100).frame(width: 104, alignment: .leading)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: hasMini ? 220 : 290)).foregroundStyle(Palette.ink)
-                detail(d, days)
+    private func texts(_ d: Deadline, _ isLarge: Bool) -> some View {
+        let days = daysUntil(d.date, from: today)
+        // Was rechts neben dem Text steht, samt Rändern der Seite.
+        let taken: CGFloat = isLarge ? 80 : isOverdue ? 170 : 160
+        let day = isOverdue ? d.date.shortDate : d.date.shortDay
+        return VStack(alignment: .leading, spacing: isLarge ? 8 : 4) {
+            headline(d, inset: taken)
+            BigText(text: day, size: 25, limit: 48, width: Typo.contentWidth + 40 - taken, color: isUrgent(days) ? Palette.warn : Palette.ink)
+                .accessibilityLabel(d.date.numeric)
+            if isOverdue {
+                Text(daysLeftText(days)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            mini(d, width: 46)
-        }
-        .multilineTextAlignment(.leading)
-        .padding(.vertical, 8)
-        .frame(minHeight: 82)
-    }
-
-    private func stacked(_ d: Deadline, _ days: Int) -> some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .top, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    date(d, days, size: 37, width: Typo.contentWidth - 70)
-                    Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: hasMini ? 110 : 40)).foregroundStyle(Palette.ink)
-                }
-                Spacer(minLength: 0)
-                mini(d, width: 52)
+            // Unklar gelesen: Das steht auch in der Liste, nicht erst auf dem Papier.
+            if d.certainty == .likely {
+                Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
             }
-            detail(d, days)
         }
-        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.vertical, 18)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private func detail(_ d: Deadline, _ days: Int) -> some View {
-        Text(d.kind.listLabel + ", " + daysLeftText(days)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-        // Unklar gelesen: Das steht auch in der Liste, nicht erst auf dem Papier.
-        if d.certainty == .likely {
-            Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-        }
+    private func headline(_ d: Deadline, inset: CGFloat) -> Text {
+        let name = doc.listTitle(among: store.docs)
+        let title = Text(name).font(Typo.fitting(name, 17, .medium, inset: inset)).foregroundColor(Palette.ink)
+        return title + Text(" " + d.kind.shortLabel).font(Typo.text(16)).foregroundColor(Palette.sub)
     }
 }
 
 /// Erledigen und Ändern über langes Drücken und VoiceOver.
-private struct DeadlineActions: ViewModifier {
+struct DeadlineActions: ViewModifier {
     let doc: Doc
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store

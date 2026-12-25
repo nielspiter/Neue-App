@@ -56,8 +56,8 @@ struct RestoreNotice: Equatable {
     }
 }
 
-/// Bezahlseite „Voll“: die eigenen Papiere auf den fünfzehn Gratis-Plätzen, dahinter der sechzehnte ohne Ende. Darunter, was „Voll“
-/// bringt und was gratis bleibt, die beiden Käufe und die Bedingung des gewählten. Bei sehr großer Schrift stehen die Preise ganz
+/// Bezahlseite „Voll“: höchstens fünf der eigenen Papiere als Fächer, vorn eines mit seiner Fundstelle. Darunter, was „Voll“ bringt
+/// und was gratis bleibt, die beiden Käufe und die Bedingung des gewählten. Bei sehr großer Schrift stehen die Preise ganz
 /// oben und alles scrollt mit, auch der Kaufknopf. Kauf und Wiederherstellen laufen über `Purchases` des Kerns; die Texte folgen
 /// der in Folenda gewählten Sprache.
 struct FullAccessView: View {
@@ -87,7 +87,7 @@ struct FullAccessView: View {
             if isLarge {
                 rolling { largePage }
             } else {
-                // Passt die Seite nicht (lange Sprachen, kleine iPhones), rücken die Plätze in eine Reihe; erst danach rollt sie.
+                // Passt die Seite nicht (lange Sprachen, kleine iPhones), wird der Fächer kleiner; erst danach rollt sie.
                 ViewThatFits(in: .vertical) {
                     padded { page(isCompact: false) }
                     padded { page(isCompact: true) }
@@ -120,9 +120,9 @@ struct FullAccessView: View {
     private func page(isCompact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             headline
-            places(isCompact: isCompact).padding(.top, isCompact ? 16 : 20)
-            benefits.padding(.top, isCompact ? 18 : 24)
-            plans.padding(.top, isCompact ? 18 : 24)
+            fan(isCompact: isCompact).padding(.top, isCompact ? 8 : 12)
+            benefits.padding(.top, 6)
+            plans.padding(.top, isCompact ? 14 : 18)
         }
     }
 
@@ -152,78 +152,58 @@ struct FullAccessView: View {
 
     private var closeBar: some View {
         HStack {
-            Button(action: onClose) {
-                GlyphView(glyph: .close, size: isLarge ? 34 : 24, weight: 2).foregroundStyle(Palette.quiet)
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
+            Button(action: onClose) { RoundLabel(glyph: .close) }
             .buttonStyle(.plain)
             .accessibilityLabel(T("common.close"))
             Spacer()
         }
-        .padding(.horizontal, 20).padding(.vertical, 8)
+        .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, isLarge ? 8 : 2)
         .background(Palette.paper)
         // Bei sehr großer Schrift rollt die Seite darunter durch: klare Kante statt abgeschnittener Karte.
         .overlay(alignment: .bottom) { if isLarge { Hairline() } }
     }
 
-    // MARK: Plätze
+    // MARK: Papiere
 
-    /// Zwei Reihen zu acht, eng in einer Reihe: abgelegte Papiere, freie Plätze, zuletzt „ohne Ende“.
-    private func places(isCompact: Bool) -> some View {
-        let perRow = isCompact ? DocStore.freeDocuments + 1 : 8
-        let gap: CGFloat = isCompact ? 5 : 9
-        let width = ((Typo.contentWidth - CGFloat(perRow - 1) * gap) / CGFloat(perRow)).rounded(.down)
-        let filed = store.docs.count, free = max(0, DocStore.freeDocuments - filed)
-        let rows = Array(stride(from: 0, through: DocStore.freeDocuments, by: perRow))
-        return VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: gap) {
-                ForEach(rows, id: \.self) { start in
-                    HStack(spacing: gap) {
-                        ForEach(start...min(start + perRow - 1, DocStore.freeDocuments), id: \.self) { i in place(i, width: width, isCompact: isCompact) }
-                    }
-                }
+    /// Die eigenen Papiere, das neueste mit Fundstelle vorn. Unter drei wäre das kein Fächer: Dann stehen Beispiele da, so benannt.
+    private var papers: (front: PaperFan.Front, others: [PaperSource], isSample: Bool) {
+        let docs = store.docs.sorted { $0.created > $1.created }
+        guard docs.count >= 3 else {
+            let others: [DemoPaper.Kind] = [.contents, .receipt, .carInsurance, .livingWill]
+            return (PaperFan.Front(source: SamplePapers.source(.liability), quote: DemoPaper.quote(.liability)),
+                    others.map { SamplePapers.source($0) }, true)
+        }
+        let front = docs.first { $0.deadline?.quote != nil && ($0.deadline?.page ?? 1) == 1 } ?? docs[0]
+        let others = docs.filter { $0.id != front.id }.prefix(docs.count >= 5 ? 4 : 2)
+        return (PaperFan.Front(source: .file(store.pdfURL(for: front)), quote: (front.deadline?.page ?? 1) == 1 ? front.deadline?.quote : nil),
+                others.map { PaperSource.file(store.pdfURL(for: $0)) }, false)
+    }
+
+    private func fan(isCompact: Bool) -> some View {
+        let papers = self.papers
+        return VStack(spacing: 4) {
+            PaperFan(front: papers.front, others: papers.others, sheet: isCompact ? 116 : 150, height: isCompact ? 160 : 214)
+            if papers.isSample {
+                Text(T("common.sample")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
             }
-            .accessibilityHidden(true)
-            Text(Self.strongNumbers(T("paywall.places", filed, free))).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.quiet)
-                .fixedSize(horizontal: false, vertical: true)
         }
+        .frame(maxWidth: .infinity)
     }
 
-    /// Ein Platz: abgelegt, noch frei oder (der letzte) „ohne Ende“.
-    @ViewBuilder private func place(_ i: Int, width: CGFloat, isCompact: Bool) -> some View {
-        if i == DocStore.freeDocuments {
-            Image(systemName: "infinity").font(.system(size: isCompact ? 10 : 20, weight: isCompact ? .bold : .medium)).foregroundStyle(Palette.onTab)
-                .frame(width: width, height: width * Paper.ratio)
-                .background(Palette.tab, in: RoundedRectangle(cornerRadius: isCompact ? 1.5 : 3, style: .continuous))
-        } else if store.docs.indices.contains(i) {
-            PageMini(url: store.pdfURL(for: store.docs[i]), width: width, radius: isCompact ? 1.5 : 2.5)
-        } else {
-            PageGap(width: width, radius: isCompact ? 1.5 : 3)
-        }
-    }
-
-    /// Zahlen im Satz halbfett.
-    private static func strongNumbers(_ text: String) -> AttributedString {
-        var out = AttributedString()
-        for character in text {
-            var part = AttributedString(String(character))
-            if character.isNumber {
-                part.font = Typo.text(15, .semibold, .subheadline)
-                part.foregroundColor = Palette.ink
-            }
-            out += part
-        }
-        return out
-    }
-
+    /// Was „Voll“ bringt und was ohne Kauf bleibt. Sind die Gratis-Plätze voll, steht das dabei, denn deshalb öffnet sich die Seite.
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("access.full")).foregroundStyle(Palette.ink)
-            Text(T("access.free")).foregroundStyle(Palette.quiet)
+        VStack(alignment: .leading, spacing: 8) {
+            line(T("access.with.title"), T("access.full"), Palette.ink)
+            line(T("access.free.title"), T("access.free", DocStore.freeDocuments), Palette.quiet)
+            if store.docs.count >= DocStore.freeDocuments {
+                Text(T("paywall.places", store.docs.count, 0)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
+            }
         }
-        .font(Typo.text(16))
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func line(_ title: String, _ text: String, _ color: Color) -> Text {
+        Text(title + " ").font(Typo.text(16, .semibold)).foregroundColor(Palette.ink) + Text(text).font(Typo.text(16)).foregroundColor(color)
     }
 
     // MARK: Käufe

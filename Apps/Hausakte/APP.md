@@ -8,10 +8,12 @@ Abgrenzung zur Schwester-App Briefklar: Briefklar erklärt eingehende Briefe und
 Begrüßung, Bezahlseite und „Ich“ sind eigene Ansichten (WelcomeView, FullAccessView, MeView), weil die Kern-Fassungen die iPhone-Sprache nutzen
 und Foto-Auswertung durch einen KI-Dienst beschreiben. Kauf und Wiederherstellen laufen über `Purchases` des Kerns.
 
-Gestaltung seit 25.12.2026, Entwurf „Klammer“: kühler heller Grund, darauf nur die echten Papiere. Das Papier öffnet sich an der Fundstelle, sie steht
-vergrößert in der violetten Klammer, darunter das Datum groß mit Rechenweg („3 Monate vor dem 31.03.2028“). Violett heißt lesen (Klammer, Scannen), Rot
-nur Fristen, der Hauptknopf ist dunkel. Was in einer Mappe fehlt, ist ein leerer Platz. Farben in `Recipe.swift` (`Palette`), Bausteine in
-`Views/Brand.swift` und `Views/Paper.swift`, Suche der Fundstelle in `Logic/QuoteLocator.swift`.
+Gestaltung seit 25.12.2026, Entwurf „Klammer“ in der Meister-Fassung: kühler heller Grund, darauf nur die echten Papiere. Das Papier öffnet sich an
+der Fundstelle, sie steht vergrößert in der violetten Klammer, das Datum groß und leicht. Violett heißt lesen (Klammer, Scannen), Rot nur Fristen,
+der Hauptknopf ist dunkel. Start: nächste Frist mit Beleg, Suche, Mappen als Stapel mit lesbaren Papierköpfen. „Fristen“: reine Zeitliste nach Jahren, ohne
+Papierausschnitt. Nach dem Ablegen zeigt `FiledView`, wann Folenda wirklich erinnert. Bezahlseite: höchstens fünf Papiere als Fächer und was gratis bleibt.
+Ausweisbilder der Beispiele haben bewusst kein Gesicht. Farben in `Recipe.swift` (`Palette`), Bausteine in `Views/Brand.swift` und `Views/Paper.swift`,
+Suche der Fundstelle und Zuschnitt der Vorschau (`PaperHead`) in `Logic/QuoteLocator.swift`.
 Funktionen dazu: Namensfrage mit beiden Lesarten, „Als gekündigt markieren“ oder „Als erledigt markieren“ mit Zurückholen, „Papiere fehlen noch“ in der Notfallmappe,
 Weiteres Papier direkt in eine Mappe. Beispiel-Akte nur im Testbau (`-seedDemo YES`, Datum fest 11.01.2027), ersetzt bei jedem Start die alte.
 Aufbau-Variante (docs/VARIANTEN.md auf cznay1): classic · counter · rows · links · straightToScan · calm · calm · portrait · stepper · filled · block/solid · grouped · serif/semibold.

@@ -52,7 +52,6 @@
 "common.discard" = "Weggooien";
 "common.save" = "Bewaren";
 "archive.noDeadlines" = "Nog geen termijnen. Scan een identiteitsbewijs of contract. Folenda zoekt naar termijnen.";
-"archive.recent" = "Onlangs gearchiveerd";
 "folder.emptyHint" = "Hier ligt nog niets. Tik onderaan op ‘Scannen’.";
 "check.notNeeded" = "niet nodig";
 "check.markNotNeeded" = "Niet nodig";
@@ -79,7 +78,7 @@
 "filing.folder" = "Map";
 "filing.person" = "Persoon";
 "filing.deadline" = "Termijn";
-"filing.remind" = "Herinneren";
+"filing.remind" = "Herinnering";
 "filing.storedHere" = "Folenda bewaart de pdf alleen op deze iPhone, zonder watermerk.";
 "filing.saveFailed" = "Archiveren mislukt. Is de opslagruimte van uw iPhone vol?";
 "filing.idNote" = "Kopie van een identiteitsbewijs: voor eigen gebruik. Controleer vóór het delen welke gegevens de ontvanger nodig heeft.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "%@ ontbreekt";
 "check.elsewhere" = "%@ zit in ‘%@’.";
 "remind.asks" = "Bij het opslaan vraagt de iPhone of Folenda u mag herinneren.";
-"q.welcome.body" = "U scant een document. Folenda stelt de map voor en herinnert u voordat de termijn verloopt.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Tekst in het document: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d maanden vooraf";
 "deadline.inspection.short" = "uiterlijk op";
 "deadline.warrantyEnd.short" = "tot en met";
-"deadline.expires.list" = "vervalt";
-"deadline.cancelBy.list" = "opzegbaar";
-"deadline.inspection.list" = "keuring";
-"deadline.warrantyEnd.list" = "einde garantie";
 "folder.empty" = "Nog leeg";
 "folder.complete" = "Compleet";
 "folder.deadlines" = "%d termijnen ontbreken";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d resultaat";
 "search.results.few" = "%d resultaten";
 "import.title" = "Importeren";
-"archive.next" = "Volgende termijn";
 "archive.all" = "Alle %d";
-"archive.allDeadlines" = "Alle %d termijnen";
 "archive.overdue" = "%d termijnen verstreken";
 "archive.overdue.one" = "%d termijn verstreken";
 "archive.overdue.few" = "%d termijnen verstreken";
-"archive.complete" = "%d van %d compleet";
 "archive.empty.body" = "Folenda vindt de termijn, stelt een map voor en herinnert u op tijd.";
 "archive.empty.import" = "Foto of pdf importeren";
 "import.failed" = "Importeren lukt niet. Pdf’s en afbeeldingen zijn mogelijk.";
-"deadline.enter" = "Invullen";
 "deadline.notFound" = "Geen termijn gevonden. Vul de datum in.";
 "deadline.setCancelled" = "Markeren als opgezegd";
 "deadline.setDone" = "Markeren als afgehandeld";
 "deadline.cancelledOn" = "Opgezegd op %@";
 "deadline.doneOn" = "Afgehandeld op %@";
 "deadline.markDone" = "Afgehandeld";
-"deadlines.allRemind" = "Voor alle %d krijgt u een herinnering.";
-"deadlines.allRemind.one" = "Voor deze termijn krijgt u een herinnering.";
-"deadlines.allRemind.few" = "Voor alle %d krijgt u een herinnering.";
 "deadlines.someRemind" = "Voor %d van de %d krijgt u een herinnering.";
 "doc.showText" = "Tekst tonen";
 "doc.showOriginal" = "Origineel tonen";
@@ -369,9 +356,26 @@
 "name.skip" = "Verder zonder naam";
 "name.use" = "Deze naam gebruiken";
 "q.sample.label" = "Voorbeeld, %@";
-"access.full" = "Documenten zonder limiet en alle noodmappen.";
-"access.free" = "Termijnen, zoeken, export en vergrendeling blijven gratis.";
+"access.full" = "Documenten zonder limiet, noodmappen ook voor de huisarts en de buren.";
+"access.free" = "%d documenten, alle termijnen en de noodmap voor de familie.";
 "access.lifetime.detail" = "geen abonnement";
 "access.perYear" = "per jaar";
 "access.fine.yearly" = "Wordt elk jaar verlengd voor %@ tot u opzegt in de iPhone-instellingen.";
 "paywall.places" = "%d gearchiveerd, nog %d gratis";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Opzegtermijn 1 maand voor %@";
+"common.sample" = "Voorbeeld";
+"common.done" = "Klaar";
+"filing.paper" = "Document";
+"filed.title" = "%@ is opgeborgen";
+"filed.reminds" = "%@ herinnert u op";
+"filed.next" = "Volgende document scannen";
+"weeks.left" = "nog %d weken";
+"weeks.left.one" = "nog %d week";
+"weeks.left.few" = "nog %d weken";
+"months.left" = "nog %d maanden";
+"months.left.one" = "nog %d maand";
+"months.left.few" = "nog %d maanden";
+"access.with.title" = "Met Volledig:";
+"access.free.title" = "Blijft gratis:";

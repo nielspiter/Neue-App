@@ -8,10 +8,15 @@ struct WelcomeSample {
     let hit: DeadlineFinder.Hit
 
     static func make(now: Date = AppClock.now) -> WelcomeSample? {
-        let calendar = DateScan.calendar
-        guard let end = DateScan.make(31, 12, calendar.component(.year, from: now) + 1, calendar) else { return nil }
-        let quote = T("q.sample", end.numeric)
+        guard let end = DateScan.make(31, 12, year(now), DateScan.calendar) else { return nil }
+        let quote = T("q.sample.month", end.numeric)
         return DeadlineFinder.find(pages: [quote], now: now).map { WelcomeSample(quote: quote, hit: $0) }
+    }
+
+    /// Das Lieferjahr des Beispielvertrags: das laufende, ab November das nächste, damit die Frist nie schon vorbei ist.
+    static func year(_ now: Date = AppClock.now) -> Int {
+        let parts = DateScan.calendar.dateComponents([.year, .month], from: now)
+        return (parts.year ?? 2027) + ((parts.month ?? 1) >= 11 ? 1 : 0)
     }
 }
 
@@ -29,20 +34,23 @@ enum SamplePapers {
     }
 }
 
-/// Musterpapier mit der Fundstelle in der Klammer, darunter das Datum, das Folenda daraus liest. Steht als Beispiel gekennzeichnet in
-/// der Begrüßung.
+/// Musterpapier mit der Fundstelle in der Klammer, darunter das Datum, das Folenda daraus liest, kleiner als die Aussage der Seite.
+/// Als Beispiel gekennzeichnet; steht in der Begrüßung und in der leeren Akte.
 struct SampleStage: View {
     let height: CGFloat
+    var width: CGFloat?
+    var isCentered = true
 
     var body: some View {
         if let sample = WelcomeSample.make() {
-            VStack(alignment: .leading, spacing: 0) {
-                FoundLine(source: SamplePapers.source(.electricity), quote: sample.quote, frame: .top(height), width: Typo.contentWidth)
-                Text(T("q.sample.label", sample.hit.kind.label)).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            VStack(alignment: isCentered ? .center : .leading, spacing: 0) {
+                FoundLine(source: SamplePapers.source(.electricity), quote: sample.quote, frame: .top(height), width: width ?? Typo.contentWidth)
+                Text(T("q.sample.label", sample.hit.kind.label)).font(Typo.text(17)).foregroundStyle(Palette.quiet)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 18)
-                BigText(text: sample.hit.date.shortDate, size: 54, limit: 62).padding(.top, 4)
+                    .padding(.top, 20)
+                BigText(text: sample.hit.date.longDate, size: 30, limit: 52).padding(.top, 5)
             }
+            .frame(maxWidth: .infinity, alignment: isCentered ? .center : .leading)
         }
     }
 }
@@ -86,33 +94,33 @@ struct WelcomeView: View {
 
     // MARK: Seite 1
 
+    /// Erst die Aussage, dann der Beleg am Beispiel, dann das Datum, das Folenda daraus liest.
     private var intro: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                if !isLarge { SampleStage(height: 250) }
-                Text(T("q.welcome.title", AppBrand.displayName))
-                    .font(Typo.title(for: T("q.welcome.title", AppBrand.displayName))).tracking(-0.5).foregroundStyle(Palette.ink)
+        let title = T("q.welcome.title", AppBrand.displayName)
+        return ScrollView {
+            VStack(alignment: isLarge ? .leading : .center, spacing: 0) {
+                Text(title)
+                    .font(Typo.fitting(title, 34, .semibold, .largeTitle, inset: 40)).tracking(-0.5).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(isLarge ? .leading : .center)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                    .padding(.top, isLarge ? 0 : 30)
-                Text(T("q.welcome.body")).font(Typo.text(17)).foregroundStyle(Palette.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 10)
-                if isLarge {
-                    SampleStage(height: 250).padding(.top, 24)
-                    next.padding(.top, 28)
-                }
+                SampleStage(height: paperHeight, width: isLarge ? nil : min(308, Typo.contentWidth), isCentered: !isLarge)
+                    .padding(.top, isLarge ? 24 : 28)
+                if isLarge { next.padding(.top, 28) }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
             .padding(.horizontal, 20).padding(.top, 20).padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
         .bottomButton(isPinned: !isLarge) { next }
     }
 
+    /// So viel Papier, dass das Datum darunter auf jedem iPhone ohne Rollen zu sehen ist.
+    private var paperHeight: CGFloat { max(250, min(376, Typo.screen.height - 476)) }
+
     private var next: some View {
-        VStack(spacing: 12) {
-            Text(T("q.welcome.local")).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+        VStack(spacing: 16) {
+            Text(T("q.welcome.local")).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(T("common.continue")) {

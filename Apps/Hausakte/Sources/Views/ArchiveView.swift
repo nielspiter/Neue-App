@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Akte“ (Start): Suche, die nächste Frist (großes Datum und die Fundstelle im echten Papier), dann alle Mappen mit ihren Papieren
-/// und dem, was fehlt, zuletzt Abgelegtes.
+/// „Akte“ (Start): die nächste Frist (großes Datum und die Fundstelle im echten Papier), die Suche, dann alle Mappen als Stapel ihrer
+/// echten Papiere. Fehlt in einer Mappe eine Frist, steht dort der Schritt dagegen.
 struct ArchiveView: View {
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
@@ -20,14 +20,17 @@ struct ArchiveView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    ScreenHeader(title: T("tab.archive")) { if !store.docs.isEmpty { importMenu } }
+                    ScreenHeader(title: T("tab.archive")) { if !store.docs.isEmpty, !isLarge { importMenu } }
                     if store.isUnreadable {
                         unreadable
                     } else if store.docs.isEmpty {
-                        FirstPaper().padding(.top, 16)
+                        FirstPaper().padding(.top, 12)
                     } else {
-                        searchField.padding(.top, 12)
-                        if query.trimmingCharacters(in: .whitespaces).isEmpty { overview } else { SearchResults(query: query) }
+                        let isSearching = !query.trimmingCharacters(in: .whitespaces).isEmpty
+                        // Die Suche bleibt dieselbe Ansicht, auch wenn die Frist darüber verschwindet: So bleibt die Tastatur offen.
+                        VStack(alignment: .leading, spacing: 0) { if !isSearching { next } }
+                        searchField.padding(.top, isLarge ? 22 : 14)
+                        if isSearching { SearchResults(query: query) } else { folders }
                     }
                 }
                 .padding(.horizontal, 20)
@@ -101,55 +104,27 @@ struct ArchiveView: View {
         }
     }
 
-    @ViewBuilder private var overview: some View {
-        let upcoming = store.upcoming(from: nav.today)
+    @ViewBuilder private var next: some View {
         let overdue = store.overdue(from: nav.today)
-        let count = store.deadlineCount(from: nav.today)
         if !overdue.isEmpty { overdueRow(overdue.count) }
-        if let next = upcoming.first {
-            nextHead(count).padding(.top, isLarge ? 18 : overdue.isEmpty ? 32 : 16)
-            NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, 8)
-            if isLarge, count > 1 { allRow(count).padding(.top, 14) }
+        if let next = store.upcoming(from: nav.today).first {
+            NextDeadline(doc: next, today: nav.today) { editing = next }.padding(.top, overdue.isEmpty ? 12 : 4)
         } else {
             Text(overdue.isEmpty && store.doneDeadlines.isEmpty ? T("archive.noDeadlines") : T("deadlines.noneUpcoming"))
                 .font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 28)
-        }
-        // Eine fehlende Frist steht einmal hier, rot in ihrer Mappe; eingetragen wird sie auf dem Papier oder oben in „Fristen“.
-        folderList.padding(.top, isLarge ? 26 : 34)
-        recentList
-    }
-
-    private func nextHead(_ count: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            SectionLabel(title: T("archive.next"))
-            if !isLarge, count > 1 {
-                Button { nav.tab = .deadlines } label: {
-                    HStack(spacing: 5) {
-                        Text(T("archive.all", count)).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.quiet)
-                        Chevron()
-                    }
-                    .fixedSize()
-                    .tapArea()
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(T("archive.allDeadlines", count))
-            }
+                .padding(.top, 14)
         }
     }
 
-    private func allRow(_ count: Int) -> some View {
-        Button { nav.tab = .deadlines } label: {
-            HStack {
-                Text(T("archive.allDeadlines", count)).font(Typo.text(16, .medium)).foregroundStyle(Palette.ink)
-                Spacer(minLength: 8)
-                Chevron()
-            }
-            .frame(minHeight: 64)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
+    @ViewBuilder private var folders: some View {
+        FolderGrid(onEnter: enter).padding(.top, isLarge ? 10 : 16)
+        if isLarge { importMenu.padding(.top, 20) }
+    }
+
+    /// Eine fehlende Frist gleich eintragen; fehlen mehrere, zeigt „Fristen“ sie untereinander.
+    private func enter(_ missing: [Doc]) {
+        if missing.count == 1 { editing = missing.first } else { nav.tab = .deadlines }
     }
 
     /// Vorbei und nicht abgehakt: eine Zeile, die zu „Fristen“ führt.
@@ -167,63 +142,23 @@ struct ArchiveView: View {
         .buttonStyle(.plain)
         .padding(.top, 14)
     }
-
-    /// Alle Mappen als Zeilen, zuerst die mit offenen Punkten.
-    private var folderList: some View {
-        let complete = Folder.allCases.filter { store.state(of: $0).isComplete }.count
-        return VStack(alignment: .leading, spacing: 0) {
-            SectionLabel(title: T("archive.folders"), detail: T("archive.complete", complete, Folder.allCases.count))
-                .padding(.bottom, 4)
-            ForEach(store.foldersByNeed) { folder in
-                NavigationLink(value: folder) { FolderRow(folder: folder) }.buttonStyle(.plain)
-            }
-        }
-    }
-
-    @ViewBuilder private var recentList: some View {
-        let recent = Array(store.docs.sorted { $0.created > $1.created }.prefix(isLarge ? 3 : 2))
-        SectionLabel(title: T("archive.recent")).padding(.top, 26)
-        if isLarge {
-            ForEach(recent) { doc in
-                Button { nav.openDoc = doc } label: { RecentRow(doc: doc) }.buttonStyle(.plain)
-            }
-        } else {
-            // Zwei Spalten wie in der Mappe: In drei müssten lange Namen kleiner werden als ihre Nachbarn.
-            let width = ((Typo.contentWidth - 17) / 2).rounded(.down)
-            let font = Typo.inColumn(recent.map(\.title), 17, .medium, columns: 2)
-            HStack(alignment: .top, spacing: 17) {
-                ForEach(recent) { doc in
-                    Button { nav.openDoc = doc } label: {
-                        VStack(alignment: .leading, spacing: 8) {
-                            PageMini(url: store.pdfURL(for: doc), width: width, radius: 5)
-                            Text(doc.title).font(font).foregroundStyle(Palette.ink)
-                                .lineLimit(3)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .multilineTextAlignment(.leading)
-                        }
-                        .frame(width: width, alignment: .leading)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(.top, 14)
-        }
-    }
 }
 
-/// Leere Akte: die beiden Wege zum ersten Papier und darunter alle Mappen mit ihren noch leeren Plätzen. Ein Tipp auf eine Mappe
+/// Leere Akte: am Beispiel, was Folenda findet, die beiden Wege zum ersten Papier und darunter alle Mappen. Ein Tipp auf eine Mappe
 /// öffnet sie; dort steht an jedem Platz „Scannen“.
 struct FirstPaper: View {
     @Environment(AppNav.self) private var nav
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let isLarge = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
+            if !isLarge { SampleStage(height: 220, isCentered: false) }
             Text(T("archive.empty.title")).font(Typo.fitting(T("archive.empty.title"), 24, .semibold, .title2, inset: 40))
                 .tracking(-0.3)
                 .foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.top, isLarge ? 0 : 26)
             Text(T("archive.empty.body")).font(Typo.text(16)).foregroundStyle(Palette.quiet).lineSpacing(2)
                 .padding(.top, 7)
             Button { nav.request = .scan } label: {
@@ -241,74 +176,39 @@ struct FirstPaper: View {
                 QuietLabel(title: T("archive.empty.import"))
             }
             .padding(.top, 2)
-            SectionLabel(title: T("archive.folders")).padding(.top, 20).padding(.bottom, 4)
-            ForEach(Folder.allCases) { folder in
-                NavigationLink(value: folder) { FolderRow(folder: folder) }.buttonStyle(.plain)
-            }
+            SectionLabel(title: T("archive.folders")).padding(.top, 20)
+            FolderGrid(onEnter: { _ in }).padding(.top, isLarge ? 0 : 12)
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// Die nächste Frist: Titel und Art, das Datum groß mit den Resttagen, die Fundstelle im echten Papier und die Erinnerung.
+/// Die nächste Frist: Titel und Art, das Datum groß, die Fundstelle im echten Papier und die Erinnerung.
 struct NextDeadline: View {
     let doc: Doc
     let today: Date
     let onEdit: () -> Void
     @Environment(DocStore.self) private var store
     @Environment(AppNav.self) private var nav
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let d = doc.deadline {
-            let days = daysUntil(d.date, from: today)
             VStack(alignment: .leading, spacing: 0) {
                 Button { nav.openDoc = doc } label: {
                     VStack(alignment: .leading, spacing: 0) {
-                        headline(d)
-                        date(d, days)
-                        // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
-                        if d.certainty == .likely {
-                            Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                                .padding(.top, 4)
-                        }
-                        proof(d).padding(.top, 16)
+                        DeadlineHead(doc: doc, deadline: d, today: today)
+                        proof(d).padding(.top, 14)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityElement(children: .combine)
-                .contextMenu {
-                    Button { store.finish(doc) } label: { Label(d.kind.doneTitle, systemImage: "checkmark.circle") }
-                    Button(action: onEdit) { Label(T("doc.editDeadline"), systemImage: "calendar") }
-                }
-                .accessibilityAction(named: d.kind.doneTitle) { store.finish(doc) }
-                .accessibilityAction(named: T("doc.editDeadline"), onEdit)
-                ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 14)
+                .modifier(DeadlineActions(doc: doc, onEdit: onEdit))
+                ReminderLine(text: reminderText(d, docID: doc.id, status: .on)).padding(.top, 12)
             }
         }
-    }
-
-    private func headline(_ d: Deadline) -> some View {
-        let title = Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: 40)).foregroundColor(Palette.ink)
-        let kind = Text(" " + d.kind.shortLabel).font(Typo.text(17)).foregroundColor(Palette.quiet)
-        return (title + kind).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
-    }
-
-    private func date(_ d: Deadline, _ days: Int) -> some View {
-        let isLarge = typeSize.isAccessibilitySize
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .bottom, spacing: 8))
-        return layout {
-            BigText(text: d.date.shortDay, size: 70, limit: 94, width: isLarge ? nil : Typo.contentWidth - 118,
-                    color: isUrgent(days) ? Palette.warn : Palette.ink)
-            if !isLarge { Spacer(minLength: 0) }
-            Text(daysLeftText(days)).font(Typo.text(16)).foregroundStyle(Palette.quiet)
-                .lineLimit(1).fixedSize()
-                .padding(.bottom, isLarge ? 0 : 7)
-        }
-        .padding(.top, isLarge ? 10 : 4)
     }
 
     @ViewBuilder private func proof(_ d: Deadline) -> some View {
@@ -320,71 +220,155 @@ struct NextDeadline: View {
     }
 }
 
-/// Mappe als Zeile: Name, Stand und ihre Papiere als kleine Seiten; was fehlt, ist ein leerer Platz.
-struct FolderRow: View {
-    let folder: Folder
+/// Kopf der nächsten Frist, auf Start und in „Fristen“ gleich: „Hausrat kündbar bis“ und das Datum groß.
+struct DeadlineHead: View {
+    let doc: Doc
+    let deadline: Deadline
+    let today: Date
+    /// In „Fristen“ steht die Restzeit rechts in der Titelzeile.
+    var hasTimeLeft = false
     @Environment(DocStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
-        let state = store.state(of: folder)
-        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
-        layout {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(folder.title).font(Typo.fitting(folder.title, 17, .medium, inset: isLarge ? 40 : 200)).foregroundStyle(Palette.ink)
-                Text(state.text).font(Typo.text(15, state.isWarning ? .medium : .regular, .subheadline))
-                    .foregroundStyle(state.isWarning ? Palette.warn : Palette.sub)
+        let days = daysUntil(deadline.date, from: today)
+        let color = isUrgent(days) ? Palette.warn : Palette.ink
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                headline
+                if hasTimeLeft, !isLarge {
+                    Spacer(minLength: 0)
+                    timeLeft(days).fixedSize()
+                }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            if !isLarge { Spacer(minLength: 0) }
-            minis(state, width: isLarge ? 52 : 30)
+            HStack(spacing: 8) {
+                BigText(text: isLarge ? deadline.date.plainShortDay(from: today) : deadline.date.plainDay(from: today), size: 68, limit: 94,
+                        width: Typo.contentWidth - (isLarge ? 32 : 24), color: color)
+                Spacer(minLength: 0)
+                Chevron()
+            }
+            .padding(.top, isLarge ? 8 : 4)
+            if hasTimeLeft, isLarge { timeLeft(days).padding(.top, 8) }
+            // Unklar gelesen: Das steht schon hier, nicht erst auf dem Papier.
+            if deadline.certainty == .likely {
+                Text(T("certainty.check").capitalizedFirst).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                    .padding(.top, 4)
+            }
         }
-        .padding(.vertical, isLarge ? 16 : 11)
-        .frame(maxWidth: .infinity, minHeight: 67, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(folder.title)
-        .accessibilityValue(state.count > 0 ? T("me.papers", count: state.count) + ", " + state.text : state.text)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Höchstens vier Plätze, danach „+3“.
-    private func minis(_ state: DocStore.FolderState, width: CGFloat) -> some View {
-        let docs = store.docs(in: folder)
-        // Eine leere Mappe hat immer mindestens einen Platz.
-        let gaps = max(min(state.missing.count, 3), docs.isEmpty ? 1 : 0)
-        let shown = docs.prefix(4 - gaps)
-        let hidden = docs.count - shown.count
-        return HStack(spacing: 6) {
-            ForEach(shown) { PageMini(url: store.pdfURL(for: $0), width: width) }
-            ForEach(0..<gaps, id: \.self) { _ in PageGap(width: width) }
-            if hidden > 0 {
-                Text("+\(hidden)").font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub).padding(.leading, 2)
-            }
-        }
-        .accessibilityHidden(true)
+    private var headline: some View {
+        let name = doc.listTitle(among: store.docs)
+        let title = Text(name).font(Typo.fitting(name, 19, .semibold, .title3, inset: 40)).foregroundColor(Palette.ink)
+        let kind = Text(" " + deadline.kind.shortLabel).font(Typo.text(19, .regular, .title3)).foregroundColor(Palette.quiet)
+        return (title + kind).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
+    }
+
+    private func timeLeft(_ days: Int) -> some View {
+        Text(timeLeftText(days)).font(Typo.text(16)).foregroundStyle(Palette.quiet)
     }
 }
 
-/// Zuletzt abgelegt bei sehr großer Schrift: Titel und Mappe untereinander.
-struct RecentRow: View {
-    let doc: Doc
+/// Alle Mappen in fester Reihenfolge, je drei nebeneinander; bei sehr großer Schrift als Zeilen.
+struct FolderGrid: View {
+    /// „Frist eintragen“ unter einer Mappe, mit ihren Papieren ohne Frist.
+    let onEnter: ([Doc]) -> Void
+    @Environment(DocStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private static let gap: CGFloat = 16
 
     var body: some View {
-        HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(doc.title).font(Typo.fitting(doc.title, 17, .medium, inset: 90)).foregroundStyle(Palette.ink)
-                Text(doc.folder.title).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Folder.allCases) { folder in
+                    row(folder).overlay(alignment: .top) { if folder != Folder.allCases.first { Hairline() } }
+                }
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 6)
-            Chevron()
+        } else {
+            let width = ((Typo.contentWidth - 2 * Self.gap) / 3).rounded(.down)
+            let all = Folder.allCases
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(Array(stride(from: 0, to: all.count, by: 3)), id: \.self) { start in
+                    HStack(alignment: .top, spacing: Self.gap) {
+                        ForEach(Array(all[start..<min(start + 3, all.count)])) { tile($0, width: width) }
+                    }
+                }
+            }
         }
-        .padding(.vertical, 14)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
+    }
+
+    private func tile(_ folder: Folder, width: CGFloat) -> some View {
+        let docs = store.docs(in: folder), missing = docs.filter(\.missingDeadline)
+        return VStack(spacing: 0) {
+            NavigationLink(value: folder) {
+                VStack(spacing: 5) {
+                    PaperPile(urls: docs.prefix(2).map { store.pdfURL(for: $0) }, width: width)
+                    Text(folder.title).font(Typo.inColumn(folder.title, 15, .medium, columns: 3)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(width: width)
+                .contentShape(Rectangle())
+                .modifier(FolderSpoken(folder: folder))
+            }
+            .buttonStyle(.plain)
+            if !missing.isEmpty {
+                enterButton(missing, folder, font: Typo.inColumn(T("deadline.add"), 13, .medium, columns: 3))
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(width: width)
+    }
+
+    private func row(_ folder: Folder) -> some View {
+        let missing = store.docs(in: folder).filter(\.missingDeadline)
+        return VStack(alignment: .leading, spacing: 0) {
+            NavigationLink(value: folder) {
+                HStack(spacing: 10) {
+                    Text(folder.title).font(Typo.fitting(folder.title, 17, .medium, inset: 80)).foregroundStyle(Palette.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Chevron()
+                }
+                .frame(minHeight: 66)
+                .contentShape(Rectangle())
+                .modifier(FolderSpoken(folder: folder))
+            }
+            .buttonStyle(.plain)
+            if !missing.isEmpty {
+                enterButton(missing, folder, font: Typo.text(15, .medium, .subheadline)).padding(.bottom, 16)
+            }
+        }
+    }
+
+    private func enterButton(_ missing: [Doc], _ folder: Folder, font: Font) -> some View {
+        Button { onEnter(missing) } label: {
+            Text(T("deadline.add")).font(font).foregroundStyle(Palette.warn)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6).padding(.bottom, 22)
+                .contentShape(Rectangle())
+                // Größere Tippfläche, ohne die Reihe zu dehnen.
+                .padding(.top, -5).padding(.bottom, -22)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("deadline.add") + ": " + folder.title)
+    }
+}
+
+/// VoiceOver nennt zur Mappe auch, was darin liegt und was fehlt.
+private struct FolderSpoken: ViewModifier {
+    let folder: Folder
+    @Environment(DocStore.self) private var store
+
+    func body(content: Content) -> some View {
+        let state = store.state(of: folder)
+        content
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(folder.title)
+            .accessibilityValue(state.count > 0 ? T("me.papers", count: state.count) + ", " + state.text : state.text)
     }
 }
 

@@ -41,6 +41,8 @@ struct RootView: View {
     @State private var showFiles = false
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var scanned: ScannedPages?
+    /// „Nächstes Papier scannen“ nach dem Ablegen: Die Kamera öffnet sich, sobald die Seite zu ist.
+    @State private var scanNext = false
     @State private var notice: ScanNotice?
     /// Lücke in einer Mappe, für die gerade gescannt wird; `nil` beim gewöhnlichen Scannen.
     @State private var expected: DocKind?
@@ -93,11 +95,8 @@ struct RootView: View {
             .fileImporter(isPresented: $showFiles, allowedContentTypes: [.pdf, .image]) { result in
                 if case .success(let url) = result { importFile(url) }
             }
-            .fullScreenCover(item: $scanned) { pages in
-                FilingView(source: pages.source, expected: expected, folderHint: hint) {
-                    ScanInbox.queue.async { ScanInbox.clear() }
-                    scanned = nil
-                }
+            .fullScreenCover(item: $scanned, onDismiss: scanAgain) { pages in
+                FilingView(source: pages.source, expected: expected, folderHint: hint, onNext: { scanNext = true; closeFiling() }, onClose: closeFiling)
                 .environment(store)
                 .environment(core)
                 .environment(nav)
@@ -109,6 +108,17 @@ struct RootView: View {
                     .environment(nav)
                     .dynamicTypeSize(...Typo.largest)
             }
+    }
+
+    private func closeFiling() {
+        ScanInbox.queue.async { ScanInbox.clear() }
+        scanned = nil
+    }
+
+    private func scanAgain() {
+        guard scanNext else { return }
+        scanNext = false
+        nav.request = .scan
     }
 
     private var screens: some View {
@@ -187,11 +197,11 @@ struct RootView: View {
             Button { nav.request = .files } label: { Label(T("import.files"), systemImage: "folder") }
         } label: {
             VStack(spacing: 4) {
-                GlyphView(glyph: .scan, size: 21, weight: 2.1)
+                GlyphView(glyph: .scan, size: 22, weight: 2.1)
                     .foregroundStyle(Palette.onTab)
-                    .frame(width: 56, height: 30)
+                    .frame(width: 60, height: 32)
                     .background(Palette.tab, in: Capsule())
-                    .padding(.vertical, -3)
+                    .padding(.vertical, -4)
                 barLabel(T("tab.scan"), on: false)
             }
             .padding(.top, 3)
@@ -322,12 +332,12 @@ struct RootView: View {
     }
 
     #if DEBUG
-    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|name|sperre|leer` (weitere in den Ansichten) mit der
+    /// Nur für Bildschirmfotos der CI: Startargument `-shotScreen papier|ablegen|abgelegt|name|sperre|leer` (weitere in den Ansichten) mit der
     /// Beispiel-Akte.
     private func showForPhoto(_ name: String?) {
         switch name {
         case "papier": nav.openDoc = store.upcoming(from: AppClock.now).first
-        case "ablegen", "name": scanned = ScannedPages(source: .images([DemoPaper.scan(.liability)]))
+        case "ablegen", "abgelegt", "name": scanned = ScannedPages(source: .images([DemoPaper.scan(.liability)]))
         case "sperre":
             // Papier offen und gesperrt: Es darf nur das Sperrbild zu sehen sein.
             nav.openDoc = store.upcoming(from: AppClock.now).first

@@ -118,12 +118,8 @@ enum QuoteLocator {
         cache.countLimit = 8
         return cache
     }()
-    private static let boxes = NSCache<NSString, NSValue>()
 
-    static func clear() {
-        cache.removeAllObjects()
-        boxes.removeAllObjects()
-    }
+    static func clear() { cache.removeAllObjects() }
 
     static func find(_ source: PaperSource, quote: String, page: Int) async -> Found? {
         let key = "\(source.key)|\(page)|\(quote)" as NSString
@@ -134,19 +130,6 @@ enum QuoteLocator {
         }.value
         // Noch nicht Abgelegtes bleibt nicht im Zwischenspeicher.
         if let made, case .file = source { cache.setObject(made, forKey: key) }
-        return made
-    }
-
-    /// Lage der Fundstelle auf der ersten Seite (0…1) für die kleinen Seiten in „Fristen“.
-    static func mark(_ url: URL, quote: String) async -> CGRect? {
-        let key = "\(url.lastPathComponent)|\(quote)" as NSString
-        if let hit = boxes.object(forKey: key) { return hit.cgRectValue }
-        let made = await Task.detached(priority: .utility) { () -> CGRect? in
-            guard let p = PDFDocument(url: url)?.page(at: 0) else { return nil }
-            if let box = box(of: quote, in: textLayer(p)) { return box }
-            return box(of: quote, in: await TextRecognizer.lines(in: PDFMaker.image(of: p, width: 1700)))
-        }.value
-        if let made { boxes.setObject(NSValue(cgRect: made), forKey: key) }
         return made
     }
 
@@ -356,5 +339,89 @@ enum PageThumbs {
         // Noch nicht Abgelegtes bleibt nicht im Zwischenspeicher.
         if let made, case .file = source { cache.setObject(made, forKey: key) }
         return made
+    }
+
+    /// Kopf der ersten Seite für die Vorschau (`PaperHead`).
+    static func head(for url: URL) async -> UIImage? {
+        let key = "\(url.lastPathComponent)|kopf" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        let made = await Task.detached(priority: .utility) { () -> UIImage? in
+            guard let page = PDFDocument(url: url)?.page(at: 0) else { return nil }
+            return PaperHead.cut(PDFMaker.image(of: page, width: 1190))
+        }.value
+        if let made { cache.setObject(made, forKey: key) }
+        return made
+    }
+}
+
+/// Ausschnitt für die Vorschau eines Papiers: bei Briefen der Kopf mit dem Absender, bei Karten und Ausweisen die ganze Karte ohne den
+/// leeren Bogen darum (`PDFMaker.pdf` setzt jeden Scan auf A4).
+enum PaperHead {
+    /// Höhe zu Breite der Vorschau.
+    static let ratio: CGFloat = 0.55
+
+    static func cut(_ page: UIImage) -> UIImage? {
+        guard let cg = page.cgImage, cg.width > 0, cg.height > 0 else { return nil }
+        let cols = min(cg.width, 595)
+        let rows = max(1, Int((CGFloat(cg.height) * CGFloat(cols) / CGFloat(cg.width)).rounded()))
+        var gray = [UInt8](repeating: 255, count: cols * rows)
+        let drawn: Bool = gray.withUnsafeMutableBytes { buffer in
+            guard let ctx = CGContext(data: buffer.baseAddress, width: cols, height: rows, bitsPerComponent: 8, bytesPerRow: cols,
+                                      space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue) else { return false }
+            ctx.interpolationQuality = .high
+            ctx.draw(cg, in: CGRect(x: 0, y: 0, width: cols, height: rows))
+            return true
+        }
+        guard drawn else { return nil }
+        let unit = CGFloat(cg.width) / CGFloat(cols)
+        let area = crop(gray, cols: cols, rows: rows)
+        let pixels = CGRect(x: area.minX * unit, y: area.minY * unit, width: area.width * unit, height: area.height * unit).integral
+        guard let part = cg.cropping(to: pixels) else { return nil }
+        // Neu zeichnen, damit nicht die ganze Seite im Speicher bleibt.
+        let size = CGSize(width: 480, height: (480 * ratio).rounded())
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        return UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            UIImage(cgImage: part).draw(in: CGRect(origin: .zero, size: size))
+        }
+    }
+
+    /// Ausschnitt in Bildpunkten von `gray` (Helligkeit, Zeile für Zeile von oben), immer im Verhältnis `ratio` und ganz auf der Seite.
+    static func crop(_ gray: [UInt8], cols: Int, rows: Int) -> CGRect {
+        let width = CGFloat(cols), height = CGFloat(rows)
+        func fitted(_ x: CGFloat, _ y: CGFloat, _ wide: CGFloat) -> CGRect {
+            let w = min(wide, width, height / ratio), h = w * ratio
+            return CGRect(x: min(max(0, x), width - w), y: min(max(0, y), height - h), width: w, height: h)
+        }
+        guard cols > 0, rows > 0, gray.count >= cols * rows else { return .zero }
+        // Karte: Farbe nur in der Mitte des Bogens, oben und unten rein weiß.
+        if let sheet = box(gray, cols: cols, rows: 0..<rows, darkerThan: 252), sheet.height < height * 0.62,
+           sheet.minY > height * 0.1, sheet.maxY < height * 0.9 {
+            return fitted(sheet.minX, sheet.minY, sheet.width)
+        }
+        // Brief: ab der ersten Schrift, gut die halbe Breite.
+        guard let ink = box(gray, cols: cols, rows: 0..<max(1, rows * 2 / 5), darkerThan: 150) else { return fitted(0, 0, width) }
+        let edge = width * 0.027
+        return fitted(ink.minX - edge, ink.minY - edge, width * 0.57)
+    }
+
+    /// Kasten um alles, was dunkler ist als `limit`; einzelne Staubkörner zählen nicht.
+    private static func box(_ gray: [UInt8], cols: Int, rows: Range<Int>, darkerThan limit: UInt8) -> CGRect? {
+        var perColumn = [Int](repeating: 0, count: cols)
+        var top: Int?, bottom = 0
+        for y in rows {
+            var count = 0
+            for x in 0..<cols where gray[y * cols + x] < limit {
+                count += 1
+                perColumn[x] += 1
+            }
+            if count > 1 {
+                if top == nil { top = y }
+                bottom = y
+            }
+        }
+        guard let top, let left = perColumn.firstIndex(where: { $0 > 1 }), let right = perColumn.lastIndex(where: { $0 > 1 }) else { return nil }
+        return CGRect(x: left, y: top, width: right - left + 1, height: bottom - top + 1)
     }
 }

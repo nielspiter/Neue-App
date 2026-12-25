@@ -52,7 +52,6 @@
 "common.discard" = "Odrzuć";
 "common.save" = "Zapisz";
 "archive.noDeadlines" = "Brak terminów. Po zeskanowaniu dowodu lub umowy Folenda wyszuka terminy.";
-"archive.recent" = "Ostatnio zapisane";
 "folder.emptyHint" = "Teczka jest pusta. Aby dodać dokument, wystarczy wybrać „Skanuj” na dole.";
 "check.notNeeded" = "niepotrzebne";
 "check.markNotNeeded" = "Niepotrzebne";
@@ -79,7 +78,7 @@
 "filing.folder" = "Teczka";
 "filing.person" = "Osoba";
 "filing.deadline" = "Termin";
-"filing.remind" = "Przypomnij";
+"filing.remind" = "Przypomnienie";
 "filing.storedHere" = "Folenda zapisuje PDF tylko na tym iPhonie, bez znaku wodnego.";
 "filing.saveFailed" = "Nie udało się zapisać. Czy pamięć iPhone'a jest pełna?";
 "filing.idNote" = "Kopia dokumentu tożsamości: do użytku własnego. Przed udostępnieniem warto sprawdzić, jakich danych potrzebuje odbiorca.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "Brakuje: %@";
 "check.elsewhere" = "%@ jest w teczce „%@”.";
 "remind.asks" = "Przy zapisywaniu iPhone zapyta, czy Folenda może wysyłać przypomnienia.";
-"q.welcome.body" = "Skanujesz dokument. Folenda proponuje teczkę i przypomina, zanim minie termin.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Fragment dokumentu: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d miesiące wcześniej";
 "deadline.inspection.short" = "do";
 "deadline.warrantyEnd.short" = "do";
-"deadline.expires.list" = "koniec ważności";
-"deadline.cancelBy.list" = "wypowiedzenie";
-"deadline.inspection.list" = "przegląd";
-"deadline.warrantyEnd.list" = "koniec gwarancji";
 "folder.empty" = "Jeszcze pusta";
 "folder.complete" = "Kompletna";
 "folder.deadlines" = "Brakuje %d terminów";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d wynik";
 "search.results.few" = "%d wyniki";
 "import.title" = "Importuj";
-"archive.next" = "Najbliższy termin";
 "archive.all" = "Wszystkie: %d";
-"archive.allDeadlines" = "Wszystkie terminy: %d";
 "archive.overdue" = "%d terminów minęło";
 "archive.overdue.one" = "%d termin minął";
 "archive.overdue.few" = "%d terminy minęły";
-"archive.complete" = "%d z %d kompletne";
 "archive.empty.body" = "Folenda znajduje termin, proponuje teczkę i przypomina na czas.";
 "archive.empty.import" = "Importuj zdjęcie lub PDF";
 "import.failed" = "Nie można zaimportować. Obsługiwane są pliki PDF i obrazy.";
-"deadline.enter" = "Uzupełnij";
 "deadline.notFound" = "Nie wykryto terminu. Proszę podać datę.";
 "deadline.setCancelled" = "Oznacz jako wypowiedziane";
 "deadline.setDone" = "Oznacz jako załatwione";
 "deadline.cancelledOn" = "Wypowiedziano %@";
 "deadline.doneOn" = "Załatwiono %@";
 "deadline.markDone" = "Załatwione";
-"deadlines.allRemind" = "Przypomnienia przyjdą o wszystkich terminach: %d.";
-"deadlines.allRemind.one" = "Przyjdzie przypomnienie o tym terminie.";
-"deadlines.allRemind.few" = "Przypomnienia przyjdą o wszystkich terminach: %d.";
 "deadlines.someRemind" = "Przypomnienia przyjdą o %d z %d terminów.";
 "doc.showText" = "Pokaż tekst";
 "doc.showOriginal" = "Pokaż oryginał";
@@ -369,9 +356,26 @@
 "name.skip" = "Dalej bez nazwy";
 "name.use" = "Użyj tej nazwy";
 "q.sample.label" = "Przykład, %@";
-"access.full" = "Dokumenty bez limitu i wszystkie teczki awaryjne.";
-"access.free" = "Terminy, wyszukiwanie, eksport i blokada pozostają bezpłatne.";
+"access.full" = "Dokumenty bez limitu, teczki awaryjne także dla lekarza i sąsiadów.";
+"access.free" = "%d dokumentów, wszystkie terminy i teczka awaryjna dla rodziny.";
 "access.lifetime.detail" = "bez subskrypcji";
 "access.perYear" = "rocznie";
 "access.fine.yearly" = "Odnawia się co roku za %@ do czasu anulowania w ustawieniach iPhone’a.";
 "paywall.places" = "Zapisane: %d, jeszcze bezpłatnie: %d";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Okres wypowiedzenia 1 miesiąc przed %@";
+"common.sample" = "Przykład";
+"common.done" = "Gotowe";
+"filing.paper" = "Dokument";
+"filed.title" = "%@ jest w aktach";
+"filed.reminds" = "%@ przypomni";
+"filed.next" = "Skanuj następny dokument";
+"weeks.left" = "jeszcze %d tygodni";
+"weeks.left.one" = "jeszcze %d tydzień";
+"weeks.left.few" = "jeszcze %d tygodnie";
+"months.left" = "jeszcze %d miesięcy";
+"months.left.one" = "jeszcze %d miesiąc";
+"months.left.few" = "jeszcze %d miesiące";
+"access.with.title" = "W wersji Pełna:";
+"access.free.title" = "Nadal bezpłatnie:";

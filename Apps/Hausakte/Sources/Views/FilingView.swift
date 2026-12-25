@@ -49,13 +49,15 @@ extension FilingDraft {
     }
 }
 
-/// „Ablegen“: oben das echte Papier mit der gefundenen Stelle in der Klammer, darunter groß das Datum und wie es gerechnet wurde,
-/// dann vier Zeilen zum Ändern. Ist der Name des Absenders unsicher gelesen, steht zuerst nur diese eine Frage da. „Ablegen“
+/// „Ablegen“: oben das echte Papier mit der gefundenen Stelle in der Klammer, darunter groß das Datum mit der Bitte zu vergleichen,
+/// dann drei Zeilen zum Ändern (Papier, Mappe und Person, Erinnerung). Danach steht hier `FiledView`. Ist der Name des Absenders unsicher gelesen, steht zuerst nur diese eine Frage da. „Ablegen“
 /// bestätigt alles (Tipp 4 von 4, SOLL.md P2).
 struct FilingView: View {
     let source: PageSource
     var expected: DocKind?
     var folderHint: Folder?
+    /// „Nächstes Papier scannen“ nach dem Ablegen.
+    let onNext: () -> Void
     let onClose: () -> Void
 
     @Environment(DocStore.self) private var store
@@ -81,14 +83,17 @@ struct FilingView: View {
     @State private var confirmDiscard = false
     /// Schon abgelegt: Ein zweiter Tipp, während sich die Seite schließt, legt das Papier nicht doppelt ab.
     @State private var isFiled = false
+    /// Das abgelegte Papier; dann zeigt die Seite das Ergebnis.
+    @State private var filedID: UUID?
 
     private enum Proof { case searching, found, missing }
 
     private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     /// Höhe des Papiers. Sein Platz (mit `FoundLayout.slack`) steht von Anfang an fest: Wird aus dem Lesen das Ergebnis, springt nichts.
-    private static let paperHeight: CGFloat = 282
-    private static let rowHeight: CGFloat = 46
+    private static let paperHeight: CGFloat = 290
+    private static let rowHeight: CGFloat = 50
+    private static let labelWidth: CGFloat = 104
 
     /// Bis die PDF da ist, dieselbe Seite mit leeren Angaben.
     private var blankDraft: FilingDraft {
@@ -96,6 +101,14 @@ struct FilingView: View {
     }
 
     var body: some View {
+        if let filedID {
+            FiledView(docID: filedID, onNext: onNext, onDone: onClose).transition(.opacity)
+        } else {
+            filing
+        }
+    }
+
+    private var filing: some View {
         VStack(spacing: 0) {
             bar
             ScrollView {
@@ -139,15 +152,12 @@ struct FilingView: View {
 
     private var bar: some View {
         HStack {
-            Button { confirmDiscard = true } label: {
-                Text(T("common.discard")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
+            Button { confirmDiscard = true } label: { RoundLabel(glyph: .close) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.discard"))
             Spacer()
         }
-        .padding(.horizontal, 20).padding(.top, 5)
+        .padding(.horizontal, 20).padding(.top, 5).padding(.bottom, 4)
         .background(Palette.paper)
     }
 
@@ -164,7 +174,7 @@ struct FilingView: View {
     @ViewBuilder private func form(_ d: FilingDraft) -> some View {
         paper(d)
         deadlineBlock(d).padding(.top, 14)
-        rows(d).padding(.top, 8)
+        rows(d).padding(.top, 14)
         if [.idCard, .passport, .driverLicense].contains(d.kind) { note(T("filing.idNote")) }
         // Einmal beim ersten Papier: wo es liegt.
         if store.docs.isEmpty { note(T("filing.storedHere")) }
@@ -196,7 +206,7 @@ struct FilingView: View {
                     }
                     if let quote {
                         FoundLine(source: .draft(d.pdf), quote: quote, page: d.deadline?.page ?? 1, frame: .top(Self.paperHeight),
-                                  width: Typo.contentWidth, onLocated: located)
+                                  width: Typo.contentWidth, fades: true, onLocated: located)
                             .opacity(proof == .found ? 1 : 0)
                     }
                 }
@@ -209,14 +219,14 @@ struct FilingView: View {
         withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { proof = isThere ? .found : .missing }
     }
 
-    /// Die eine große Zahl: das gefundene Datum mit seinem Rechenweg. Ein Tipp ändert es. Während des Lesens steht an derselben Stelle
-    /// der Stand, gleich hoch.
+    /// Die eine große Zahl: das gefundene Datum. Ein Tipp ändert es. Während des Lesens steht an derselben Stelle der Stand, gleich hoch.
     @ViewBuilder private func deadlineBlock(_ d: FilingDraft) -> some View {
         if let dl = d.deadline {
             let isUnsure = dl.certainty == .likely
             VStack(alignment: .leading, spacing: 0) {
                 Button { editDeadline = true } label: {
-                    DateSlot(label: dl.kind.label.capitalizedFirst, date: dl.date.shortDate, note: dl.reckoning?.text ?? "",
+                    DateSlot(label: dl.kind.label.capitalizedFirst, date: dl.date.shortDate,
+                             note: dl.certainty == .manual ? T("certainty.manual").capitalizedFirst : isUnsure ? "" : T("name.compare"),
                              color: isUnsure ? Palette.warn : Palette.ink)
                         .contentShape(Rectangle())
                 }
@@ -263,32 +273,53 @@ struct FilingView: View {
     private func rows(_ d: FilingDraft) -> some View {
         let isOpen = recognizing && d.kind == .other
         let title = isOpen && !touched.contains("title") ? "…" : d.title.isEmpty ? d.kind.title : d.title
-        let folder = isOpen && !touched.contains("folder") ? "…" : d.folder.title
-        let person = recognizing && !touched.contains("person") ? "…" : store.person(d.personID)?.name ?? T("person.household")
+        let folder = isOpen && !touched.contains("folder") ? "…" : place(d)
         return VStack(spacing: 0) {
-            Button { editTitle = true } label: { ValueRow(title: title, minHeight: Self.rowHeight) }
-                .accessibilityHint(T("filing.editTitle"))
-                .accessibilityIdentifier("filingTitle")
+            Button { editTitle = true } label: {
+                ValueRow(label: T("filing.paper"), value: title, minHeight: Self.rowHeight, labelWidth: Self.labelWidth, hasLine: false)
+            }
+            .accessibilityHint(T("filing.editTitle"))
+            .accessibilityIdentifier("filingTitle")
             Menu {
-                ForEach(Folder.allCases) { folder in
-                    Button(folder.title) { draft?.folder = folder; draft?.folderCertainty = .manual; touched.insert("folder") }
+                Section(T("filing.folder")) {
+                    ForEach(Folder.allCases) { folder in
+                        choice(folder.title, on: d.folder == folder) {
+                            draft?.folder = folder
+                            draft?.folderCertainty = .manual
+                            touched.insert("folder")
+                        }
+                    }
+                }
+                if !store.people.isEmpty {
+                    Section(T("filing.person")) {
+                        choice(T("person.household"), on: d.personID == nil) { setPerson(nil) }
+                        ForEach(store.people) { p in choice(p.name, on: d.personID == p.id) { setPerson(p.id) } }
+                    }
                 }
             } label: {
                 ValueRow(label: T("filing.folder"), value: folder, hint: d.folderCertainty == .likely && !recognizing ? T("certainty.check") : nil,
-                         minHeight: Self.rowHeight)
+                         minHeight: Self.rowHeight, labelWidth: Self.labelWidth)
             }
-            Menu {
-                Button(T("person.household")) { setPerson(nil) }
-                ForEach(store.people) { p in Button(p.name) { setPerson(p.id) } }
-            } label: { ValueRow(label: T("filing.person"), value: person, minHeight: Self.rowHeight) }
+            .accessibilityIdentifier("filingFolder")
             if let dl = d.deadline {
                 remindRow(dl)
             } else if recognizing, !touched.contains("deadline") {
-                ValueRow(label: T("filing.remind"), value: "…", minHeight: Self.rowHeight).accessibilityHidden(true)
+                ValueRow(label: T("filing.remind"), value: "…", minHeight: Self.rowHeight, labelWidth: Self.labelWidth).accessibilityHidden(true)
             }
-            Hairline()
         }
         .buttonStyle(.plain)
+    }
+
+    /// „Versicherung, Jana“. Die Person steht nur da, wenn es im Haushalt mehrere geben kann, und erst nach dem Lesen.
+    private func place(_ d: FilingDraft) -> String {
+        guard !store.people.isEmpty, !recognizing || touched.contains("person") else { return d.folder.title }
+        return d.folder.title + ", " + (store.person(d.personID)?.name ?? T("person.household"))
+    }
+
+    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            if on { Label(title, systemImage: "checkmark") } else { Text(title) }
+        }
     }
 
     @ViewBuilder private func remindRow(_ d: Deadline) -> some View {
@@ -305,7 +336,7 @@ struct FilingView: View {
                 Button(T("remind.off").capitalizedFirst) { draft?.deadline?.remind = false }
             } label: {
                 ValueRow(label: T("filing.remind"), value: remindValue(d), hint: d.remind && nav.reminders == .notAsked ? T("remind.asks") : nil,
-                         minHeight: Self.rowHeight)
+                         minHeight: Self.rowHeight, labelWidth: Self.labelWidth)
             }
         }
     }
@@ -313,7 +344,7 @@ struct FilingView: View {
     /// Wann erinnert wird. Reicht der Vorlauf nicht mehr, steht hier der Tag, an dem es wirklich geschieht.
     private func remindValue(_ d: Deadline) -> String {
         guard d.remind else { return T("remind.off") }
-        return ReminderPlanner.date(for: d, docID: UUID())?.numeric ?? T("remind.tooLate")
+        return ReminderPlanner.date(for: d, docID: UUID())?.longDate ?? T("remind.tooLate")
     }
 
     private func setPerson(_ id: UUID?) {
@@ -404,6 +435,13 @@ struct FilingView: View {
             draft = d
             recognizing = false
         }
+        #if DEBUG
+        // Nur für Bildschirmfotos der CI: `-shotScreen abgelegt` legt das gelesene Papier gleich ab.
+        if UserDefaults.standard.string(forKey: "shotScreen") == "abgelegt" {
+            question = nil
+            file()
+        }
+        #endif
     }
 
     private func file() {
@@ -439,11 +477,13 @@ struct FilingView: View {
         if d.deadline?.remind == true {
             Task { [store, nav] in await nav.askForReminders(store: store) }
         }
-        onClose()
+        // Es liegt in der Akte: Nach einem Absturz soll es nicht noch einmal zum Ablegen erscheinen.
+        ScanInbox.queue.async { ScanInbox.clear() }
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.25)) { filedID = saved.id }
     }
 }
 
-/// Label, großes Datum und eine Zeile dazu. Ohne Datum derselbe Platz mit einem leeren Feld, damit beim Ergebnis nichts rückt.
+/// Label, großes Datum mit Pfeil und eine Zeile dazu. Ohne Datum derselbe Platz mit einem leeren Feld, damit beim Ergebnis nichts rückt.
 struct DateSlot: View {
     let label: String
     let date: String?
@@ -452,16 +492,20 @@ struct DateSlot: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(label).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.ink)
+            Text(label).font(Typo.section).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            BigText(text: date ?? AppClock.now.shortDate, size: 54, limit: 62, color: color)
-                .opacity(date == nil ? 0 : 1)
-                .accessibilityHidden(date == nil)
-                .overlay(alignment: .leading) {
-                    if date == nil { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.surface).padding(.vertical, 7) }
-                }
-                .padding(.top, 4)
-            Text(note.isEmpty ? " " : note).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            HStack(spacing: 8) {
+                BigText(text: date ?? AppClock.now.shortDate, size: 60, limit: 66, width: Typo.contentWidth - 32, color: color)
+                    .opacity(date == nil ? 0 : 1)
+                    .accessibilityHidden(date == nil)
+                    .overlay(alignment: .leading) {
+                        if date == nil { RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Palette.surface).padding(.vertical, 7) }
+                    }
+                Spacer(minLength: 0)
+                if date != nil { Chevron() }
+            }
+            .padding(.top, 4)
+            Text(note.isEmpty ? " " : note).font(Typo.text(16)).foregroundStyle(Palette.quiet)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(note.isEmpty)
                 .padding(.top, 7)
@@ -484,7 +528,7 @@ struct PageTop: View {
         Image(uiImage: image).resizable().interpolation(.high)
             .frame(width: width, height: whole)
             .frame(width: width, height: min(whole, shown ?? height), alignment: .top)
-            .paperSheet(14)
+            .paperSheet(8)
             .accessibilityHidden(true)
             .task {
                 guard !isSettled else { return }
@@ -513,9 +557,10 @@ struct ReadingSheet: View {
             if let image {
                 PageTop(image: image, height: height, isSettled: true)
             } else {
-                Color.white.frame(width: Typo.contentWidth, height: height).paperSheet(14)
+                Color.white.frame(width: Typo.contentWidth, height: height).paperSheet(8)
             }
         }
+        .fadesOut(38)
         .overlay(alignment: .top) { if isReading { GlidingLens(height: height) } }
         .accessibilityHidden(true)
     }

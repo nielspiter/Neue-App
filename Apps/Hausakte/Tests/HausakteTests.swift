@@ -892,7 +892,9 @@ final class WordingTests: XCTestCase {
         for code in AppLang.codes {
             UserDefaults.standard.set(code, forKey: AppLang.key)
             let sample = try XCTUnwrap(WelcomeSample.make(now: day(2026, 12, 22)), code)
-            XCTAssertEqual(sample.hit.date, day(2027, 9, 30), code)
+            XCTAssertEqual(sample.hit.date, day(2027, 11, 30), code)
+            XCTAssertEqual(WelcomeSample.make(now: day(2027, 10, 31))?.hit.date, day(2027, 11, 30), code)
+            XCTAssertEqual(WelcomeSample.make(now: day(2027, 11, 1))?.hit.date, day(2028, 11, 30), code + ": nie schon vorbei")
             XCTAssertEqual(sample.hit.kind, .cancelBy, code)
             XCTAssertEqual(sample.hit.certainty, .sure, code)
         }
@@ -917,8 +919,6 @@ final class ProofTests: XCTestCase {
         XCTAssertLessThan(found.sheet.cutTop, found.sheet.line.minY)
         XCTAssertGreaterThan(found.sheet.cutBottom, found.sheet.line.maxY - 1)
         XCTAssertGreaterThan(found.line.size.width, found.line.size.height * 3, "eine Zeile, kein Kasten")
-        let mark = await QuoteLocator.mark(url, quote: "Nächste HU 02/27")
-        XCTAssertTrue(CGRect(x: 0, y: 0, width: 1, height: 1).contains(try XCTUnwrap(mark)))
     }
 
     func testLineFromScan() async throws {
@@ -1327,7 +1327,6 @@ final class BracketDesignTests: XCTestCase {
         XCTAssertEqual(store.state(of: .car).text, T("folder.deadlines", count: 1))
         try add(store, "Bon", .receipt, .warranty)
         XCTAssertTrue(store.state(of: .warranty).isComplete)
-        XCTAssertEqual(store.foldersByNeed.last, .warranty)
         XCTAssertEqual(store.missingKinds(in: [.insurance]), [.liability])
         store.toggleDismissed(.liability)
         XCTAssertTrue(store.missingKinds(in: [.insurance]).isEmpty, "„Brauche ich nicht“ zählt nicht als Lücke")
@@ -1608,22 +1607,62 @@ final class DeviceReviewTests: XCTestCase {
         XCTAssertLessThan(pixels[20 * 300 + 40], 20)
     }
 
-    /// Solange einem Papier die Frist fehlt, heißt es nie „Zu allen“.
-    func testReminderSentenceCountsMissingDeadlines() {
-        XCTAssertEqual(DeadlinesView.remindSentence(active: 5, dated: 5, missing: 0), T("deadlines.allRemind", count: 5))
-        XCTAssertEqual(DeadlinesView.remindSentence(active: 5, dated: 5, missing: 1), T("deadlines.someRemind", 5, 6))
-        XCTAssertEqual(DeadlinesView.remindSentence(active: 3, dated: 5, missing: 0), T("deadlines.someRemind", 3, 5))
+    /// Kommt zu jeder Frist eine Erinnerung, steht kein Satz da; sonst genau, zu wie vielen.
+    func testReminderSentenceOnlyWhenSomethingIsMissing() {
+        XCTAssertNil(DeadlinesView.remindSentence(active: 5, dated: 5))
+        XCTAssertEqual(DeadlinesView.remindSentence(active: 3, dated: 5), T("deadlines.someRemind", 3, 5))
+        XCTAssertEqual(DeadlinesView.remindSentence(active: 0, dated: 1), T("deadlines.someRemind", 0, 1))
     }
 
-    /// Start und „Fristen“ zählen gleich: kommende Fristen und die, die fehlen.
-    func testDeadlineCountMatchesBothPages() throws {
-        let root = FileManager.default.temporaryDirectory.appendingPathComponent("akte-test-" + UUID().uuidString)
-        defer { try? FileManager.default.removeItem(at: root) }
-        let store = DocStore(root: root), now = AppClock.demo
-        DemoData.seed(into: store, now: now, isOverdue: false)
-        XCTAssertEqual(store.upcoming(from: now).count, 5)
-        XCTAssertEqual(store.missingDeadlines.count, 1)
-        XCTAssertEqual(store.deadlineCount(from: now), 6)
+    /// Restzeit in der Einheit, in der man denkt.
+    func testTimeLeftUnits() {
+        XCTAssertEqual(timeLeftText(0), T("days.today"))
+        XCTAssertEqual(timeLeftText(13), T("days.left", count: 13))
+        XCTAssertEqual(timeLeftText(14), T("weeks.left", count: 2))
+        XCTAssertEqual(timeLeftText(35), T("weeks.left", count: 5))
+        XCTAssertEqual(timeLeftText(59), T("weeks.left", count: 8))
+        XCTAssertEqual(timeLeftText(60), T("months.left", count: 2))
+        XCTAssertEqual(timeLeftText(-4), T("doc.daysAgo", count: 4))
+    }
+
+    /// Das Jahr steht nur dort nicht, wo es sich von selbst versteht.
+    func testYearIsShownWhenUnclear() {
+        let now = day(2026, 12, 22)
+        XCTAssertFalse(day(2027, 2, 15).plainDay(from: now).contains("2027"))
+        XCTAssertFalse(day(2026, 1, 3).plainShortDay(from: now).contains("2026"))
+        XCTAssertTrue(day(2027, 12, 1).plainDay(from: now).contains("2027"), "fast ein Jahr hin")
+        XCTAssertTrue(day(2025, 12, 1).plainShortDay(from: now).contains("2025"))
+    }
+
+    /// In Listen reicht der erste Teil des Titels, außer zwei Papiere hießen dann gleich.
+    func testListTitleStaysUnique() {
+        let one = Doc(title: "Haftpflicht, Kornau Versicherung AG", kind: .liability, folder: .insurance, pageCount: 1, pageTexts: ["x"])
+        let two = Doc(title: "Haftpflicht, Nordstern AG", kind: .liability, folder: .insurance, pageCount: 1, pageTexts: ["x"])
+        XCTAssertEqual(one.listTitle(among: [one]), "Haftpflicht")
+        XCTAssertEqual(one.listTitle(among: [one, two]), one.title)
+        XCTAssertEqual(Doc(title: "Mietvertrag", kind: .lease, folder: .home, pageCount: 1, pageTexts: ["x"]).shortTitle, "Mietvertrag")
+    }
+
+    /// Vorschau: Briefe zeigen ihren Kopf, Karten die ganze Karte, alles im selben Verhältnis und nie über den Rand.
+    func testPreviewCutsToTheHead() {
+        func page(_ dark: CGRect, _ value: UInt8) -> [UInt8] {
+            var gray = [UInt8](repeating: 255, count: 595 * 842)
+            for y in Int(dark.minY)..<Int(dark.maxY) { for x in Int(dark.minX)..<Int(dark.maxX) { gray[y * 595 + x] = value } }
+            return gray
+        }
+        let letter = PaperHead.crop(page(CGRect(x: 60, y: 50, width: 200, height: 20), 30), cols: 595, rows: 842)
+        XCTAssertEqual(letter.width, 595 * 0.57, accuracy: 1)
+        XCTAssertTrue((30...60).contains(letter.minX) && (20...50).contains(letter.minY), "\(letter)")
+        let card = PaperHead.crop(page(CGRect(x: 30, y: 250, width: 535, height: 337), 225), cols: 595, rows: 842)
+        XCTAssertEqual(card.minX, 30, accuracy: 2)
+        XCTAssertEqual(card.minY, 250, accuracy: 2)
+        XCTAssertEqual(card.width, 535, accuracy: 2)
+        let empty = PaperHead.crop([UInt8](repeating: 255, count: 595 * 842), cols: 595, rows: 842)
+        for area in [letter, card, empty] {
+            XCTAssertEqual(area.height / area.width, PaperHead.ratio, accuracy: 0.01)
+            XCTAssertTrue(CGRect(x: 0, y: 0, width: 595, height: 842).contains(area), "\(area)")
+        }
+        XCTAssertEqual(PaperHead.crop([], cols: 0, rows: 0), .zero)
     }
 
     func testSearchMarksOnlyTheWord() {

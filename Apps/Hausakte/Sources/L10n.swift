@@ -86,6 +86,27 @@ extension Date {
         Self.tidy(formatted(.dateTime.day().month(.abbreviated).year().locale(AppLang.locale)))
     }
 
+    /// Tag und Monat ausgeschrieben, z. B. „15. Februar“.
+    var longDay: String {
+        Self.tidy(formatted(.dateTime.day().month(.wide).locale(AppLang.locale)))
+    }
+
+    /// Dasselbe mit Jahr, z. B. „31. Dezember 2027“.
+    var longDate: String {
+        Self.tidy(formatted(.dateTime.day().month(.wide).year().locale(AppLang.locale)))
+    }
+
+    /// Ausgeschrieben, das Jahr nur, wenn es sonst unklar wäre („15. Februar“ im Dezember davor braucht keins).
+    func plainDay(from now: Date = AppClock.now) -> String { needsYear(from: now) ? longDate : longDay }
+
+    /// Dasselbe kurz.
+    func plainShortDay(from now: Date = AppClock.now) -> String { needsYear(from: now) ? shortDate : shortDay }
+
+    private func needsYear(from now: Date) -> Bool {
+        if Calendar.current.isDate(self, equalTo: now, toGranularity: .year) { return false }
+        return !(0..<300).contains(daysUntil(self, from: now))
+    }
+
     static func tidy(_ text: String) -> String {
         text.replacingOccurrences(of: "(?<=\\p{L})\\.", with: "", options: .regularExpression)
             .replacingOccurrences(of: " ", with: "\u{00A0}")

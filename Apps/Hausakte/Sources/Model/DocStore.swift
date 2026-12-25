@@ -93,9 +93,6 @@ final class DocStore {
     /// Papiere, deren Frist nicht erkannt wurde und eingetragen werden sollte.
     var missingDeadlines: [Doc] { index.docs.filter(\.missingDeadline) }
 
-    /// Fristen, die noch kommen, samt den Papieren, denen eine fehlt. Dieselbe Zahl auf Start („Alle 6“) und in „Fristen“ („5 von 6“).
-    func deadlineCount(from now: Date = AppClock.now) -> Int { upcoming(from: now).count + missingDeadlines.count }
-
     /// Suche im Titel und im erkannten Text (SOLL.md P4). Groß/klein und Akzente egal.
     func search(_ query: String) -> [Doc] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -181,11 +178,6 @@ final class DocStore {
         let docs = docs(in: folder)
         return FolderState(count: docs.count, missing: completeness(of: folder).missing,
                            missingDeadlines: docs.filter(\.missingDeadline).count)
-    }
-
-    /// Zuerst Mappen, in denen etwas offen ist, dann die übrigen; innerhalb der Gruppen in fester Reihenfolge.
-    var foldersByNeed: [Folder] {
-        Folder.allCases.filter { state(of: $0).isOpen } + Folder.allCases.filter { !state(of: $0).isOpen }
     }
 
     /// Übliche Papiere, die in diesen Mappen fehlen (Hinweis in der Notfallmappe).

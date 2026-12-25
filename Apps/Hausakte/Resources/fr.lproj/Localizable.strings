@@ -52,7 +52,6 @@
 "common.discard" = "Abandonner";
 "common.save" = "Enregistrer";
 "archive.noDeadlines" = "Aucune échéance pour l'instant. Scannez une pièce d'identité ou un contrat. Folenda y cherche les échéances.";
-"archive.recent" = "Classés récemment";
 "folder.emptyHint" = "Rien ici pour l'instant. Touchez « Scanner » en bas.";
 "check.notNeeded" = "pas nécessaire";
 "check.markNotNeeded" = "Pas nécessaire";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "À ajouter : %@";
 "check.elsewhere" = "%@ se trouve dans « %@ ».";
 "remind.asks" = "À l’enregistrement, l’iPhone demande si Folenda peut vous envoyer des rappels.";
-"q.welcome.body" = "Vous scannez un document. Folenda propose le dossier et vous prévient avant l’échéance.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "Extrait du document : %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d mois avant";
 "deadline.inspection.short" = "au plus tard le";
 "deadline.warrantyEnd.short" = "jusqu’au";
-"deadline.expires.list" = "expiration";
-"deadline.cancelBy.list" = "résiliable";
-"deadline.inspection.list" = "contrôle";
-"deadline.warrantyEnd.list" = "fin de garantie";
 "folder.empty" = "Encore vide";
 "folder.complete" = "Complet";
 "folder.deadlines" = "%d échéances manquantes";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d résultat";
 "search.results.few" = "%d résultats";
 "import.title" = "Importer";
-"archive.next" = "Prochaine échéance";
 "archive.all" = "Voir les %d";
-"archive.allDeadlines" = "Les %d échéances";
 "archive.overdue" = "%d échéances dépassées";
 "archive.overdue.one" = "%d échéance dépassée";
 "archive.overdue.few" = "%d échéances dépassées";
-"archive.complete" = "%d sur %d complets";
 "archive.empty.body" = "Folenda trouve l’échéance, propose un dossier et vous prévient à temps.";
 "archive.empty.import" = "Importer une photo ou un PDF";
 "import.failed" = "Importation impossible. Seuls les PDF et les images sont acceptés.";
-"deadline.enter" = "Saisir";
 "deadline.notFound" = "Échéance non reconnue. Veuillez la saisir.";
 "deadline.setCancelled" = "Marquer comme résilié";
 "deadline.setDone" = "Marquer comme fait";
 "deadline.cancelledOn" = "Résilié le %@";
 "deadline.doneOn" = "Fait le %@";
 "deadline.markDone" = "Fait";
-"deadlines.allRemind" = "Un rappel est prévu pour les %d.";
-"deadlines.allRemind.one" = "Un rappel est prévu pour cette échéance.";
-"deadlines.allRemind.few" = "Un rappel est prévu pour les %d.";
 "deadlines.someRemind" = "Un rappel est prévu pour %d sur %d.";
 "doc.showText" = "Voir le texte";
 "doc.showOriginal" = "Voir l’original";
@@ -369,9 +356,26 @@
 "name.skip" = "Continuer sans nom";
 "name.use" = "Garder ce nom";
 "q.sample.label" = "Exemple, %@";
-"access.full" = "Documents sans limite et tous les dossiers d’urgence.";
-"access.free" = "Échéances, recherche, export et verrouillage restent gratuits.";
+"access.full" = "Documents sans limite, dossiers d’urgence aussi pour le médecin et les voisins.";
+"access.free" = "%d documents, toutes les échéances et le dossier d’urgence pour la famille.";
 "access.lifetime.detail" = "sans abonnement";
 "access.perYear" = "par an";
 "access.fine.yearly" = "Renouvelé chaque année pour %@ jusqu’à résiliation dans les réglages de l’iPhone.";
 "paywall.places" = "%d classés, encore %d gratuits";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Préavis de 1 mois avant le %@";
+"common.sample" = "Exemple";
+"common.done" = "Terminé";
+"filing.paper" = "Document";
+"filed.title" = "%@ est dans vos archives";
+"filed.reminds" = "%@ vous le rappelle le";
+"filed.next" = "Scanner le document suivant";
+"weeks.left" = "encore %d semaines";
+"weeks.left.one" = "encore %d semaine";
+"weeks.left.few" = "encore %d semaines";
+"months.left" = "encore %d mois";
+"months.left.one" = "encore %d mois";
+"months.left.few" = "encore %d mois";
+"access.with.title" = "Avec Complet :";
+"access.free.title" = "Toujours gratuit :";

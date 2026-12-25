@@ -52,7 +52,6 @@
 "common.discard" = "Discard";
 "common.save" = "Save";
 "archive.noDeadlines" = "No deadlines yet. Scan an ID or a contract. Folenda will look for deadlines.";
-"archive.recent" = "Recently filed";
 "folder.emptyHint" = "Nothing here yet. Tap “Scan” below.";
 "check.notNeeded" = "not needed";
 "check.markNotNeeded" = "Not needed";
@@ -79,7 +78,7 @@
 "filing.folder" = "Folder";
 "filing.person" = "Person";
 "filing.deadline" = "Deadline";
-"filing.remind" = "Remind";
+"filing.remind" = "Reminder";
 "filing.storedHere" = "Folenda saves the PDF only on this iPhone, without a watermark.";
 "filing.saveFailed" = "Couldn't file the document. Is your iPhone storage full?";
 "filing.idNote" = "ID copy: keep it for personal use. Before sharing, check which details the recipient needs.";
@@ -231,7 +230,6 @@
 "folder.gap.named" = "%@ missing";
 "check.elsewhere" = "%@ is in “%@”.";
 "remind.asks" = "When you save, your iPhone asks whether Folenda may remind you.";
-"q.welcome.body" = "You scan a document. Folenda suggests the folder and reminds you before the deadline passes.";
 
 /* Entwurf „Klammer“ (25.12.2026). Mehrzahl: .one = 1, .few = 2 bis 4 im Polnischen, sonst ohne Endung. */
 "found.spoken" = "From the document: %@";
@@ -263,10 +261,6 @@
 "lead.months.few" = "%d months before";
 "deadline.inspection.short" = "due";
 "deadline.warrantyEnd.short" = "ends";
-"deadline.expires.list" = "expires";
-"deadline.cancelBy.list" = "can be cancelled";
-"deadline.inspection.list" = "due";
-"deadline.warrantyEnd.list" = "ends";
 "folder.empty" = "Empty so far";
 "folder.complete" = "Complete";
 "folder.deadlines" = "%d deadlines missing";
@@ -297,26 +291,19 @@
 "search.results.one" = "%d result";
 "search.results.few" = "%d results";
 "import.title" = "Import";
-"archive.next" = "Next deadline";
 "archive.all" = "All %d";
-"archive.allDeadlines" = "All %d deadlines";
 "archive.overdue" = "%d deadlines overdue";
 "archive.overdue.one" = "%d deadline overdue";
 "archive.overdue.few" = "%d deadlines overdue";
-"archive.complete" = "%d of %d complete";
 "archive.empty.body" = "Folenda finds the deadline, suggests a folder and reminds you in time.";
 "archive.empty.import" = "Import a photo or PDF";
 "import.failed" = "This can’t be imported. PDFs and images are supported.";
-"deadline.enter" = "Enter";
 "deadline.notFound" = "No deadline found. Please enter one.";
 "deadline.setCancelled" = "Mark as cancelled";
 "deadline.setDone" = "Mark as done";
 "deadline.cancelledOn" = "Cancelled on %@";
 "deadline.doneOn" = "Done on %@";
 "deadline.markDone" = "Done";
-"deadlines.allRemind" = "You will be reminded of all %d.";
-"deadlines.allRemind.one" = "You will be reminded of this deadline.";
-"deadlines.allRemind.few" = "You will be reminded of all %d.";
 "deadlines.someRemind" = "You will be reminded of %d of %d.";
 "doc.showText" = "Show text";
 "doc.showOriginal" = "Show original";
@@ -369,9 +356,26 @@
 "name.skip" = "Continue without a name";
 "name.use" = "Use this name";
 "q.sample.label" = "Example, %@";
-"access.full" = "Unlimited documents and all emergency files.";
-"access.free" = "Deadlines, search, export and lock stay free.";
+"access.full" = "Unlimited documents, emergency files for your doctor and neighbours too.";
+"access.free" = "%d documents, all deadlines and the emergency file for your family.";
 "access.lifetime.detail" = "no subscription";
 "access.perYear" = "per year";
 "access.fine.yearly" = "Renews every year for %@ until you cancel in iPhone Settings.";
 "paywall.places" = "%d filed, %d still free";
+
+/* Meister-Entwurf (25.12.2026) */
+"q.sample.month" = "Notice period: 1 month before %@";
+"common.sample" = "Example";
+"common.done" = "Done";
+"filing.paper" = "Document";
+"filed.title" = "%@ is filed";
+"filed.reminds" = "%@ will remind you on";
+"filed.next" = "Scan next document";
+"weeks.left" = "%d weeks left";
+"weeks.left.one" = "%d week left";
+"weeks.left.few" = "%d weeks left";
+"months.left" = "%d months left";
+"months.left.one" = "%d month left";
+"months.left.few" = "%d months left";
+"access.with.title" = "With Full:";
+"access.free.title" = "Still free:";

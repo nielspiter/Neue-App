@@ -113,8 +113,8 @@ struct EmergencyView: View {
         }
     }
 
-    /// So breit, dass daneben zwei Spalten ganze Seiten Platz haben und eine dritte am Rand hervorschaut.
-    private var coverWidth: CGFloat { (Typo.contentWidth * 0.465).rounded() }
+    /// So breit, dass daneben drei Spalten ganze Seiten Platz haben.
+    private var coverWidth: CGFloat { (Typo.contentWidth * 0.39).rounded() }
 
     /// Ohne „Voll“ gibt es nichts auszuwählen: Dann steht hier, für wen die Mappe ist und was hineinkommt.
     @ViewBuilder private var recipient: some View {
@@ -140,9 +140,10 @@ struct EmergencyView: View {
         let contacts = store.index.contacts
         let docs = sections.flatMap(\.docs)
         let rowCount = docs.count + (contacts.isEmpty ? 0 : 1) > 1 ? 2 : 1
-        let whole = coverWidth * Paper.ratio, gap: CGFloat = 12
-        let height = rowCount == 2 ? (whole - gap) / 2 : whole * 0.7
-        let width = height / Paper.ratio
+        let gap: CGFloat = 12
+        // Drei Spalten mit je 10 dazwischen; mehr Seiten lassen sich zur Seite schieben.
+        let width = ((Typo.contentWidth - coverWidth - 14 - 24) / 3).rounded(.down)
+        let height = width * Paper.ratio
         return ScrollView(.horizontal, showsIndicators: false) {
             LazyHGrid(rows: Array(repeating: GridItem(.fixed(height), spacing: gap), count: rowCount), alignment: .top, spacing: 10) {
                 ForEach(docs) { doc in
@@ -161,8 +162,11 @@ struct EmergencyView: View {
                 }
             }
             .padding(.leading, 2).padding(.trailing, 20)
+            .padding(.vertical, 5)
         }
-        .frame(height: rowCount == 2 ? whole : height)
+        // Rund um die Seiten bleibt Platz für ihren Schatten.
+        .frame(height: (rowCount == 2 ? 2 * height + gap : height) + 10)
+        .padding(.vertical, -5)
         .padding(.trailing, -20)
     }
 
@@ -387,13 +391,10 @@ struct MissingPapers: View {
     var body: some View {
         let count = store.missingKinds(in: folders).count
         VStack(alignment: .leading, spacing: 0) {
-            Button { dismiss() } label: {
-                Text(T("common.close")).font(Typo.text(17)).foregroundStyle(Palette.ink)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .padding(.top, 14)
+            Button { dismiss() } label: { RoundLabel(glyph: .close) }
+                .buttonStyle(.plain)
+                .accessibilityLabel(T("common.close"))
+                .padding(.top, 16).padding(.bottom, 4)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("emergency.missing", count: count)).font(Typo.title(for: T("emergency.missing", count: count))).tracking(-0.5)

@@ -94,12 +94,6 @@ enum Typo {
         return fixed(fittingSize(text, scaled(size, .body), weight, width: max(width, 60)), weight)
     }
 
-    /// Eine Größe für alle Titel einer Reihe: die, in der auch das längste Wort passt.
-    @MainActor
-    static func inColumn(_ texts: [String], _ size: CGFloat, _ weight: Font.Weight = .semibold, columns: Int) -> Font {
-        inColumn(texts.joined(separator: " "), size, weight, columns: columns)
-    }
-
     static func fittingSize(_ text: String, _ size: CGFloat, _ weight: Font.Weight, width: CGFloat) -> CGFloat {
         let font = uiFont(size, weight)
         let words = text.split { $0.isWhitespace }.map { (String($0) as NSString).size(withAttributes: [.font: font]).width }
@@ -108,8 +102,12 @@ enum Typo {
     }
 
     @MainActor
-    private static var pageWidth: CGFloat {
-        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds.width ?? 375
+    private static var pageWidth: CGFloat { screen.width }
+
+    /// Größe des Bildschirms, um Papiere auf kleinen iPhones kleiner zu zeichnen.
+    @MainActor
+    static var screen: CGSize {
+        UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.screen.bounds.size ?? CGSize(width: 375, height: 667)
     }
 
     /// Bildschirmtitel (halbfett 32).
@@ -413,26 +411,22 @@ struct RoundLabel: View {
     }
 }
 
-/// „Importieren“ im Kopf der Akte: Zeichen und Wort in einer Pille; bei sehr großer Schrift nur das Zeichen, dort ist neben dem Titel
-/// kein Platz.
+/// „Importieren“: Zeichen und Wort in einer Pille. Das Zeichen allein liest sich wie „Herunterladen“.
 struct ImportLabel: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if typeSize.isAccessibilitySize {
-            RoundLabel(glyph: .importing)
-        } else {
-            HStack(spacing: 7) {
-                GlyphView(glyph: .importing, size: 17, weight: 2)
-                Text(T("import.title")).font(Typo.capped(15, limit: 19, .semibold, .subheadline)).lineLimit(1).fixedSize()
-            }
-            .foregroundStyle(Palette.ink)
-            .padding(.horizontal, 15)
-            .frame(height: 44)
-            .background(Palette.card, in: Capsule())
-            .overlay(Capsule().strokeBorder(Palette.hair, lineWidth: 1))
-            .contentShape(Capsule())
+        let isLarge = typeSize.isAccessibilitySize
+        HStack(spacing: isLarge ? 11 : 7) {
+            GlyphView(glyph: .importing, size: isLarge ? 26 : 17, weight: 2)
+            Text(T("import.title")).font(Typo.capped(15, limit: isLarge ? 28 : 19, .semibold, .subheadline)).lineLimit(1).fixedSize()
         }
+        .foregroundStyle(Palette.ink)
+        .padding(.horizontal, isLarge ? 22 : 15)
+        .frame(height: isLarge ? 60 : 44)
+        .background(Palette.card, in: Capsule())
+        .overlay(Capsule().strokeBorder(Palette.hair, lineWidth: 1))
+        .contentShape(Capsule())
     }
 }
 
@@ -523,9 +517,9 @@ struct ReminderLine: View {
     private func sentence(_ text: String, symbol: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 7) {
             if !typeSize.isAccessibilitySize {
-                Image(systemName: symbol).font(.system(size: 15)).accessibilityHidden(true)
+                Image(systemName: symbol).font(.system(size: 16)).accessibilityHidden(true)
             }
-            Text(text).font(Typo.text(15, .regular, .subheadline)).fixedSize(horizontal: false, vertical: true)
+            Text(text).font(Typo.text(16)).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(Palette.quiet)
         .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
@@ -592,8 +586,12 @@ extension View {
                     .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 4)
                     .frame(maxWidth: .infinity)
                     .background(Palette.paper.ignoresSafeArea(edges: .bottom))
-                    // Klare Kante: Was darunter weiterrollt, endet hier und verschwimmt nicht.
-                    .overlay(alignment: .top) { Hairline() }
+                    // Keine Linie, denn die letzte Zeile der Seite steht oft direkt darüber. Was darunter weiterrollt, läuft weich aus.
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 16).offset(y: -16)
+                            .allowsHitTesting(false).accessibilityHidden(true)
+                    }
             }
         }
     }
@@ -615,6 +613,12 @@ func daysUntil(_ date: Date, from now: Date = AppClock.now) -> Int {
 func daysLeftText(_ days: Int) -> String {
     if days < 0 { return T("doc.daysAgo", count: -days) }
     return days == 0 ? T("days.today") : T("days.left", count: days)
+}
+
+/// Restzeit in der Einheit, in der man denkt: bis 13 Tage in Tagen, bis 59 in Wochen, dann in Monaten.
+func timeLeftText(_ days: Int) -> String {
+    if days < 14 { return daysLeftText(days) }
+    return days < 60 ? T("weeks.left", count: days / 7) : T("months.left", count: days / 30)
 }
 
 /// Bis zu sieben Tagen vor dem Ende steht das Datum in Rot.
