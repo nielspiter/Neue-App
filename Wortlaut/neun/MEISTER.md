@@ -41,3 +41,9 @@ Nach den Prüfern geändert (04, 05, 06, 07, 09 bis 11, 14): siehe Nachtrag am E
 - 07: drei Vorteile je eine Zeile; der Tag steht nur im Zeitstrahl, unter dem Knopf der Betrag.
 - 02: in den Listen nur zwei Farben. 09: Satz höchstens vier Zeilen, das nächste Gespräch ist angeschnitten.
 - 15 neu: Profil mit einem Balken je Gespräch. „Aufnehmen“ steht nur noch bei den Gesprächen.
+
+## Runde 4 (dritte Runde der Seiten, gilt vor allem oben)
+- 01: „Beispiel: oben die anderen, unten Sie“ steht über dem Streifen. 04, 05: Titel zwischen den Knöpfen, keine Legende.
+- 06: nur Satz, Anhören, Namen. 06b: „Ab hier abwechselnd“ erst nach zwei Namen, mit Reihenfolge. 06c: Griffe nach Tipp, Linien in den Lücken.
+- 07, 14: Stück der Zusammenfassung statt Häkchen, Voraussetzung iOS 26, Betrag im Zeitstrahl, voller Tag am Knopf.
+- 15: Tage unter den Balken, Faden zum Namen des gewählten Gesprächs. 16 Markiert mit Umfeld. 17 Lücke mit Uhrzeit.
