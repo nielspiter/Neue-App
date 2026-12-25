@@ -387,7 +387,8 @@
 "result.thinner" = "Lijkt dunner dan op %@.";
 "result.denser" = "Lijkt dichter dan op %@.";
 "result.soon" = "Na een paar dagen komt een verschil meestal door licht of hoek.";
-"result.more" = "Patroon, hoofdhuid, verzorging";
+"result.density" = "Zo dicht lijkt het";
+"result.more" = "Dichtheid, patroon, hoofdhuid, verzorging";
 "result.short" = "Schatting op basis van foto’s, geen diagnose.";
 "timeline.title" = "Geen verschil in %@ weken";
 "timeline.title.week" = "Geen verschil in een week";

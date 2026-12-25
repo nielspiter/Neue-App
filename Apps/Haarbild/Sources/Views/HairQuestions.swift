@@ -97,11 +97,7 @@ struct HairQuestions: View {
     @ViewBuilder private func content(_ question: OnboardingQuestion) -> some View {
         switch question.kind {
         case .choice(let options):
-            if question.id == "concern" {
-                PlaceChoice(options: options, selected: answers[question.id]) { choose($0, for: question) }
-            } else {
-                rows(options, question: question, multiple: false)
-            }
+            rows(options, question: question, multiple: false)
         case .multiChoice(let options):
             rows(options, question: question, multiple: true)
         case .number(let unit, let range, let step, let defaultValue):
@@ -128,7 +124,8 @@ struct HairQuestions: View {
                 Button {
                     if multiple { toggle(option, in: options, for: question) } else { choose(option.id, for: question) }
                 } label: {
-                    AnswerRow(option: option, isOn: chosen.contains(option.id), multiple: multiple) {
+                    AnswerRow(option: option, isOn: chosen.contains(option.id),
+                              showsCircle: multiple || question.id == "concern", isTight: question.id == "concern" && !isLarge) {
                         if !isLarge { picture(question.id, option.id) }
                     }
                 }
@@ -137,7 +134,7 @@ struct HairQuestions: View {
                 .accessibilityIdentifier("answer.\(option.id)")
             }
             Hairline()
-            if question.id == "sex", !isLarge {
+            if ["concern", "sex"].contains(question.id), !isLarge {
                 Text(T("q.examples")).font(.footnote).foregroundStyle(Ink.muted)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding(.top, 8)
@@ -149,11 +146,23 @@ struct HairQuestions: View {
     /// Bild rechts neben einer Antwort, nur wo es sie erklärt: Stellen am Kopf, Dauer oder Haarform.
     @ViewBuilder private func picture(_ question: String, _ option: String) -> some View {
         switch question {
+        case "concern": PatternStrips(lit: Self.places(option))
         case "sex": PatternStrips(lit: Self.pattern(option))
         case "onset": if let length = Self.onsetLength[option] { SinceStrips(length: length) }
         case "hairType": StrandShape(kind: option).stroke(Ink.text, style: StrokeStyle(lineWidth: 1.6, lineCap: .round, lineJoin: .round))
                 .frame(width: 72, height: 30).accessibilityHidden(true)
         default: EmptyView()
+        }
+    }
+
+    /// Worauf die Auswertung bei jeder Antwort achtet; „Nur Pflege“ meint keine Stelle.
+    private static func places(_ concern: String) -> Set<HairZone> {
+        switch concern {
+        case "temples": return [.hairline]
+        case "top", "part": return [.top]
+        case "crown": return [.crown]
+        case "general": return Set(HairZone.allCases)
+        default: return []
         }
     }
 
@@ -287,106 +296,14 @@ struct HairQuestions: View {
     }
 }
 
-/// „Was beschäftigt dich?“: Drei Stellen wählt man am Foto, die übrigen Antworten stehen als Zeilen darunter.
-private struct PlaceChoice: View {
-    let options: [OnboardingOption]
-    let selected: String?
-    let onChoose: (String) -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    private static func zone(_ id: String) -> HairZone? {
-        switch id {
-        case "temples": return .hairline
-        case "top": return .top
-        case "crown": return .crown
-        default: return nil
-        }
-    }
-
-    /// Worauf die Auswertung bei den übrigen Antworten achtet; „Nur Pflege“ meint keine Stelle.
-    private static func places(_ id: String) -> Set<HairZone>? {
-        switch id {
-        case "part": return [.top]
-        case "general": return Set(HairZone.allCases)
-        default: return nil
-        }
-    }
-
-    private var isLarge: Bool { typeSize.isAccessibilitySize }
-
-    var body: some View {
-        let places = isLarge ? [] : options.filter { Self.zone($0.id) != nil }
-        let others = isLarge ? options : options.filter { Self.zone($0.id) == nil }
-        VStack(alignment: .leading, spacing: 0) {
-            if !places.isEmpty {
-                HStack(alignment: .top, spacing: 2) {
-                    ForEach(places) { place($0, isFirst: $0.id == places.first?.id) }
-                }
-                .overlay(alignment: .topTrailing) {
-                    ExampleTag().padding(.trailing, Ink.margin).padding(.top, 12).allowsHitTesting(false)
-                }
-                .padding(.bottom, 20)
-            }
-            VStack(spacing: 0) {
-                ForEach(others) { option in
-                    Button { onChoose(option.id) } label: {
-                        AnswerRow(option: option, isOn: selected == option.id, multiple: false) {
-                            if !isLarge, let lit = Self.places(option.id) { PatternStrips(lit: lit) }
-                        }
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(selected == option.id ? .isSelected : [])
-                    .accessibilityIdentifier("answer.\(option.id)")
-                }
-                Hairline()
-            }
-            .padding(.horizontal, Ink.margin)
-        }
-    }
-
-    /// Zwei Wörter stehen untereinander, sonst trennt das System in der schmalen Spalte mitten im Wort („Lichter Ober-kopf“).
-    private static func twoLines(_ title: String) -> String {
-        let words = title.split(separator: " ")
-        return words.count == 2 ? words.joined(separator: "\n") : title
-    }
-
-    private func place(_ option: OnboardingOption, isFirst: Bool) -> some View {
-        let zone = Self.zone(option.id) ?? .hairline
-        return Button { onChoose(option.id) } label: {
-            VStack(alignment: .leading, spacing: 9) {
-                CropPhoto(image: DemoArt.question(zone), crop: zone.strip)
-                    .frame(height: 232)
-                    .overlay {
-                        if selected == option.id { Rectangle().strokeBorder(Ink.text, lineWidth: 4) }
-                    }
-                Text(Self.twoLines(option.title))
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(Ink.text)
-                    .multilineTextAlignment(.leading)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
-                    .padding(.leading, isFirst ? Ink.margin : 8)
-                    .padding(.trailing, 6)
-                    .frame(maxWidth: .infinity, minHeight: 40, alignment: .topLeading)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(option.title)
-        .accessibilityHint(option.subtitle ?? "")
-        .accessibilityAddTraits(selected == option.id ? [.isButton, .isSelected] : .isButton)
-        .accessibilityIdentifier("answer.\(option.id)")
-    }
-}
-
 /// Eine Antwort als Zeile, rechts auf Wunsch ein Bild.
 private struct AnswerRow<Picture: View>: View {
     let option: OnboardingOption
     let isOn: Bool
-    let multiple: Bool
+    /// Offener Kreis vor der Wahl, gefüllter danach; sonst erscheint erst nach der Wahl ein Haken.
+    let showsCircle: Bool
+    /// Etwas engere Zeilen, damit sechs Antworten in ein Bild passen.
+    let isTight: Bool
     @ViewBuilder let picture: () -> Picture
 
     var body: some View {
@@ -402,7 +319,7 @@ private struct AnswerRow<Picture: View>: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
-                if multiple {
+                if showsCircle {
                     Image(systemName: isOn ? "checkmark.circle.fill" : "circle").font(.title2)
                         .foregroundStyle(isOn ? Ink.text : Ink.quiet)
                 } else if isOn {
@@ -410,7 +327,7 @@ private struct AnswerRow<Picture: View>: View {
                 }
                 picture()
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, isTight ? 9 : 12)
             .frame(minHeight: 60)
             .contentShape(Rectangle())
         }

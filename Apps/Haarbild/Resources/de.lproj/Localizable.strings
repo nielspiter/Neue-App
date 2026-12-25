@@ -387,7 +387,8 @@
 "result.thinner" = "Wirkt lichter als am %@.";
 "result.denser" = "Wirkt dichter als am %@.";
 "result.soon" = "Nach wenigen Tagen liegt ein Unterschied meist an Licht oder Winkel.";
-"result.more" = "Muster, Kopfhaut, Pflege";
+"result.density" = "So dicht wirkt es";
+"result.more" = "Dichte, Muster, Kopfhaut, Pflege";
 "result.short" = "Schätzung aus Fotos, keine Diagnose.";
 "timeline.title" = "Kein Unterschied in %@ Wochen";
 "timeline.title.week" = "Kein Unterschied in einer Woche";

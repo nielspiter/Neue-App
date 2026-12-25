@@ -387,7 +387,8 @@
 "result.thinner" = "Paraît plus clairsemé que le %@.";
 "result.denser" = "Paraît plus dense que le %@.";
 "result.soon" = "Après quelques jours, un écart vient surtout de la lumière ou de l’angle.";
-"result.more" = "Motif, cuir chevelu, soins";
+"result.density" = "Densité visible";
+"result.more" = "Densité, motif, cuir chevelu, soins";
 "result.short" = "Estimation à partir de photos, pas un diagnostic.";
 "timeline.title" = "Aucune différence en %@ semaines";
 "timeline.title.week" = "Aucune différence en une semaine";

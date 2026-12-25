@@ -387,7 +387,8 @@
 "result.thinner" = "Wygląda rzadziej niż %@.";
 "result.denser" = "Wygląda gęściej niż %@.";
 "result.soon" = "Po kilku dniach różnica wynika zwykle ze światła lub kąta.";
-"result.more" = "Wzór, skóra głowy, pielęgnacja";
+"result.density" = "Widoczna gęstość";
+"result.more" = "Gęstość, wzór, skóra głowy, pielęgnacja";
 "result.short" = "Szacunek ze zdjęć, nie diagnoza.";
 "timeline.title" = "Bez różnic, odstęp: %@ tyg.";
 "timeline.title.week" = "Bez różnic po tygodniu";

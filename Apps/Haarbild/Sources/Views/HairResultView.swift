@@ -237,18 +237,39 @@ struct HairResultView: View {
     private func tiles(_ story: HairMath.Story) -> [ZoneTile] {
         HairZone.allCases.map { zone in
             let image = newImage(zone)
+            let change = HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone])
+            // Oben steht nur die Veränderung, die Dichte weiter unten. Gibt es keinen Vergleich, ist die Dichte die Antwort.
+            let level: String? = change == nil ? story.levels[zone]?.title ?? T("zone.notVisible") : nil
             return ZoneTile(zone: zone, before: image == nil ? nil : story.previousCheck?.zoneImage(zone), after: image,
                             joined: story.isComparable,
-                            change: HairWords.change(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone]),
-                            step: image == nil ? nil : story.levels[zone],
-                            level: image == nil ? T("result.missing") : story.levels[zone]?.title ?? T("zone.notVisible"),
-                            note: HairWords.note(old: story.previous[zone], new: story.levels[zone], trend: story.change.trends[zone]))
+                            change: image == nil ? nil : change,
+                            step: image == nil || change != nil ? nil : story.levels[zone],
+                            level: image == nil ? T("result.missing") : level)
+        }
+    }
+
+    /// Dichte je Bereich mit Skala; hat sich die Stufe geändert, steht die frühere darunter.
+    private func density(_ story: HairMath.Story) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(T("result.density")).sectionTitle().padding(.bottom, 12)
+            ForEach(HairZone.allCases.filter { story.levels[$0] != nil }) { zone in
+                Hairline()
+                VStack(alignment: .leading, spacing: 3) {
+                    LevelRow(title: zone.title, level: story.levels[zone])
+                    if let old = story.previous[zone], old != story.levels[zone], story.change.trends[zone] != nil {
+                        Text(T("zone.before", old.title)).font(.subheadline).foregroundStyle(Ink.muted)
+                    }
+                }
+                .padding(.vertical, 14)
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 
     private func details(_ story: HairMath.Story) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             texts(story).padding(.bottom, 28)
+            if analysis.hasZones { density(story).padding(.bottom, 28) }
             Findings(analysis: analysis)
             if !analysis.carePlan.isEmpty { care.padding(.top, 32) }
             Text(T("disclaimer")).font(.footnote).foregroundStyle(Ink.muted)

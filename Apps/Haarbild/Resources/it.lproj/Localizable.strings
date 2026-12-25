@@ -387,7 +387,8 @@
 "result.thinner" = "Sembra meno fitto rispetto al %@.";
 "result.denser" = "Sembra più fitto rispetto al %@.";
 "result.soon" = "Dopo pochi giorni una differenza dipende di solito da luce o angolo.";
-"result.more" = "Schema, cuoio capelluto, cura";
+"result.density" = "Densità visibile";
+"result.more" = "Densità, schema, cuoio capelluto, cura";
 "result.short" = "Stima da foto, non una diagnosi.";
 "timeline.title" = "Nessuna differenza in %@ settimane";
 "timeline.title.week" = "Nessuna differenza in una settimana";

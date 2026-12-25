@@ -387,7 +387,8 @@
 "result.thinner" = "Parece menos denso do que em %@.";
 "result.denser" = "Parece mais denso do que em %@.";
 "result.soon" = "Após poucos dias, uma diferença vem em geral da luz ou do ângulo.";
-"result.more" = "Padrão, couro cabeludo, cuidados";
+"result.density" = "Densidade visível";
+"result.more" = "Densidade, couro cabeludo, cuidados";
 "result.short" = "Estimativa a partir de fotos, não é um diagnóstico.";
 "timeline.title" = "Sem diferença em %@ semanas";
 "timeline.title.week" = "Sem diferença numa semana";

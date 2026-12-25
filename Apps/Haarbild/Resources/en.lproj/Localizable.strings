@@ -387,7 +387,8 @@
 "result.thinner" = "Looks thinner than on %@.";
 "result.denser" = "Looks denser than on %@.";
 "result.soon" = "After a few days, a difference usually comes from light or angle.";
-"result.more" = "Pattern, scalp, care";
+"result.density" = "How dense it looks";
+"result.more" = "Density, pattern, scalp, care";
 "result.short" = "An estimate from photos, not a diagnosis.";
 "timeline.title" = "No difference in %@ weeks";
 "timeline.title.week" = "No difference in one week";

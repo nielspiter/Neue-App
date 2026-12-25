@@ -119,11 +119,19 @@ struct TimelineScreen: View {
         .accessibilityHidden(true)
         ForEach(HairZone.allCases) { zone in
             VStack(alignment: .leading, spacing: 0) {
-                LevelRow(title: zone.title, level: levels[zone])
-                    .padding(.vertical, 2)
-                    .padding(.horizontal, Ink.margin)
-                    .padding(.top, zone == .hairline ? 14 : 9)
-                    .padding(.bottom, 5)
+                if isLarge {
+                    // In größter Schrift genügt das Wort: Die Skala bräuchte eine eigene Zeile und sähe aus wie Striche.
+                    PairRow(title: zone.title, value: levels[zone]?.title ?? " ", line: false, strong: true)
+                        .padding(.horizontal, Ink.margin)
+                        .padding(.top, 7)
+                        .padding(.bottom, 4)
+                } else {
+                    LevelRow(title: zone.title, level: levels[zone])
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, Ink.margin)
+                        .padding(.top, zone == .hairline ? 14 : 9)
+                        .padding(.bottom, 5)
+                }
                 HStack(spacing: 2) {
                     ForEach(columns.indices, id: \.self) { index in
                         cell(columns[index], zone: zone, isNewest: index == newest && index > 0)
