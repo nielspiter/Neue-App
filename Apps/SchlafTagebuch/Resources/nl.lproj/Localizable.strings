@@ -226,6 +226,7 @@
 "profile.section.language" = "Taal";
 "profile.section.privacy" = "Gegevens en hulp";
 "profile.snooze" = "Sluimeren";
+"profile.settings" = "Instellingen";
 "profile.sub.active" = "Tintono Plus is actief";
 "profile.sub.ends" = "%@ · eindigt op %@";
 "profile.sub.footer" = "Opzeggen kan altijd, ook in Instellingen onder je naam, “Abonnementen”.";
@@ -273,7 +274,6 @@
 "trend.30" = "30 dagen";
 "trend.7" = "7 dagen";
 "trend.all" = "Alles";
-"trend.average" = "gemiddeld %@";
 "trend.bedtime" = "Bedtijd";
 "trend.compare" = "Je avonden vergeleken";
 "trend.compare.empty" = "Voor een vergelijking zijn minstens twee nachten met en twee zonder notitie nodig.";
@@ -291,6 +291,7 @@
 "trend.group.late" = "Na middernacht";
 "trend.inbed" = "In bed, gemiddeld";
 "trend.locked.button" = "Bekijk Tintono Plus";
+"trend.locked.count" = "Uit je dagboek, nachten: %d";
 "trend.locked.title" = "30 dagen met Tintono Plus";
 "trend.locked.title.all" = "Alle maanden met Tintono Plus";
 "trend.locked.yours" = "Grijze zonnen: oudere nachten uit je dagboek (%d).";

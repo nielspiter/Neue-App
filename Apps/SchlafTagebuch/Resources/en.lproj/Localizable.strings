@@ -226,6 +226,7 @@
 "profile.section.language" = "Language";
 "profile.section.privacy" = "Data and help";
 "profile.snooze" = "Snooze";
+"profile.settings" = "Settings";
 "profile.sub.active" = "Tintono Plus is active";
 "profile.sub.ends" = "%@ · ends on %@";
 "profile.sub.footer" = "You can cancel anytime, also in iPhone Settings under your name, “Subscriptions”.";
@@ -273,7 +274,6 @@
 "trend.30" = "30 days";
 "trend.7" = "7 days";
 "trend.all" = "All";
-"trend.average" = "on average %@";
 "trend.bedtime" = "Bedtime";
 "trend.compare" = "Your evenings compared";
 "trend.compare.empty" = "A comparison needs at least two nights with and without a note.";
@@ -291,6 +291,7 @@
 "trend.group.late" = "After midnight";
 "trend.inbed" = "In bed, on average";
 "trend.locked.button" = "See Tintono Plus";
+"trend.locked.count" = "From your diary, nights: %d";
 "trend.locked.title" = "30 days with Tintono Plus";
 "trend.locked.title.all" = "All months with Tintono Plus";
 "trend.locked.yours" = "Grey suns: older entries from your diary (%d).";

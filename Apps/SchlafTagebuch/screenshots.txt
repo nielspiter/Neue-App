@@ -37,6 +37,7 @@ light
 11-ich -shotStage 2 -seedDemo YES -startTab me
 11-ich-erinnerung -shotStage 2 -seedDemo YES -startTab me -shotPage reminder
 11-ich-plus -shotStage 2 -seedDemo YES -startTab me -shotPage plus
+11-ich-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotPage settings
 11-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
 13-so-klingelt-er -shotStage 2 -seedDemo YES -shotOpen facts
 13-so-klingelt-er-ohne-erlaubnis -shotStage 2 -seedDemo YES -shotOpen facts -shotSafety none

@@ -206,7 +206,6 @@ struct NightScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var colorScheme
     @State private var dimmed: Bool
     @State private var dimTask: Task<Void, Never>?
     @State private var confirmEnd = false
@@ -353,11 +352,10 @@ struct NightScreen: View {
             // Beginnt genau wie die Startseite: gleiche Sonne, gleiche Ringe. Dann verschwinden die Ringe und die Sonne geht unter.
             let home = Metrics.homeSunRadius(width: size.width, above: size.height)
             let large = Metrics.sunRadius(width: size.width, above: size.height)
-            let isSoft = !isSunk && colorScheme == .dark
             SunScene(visible: isSunk ? 0.055 : NightHomeView.sunVisible, radius: isSunk ? large : home,
                      rings: isSunk ? 0 : SunScene.rings(window: engine.currentWindow), ringScale: Metrics.homeRingScale(radius: home),
-                     ringColor: isSoft ? Palette.softMiddle : Palette.accent, glow: isSunk ? 0.42 : 0,
-                     top: isSunk ? Color(hex: 0xFFC766) : nil, isSoft: isSoft, line: line,
+                     glow: isSunk ? 0.42 : 0,
+                     top: isSunk ? Color(hex: 0xFFC766) : nil, line: line,
                      height: max(large * 1.9, Metrics.homeSceneHeight(radius: home)))
         } actions: {
             offButton(now).padding(.top, 32)
@@ -447,7 +445,7 @@ struct NightScreen: View {
             .fixedSize(horizontal: false, vertical: true)
         } scene: { size in
             let radius = Metrics.homeSunRadius(width: size.width, above: size.height)
-            SunScene(visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, isSoft: !isSunk && colorScheme == .dark, line: line, height: radius * 1.9)
+            SunScene(visible: isSunk ? 0 : NightHomeView.sunVisible, radius: radius, line: line, height: radius * 1.9)
         } actions: {
             offButton(now).padding(.top, 32)
         }

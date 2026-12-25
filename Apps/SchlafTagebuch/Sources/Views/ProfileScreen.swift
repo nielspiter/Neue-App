@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import PhotoCore
 
-/// „Ich“: oben der Schlafplan als Nachtlinie, dann das Protokoll mit seinen Nächten als Sonnen, darunter die Einstellungen.
+/// „Ich“: oben der Schlafplan als Nachtlinie, dann der Ton des Weckers und das Protokoll als Sonnen, darunter drei Zeilen.
 /// Eigene Seite statt `CoreSettingsView`, weil dessen Datenschutz-Teil eine Foto- und KI-Übertragung beschreibt, die es hier nicht gibt.
 struct ProfileScreen: View {
     /// Wecker von hier aus stellen oder umstellen.
@@ -15,6 +15,7 @@ struct ProfileScreen: View {
     @Environment(AlarmEngine.self) private var engine
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Night.bedtime, order: .reverse) private var nights: [Night]
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
@@ -40,7 +41,7 @@ struct ProfileScreen: View {
     /// Plan und Verlängerung des laufenden Abos, z. B. „Jährlich · verlängert sich am 23. Dezember 2027“.
     @State private var subscriptionLine: String?
 
-    enum Page: String, Hashable { case reminder, need, plus, language, data }
+    enum Page: String, Hashable { case reminder, need, plus, settings, language, data }
 
     /// Nur Nächte mit bekannter Bettzeit gehen in Protokoll und Tabelle.
     private var finished: [Night] { nights.filter(\.isUsable) }
@@ -55,6 +56,7 @@ struct ProfileScreen: View {
                     case .reminder: reminderPage
                     case .need: needPage
                     case .plus: plusPage
+                    case .settings: settingsPage
                     case .language: languagePage
                     case .data: dataPage
                     }
@@ -98,31 +100,48 @@ struct ProfileScreen: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 TabHeader(title: T("tab.me")) {}
-                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need,
+                PlanOverview(bedtime: bedtime, wake: hour * 60 + minute, need: need, arcs: 0,
                              onBed: { path = [.need] }, onWake: { showAlarm = true })
                     .padding(.top, 18)
-                protocolBlock.padding(.top, 30)
+                alarmBlock.padding(.top, 26)
+                protocolBlock.padding(.top, 26)
                 VStack(spacing: 0) {
                     link(.reminder) { ListRow(T("plan.short.reminder"), reminderText) }
                     // Neue Weckzeit oder neuer Schlafbedarf: Die Erinnerung passt nicht mehr dazu.
                     ReminderOffer().padding(.bottom, 12)
-                    Button { showFacts = true } label: { ListRow(T("facts.title"), level?.isWarning == true ? T("safety.short.missing") : nil) }
-                    darkToggle
                     link(.plus) { ListRow(T("paywall.headline"), core.purchases.hasAccess ? T("profile.plus.on") : nil) }
-                    link(.language) {
-                        ListRow(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language))
-                    }
-                    link(.data) { ListRow(T("profile.section.privacy")) }
+                    link(.settings) { ListRow(T("profile.settings")) }
                 }
-                .padding(.top, 24)
+                .padding(.top, 20)
             }
             .buttonStyle(.plain)
             .padding(.horizontal, Metrics.side)
             .padding(.top, 8)
-            .padding(.bottom, 28)
+            .padding(.bottom, Metrics.softEdge(isBig: typeSize.isAccessibilitySize))
         }
+        .softBottom()
         .shotScroll()
         .nachtBackground()
+    }
+
+    /// Wie laut der Wecker zu welcher Minute ist; öffnet, wann er klingelt und wann nicht.
+    private var alarmBlock: some View {
+        Button { showFacts = true } label: {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        PageTitle(T("facts.title"), size: 21)
+                        if level?.isWarning == true { Text(T("safety.short.missing")).font(Typo.text(15)).foregroundStyle(Palette.muted) }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    RowArrow()
+                }
+                LoudSteps(alarm: hour * 60 + minute, window: window)
+            }
+            .contentShape(Rectangle())
+        }
     }
 
     private var darkToggle: some View {
@@ -214,6 +233,14 @@ struct ProfileScreen: View {
             row(T("profile.sub.manage")) { showManage = true }
             row(T("profile.restore"), action: restore)
             footer(T("profile.sub.footer"))
+        }
+    }
+
+    private var settingsPage: some View {
+        SubPage(title: T("profile.settings")) {
+            darkToggle
+            row(T("profile.section.language"), language.isEmpty ? T("language.system") : AppSprache.nativeName(language)) { path.append(.language) }
+            row(T("profile.section.privacy")) { path.append(.data) }
         }
     }
 

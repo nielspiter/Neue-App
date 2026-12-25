@@ -18,10 +18,6 @@ enum Palette {
     /// Verlauf der Sonne von oben nach unten.
     static let sunTop = Color(hex: 0xFFB234)
     static let sunBottom = Color(hex: 0xEC860C)
-    /// Dieselbe Sonne als großer Knopf im Dunkeln, ruhiger: Sie soll abends im Zimmer nicht blenden.
-    static let softTop = Color(hex: 0xC98A28)
-    static let softMiddle = Color(hex: 0xBF7B15)
-    static let softBottom = Color(hex: 0xB5660A)
     static let onAccent = dynamic(0x191C23, 0x191C23)
     static let ground = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Blätter, die über einer Seite liegen: im Dunkeln eine Stufe heller, damit ihre Kante zu sehen ist.
@@ -72,6 +68,8 @@ enum Metrics {
     /// beim Übergang stehen.
     static let belowHorizon: CGFloat = 162
     static let tabBar: CGFloat = 50
+    /// Höhe des weichen Auslaufs (`softBottom`), zugleich der Abstand unter der letzten Zeile.
+    static func softEdge(isBig: Bool) -> CGFloat { isBig ? 44 : 28 }
 
     /// Radius der großen Sonne; `above` = Höhe von oben bis zum Horizont.
     static func sunRadius(width: CGFloat, above: CGFloat) -> CGFloat {
@@ -249,11 +247,16 @@ extension View {
         presentationBackground(Palette.sheet).environment(\.pageGround, Palette.sheet)
     }
 
-    /// Fester Knopf unten auf deckendem Grund. Bei Bedienungshilfen-Größen rollt er stattdessen mit (`InlineAction`).
-    func bottomAction<Action: View>(@ViewBuilder _ action: () -> Action) -> some View {
+    /// Fester Knopf unten auf deckendem Grund. Bei Bedienungshilfen-Größen rollt er stattdessen mit (`InlineAction`), außer die Seite
+    /// hat nur diesen einen Weg weiter (`staysFixed`).
+    func bottomAction<Action: View>(staysFixed: Bool = false, @ViewBuilder _ action: () -> Action) -> some View {
         let content = action()
-        return safeAreaInset(edge: .bottom, spacing: 0) { FixedAction(content: content) }
+        return safeAreaInset(edge: .bottom, spacing: 0) { FixedAction(content: content, staysFixed: staysFixed) }
     }
+
+    /// Unterer Rand einer Rollfläche: Zeilen laufen weich aus, statt an Leiste oder Knopf durchgeschnitten zu werden. Der Inhalt braucht
+    /// unten `Metrics.softEdge` Abstand, damit die letzte Zeile ganz zu lesen ist.
+    func softBottom(onlyBig: Bool = false) -> some View { modifier(SoftBottom(onlyBig: onlyBig)) }
 
     /// Deckt den Streifen unter Uhr und Statusleiste: Beim Scrollen läuft kein Text dahinter durch.
     func coversStatusBar(_ color: Color = Palette.ground) -> some View {
@@ -293,20 +296,42 @@ struct PageBackground: ViewModifier {
     }
 }
 
+/// Weicher Auslauf am unteren Rand einer Rollfläche.
+struct SoftBottom: ViewModifier {
+    let onlyBig: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.pageGround) private var pageGround
+
+    func body(content: Content) -> some View {
+        let isBig = typeSize.isAccessibilitySize
+        content.overlay(alignment: .bottom) {
+            if isBig || !onlyBig {
+                LinearGradient(colors: [pageGround.opacity(0), pageGround], startPoint: .top, endPoint: .bottom)
+                    .frame(height: Metrics.softEdge(isBig: isBig))
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
 /// Unten fester Teil von `bottomAction`.
 struct FixedAction<Content: View>: View {
     let content: Content
+    /// Auch bei Bedienungshilfen-Größen fest.
+    var staysFixed = false
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.pageGround) private var pageGround
 
     var body: some View {
-        if !typeSize.isAccessibilitySize {
+        let isBig = typeSize.isAccessibilitySize
+        if staysFixed || !isBig {
             content
                 .padding(.horizontal, Metrics.side)
                 .padding(.vertical, 10)
                 .frame(maxWidth: .infinity)
                 .background(pageGround)
-                .overlay(alignment: .top) { Hairline() }
+                .overlay(alignment: .top) { if !isBig { Hairline() } }
         }
     }
 }

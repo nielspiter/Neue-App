@@ -352,15 +352,37 @@ final class StellenTests: XCTestCase {
 
     // MARK: Verlauf
 
-    func testThirtyDaysStandInRowsOfTenWithDates() {
-        let items = (0..<28).map { index in
-            let day = calendar.date(from: DateComponents(year: 2026, month: 11, day: 27 + index, hour: 7))!
-            return SunItem(id: day, feeling: 3, label: "", detail: "", spoken: "", day: day)
+    func testThirtyDaysShowOneSunPerGroup() {
+        func night(_ day: Int, _ hour: Int, _ feeling: Int) -> NightFacts {
+            let bed = at(day, hour, 0)
+            return NightFacts(bedtime: bed, wakeTime: bed.addingTimeInterval(8 * 3600), feeling: feeling)
         }
-        let rows = SunRows.rows(items, columns: SunRows.denseColumns)
-        XCTAssertEqual(rows.map(\.count), [10, 10, 8])
-        XCTAssertEqual(SunRows.namesMonth(items), [items[0].id, items[4].id], "Nur der erste Tag und der 1. Dezember nennen den Monat")
-        XCTAssertTrue(SunRows.namesMonth([]).isEmpty)
+        let late = [night(1, 1, 4), night(2, 1, 5)], early = [night(2, 22, 2), night(3, 22, 2)]
+        let sides = TrendView.averages(late + early, calendar: calendar)
+        XCTAssertEqual(sides.map(\.average), [4.5, 2], "Die bessere Gruppe zuerst")
+        XCTAssertEqual(sides.map(\.caption), [T("trend.group.late"), T("trend.group.early")])
+        XCTAssertEqual(TrendView.averages(late, calendar: calendar).map(\.average), [4.5], "Ohne Vergleich ein Schnitt")
+        XCTAssertTrue(TrendView.averages([night(1, 1, 0)], calendar: calendar).isEmpty, "Ohne Gefühl keine Sonne")
+        let rows = SunRows.rows(SunGroup.items(late + early, calendar: calendar), columns: 3)
+        XCTAssertEqual(rows.map(\.count), [3, 1])
+    }
+
+    func testLoudStepsFollowTheAlarm() {
+        XCTAssertEqual(LoudSteps.steps(window: 20).map(\.before), [20, 15, 10, 5, 0])
+        XCTAssertEqual(LoudSteps.steps(window: 20).map { SunScene.rings(share: $0.share) }, [1, 2, 3, 4, 5])
+        XCTAssertEqual(LoudSteps.steps(window: 0), [LoudSteps.Step(before: 0, share: 1)], "Sofort laut")
+        for window in 1...AlarmSettings.maxWindow {
+            let steps = LoudSteps.steps(window: window)
+            XCTAssertEqual(steps.first?.before, window)
+            XCTAssertEqual(steps.last, LoudSteps.Step(before: 0, share: 1))
+            XCTAssertEqual(Set(steps.map(\.before)).count, steps.count, "Keine Uhrzeit doppelt")
+            for step in steps {
+                // Das Bild zeigt denselben Anstieg, den der Wecker spielt.
+                let alarm = at(1, 7, 0)
+                let volume = AlarmPlan.volume(at: alarm.addingTimeInterval(-Double(step.before) * 60), alarm: alarm, windowMinutes: window)
+                XCTAssertEqual(Double(volume), 0.05 + 0.95 * step.share, accuracy: 0.001)
+            }
+        }
     }
 
     func testRingsOnTheHomeSunCountTheGentleRise() {

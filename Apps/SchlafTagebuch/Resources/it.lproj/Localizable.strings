@@ -226,6 +226,7 @@
 "profile.section.language" = "Lingua";
 "profile.section.privacy" = "Dati e aiuto";
 "profile.snooze" = "Posticipa";
+"profile.settings" = "Impostazioni";
 "profile.sub.active" = "Tintono Plus è attivo";
 "profile.sub.ends" = "%@ · termina il %@";
 "profile.sub.footer" = "Puoi annullare quando vuoi, anche in Impostazioni sotto il tuo nome, “Abbonamenti”.";
@@ -273,7 +274,6 @@
 "trend.30" = "30 giorni";
 "trend.7" = "7 giorni";
 "trend.all" = "Tutto";
-"trend.average" = "in media %@";
 "trend.bedtime" = "Ora di andare a letto";
 "trend.compare" = "Le tue serate a confronto";
 "trend.compare.empty" = "Per un confronto servono almeno due notti con e senza una nota.";
@@ -291,6 +291,7 @@
 "trend.group.late" = "Dopo mezzanotte";
 "trend.inbed" = "A letto, in media";
 "trend.locked.button" = "Scopri Tintono Plus";
+"trend.locked.count" = "Dal tuo diario, notti: %d";
 "trend.locked.title" = "30 giorni con Tintono Plus";
 "trend.locked.title.all" = "Tutti i mesi con Tintono Plus";
 "trend.locked.yours" = "Soli grigi: voci più vecchie del tuo diario (%d).";

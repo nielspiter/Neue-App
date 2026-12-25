@@ -20,7 +20,6 @@ struct NightHomeView: View {
     @AppStorage(AlarmSettings.eveningKey) private var evening = ""
     @Environment(AlarmEngine.self) private var engine
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showEvening = false
     @State private var showAlarm = false
@@ -62,8 +61,9 @@ struct NightHomeView: View {
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                if isBig { big(width: proxy.size.width).steadyIndicator(height: proxy.size.height) } else { regular(size: proxy.size) }
+                if isBig { big(size: proxy.size).steadyIndicator(height: proxy.size.height) } else { regular(size: proxy.size) }
             }
+            .softBottom(onlyBig: true)
             .shotScroll()
             .scrollIndicators(isBig ? .hidden : .automatic)
             .scrollBounceBehavior(.basedOnSize)
@@ -117,27 +117,33 @@ struct NightHomeView: View {
     }
 
     /// Sehr große Schrift: Die Seite rollt, Nebenwege stehen als Liste. Gestellt sind die Zeilen kleiner und die Zeiten stehen unter der
-    /// Sonne: „Gute Nacht“ gehört ins erste Bild.
-    private func big(width: CGFloat) -> some View {
+    /// Sonne: „Gute Nacht“ gehört ins erste Bild. Dieses füllt den Bildschirm genau, damit die Menüleiste keine Zeile durchschneidet.
+    private func big(size: CGSize) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                alarmBlock
-                state.padding(.top, isSet ? 12 : 16)
+                VStack(alignment: .leading, spacing: 0) {
+                    alarmBlock
+                    state.padding(.top, isSet ? 12 : 16)
+                }
+                .padding(.horizontal, Metrics.side)
+                sun(radius: min(isSet ? 140 : 150, (size.width - 28) / 2)).padding(.top, isSet ? 16 : 24)
+                if isSet { times.padding(.horizontal, Metrics.side).padding(.top, 16) }
             }
-            .padding(.horizontal, Metrics.side)
-            sun(radius: min(isSet ? 140 : 150, (width - 28) / 2)).padding(.top, isSet ? 16 : 24)
-            VStack(alignment: .leading, spacing: 0) {
-                if isSet { times.padding(.bottom, 16) }
-                Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
-                Button(action: openEvening) { bigRow(eveningLabel) }
-                Button(action: secondary) { bigRow(secondaryLabel) }
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, Metrics.side)
-            .padding(.top, 16)
+            .frame(minHeight: isSet ? max(0, size.height - 8) : nil, alignment: .top)
+            bigWays.padding(.top, isSet ? 0 : 16)
         }
         .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.bottom, Metrics.softEdge(isBig: true))
+    }
+
+    private var bigWays: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { showAlarm = true } label: { bigRow(T("home.alarm.change"), line: isSet) }
+            Button(action: openEvening) { bigRow(eveningLabel) }
+            Button(action: secondary) { bigRow(secondaryLabel) }
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, Metrics.side)
     }
 
     private func bigRow(_ title: String, line: Bool = true) -> some View {
@@ -241,7 +247,7 @@ struct NightHomeView: View {
         return ZStack(alignment: .bottom) {
             if !isBig { rings(radius: radius, lift: shown - radius) }
             Button(action: tapSun) {
-                SunDisc(visible: visible, radius: radius, isSoft: colorScheme == .dark)
+                SunDisc(visible: visible, radius: radius)
                     .overlay(alignment: .bottom) { sunText(radius: radius).frame(height: shown) }
                     .contentShape(SunShape(visible: visible))
                     .frame(height: shown, alignment: .bottom)
@@ -258,9 +264,8 @@ struct NightHomeView: View {
 
     /// Der Ton, der kommt: je vier Minuten sanfter Anstieg ein Ring, wie auf der Weckzeit-Seite. Grau, solange nichts gestellt ist.
     private func rings(radius: CGFloat, lift: CGFloat) -> some View {
-        let on = colorScheme == .dark ? Palette.softMiddle : Palette.accent
-        return ToneRings(count: SunScene.rings(window: isSet ? engine.currentWindow : window), radius: radius, lift: lift,
-                         scale: Metrics.homeRingScale(radius: radius), color: isSet ? on : Palette.ringIdle)
+        ToneRings(count: SunScene.rings(window: isSet ? engine.currentWindow : window), radius: radius, lift: lift,
+                         scale: Metrics.homeRingScale(radius: radius), color: isSet ? Palette.accent : Palette.ringIdle)
             .frame(maxWidth: .infinity)
             .frame(height: Metrics.homeSceneHeight(radius: radius))
             .clipped()

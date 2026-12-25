@@ -128,7 +128,6 @@ struct MorningEntryView: View {
                     feelingBar.padding(.top, 20)
                 }
                 rows.padding(.top, usesList ? 24 : 14)
-                InlineAction { saveButton.padding(.top, 20) }
                 if !isNew, !draft.isFresh {
                     Button { confirmDelete = true } label: {
                         Text(T("morning.delete")).font(Typo.text(16)).foregroundStyle(Palette.danger)
@@ -141,10 +140,11 @@ struct MorningEntryView: View {
             }
             .padding(.horizontal, Metrics.side)
             .padding(.top, 12)
-            .padding(.bottom, 20)
+            .padding(.bottom, typeSize.isAccessibilitySize ? Metrics.softEdge(isBig: true) : 20)
         }
+        .softBottom(onlyBig: true)
         .shotScroll()
-        .bottomAction { saveButton }
+        .bottomAction(staysFixed: true) { saveButton }
         .nachtBackground()
         .nachtSheet()
         .confirmationDialog(T("morning.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

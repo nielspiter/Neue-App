@@ -226,6 +226,7 @@
 "profile.section.language" = "Język";
 "profile.section.privacy" = "Dane i pomoc";
 "profile.snooze" = "Drzemka";
+"profile.settings" = "Ustawienia";
 "profile.sub.active" = "Tintono Plus jest aktywny";
 "profile.sub.ends" = "%@ · kończy się %@";
 "profile.sub.footer" = "Możesz zrezygnować w każdej chwili, także w Ustawieniach pod swoim nazwiskiem, „Subskrypcje”.";
@@ -273,7 +274,6 @@
 "trend.30" = "30 dni";
 "trend.7" = "7 dni";
 "trend.all" = "Wszystko";
-"trend.average" = "średnio %@";
 "trend.bedtime" = "Pójście spać";
 "trend.compare" = "Porównanie twoich wieczorów";
 "trend.compare.empty" = "Do porównania potrzeba co najmniej dwóch nocy z notatką i dwóch bez.";
@@ -291,6 +291,7 @@
 "trend.group.late" = "Po północy";
 "trend.inbed" = "W łóżku, średnio";
 "trend.locked.button" = "Zobacz Tintono Plus";
+"trend.locked.count" = "Z twojego dziennika, noce: %d";
 "trend.locked.title" = "30 dni z Tintono Plus";
 "trend.locked.title.all" = "Wszystkie miesiące z Tintono Plus";
 "trend.locked.yours" = "Szare słońca: starsze wpisy z twojego dziennika (%d).";

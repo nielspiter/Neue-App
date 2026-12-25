@@ -51,22 +51,21 @@ struct AlarmPage: View {
                         ListRow(T("settings.sound"), (AlarmSound(rawValue: draft.sound) ?? .bells).title, height: 56)
                     }
                     .buttonStyle(.plain)
-                    InlineAction { actions.padding(.top, 16) }
                 }
                 .padding(.horizontal, Metrics.side)
-                .padding(.bottom, 12)
+                .padding(.bottom, isBig ? Metrics.softEdge(isBig: true) : 12)
                 .frame(minHeight: isBig ? nil : page.size.height, alignment: .top)
             }
+            .softBottom(onlyBig: true)
             .shotScroll()
             .scrollBounceBehavior(.basedOnSize)
             }
+            // Bei jeder Schriftgröße fest: Es ist der einzige Weg, den Wecker hier zu stellen.
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !isBig {
-                    actions
-                        .padding(.horizontal, Metrics.side)
-                        .padding(.top, 8)
-                        .background(Palette.ground)
-                }
+                actions
+                    .padding(.horizontal, Metrics.side)
+                    .padding(.top, 8)
+                    .background(Palette.ground)
             }
             .coversStatusBar()
             .nachtBackground()
@@ -186,13 +185,12 @@ struct SoundPage: View {
     }
 }
 
-/// „So klingelt der Wecker“: ein Bild und zwei Listen, wann er klingelt und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
+/// „So klingelt der Wecker“: der Ton Schritt für Schritt als steigende Sonne, darunter, wann sie aufgeht und wann nicht. Was die Sicherung kann, hängt an der Erlaubnis;
 /// versprochen wird nur, was sie hergibt.
 struct AlarmFactsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(AlarmEngine.self) private var engine
     @AppStorage(AlarmSettings.hourKey) private var hour = 7
     @AppStorage(AlarmSettings.minuteKey) private var minute = 0
@@ -236,8 +234,8 @@ struct AlarmFactsSheet: View {
                 RoundHeadButton(label: T("common.done")) { dismiss() }.padding(.top, 4)
                 PageTitle(T("facts.title"), size: 28).padding(.top, 14)
                 picture.padding(.top, 28)
-                list(T("facts.also"), Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
-                list(T("facts.not"), Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
+                list(T("facts.also"), rings: true, Self.facts(rings: true, level: level, backup: backup)).padding(.top, 28)
+                list(T("facts.not"), rings: false, Self.facts(rings: false, level: level, backup: backup)).padding(.top, 28)
                 InlineAction { action.padding(.top, 24) }
             }
             .padding(.horizontal, Metrics.side)
@@ -251,53 +249,29 @@ struct AlarmFactsSheet: View {
 
     // MARK: Bild
 
+    /// Der Horizont reicht von Rand zu Rand.
     private var picture: some View {
-        let loud = SleepMath.clockLabel(minutesOfDay: alarm), quiet = SleepMath.clockLabel(minutesOfDay: alarm - window)
-        return VStack(alignment: .leading, spacing: 10) {
-            GeometryReader { proxy in
-                // Die Sonne steht rechts der Mitte, damit links Platz für den leisen Beginn bleibt.
-                ToneSun(arcs: window > 0 ? ToneSun.steps.count : 0)
-                    .offset(x: Self.sunX(proxy.size.width) - ToneSun.size.width + ToneSun.radius)
+        LoudSteps(alarm: alarm, window: window)
+            .overlay(alignment: .top) {
+                Rectangle().fill(Palette.skyline).frame(height: 2)
+                    .padding(.horizontal, -Metrics.side)
+                    .padding(.top, LoudSteps.height - 2)
+                    .accessibilityHidden(true)
             }
-            .frame(height: ToneSun.size.height)
-            .overlay(alignment: .bottom) { Rectangle().fill(Palette.skyline).frame(height: 2).padding(.horizontal, -Metrics.side) }
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) {
-                    if window > 0 { Text(T("window.quiet", quiet)) }
-                    Text(T("window.loud", loud))
-                }
-                .font(Typo.text(17, bold: true)).monospacedDigit()
-            } else {
-                GeometryReader { proxy in
-                    let sun = Self.sunX(proxy.size.width)
-                    if window > 0 { mark(quiet, T("facts.quiet")).position(x: sun - 134, y: 21) }
-                    mark(loud, T("facts.loud")).position(x: sun, y: 21)
-                }
-                .frame(height: 42)
-            }
-        }
-        .environment(\.layoutDirection, .leftToRight)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(window > 0 ? T("window.quiet", quiet) + ", " + T("window.loud", loud) : T("window.loud", loud))
-    }
-
-    /// Mitte der Sonne, vom Seitenrand aus.
-    private static func sunX(_ width: CGFloat) -> CGFloat { width * 0.69 }
-
-    private func mark(_ time: String, _ word: String) -> some View {
-        VStack(spacing: 0) {
-            Text(time).font(Typo.scaled(17, weight: .semibold, limit: 20)).monospacedDigit().foregroundStyle(Palette.ink)
-            Text(word).font(Typo.scaled(15, weight: .regular, limit: 18)).foregroundStyle(Palette.muted)
-        }
-        .lineLimit(1).minimumScaleFactor(0.6)
-        .frame(width: 120)
     }
 
     // MARK: Listen
 
-    private func list(_ title: String, _ facts: [Fact]) -> some View {
+    /// Vor dem Titel: Die Sonne geht mit Ringen auf, oder es bleibt beim leeren Horizont.
+    private func list(_ title: String, rings: Bool, _ facts: [Fact]) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            PageTitle(title, size: 21).padding(.bottom, 5)
+            HStack(spacing: 12) {
+                SunScene(visible: rings ? 0.88 : 0, radius: 8, rings: rings ? 2 : 0, ringScale: 0.15,
+                         line: rings ? Palette.skyline : Palette.horizon, height: 24)
+                    .frame(width: 34)
+                PageTitle(title, size: 21)
+            }
+            .padding(.bottom, 5)
             ForEach(facts) { fact in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(fact.title).font(Typo.text(17)).foregroundStyle(Palette.ink)
