@@ -16,9 +16,11 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         var photo = 0
         var spotX = 0.0
         var spotY = 0.0
+        /// Arbeit, die der Betrag bezahlt; leer, wenn die Antwort sie nicht nennt.
+        var work = ""
 
         enum CodingKeys: String, CodingKey {
-            case location, kind, severity, confidence, reason, photo
+            case location, kind, severity, confidence, reason, photo, work
             case spotX = "spot_x"
             case spotY = "spot_y"
             case sellerQuestion = "seller_question"
@@ -27,7 +29,8 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         }
 
         init(location: String, kind: String, severity: String, confidence: String, reason: String,
-             sellerQuestion: String, discountLow: Double, discountHigh: Double, photo: Int = 0, spotX: Double = 0, spotY: Double = 0) {
+             sellerQuestion: String, discountLow: Double, discountHigh: Double, photo: Int = 0, spotX: Double = 0, spotY: Double = 0,
+             work: String = "") {
             self.location = location
             self.kind = kind
             self.severity = severity
@@ -39,6 +42,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
             self.photo = photo
             self.spotX = spotX
             self.spotY = spotY
+            self.work = work
         }
 
         init(from decoder: Decoder) throws {
@@ -54,6 +58,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
             photo = (try? c.decode(Int.self, forKey: .photo)) ?? 0
             spotX = (try? c.decode(Double.self, forKey: .spotX)) ?? 0
             spotY = (try? c.decode(Double.self, forKey: .spotY)) ?? 0
+            work = (try? c.decode(String.self, forKey: .work)) ?? ""
         }
     }
 
@@ -68,6 +73,8 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     var warningLights: [String]
     var retakeTip: String
     var answer: String
+    /// Lackfarbe („blue“, „unknown“ …).
+    var paintColor: String
 
     enum CodingKeys: String, CodingKey {
         case isVehicle = "is_vehicle"
@@ -80,11 +87,12 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         case warningLights = "warning_lights"
         case retakeTip = "retake_tip"
         case answer
+        case paintColor = "paint_color"
     }
 
     init(isVehicle: Bool = true, summary: String = "", findings: [Item] = [], treadVisible: Bool = false,
          treadFrontMm: Double = 0, treadRearMm: Double = 0, odometerVisible: Bool = false, odometerKm: Double = 0,
-         warningLights: [String] = [], retakeTip: String = "", answer: String = "") {
+         warningLights: [String] = [], retakeTip: String = "", answer: String = "", paintColor: String = "") {
         self.isVehicle = isVehicle
         self.summary = summary
         self.findings = findings
@@ -96,6 +104,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         self.warningLights = warningLights
         self.retakeTip = retakeTip
         self.answer = answer
+        self.paintColor = paintColor
     }
 
     init(from decoder: Decoder) throws {
@@ -111,6 +120,7 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
         warningLights = (try? c.decode([String].self, forKey: .warningLights)) ?? []
         retakeTip = (try? c.decode(String.self, forKey: .retakeTip)) ?? ""
         answer = (try? c.decode(String.self, forKey: .answer)) ?? ""
+        paintColor = (try? c.decode(String.self, forKey: .paintColor)) ?? ""
     }
 
     /// Profiltiefe nur, wenn sichtbar und plausibel (0–12 mm).
@@ -119,30 +129,34 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     /// Kilometerstand nur, wenn abgelesen und plausibel.
     var odometer: Double? { odometerVisible && (1...2_000_000).contains(odometerKm) ? odometerKm : nil }
 
-    /// Die Fotos reichten nicht für eine Aussage (zu dunkel, unscharf, falsche Stelle): kein „ohne Befund“.
+    /// Die Fotos reichten nicht für eine Aussage (zu dunkel, unscharf, falsche Stelle): kein „ohne Fund“.
     var isInconclusive: Bool {
         isVehicle && !retakeTip.trimmed.isEmpty && findings.isEmpty && treadFront == nil && treadRear == nil && odometer == nil
             && warningLights.isEmpty
     }
 
-    /// Befunde dieser Station für den Bericht. `photoCount` = Zahl der ausgewerteten Fotos (für die Fundstelle).
+    /// Funde dieser Station für den Bericht. `photoCount` = Zahl der ausgewerteten Fotos (für die Fundstelle).
     func findings(for station: StationID, photoCount: Int = 4) -> [Finding] {
         findings.map { item in
             let hasSpot = (1...4).contains(item.photo) && item.photo <= photoCount
                 && (0...1).contains(item.spotX) && (0...1).contains(item.spotY)
+            let isTire = station == .tires || item.kind == "tire"
+            // Aus einem Foto lässt sich kein Millimeter messen: Nennt die Antwort doch einen, steht dort „bitte nachmessen“.
+            let title = isTire && TreadWording.namesMillimetres(item.location) ? T("tread.title") : item.location
             return Finding(
                 station: station,
-                title: item.location.isEmpty ? station.title : item.location,
+                title: title.isEmpty ? station.title : title,
                 kind: item.kind,
                 severity: Severity(raw: item.severity),
                 confidenceRaw: item.confidence,
-                reason: item.reason,
-                question: item.sellerQuestion,
+                reason: isTire ? TreadWording.withoutMillimetres(item.reason, fallback: T("tread.measure")) : item.reason,
+                question: isTire ? TreadWording.withoutMillimetres(item.sellerQuestion, fallback: "") : item.sellerQuestion,
                 discountLow: max(0, min(item.discountLow, item.discountHigh)),
                 discountHigh: max(0, max(item.discountLow, item.discountHigh)),
                 photoIndex: hasSpot ? item.photo - 1 : nil,
                 spotX: hasSpot ? item.spotX : nil,
-                spotY: hasSpot ? item.spotY : nil
+                spotY: hasSpot ? item.spotY : nil,
+                work: item.work.trimmed.isEmpty ? nil : item.work
             )
         }
     }
@@ -151,25 +165,28 @@ struct StationAnalysis: Decodable, Equatable, Sendable {
     static let demoJSON = Data(#"{"is_vehicle": true, "findings": []}"#.utf8)
 
     /// Beispiel-Ergebnis je Station in der Sprache der App, passend zum Beispielfoto. Nur der Kotflügel vorn rechts hat
-    /// Beispiel-Befunde; alle anderen Stationen bleiben ohne Aussage.
+    /// Beispiel-Funde; alle anderen Stationen bleiben ohne Aussage.
     static func sample(for station: StationID) -> StationAnalysis {
         guard station == .fenderFR else { return StationAnalysis(summary: T("demo.none")) }
-        func item(_ n: Int, _ kind: String, _ severity: String, _ confidence: String, _ low: Double, _ high: Double,
-                  _ x: Double, _ y: Double) -> Item {
-            Item(location: T("demo.\(n).t"), kind: kind, severity: severity, confidence: confidence, reason: T("demo.\(n).r"),
-                 sellerQuestion: T("demo.\(n).q"), discountLow: low, discountHigh: high, photo: 1, spotX: x, spotY: y)
-        }
-        return StationAnalysis(findings: [
-            item(6, "dent", "major", "high", 200, 400, SampleSpot.dent.x, SampleSpot.dent.y),
-            item(10, "scratch", "minor", "high", 50, 150, SampleSpot.scratch.x, SampleSpot.scratch.y),
-            item(1, "paint", "minor", "low", 0, 300, SampleSpot.paint.x, SampleSpot.paint.y),
-        ])
+        return StationAnalysis(findings: [DemoData.Sample.golfDent, .golfScratch].map(\.item), paintColor: CarPaint.blue.rawValue)
+    }
+}
+
+/// Reifenprofil nur in Worten, nie als Zahl aus einem Foto.
+enum TreadWording {
+    private static let pattern = #"\d+(?:[.,]\d+)?\s*(?:mm\b|milli)"#
+
+    static func namesMillimetres(_ text: String) -> Bool {
+        text.range(of: pattern, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
-    /// Lage der Stellen auf dem Beispielfoto `demo-scan.jpg` (0…1).
-    enum SampleSpot {
-        static let dent = CGPoint(x: 0.662, y: 0.33)
-        static let scratch = CGPoint(x: 0.241, y: 0.476)
-        static let paint = CGPoint(x: 0.812, y: 0.422)
+    /// Lässt nur die Sätze stehen, die keinen Millimeter-Wert nennen.
+    static func withoutMillimetres(_ text: String, fallback: String) -> String {
+        guard namesMillimetres(text) else { return text }
+        var sentences: [String] = []
+        text.enumerateSubstrings(in: text.startIndex..., options: .bySentences) { sentence, _, _, _ in
+            if let sentence, !namesMillimetres(sentence) { sentences.append(sentence.trimmed) }
+        }
+        return sentences.isEmpty ? fallback : sentences.joined(separator: " ")
     }
 }

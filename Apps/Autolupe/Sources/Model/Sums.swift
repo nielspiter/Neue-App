@@ -1,0 +1,43 @@
+import Foundation
+
+/// Alle Beträge eines Autos aus einer Rechnung: Spielraum, Angebot, Preis danach. Garage, Bericht, Vergleich, Bezahlseite und
+/// PDF zeigen nur diese Werte und nur diese Schreibweise, damit nie zwei Zahlen gegeneinanderstehen.
+struct CarSums: Equatable, Sendable {
+    let low: Double
+    let high: Double
+    let asking: Double?
+    let afterLow: Double?
+    let afterHigh: Double?
+
+    init(findings: [Finding], asking price: Double?) {
+        let range = Rules.negotiation(findings, askingPrice: price)
+        let after = Rules.realisticPrice(askingPrice: price, range: range)
+        low = range.low
+        high = range.high
+        asking = after == nil ? nil : price
+        afterLow = after?.low
+        afterHigh = after?.high
+    }
+
+    init(_ inspection: Inspection, _ car: Car) {
+        self.init(findings: inspection.findings, asking: car.askingPrice)
+    }
+
+    /// Gibt es überhaupt etwas zu verhandeln?
+    var hasRange: Bool { high > 0 }
+    /// „450–850 €“
+    var rangeText: String { Fmt.euroRange(low, high) }
+    /// „12.900 €“
+    var askingText: String? { asking.map { Fmt.euro($0) } }
+    /// „12.050–12.450 €“
+    var afterText: String? {
+        guard let afterLow, let afterHigh else { return nil }
+        return Fmt.euroRange(afterLow, afterHigh)
+    }
+
+    /// Dieselbe Spanne für die schmale Spalte: „12.050“ und „bis 12.450 €“. Ohne Spanne nur der Preis.
+    var afterLines: [String] {
+        guard let afterLow, let afterHigh else { return ["–"] }
+        return afterHigh > afterLow ? [Fmt.int(afterLow), T("range.to", Fmt.euro(afterHigh))] : [Fmt.euro(afterHigh)]
+    }
+}

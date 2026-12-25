@@ -75,7 +75,7 @@ extension VinScannerView {
     private var denied: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Text(T("vin.scan.denied.title")).lupe(.title).foregroundStyle(Lupe.fg)
+                TitleText(text: T("vin.scan.denied.title"), size: 28)
                 Text(T("vin.scan.denied.text")).font(.body).foregroundStyle(Lupe.mute)
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }

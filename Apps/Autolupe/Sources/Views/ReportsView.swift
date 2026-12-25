@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Berichte: Vergleich von bis zu drei Autos nebeneinander mit kleiner Draufsicht und gleichen Zeilen; darunter alle Berichte.
-/// Mit nur einem Auto gleich die Liste.
+/// Berichte: bis zu drei Autos nebeneinander wie auf Stellplätzen, jedes in seiner Lackfarbe mit seinen Funden. Darüber sagt ein
+/// Hinweis nur, was sich messen lässt; eine Kaufempfehlung gibt es nicht. Mit nur einem Auto gleich die Liste.
 struct ReportsView: View {
     @Environment(GarageStore.self) private var store
     /// Geöffneter Bericht (auch von der Garage und vom Rundgang gesetzt).
@@ -17,8 +17,7 @@ struct ReportsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    Text(T("tab.reports")).lupeSize(32, .semibold).foregroundStyle(Lupe.fg)
-                        .accessibilityAddTraits(.isHeader)
+                    TitleText(text: T("tab.reports"))
                     if store.reports.isEmpty {
                         empty
                     } else if canCompare {
@@ -49,10 +48,10 @@ struct ReportsView: View {
 
     private var empty: some View {
         VStack(alignment: .leading, spacing: 6) {
-            CarMap(inspection: nil, height: 220).frame(maxWidth: .infinity).padding(.vertical, 12)
             Text(T("reports.empty.title")).lupe(.head).foregroundStyle(Lupe.fg)
             Text(T("reports.empty.text")).font(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
+            CarPicture(paint: nil, height: 330).frame(maxWidth: .infinity).padding(.top, 20)
         }
     }
 
@@ -61,121 +60,175 @@ struct ReportsView: View {
     private struct Column: Identifiable {
         let car: Car
         let inspection: Inspection
-        let range: (low: Double, high: Double)
-        let realistic: (low: Double, high: Double)?
+        let sums: CarSums
+        /// „Leichteste Funde“, „Niedrigster Preis nach Abzug“; leer, wenn nichts davon klar zutrifft.
+        let hints: [String]
         var id: UUID { inspection.id }
     }
 
     private var columns: [Column] {
-        store.compared.map { entry in
-            let range = Rules.negotiation(entry.inspection.findings, askingPrice: entry.car.askingPrice)
-            return Column(car: entry.car, inspection: entry.inspection, range: range,
-                          realistic: Rules.realisticPrice(askingPrice: entry.car.askingPrice, range: range))
+        let entries = store.compared
+        let sums = entries.map { CarSums($0.inspection, $0.car) }
+        let lightest = Rules.lightestFindings(entries.map(\.inspection))
+        let lowest = Rules.lowestPrice(zip(entries, sums).map { (inspection: $0.0.inspection, sums: $0.1) })
+        return zip(entries, sums).map { entry, sum in
+            let id = entry.inspection.id
+            let hints = [id == lightest ? T("reports.lightest") : nil, id == lowest ? T("reports.lowest") : nil].compactMap { $0 }
+            return Column(car: entry.car, inspection: entry.inspection, sums: sum, hints: hints)
         }
     }
 
     private var compare: some View {
         let cols = columns
-        let best = Rules.bestInspection(cols.map { (inspection: $0.inspection, price: $0.realistic?.high) })
         return VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
-                VStack(spacing: 12) {
-                    ForEach(cols) { stackedCar($0, isBest: $0.id == best) }
+                ForEach(cols) { col in
+                    stackedCar(col)
+                    LupeRule()
                 }
             } else {
-                columnTable(cols, best)
+                parking(cols)
             }
-            Text(T(best == nil ? "reports.best.none" : "reports.best.note")).lupe(.note).foregroundStyle(Lupe.mute)
+            Text(T(cols.allSatisfy(\.hints.isEmpty) ? "reports.hints.none" : "reports.hints.note")).lupe(.note).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 14)
+                .padding(.top, 16)
             otherReports(excluding: Set(cols.map(\.id)))
         }
     }
 
-    /// Sehr große Schrift: jedes Auto als eigener Block statt drei schmaler Spalten.
-    private func stackedCar(_ col: Column, isBest: Bool) -> some View {
-        Button { path.append(col.inspection.id) } label: {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(col.car.displayName).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                    .multilineTextAlignment(.leading)
-                if col.inspection.hasSample { SampleTag() }
-                stackedLine("reports.row.findings", "\(col.inspection.remarkCount)", warn: col.inspection.isAlarming)
-                stackedLine("reports.row.price", col.car.askingPrice.map { Fmt.euro($0) } ?? "–")
-                stackedLine("reports.row.realistic", col.realistic.map { Fmt.euro($0.high) } ?? "–")
-                if !col.inspection.isComplete {
-                    stackedLine("reports.row.stations", T("lists.count", col.inspection.doneCount, StationID.allCases.count))
+    private func items(_ col: Column) -> [LensItem] {
+        LensItem.items(col.inspection) { store.image(of: $0, in: col.inspection) }
+    }
+
+    /// Stellplätze nebeneinander, mit Linien dazwischen. Jede Zeile hat in allen Spalten dieselbe Höhe.
+    private func parking(_ cols: [Column]) -> some View {
+        VStack(spacing: 0) {
+            if cols.contains(where: { !$0.hints.isEmpty }) {
+                HStack(alignment: .bottom, spacing: 0) {
+                    ForEach(cols) { col in
+                        cell(col) {
+                            Text(col.hints.joined(separator: "\n")).lupe(.noteStrong).foregroundStyle(Lupe.fg)
+                                .minimumScaleFactor(0.8)
+                                .padding(.bottom, 10)
+                        }
+                    }
                 }
             }
+            HStack(spacing: 0) {
+                ForEach(cols) { col in
+                    ParkedCar(paint: col.car.paint, items: items(col), height: 226, lens: 46)
+                        .contentShape(Rectangle())
+                        .onTapGesture { open(col) }
+                }
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(cols) { col in
+                    cell(col) {
+                        VStack(spacing: 2) {
+                            Text(col.car.shortName).lupe(.rowTitle).foregroundStyle(Lupe.fg).lineLimit(2).minimumScaleFactor(0.7)
+                            Text(Fmt.findings(col.inspection.remarkCount)).lupe(.body)
+                                .foregroundStyle(col.inspection.isAlarming ? Lupe.warn : Lupe.mute)
+                            if !col.inspection.isComplete {
+                                Text(T("walk.done", col.inspection.doneCount)).lupe(.note).foregroundStyle(Lupe.mute)
+                            }
+                            if col.inspection.hasSample { Text(T("demo.tag")).lupe(.note).foregroundStyle(Lupe.mute) }
+                        }
+                        .padding(.top, 14)
+                    }
+                }
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(cols) { col in
+                    cell(col) { amount(T("reports.row.price"), [col.sums.askingText ?? "–"], strong: false) }
+                }
+            }
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(cols) { col in
+                    cell(col) { amount(T("reports.row.after"), col.sums.afterLines, strong: true).padding(.bottom, 18) }
+                }
+            }
+        }
+        .background { bays(cols.count) }
+        .padding(.horizontal, 8 - Lupe.margin)
+    }
+
+    /// Senkrechte Linien zwischen den Stellplätzen über die ganze Höhe.
+    private func bays(_ count: Int) -> some View {
+        HStack(spacing: 0) {
+            ForEach(0..<count, id: \.self) { index in
+                Color.clear
+                    .overlay(alignment: .leading) {
+                        if index > 0 { Rectangle().fill(Lupe.bay).frame(width: 2) }
+                    }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// Ein Feld der Spalte: Der Tipp öffnet den Bericht, wo immer man das Auto antippt.
+    private func cell<Content: View>(_ col: Column, @ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 6)
+            .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
+            .onTapGesture { open(col) }
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityAction { open(col) }
+    }
+
+    private func open(_ col: Column) {
+        Haptics.tick()
+        path.append(col.inspection.id)
+    }
+
+    private func amount(_ title: String, _ lines: [String], strong: Bool) -> some View {
+        VStack(spacing: 0) {
+            Text(title).lupe(.note).foregroundStyle(Lupe.mute)
+            ForEach(lines, id: \.self) { line in
+                Text(line).font(.callout.weight(strong ? .semibold : .regular).monospacedDigit()).foregroundStyle(Lupe.fg)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.top, 14)
+    }
+
+    /// Sehr große Schrift: jedes Auto als eigener Block statt drei schmaler Spalten.
+    private func stackedCar(_ col: Column) -> some View {
+        Button { open(col) } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(col.car.displayName).lupe(.head).foregroundStyle(Lupe.fg)
+                    ForEach(col.hints, id: \.self) { Text($0).lupe(.bodyStrong).foregroundStyle(Lupe.fg) }
+                }
+                Text(Fmt.findings(col.inspection.remarkCount)).font(.body).foregroundStyle(col.inspection.isAlarming ? Lupe.warn : Lupe.fg)
+                if !col.inspection.isComplete {
+                    Text(T("walk.done", col.inspection.doneCount)).font(.body).foregroundStyle(Lupe.mute)
+                }
+                if col.inspection.hasSample { Text(T("demo.tag")).font(.body).foregroundStyle(Lupe.mute) }
+                stackedLine(T("reports.row.price"), col.sums.askingText ?? "–")
+                stackedLine(T("reports.row.after"), col.sums.afterText ?? "–")
+                ParkedCar(paint: col.car.paint, items: items(col), height: 226, lens: 60)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
-            .background(isBest ? Lupe.soft : Lupe.card, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+            .padding(.vertical, 20)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 
-    private func stackedLine(_ key: String, _ value: String, warn: Bool = false) -> some View {
+    private func stackedLine(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T(key)).lupe(.note).foregroundStyle(Lupe.mute).multilineTextAlignment(.leading)
-            Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(warn ? Lupe.warn : Lupe.fg)
-        }
-    }
-
-    private func columnTable(_ cols: [Column], _ best: UUID?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 6) {
-                ForEach(cols) { col in
-                    Button { path.append(col.inspection.id) } label: {
-                        VStack(spacing: 6) {
-                            CarMap(inspection: col.inspection, height: 130, compact: true)
-                            Text(shortName(col.car)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                                .lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                            if col.inspection.hasSample { SampleTag() }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(col.id == best ? Lupe.soft : Color.clear, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel([col.car.displayName, col.inspection.hasSample ? T("demo.tag") : nil,
-                                         Fmt.findings(col.inspection.remarkCount)].compactMap { $0 }.joined(separator: ", "))
-                }
-            }
-            row(T("reports.row.findings"), cols, best, warn: { $0.inspection.isAlarming }) { "\($0.inspection.remarkCount)" }
-            row(T("reports.row.price"), cols, best) { $0.car.askingPrice.map { Fmt.euro($0) } ?? "–" }
-            row(T("reports.row.realistic"), cols, best, strong: true) { $0.realistic.map { Fmt.euro($0.high) } ?? "–" }
-            if cols.contains(where: { !$0.inspection.isComplete }) {
-                row(T("reports.row.stations"), cols, best) { T("lists.count", $0.inspection.doneCount, StationID.allCases.count) }
-            }
-        }
-    }
-
-    private func shortName(_ car: Car) -> String {
-        let words = car.displayName.split(separator: " ")
-        return words.count > 2 ? words.dropFirst().prefix(2).joined(separator: " ") : car.displayName
-    }
-
-    private func row(_ title: String, _ cols: [Column], _ best: UUID?, strong: Bool = false,
-                     warn: @escaping (Column) -> Bool = { _ in false }, value: @escaping (Column) -> String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
             Text(title).lupe(.note).foregroundStyle(Lupe.mute)
-            HStack(spacing: 6) {
-                ForEach(cols) { col in
-                    Text(value(col))
-                        .font(.body.weight(strong ? .semibold : .regular).monospacedDigit())
-                        .foregroundStyle(warn(col) ? Lupe.warn : Lupe.fg)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity)
-                }
-            }
-            .padding(.bottom, 10)
-            LupeRule()
+            Text(value).font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .padding(.top, 12)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Alle

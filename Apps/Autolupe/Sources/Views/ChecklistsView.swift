@@ -14,8 +14,7 @@ struct ChecklistsView: View {
                 VStack(alignment: .leading, spacing: Lupe.groupGap) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(store.currentCar?.displayName ?? T("lists.general")).lupe(.body).foregroundStyle(Lupe.mute)
-                        Text(T("tab.lists")).lupeSize(32, .semibold).foregroundStyle(Lupe.fg)
-                            .accessibilityAddTraits(.isHeader)
+                        TitleText(text: T("tab.lists"))
                     }
                     ForEach(Checklist.allCases) { list in
                         section(list)
@@ -69,7 +68,7 @@ struct ChecklistsView: View {
                         Circle().fill(Lupe.btn)
                         Glyph(kind: .check, size: 14, lineWidth: 2).foregroundStyle(Lupe.onAc)
                     } else {
-                        Circle().strokeBorder(Lupe.ring, lineWidth: 2)
+                        Circle().strokeBorder(Lupe.dot, lineWidth: 2)
                     }
                 }
                 .frame(width: 26, height: 26)

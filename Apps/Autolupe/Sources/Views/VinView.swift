@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Fahrgestellnummer eintippen und auf dem iPhone entschlüsseln (Platz 1 „Entschlüsselt mit Abgleich“, `bilder/fin-2.jpg`).
+/// Fahrgestellnummer eintippen und auf dem iPhone entschlüsseln.
 /// Kein Netz, keine KI, gratis.
 struct VinView: View {
     @Environment(GarageStore.self) private var store
@@ -28,9 +28,7 @@ struct VinView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(vin.isWellFormed ? sentence : T("vin.title")).lupe(.title).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                    TitleText(text: vin.isWellFormed ? sentence : T("vin.title"), size: 28)
                     TextField("WVWZZZAUZGW123456", text: $text)
                         .font(.title3.monospaced())
                         .minimumScaleFactor(0.7)

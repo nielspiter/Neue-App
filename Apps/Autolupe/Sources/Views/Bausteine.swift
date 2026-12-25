@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Kleine Bausteine, die mehrere Bildschirme teilen: große Zahlen, Kapsel-Schalter, Zeilen mit Pfeil, Befund-Zeile,
+// Kleine Bausteine, die mehrere Bildschirme teilen: große Zahlen, Kapsel-Schalter, Zeilen mit Pfeil, Fund-Zeile,
 // Foto mit Ring auf der Fundstelle, Fortschrittslinie.
 
 // MARK: - Feste Größen, die mit der Systemschrift mitwachsen
@@ -22,42 +22,42 @@ private struct ScaledSize: ViewModifier {
 }
 
 extension View {
-    /// Systemschrift in genauer Größe (Urteil 32, Betrag 44), wächst mit der eingestellten Schriftgröße.
-    func lupeSize(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: Font.TextStyle = .title) -> some View {
+    /// Systemschrift in genauer Größe (Titel 32, Betrag 46), wächst mit der eingestellten Schriftgröße bis etwa zum 1,4-Fachen.
+    func lupeSize(_ size: CGFloat, _ weight: Font.Weight, relativeTo style: Font.TextStyle = .largeTitle) -> some View {
         modifier(ScaledSize(size: size, weight: weight, relativeTo: style))
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
-/// Urteil: der wichtigste Satz eines Ergebnisses.
-struct VerdictText: View {
+/// Seitentitel und Urteil: der wichtigste Satz einer Seite.
+struct TitleText: View {
     let text: String
+    var size: CGFloat = 32
 
     var body: some View {
         Text(text)
-            .lupeSize(32, .semibold)
-            .tracking(-0.4)
+            .lupeSize(size, .semibold)
+            .tracking(-0.6)
             .foregroundStyle(Lupe.fg)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Große Spanne „400–700 €“ mit einer ruhigen Zeile darunter.
+/// Große Spanne „450–850 €“ mit einer ruhigen Zeile darunter.
 struct AmountBlock: View {
-    let low: Double
-    let high: Double
+    let text: String
     let caption: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(Fmt.euroRange(low, high))
-                .lupeSize(44, .regular, relativeTo: .largeTitle)
-                .tracking(-0.8)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(text)
+                .lupeSize(46, .regular)
+                .tracking(-1.4)
                 .foregroundStyle(Lupe.fg)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            Text(caption).lupe(.body).foregroundStyle(Lupe.mute)
+            Text(caption).font(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -66,7 +66,7 @@ struct AmountBlock: View {
 
 // MARK: - Schalter, Zeilen, Linien
 
-/// Kapsel-Schalter: 36 pt hoch, heller Grund, Auswahl weiß.
+/// Kapsel-Schalter: 44 pt hoch, heller Grund, Auswahl weiß.
 struct LupeSwitch: View {
     struct Item: Identifiable {
         let id: String
@@ -80,7 +80,7 @@ struct LupeSwitch: View {
     var body: some View {
         // Bei sehr großer Schrift untereinander: Nebeneinander wären die Wörter abgeschnitten.
         let isTall = typeSize.isAccessibilitySize
-        let frame = RoundedRectangle(cornerRadius: isTall ? 20 : 18, style: .continuous)
+        let frame = RoundedRectangle(cornerRadius: isTall ? 20 : 12, style: .continuous)
         LupeStack(spacing: 0, stacked: .center) {
             ForEach(items) { item in
                 let on = selection == item.id
@@ -95,9 +95,9 @@ struct LupeSwitch: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.horizontal, 14)
-                        .frame(maxWidth: .infinity, minHeight: 30)
+                        .frame(maxWidth: .infinity, minHeight: 38)
                         .background {
-                            if on { RoundedRectangle(cornerRadius: isTall ? 17 : 15, style: .continuous).fill(Lupe.thumb).shadow(color: .black.opacity(0.10), radius: 2, y: 1) }
+                            if on { RoundedRectangle(cornerRadius: isTall ? 17 : 9, style: .continuous).fill(Lupe.bg).shadow(color: .black.opacity(0.10), radius: 2, y: 1) }
                         }
                         .contentShape(Rectangle())
                 }
@@ -106,7 +106,7 @@ struct LupeSwitch: View {
             }
         }
         .padding(3)
-        .frame(minHeight: 36)
+        .frame(minHeight: 44)
         .background(Lupe.soft, in: frame)
     }
 }
@@ -128,7 +128,7 @@ struct LinkRow: View {
                         .multilineTextAlignment(.leading)
                     LupeSpacer()
                     if let value {
-                        Text(value).lupe(.mono).foregroundStyle(Lupe.mute)
+                        Text(value).font(.body.monospacedDigit()).foregroundStyle(Lupe.mute)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
@@ -188,83 +188,89 @@ struct RoundIconButton: View {
 struct QuietButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
-            .foregroundStyle(Lupe.ac)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(Lupe.fg)
             .multilineTextAlignment(.center)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
             .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
-// MARK: - Befund
+// MARK: - Fund
 
-/// Befund in zwei Zeilen: Titel und Betrag. Antippen zeigt Begründung, Frage, Sicherheit und Station.
-struct FindingLine<Extra: View>: View {
+/// Ein Fund als Zeile: rundes Foto, Name, was der Betrag bezahlt, Betrag. Bei großer Schrift alles untereinander.
+struct FindingRow: View {
     let finding: Finding
-    let isOpen: Bool
+    let image: UIImage?
     let onTap: () -> Void
-    @ViewBuilder var extra: Extra
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                Haptics.tick()
-                onTap()
-            } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(finding.title).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                            .multilineTextAlignment(.leading)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(finding.amountText).lupe(.mono).foregroundStyle(finding.isFlag ? Lupe.warn : Lupe.mute)
+        Button {
+            Haptics.tick()
+            onTap()
+        } label: {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 12) {
+                        LensView(image: image, spot: finding.spot, size: 96, isSmall: true)
+                        words
                     }
-                    Spacer(minLength: 8)
-                    Glyph(kind: .chevron, size: 12)
-                        .foregroundStyle(Lupe.mute)
-                        .rotationEffect(.degrees(isOpen ? -90 : 90))
+                    .padding(.vertical, 16)
+                } else {
+                    HStack(spacing: 14) {
+                        LensView(image: image, spot: finding.spot, size: 68, isSmall: true)
+                        words
+                        Spacer(minLength: 0)
+                        Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
+                    }
+                    .padding(.vertical, 6)
+                    .frame(minHeight: 88)
                 }
-                .padding(.vertical, 10)
-                .frame(minHeight: 60)
-                .contentShape(Rectangle())
-                .opacity(finding.dismissed ? 0.45 : 1)
             }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityHint(T(isOpen ? "a11y.collapse" : "a11y.expand"))
-            if isOpen {
-                VStack(alignment: .leading, spacing: 10) {
-                    if !finding.reason.isEmpty {
-                        Text(finding.reason).lupe(.body).foregroundStyle(Lupe.fg)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if !finding.question.isEmpty {
-                        Text(T("result.ask", finding.question)).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text(finding.factsText).lupe(.note).foregroundStyle(Lupe.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                    extra
-                }
-                .padding(.bottom, 14)
-            }
-            LupeRule()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(finding.title).font(.body.weight(.semibold))
+            if !finding.subline.isEmpty { Text(finding.subline).font(.subheadline).foregroundStyle(Lupe.mute) }
+            Text(finding.amountText).font(.body.weight(.semibold).monospacedDigit())
+        }
+        .foregroundStyle(Lupe.fg)
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
 extension Finding {
-    /// Betrag der zweiten Zeile; ohne Abschlag die Schwere in Worten.
+    /// Betrag; ohne Abschlag die Schwere in Worten.
     var amountText: String {
         if dismissed { return T("finding.dismissed") }
         return discountHigh > 0 ? Fmt.euroRange(discountLow, discountHigh) : T(severity.titleKey)
     }
 
-    /// „Mittel sicher · deutlicher Mangel · Station 2“
-    var factsText: String {
-        [confidence.title, T(severity.titleKey), T("report.station", station.number)].joined(separator: " · ")
+    /// Kurzer Name am Bild: „Delle“, „Kratzer“, „Reifen“.
+    var kindTitle: String { T("kind.\(Finding.kinds.contains(kind) ? kind : "other")") }
+
+    /// Arten aus dem Rezept der Auswertung.
+    static let kinds = ["paint", "panel_gap", "dent", "scratch", "rust", "glass", "light", "tire", "brake", "leak", "warning_light",
+                        "interior_wear", "odometer", "structure", "other"]
+
+    /// Zweite Zeile im Bericht: beim Reifen immer der Hinweis zum Nachmessen, sonst was der Betrag bezahlt, sonst die Begründung.
+    var subline: String {
+        if kind == "tire" { return [T("tread.check"), work].compactMap { $0 }.joined(separator: " ") }
+        return work ?? reason
     }
+
+    /// „Kotflügel vorn rechts · recht sicher“
+    var placeText: String { station.title + " · " + confidence.title }
 }
 
 // MARK: - Foto mit Fundstelle
@@ -290,44 +296,74 @@ enum SpotCrop {
     }
 }
 
-/// Foto über die volle Breite mit rotem Ring auf der Fundstelle.
+/// Foto über die volle Breite. Alle Funde darauf sind eingekreist: der gewählte dick und rot, die anderen dünn und weiß.
 struct SpotPhoto: View {
+    struct Mark: Identifiable {
+        let id: UUID
+        let spot: CGPoint
+        let title: String
+        let price: String?
+    }
+
     let image: UIImage
-    var spot: CGPoint?
-    var height: CGFloat = 220
-    static let ring: CGFloat = 44
+    var marks: [Mark] = []
+    var selected: UUID?
+    var onSelect: ((UUID) -> Void)?
+    static let ring: CGFloat = 112
+
+    /// Mitte aller Stellen, damit der Ausschnitt möglichst jede zeigt.
+    static func focus(_ marks: [Mark]) -> CGPoint? {
+        guard !marks.isEmpty else { return nil }
+        let n = CGFloat(marks.count)
+        return CGPoint(x: marks.map(\.spot.x).reduce(0, +) / n, y: marks.map(\.spot.y).reduce(0, +) / n)
+    }
 
     var body: some View {
         GeometryReader { proxy in
-            let rect = SpotCrop.imageRect(image: image.size, box: proxy.size, spot: spot)
+            let rect = SpotCrop.imageRect(image: image.size, box: proxy.size, spot: Self.focus(marks))
             ZStack(alignment: .topLeading) {
                 Image(uiImage: image)
                     .resizable()
                     .frame(width: rect.width, height: rect.height)
                     .offset(x: rect.minX, y: rect.minY)
-                if let spot {
-                    ZStack {
-                        Circle().strokeBorder(Color.white.opacity(0.9), lineWidth: 1.5).frame(width: Self.ring + 3, height: Self.ring + 3)
-                        Circle().strokeBorder(Lupe.pin, lineWidth: 3).frame(width: Self.ring, height: Self.ring)
-                    }
-                    .position(SpotCrop.ringCenter(imageRect: rect, box: proxy.size, spot: spot, ring: Self.ring))
+                    .accessibilityLabel(T(marks.isEmpty ? "a11y.photo" : "a11y.photo.spot"))
+                    .accessibilityAddTraits(.isImage)
+                // Der gewählte Fund zuletzt, damit sein Ring oben liegt.
+                ForEach(marks.filter { $0.id != selected } + marks.filter { $0.id == selected }) { mark in
+                    ring(mark)
+                        .position(SpotCrop.ringCenter(imageRect: rect, box: proxy.size, spot: mark.spot, ring: Self.ring))
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             .clipped()
         }
-        .frame(height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T(spot == nil ? "a11y.photo" : "a11y.photo.spot"))
-        .accessibilityAddTraits(.isImage)
     }
-}
 
-/// Mitgeliefertes Beispielbild (selbst gerechnet, siehe `qa/beispielfotos/Autolupe/LIZENZEN.md`).
-enum SamplePhoto {
-    static var image: UIImage? {
-        Bundle.main.path(forResource: "demo-scan", ofType: "jpg").flatMap(UIImage.init(contentsOfFile:))
+    private func ring(_ mark: Mark) -> some View {
+        let isOn = mark.id == selected
+        return Button {
+            Haptics.tick()
+            onSelect?(mark.id)
+        } label: {
+            ZStack {
+                Circle().strokeBorder(isOn ? Color.white : Color.black.opacity(0.35), lineWidth: isOn ? 8 : 4)
+                Circle().strokeBorder(isOn ? LupeHex(Lupe.pinHex.light).color : Color.white, lineWidth: isOn ? 4 : 2)
+                    .padding(isOn ? 2 : 1)
+            }
+            .frame(width: Self.ring, height: Self.ring)
+            .overlay(alignment: .bottom) {
+                if let price = mark.price {
+                    // Auf dem Foto immer dunkel auf Weiß.
+                    PriceTag(text: price).environment(\.colorScheme, .light).offset(y: 15)
+                }
+            }
+            .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .allowsHitTesting(onSelect != nil)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityLabel([mark.title, mark.price].compactMap { $0 }.joined(separator: ", "))
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 }
 
@@ -339,5 +375,39 @@ struct SampleTag: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 5)
             .background(Color.black.opacity(0.62), in: Capsule())
+    }
+}
+
+/// Schließen über einem Foto: weißer Kreis, auf jedem Bild gut zu sehen.
+struct PhotoCloseButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            action()
+        } label: {
+            Glyph(kind: .close, size: 18)
+                .foregroundStyle(Color(red: 0.06, green: 0.09, blue: 0.13))
+                .frame(width: 44, height: 44)
+                .background(Color.white, in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+    }
+}
+
+/// Hinweis zum Reifenprofil: Eindruck vom Foto und wie man nachmisst. Nennt nie einen Wert aus dem Foto.
+struct TreadNote: View {
+    let tread: TreadImpression
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(T(tread.key)).lupe(.rowTitle).foregroundStyle(tread == .veryLow ? Lupe.warn : Lupe.fg)
+            Text(T("tread.how")).lupe(.body).foregroundStyle(Lupe.mute)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
     }
 }

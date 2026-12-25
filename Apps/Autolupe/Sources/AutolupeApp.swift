@@ -23,20 +23,13 @@ struct AutolupeApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { _ in },
-                plan: { _, next in
-                    // Einstieg `.straightToScan`: Diese Seite zeigt der Kern nicht; sie bleibt als Rückfall.
-                    Color.clear.onAppear(perform: next)
-                },
-                main: { RootView() }
-            )
+            AppRoot()
             .environment(core)
             .environment(store)
             .environment(\.theme, AppRecipe.theme)
             .environment(\.locale, LupeLanguage.locale)
+            // Auch der Foto-Ablauf des Kerns zeigt diese Bezahlseite.
+            .environment(\.paywallPage, { close in AnyView(LupePaywall(onClose: close)) })
             // Bis gut zur doppelten Größe; darüber zerfielen auch kurze Wörter in Bruchstücke.
             .dynamicTypeSize(...DynamicTypeSize.accessibility3)
             // Einheit und Sprache sofort wirksam: Ansichten neu aufbauen. Bei der Sprache entstehen die Dienste neu, weil die
@@ -45,7 +38,37 @@ struct AutolupeApp: App {
             .onChange(of: language) { _, _ in core = Self.services() }
             // War die Datei beim Start noch gesperrt (iPhone nicht entsperrt), jetzt erneut lesen.
             .onChange(of: scenePhase) { _, phase in if phase == .active { store.reloadIfLocked() } }
-            .environment(\.onboardingHero, AnyView(WelcomeCar()))
+        }
+    }
+}
+
+/// Einstieg: Begrüßung, danach der Hauptbereich; darüber die Bezahlseite.
+struct AppRoot: View {
+    @Environment(CoreServices.self) private var core
+    @AppStorage(AppRoot.stageKey) private var stage = 0
+
+    /// Schlüssel und Werte wie im Kern (0 = Begrüßung, 2 = fertig), damit `core.resetOnboarding()` wirkt.
+    static let stageKey = "core.stage"
+
+    var body: some View {
+        @Bindable var core = core
+        Group {
+            if stage == 2 {
+                RootView().transition(.opacity)
+            } else {
+                WelcomeView {
+                    core.wantsImmediateScan = true
+                    withAnimation(.easeInOut) { stage = 2 }
+                }
+                .transition(.opacity)
+            }
+        }
+        .tint(Lupe.ac)
+        .fullScreenCover(isPresented: $core.isPaywallPresented) {
+            LupePaywall { core.isPaywallPresented = false }
+                .environment(core)
+                .environment(\.locale, LupeLanguage.locale)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 }

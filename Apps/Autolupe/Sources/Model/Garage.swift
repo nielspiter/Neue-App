@@ -13,6 +13,8 @@ struct Car: Codable, Identifiable, Hashable, Sendable {
     var mileageKm: Double?
     var askingPrice: Double?
     var place: String = ""
+    /// Lackfarbe für die Zeichnung. Freiwillig, damit ältere Dateien lesbar bleiben.
+    var paint: CarPaint?
     /// Angaben aus dem Inserat für den Abgleich mit der Fahrgestellnummer.
     var listingMake: String = ""
     var listingModel: String = ""
@@ -25,6 +27,12 @@ struct Car: Codable, Identifiable, Hashable, Sendable {
     var displayName: String {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
         return trimmed.isEmpty ? T("car.unnamed") : trimmed
+    }
+
+    /// „VW Golf VII 1.4 TSI“ → „Golf VII“: In schmalen Spalten reicht das Modell.
+    var shortName: String {
+        let words = displayName.split(separator: " ")
+        return words.count > 2 ? words.dropFirst().prefix(2).joined(separator: " ") : displayName
     }
 
     /// Erstzulassung als Datum (Monatsanfang), aus „05.03.2016“ (Fahrzeugschein), „03/2016“, „03/16“, „2016-03“ oder „2016“.
@@ -105,6 +113,8 @@ struct GarageData: Codable, Sendable {
 final class GarageStore {
     private(set) var data = GarageData()
     private let directory: URL
+    /// Schon gelesene Fotos, damit Garage und Vergleich beim Rollen nicht jedes Mal neu laden.
+    @ObservationIgnored private let imageCache = NSCache<NSString, UIImage>()
     /// Letzter Fehler beim Speichern (wird im Profil gezeigt).
     private(set) var lastError: String?
     /// Fotos, die sich nicht ablegen ließen: Die Meldung soll das nächste gelungene Speichern überstehen.
@@ -257,7 +267,7 @@ final class GarageStore {
         return save(target)
     }
 
-    /// Warnleuchte ging bei laufendem Motor aus (oder leuchtet doch weiter). Gleichlautende Befunde der KI zählen mit.
+    /// Warnleuchte ging bei laufendem Motor aus (oder leuchtet doch weiter). Gleichlautende Funde der KI zählen mit.
     func setWarningLightsCleared(_ cleared: Bool, in inspectionID: UUID) {
         change(inspectionID) { inspection in
             inspection.update(.interior) { $0.warningLightsCleared = cleared }
@@ -290,7 +300,7 @@ final class GarageStore {
         change(inspectionID) { $0.finished = now }
     }
 
-    /// Ergebnis einer Station übernehmen. Ersetzt frühere Befunde dieser Station (neues Foto, neu ausgewertet).
+    /// Ergebnis einer Station übernehmen. Ersetzt frühere Funde dieser Station (neues Foto, neu ausgewertet).
     /// `countsAnalysis`: zählt als Auswertung (Gratis-Grenze, faire Grenze) – bei Neu-Auswertungen derselben Fotos nicht.
     /// Ein Beispiel-Ergebnis zählt nie und verbraucht die Gratis-Besichtigung nicht. Ein unklares Foto auch nicht, und es
     /// ersetzt kein früheres Ergebnis. Rückgabe: Wurde das Ergebnis übernommen?
@@ -331,11 +341,20 @@ final class GarageStore {
                 record.isDemo = isDemo
             }
         }
+        if !isDemo { notePaint(analysis.paintColor, station: station, inspectionID: inspectionID) }
         if !images.isEmpty { removePhotos(old.filter { !files.contains($0) }, inspectionID: inspectionID) }
         return !unclear
     }
 
-    /// Befund als „stimmt nicht“ markieren oder zurücknehmen.
+    /// Lackfarbe vom Foto übernehmen, solange keine feststeht. Was im Formular gewählt ist, bleibt.
+    private func notePaint(_ raw: String, station: StationID, inspectionID: UUID) {
+        guard station.showsPaint, let paint = CarPaint.detected(raw), let carID = inspection(inspectionID)?.carID,
+              let index = data.cars.firstIndex(where: { $0.id == carID }), data.cars[index].paint == nil else { return }
+        data.cars[index].paint = paint
+        persist()
+    }
+
+    /// Fund als „stimmt nicht“ markieren oder zurücknehmen.
     func setDismissed(_ findingID: UUID, in inspectionID: UUID, _ dismissed: Bool) {
         change(inspectionID) { inspection in
             if let i = inspection.findings.firstIndex(where: { $0.id == findingID }) { inspection.findings[i].dismissed = dismissed }
@@ -370,6 +389,7 @@ final class GarageStore {
     /// Sicherungen. Es bleibt nur, dass die Gratis-Besichtigung verbraucht ist.
     func deleteAll() {
         reloadIfLocked()
+        imageCache.removeAllObjects()
         let free = data.freeInspectionID
         data = GarageData()
         data.freeInspectionID = free
@@ -386,25 +406,30 @@ final class GarageStore {
     }
 
     func image(_ name: String, inspectionID: UUID) -> UIImage? {
-        UIImage(contentsOfFile: photoURL(name, inspectionID: inspectionID).path)
+        let url = photoURL(name, inspectionID: inspectionID)
+        if let known = imageCache.object(forKey: url.path as NSString) { return known }
+        guard let image = UIImage(contentsOfFile: url.path) else { return nil }
+        imageCache.setObject(image, forKey: url.path as NSString)
+        return image
     }
 
-    /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispiel-Autos und -Berichte ohne Fotos.
-    func importDemo(cars: [Car], inspections: [Inspection]) {
-        // Nur für Bildschirmfotos (`-seedDemo YES`): jedes Mal derselbe Stand, auch wenn ein früheres Foto
-        // (z. B. „6-ergebnis“) im selben Simulator schon einen Rundgang angefangen hat.
-        data.inspections.removeAll()
+    /// Foto, auf dem ein Fund zu sehen ist: das mit der Fundstelle, sonst das erste der Station.
+    func image(of finding: Finding, in inspection: Inspection) -> UIImage? {
+        let names = inspection.record(finding.station).photos
+        let index = finding.photoIndex ?? 0
+        return names.indices.contains(index) ? image(names[index], inspectionID: inspection.id) : nil
+    }
+
+    /// Nur für Bildschirmfotos (`-seedDemo YES`): Beispiel-Autos und -Berichte. Jedes Mal derselbe Stand, auch wenn ein früheres
+    /// Foto im selben Simulator schon einen Rundgang angefangen hat. `photos`: Beispielbild je Besichtigung und Station.
+    func importDemo(cars: [Car], inspections: [Inspection], photos: [UUID: [StationID: UIImage]] = [:]) {
         data.cars = cars
         data.inspections = inspections
         data.currentCarID = cars.first?.id
-        // Beispielfoto beim ersten Befund mit Fundstelle, damit der Bericht zeigt, wie er mit Fotos aussieht.
-        if let sample = SamplePhoto.image {
-            for inspection in inspections {
-                for finding in inspection.findings where finding.spot != nil {
-                    let files = storePhotos([sample], inspectionID: inspection.id, station: finding.station)
-                    change(inspection.id) { $0.update(finding.station) { $0.photos = files } }
-                    break
-                }
+        for (id, stations) in photos {
+            for (station, image) in stations {
+                let files = storePhotos([image], inspectionID: id, station: station)
+                change(id) { $0.update(station) { $0.photos = files } }
             }
         }
         persist()
@@ -421,6 +446,7 @@ final class GarageStore {
     private func storePhotos(_ images: [UIImage], inspectionID: UUID, station: StationID) -> [String] {
         guard !images.isEmpty else { return [] }
         photoError = nil
+        imageCache.removeAllObjects()
         let folder = photoRoot.appendingPathComponent(inspectionID.uuidString, isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let stamp = Int(Date().timeIntervalSince1970)

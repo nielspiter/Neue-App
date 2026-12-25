@@ -72,9 +72,7 @@ struct CarFormView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    Text(T(isNew ? "form.title.new" : "form.title.edit")).lupe(.title).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                    TitleText(text: T(isNew ? "form.title.new" : "form.title.edit"), size: 28)
                     Text(T("form.hint")).lupe(.body).foregroundStyle(Lupe.mute)
                         .fixedSize(horizontal: false, vertical: true)
                     field(T("form.name"), text: $car.name, prompt: "VW Golf VII 1.4 TSI")
@@ -90,6 +88,7 @@ struct CarFormView: View {
                         Text(T("form.firstReg.hint")).lupe(.note).foregroundStyle(Lupe.mute)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    paintField
                     field(T("form.vin"), text: $car.vin, prompt: "WVWZZZAUZGW123456", mono: true)
                     if VinScannerView.isSupported {
                         Button { showScanner = true } label: {
@@ -134,6 +133,37 @@ struct CarFormView: View {
         .onChange(of: car) { _, _ in saveDraft() }
         .onChange(of: price) { _, _ in saveDraft() }
         .onChange(of: km) { _, _ in saveDraft() }
+    }
+
+    /// Lackfarbe: Das gezeichnete Auto trägt sie überall. Ohne Wahl kommt sie vom ersten Außenfoto.
+    private var paintField: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text([T("form.paint"), car.paint?.title].compactMap { $0 }.joined(separator: ": ")).lupe(.note).foregroundStyle(Lupe.mute)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 44, maximum: 56), spacing: 6)], alignment: .leading, spacing: 6) {
+                ForEach(CarPaint.allCases) { paint in
+                    let isOn = car.paint == paint
+                    Button {
+                        Haptics.tick()
+                        car.paint = isOn ? nil : paint
+                    } label: {
+                        Circle().fill(paint.color)
+                            .overlay(Circle().strokeBorder(Lupe.dot.opacity(0.6), lineWidth: 1))
+                            .frame(width: 32, height: 32)
+                            .padding(4)
+                            .overlay { if isOn { Circle().strokeBorder(Lupe.btn, lineWidth: 2.5) } }
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(paint.title)
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                }
+            }
+            if car.paint == nil {
+                Text(T("form.paint.hint")).lupe(.note).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     private var buttons: some View {

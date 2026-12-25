@@ -8,6 +8,10 @@ deshalb aus Websuche-Auszügen (Suchmaschinen-Abbild dieser Seiten). Zahlen aus 
 Wochen alt sein. Was nicht auffindbar war, steht als „nicht gefunden“ da. Vor dem Bauen einmal auf dem iPhone die
 App-Store-Seite von carVertical (DE) ansehen und Abschnitt 3 und 8 ergänzen.
 
+**Nachtrag 25.12.2026 (Umbau nach dem Meisterentwurf):** Der Unterschied zum Leitbild ist jetzt auf jeder Seite zu sehen: nicht die Akte
+des Autos, sondern das Auto selbst in seiner Lackfarbe, mit dem eigenen Foto jedes Funds und dem Betrag dazu. Keine Tabellen, keine
+Punktzahl, keine Kaufempfehlung. Einzelheiten in `APP.md`.
+
 ---
 
 ## 0 Kurzfassung

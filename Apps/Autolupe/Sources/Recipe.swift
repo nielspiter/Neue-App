@@ -2,9 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen, Rundgang.
-/// Aussehen nach Platz 1 der Entwurfsrunde 14.12. (Grundstil „Prüfbericht“, `entwuerfe/theme-platz1.md`).
-/// Werte zentral in `Style/Pruefbericht.swift`. Aufbau-Variante laut `SOLL.md` Abschnitt 6.
+/// Rezept der App: Aussehen, Abos, Texte des Kerns, Rundgang.
+/// Farben und Schriften zentral in `Style/Stil.swift`. Einstieg, Bezahlseite und Profil sind eigene Seiten (`Views/`).
 enum AppRecipe {
     /// Muss zur Kennung des Rezepts im Vermittler passen (`proxy/src/recipes/autolupe.ts`).
     static let appID = "autolupe"
@@ -36,8 +35,8 @@ enum AppRecipe {
             )
         )
         theme.system = .premium
-        // Fragebogen und Bezahlseite auf demselben kühlen Grund wie das Profil; die weißen Karten heben sich davon ab.
-        theme.page = Lupe.profileBg
+        // Zustimmung und Kamera-Ablauf des Kerns auf demselben Grund wie die eigenen Seiten.
+        theme.page = Lupe.bg
         theme.accentInk = Lupe.ac
         return theme
     }()
@@ -75,45 +74,18 @@ enum AppRecipe {
         return texts
     }
 
-    /// Kern-Texte, die hier etwas anderes sagen müssen: Die erste Besichtigung ist gratis, „Alles löschen“ nennt genau, was weg ist.
-    static let ownCoreKeys = [
-        "onboarding.price.nofree", "onboarding.price.nofree.trial", "onboarding.price.nofree.unknown", "settings.noFree",
-        "settings.getPremium", "settings.delete.message", "settings.language", "paywall.restore", "paywall.terms",
-    ]
+    /// Kern-Texte, die hier etwas anderes sagen müssen: „Alles löschen“ nennt genau, was weg ist.
+    static let ownCoreKeys = ["settings.delete.message", "settings.language", "paywall.restore", "paywall.terms"]
 
+    /// Inhalt für die Bezahlseite des Kerns. Gezeigt wird überall `LupePaywall`; der Kern verlangt ihn beim Anlegen der Dienste.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "car.side", text: T("paywall.b.walks", Rules.dailyAnalysisCap), freeValue: "1", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "barcode", text: T("paywall.b.vin"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "list.bullet.clipboard", text: T("paywall.b.lists"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "rectangle.split.3x1", text: T("paywall.b.compare"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "doc.text", text: T("paywall.b.reports"), freeValue: "✓", premiumValue: "✓")
-            ],
-            // Kein großes Zeichen über der Überschrift: Der Satz steht für sich.
+            subheadline: "",
+            benefits: [PaywallBenefit(systemImage: "car.side", text: T("paywall.b.walks", Rules.carsPerDay, Rules.dailyAnalysisCap))],
             symbol: "",
-            freeNote: T("paywall.free")
+            freeNote: T("paywall.free.label") + " " + T("paywall.free")
         )
-    }
-
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "car.side", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "seller", title: T("q.seller.title"), subtitle: T("q.seller.sub"),
-                kind: .choice([
-                    OnboardingOption("private", title: T("q.seller.private"), systemImage: "person"),
-                    OnboardingOption("dealer", title: T("q.seller.dealer"), systemImage: "building.2"),
-                    OnboardingOption("unknown", title: T("q.seller.unknown"), systemImage: "questionmark")
-                ]),
-                isSkippable: true
-            )
-        ]
     }
 
     /// Einstellungen für die Auswertung einer Station: bis zu vier Fotos (ein Hauptfoto, drei Zusatzfotos).

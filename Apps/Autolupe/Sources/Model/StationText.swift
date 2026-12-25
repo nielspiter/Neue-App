@@ -3,7 +3,7 @@ import Foundation
 /// Kurze Sätze zu einer Station oder einem Bericht. Garage, Rundgang, Stationsergebnis und Berichte nutzen dieselben, damit sie
 /// nie Verschiedenes behaupten; ein Beispiel-Ergebnis ist überall als „Beispiel“ benannt.
 enum StationText {
-    /// Garage, erste Zeile: Befund, auffälliger Messwert oder der Name der Station.
+    /// Garage, erste Zeile: Fund, auffälliger Messwert oder der Name der Station.
     static func title(_ inspection: Inspection?, _ station: StationID, _ finding: Finding?) -> String {
         finding?.title ?? inspection?.issues(at: station).first?.text ?? station.title
     }

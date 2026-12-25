@@ -1,20 +1,23 @@
 import SwiftUI
 import PhotoCore
 
-/// Ergebnis einer Station in drei Ebenen: Foto mit markierter Stelle, Urteil und Betrag, dann die Befunde.
-/// Einzelheiten erst nach Antippen. Wird sofort in die Besichtigung übernommen; der Knopf führt nur weiter.
+/// Ergebnis einer Station: oben das Foto mit allen Funden darauf, darunter der gewählte Fund mit Betrag, Begründung und Frage an
+/// den Verkäufer. Wird sofort in die Besichtigung übernommen; der Hauptknopf führt nur weiter.
 struct StationResultView: View {
     @Environment(GarageStore.self) private var store
+    @Environment(\.dynamicTypeSize) private var typeSize
     let scan: ScanResult<StationAnalysis>
     let station: StationID
     let inspectionID: UUID
     let onCorrect: ([String: String]) -> Void
+    /// Schließen, ohne zur nächsten Station zu gehen.
+    let onClose: () -> Void
     let onNext: () -> Void
 
     @State private var counted: Set<UUID> = []
     @State private var showCorrection = false
-    /// Aufgeklappter Befund; der Ring auf dem Foto folgt ihm.
-    @State private var openID: UUID?
+    /// Gewählter Fund; ohne Wahl gilt der erste.
+    @State private var selectedID: UUID?
     @State private var page = 0
 
     private struct ApplyKey: Equatable {
@@ -25,42 +28,52 @@ struct StationResultView: View {
     private var inspection: Inspection? { store.inspection(inspectionID) }
     /// Ohne eingerichtete Auswertung: Beispiel dieser Station statt einer echten Antwort.
     private var output: StationAnalysis { scan.isDemo ? .sample(for: station) : scan.output }
-    private var list: [Finding] { (inspection?.findings ?? []).filter { $0.station == station } }
-    /// Befund, dessen Stelle markiert ist: der aufgeklappte, sonst der erste mit Fundstelle.
-    /// Auf unklaren Fotos nie: Der Ring gehörte zum früheren Foto.
-    private var marked: Finding? { output.isInconclusive ? nil : list.first { $0.id == openID } ?? list.first { $0.spot != nil && $0.counts } }
+    /// Funde dieser Aufnahme. Auf unklaren Fotos keine: Sie gehörten zum früheren Foto.
+    private var list: [Finding] {
+        output.isInconclusive ? [] : (inspection?.findings ?? []).filter { $0.station == station }
+    }
+    private var selected: Finding? { list.first { $0.id == selectedID } ?? list.first }
     private var issues: [StationIssue] { inspection?.issues(at: station) ?? [] }
+    /// Bei den Reifen ohne Millimeter: Aus einem Foto lässt sich nichts messen.
+    private var summary: String {
+        station == .tires ? TreadWording.withoutMillimetres(output.summary, fallback: "") : output.summary
+    }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 photos
-                Text(T("report.station", station.number) + " · " + station.title).lupe(.body).foregroundStyle(Lupe.mute)
-                    .padding(.top, 16)
-                VerdictText(text: verdict)
-                    .padding(.top, 2)
-                if output.isInconclusive {
-                    Text(output.retakeTip).font(.body).foregroundStyle(Lupe.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                    if inspection?.record(station).done == true {
-                        Text(T("result.kept")).lupe(.body).foregroundStyle(Lupe.mute)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    if let finding = selected {
+                        detail(finding)
+                    } else {
+                        withoutFinding
                     }
-                } else {
-                    result
+                    measurements
+                    Text(T(scan.isDemo ? "demo.note" : "report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 14)
+                    if isLarge { buttons.padding(.top, 20) }
                 }
-                Text(T(scan.isDemo ? "demo.note" : "report.basis")).lupe(.note).foregroundStyle(Lupe.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 16)
+                .padding(.horizontal, Lupe.margin)
+                .padding(.top, 16)
+                .padding(.bottom, 20)
             }
-            .padding(.horizontal, Lupe.margin)
-            .padding(.top, 8)
-            .padding(.bottom, 20)
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
-        .lupeTopBar()
+        .ignoresSafeArea(edges: .top)
+        .overlay(alignment: .topLeading) {
+            PhotoCloseButton(action: onClose).padding(.leading, Lupe.margin).padding(.top, 4)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                buttons
+                    .padding(.horizontal, Lupe.margin)
+                    .padding(.top, 10)
+                    .padding(.bottom, 4)
+                    .background(Lupe.bg)
+            }
+        }
         .lupeScreen()
         .task(id: ApplyKey(capture: scan.captureID, output: scan.output)) { apply() }
         .sheet(isPresented: $showCorrection) {
@@ -76,8 +89,8 @@ struct StationResultView: View {
         counted.insert(scan.captureID)
         store.apply(output, station: station, images: isNew ? scan.images : [], to: inspectionID,
                     isDemo: scan.isDemo, countsAnalysis: isNew)
-        page = marked?.photoIndex ?? 0
-        if UserDefaults.standard.bool(forKey: "shotOpenFinding") { openID = list.first?.id }
+        selectedID = list.first?.id
+        page = selected?.photoIndex ?? 0
     }
 
     // MARK: Foto
@@ -85,96 +98,111 @@ struct StationResultView: View {
     private var photos: some View {
         TabView(selection: $page) {
             ForEach(Array(scan.images.enumerated()), id: \.offset) { index, image in
-                SpotPhoto(image: image, spot: marked?.photoIndex == index ? marked?.spot : nil)
+                SpotPhoto(image: image, marks: marks(on: index), selected: selected?.id) { selectedID = $0 }
+                    .overlay(alignment: .top) {
+                        // Dunkler Verlauf, damit die Uhrzeit auf hellen Fotos lesbar bleibt.
+                        LinearGradient(colors: [.black.opacity(0.5), .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 110)
+                            .allowsHitTesting(false)
+                    }
                     .tag(index)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: scan.images.count > 1 ? .always : .never))
-        .frame(height: 220)
-        .overlay(alignment: .topLeading) {
-            if scan.isDemo { SampleTag().padding(10) }
+        .containerRelativeFrame(.vertical) { length, _ in min(420, length * (isLarge ? 0.4 : 0.5)) }
+        .overlay(alignment: .bottomLeading) {
+            if scan.isDemo { SampleTag().padding(.leading, Lupe.margin).padding(.bottom, 12) }
         }
     }
 
-    // MARK: Urteil und Befunde
-
-    private var verdict: String {
-        if output.isInconclusive { return T("result.verdict.unclear") }
-        return inspection.map { StationText.verdict($0, station) } ?? ""
+    private func marks(on index: Int) -> [SpotPhoto.Mark] {
+        list.compactMap { finding in
+            guard finding.photoIndex == index, let spot = finding.spot else { return nil }
+            return SpotPhoto.Mark(id: finding.id, spot: spot, title: finding.title,
+                                  price: finding.discountHigh > 0 && !finding.dismissed ? finding.amountText : nil)
+        }
     }
+
+    // MARK: Gewählter Fund
 
     @ViewBuilder
-    private var result: some View {
-        let range = Rules.negotiation(list, askingPrice: nil)
-        if range.high > 0 {
-            AmountBlock(low: range.low, high: range.high, caption: T("report.range"))
-                .padding(.top, 10)
-        }
-        ForEach(issues.filter { if case .warningLights = $0 { return false } else { return true } }, id: \.self) { issue in
+    private func detail(_ finding: Finding) -> some View {
+        FindingWords(finding: finding)
+        ForEach(issues.filter { !$0.isWarningLight }, id: \.self) { issue in
             Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
+                .padding(.top, 12)
         }
-        if let tip = inspection?.record(station).retakeTip {
-            Text(tip).font(.body).foregroundStyle(Lupe.fg)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-        }
-        if list.isEmpty, issues.isEmpty, !output.summary.isEmpty {
-            Text(output.summary).font(.body).foregroundStyle(Lupe.fg)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-        }
-        if !list.isEmpty {
+        let others = list.filter { $0.id != finding.id }
+        if !others.isEmpty {
             VStack(spacing: 0) {
-                ForEach(list) { finding in
-                    FindingLine(finding: finding, isOpen: openID == finding.id, onTap: { toggle(finding) }) {
-                        Button {
-                            store.setDismissed(finding.id, in: inspectionID, !finding.dismissed)
-                            Haptics.tick()
-                        } label: {
-                            Text(T(finding.dismissed ? "result.undismiss" : "result.dismiss"))
-                                .lupe(.bodyStrong).foregroundStyle(Lupe.ac)
-                                .frame(minHeight: 44)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
+                ForEach(others) { other in
+                    LupeRule()
+                    LinkRow(title: other.title, value: other.amountText) {
+                        selectedID = other.id
+                        if let index = other.photoIndex { page = index }
                     }
                 }
             }
-            .padding(.top, 8)
+            .padding(.top, 14)
         }
-        measurements
     }
 
-    private func toggle(_ finding: Finding) {
-        withAnimation(.easeOut(duration: 0.2)) {
-            openID = openID == finding.id ? nil : finding.id
-            if openID != nil, let index = finding.photoIndex { page = index }
+    /// Nichts gefunden oder Foto unklar.
+    @ViewBuilder
+    private var withoutFinding: some View {
+        Text(T("report.station", station.number) + " · " + station.title).lupe(.body).foregroundStyle(Lupe.mute)
+            .fixedSize(horizontal: false, vertical: true)
+        TitleText(text: output.isInconclusive ? T("result.verdict.unclear") : inspection.map { StationText.verdict($0, station) } ?? "", size: 28)
+            .padding(.top, 2)
+        if output.isInconclusive {
+            Text(output.retakeTip).font(.body).foregroundStyle(Lupe.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            if inspection?.record(station).done == true {
+                Text(T("result.kept")).lupe(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+        } else {
+            ForEach(issues.filter { !$0.isWarningLight }, id: \.self) { issue in
+                Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+            if issues.isEmpty, !summary.isEmpty {
+                Text(summary).font(.body).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
         }
     }
+
+    // MARK: Reifen, Kilometer, Warnleuchten
 
     @ViewBuilder
     private var measurements: some View {
-        let output = output
-        if output.treadFront != nil || output.treadRear != nil {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(T("report.tread")).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                TreadScale(front: output.treadFront, rear: output.treadRear)
+        if !output.isInconclusive {
+            if let tip = inspection?.record(station).retakeTip {
+                Text(tip).font(.body).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 12)
             }
-            .padding(.top, Lupe.groupGap)
-        }
-        if let km = output.odometer {
-            LupeStack(spacing: 4) {
-                Text(T("result.odometer")).font(.body).foregroundStyle(Lupe.fg)
-                LupeSpacer()
-                Text(Fmt.distance(km: km)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
+            if let tread = inspection?.tread, station == .tires {
+                TreadNote(tread: tread).padding(.top, 20)
             }
-            .frame(minHeight: 52)
-        }
-        if !output.warningLights.isEmpty {
-            WarningLights(inspectionID: inspectionID)
-                .padding(.top, 16)
+            if let km = output.odometer {
+                LupeStack(spacing: 4) {
+                    Text(T("result.odometer")).font(.body).foregroundStyle(Lupe.fg)
+                    LupeSpacer()
+                    Text(Fmt.distance(km: km)).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
+                }
+                .frame(minHeight: 52)
+            }
+            if !output.warningLights.isEmpty {
+                WarningLights(inspectionID: inspectionID)
+                    .padding(.top, 16)
+            }
         }
     }
 
@@ -188,26 +216,91 @@ struct StationResultView: View {
     private var buttons: some View {
         VStack(spacing: 4) {
             if output.isInconclusive {
-                Button { scan.retake() } label: { Text(T("result.retake")) }.buttonStyle(LupeButtonStyle(kind: .accent))
+                Button { scan.retake() } label: { Text(T("result.retake")) }.buttonStyle(LupeButtonStyle())
                 Button { onNext() } label: { Text(T("result.later")) }.buttonStyle(QuietButtonStyle())
             } else {
                 Button {
                     Haptics.success()
                     onNext()
                 } label: { Text(nextTitle) }
-                    .buttonStyle(LupeButtonStyle(kind: .accent))
-                LupeStack(spacing: 4, stacked: .center) {
-                    Button { scan.retake() } label: { Text(T("result.retake")) }.buttonStyle(QuietButtonStyle())
-                    if scan.canReanalyze, !scan.isDemo {
-                        Button { showCorrection = true } label: { Text(T("result.correct")) }.buttonStyle(QuietButtonStyle())
-                    }
+                    .buttonStyle(LupeButtonStyle())
+                if isLarge {
+                    VStack(spacing: 4) { smallButtons }
+                } else {
+                    HStack(spacing: 8) { smallButtons }
                 }
             }
         }
-        .padding(.horizontal, Lupe.margin)
-        .padding(.top, 10)
-        .padding(.bottom, 4)
-        .background(Lupe.bg)
+    }
+
+    @ViewBuilder
+    private var smallButtons: some View {
+        if let finding = selected {
+            small(T(finding.dismissed ? "result.undismiss" : "result.dismiss")) {
+                store.setDismissed(finding.id, in: inspectionID, !finding.dismissed)
+                Haptics.tick()
+            }
+            if !isLarge { Spacer(minLength: 0) }
+        }
+        small(T("result.retake")) { scan.retake() }
+        if scan.canReanalyze, !scan.isDemo {
+            if !isLarge { Spacer(minLength: 0) }
+            small(T("result.correct")) { showCorrection = true }
+        }
+    }
+
+    private func small(_ title: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).lupe(.bodyStrong).foregroundStyle(Lupe.fg)
+                .lineLimit(isLarge ? nil : 1)
+                .minimumScaleFactor(0.75)
+                .multilineTextAlignment(.center)
+                .frame(minWidth: 44, maxWidth: isLarge ? .infinity : nil, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Ein Fund in Worten: Ort, Name, Betrag, Begründung, was der Betrag bezahlt, Frage an den Verkäufer.
+/// Ergebnis der Station und Bericht zeigen genau dasselbe.
+struct FindingWords: View {
+    let finding: Finding
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(finding.placeText).lupe(.body).foregroundStyle(Lupe.mute)
+            TitleText(text: finding.title, size: 28).padding(.top, 2)
+            LupeStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(finding.amountText).font(.title2.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
+                if finding.discountHigh > 0, !finding.dismissed {
+                    Text(T("amount.estimated") + " · " + T(finding.severity.titleKey)).lupe(.body).foregroundStyle(Lupe.mute)
+                }
+            }
+            .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 4) {
+                if !finding.reason.isEmpty { Text(finding.reason) }
+                if let work = finding.work, finding.discountHigh > 0 { Text(T("amount.covers", work)) }
+                if finding.kind == "tire" { Text(T("tread.how")) }
+            }
+            .font(.body)
+            .foregroundStyle(Lupe.fg)
+            .padding(.top, 6)
+            if !finding.question.isEmpty {
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(T("result.ask")).lupe(.note).foregroundStyle(Lupe.mute)
+                    Text(finding.question).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Lupe.soft, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+                .padding(.top, 14)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .opacity(finding.dismissed ? 0.55 : 1)
     }
 }
 

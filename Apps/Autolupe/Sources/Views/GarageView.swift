@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Garage (Start): das Auto groß in der Draufsicht mit seinen Befunden, darunter eine Hauptaktion.
-/// Nur Befunde tragen Zahlen; ein Tipp auf einen Punkt zeigt die Stelle in einer Zeile unter dem Auto.
+/// Garage (Start): das Auto groß in seiner Lackfarbe mit den Fotos seiner Funde, darüber das Urteil, darunter der Spielraum
+/// und eine Hauptaktion. Bei sehr großer Schrift stehen erst Urteil, Beträge und Knopf da, dann die Funde als Liste.
 struct GarageView: View {
     @Environment(GarageStore.self) private var store
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -13,8 +13,8 @@ struct GarageView: View {
     let resumeWalk: (UUID, StationID?) -> Void
     let newWalk: (UUID) -> Void
     let openReport: (UUID) -> Void
-    /// Angetippte Station; ohne Wahl gilt der wichtigste Befund.
-    @State private var selected: StationID?
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         NavigationStack {
@@ -28,17 +28,15 @@ struct GarageView: View {
                     }
                 }
                 .padding(.horizontal, Lupe.margin)
-                .padding(.top, 4)
                 .padding(.bottom, Lupe.groupGap)
             }
             .lupeTopBar()
             .lupeScreen()
             .toolbar(.hidden, for: .navigationBar)
         }
-        .onChange(of: store.currentCar?.id) { _, _ in selected = nil }
     }
 
-    // MARK: Kopf: links die Autowahl, rechts ein Knopf
+    // MARK: Kopf: links die Autowahl, rechts „Auto prüfen“
 
     private var header: some View {
         HStack(spacing: 12) {
@@ -52,7 +50,7 @@ struct GarageView: View {
                     }
                 } label: {
                     HStack(spacing: 6) {
-                        Text(chooserTitle).lupe(.bodyStrong).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(chooserTitle).lupe(.body).lineLimit(1).minimumScaleFactor(0.7)
                         Image(systemName: "chevron.down").font(.caption.weight(.semibold))
                     }
                     .foregroundStyle(Lupe.mute)
@@ -60,11 +58,32 @@ struct GarageView: View {
                     .contentShape(Rectangle())
                 }
             } else {
-                Text(T("garage.label")).lupe(.bodyStrong).foregroundStyle(Lupe.mute).frame(minHeight: 44)
+                Text(T("garage.label")).lupe(.body).foregroundStyle(Lupe.mute).lineLimit(1).minimumScaleFactor(0.7).frame(minHeight: 44)
             }
             Spacer(minLength: 8)
-            RoundIconButton(glyph: .plus, label: T("garage.newCar")) { sheet = .newInspection }
+            if store.currentCar != nil { newCarButton }
         }
+    }
+
+    private var newCarButton: some View {
+        Button {
+            Haptics.tap()
+            sheet = .newInspection
+        } label: {
+            HStack(spacing: 6) {
+                Glyph(kind: .plus, size: isLarge ? 24 : 18, lineWidth: 2)
+                // Bei großer Schrift bleibt nur das Zeichen, sonst verdrängte der Knopf die Autowahl.
+                if !isLarge { Text(T("garage.newCar")).lupe(.bodyStrong).lineLimit(1).fixedSize() }
+            }
+            .foregroundStyle(isLarge ? Lupe.onAc : Lupe.fg)
+            .padding(.leading, isLarge ? 0 : 12)
+            .padding(.trailing, isLarge ? 0 : 16)
+            .frame(minWidth: isLarge ? 52 : 44, minHeight: isLarge ? 52 : 44)
+            .background(isLarge ? Lupe.btn : Lupe.soft, in: Capsule())
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("garage.newCar"))
     }
 
     private func carButton(_ car: Car) -> some View {
@@ -80,7 +99,7 @@ struct GarageView: View {
         guard let car = store.currentCar else { return T("garage.label") }
         if car.discarded { return T("garage.discarded") }
         guard let index = store.activeCars.firstIndex(where: { $0.id == car.id }) else { return T("garage.label") }
-        return T("garage.label.count", index + 1, store.activeCars.count)
+        return T(isLarge ? "garage.count" : "garage.label.count", index + 1, store.activeCars.count)
     }
 
     // MARK: Aktuelles Auto
@@ -88,14 +107,44 @@ struct GarageView: View {
     @ViewBuilder
     private func carFile(_ car: Car) -> some View {
         let inspection = store.latestInspection(for: car.id).flatMap { $0.doneCount > 0 ? $0 : nil }
-        let station = selected ?? inspection?.counted.first?.station ?? StationID.allCases.first { inspection?.issues(at: $0).isEmpty == false }
+        name(car)
+        if let inspection {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T(Rules.verdict(inspection, listedKm: car.mileageKm).key)).lupe(.head).foregroundStyle(Lupe.fg)
+                if !isLarge { Text(countLine(inspection)).lupe(.body).foregroundStyle(Lupe.mute) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 6)
+            .accessibilityElement(children: .combine)
+        } else {
+            Text(T("garage.noWalk.text")).lupe(.body).foregroundStyle(Lupe.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+        }
+        if isLarge {
+            largeFile(car, inspection)
+        } else {
+            picture(car, inspection)
+            if let inspection {
+                issues(inspection)
+                sums(CarSums(inspection, car))
+            }
+            mainButton(car, inspection)
+                .padding(.top, 14)
+            links(car, inspection)
+                .padding(.top, 8)
+        }
+        InspectionTimeline(car: car)
+            .padding(.top, Lupe.groupGap)
+    }
+
+    private func name(_ car: Car) -> some View {
         Button { sheet = .editCar(car) } label: {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(car.displayName).lupe(.title).foregroundStyle(Lupe.fg)
+            VStack(alignment: .leading, spacing: 2) {
+                TitleText(text: car.displayName)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !subline(car).isEmpty {
-                    Text(subline(car)).lupe(.body).foregroundStyle(Lupe.mute)
+                if !isLarge, !subline(car).isEmpty {
+                    Text(subline(car).joined(separator: " · ")).lupe(.body).foregroundStyle(Lupe.mute)
                         .multilineTextAlignment(.leading)
                 }
             }
@@ -104,98 +153,155 @@ struct GarageView: View {
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("garage.edit"))
-        CarMap(inspection: inspection, height: 300, selected: station) { selected = $0 }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 10)
-        stationRow(car, inspection, station)
-            .padding(.top, 2)
-        Button { mainAction(car, inspection) } label: { Text(mainTitle(inspection)) }
-            .buttonStyle(LupeButtonStyle(kind: .accent))
-            .padding(.top, 14)
-        links(car, inspection)
-            .padding(.top, 10)
-        InspectionTimeline(car: car)
-            .padding(.top, Lupe.groupGap)
     }
 
-    private func subline(_ car: Car) -> String {
-        var parts: [String] = []
-        if !car.firstRegistration.trimmed.isEmpty { parts.append(T("car.firstReg.short", car.firstRegistration.trimmed)) }
-        if let km = car.mileageKm { parts.append(Fmt.distance(km: km)) }
-        if let price = car.askingPrice { parts.append(Fmt.euro(price)) }
-        if !car.place.trimmed.isEmpty { parts.append(car.place.trimmed) }
-        return parts.joined(separator: " · ")
+    private func subline(_ car: Car) -> [String] {
+        [car.firstRegistration.trimmed.isEmpty ? nil : T("car.firstReg.short", car.firstRegistration.trimmed),
+         car.mileageKm.map { Fmt.distance(km: $0) },
+         car.place.trimmed.isEmpty ? nil : car.place.trimmed].compactMap { $0 }
     }
 
-    private func openStation(_ car: Car, _ inspection: Inspection?, _ station: StationID?) {
-        if let inspection { resumeWalk(inspection.id, station) } else { openWalk(car.id, station) }
+    /// „3 Funde · 10 Stellen ohne Fund“, bei Beispielen mit „Beispiel“ davor.
+    private func countLine(_ inspection: Inspection) -> String {
+        [inspection.hasSample ? T("demo.tag") : nil, inspection.remarkCount > 0 ? Fmt.findings(inspection.remarkCount) : nil,
+         Fmt.clear(inspection.clearCount)].compactMap { $0 }.joined(separator: " · ")
     }
 
-    /// Eine Zeile zur gewählten Stelle. Befund: weiter zum Bericht. Sonst: diese Station fotografieren.
+    private func items(_ inspection: Inspection) -> [LensItem] {
+        LensItem.items(inspection) { store.image(of: $0, in: inspection) }
+    }
+
     @ViewBuilder
-    private func stationRow(_ car: Car, _ inspection: Inspection?, _ station: StationID?) -> some View {
-        if let station {
-            let finding = inspection?.counted.first { $0.station == station }
-            Button {
-                Haptics.tick()
-                if let inspection, finding != nil || !inspection.issues(at: station).isEmpty {
-                    openReport(inspection.id)
-                } else {
-                    openStation(car, inspection, station)
-                }
-            } label: {
-                HStack(spacing: 10) {
-                    LupeStack(spacing: 6) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(StationText.title(inspection, station, finding)).lupe(.rowTitle).foregroundStyle(Lupe.fg)
-                                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
-                                .minimumScaleFactor(0.85)
-                            Text(StationText.detail(inspection, station, finding)).lupe(.note).foregroundStyle(Lupe.mute)
-                        }
-                        .multilineTextAlignment(.leading)
-                        LupeSpacer()
-                        if let finding, finding.discountHigh > 0 {
-                            Text(Fmt.euroRange(finding.discountLow, finding.discountHigh))
-                                .font(.body.weight(.semibold).monospacedDigit()).foregroundStyle(Lupe.fg)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
-                    }
-                    Glyph(kind: .chevron, size: 12).foregroundStyle(Lupe.mute)
-                }
-                .frame(minHeight: 52)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
+    private func picture(_ car: Car, _ inspection: Inspection?) -> some View {
+        if let inspection {
+            FindingsCar(paint: car.paint, items: items(inspection)) { _ in openReport(inspection.id) }
+                .padding(.horizontal, -Lupe.margin)
+                .padding(.top, 10)
         } else {
-            Text(T(inspection == nil ? "garage.noWalk.text" : "garage.map.hint")).lupe(.body).foregroundStyle(Lupe.mute)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity, minHeight: 52)
+            CarPicture(paint: car.paint, height: 330)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 14)
         }
+    }
+
+    /// Warnleuchte, Tacho, Reifen: Auffälliges ohne eigenes Foto am Auto.
+    @ViewBuilder
+    private func issues(_ inspection: Inspection) -> some View {
+        ForEach(inspection.issues, id: \.self) { issue in
+            Text(issue.text).lupe(.rowTitle).foregroundStyle(Lupe.warn)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder
+    private func sums(_ sums: CarSums) -> some View {
+        if sums.hasRange {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(sums.rangeText)
+                        .lupeSize(46, .regular).tracking(-1.4)
+                        .foregroundStyle(Lupe.fg)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    Spacer(minLength: 0)
+                    if let asking = sums.askingText { askingLine(asking).fixedSize() }
+                }
+                Text(T("report.range")).font(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.top, 10)
+            .accessibilityElement(children: .combine)
+        } else if let asking = sums.askingText {
+            askingLine(asking).padding(.top, 12)
+        }
+    }
+
+    private func askingLine(_ price: String) -> some View {
+        HStack(spacing: 5) {
+            Text(T("reports.row.price")).lupe(.body).foregroundStyle(Lupe.mute)
+            Text(price).lupe(.bodyStrong).monospacedDigit().foregroundStyle(Lupe.fg)
+        }
+        .lineLimit(1)
+    }
+
+    // MARK: Sehr große Schrift: erst Beträge und Knopf, dann die Funde als Liste, dann das Auto
+
+    @ViewBuilder
+    private func largeFile(_ car: Car, _ inspection: Inspection?) -> some View {
+        if let inspection {
+            let sums = CarSums(inspection, car)
+            if sums.hasRange {
+                AmountBlock(text: sums.rangeText, caption: T("report.range")).padding(.top, 14)
+            }
+            if let asking = sums.askingText {
+                Text(T("reports.row.price") + " " + asking).font(.body.monospacedDigit()).foregroundStyle(Lupe.fg)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
+            mainButton(car, inspection).padding(.top, 18)
+            issues(inspection)
+            VStack(spacing: 0) {
+                ForEach(inspection.counted) { finding in
+                    FindingRow(finding: finding, image: store.image(of: finding, in: inspection)) { openReport(inspection.id) }
+                    LupeRule()
+                }
+            }
+            .padding(.top, 10)
+            VStack(alignment: .leading, spacing: 4) {
+                if inspection.hasSample { Text(T("demo.tag")) }
+                Text(Fmt.clear(inspection.clearCount))
+                ForEach(subline(car), id: \.self) { Text($0) }
+            }
+            .font(.body)
+            .foregroundStyle(Lupe.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 16)
+        } else {
+            mainButton(car, nil).padding(.top, 18)
+        }
+        CarPicture(paint: car.paint, height: 300)
+            .frame(maxWidth: .infinity)
+            .padding(.top, 20)
+        links(car, inspection)
+            .padding(.top, 12)
+    }
+
+    // MARK: Aktionen
+
+    private func mainButton(_ car: Car, _ inspection: Inspection?) -> some View {
+        Button {
+            Haptics.tap()
+            if let inspection, inspection.isComplete {
+                openReport(inspection.id)
+            } else if let inspection {
+                resumeWalk(inspection.id, nil)
+            } else {
+                openWalk(car.id, nil)
+            }
+        } label: { Text(mainTitle(inspection)) }
+            .buttonStyle(LupeButtonStyle())
     }
 
     private func mainTitle(_ inspection: Inspection?) -> String {
         guard let inspection else { return T("garage.startWalk") }
-        return inspection.isComplete ? T("garage.report") : T("garage.continue", inspection.doneCount)
-    }
-
-    private func mainAction(_ car: Car, _ inspection: Inspection?) {
-        Haptics.tap()
-        if let inspection, inspection.isComplete { openReport(inspection.id) } else { openStation(car, inspection, nil) }
+        if inspection.isComplete { return T(isLarge ? "garage.report.short" : "garage.report") }
+        return T("garage.continue", inspection.doneCount)
     }
 
     private func links(_ car: Car, _ inspection: Inspection?) -> some View {
         VStack(spacing: 0) {
             LinkRow(title: T("garage.vin"), value: car.vin.isEmpty ? nil : "…" + String(car.vin.suffix(6))) { sheet = .vin }
+            LupeRule()
             if let inspection {
-                LupeRule()
                 if inspection.isComplete {
                     LinkRow(title: T("garage.newWalk")) { newWalk(car.id) }
                 } else {
                     LinkRow(title: T("garage.report"), value: Fmt.findings(inspection.remarkCount)) { openReport(inspection.id) }
                 }
+                LupeRule()
             }
+            LinkRow(title: T("garage.edit")) { sheet = .editCar(car) }
         }
     }
 
@@ -203,19 +309,22 @@ struct GarageView: View {
 
     private var emptyGarage: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("garage.empty.title")).lupe(.title).foregroundStyle(Lupe.fg)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(T("garage.empty.text")).lupe(.body).foregroundStyle(Lupe.mute)
+            TitleText(text: T("garage.empty.title"))
+            Text(T("garage.empty.text")).font(.body).foregroundStyle(Lupe.mute)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
-            CarMap(inspection: nil, height: 300)
+            if isLarge { startButton.padding(.top, 18) }
+            CarPicture(paint: nil, height: 330)
                 .frame(maxWidth: .infinity)
-                .padding(.top, 14)
-            Button { sheet = .newInspection } label: { Text(T("tab.start")) }
-                .buttonStyle(LupeButtonStyle(kind: .accent))
-                .padding(.top, 16)
+                .padding(.top, 20)
+            if !isLarge { startButton.padding(.top, 22) }
             LinkRow(title: T("garage.vin")) { sheet = .vin }
-                .padding(.top, 10)
+                .padding(.top, 8)
         }
+    }
+
+    private var startButton: some View {
+        Button { sheet = .newInspection } label: { Text(T("tab.start")) }
+            .buttonStyle(LupeButtonStyle())
     }
 }

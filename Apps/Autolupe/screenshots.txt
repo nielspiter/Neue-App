@@ -1,51 +1,72 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1b-leere-garage -shotStage 2 -startTab garage
-1c-leere-berichte -shotStage 2 -startTab reports
-1d-leere-checklisten -shotStage 2 -startTab lists
-2-garage -shotStage 2 -seedDemo YES
-2b-garage-angefangen -shotStage 2 -seedDemo YES -shotPartial YES
-2c-rundgang -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
-3-berichte-vergleich -shotStage 2 -seedDemo YES -startTab reports
-3b-pruefbericht -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
-3d-pruefbericht-offen -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotOpenFinding YES
-3e-auto-angaben -shotStage 2 -seedDemo YES -shotOpen form
-3c-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
-4-checklisten -shotStage 2 -seedDemo YES -startTab lists -shotOpenFinding YES
-5-profil -shotStage 2 -seedDemo YES -startTab profile
-5b-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES
-5c-alles-loeschen -shotStage 2 -seedDemo YES -startTab profile -shotDeleteAsk YES
-6-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-6b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-f1-garage-franzoesisch -shotStage 2 -seedDemo YES -al.language fr
-f2-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language fr
-f3-pruefbericht-franzoesisch -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.language fr
-n1-garage-niederlaendisch -shotStage 2 -seedDemo YES -al.language nl
-n2-vergleich-niederlaendisch -shotStage 2 -seedDemo YES -startTab reports -al.language nl
-n3-bezahlseite-niederlaendisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language nl
-n4-profil-niederlaendisch -shotStage 2 -seedDemo YES -startTab profile -al.language nl
-# Größte Schrift, die iOS anbietet.
-9i-fragebogen-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9-garage-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9d-vergleich-gross -shotStage 2 -seedDemo YES -startTab reports -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9b-pruefbericht-gross -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9c-checklisten-gross -shotStage 2 -seedDemo YES -startTab lists -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9e-rundgang-gross -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9f-fahrgestellnummer-gross -shotStage 2 -seedDemo YES -shotOpen vin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9g-auto-angaben-gross -shotStage 2 -seedDemo YES -shotOpen form -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9h-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9j-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-9k-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# 01 bis 10 heißen wie die Bilder des Meisterentwurfs.
+light
+# Leere Seiten zuerst: Die späteren Zeilen ersetzen den Bestand durch die Beispiele.
+00-leere-garage -shotStage 2 -startTab garage
+00b-leere-berichte -shotStage 2 -startTab reports
+00c-leere-checklisten -shotStage 2 -startTab lists
+01-einstieg -shotStage 0
+01b-verkaeufer -shotStage 0 -shotSeller YES
+02-garage -shotStage 2 -seedDemo YES
+02b-garage-angefangen -shotStage 2 -seedDemo YES -shotPartial YES
+03-rundgang -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
+04-fund -shotStage 2 -seedDemo YES -shotScan YES
+04b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+05-pruefbericht -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
+05b-bericht-fund -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotOpenFinding YES
+05c-fragen -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -shotQuestions YES
+06-vergleich -shotStage 2 -seedDemo YES -startTab reports
+07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+08-garage-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-8-garage-dunkel -shotStage 2 -seedDemo YES
-8b-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
-8c-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-8d-checklisten-dunkel -shotStage 2 -seedDemo YES -startTab lists
-8e-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
-8f-fragebogen-dunkel -shotStage 0
-8g-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
-8h-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab reports
-8i-auto-angaben-dunkel -shotStage 2 -seedDemo YES -shotOpen form
-8j-fahrgestellnummer-dunkel -shotStage 2 -seedDemo YES -shotOpen vin
-8k-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+09-garage-dunkel -shotStage 2 -seedDemo YES
+light
+10-profil -shotStage 2 -seedDemo YES -startTab profile
+10b-profil-unten -shotStage 2 -seedDemo YES -startTab profile -shotProfileEnd YES
+10c-alles-loeschen -shotStage 2 -seedDemo YES -startTab profile -shotDeleteAsk YES
+10d-profil-abo -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage subscription
+10e-profil-datenschutz -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage privacy
+10f-profil-hilfe -shotStage 2 -seedDemo YES -startTab profile -shotProfilePage help
+11-checklisten -shotStage 2 -seedDemo YES -startTab lists -shotOpenFinding YES
+12-auto-angaben -shotStage 2 -seedDemo YES -shotOpen form
+13-fahrgestellnummer -shotStage 2 -seedDemo YES -shotOpen vin
+# Engste Seiten auf Französisch und Polnisch.
+fr1-einstieg-franzoesisch -shotStage 0 -al.language fr
+fr2-garage-franzoesisch -shotStage 2 -seedDemo YES -al.language fr
+fr3-rundgang-franzoesisch -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -al.language fr
+fr4-fund-franzoesisch -shotStage 2 -seedDemo YES -shotScan YES -al.language fr
+fr5-pruefbericht-franzoesisch -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.language fr
+fr6-vergleich-franzoesisch -shotStage 2 -seedDemo YES -startTab reports -al.language fr
+fr7-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language fr
+pl1-einstieg-polnisch -shotStage 0 -al.language pl
+pl2-garage-polnisch -shotStage 2 -seedDemo YES -al.language pl
+pl3-rundgang-polnisch -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -al.language pl
+pl4-fund-polnisch -shotStage 2 -seedDemo YES -shotScan YES -al.language pl
+pl5-pruefbericht-polnisch -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -al.language pl
+pl6-vergleich-polnisch -shotStage 2 -seedDemo YES -startTab reports -al.language pl
+pl7-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language pl
+# Größte Schrift, die iOS anbietet (Garage: 08).
+g1-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g1b-verkaeufer-gross -shotStage 0 -shotSeller YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g3-rundgang-gross -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g4-fund-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g5-pruefbericht-gross -shotStage 2 -seedDemo YES -startTab reports -shotOpen report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g6-vergleich-gross -shotStage 2 -seedDemo YES -startTab reports -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g7-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g7b-bezahlseite-gross-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -al.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g10-profil-gross -shotStage 2 -seedDemo YES -startTab profile -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g11-checklisten-gross -shotStage 2 -seedDemo YES -startTab lists -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g12-auto-angaben-gross -shotStage 2 -seedDemo YES -shotOpen form -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+g13-fahrgestellnummer-gross -shotStage 2 -seedDemo YES -shotOpen vin -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+dark
+d1-einstieg-dunkel -shotStage 0
+d3-rundgang-dunkel -shotStage 2 -seedDemo YES -shotPartial YES -shotOpen walk
+d4-fund-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+d5-pruefbericht-dunkel -shotStage 2 -seedDemo YES -startTab reports -shotOpen report
+d6-vergleich-dunkel -shotStage 2 -seedDemo YES -startTab reports
+d7-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+d10-profil-dunkel -shotStage 2 -seedDemo YES -startTab profile
+d11-checklisten-dunkel -shotStage 2 -seedDemo YES -startTab lists
+d12-auto-angaben-dunkel -shotStage 2 -seedDemo YES -shotOpen form
+d13-fahrgestellnummer-dunkel -shotStage 2 -seedDemo YES -shotOpen vin
+light

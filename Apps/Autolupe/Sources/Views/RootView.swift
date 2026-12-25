@@ -25,7 +25,7 @@ struct OpenWalk: Identifiable {
     var station: StationID?
 }
 
-/// Hauptbereich: Garage · Berichte · Checklisten · Profil (klassische Leiste, eigene Zeichnung).
+/// Hauptbereich: Garage · Berichte · Checklisten · Profil (flache Leiste, eigene Zeichnung).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(GarageStore.self) private var store
@@ -55,11 +55,7 @@ struct RootView: View {
                     .toolbar(.hidden, for: .tabBar)
             }
             LupeTabBar(selection: $tab, running: runningElsewhere) {
-                if let running = store.runningInspection {
-                    walk = OpenWalk(id: running.id)
-                } else {
-                    sheet = .newInspection
-                }
+                if let running = runningElsewhere { walk = OpenWalk(id: running.id) }
             }
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
@@ -151,43 +147,36 @@ struct RootView: View {
     }
 }
 
-/// Klassische Leiste: vier Reiter, aktiver Reiter mit 3-pt-Strich oben und fettem Wort, darüber mittig der
-/// beschriftete Knopf „Besichtigung starten“ (Zinnober, ragt über die Leiste). Während eines Rundgangs: „Rundgang fortsetzen 3/12“.
+/// Flache Leiste mit vier Reitern. Ein laufender Rundgang erscheint als schmale Zeile darüber.
 struct LupeTabBar: View {
     @Binding var selection: String
     let running: Inspection?
-    let onStart: () -> Void
+    let onContinue: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if Lupe.light { flatBar } else { classicBar }
-    }
-
-    /// v2.2 (bewertung-v2.md Nr. 5): flache Leiste ohne schwebenden Knopf und ohne Farbstrich. Der Start liegt als
-    /// Hauptaktion in der Garage; ein laufender Rundgang erscheint als schmale Zeile über der Leiste.
-    private var flatBar: some View {
         VStack(spacing: 0) {
-            if running != nil {
+            if let running {
                 Button {
                     Haptics.tap()
-                    onStart()
+                    onContinue()
                 } label: {
                     HStack(spacing: 8) {
                         Glyph(kind: .walk, size: 16)
-                        Text(startTitle).lupe(.noteStrong).lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
+                        Text(T("tab.continue", running.doneCount)).lupe(.bodyStrong)
+                            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
                         Spacer(minLength: 4)
                         Glyph(kind: .chevron, size: 12)
                     }
-                    .foregroundStyle(Lupe.onInk)
+                    .foregroundStyle(Lupe.ac)
                     .padding(.horizontal, 14)
                     .frame(minHeight: 44)
-                    .background(Lupe.ink, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
+                    .background(Lupe.soft, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, Lupe.margin)
-                .padding(.bottom, 8)
-                .accessibilityLabel(startTitle)
+                .padding(.vertical, 8)
             }
             LupeRule()
             HStack(alignment: .top, spacing: 0) {
@@ -202,54 +191,6 @@ struct LupeTabBar: View {
         .background(Lupe.bg.ignoresSafeArea(edges: .bottom))
     }
 
-    private var classicBar: some View {
-        ZStack(alignment: .top) {
-            VStack(spacing: 0) {
-                LupeRule(thick: true)
-                HStack(alignment: .top, spacing: 0) {
-                    item("garage", T("tab.garage"), .garage)
-                    item("reports", T("tab.reports"), .reports)
-                    Color.clear.frame(maxWidth: .infinity).frame(height: 1)
-                    item("lists", T("tab.lists"), .checklist)
-                    item("profile", T("tab.profile"), .profile)
-                }
-                .padding(.horizontal, 4)
-            }
-            .background(Lupe.bg.ignoresSafeArea(edges: .bottom))
-            startButton
-                .offset(y: -18)
-        }
-        .padding(.top, 18)
-    }
-
-    private var startTitle: String {
-        if let running { return T("tab.continue", running.doneCount) }
-        return typeSize.isAccessibilitySize ? T("tab.start.short") : T("tab.start")
-    }
-
-    private var startButton: some View {
-        Button {
-            Haptics.tap()
-            onStart()
-        } label: {
-            HStack(spacing: 6) {
-                Glyph(kind: .walk, size: 18)
-                Text(startTitle)
-                    .font(Lupe.font(.bodyStrong))
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-                    .multilineTextAlignment(.leading)
-            }
-            .foregroundStyle(Lupe.onAc)
-            .padding(.horizontal, 10)
-            .frame(width: 116, height: 60)
-            .background(Lupe.ac, in: RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Lupe.radius, style: .continuous).strokeBorder(Lupe.light ? Lupe.ac : Lupe.fg, lineWidth: Lupe.border))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(running == nil ? T("tab.start") : T("tab.continue", running?.doneCount ?? 0))
-    }
-
     private func item(_ id: String, _ title: String, _ glyph: GlyphKind) -> some View {
         let isSelected = selection == id
         return Button {
@@ -257,19 +198,16 @@ struct LupeTabBar: View {
             selection = id
         } label: {
             VStack(spacing: 4) {
-                if !Lupe.light {
-                    Rectangle().fill(isSelected ? Lupe.ac : Color.clear).frame(height: 3)
-                }
-                Glyph(kind: glyph, size: 22)
+                Glyph(kind: glyph, size: 24)
                 if !typeSize.isAccessibilitySize {
                     Text(title)
                         .font(Lupe.font(.tab))
-                        .fontWeight(isSelected ? (Lupe.light ? .semibold : .bold) : .regular)
+                        .fontWeight(isSelected ? .semibold : .medium)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                 }
             }
-            .foregroundStyle(isSelected ? (Lupe.light ? Lupe.onInk : Lupe.fg) : Lupe.mute) // onInk = dunkler Akzent, Kontrast ≥ 4,5:1
+            .foregroundStyle(isSelected ? Lupe.ac : Lupe.mute)
             .frame(maxWidth: .infinity, minHeight: 50)
             .contentShape(Rectangle())
         }

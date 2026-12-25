@@ -181,7 +181,7 @@ final class AutolupeTests: XCTestCase {
         XCTAssertEqual(inspection.state(.front), .check)
         inspection.findings.append(finding(.front, .major, "medium", 200, 300))
         XCTAssertEqual(inspection.state(.front), .flag)
-        // Unsicherer deutlicher Befund ist nur „nachsehen“.
+        // Unsicherer deutlicher Fund ist nur „nachsehen“.
         inspection.findings = [finding(.front, .major, "low", 200, 300)]
         XCTAssertEqual(inspection.state(.front), .check)
         XCTAssertEqual(inspection.nextOpen(after: .front), .fenderFR)
@@ -233,7 +233,7 @@ final class AutolupeTests: XCTestCase {
         XCTAssertNoThrow(try JSONDecoder().decode(StationAnalysis.self, from: StationAnalysis.demoJSON))
     }
 
-    /// Echte Antwort mit einem Befund samt Fundstelle auf dem zweiten Foto.
+    /// Echte Antwort mit einem Fund samt Fundstelle auf dem zweiten Foto.
     private func realAnalysis() -> StationAnalysis {
         StationAnalysis(findings: [
             .init(location: "Delle", kind: "dent", severity: "major", confidence: "high", reason: "Reflex knickt", sellerQuestion: "Woher?",
@@ -384,7 +384,7 @@ final class AutolupeTests: XCTestCase {
         let id = store.startInspection(for: store.save(Car(name: "A")).id, now: fixedNow).id
         store.apply(StationAnalysis(summary: "", retakeTip: "Zu dunkel."), station: .front, images: [image()], to: id, isDemo: false,
                     countsAnalysis: true, now: fixedNow)
-        XCTAssertEqual(store.inspection(id)?.state(.front), .open, "zu dunkel ist kein „ohne Befund“")
+        XCTAssertEqual(store.inspection(id)?.state(.front), .open, "zu dunkel ist kein „ohne Fund“")
         XCTAssertEqual(store.inspection(id)?.record(.front).retakeTip, "Zu dunkel.")
         XCTAssertEqual(store.inspection(id)?.doneCount, 0)
         store.apply(realAnalysis(), station: .front, images: [image(), image()], to: id, isDemo: false, countsAnalysis: true, now: fixedNow)
@@ -410,7 +410,7 @@ final class AutolupeTests: XCTestCase {
         XCTAssertFalse(store.freeInspectionUsed, "ein Beispiel verbraucht die Gratis-Besichtigung nicht")
         XCTAssertEqual(store.analysesToday(now: fixedNow), 0)
         XCTAssertEqual(store.inspection(id)?.hasSample, true)
-        XCTAssertEqual(store.inspection(id)?.findings.count, 3)
+        XCTAssertEqual(store.inspection(id)?.findings.count, 2)
         XCTAssertTrue(StationAnalysis.sample(for: .engine).findings.isEmpty, "nur der Kotflügel hat ein Beispiel")
         XCTAssertNotNil(SamplePhoto.image, "Beispielbild liegt in der App")
     }
@@ -462,20 +462,57 @@ final class AutolupeTests: XCTestCase {
         XCTAssertFalse(Rules.odometerConflict(read: nil, listed: 118_400))
     }
 
-    func testBestNeedsTwoFairReports() {
+    private func lightest(_ list: Inspection...) -> UUID? { Rules.lightestFindings(list) }
+
+    /// „Leichteste Funde“ ist ein Hinweis, keine Kaufempfehlung: Der Preis zählt nicht mit.
+    func testLightestFindingsNeedsTwoFairReports() {
         let clean = complete()
         var flawed = complete()
         flawed.findings = [finding(200, 300)]
-        XCTAssertEqual(Rules.bestInspection([(clean, 12_000), (flawed, 9_000)]), clean.id)
-        XCTAssertNil(Rules.bestInspection([(clean, 12_000)]), "allein ist nichts der Beste")
+        XCTAssertEqual(lightest(clean, flawed), clean.id)
+        XCTAssertEqual(lightest(flawed, clean), clean.id)
+        XCTAssertNil(lightest(clean), "allein ist nichts das Leichteste")
+        XCTAssertNil(Rules.lightestFindings([]))
         let short = complete([.front])
-        XCTAssertNil(Rules.bestInspection([(short, 5_000), (flawed, 9_000)]), "kaum angesehen zählt nicht")
+        XCTAssertNil(lightest(short, flawed), "kaum angesehen zählt nicht")
         var sample = complete()
         sample.update(.front) { $0.isDemo = true }
-        XCTAssertNil(Rules.bestInspection([(sample, 5_000), (flawed, 9_000)]), "Beispiele zählen nicht")
-        let cheaper = complete()
-        XCTAssertEqual(Rules.bestInspection([(clean, 12_000), (cheaper, 11_000)]), cheaper.id)
-        XCTAssertNil(Rules.bestInspection([(clean, 12_000), (cheaper, 12_000)]), "Gleichstand: keiner")
+        XCTAssertNil(lightest(sample, flawed), "Beispiele zählen nicht neben echten Berichten")
+        var flawedSample = flawed
+        flawedSample.id = UUID()
+        flawedSample.update(.front) { $0.isDemo = true }
+        XCTAssertEqual(lightest(sample, flawedSample), sample.id, "nur Beispiele: untereinander vergleichbar")
+        XCTAssertNil(lightest(clean, complete()), "Gleichstand: keines")
+    }
+
+    private func lowest(_ list: [(Inspection, Double?)]) -> UUID? {
+        Rules.lowestPrice(list.map { (inspection: $0.0, sums: CarSums(findings: $0.0.findings, asking: $0.1)) })
+    }
+
+    func testLowestPriceOnlyWhenClear() {
+        var a = complete()
+        a.findings = [finding(200, 400)]
+        var b = complete()
+        b.findings = [finding(100, 200)]
+        XCTAssertEqual(lowest([(a, 10_000), (b, 12_000)]), a.id)
+        XCTAssertNil(lowest([(a, 10_000)]), "allein ist nichts das Günstigste")
+        XCTAssertNil(lowest([(a, 10_000), (b, nil)]), "ein Preis fehlt")
+        XCTAssertNil(lowest([(a, 10_000), (b, 9_800)]), "9.600–9.800 gegen 9.600–9.700: nicht klar tiefer")
+        var danger = complete()
+        danger.findings = [finding(.engine, .critical, "high", 1000, 2000)]
+        XCTAssertNil(lowest([(danger, 5_000), (b, 12_000)]), "wer erst in die Werkstatt soll, wird nicht hervorgehoben")
+    }
+
+    /// Kein Text des Vergleichs rät zum Kauf.
+    func testComparisonHintsNeverAdviseToBuy() throws {
+        let words = ["de": ["kauf", "best", "empf"], "en": ["buy", "best", "recommend"], "fr": ["achet", "meilleur"], "es": ["compr", "mejor"],
+                     "it": ["compra", "miglior"], "pt": ["compr", "melhor"], "nl": ["koop", "beste"], "pl": ["kup", "najlep"]]
+        for (language, list) in words {
+            for key in ["reports.lightest", "reports.lowest"] {
+                let text = try XCTUnwrap(table(language)[key]).lowercased()
+                for word in list { XCTAssertFalse(text.contains(word), "\(language) \(key)") }
+            }
+        }
     }
 
     // MARK: Rundgang weiterführen, löschen (P4, P5)
@@ -559,7 +596,8 @@ final class AutolupeTests: XCTestCase {
             }
         }
         XCTAssertTrue(text.contains("Heller als die Tür"))
-        XCTAssertTrue(text.contains(Fmt.mm(2.4)))
+        XCTAssertTrue(text.contains(T("tread.low")), "Profil nur als Eindruck")
+        XCTAssertFalse(text.contains("2,4") || text.contains("2.4") || TreadWording.namesMillimetres(text), "kein Millimeterwert aus einem Foto")
         XCTAssertTrue(text.contains(StationID.engine.title), "offene Stationen stehen dabei")
         XCTAssertTrue(text.contains(T("report.noExpertise")))
         XCTAssertFalse(text.contains(T("demo.note")))
@@ -802,7 +840,7 @@ final class AutolupeTests: XCTestCase {
         store.apply(StationAnalysis(warningLights: ["Airbag"]), station: .interior, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
         var seen = try XCTUnwrap(store.inspection(id))
         XCTAssertEqual(Rules.verdict(seen), .clarifyFirst)
-        XCTAssertEqual(seen.state(.interior), .check, "die Karte sagt nicht „ohne Befund“")
+        XCTAssertEqual(seen.state(.interior), .check, "die Karte sagt nicht „ohne Fund“")
         XCTAssertEqual(StationText.lastResult(seen, .interior), T("issue.lights", "Airbag"))
         XCTAssertEqual(StationText.verdict(seen, .interior), T("result.verdict.check"))
         XCTAssertEqual(seen.remarkCount, 1)
@@ -819,10 +857,10 @@ final class AutolupeTests: XCTestCase {
         var inspection = complete()
         inspection.update(.tires) { $0.treadFrontMm = 1.2 }
         XCTAssertEqual(inspection.state(.tires), .flag)
-        XCTAssertEqual(StationText.lastResult(inspection, .tires), T("issue.tread", Fmt.mm(1.2)))
+        XCTAssertEqual(StationText.lastResult(inspection, .tires), T("issue.tread"))
         XCTAssertEqual(StationText.verdict(inspection, .tires), T("result.verdict.flag"))
-        XCTAssertEqual(StationText.title(inspection, .tires, nil), T("issue.tread", Fmt.mm(1.2)))
-        // Nennt die KI es selbst als Befund, steht es nur einmal da.
+        XCTAssertEqual(StationText.title(inspection, .tires, nil), T("issue.tread"))
+        // Nennt die KI es selbst als Fund, steht es nur einmal da.
         inspection.findings = [Finding(station: .tires, title: "Profil", kind: "tire", severity: .critical, confidenceRaw: "high", reason: "",
                                        question: "", discountLow: 0, discountHigh: 0)]
         XCTAssertEqual(inspection.remarkCount, 1)
@@ -869,18 +907,16 @@ final class AutolupeTests: XCTestCase {
         danger.findings = [finding(.engine, .critical, "high", 1000, 2000)]
         var scratches = complete()
         scratches.findings = [StationID.front, .rear, .sideL, .sideR].map { finding($0, .minor, "high", 50, 100) }
-        XCTAssertEqual(Rules.bestInspection([(danger, 5_000), (scratches, 9_000)]), scratches.id)
         var lights = complete()
         lights.update(.interior) { $0.warningLights = ["ABS"] }
-        XCTAssertEqual(Rules.bestInspection([(lights, 5_000), (scratches, 9_000)]), scratches.id)
         var odometer = complete()
         odometer.listedKm = 90_000
         odometer.update(.interior) { $0.odometerKm = 150_000 }
-        XCTAssertEqual(Rules.bestInspection([(odometer, 5_000), (scratches, 9_000)]), scratches.id)
-        XCTAssertNil(Rules.bestInspection([(danger, 5_000), (lights, 9_000)]), "kein Auto kommt in Frage")
+        for bad in [danger, lights, odometer] { XCTAssertEqual(lightest(bad, scratches), scratches.id) }
+        XCTAssertNil(lightest(danger, lights), "kein Auto kommt in Frage")
         var bald = complete()
         bald.update(.tires) { $0.treadRearMm = 1.1 }
-        XCTAssertEqual(Rules.bestInspection([(bald, 5_000), (scratches, 9_000)]), scratches.id, "verbotenes Profil wiegt schwerer als Kratzer")
+        XCTAssertEqual(lightest(bald, scratches), scratches.id, "gefährlich niedriges Profil wiegt schwerer als Kratzer")
     }
 
     func testNormalMileageIsNotSuspicious() throws {
@@ -993,7 +1029,7 @@ final class AutolupeTests: XCTestCase {
         }
     }
 
-    /// „Kaufbar“ in jeder Sprache: Das Urteil mit Befunden darf nicht zum Kauf raten.
+    /// „Kaufbar“ in jeder Sprache: Das Urteil mit Funden darf nicht zum Kauf raten.
     func testVerdictNeverSaysBuy() throws {
         let words = ["de": "kauf", "en": "buy", "fr": "achet", "es": "compr", "it": "compra", "pt": "compr", "nl": "koop", "pl": "kup"]
         for (language, word) in words {
@@ -1013,16 +1049,13 @@ final class AutolupeTests: XCTestCase {
             XCTAssertTrue((0...220).contains(point.y))
         }
         // Bei 300 pt Höhe: Abstand mindestens ein großer Punkt (30 pt) plus Rand.
-        let k = 300 / CarDrawing.size.height
+        let places = points.map { CarPlace.point($0, center: CGPoint(x: 100, y: 150), height: 300) }
         for i in points.indices {
             for j in points.indices where j > i {
-                let d = hypot(points[i].x - points[j].x, points[i].y - points[j].y) * k
+                let d = hypot(places[i].x - places[j].x, places[i].y - places[j].y)
                 XCTAssertGreaterThan(d, 34, "\(StationID.allCases[i]) und \(StationID.allCases[j])")
             }
         }
-        let outline = CarShape(steps: CarDrawing.outline).path(in: CGRect(x: 0, y: 0, width: 200, height: 300)).boundingRect
-        XCTAssertEqual(outline.height, 300, accuracy: 1)
-        XCTAssertEqual(outline.midX, 100, accuracy: 1)
     }
 
     // MARK: Datenverlust, Formular, Bezahlseite, Lesbarkeit (24.12.2026)
@@ -1087,13 +1120,15 @@ final class AutolupeTests: XCTestCase {
     func testPaywallNamesTheDailyLimit() throws {
         let walks = try XCTUnwrap(AppRecipe.paywall.benefits.first)
         XCTAssertTrue(walks.text.contains(String(Rules.dailyAnalysisCap)))
+        XCTAssertTrue(walks.text.contains(String(Rules.carsPerDay)))
+        XCTAssertEqual(Rules.carsPerDay, 5)
         XCTAssertNotEqual(walks.premiumValue, "∞")
         for language in LupeLanguage.codes where !language.isEmpty {
             XCTAssertTrue(try table(language)["paywall.b.walks"]?.contains("%ld") ?? false, language)
         }
     }
 
-    /// Weiße Schrift auf Knopf und Befund-Punkt mindestens 4,5:1.
+    /// Weiße Schrift auf Knopf und Fund-Punkt mindestens 4,5:1.
     func testButtonAndPinTextIsReadable() {
         func luminance(_ hex: UInt32) -> Double {
             let parts = [16, 8, 0].map { shift -> Double in
@@ -1106,14 +1141,226 @@ final class AutolupeTests: XCTestCase {
             let la = luminance(a), lb = luminance(b)
             return (max(la, lb) + 0.05) / (min(la, lb) + 0.05)
         }
-        let style = LupeStyle.make(.frischluft)
-        let button = style.btnHex ?? style.acHex
-        let pin = style.pinHex ?? style.acHex
-        XCTAssertGreaterThanOrEqual(contrast(style.onAcHex.light, button.light), 4.5)
-        XCTAssertGreaterThanOrEqual(contrast(style.onAcHex.dark, button.dark), 4.5)
-        XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, pin.light), 4.5)
-        XCTAssertGreaterThanOrEqual(contrast(0xFFFFFF, pin.dark), 4.5)
-        XCTAssertGreaterThanOrEqual(contrast(style.muteHex.light, style.softHex.light), 4.5, "gesperrter Knopf")
-        XCTAssertGreaterThanOrEqual(contrast(style.muteHex.dark, style.softHex.dark), 4.5, "gesperrter Knopf")
+        for (text, ground) in [(Lupe.onAcHex, Lupe.btnHex), (Lupe.onAcHex, Lupe.warnHex), (Lupe.muteHex, Lupe.softHex), (Lupe.muteHex, Lupe.bgHex),
+                               (Lupe.acHex, Lupe.bgHex), (Lupe.warnHex, Lupe.bgHex), (Lupe.fgHex, Lupe.tagHex)] {
+            XCTAssertGreaterThanOrEqual(contrast(text.light, ground.light), 4.5, String(text.light, radix: 16))
+            XCTAssertGreaterThanOrEqual(contrast(text.dark, ground.dark), 4.5, String(text.dark, radix: 16))
+        }
+    }
+
+    // MARK: Beträge aus einer Rechnung
+
+    /// Garage, Bericht, Vergleich, Bezahlseite und PDF nehmen alle `CarSums`. Hier stehen die Zahlen des Beispiels fest.
+    func testExampleSumsAreFixed() {
+        let sums = DemoData.examples(now: fixedNow).map { CarSums($0.inspection(started: fixedNow), $0.car) }
+        XCTAssertEqual(sums.map(\.low), [450, 100, 450])
+        XCTAssertEqual(sums.map(\.high), [850, 250, 750])
+        XCTAssertEqual(sums.map(\.afterLow), [12_050, 11_550, 10_650])
+        XCTAssertEqual(sums.map(\.afterHigh), [12_450, 11_700, 10_950])
+    }
+
+    func testSumsTextsAgreeEverywhere() throws {
+        let example = try XCTUnwrap(DemoData.examples(now: fixedNow).first)
+        let inspection = example.inspection(started: fixedNow)
+        let sums = CarSums(inspection, example.car)
+        XCTAssertEqual(sums.rangeText, Fmt.euroRange(450, 850))
+        XCTAssertEqual(sums.askingText, Fmt.euro(12_900))
+        XCTAssertEqual(sums.afterText, Fmt.euroRange(12_050, 12_450))
+        XCTAssertEqual(sums.afterLines, [Fmt.int(12_050), T("range.to", Fmt.euro(12_450))], "schmale Spalte: dieselben beiden Enden")
+        var facts: [String] = []
+        for block in ReportExport.blocks(inspection: inspection, car: example.car) {
+            if case .keyValues(let rows) = block { facts += rows.map { $0.1 } }
+        }
+        XCTAssertTrue(facts.contains(sums.rangeText))
+        XCTAssertTrue(facts.contains(sums.askingText ?? "?"))
+        XCTAssertTrue(facts.contains(sums.afterText ?? "?"), "PDF nennt dieselbe Spanne wie Bericht und Vergleich")
+    }
+
+    func testSumsWithoutPriceOrFindings() {
+        let none = CarSums(findings: [], asking: 9_000)
+        XCTAssertFalse(none.hasRange)
+        XCTAssertEqual(none.afterLines, [Fmt.euro(9_000)], "ohne Spanne nur der Preis")
+        let unknown = CarSums(findings: [finding(200, 300)], asking: nil)
+        XCTAssertNil(unknown.askingText)
+        XCTAssertNil(unknown.afterText)
+        XCTAssertEqual(unknown.afterLines, ["–"])
+        var dismissed = finding(200, 300)
+        dismissed.dismissed = true
+        XCTAssertFalse(CarSums(findings: [dismissed], asking: 9_000).hasRange, "„stimmt nicht“ zählt nirgends")
+    }
+
+    // MARK: Reifenprofil nie als Zahl
+
+    func testTreadIsOnlyAnImpression() {
+        var inspection = complete()
+        XCTAssertNil(inspection.tread)
+        for (mm, wanted) in [(1.2, TreadImpression.veryLow), (1.6, .low), (2.9, .low), (3.0, .fine), (7.0, .fine)] {
+            inspection.update(.tires) { $0.treadFrontMm = mm }
+            XCTAssertEqual(inspection.tread, wanted, "\(mm)")
+        }
+        inspection.update(.tires) { $0.treadRearMm = 1.0 }
+        XCTAssertEqual(inspection.tread, .veryLow, "der schlechtere Reifen zählt")
+    }
+
+    func testMillimetresNeverReachTheTexts() {
+        let item = StationAnalysis.Item(location: "Profil 2,4 mm", kind: "tire", severity: "major", confidence: "high",
+                                        reason: "Das Profil hat nur 2.4 mm. Die Außenkante ist glatt.", sellerQuestion: "Warum nur noch 2 Millimeter?",
+                                        discountLow: 200, discountHigh: 300)
+        let found = StationAnalysis(findings: [item]).findings(for: .tires)[0]
+        XCTAssertEqual(found.title, T("tread.title"))
+        XCTAssertEqual(found.reason, "Die Außenkante ist glatt.")
+        XCTAssertEqual(found.question, "")
+        XCTAssertEqual(TreadWording.withoutMillimetres("Nur 3 mm.", fallback: "x"), "x")
+        XCTAssertFalse(TreadWording.namesMillimetres("Reifen 205/55 R16, Profil niedrig"))
+    }
+
+    func testTreadTextsInEveryLanguage() throws {
+        for language in LupeLanguage.codes where !language.isEmpty {
+            let texts = try table(language)
+            for key in ["tread.veryLow", "tread.low", "tread.fine", "tread.check", "issue.tread", "demo.tire.t", "demo.tire.r", "demo.tire.q", "demo.tire.w"] {
+                let text = try XCTUnwrap(texts[key], "\(language) \(key)")
+                XCTAssertFalse(TreadWording.namesMillimetres(text), "\(language) \(key)")
+            }
+        }
+    }
+
+    // MARK: Lackfarbe
+
+    func testPaintIsReadAndUnknownStaysNeutral() throws {
+        XCTAssertEqual(CarPaint.detected(" Blue "), .blue)
+        XCTAssertNil(CarPaint.detected("unknown"))
+        XCTAssertNil(CarPaint.detected(""))
+        for paint in CarPaint.allCases { XCTAssertNotEqual(paint.title, "paint.\(paint.rawValue)") }
+        let analysis = try JSONDecoder().decode(StationAnalysis.self, from: Data(#"{"paint_color": "red"}"#.utf8))
+        XCTAssertEqual(analysis.paintColor, "red")
+    }
+
+    @MainActor
+    func testPaintComesFromThePhotoButYourChoiceStays() {
+        let store = freshStore()
+        let car = store.save(Car(name: "A"))
+        let id = store.startInspection(for: car.id, now: fixedNow).id
+        store.apply(StationAnalysis(paintColor: "red"), station: .engine, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        XCTAssertNil(store.car(car.id)?.paint, "im Motorraum ist der Lack nicht sicher zu sehen")
+        store.apply(StationAnalysis(paintColor: "red"), station: .front, images: [], to: id, isDemo: true, countsAnalysis: false, now: fixedNow)
+        XCTAssertNil(store.car(car.id)?.paint, "ein Beispiel färbt kein echtes Auto")
+        store.apply(StationAnalysis(paintColor: "red"), station: .front, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        XCTAssertEqual(store.car(car.id)?.paint, .red)
+        var mine = store.car(car.id) ?? car
+        mine.paint = .green
+        store.save(mine)
+        store.apply(StationAnalysis(paintColor: "blue"), station: .rear, images: [], to: id, isDemo: false, countsAnalysis: false, now: fixedNow)
+        XCTAssertEqual(store.car(car.id)?.paint, .green)
+    }
+
+    func testOldCarWithoutPaintStaysReadable() throws {
+        let raw = try JSONSerialization.jsonObject(with: JSONEncoder().encode(Car(name: "Alt"))) as? [String: Any]
+        let old = try XCTUnwrap(raw)
+        XCTAssertNil(old["paint"])
+        let car = try JSONDecoder().decode(Car.self, from: JSONSerialization.data(withJSONObject: old))
+        XCTAssertEqual(car.name, "Alt")
+        XCTAssertNil(car.paint)
+    }
+
+    // MARK: Fotos am Auto
+
+    func testLensesNeverOverlapOrLeaveTheArea() {
+        let area = CGSize(width: 393, height: 330)
+        for stations in [[StationID.fenderFR, .sideR, .rearR, .front], [.fenderFL, .tires, .sideL, .rearL], [.engine, .interior, .trunk, .rear],
+                         [.rearR, .rear, .trunk, .rearR], StationID.allCases] {
+            let items = stations.map { (id: UUID(), map: $0.mapPoint) }
+            let slots = LensLayout.slots(items, area: area, lens: 84, below: 48, edge: 26)
+            XCTAssertLessThanOrEqual(slots.count, 4)
+            XCTAssertEqual(slots.count, min(4, items.count))
+            for side in [slots.filter { $0.center.x < area.width / 2 }, slots.filter { $0.center.x > area.width / 2 }] {
+                XCTAssertLessThanOrEqual(side.count, LensLayout.perSide)
+                for slot in side {
+                    XCTAssertGreaterThanOrEqual(slot.center.y - 42, 0)
+                    XCTAssertLessThanOrEqual(slot.center.y + 42 + 48, area.height + 0.01, "Preis und Name bleiben im Bild")
+                    XCTAssertGreaterThanOrEqual(min(slot.center.x, area.width - slot.center.x) - 42, 0)
+                }
+                if side.count == 2 { XCTAssertGreaterThanOrEqual(abs(side[0].center.y - side[1].center.y), 84) }
+            }
+        }
+    }
+
+    func testMostImportantFindingsComeFirst() {
+        var inspection = complete()
+        inspection.findings = [finding(.rear, .minor, "high", 50, 100), finding(.fenderFR, .major, "high", 200, 400),
+                               finding(.fenderFR, .minor, "high", 50, 150), finding(.front, .note, "high", 0, 0)]
+        let items = LensItem.items(inspection) { _ in nil }
+        XCTAssertEqual(items.map(\.id), inspection.counted.map(\.id))
+        XCTAssertEqual(items.count, 3, "Hinweise ohne Betrag stehen nicht am Auto")
+        XCTAssertNotEqual(items[0].map, items[1].map, "zwei Funde an einer Station liegen nicht aufeinander")
+        XCTAssertEqual(items[0].price, Fmt.euroRange(200, 400))
+    }
+
+    func testGuidesHaveLines() {
+        for guide in PhotoGuide.allCases {
+            let bounds = GuideShape(guide: guide).path(in: CGRect(x: 0, y: 0, width: 100, height: 64)).boundingRect
+            XCTAssertGreaterThan(bounds.width, 50, "\(guide)")
+            XCTAssertGreaterThan(bounds.height, 35, "\(guide)")
+            XCTAssertTrue(CGRect(x: -1, y: -1, width: 102, height: 66).contains(bounds), "\(guide)")
+        }
+    }
+
+    // MARK: Beispiele, Fragen, Einzahl, Abo
+
+    @MainActor
+    func testExamplesReplaceEverythingAndCarryTheirPhotos() {
+        let store = freshStore()
+        store.save(Car(name: "Vorher"))
+        DemoData.seed(into: store, now: fixedNow)
+        DemoData.seed(into: store, now: fixedNow)
+        XCTAssertEqual(store.cars.count, 3)
+        XCTAssertFalse(store.cars.contains { $0.name == "Vorher" })
+        XCTAssertEqual(store.reports.count, 3)
+        XCTAssertTrue(store.reports.allSatisfy(\.hasSample), "überall als Beispiel markiert")
+        for sample in DemoData.Sample.allCases { XCTAssertNotNil(SamplePhoto.named(sample.photo), sample.photo) }
+        for inspection in store.reports {
+            for finding in inspection.counted {
+                XCTAssertNotNil(store.image(of: finding, in: inspection), finding.title)
+                XCTAssertNotNil(finding.spot, finding.title)
+            }
+        }
+        DemoData.seed(into: store, partial: true, now: fixedNow)
+        XCTAssertEqual(store.runningInspection?.doneCount, 6)
+    }
+
+    @MainActor
+    func testQuestionsFromFindingsComeBeforeTheGeneralOnes() {
+        var asked = finding(200, 300)
+        asked.question = "Woher kommt die Delle?"
+        let lines = QuestionsSheet.text([asked, finding(100, 200)]).split(separator: "\n").map(String.init)
+        XCTAssertEqual(lines.first, "• Woher kommt die Delle?")
+        XCTAssertEqual(lines.count, 1 + Checklist.questions.itemKeys.count)
+        XCTAssertEqual(Fmt.questions(0), T("report.negotiation"))
+        XCTAssertEqual(Fmt.questions(1), T("report.ask.one"))
+        XCTAssertTrue(Fmt.questions(3).contains("3"))
+    }
+
+    func testOneIsSingular() {
+        XCTAssertEqual(Fmt.cars(1), T("count.car"))
+        XCTAssertEqual(Fmt.reports(1), T("count.report"))
+        XCTAssertEqual(Fmt.photos(1), T("count.photo"))
+        XCTAssertEqual(Fmt.clear(1), T("clear.one"))
+        XCTAssertEqual(Fmt.findings(1), T("findings.one"))
+        XCTAssertNotEqual(Fmt.photos(1), T("count.photos", 1))
+    }
+
+    func testPlanNamesFirstChargeAndPrice() {
+        let yearly = PlanLine(id: "y", isYearly: true, price: "24,99 €", perMonth: "2,08 €", trialDays: 3)
+        let charge = fixedNow.addingTimeInterval(3 * 86_400).formatted(.dateTime.day().month(.wide).year().locale(LupeLanguage.locale))
+        XCTAssertTrue(yearly.terms(now: fixedNow).contains(charge), "Tag der ersten Abbuchung")
+        XCTAssertTrue(yearly.terms(now: fixedNow).contains("24,99 €"))
+        let monthly = PlanLine(id: "m", isYearly: false, price: "6,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(monthly.terms(now: fixedNow), T("paywall.terms.today", monthly.priceText), "ohne Gratis-Tage kein Tag versprechen")
+    }
+
+    func testShortNameKeepsTheModel() {
+        XCTAssertEqual(Car(name: "VW Golf VII 1.4 TSI").shortName, "Golf VII")
+        XCTAssertEqual(Car(name: "VW Golf").shortName, "VW Golf")
+        XCTAssertEqual(Car(name: "Golf").shortName, "Golf")
+        XCTAssertEqual(Car().shortName, T("car.unnamed"))
     }
 }

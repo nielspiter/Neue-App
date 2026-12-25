@@ -30,3 +30,24 @@ Start: 14.12.2026 (Inhaber: „die letzten 23 Apps … genauso abarbeiten“), K
 11. **Dauer:** Testversion seit 15.12. baubar; bis zur Einreichung noch Markenprüfung, Bildschirmfotos und Store-Texte (Plan: Januar 2027).
 
 **Ergänzung (kurz):** Neu ist die Zustandsprüfung vor Ort mit dem Handy statt eingekaufter Vergangenheit; Marktführer verkaufen Historien-Daten, Klagen in Bewertungen: „teuer, leere Berichte“. Bezahlt wird vom Nutzer (Abo, 1 Besichtigung gratis). Größtes Risiko: falsche Sicherheit – deshalb überall Spanne, Sicherheitsstufe und „ersetzt keine Prüfung durch eine Werkstatt“. Wachstum: weitere Länder (8 Sprachen vorhanden), später Partner für Historien-Daten (Hürde Geld/Vertrag).
+
+## Stand 25.12.2026: Umbau nach dem Meisterentwurf
+
+- **Zeichen der App:** das Auto von oben in der Lackfarbe des geprüften Wagens, daneben runde Fotos der Funde mit Linie zur Stelle und Betrag.
+  Die Farbe kommt vom ersten Außenfoto oder aus dem Formular; ohne Angabe bleibt das Auto neutral silbern.
+- **Aussehen:** Systemschrift (San Francisco), weißer Grund, Grün für Knöpfe, Rot nur für Funde. Alle Werte in `Sources/Style/Stil.swift`.
+- **Beträge:** eine Rechnung (`Sources/Model/Sums.swift`) für Garage, Bericht, Vergleich, Bezahlseite und PDF, mit Tests.
+- **Reifen:** Ein Foto ist keine Messung. Die App nennt nie Millimeter vom Foto, sondern „bitte nachmessen“ und wie das geht.
+- **Vergleich:** nur zwei messbare Hinweise („Leichteste Funde“, „Niedrigster Preis nach Abzug“), keine Kaufempfehlung.
+- **Bezahlseite und Einstieg** sind eigene Seiten (`LupePaywall`, `WelcomeView`); der Kern bekommt dafür nur den Umgebungswert `paywallPage`.
+- **Bilder:** siehe `BILDNACHWEISE.md`.
+
+## Fotos vor dem Store
+
+Alle Schadensbilder sind selbst gerechnet und als „Beispiel“ beschriftet. Für die Store-Seite werden eigene Aufnahmen gebraucht
+(ohne Kennzeichen und Personen, Querformat 4:3, schräges Licht):
+
+1. Kotflügel vorn rechts mit Delle über dem Radlauf und Kratzer, Rad ganz im Bild.
+2. Eingeschlagener Vorderreifen mit wenig Profil, frontal auf die Lauffläche.
+3. Kratzer an einem roten Auto.
+4. Delle und Schrammen am Stoßfänger eines silbernen Autos.

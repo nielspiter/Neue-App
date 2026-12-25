@@ -1,0 +1,233 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+// Zentrale Stil-Werte von Rondaro. Alle Bildschirme nehmen Farben, Schriften und Abstände nur von hier.
+
+/// Farb-Paar hell/dunkel als Hex-Werte.
+struct LupeHex: Sendable {
+    let light: UInt32
+    let dark: UInt32
+
+    init(_ light: UInt32, _ dark: UInt32) {
+        self.light = light
+        self.dark = dark
+    }
+
+    init(_ both: UInt32) {
+        self.light = both
+        self.dark = both
+    }
+
+    var color: Color {
+        let light = light
+        let dark = dark
+        return Color(UIColor { traits in
+            let v = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat((v >> 16) & 0xFF) / 255, green: CGFloat((v >> 8) & 0xFF) / 255,
+                           blue: CGFloat(v & 0xFF) / 255, alpha: 1)
+        })
+    }
+}
+
+/// Alle Farben und Maße. Rot gehört allein den Funden, Grün den Knöpfen.
+enum Lupe {
+    static let bgHex = LupeHex(0xFFFFFF, 0x0C1214)
+    static let fgHex = LupeHex(0x101820, 0xEEF3F5)
+    static let muteHex = LupeHex(0x55636B, 0xA3B0B7)
+    /// Textgrün (5,3:1 auf Weiß).
+    static let acHex = LupeHex(0x007A64, 0x2FD1B5)
+    static let onAcHex = LupeHex(0xFFFFFF, 0x0C1214)
+    static let lineHex = LupeHex(0xE1E7EA, 0x2A363B)
+    static let softHex = LupeHex(0xF1F5F6, 0x182124)
+    /// Knopfgrün (weiße Schrift 4,65:1).
+    static let btnHex = LupeHex(0x00846C, 0x2FD1B5)
+    /// Ring und Punkt eines Funds.
+    static let pinHex = LupeHex(0xE5392B, 0xFF6A5C)
+    /// Rote Schrift: Warnung und Löschen.
+    static let warnHex = LupeHex(0xC62A1E, 0xFF7468)
+    static let dotHex = LupeHex(0x84949D, 0x6E8088)
+    /// Linien zwischen den Stellplätzen im Vergleich.
+    static let bayHex = LupeHex(0xB9C6CB, 0x3A484E)
+    /// Preisschild am Bild.
+    static let tagHex = LupeHex(0xFFFFFF, 0x24302F)
+
+    static let bg = bgHex.color
+    static let fg = fgHex.color
+    static let mute = muteHex.color
+    static let ac = acHex.color
+    static let onAc = onAcHex.color
+    static let line = lineHex.color
+    static let soft = softHex.color
+    static let btn = btnHex.color
+    static let pin = pinHex.color
+    static let warn = warnHex.color
+    static let dot = dotHex.color
+    static let bay = bayHex.color
+    static let tag = tagHex.color
+
+    /// Seitenrand.
+    static let margin: CGFloat = 20
+    /// Ecken ruhiger Flächen.
+    static let radius: CGFloat = 16
+    /// Fester Abstand zwischen zwei Gruppen auf einem Bildschirm.
+    static let groupGap: CGFloat = 28
+
+    static func font(_ type: LupeType) -> Font { type.font }
+}
+
+/// Schrift-Rangordnung (Systemschrift, wächst mit der eingestellten Größe).
+enum LupeType: Sendable {
+    /// Zwischentitel (20 halbfett).
+    case head
+    /// Zeilentitel (17 halbfett).
+    case rowTitle
+    /// Nebensatz (15).
+    case body
+    /// Nebensatz betont (15 halbfett).
+    case bodyStrong
+    /// Kleinste Stufe (13).
+    case note
+    /// Kleinste Stufe betont (13 halbfett).
+    case noteStrong
+    /// Zahlen mit gleich breiten Ziffern (15).
+    case mono
+    /// Kleine Zahlen (13).
+    case monoSmall
+    /// Knopf-Beschriftung (17 halbfett).
+    case button
+    /// Reiter der Menüleiste (11).
+    case tab
+
+    var font: Font {
+        switch self {
+        case .head: return .title3.weight(.semibold)
+        case .rowTitle, .button: return .body.weight(.semibold)
+        case .body: return .subheadline
+        case .bodyStrong: return .subheadline.weight(.semibold)
+        case .note: return .footnote
+        case .noteStrong: return .footnote.weight(.semibold)
+        case .mono: return .subheadline.monospacedDigit()
+        case .monoSmall: return .footnote.monospacedDigit()
+        case .tab: return .caption2.weight(.medium)
+        }
+    }
+
+    /// Knöpfe hören eine Stufe früher auf zu wachsen, damit kein Wort zerbricht.
+    var largestSize: DynamicTypeSize { self == .button ? .accessibility2 : .accessibility3 }
+}
+
+// MARK: - Bausteine aus den Stil-Werten
+
+struct LupeTextModifier: ViewModifier {
+    let type: LupeType
+
+    func body(content: Content) -> some View {
+        content
+            .font(Lupe.font(type))
+            .dynamicTypeSize(...type.largestSize)
+    }
+}
+
+/// Zwei Dinge nebeneinander; bei sehr großer Schrift untereinander, damit keine Wörter zerbrechen.
+struct LupeStack<Content: View>: View {
+    var alignment: VerticalAlignment = .center
+    var spacing: CGFloat = 8
+    /// Ausrichtung, wenn untereinander.
+    var stacked: HorizontalAlignment = .leading
+    @ViewBuilder var content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: stacked, spacing: spacing) { content }
+                .frame(maxWidth: .infinity, alignment: stacked == .center ? .center : .leading)
+        } else {
+            HStack(alignment: alignment, spacing: spacing) { content }
+        }
+    }
+}
+
+/// Abstand zwischen links und rechts in einer `LupeStack`-Zeile; untereinander fällt er weg.
+struct LupeSpacer: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+    }
+}
+
+extension View {
+    /// Schrift-Rangstufe aus dem Stil.
+    func lupe(_ type: LupeType) -> some View { modifier(LupeTextModifier(type: type)) }
+
+    /// Fläche des Bildschirms (Hintergrund bis unter die Leisten).
+    func lupeScreen() -> some View {
+        background(Lupe.bg.ignoresSafeArea())
+    }
+
+    /// Deckender Streifen hinter Uhr und Batterie: Seiten ohne Kopfleiste rollen sonst sichtbar darunter durch.
+    func lupeTopBar(_ color: Color = Lupe.bg) -> some View {
+        overlay(alignment: .top) { Color.clear.frame(height: 1).background(color, ignoresSafeAreaEdges: .top) }
+    }
+}
+
+/// Feine Trennlinie.
+struct LupeRule: View {
+    var body: some View {
+        Rectangle().fill(Lupe.line).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// Knopf-Arten: grün für die eine Hauptaktion, ruhig für alles andere.
+enum LupeButtonKind {
+    case accent
+    case frame
+}
+
+struct LupeButtonStyle: ButtonStyle {
+    var kind: LupeButtonKind = .accent
+    var compact = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        LupeButtonBody(configuration: configuration, kind: kind, compact: compact)
+    }
+}
+
+private struct LupeButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let kind: LupeButtonKind
+    let compact: Bool
+    @Environment(\.isEnabled) private var isEnabled
+
+    private var fill: Color {
+        guard isEnabled else { return Lupe.soft }
+        switch kind {
+        case .accent: return Lupe.btn
+        case .frame: return Lupe.soft
+        }
+    }
+
+    /// Gesperrt: ruhiger Grund, Schrift bleibt gut lesbar (über 5:1) statt durchsichtig zu werden.
+    private var text: Color {
+        guard isEnabled else { return Lupe.mute }
+        switch kind {
+        case .accent: return Lupe.onAc
+        case .frame: return Lupe.fg
+        }
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: compact ? 22 : 27, style: .continuous)
+        configuration.label
+            .lupe(.button)
+            .foregroundStyle(text)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: compact ? 44 : 54)
+            .background(fill, in: shape)
+            .opacity(configuration.isPressed ? 0.75 : 1)
+            .contentShape(shape)
+    }
+}

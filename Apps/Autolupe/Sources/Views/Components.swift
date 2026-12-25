@@ -4,7 +4,7 @@ import PhotoCore
 // MARK: - Fahrgestellnummer-Streifen
 
 /// 17 Stellen in Gruppen 3/3/2/1/1/1/6; entschlüsselte Felder (Modell, Modelljahr, Werk) im Akzent.
-/// Leichter Stil (v2.2): kein Kastengitter, Hervorhebung nur über Schriftfarbe und feine Unterstreichung.
+/// Hervorhebung nur über Schriftfarbe und feine Unterstreichung.
 struct FinStrip: View {
     let vin: VIN
     var large = false
@@ -24,14 +24,12 @@ struct FinStrip: View {
     }
 
     var body: some View {
-        Group {
-            if Lupe.light { lightStrip } else { boxStrip }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("a11y.vin", vin.text.map { String($0) }.joined(separator: " ")))
+        strip
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("a11y.vin", vin.text.map { String($0) }.joined(separator: " ")))
     }
 
-    private var lightStrip: some View {
+    private var strip: some View {
         HStack(spacing: 0) {
             ForEach(1...17, id: \.self) { position in
                 let ch = position <= chars.count ? String(chars[position - 1]) : "·"
@@ -51,27 +49,6 @@ struct FinStrip: View {
                 .frame(maxWidth: .infinity, minHeight: large ? 30 : 22)
                 if [3, 6, 8, 9, 10, 11].contains(position) {
                     Spacer().frame(width: large ? 6 : 4)
-                }
-            }
-        }
-    }
-
-    private var boxStrip: some View {
-        HStack(spacing: 0) {
-            ForEach(1...17, id: \.self) { position in
-                let ch = position <= chars.count ? String(chars[position - 1]) : ""
-                let highlight = isHighlighted(position)
-                let invalid = vin.invalidPositions.contains(position)
-                Text(ch)
-                    .font(Lupe.font(large ? .mono : .monoSmall))
-                    .foregroundStyle(highlight ? Lupe.onAc : (invalid ? Lupe.warn : Lupe.fg))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity, minHeight: large ? 34 : 26)
-                    .background(highlight ? Lupe.ac : Lupe.card)
-                    .overlay(Rectangle().strokeBorder(invalid ? Lupe.warn : Lupe.line, lineWidth: 1))
-                if [3, 6, 8, 9, 10, 11].contains(position) {
-                    Spacer().frame(width: large ? 5 : 3)
                 }
             }
         }
@@ -165,81 +142,7 @@ struct InspectionTimeline: View {
     }
 }
 
-// MARK: - Spanne, Reifen, Kilometer
-
-/// Reifenprofil 0–8 mm: unter 1,6 mm verboten (schraffiert), Markierung vorn (und hinten, falls bekannt).
-struct TreadScale: View {
-    let front: Double?
-    let rear: Double?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            GeometryReader { proxy in
-                let w = proxy.size.width
-                let unit = w / 8
-                ZStack(alignment: .leading) {
-                    if Lupe.light {
-                        // v2.2: feine Skala, verbotene Zone zart in Warnfarbe, keine Schraffur.
-                        Capsule().fill(Lupe.line).frame(height: 4)
-                        Capsule().fill(Lupe.warn).frame(width: unit * Rules.legalTreadMm, height: 4)
-                        Rectangle().fill(Lupe.warnSoft)
-                            .frame(width: unit * (Rules.recommendedTreadMm - Rules.legalTreadMm), height: 4)
-                            .offset(x: unit * Rules.legalTreadMm)
-                    } else {
-                        Rectangle().fill(Lupe.soft)
-                        Rectangle().fill(Lupe.ac).frame(width: unit * Rules.legalTreadMm)
-                        HatchShape().stroke(Lupe.ac, lineWidth: 2)
-                            .frame(width: unit * (Rules.recommendedTreadMm - Rules.legalTreadMm))
-                            .clipped()
-                            .offset(x: unit * Rules.legalTreadMm)
-                    }
-                    if let front {
-                        Rectangle().fill(Lupe.fg).frame(width: 3, height: 26).offset(x: unit * min(front, 8) - 1.5)
-                    }
-                    if let rear {
-                        Rectangle().fill(Lupe.mute).frame(width: 2, height: 22).offset(x: unit * min(rear, 8) - 1)
-                    }
-                }
-            }
-            .frame(height: 22)
-            HStack {
-                ForEach([0, 2, 4, 6, 8], id: \.self) { mm in
-                    Text("\(mm)").lupe(.monoSmall).foregroundStyle(Lupe.mute).lineLimit(1).fixedSize()
-                    if mm < 8 { Spacer() }
-                }
-            }
-            LupeStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(T("report.tread.legal")).lupe(.note).foregroundStyle(Lupe.mute)
-                LupeSpacer()
-                Text(treadText).lupe(.noteStrong).foregroundStyle(isIllegal ? Lupe.warn : Lupe.fg)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("report.tread") + ": " + treadText)
-    }
-
-    private var isIllegal: Bool { [front, rear].compactMap { $0 }.contains { $0 < Rules.legalTreadMm } }
-
-    private var treadText: String {
-        var parts: [String] = []
-        if let front { parts.append(T("report.tread.front", Fmt.mm(front))) }
-        if let rear { parts.append(T("report.tread.rear", Fmt.mm(rear))) }
-        return parts.isEmpty ? T("report.tread.none") : parts.joined(separator: " · ")
-    }
-}
-
-struct HatchShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        var x = rect.minX - rect.height
-        while x < rect.maxX {
-            p.move(to: CGPoint(x: x, y: rect.maxY))
-            p.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            x += 6
-        }
-        return p
-    }
-}
+// MARK: - Kilometer
 
 /// Kilometer passend zum Alter? Übliche Spanne als Band, der Stand als Strich.
 struct MileageStrip: View {
@@ -253,19 +156,11 @@ struct MileageStrip: View {
             GeometryReader { proxy in
                 let w = proxy.size.width
                 ZStack(alignment: .leading) {
-                    if Lupe.light {
-                        Capsule().fill(Lupe.line).frame(height: 4)
-                        Capsule().fill(Lupe.ink)
-                            .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum), height: 8)
-                            .offset(x: w * CGFloat(usual.lowerBound / maximum))
-                        Capsule().fill(Lupe.fg).frame(width: 2, height: 22).offset(x: w * CGFloat(km / maximum) - 1)
-                    } else {
-                        Rectangle().fill(Lupe.card).overlay(Rectangle().strokeBorder(Lupe.line, lineWidth: 1))
-                        Rectangle().fill(Lupe.soft)
-                            .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum))
-                            .offset(x: w * CGFloat(usual.lowerBound / maximum))
-                        Rectangle().fill(Lupe.fg).frame(width: 3, height: 30).offset(x: w * CGFloat(km / maximum) - 1.5)
-                    }
+                    Capsule().fill(Lupe.line).frame(height: 4)
+                    Capsule().fill(Lupe.btn.opacity(0.35))
+                        .frame(width: w * CGFloat((usual.upperBound - usual.lowerBound) / maximum), height: 8)
+                        .offset(x: w * CGFloat(usual.lowerBound / maximum))
+                    Capsule().fill(Lupe.fg).frame(width: 3, height: 22).offset(x: w * CGFloat(km / maximum) - 1.5)
                 }
             }
             .frame(height: 26)

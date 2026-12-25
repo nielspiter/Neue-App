@@ -47,20 +47,21 @@ enum StationID: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    /// Lage auf der Draufsicht im Zeichenraster 100 × 220 (`CarDrawing`). Außen = Karosserie, innen = Motor, Innenraum, Kofferraum.
+    /// Lage auf der Draufsicht im Raster 100 × 220 (`CarPlace`). Außen = Karosserie, innen = Motor, Innenraum, Kofferraum.
+    /// Die Reifen stehen am linken Vorderrad, damit rechts Platz für den Kotflügel bleibt.
     var mapPoint: CGPoint {
         switch self {
         case .front: return CGPoint(x: 50, y: 3)
-        case .fenderFR: return CGPoint(x: 92, y: 22)
+        case .fenderFR: return CGPoint(x: 95, y: 36)
         case .sideR: return CGPoint(x: 96, y: 104)
         case .rearR: return CGPoint(x: 95, y: 170)
         case .rear: return CGPoint(x: 50, y: 219)
         case .rearL: return CGPoint(x: 5, y: 170)
         case .sideL: return CGPoint(x: 4, y: 104)
-        case .fenderFL: return CGPoint(x: 8, y: 22)
-        case .engine: return CGPoint(x: 50, y: 38)
+        case .fenderFL: return CGPoint(x: 8, y: 20)
+        case .engine: return CGPoint(x: 50, y: 44)
         case .interior: return CGPoint(x: 50, y: 130)
-        case .tires: return CGPoint(x: 98, y: 58)
+        case .tires: return CGPoint(x: 4, y: 48)
         case .trunk: return CGPoint(x: 50, y: 186)
         }
     }
@@ -84,7 +85,7 @@ enum StationID: String, CaseIterable, Codable, Identifiable, Sendable {
     }
 }
 
-/// Wie schwer wiegt ein Befund?
+/// Wie schwer wiegt ein Fund?
 enum Severity: String, Codable, CaseIterable, Sendable {
     /// Nur zur Kenntnis, kein Abschlag.
     case note
@@ -118,7 +119,7 @@ enum Severity: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// Ein Befund an einer Station.
+/// Ein Fund an einer Station.
 struct Finding: Codable, Identifiable, Hashable, Sendable {
     var id = UUID()
     var station: StationID
@@ -138,6 +139,8 @@ struct Finding: Codable, Identifiable, Hashable, Sendable {
     var photoIndex: Int?
     var spotX: Double?
     var spotY: Double?
+    /// Arbeit, die der Betrag bezahlt („Ausbeulen ohne Lackieren“). Freiwillig wie die Fundstelle.
+    var work: String?
 
     /// Ungefähre Fundstelle; `nil`, wenn unbekannt oder außerhalb des Bildes.
     var spot: CGPoint? {
@@ -147,7 +150,7 @@ struct Finding: Codable, Identifiable, Hashable, Sendable {
 
     var confidence: Confidence { Confidence(confidenceRaw) }
 
-    /// Zählt der Befund für Karte, Zahl und Verhandlung?
+    /// Zählt der Fund für Karte, Zahl und Verhandlung?
     var counts: Bool { !dismissed && severity != .note }
 
     /// „auffällig“: deutlicher Mangel, mindestens mittel sicher.
@@ -164,7 +167,8 @@ struct StationRecord: Codable, Hashable, Sendable {
     var summary = ""
     /// Wie oft diese Station ausgewertet wurde (Gratis-Grenze).
     var analyses = 0
-    /// Kleinste sichtbare Profiltiefe in mm (nur Station Reifen).
+    /// Grobe Schätzung der Profiltiefe in mm (nur Station Reifen). Dient allein der Einordnung „bitte nachmessen“ und
+    /// steht nirgends als Zahl: Ein Foto ist keine Messung.
     var treadFrontMm: Double?
     var treadRearMm: Double?
     /// Abgelesener Kilometerstand (nur Station Innenraum).
@@ -180,17 +184,37 @@ struct StationRecord: Codable, Hashable, Sendable {
     var warningLightsCleared: Bool?
 }
 
-/// Auffälligkeit aus Messwerten statt aus einem Befund der KI. Station, Karte, Bericht und Vergleich zeigen dieselbe.
+/// Auffälligkeit aus Messwerten statt aus einem Fund der KI. Station, Karte, Bericht und Vergleich zeigen dieselbe.
 enum StationIssue: Hashable, Sendable {
     case warningLights([String])
-    case illegalTread(Double)
+    /// Profil sieht gefährlich niedrig aus: nachmessen.
+    case lowTread
     case odometer(read: Double, listed: Double)
+
+    /// Warnleuchten haben einen eigenen Baustein mit „geht aus“.
+    var isWarningLight: Bool {
+        if case .warningLights = self { return true }
+        return false
+    }
 
     var text: String {
         switch self {
         case .warningLights(let names): return T("issue.lights", names.joined(separator: ", "))
-        case .illegalTread(let mm): return T("issue.tread", Fmt.mm(mm))
+        case .lowTread: return T("issue.tread")
         case .odometer(let read, let listed): return T("report.odometer.conflict", Fmt.distance(km: read), Fmt.distance(km: listed))
+        }
+    }
+}
+
+/// Was ein Foto über das Reifenprofil hergibt: ein Eindruck, nie ein Messwert.
+enum TreadImpression: Equatable, Sendable {
+    case veryLow, low, fine
+
+    var key: String {
+        switch self {
+        case .veryLow: return "tread.veryLow"
+        case .low: return "tread.low"
+        case .fine: return "tread.fine"
         }
     }
 }
@@ -198,15 +222,15 @@ enum StationIssue: Hashable, Sendable {
 enum StationState: Equatable, Sendable {
     /// Noch nicht fotografiert (oder übersprungen).
     case open
-    /// Ohne Befund.
+    /// Ohne Fund.
     case clear
-    /// Nachsehen: Befund unsicher oder klein.
+    /// Nachsehen: Fund unsicher oder klein.
     case check
     /// Auffällig.
     case flag
 }
 
-/// Eine Besichtigung eines Autos: zwölf Stationen und ihre Befunde.
+/// Eine Besichtigung eines Autos: zwölf Stationen und ihre Funde.
 struct Inspection: Codable, Identifiable, Hashable, Sendable {
     var id = UUID()
     var carID: UUID
@@ -249,7 +273,7 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         return here.isEmpty && issues(at: station).isEmpty && record.retakeTip == nil ? .clear : .check
     }
 
-    /// Auffällige Messwerte einer Station. Was die KI schon als Befund nennt, steht nicht doppelt da.
+    /// Auffällige Messwerte einer Station. Was die KI schon als Fund nennt, steht nicht doppelt da.
     func issues(at station: StationID) -> [StationIssue] {
         guard record(station).done else { return [] }
         func isFound(_ kind: String) -> Bool { findings.contains { $0.station == station && $0.counts && $0.kind == kind } }
@@ -262,16 +286,14 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
             }
             return list
         case .tires:
-            guard Rules.isTreadIllegal(self), !isFound("tire"),
-                  let lowest = [treadFront, treadRear].compactMap({ $0 }).min() else { return [] }
-            return [.illegalTread(lowest)]
+            return Rules.isTreadIllegal(self) && !isFound("tire") ? [.lowTread] : []
         default:
             return []
         }
     }
 
     var issues: [StationIssue] { StationID.allCases.flatMap { issues(at: $0) } }
-    /// Alles, was auffiel: Befunde der KI und auffällige Messwerte.
+    /// Alles, was auffiel: Funde der KI und auffällige Messwerte.
     var remarkCount: Int { counted.count + issues.count }
     /// Mindestens eine Station ist „auffällig“ oder das Urteil verlangt erst eine Klärung.
     var isAlarming: Bool {
@@ -305,7 +327,7 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
     }
     var flagCount: Int { counted.filter(\.isFlag).count }
     var photoCount: Int { stations.reduce(0) { $0 + $1.photos.count } }
-    /// Stationen ohne Befund.
+    /// Stationen ohne Fund.
     var clearCount: Int { StationID.allCases.filter { state($0) == .clear }.count }
 
     /// Nächste offene Station nach `station` (im Kreis), `nil` wenn alle fertig.
@@ -320,6 +342,12 @@ struct Inspection: Codable, Identifiable, Hashable, Sendable {
         return nil
     }
 
+    /// Eindruck vom Profil in Worten; `nil`, wenn es auf keinem Foto zu erkennen war.
+    var tread: TreadImpression? {
+        guard let lowest = [treadFront, treadRear].compactMap({ $0 }).min() else { return nil }
+        if lowest < Rules.legalTreadMm { return .veryLow }
+        return lowest < Rules.recommendedTreadMm ? .low : .fine
+    }
     var treadFront: Double? { record(.tires).treadFrontMm }
     var treadRear: Double? { record(.tires).treadRearMm }
     var odometer: Double? { record(.interior).odometerKm }
@@ -350,7 +378,7 @@ enum Rules {
     /// … aber nur, wenn diese drei dabei sind: Dort sitzen die teuren und die sicherheitswichtigen Mängel.
     static let keyStations: [StationID] = [.engine, .interior, .tires]
 
-    /// Verhandlungsspanne aus den Befunden. Unsichere Befunde zählen nur nach oben (nicht in die sichere Untergrenze).
+    /// Spielraum beim Preis aus den Funden. Unsichere Funde zählen nur nach oben (nicht in die sichere Untergrenze).
     /// Untergrenze auf 50 abgerundet, Obergrenze auf 50 aufgerundet; mit Angebotspreis höchstens 35 % davon.
     static func negotiation(_ findings: [Finding], askingPrice: Double?) -> (low: Double, high: Double) {
         var low = 0.0
@@ -384,7 +412,7 @@ enum Rules {
         case workshopFirst
         /// Ernster, aber unsicherer Verdacht, Warnleuchte an oder Tacho passt nicht zum Inserat: erst klären.
         case clarifyFirst
-        /// Befunde da: nachfragen und verhandeln. Sagt bewusst nicht „kaufbar“.
+        /// Funde da: nachfragen und verhandeln. Sagt bewusst nicht „kaufbar“.
         case withDiscount
         /// Auf den Fotos nichts aufgefallen.
         case unremarkable
@@ -418,33 +446,52 @@ enum Rules {
         return abs(read - listed) > max(2_000, listed * 0.03)
     }
 
-    /// Geschätztes Profil unter der gesetzlichen Grenze.
+    /// Etwa so viele Autos lassen sich an einem Tag ganz prüfen (eine Auswertung je Station).
+    static var carsPerDay: Int { dailyAnalysisCap / StationID.allCases.count }
+
+    /// Profil sieht auf den Fotos so niedrig aus, dass es unter der gesetzlichen Grenze liegen kann.
     static func isTreadIllegal(_ inspection: Inspection) -> Bool {
         [inspection.treadFront, inspection.treadRear].compactMap { $0 }.contains { $0 < legalTreadMm }
     }
 
-    /// Bester im Vergleich: nur unter aussagekräftigen, echten Rundgängen. Ein Auto, das erst in die Werkstatt soll oder bei dem
-    /// erst etwas zu klären ist, gewinnt nie. Es zählen zuerst die deutlichen Mängel, dann alles Übrige, dann der Preis nach Abzug.
+    /// Rundgänge, die sich fair vergleichen lassen: aussagekräftig und echt. Beispiele nur, wenn alle Beispiele sind.
+    /// Ein Auto, das erst in die Werkstatt soll oder bei dem erst etwas zu klären ist, kommt nicht in Frage.
+    private static func eligible(_ inspections: [Inspection]) -> [Inspection] {
+        let onlySamples = inspections.allSatisfy(\.hasSample)
+        let fair = inspections.filter { $0.isConclusive && (onlySamples || !$0.hasSample) }
+        guard fair.count > 1 else { return [] }
+        return fair.filter {
+            let result = verdict($0)
+            return result == .withDiscount || result == .unremarkable
+        }
+    }
+
+    /// Hinweis „Leichteste Funde“: zuerst zählen die deutlichen Mängel, dann alles Übrige. Der Preis zählt nicht.
     /// `nil`, wenn weniger als zwei vergleichbar sind, keines in Frage kommt oder die besten gleichauf liegen.
-    static func bestInspection(_ entries: [(inspection: Inspection, price: Double?)]) -> UUID? {
-        let fair = entries.filter { $0.inspection.isConclusive && !$0.inspection.hasSample }
-        guard fair.count > 1 else { return nil }
+    static func lightestFindings(_ inspections: [Inspection]) -> UUID? {
         func score(_ i: Inspection) -> (Int, Int) {
-            // Verbotenes Profil wiegt wie ein deutlicher Mangel, auch wenn die KI es nicht als Befund nennt.
+            // Gefährlich niedriges Profil wiegt wie ein deutlicher Mangel, auch wenn die KI es nicht als Fund nennt.
             let bareTread = i.state(.tires) == .flag && !i.counted.contains { $0.station == .tires && $0.isFlag }
             return (i.flagCount + (bareTread ? 1 : 0), i.remarkCount)
         }
-        let eligible = fair.filter { entry in
-            let result = verdict(entry.inspection)
-            return result == .withDiscount || result == .unremarkable
-        }
-        let sorted = eligible.sorted {
-            let a = score($0.inspection), b = score($1.inspection)
-            return a != b ? a < b : ($0.price ?? .infinity) < ($1.price ?? .infinity)
-        }
+        let sorted = eligible(inspections).sorted { score($0) < score($1) }
         guard let first = sorted.first else { return nil }
-        if sorted.count > 1, score(first.inspection) == score(sorted[1].inspection), first.price == sorted[1].price { return nil }
-        return first.inspection.id
+        if sorted.count > 1, score(first) == score(sorted[1]) { return nil }
+        return first.id
+    }
+
+    /// Hinweis „Niedrigster Preis nach Abzug“: beide Enden der Spanne müssen unter denen aller anderen liegen. `nil`, wenn ein
+    /// Preis fehlt, zwei Spannen sich so überschneiden, dass keine klar tiefer liegt, oder das günstigste nicht in Frage kommt.
+    static func lowestPrice(_ entries: [(inspection: Inspection, sums: CarSums)]) -> UUID? {
+        guard entries.count > 1 else { return nil }
+        let prices = entries.compactMap { entry -> (id: UUID, low: Double, high: Double)? in
+            guard let low = entry.sums.afterLow, let high = entry.sums.afterHigh else { return nil }
+            return (id: entry.inspection.id, low: low, high: high)
+        }
+        guard prices.count == entries.count, let first = prices.min(by: { $0.low < $1.low }),
+              prices.allSatisfy({ $0.id == first.id || ($0.low > first.low && $0.high > first.high) }),
+              eligible(entries.map(\.inspection)).contains(where: { $0.id == first.id }) else { return nil }
+        return first.id
     }
 
     /// Übliche Laufleistung für das Alter (in km), z. B. 2016 → 2026,9: etwa 97.000–146.000 km.

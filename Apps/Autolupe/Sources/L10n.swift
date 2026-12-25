@@ -73,17 +73,12 @@ enum Fmt {
         return euro(low) + "–" + upper
     }
 
-    /// Millimeter mit einer Nachkommastelle („3,0 mm“).
-    static func mm(_ value: Double) -> String {
-        value.formatted(.number.precision(.fractionLength(1)).locale(LupeLanguage.locale)) + " mm"
-    }
-
     /// Entfernung in der gewählten Einheit („118.400 km“ oder „73.570 mi“).
     static func distance(km: Double) -> String {
         int(Units.fromKm(km)) + (Units.current == .miles ? " mi" : " km")
     }
 
-    /// „3 Befunde“, „1 Befund“, „ohne Befund“.
+    /// „3 Funde“, „1 Fund“, „ohne Fund“.
     static func findings(_ count: Int) -> String {
         switch count {
         case 0: return T("state.clear")
@@ -92,16 +87,33 @@ enum Fmt {
         }
     }
 
+    static func cars(_ count: Int) -> String { count == 1 ? T("count.car") : T("count.cars", count) }
+    static func reports(_ count: Int) -> String { count == 1 ? T("count.report") : T("count.reports", count) }
+    static func photos(_ count: Int) -> String { count == 1 ? T("count.photo") : T("count.photos", count) }
+
+    /// „10 Stellen ohne Fund“, „1 Stelle ohne Fund“.
+    static func clear(_ count: Int) -> String { count == 1 ? T("clear.one") : T("clear.many", count) }
+
+    /// „3 Fragen an den Verkäufer“; ohne eigene Fragen nur „Fragen an den Verkäufer“.
+    static func questions(_ count: Int) -> String {
+        switch count {
+        case 0: return T("report.negotiation")
+        case 1: return T("report.ask.one")
+        default: return T("report.ask.many", count)
+        }
+    }
+
     static func date(_ date: Date) -> String {
         date.formatted(.dateTime.day().month(.twoDigits).year().locale(LupeLanguage.locale))
     }
 
-    static func dayMonth(_ date: Date) -> String {
-        date.formatted(.dateTime.day().month(.twoDigits).locale(LupeLanguage.locale))
+    /// „12. Dezember“ für die Kopfzeile des Berichts.
+    static func dayMonthName(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.wide).locale(LupeLanguage.locale))
     }
 
-    static func time(_ date: Date) -> String {
-        date.formatted(.dateTime.hour().minute().locale(LupeLanguage.locale))
+    static func dayMonth(_ date: Date) -> String {
+        date.formatted(.dateTime.day().month(.twoDigits).locale(LupeLanguage.locale))
     }
 }
 

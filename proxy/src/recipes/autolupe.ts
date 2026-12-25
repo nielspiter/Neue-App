@@ -9,6 +9,11 @@ export const FINDING_KINDS = [
 /** Schwere: note = nur Hinweis, minor = kleiner Mangel, major = deutlicher Mangel, critical = vor dem Kauf Werkstatt. */
 export const SEVERITIES = ["note", "minor", "major", "critical"] as const;
 
+/** Lackfarben, die die App zeichnen kann (`CarPaint` in der App); "unknown" = Lack nicht sicher zu erkennen. */
+export const PAINT_COLORS = [
+  "white", "silver", "grey", "black", "blue", "red", "green", "brown", "beige", "yellow", "orange", "unknown",
+] as const;
+
 /** Stationen des Rundgangs (Kennung aus der App). */
 export const STATIONS = [
   "front", "fenderFR", "sideR", "rearR", "rear", "rearL", "sideL", "fenderFL", "engine", "interior", "tires", "trunk",
@@ -47,7 +52,7 @@ function mileageLine(listed: string): string {
 export const recipe: AnalysisRecipe = {
   id: "autolupe",
   schemaName: "used_car_station_check",
-  version: "3",
+  version: "4",
   schema: obj({
     is_vehicle: bool,
     summary: str,
@@ -63,7 +68,9 @@ export const recipe: AnalysisRecipe = {
       photo: num,
       spot_x: num,
       spot_y: num,
+      work: str,
     })),
+    paint_color: oneOf(...PAINT_COLORS),
     tread_visible: bool,
     tread_front_mm: num,
     tread_rear_mm: num,
@@ -81,7 +88,7 @@ Privacy: ignore number plates, faces, people, house numbers and documents with n
 What to look for (only what the photos really show):
 - Body: paint shade or texture differing between panels (repaint), orange peel, overspray on rubber seals, uneven or wide panel gaps, dents (a light reflection that kinks), scratches through the paint, filler marks, rust bubbles on edges, sills and wheel arches.
 - Glass and lights: chips and cracks in the windscreen, cloudy or mismatched headlights, moisture inside lights.
-- Tyres and brakes: tread depth (estimate in mm only if the tread is clearly visible, e.g. with a coin or gauge), uneven wear, cracks, deep grooves or a high lip on brake discs.
+- Tyres and brakes: whether the tread looks low, uneven wear, cracks, deep grooves or a high lip on brake discs.
 - Engine bay: oil or coolant leaks, wet or oily spots, foam under the oil cap, tool marks on wing bolts (sign of replaced parts), missing covers.
 - Interior: warning lights that stay on with the engine running, odometer reading, wear of steering wheel, pedals and seat compared with the mileage, damp carpet, signs of water.
 - Boot: water or rust in the spare wheel well, welds, creased floor panel (sign of a rear impact).
@@ -90,15 +97,17 @@ What to return:
 - is_vehicle: false if the photos do not show a car or a part of a car. Then return empty findings, summary "", retake_tip with one concrete sentence what to photograph instead.
 - summary: one or two plain sentences on what this station shows overall. If nothing is noticeable, say so.
 - findings: 0 to 5 findings, most important first. Never invent findings to fill the list; an empty list is a good result when the station looks fine.
-  - location: short and concrete, a title for a report line, e.g. "Paint on front right wing differs" or "Front tyres only 3 mm".
+  - location: short and concrete, a title for a report line, e.g. "Paint on front right wing differs" or "Front tyres: low tread". Never write a tread depth in millimetres here.
   - kind: the matching category.
   - severity: "note" (worth knowing, no price effect), "minor" (small defect, small discount), "major" (clear defect, negotiate or have it checked), "critical" (safety or expensive hidden damage likely: workshop before buying, e.g. structural rust, frame damage, brake discs worn to the limit, engine oil in the coolant, tread below 1.6 mm).
   - confidence: "high" only if clearly visible and unambiguous; "medium" if likely; "low" if it could also be light, dirt, reflections or the camera. Photos in poor light are at most "medium".
-  - reason: one sentence with the visible evidence ("lighter than the door when viewed against the light, finer surface – probably repainted").
-  - seller_question: one polite, concrete question the buyer should ask the seller about this finding ("Was the front right wing repainted or replaced? Is there an invoice?"). Empty only for severity "note".
+  - reason: one sentence with the visible evidence ("lighter than the door when viewed against the light, finer surface – probably repainted"). A photo cannot measure tread depth: for tyres describe what looks low and say that the buyer should measure it; never state millimetres in any text.
+  - seller_question: one polite, concrete question the buyer should ask the seller about this finding, without accusing anyone ("Was the front right wing repainted or replaced? Is there an invoice?"). Empty only for severity "note".
   - discount_low and discount_high: a realistic range in euros that a buyer can negotiate for this finding, based on typical independent workshop prices in Germany for the repair (e.g. repainting one panel 250–450, two new mid-range tyres 160–320, brake discs and pads on one axle 250–450). 0 and 0 for severity "note". Never more than ${MAX_DISCOUNT} per finding; for bigger damage use severity "critical" instead.
+  - work: the repair that this range pays for, as a short phrase of at most five words without a full stop, e.g. "Paintless dent removal" or "Two new tyres". Empty for severity "note" or if you cannot name it. Never name a workshop or brand.
   - photo, spot_x, spot_y: where the finding is. photo is the number of the photo (1 for the first). spot_x and spot_y are the centre of the spot as fractions of that photo, 0 to 1, measured from its top left corner (0.5, 0.5 is the middle). If you cannot point to one spot in one photo, return 0, 0, 0. Never guess a position.
-- tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: estimated depth in mm for the axle(s) you can see, otherwise 0.
+- paint_color: the main body colour of the car if the photos clearly show its painted body, otherwise "unknown". Choose the closest value; do not guess from wheels, interior or reflections.
+- tread_visible: true only if you can actually estimate the tread depth. tread_front_mm / tread_rear_mm: rough estimate in mm for the axle(s) you can see, otherwise 0. The app uses these two numbers only to sort into "low" or "fine" and never shows them.
 - odometer_visible: true only if the odometer reading is clearly readable. odometer_km: the reading in km (convert miles to km), otherwise 0.
 - warning_lights: names of warning lights that stay lit in the instrument cluster while the ENGINE IS RUNNING (e.g. "engine", "airbag", "ABS"), otherwise empty. With only the ignition on, every healthy car lights airbag, ABS, engine, battery and oil as a self-test. If the rev counter shows 0, or battery or oil pressure lights are lit together with several others, the engine is off: return an empty list, do not add a finding for them, and use retake_tip to ask for a photo of the dashboard with the engine running. Report lit warning lights only here, never additionally as a finding.
 - retake_tip: one short tip for a better photo, only if the photos are too dark, too blurred or show the wrong area, so that you cannot judge this station. If you can judge it, return "". The only other use: interior photos taken with the engine off (see warning_lights). Never use it for optional extra photos.
@@ -129,7 +138,7 @@ Rules:
 type Finding = {
   location: string; kind: string; severity: string; confidence: string; reason: string;
   seller_question: string; discount_low: number; discount_high: number;
-  photo?: number; spot_x?: number; spot_y?: number;
+  photo?: number; spot_x?: number; spot_y?: number; work?: string;
 };
 
 /** Fundstelle nur, wenn vollständig und im Bild; sonst alles 0 (die App zeigt dann keinen Ring). Ältere Apps lesen die Felder nicht. */
@@ -137,6 +146,12 @@ function spot(f: Finding): { photo: number; spot_x: number; spot_y: number } {
   const inside = (v: unknown) => typeof v === "number" && v >= 0 && v <= 1;
   const known = [1, 2, 3, 4].includes(f.photo as number) && inside(f.spot_x) && inside(f.spot_y);
   return known ? { photo: f.photo!, spot_x: f.spot_x!, spot_y: f.spot_y! } : { photo: 0, spot_x: 0, spot_y: 0 };
+}
+
+/** Arbeit hinter dem Betrag: eine kurze Zeile ohne Schlusspunkt; zu Langes fällt weg, statt mitten im Wort zu enden. */
+function workText(value: unknown): string {
+  const text = typeof value === "string" ? value.trim().replace(/[.\s]+$/, "") : "";
+  return text.length <= 60 ? text : "";
 }
 
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
@@ -164,10 +179,14 @@ export function finalize(raw: unknown): unknown {
         confidence: ["low", "medium", "high"].includes(f.confidence) ? f.confidence : "low",
         discount_low: roundTo(low, 10),
         discount_high: roundTo(high, 10),
+        work: severity === "note" || high <= 0 ? "" : workText(f.work),
         ...spot(f),
       };
     });
   }
+  // Farbe nur aus der Liste; ohne Auto keine.
+  const isKnownPaint = (PAINT_COLORS as readonly string[]).includes(result.paint_color as string);
+  if (!isKnownPaint || result.is_vehicle === false) result.paint_color = "unknown";
   // Profiltiefe und Kilometer nur, wenn sichtbar und plausibel.
   const treadOk = (mm: unknown) => typeof mm === "number" && mm > 0 && mm <= 12;
   if (!result.tread_visible || !(treadOk(result.tread_front_mm) || treadOk(result.tread_rear_mm))) {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance } from "../src/recipes/autolupe.ts";
+import { recipe, finalize, FINDING_KINDS, SEVERITIES, MAX_DISCOUNT, answerLanguage, odometerTolerance, PAINT_COLORS } from "../src/recipes/autolupe.ts";
 import { cleanContext } from "../src/index.ts";
 
 test("autolupe: context from the app survives cleaning and reaches the prompt", () => {
@@ -125,4 +125,36 @@ test("autolupe: self-test lights with the engine off are no warning lights", () 
   assert.match(system, /ENGINE IS RUNNING/);
   assert.match(system, /self-test/);
   assert.match(system, /never additionally as a finding/);
+});
+
+test("autolupe: work behind the amount is short and only there when an amount is", () => {
+  const base = { location: "Dent", kind: "dent", severity: "major", confidence: "high", reason: "", seller_question: "", discount_low: 200, discount_high: 400 };
+  const out = finalize({
+    is_vehicle: true, findings: [
+      { ...base, work: " Ausbeulen ohne Lackieren. " },
+      { ...base, severity: "note", work: "Polieren" },
+      { ...base, discount_low: 0, discount_high: 0, work: "Polieren" },
+      { ...base, work: "x".repeat(61) },
+      base,
+    ],
+  }) as any;
+  assert.deepEqual(out.findings.map((f: any) => f.work), ["Ausbeulen ohne Lackieren", "", "", "", ""]);
+});
+
+test("autolupe: paint colour is one the app can draw, otherwise unknown", () => {
+  const props = (recipe.schema as any).properties;
+  assert.deepEqual(props.paint_color.enum, [...PAINT_COLORS]);
+  assert.ok(props.findings.items.required.includes("work"));
+  const paint = (raw: object) => (finalize({ is_vehicle: true, findings: [], ...raw }) as any).paint_color;
+  assert.equal(paint({ paint_color: "blue" }), "blue");
+  assert.equal(paint({ paint_color: "petrol" }), "unknown");
+  assert.equal(paint({}), "unknown");
+  assert.equal(paint({ is_vehicle: false, paint_color: "red" }), "unknown");
+});
+
+test("autolupe: prompt never lets a photo measure tread in millimetres", () => {
+  const system = recipe.system("de");
+  assert.match(system, /never state millimetres in any text/);
+  assert.match(system, /low tread/);
+  assert.doesNotMatch(system, /only 3 mm/);
 });

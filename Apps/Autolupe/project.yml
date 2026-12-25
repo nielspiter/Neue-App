@@ -40,15 +40,6 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         ProxyBaseURL: $(PROXY_BASE_URL)
         AppSharedSecret: $(APP_SHARED_SECRET)
-        # Schriften „Prüfbericht“ (Google Fonts, OFL; Lizenz: Resources/Fonts/OFL.txt).
-        # Namen = PostScript-Namen in Sources/Style/Pruefbericht.swift.
-        UIAppFonts:
-          - Antonio-Bold.ttf
-          - BaiJamjuree-Regular.ttf
-          - BaiJamjuree-Medium.ttf
-          - BaiJamjuree-SemiBold.ttf
-          - BaiJamjuree-Bold.ttf
-          - FragmentMono-Regular.ttf
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.nielspiter.autolupe

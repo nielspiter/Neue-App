@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Eigene Liniensymbole im 24er-Raster, eckige Enden (keine SF-Symbole im farbigen Kreis).
+/// Eigene Liniensymbole im 24er-Raster mit runden Enden.
 enum GlyphKind {
-    case garage, reports, checklist, profile, walk, camera, share, close, check, dash, chevron, link, plus
+    case garage, reports, checklist, profile, walk, camera, close, check, dash, chevron, link, plus
 }
 
 struct Glyph: View {
@@ -12,7 +12,7 @@ struct Glyph: View {
 
     var body: some View {
         GlyphShape(kind: kind)
-            .stroke(style: StrokeStyle(lineWidth: lineWidth ?? Lupe.glyphStroke * size / 24, lineCap: .square, lineJoin: .miter))
+            .stroke(style: StrokeStyle(lineWidth: lineWidth ?? 2 * size / 24, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
@@ -35,23 +35,24 @@ struct GlyphShape: Shape {
         }
         switch kind {
         case .garage:
-            line([(3, 21), (3, 9), (12, 3), (21, 9), (21, 21)])
-            line([(7, 21), (7, 12), (17, 12), (17, 21)])
-            line([(7, 15), (17, 15)])
-            line([(7, 18), (17, 18)])
+            line([(3.5, 20), (3.5, 9.5), (12, 4), (20.5, 9.5), (20.5, 20)])
+            line([(7.5, 20), (7.5, 12), (16.5, 12), (16.5, 20)])
+            line([(7.5, 16), (16.5, 16)])
         case .reports:
-            box(7, 3, 12, 15)
-            line([(5, 6), (5, 21), (16, 21)])
-            line([(10, 8), (16, 8)])
-            line([(10, 11), (16, 11)])
-            line([(10, 14), (14, 14)])
+            path.addRoundedRect(in: CGRect(origin: p(4.5, 3.5), size: CGSize(width: 15 * s, height: 17 * s)),
+                                cornerSize: CGSize(width: 2.5 * s, height: 2.5 * s))
+            line([(8.5, 8.5), (15.5, 8.5)])
+            line([(8.5, 12.5), (15.5, 12.5)])
+            line([(8.5, 16.5), (12.5, 16.5)])
         case .checklist:
-            box(5, 4, 14, 17)
-            line([(9, 4), (9, 2.5), (15, 2.5), (15, 4)])
-            line([(8, 12), (11, 15), (16, 9)])
+            line([(3.5, 6.5), (5.3, 8.3), (8.5, 5)])
+            line([(3.5, 16.5), (5.3, 18.3), (8.5, 15)])
+            line([(12, 7), (20.5, 7)])
+            line([(12, 17), (20.5, 17)])
         case .profile:
-            box(8, 3, 8, 8)
-            line([(4, 21), (4, 15), (20, 15), (20, 21)])
+            path.addEllipse(in: CGRect(origin: p(8, 4.5), size: CGSize(width: 8 * s, height: 8 * s)))
+            path.move(to: p(4.5, 20.5))
+            path.addCurve(to: p(19.5, 20.5), control1: p(5.5, 13), control2: p(18.5, 13))
         case .walk:
             box(11, 2, 3, 3)
             line([(12, 7), (10, 13), (7, 15)])
@@ -62,10 +63,6 @@ struct GlyphShape: Shape {
             box(3, 7, 18, 13)
             line([(8, 7), (9.5, 4), (14.5, 4), (16, 7)])
             path.addEllipse(in: CGRect(origin: p(8.5, 9.5), size: CGSize(width: 7 * s, height: 7 * s)))
-        case .share:
-            line([(12, 15), (12, 3)])
-            line([(8, 7), (12, 3), (16, 7)])
-            line([(5, 11), (5, 21), (19, 21), (19, 11)])
         case .close:
             line([(5, 5), (19, 19)])
             line([(19, 5), (5, 19)])

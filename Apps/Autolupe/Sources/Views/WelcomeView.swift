@@ -1,0 +1,185 @@
+import SwiftUI
+import PhotoCore
+
+/// Einstieg: ein Auto, eine Delle, was sie kosten kann. Danach eine freiwillige Frage, dann geht es zum ersten Auto.
+struct WelcomeView: View {
+    let onDone: () -> Void
+    @State private var asksSeller = UserDefaults.standard.bool(forKey: "shotSeller")
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    var body: some View {
+        Group {
+            if asksSeller {
+                SellerView(onBack: { show(false) }, onDone: onDone)
+            } else if isLarge {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        words
+                        nextButton.padding(.top, 20)
+                        WelcomeScene().frame(height: 440).padding(.horizontal, -Lupe.margin).padding(.top, 20)
+                    }
+                    .padding(Lupe.margin)
+                }
+                .lupeTopBar()
+            } else {
+                VStack(spacing: 0) {
+                    WelcomeScene().frame(minHeight: 200)
+                    VStack(alignment: .leading, spacing: 0) {
+                        words
+                        nextButton.padding(.top, 24)
+                    }
+                    .padding(.horizontal, Lupe.margin)
+                    .padding(.top, 18)
+                    .padding(.bottom, 12)
+                    .layoutPriority(1)
+                }
+            }
+        }
+        .lupeScreen()
+    }
+
+    private func show(_ seller: Bool) {
+        withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) { asksSeller = seller }
+    }
+
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleText(text: T("q.welcome.title"))
+            Text(T("q.welcome.sub")).font(.body).foregroundStyle(Lupe.fg).padding(.top, 8)
+            Text(T("q.welcome.free")).font(.subheadline).foregroundStyle(Lupe.mute).padding(.top, 14)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var nextButton: some View {
+        Button {
+            Haptics.tap()
+            show(true)
+        } label: { Text(CoreText.current("common.continue")) }
+            .buttonStyle(LupeButtonStyle())
+            .accessibilityIdentifier("welcome.next")
+    }
+}
+
+/// Angeschnittenes Auto mit der Delle als großem Foto und ihrem Betrag. Die Maße gelten für 450 pt Höhe und schrumpfen mit.
+private struct WelcomeScene: View {
+    private static let car: CGFloat = 640
+    private static let lens: CGFloat = 206
+
+    var body: some View {
+        GeometryReader { proxy in
+            let k: CGFloat = min(1, proxy.size.height / 450)
+            let height: CGFloat = Self.car * k
+            let center = CGPoint(x: 95 * k, y: 16 * k + height / 2)
+            let focus = CGPoint(x: min(proxy.size.width - 22 - Self.lens * k / 2, 264 * k + (1 - k) * 80), y: 259 * k)
+            let sample = DemoData.Sample.golfDent
+            ZStack(alignment: .topLeading) {
+                CarPicture(paint: .blue, height: height).position(center)
+                    .mask {
+                        LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+                Pointer(from: focus, to: CarPlace.point(sample.station.mapPoint, center: center, height: height), radius: Self.lens * k / 2 + 6)
+                LensView(image: SamplePhoto.named(sample.photo), spot: sample.spot, size: Self.lens * k)
+                    .overlay(alignment: .bottom) {
+                        PriceTag(text: Fmt.euroRange(sample.item.discountLow, sample.item.discountHigh), isLarge: true).offset(y: 12)
+                    }
+                    .position(focus)
+                Text(T("demo.picture")).font(.footnote).foregroundStyle(Lupe.mute)
+                    .fixedSize()
+                    .position(x: min(focus.x + 66, proxy.size.width - 60), y: focus.y + Self.lens * k / 2 + 38)
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+        }
+        .clipped()
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([T("demo.picture"), T("demo.dent.t"),
+                             Fmt.euroRange(DemoData.Sample.golfDent.item.discountLow, DemoData.Sample.golfDent.item.discountHigh)].joined(separator: ", "))
+        .accessibilityAddTraits(.isImage)
+    }
+}
+
+/// Bei wem gekauft wird: Danach richten sich die Fragen an den Verkäufer. Ein Tipp genügt, Überspringen geht auch.
+private struct SellerView: View {
+    let onBack: () -> Void
+    let onDone: () -> Void
+    @Environment(CoreServices.self) private var core
+    @State private var isDone = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Button(action: onBack) {
+                    Image(systemName: "chevron.left").font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(Lupe.fg)
+                        .frame(width: 44, height: 44)
+                        .background(Lupe.soft, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(CoreText.current("common.back"))
+                TitleText(text: T("q.seller.title")).padding(.top, 20)
+                Text(T("q.seller.sub")).font(.body).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 6)
+                VStack(spacing: 0) {
+                    answer("private", T("q.seller.private"))
+                    LupeRule()
+                    answer("dealer", T("q.seller.dealer"))
+                    LupeRule()
+                    answer("unknown", T("q.seller.unknown"))
+                }
+                .padding(.top, 16)
+                Text(priceHint).font(.subheadline).foregroundStyle(Lupe.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 20)
+                Button { finish(nil) } label: { Text(CoreText.current("onboarding.skip")) }
+                    .buttonStyle(QuietButtonStyle())
+                    .padding(.top, 20)
+            }
+            .padding(.horizontal, Lupe.margin)
+            .padding(.vertical, 8)
+        }
+        .lupeTopBar()
+        .task { await core.purchases.loadProducts() }
+    }
+
+    private func answer(_ id: String, _ title: String) -> some View {
+        Button { finish(id) } label: {
+            HStack(spacing: 12) {
+                Text(title).lupe(.rowTitle).foregroundStyle(Lupe.fg)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                Glyph(kind: .chevron, size: 14).foregroundStyle(Lupe.mute)
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 64)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("seller.\(id)")
+    }
+
+    /// Was es kostet, bevor jemand anfängt: Die erste Besichtigung ist gratis, danach der Preis von Apple.
+    private var priceHint: String {
+        guard let yearly = core.purchases.yearly else { return T("q.price.unknown") }
+        let trial = core.purchases.trialDays(for: yearly)
+        let price = T("paywall.perYear", yearly.displayPrice)
+        return trial > 0 ? T("q.price.trial", trial, price) : T("q.price", price)
+    }
+
+    private func finish(_ seller: String?) {
+        guard !isDone else { return }
+        isDone = true
+        Haptics.tap()
+        var answers = OnboardingStore.load()
+        answers["seller"] = seller ?? ""
+        OnboardingStore.save(answers)
+        onDone()
+    }
+}
