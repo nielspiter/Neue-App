@@ -1,50 +1,65 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-begruessung-raeume -shotStage 0 -shotQuestion 1
-2-plan -shotStage 1 -seedDemo YES
-3-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-3-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
-3-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-4-zuhause -shotStage 2 -seedDemo YES -startTab home
-4-zuhause-leer -shotStage 2 -seedEmpty YES -startTab home
-5-raum -shotStage 2 -seedDemo YES -startTab home -openRoom YES
-5-liste -shotStage 2 -seedDemo YES -startTab rooms
-5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES
-6-versicherung -shotStage 2 -seedDemo YES -startTab check
-7-ich -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES
-11-bericht-pdf -shotStage 2 -seedDemo YES -startTab check -showReport YES
-dark
-9-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home
-9-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES
-9-versicherung-dunkel -shotStage 2 -seedDemo YES -startTab check
-9-schadensakte-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+# Die Nummern 01 bis 11 heißen wie die Bilder des Meisterentwurfs. Leere Zustände zuerst.
 light
+01-einstieg -shotStage 0
+01-einstieg-raeume -shotStage 0 -shotQuestion 0
+02-zuhause-leer -shotStage 2 -seedEmpty YES -startTab home
+05-liste-leer -shotStage 2 -seedEmpty YES -startTab rooms
+10-versicherung-leer -shotStage 2 -seedEmpty YES -startTab check
+01-einstieg-plan -shotStage 1 -seedDemo YES
+02-zuhause -shotStage 2 -seedDemo YES -startTab home
+03-foto-pruefen -shotStage 2 -seedDemo YES -shotScan YES
+03-kamera -shotStage 2 -seedDemo YES -shotCameraPreview YES
+03-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+04-raum-fertig -shotStage 2 -seedDemo YES -shotDone YES
+05-liste -shotStage 2 -seedDemo YES -startTab rooms
+05-raum -shotStage 2 -seedDemo YES -startTab home -openRoom YES
+05-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES
+06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES
+10-versicherung -shotStage 2 -seedDemo YES -startTab check
+10-bericht-pdf -shotStage 2 -seedDemo YES -startTab check -showReport YES
+11-ich -shotStage 2 -seedDemo YES -startTab profile
 
 # Größte Schrift
-12-begruessung-groesste -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-plan-groesste -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-zuhause-groesste -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-ergebnis-groesste -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-liste-groesste -shotStage 2 -seedDemo YES -startTab rooms -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-sache-groesste -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-versicherung-groesste -shotStage 2 -seedDemo YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-schadensakte-groesste -shotStage 2 -seedDemo YES -startTab check -openClaim YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-12-bezahlseite-groesste -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-zuhause-gross -shotStage 2 -seedDemo YES -startTab home -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-plan-gross -shotStage 1 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-foto-pruefen-gross -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-raum-fertig-gross -shotStage 2 -seedDemo YES -shotDone YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-liste-gross -shotStage 2 -seedDemo YES -startTab rooms -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-raum-gross -shotStage 2 -seedDemo YES -startTab home -openRoom YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-sache-gross -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-bezahlseite-gross -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-schadensakte-gross -shotStage 2 -seedDemo YES -startTab check -openClaim YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+07-versicherung-gross -shotStage 2 -seedDemo YES -startTab check -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
-# Andere Sprachen (App-Sprache per Startschalter)
-fr-1-begruessung -shotStage 0 -app.language fr
-fr-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language fr
-fr-5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -app.language fr
-fr-6-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language fr
-fr-10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language fr
-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
-pl-1-begruessung -shotStage 0 -app.language pl
-pl-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language pl
-pl-5-sache -shotStage 2 -seedDemo YES -startTab rooms -openItem YES -app.language pl
-pl-6-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language pl
-pl-10-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language pl
-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
-en-4-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language en
+# Dunkel
+dark
+08-zuhause-dunkel -shotStage 2 -seedDemo YES -startTab home
+08-einstieg-dunkel -shotStage 0
+08-foto-pruefen-dunkel -shotStage 2 -seedDemo YES -shotScan YES
+08-raum-fertig-dunkel -shotStage 2 -seedDemo YES -shotDone YES
+08-liste-dunkel -shotStage 2 -seedDemo YES -startTab rooms
+08-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+08-schadensakte-dunkel -shotStage 2 -seedDemo YES -startTab check -openClaim YES
+08-versicherung-dunkel -shotStage 2 -seedDemo YES -startTab check
+08-ich-dunkel -shotStage 2 -seedDemo YES -startTab profile
+light
+
+# Andere Sprachen (App-Sprache per Startschalter): die engsten Seiten
+fr-01-einstieg -shotStage 0 -app.language fr
+fr-02-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language fr
+fr-03-foto-pruefen -shotStage 2 -seedDemo YES -shotScan YES -app.language fr
+fr-04-raum-fertig -shotStage 2 -seedDemo YES -shotDone YES -app.language fr
+fr-06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+fr-09-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language fr
+fr-10-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language fr
+pl-01-einstieg -shotStage 0 -app.language pl
+pl-02-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language pl
+pl-03-foto-pruefen -shotStage 2 -seedDemo YES -shotScan YES -app.language pl
+pl-04-raum-fertig -shotStage 2 -seedDemo YES -shotDone YES -app.language pl
+pl-06-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+pl-09-schadensakte -shotStage 2 -seedDemo YES -startTab check -openClaim YES -app.language pl
+pl-10-versicherung -shotStage 2 -seedDemo YES -startTab check -app.language pl
+en-02-zuhause -shotStage 2 -seedDemo YES -startTab home -app.language en

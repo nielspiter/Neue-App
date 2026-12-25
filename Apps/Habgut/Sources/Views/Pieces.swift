@@ -75,16 +75,22 @@ extension View {
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Tone.page, ignoresSafeAreaEdges: .top) }
     }
 
-    /// Fester Bereich unten für den einen Hauptknopf der Seite.
-    func bottomAction<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let inner = content()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            inner
-                .padding(.horizontal, 24)
-                .padding(.top, 10)
-                .padding(.bottom, 12)
-                .frame(maxWidth: .infinity)
-                .background(Tone.page)
+    /// Fester Bereich unten für den einen Hauptknopf der Seite. Bei sehr großer Schrift (`isShown: false`) steht der Knopf
+    /// stattdessen in der Seite und rollt mit, sonst bliebe für den Inhalt kaum Platz.
+    @ViewBuilder func bottomAction<Content: View>(isShown: Bool = true, line: Bool = false, @ViewBuilder _ content: () -> Content) -> some View {
+        if isShown {
+            let inner = content()
+            safeAreaInset(edge: .bottom, spacing: 0) {
+                inner
+                    .padding(.horizontal, 20)
+                    .padding(.top, 10)
+                    .padding(.bottom, 12)
+                    .frame(maxWidth: .infinity)
+                    .background(Tone.page)
+                    .overlay(alignment: .top) { if line { Rule() } }
+            }
+        } else {
+            self
         }
     }
 }
@@ -94,24 +100,38 @@ struct Rule: View {
     var body: some View { Rectangle().fill(Tone.rule).frame(height: 1).accessibilityHidden(true) }
 }
 
-/// Die eine große Zahl einer Seite: Zeile darüber, Betrag, Zeile darunter.
+/// Beschriftung eines Hauptknopfs mit Zeichen davor.
+struct ActionLabel: View {
+    let text: String
+    let symbol: String
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: symbol).fontWeight(.medium).accessibilityHidden(true)
+            Text(text)
+        }
+    }
+}
+
+/// Die eine große Zahl einer Seite: Zeile darüber, Betrag, Zeile darunter. Bei sehr großer Schrift darf der Betrag umbrechen.
 struct HeadNumber: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let above: String
     let number: String
-    let below: String
-    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 40
+    var below: String?
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 41
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(above).font(.callout).foregroundStyle(Tone.mute)
+            Text(above).font(.subheadline).foregroundStyle(Tone.mute)
             Text(number)
-                .font(.system(size: min(size, 60), weight: .light))
-                .kerning(-0.8)
+                .font(.system(size: min(size, 54)))
+                .kerning(-1)
                 .foregroundStyle(Tone.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.45)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                .minimumScaleFactor(0.5)
                 .accessibilityAddTraits(.isHeader)
-            Text(below).font(.callout).foregroundStyle(Tone.mute)
+            if let below { Text(below).font(.subheadline).foregroundStyle(Tone.mute) }
         }
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -167,23 +187,20 @@ struct PartTitle: View {
     }
 }
 
-/// Foto eines Stücks; ohne Foto seine Zeichnung aus dem Grundriss.
+/// Foto eines Stücks; ohne Foto sein Bild aus dem Modell der Wohnung.
 struct ItemThumb: View {
     let data: Data?
     let piece: Furniture
-    var size: CGFloat = 56
+    var size: CGFloat = 64
 
     var body: some View {
         Group {
             if let data, let image = UIImage(data: data) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                Tone.room.overlay {
-                    FurnitureShape(kind: piece)
-                        .stroke(Tone.furniture, style: StrokeStyle(lineWidth: 1.4, lineCap: .round, lineJoin: .round))
-                        .padding(size * 0.2)
+                Tone.soft.overlay {
+                    Image("\(piece.asset())-frei").resizable().interpolation(.high).scaledToFit().padding(size * 0.1)
                 }
-                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Tone.rule, lineWidth: 1))
             }
         }
         .frame(width: size, height: size)
@@ -192,58 +209,68 @@ struct ItemThumb: View {
     }
 }
 
-/// Zeile eines Eintrags: Foto, Name, darunter der Wert. „Bitte prüfen“ nur, wenn wirklich etwas offen ist.
+/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „unsicher“ oder „Beleg“.
 struct ItemRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: Item
-    /// Raum dazuschreiben (in Suchergebnissen).
-    var showsRoom = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 14) {
-            if !typeSize.isAccessibilitySize {
-                ItemThumb(data: item.photo, piece: Furniture.of(item.category, in: item.room?.kind ?? .other))
-            }
-            VStack(alignment: .leading, spacing: 2) {
+        let big = typeSize.isAccessibilitySize
+        HStack(alignment: .center, spacing: 12) {
+            if !big { ItemThumb(data: item.photo, piece: Furniture.of(item)) }
+            VStack(alignment: .leading, spacing: 1) {
                 Text(item.titleWithCount(item.displayName)).font(.body).foregroundStyle(Tone.ink)
                 Text(item.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
-                if let note { Text(note).font(.subheadline).foregroundStyle(item.needsCheck ? Tone.warn : Tone.mute) }
+                if big { state }
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
+            if !big { state.fixedSize() }
         }
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+        .padding(.vertical, 7)
+        .frame(maxWidth: .infinity, minHeight: 78, alignment: .leading)
         .contentShape(Rectangle())
     }
 
-    private var note: String? {
-        var parts: [String] = []
-        if showsRoom, let room = item.room { parts.append(room.name) }
+    @ViewBuilder private var state: some View {
         if item.needsCheck {
-            parts.append(T("item.check"))
+            Text(item.isUnsureEstimate ? T("item.unsure") : T("item.check"))
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.ink)
         } else if item.hasReceipt {
-            parts.append(T("item.hasreceipt"))
+            Text(T("item.receipt")).font(.subheadline).foregroundStyle(Tone.mute)
         }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
 
-/// Balken für den Anteil an der Versicherungssumme.
+extension Item {
+    /// Kurzer Name für enge Stellen: „Sofa, 2-Sitzer, Stoff grau“ wird „Sofa“.
+    var shortName: String {
+        let head = displayName.split(separator: ",").first.map(String.init) ?? displayName
+        return head.trimmingCharacters(in: .whitespaces)
+    }
+}
+
+/// Balken für den Anteil an der Versicherungssumme: dunkel bis zur unteren, blass bis zur oberen Schätzung.
 struct ShareBar: View {
-    let value: Double
+    let low: Double
+    let high: Double
 
     var body: some View {
         GeometryReader { proxy in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: 3).fill(Tone.rule)
-                RoundedRectangle(cornerRadius: 3).fill(Tone.line)
-                    .frame(width: max(proxy.size.width * min(max(value, 0), 1), value > 0 ? 4 : 0))
+                Rectangle().fill(Tone.wall)
+                Rectangle().fill(Tone.line.opacity(0.45)).frame(width: length(high, proxy.size.width))
+                Rectangle().fill(Tone.line).frame(width: length(low, proxy.size.width))
             }
         }
         .frame(height: 12)
+        .clipShape(Capsule())
         .accessibilityHidden(true)
+    }
+
+    private func length(_ share: Double, _ width: CGFloat) -> CGFloat {
+        share > 0 ? max(width * CGFloat(min(share, 1)), 6) : 0
     }
 }
 

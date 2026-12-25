@@ -100,14 +100,14 @@ final class AppLock {
     }
 }
 
-/// Bildschirm vor der gesperrten Liste: der leere Grundriss, ohne Namen und Beträge.
+/// Bildschirm vor der gesperrten Liste: die Wohnungstür, ohne Namen und Beträge.
 struct LockScreen: View {
     let lock: AppLock
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 24)
-            PlanPicture(empty: true).frame(maxWidth: 360)
+            Image("m-tuer").resizable().interpolation(.high).scaledToFit().frame(maxHeight: 220).accessibilityHidden(true)
             if lock.isLocked {
                 Text(T("lock.title")).font(.title2.weight(.semibold)).foregroundStyle(Tone.ink).padding(.top, 28)
                 Text(T("lock.body")).font(.body).foregroundStyle(Tone.mute).padding(.top, 6)
@@ -118,7 +118,7 @@ struct LockScreen: View {
                 Button(T("lock.button")) { Task { await lock.unlock() } }.buttonStyle(MainButton())
             }
         }
-        .padding(24)
+        .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .background(Tone.page.ignoresSafeArea())
         .environment(\.locale, AppLang.locale)

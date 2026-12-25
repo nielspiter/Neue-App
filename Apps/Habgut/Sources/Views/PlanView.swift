@@ -17,28 +17,33 @@ struct PlanView: View {
                 Text(T("plan.title")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
                     .accessibilityAddTraits(.isHeader)
                 Text(T("plan.sub")).font(.body).foregroundStyle(Tone.mute).padding(.top, 6)
-                if typeSize.isAccessibilitySize {
+                if big {
                     ForEach(kinds) { Text($0.title).font(.body).foregroundStyle(Tone.ink).padding(.top, 12) }
                 } else {
-                    let rooms = kinds.map { PlanRoom(kind: $0, name: $0.title, pieces: []) }
-                    FloorPlanView(rooms: rooms) { _ in start() }.padding(.top, 24)
+                    let rooms = kinds.map { PlanRoom(kind: $0, name: $0.title, value: T("room.empty")) }
+                    FloorPlanView(rooms: rooms) { _ in begin() }.padding(.top, 24)
                 }
+                if big { start.padding(.top, 24) }
                 Text(T("plan.free")).font(.callout).foregroundStyle(Tone.ink).padding(.top, 24)
                 Text(T("privacy.photo")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 10)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.top, 20)
             .padding(.bottom, 24)
         }
-        .bottomAction {
-            Button(T("plan.start"), action: start).buttonStyle(MainButton())
-                .accessibilityIdentifier("plan.start")
-        }
+        .bottomAction(isShown: !big) { start }
         .planPage()
     }
 
-    private func start() {
+    private var big: Bool { typeSize.isAccessibilitySize }
+
+    private var start: some View {
+        Button(action: begin) { ActionLabel(text: T("plan.start"), symbol: "camera") }.buttonStyle(MainButton())
+            .accessibilityIdentifier("plan.start")
+    }
+
+    private func begin() {
         RoomSetup.addMissing(context: context, kinds: kinds)
         onContinue()
     }
@@ -52,6 +57,11 @@ enum RoomSetup {
 
     static func all(_ context: ModelContext) -> [Room] {
         (try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
+    }
+
+    /// Erster Raum, zu dem noch nichts in der Liste steht.
+    nonisolated static func firstEmpty(_ rooms: [Room]) -> Room? {
+        rooms.sorted { $0.createdAt < $1.createdAt }.first { $0.items.isEmpty }
     }
 
     /// Beim Start: nur, wenn noch nie Räume angelegt wurden.

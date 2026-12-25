@@ -3,6 +3,7 @@ import SwiftData
 import PhotoCore
 
 /// Ergebnis nach dem Foto: das Foto mit Nummern, darunter dieselben Nummern als Liste zum Abhaken.
+/// Kreis rechts = kommt in die Liste. Tippen auf den Text zeigt Einzelheiten.
 /// Die KI schlägt vor, der Mensch entscheidet, was in die Liste kommt.
 struct RoomResultView: View {
     @Environment(\.modelContext) private var context
@@ -72,13 +73,16 @@ struct RoomResultView: View {
                     Text(T("result.none.free")).font(.callout).foregroundStyle(Tone.mute)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(24)
+                .padding(20)
+                if big { retakeButton.padding(.horizontal, 20) }
             }
         }
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .topTrailing) { closeButton { onDone(nil) } }
-        .bottomAction { Button(T("result.none.retake"), action: onRetake).buttonStyle(MainButton()) }
+        .bottomAction(isShown: !big) { retakeButton }
     }
+
+    private var retakeButton: some View { Button(T("result.none.retake"), action: onRetake).buttonStyle(MainButton()) }
 
     // MARK: Liste
 
@@ -87,12 +91,12 @@ struct RoomResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 photo(dots: true)
                 VStack(alignment: .leading, spacing: 0) {
-                    if isDemo { Text(T("result.demo")).font(.footnote).foregroundStyle(Tone.warn).padding(.bottom, 4) }
-                    Text(T("result.title", analysis.items.count)).font(.title.weight(.semibold)).foregroundStyle(Tone.ink)
-                        .accessibilityAddTraits(.isHeader)
-                    roomPicker
+                    if isDemo { Text(T("result.demo")).font(.footnote.weight(.semibold)).foregroundStyle(Tone.ink).padding(.bottom, 4) }
+                    head
+                    hint
                     ForEach(analysis.items.indices, id: \.self) { index in row(index) }
                     Rule()
+                    if big { saveButton.padding(.top, 18) }
                     if !analysis.missedHint.isEmpty {
                         Text(analysis.missedHint).font(.callout).foregroundStyle(Tone.ink).padding(.top, 18)
                     }
@@ -104,31 +108,64 @@ struct RoomResultView: View {
                         .frame(minHeight: 48).padding(.top, 4)
                 }
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 24)
-                .padding(.top, 18)
+                .padding(.horizontal, 20)
+                .padding(.top, 10)
                 .padding(.bottom, 20)
             }
         }
         .ignoresSafeArea(edges: .top)
         .overlay(alignment: .topTrailing) { closeButton { leaving = .close } }
-        .bottomAction {
-            Button(selected.isEmpty ? T("result.save.none") : T("result.save", selected.count), action: save)
-                .buttonStyle(MainButton())
-                .disabled(selected.isEmpty)
-                .accessibilityIdentifier("result.save")
+        .bottomAction(isShown: !big, line: true) { saveButton }
+    }
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var allSelected: Bool { selected.count == analysis.items.count }
+
+    private var saveButton: some View {
+        Button(ResultSelection.saveTitle(selected: selected.count, of: analysis.items.count), action: save)
+            .buttonStyle(MainButton())
+            .disabled(selected.isEmpty)
+            .accessibilityIdentifier("result.save")
+    }
+
+    /// Titel links, der Raum rechts; bei sehr großer Schrift untereinander.
+    private var head: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text(T("result.title", analysis.items.count)).font(.title2.weight(.semibold)).foregroundStyle(Tone.ink)
+                .accessibilityAddTraits(.isHeader)
+                .layoutPriority(1)
+            if !big { Spacer(minLength: 0) }
+            roomPicker
         }
     }
 
-    private func closeButton(_ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
-                .frame(width: 44, height: 44)
-                .background(Tone.page.opacity(0.94), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private var hint: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
+        return layout {
+            Text(T("result.sub")).font(.subheadline).foregroundStyle(Tone.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if analysis.items.count > 1 {
+                Button(allSelected ? T("result.none") : T("result.all", analysis.items.count)) {
+                    Haptics.tick()
+                    selected = allSelected ? [] : Set(analysis.items.indices)
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Tone.line)
+                .frame(minWidth: 44, minHeight: 44)
+                .fixedSize()
+                .accessibilityIdentifier("result.all")
+            }
         }
-        .padding(.trailing, 16)
-        .padding(.top, 8)
-        .accessibilityLabel(T("common.close"))
-        .accessibilityIdentifier("result.close")
+        .padding(.bottom, 8)
+    }
+
+    private func closeButton(_ action: @escaping () -> Void) -> some View {
+        RoundButton(symbol: "xmark", label: T("common.close"), fill: Tone.page, action: action)
+            .padding(.trailing, 20)
+            .padding(.top, 4)
+            .accessibilityIdentifier("result.close")
     }
 
     /// Foto über die ganze Breite; die Nummern sitzen auf den Gegenständen.
@@ -155,7 +192,7 @@ struct RoomResultView: View {
                     }
                 }
             }
-            .frame(height: typeSize.isAccessibilitySize ? 220 : 300)
+            .frame(height: big ? 220 : 290)
         }
     }
 
@@ -164,7 +201,10 @@ struct RoomResultView: View {
         guard let x = entry.spotX, let y = entry.spotY,
               let point = Photo.place(spotX: x, spotY: y, image: image, in: area) else { return nil }
         // Unter Uhr und Akku ist eine Nummer nicht zu lesen.
-        return CGPoint(x: min(max(point.x, 20), area.width - 20), y: min(max(point.y, 70), area.height - 20))
+        let left = min(max(point.x, 20), area.width - 20)
+        // Rechts oben liegt der Knopf zum Schließen.
+        let top: CGFloat = left > area.width - 84 ? 116 : 70
+        return CGPoint(x: left, y: min(max(point.y, top), area.height - 20))
     }
 
     private var roomPicker: some View {
@@ -176,14 +216,15 @@ struct RoomResultView: View {
                 Button(T("result.room.new", analysis.room.title)) { choice = .new(analysis.room) }
             }
         } label: {
-            HStack(spacing: 6) {
-                Text(choice.isNew ? T("result.room.new", roomName) : T("result.room", roomName))
+            HStack(spacing: 5) {
+                Text(roomName).lineLimit(big ? nil : 1).minimumScaleFactor(0.8)
                 Image(systemName: "chevron.up.chevron.down").font(.caption.weight(.semibold)).accessibilityHidden(true)
             }
-            .font(.body)
+            .font(.subheadline.weight(.semibold))
             .foregroundStyle(Tone.line)
-            .frame(minHeight: 48)
+            .frame(minHeight: 44)
         }
+        .accessibilityLabel(choice.isNew ? T("result.room.new", roomName) : T("result.room", roomName))
         .accessibilityIdentifier("result.room")
     }
 
@@ -192,37 +233,44 @@ struct RoomResultView: View {
         let isOn = selected.contains(index)
         return VStack(alignment: .leading, spacing: 0) {
             Rule()
-            HStack(alignment: .top, spacing: 14) {
+            HStack(alignment: big ? .top : .center, spacing: 0) {
                 Button { toggle(index) } label: {
-                    HStack(alignment: .top, spacing: 14) {
-                        NumberMark(number: index + 1, isOn: isOn)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(title(entry, index)).font(.body).foregroundStyle(Tone.ink)
-                            Text(entry.range.isZero ? T("value.none") : T("value.estimated", entry.range.headline(approximate: true)))
-                                .font(.subheadline).foregroundStyle(Tone.mute)
-                            if entry.level != .high, !isOn {
-                                Text(T("item.check")).font(.subheadline).foregroundStyle(Tone.warn)
-                            }
-                        }
-                        .multilineTextAlignment(.leading)
-                        Spacer(minLength: 0)
+                    NumberMark(number: index + 1, isOn: isOn).frame(minWidth: 44, minHeight: 50, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressDim())
+                .accessibilityHidden(true)
+                Button { withAnimation(.easeOut(duration: 0.2)) { expanded = expanded == index ? nil : index } } label: {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(title(entry, index)).font(.callout).foregroundStyle(Tone.ink)
+                        Text(valueLine(entry)).font(.subheadline).foregroundStyle(Tone.mute)
                     }
-                    .padding(.vertical, 12)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 6)
+                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PressDim())
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
-                .accessibilityIdentifier("result.item.\(index + 1)")
-                Button { withAnimation(.easeOut(duration: 0.2)) { expanded = expanded == index ? nil : index } } label: {
-                    Image(systemName: expanded == index ? "chevron.up" : "chevron.down").font(.footnote.weight(.semibold))
-                        .foregroundStyle(Tone.mute).frame(width: 44, height: 48)
+                .accessibilityLabel(T("result.more", entry.name))
+                .accessibilityIdentifier("result.more.\(index + 1)")
+                Button { toggle(index) } label: {
+                    CheckCircle(isOn: isOn).frame(minWidth: 44, minHeight: 50, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PressDim())
-                .accessibilityLabel(T("result.more", entry.name))
+                .accessibilityLabel("\(title(entry, index)), \(valueLine(entry))")
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                .accessibilityIdentifier("result.item.\(index + 1)")
             }
             if expanded == index { details(index, entry) }
         }
+    }
+
+    private func valueLine(_ entry: DetectedItem) -> String {
+        guard !entry.range.isZero else { return T("value.none") }
+        let value = T("value.estimated", entry.range.headline(approximate: true))
+        return entry.level == .low ? T("result.unsure", value) : value
     }
 
     private func title(_ entry: DetectedItem, _ index: Int) -> String {
@@ -249,7 +297,7 @@ struct RoomResultView: View {
         }
         .font(.subheadline)
         .fixedSize(horizontal: false, vertical: true)
-        .padding(.leading, 40)
+        .padding(.leading, 44)
         .padding(.bottom, 14)
     }
 
@@ -318,7 +366,7 @@ enum RoomChoice: Equatable {
 
 /// Nummer eines Fundstücks; gefüllt = wird übernommen. Dieselbe Marke auf dem Foto und in der Liste.
 struct NumberMark: View {
-    @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 26
+    @ScaledMetric(relativeTo: .footnote) private var scaled: CGFloat = 28
     let number: Int
     let isOn: Bool
     var onPhoto = false
@@ -330,16 +378,40 @@ struct NumberMark: View {
             .monospacedDigit()
             .foregroundStyle(isOn ? Tone.onLine : Tone.line)
             .frame(width: size, height: size)
-            .background(isOn ? Tone.line : Tone.room, in: Circle())
-            .overlay(Circle().stroke(onPhoto && isOn ? Tone.room : Tone.line, lineWidth: 1.5))
+            .background(isOn ? Tone.line : Tone.page, in: Circle())
+            .overlay(Circle().stroke(onPhoto && isOn ? Tone.page : Tone.line, lineWidth: 1.5))
     }
 }
 
-/// Was nach dem Foto vorab angehakt ist.
+/// Runder Haken: gefüllt = kommt in die Liste.
+struct CheckCircle: View {
+    @ScaledMetric(relativeTo: .body) private var scaled: CGFloat = 28
+    let isOn: Bool
+
+    var body: some View {
+        let size = min(scaled, 40)
+        Circle()
+            .fill(isOn ? Tone.line : Tone.page)
+            .overlay(Circle().strokeBorder(isOn ? Tone.line : Tone.quiet, lineWidth: 1.5))
+            .overlay {
+                if isOn { Image(systemName: "checkmark").font(.system(size: size * 0.45, weight: .bold)).foregroundStyle(Tone.onLine) }
+            }
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Was nach dem Foto vorab angehakt ist und was der Knopf darunter sagt.
 enum ResultSelection {
     /// Nur sicher erkannte Vorschläge; alles andere bleibt offen, bis der Nutzer es einzeln bestätigt,
     /// und zählt bis dahin in keine Summe.
     static func initial(_ items: [DetectedItem]) -> Set<Int> {
         Set(items.indices.filter { items[$0].level == .high })
+    }
+
+    /// Der Knopf sagt genau, was übernommen wird, damit niemand Sachen aus Versehen zurücklässt.
+    static func saveTitle(selected: Int, of total: Int) -> String {
+        if selected == 0 { return T("result.save.none") }
+        return selected == total ? T("result.save.all", total) : T("result.save", "\(selected)", "\(total)")
     }
 }

@@ -12,8 +12,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
 | Proxy-ID | `inventory` (`proxy/src/recipes/inventory.ts`) |
 | Abos | `habgut.premium.yearly` **35,99 €** (7 Tage gratis), `habgut.premium.monthly` **4,99 €**. **Kein Wochenabo, kein Einmalkauf** (Entscheidung Niels 28.11.: 7 Tage gratis, dann Abo, etwa 10 % unter der Konkurrenz). Bezug: Retinelle 39,90 €/Jahr und 5,69 €/Monat, Under My Roof 39,99 €/Jahr und 5,99 €/Monat (Store DE, Stand 2026-11-28, `docs/branche/funktionen/Habgut.md`) |
 | Gratis | 5 Raumfotos. Immer gratis und unbegrenzt: Eintragen von Hand, Ändern, Abgleich mit der Versicherungssumme, Schadensliste, PDF, Tabelle, Sicherung |
-| Aufbau | Leitbild **Der Grundriss** (Stand 25.12.2026): Die Wohnung ist eine Linienzeichnung von oben. Leere Räume sind gestrichelt, erfasste haben Möbel; im Schadensfall sind betroffene Räume schraffiert. Klassische Leiste ohne schwebenden Kamera-Knopf, Fragebogen mit Zähler (eine Frage), Fragen → leerer Grundriss → erstes Raumfoto, ruhige Bezahlseite, Systemschrift |
-| Farben | Papier `#F5F8FC`, Linie `#1F4E8C`, dunkel Blaupause `#0D131B` mit `#8FB6EA`; Rot nur im Schadensfall |
+| Aufbau | Leitbild **Das Modell deiner Wohnung** (`LEITBILD.md`, 25.12.2026): Die Wohnung ist ein Modell schräg von oben mit wiedererkennbaren Möbeln. Leere Räume tragen ein Plus, im Schadensfall bleibt von fehlenden Sachen nur die rote Form. Eigene Begrüßung → eine Frage (Räume) → leerer Grundriss → erstes Raumfoto → Raum erfasst. Eigene Bezahlseite, klassische Leiste ohne schwebenden Kamera-Knopf, Systemschrift |
+| Farben | Weiß `#FFFFFF`, Blau `#1F4E8C`, dunkel `#0B0F15` mit `#8FB6EA`; Rot `#C22F25` nur für „weg oder beschädigt“ |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Umschalter unter „Ich“; Texte aus `tools/texte.py` |
 | Bereiche | Zuhause · Liste · Versicherung · Ich |
 
@@ -26,8 +26,8 @@ eine Inventarliste angelegt haben, weil Abtippen zu mühsam ist.
   „KI-Schätzung“ oder „nur Kaufpreis“); Kaufpreis und Beleg werden getrennt davon als Nachweis geführt.
 - **Liste neben der Versicherungssumme:** Liste (Spanne) und Summe aus dem Vertrag nebeneinander, Anteil in Prozent,
   Wertsachen gesondert. Bewusst ohne Urteil („reicht“/„unterversichert“) und ohne Faustregel: Das entscheidet der Vertrag.
-- **Schadensakte:** bleibt offen, bis der Nutzer sie schließt. Ursache, Tag, betroffene Räume im Grundriss antippen,
-  einzelne Sachen abwählen, je Sache gestohlen/beschädigt/zerstört, Schritte je Ursache abhaken, Schadennummer und
+- **Schadensakte:** bleibt offen, bis der Nutzer sie schließt. Ursache, Tag, Raum im Grundriss antippen,
+  einzelne Sachen oder den ganzen Raum markieren, je Sache gestohlen/beschädigt/zerstört, Schritte je Ursache abhaken, Schadennummer und
   Aktenzeichen, PDF (bei Einbruch mit Liste für die Polizei). Schritte nach
   [Verbraucherzentrale](https://www.verbraucherzentrale.de/wissen/geld-versicherungen/weitere-versicherungen/wohnungseinbruch-wann-zahlt-die-hausratversicherung-20254) und
   [Finanztip](https://www.finanztip.de/hausratversicherung/schadensfall/); keine pauschale Frist.
@@ -64,7 +64,8 @@ Vermittler (Cloudflare Worker) und von dort an den KI-Dienst (OpenAI):
 | `region`, Sprache | immer (Kern) | Land und Sprache des iPhones |
 | Gerätekennung | immer (Kern) | zufällige Kennung zur Begrenzung der Anfragen, nicht gespeichert |
 
-**Zurück kommt** je Sache auch ihre Stelle im ersten Foto (`spot_x`, `spot_y`, 0 bis 1000).
+**Zurück kommt** je Sache auch ihre Stelle im ersten Foto (`spot_x`, `spot_y`, 0 bis 1000) und ihre Form im Modell der
+Wohnung (`shape`, z. B. `sofa`). `shape` ist nur für das Bild; fehlt es, nimmt die App die übliche Form nach Art und Raum.
 
 **Nie übertragen:** Belegfotos, Schadensakte, Kaufpreise, Kaufdaten, Seriennummern, Notizen, Versicherungssumme,
 Sicherungsdateien. PDFs, Tabellen und Sicherungen gehen nur dorthin, wohin der Nutzer sie selbst teilt.
@@ -82,6 +83,13 @@ Noch nicht am gebauten Stand geprüft (kein Aufruf vor Zustimmung, keine Ortsdat
 | Zurückstellen, wenn | der Freigabetest den Zielwert verfehlt oder Nutzer im Vergleich mit dem Raumvideo keine Zeit sparen; dann Versprechen verkleinern auf „Liste und Belege ordnen“ ohne Wertschätzung |
 
 Preise werden in App Store Connect eingetragen (nicht im Code); die Bezahlseite zeigt die Preise aus dem Store.
+
+## Fotos vor dem Store
+- **Es gibt noch kein echtes Foto.** Das Beispielzimmer (`demo-scan.jpg`) und alle Möbel sind selbst berechnete Bilder
+  (`tools/bilder`), keine fremden Vorlagen. In der App steht am Beispiel-Ergebnis „Beispiel“; auf Store-Bildern nicht als echtes Foto ausgeben.
+- Gebraucht: ein echtes Querformat-Foto (mindestens 2.400 × 1.920) eines Wohnzimmers von vorn mit grauem Stoffsofa, zwei weißen
+  Regalen mit etwa 60 Büchern, Fernseher an der Wand, Stehlampe, Couchtisch und Teppich; ohne Personen, Briefe und Marken.
+  Danach `spot_x`/`spot_y` in `DemoInventory.json` neu setzen.
 
 ## Offen für Niels
 - Name und Anschrift in `docs/habgut/privacy.html`, Support-E-Mail in `docs/habgut/support.html`.

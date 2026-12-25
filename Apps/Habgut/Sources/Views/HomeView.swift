@@ -2,13 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Zuhause: die Wohnung als Grundriss mit einer Zahl, höchstens drei Zeilen und einem Knopf.
+/// Zuhause: die Wohnung als Modell mit einer Zahl. Der Knopf nennt den ersten Raum, der noch fehlt.
 struct HomeView: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
-    /// Raum, in den gerade neue Sachen kamen (seine Möbel fallen einmal herein).
-    let fresh: UUID?
     let onScan: (Room?) -> Void
     let onOpen: (Room) -> Void
     let onItem: (Item) -> Void
@@ -23,6 +21,7 @@ struct HomeView: View {
     @State private var notice: String?
 
     private var items: [Item] { rooms.flatMap(\.items) }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         let all = items
@@ -30,20 +29,26 @@ struct HomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head(totals)
-                home.padding(.top, 22)
+                FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, labels: !big) { id in
+                    if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
+                }
+                .padding(.top, 18)
+                if big {
+                    scanButton.padding(.top, 20)
+                    roomRows.padding(.top, 14)
+                }
+                rows(all).padding(.top, big ? 0 : 14)
                 Button(T("rooms.edit")) { editRooms = true }
-                    .font(.subheadline).foregroundStyle(Tone.line)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Tone.line)
                     .frame(minHeight: 44)
-                rows(all).padding(.top, 6)
+                    .padding(.top, 8)
+                    .accessibilityIdentifier("home.rooms")
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
-        .bottomAction {
-            Button(T("scan.button")) { onScan(nil) }.buttonStyle(MainButton())
-                .accessibilityIdentifier("home.scan")
-        }
+        .bottomAction(isShown: !big) { scanButton }
         .planPage()
         .toolbar(.hidden, for: .navigationBar)
         .shareSheet($shared) { _ in
@@ -67,34 +72,55 @@ struct HomeView: View {
             .fixedSize(horizontal: false, vertical: true)
         } else {
             let filled = rooms.filter { !$0.items.isEmpty }.count
-            HeadNumber(above: totals.isApproximate ? T("home.value.about") : T("home.value"),
+            HeadNumber(above: valueTitle(totals),
                        number: totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate),
-                       below: "\(T("n.pieces", totals.pieceCount)) \(T("home.inrooms", "\(filled)", "\(rooms.count)"))")
+                       below: big ? nil : T("home.things", T("n.things", totals.itemCount), "\(filled)", "\(rooms.count)"))
         }
     }
 
-    /// Grundriss; bei sehr großer Schrift dieselben Räume als Zeilen.
-    @ViewBuilder private var home: some View {
-        if typeSize.isAccessibilitySize {
-            VStack(spacing: 0) {
-                ForEach(rooms) { room in
-                    LineRow(title: room.name, detail: room.items.isEmpty ? T("room.empty") : PlanRoom(room: room).value) { onOpen(room) }
+    private func valueTitle(_ totals: Totals) -> String {
+        guard totals.isApproximate else { return T("home.value") }
+        return big ? T("home.value.short") : T("home.value.about")
+    }
+
+    /// Nennt den Raum, der als Nächstes fehlt; sind alle erfasst, entscheidet das Foto über den Raum.
+    private var scanButton: some View {
+        let next = RoomSetup.firstEmpty(rooms)
+        return Button { onScan(next) } label: {
+            ActionLabel(text: next.map { T("home.scan.room", $0.name) } ?? T("scan.button"), symbol: "camera")
+        }
+        .buttonStyle(MainButton())
+        .accessibilityIdentifier("home.scan")
+    }
+
+    /// Bei sehr großer Schrift stehen Name und Wert nicht unter den kleinen Räumen, sondern hier.
+    private var roomRows: some View {
+        ForEach(rooms) { room in
+            Button { onOpen(room) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
+                    Text(PlanRoom.valueText(room)).font(.title3).foregroundStyle(Tone.mute)
                 }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, 14)
+                .contentShape(Rectangle())
             }
-        } else {
-            FloorPlanView(rooms: rooms.map { PlanRoom(room: $0) }, fresh: fresh) { id in
-                if let room = rooms.first(where: { $0.id == id }) { onOpen(room) }
-            }
+            .buttonStyle(PressDim())
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+            .overlay(alignment: .bottom) { Rule() }
         }
     }
 
     @ViewBuilder private func rows(_ items: [Item]) -> some View {
         if claim.draft != nil {
             LineRow(title: T("home.claim"), detail: T("home.claim.d"), tint: Tone.hit, action: onClaim)
+                .accessibilityIdentifier("home.claim")
         }
-        let open = items.filter(\.needsCheck).count
-        if open > 0 {
-            LineRow(title: T("home.check", open), tint: Tone.warn, action: onCheckList)
+        let open = items.filter(\.needsCheck).sorted { $0.totalRange.high > $1.totalRange.high }
+        if !open.isEmpty {
+            LineRow(title: T("home.check", open.count), detail: open.prefix(3).map(\.shortName).joined(separator: ", "), action: onCheckList)
                 .accessibilityIdentifier("home.check")
         }
         if let soon = WarrantyReminder.endingSoon(items).first, let until = soon.warrantyUntil {
@@ -160,7 +186,7 @@ struct RoomsEditor: View {
                                     .accessibilityLabel(T("rooms.more", room.name))
                             }
                         }
-                        .listRowBackground(Tone.room)
+                        .listRowBackground(Tone.page)
                     }
                     .onMove(perform: move)
                 } footer: {
@@ -170,7 +196,7 @@ struct RoomsEditor: View {
                     ForEach(RoomKind.allCases) { kind in
                         Button(kind.title) { RoomSetup.add(kind, to: rooms, context: context) }
                             .foregroundStyle(Tone.line)
-                            .listRowBackground(Tone.room)
+                            .listRowBackground(Tone.page)
                     }
                 }
             }

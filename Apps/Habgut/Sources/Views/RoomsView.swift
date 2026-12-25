@@ -10,19 +10,34 @@ struct RoomsView: View {
     @Binding var filter: ItemFilter
     let onOpen: (Room) -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @FocusState private var typing: Bool
+    @State private var searching = false
     @State private var query = ""
     @State private var editing: Item?
 
     private var results: [Item] { ItemSearch.results(rooms.flatMap(\.items), query: query, filter: filter) }
 
+    /// Suche und Filter sind zu, solange niemand sucht; ein von außen gesetzter Filter ist immer zu sehen.
+    private var showsSearch: Bool { searching || filter != .all || !query.isEmpty }
+
     var body: some View {
         let found = results
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("tab.rooms")).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
-                    .accessibilityAddTraits(.isHeader)
-                search.padding(.top, 14)
-                filterMenu(found)
+                HStack(alignment: .top, spacing: 12) {
+                    Text(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
+                        .font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityAddTraits(.isHeader)
+                    RoundButton(symbol: showsSearch ? "xmark" : "magnifyingglass", label: showsSearch ? T("search.close") : T("search.open"), action: toggleSearch)
+                        .accessibilityIdentifier("list.search.open")
+                }
+                if showsSearch {
+                    search.padding(.top, 14)
+                    filterMenu
+                }
                 if found.isEmpty {
                     empty.padding(.top, 24)
                 } else {
@@ -34,7 +49,7 @@ struct RoomsView: View {
                     ForEach(loose) { item in row(item) }
                 }
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 24)
         }
@@ -44,10 +59,23 @@ struct RoomsView: View {
         .sheet(item: $editing) { item in ItemPager(items: results, start: item) }
     }
 
+    private func toggleSearch() {
+        if showsSearch {
+            searching = false
+            typing = false
+            query = ""
+            filter = .all
+        } else {
+            searching = true
+            typing = true
+        }
+    }
+
     private var search: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(Tone.mute).accessibilityHidden(true)
             TextField(T("search.prompt"), text: $query)
+                .focused($typing)
                 .autocorrectionDisabled()
                 .submitLabel(.search)
                 .accessibilityIdentifier("list.search")
@@ -60,14 +88,11 @@ struct RoomsView: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 48)
-        .background(Tone.room, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Tone.rule, lineWidth: 1))
+        .background(Tone.soft, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
     }
 
-    private func filterMenu(_ found: [Item]) -> some View {
+    private var filterMenu: some View {
         HStack(spacing: 12) {
-            Text(T("n.things", found.count)).font(.subheadline).foregroundStyle(Tone.mute)
-            Spacer(minLength: 0)
             Menu {
                 Picker(T("filter.title"), selection: $filter) {
                     ForEach(ItemFilter.allCases) { Text($0.title).tag($0) }
@@ -82,18 +107,25 @@ struct RoomsView: View {
                 .frame(minHeight: 44)
             }
             .accessibilityIdentifier("list.filter")
+            Spacer(minLength: 0)
         }
         .padding(.top, 4)
     }
 
+    /// Raum mit seiner Summe; bei Suche und Filter die Summe der Treffer.
     private func group(_ room: Room, _ items: [Item]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let totals = Totals(items: items)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return VStack(alignment: .leading, spacing: 0) {
             Button { onOpen(room) } label: {
-                HStack {
+                layout {
                     Text(room.name).font(.title3.weight(.semibold)).foregroundStyle(Tone.ink)
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Tone.mute).accessibilityHidden(true)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                    if !totals.all.isZero {
+                        Text(totals.all.compact(approximate: totals.isApproximate)).font(.subheadline).foregroundStyle(Tone.mute)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .multilineTextAlignment(.leading)
                 .frame(minHeight: 48)
                 .contentShape(Rectangle())
@@ -122,6 +154,7 @@ struct RoomsView: View {
 struct RoomDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     let room: Room
     let onScan: () -> Void
 
@@ -147,9 +180,11 @@ struct RoomDetailView: View {
     private var page: some View {
         let totals = room.totals
         let items = room.sortedItems
+        let big = typeSize.isAccessibilitySize
         return List {
             VStack(alignment: .leading, spacing: 0) {
                 head(totals)
+                if big { scanButton(items.isEmpty).padding(.top, 16) }
                 if !room.photos.isEmpty { photos.padding(.top, 18) }
             }
             .padding(.bottom, 10)
@@ -176,10 +211,7 @@ struct RoomDetailView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .environment(\.defaultMinListRowHeight, 0)
-        .bottomAction {
-            Button(items.isEmpty ? T("scan.button") : T("roomdetail.scan.more"), action: onScan).buttonStyle(MainButton())
-                .accessibilityIdentifier("room.scan")
-        }
+        .bottomAction(isShown: !big) { scanButton(items.isEmpty) }
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle(room.name)
         .navigationBarTitleDisplayMode(.large)
@@ -199,6 +231,12 @@ struct RoomDetailView: View {
         } message: {
             Text(T("roomdetail.delete.message", items.count))
         }
+    }
+
+    private func scanButton(_ isEmpty: Bool) -> some View {
+        Button(action: onScan) { ActionLabel(text: isEmpty ? T("scan.button") : T("roomdetail.scan.more"), symbol: "camera") }
+            .buttonStyle(MainButton())
+            .accessibilityIdentifier("room.scan")
     }
 
     private var moreMenu: some View {
@@ -297,7 +335,7 @@ struct RoomPhotoSheet: View {
                                 .accessibilityLabel(T("room.photo.a11y", photo.createdAt.longText))
                             Text(photo.createdAt.longText).font(.callout).foregroundStyle(Tone.mute)
                         }
-                        .padding(24)
+                        .padding(20)
                     }
                 } else {
                     Color.clear
@@ -324,6 +362,6 @@ extension View {
     func plainRow() -> some View {
         listRowBackground(Tone.page)
             .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: 24, bottom: 0, trailing: 24))
+            .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
     }
 }

@@ -74,6 +74,31 @@ struct ClaimDraft: Codable, Equatable {
         }
     }
 
+    /// Schalter „Ganzer Raum“: Schon Markiertes behält seine Angabe.
+    mutating func setRoom(_ items: [Item], affected isOn: Bool) {
+        for item in items {
+            let key = item.id.uuidString
+            if isOn { affected[key] = affected[key] ?? cause?.usualDamage ?? .damaged } else { affected[key] = nil }
+        }
+    }
+
+    /// Der erste offene Schritt und seine Nummer; nil, wenn alles erledigt ist.
+    var nextStep: (step: Step, number: Int)? {
+        steps.firstIndex { !done.contains($0) }.map { (step: steps[$0], number: $0 + 1) }
+    }
+
+    /// Nach einem Einbruch sind Sachen weg, sonst betroffen.
+    var isGone: Bool { cause == .burglary }
+
+    /// Zeile unter einem Raum: „Fernseher weg“, „3 von 7 weg“, „2 von 7 betroffen“.
+    func caption(for room: Room) -> String {
+        if room.items.isEmpty { return T("claim.notlisted") }
+        let hit = room.items.filter { affected[$0.id.uuidString] != nil }
+        guard let first = hit.first else { return PlanRoom.valueText(room) }
+        if hit.count == 1 { return T(isGone ? "claim.gone.one" : "claim.hit.one", first.shortName) }
+        return T(isGone ? "claim.gone.count" : "claim.hit.count", "\(hit.count)", "\(room.items.count)")
+    }
+
     /// Andere Ursache: Vorgaben ziehen mit, von Hand Geändertes bleibt.
     mutating func setCause(_ new: Cause?) {
         let before = cause?.usualDamage ?? .damaged

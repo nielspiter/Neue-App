@@ -9,8 +9,16 @@ struct HabgutApp: App {
     @State private var claim = ClaimBook()
     /// Sprachauswahl unter „Ich“: Ein Wechsel zeichnet die ganze App neu, ohne Neustart.
     @AppStorage(AppLang.key) private var language = ""
+    /// Begrüßung gesehen; `core.stage` ist der Stand im Kern (0 = noch vor der ersten Frage).
+    @AppStorage(WelcomeView.seenKey) private var welcomeSeen = false
+    @AppStorage("core.stage") private var stage = 0
 
     init() {
+        // Bildschirmfotos: `-shotStage 0` zeigt die Begrüßung, mit `-shotQuestion 0` gleich die Raumauswahl danach.
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "shotStage") == "0" {
+            defaults.set(defaults.object(forKey: "shotQuestion") != nil, forKey: WelcomeView.seenKey)
+        }
         ScreenshotSupport.seedAnswersIfRequested()
         _core = State(initialValue: AppRecipe.services())
     }
@@ -18,26 +26,29 @@ struct HabgutApp: App {
     var body: some Scene {
         WindowGroup {
             LockedRoot(lock: lock) {
-                CoreRoot(
-                    questions: AppRecipe.questions,
-                    finishTitle: T("q.finish"),
-                    onAnswers: { _ in },
-                    plan: { answers, next in
-                        PlanView(answers: answers) {
-                            // Erst der leere Grundriss, dann sofort das erste Raumfoto: das erste Ergebnis kommt vor jeder Bezahlseite.
-                            core.wantsImmediateScan = true
-                            next()
-                        }
-                    },
-                    main: { RootView() }
-                )
+                if WelcomeView.isDue(stage: stage, seen: welcomeSeen) {
+                    WelcomeView { withAnimation(.easeInOut(duration: 0.25)) { welcomeSeen = true } }
+                } else {
+                    CoreRoot(
+                        questions: AppRecipe.questions,
+                        finishTitle: T("q.finish"),
+                        onAnswers: { _ in },
+                        plan: { answers, next in
+                            PlanView(answers: answers) {
+                                // Erst der leere Grundriss, dann sofort das erste Raumfoto: das erste Ergebnis kommt vor jeder Bezahlseite.
+                                core.wantsImmediateScan = true
+                                next()
+                            }
+                        },
+                        main: { RootView() }
+                    )
+                }
             }
             .environment(core)
             .environment(lock)
             .environment(claim)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(PlanPicture()))
-            .environment(\.paywallHero, AnyView(PlanPicture(onlyTopRow: true).padding(.top, 24)))
+            .environment(\.paywallPage, { close in AnyView(HabgutPaywall(onClose: close)) })
             .environment(\.locale, AppLang.locale)
             .tint(Tone.line)
             .id(language)

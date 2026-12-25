@@ -58,6 +58,9 @@ struct BackupFile: Codable, Equatable {
         var quantityConfirmed: Bool? = nil
         /// true, wenn es den Beleg nicht mehr gibt; sonst nicht in der Datei.
         var receiptUnavailable: Bool? = nil
+        /// Form und Lage im Modell der Wohnung; ältere Sicherungen haben beides nicht.
+        var shape: String? = nil
+        var spotX: Int? = nil
     }
 
     enum Failure: Error { case unreadable, newerVersion }
@@ -203,7 +206,8 @@ extension BackupFile.ItemRecord {
             warrantyUntil: item.warrantyUntil, note: item.note, photo: item.photo,
             morePhotos: item.morePhotos.isEmpty ? nil : item.morePhotos, receipt: item.receipt, createdAt: item.createdAt,
             quantityConfirmed: item.quantityConfirmed ? nil : false,
-            receiptUnavailable: item.receiptUnavailable ? true : nil
+            receiptUnavailable: item.receiptUnavailable ? true : nil,
+            shape: item.shapeRaw, spotX: item.spotX
         )
     }
 
@@ -217,6 +221,8 @@ extension BackupFile.ItemRecord {
         item.quantity = max(quantity, 1)
         item.quantityConfirmed = quantityConfirmed ?? true
         item.receiptUnavailable = receiptUnavailable ?? false
+        item.shapeRaw = shape
+        item.spotX = spotX
         item.conditionRaw = condition
         item.aiLow = aiLow
         item.aiHigh = aiHigh
@@ -303,7 +309,7 @@ enum AutoBackup {
 /// Dateien, die der Nutzer selbst geteilt oder abgelegt hat, gehören ihm und bleiben.
 enum DataWipe {
     static let keys = [Household.areaKey, Household.insuredKey, BackupFile.lastBackupKey, AutoBackup.lastKey, Yearly.key,
-                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey]
+                       Yearly.askedKey, ChangeLog.key, ClaimBook.key, RoomSetup.createdKey, WelcomeView.seenKey]
 
     @MainActor
     static func run(context: ModelContext, defaults: UserDefaults = .standard) async {

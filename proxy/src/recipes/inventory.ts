@@ -11,12 +11,19 @@ export const CATEGORIES = [
   "jewelry_watches", "art_collectibles", "sports_leisure", "tools", "kids_toys", "instruments", "other",
 ] as const;
 
+/** Formen im Modell der Wohnung (gleiche Liste wie `Furniture` in Apps/Habgut). */
+export const SHAPES = [
+  "sofa", "armchair", "table", "dining_table", "shelf", "tv", "lamp", "rug", "bed", "wardrobe", "desk", "laptop",
+  "dresser", "stove", "washer", "jewelry", "books", "other",
+] as const;
+
 /**
  * Habgut: Raum oder Gegenstand fotografieren → Liste der sichtbaren Gegenstände mit heutigem Neuwert als Spanne.
  * Die App rechnet Summen, Versicherungs-Check und Wertsachen-Grenze selbst und kennzeichnet jeden KI-Wert als
  * Schätzung. Ein eigener Wert des Nutzers ersetzt die Schätzung; Kaufpreis und Beleg bleiben als Nachweis daneben stehen.
  * spot_x/spot_y: Mitte des Gegenstands im ersten Foto (0 bis 1000 von links/oben), -1 wenn dort nicht zu sehen.
  * Daraus setzt die App Nummern auf das Foto und schneidet je Eintrag ein kleines Bild aus.
+ * shape: Form, mit der das Stück im Modell der Wohnung steht. Nur für das Bild; die App kommt auch ohne aus.
  */
 export const recipe: AnalysisRecipe = {
   id: "inventory",
@@ -39,6 +46,7 @@ export const recipe: AnalysisRecipe = {
       serial_hint: str,
       spot_x: int,
       spot_y: int,
+      shape: oneOf(...SHAPES),
     })),
     missed_hint: str,
     confidence: oneOf("low", "medium", "high"),
@@ -64,6 +72,7 @@ What to return:
   - valuable: true for jewellery, watches, precious metals, art, antiques, collections (stamps, coins), furs, silver cutlery. Never for furniture, electronics or appliances, however expensive. These count as "Wertsachen" with a lower insurance limit.
   - serial_hint: where the owner can find the serial or model number on this kind of item (e.g. "Type plate on the back of the TV, bottom right"), or an empty string for items without one.
   - spot_x / spot_y: where the centre of the item is in the FIRST photo, as whole numbers from 0 to 1000 (x from the left edge, y from the top edge). For several identical pieces use the centre of the clearest one. Both -1 if the item is not visible in the first photo or you are not sure where it is.
+  - shape: which simple picture stands for the item in a drawn model of the home. Pick the closest one: "sofa", "armchair" (also single chairs), "table" (coffee or side table), "dining_table", "shelf", "tv" (also monitors), "lamp", "rug", "bed", "wardrobe", "desk", "laptop" (also tablets), "dresser" (also sideboards), "stove" (also fitted kitchens and fridges), "washer" (also dryers and dishwashers), "jewelry" (also watches), "books". If none fits, use "other"; never force a wrong one.
 - missed_hint: one sentence on what is probably there but not visible and worth adding by hand (e.g. "Contents of the closed wardrobe: clothing is often the largest item in a bedroom"). Empty string if nothing.
 - confidence: overall confidence for the whole photo.
 - note: one short sentence on what limited the assessment (dark, blurry, cut off, only part of the room) or what to photograph next, or an empty string.

@@ -39,9 +39,11 @@ struct DetectedItem: Codable, Equatable, Hashable {
     /// Mitte des Gegenstands im ersten Foto, 0 bis 1000 von links und von oben; fehlt oder ist negativ, wenn unklar.
     var spotX: Int? = nil
     var spotY: Int? = nil
+    /// Welche Form das Stück im Modell der Wohnung hat (SHAPES im Proxy); ältere Antworten haben das Feld nicht.
+    var shape: String? = nil
 
     enum CodingKeys: String, CodingKey {
-        case spotX = "spot_x", spotY = "spot_y"
+        case spotX = "spot_x", spotY = "spot_y", shape
         case name, category, brandModel = "brand_model", quantity, condition
         case newValueLow = "new_value_low", newValueHigh = "new_value_high", confidence, reason, valuable
         case serialHint = "serial_hint"
@@ -171,6 +173,10 @@ final class Item {
     /// Vom Nutzer gesagt: Den Beleg gibt es nicht mehr. Dann fragt Habgut nicht weiter danach.
     var receiptUnavailable: Bool = false
     var note: String = ""
+    /// Form im Modell der Wohnung laut KI; nil = nach Warengruppe und Raum.
+    var shapeRaw: String?
+    /// Lage im Raumfoto von links, 0 bis 1000; danach stehen die Möbel im Modell.
+    var spotX: Int?
     @Attribute(.externalStorage) var photo: Data?
     @Attribute(.externalStorage) var receipt: Data?
     var createdAt: Date = Date()
@@ -196,13 +202,21 @@ final class Item {
         aiReason = detected.reason
         aiValuable = detected.valuable
         serialHint = detected.serialHint
+        shapeRaw = detected.shape.flatMap(Furniture.init(rawValue:))?.rawValue
+        spotX = detected.spotX.flatMap { (0...1000).contains($0) ? $0 : nil }
         self.photo = photo
     }
 
     var category: ItemCategory {
         get { ItemCategory(rawValue: categoryRaw) ?? .other }
-        set { categoryRaw = newValue.rawValue }
+        set {
+            guard newValue.rawValue != categoryRaw else { return }
+            categoryRaw = newValue.rawValue
+            // Andere Art von Hand gewählt: Die Form der KI passt nicht mehr.
+            shapeRaw = nil
+        }
     }
+    var shape: Furniture? { shapeRaw.flatMap(Furniture.init(rawValue:)) }
     var condition: ItemCondition {
         get { ItemCondition(rawValue: conditionRaw) ?? .good }
         set { conditionRaw = newValue.rawValue }

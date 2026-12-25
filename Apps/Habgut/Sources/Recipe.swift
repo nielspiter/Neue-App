@@ -5,7 +5,7 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "inventory"
 
-    /// Tinte auf hellem Papier: Systemschrift, eine Farbe, keine Verläufe. Das Bild der App ist der Grundriss.
+    /// Weiße Seite, ein Blau, Systemschrift, keine Karten. Das Bild der App ist das Modell der Wohnung.
     static let theme: Theme = {
         var theme = Theme(
             accent: Tone.line,
@@ -15,7 +15,7 @@ enum AppRecipe {
             cornerRadius: 12,
             scanSymbol: "camera",
             surface: .outlined,
-            buttonShape: .rounded,
+            buttonShape: .capsule,
             buttonFill: .solid,
             backdrop: .plain,
             headingWeight: .semibold,
@@ -70,19 +70,22 @@ enum AppRecipe {
     @MainActor
     static func services() -> CoreServices {
         CoreText.apply(language: AppLang.current, overrides: KernTexts.own())
-        let demo = Bundle.main.url(forResource: "DemoInventory", withExtension: "json").flatMap { try? Data(contentsOf: $0) }
-        return CoreServices(config: config, paywall: paywall, demoResult: demo)
+        return CoreServices(config: config, paywall: paywall, demoResult: DemoInventory.data())
     }
 
+    /// Beispiel für die Bezahlseite: Anzahl und Neuwert aus der mitgelieferten Beispiel-Auswertung, also nie frei erfunden.
+    static let example: (count: Int, range: ValueRange)? = {
+        guard let demo = DemoInventory.raw() else { return nil }
+        return (count: demo.items.count, range: demo.items.reduce(ValueRange.zero) { $0 + $1.range })
+    }()
+
     /// Ehrlich: Das Abo bringt genau eines, beliebig viele Raumfotos. Alles andere ist frei und steht als Satz dabei.
+    /// Gezeigt wird die eigene Seite `HabgutPaywall`; der Kern braucht den Inhalt trotzdem.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
             subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "camera", text: T("paywall.b.scans"), freeValue: "5×", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "checklist", text: T("paywall.b.list"), freeValue: "5×", premiumValue: "∞")
-            ],
+            benefits: [PaywallBenefit(systemImage: "camera", text: T("paywall.sub"), freeValue: "5×", premiumValue: "∞")],
             symbol: "",
             freeNote: T("paywall.free")
         )
@@ -111,13 +114,9 @@ enum AppRecipe {
         )
     }
 
-    /// Begrüßung und eine Frage: welche Räume es gibt. Die Versicherungssumme fragt die App erst dort, wo sie gebraucht wird.
+    /// Nach der Begrüßung (`WelcomeView`) genau eine Frage: welche Räume es gibt. Die Versicherungssumme fragt die App erst dort, wo sie gebraucht wird.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "square.split.2x2", bullets: [])
-            ),
             OnboardingQuestion(
                 id: "rooms", title: T("q.rooms.title"), subtitle: T("q.rooms.sub"),
                 kind: .multiChoice(

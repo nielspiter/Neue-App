@@ -2,11 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Schadensakte: Räume im Grundriss antippen, einzelne Sachen abwählen, Schritte abhaken, Liste weitergeben.
+/// Schadensakte: die Wohnung mit roten Lücken. Raum antippen und Sachen markieren, Schritte abhaken, Liste weitergeben.
 /// Bleibt gespeichert, bis der Nutzer sie abschließt.
 struct ClaimView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(ClaimBook.self) private var book
     @Query(sort: \Room.createdAt) private var rooms: [Room]
 
@@ -15,20 +16,19 @@ struct ClaimView: View {
     @State private var openRoom: Room?
     @State private var previewed: SharedFile?
     @State private var confirmClose = false
+    @State private var editCause = false
     @State private var failed = false
 
     private var filled: [Room] { rooms.filter { !$0.items.isEmpty } }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         page
-            .bottomAction { bottom }
-            .background(Tone.page.ignoresSafeArea())
-            .navigationTitle(T("claim.title"))
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button(T("common.close")) { dismiss() } }
-            }
+            .bottomAction(isShown: !big) { createButton }
+            .planPage()
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $openRoom) { room in ClaimRoomSheet(room: room, draft: $draft) }
+            .sheet(isPresented: $editCause) { causeSheet }
             .pdfPreview($previewed)
             .alert(T("export.failed"), isPresented: $failed) { Button(T("common.ok"), role: .cancel) {} }
             .confirmationDialog(T("claim.finish.title"), isPresented: $confirmClose, titleVisibility: .visible) {
@@ -45,55 +45,88 @@ struct ClaimView: View {
             .tint(Tone.line)
     }
 
-    private var bottom: some View {
-        let hit = draft.items(in: rooms)
-        let totals = Totals(items: hit)
-        return VStack(spacing: 8) {
-            if !hit.isEmpty {
-                Text(T("claim.summary", T("n.things", totals.itemCount), totals.allText)).font(.callout).foregroundStyle(Tone.ink)
-                    .multilineTextAlignment(.center)
-            }
-            Button(T("claim.create"), action: create).buttonStyle(MainButton()).disabled(hit.isEmpty)
-                .accessibilityIdentifier("claim.create")
-        }
+    private var createButton: some View {
+        Button(action: create) { ActionLabel(text: T("claim.create"), symbol: "square.and.arrow.up") }
+            .buttonStyle(MainButton())
+            .disabled(draft.items(in: rooms).isEmpty)
+            .accessibilityIdentifier("claim.create")
     }
 
     private var page: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                causeBlock
-                PartTitle(T("claim.what")).padding(.top, 30)
-                Text(filled.isEmpty ? T("claim.what.empty") : T("claim.what.d")).font(.callout).foregroundStyle(Tone.mute).padding(.top, 4)
-                if !filled.isEmpty { plan.padding(.top, 16) }
-                ForEach(filled.filter { draft.extent(of: $0.items) != .none }) { room in
-                    let count = room.items.filter { draft.damage(of: $0.id) != nil }.count
-                    LineRow(title: room.name, value: T("claim.count", "\(count)", "\(room.items.count)")) { openRoom = room }
+        ScrollViewReader { reader in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    head
+                    if draft.cause == nil { causeBlock.padding(.top, 18) }
+                    affected.padding(.top, 20)
+                    summary(reader)
+                    if big { createButton.padding(.top, 20) }
+                    steps.padding(.top, 30).id(Self.stepsMark)
+                    papers.padding(.top, 30)
+                    Button(T("claim.finish")) { confirmClose = true }
+                        .font(.body).foregroundStyle(Tone.line).frame(minHeight: 52).padding(.top, 16)
+                        .accessibilityIdentifier("claim.finish")
                 }
-                steps.padding(.top, 30)
-                papers.padding(.top, 30)
-                Button(T("claim.finish")) { confirmClose = true }
-                    .font(.body).foregroundStyle(Tone.hit).frame(minHeight: 52).padding(.top, 16)
-                    .accessibilityIdentifier("claim.finish")
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                .padding(.bottom, 24)
             }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 24)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
+            .scrollDismissesKeyboard(.interactively)
         }
-        .scrollDismissesKeyboard(.interactively)
     }
+
+    private static let stepsMark = "steps"
 
     private func load() {
         guard !loaded else { return }
         if let saved = book.draft { draft = saved }
-        // Nur für automatische Bildschirmfotos (`-openClaim YES`): Einbruch, drei Stücke im Wohnzimmer.
-        if UserDefaults.standard.bool(forKey: "openClaim"), draft.isEmpty,
-           let room = rooms.max(by: { $0.items.count < $1.items.count }) {
+        // Nur für automatische Bildschirmfotos (`-openClaim YES`): Einbruch, drei Stücke aus drei Räumen.
+        if UserDefaults.standard.bool(forKey: "openClaim"), draft.isEmpty {
             draft.setCause(.burglary)
-            for item in room.sortedItems.prefix(3) { draft.toggle(item.id) }
-            draft.done = [.police]
+            draft.date = Calendar.current.date(byAdding: .day, value: -2, to: .now) ?? .now
+            let gone: [Furniture] = [.tv, .jewelry, .laptop]
+            for item in rooms.flatMap(\.items) {
+                if let shape = item.shape, gone.contains(shape) { draft.toggle(item.id) }
+            }
+            draft.done = [.police, .cards]
         }
         DispatchQueue.main.async { loaded = true }
+    }
+
+    // MARK: Kopf
+
+    private var title: String {
+        if draft.items(in: rooms).isEmpty { return T("claim.what") }
+        return draft.isGone ? T("claim.gone.title") : T("claim.hit.title")
+    }
+
+    private var head: some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                if let cause = draft.cause {
+                    Button { editCause = true } label: {
+                        HStack(spacing: 6) {
+                            Text(T("claim.when", cause.title, draft.date.dayText))
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.semibold)).accessibilityHidden(true)
+                        }
+                        .font(.body).foregroundStyle(Tone.mute)
+                        .multilineTextAlignment(.leading)
+                        .frame(minHeight: 44, alignment: .top)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressDim())
+                    .accessibilityHint(T("claim.cause"))
+                    .accessibilityIdentifier("claim.cause")
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            RoundButton(symbol: "xmark", label: T("common.close")) { dismiss() }
+                .accessibilityIdentifier("claim.close")
+        }
     }
 
     private var causeBlock: some View {
@@ -108,31 +141,67 @@ struct ClaimView: View {
         }
     }
 
-    @ViewBuilder private var plan: some View {
-        if typeSize.isAccessibilitySize {
-            ForEach(filled) { room in
-                Toggle(room.name, isOn: Binding(get: { draft.extent(of: room.items) != .none }, set: { _ in draft.toggleRoom(room.items) }))
-                    .frame(minHeight: 52)
-            }
+    private var causeSheet: some View {
+        NavigationStack {
+            ScrollView { causeBlock.padding(20) }
+                .background(Tone.page.ignoresSafeArea())
+                .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { editCause = false } } }
+        }
+        .tint(Tone.line)
+        .presentationDetents([.medium, .large])
+    }
+
+    // MARK: Wohnung
+
+    @ViewBuilder private var affected: some View {
+        if filled.isEmpty {
+            Text(T("claim.what.empty")).font(.body).foregroundStyle(Tone.mute)
         } else {
-            FloorPlanView(rooms: rooms.map(planRoom)) { id in
-                guard let room = filled.first(where: { $0.id == id }) else { return }
-                Haptics.tick()
-                draft.toggleRoom(room.items)
+            let hit = draft.selectedIDs
+            FloorPlanView(rooms: rooms.map { PlanRoom(room: $0, value: draft.caption(for: $0), hit: hit) }, labels: !big, showsPlus: false) { id in
+                if let room = filled.first(where: { $0.id == id }) { openRoom = room }
+            }
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: draft.affected)
+            if big {
+                ForEach(filled) { room in
+                    LineRow(title: room.name, detail: draft.caption(for: room)) { openRoom = room }
+                }
             }
         }
     }
 
-    private func planRoom(_ room: Room) -> PlanRoom {
-        let count = room.items.filter { draft.damage(of: $0.id) != nil }.count
-        let mark: PlanRoom.Mark
-        switch draft.extent(of: room.items) {
-        case .none: mark = .none
-        case .some: mark = .some
-        case .all: mark = .all
+    @ViewBuilder private func summary(_ reader: ScrollViewProxy) -> some View {
+        let totals = Totals(items: draft.items(in: rooms))
+        VStack(alignment: .leading, spacing: 0) {
+            if totals.itemCount > 0 {
+                sum(totals).padding(.top, 12)
+            } else if !filled.isEmpty {
+                Text(T("claim.what.d")).font(.callout).foregroundStyle(Tone.mute).padding(.vertical, 14)
+            }
+            if draft.cause != nil, let next = draft.nextStep {
+                LineRow(title: T("claim.next", next.step.title), detail: T("claim.step", "\(next.number)", "\(draft.steps.count)"), symbol: "chevron.down") {
+                    if reduceMotion {
+                        reader.scrollTo(Self.stepsMark, anchor: .top)
+                    } else {
+                        withAnimation(.easeInOut(duration: 0.3)) { reader.scrollTo(Self.stepsMark, anchor: .top) }
+                    }
+                }
+                .accessibilityIdentifier("claim.next")
+            }
         }
-        let value = count == 0 ? T("n.things", room.items.count) : T("claim.plan", count)
-        return PlanRoom(room: room, value: value, mark: room.items.isEmpty ? .none : mark)
+    }
+
+    private func sum(_ totals: Totals) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(T(totals.isApproximate ? "sum.about" : "sum.exact", T("n.things", totals.itemCount))).foregroundStyle(Tone.ink)
+            if !big { Spacer(minLength: 0) }
+            Text(totals.all.isZero ? T("value.none") : totals.all.headline(approximate: totals.isApproximate))
+                .fontWeight(.semibold).foregroundStyle(Tone.ink)
+        }
+        .font(.body)
+        .frame(minHeight: 52)
+        .accessibilityElement(children: .combine)
     }
 
     private var steps: some View {
@@ -145,7 +214,7 @@ struct ClaimView: View {
                     if done { draft.done.remove(step) } else { draft.done.insert(step) }
                 } label: {
                     HStack(alignment: .top, spacing: 14) {
-                        CheckBox(isOn: done)
+                        CheckCircle(isOn: done)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(step.title).font(.body).foregroundStyle(Tone.ink)
                             if !done { Text(step.detail).font(.subheadline).foregroundStyle(Tone.mute) }
@@ -202,6 +271,12 @@ struct ClaimRoomSheet: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 0) {
+                    Toggle(T("claim.room.all"), isOn: Binding(
+                        get: { draft.extent(of: room.items) == .all },
+                        set: { draft.setRoom(room.items, affected: $0) }))
+                        .font(.body.weight(.semibold)).foregroundStyle(Tone.ink)
+                        .frame(minHeight: 56)
+                        .accessibilityIdentifier("claim.room.all")
                     ForEach(room.sortedItems) { item in
                         let damage = draft.damage(of: item.id)
                         VStack(alignment: .leading, spacing: 0) {
@@ -211,7 +286,7 @@ struct ClaimRoomSheet: View {
                                 draft.toggle(item.id)
                             } label: {
                                 HStack(alignment: .top, spacing: 14) {
-                                    CheckBox(isOn: damage != nil)
+                                    CheckCircle(isOn: damage != nil)
                                     VStack(alignment: .leading, spacing: 2) {
                                         Text(item.titleWithCount(item.displayName)).font(.body).foregroundStyle(Tone.ink)
                                         Text(item.valueLine).font(.subheadline).foregroundStyle(Tone.mute)
@@ -243,7 +318,7 @@ struct ClaimRoomSheet: View {
                         }
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 20)
                 .padding(.vertical, 12)
             }
             .background(Tone.page.ignoresSafeArea())
@@ -252,24 +327,6 @@ struct ClaimRoomSheet: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { dismiss() } } }
         }
         .tint(Tone.line)
-    }
-}
-
-/// Eckiges Kästchen zum Abhaken.
-struct CheckBox: View {
-    let isOn: Bool
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 26
-
-    var body: some View {
-        let side = min(size, 40)
-        RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(isOn ? Tone.line : Tone.room)
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(isOn ? Tone.line : Tone.dash, lineWidth: 1.5))
-            .overlay {
-                if isOn { Image(systemName: "checkmark").font(.system(size: side * 0.5, weight: .bold)).foregroundStyle(Tone.onLine) }
-            }
-            .frame(width: side, height: side)
-            .accessibilityHidden(true)
     }
 }
 
@@ -292,8 +349,8 @@ struct FlowChoice<Option: Identifiable & Equatable>: View {
                         .foregroundStyle(isOn ? Tone.onLine : Tone.ink)
                         .padding(.horizontal, 16)
                         .frame(minHeight: 44)
-                        .background(isOn ? Tone.line : Tone.room, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(isOn ? Tone.line : Tone.rule, lineWidth: 1))
+                        .background(isOn ? Tone.line : Tone.page, in: Capsule())
+                        .overlay(Capsule().stroke(isOn ? Tone.line : Tone.rule, lineWidth: 1))
                 }
                 .buttonStyle(PressDim())
                 .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)

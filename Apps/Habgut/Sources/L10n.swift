@@ -81,6 +81,11 @@ extension Date {
     var longText: String { formatted(Date.FormatStyle(date: .long, time: .omitted).locale(AppLang.locale)) }
     /// "24. Dez. 2026".
     var shortText: String { formatted(Date.FormatStyle(date: .abbreviated, time: .omitted).locale(AppLang.locale)) }
+    /// "24. Dezember", das Jahr nur, wenn es nicht das laufende ist.
+    var dayText: String {
+        guard Calendar.current.isDate(self, equalTo: .now, toGranularity: .year) else { return longText }
+        return formatted(Date.FormatStyle().locale(AppLang.locale).day().month(.wide))
+    }
     /// "24.12.2026".
     var numericText: String { formatted(Date.FormatStyle(date: .numeric, time: .omitted).locale(AppLang.locale)) }
 }

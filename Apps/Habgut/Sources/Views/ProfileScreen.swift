@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ich: Sprache, Sperre, jährliche Erinnerung und die gemeinsamen Einstellungen.
+/// Ich: Sperre, jährliche Erinnerung, Sicherung, Sprache und die gemeinsamen Einstellungen.
 struct ProfileScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.scenePhase) private var phase
@@ -12,9 +12,40 @@ struct ProfileScreen: View {
     @AppStorage(Yearly.key) private var yearly = false
     @State private var showLanguages = false
     @State private var denied = false
+    @State private var shared: SharedFile?
+    @State private var lastBackup = BackupFile.lastBackup
+    @State private var failed = false
 
     var body: some View {
         CoreSettingsView(layout: CoreSettingsLayout(order: [.app, .subscription, .privacy, .help, .legal]), onDeleteAllData: deleteAll) {
+            Section {
+                Toggle(T("profile.lock"), isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } }))
+                    .disabled(!AppLock.isAvailable && !lock.isEnabled)
+                    .accessibilityIdentifier("me.lock")
+            } footer: {
+                Text(AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
+            }
+            Section {
+                Toggle(T("profile.yearly"), isOn: Binding(get: { yearly }, set: setYearly))
+                    .accessibilityIdentifier("me.yearly")
+            } footer: {
+                Text(denied ? T("reminder.denied") : T("profile.yearly.footer"))
+            }
+            Section {
+                Button {
+                    if let url = BackupFile.write(rooms: RoomSetup.all(context)) { shared = SharedFile(url: url) } else { failed = true }
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(T("export.backup")).foregroundStyle(Tone.ink)
+                            Text(lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never")).font(.subheadline).foregroundStyle(Tone.mute)
+                        }
+                        Spacer(minLength: 12)
+                        Image(systemName: "square.and.arrow.up").foregroundStyle(Tone.mute).accessibilityHidden(true)
+                    }
+                }
+                .accessibilityIdentifier("me.backup")
+            }
             Section {
                 Button { showLanguages = true } label: {
                     HStack {
@@ -30,23 +61,17 @@ struct ProfileScreen: View {
                     ForEach(AppLang.codes, id: \.self) { code in Button(AppLang.nativeName(code)) { language = code } }
                 }
             }
-            Section {
-                Toggle(T("profile.lock"), isOn: Binding(get: { lock.isEnabled }, set: { on in Task { await lock.setEnabled(on) } }))
-                    .disabled(!AppLock.isAvailable && !lock.isEnabled)
-                    .accessibilityIdentifier("me.lock")
-            } footer: {
-                Text(AppLock.isAvailable ? T("profile.lock.footer") : T("profile.lock.unavailable"))
-            }
-            Section {
-                Toggle(T("profile.yearly"), isOn: Binding(get: { yearly }, set: setYearly))
-                    .accessibilityIdentifier("me.yearly")
-            } footer: {
-                Text(denied ? T("reminder.denied") : T("profile.yearly.footer"))
-            }
         }
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .background(Tone.page.ignoresSafeArea())
         .navigationTitle(T("tab.profile"))
+        .shareSheet($shared) { _ in
+            BackupFile.noteSaved()
+            lastBackup = BackupFile.lastBackup
+        }
+        .alert(T("export.failed"), isPresented: $failed) { Button(T("common.ok"), role: .cancel) {} }
+        .onAppear { lastBackup = BackupFile.lastBackup }
         .task(id: phase) { await readPermission() }
     }
 

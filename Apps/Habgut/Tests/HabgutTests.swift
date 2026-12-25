@@ -1,5 +1,6 @@
 import XCTest
 import SwiftData
+import UIKit
 import PhotoCore
 @testable import Habgut
 
@@ -190,6 +191,48 @@ final class HabgutTests: XCTestCase {
                          newValueLow: 200, newValueHigh: 400, confidence: "medium", reason: "", valuable: false, serialHint: "")
         ])
         XCTAssertTrue(unsure.isEmpty)
+    }
+
+    /// Der Knopf sagt genau, was übernommen wird.
+    func testSaveButtonSaysWhatItDoes() {
+        XCTAssertEqual(ResultSelection.saveTitle(selected: 0, of: 7), T("result.save.none"))
+        XCTAssertEqual(ResultSelection.saveTitle(selected: 7, of: 7), T("result.save.all", 7))
+        let some = ResultSelection.saveTitle(selected: 3, of: 7)
+        XCTAssertTrue(some.contains("3") && some.contains("7"), some)
+        XCTAssertNotEqual(some, T("result.save.all", 7))
+    }
+
+    /// Das Beispiel spricht die Sprache der App; Zahlen, Orte und Formen bleiben dieselben.
+    func testDemoFollowsTheLanguage() throws {
+        let raw = try demo()
+        let shown = try XCTUnwrap(DemoInventory.analysis())
+        XCTAssertEqual(shown.items.map(\.range), raw.items.map(\.range))
+        XCTAssertEqual(shown.items.map(\.shape), raw.items.map(\.shape))
+        XCTAssertFalse(shown.items.contains { $0.name.hasPrefix("demo.") || $0.reason.hasPrefix("demo.") })
+        let sent = try JSONDecoder().decode(InventoryAnalysis.self, from: try XCTUnwrap(DemoInventory.data()))
+        XCTAssertEqual(sent, shown)
+        for (index, item) in raw.items.enumerated() {
+            XCTAssertEqual(AppLang.bundle(for: "de").localizedString(forKey: "demo.item.\(index + 1)", value: nil, table: nil), item.name)
+        }
+        XCTAssertEqual(AppRecipe.example?.count, raw.items.count)
+    }
+
+    /// Die Begrüßung kommt genau einmal und nie mitten in der App.
+    func testWelcomeOnlyOnce() {
+        XCTAssertTrue(WelcomeView.isDue(stage: 0, seen: false))
+        XCTAssertFalse(WelcomeView.isDue(stage: 0, seen: true))
+        XCTAssertFalse(WelcomeView.isDue(stage: 2, seen: false))
+    }
+
+    /// Ein Jahresabo mit Gratis-Tagen nennt Betrag und Tag der ersten Abbuchung, ohne Gratis-Tage den Betrag ab heute.
+    func testPaywallTermsNamePriceAndDay() throws {
+        let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 25, hour: 12)))
+        let trial = HabgutPaywall.Offer(id: "y", yearly: true, price: "35,99 €", perMonth: "3,00 €", trialDays: 7)
+        let day = try XCTUnwrap(Calendar.current.date(byAdding: .day, value: 7, to: now)).longText.replacingOccurrences(of: " ", with: "\u{00A0}")
+        XCTAssertTrue(trial.terms(now: now).contains("35,99 €"))
+        XCTAssertTrue(trial.terms(now: now).contains(day), trial.terms(now: now))
+        let plain = HabgutPaywall.Offer(id: "m", yearly: false, price: "4,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(plain.terms(now: now), T("paywall.plain.month", "4,99 €"))
     }
 
     /// ZIP mit Fotos und Belegen: lesbarer Aufbau, ein Eintrag je Datei, Prüfsumme stimmt.
@@ -623,6 +666,31 @@ final class HabgutTests: XCTestCase {
         XCTAssertEqual(String(data: data.prefix(4), encoding: .ascii), "%PDF")
     }
 
+    /// „Ganzer Raum“ lässt schon Gewähltes stehen; der nächste Schritt ist immer der erste offene.
+    func testClaimWholeRoomAndNextStep() throws {
+        let sofa = Item(name: "Sofa", category: .furniture)
+        let tv = Item(name: "TV", category: .electronics)
+        var draft = ClaimDraft()
+        draft.setCause(.burglary)
+        XCTAssertTrue(draft.isGone)
+        draft.affected[sofa.id.uuidString] = .destroyed
+        draft.setRoom([sofa, tv], affected: true)
+        XCTAssertEqual(draft.damage(of: sofa.id), .destroyed)
+        XCTAssertEqual(draft.damage(of: tv.id), .stolen)
+        draft.setRoom([sofa, tv], affected: false)
+        XCTAssertTrue(draft.affected.isEmpty)
+
+        let first = try XCTUnwrap(draft.nextStep)
+        XCTAssertEqual(first.step, draft.steps.first)
+        XCTAssertEqual(first.number, 1)
+        draft.done.insert(first.step)
+        XCTAssertEqual(draft.nextStep?.number, 2)
+        draft.done = Set(draft.steps)
+        XCTAssertNil(draft.nextStep)
+        draft.setCause(.fire)
+        XCTAssertFalse(draft.isGone)
+    }
+
     // MARK: Nächster Schritt und Erinnerungen
 
     @MainActor
@@ -665,34 +733,146 @@ final class HabgutTests: XCTestCase {
 
     // MARK: Grundriss und Fotos
 
-    /// Jede Zusammenstellung von Räumen ergibt einen lückenlosen Grundriss ohne Überschneidung.
+    /// Jede Zusammenstellung von Räumen füllt die Breite, ohne dass sich Räume oder ihre Beschriftung überschneiden.
     func testFloorPlanFillsTheWidthWithoutOverlap() {
         let all = RoomKind.allCases
+        let width: CGFloat = 353
         for count in 1...all.count {
             let kinds = Array(all.prefix(count))
-            let frames = PlanLayout.frames(kinds, width: 345)
-            XCTAssertEqual(frames.count, count)
-            let area = frames.reduce(CGFloat(0)) { $0 + $1.width * $1.height }
-            XCTAssertEqual(area, 345 * PlanLayout.height(kinds), accuracy: 1, "\(count) Räume")
-            for (index, frame) in frames.enumerated() {
-                XCTAssertGreaterThan(frame.width, 60)
-                for other in frames.dropFirst(index + 1) {
-                    XCTAssertFalse(frame.insetBy(dx: 0.5, dy: 0.5).intersects(other.insetBy(dx: 0.5, dy: 0.5)))
+            let plan = PlanLayout.drawing(kinds, width: width)
+            XCTAssertEqual(plan.rooms.count, count)
+            for row in PlanLayout.rows(kinds.map(PlanLayout.weight)) {
+                let used = row.reduce(CGFloat(0)) { $0 + plan.rooms[$1].width }
+                XCTAssertEqual(used + PlanLayout.wall * CGFloat(row.count + 1), width, accuracy: 0.5, "\(count) Räume")
+            }
+            for (index, cell) in plan.cells.enumerated() {
+                XCTAssertGreaterThan(plan.rooms[index].width, 60)
+                XCTAssertGreaterThanOrEqual(cell.height, 44)
+                XCTAssertLessThanOrEqual(cell.maxY, plan.height + 0.5)
+                for other in plan.cells.dropFirst(index + 1) {
+                    XCTAssertFalse(cell.insetBy(dx: 0.5, dy: 0.5).intersects(other.insetBy(dx: 0.5, dy: 0.5)))
                 }
             }
         }
-        XCTAssertTrue(PlanLayout.frames([], width: 345).isEmpty)
+        XCTAssertTrue(PlanLayout.drawing([], width: width).rooms.isEmpty)
+        XCTAssertLessThan(PlanLayout.drawing([.living, .kitchen], width: width, labels: false).height,
+                          PlanLayout.drawing([.living, .kitchen], width: width).height)
     }
 
-    func testFurnitureShowsTheMostValuableThreeKinds() {
+    /// Die wertvollsten Sachen stehen im Raum, ohne Angabe der KI jede Form nur einmal; Bücher gehören ins Regal.
+    func testRoomShowsTheMostValuableThings() {
         let sofa = Item(name: "Sofa", category: .furniture); sofa.ownNewValue = 1_000
         let chair = Item(name: "Sessel", category: .furniture); chair.ownNewValue = 900
         let tv = Item(name: "TV", category: .electronics); tv.ownNewValue = 800
         let books = Item(name: "Bücher", category: .booksMedia); books.ownNewValue = 300
         let lamp = Item(name: "Lampe", category: .decor); lamp.ownNewValue = 50
-        XCTAssertEqual(Furniture.pieces([lamp, books, tv, chair, sofa], in: .living), [.sofa, .screen, .shelf])
+        let all = [lamp, books, tv, chair, sofa]
+        XCTAssertEqual(RoomPiece.list(all, in: .living).map(\.kind), [.sofa, .tv, .books, .lamp])
+        let shelf = Item(name: "Regal", category: .furniture); shelf.ownNewValue = 200
+        shelf.shapeRaw = "shelf"
+        shelf.quantity = 2
+        XCTAssertEqual(RoomPiece.list(all + [shelf], in: .living).map(\.kind), [.sofa, .tv, .shelf, .shelf, .lamp])
         XCTAssertEqual(Furniture.of(.furniture, in: .bedroom), .bed)
-        XCTAssertTrue(Furniture.pieces([], in: .living).isEmpty)
+        XCTAssertTrue(RoomPiece.list([], in: .living).isEmpty)
+    }
+
+    /// Im Schadensfall fehlt keine Lücke: Betroffenes ist auch im vollen Raum zu sehen, auch Bücher neben einem Regal.
+    func testMissingThingsAreAlwaysVisible() {
+        var items: [Item] = []
+        let shapes: [Furniture] = [.sofa, .armchair, .shelf, .wardrobe, .dresser, .desk, .diningTable, .table, .lamp]
+        for (index, shape) in shapes.enumerated() {
+            let item = Item(name: shape.rawValue, category: .furniture)
+            item.shapeRaw = shape.rawValue
+            item.ownNewValue = Double(1_000 - index)
+            items.append(item)
+        }
+        let books = Item(name: "Bücher", category: .booksMedia); books.ownNewValue = 5
+        let laptop = Item(name: "Laptop", category: .electronics); laptop.ownNewValue = 4
+        laptop.shapeRaw = "laptop"
+        items += [books, laptop]
+        XCTAssertFalse(RoomPiece.list(items, in: .living).contains { $0.kind == .books || $0.kind == .laptop })
+        let pieces = RoomPiece.list(items, in: .living, hit: [books.id, laptop.id])
+        XCTAssertEqual(pieces.count, RoomPiece.limit)
+        XCTAssertEqual(pieces.filter(\.isHit).map(\.kind), [.books, .laptop])
+        let placed = RoomPlacement.place(pieces, width: PlanLayout.width(.living))
+        XCTAssertEqual(placed.filter(\.piece.isHit).count, 2)
+        // Enger Flur: Fällt die Kommode weg, steht der fehlende Laptop selbst da.
+        let narrow = [
+            RoomPiece(id: "l", kind: .laptop, isHit: true), RoomPiece(id: "w", kind: .wardrobe),
+            RoomPiece(id: "s", kind: .shelf), RoomPiece(id: "d", kind: .dresser)
+        ]
+        let hall = RoomPlacement.place(narrow, width: PlanLayout.width(.hallway))
+        XCTAssertEqual(hall.filter(\.piece.isHit).count, 1)
+    }
+
+    /// Gleich, was in einem Raum steht: Alles bleibt zwischen den Wänden, und in einer Reihe überschneidet sich nichts.
+    func testFurnitureStaysInsideAndApart() {
+        var seed: UInt64 = 7
+        func random(_ below: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(below))
+        }
+        for round in 0..<600 {
+            let kind = RoomKind.allCases[random(RoomKind.allCases.count)]
+            let width = PlanLayout.width(kind)
+            let pieces = (0...random(RoomPiece.limit)).map { index in
+                RoomPiece(id: "\(index)", kind: Furniture.allCases[random(Furniture.allCases.count)], spotX: random(3) == 0 ? nil : random(1_001))
+            }
+            let placed = RoomPlacement.place(pieces, width: width)
+            XCTAssertFalse(placed.isEmpty, "\(round)")
+            XCTAssertEqual(Set(placed.map(\.id)).count, placed.count, "\(round)")
+            let standing = placed.filter { $0.height == 0 && $0.piece.kind != .tv && $0.piece.kind != .rug }
+            for (index, piece) in standing.enumerated() {
+                XCTAssertGreaterThanOrEqual(piece.left, -0.01, "\(round) \(piece.piece.kind)")
+                XCTAssertLessThanOrEqual(piece.right, width + 0.01, "\(round) \(piece.piece.kind)")
+                for other in standing.dropFirst(index + 1) where (piece.depth < 1.5) == (other.depth < 1.5) {
+                    XCTAssertTrue(piece.right <= other.left + 0.01 || other.right <= piece.left + 0.01, "\(round) \(piece.piece.kind) \(other.piece.kind)")
+                }
+            }
+        }
+    }
+
+    /// Jede Form hat ihr Bild, mit Schatten und frei; die Rohwerte sind die aus dem Proxy.
+    func testEveryShapeHasItsPicture() {
+        for shape in Furniture.allCases {
+            for copy in 0...1 {
+                XCTAssertNotNil(UIImage(named: shape.asset(copy: copy)), shape.rawValue)
+                XCTAssertNotNil(UIImage(named: "\(shape.asset(copy: copy))-frei"), shape.rawValue)
+            }
+        }
+        XCTAssertNotNil(UIImage(named: "m-tuer"))
+        XCTAssertEqual(Furniture.allCases.map(\.rawValue), [
+            "sofa", "armchair", "table", "dining_table", "shelf", "tv", "lamp", "rug", "bed", "wardrobe", "desk", "laptop",
+            "dresser", "stove", "washer", "jewelry", "books", "other"
+        ])
+    }
+
+    /// Die Form der KI ist freiwillig, übersteht die Sicherung und verschwindet, wenn der Nutzer die Art ändert.
+    func testShapeIsOptionalAndKept() throws {
+        let old = """
+        {"name":"Sofa","category":"furniture","brand_model":"","quantity":1,"condition":"good","new_value_low":900,"new_value_high":1400,"confidence":"high","reason":"","valuable":false,"serial_hint":"","spot_x":-1,"spot_y":-1}
+        """
+        let plain = Item(detected: try JSONDecoder().decode(DetectedItem.self, from: Data(old.utf8)), photo: nil)
+        XCTAssertNil(plain.shape)
+        XCTAssertNil(plain.spotX, "Ort unbekannt")
+        XCTAssertEqual(Furniture.of(plain, in: .living), .sofa)
+
+        let sample = try demo()
+        XCTAssertTrue(sample.items.allSatisfy { $0.shape.flatMap(Furniture.init(rawValue:)) != nil })
+        let item = Item(detected: sample.items[0], photo: nil)
+        XCTAssertEqual(item.shape, .sofa)
+        let copy = Item(name: "", category: .other)
+        BackupFile.ItemRecord(item).apply(to: copy)
+        XCTAssertEqual(copy.shape, .sofa)
+        XCTAssertEqual(copy.spotX, item.spotX)
+        copy.category = copy.category
+        XCTAssertEqual(copy.shape, .sofa, "gleiche Art: Form bleibt")
+        copy.category = .appliance
+        XCTAssertNil(copy.shape)
+
+        var unknown = sample.items[0]
+        unknown.shape = "piano"
+        XCTAssertNil(Item(detected: unknown, photo: nil).shape)
     }
 
     func testPhotoSpots() throws {
@@ -767,6 +947,7 @@ final class HabgutTests: XCTestCase {
         keys += ClaimDraft.Damage.allCases.map { "claim.damage.\($0.rawValue)" }
         keys += ClaimDraft.Step.allCases.flatMap { ["claim.step.\($0.rawValue)", "claim.step.\($0.rawValue).d"] }
         keys += ["own", "estimated", "purchase", "none"].map { "source.\($0)" }
+        keys += (1...7).flatMap { ["demo.item.\($0)", "demo.reason.\($0)"] }
         for code in AppLang.codes {
             let bundle = AppLang.bundle(for: code)
             XCTAssertNotEqual(bundle, .main, code)
@@ -786,7 +967,7 @@ final class HabgutTests: XCTestCase {
     /// „Alle Daten löschen“ erfasst jeden Schlüssel, unter dem Habgut etwas ablegt.
     func testDeleteAllKnowsEveryKey() {
         for key in [Household.insuredKey, Household.areaKey, BackupFile.lastBackupKey, ClaimBook.key, ChangeLog.key,
-                    RoomSetup.createdKey, Yearly.key, Yearly.askedKey, AutoBackup.lastKey] {
+                    RoomSetup.createdKey, Yearly.key, Yearly.askedKey, AutoBackup.lastKey, WelcomeView.seenKey] {
             XCTAssertTrue(DataWipe.keys.contains(key), key)
         }
     }

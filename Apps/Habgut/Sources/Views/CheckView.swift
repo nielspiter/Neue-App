@@ -3,10 +3,11 @@ import SwiftData
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// Versicherung: wie viel der Summe schon erfasst ist, dann melden, teilen, sichern.
+/// Versicherung: die Liste neben der Versicherungssumme, dann Schaden, Summe, Wertsachen, Sicherung. Hauptknopf ist die Liste als PDF.
 /// Alles wird auf dem iPhone gerechnet; ob die Summe reicht, sagt Habgut bewusst nicht.
 struct CheckView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(ClaimBook.self) private var claim
     @Query(sort: \Room.createdAt) private var rooms: [Room]
     @AppStorage(Household.insuredKey) private var insured: Double = 0
@@ -70,45 +71,68 @@ struct CheckView: View {
             .onAppear(perform: appear)
     }
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     private var page: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 head
-                Text(T("check.noverdict")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 12)
+                if big { reportButton.padding(.top, 20) }
                 rows.padding(.top, 24)
-                PartTitle(T("backup.title")).padding(.top, 34)
-                Text(T("backup.body")).font(.callout).foregroundStyle(Tone.mute).padding(.top, 6).padding(.bottom, 12)
-                backup
+                Text(T("backup.body")).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 14)
+                if let auto = AutoBackup.last {
+                    Text(T("export.auto", auto.shortText)).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 8)
+                }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 24)
-            .padding(.top, 12)
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
             .padding(.bottom, 24)
+        }
+        .bottomAction(isShown: !big) { reportButton }
+    }
+
+    private var reportButton: some View {
+        Button { showReport = true } label: { ActionLabel(text: T("check.report"), symbol: "square.and.arrow.up") }
+            .buttonStyle(MainButton())
+            .accessibilityIdentifier("check.report")
+    }
+
+    /// Die Liste als Spanne neben der Versicherungssumme, ohne Urteil.
+    private var head: some View {
+        let now = self.check
+        return VStack(alignment: .leading, spacing: 0) {
+            HeadNumber(above: now.totals.isApproximate ? T("check.head.about") : T("check.head"),
+                       number: now.totals.all.isZero ? Euro.euro(0) : now.totals.all.headline(approximate: now.totals.isApproximate))
+            if insured > 0 {
+                ShareBar(low: now.share(now.totals.all.low), high: now.coverage).padding(.top, 20)
+                scale(now).padding(.top, 8)
+            }
+            Text(T("check.noverdict")).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, 16)
+            if let open = now.totals.openNote {
+                Text(open).font(.subheadline).foregroundStyle(Tone.mute).padding(.top, 8)
+            }
         }
     }
 
-    /// Eine Zahl: was von der Versicherungssumme schon in der Liste steht.
-    private var head: some View {
-        let now = self.check
-        return VStack(alignment: .leading, spacing: 14) {
-            HeadNumber(above: now.totals.isApproximate ? T("check.head.about") : T("check.head"),
-                       number: now.totals.all.isZero ? Euro.euro(0) : now.totals.all.headline(approximate: now.totals.isApproximate),
-                       below: insured > 0 ? T("check.of", Euro.euro(insured)) : T("check.nosum"))
-            if insured > 0 {
-                ShareBar(value: now.coverage)
-                if now.isAvailable {
-                    Text(T("check.coverage", now.percentText)).font(.callout).foregroundStyle(Tone.ink)
-                }
-            }
-            if let open = now.totals.openNote {
-                Text(open).font(.callout).foregroundStyle(Tone.warn)
-            }
+    private func scale(_ now: SumComparison) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
+            Text(T(now.totals.isApproximate ? "check.upto" : "check.share", now.percentText))
+            if !big { Spacer(minLength: 0) }
+            Text(T("check.insured", Euro.euro(insured)))
         }
+        .font(.subheadline).foregroundStyle(Tone.mute)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("check.scale")
     }
 
     private var rows: some View {
         let valuables = check.totals.valuables
         return VStack(spacing: 0) {
+            LineRow(title: claim.draft == nil ? T("claim.open") : T("home.claim"), detail: claim.draft == nil ? T("claim.open.d") : T("home.claim.d"),
+                    tint: Tone.hit) { showClaim = true }
+                .accessibilityIdentifier("check.claim")
             LineRow(title: T("check.insured.field"), value: insured > 0 ? Euro.euro(insured) : T("check.enter")) {
                 sumText = insured > 0 ? Amount.grouped(insured) : ""
                 editSum = true
@@ -117,34 +141,22 @@ struct CheckView: View {
             if !valuables.isZero {
                 LineRow(title: T("check.valuables"), detail: valuablesDetail, value: valuables.compact(approximate: true), action: onValuables)
             }
-            LineRow(title: claim.draft == nil ? T("claim.open") : T("home.claim"), detail: T("claim.open.d"), tint: Tone.hit) { showClaim = true }
-                .accessibilityIdentifier("check.claim")
-            LineRow(title: T("export.pdf"), detail: T("export.pdf.d")) { showReport = true }
-                .accessibilityIdentifier("check.report")
+            LineRow(title: T("export.backup"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never"),
+                    symbol: "square.and.arrow.up") { share(BackupFile.write(rooms: rooms)) }
+                .accessibilityIdentifier("check.backup")
+            LineRow(title: T("export.restore")) { importing = true }
             LineRow(title: T("export.csv"), symbol: "square.and.arrow.up") {
                 share(Export.writeCSV(sections: Export.sections(rooms: rooms)))
             }
             LineRow(title: T("export.zip"), symbol: "square.and.arrow.up") {
                 share(Export.writePhotoArchive(sections: Export.sections(rooms: rooms)))
             }
+            Rule()
         }
     }
 
     private var valuablesDetail: String {
         insured > 0 ? T("check.valuables.share", "\(Int((check.valuablesShare * 100).rounded()))") : T("check.valuables.d")
-    }
-
-    private var backup: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            LineRow(title: T("export.backup"), detail: lastBackup.map { T("export.last", $0.shortText) } ?? T("export.never"),
-                    symbol: "square.and.arrow.up") { share(BackupFile.write(rooms: rooms)) }
-                .accessibilityIdentifier("check.backup")
-            LineRow(title: T("export.restore")) { importing = true }
-            Rule()
-            if let auto = AutoBackup.last {
-                Text(T("export.auto", auto.shortText)).font(.footnote).foregroundStyle(Tone.mute).padding(.top, 12)
-            }
-        }
     }
 
     private func appear() {
@@ -223,7 +235,7 @@ struct ReportSheet: View {
                     Toggle(T("report.all"), isOn: $options.allPhotos)
                     Toggle(T("report.receipts"), isOn: $options.receipts)
                 }
-                .listRowBackground(Tone.room)
+                .listRowBackground(Tone.page)
             }
             .scrollContentBackground(.hidden)
             .background(Tone.page.ignoresSafeArea())

@@ -11,6 +11,7 @@ enum LastTab {
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
+    @Environment(ClaimBook.self) private var claim
     @State private var tab = LastTab.id
     @State private var showScan = false
     /// Raum, für den gerade fotografiert wird.
@@ -20,8 +21,10 @@ struct RootView: View {
     @State private var item: Item?
     @State private var filter: ItemFilter = .all
     @State private var showClaim = false
-    /// Raum, dessen neue Sachen im Grundriss einmal hereinkommen.
-    @State private var fresh: UUID?
+    /// Raum, dessen Sachen gerade übernommen wurden: Darüber liegt die Seite „Raum erfasst“.
+    @State private var finished: Room?
+    /// Jede neue Aufnahme bekommt einen eigenen Ablauf, auch ohne das Fenster zu schließen.
+    @State private var run = 0
 
     var body: some View {
         TabShell(
@@ -37,7 +40,10 @@ struct RootView: View {
         .onAppear(perform: start)
         .onChange(of: tab) { _, new in LastTab.id = new }
         .sheet(item: $item) { item in ItemPager(items: [item], start: item) }
-        .fullScreenCover(isPresented: $showScan, onDismiss: { scanRoom = nil }) { scanFlow }
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            scanRoom = nil
+            finished = nil
+        }) { scanCover }
         .reviewPrompt(core: core, isBusy: showScan)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
@@ -51,7 +57,7 @@ struct RootView: View {
         [
             ShellTab(id: "home", title: T("tab.home"), systemImage: "square.split.bottomrightquarter") {
                 NavigationStack {
-                    HomeView(fresh: fresh, onScan: { startScan($0) }, onOpen: { homeRoom = $0 }, onItem: { item = $0 },
+                    HomeView(onScan: { startScan($0) }, onOpen: { homeRoom = $0 }, onItem: { item = $0 },
                              onCheckList: { openList(.check) }, onInsurance: { tab = "check" }, onClaim: openClaim)
                         .navigationDestination(item: $homeRoom) { room in
                             RoomDetailView(room: room, onScan: { startScan(room) })
@@ -75,6 +81,24 @@ struct RootView: View {
         ]
     }
 
+    /// Kamera und Ergebnis, danach der eingerichtete Raum.
+    @ViewBuilder private var scanCover: some View {
+        if let finished {
+            RoomDoneView(room: finished, hasNext: nextRoom != nil, onNext: {
+                scanRoom = nextRoom
+                run += 1
+                withAnimation(.easeInOut(duration: 0.25)) { self.finished = nil }
+            }, onHome: { showScan = false })
+            .id(finished.id)
+            .transition(.opacity)
+        } else {
+            scanFlow.id(run).transition(.opacity)
+        }
+    }
+
+    /// Erster Raum ohne Sachen, in der Reihenfolge des Grundrisses.
+    private var nextRoom: Room? { RoomSetup.firstEmpty(RoomSetup.all(context)) }
+
     private var scanFlow: some View {
         ScanFlowView<InventoryAnalysis, RoomResultView>(
             config: AppRecipe.scanConfig(room: scanRoom),
@@ -85,8 +109,7 @@ struct RootView: View {
                 images: scan.images, analysis: scan.output, isDemo: scan.isDemo, target: scanRoom,
                 onRetake: scan.retake,
                 onDone: { room in
-                    scan.close()
-                    if let room { landed(room) }
+                    if let room { landed(room) } else { scan.close() }
                 }
             )
         }
@@ -94,7 +117,10 @@ struct RootView: View {
 
     private func start() {
         let kinds = Household.chosenRooms(OnboardingStore.load())
-        if ScreenshotSupport.isEmptyRun { ScreenshotSupport.clear(context: context) }
+        if ScreenshotSupport.isEmptyRun || ScreenshotSupport.isDemoRun {
+            ScreenshotSupport.clear(context: context)
+            claim.set(nil)
+        }
         RoomSetup.ensureRooms(context: context, kinds: kinds)
         RoomSetup.translateNames(RoomSetup.all(context))
         if let start = ScreenshotSupport.startTab { tab = start }
@@ -104,6 +130,10 @@ struct RootView: View {
             let fullest = rooms.max { $0.items.count < $1.items.count }
             if tab == "rooms" { listRoom = fullest } else { homeRoom = fullest }
         }
+        if UserDefaults.standard.bool(forKey: "shotDone") {
+            finished = rooms.first { $0.kind == .living }
+            showScan = finished != nil
+        }
         if UserDefaults.standard.bool(forKey: "openItem") { item = rooms.flatMap(\.items).first { $0.hasReceipt } }
     }
 
@@ -112,13 +142,12 @@ struct RootView: View {
         showScan = true
     }
 
-    /// Nach dem Übernehmen zurück zum Grundriss: Dort kommen die neuen Sachen in ihren Raum.
+    /// Nach dem Übernehmen: Die Sachen kommen in ihren Raum. Dahinter liegt schon der Grundriss.
     private func landed(_ room: Room) {
         homeRoom = nil
         listRoom = nil
         tab = "home"
-        fresh = nil
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { fresh = room.id }
+        withAnimation(.easeInOut(duration: 0.25)) { finished = room }
     }
 
     private func openList(_ filter: ItemFilter) {
@@ -133,29 +162,32 @@ struct RootView: View {
     }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab rooms -openRoom YES -openItem YES -seedEmpty YES`).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab rooms -openRoom YES -openItem YES -shotDone YES -seedEmpty YES`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
 
     nonisolated static func seedAnswersIfRequested() {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"), OnboardingStore.load().values.isEmpty else { return }
+        guard UserDefaults.standard.bool(forKey: "seedDemo") else { return }
         OnboardingStore.save(OnboardingAnswers(values: ["rooms": "living,kitchen,bedroom,office"]))
         UserDefaults.standard.set(45_000.0, forKey: Household.insuredKey)
-    }
-
-    static func demoAnalysis() -> InventoryAnalysis? {
-        guard let url = Bundle.main.url(forResource: "DemoInventory", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(InventoryAnalysis.self, from: data)
+        UserDefaults.standard.set(Date.now.addingTimeInterval(-5 * 86_400), forKey: BackupFile.lastBackupKey)
     }
 
     static var isEmptyRun: Bool { UserDefaults.standard.bool(forKey: "seedEmpty") }
+    static var isDemoRun: Bool { UserDefaults.standard.bool(forKey: "seedDemo") }
 
+    /// Vor jedem Beispiel: Was ein früherer Lauf hinterlassen hat, kommt weg, auch ohne neue Installation.
     static func clear(context: ModelContext) {
         for room in RoomSetup.all(context) { context.delete(room) }
+        for item in (try? context.fetch(FetchDescriptor<Item>())) ?? [] { context.delete(item) }
         try? context.save()
         UserDefaults.standard.removeObject(forKey: RoomSetup.createdKey)
+        UserDefaults.standard.removeObject(forKey: ChangeLog.key)
+        guard isEmptyRun else { return }
+        // Ein leerer Lauf nach einem Beispiel-Lauf zeigt sonst dessen Versicherungssumme und Sicherung.
+        UserDefaults.standard.removeObject(forKey: Household.insuredKey)
+        UserDefaults.standard.removeObject(forKey: BackupFile.lastBackupKey)
     }
 
     /// Beispielbild für ein Stück: Ausschnitt aus dem gezeichneten Zimmer.
@@ -169,9 +201,7 @@ enum ScreenshotSupport {
     }
 
     static func seedIfRequested(context: ModelContext) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<Item>())) ?? 0) == 0,
-              let demo = demoAnalysis() else { return }
+        guard isDemoRun, let demo = DemoInventory.analysis() else { return }
         let rooms = (try? context.fetch(FetchDescriptor<Room>(sortBy: [SortDescriptor(\.createdAt)]))) ?? []
         func room(_ kind: RoomKind) -> Room {
             if let found = rooms.first(where: { $0.kind == kind }) { return found }
@@ -215,27 +245,68 @@ enum ScreenshotSupport {
         laptop.ownNewValue = 1_199
         laptop.purchasePrice = 1_249
         laptop.purchaseDate = monthsAgo(8)
+        laptop.shapeRaw = Furniture.laptop.rawValue
         context.insert(laptop)
         laptop.room = office
         let desk = Item(name: T("demo.desk"), category: .furniture)
-        desk.aiLow = 380
-        desk.aiHigh = 520
+        desk.aiLow = 300
+        desk.aiHigh = 650
+        desk.shapeRaw = Furniture.desk.rawValue
         desk.aiConfidence = "medium"
         context.insert(desk)
         desk.room = office
 
-        // Schlafzimmer: Ring als Wertsache, ohne Beleg.
+        // Schlafzimmer: Bett, Kommode und ein Ring als Wertsache, ohne Beleg.
         let bedroom = room(.bedroom)
+        let bed = Item(name: T("demo.bed"), category: .furniture)
+        bed.aiLow = 700
+        bed.aiHigh = 1_200
+        bed.aiConfidence = "high"
+        bed.shapeRaw = Furniture.bed.rawValue
+        context.insert(bed)
+        bed.room = bedroom
+        let dresser = Item(name: T("demo.dresser"), category: .furniture)
+        dresser.aiLow = 500
+        dresser.aiHigh = 950
+        dresser.aiConfidence = "medium"
+        dresser.shapeRaw = Furniture.dresser.rawValue
+        context.insert(dresser)
+        dresser.room = bedroom
         let ring = Item(name: T("demo.ring"), category: .jewelryWatches)
         ring.aiLow = 600
         ring.aiHigh = 1_400
         ring.aiConfidence = "low"
         ring.aiValuable = true
+        ring.shapeRaw = Furniture.jewelry.rawValue
         context.insert(ring)
         ring.room = bedroom
 
         try? context.save()
     }
+}
+
+/// Die mitgelieferte Beispiel-Auswertung in der gewählten Sprache (Vorführ-Betrieb und Bildschirmfotos).
+/// Zahlen und Orte stehen in `DemoInventory.json`, Namen und Begründungen in den Sprachdateien (`demo.item.1` und so weiter).
+enum DemoInventory {
+    static func raw() -> InventoryAnalysis? {
+        guard let url = Bundle.main.url(forResource: "DemoInventory", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? JSONDecoder().decode(InventoryAnalysis.self, from: data)
+    }
+
+    static func analysis() -> InventoryAnalysis? {
+        guard var out = raw() else { return nil }
+        for index in out.items.indices {
+            out.items[index].name = T("demo.item.\(index + 1)")
+            out.items[index].reason = T("demo.reason.\(index + 1)")
+            if !out.items[index].serialHint.isEmpty { out.items[index].serialHint = T("demo.serial") }
+        }
+        out.missedHint = T("demo.missed")
+        return out
+    }
+
+    /// Als Antwort für den Kern, im selben Format wie vom Dienst.
+    static func data() -> Data? { analysis().flatMap { try? JSONEncoder().encode($0) } }
 }
 
 /// Gezeichneter Beispiel-Beleg für Bildschirmfotos.

@@ -290,7 +290,8 @@ struct SumComparison: Equatable {
 
     var isAvailable: Bool { insuredSum > 0 && !totals.all.isZero }
     /// Wie viel Prozent der Summe die Liste schon ausmacht (obere Grenze).
-    var coverage: Double { insuredSum > 0 ? totals.all.high / insuredSum : 0 }
+    var coverage: Double { share(totals.all.high) }
+    func share(_ value: Double) -> Double { insuredSum > 0 ? value / insuredSum : 0 }
     /// Anteil der Wertsachen an der Summe (obere Grenze).
     var valuablesShare: Double { insuredSum > 0 ? totals.valuables.high / insuredSum : 0 }
 }

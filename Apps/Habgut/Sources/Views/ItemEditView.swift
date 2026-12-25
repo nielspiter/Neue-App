@@ -52,7 +52,7 @@ struct ItemEditView: View {
                 warrantySection
                 moreSection
             }
-            .listRowBackground(Tone.room)
+            .listRowBackground(Tone.page)
         }
         .scrollContentBackground(.hidden)
         .background(Tone.page.ignoresSafeArea())
@@ -113,7 +113,7 @@ struct ItemEditView: View {
                             try? context.save()
                         }
                     } label: {
-                        ItemThumb(data: extra.data, piece: .chest, size: 64)
+                        ItemThumb(data: extra.data, piece: .other)
                     }
                     .accessibilityLabel(T("edit.photo.a11y"))
                 }
@@ -135,7 +135,7 @@ struct ItemEditView: View {
                     Text(item.aiReason).font(.subheadline).foregroundStyle(Tone.mute)
                 }
                 if item.isUnsureEstimate {
-                    Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.warn)
+                    Text(T("edit.unsure")).font(.subheadline).foregroundStyle(Tone.ink)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -268,7 +268,7 @@ struct ItemEditView: View {
                     warranty = new
                     item.warrantyUntil = Self.noon(new)
                 }), displayedComponents: .date)
-                Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.warn : Tone.mute)
+                Text(warrantyNote).font(.subheadline).foregroundStyle(isExpired ? Tone.ink : Tone.mute)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -452,6 +452,8 @@ struct ItemEditView: View {
         copy.purchasePrice = item.purchasePrice
         copy.purchaseDate = item.purchaseDate
         copy.photo = item.photo
+        copy.shapeRaw = item.shapeRaw
+        copy.spotX = item.spotX
         context.insert(copy)
         copy.room = item.room
         try? context.save()
