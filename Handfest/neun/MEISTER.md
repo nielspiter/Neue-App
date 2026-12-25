@@ -42,3 +42,10 @@ Alle „muss“-Punkte beider Prüfer eingearbeitet, siehe letzter Abschnitt in 
 - **02, 11:** ein Maß je Leiste, jeder Tag hat seinen Strich. Dicht gedrängt wächst das Maß für alle; was nicht passt, ist durchtrennt und nennt seine Tage. „Zahlung erfassen“ bei jeder Überfälligen, ab der zweiten nur als Text.
 - **04:** echtes Blatt klein (72 breit), darunter jede Position und die Summen, E-Mail direkt über „Senden“.
 - **09, 10:** „Erinnern“ in einer Zeile, Haken für die Zahlung, Tagesstriche, „Heute“ im ersten Bild.
+
+## Dritte Runde (gilt vor allem oben; vorher: `arbeit/vor_dritte/`)
+- **07:** ruhige Fläche ohne Fugen, Karte volle Breite, zwei Posten und Summe („inkl. 19 % MwSt.“), darunter das Lineal.
+- **11:** Lücke im Band ohne Zahl; den Verzug nennt nur die Zeile.
+- **05:** Das Tagesmaß des Blocks läuft unter „Heute“ weiter, jeder Tag hat seinen Strich.
+- **04, 17:** Zahlungsziel als liegendes Band; Gemessenes mit seiner Wand in Limette. **18a:** je Kunde ein Streifen mit den Tagen. **18:** Auftrag als kräftiges Band, bezahlt in Limette.
+- **09, 10, 13:** „Zahlung erfassen“ in Worten, keine Tagesstriche, weiche Ränder oben und unten.
