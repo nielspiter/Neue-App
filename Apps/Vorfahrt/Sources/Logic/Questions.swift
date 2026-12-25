@@ -18,6 +18,8 @@ struct Question: Codable, Identifiable, Hashable, Sendable {
         let correct: Bool
         /// Platz in der Fragensammlung. Bleibt beim Mischen gleich, damit gespeicherte Prüfungen lesbar bleiben.
         var origin: Int?
+        /// Ein Satz, warum diese Antwort stimmt oder nicht (tools/gruende.txt).
+        var why: String?
     }
     let id: String
     let topic: Topic
@@ -151,6 +153,15 @@ enum SignCatalog {
               let data = try? Data(contentsOf: url),
               let list = try? JSONDecoder().decode([SignInfo].self, from: data) else { return [] }
         return list
+    }
+
+    /// Schild des Tages: wandert mit dem Kalender durch die ganze Übersicht.
+    static func ofTheDay(language: String, now: Date = .now, bundle: Bundle = .main) -> SignInfo? {
+        let list = load(language: language, bundle: bundle)
+        guard !list.isEmpty else { return nil }
+        // Schrittweite 13 ist teilerfremd zu 58: Es kommen alle Zeichen dran, aber nicht der Reihe nach.
+        let day = Calendar.current.ordinality(of: .day, in: .era, for: now) ?? 0
+        return list[(day * 13) % list.count]
     }
 
     /// Trennstellen für lange deutsche Schildnamen (weiches Trennzeichen), sonst bricht iOS sie an beliebiger Stelle um.

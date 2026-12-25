@@ -1,13 +1,15 @@
 import SwiftUI
-import PhotoCore
 
-/// Heute: ein ruhiger Satz „Noch N Fragen, dann ist die Etappe geschafft“, darunter die Straße bis zur Prüfung, der Knopf und
-/// die Teile der Etappe. Die Prüfungsreife steht auf „Prüfung“, nicht hier.
+/// Heute: ein ruhiger Satz „Noch N Fragen, dann ist die Etappe geschafft“, darunter die Etappe als Straße, der Knopf und
+/// das Schild des Tages. Der Weg bis zur Prüfung steht auf „Themen“, die Prüfungsreife auf „Prüfung“.
 struct TodayView: View {
     @Environment(LearningStore.self) private var store
-    @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @AppStorage("content.hintSeen") private var hintSeen = false
+    @AppStorage(ContentLang.key) private var content = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var daySign: SignInfo?
+    @State private var detail: SignInfo?
 
     var body: some View {
         let progress = store.legProgress()
@@ -17,17 +19,45 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(dayLine).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 12)
                 headline(remaining: remaining, blocked: blocked).padding(.top, 10)
-                RoadBlock().padding(.top, 32)
-                button(remaining: remaining, done: progress.done, blocked: blocked).padding(.top, 28)
-                if !blocked, let left = store.practiceLeft() {
+                StageRoad().padding(.top, 24)
+                button(remaining: remaining, done: progress.done, blocked: blocked).padding(.top, 26)
+                // Erst kurz vor der Grenze: Vorher stört die Zahl nur neben „noch N Fragen“.
+                if !blocked, let left = store.practiceLeft(), left <= 3 {
                     Text(T("limit.left", left)).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 10)
                 }
                 if !hintSeen, !["de", "en"].contains(AppLang.current) { ContentHint { hintSeen = true }.padding(.top, 24) }
-                if !blocked { LegParts().padding(.top, 20) }
+                if let daySign { signOfTheDay(daySign).padding(.top, 34) }
             }
             .padding(.horizontal, 24).padding(.bottom, 32)
         }
         .shotScroll()
+        .task(id: content) { daySign = SignCatalog.ofTheDay(language: ContentLang.resolve(choice: content, app: AppLang.current)) }
+        .sheet(item: $detail) { s in
+            SignDetail(info: s, count: store.questions(sign: s.number).count) {
+                detail = nil
+                Task { try? await Task.sleep(nanoseconds: 450_000_000); nav.practice(store.questions(sign: s.number), kind: .sign(s.number), store: store) }
+            }
+        }
+    }
+
+    // MARK: Schild des Tages
+
+    /// Jeden Tag ein anderes Zeichen, erst raten, dann auflösen.
+    private func signOfTheDay(_ s: SignInfo) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(alignment: .center, spacing: 20))
+        return VStack(alignment: .leading, spacing: 22) {
+            StopLine()
+            layout {
+                SignView(number: s.number, size: 104)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("today.sign")).font(AppFont.small).foregroundStyle(Palette.muted)
+                    Text(T("today.signAsk")).font(AppFont.section).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    UnderlineButton(title: T("today.signShow")) { detail = s }
+                }
+            }
+        }
     }
 
     // MARK: Kopf
@@ -47,6 +77,7 @@ struct TodayView: View {
             }
             .font(AppFont.text(32, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
             .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityAddTraits(.isHeader)
             if blocked || remaining == 0 {
                 Text(blocked ? T("limit.text", FreeLimits.legQuestions) : restLine)
@@ -66,14 +97,14 @@ struct TodayView: View {
 
     @ViewBuilder private func button(remaining: Int, done: Int, blocked: Bool) -> some View {
         if blocked {
-            LaneButton(title: T("limit.button")) { core.isPaywallPresented = true }
+            LaneButton(title: T("limit.button")) { nav.paywall = true }
             UnderlineButton(title: T("today.examInstead")) { nav.tab = "exam" }.padding(.top, 8)
         } else if remaining > 0 {
-            LaneButton(title: done > 0 ? T("today.continue", done + 1) : T("today.go")) {
-                nav.practice(store.todayQuestions(), kind: .leg, store: store, core: core)
+            LaneButton(title: done > 0 ? T("today.resume") : T("today.go")) {
+                nav.practice(store.todayQuestions(), kind: .leg, store: store)
             }
         } else if let more = more {
-            LaneButton(title: more.title) { nav.practice(more.questions, store: store, core: core) }
+            LaneButton(title: more.title) { nav.practice(more.questions, store: store) }
             UnderlineButton(title: T("today.examInstead")) { nav.tab = "exam" }.padding(.top, 8)
         } else {
             LaneButton(title: T("today.examInstead")) { nav.tab = "exam" }
@@ -89,7 +120,7 @@ struct TodayView: View {
     }
 }
 
-/// Woraus die heutige Etappe besteht: zuerst Wiederholungen, dann neue Fragen nach Thema. Auf „Heute“ und im Plan.
+/// Woraus die heutige Etappe besteht: zuerst Wiederholungen, dann neue Fragen nach Thema. Steht im Plan.
 struct LegParts: View {
     @Environment(LearningStore.self) private var store
 

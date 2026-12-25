@@ -574,6 +574,59 @@ final class VorfahrtTests: XCTestCase {
         XCTAssertFalse((de["error.offline"] ?? "").contains("Prüfe "))
     }
 
+    // MARK: Begründungen, Tagesziel, Schild des Tages
+
+    /// Nach dem Prüfen steht unter jeder Antwort ein Satz, in beiden Fragensprachen.
+    func testEveryAnswerHasReason() {
+        for lang in ["de", "en"] {
+            let list = bank(lang)
+            XCTAssertFalse(list.isEmpty)
+            for q in list { for a in q.answers { XCTAssertFalse((a.why ?? "").isEmpty, "\(lang) \(q.id)") } }
+        }
+    }
+
+    func testDailyGoal() {
+        XCTAssertEqual(DailyPlan.today(newLeft: 400, due: 12, daysLeft: 23, goal: 25), DailyPlan.Leg(fresh: 13, review: 12))
+        XCTAssertEqual(DailyPlan.today(newLeft: 400, due: 50, daysLeft: 23, goal: 25), DailyPlan.Leg(fresh: 0, review: 25))
+        XCTAssertEqual(DailyPlan.today(newLeft: 253, due: 0, daysLeft: 0, goal: 25).total, 0)
+    }
+
+    /// Mehr am Tag heißt nie weniger bis zur Prüfung, und die Gratis-Grenze gilt auch mit eigenem Ziel.
+    @MainActor func testGoalChangesPlan() {
+        let store = LearningStore(bank: bank("de"), url: nil)
+        store.seedPlan(now: noon)
+        let few = store.seenAtExam(perDay: 15, now: noon), many = store.seenAtExam(perDay: 40, now: noon)
+        XCTAssertEqual(few, 75, "15 am Tag, 14 Tage: 5 neue und 10 Wiederholungen im Schnitt")
+        XCTAssertGreaterThan(many, few)
+        XCTAssertLessThanOrEqual(many, store.bank.count)
+        store.setDailyGoal(25)
+        XCTAssertEqual(store.todayQuestions(now: noon).count, 25)
+        store.practiceLimit = 15
+        XCTAssertEqual(store.todayQuestions(now: noon).count, 15)
+        store.setDailyGoal(nil)
+        XCTAssertNil(store.data.dailyGoal)
+    }
+
+    /// Nacheinander kommt jedes Zeichen dran, bevor sich eines wiederholt.
+    @MainActor func testSignOfTheDayWalksThroughCatalog() {
+        let count = SignCatalog.load(language: "de").count
+        let seen = Set((0..<count).compactMap { SignCatalog.ofTheDay(language: "de", now: day($0))?.number })
+        XCTAssertEqual(seen.count, count)
+        XCTAssertEqual(SignCatalog.ofTheDay(language: "de", now: noon), SignCatalog.ofTheDay(language: "de", now: noon.addingTimeInterval(3600)))
+    }
+
+    /// Am Ziel steht das Auto hinter der letzten Markierung, nie außerhalb der Straße.
+    func testCarStopsBehindFinish() {
+        XCTAssertGreaterThan(RoadView.shown(RoadView.past), RoadView.shown(1))
+        XCTAssertLessThan(RoadView.shown(5), 1)
+        XCTAssertEqual(RoadView.shown(-1), RoadView.shown(0))
+    }
+
+    /// Die Bezahlseite des Kerns bleibt zu, auch wenn ein Startschalter sie öffnen will: Etavo zeigt die eigene.
+    @MainActor func testOwnPaywallOnly() {
+        XCTAssertFalse(AppRecipe.services().isPaywallPresented)
+    }
+
     // MARK: Hilfen
 
     func testTipSplit() {

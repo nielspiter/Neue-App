@@ -8,15 +8,18 @@
   "answers": [
    {
     "text": "A child runs after the ball",
-    "correct": true
+    "correct": true,
+    "why": "Children run after a ball without looking for cars."
    },
    {
     "text": "The ball rolls past, there is no danger",
-    "correct": false
+    "correct": false,
+    "why": "Where a ball rolls, a child is usually close by."
    },
    {
     "text": "A child suddenly steps out between the cars",
-    "correct": true
+    "correct": true,
+    "why": "Between parked cars you see a child only at the last moment."
    }
   ],
   "explanation": "Where a ball rolls, a child is often close by. Be ready to brake and slow down."
@@ -41,15 +44,18 @@
   "answers": [
    {
     "text": "Press the clutch or take your foot off the gas",
-    "correct": true
+    "correct": true,
+    "why": "Without drive the tyres find grip again sooner."
    },
    {
     "text": "Hold the steering wheel calm and straight",
-    "correct": true
+    "correct": true,
+    "why": "The car keeps going straight when the tyres grip again."
    },
    {
     "text": "Brake hard",
-    "correct": false
+    "correct": false,
+    "why": "Braked wheels lock, and the car swerves when it grips again."
    }
   ],
   "explanation": "The tyres have lost contact with the road. Do not brake or steer until they grip again."
@@ -63,15 +69,18 @@
   "answers": [
    {
     "text": "Pass only at walking pace",
-    "correct": true
+    "correct": true,
+    "why": "Children may run out from behind the bus, so the speed is fixed."
    },
    {
     "text": "Pass at 30 km/h",
-    "correct": false
+    "correct": false,
+    "why": "30 km/h is too fast, walking pace is required."
    },
    {
     "text": "Wait if necessary so passengers are not endangered",
-    "correct": true
+    "correct": true,
+    "why": "Passengers’ safety comes first, even if you have to stop."
    }
   ],
   "explanation": "This also applies to oncoming traffic: walking pace and enough distance (StVO § 20)."
@@ -85,15 +94,18 @@
   "answers": [
    {
     "text": "Dip the headlights and sound the horn",
-    "correct": true
+    "correct": true,
+    "why": "Full beam dazzles the deer and it often freezes. The horn scares it off."
    },
    {
     "text": "Brake and keep the wheel straight",
-    "correct": true
+    "correct": true,
+    "why": "In a straight line you keep control of the car."
    },
    {
     "text": "Swerve sharply",
-    "correct": false
+    "correct": false,
+    "why": "Swerving can end at a tree or in oncoming traffic."
    }
   ],
   "explanation": "Swerving often ends at a tree or in oncoming traffic. Brake, dip lights, sound the horn."
@@ -107,15 +119,18 @@
   "answers": [
    {
     "text": "Rail vehicles have priority",
-    "correct": true
+    "correct": true,
+    "why": "A train cannot swerve and needs a very long distance to stop."
    },
    {
     "text": "I have priority if there is no barrier",
-    "correct": false
+    "correct": false,
+    "why": "The St Andrew’s cross applies even without a barrier."
    },
    {
     "text": "I must not overtake here",
-    "correct": true
+    "correct": true,
+    "why": "When overtaking you could get stuck on the tracks."
    }
   ],
   "explanation": "St Andrew's cross: rail vehicles have priority. No overtaking before level crossings (StVO § 19).",
@@ -163,15 +178,18 @@
   "answers": [
    {
     "text": "When the traffic situation is unclear",
-    "correct": true
+    "correct": true,
+    "why": "You must be able to judge the whole overtaking distance."
    },
    {
     "text": "When the car ahead is positioned to turn left and I pass on the right",
-    "correct": false
+    "correct": false,
+    "why": "A driver who is signalling and positioned to turn left is overtaken on the right."
    },
    {
     "text": "When I am not significantly faster than the car ahead",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise overtaking takes too long and endangers oncoming traffic."
    }
   ],
   "explanation": "Overtake only when the situation is clear and you are much faster. A car turning left is passed on the right (StVO § 5)."
@@ -185,15 +203,18 @@
   "answers": [
    {
     "text": "Between the left and the middle lane",
-    "correct": true
+    "correct": true,
+    "why": "The far left lane moves left, all others move right."
    },
    {
     "text": "Between the middle and the right lane",
-    "correct": false
+    "correct": false,
+    "why": "The corridor is always just right of the far left lane."
    },
    {
     "text": "Already at walking pace, not only when stopped",
-    "correct": true
+    "correct": true,
+    "why": "Once everything has stopped, there is often no room left to move."
    }
   ],
   "explanation": "Always between the far-left lane and the one next to it, as soon as traffic crawls (StVO § 11)."
@@ -229,15 +250,18 @@
   "answers": [
    {
     "text": "Hold it only when the engine is fully switched off",
-    "correct": true
+    "correct": true,
+    "why": "Only with the engine fully off are you no longer driving."
    },
    {
     "text": "It is allowed during the automatic engine stop at traffic lights",
-    "correct": false
+    "correct": false,
+    "why": "The automatic stop does not count as switching off."
    },
    {
     "text": "Hands-free calls are allowed",
-    "correct": true
+    "correct": true,
+    "why": "Your hands stay free, but a call can still distract you."
    }
   ],
   "explanation": "An automatic start-stop halt does not count as switched off (StVO § 23)."
@@ -284,15 +308,18 @@
   "answers": [
    {
     "text": "I must let them cross",
-    "correct": true
+    "correct": true,
+    "why": "Anyone who clearly wants to cross has priority."
    },
    {
     "text": "I must not overtake at the zebra crossing",
-    "correct": true
+    "correct": true,
+    "why": "The car you overtake may hide pedestrians."
    },
    {
     "text": "Only children have priority",
-    "correct": false
+    "correct": false,
+    "why": "Everyone who wants to cross on foot has priority."
    }
   ],
   "explanation": "Pedestrians at the crossing have priority; no overtaking there (StVO § 26)."
@@ -306,15 +333,18 @@
   "answers": [
    {
     "text": "Whoever comes from the right",
-    "correct": true
+    "correct": true,
+    "why": "Without signs or lights, traffic from the right goes first."
    },
    {
     "text": "Whoever reaches the junction first",
-    "correct": false
+    "correct": false,
+    "why": "Who arrives first does not matter."
    },
    {
     "text": "Whoever goes straight on",
-    "correct": false
+    "correct": false,
+    "why": "Going straight only helps against oncoming turning traffic, not against the right."
    }
   ],
   "explanation": "Without signs, traffic from the right has priority (StVO § 8).",
@@ -329,15 +359,18 @@
   "answers": [
    {
     "text": "I must give way",
-    "correct": true
+    "correct": true,
+    "why": "The triangle on its tip means the others go first."
    },
    {
     "text": "I must stop in every case",
-    "correct": false
+    "correct": false,
+    "why": "You only have to stop if someone is coming."
    },
    {
     "text": "I have priority at the next junction",
-    "correct": false
+    "correct": false,
+    "why": "That is the triangle with the bar, sign 301."
    }
   ],
   "explanation": "“Give way”: wait if traffic comes; stop only if necessary.",
@@ -352,15 +385,18 @@
   "answers": [
    {
     "text": "Stop, even if the road is clear",
-    "correct": true
+    "correct": true,
+    "why": "At a stop sign the wheels must always stand still."
    },
    {
     "text": "Give way",
-    "correct": true
+    "correct": true,
+    "why": "After stopping, the others go first."
    },
    {
     "text": "Stop only if crossing traffic comes",
-    "correct": false
+    "correct": false,
+    "why": "That rule belongs to “Give way”, not to the stop sign."
    }
   ],
   "explanation": "Stop: always stop (at the line, or where you can see) and then give way.",
@@ -375,15 +411,18 @@
   "answers": [
    {
     "text": "I have priority at the following junctions",
-    "correct": true
+    "correct": true,
+    "why": "This applies until a sign ends the priority."
    },
    {
     "text": "Outside towns I must not park on the carriageway",
-    "correct": true
+    "correct": true,
+    "why": "Parked cars would be an obstacle on fast roads."
    },
    {
     "text": "I may drive faster than 100 km/h",
-    "correct": false
+    "correct": false,
+    "why": "Priority does not change the speed limit."
    }
   ],
   "explanation": "Priority road: priority until it ends or another sign; outside towns no parking on the carriageway.",
@@ -398,15 +437,18 @@
   "answers": [
    {
     "text": "Priority at the next junction",
-    "correct": true
+    "correct": true,
+    "why": "The sign applies to this one spot only."
    },
    {
     "text": "Priority at all following junctions",
-    "correct": false
+    "correct": false,
+    "why": "That is the yellow diamond, sign 306."
    },
    {
     "text": "Oncoming traffic must wait",
-    "correct": false
+    "correct": false,
+    "why": "Oncoming traffic at narrow points is covered by sign 308."
    }
   ],
   "explanation": "This triangle applies only to the next junction.",
@@ -421,15 +463,18 @@
   "answers": [
    {
     "text": "I, turning left",
-    "correct": true
+    "correct": true,
+    "why": "You cross the path of oncoming traffic, so you wait."
    },
    {
     "text": "The oncoming traffic",
-    "correct": false
+    "correct": false,
+    "why": "Traffic going straight goes before traffic turning left."
    },
    {
     "text": "Whoever is slower",
-    "correct": false
+    "correct": false,
+    "why": "Speed does not decide who goes first."
    }
   ],
   "explanation": "Turning left, you let oncoming traffic pass (StVO § 9).",
@@ -444,15 +489,18 @@
   "answers": [
    {
     "text": "I stop",
-    "correct": true
+    "correct": true,
+    "why": "The officer’s signal counts more than your green light."
    },
    {
     "text": "Green comes first, I drive",
-    "correct": false
+    "correct": false,
+    "why": "A police instruction overrides the green light."
    },
    {
     "text": "Police signals override traffic lights",
-    "correct": true
+    "correct": true,
+    "why": "They rank above lights, signs and rules."
    }
   ],
   "explanation": "Instructions from police officers override all other rules (StVO § 36)."
@@ -466,15 +514,18 @@
   "answers": [
    {
     "text": "Traffic in the roundabout has priority",
-    "correct": true
+    "correct": true,
+    "why": "Together the two signs give priority to the roundabout."
    },
    {
     "text": "I must signal when entering",
-    "correct": false
+    "correct": false,
+    "why": "A signal would mislead others, since everyone enters to the right."
    },
    {
     "text": "I must signal when leaving",
-    "correct": true
+    "correct": true,
+    "why": "Waiting drivers and pedestrians then know you are leaving."
    }
   ],
   "explanation": "With signs 215 and 205 together, traffic in the roundabout has priority. Do not signal when entering, signal right when leaving (StVO § 8 para. 1a).",
@@ -489,15 +540,18 @@
   "answers": [
    {
     "text": "Turn right after stopping",
-    "correct": true
+    "correct": true,
+    "why": "The arrow allows turning only after a stop."
    },
    {
     "text": "Turn right without stopping",
-    "correct": false
+    "correct": false,
+    "why": "Red is still red: the wheels must stop first."
    },
    {
     "text": "Only if I do not obstruct or endanger anyone",
-    "correct": true
+    "correct": true,
+    "why": "Pedestrians and cross traffic have a green light."
    }
   ],
   "explanation": "Green arrow: stop first, then turn right carefully (StVO § 37).",
@@ -512,15 +566,18 @@
   "answers": [
    {
     "text": "I may drive at most 30 km/h",
-    "correct": true
+    "correct": true,
+    "why": "The red border shows an upper limit."
    },
    {
     "text": "I must drive at least 30 km/h",
-    "correct": false
+    "correct": false,
+    "why": "A minimum speed is shown on a blue round sign."
    },
    {
     "text": "It only applies when wet",
-    "correct": false
+    "correct": false,
+    "why": "That would need the extra panel “when wet”."
    }
   ],
   "explanation": "Maximum speed: applies until it is lifted or replaced by another sign. A junction alone does not end it.",
@@ -535,15 +592,18 @@
   "answers": [
    {
     "text": "I must not enter here",
-    "correct": true
+    "correct": true,
+    "why": "The white bar closes the entry to vehicles."
    },
    {
     "text": "Stopping is forbidden",
-    "correct": false
+    "correct": false,
+    "why": "No-stopping signs are blue with a red border."
    },
    {
     "text": "Only lorries must not enter",
-    "correct": false
+    "correct": false,
+    "why": "The sign applies to all vehicles."
    }
   ],
   "explanation": "No entry, usually at the end of a one-way street.",
@@ -558,15 +618,18 @@
   "answers": [
    {
     "text": "I must not drive in by car",
-    "correct": true
+    "correct": true,
+    "why": "“All vehicles” includes your car."
    },
    {
     "text": "I may push a bicycle in",
-    "correct": true
+    "correct": true,
+    "why": "If you push it, you are not riding, so you may enter."
    },
    {
     "text": "Only lorries are forbidden",
-    "correct": false
+    "correct": false,
+    "why": "A ban on lorries only shows a lorry in the circle."
    }
   ],
   "explanation": "No vehicles of any kind; pushing bicycles is allowed.",
@@ -581,15 +644,18 @@
   "answers": [
    {
     "text": "Stopping is forbidden",
-    "correct": true
+    "correct": true,
+    "why": "Two crossed bars mean even a short stop is forbidden."
    },
    {
     "text": "A short stop to get out is allowed",
-    "correct": false
+    "correct": false,
+    "why": "That is allowed only with the single bar sign."
    },
    {
     "text": "Parking is allowed only at night",
-    "correct": false
+    "correct": false,
+    "why": "The ban applies day and night."
    }
   ],
   "explanation": "No stopping at all on the carriageway, not even briefly.",
@@ -604,15 +670,18 @@
   "answers": [
    {
     "text": "Stopping to let people in or out",
-    "correct": true
+    "correct": true,
+    "why": "Getting in and out is expressly allowed."
    },
    {
     "text": "Parking for two hours",
-    "correct": false
+    "correct": false,
+    "why": "After 3 minutes it counts as parking, which is forbidden here."
    },
    {
     "text": "Stopping to load or unload",
-    "correct": true
+    "correct": true,
+    "why": "Loading is allowed if you do it without delay."
    }
   ],
   "explanation": "No parking (“restricted stopping”): stops up to 3 minutes, getting in/out and loading are allowed.",
@@ -627,15 +696,18 @@
   "answers": [
    {
     "text": "I may only drive in the direction of the arrow",
-    "correct": true
+    "correct": true,
+    "why": "The arrow shows the only direction allowed."
    },
    {
     "text": "There is no oncoming car traffic",
-    "correct": true
+    "correct": true,
+    "why": "All cars here drive in the same direction."
    },
    {
     "text": "I may only reverse-park here",
-    "correct": false
+    "correct": false,
+    "why": "The sign says nothing about how to park."
    }
   ],
   "explanation": "One-way street: only in the arrow direction; cyclists may come towards you if an extra sign allows it.",
@@ -650,15 +722,18 @@
   "answers": [
    {
     "text": "A danger point",
-    "correct": true
+    "correct": true,
+    "why": "The exclamation mark warns of a hazard."
    },
    {
     "text": "Road works with a detour",
-    "correct": false
+    "correct": false,
+    "why": "Roadworks have their own sign showing a worker."
    },
    {
     "text": "I must be especially alert",
-    "correct": true
+    "correct": true,
+    "why": "You do not know yet what is coming, so be ready to brake."
    }
   ],
   "explanation": "Danger point: a hazard without its own sign – slow down and be ready to brake.",
@@ -673,15 +748,18 @@
   "answers": [
    {
     "text": "Unnecessary idling is forbidden",
-    "correct": true
+    "correct": true,
+    "why": "Noise and fumes bother others for no reason."
    },
    {
     "text": "Warming up before driving protects the engine",
-    "correct": false
+    "correct": false,
+    "why": "Standing still, the engine warms slowly and wears more."
    },
    {
     "text": "Switch it off during longer waits, e.g. at level crossings",
-    "correct": true
+    "correct": true,
+    "why": "It saves fuel and keeps the air clean."
    }
   ],
   "explanation": "Unnecessary noise and exhaust are forbidden (StVO § 30); the engine warms fastest while driving."
@@ -695,15 +773,18 @@
   "answers": [
    {
     "text": "Shift up early",
-    "correct": true
+    "correct": true,
+    "why": "At low revs the engine needs less fuel."
    },
    {
     "text": "Anticipate and let the car roll",
-    "correct": true
+    "correct": true,
+    "why": "If you roll, you brake and accelerate less."
    },
    {
     "text": "Leave the roof box on permanently",
-    "correct": false
+    "correct": false,
+    "why": "The box adds drag, even when it is empty."
    }
   ],
   "explanation": "Low revs and steady driving save fuel; roof racks increase drag."
@@ -717,15 +798,18 @@
   "answers": [
    {
     "text": "Driving licence",
-    "correct": true
+    "correct": true,
+    "why": "It proves that you may drive."
    },
    {
     "text": "Registration certificate part I",
-    "correct": true
+    "correct": true,
+    "why": "It describes the vehicle, and the police may ask for it."
    },
    {
     "text": "Registration certificate part II (title)",
-    "correct": false
+    "correct": false,
+    "why": "It matters when you sell the car and belongs safely at home."
    }
   ],
   "explanation": "Carry part I and your licence; keep part II safe at home."
@@ -739,15 +823,18 @@
   "answers": [
    {
     "text": "About 200 m behind the vehicle",
-    "correct": true
+    "correct": true,
+    "why": "At high speed others need a lot of time to react."
    },
    {
     "text": "About 50 m behind the vehicle",
-    "correct": false
+    "correct": false,
+    "why": "50 m is enough only in towns."
    },
    {
     "text": "Right next to the vehicle",
-    "correct": false
+    "correct": false,
+    "why": "There it warns too late, and you stand in danger."
    }
   ],
   "explanation": "Guide values: in town about 50 m, outside towns about 100 m, motorway about 200 m. Wear a safety vest, get behind the barrier."
@@ -761,15 +848,18 @@
   "answers": [
    {
     "text": "Under 12 years and shorter than 150 cm",
-    "correct": true
+    "correct": true,
+    "why": "Both count: age and height."
    },
    {
     "text": "Only children under 3",
-    "correct": false
+    "correct": false,
+    "why": "Older children can also slip under the belt."
    },
    {
     "text": "This rule also applies in the back seat",
-    "correct": true
+    "correct": true,
+    "why": "A crash is just as dangerous in the back."
    }
   ],
   "explanation": "Children under 12 and under 150 cm only with a suitable child seat (StVO § 21)."
@@ -794,15 +884,18 @@
   "answers": [
    {
     "text": "By the mountain symbol with a snowflake",
-    "correct": true
+    "correct": true,
+    "why": "It stands for a proven test on snow."
    },
    {
     "text": "Only by “M+S”",
-    "correct": false
+    "correct": false,
+    "why": "“M+S” alone has not been enough since October 2024."
    },
    {
     "text": "By the colour of the sidewall",
-    "correct": false
+    "correct": false,
+    "why": "The colour says nothing about suitability."
    }
   ],
   "explanation": "Since October 2024 only tyres with the mountain-snowflake symbol count in icy conditions."
@@ -816,15 +909,18 @@
   "answers": [
    {
     "text": "With cold tyres",
-    "correct": true
+    "correct": true,
+    "why": "Only cold tyres give a reading you can compare."
    },
    {
     "text": "Right after a long motorway drive",
-    "correct": false
+    "correct": false,
+    "why": "Warm tyres show too much pressure."
    },
    {
     "text": "Regularly, about every two weeks",
-    "correct": true
+    "correct": true,
+    "why": "Tyres lose air slowly without you noticing."
    }
   ],
   "explanation": "Warm tyres show too high a pressure. Values are in the fuel flap or the manual."
@@ -838,15 +934,18 @@
   "answers": [
    {
     "text": "The car pulls to one side when braking",
-    "correct": true
+    "correct": true,
+    "why": "Then the wheels brake unevenly."
    },
    {
     "text": "The brake pedal goes unusually far down",
-    "correct": true
+    "correct": true,
+    "why": "That can point to air or a leak in the system."
    },
    {
     "text": "The engine revs up when idling",
-    "correct": false
+    "correct": false,
+    "why": "That concerns the engine, not the brakes."
    }
   ],
   "explanation": "Both are warning signs: go to a garage at once."
@@ -860,15 +959,18 @@
   "answers": [
    {
     "text": "0.0 per mille",
-    "correct": true
+    "correct": true,
+    "why": "New drivers must not drink and drive at all."
    },
    {
     "text": "0.5 per mille",
-    "correct": false
+    "correct": false,
+    "why": "That limit applies only after probation and from age 21."
    },
    {
     "text": "0.3 per mille if I feel fit",
-    "correct": false
+    "correct": false,
+    "why": "Your own feeling misleads you, the limit stays zero."
    }
   ],
   "explanation": "During probation and under 21 there is a total alcohol ban (StVG § 24c)."
@@ -882,15 +984,18 @@
   "answers": [
    {
     "text": "Taking a break",
-    "correct": true
+    "correct": true,
+    "why": "A break lets your attention recover."
    },
    {
     "text": "Open the window and turn up the music, then carry on",
-    "correct": false
+    "correct": false,
+    "why": "That keeps you awake for minutes only."
    },
    {
     "text": "A short nap of about 15–20 minutes",
-    "correct": true
+    "correct": true,
+    "why": "Short enough not to fall into deep sleep."
    }
   ],
   "explanation": "Fresh air and music only help briefly. Only sleep and breaks help."
@@ -904,15 +1009,18 @@
   "answers": [
    {
     "text": "Read the package leaflet",
-    "correct": true
+    "correct": true,
+    "why": "It says whether the medicine makes you drowsy."
    },
    {
     "text": "If in doubt, ask a doctor or pharmacist",
-    "correct": true
+    "correct": true,
+    "why": "They know how it works and what it does not mix with."
    },
    {
     "text": "Drive as long as I notice nothing",
-    "correct": false
+    "correct": false,
+    "why": "You often notice the effect too late."
    }
   ],
   "explanation": "Many medicines make you tired or slower, often unnoticed."
@@ -948,15 +1056,18 @@
   "answers": [
    {
     "text": "So that it cannot slide even under full braking",
-    "correct": true
+    "correct": true,
+    "why": "In an emergency stop, loads push forward with great force."
    },
    {
     "text": "Heavy items low and against the back seat",
-    "correct": true
+    "correct": true,
+    "why": "Low down and against the seat, heavy items can hardly move."
    },
    {
     "text": "Loose items on the parcel shelf are no problem",
-    "correct": false
+    "correct": false,
+    "why": "Even small items fly forward when you brake."
    }
   ],
   "explanation": "Unsecured load becomes a projectile under full braking (StVO § 22)."
@@ -970,15 +1081,18 @@
   "answers": [
    {
     "text": "I must respect the permitted roof load",
-    "correct": true
+    "correct": true,
+    "why": "Too much weight on the roof makes the car handle worse."
    },
    {
     "text": "The car reacts more to crosswinds and in bends",
-    "correct": true
+    "correct": true,
+    "why": "The centre of gravity is higher and the wind has more to push on."
    },
    {
     "text": "Nothing, the roof box has no effect",
-    "correct": false
+    "correct": false,
+    "why": "Even an empty box changes consumption and handling."
    }
   ],
   "explanation": "More weight on top raises the centre of gravity: drive more carefully."
@@ -992,15 +1106,18 @@
   "answers": [
    {
     "text": "At dusk and in the dark",
-    "correct": true
+    "correct": true,
+    "why": "Others must see you, and you need to see."
    },
    {
     "text": "In tunnels",
-    "correct": true
+    "correct": true,
+    "why": "It is dark in there even by day."
    },
    {
     "text": "Only on the motorway",
-    "correct": false
+    "correct": false,
+    "why": "The duty depends on visibility, not on the road."
    }
   ],
   "explanation": "Lights on whenever visibility requires and in tunnels (StVO § 17)."
@@ -1025,15 +1142,18 @@
   "answers": [
    {
     "text": "The car stays steerable under full braking",
-    "correct": true
+    "correct": true,
+    "why": "The wheels do not lock, so you can still steer."
    },
    {
     "text": "The braking distance is shorter on every surface",
-    "correct": false
+    "correct": false,
+    "why": "On snow or gravel it can even be longer."
    },
    {
     "text": "In an emergency stop press the pedal down hard",
-    "correct": true
+    "correct": true,
+    "why": "The system controls the braking force itself."
    }
   ],
   "explanation": "ABS prevents locked wheels; on snow or gravel the braking distance can even be longer."
@@ -1047,15 +1167,18 @@
   "answers": [
    {
     "text": "The car stands level",
-    "correct": true
+    "correct": true,
+    "why": "On a slope the dipstick shows a wrong value."
    },
    {
     "text": "Oil between the min and max marks",
-    "correct": true
+    "correct": true,
+    "why": "Too little and too much oil both harm the engine."
    },
    {
     "text": "With the engine running",
-    "correct": false
+    "correct": false,
+    "why": "Then much of the oil is spread around and the stick reads low."
    }
   ],
   "explanation": "Engine off, wait a few minutes, wipe the dipstick and dip again."
@@ -1080,15 +1203,18 @@
   "answers": [
    {
     "text": "Signal early and clearly",
-    "correct": true
+    "correct": true,
+    "why": "Others can then prepare for your move."
    },
    {
     "text": "Look over your shoulder into the blind spot",
-    "correct": true
+    "correct": true,
+    "why": "The mirror misses part of the next lane."
    },
    {
     "text": "Signalling replaces looking back",
-    "correct": false
+    "correct": false,
+    "why": "Signalling does not give you priority."
    }
   ],
   "explanation": "Signalling announces, it does not entitle. Nobody may be endangered (StVO § 7)."
@@ -1102,15 +1228,18 @@
   "answers": [
    {
     "text": "When I see danger to myself or others",
-    "correct": true
+    "correct": true,
+    "why": "The horn is there to warn."
    },
    {
     "text": "To greet friends",
-    "correct": false
+    "correct": false,
+    "why": "Needless hooting is forbidden and startles others."
    },
    {
     "text": "Outside towns, to announce overtaking",
-    "correct": true
+    "correct": true,
+    "why": "The driver in front then knows you want to pass."
    }
   ],
   "explanation": "Horn only in danger and outside towns to announce overtaking (StVO § 16)."
@@ -1124,15 +1253,18 @@
   "answers": [
    {
     "text": "Only right before the narrowing",
-    "correct": true
+    "correct": true,
+    "why": "That uses both lanes up to the end."
    },
    {
     "text": "Change lanes as early as possible",
-    "correct": false
+    "correct": false,
+    "why": "Merging too early makes the queue longer."
    },
    {
     "text": "One vehicle at a time from each lane (zip merge)",
-    "correct": true
+    "correct": true,
+    "why": "Everyone lets one car in, so traffic keeps moving."
    }
   ],
   "explanation": "Zip merge: use both lanes up to the narrowing, then alternate (StVO § 7)."
@@ -1157,15 +1289,18 @@
   "answers": [
    {
     "text": "Make way immediately",
-    "correct": true
+    "correct": true,
+    "why": "Every second can save a life."
    },
    {
     "text": "Keep driving until it overtakes me",
-    "correct": false
+    "correct": false,
+    "why": "Otherwise the emergency vehicle cannot get through."
    },
    {
     "text": "This applies only to ambulances, not police",
-    "correct": false
+    "correct": false,
+    "why": "It applies to every vehicle with blue lights and siren."
    }
   ],
   "explanation": "Blue lights with siren mean: make way at once, for all emergency vehicles (StVO § 38)."
@@ -1179,15 +1314,18 @@
   "answers": [
    {
     "text": "Slow down and be ready to brake",
-    "correct": true
+    "correct": true,
+    "why": "That way you can stop in time."
    },
    {
     "text": "Sound the horn so they stay put",
-    "correct": false
+    "correct": false,
+    "why": "Children get startled and react unpredictably."
    },
    {
     "text": "Expect them to run out suddenly",
-    "correct": true
+    "correct": true,
+    "why": "Children at play do not watch for cars."
    }
   ],
   "explanation": "Children often misjudge speed and distance. Special care applies towards children (StVO § 3)."
@@ -1201,15 +1339,18 @@
   "answers": [
    {
     "text": "On bridges",
-    "correct": true
+    "correct": true,
+    "why": "Bridges cool from above and below."
    },
    {
     "text": "In shady wooded stretches",
-    "correct": true
+    "correct": true,
+    "why": "The sun does not melt the frost there."
    },
    {
     "text": "Only in towns",
-    "correct": false
+    "correct": false,
+    "why": "Ice occurs everywhere, more often outside towns."
    }
   ],
   "explanation": "Bridges and shady spots freeze first, even when the rest is dry."
@@ -1223,15 +1364,18 @@
   "answers": [
    {
     "text": "Look at the right edge of the road",
-    "correct": true
+    "correct": true,
+    "why": "The edge guides you without looking into the light."
    },
    {
     "text": "Slow down",
-    "correct": true
+    "correct": true,
+    "why": "You see less for a moment and need more time."
    },
    {
     "text": "Switch to full beam yourself",
-    "correct": false
+    "correct": false,
+    "why": "Then both drivers are dazzled."
    }
   ],
   "explanation": "Looking down to the right keeps your lane; dazzling back endangers everyone."
@@ -1245,15 +1389,18 @@
   "answers": [
    {
     "text": "Look over your right shoulder before turning",
-    "correct": true
+    "correct": true,
+    "why": "No mirror shows a bike in the blind spot."
    },
    {
     "text": "Cyclists going straight have priority",
-    "correct": true
+    "correct": true,
+    "why": "You cross their path, so you wait."
    },
    {
     "text": "Whoever signals has priority",
-    "correct": false
+    "correct": false,
+    "why": "Signalling only announces, it gives no priority."
    }
   ],
   "explanation": "When turning, let cyclists on the cycle lane pass (StVO § 9)."
@@ -1267,15 +1414,18 @@
   "answers": [
    {
     "text": "Stop before the junction if it is safe to do so",
-    "correct": true
+    "correct": true,
+    "why": "Yellow announces red."
    },
    {
     "text": "Speed up to get through",
-    "correct": false
+    "correct": false,
+    "why": "That way you easily enter the junction on red."
    },
    {
     "text": "Amber means: wait for the next signal",
-    "correct": true
+    "correct": true,
+    "why": "If you can no longer stop safely, you clear the junction."
    }
   ],
   "explanation": "Amber means: wait before the junction for the next signal (StVO § 37)."
@@ -1289,15 +1439,18 @@
   "answers": [
    {
     "text": "The oncoming traffic – I wait",
-    "correct": true
+    "correct": true,
+    "why": "The obstacle is on your side, so you wait."
    },
    {
     "text": "Whoever reaches the narrowing first",
-    "correct": false
+    "correct": false,
+    "why": "What counts is whose side the obstacle is on."
    },
    {
     "text": "I do, because I go straight on",
-    "correct": false
+    "correct": false,
+    "why": "You have to use the oncoming lane, so you have no priority."
    }
   ],
   "explanation": "Whoever has to pass an obstacle on their own side lets oncoming traffic through (StVO § 6)."
@@ -1311,15 +1464,18 @@
   "answers": [
    {
     "text": "I let everyone else pass",
-    "correct": true
+    "correct": true,
+    "why": "Anyone coming from a property always waits."
    },
    {
     "text": "Right before left applies here",
-    "correct": false
+    "correct": false,
+    "why": "That rule is for junctions, not driveways."
    },
    {
     "text": "I must not endanger anyone, if necessary with a guide",
-    "correct": true
+    "correct": true,
+    "why": "You often cannot see well, then a second person helps."
    }
   ],
   "explanation": "Coming out of a property, you must let others pass; any danger must be ruled out (StVO § 10)."
@@ -1333,15 +1489,18 @@
   "answers": [
    {
     "text": "Everyone else on the road",
-    "correct": true
+    "correct": true,
+    "why": "The lowered kerb takes away your priority."
    },
    {
     "text": "I do, if I come from the right",
-    "correct": false
+    "correct": false,
+    "why": "Priority from the right does not apply here."
    },
    {
     "text": "I must let pedestrians on the pavement pass",
-    "correct": true
+    "correct": true,
+    "why": "You are driving across their path."
    }
   ],
   "explanation": "Crossing a lowered kerb follows the same rule as leaving a property (StVO § 10)."
@@ -1355,15 +1514,18 @@
   "answers": [
    {
     "text": "From 0.5 per mille: fine and driving ban",
-    "correct": true
+    "correct": true,
+    "why": "This applies even if you drive safely."
    },
    {
     "text": "From 0.3 per mille it is a crime if I drive unsafely",
-    "correct": true
+    "correct": true,
+    "why": "Driving errors or weaving are enough for that."
    },
    {
     "text": "Coffee lowers blood alcohol",
-    "correct": false
+    "correct": false,
+    "why": "Coffee wakes you up but does not make you sober."
    }
   ],
   "explanation": "Only time breaks alcohol down, about 0.1 per mille per hour (StVG § 24a, StGB § 316)."
@@ -1377,15 +1539,18 @@
   "answers": [
    {
     "text": "A total ban",
-    "correct": true
+    "correct": true,
+    "why": "For new drivers the limit is zero, as with alcohol."
    },
    {
     "text": "Up to 3.5 ng/ml THC is allowed",
-    "correct": false
+    "correct": false,
+    "why": "That value applies only to drivers from 21 after probation."
    },
    {
     "text": "Allowed if consumption was 6 hours ago",
-    "correct": false
+    "correct": false,
+    "why": "The law names no permitted waiting time."
    }
   ],
   "explanation": "New drivers on probation and under 21 face a total cannabis ban (StVG § 24c)."
@@ -1399,15 +1564,18 @@
   "answers": [
    {
     "text": "Tyre pressure too low",
-    "correct": true
+    "correct": true,
+    "why": "Soft tyres roll less easily."
    },
    {
     "text": "Air conditioning switched on",
-    "correct": true
+    "correct": true,
+    "why": "The compressor takes extra power from the engine."
    },
    {
     "text": "Steady driving in a high gear",
-    "correct": false
+    "correct": false,
+    "why": "That actually saves fuel."
    }
   ],
   "explanation": "Rolling resistance and extra consumers cost fuel; steady driving in a high gear saves."
@@ -1465,15 +1633,18 @@
   "answers": [
    {
     "text": "Signal when leaving",
-    "correct": true
+    "correct": true,
+    "why": "Waiting drivers then see that they can enter."
    },
    {
     "text": "Signal left when entering",
-    "correct": false
+    "correct": false,
+    "why": "Signalling left would mislead others."
    },
    {
     "text": "Do not stop on the carriageway inside the roundabout",
-    "correct": true
+    "correct": true,
+    "why": "Stopping there blocks everyone else."
    }
   ],
   "explanation": "Signal when leaving, do not signal when entering, do not stop inside (StVO § 8 para. 1a)."
@@ -1487,15 +1658,18 @@
   "answers": [
    {
     "text": "Use the acceleration lane to get up to speed",
-    "correct": true
+    "correct": true,
+    "why": "At a similar speed you fit into a gap more easily."
    },
    {
     "text": "Traffic on the motorway has priority",
-    "correct": true
+    "correct": true,
+    "why": "You are joining, so you find the gap."
    },
    {
     "text": "Traffic on the motorway must make room for me",
-    "correct": false
+    "correct": false,
+    "why": "Others may make room, but they do not have to."
    }
   ],
   "explanation": "Whoever joins must give way and merge without hindering others (StVO § 18)."
@@ -1509,15 +1683,18 @@
   "answers": [
    {
     "text": "Turning around",
-    "correct": true
+    "correct": true,
+    "why": "Others come towards you at very high speed."
    },
    {
     "text": "Reversing",
-    "correct": true
+    "correct": true,
+    "why": "Even a few metres back are deadly dangerous."
    },
    {
     "text": "Stopping on the hard shoulder when the car breaks down",
-    "correct": false
+    "correct": false,
+    "why": "In a breakdown, that is what the hard shoulder is for."
    }
   ],
   "explanation": "Turning around and reversing are forbidden on motorways; stopping only in an emergency on the hard shoulder (StVO § 18)."
@@ -1531,15 +1708,18 @@
   "answers": [
    {
     "text": "Normally on the right",
-    "correct": true
+    "correct": true,
+    "why": "The tram usually runs in the middle of the road."
    },
    {
     "text": "In one-way streets also on the left",
-    "correct": true
+    "correct": true,
+    "why": "Nobody comes towards you there."
    },
    {
     "text": "Always on the left, like other vehicles",
-    "correct": false
+    "correct": false,
+    "why": "On the left you would meet oncoming traffic."
    }
   ],
   "explanation": "Rail vehicles are overtaken on the right; on the left only if there is no room on the right or in one-way streets (StVO § 5)."
@@ -1553,15 +1733,18 @@
   "answers": [
    {
     "text": "Walking pace",
-    "correct": true
+    "correct": true,
+    "why": "Children may play in the street here."
    },
    {
     "text": "Pedestrians may use the whole street",
-    "correct": true
+    "correct": true,
+    "why": "There is no separation between pavement and road."
    },
    {
     "text": "Parking anywhere at the edge",
-    "correct": false
+    "correct": false,
+    "why": "You may park only in marked spaces."
    }
   ],
   "explanation": "Walking pace, pedestrians and children may walk and play everywhere, parking only in marked spaces (StVO Annex 3)."
@@ -1575,15 +1758,18 @@
   "answers": [
    {
     "text": "I may pass on the right only slightly faster",
-    "correct": true
+    "correct": true,
+    "why": "Someone may pull out of the queue at any time."
    },
    {
     "text": "Extreme caution is required",
-    "correct": true
+    "correct": true,
+    "why": "People may step out between the cars."
    },
    {
     "text": "On the right I may drive as fast as the limit allows",
-    "correct": false
+    "correct": false,
+    "why": "The speed difference to the queue would be too dangerous."
    }
   ],
   "explanation": "Pass a stopped or slow queue on the right only slightly faster and with extreme caution (StVO § 7)."
@@ -1597,15 +1783,18 @@
   "answers": [
    {
     "text": "Only so fast that I can stop within the distance I can see",
-    "correct": true
+    "correct": true,
+    "why": "An obstacle may lie exactly where your view ends."
    },
    {
     "text": "Always as fast as the sign allows",
-    "correct": false
+    "correct": false,
+    "why": "The sign only gives the upper limit in good conditions."
    },
    {
     "text": "Adapted to visibility, weather and traffic",
-    "correct": true
+    "correct": true,
+    "why": "In rain or fog you need more distance to stop."
    }
   ],
   "explanation": "Speed depends on visibility, road, weather and traffic, not just the sign (StVO § 3)."
@@ -1619,15 +1808,18 @@
   "answers": [
    {
     "text": "Pass on the right only at walking pace",
-    "correct": true
+    "correct": true,
+    "why": "Passengers step straight into your lane."
    },
    {
     "text": "Wait if passengers are getting on or off",
-    "correct": true
+    "correct": true,
+    "why": "If there is not enough distance, you must stop."
    },
    {
     "text": "Pass quickly before anyone gets out",
-    "correct": false
+    "correct": false,
+    "why": "The doors may open at any moment."
    }
   ],
   "explanation": "Passengers must not be endangered; wait if necessary (StVO § 20)."
@@ -1641,15 +1833,18 @@
   "answers": [
    {
     "text": "That is allowed if traffic is not obstructed",
-    "correct": true
+    "correct": true,
+    "why": "Riding side by side is fine as long as nobody is hindered."
    },
    {
     "text": "I may honk to make them ride in single file",
-    "correct": false
+    "correct": false,
+    "why": "The horn is only allowed in danger."
    },
    {
     "text": "When overtaking, the minimum distance applies",
-    "correct": true
+    "correct": true,
+    "why": "1.5 m in towns and 2 m outside, here too."
    }
   ],
   "explanation": "Cyclists may ride side by side if they obstruct no one (StVO § 2); overtake with 1.5 m in town, 2 m outside."
@@ -1663,15 +1858,18 @@
   "answers": [
    {
     "text": "Slow down and be ready to brake",
-    "correct": true
+    "correct": true,
+    "why": "The person needs longer, and you need a margin."
    },
    {
     "text": "Stop if necessary",
-    "correct": true
+    "correct": true,
+    "why": "Their safety comes before your progress."
    },
    {
     "text": "Honk so they stay where they are",
-    "correct": false
+    "correct": false,
+    "why": "They may be startled and fall."
    }
   ],
   "explanation": "Children, people in need of help and elderly people must not be endangered (StVO § 3 (2a))."
@@ -1685,15 +1883,18 @@
   "answers": [
    {
     "text": "Wild animals crossing",
-    "correct": true
+    "correct": true,
+    "why": "Deer look for food at dusk."
    },
    {
     "text": "Animals coming in groups",
-    "correct": true
+    "correct": true,
+    "why": "A deer rarely comes alone."
    },
    {
     "text": "Animals only cross at night after 10 pm",
-    "correct": false
+    "correct": false,
+    "why": "Most wild animals are out at dusk and dawn."
    }
   ],
   "explanation": "Deer and wild boar are especially active at dusk; when one comes, others often follow."
@@ -1707,15 +1908,18 @@
   "answers": [
    {
     "text": "I must let the pedestrian cross",
-    "correct": true
+    "correct": true,
+    "why": "People crossing the side road on foot go first."
    },
    {
     "text": "I have priority because I am driving",
-    "correct": false
+    "correct": false,
+    "why": "Turning traffic has no priority."
    },
    {
     "text": "I wait if necessary",
-    "correct": true
+    "correct": true,
+    "why": "Better to wait a moment than endanger someone."
    }
   ],
   "explanation": "When turning, take special care of pedestrians; wait if necessary (StVO § 9)."
@@ -1729,15 +1933,18 @@
   "answers": [
    {
     "text": "I stop before the stop line",
-    "correct": true
+    "correct": true,
+    "why": "Beyond the line is the space of the others."
    },
    {
     "text": "Turning right is allowed if clear",
-    "correct": false
+    "correct": false,
+    "why": "Without an arrow, red also applies to turning right."
    },
    {
     "text": "I wait until it turns green",
-    "correct": true
+    "correct": true,
+    "why": "Only then does cross traffic have red."
    }
   ],
   "explanation": "Red means stop before the junction; without a green arrow, no turning right either (StVO § 37)."
@@ -1751,15 +1958,18 @@
   "answers": [
    {
     "text": "Switch on the hazard lights",
-    "correct": true
+    "correct": true,
+    "why": "Others then see you from far away."
    },
    {
     "text": "Put on the high-visibility vest and go behind the crash barrier",
-    "correct": true
+    "correct": true,
+    "why": "Beside the road you are out of the way."
    },
    {
     "text": "Stay in the car until help arrives",
-    "correct": false
+    "correct": false,
+    "why": "A car running into yours would hit you inside."
    }
   ],
   "explanation": "Secure first: hazard lights, vest, get out on the side away from traffic, behind the barrier, then warning triangle and emergency call."
@@ -1773,15 +1983,18 @@
   "answers": [
    {
     "text": "Secure the scene",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise more cars drive into the scene."
    },
    {
     "text": "Call the emergency number 112",
-    "correct": true
+    "correct": true,
+    "why": "112 works all over Europe and is free."
    },
    {
     "text": "Drive on if others are already there and help is not needed",
-    "correct": false
+    "correct": false,
+    "why": "Being there is not helping, so ask."
    }
   ],
   "explanation": "Anyone who can must help: secure, call, give first aid. Driving on is only fine if there really are enough helpers (StGB § 323c)."
@@ -1817,15 +2030,18 @@
   "answers": [
    {
     "text": "A remedial course",
-    "correct": true
+    "correct": true,
+    "why": "It is mandatory after a serious offence."
    },
    {
     "text": "Probation is extended to 4 years",
-    "correct": true
+    "correct": true,
+    "why": "Two more years are added to the first two."
    },
    {
     "text": "Nothing, as long as nobody was hurt",
-    "correct": false
+    "correct": false,
+    "why": "The offence alone has consequences."
    }
   ],
   "explanation": "After a serious offence the authority orders a remedial course; probation is extended by 2 years to 4 years (StVG § 2a)."
@@ -1839,15 +2055,18 @@
   "answers": [
    {
     "text": "In black ice or packed snow",
-    "correct": true
+    "correct": true,
+    "why": "Summer tyres harden in the cold and slip."
    },
    {
     "text": "In slush or frost",
-    "correct": true
+    "correct": true,
+    "why": "Slush and frost also make the road slippery."
    },
    {
     "text": "Only from 1 November to 31 March, whatever the weather",
-    "correct": false
+    "correct": false,
+    "why": "The weather counts, not the calendar."
    }
   ],
   "explanation": "There is no fixed date but a weather-based duty (StVO § 2 (3a))."
@@ -1872,15 +2091,18 @@
   "answers": [
    {
     "text": "Press the brake fully and keep it pressed",
-    "correct": true
+    "correct": true,
+    "why": "ABS only works while you press fully."
    },
    {
     "text": "Press the clutch",
-    "correct": true
+    "correct": true,
+    "why": "The engine then neither stalls nor pushes."
    },
    {
     "text": "Pump the brake",
-    "correct": false
+    "correct": false,
+    "why": "Every release wastes braking distance."
    }
   ],
   "explanation": "ABS prevents locking by itself, the car stays steerable. Pumping the brake lengthens the stopping distance."
@@ -1894,15 +2116,18 @@
   "answers": [
    {
     "text": "Switch on dipped headlights",
-    "correct": true
+    "correct": true,
+    "why": "That way you are seen, even in a lit tunnel."
    },
    {
     "text": "Take off sunglasses",
-    "correct": true
+    "correct": true,
+    "why": "Your eyes must adapt quickly to the dark."
    },
    {
     "text": "Turn around in the tunnel if I am going the wrong way",
-    "correct": false
+    "correct": false,
+    "why": "Drive through to the end and turn round there."
    }
   ],
   "explanation": "In tunnels dipped headlights (sign 327); turning around there is forbidden."
@@ -1927,15 +2152,18 @@
   "answers": [
    {
     "text": "A modern engine uses almost no fuel while doing this",
-    "correct": true
+    "correct": true,
+    "why": "When the car rolls in gear, fuel injection cuts out."
    },
    {
     "text": "Declutching saves more",
-    "correct": false
+    "correct": false,
+    "why": "Out of gear, the engine keeps using fuel."
    },
    {
     "text": "Lifting off early also spares the brakes",
-    "correct": true
+    "correct": true,
+    "why": "The engine helps to brake, so the pads last longer."
    }
   ],
   "explanation": "Fuel cut-off: in gear without throttle, injection stops. With the clutch pressed, the engine idles and uses fuel."
@@ -1971,15 +2199,18 @@
   "answers": [
    {
     "text": "Signal in good time and position as far left as possible",
-    "correct": true
+    "correct": true,
+    "why": "Others then see your intention and can pass on the right."
    },
    {
     "text": "In one-way streets position on the far left",
-    "correct": true
+    "correct": true,
+    "why": "There is no oncoming traffic there."
    },
    {
     "text": "Stay on the right and cut across the junction",
-    "correct": false
+    "correct": false,
+    "why": "You would cut across the path of others."
    }
   ],
   "explanation": "To turn left, move to the centre, in one-way streets to the far left (StVO § 9)."
@@ -1993,15 +2224,18 @@
   "answers": [
    {
     "text": "Slow down markedly only on the exit lane",
-    "correct": true
+    "correct": true,
+    "why": "There you do not slow anyone behind you."
    },
    {
     "text": "Signal in good time",
-    "correct": true
+    "correct": true,
+    "why": "Others then know you are leaving."
    },
    {
     "text": "Brake hard already on the main carriageway",
-    "correct": false
+    "correct": false,
+    "why": "Others behind you are driving fast."
    }
   ],
   "explanation": "Hard braking on the main carriageway endangers following traffic. Slow down on the exit lane."
@@ -2015,15 +2249,18 @@
   "answers": [
    {
     "text": "I must let it pull away",
-    "correct": true
+    "correct": true,
+    "why": "This applies when the bus signals at the stop."
    },
    {
     "text": "I wait if necessary",
-    "correct": true
+    "correct": true,
+    "why": "A short wait helps all the passengers."
    },
    {
     "text": "I have priority because I am on the road",
-    "correct": false
+    "correct": false,
+    "why": "Here the bus goes first, even though you are on the road."
    }
   ],
   "explanation": "Buses must be allowed to pull away from marked stops (StVO § 20)."
@@ -2037,15 +2274,18 @@
   "answers": [
    {
     "text": "Drive slower",
-    "correct": true
+    "correct": true,
+    "why": "A gust then pushes the car less far."
    },
    {
     "text": "Hold the steering wheel firmly",
-    "correct": true
+    "correct": true,
+    "why": "You keep your lane when a gust hits."
    },
    {
     "text": "When overtaking a lorry, drive close to use its slipstream",
-    "correct": false
+    "correct": false,
+    "why": "After the lorry the wind suddenly hits with full force."
    }
   ],
   "explanation": "Gusts come suddenly, especially on bridges, forest gaps and when passing lorries."
@@ -2059,15 +2299,18 @@
   "answers": [
    {
     "text": "Its speed is easily underestimated",
-    "correct": true
+    "correct": true,
+    "why": "The narrow outline looks further away than it is."
    },
    {
     "text": "The motorcycle has priority",
-    "correct": true
+    "correct": true,
+    "why": "Turning left, you let all oncoming traffic pass."
    },
    {
     "text": "Motorcycles are narrow, I can still turn in front of it",
-    "correct": false
+    "correct": false,
+    "why": "It often arrives before you have finished turning."
    }
   ],
   "explanation": "Narrow vehicles seem further away and slower than they are. Turning left, you let oncoming traffic pass (StVO § 9)."
@@ -2081,15 +2324,18 @@
   "answers": [
    {
     "text": "Children under 8 may not cycle on the road",
-    "correct": true
+    "correct": true,
+    "why": "Small children cannot judge traffic yet."
    },
    {
     "text": "When leaving a driveway I pay special attention to the pavement",
-    "correct": true
+    "correct": true,
+    "why": "A child on a bike may come along at any time."
    },
    {
     "text": "Children must always cycle on the road",
-    "correct": false
+    "correct": false,
+    "why": "Up to age 8 it is exactly the other way round."
    }
   ],
   "explanation": "Children under 8 must use the pavement or a physically separate cycle path, children under 10 may do so (StVO § 2 (5))."
@@ -2103,15 +2349,18 @@
   "answers": [
    {
     "text": "The road can be especially slippery",
-    "correct": true
+    "correct": true,
+    "why": "Dust, leaves and water form a slippery film."
    },
    {
     "text": "Increase the distance",
-    "correct": true
+    "correct": true,
+    "why": "You need more distance to stop on a slippery road."
    },
    {
     "text": "The braking distance gets shorter",
-    "correct": false
+    "correct": false,
+    "why": "Less grip means a longer braking distance."
    }
   ],
   "explanation": "First rain loosens dust and rubber; with leaves it turns greasy. Braking distance gets longer."
@@ -2125,15 +2374,18 @@
   "answers": [
    {
     "text": "Stop before the junction",
-    "correct": true
+    "correct": true,
+    "why": "He faces you, which means red."
    },
    {
     "text": "Cross traffic may go",
-    "correct": true
+    "correct": true,
+    "why": "Traffic along his arms has green."
    },
    {
     "text": "I may drive",
-    "correct": false
+    "correct": false,
+    "why": "Only traffic from the sides may go."
    }
   ],
   "explanation": "Arms out sideways across your direction: stop for traffic from front and rear, cross traffic may go (StVO § 36)."
@@ -2147,15 +2399,18 @@
   "answers": [
    {
     "text": "Wait before the junction for the next signal",
-    "correct": true
+    "correct": true,
+    "why": "The signal works like a yellow light."
    },
    {
     "text": "Anyone already in the junction clears it",
-    "correct": true
+    "correct": true,
+    "why": "This clears the junction for the next ones."
    },
    {
     "text": "Everyone may go",
-    "correct": false
+    "correct": false,
+    "why": "The direction is about to change, nobody may enter."
    }
   ],
   "explanation": "Arm raised means like amber: wait before the junction; anyone already in it drives on (StVO § 36)."
@@ -2169,15 +2424,18 @@
   "answers": [
    {
     "text": "Traffic on the country road",
-    "correct": true
+    "correct": true,
+    "why": "A main road goes before a field track."
    },
    {
     "text": "I do, if I come from the right",
-    "correct": false
+    "correct": false,
+    "why": "Priority from the right does not apply to field tracks."
    },
    {
     "text": "I must wait, even without a sign",
-    "correct": true
+    "correct": true,
+    "why": "No sign is needed for that."
    }
   ],
   "explanation": "Coming out of a farm or forest track you must give way – even without a sign (StVO § 8)."
@@ -2191,15 +2449,18 @@
   "answers": [
    {
     "text": "It warns of a danger",
-    "correct": true
+    "correct": true,
+    "why": "It draws attention to something unusual."
    },
    {
     "text": "It replaces a red light",
-    "correct": false
+    "correct": false,
+    "why": "A flashing yellow light does not order you to stop."
    },
    {
     "text": "Drive slower and pay attention",
-    "correct": true
+    "correct": true,
+    "why": "People or machines may be in the way."
    }
   ],
   "explanation": "Flashing amber light warns of dangers (StVO § 38)."
@@ -2224,15 +2485,18 @@
   "answers": [
    {
     "text": "Only with the passenger airbag switched off",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise the airbag hits the seat with great force."
    },
    {
     "text": "The airbag gives the child extra protection",
-    "correct": false
+    "correct": false,
+    "why": "For the child, that impact can be fatal."
    },
    {
     "text": "The seat must be approved and suitable for the child",
-    "correct": true
+    "correct": true,
+    "why": "The wrong seat does not hold the child."
    }
   ],
   "explanation": "A deploying airbag can seriously injure a child in a rear-facing seat (StVO § 21)."
@@ -2246,15 +2510,18 @@
   "answers": [
    {
     "text": "Registration certificate part I",
-    "correct": true
+    "correct": true,
+    "why": "The police may ask for it at any check."
    },
    {
     "text": "Registration certificate part II (title)",
-    "correct": false
+    "correct": false,
+    "why": "It stays at home, it could be stolen from the car."
    },
    {
     "text": "Your driving licence",
-    "correct": true
+    "correct": true,
+    "why": "You may be fined if you do not carry it."
    }
   ],
   "explanation": "Carry part I and your licence; part II belongs safely at home (FZV § 13 Abs. 6, FeV § 4)."
@@ -2268,15 +2535,18 @@
   "answers": [
    {
     "text": "When someone comes towards me",
-    "correct": true
+    "correct": true,
+    "why": "Your full beam takes away the other driver’s view."
    },
    {
     "text": "When I drive close behind someone",
-    "correct": true
+    "correct": true,
+    "why": "It dazzles the driver through the mirrors."
    },
    {
     "text": "Only when oncoming traffic flashes its lights",
-    "correct": false
+    "correct": false,
+    "why": "Anyone who has to warn you is already dazzled."
    }
   ],
   "explanation": "Dip as soon as others could be dazzled (StVO § 17)."
@@ -2290,15 +2560,18 @@
   "answers": [
    {
     "text": "Stop as soon as it is safe",
-    "correct": true
+    "correct": true,
+    "why": "Every minute without oil pressure can wreck the engine."
    },
    {
     "text": "Switch off the engine",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise moving parts rub against each other dry."
    },
    {
     "text": "Drive on to the next garage",
-    "correct": false
+    "correct": false,
+    "why": "The engine often does not survive the drive there."
    }
   ],
   "explanation": "Without oil pressure the engine can be badly damaged within a short time."
@@ -2312,15 +2585,18 @@
   "answers": [
    {
     "text": "Stay calm and keep your distance to the front",
-    "correct": true
+    "correct": true,
+    "why": "With space in front you brake more gently, which helps behind too."
    },
    {
     "text": "Brake briefly to teach them a lesson",
-    "correct": false
+    "correct": false,
+    "why": "He may run into you, and braking for no reason is forbidden."
    },
    {
     "text": "Take a break if you are very angry",
-    "correct": true
+    "correct": true,
+    "why": "Angry drivers take more risks."
    }
   ],
   "explanation": "Strong emotions impair perception and judgement. Braking without reason is forbidden (StVO § 4)."
@@ -2334,15 +2610,18 @@
   "answers": [
    {
     "text": "Switch off the engine when waiting longer",
-    "correct": true
+    "correct": true,
+    "why": "A stopped engine uses nothing."
    },
    {
     "text": "Remove unnecessary load from the car",
-    "correct": true
+    "correct": true,
+    "why": "Less weight means less fuel."
    },
    {
     "text": "Driving short trips with a cold engine",
-    "correct": false
+    "correct": false,
+    "why": "A cold engine uses the most."
    }
   ],
   "explanation": "Cold engines use a lot and wear faster; needless idling is forbidden (StVO § 30)."
@@ -2356,15 +2635,18 @@
   "answers": [
    {
     "text": "No more than 80 km/h",
-    "correct": true
+    "correct": true,
+    "why": "This applies to cars with trailers on motorways too."
    },
    {
     "text": "Recommended speed 130 km/h",
-    "correct": false
+    "correct": false,
+    "why": "It is meant only for cars without a limit of their own."
    },
    {
     "text": "With more than two lanes, do not use the far-left lane",
-    "correct": true
+    "correct": true,
+    "why": "Long combinations would hold up faster traffic there."
    }
   ],
   "explanation": "Cars with trailers max. 80 km/h; combinations longer than 7 m may not use the far-left lane where there are three or more lanes in one direction (StVO § 3, § 7 (3c))."
@@ -2378,15 +2660,18 @@
   "answers": [
    {
     "text": "To a collection point, for example where I bought the oil",
-    "correct": true
+    "correct": true,
+    "why": "Anyone who sells engine oil must take used oil back."
    },
    {
     "text": "Down the drain in small amounts",
-    "correct": false
+    "correct": false,
+    "why": "Even a little oil pollutes a great deal of water."
    },
    {
     "text": "Into household waste, well packed",
-    "correct": false
+    "correct": false,
+    "why": "Used oil is toxic and must be disposed of separately."
    }
   ],
   "explanation": "Used oil is hazardous waste and goes back to a collection point. Anyone selling engine oil must take back used oil up to the amount sold (Altölverordnung § 8)."
@@ -2400,15 +2685,18 @@
   "answers": [
    {
     "text": "Slamming car doors excessively loudly",
-    "correct": true
+    "correct": true,
+    "why": "The noise is avoidable and disturbs residents."
    },
    {
     "text": "Driving back and forth pointlessly in town if it disturbs others",
-    "correct": true
+    "correct": true,
+    "why": "It makes noise and fumes for no purpose."
    },
    {
     "text": "Driving to work by car",
-    "correct": false
+    "correct": false,
+    "why": "A trip with a destination is not pointless."
    }
   ],
   "explanation": "Unnecessary noise and avoidable exhaust are forbidden. This includes slammed doors, engines left running and pointless cruising in town (StVO § 30)."
@@ -2422,15 +2710,18 @@
   "answers": [
    {
     "text": "I need the required emissions sticker",
-    "correct": true
+    "correct": true,
+    "why": "The panel under the sign shows which colour is enough."
    },
    {
     "text": "Only residents need the sticker",
-    "correct": false
+    "correct": false,
+    "why": "It applies to everyone, visitors included."
    },
    {
     "text": "Without a sticker I may enter at 30 km/h",
-    "correct": false
+    "correct": false,
+    "why": "Driving slowly does not replace the sticker."
    }
   ],
   "explanation": "Enter a low-emission zone only with the right sticker. The zone starts at sign 270.1 (StVO Anlage 2, 35. BImSchV)."
@@ -2444,15 +2735,18 @@
   "answers": [
    {
     "text": "Air resistance rises sharply",
-    "correct": true
+    "correct": true,
+    "why": "It grows with the square of the speed."
    },
    {
     "text": "Fuel consumption rises clearly",
-    "correct": true
+    "correct": true,
+    "why": "The engine has to work against much more air."
    },
    {
     "text": "In top gear consumption stays the same",
-    "correct": false
+    "correct": false,
+    "why": "The gear does not change the air resistance."
    }
   ],
   "explanation": "The faster you go, the more fuel you burn. Air resistance grows with the square of the speed."
@@ -2466,15 +2760,18 @@
   "answers": [
    {
     "text": "It switches the engine off when stationary and saves fuel",
-    "correct": true
+    "correct": true,
+    "why": "Idling would burn fuel for nothing."
    },
    {
     "text": "During the automatic stop I may pick up my phone",
-    "correct": false
+    "correct": false,
+    "why": "The engine does not count as switched off."
    },
    {
     "text": "It damages the engine and should always be off",
-    "correct": false
+    "correct": false,
+    "why": "The starter and battery are built for it."
    }
   ],
   "explanation": "Start-stop saves fuel at lights and in jams. But the automatic stop does not count as a switched-off engine – leave the phone alone (StVO § 23 Abs. 1a, 1b)."
@@ -2488,15 +2785,18 @@
   "answers": [
    {
     "text": "Scrape all windows clear before driving",
-    "correct": true
+    "correct": true,
+    "why": "You need to see in all directions."
    },
    {
     "text": "Let the engine idle until the ice melts",
-    "correct": false
+    "correct": false,
+    "why": "That is forbidden and hardly warms the engine."
    },
    {
     "text": "A small peephole at the front is enough",
-    "correct": false
+    "correct": false,
+    "why": "You then see nobody coming from the side."
    }
   ],
   "explanation": "Scrape first, then drive. You need a clear view all round (StVO § 23 Abs. 1), and idling to warm up is forbidden (StVO § 30)."
@@ -2510,15 +2810,18 @@
   "answers": [
    {
     "text": "I brake less and need to accelerate again less often",
-    "correct": true
+    "correct": true,
+    "why": "Every acceleration costs fuel."
    },
    {
     "text": "There is less wear dust from brakes and tyres",
-    "correct": true
+    "correct": true,
+    "why": "Less braking means less fine dust."
    },
    {
     "text": "It only saves time, not fuel",
-    "correct": false
+    "correct": false,
+    "why": "You mainly save fuel."
    }
   ],
   "explanation": "Looking far ahead, you roll more and brake less. That saves fuel and reduces fine dust from brake and tyre wear."
@@ -2532,15 +2835,18 @@
   "answers": [
    {
     "text": "Tow-starting the car",
-    "correct": true
+    "correct": true,
+    "why": "It lets unburnt fuel into the catalytic converter."
    },
    {
     "text": "Driving for a long time with misfires",
-    "correct": true
+    "correct": true,
+    "why": "Here too, unburnt fuel reaches it and overheats it."
    },
    {
     "text": "Normal refuelling with the prescribed fuel",
-    "correct": false
+    "correct": false,
+    "why": "That is what it is built for."
    }
   ],
   "explanation": "Unburnt fuel destroys the catalytic converter. So do not tow-start and have misfires repaired quickly."
@@ -2554,15 +2860,18 @@
   "answers": [
    {
     "text": "Only on the side of the road where it stands",
-    "correct": true
+    "correct": true,
+    "why": "The other side needs its own sign."
    },
    {
     "text": "Up to the next junction, unless it ends earlier",
-    "correct": true
+    "correct": true,
+    "why": "After that, the sign would have to be repeated."
    },
    {
     "text": "On both sides of the road",
-    "correct": false
+    "correct": false,
+    "why": "It applies only to its own side."
    }
   ],
   "explanation": "Stopping bans apply only on their side of the road. They end at the next junction at the latest (StVO Anlage 2, sign 283).",
@@ -2577,15 +2886,18 @@
   "answers": [
    {
     "text": "If I follow the priority road, I must signal",
-    "correct": true
+    "correct": true,
+    "why": "You change direction, and others must see it."
    },
    {
     "text": "If I go straight on, I leave the priority road",
-    "correct": true
+    "correct": true,
+    "why": "The priority continues to the left, not straight on."
    },
    {
     "text": "I need not signal because I have priority",
-    "correct": false
+    "correct": false,
+    "why": "Priority does not replace signalling."
    }
   ],
   "explanation": "If you follow a bending priority road, signal. Going straight on means leaving the priority road (StVO Anlage 3, sign 306).",
@@ -2600,15 +2912,18 @@
   "answers": [
    {
     "text": "At moderate speed, so others see that I will wait",
-    "correct": true
+    "correct": true,
+    "why": "Arriving too fast unsettles cross traffic."
    },
    {
     "text": "I only continue if I do not obstruct or endanger anyone",
-    "correct": true
+    "correct": true,
+    "why": "Even forcing others to brake is too much."
    },
    {
     "text": "Quickly, to get through before crossing traffic",
-    "correct": false
+    "correct": false,
+    "why": "You endanger everyone who has priority."
    }
   ],
   "explanation": "Approaching slowly shows: I will wait. Whoever must give way may neither endanger nor significantly obstruct others (StVO § 8 Abs. 2).",
@@ -2623,15 +2938,18 @@
   "answers": [
    {
     "text": "Where I can see the road well",
-    "correct": true
+    "correct": true,
+    "why": "Before that point you cannot see cross traffic."
    },
    {
     "text": "Only in the middle of the junction",
-    "correct": false
+    "correct": false,
+    "why": "There you block cross traffic."
    },
    {
     "text": "Not at all if I see nobody",
-    "correct": false
+    "correct": false,
+    "why": "Stopping is always required here."
    }
   ],
   "explanation": "Without a stop line, stop where you can see the road. You must always stop (StVO Anlage 2, sign 206).",
@@ -2646,15 +2964,18 @@
   "answers": [
    {
     "text": "At the right edge of the road",
-    "correct": true
+    "correct": true,
+    "why": "The right-hand edge is always the basic rule."
    },
    {
     "text": "At the left edge of the road",
-    "correct": true
+    "correct": true,
+    "why": "Nobody comes from the front, so the left is allowed too."
    },
    {
     "text": "In the middle of the road",
-    "correct": false
+    "correct": false,
+    "why": "There you block the road."
    }
   ],
   "explanation": "In one-way streets you may also stop and park on the left. Otherwise the right edge is the rule (StVO § 12 Abs. 4).",
@@ -2669,15 +2990,18 @@
   "answers": [
    {
     "text": "Traffic from the right has priority",
-    "correct": true
+    "correct": true,
+    "why": "The sign covered only the first junction."
    },
    {
     "text": "I still have priority",
-    "correct": false
+    "correct": false,
+    "why": "That would only be true with the yellow diamond."
    },
    {
     "text": "Whoever is faster goes first",
-    "correct": false
+    "correct": false,
+    "why": "Speed never gives priority."
    }
   ],
   "explanation": "This sign applies only to the next junction. After that, without signs, traffic from the right has priority again (StVO § 8 Abs. 1).",
@@ -2692,15 +3016,18 @@
   "answers": [
    {
     "text": "No, the central island is off-limits for cars",
-    "correct": true
+    "correct": true,
+    "why": "You always drive around the island."
    },
    {
     "text": "Yes, if it is clear and quicker",
-    "correct": false
+    "correct": false,
+    "why": "It stays closed even when the way is clear."
    },
    {
     "text": "Only very large vehicles may cross it if there is no other way",
-    "correct": true
+    "correct": true,
+    "why": "Long vehicles could not get round otherwise."
    }
   ],
   "explanation": "You must not drive a car over the central island. Only large vehicles that cannot get round otherwise are exempt (StVO Anlage 2, sign 215).",
@@ -2715,15 +3042,18 @@
   "answers": [
    {
     "text": "When a train is approaching",
-    "correct": true
+    "correct": true,
+    "why": "The train always has priority."
    },
    {
     "text": "When the barriers are lowering or red lights flash",
-    "correct": true
+    "correct": true,
+    "why": "Both announce the train."
    },
    {
     "text": "Never, as long as the barrier is still up",
-    "correct": false
+    "correct": false,
+    "why": "The red light may already be flashing, or the system may be faulty."
    }
   ],
   "explanation": "Train coming, barrier or red light: wait before the St Andrew's cross. Rushing across the tracks is deadly (StVO § 19 Abs. 2).",
@@ -2738,15 +3068,18 @@
   "answers": [
    {
     "text": "I must not drive in by car",
-    "correct": true
+    "correct": true,
+    "why": "The panel applies to bicycles only."
    },
    {
     "text": "Cyclists may enter and come towards me in the one-way street",
-    "correct": true
+    "correct": true,
+    "why": "Expect bikes from the front along the whole street."
    },
    {
     "text": "Cars may enter if no cyclist is coming",
-    "correct": false
+    "correct": false,
+    "why": "For cars the entry always stays closed."
    }
   ],
   "explanation": "The extra sign opens the entry for bicycles only. In the one-way street, expect cyclists coming towards you (StVO Anlage 2, sign 267).",
@@ -2772,15 +3105,18 @@
   "answers": [
    {
     "text": "The effects can amplify each other",
-    "correct": true
+    "correct": true,
+    "why": "Both act on the brain and slow you down."
    },
    {
     "text": "I can be much more impaired than I notice",
-    "correct": true
+    "correct": true,
+    "why": "Your judgement of yourself suffers first."
    },
    {
     "text": "One glass is always harmless",
-    "correct": false
+    "correct": false,
+    "why": "With medicine, even one glass can be too much."
    }
   ],
   "explanation": "Alcohol and medication together are unpredictable. If in doubt, do not drive and ask a doctor or pharmacist."
@@ -2794,15 +3130,18 @@
   "answers": [
    {
     "text": "A fever or a bad cold",
-    "correct": true
+    "correct": true,
+    "why": "Fever makes you tired and slows your reactions."
    },
    {
     "text": "A heated argument just before the drive",
-    "correct": true
+    "correct": true,
+    "why": "Your mind stays with the argument, not on the road."
    },
    {
     "text": "A glass of water",
-    "correct": false
+    "correct": false,
+    "why": "Drinking water even keeps you alert."
    }
   ],
   "explanation": "Drive only when you are physically and mentally fit. If illness or strong emotions stop you driving safely, take precautions or leave the car (FeV § 2 Abs. 1)."
@@ -2816,15 +3155,18 @@
   "answers": [
    {
     "text": "I must wear glasses or contact lenses when driving",
-    "correct": true
+    "correct": true,
+    "why": "Without them you do not see well enough to drive."
    },
    {
     "text": "I need the vision aid only at night",
-    "correct": false
+    "correct": false,
+    "why": "The condition applies to every trip."
    },
    {
     "text": "It only applies to lorry drivers",
-    "correct": false
+    "correct": false,
+    "why": "It applies to the person, not to the vehicle."
    }
   ],
   "explanation": "Code 01 means: drive only with a vision aid. This applies on every trip (FeV Anlage 9)."
@@ -2838,15 +3180,18 @@
   "answers": [
    {
     "text": "I yawn a lot and my eyelids get heavy",
-    "correct": true
+    "correct": true,
+    "why": "Your body is asking for sleep."
    },
    {
     "text": "I cannot remember driving the last few kilometres",
-    "correct": true
+    "correct": true,
+    "why": "Your brain has already switched off."
    },
    {
     "text": "I am especially focused",
-    "correct": false
+    "correct": false,
+    "why": "Tiredness makes you inattentive, not alert."
    }
   ],
   "explanation": "At the first signs of tiredness, take a break at once. Microsleep comes without further warning."
@@ -2860,15 +3205,18 @@
   "answers": [
    {
     "text": "Ideally before the drive or while stopped",
-    "correct": true
+    "correct": true,
+    "why": "Then you have time and both hands free."
    },
    {
     "text": "While driving only with a brief glance, without picking up the device",
-    "correct": true
+    "correct": true,
+    "why": "At 50 km/h you cover almost 14 m in one second."
    },
    {
     "text": "Holding the phone in your hand as a satnav is allowed",
-    "correct": false
+    "correct": false,
+    "why": "Even as a satnav it must not be in your hand."
    }
   ],
   "explanation": "Use devices only briefly and without holding them – better before you set off. You must not hold a phone while driving (StVO § 23 Abs. 1a)."
@@ -2882,15 +3230,18 @@
   "answers": [
    {
     "text": "From 3.5 ng/ml THC in blood serum, a fine and driving ban apply",
-    "correct": true
+    "correct": true,
+    "why": "From this value it is an offence."
    },
    {
     "text": "Cannabis is legal, so there is no limit at the wheel",
-    "correct": false
+    "correct": false,
+    "why": "Legal possession does not mean you may drive."
    },
    {
     "text": "The limit applies only to new drivers",
-    "correct": false
+    "correct": false,
+    "why": "For new drivers it is completely banned."
    }
   ],
   "explanation": "For experienced drivers the limit is 3.5 ng/ml THC in blood serum. New drivers and under-21s face a total ban (StVG §§ 24a, 24c)."
@@ -2904,15 +3255,18 @@
   "answers": [
    {
     "text": "It becomes about four times as long",
-    "correct": true
+    "correct": true,
+    "why": "It grows with the square: 2 times 2 is 4."
    },
    {
     "text": "It becomes twice as long",
-    "correct": false
+    "correct": false,
+    "why": "Only the reaction distance doubles."
    },
    {
     "text": "It stays the same",
-    "correct": false
+    "correct": false,
+    "why": "More speed always means more braking distance."
    }
   ],
   "explanation": "Double the speed means four times the braking distance. Braking distance grows with the square of the speed."
@@ -2948,15 +3302,18 @@
   "answers": [
    {
     "text": "Tyre pressure as the manufacturer specifies for a load",
-    "correct": true
+    "correct": true,
+    "why": "When loaded, more weight presses on each tyre."
    },
    {
     "text": "The headlight beam range",
-    "correct": true
+    "correct": true,
+    "why": "Low at the back means high at the front, so the lights dazzle."
    },
    {
     "text": "Nothing, the car adjusts itself",
-    "correct": false
+    "correct": false,
+    "why": "You must set the tyre pressure and often the lights yourself."
    }
   ],
   "explanation": "Full load means: more tyre pressure and lower headlights. Otherwise handling and braking suffer and oncoming traffic is dazzled (StVZO § 50)."
@@ -2970,15 +3327,18 @@
   "answers": [
    {
     "text": "When I approach the end of a traffic jam on the motorway",
-    "correct": true
+    "correct": true,
+    "why": "Drivers behind you see the queue earlier."
    },
    {
     "text": "When I am being towed",
-    "correct": true
+    "correct": true,
+    "why": "When towing, both vehicles switch it on."
    },
    {
     "text": "When I park briefly in the second row",
-    "correct": false
+    "correct": false,
+    "why": "It does not make double parking legal."
    }
   ],
   "explanation": "Hazard lights warn of danger; they are not parking lights. Allowed at the end of a jam and in a breakdown, required for both cars when towing (StVO §§ 15a, 16)."
@@ -2992,15 +3352,18 @@
   "answers": [
    {
     "text": "Without enough street lighting, the parking light on the traffic side is enough",
-    "correct": true
+    "correct": true,
+    "why": "It shows others where your car stands."
    },
    {
     "text": "If the street is well lit, I need no light of my own",
-    "correct": true
+    "correct": true,
+    "why": "The street lamp makes the car visible enough."
    },
    {
     "text": "Outside towns a nearby street lamp is enough",
-    "correct": false
+    "correct": false,
+    "why": "Outside towns your own lights must always be on."
    }
   ],
   "explanation": "In town your car must be visible at night, if needed with the parking light. Outside towns you always need your own light (StVO § 17 Abs. 4)."
@@ -3025,15 +3388,18 @@
   "answers": [
    {
     "text": "Heavy items low and as close to the axle as possible",
-    "correct": true
+    "correct": true,
+    "why": "The trailer then stays steady on the road."
    },
    {
     "text": "Keep within the permitted nose weight of the tow hitch",
-    "correct": true
+    "correct": true,
+    "why": "Too much or too little load makes the combination unsafe."
    },
    {
     "text": "Heavy items at the very back to relieve the hitch",
-    "correct": false
+    "correct": false,
+    "why": "The front of the trailer then lifts and it sways."
    }
   ],
   "explanation": "Heavy items low, over the axle, and mind the nose weight. Load at the back makes the combination unstable and can make it sway (StVO § 22)."
@@ -3047,15 +3413,18 @@
   "answers": [
    {
     "text": "With a bright red flag, at least 30 × 30 cm",
-    "correct": true
+    "correct": true,
+    "why": "It stands out even from far away."
    },
    {
     "text": "With a bright red sign of the same size",
-    "correct": true
+    "correct": true,
+    "why": "The board counts the same as the flag."
    },
    {
     "text": "With a white cloth",
-    "correct": false
+    "correct": false,
+    "why": "White does not warn, bright red is required."
    }
   ],
   "explanation": "Overhang beyond 1 m needs bright red marking at the end. At night also a red light and a red reflector (StVO § 22 Abs. 4)."
@@ -3091,15 +3460,18 @@
   "answers": [
    {
     "text": "I must let traffic on the road go first",
-    "correct": true
+    "correct": true,
+    "why": "You always wait when leaving the zone."
    },
    {
     "text": "I must not endanger anyone",
-    "correct": true
+    "correct": true,
+    "why": "That includes pedestrians on the pavement."
    },
    {
     "text": "Priority to the right applies here too",
-    "correct": false
+    "correct": false,
+    "why": "The rule does not apply when leaving this zone."
    }
   ],
   "explanation": "Coming out of a traffic-calmed area, you wait. Enter only so that nobody is endangered (StVO § 10)."
@@ -3113,15 +3485,18 @@
   "answers": [
    {
     "text": "I let the pedestrians go first",
-    "correct": true
+    "correct": true,
+    "why": "They have green, you have red."
    },
    {
     "text": "Cyclists riding on green also have priority",
-    "correct": true
+    "correct": true,
+    "why": "The green arrow gives you no priority."
    },
    {
     "text": "I may turn quickly in front of them",
-    "correct": false
+    "correct": false,
+    "why": "The arrow is a permission, not a green light."
    }
   ],
   "explanation": "With the green arrow, traffic with a green light always has priority. You must not obstruct or endanger anyone, especially pedestrians and cyclists (StVO § 37 Abs. 2).",
@@ -3136,15 +3511,18 @@
   "answers": [
    {
     "text": "I let the tram go first",
-    "correct": true
+    "correct": true,
+    "why": "The tram cannot swerve and brakes slowly."
    },
    {
     "text": "Turning vehicles must also let rail vehicles in the same direction pass",
-    "correct": true
+    "correct": true,
+    "why": "It is the same rule as for a bike beside you."
    },
    {
     "text": "I have priority because I am ahead of it",
-    "correct": false
+    "correct": false,
+    "why": "Who is further ahead does not matter."
    }
   ],
   "explanation": "When you turn, trams going the same way have priority. The same applies to cyclists beside you (StVO § 9 Abs. 3)."
@@ -3158,15 +3536,18 @@
   "answers": [
    {
     "text": "First look in the mirror and over your shoulder",
-    "correct": true
+    "correct": true,
+    "why": "A bike may be right beside you."
    },
    {
     "text": "Open the door with your right hand so you turn to look back",
-    "correct": true
+    "correct": true,
+    "why": "That way you automatically look over your shoulder."
    },
    {
     "text": "Open the door quickly, cyclists must swerve",
-    "correct": false
+    "correct": false,
+    "why": "The responsibility is yours, not the cyclist’s."
    }
   ],
   "explanation": "Always look back before getting out. A suddenly opened door can kill a cyclist (StVO § 14 Abs. 1)."
@@ -3180,15 +3561,18 @@
   "answers": [
    {
     "text": "They are blind or severely visually impaired",
-    "correct": true
+    "correct": true,
+    "why": "The white cane is the identifying sign."
    },
    {
     "text": "I drive especially carefully and am ready to brake",
-    "correct": true
+    "correct": true,
+    "why": "The person can only hear your car."
    },
    {
     "text": "They see me and will stay put",
-    "correct": false
+    "correct": false,
+    "why": "Expect the person to keep walking."
    }
   ],
   "explanation": "A white cane means: this person cannot see you. Slow down, be ready to brake and never endanger them (StVO § 3 Abs. 2a)."
@@ -3235,15 +3619,18 @@
   "answers": [
    {
     "text": "Drive as far right as practical, not only with oncoming traffic",
-    "correct": true
+    "correct": true,
+    "why": "On the right you have room if someone suddenly appears."
    },
    {
     "text": "Keep right in bends and before hilltops too",
-    "correct": true
+    "correct": true,
+    "why": "There you see oncoming traffic very late."
    },
    {
     "text": "On the motorway I may stay in the middle lane when the right lane is free",
-    "correct": false
+    "correct": false,
+    "why": "If the right lane is free, you must move back."
    }
   ],
   "explanation": "Drive as far right as practical, especially with oncoming traffic, in bends and before hilltops (StVO § 2). If the right lane is free, move back."
@@ -3257,15 +3644,18 @@
   "answers": [
    {
     "text": "I may choose either lane",
-    "correct": true
+    "correct": true,
+    "why": "In towns this applies up to 3.5 t permitted mass."
    },
    {
     "text": "I may then also drive faster on the right than on the left",
-    "correct": true
+    "correct": true,
+    "why": "With free choice of lane this is not illegal overtaking."
    },
    {
     "text": "I must always use the right lane",
-    "correct": false
+    "correct": false,
+    "why": "In towns this does not apply with two lanes."
    }
   ],
   "explanation": "In town, vehicles up to 3.5 t may choose freely between several marked lanes in one direction and may be faster on the right (StVO § 7)."
@@ -3279,15 +3669,18 @@
   "answers": [
    {
     "text": "At narrow places with poor visibility",
-    "correct": true
+    "correct": true,
+    "why": "Others see you too late or cannot get past."
    },
    {
     "text": "Near sharp bends",
-    "correct": true
+    "correct": true,
+    "why": "Nobody can see round the bend."
    },
    {
     "text": "In a marked parking strip on the right",
-    "correct": false
+    "correct": false,
+    "why": "That is what a parking strip is for."
    }
   ],
   "explanation": "Stopping is not allowed, among other places, at narrow spots with poor visibility and near sharp bends (StVO § 12)."
@@ -3301,15 +3694,18 @@
   "answers": [
    {
     "text": "In front of driveways",
-    "correct": true
+    "correct": true,
+    "why": "Someone must be able to drive out at any time."
    },
    {
     "text": "On narrow roads also opposite a driveway",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise there is not enough room to turn."
    },
    {
     "text": "At the edge of a wide road without prohibition signs",
-    "correct": false
+    "correct": false,
+    "why": "There is enough room to pass there."
    }
   ],
   "explanation": "Parking is forbidden in front of driveways and, on narrow roads, also opposite them (StVO § 12)."
@@ -3323,15 +3719,18 @@
   "answers": [
    {
     "text": "I let it go first",
-    "correct": true
+    "correct": true,
+    "why": "It comes from the right, so it goes first."
    },
    {
     "text": "Priority to the right also applies at T-junctions",
-    "correct": true
+    "correct": true,
+    "why": "A T-junction counts like any junction here."
    },
    {
     "text": "Whoever is on the through road always has priority",
-    "correct": false
+    "correct": false,
+    "why": "Without signs, going straight gives no priority."
    }
   ],
   "explanation": "Without signs, priority to the right applies at crossroads and T-junctions (StVO § 8).",
@@ -3346,15 +3745,18 @@
   "answers": [
    {
     "text": "I wait before the junction",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise you block cross traffic."
    },
    {
     "text": "I only enter if I can fully clear the junction",
-    "correct": true
+    "correct": true,
+    "why": "There must be room beyond it before you enter."
    },
    {
     "text": "I drive in, green is green",
-    "correct": false
+    "correct": false,
+    "why": "Green gives no right to block the junction."
    }
   ],
   "explanation": "If traffic is jammed, nobody may enter the junction despite priority or green if they would have to wait on it (StVO § 11)."
@@ -3368,15 +3770,18 @@
   "answers": [
    {
     "text": "I must not overtake it",
-    "correct": true
+    "correct": true,
+    "why": "Children are about to get off."
    },
    {
     "text": "I expect children who may soon cross the road",
-    "correct": true
+    "correct": true,
+    "why": "Some run out in front of or behind the bus."
    },
    {
     "text": "I overtake it quickly before it stops",
-    "correct": false
+    "correct": false,
+    "why": "It is forbidden as soon as the bus approaches with hazard lights."
    }
   ],
   "explanation": "Buses approaching a stop with hazard lights on must not be overtaken (StVO § 20)."
@@ -3390,15 +3795,18 @@
   "answers": [
    {
     "text": "Slow down and be ready to brake",
-    "correct": true
+    "correct": true,
+    "why": "That leaves time if a child runs out."
    },
    {
     "text": "Expect children to suddenly run across the road",
-    "correct": true
+    "correct": true,
+    "why": "Children see the ice cream, not the car."
    },
    {
     "text": "Drive on normally, the children watch the traffic",
-    "correct": false
+    "correct": false,
+    "why": "Distracted children do not watch for cars."
    }
   ],
   "explanation": "Children are distracted and judge danger poorly. If you expect them, you can brake in time (StVO § 3)."
@@ -3412,15 +3820,18 @@
   "answers": [
    {
     "text": "Leave the motorway at the next exit",
-    "correct": true
+    "correct": true,
+    "why": "A slow pair of vehicles is very dangerous there."
    },
    {
     "text": "Both vehicles switch on their hazard lights",
-    "correct": true
+    "correct": true,
+    "why": "Others then recognise the slow vehicles."
    },
    {
     "text": "We may stay on the motorway until we reach the garage",
-    "correct": false
+    "correct": false,
+    "why": "Only the way to the next exit is allowed."
    }
   ],
   "explanation": "When towing from the motorway, leave it at the next exit; both vehicles use hazard lights (StVO § 15a)."
@@ -3434,15 +3845,18 @@
   "answers": [
    {
     "text": "Everyone on a seat with a belt",
-    "correct": true
+    "correct": true,
+    "why": "The same duty applies in front and in the back."
    },
    {
     "text": "Also on short trips in town",
-    "correct": true
+    "correct": true,
+    "why": "Even at 30 km/h a crash can cause serious injury."
    },
    {
     "text": "In the back seat the belt is optional",
-    "correct": false
+    "correct": false,
+    "why": "Without a belt you hit the people in front with full force."
    }
   ],
   "explanation": "Required seat belts must be worn on all seats while driving (StVO § 21a)."
@@ -3489,15 +3903,18 @@
   "answers": [
    {
     "text": "There may still be alcohol in your blood",
-    "correct": true
+    "correct": true,
+    "why": "After a lot of alcohol one night is often not enough."
    },
    {
     "text": "Only time breaks down alcohol",
-    "correct": true
+    "correct": true,
+    "why": "You cannot speed it up."
    },
    {
     "text": "Coffee and a cold shower sober you up quickly",
-    "correct": false
+    "correct": false,
+    "why": "You feel more awake, but the level stays the same."
    }
   ],
   "explanation": "The body only breaks down about 0.1 to 0.2 per mille per hour. Coffee or a shower does not change that."
@@ -3511,15 +3928,18 @@
   "answers": [
    {
     "text": "Driving under their influence is forbidden",
-    "correct": true
+    "correct": true,
+    "why": "They change perception and reactions."
    },
    {
     "text": "The effect can last longer than you feel",
-    "correct": true
+    "correct": true,
+    "why": "Some still act the next day."
    },
    {
     "text": "Small amounts are allowed",
-    "correct": false
+    "correct": false,
+    "why": "There is no permitted amount."
    }
   ],
   "explanation": "Driving under the influence of drugs is an offence or a crime (StVG § 24a, StGB § 316). There is no allowed amount."
@@ -3533,15 +3953,18 @@
   "answers": [
    {
     "text": "Switch off the engine",
-    "correct": true
+    "correct": true,
+    "why": "It saves fuel and keeps the air cleaner."
    },
    {
     "text": "Keep the engine running so it stays warm",
-    "correct": false
+    "correct": false,
+    "why": "Needless idling is forbidden."
    },
    {
     "text": "Avoid idling because it causes noise and exhaust",
-    "correct": true
+    "correct": true,
+    "why": "The engine helps nobody while you wait."
    }
   ],
   "explanation": "Unnecessary noise and avoidable exhaust are forbidden (StVO § 30). When waiting longer, switch the engine off."
@@ -3555,15 +3978,18 @@
   "answers": [
    {
     "text": "Remove it",
-    "correct": true
+    "correct": true,
+    "why": "Without it the car moves through the air more easily."
    },
    {
     "text": "It increases air resistance and so fuel use",
-    "correct": true
+    "correct": true,
+    "why": "Even an empty rack causes drag."
    },
    {
     "text": "It has no effect on fuel use",
-    "correct": false
+    "correct": false,
+    "why": "You notice the difference most on the motorway."
    }
   ],
   "explanation": "Roof attachments increase air resistance. Removing them saves fuel and emissions."
@@ -3577,15 +4003,18 @@
   "answers": [
    {
     "text": "Fuel use goes up",
-    "correct": true
+    "correct": true,
+    "why": "The tyre deforms and rolls less easily."
    },
    {
     "text": "Handling gets worse",
-    "correct": true
+    "correct": true,
+    "why": "In bends the soft tyre gives way."
    },
    {
     "text": "The car brakes better",
-    "correct": false
+    "correct": false,
+    "why": "The tyre sits less well on the road."
    }
   ],
   "explanation": "Too little air increases rolling resistance and worsens steering and braking. Check the pressure with cold tyres as the maker specifies."
@@ -3599,15 +4028,18 @@
   "answers": [
    {
     "text": "Calm down first, then drive",
-    "correct": true
+    "correct": true,
+    "why": "A few minutes are often enough."
    },
    {
     "text": "Strong emotions can disturb your attention",
-    "correct": true
+    "correct": true,
+    "why": "Your mind is not on the road then."
    },
    {
     "text": "A fast drive gets rid of the anger",
-    "correct": false
+    "correct": false,
+    "why": "Anger leads to risky driving."
    }
   ],
   "explanation": "Anger, fear or grief distract you and lead to risky driving. If you are upset, better wait."
@@ -3621,15 +4053,18 @@
   "answers": [
    {
     "text": "Do not overtake",
-    "correct": true
+    "correct": true,
+    "why": "Someone may be coming beyond the crest."
    },
    {
     "text": "Keep right and expect oncoming traffic",
-    "correct": true
+    "correct": true,
+    "why": "That leaves room for both."
    },
    {
     "text": "Drive in the middle to see better",
-    "correct": false
+    "correct": false,
+    "why": "There you meet oncoming traffic."
    }
   ],
   "explanation": "Hilltops hide the view: overtake only when the situation is clear and keep as far right as practical (StVO §§ 2, 5)."
@@ -3643,15 +4078,18 @@
   "answers": [
    {
     "text": "Expect workers to suddenly step onto the road",
-    "correct": true
+    "correct": true,
+    "why": "They work around the vehicle and step out quickly."
    },
    {
     "text": "Pass only slowly and with distance",
-    "correct": true
+    "correct": true,
+    "why": "That way you can stop at any time."
    },
    {
     "text": "Pass at unchanged speed",
-    "correct": false
+    "correct": false,
+    "why": "There would be no time left to brake."
    }
   ],
   "explanation": "A yellow flashing light warns of danger. Expect people on the road here (StVO § 38)."
@@ -3665,15 +4103,18 @@
   "answers": [
    {
     "text": "The cyclist has priority",
-    "correct": true
+    "correct": true,
+    "why": "Priority applies to bikes just as to cars."
    },
    {
     "text": "I wait until the cyclist has passed",
-    "correct": true
+    "correct": true,
+    "why": "The cyclist’s speed is easily underestimated."
    },
    {
     "text": "Cyclists must always wait",
-    "correct": false
+    "correct": false,
+    "why": "Bicycles are vehicles with equal rights."
    }
   ],
   "explanation": "With “give way”, you let everyone on the main road pass – including cyclists (StVO § 8)."
@@ -3687,15 +4128,18 @@
   "answers": [
    {
     "text": "I let oncoming traffic pass",
-    "correct": true
+    "correct": true,
+    "why": "You cross its path."
    },
    {
     "text": "I must not endanger anyone, if necessary I get someone to guide me",
-    "correct": true
+    "correct": true,
+    "why": "There are often pedestrians there too."
    },
    {
     "text": "Oncoming traffic must brake for me",
-    "correct": false
+    "correct": false,
+    "why": "The one who turns waits."
    }
   ],
   "explanation": "When turning into a property, any danger to others must be ruled out (StVO § 9)."
@@ -3709,15 +4153,18 @@
   "answers": [
    {
     "text": "Nobody may be endangered, if necessary I get someone to guide me",
-    "correct": true
+    "correct": true,
+    "why": "You never see everything behind you."
    },
    {
     "text": "Reversing on the motorway is forbidden, even to a missed exit",
-    "correct": true
+    "correct": true,
+    "why": "Carry on to the next exit."
    },
    {
     "text": "It is allowed on the motorway hard shoulder",
-    "correct": false
+    "correct": false,
+    "why": "Vehicles arrive there at high speed too."
    }
   ],
   "explanation": "When reversing, any danger to others must be ruled out (StVO § 9). U-turns and reversing are forbidden on motorways (StVO § 18)."
@@ -3764,15 +4211,18 @@
   "answers": [
    {
     "text": "Stop immediately",
-    "correct": true
+    "correct": true,
+    "why": "Driving on can be a hit and run."
    },
    {
     "text": "Secure the accident scene",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise a second accident may follow."
    },
    {
     "text": "Drive on if the damage is small",
-    "correct": false
+    "correct": false,
+    "why": "Even small damage must be recorded."
    }
   ],
   "explanation": "Anyone involved in an accident must stop, secure the scene and allow details to be taken (StVO § 34). Leaving the scene is a crime (StGB § 142)."
@@ -3786,15 +4236,18 @@
   "answers": [
    {
     "text": "I must not cross it",
-    "correct": true
+    "correct": true,
+    "why": "It separates the directions like a wall."
    },
    {
     "text": "I may briefly cross it to overtake",
-    "correct": false
+    "correct": false,
+    "why": "It protects oncoming traffic, above all from overtaking."
    },
    {
     "text": "I must not drive on it either",
-    "correct": true
+    "correct": true,
+    "why": "Driving on the line is forbidden too."
    }
   ],
   "explanation": "The lane boundary line (sign 295) must not be crossed or driven on."
@@ -3808,15 +4261,18 @@
   "answers": [
    {
     "text": "I may cross it if I endanger nobody",
-    "correct": true
+    "correct": true,
+    "why": "It only guides, it does not close the lane."
    },
    {
     "text": "I must never cross it",
-    "correct": false
+    "correct": false,
+    "why": "That is true of the solid line."
    },
    {
     "text": "It marks the lanes",
-    "correct": true
+    "correct": true,
+    "why": "Everyone then knows where their lane runs."
    }
   ],
   "explanation": "Lane lines (sign 340) mark lanes and may be crossed if traffic is not endangered."
@@ -3830,15 +4286,18 @@
   "answers": [
    {
     "text": "The yellow ones",
-    "correct": true
+    "correct": true,
+    "why": "They are temporary and take precedence."
    },
    {
     "text": "The white ones",
-    "correct": false
+    "correct": false,
+    "why": "White only shows the layout without roadworks."
    },
    {
     "text": "The white ones are suspended there",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise there would be two rules at once."
    }
   ],
   "explanation": "Yellow markings (e.g. in roadworks) take precedence; white markings then do not apply (StVO Annex 2)."
@@ -3852,15 +4311,18 @@
   "answers": [
    {
     "text": "I must give way here",
-    "correct": true
+    "correct": true,
+    "why": "The tips point at the one who must wait."
    },
    {
     "text": "I have priority",
-    "correct": false
+    "correct": false,
+    "why": "The triangles are on your side, so you wait."
    },
    {
     "text": "If traffic comes, I wait",
-    "correct": true
+    "correct": true,
+    "why": "Cyclists often arrive fast there."
    }
   ],
   "explanation": "Shark teeth (sign 342) highlight an existing duty to give way, for example at a cycle highway."
@@ -3874,15 +4336,18 @@
   "answers": [
    {
     "text": "Stopping is forbidden, also on the hard shoulder",
-    "correct": true
+    "correct": true,
+    "why": "Serious collisions happen there too."
    },
    {
     "text": "I may only stop there in a breakdown or emergency",
-    "correct": true
+    "correct": true,
+    "why": "Then hazard lights on and get behind the barrier."
    },
    {
     "text": "I may briefly stop on the hard shoulder for a break",
-    "correct": false
+    "correct": false,
+    "why": "Take breaks at parking and service areas."
    }
   ],
   "explanation": "Stopping is forbidden on motorways, including the hard shoulder (StVO § 18). Take breaks only at parking or service areas."
@@ -3896,15 +4361,18 @@
   "answers": [
    {
     "text": "I must not overtake here",
-    "correct": true
+    "correct": true,
+    "why": "The other car may hide pedestrians."
    },
    {
     "text": "I approach at moderate speed",
-    "correct": true
+    "correct": true,
+    "why": "That way you can stop at any time."
    },
    {
     "text": "If nobody is visible, I may overtake before the crossing",
-    "correct": false
+    "correct": false,
+    "why": "The ban applies even when the crossing is empty."
    }
   ],
   "explanation": "Overtaking at zebra crossings is forbidden; approach only at moderate speed (StVO § 26)."
@@ -3918,15 +4386,18 @@
   "answers": [
    {
     "text": "Outside towns, to announce overtaking",
-    "correct": true
+    "correct": true,
+    "why": "Outside towns this is a permitted signal."
    },
    {
     "text": "When I see danger to myself or others",
-    "correct": true
+    "correct": true,
+    "why": "That is what it is for: warning."
    },
    {
     "text": "To push the car ahead to move over",
-    "correct": false
+    "correct": false,
+    "why": "That is coercion and can be a criminal offence."
    }
   ],
   "explanation": "Horn and light signals are allowed only outside towns to announce overtaking or in danger (StVO § 16). Tailgating pressure is forbidden."
@@ -3940,15 +4411,18 @@
   "answers": [
    {
     "text": "The braking distance gets longer",
-    "correct": true
+    "correct": true,
+    "why": "Water reduces the tyres’ grip."
    },
    {
     "text": "I increase the distance",
-    "correct": true
+    "correct": true,
+    "why": "A longer braking distance needs more space."
    },
    {
     "text": "With ABS the braking distance is as short as on dry roads",
-    "correct": false
+    "correct": false,
+    "why": "ABS keeps the car steerable but gives the road no more grip."
    }
   ],
   "explanation": "On wet roads tyres grip less. Drive slower and keep more distance; ABS does not bring braking distance down to dry values."
@@ -3962,15 +4436,18 @@
   "answers": [
    {
     "text": "I expect the cyclist to turn left",
-    "correct": true
+    "correct": true,
+    "why": "The look over the shoulder shows it even before the arm."
    },
    {
     "text": "I let the cyclist move over and do not overtake",
-    "correct": true
+    "correct": true,
+    "why": "The cyclist has to move to the left in front of you."
    },
    {
     "text": "I overtake quickly before the turn",
-    "correct": false
+    "correct": false,
+    "why": "The cyclist would then move right in front of your car."
    }
   ],
   "explanation": "The arm signal announces a left turn. Overtaking now endangers the cyclist."
@@ -3984,15 +4461,18 @@
   "answers": [
    {
     "text": "Fast enough only to stop within the distance I can see",
-    "correct": true
+    "correct": true,
+    "why": "Someone without a light may be walking beyond it."
    },
    {
     "text": "Slower than by day because I see less",
-    "correct": true
+    "correct": true,
+    "why": "Dipped beam often reaches only about 50 m."
    },
    {
     "text": "Always 100 km/h, that is allowed after all",
-    "correct": false
+    "correct": false,
+    "why": "At 100 km/h you need far more distance than you can see."
    }
   ],
   "explanation": "You may only drive so fast that you can stop within the visible distance (StVO § 3). 100 km/h is a limit, not a target."
@@ -4006,15 +4486,18 @@
   "answers": [
    {
     "text": "I make way immediately",
-    "correct": true
+    "correct": true,
+    "why": "Blue lights with a siren go before your green light."
    },
    {
     "text": "I do not enter the junction",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise you block the fire engine."
    },
    {
     "text": "I drive because I have green",
-    "correct": false
+    "correct": false,
+    "why": "Green does not help against blue lights and siren."
    }
   ],
   "explanation": "Blue flashing lights together with a siren mean: everyone must make way immediately (StVO § 38) – even on green."
@@ -4028,15 +4511,18 @@
   "answers": [
    {
     "text": "I indicate left",
-    "correct": true
+    "correct": true,
+    "why": "You are changing direction."
    },
    {
     "text": "I keep priority over the side roads",
-    "correct": true
+    "correct": true,
+    "why": "Priority follows the thick line on the extra panel."
    },
    {
     "text": "I do not indicate because I am following the road",
-    "correct": false
+    "correct": false,
+    "why": "Otherwise others cannot tell whether you go straight on."
    }
   ],
   "explanation": "Anyone following a main road that bends must indicate the change of direction (StVO § 9)."
@@ -4050,15 +4536,18 @@
   "answers": [
    {
     "text": "I clean them before driving",
-    "correct": true
+    "correct": true,
+    "why": "It is part of the check before you set off."
    },
    {
     "text": "Number plates must always be readable",
-    "correct": true
+    "correct": true,
+    "why": "Unreadable plates can cost you a fine."
    },
    {
     "text": "The rear plate may be covered",
-    "correct": false
+    "correct": false,
+    "why": "The same rule applies front and back."
    }
   ],
   "explanation": "Number plates must always be readable (StVO § 23 para. 1). So clean them before driving."
@@ -4083,15 +4572,18 @@
   "answers": [
    {
     "text": "It helps prevent skidding by braking individual wheels",
-    "correct": true
+    "correct": true,
+    "why": "It brakes single wheels and keeps the car on course."
    },
    {
     "text": "It removes the physical limits in bends",
-    "correct": false
+    "correct": false,
+    "why": "Too fast, the car still slides."
    },
    {
     "text": "It does not replace an appropriate speed",
-    "correct": true
+    "correct": true,
+    "why": "Choosing the right speed is still up to you."
    }
   ],
   "explanation": "ESP brakes individual wheels to stabilise the car. It cannot make up for taking a bend too fast."
@@ -4105,15 +4597,18 @@
   "answers": [
    {
     "text": "Take regular breaks, about every two hours",
-    "correct": true
+    "correct": true,
+    "why": "Your attention fades before you notice it."
    },
    {
     "text": "Stop for a break as soon as I feel tired",
-    "correct": true
+    "correct": true,
+    "why": "Every further minute increases the risk."
    },
    {
     "text": "Driving straight through is safer because I arrive sooner",
-    "correct": false
+    "correct": false,
+    "why": "When tired you make more mistakes."
    }
   ],
   "explanation": "Fatigue creeps up. Regular breaks with movement and fresh air keep you alert."
@@ -4127,15 +4622,18 @@
   "answers": [
    {
     "text": "Fuel use per kilometre is especially high",
-    "correct": true
+    "correct": true,
+    "why": "The cold engine needs much more fuel."
    },
    {
     "text": "For short trips walking or cycling is often better",
-    "correct": true
+    "correct": true,
+    "why": "On short trips the engine never gets warm."
    },
    {
     "text": "A cold engine uses less fuel",
-    "correct": false
+    "correct": false,
+    "why": "Cold oil is thick, which costs energy."
    }
   ],
   "explanation": "A cold engine uses more fuel and wears more. Better walk or cycle short distances."
@@ -4149,15 +4647,18 @@
   "answers": [
    {
     "text": "I must not drive on it",
-    "correct": true
+    "correct": true,
+    "why": "The area is closed to all vehicles."
    },
    {
     "text": "I must not stop or park on it",
-    "correct": true
+    "correct": true,
+    "why": "Parked cars block the view there too."
    },
    {
     "text": "I may use it as a shortcut",
-    "correct": false
+    "correct": false,
+    "why": "Cutting across endangers others who do not expect it."
    }
   ],
   "explanation": "Hatched areas (sign 298) must not be driven on."
@@ -4171,15 +4672,18 @@
   "answers": [
    {
     "text": "A no-stopping or no-parking zone is marked or extended here",
-    "correct": true
+    "correct": true,
+    "why": "It shows a ban or makes it longer."
    },
    {
     "text": "I may park here",
-    "correct": false
+    "correct": false,
+    "why": "That is exactly what is forbidden on the line."
    },
    {
     "text": "It is often found at bus stops or driveways",
-    "correct": true
+    "correct": true,
+    "why": "Space must be kept free there."
    }
   ],
   "explanation": "The boundary marking (sign 299) marks or extends no-stopping and no-parking zones, e.g. at bus stops or driveways."
@@ -4193,15 +4697,18 @@
   "answers": [
    {
     "text": "Keeping enough distance",
-    "correct": true
+    "correct": true,
+    "why": "Distance gives you time to react."
    },
    {
     "text": "Looking far ahead, not only at the car right in front",
-    "correct": true
+    "correct": true,
+    "why": "You see the braking several cars earlier."
    },
    {
     "text": "Driving close so I can react faster",
-    "correct": false
+    "correct": false,
+    "why": "Closer means less time, not more."
    }
   ],
   "explanation": "Only with enough distance is there time to react and brake (StVO § 4)."
@@ -4215,15 +4722,18 @@
   "answers": [
    {
     "text": "The overtaking distance is long, I need a long clear view",
-    "correct": true
+    "correct": true,
+    "why": "Lorries are long, and you spend a long time in the other lane."
    },
    {
     "text": "Oncoming traffic may be hidden behind the lorry",
-    "correct": true
+    "correct": true,
+    "why": "Behind the lorry you see only part of the road."
    },
    {
     "text": "I pull out close behind the lorry, that is faster",
-    "correct": false
+    "correct": false,
+    "why": "From there you cannot see oncoming traffic."
    }
   ],
   "explanation": "Keeping back from the lorry lets you see more. Only overtake when the whole stretch is clear and visible (StVO § 5)."
@@ -4237,15 +4747,18 @@
   "answers": [
    {
     "text": "I do not pass it on the right",
-    "correct": true
+    "correct": true,
+    "why": "The trailer cuts the corner when turning."
    },
    {
     "text": "I keep my distance and wait until it has turned",
-    "correct": true
+    "correct": true,
+    "why": "The driver often cannot see you on the right."
    },
    {
     "text": "I use the gap on the right and drive past",
-    "correct": false
+    "correct": false,
+    "why": "The lorry closes the gap as it turns."
    }
   ],
   "explanation": "Large vehicles need room to turn. Passing on the right easily puts you in the blind spot and under the wheels."
@@ -4259,15 +4772,18 @@
   "answers": [
    {
     "text": "Secure the accident scene",
-    "correct": true
+    "correct": true,
+    "why": "Otherwise others drive into the scene."
    },
    {
     "text": "Call the police",
-    "correct": true
+    "correct": true,
+    "why": "They inform the hunter in charge."
    },
    {
     "text": "Take the dead animal with you",
-    "correct": false
+    "correct": false,
+    "why": "That would be poaching, even after an accident."
    }
   ],
   "explanation": "Hazard lights, high-visibility vest, warning triangle, then the police (who inform the hunter). Do not take the animal – that would be poaching (StGB § 292)."
@@ -4281,15 +4797,18 @@
   "answers": [
    {
     "text": "Drive more slowly",
-    "correct": true
+    "correct": true,
+    "why": "Tyres slip easily on loose stones."
    },
    {
     "text": "Increase the distance so stones do not hit my car",
-    "correct": true
+    "correct": true,
+    "why": "It protects your windscreen and paint."
    },
    {
     "text": "Overtaking is unproblematic here",
-    "correct": false
+    "correct": false,
+    "why": "You slip more easily and throw stones at others."
    }
   ],
   "explanation": "Grip is worse on loose chippings, and flying stones damage windscreens and paint."
@@ -4303,15 +4822,18 @@
   "answers": [
    {
     "text": "I see them only very late",
-    "correct": true
+    "correct": true,
+    "why": "Dark clothing reflects hardly any light."
    },
    {
     "text": "I drive so that I can stop within the distance I can see",
-    "correct": true
+    "correct": true,
+    "why": "Only then is there enough distance to stop."
    },
    {
     "text": "With dipped headlights I always see them in time",
-    "correct": false
+    "correct": false,
+    "why": "You often see them only a few metres before."
    }
   ],
   "explanation": "Dark clothing is often visible only at short range with dipped headlights. Your speed must suit the visibility (StVO § 3)."
@@ -4325,15 +4847,18 @@
   "answers": [
    {
     "text": "At high speed",
-    "correct": true
+    "correct": true,
+    "why": "The tyre cannot push the water away fast enough."
    },
    {
     "text": "With worn tyres",
-    "correct": true
+    "correct": true,
+    "why": "Worn tread drains hardly any water."
    },
    {
     "text": "When driving slowly on a dry road",
-    "correct": false
+    "correct": false,
+    "why": "Without water there is no aquaplaning."
    }
   ],
   "explanation": "The faster you go and the less tread you have, the sooner the car floats on water."
@@ -4347,15 +4872,18 @@
   "answers": [
    {
     "text": "In front of each other, if the traffic situation allows",
-    "correct": true
+    "correct": true,
+    "why": "That way nobody crosses the other’s path."
    },
    {
     "text": "Always behind each other",
-    "correct": false
+    "correct": false,
+    "why": "The normal way is in front of each other."
    },
    {
     "text": "Behind each other, if the junction is designed or marked that way",
-    "correct": true
+    "correct": true,
+    "why": "Markings and layout go before the basic rule."
    }
   ],
   "explanation": "Opposing left-turners turn in front of each other unless the situation or the layout of the junction requires otherwise (StVO § 9 para. 4).",
@@ -4370,15 +4898,18 @@
   "answers": [
    {
     "text": "I have priority",
-    "correct": true
+    "correct": true,
+    "why": "The yellow diamond covers this junction too."
    },
    {
     "text": "The car from the right has priority",
-    "correct": false
+    "correct": false,
+    "why": "Priority from the right does not apply here."
    },
    {
     "text": "I stay ready to brake in case it does not see me",
-    "correct": true
+    "correct": true,
+    "why": "Priority does not protect you from others’ mistakes."
    }
   ],
   "explanation": "On a priority road (sign 306) you have priority. Still stay careful (StVO § 1).",
@@ -4394,15 +4925,18 @@
   "answers": [
    {
     "text": "Priority to the right",
-    "correct": true
+    "correct": true,
+    "why": "Without control the basic rule applies."
    },
    {
     "text": "First come, first served",
-    "correct": false
+    "correct": false,
+    "why": "There is no such rule in Germany."
    },
    {
     "text": "I approach the junction especially carefully",
-    "correct": true
+    "correct": true,
+    "why": "Not everyone notices at once that the lights are off."
    }
   ],
   "explanation": "Without lights and without signs, priority to the right applies (StVO § 8). If priority signs are on the traffic-light post, they apply.",
@@ -4417,15 +4951,18 @@
   "answers": [
    {
     "text": "I still stop at the stop line",
-    "correct": true
+    "correct": true,
+    "why": "Stopping is required, even without traffic."
    },
    {
     "text": "I may continue without stopping",
-    "correct": false
+    "correct": false,
+    "why": "Rolling at walking pace does not count as stopping."
    },
    {
     "text": "Then I move off when it is clear",
-    "correct": true
+    "correct": true,
+    "why": "Look first, then go."
    }
   ],
   "explanation": "At “Stop and give way” (sign 206) you must always stop – even when the road is clear.",
@@ -4440,15 +4977,18 @@
   "answers": [
    {
     "text": "The oncoming traffic",
-    "correct": true
+    "correct": true,
+    "why": "It goes straight on, and you cross its path."
    },
    {
     "text": "Me, because I am on the priority road",
-    "correct": false
+    "correct": false,
+    "why": "The priority road only helps against side roads."
    },
    {
     "text": "I wait until the oncoming traffic has passed",
-    "correct": true
+    "correct": true,
+    "why": "After that the lane is clear."
    }
   ],
   "explanation": "When turning left you must let oncoming vehicles pass – also on a priority road (StVO § 9 para. 3).",
@@ -4463,15 +5003,18 @@
   "answers": [
    {
     "text": "Only if nobody is endangered",
-    "correct": true
+    "correct": true,
+    "why": "When turning round you stand across the road."
    },
    {
     "text": "U-turns are forbidden on motorways and expressways",
-    "correct": true
+    "correct": true,
+    "why": "Everything there is built for high speed."
    },
    {
     "text": "U-turns are allowed everywhere if I indicate",
-    "correct": false
+    "correct": false,
+    "why": "Signalling alone does not make it legal."
    }
   ],
   "explanation": "Nobody may be endangered by a U-turn (StVO § 9 para. 5); on motorways and expressways it is forbidden (§ 18 para. 7)."
@@ -4485,15 +5028,18 @@
   "answers": [
    {
     "text": "When the vehicle ahead has positioned itself to turn left and is indicating",
-    "correct": true
+    "correct": true,
+    "why": "On the left you would drive into his path."
    },
    {
     "text": "With a tram, as a rule",
-    "correct": true
+    "correct": true,
+    "why": "On the left you would often meet oncoming traffic."
    },
    {
     "text": "On the motorway, when someone on the left is driving too slowly",
-    "correct": false
+    "correct": false,
+    "why": "Overtaking on the right is forbidden and dangerous there."
    }
   ],
   "explanation": "As a rule you overtake on the left. Exceptions: left-turners and rail vehicles are overtaken on the right (StVO § 5 para. 7)."
@@ -4507,15 +5053,18 @@
   "answers": [
    {
     "text": "Cars only if an additional sign allows it",
-    "correct": true
+    "correct": true,
+    "why": "Without the panel the street is closed to cars."
    },
    {
     "text": "No more than 30 km/h",
-    "correct": true
+    "correct": true,
+    "why": "The speed follows the cyclists."
    },
    {
     "text": "Cyclists must ride in single file",
-    "correct": false
+    "correct": false,
+    "why": "Here they may even ride side by side."
    }
   ],
   "explanation": "In a cycle street (sign 244.1) cyclists may ride side by side; other vehicles only with an additional sign, at no more than 30 km/h."
@@ -4529,15 +5078,18 @@
   "answers": [
    {
     "text": "No more than 30 km/h",
-    "correct": true
+    "correct": true,
+    "why": "It applies in every street of the zone."
    },
    {
     "text": "As a rule, priority to the right applies at junctions",
-    "correct": true
+    "correct": true,
+    "why": "There are usually no priority roads in the zone."
    },
    {
     "text": "There is a zebra crossing at every junction",
-    "correct": false
+    "correct": false,
+    "why": "Zebra crossings are rather rare there."
    }
   ],
   "explanation": "In 30 zones the limit is 30 km/h; priority is usually not regulated by signs there, so priority to the right applies."
@@ -4562,15 +5114,18 @@
   "answers": [
    {
     "text": "Drive more slowly and especially attentively",
-    "correct": true
+    "correct": true,
+    "why": "Narrow lanes forgive no mistakes."
    },
    {
     "text": "Do not drive alongside a lorry when it gets narrow",
-    "correct": true
+    "correct": true,
+    "why": "A lorry needs almost the whole lane."
    },
    {
     "text": "Overtake all lorries as fast as possible",
-    "correct": false
+    "correct": false,
+    "why": "More speed only raises the risk of an accident."
    }
   ],
   "explanation": "Lanes are narrow and distances short in roadworks. Keep your distance and observe the speed limit."
@@ -4584,15 +5139,18 @@
   "answers": [
    {
     "text": "No vehicle may enter",
-    "correct": true
+    "correct": true,
+    "why": "The white bar stands for “no entry”."
    },
    {
     "text": "Cyclists may enter even without an additional sign",
-    "correct": false
+    "correct": false,
+    "why": "Bikes need an extra panel that exempts them."
    },
    {
     "text": "It often stands at the end of a one-way street",
-    "correct": true
+    "correct": true,
+    "why": "All the traffic would come towards you there."
    }
   ],
   "explanation": "No entry (sign 267). Cyclists only if an additional sign exempts them.",
@@ -4607,15 +5165,18 @@
   "answers": [
    {
     "text": "No vehicles of any kind",
-    "correct": true
+    "correct": true,
+    "why": "The empty red ring applies to all vehicles."
    },
    {
     "text": "I may push bicycles and motorcycles",
-    "correct": true
+    "correct": true,
+    "why": "When pushed they do not count as driving."
    },
    {
     "text": "I may drive through by car if it is clear",
-    "correct": false
+    "correct": false,
+    "why": "An empty road does not lift the ban."
    }
   ],
   "explanation": "Sign 250: no vehicles of any kind; motorcycles and bicycles may be pushed.",
@@ -4630,15 +5191,18 @@
   "answers": [
    {
     "text": "On a wet road no more than 80 km/h",
-    "correct": true
+    "correct": true,
+    "why": "A film of water on the road is enough."
    },
    {
     "text": "On a dry road the limit does not apply",
-    "correct": true
+    "correct": true,
+    "why": "The panel limits the sign to wet roads."
    },
    {
     "text": "It only applies while it is raining, not on a wet road afterwards",
-    "correct": false
+    "correct": false,
+    "why": "The wet road counts, not the rain."
    }
   ],
   "explanation": "“When wet” means: when the road surface is wet – also after the rain."
@@ -4652,15 +5216,18 @@
   "answers": [
    {
     "text": "I must turn right",
-    "correct": true
+    "correct": true,
+    "why": "The arrow prescribes the direction."
    },
    {
     "text": "I may also go straight on",
-    "correct": false
+    "correct": false,
+    "why": "Other directions are ruled out."
    },
    {
     "text": "It is a mandatory sign",
-    "correct": true
+    "correct": true,
+    "why": "Blue and round means: you must do this."
    }
   ],
   "explanation": "Mandatory direction (sign 209): round blue signs give an order."
@@ -4674,15 +5241,18 @@
   "answers": [
    {
     "text": "From here the rules for built-up areas apply",
-    "correct": true
+    "correct": true,
+    "why": "This also changes some rules on parking and lights."
    },
    {
     "text": "No more than 50 km/h unless otherwise indicated",
-    "correct": true
+    "correct": true,
+    "why": "It applies without a further speed sign."
    },
    {
     "text": "It is just a direction sign with no effect on speed",
-    "correct": false
+    "correct": false,
+    "why": "Direction signs look different and change no speed limit."
    }
   ],
   "explanation": "The town sign (sign 310) marks the start of a built-up area; cars may drive no more than 50 km/h there (StVO § 3)."
@@ -4696,15 +5266,18 @@
   "answers": [
    {
     "text": "Parking is allowed here",
-    "correct": true
+    "correct": true,
+    "why": "The space is meant for parking."
    },
    {
     "text": "Additional signs can restrict it, e.g. only with a parking disc",
-    "correct": true
+    "correct": true,
+    "why": "Always read the small panel below too."
    },
    {
     "text": "Stopping is forbidden here",
-    "correct": false
+    "correct": false,
+    "why": "A blue round sign with a red border shows that."
    }
   ],
   "explanation": "Parking (sign 314). Additional signs often set duration, time or vehicle type."
@@ -4729,15 +5302,18 @@
   "answers": [
    {
     "text": "He has a valid driving licence",
-    "correct": true
+    "correct": true,
+    "why": "Ask to see the licence."
    },
    {
     "text": "The car is roadworthy",
-    "correct": true
+    "correct": true,
+    "why": "As the owner you are responsible for that."
    },
    {
     "text": "The licence does not matter if he drives well",
-    "correct": false
+    "correct": false,
+    "why": "Without a licence you both commit an offence."
    }
   ],
   "explanation": "Letting someone without a licence drive your car is a criminal offence (StVG § 21)."
@@ -4751,15 +5327,18 @@
   "answers": [
    {
     "text": "Every person needs a seat with a seat belt",
-    "correct": true
+    "correct": true,
+    "why": "A belt protects only one person."
    },
    {
     "text": "Nobody may ride in the boot",
-    "correct": true
+    "correct": true,
+    "why": "There is no protection there in a crash."
    },
    {
     "text": "Children may ride on someone's lap",
-    "correct": false
+    "correct": false,
+    "why": "Nobody can hold a child in a crash."
    }
   ],
   "explanation": "No more people may ride than there are seats with seat belts (StVO § 21)."
@@ -4773,15 +5352,18 @@
   "answers": [
    {
     "text": "I report the new address to the registration office",
-    "correct": true
+    "correct": true,
+    "why": "Letters and notices must reach you."
    },
    {
     "text": "I may keep my number plate",
-    "correct": true
+    "correct": true,
+    "why": "This has been possible all over Germany for some years."
    },
    {
     "text": "I do not need to do anything",
-    "correct": false
+    "correct": false,
+    "why": "If you forget, you pay a fine."
    }
   ],
   "explanation": "A new address must be entered in the registration certificate (FZV § 15). The existing number plate may stay."
@@ -4795,15 +5377,18 @@
   "answers": [
    {
     "text": "The driving permission remains valid",
-    "correct": true
+    "correct": true,
+    "why": "You lost the card, not the right to drive."
    },
    {
     "text": "I apply for a replacement licence",
-    "correct": true
+    "correct": true,
+    "why": "You get it from the licensing office."
    },
    {
     "text": "I must take the test again",
-    "correct": false
+    "correct": false,
+    "why": "The exam you passed stays valid."
    }
   ],
   "explanation": "The card is only the document. The driving permission remains; but you must carry the document when driving."
@@ -4817,15 +5402,18 @@
   "answers": [
    {
     "text": "The car pulls to one side",
-    "correct": true
+    "correct": true,
+    "why": "One tyre loses air and drags on that side."
    },
    {
     "text": "The steering feels spongy and there are noises",
-    "correct": true
+    "correct": true,
+    "why": "The soft tyre no longer guides the wheel precisely."
    },
    {
     "text": "The braking distance becomes shorter",
-    "correct": false
+    "correct": false,
+    "why": "With a damaged tyre it gets longer."
    }
   ],
   "explanation": "Hold the wheel firmly, brake gently and stop at a safe place."
@@ -4839,15 +5427,18 @@
   "answers": [
    {
     "text": "It absorbs water over time",
-    "correct": true
+    "correct": true,
+    "why": "Water lowers the boiling point of the fluid."
    },
    {
     "text": "Under heavy load vapour bubbles can form and the brakes fade",
-    "correct": true
+    "correct": true,
+    "why": "Vapour can be compressed, so the pedal goes soft."
    },
    {
     "text": "It evaporates and only needs topping up",
-    "correct": false
+    "correct": false,
+    "why": "It must be replaced completely, usually every two years."
    }
   ],
   "explanation": "Brake fluid attracts water. This lowers its boiling point; on long descents the brakes can fail."
@@ -4861,15 +5452,18 @@
   "answers": [
    {
     "text": "The battery is not being charged, e.g. because of the alternator",
-    "correct": true
+    "correct": true,
+    "why": "When it is empty, lights and engine fail."
    },
    {
     "text": "I have it checked at a garage soon",
-    "correct": true
+    "correct": true,
+    "why": "The fault does not go away by driving on."
    },
    {
     "text": "Everything is fine, the battery is full",
-    "correct": false
+    "correct": false,
+    "why": "Red always means a fault."
    }
   ],
   "explanation": "Without charging the battery will soon be flat. Often the drive belt is affected too – then stop promptly."
@@ -4883,15 +5477,18 @@
   "answers": [
    {
     "text": "Replace the wiper blades",
-    "correct": true
+    "correct": true,
+    "why": "Hard rubber only spreads the water."
    },
    {
     "text": "Clean the windscreen and the wiper rubbers",
-    "correct": true
+    "correct": true,
+    "why": "That often helps before you buy new ones."
    },
    {
     "text": "Keep driving, the view is not that important",
-    "correct": false
+    "correct": false,
+    "why": "Without a clear view you miss others."
    }
   ],
   "explanation": "A clear view is required (StVO § 23). Replace worn wiper blades in time."
@@ -4905,15 +5502,18 @@
   "answers": [
    {
     "text": "In darkness and at dusk I need dipped headlights",
-    "correct": true
+    "correct": true,
+    "why": "Daytime lights do not light up the road."
    },
    {
     "text": "In fog, snow or rain with poor visibility, daytime running lights are not enough",
-    "correct": true
+    "correct": true,
+    "why": "The rear of the car often stays completely dark."
    },
    {
     "text": "Daytime running lights always replace dipped headlights",
-    "correct": false
+    "correct": false,
+    "why": "They only make you more visible by day."
    }
   ],
   "explanation": "Daytime running lights are only allowed in daylight; at dusk, in darkness or poor visibility, dipped headlights must be on (StVO § 17)."
@@ -4927,15 +5527,18 @@
   "answers": [
    {
     "text": "I read the leaflet, some remedies make you drowsy",
-    "correct": true
+    "correct": true,
+    "why": "Some contain drowsy ingredients or alcohol."
    },
    {
     "text": "If in doubt, I do not drive",
-    "correct": true
+    "correct": true,
+    "why": "The illness itself already weakens you."
    },
    {
     "text": "Cold remedies never affect driving",
-    "correct": false
+    "correct": false,
+    "why": "Drowsiness is a common side effect."
    }
   ],
   "explanation": "Some cold remedies contain substances that cause drowsiness or contain alcohol."
@@ -4949,15 +5552,18 @@
   "answers": [
    {
     "text": "Not at all – only time helps",
-    "correct": true
+    "correct": true,
+    "why": "The liver manages about 0.1 per mille an hour."
    },
    {
     "text": "With strong coffee",
-    "correct": false
+    "correct": false,
+    "why": "Coffee wakes you up, the alcohol stays."
    },
    {
     "text": "With a cold shower",
-    "correct": false
+    "correct": false,
+    "why": "Cold does not reach the liver."
    }
   ],
   "explanation": "The body breaks down alcohol slowly and steadily. Coffee or a shower only make you more alert, not sober."
@@ -4971,15 +5577,18 @@
   "answers": [
    {
     "text": "I have my eyes tested",
-    "correct": true
+    "correct": true,
+    "why": "Poorer sight comes slowly and is hardly noticed."
    },
    {
     "text": "If code 01 is on my licence, I always wear glasses or lenses when driving",
-    "correct": true
+    "correct": true,
+    "why": "Without them you break the condition."
    },
    {
     "text": "At night you see enough anyway",
-    "correct": false
+    "correct": false,
+    "why": "You need good eyes at night above all."
    }
   ],
   "explanation": "Good eyesight is a requirement for driving. Code 01 obliges you to wear visual aids."
@@ -4993,15 +5602,18 @@
   "answers": [
    {
     "text": "I hear sirens and warning signals worse",
-    "correct": true
+    "correct": true,
+    "why": "You then notice emergency vehicles too late."
    },
    {
     "text": "My hearing must not be impaired by devices",
-    "correct": true
+    "correct": true,
+    "why": "This applies to headphones too."
    },
    {
     "text": "Loud music makes you more attentive",
-    "correct": false
+    "correct": false,
+    "why": "It distracts and covers other sounds."
    }
   ],
   "explanation": "Drivers must ensure their hearing is not impaired by devices (StVO § 23 para. 1)."
@@ -5015,15 +5627,18 @@
   "answers": [
    {
     "text": "Unnecessary weight increases fuel use",
-    "correct": true
+    "correct": true,
+    "why": "The engine has to accelerate every kilo."
    },
    {
     "text": "I unload it when I do not need it",
-    "correct": true
+    "correct": true,
+    "why": "It costs nothing and saves at once."
    },
    {
     "text": "Weight makes no difference to fuel use",
-    "correct": false
+    "correct": false,
+    "why": "Every kilo counts, above all when pulling away."
    }
   ],
   "explanation": "Every kilo has to be accelerated – especially in city traffic this costs fuel."
@@ -5037,15 +5652,18 @@
   "answers": [
    {
     "text": "It increases fuel use",
-    "correct": true
+    "correct": true,
+    "why": "The compressor is driven by the engine."
    },
    {
     "text": "I only switch it on when needed",
-    "correct": true
+    "correct": true,
+    "why": "Switched off it costs nothing."
    },
    {
     "text": "Open windows always save more on the motorway",
-    "correct": false
+    "correct": false,
+    "why": "At high speed open windows cause a lot of drag."
    }
   ],
   "explanation": "Air conditioning costs fuel; at high speed, however, open windows increase air resistance."
@@ -5059,15 +5677,18 @@
   "answers": [
    {
     "text": "In a car wash or at a washing bay with an oil separator",
-    "correct": true
+    "correct": true,
+    "why": "The separator holds back the oil."
    },
    {
     "text": "Washing a car on the street is usually forbidden",
-    "correct": true
+    "correct": true,
+    "why": "Dirt and oil would run into the ground."
    },
    {
     "text": "Oil residues may go down the drain",
-    "correct": false
+    "correct": false,
+    "why": "From there oil reaches rivers."
    }
   ],
   "explanation": "Dirt and oil residues do not belong in the sewer. Car washes treat the water."
@@ -5081,15 +5702,18 @@
   "answers": [
    {
     "text": "I may go first",
-    "correct": true
+    "correct": true,
+    "why": "From the blue car’s view you come from the right."
    },
    {
     "text": "The blue car may go first",
-    "correct": false
+    "correct": false,
+    "why": "Priority from the right is on your side here."
    },
    {
     "text": "I stay ready to brake",
-    "correct": true
+    "correct": true,
+    "why": "The other driver may miss you."
    }
   ],
   "explanation": "Seen from the blue car you come from the right, so blue must wait (priority to the right, StVO § 8). Never force your priority.",
@@ -5104,15 +5728,18 @@
   "answers": [
    {
     "text": "The blue car from the right",
-    "correct": true
+    "correct": true,
+    "why": "Traffic from the right goes first, so blue goes first."
    },
    {
     "text": "The grey car coming towards me",
-    "correct": true
+    "correct": true,
+    "why": "When turning left you let oncoming traffic pass."
    },
    {
     "text": "Nobody",
-    "correct": false
+    "correct": false,
+    "why": "Two rules apply against you here."
    }
   ],
   "explanation": "Blue comes from the right (StVO § 8), grey comes towards you and you turn left (StVO § 9 para. 3). You wait for both.",

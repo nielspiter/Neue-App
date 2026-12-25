@@ -17,6 +17,7 @@ struct VorfahrtApp: App {
         // Nur für automatische Bildschirmfotos in der CI.
         if UserDefaults.standard.bool(forKey: "seedDemo") { s.deleteAll(); s.seedDemo() }
         if UserDefaults.standard.bool(forKey: "seedEmpty") { s.deleteAll() }
+        if UserDefaults.standard.bool(forKey: "seedPlan") { s.deleteAll(); s.seedPlan() }
         if UserDefaults.standard.bool(forKey: "shotLimit") { s.seedLimitReached() }
         _store = State(initialValue: s)
     }
@@ -33,6 +34,8 @@ struct VorfahrtApp: App {
                 plan: { _, next in FirstPlanView(onContinue: next) },
                 main: { RootView() }
             )
+            // Nebentexte des Fragebogens im selben, gut lesbaren Grau wie in der App.
+            .foregroundStyle(Palette.ink, Palette.muted)
             .environment(core)
             .environment(store)
             .environment(nav)
@@ -56,43 +59,74 @@ struct VorfahrtApp: App {
     }
 }
 
-/// Nach dem Fragebogen: der Plan bis zur Prüfung in einem Satz, die Strecke dorthin und die erste Etappe.
+/// Nach dem Fragebogen: wie viele Fragen heute, die Strecke bis zur Prüfung, wie weit man damit kommt (mit Wahl für mehr am Tag)
+/// und woraus die erste Etappe besteht.
 struct FirstPlanView: View {
     let onContinue: () -> Void
     @Environment(LearningStore.self) private var store
 
+    /// Vorschlag der App und zwei größere Tagesziele.
+    private var choices: [Int] {
+        let base = store.suggestedTotal()
+        return base == 0 ? [] : [base, base + 10, base + 25]
+    }
+
+    private var perDay: Int { store.data.dailyGoal ?? store.suggestedTotal() }
+
     var body: some View {
-        let leg = store.legProgress()
-        let count = leg.done < leg.total ? leg.total : store.todayPlan().total
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(T("plan.kicker")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 24)
-                    Text(T("plan.title", count)).font(AppFont.head(40, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
+                    Text(T("plan.title", store.todayQuestions().count)).font(AppFont.head(40, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                         .accessibilityAddTraits(.isHeader)
-                    Text(planLine(count: count)).font(AppFont.text(18)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-                    RoadBlock().padding(.top, 36)
-                    LegParts().padding(.top, 16)
+                    ExamRoad().padding(.top, 20)
+                    if !choices.isEmpty { pace.padding(.top, 26) }
+                    LegParts().padding(.top, 18)
                     if let limit = store.practiceLimit {
-                        Text(T("plan.free", limit)).font(AppFont.body).foregroundStyle(Palette.muted)
-                            .fixedSize(horizontal: false, vertical: true).padding(.top, 28)
+                        Text(T("plan.free", limit)).font(AppFont.small).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true).padding(.top, 18)
                     }
                     Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
                         .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
                 }
-                .padding(.horizontal, 24).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.bottom, 28)
             }
-            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12)
+            LaneButton(title: T("plan.go"), action: onContinue).padding(.horizontal, 24).padding(.vertical, 12).softFooter()
         }
         .asphalt()
     }
 
+    private var pace: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(planLine).font(AppFont.text(18)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+            Text(T("plan.perDay")).font(AppFont.small).foregroundStyle(Palette.muted).padding(.top, 14)
+            HStack(spacing: 8) {
+                ForEach(Array(choices.enumerated()), id: \.offset) { i, n in
+                    let on = perDay == n
+                    Button { Haptic.tap(); store.setDailyGoal(i == 0 ? nil : n) } label: {
+                        Text(verbatim: "\(n)").font(AppFont.text(17, weight: on ? .semibold : .regular)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, 20).frame(minHeight: 44)
+                            .background(Palette.card, in: Capsule())
+                            .overlay { if on { Capsule().stroke(Palette.ink, lineWidth: 1.5) } }
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("plan.perDay") + " \(n)")
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .padding(.top, 6)
+            Text(T("plan.hint")).font(AppFont.small).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 10)
+        }
+    }
+
     /// Sagt nur dann „alle Fragen“, wenn der Plan das bis zur Prüfung wirklich schafft.
-    private func planLine(count: Int) -> String {
-        let total = store.bank.count
-        let unseen = store.unseenAtExam()
-        return unseen == 0 ? T("plan.covers", total) : T("plan.partial", total - unseen, total, count)
+    private var planLine: String {
+        let total = store.bank.count, seen = store.seenAtExam(perDay: perDay)
+        return seen >= total ? T("plan.all", perDay, total) : T("plan.some", perDay, seen)
     }
 }

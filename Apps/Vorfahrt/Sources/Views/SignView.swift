@@ -5,7 +5,7 @@ import SwiftUI
 enum SignSymbol: String, CaseIterable {
     case walk = "figure.walk", run = "figure.run", bike = "bicycle", car = "car.fill", skid = "car.rear.and.tire.marks"
     case truck = "truck.box.fill", bus = "bus.fill", tram = "tram.fill", house = "house.fill"
-    case up = "arrow.up", down = "arrow.down", right = "arrow.right", left = "arrow.left"
+    case right = "arrow.right"
     case downRight = "arrow.down.right", turnRight = "arrow.turn.up.right", uturn = "arrow.uturn.left", ring = "arrow.turn.right.up"
 }
 
@@ -49,7 +49,7 @@ struct SignView: View {
     @ViewBuilder private var danger: some View {
         let s = size
         switch base {
-        case "101": warning { text("!", 0.42) }
+        case "101": warning { text("!", 0.5).offset(y: size * 0.07) }
         case "102": warning {
             ZStack { bar(0.09, 0.36, 45); bar(0.09, 0.36, -45) }
         }
@@ -61,21 +61,21 @@ struct SignView: View {
             .stroke(Color.black, style: StrokeStyle(lineWidth: s * 0.08, lineJoin: .round))
             .frame(width: s * 0.36, height: s * 0.36)
         }
-        case "114": warning { symbol(.skid, 0.27) }
+        case "114": warning { symbol(.skid, 0.32, 0.285) }
         case "124": warning {
-            VStack(spacing: s * 0.01) { ForEach(0..<3, id: \.self) { i in symbol(.car, 0.09 + CGFloat(i) * 0.035) } }
+            VStack(spacing: s * 0.01) { ForEach(0..<3, id: \.self) { i in symbol(.car, 0.13 + CGFloat(i) * 0.04, 0.1 + CGFloat(i) * 0.02) } }
         }
-        case "125": warning { HStack(spacing: -s * 0.04) { symbol(.down, 0.21); symbol(.up, 0.21) } }
+        case "125": warning { HStack(spacing: s * 0.03) { arrow(0.13, 0.33, up: false); arrow(0.13, 0.33) } }
         case "131": warning {
             VStack(spacing: s * 0.018) {
                 dot(Palette.signRed); dot(Palette.signYellow); dot(Color(hex: 0x1B8A4B))
             }
             .padding(s * 0.025).background(Color.black, in: RoundedRectangle(cornerRadius: s * 0.04))
         }
-        case "133": warning { symbol(.walk, 0.32) }
-        case "136": warning { HStack(spacing: 0) { symbol(.run, 0.24); symbol(.run, 0.2) } }
-        case "138": warning { symbol(.bike, 0.24) }
-        case "151": warning { symbol(.tram, 0.28) }
+        case "133": warning { symbol(.walk, 0.3, 0.37) }
+        case "136": warning { HStack(spacing: 0) { symbol(.run, 0.2, 0.25); symbol(.run, 0.17, 0.21) } }
+        case "138": warning { symbol(.bike, 0.36, 0.23) }
+        case "151": warning { symbol(.tram, 0.28, 0.32) }
         default: unknown
         }
     }
@@ -96,13 +96,13 @@ struct SignView: View {
         case "206":
             SignFormShape(form: .octagon).fill(.white)
             SignFormShape(form: .octagon).fill(Palette.signRed).scaleEffect(0.94)
-            Text(verbatim: "STOP").font(.system(size: s * 0.27, weight: .heavy)).foregroundStyle(.white)
+            Text(verbatim: "STOP").font(.system(size: s * 0.29, weight: .heavy)).foregroundStyle(.white)
         case "208":
-            prohibition { HStack(spacing: s * 0.02) { symbol(.down, 0.32); symbol(.up, 0.32, Palette.signRed) } }
+            prohibition { HStack(spacing: s * 0.05) { arrow(0.2, 0.46, up: false); arrow(0.2, 0.46, Palette.signRed) } }
         case "301":
             warning {
                 ZStack {
-                    bar(0.08, 0.36, 0)
+                    arrow(0.17, 0.4)
                     Rectangle().fill(.black).frame(width: s * 0.28, height: s * 0.05).offset(y: s * 0.04)
                 }
             }
@@ -114,10 +114,10 @@ struct SignView: View {
                     .rotationEffect(.degrees(45)).offset(x: s * d, y: s * d)
             }
         case "308":
-            blueSquare { HStack(spacing: s * 0.04) { symbol(.down, 0.32, Palette.signRed); symbol(.up, 0.48, .white) } }
+            blueSquare { HStack(spacing: s * 0.04) { arrow(0.2, 0.38, Palette.signRed, up: false); arrow(0.28, 0.62, .white) } }
         case "720":
             Rectangle().fill(.black).frame(width: s * 0.8, height: s * 0.6)
-            symbol(.right, 0.38, Color(hex: 0x23A455))
+            symbol(.right, 0.52, 0.44, Color(hex: 0x23A455))
         default: unknown
         }
     }
@@ -125,32 +125,33 @@ struct SignView: View {
     @ViewBuilder private var mandatory: some View {
         let s = size
         switch base {
-        case "209": blueCircle { symbol(.turnRight, 0.5, .white) }
+        case "209": blueCircle { symbol(.turnRight, 0.58, 0.58, .white) }
         case "215":
             blueCircle { EmptyView() }
             ForEach(0..<3, id: \.self) { i in
-                symbol(.ring, 0.22, .white).offset(y: -s * 0.24).rotationEffect(.degrees(Double(i) * 120))
+                symbol(.ring, 0.26, 0.26, .white).offset(y: -s * 0.24).rotationEffect(.degrees(Double(i) * 120))
             }
         case "220":
-            Rectangle().fill(Palette.signBlue).frame(width: s, height: s * 0.4)
-            symbol(.right, 0.3, .white)
-        case "222": blueCircle { symbol(.downRight, 0.5, .white) }
+            Rectangle().fill(Palette.signBlue).frame(width: s, height: s * 0.36)
+            arrow(0.26, 0.9, .white, shaft: 0.72).rotationEffect(.degrees(90))
+            text("Einbahnstraße", 0.092).offset(x: -s * 0.085)
+        case "222": blueCircle { symbol(.downRight, 0.56, 0.56, .white) }
         case "224":
             Circle().fill(Palette.signYellow)
             Circle().stroke(Color(hex: 0x1B7A43), lineWidth: s * 0.08).padding(s * 0.04)
             Text(verbatim: "H").font(.system(size: s * 0.5, weight: .bold)).foregroundStyle(Color(hex: 0x1B7A43))
-        case "237": blueCircle { symbol(.bike, 0.4, .white) }
-        case "239": blueCircle { symbol(.walk, 0.5, .white) }
+        case "237": blueCircle { symbol(.bike, 0.68, 0.5, .white) }
+        case "239": blueCircle { symbol(.walk, 0.5, 0.62, .white) }
         case "240": blueCircle {
             VStack(spacing: s * 0.03) {
-                symbol(.walk, 0.3, .white)
+                symbol(.walk, 0.3, 0.33, .white)
                 Rectangle().fill(.white).frame(width: s * 0.7, height: s * 0.03)
-                symbol(.bike, 0.22, .white)
+                symbol(.bike, 0.42, 0.26, .white)
             }
         }
-        case "242.1": zone(label: "ZONE") { blueDisc(.walk, 0.3) }
-        case "244.1": zone(label: "Fahrradstraße") { blueDisc(.bike, 0.24) }
-        case "245": blueCircle { symbol(.bus, 0.42, .white) }
+        case "242.1": zone(label: "ZONE") { blueDisc(.walk, 0.3, 0.42) }
+        case "244.1": zone(label: "Fahrradstraße") { blueDisc(.bike, 0.42, 0.28) }
+        case "245": blueCircle { symbol(.bus, 0.5, 0.5, .white) }
         default: unknown
         }
     }
@@ -159,30 +160,30 @@ struct SignView: View {
         let s = size
         switch base {
         case "250": prohibition { EmptyView() }
-        case "251": prohibition { symbol(.car, 0.34) }
-        case "253": prohibition { symbol(.truck, 0.32) }
-        case "254": prohibition { symbol(.bike, 0.32) }
-        case "259": prohibition { symbol(.walk, 0.42) }
-        case "262": prohibition { text("5,5t", 0.25) }
-        case "264": prohibition { HStack(spacing: s * 0.03) { wedge(90); text("2m", 0.23); wedge(-90) } }
-        case "265": prohibition { VStack(spacing: 0) { wedge(180); text("3,8m", 0.2); wedge(0) } }
+        case "251": prohibition { symbol(.car, 0.54, 0.44) }
+        case "253": prohibition { symbol(.truck, 0.56, 0.4) }
+        case "254": prohibition { symbol(.bike, 0.58, 0.38) }
+        case "259": prohibition { symbol(.walk, 0.4, 0.56) }
+        case "262": prohibition { text("5,5t", 0.31) }
+        case "264": prohibition { HStack(spacing: s * 0.03) { wedge(90); text("2m", 0.25); wedge(-90) } }
+        case "265": prohibition { VStack(spacing: 0) { wedge(180); text("3,8m", 0.23); wedge(0) } }
         case "267":
             Circle().fill(Palette.signRed)
             Rectangle().fill(.white).frame(width: s * 0.72, height: s * 0.18)
         case "270.1": zone(label: "ZONE") {
-            disc(Palette.signRed, 0.5) { Circle().fill(.white).padding(s * 0.05).overlay { text("Umwelt", 0.1) } }
+            disc(Palette.signRed, 0.56) { Circle().fill(.white).padding(s * 0.05).overlay { text("Umwelt", 0.12) } }
         }
-        case "272": prohibition { ZStack { symbol(.uturn, 0.36); slash } }
-        case "274": prohibition { text(value, 0.38) }
+        case "272": prohibition { ZStack { symbol(.uturn, 0.46, 0.46); slash } }
+        case "274": prohibition { text(value, value.count > 2 ? 0.36 : 0.48) }
         case "274.1": zone(label: "ZONE") {
-            disc(Palette.signRed, 0.5) { Circle().fill(.white).padding(s * 0.05).overlay { text("30", 0.2) } }
+            disc(Palette.signRed, 0.56) { Circle().fill(.white).padding(s * 0.05).overlay { text("30", 0.27) } }
         }
         case "274.2": zone(label: "ZONE", grey: true) {
-            disc(Color(hex: 0x8A8F95), 0.5) { Circle().fill(.white).padding(s * 0.04).overlay { text("30", 0.2, Color(hex: 0x8A8F95)) } }
+            disc(Color(hex: 0x8A8F95), 0.56) { Circle().fill(.white).padding(s * 0.04).overlay { text("30", 0.27, Color(hex: 0x8A8F95)) } }
         }
-        case "276": prohibition { HStack(spacing: s * 0.02) { symbol(.car, 0.27, Palette.signRed); symbol(.car, 0.27) } }
-        case "277": prohibition { HStack(spacing: s * 0.02) { symbol(.truck, 0.27, Palette.signRed); symbol(.car, 0.25) } }
-        case "278": ended { text(number == "278" ? "60" : value, 0.4, Color(hex: 0x8A8F95)) }
+        case "276": prohibition { HStack(spacing: s * 0.02) { symbol(.car, 0.32, 0.3, Palette.signRed); symbol(.car, 0.32, 0.3) } }
+        case "277": prohibition { HStack(spacing: s * 0.02) { symbol(.truck, 0.35, 0.3, Palette.signRed); symbol(.car, 0.29, 0.27) } }
+        case "278": ended { text(number == "278" ? "60" : value, 0.48, Color(hex: 0x8A8F95)) }
         case "282": ended { EmptyView() }
         case "283", "286":
             Circle().fill(Palette.signBlue)
@@ -203,9 +204,9 @@ struct SignView: View {
         case "314": blueSquare { Text(verbatim: "P").font(.system(size: s * 0.66, weight: .bold)).foregroundStyle(.white) }
         case "325.1":
             RoundedRectangle(cornerRadius: s * 0.05).fill(Palette.signBlue).frame(width: s, height: s * 0.68)
-            HStack(alignment: .bottom, spacing: 0) {
-                symbol(.walk, 0.38, .white); symbol(.run, 0.22, .white)
-                VStack(spacing: s * 0.03) { symbol(.house, 0.2, .white); symbol(.car, 0.14, .white) }
+            HStack(alignment: .bottom, spacing: s * 0.03) {
+                symbol(.walk, 0.26, 0.44, .white); symbol(.run, 0.2, 0.26, .white)
+                VStack(spacing: s * 0.04) { symbol(.house, 0.26, 0.22, .white); symbol(.car, 0.24, 0.17, .white) }
             }
         case "330.1": blueSquare {
             ZStack {
@@ -216,11 +217,11 @@ struct SignView: View {
             }
             .frame(width: s * 0.7, height: s * 0.74)
         }
-        case "331.1": blueSquare { symbol(.car, 0.56, .white) }
+        case "331.1": blueSquare { symbol(.car, 0.66, 0.54, .white) }
         case "350": blueSquare {
             ZStack {
                 SignFormShape(form: .triangle).fill(.white).frame(width: s * 0.8, height: s * 0.74)
-                symbol(.walk, 0.36).offset(y: s * 0.1)
+                symbol(.walk, 0.3, 0.36).offset(y: s * 0.1)
             }
         }
         case "357": blueSquare {
@@ -246,7 +247,7 @@ struct SignView: View {
 
     @ViewBuilder private var mainRoad: some View {
         SignFormShape(form: .diamond).fill(.white)
-        SignFormShape(form: .diamond).fill(Palette.signYellow).scaleEffect(0.64)
+        SignFormShape(form: .diamond).fill(Palette.signYellow).scaleEffect(0.7)
         SignFormShape(form: .diamond).stroke(Color.black.opacity(0.6), lineWidth: 1)
     }
 
@@ -262,9 +263,14 @@ struct SignView: View {
         Rectangle().fill(Palette.signRed).frame(width: size * 0.88, height: size * 0.09).rotationEffect(.degrees(45))
     }
 
-    private func symbol(_ n: SignSymbol, _ part: CGFloat, _ color: Color = .black) -> some View {
+    /// Bildzeichen in einem festen Kasten (Anteile der Schildgröße): So bleibt zum Rand immer derselbe Abstand.
+    private func symbol(_ n: SignSymbol, _ w: CGFloat, _ h: CGFloat, _ color: Color = .black) -> some View {
         Image(systemName: n.rawValue).resizable().scaledToFit().fontWeight(.bold)
-            .frame(width: size * part * 1.15, height: size * part).foregroundStyle(color)
+            .frame(width: size * w, height: size * h).foregroundStyle(color)
+    }
+
+    private func arrow(_ w: CGFloat, _ h: CGFloat, _ color: Color = .black, shaft: CGFloat = 0.4, up: Bool = true) -> some View {
+        LongArrow(shaft: shaft).fill(color).frame(width: size * w, height: size * h).rotationEffect(.degrees(up ? 0 : 180))
     }
 
     private func text(_ t: String, _ part: CGFloat, _ color: Color = .black) -> some View {
@@ -285,7 +291,8 @@ struct SignView: View {
         ZStack {
             SignFormShape(form: .triangle).fill(Palette.signRed)
             SignFormShape(form: .triangle).fill(.white).scaleEffect(0.72).offset(y: size * 0.05)
-            content().offset(y: size * 0.14)
+            // Das Bild steht auf einer Grundlinie knapp über dem roten Rand, dort ist das Dreieck am breitesten.
+            content().frame(width: size, height: size * 0.6, alignment: .bottom).offset(y: size * 0.035)
         }
     }
 
@@ -325,8 +332,8 @@ struct SignView: View {
         ZStack { Circle().fill(c); content() }.frame(width: size * part * 1.1, height: size * part * 1.1)
     }
 
-    private func blueDisc(_ n: SignSymbol, _ part: CGFloat) -> some View {
-        disc(Palette.signBlue, 0.5) { symbol(n, part, .white) }
+    private func blueDisc(_ n: SignSymbol, _ w: CGFloat, _ h: CGFloat) -> some View {
+        disc(Palette.signBlue, 0.56) { symbol(n, w, h, .white) }
     }
 
     /// Hochformat-Tafel mit rundem Zeichen und Wort darunter.
@@ -351,9 +358,26 @@ struct SignView: View {
     }
 }
 
+/// Gerader Pfeil nach oben, wie auf den Tafeln für Gegenverkehr und Einbahnstraße.
+struct LongArrow: Shape {
+    /// Breite des Schafts im Verhältnis zur Spitze.
+    var shaft: CGFloat = 0.4
+    func path(in r: CGRect) -> Path {
+        let head = min(r.width * 0.8, r.height * 0.5), half = r.width * shaft / 2
+        return Path { p in
+            p.move(to: CGPoint(x: r.midX, y: r.minY))
+            p.addLine(to: CGPoint(x: r.maxX, y: r.minY + head)); p.addLine(to: CGPoint(x: r.midX + half, y: r.minY + head))
+            p.addLine(to: CGPoint(x: r.midX + half, y: r.maxY)); p.addLine(to: CGPoint(x: r.midX - half, y: r.maxY))
+            p.addLine(to: CGPoint(x: r.midX - half, y: r.minY + head)); p.addLine(to: CGPoint(x: r.minX, y: r.minY + head))
+            p.closeSubpath()
+        }
+    }
+}
+
 /// Kreuzung von oben: eigenes Auto gelb (von unten), andere Autos blau oder grau, Pfeile zeigen, wohin jeder will.
 struct JunctionView: View {
     let scene: JunctionScene
+    var height: CGFloat = 210
 
     enum Car { case own, fromRight, fromLeft, oncoming }
 
@@ -372,7 +396,7 @@ struct JunctionView: View {
     var body: some View {
         Canvas { ctx, size in
             let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let half: CGFloat = 38
+            let half: CGFloat = height < 180 ? 26 : 38
             let ground = Path(CGRect(origin: .zero, size: size))
             ctx.fill(ground, with: .color(Palette.card))
             var road = Path(CGRect(x: 0, y: c.y - half, width: size.width, height: 2 * half))
@@ -387,7 +411,7 @@ struct JunctionView: View {
             ctx.stroke(dashes, with: .color(.white.opacity(0.85)), style: StrokeStyle(lineWidth: 2, dash: [9, 7]))
             for item in Self.cars(scene) { draw(item.car, turnsLeft: item.turnsLeft, in: ctx, size: size, half: half) }
         }
-        .frame(height: 210)
+        .frame(height: height)
         .clipShape(RoundedRectangle(cornerRadius: Radius.card))
         .accessibilityElement()
         .accessibilityLabel(T("quiz.scene.a11y"))

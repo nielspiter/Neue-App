@@ -8,15 +8,18 @@
   "answers": [
    {
     "text": "Ein Kind läuft dem Ball hinterher",
-    "correct": true
+    "correct": true,
+    "why": "Kinder laufen ihrem Ball nach, ohne auf Autos zu achten."
    },
    {
     "text": "Der Ball rollt vorbei, es besteht keine Gefahr",
-    "correct": false
+    "correct": false,
+    "why": "Wo ein Ball rollt, ist meist ein Kind in der Nähe."
    },
    {
     "text": "Ein Kind tritt plötzlich zwischen den Autos hervor",
-    "correct": true
+    "correct": true,
+    "why": "Zwischen parkenden Autos sehen Sie ein Kind erst im letzten Moment."
    }
   ],
   "explanation": "Wo ein Ball rollt, ist ein Kind oft nicht weit. Bremsbereit sein und langsamer fahren."
@@ -41,15 +44,18 @@
   "answers": [
    {
     "text": "Kupplung treten bzw. Gas wegnehmen",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Antrieb finden die Reifen schneller wieder Halt."
    },
    {
     "text": "Lenkrad ruhig und gerade halten",
-    "correct": true
+    "correct": true,
+    "why": "So fährt das Auto geradeaus weiter, wenn die Reifen wieder greifen."
    },
    {
     "text": "Kräftig bremsen",
-    "correct": false
+    "correct": false,
+    "why": "Gebremste Räder stehen still, und beim Greifen bricht das Auto aus."
    }
   ],
   "explanation": "Die Reifen haben keinen Kontakt zur Straße. Nicht bremsen oder lenken, bis sie wieder greifen."
@@ -63,15 +69,18 @@
   "answers": [
    {
     "text": "Nur mit Schrittgeschwindigkeit vorbeifahren",
-    "correct": true
+    "correct": true,
+    "why": "Hinter dem Bus können Kinder hervorlaufen, das Tempo ist darum festgelegt."
    },
    {
     "text": "Mit 30 km/h vorbeifahren",
-    "correct": false
+    "correct": false,
+    "why": "30 km/h ist zu schnell, vorgeschrieben ist Schrittgeschwindigkeit."
    },
    {
     "text": "Wenn nötig warten, damit Fahrgäste nicht gefährdet werden",
-    "correct": true
+    "correct": true,
+    "why": "Die Sicherheit der Fahrgäste geht vor, auch wenn Sie dafür halten müssen."
    }
   ],
   "explanation": "Gilt auch für den Gegenverkehr: Schrittgeschwindigkeit und so viel Abstand, dass niemand gefährdet wird (StVO § 20)."
@@ -85,15 +94,18 @@
   "answers": [
    {
     "text": "Abblenden und hupen",
-    "correct": true
+    "correct": true,
+    "why": "Fernlicht blendet das Reh, es bleibt dann oft stehen. Hupen vertreibt es."
    },
    {
     "text": "Bremsen und das Lenkrad gerade halten",
-    "correct": true
+    "correct": true,
+    "why": "Auf gerader Spur bleibt das Auto beherrschbar."
    },
    {
     "text": "Ruckartig ausweichen",
-    "correct": false
+    "correct": false,
+    "why": "Beim Ausweichen drohen ein Baum oder der Gegenverkehr."
    }
   ],
   "explanation": "Ausweichen endet oft am Baum oder im Gegenverkehr. Bremsen, abblenden, hupen."
@@ -107,15 +119,18 @@
   "answers": [
    {
     "text": "Schienenfahrzeuge haben Vorrang",
-    "correct": true
+    "correct": true,
+    "why": "Ein Zug kann nicht ausweichen und braucht sehr lange zum Anhalten."
    },
    {
     "text": "Ich habe Vorrang, wenn keine Schranke da ist",
-    "correct": false
+    "correct": false,
+    "why": "Das Andreaskreuz gilt auch ohne Schranke."
    },
    {
     "text": "Ich darf hier nicht überholen",
-    "correct": true
+    "correct": true,
+    "why": "Beim Überholen könnten Sie auf den Gleisen festsitzen."
    }
   ],
   "explanation": "Andreaskreuz: Schienenfahrzeuge haben Vorrang. Vor Bahnübergängen ist Überholen verboten (StVO § 19).",
@@ -163,15 +178,18 @@
   "answers": [
    {
     "text": "Bei unklarer Verkehrslage",
-    "correct": true
+    "correct": true,
+    "why": "Sie müssen den ganzen Überholweg sicher einschätzen können."
    },
    {
     "text": "Wenn der Vordere sich zum Linksabbiegen eingeordnet hat und ich rechts vorbeifahre",
-    "correct": false
+    "correct": false,
+    "why": "Wer sich links eingeordnet hat und blinkt, wird rechts überholt."
    },
    {
     "text": "Wenn ich nicht wesentlich schneller bin als der Vordere",
-    "correct": true
+    "correct": true,
+    "why": "Sonst dauert das Überholen zu lange und gefährdet den Gegenverkehr."
    }
   ],
   "explanation": "Überholen nur bei klarer Lage und mit wesentlich höherer Geschwindigkeit. Wer links abbiegt, wird rechts überholt (StVO § 5)."
@@ -185,15 +203,18 @@
   "answers": [
    {
     "text": "Zwischen dem linken und dem mittleren Fahrstreifen",
-    "correct": true
+    "correct": true,
+    "why": "Links außen weicht nach links aus, alle anderen nach rechts."
    },
    {
     "text": "Zwischen dem mittleren und dem rechten Fahrstreifen",
-    "correct": false
+    "correct": false,
+    "why": "Die Gasse liegt immer rechts neben dem ganz linken Streifen."
    },
    {
     "text": "Schon bei Schrittgeschwindigkeit, nicht erst beim Stillstand",
-    "correct": true
+    "correct": true,
+    "why": "Wenn alles steht, ist zum Ausweichen oft kein Platz mehr."
    }
   ],
   "explanation": "Immer zwischen dem ganz linken und dem rechts daneben liegenden Streifen, sobald es stockt (StVO § 11)."
@@ -229,15 +250,18 @@
   "answers": [
    {
     "text": "In die Hand nehmen nur bei ganz ausgeschaltetem Motor",
-    "correct": true
+    "correct": true,
+    "why": "Erst wenn der Motor ganz aus ist, gelten Sie nicht mehr als fahrend."
    },
    {
     "text": "Beim automatischen Motor-Stopp an der Ampel ist es erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Der automatische Stopp zählt nicht als ausgeschalteter Motor."
    },
    {
     "text": "Telefonieren mit Freisprechanlage ist erlaubt",
-    "correct": true
+    "correct": true,
+    "why": "Ihre Hände bleiben frei. Ablenken kann ein Gespräch trotzdem."
    }
   ],
   "explanation": "Der Start-Stopp-Halt zählt nicht als ausgeschaltet (StVO § 23)."
@@ -284,15 +308,18 @@
   "answers": [
    {
     "text": "Ich muss ihm das Überqueren ermöglichen",
-    "correct": true
+    "correct": true,
+    "why": "Schon wer erkennbar hinüberwill, hat Vorrang."
    },
    {
     "text": "Am Zebrastreifen darf ich nicht überholen",
-    "correct": true
+    "correct": true,
+    "why": "Ein überholtes Auto kann Fußgänger verdecken."
    },
    {
     "text": "Vorrang haben nur Kinder",
-    "correct": false
+    "correct": false,
+    "why": "Vorrang haben alle, die zu Fuß hinüberwollen."
    }
   ],
   "explanation": "Fußgänger am Überweg haben Vorrang; dort darf nicht überholt werden (StVO § 26)."
@@ -306,15 +333,18 @@
   "answers": [
    {
     "text": "Wer von rechts kommt",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Zeichen und Ampel gilt rechts vor links."
    },
    {
     "text": "Wer zuerst an der Kreuzung ist",
-    "correct": false
+    "correct": false,
+    "why": "Die Reihenfolge der Ankunft spielt keine Rolle."
    },
    {
     "text": "Wer geradeaus fährt",
-    "correct": false
+    "correct": false,
+    "why": "Geradeaus hilft nur gegenüber Abbiegern von vorn, nicht gegenüber rechts."
    }
   ],
   "explanation": "Ohne Regelung gilt rechts vor links (StVO § 8).",
@@ -329,15 +359,18 @@
   "answers": [
    {
     "text": "Ich muss Vorfahrt gewähren",
-    "correct": true
+    "correct": true,
+    "why": "Das Dreieck auf der Spitze heißt: Die anderen fahren zuerst."
    },
    {
     "text": "Ich muss in jedem Fall anhalten",
-    "correct": false
+    "correct": false,
+    "why": "Anhalten müssen Sie nur, wenn jemand kommt."
    },
    {
     "text": "Ich habe an der nächsten Kreuzung Vorfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Dafür steht das Dreieck mit dem Balken, Zeichen 301."
    }
   ],
   "explanation": "„Vorfahrt gewähren“: warten, wenn Verkehr kommt; anhalten nur wenn nötig.",
@@ -352,15 +385,18 @@
   "answers": [
    {
     "text": "Anhalten, auch wenn frei ist",
-    "correct": true
+    "correct": true,
+    "why": "Beim Stoppschild müssen die Räder immer ganz stehen."
    },
    {
     "text": "Vorfahrt gewähren",
-    "correct": true
+    "correct": true,
+    "why": "Nach dem Anhalten fahren die anderen zuerst."
    },
    {
     "text": "Nur anhalten, wenn Querverkehr kommt",
-    "correct": false
+    "correct": false,
+    "why": "Diese Regel gehört zu „Vorfahrt gewähren“, nicht zum Stoppschild."
    }
   ],
   "explanation": "Stopp: immer anhalten (an der Haltlinie, sonst mit Einblick) und dann Vorfahrt gewähren.",
@@ -375,15 +411,18 @@
   "answers": [
    {
     "text": "Ich habe an den folgenden Kreuzungen Vorfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt, bis ein Zeichen die Vorfahrt beendet."
    },
    {
     "text": "Außerorts darf ich auf der Fahrbahn nicht parken",
-    "correct": true
+    "correct": true,
+    "why": "Parkende Autos wären auf schnellen Straßen ein Hindernis."
    },
    {
     "text": "Ich darf schneller als 100 km/h fahren",
-    "correct": false
+    "correct": false,
+    "why": "Die Vorfahrt ändert nichts am Tempolimit."
    }
   ],
   "explanation": "Vorfahrtstraße: Vorfahrt bis zum Ende oder zu einem anderen Zeichen; außerorts Parkverbot auf der Fahrbahn.",
@@ -398,15 +437,18 @@
   "answers": [
    {
     "text": "Vorfahrt an der nächsten Kreuzung oder Einmündung",
-    "correct": true
+    "correct": true,
+    "why": "Das Zeichen gilt nur für diese eine Stelle."
    },
    {
     "text": "Vorfahrt an allen folgenden Kreuzungen",
-    "correct": false
+    "correct": false,
+    "why": "Dafür steht die gelbe Raute, Zeichen 306."
    },
    {
     "text": "Der Gegenverkehr muss warten",
-    "correct": false
+    "correct": false,
+    "why": "Den Gegenverkehr an Engstellen regelt Zeichen 308."
    }
   ],
   "explanation": "Das Dreieck mit dem Balken gilt nur für die nächste Kreuzung oder Einmündung.",
@@ -421,15 +463,18 @@
   "answers": [
    {
     "text": "Ich als Linksabbieger",
-    "correct": true
+    "correct": true,
+    "why": "Sie kreuzen die Spur des Gegenverkehrs, darum warten Sie."
    },
    {
     "text": "Der Gegenverkehr",
-    "correct": false
+    "correct": false,
+    "why": "Wer geradeaus fährt, hat vor dem Linksabbieger Vorrang."
    },
    {
     "text": "Wer langsamer ist",
-    "correct": false
+    "correct": false,
+    "why": "Das Tempo entscheidet nicht über den Vorrang."
    }
   ],
   "explanation": "Wer links abbiegt, lässt den entgegenkommenden Verkehr durch (StVO § 9).",
@@ -444,15 +489,18 @@
   "answers": [
    {
     "text": "Ich halte an",
-    "correct": true
+    "correct": true,
+    "why": "Das Zeichen des Polizisten zählt mehr als Ihre grüne Ampel."
    },
    {
     "text": "Grün geht vor, ich fahre",
-    "correct": false
+    "correct": false,
+    "why": "Eine Weisung der Polizei hebt das Grün auf."
    },
    {
     "text": "Zeichen der Polizei gehen der Ampel vor",
-    "correct": true
+    "correct": true,
+    "why": "Sie stehen über Ampeln, Schildern und Regeln."
    }
   ],
   "explanation": "Weisungen von Polizeibeamten gehen allen anderen Regeln vor (StVO § 36)."
@@ -466,15 +514,18 @@
   "answers": [
    {
     "text": "Wer im Kreis fährt, hat Vorfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Beide Schilder zusammen geben dem Kreis Vorfahrt."
    },
    {
     "text": "Beim Einfahren muss ich blinken",
-    "correct": false
+    "correct": false,
+    "why": "Blinken würde andere täuschen, denn alle fahren rechts hinein."
    },
    {
     "text": "Beim Ausfahren muss ich blinken",
-    "correct": true
+    "correct": true,
+    "why": "So wissen Wartende und Fußgänger, dass Sie herausfahren."
    }
   ],
   "explanation": "Stehen Zeichen 215 und 205 zusammen, hat der Verkehr im Kreis Vorfahrt. Beim Einfahren nicht blinken, beim Ausfahren rechts blinken (StVO § 8 Abs. 1a).",
@@ -489,15 +540,18 @@
   "answers": [
    {
     "text": "Nach dem Anhalten rechts abbiegen",
-    "correct": true
+    "correct": true,
+    "why": "Der Pfeil erlaubt das Abbiegen nur nach einem Halt."
    },
    {
     "text": "Ohne Anhalten rechts abbiegen",
-    "correct": false
+    "correct": false,
+    "why": "Rot bleibt Rot: Erst müssen die Räder stehen."
    },
    {
     "text": "Nur, wenn ich niemanden behindere oder gefährde",
-    "correct": true
+    "correct": true,
+    "why": "Fußgänger und Querverkehr haben gerade Grün."
    }
   ],
   "explanation": "Grünpfeil: erst anhalten, dann vorsichtig rechts abbiegen (StVO § 37).",
@@ -512,15 +566,18 @@
   "answers": [
    {
     "text": "Ich darf höchstens 30 km/h fahren",
-    "correct": true
+    "correct": true,
+    "why": "Der rote Rand zeigt eine Höchstgrenze."
    },
    {
     "text": "Ich muss mindestens 30 km/h fahren",
-    "correct": false
+    "correct": false,
+    "why": "Ein Mindesttempo steht auf einem blauen runden Schild."
    },
    {
     "text": "Es gilt nur bei Nässe",
-    "correct": false
+    "correct": false,
+    "why": "Dafür bräuchte es das Zusatzzeichen „bei Nässe“."
    }
   ],
   "explanation": "Zulässige Höchstgeschwindigkeit: gilt, bis sie aufgehoben oder durch ein anderes Zeichen ersetzt wird. Eine Kreuzung allein beendet sie nicht.",
@@ -535,15 +592,18 @@
   "answers": [
    {
     "text": "Ich darf hier nicht einfahren",
-    "correct": true
+    "correct": true,
+    "why": "Der weiße Balken sperrt die Einfahrt für Fahrzeuge."
    },
    {
     "text": "Halten ist verboten",
-    "correct": false
+    "correct": false,
+    "why": "Haltverbote sind blau mit rotem Rand."
    },
    {
     "text": "Nur Lkw dürfen nicht einfahren",
-    "correct": false
+    "correct": false,
+    "why": "Das Zeichen gilt für alle Fahrzeuge."
    }
   ],
   "explanation": "Verbot der Einfahrt, meist am Ende einer Einbahnstraße.",
@@ -558,15 +618,18 @@
   "answers": [
    {
     "text": "Mit dem Auto darf ich nicht hineinfahren",
-    "correct": true
+    "correct": true,
+    "why": "„Fahrzeuge aller Art“ schließt Ihr Auto ein."
    },
    {
     "text": "Ein Fahrrad darf ich hineinschieben",
-    "correct": true
+    "correct": true,
+    "why": "Wer schiebt, fährt nicht und darf hinein."
    },
    {
     "text": "Verboten sind nur Lkw",
-    "correct": false
+    "correct": false,
+    "why": "Ein Verbot nur für Lkw zeigt einen Lkw im Kreis."
    }
   ],
   "explanation": "Verbot für Fahrzeuge aller Art; Schieben von Fahrrädern ist erlaubt.",
@@ -581,15 +644,18 @@
   "answers": [
    {
     "text": "Halten ist verboten",
-    "correct": true
+    "correct": true,
+    "why": "Zwei gekreuzte Balken heißen: auch kurz anhalten ist verboten."
    },
    {
     "text": "Kurz zum Aussteigen halten ist erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Das wäre beim eingeschränkten Haltverbot mit nur einem Balken erlaubt."
    },
    {
     "text": "Parken ist nur nachts erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Das Verbot gilt Tag und Nacht."
    }
   ],
   "explanation": "Absolutes Haltverbot: auf der Fahrbahn auch nicht kurz halten.",
@@ -604,15 +670,18 @@
   "answers": [
    {
     "text": "Halten zum Ein- oder Aussteigen",
-    "correct": true
+    "correct": true,
+    "why": "Ein- und Aussteigen ist ausdrücklich erlaubt."
    },
    {
     "text": "Zwei Stunden parken",
-    "correct": false
+    "correct": false,
+    "why": "Nach 3 Minuten ist es Parken, und das ist hier verboten."
    },
    {
     "text": "Halten zum Be- oder Entladen",
-    "correct": true
+    "correct": true,
+    "why": "Laden ist erlaubt, wenn Sie es zügig tun."
    }
   ],
   "explanation": "Eingeschränktes Haltverbot: Halten bis 3 Minuten, Ein- und Aussteigen sowie Laden erlaubt.",
@@ -627,15 +696,18 @@
   "answers": [
    {
     "text": "Ich darf nur in Pfeilrichtung fahren",
-    "correct": true
+    "correct": true,
+    "why": "Der Pfeil zeigt die einzige erlaubte Richtung."
    },
    {
     "text": "Gegenverkehr mit Autos gibt es nicht",
-    "correct": true
+    "correct": true,
+    "why": "Autos fahren hier alle in dieselbe Richtung."
    },
    {
     "text": "Ich darf hier nur rückwärts einparken",
-    "correct": false
+    "correct": false,
+    "why": "Wie Sie einparken, regelt das Zeichen nicht."
    }
   ],
   "explanation": "Einbahnstraße: nur in Pfeilrichtung; Radfahrer dürfen entgegenkommen, wenn ein Zusatzzeichen das erlaubt.",
@@ -650,15 +722,18 @@
   "answers": [
    {
     "text": "Eine Gefahrstelle",
-    "correct": true
+    "correct": true,
+    "why": "Das Ausrufezeichen warnt vor einer Gefahr."
    },
    {
     "text": "Eine Baustelle mit Umleitung",
-    "correct": false
+    "correct": false,
+    "why": "Baustellen haben ein eigenes Zeichen mit einem Arbeiter."
    },
    {
     "text": "Ich muss besonders aufmerksam sein",
-    "correct": true
+    "correct": true,
+    "why": "Sie wissen noch nicht, was kommt, darum bremsbereit sein."
    }
   ],
   "explanation": "Gefahrstelle: Gefahr ohne eigenes Zeichen – langsamer und bremsbereit.",
@@ -673,15 +748,18 @@
   "answers": [
    {
     "text": "Unnötiges Laufenlassen ist verboten",
-    "correct": true
+    "correct": true,
+    "why": "Lärm und Abgase stören andere ohne Grund."
    },
    {
     "text": "Vor dem Losfahren warm laufen lassen schont den Motor",
-    "correct": false
+    "correct": false,
+    "why": "Im Stand wird der Motor langsam warm und verschleißt stärker."
    },
    {
     "text": "Bei längerem Warten, etwa an Bahnübergängen, abschalten",
-    "correct": true
+    "correct": true,
+    "why": "Das spart Kraftstoff und hält die Luft sauber."
    }
   ],
   "explanation": "Unnötiger Lärm und Abgas sind verboten (StVO § 30); der Motor wird beim Fahren am schnellsten warm."
@@ -695,15 +773,18 @@
   "answers": [
    {
     "text": "Früh hochschalten",
-    "correct": true
+    "correct": true,
+    "why": "Bei niedriger Drehzahl braucht der Motor weniger Kraftstoff."
    },
    {
     "text": "Vorausschauend fahren und rollen lassen",
-    "correct": true
+    "correct": true,
+    "why": "Wer rollt, muss weniger bremsen und Gas geben."
    },
    {
     "text": "Dachbox dauerhaft montiert lassen",
-    "correct": false
+    "correct": false,
+    "why": "Die Box bremst im Fahrtwind, auch wenn sie leer ist."
    }
   ],
   "explanation": "Niedrige Drehzahl und gleichmäßiges Fahren sparen; Dachaufbauten erhöhen den Luftwiderstand."
@@ -717,15 +798,18 @@
   "answers": [
    {
     "text": "Führerschein",
-    "correct": true
+    "correct": true,
+    "why": "Er beweist, dass Sie fahren dürfen."
    },
    {
     "text": "Zulassungsbescheinigung Teil I",
-    "correct": true
+    "correct": true,
+    "why": "Sie beschreibt das Fahrzeug, die Polizei darf sie sehen."
    },
    {
     "text": "Zulassungsbescheinigung Teil II (Fahrzeugbrief)",
-    "correct": false
+    "correct": false,
+    "why": "Sie ist wichtig beim Verkauf und gehört sicher nach Hause."
    }
   ],
   "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause."
@@ -739,15 +823,18 @@
   "answers": [
    {
     "text": "Etwa 200 m hinter dem Fahrzeug",
-    "correct": true
+    "correct": true,
+    "why": "Bei hohem Tempo brauchen andere viel Zeit zum Reagieren."
    },
    {
     "text": "Etwa 50 m hinter dem Fahrzeug",
-    "correct": false
+    "correct": false,
+    "why": "50 m reichen nur innerorts."
    },
    {
     "text": "Direkt am Fahrzeug",
-    "correct": false
+    "correct": false,
+    "why": "Dort warnt es zu spät, und Sie stehen in Gefahr."
    }
   ],
   "explanation": "Richtwerte: innerorts etwa 50 m, außerorts etwa 100 m, Autobahn etwa 200 m. Warnweste anziehen, hinter die Schutzplanke."
@@ -761,15 +848,18 @@
   "answers": [
    {
     "text": "Unter 12 Jahren und kleiner als 150 cm",
-    "correct": true
+    "correct": true,
+    "why": "Beides zusammen zählt: Alter und Größe."
    },
    {
     "text": "Nur Kinder unter 3 Jahren",
-    "correct": false
+    "correct": false,
+    "why": "Auch ältere Kinder rutschen sonst unter dem Gurt durch."
    },
    {
     "text": "Diese Regel gilt auch auf dem Rücksitz",
-    "correct": true
+    "correct": true,
+    "why": "Ein Aufprall ist hinten genauso gefährlich."
    }
   ],
   "explanation": "Kinder unter 12 Jahren und unter 150 cm nur mit passendem Kindersitz (StVO § 21)."
@@ -794,15 +884,18 @@
   "answers": [
    {
     "text": "Am Bergsymbol mit Schneeflocke",
-    "correct": true
+    "correct": true,
+    "why": "Es steht für einen geprüften Test auf Schnee."
    },
    {
     "text": "Nur an „M+S“",
-    "correct": false
+    "correct": false,
+    "why": "„M+S“ allein genügt seit Oktober 2024 nicht mehr."
    },
    {
     "text": "An der Farbe der Reifenflanke",
-    "correct": false
+    "correct": false,
+    "why": "Die Farbe sagt nichts über die Eignung aus."
    }
   ],
   "explanation": "Seit Oktober 2024 gelten bei Glätte nur Reifen mit dem Bergsymbol mit Schneeflocke."
@@ -816,15 +909,18 @@
   "answers": [
    {
     "text": "Bei kalten Reifen",
-    "correct": true
+    "correct": true,
+    "why": "Nur kalt stimmt der gemessene Wert mit der Vorgabe überein."
    },
    {
     "text": "Direkt nach einer langen Autobahnfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Warme Reifen zeigen zu viel Druck an."
    },
    {
     "text": "Regelmäßig, etwa alle zwei Wochen",
-    "correct": true
+    "correct": true,
+    "why": "Reifen verlieren langsam Luft, ohne dass Sie es merken."
    }
   ],
   "explanation": "Warme Reifen zeigen zu hohen Druck. Werte stehen in der Tankklappe oder der Betriebsanleitung."
@@ -838,15 +934,18 @@
   "answers": [
    {
     "text": "Das Auto zieht beim Bremsen zu einer Seite",
-    "correct": true
+    "correct": true,
+    "why": "Dann bremsen die Räder ungleich stark."
    },
    {
     "text": "Das Bremspedal lässt sich ungewöhnlich weit durchtreten",
-    "correct": true
+    "correct": true,
+    "why": "Das kann auf Luft oder ein Leck in der Anlage hinweisen."
    },
    {
     "text": "Der Motor dreht im Leerlauf hoch",
-    "correct": false
+    "correct": false,
+    "why": "Das betrifft den Motor, nicht die Bremse."
    }
   ],
   "explanation": "Beides sind Warnzeichen: sofort in die Werkstatt."
@@ -860,15 +959,18 @@
   "answers": [
    {
     "text": "0,0 Promille",
-    "correct": true
+    "correct": true,
+    "why": "Für Fahranfänger ist Alkohol am Steuer ganz verboten."
    },
    {
     "text": "0,5 Promille",
-    "correct": false
+    "correct": false,
+    "why": "Diese Grenze gilt erst nach der Probezeit und ab 21."
    },
    {
     "text": "0,3 Promille, wenn ich mich fit fühle",
-    "correct": false
+    "correct": false,
+    "why": "Das eigene Gefühl täuscht, die Grenze bleibt null."
    }
   ],
   "explanation": "In der Probezeit und unter 21 Jahren gilt absolutes Alkoholverbot (StVG § 24c)."
@@ -882,15 +984,18 @@
   "answers": [
    {
     "text": "Eine Pause machen",
-    "correct": true
+    "correct": true,
+    "why": "In der Pause erholt sich Ihre Aufmerksamkeit."
    },
    {
     "text": "Fenster auf und Musik laut, dann geht es weiter",
-    "correct": false
+    "correct": false,
+    "why": "Das macht nur für Minuten wacher."
    },
    {
     "text": "Ein kurzer Schlaf von etwa 15–20 Minuten",
-    "correct": true
+    "correct": true,
+    "why": "Kurz genug, damit Sie nicht tief einschlafen."
    }
   ],
   "explanation": "Frische Luft und Musik wirken nur kurz. Nur Schlaf und Pausen helfen."
@@ -904,15 +1009,18 @@
   "answers": [
    {
     "text": "Beipackzettel lesen",
-    "correct": true
+    "correct": true,
+    "why": "Dort steht, ob das Mittel müde macht."
    },
    {
     "text": "Im Zweifel Ärztin oder Apotheke fragen",
-    "correct": true
+    "correct": true,
+    "why": "Sie wissen, wie das Mittel wirkt und was sich nicht verträgt."
    },
    {
     "text": "Fahren, solange ich nichts merke",
-    "correct": false
+    "correct": false,
+    "why": "Die Wirkung bemerkt man selbst oft zu spät."
    }
   ],
   "explanation": "Viele Medikamente machen müde oder langsamer, oft unbemerkt."
@@ -948,15 +1056,18 @@
   "answers": [
    {
     "text": "So, dass sie auch bei einer Vollbremsung nicht verrutscht",
-    "correct": true
+    "correct": true,
+    "why": "Bei einer Vollbremsung drückt Ladung mit großer Kraft nach vorn."
    },
    {
     "text": "Schweres nach unten und an die Rückbank",
-    "correct": true
+    "correct": true,
+    "why": "Unten und an der Lehne kann Schweres kaum in Fahrt kommen."
    },
    {
     "text": "Lose Gegenstände auf der Hutablage sind kein Problem",
-    "correct": false
+    "correct": false,
+    "why": "Schon kleine Dinge fliegen beim Bremsen nach vorn."
    }
   ],
   "explanation": "Ungesicherte Ladung wird bei einer Vollbremsung zum Geschoss (StVO § 22)."
@@ -970,15 +1081,18 @@
   "answers": [
    {
     "text": "Ich muss die zulässige Dachlast beachten",
-    "correct": true
+    "correct": true,
+    "why": "Zu viel Last auf dem Dach verschlechtert das Fahrverhalten."
    },
    {
     "text": "Das Auto reagiert stärker auf Seitenwind und in Kurven",
-    "correct": true
+    "correct": true,
+    "why": "Der Schwerpunkt liegt höher, und der Wind hat mehr Fläche."
    },
    {
     "text": "Nichts, die Dachbox hat keinen Einfluss",
-    "correct": false
+    "correct": false,
+    "why": "Auch eine leere Box verändert Verbrauch und Fahrverhalten."
    }
   ],
   "explanation": "Mehr Gewicht oben verschiebt den Schwerpunkt: vorsichtiger fahren."
@@ -992,15 +1106,18 @@
   "answers": [
    {
     "text": "Bei Dämmerung und Dunkelheit",
-    "correct": true
+    "correct": true,
+    "why": "Andere müssen Sie sehen, und Sie brauchen Sicht."
    },
    {
     "text": "In Tunneln",
-    "correct": true
+    "correct": true,
+    "why": "Dort ist es auch am Tag dunkel."
    },
    {
     "text": "Nur auf der Autobahn",
-    "correct": false
+    "correct": false,
+    "why": "Die Pflicht hängt von der Sicht ab, nicht von der Straße."
    }
   ],
   "explanation": "Licht an, wann immer die Sicht es verlangt, und in Tunneln (StVO § 17)."
@@ -1025,15 +1142,18 @@
   "answers": [
    {
     "text": "Das Auto bleibt bei einer Vollbremsung lenkbar",
-    "correct": true
+    "correct": true,
+    "why": "Die Räder blockieren nicht, darum können Sie weiter lenken."
    },
    {
     "text": "Der Bremsweg ist auf jedem Untergrund kürzer",
-    "correct": false
+    "correct": false,
+    "why": "Auf Schnee oder Schotter kann er sogar länger sein."
    },
    {
     "text": "Bei einer Notbremsung das Pedal kräftig durchtreten",
-    "correct": true
+    "correct": true,
+    "why": "Das System regelt die Bremskraft selbst."
    }
   ],
   "explanation": "ABS verhindert blockierende Räder; auf Schnee oder Schotter kann der Bremsweg sogar länger sein."
@@ -1047,15 +1167,18 @@
   "answers": [
    {
     "text": "Auto steht waagerecht",
-    "correct": true
+    "correct": true,
+    "why": "Schräg stehend zeigt der Messstab einen falschen Wert."
    },
    {
     "text": "Ölstand zwischen Min- und Max-Marke",
-    "correct": true
+    "correct": true,
+    "why": "Zu wenig und zu viel Öl schaden dem Motor."
    },
    {
     "text": "Bei laufendem Motor",
-    "correct": false
+    "correct": false,
+    "why": "Dann ist viel Öl im Motor verteilt, der Stab zeigt zu wenig."
    }
   ],
   "explanation": "Motor aus, ein paar Minuten warten, Peilstab abwischen und erneut eintauchen."
@@ -1080,15 +1203,18 @@
   "answers": [
    {
     "text": "Rechtzeitig und deutlich blinken",
-    "correct": true
+    "correct": true,
+    "why": "Andere können sich dann auf Ihren Wechsel einstellen."
    },
    {
     "text": "Schulterblick in den toten Winkel",
-    "correct": true
+    "correct": true,
+    "why": "Im Spiegel fehlt ein Teil der Nachbarspur."
    },
    {
     "text": "Blinken ersetzt den Blick nach hinten",
-    "correct": false
+    "correct": false,
+    "why": "Blinken gibt Ihnen keinen Vorrang."
    }
   ],
   "explanation": "Blinken kündigt an, berechtigt aber zu nichts. Niemand darf gefährdet werden (StVO § 7)."
@@ -1102,15 +1228,18 @@
   "answers": [
    {
     "text": "Wenn ich mich oder andere gefährdet sehe",
-    "correct": true
+    "correct": true,
+    "why": "Die Hupe ist zum Warnen da."
    },
    {
     "text": "Zum Grüßen von Bekannten",
-    "correct": false
+    "correct": false,
+    "why": "Unnötiges Hupen ist verboten und erschreckt andere."
    },
    {
     "text": "Außerorts, um das Überholen anzukündigen",
-    "correct": true
+    "correct": true,
+    "why": "So weiß der Vordere, dass Sie vorbeiwollen."
    }
   ],
   "explanation": "Schallzeichen nur bei Gefahr und außerorts zum Ankündigen des Überholens (StVO § 16)."
@@ -1124,15 +1253,18 @@
   "answers": [
    {
     "text": "Erst unmittelbar vor der Engstelle",
-    "correct": true
+    "correct": true,
+    "why": "So werden beide Streifen bis zum Ende genutzt."
    },
    {
     "text": "So früh wie möglich wechseln",
-    "correct": false
+    "correct": false,
+    "why": "Zu früher Wechsel verlängert den Stau."
    },
    {
     "text": "Abwechselnd je ein Fahrzeug (Reißverschluss)",
-    "correct": true
+    "correct": true,
+    "why": "Jeder lässt genau einen einfädeln, so rollt es weiter."
    }
   ],
   "explanation": "Reißverschluss: bis zur Engstelle beide Streifen nutzen, dann abwechselnd (StVO § 7)."
@@ -1157,15 +1289,18 @@
   "answers": [
    {
     "text": "Sofort freie Bahn schaffen",
-    "correct": true
+    "correct": true,
+    "why": "Jede Sekunde kann ein Leben retten."
    },
    {
     "text": "Weiterfahren, bis es mich überholt",
-    "correct": false
+    "correct": false,
+    "why": "Der Einsatzwagen kommt sonst nicht durch."
    },
    {
     "text": "Das gilt nur für Rettungswagen, nicht für die Polizei",
-    "correct": false
+    "correct": false,
+    "why": "Es gilt für alle Fahrzeuge mit Blaulicht und Horn."
    }
   ],
   "explanation": "Blaulicht mit Einsatzhorn heißt: sofort Platz machen, für alle Einsatzfahrzeuge (StVO § 38)."
@@ -1179,15 +1314,18 @@
   "answers": [
    {
     "text": "Langsamer fahren und bremsbereit sein",
-    "correct": true
+    "correct": true,
+    "why": "So können Sie rechtzeitig stehen bleiben."
    },
    {
     "text": "Hupen, damit sie stehen bleiben",
-    "correct": false
+    "correct": false,
+    "why": "Kinder erschrecken und reagieren unberechenbar."
    },
    {
     "text": "Mit plötzlichem Loslaufen rechnen",
-    "correct": true
+    "correct": true,
+    "why": "Kinder achten beim Spielen nicht auf Autos."
    }
   ],
   "explanation": "Kinder schätzen Tempo und Abstand oft falsch ein. Gegenüber Kindern gilt besondere Vorsicht (StVO § 3)."
@@ -1201,15 +1339,18 @@
   "answers": [
    {
     "text": "Auf Brücken",
-    "correct": true
+    "correct": true,
+    "why": "Brücken kühlen von oben und unten aus."
    },
    {
     "text": "In schattigen Waldstücken",
-    "correct": true
+    "correct": true,
+    "why": "Dort taut die Sonne den Reif nicht weg."
    },
    {
     "text": "Nur in Ortschaften",
-    "correct": false
+    "correct": false,
+    "why": "Glätte gibt es überall, außerorts sogar öfter."
    }
   ],
   "explanation": "Brücken und schattige Stellen frieren zuerst, auch wenn der Rest trocken ist."
@@ -1223,15 +1364,18 @@
   "answers": [
    {
     "text": "Auf den rechten Fahrbahnrand schauen",
-    "correct": true
+    "correct": true,
+    "why": "Der Rand führt Sie, ohne dass Sie ins Licht sehen."
    },
    {
     "text": "Langsamer fahren",
-    "correct": true
+    "correct": true,
+    "why": "Sie sehen gerade weniger und brauchen mehr Zeit."
    },
    {
     "text": "Selbst aufblenden",
-    "correct": false
+    "correct": false,
+    "why": "Dann sind beide Fahrer geblendet."
    }
   ],
   "explanation": "Blick nach rechts unten hält die Spur; Gegenblenden gefährdet alle."
@@ -1245,15 +1389,18 @@
   "answers": [
    {
     "text": "Vor dem Abbiegen Schulterblick nach rechts",
-    "correct": true
+    "correct": true,
+    "why": "Ein Rad im toten Winkel zeigt kein Spiegel."
    },
    {
     "text": "Geradeaus fahrende Radfahrer haben Vorrang",
-    "correct": true
+    "correct": true,
+    "why": "Sie kreuzen deren Weg, darum warten Sie."
    },
    {
     "text": "Wer blinkt, hat Vorrang",
-    "correct": false
+    "correct": false,
+    "why": "Blinken kündigt nur an, es gibt keinen Vorrang."
    }
   ],
   "explanation": "Abbiegende lassen Radfahrer auf dem Radweg durch (StVO § 9)."
@@ -1267,15 +1414,18 @@
   "answers": [
    {
     "text": "Vor der Kreuzung anhalten, wenn das gefahrlos geht",
-    "correct": true
+    "correct": true,
+    "why": "Gelb kündigt Rot an."
    },
    {
     "text": "Schnell noch Gas geben",
-    "correct": false
+    "correct": false,
+    "why": "Damit fahren Sie leicht bei Rot in die Kreuzung."
    },
    {
     "text": "Gelb heißt: auf das nächste Zeichen warten",
-    "correct": true
+    "correct": true,
+    "why": "Wer nicht mehr sicher halten kann, fährt zügig weiter."
    }
   ],
   "explanation": "Gelb ordnet an: vor der Kreuzung auf das nächste Zeichen warten (StVO § 37)."
@@ -1289,15 +1439,18 @@
   "answers": [
    {
     "text": "Der Gegenverkehr – ich warte",
-    "correct": true
+    "correct": true,
+    "why": "Das Hindernis steht auf Ihrer Seite, darum warten Sie."
    },
    {
     "text": "Wer zuerst an der Engstelle ist",
-    "correct": false
+    "correct": false,
+    "why": "Es zählt, auf wessen Seite das Hindernis steht."
    },
    {
     "text": "Ich, weil ich geradeaus fahre",
-    "correct": false
+    "correct": false,
+    "why": "Sie müssen auf die Gegenspur, also haben Sie keinen Vorrang."
    }
   ],
   "explanation": "Wer an einem Hindernis auf der eigenen Seite vorbei will, lässt den Gegenverkehr durch (StVO § 6)."
@@ -1311,15 +1464,18 @@
   "answers": [
    {
     "text": "Ich lasse alle anderen durch",
-    "correct": true
+    "correct": true,
+    "why": "Wer von einem Grundstück kommt, wartet immer."
    },
    {
     "text": "Hier gilt rechts vor links",
-    "correct": false
+    "correct": false,
+    "why": "Diese Regel gilt an Kreuzungen, nicht an Ausfahrten."
    },
    {
     "text": "Ich darf niemanden gefährden, notfalls mit Einweiser",
-    "correct": true
+    "correct": true,
+    "why": "Oft fehlt die Sicht, dann hilft eine zweite Person."
    }
   ],
   "explanation": "Wer aus einem Grundstück kommt, muss andere durchlassen; jede Gefährdung ist auszuschließen (StVO § 10)."
@@ -1333,15 +1489,18 @@
   "answers": [
    {
     "text": "Alle anderen auf der Fahrbahn",
-    "correct": true
+    "correct": true,
+    "why": "Der abgesenkte Bordstein nimmt Ihnen die Vorfahrt."
    },
    {
     "text": "Ich, wenn ich von rechts komme",
-    "correct": false
+    "correct": false,
+    "why": "Rechts vor links gilt an dieser Stelle nicht."
    },
    {
     "text": "Fußgänger auf dem Gehweg muss ich durchlassen",
-    "correct": true
+    "correct": true,
+    "why": "Sie fahren über deren Weg."
    }
   ],
   "explanation": "Über einen abgesenkten Bordstein gilt dasselbe wie aus einem Grundstück (StVO § 10)."
@@ -1355,15 +1514,18 @@
   "answers": [
    {
     "text": "Ab 0,5 Promille drohen Bußgeld und Fahrverbot",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt auch, wenn Sie sicher fahren."
    },
    {
     "text": "Schon ab 0,3 Promille ist es strafbar, wenn ich unsicher fahre",
-    "correct": true
+    "correct": true,
+    "why": "Fahrfehler oder Schlangenlinien reichen dafür aus."
    },
    {
     "text": "Kaffee senkt den Promillewert",
-    "correct": false
+    "correct": false,
+    "why": "Kaffee macht wacher, aber nicht nüchtern."
    }
   ],
   "explanation": "Alkohol baut nur die Zeit ab, etwa 0,1 Promille pro Stunde (StVG § 24a, StGB § 316)."
@@ -1377,15 +1539,18 @@
   "answers": [
    {
     "text": "Absolutes Verbot",
-    "correct": true
+    "correct": true,
+    "why": "Für Fahranfänger gilt null, wie beim Alkohol."
    },
    {
     "text": "Bis 3,5 ng/ml THC ist es erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Dieser Wert gilt nur für Fahrer ab 21 nach der Probezeit."
    },
    {
     "text": "Erlaubt, wenn der Konsum 6 Stunden her ist",
-    "correct": false
+    "correct": false,
+    "why": "Eine erlaubte Wartezeit steht nicht im Gesetz."
    }
   ],
   "explanation": "Für Fahranfänger in der Probezeit und unter 21 gilt ein absolutes Cannabisverbot (StVG § 24c)."
@@ -1399,15 +1564,18 @@
   "answers": [
    {
     "text": "Zu niedriger Reifendruck",
-    "correct": true
+    "correct": true,
+    "why": "Weiche Reifen rollen schwerer."
    },
    {
     "text": "Eingeschaltete Klimaanlage",
-    "correct": true
+    "correct": true,
+    "why": "Der Kompressor braucht zusätzliche Kraft vom Motor."
    },
    {
     "text": "Gleichmäßiges Fahren in hohem Gang",
-    "correct": false
+    "correct": false,
+    "why": "Das spart sogar Kraftstoff."
    }
   ],
   "explanation": "Rollwiderstand und Nebenverbraucher kosten Sprit; gleichmäßig im hohen Gang spart."
@@ -1465,15 +1633,18 @@
   "answers": [
    {
     "text": "Beim Ausfahren blinken",
-    "correct": true
+    "correct": true,
+    "why": "Wartende sehen dann, dass sie einfahren können."
    },
    {
     "text": "Beim Einfahren links blinken",
-    "correct": false
+    "correct": false,
+    "why": "Links blinken würde andere täuschen."
    },
    {
     "text": "Im Kreis nicht auf der Fahrbahn halten",
-    "correct": true
+    "correct": true,
+    "why": "Wer dort hält, blockiert alle anderen."
    }
   ],
   "explanation": "Ausfahren ankündigen, beim Einfahren nicht blinken, im Kreis nicht halten (StVO § 8 Abs. 1a)."
@@ -1487,15 +1658,18 @@
   "answers": [
    {
     "text": "Den Beschleunigungsstreifen nutzen und auf Tempo kommen",
-    "correct": true
+    "correct": true,
+    "why": "Mit ähnlichem Tempo passen Sie leichter in eine Lücke."
    },
    {
     "text": "Der Verkehr auf der Autobahn hat Vorrang",
-    "correct": true
+    "correct": true,
+    "why": "Sie fahren ein, also suchen Sie die Lücke."
    },
    {
     "text": "Der Verkehr auf der Autobahn muss mir Platz machen",
-    "correct": false
+    "correct": false,
+    "why": "Andere können Platz machen, sie müssen es aber nicht."
    }
   ],
   "explanation": "Wer einfährt, hat zu warten bzw. sich einzufädeln, ohne andere zu behindern (StVO § 18)."
@@ -1509,15 +1683,18 @@
   "answers": [
    {
     "text": "Wenden",
-    "correct": true
+    "correct": true,
+    "why": "Andere kommen Ihnen mit sehr hohem Tempo entgegen."
    },
    {
     "text": "Rückwärtsfahren",
-    "correct": true
+    "correct": true,
+    "why": "Auch ein paar Meter zurück sind lebensgefährlich."
    },
    {
     "text": "Auf dem Seitenstreifen halten, wenn das Auto liegen bleibt",
-    "correct": false
+    "correct": false,
+    "why": "Bei einer Panne ist der Seitenstreifen dafür da."
    }
   ],
   "explanation": "Wenden und Rückwärtsfahren sind auf Autobahnen verboten; Halten nur im Notfall auf dem Seitenstreifen (StVO § 18)."
@@ -1531,15 +1708,18 @@
   "answers": [
    {
     "text": "In der Regel rechts",
-    "correct": true
+    "correct": true,
+    "why": "Die Bahn fährt meist in der Mitte der Straße."
    },
    {
     "text": "In Einbahnstraßen auch links",
-    "correct": true
+    "correct": true,
+    "why": "Dort kommt Ihnen niemand entgegen."
    },
    {
     "text": "Immer links, wie andere Fahrzeuge",
-    "correct": false
+    "correct": false,
+    "why": "Links kämen Sie in den Gegenverkehr."
    }
   ],
   "explanation": "Schienenfahrzeuge werden rechts überholt; links nur, wenn rechts kein Platz ist oder in Einbahnstraßen (StVO § 5)."
@@ -1553,15 +1733,18 @@
   "answers": [
    {
     "text": "Schrittgeschwindigkeit",
-    "correct": true
+    "correct": true,
+    "why": "Kinder dürfen hier auf der Straße spielen."
    },
    {
     "text": "Fußgänger dürfen die ganze Straße benutzen",
-    "correct": true
+    "correct": true,
+    "why": "Es gibt keine Trennung zwischen Gehweg und Fahrbahn."
    },
    {
     "text": "Parken überall am Rand",
-    "correct": false
+    "correct": false,
+    "why": "Parken dürfen Sie nur auf markierten Flächen."
    }
   ],
   "explanation": "Schrittgeschwindigkeit, Fußgänger und Kinder dürfen überall gehen und spielen, Parken nur auf markierten Flächen (StVO Anlage 3)."
@@ -1575,15 +1758,18 @@
   "answers": [
    {
     "text": "Rechts darf ich nur mit geringfügig höherer Geschwindigkeit vorbeifahren",
-    "correct": true
+    "correct": true,
+    "why": "Aus der Schlange kann jederzeit jemand ausscheren."
    },
    {
     "text": "Dabei ist äußerste Vorsicht nötig",
-    "correct": true
+    "correct": true,
+    "why": "Zwischen den Autos können Menschen hervortreten."
    },
    {
     "text": "Rechts darf ich so schnell fahren, wie erlaubt ist",
-    "correct": false
+    "correct": false,
+    "why": "Der Unterschied zur Schlange wäre zu gefährlich."
    }
   ],
   "explanation": "Rechts an einer stehenden oder langsamen Schlange nur geringfügig schneller und mit äußerster Vorsicht (StVO § 7)."
@@ -1597,15 +1783,18 @@
   "answers": [
    {
     "text": "Nur so schnell, dass ich innerhalb der überschaubaren Strecke halten kann",
-    "correct": true
+    "correct": true,
+    "why": "Ein Hindernis kann genau dort liegen, wo Ihre Sicht endet."
    },
    {
     "text": "Immer so schnell, wie das Schild erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Das Schild nennt nur die Obergrenze bei guten Bedingungen."
    },
    {
     "text": "Bei Sicht, Wetter und Verkehr angepasst",
-    "correct": true
+    "correct": true,
+    "why": "Bei Regen oder Nebel brauchen Sie mehr Weg zum Anhalten."
    }
   ],
   "explanation": "Sichtfahrgebot: Die Geschwindigkeit richtet sich nach Sicht, Straße, Wetter und Verkehr, nicht nur nach dem Schild (StVO § 3)."
@@ -1619,15 +1808,18 @@
   "answers": [
    {
     "text": "Rechts nur mit Schrittgeschwindigkeit vorbeifahren",
-    "correct": true
+    "correct": true,
+    "why": "Fahrgäste treten direkt auf Ihre Spur."
    },
    {
     "text": "Wenn Fahrgäste ein- oder aussteigen, warten",
-    "correct": true
+    "correct": true,
+    "why": "Reicht der Abstand nicht aus, müssen Sie stehen bleiben."
    },
    {
     "text": "Zügig vorbeifahren, bevor jemand aussteigt",
-    "correct": false
+    "correct": false,
+    "why": "Die Türen können jeden Moment aufgehen."
    }
   ],
   "explanation": "Fahrgäste dürfen nicht gefährdet werden; notfalls warten (StVO § 20)."
@@ -1641,15 +1833,18 @@
   "answers": [
    {
     "text": "Das ist erlaubt, wenn der Verkehr nicht behindert wird",
-    "correct": true
+    "correct": true,
+    "why": "Nebeneinander fahren ist erlaubt, solange niemand behindert wird."
    },
    {
     "text": "Ich darf sie durch Hupen zum Hintereinanderfahren bringen",
-    "correct": false
+    "correct": false,
+    "why": "Hupen ist nur bei Gefahr erlaubt."
    },
    {
     "text": "Beim Überholen gilt der Mindestabstand",
-    "correct": true
+    "correct": true,
+    "why": "1,5 m innerorts und 2 m außerorts, auch hier."
    }
   ],
   "explanation": "Radfahrer dürfen nebeneinander fahren, wenn sie niemanden behindern (StVO § 2); beim Überholen 1,5 m innerorts, 2 m außerorts."
@@ -1663,15 +1858,18 @@
   "answers": [
    {
     "text": "Langsamer fahren und bremsbereit sein",
-    "correct": true
+    "correct": true,
+    "why": "Der Mensch braucht länger, und Sie brauchen Reserve."
    },
    {
     "text": "Wenn nötig anhalten",
-    "correct": true
+    "correct": true,
+    "why": "Seine Sicherheit geht vor Ihrem Vorankommen."
    },
    {
     "text": "Hupen, damit er stehen bleibt",
-    "correct": false
+    "correct": false,
+    "why": "Er kann erschrecken und stürzen."
    }
   ],
   "explanation": "Kinder, Hilfsbedürftige und ältere Menschen dürfen nicht gefährdet werden (StVO § 3 Abs. 2a)."
@@ -1685,15 +1883,18 @@
   "answers": [
    {
     "text": "Mit Wildwechsel",
-    "correct": true
+    "correct": true,
+    "why": "In der Dämmerung sucht Wild sein Futter."
    },
    {
     "text": "Mit Tieren, die in Gruppen kommen",
-    "correct": true
+    "correct": true,
+    "why": "Ein Reh kommt selten allein."
    },
    {
     "text": "Wild wechselt nur nachts nach 22 Uhr",
-    "correct": false
+    "correct": false,
+    "why": "Am meisten Wild ist in der Dämmerung unterwegs."
    }
   ],
   "explanation": "Rehe und Wildschweine sind besonders in der Dämmerung unterwegs; kommt eines, folgen oft weitere."
@@ -1707,15 +1908,18 @@
   "answers": [
    {
     "text": "Ich muss den Fußgänger durchlassen",
-    "correct": true
+    "correct": true,
+    "why": "Wer zu Fuß die Seitenstraße quert, geht vor Ihnen."
    },
    {
     "text": "Ich habe Vorrang, weil ich fahre",
-    "correct": false
+    "correct": false,
+    "why": "Wer abbiegt, hat keinen Vorrang."
    },
    {
     "text": "Notfalls warte ich",
-    "correct": true
+    "correct": true,
+    "why": "Lieber einen Moment stehen als jemanden gefährden."
    }
   ],
   "explanation": "Beim Abbiegen auf Fußgänger besondere Rücksicht; wenn nötig warten (StVO § 9)."
@@ -1729,15 +1933,18 @@
   "answers": [
    {
     "text": "Ich halte vor der Haltlinie",
-    "correct": true
+    "correct": true,
+    "why": "Hinter der Linie beginnt der Bereich der anderen."
    },
    {
     "text": "Nach rechts abbiegen ist erlaubt, wenn frei ist",
-    "correct": false
+    "correct": false,
+    "why": "Ohne Pfeil gilt Rot auch für Rechtsabbieger."
    },
    {
     "text": "Ich warte, bis Grün kommt",
-    "correct": true
+    "correct": true,
+    "why": "Erst dann hat der Querverkehr Rot."
    }
   ],
   "explanation": "Rot heißt halt vor der Kreuzung; ohne grünen Pfeil auch kein Rechtsabbiegen (StVO § 37)."
@@ -1751,15 +1958,18 @@
   "answers": [
    {
     "text": "Warnblinklicht einschalten",
-    "correct": true
+    "correct": true,
+    "why": "So sehen andere Sie schon von Weitem."
    },
    {
     "text": "Warnweste anziehen und hinter die Schutzplanke gehen",
-    "correct": true
+    "correct": true,
+    "why": "Neben der Fahrbahn sind Sie nicht mehr im Weg."
    },
    {
     "text": "Im Auto sitzen bleiben, bis Hilfe kommt",
-    "correct": false
+    "correct": false,
+    "why": "Ein auffahrendes Auto trifft Sie sonst im Wagen."
    }
   ],
   "explanation": "Erst sichern: Warnblinker, Weste, raus auf der vom Verkehr abgewandten Seite, hinter die Schutzplanke, dann Warndreieck und Notruf."
@@ -1773,15 +1983,18 @@
   "answers": [
    {
     "text": "Unfallstelle sichern",
-    "correct": true
+    "correct": true,
+    "why": "Sonst fahren weitere Autos in die Unfallstelle."
    },
    {
     "text": "Notruf 112 wählen",
-    "correct": true
+    "correct": true,
+    "why": "112 gilt überall in Europa und kostet nichts."
    },
    {
     "text": "Weiterfahren, wenn schon andere da sind und es nicht nötig ist",
-    "correct": false
+    "correct": false,
+    "why": "Nur anwesend sein heißt nicht helfen, fragen Sie nach."
    }
   ],
   "explanation": "Wer kann, muss helfen: sichern, Notruf, Erste Hilfe. Weiterfahren ist nur erlaubt, wenn wirklich genug Helfer da sind (StGB § 323c)."
@@ -1817,15 +2030,18 @@
   "answers": [
    {
     "text": "Ein Aufbauseminar",
-    "correct": true
+    "correct": true,
+    "why": "Das ist bei einem schweren Verstoß vorgeschrieben."
    },
    {
     "text": "Die Probezeit verlängert sich auf 4 Jahre",
-    "correct": true
+    "correct": true,
+    "why": "Zu den 2 Jahren kommen 2 weitere dazu."
    },
    {
     "text": "Nichts, solange niemand verletzt wurde",
-    "correct": false
+    "correct": false,
+    "why": "Schon der Verstoß allein hat Folgen."
    }
   ],
   "explanation": "Bei einem schweren Verstoß (A-Verstoß) ordnet die Behörde ein Aufbauseminar an; die Probezeit verlängert sich um 2 auf 4 Jahre (StVG § 2a)."
@@ -1839,15 +2055,18 @@
   "answers": [
    {
     "text": "Bei Glatteis oder Schneeglätte",
-    "correct": true
+    "correct": true,
+    "why": "Sommerreifen werden bei Kälte hart und rutschen."
    },
    {
     "text": "Bei Schneematsch oder Reifglätte",
-    "correct": true
+    "correct": true,
+    "why": "Auch Matsch und Reif machen die Straße glatt."
    },
    {
     "text": "Nur vom 1. November bis 31. März, egal bei welchem Wetter",
-    "correct": false
+    "correct": false,
+    "why": "Es zählt das Wetter, nicht der Kalender."
    }
   ],
   "explanation": "Es gibt keine feste Frist, sondern eine Pflicht je nach Wetter (StVO § 2 Abs. 3a)."
@@ -1872,15 +2091,18 @@
   "answers": [
    {
     "text": "Voll auf die Bremse treten und draufbleiben",
-    "correct": true
+    "correct": true,
+    "why": "Das ABS arbeitet nur, solange Sie voll drücken."
    },
    {
     "text": "Kupplung treten",
-    "correct": true
+    "correct": true,
+    "why": "So würgt der Motor nicht ab und schiebt nicht."
    },
    {
     "text": "Die Bremse stotternd treten",
-    "correct": false
+    "correct": false,
+    "why": "Jedes Lösen verschenkt Bremsweg."
    }
   ],
   "explanation": "ABS verhindert das Blockieren selbst, das Auto bleibt lenkbar. Stotterbremsen verlängert den Bremsweg."
@@ -1894,15 +2116,18 @@
   "answers": [
    {
     "text": "Abblendlicht einschalten",
-    "correct": true
+    "correct": true,
+    "why": "So werden Sie auch im beleuchteten Tunnel gesehen."
    },
    {
     "text": "Sonnenbrille abnehmen",
-    "correct": true
+    "correct": true,
+    "why": "Die Augen müssen sich schnell an das Dunkel gewöhnen."
    },
    {
     "text": "Im Tunnel wenden, wenn ich falsch bin",
-    "correct": false
+    "correct": false,
+    "why": "Fahren Sie bis zum Ende durch und drehen Sie dort um."
    }
   ],
   "explanation": "Im Tunnel Abblendlicht (Zeichen 327); Wenden ist dort verboten."
@@ -1927,15 +2152,18 @@
   "answers": [
    {
     "text": "Ein moderner Motor verbraucht dabei fast keinen Kraftstoff",
-    "correct": true
+    "correct": true,
+    "why": "Rollt das Auto im Gang, schaltet die Einspritzung ab."
    },
    {
     "text": "Auskuppeln spart mehr",
-    "correct": false
+    "correct": false,
+    "why": "Im Leerlauf braucht der Motor weiter Kraftstoff."
    },
    {
     "text": "Früh vom Gas gehen schont auch die Bremsen",
-    "correct": true
+    "correct": true,
+    "why": "Der Motor bremst mit, die Beläge halten länger."
    }
   ],
   "explanation": "Schubabschaltung: Im Gang ohne Gas stellt die Einspritzung ab. Ausgekuppelt läuft der Motor im Leerlauf und verbraucht."
@@ -1971,15 +2199,18 @@
   "answers": [
    {
     "text": "Rechtzeitig blinken und möglichst weit links einordnen",
-    "correct": true
+    "correct": true,
+    "why": "So sehen andere Ihre Absicht und kommen rechts vorbei."
    },
    {
     "text": "In Einbahnstraßen ganz links einordnen",
-    "correct": true
+    "correct": true,
+    "why": "Dort gibt es keinen Gegenverkehr."
    },
    {
     "text": "Rechts bleiben und quer über die Kreuzung ziehen",
-    "correct": false
+    "correct": false,
+    "why": "Sie schneiden damit anderen den Weg ab."
    }
   ],
   "explanation": "Zum Linksabbiegen bis zur Mitte, in Einbahnstraßen bis ganz nach links einordnen (StVO § 9)."
@@ -1993,15 +2224,18 @@
   "answers": [
    {
     "text": "Erst auf dem Ausfädelungsstreifen deutlich langsamer werden",
-    "correct": true
+    "correct": true,
+    "why": "Dort bremsen Sie niemanden hinter sich aus."
    },
    {
     "text": "Rechtzeitig blinken",
-    "correct": true
+    "correct": true,
+    "why": "Andere wissen dann, dass Sie abfahren."
    },
    {
     "text": "Schon auf der Hauptfahrbahn stark bremsen",
-    "correct": false
+    "correct": false,
+    "why": "Hinter Ihnen fahren andere mit hohem Tempo."
    }
   ],
   "explanation": "Wer auf der Hauptfahrbahn stark bremst, gefährdet den nachfolgenden Verkehr. Erst auf dem Ausfädelungsstreifen verzögern."
@@ -2015,15 +2249,18 @@
   "answers": [
    {
     "text": "Ich muss ihm das Abfahren ermöglichen",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt, wenn der Bus an der Haltestelle blinkt."
    },
    {
     "text": "Wenn nötig warte ich",
-    "correct": true
+    "correct": true,
+    "why": "Kurz warten hilft allen Fahrgästen."
    },
    {
     "text": "Ich habe Vorrang, weil ich auf der Fahrbahn bin",
-    "correct": false
+    "correct": false,
+    "why": "Hier geht der Bus vor, auch wenn Sie auf der Fahrbahn sind."
    }
   ],
   "explanation": "Linien- und Schulbussen ist das Abfahren von gekennzeichneten Haltestellen zu ermöglichen (StVO § 20)."
@@ -2037,15 +2274,18 @@
   "answers": [
    {
     "text": "Langsamer fahren",
-    "correct": true
+    "correct": true,
+    "why": "Eine Böe versetzt das Auto dann weniger weit."
    },
    {
     "text": "Das Lenkrad fest halten",
-    "correct": true
+    "correct": true,
+    "why": "So halten Sie die Spur, wenn eine Böe kommt."
    },
    {
     "text": "Beim Überholen eines Lkw dicht heranfahren, um Windschatten zu nutzen",
-    "correct": false
+    "correct": false,
+    "why": "Nach dem Lkw trifft Sie der Wind plötzlich mit voller Kraft."
    }
   ],
   "explanation": "Böen kommen plötzlich, besonders an Brücken, Waldschneisen und beim Vorbeifahren an Lkw."
@@ -2059,15 +2299,18 @@
   "answers": [
    {
     "text": "Seine Geschwindigkeit wird leicht unterschätzt",
-    "correct": true
+    "correct": true,
+    "why": "Das schmale Bild wirkt weiter weg, als es ist."
    },
    {
     "text": "Das Motorrad hat Vorrang",
-    "correct": true
+    "correct": true,
+    "why": "Als Linksabbieger lassen Sie jeden Gegenverkehr durch."
    },
    {
     "text": "Motorräder sind schmal, ich kann noch vor ihm abbiegen",
-    "correct": false
+    "correct": false,
+    "why": "Es ist oft schneller da, als Sie abbiegen können."
    }
   ],
   "explanation": "Schmale Fahrzeuge wirken weiter weg und langsamer, als sie sind. Wer links abbiegt, lässt den Gegenverkehr durch (StVO § 9)."
@@ -2081,15 +2324,18 @@
   "answers": [
    {
     "text": "Kinder unter 8 Jahren dürfen mit dem Rad nicht auf der Fahrbahn fahren",
-    "correct": true
+    "correct": true,
+    "why": "Kleine Kinder können den Verkehr noch nicht einschätzen."
    },
    {
     "text": "Beim Ausfahren aus einer Einfahrt achte ich besonders auf den Gehweg",
-    "correct": true
+    "correct": true,
+    "why": "Dort kann jederzeit ein Kind auf dem Rad kommen."
    },
    {
     "text": "Kinder müssen immer auf der Fahrbahn radeln",
-    "correct": false
+    "correct": false,
+    "why": "Bis 8 Jahre ist es genau umgekehrt."
    }
   ],
   "explanation": "Kinder unter 8 Jahren müssen den Gehweg nehmen oder einen baulich getrennten Radweg, Kinder unter 10 dürfen es (StVO § 2 Abs. 5)."
@@ -2103,15 +2349,18 @@
   "answers": [
    {
     "text": "Die Straße kann besonders glatt sein",
-    "correct": true
+    "correct": true,
+    "why": "Staub, Laub und Wasser bilden einen Schmierfilm."
    },
    {
     "text": "Abstand vergrößern",
-    "correct": true
+    "correct": true,
+    "why": "Sie brauchen auf glatter Straße mehr Weg zum Anhalten."
    },
    {
     "text": "Der Bremsweg wird kürzer",
-    "correct": false
+    "correct": false,
+    "why": "Weniger Haftung heißt längerer Bremsweg."
    }
   ],
   "explanation": "Erster Regen löst Staub und Gummiabrieb; mit Laub wird es schmierig. Bremsweg wird länger."
@@ -2125,15 +2374,18 @@
   "answers": [
    {
     "text": "Halt vor der Kreuzung",
-    "correct": true
+    "correct": true,
+    "why": "Seine Brust zeigt zu Ihnen, das bedeutet Rot."
    },
    {
     "text": "Der Querverkehr hat frei",
-    "correct": true
+    "correct": true,
+    "why": "Wer entlang der Arme fährt, hat Grün."
    },
    {
     "text": "Ich darf fahren",
-    "correct": false
+    "correct": false,
+    "why": "Fahren darf nur der Verkehr von den Seiten."
    }
   ],
   "explanation": "Seitlich ausgestreckte Arme quer zur Fahrtrichtung: Halt für den Verkehr von vorn und hinten, der Querverkehr ist frei (StVO § 36)."
@@ -2147,15 +2399,18 @@
   "answers": [
    {
     "text": "Vor der Kreuzung auf das nächste Zeichen warten",
-    "correct": true
+    "correct": true,
+    "why": "Das Zeichen wirkt wie eine gelbe Ampel."
    },
    {
     "text": "Wer schon in der Kreuzung ist, räumt sie",
-    "correct": true
+    "correct": true,
+    "why": "So wird die Kreuzung frei für die Nächsten."
    },
    {
     "text": "Alle dürfen fahren",
-    "correct": false
+    "correct": false,
+    "why": "Gleich wechselt die Richtung, neu einfahren darf niemand."
    }
   ],
   "explanation": "Arm hoch heißt wie Gelb: vor der Kreuzung warten; wer schon drin ist, fährt weiter (StVO § 36)."
@@ -2169,15 +2424,18 @@
   "answers": [
    {
     "text": "Der Verkehr auf der Landstraße",
-    "correct": true
+    "correct": true,
+    "why": "Eine Landstraße geht vor einem Feldweg."
    },
    {
     "text": "Ich, wenn ich von rechts komme",
-    "correct": false
+    "correct": false,
+    "why": "Rechts vor links gilt für Feldwege nicht."
    },
    {
     "text": "Ich muss warten, auch ohne Schild",
-    "correct": true
+    "correct": true,
+    "why": "Dafür braucht es kein Verkehrszeichen."
    }
   ],
   "explanation": "Wer aus einem Feld- oder Waldweg kommt, muss warten – auch ohne Zeichen (StVO § 8)."
@@ -2191,15 +2449,18 @@
   "answers": [
    {
     "text": "Es warnt vor einer Gefahr",
-    "correct": true
+    "correct": true,
+    "why": "Es macht auf etwas Ungewöhnliches aufmerksam."
    },
    {
     "text": "Es ersetzt eine rote Ampel",
-    "correct": false
+    "correct": false,
+    "why": "Gelbes Blinken befiehlt keinen Halt."
    },
    {
     "text": "Langsamer fahren und aufmerksam sein",
-    "correct": true
+    "correct": true,
+    "why": "Dort können Menschen oder Maschinen im Weg sein."
    }
   ],
   "explanation": "Gelbes Blinklicht warnt vor Gefahren (StVO § 38)."
@@ -2224,15 +2485,18 @@
   "answers": [
    {
     "text": "Nur mit abgeschaltetem Beifahrer-Airbag",
-    "correct": true
+    "correct": true,
+    "why": "Der Airbag trifft sonst den Sitz mit großer Wucht."
    },
    {
     "text": "Der Airbag schützt das Kind zusätzlich",
-    "correct": false
+    "correct": false,
+    "why": "Für das Kind ist der Aufprall lebensgefährlich."
    },
    {
     "text": "Der Sitz muss für das Kind zugelassen und passend sein",
-    "correct": true
+    "correct": true,
+    "why": "Ein falscher Sitz hält das Kind nicht."
    }
   ],
   "explanation": "Ein auslösender Airbag kann ein Kind im rückwärts gerichteten Sitz schwer verletzen (StVO § 21)."
@@ -2246,15 +2510,18 @@
   "answers": [
    {
     "text": "Zulassungsbescheinigung Teil I (Fahrzeugschein)",
-    "correct": true
+    "correct": true,
+    "why": "Die Polizei kann ihn bei jeder Kontrolle verlangen."
    },
    {
     "text": "Zulassungsbescheinigung Teil II (Fahrzeugbrief)",
-    "correct": false
+    "correct": false,
+    "why": "Er bleibt zu Hause, im Auto könnte er gestohlen werden."
    },
    {
     "text": "Den Führerschein",
-    "correct": true
+    "correct": true,
+    "why": "Ohne ihn droht ein Verwarnungsgeld."
    }
   ],
   "explanation": "Teil I und Führerschein mitführen; Teil II gehört sicher nach Hause (FZV § 13 Abs. 6, FeV § 4)."
@@ -2268,15 +2535,18 @@
   "answers": [
    {
     "text": "Wenn mir jemand entgegenkommt",
-    "correct": true
+    "correct": true,
+    "why": "Ihr Fernlicht nimmt dem anderen die Sicht."
    },
    {
     "text": "Wenn ich dicht hinter einem anderen fahre",
-    "correct": true
+    "correct": true,
+    "why": "Es blendet ihn über die Spiegel."
    },
    {
     "text": "Nur wenn der Gegenverkehr mit der Lichthupe warnt",
-    "correct": false
+    "correct": false,
+    "why": "Wer erst warnen muss, ist schon geblendet."
    }
   ],
   "explanation": "Abblenden, sobald andere geblendet werden könnten (StVO § 17)."
@@ -2290,15 +2560,18 @@
   "answers": [
    {
     "text": "Sobald es gefahrlos geht anhalten",
-    "correct": true
+    "correct": true,
+    "why": "Jede Minute ohne Öldruck kann den Motor zerstören."
    },
    {
     "text": "Motor abstellen",
-    "correct": true
+    "correct": true,
+    "why": "Bewegte Teile reiben sonst trocken aufeinander."
    },
    {
     "text": "Weiterfahren bis zur nächsten Werkstatt",
-    "correct": false
+    "correct": false,
+    "why": "Der Motor hält den Weg dorthin oft nicht aus."
    }
   ],
   "explanation": "Ohne Öldruck kann der Motor in kurzer Zeit schwer beschädigt werden."
@@ -2312,15 +2585,18 @@
   "answers": [
    {
     "text": "Ruhig bleiben und Abstand nach vorn halten",
-    "correct": true
+    "correct": true,
+    "why": "Mit Abstand nach vorn bremsen Sie sanfter, das hilft auch hinten."
    },
    {
     "text": "Kurz bremsen, um ihn zu erziehen",
-    "correct": false
+    "correct": false,
+    "why": "Er kann auffahren, und grundloses Bremsen ist verboten."
    },
    {
     "text": "Bei starkem Ärger eine Pause machen",
-    "correct": true
+    "correct": true,
+    "why": "Wer wütend ist, nimmt mehr Risiken in Kauf."
    }
   ],
   "explanation": "Starke Gefühle verschlechtern Wahrnehmung und Urteil. Grundloses Bremsen ist verboten (StVO § 4)."
@@ -2334,15 +2610,18 @@
   "answers": [
    {
     "text": "Bei längerem Warten den Motor abstellen",
-    "correct": true
+    "correct": true,
+    "why": "Ein stehender Motor verbraucht nichts."
    },
    {
     "text": "Unnötige Last aus dem Auto nehmen",
-    "correct": true
+    "correct": true,
+    "why": "Weniger Gewicht heißt weniger Kraftstoff."
    },
    {
     "text": "Kurze Strecken mit kaltem Motor fahren",
-    "correct": false
+    "correct": false,
+    "why": "Kalt braucht der Motor am meisten."
    }
   ],
   "explanation": "Kalte Motoren verbrauchen viel und verschleißen stärker; unnötiges Laufenlassen ist verboten (StVO § 30)."
@@ -2356,15 +2635,18 @@
   "answers": [
    {
     "text": "Höchstens 80 km/h",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt für Pkw mit Anhänger auch auf der Autobahn."
    },
    {
     "text": "Richtgeschwindigkeit 130 km/h",
-    "correct": false
+    "correct": false,
+    "why": "Sie ist nur für Autos ohne eigenes Tempolimit gedacht."
    },
    {
     "text": "Bei mehr als zwei Fahrstreifen nicht ganz links fahren",
-    "correct": true
+    "correct": true,
+    "why": "Lange Züge würden dort den schnelleren Verkehr aufhalten."
    }
   ],
   "explanation": "Pkw mit Anhänger höchstens 80 km/h; Züge über 7 m Länge dürfen bei drei oder mehr Streifen in eine Richtung nicht ganz links fahren (StVO § 3, § 7 Abs. 3c)."
@@ -2378,15 +2660,18 @@
   "answers": [
    {
     "text": "Zu einer Annahmestelle, zum Beispiel dorthin, wo ich das Öl gekauft habe",
-    "correct": true
+    "correct": true,
+    "why": "Wer Motoröl verkauft, muss Altöl zurücknehmen."
    },
    {
     "text": "In kleinen Mengen in den Gully",
-    "correct": false
+    "correct": false,
+    "why": "Schon wenig Öl verschmutzt sehr viel Wasser."
    },
    {
     "text": "In den Hausmüll, gut verpackt",
-    "correct": false
+    "correct": false,
+    "why": "Altöl ist giftig und muss getrennt entsorgt werden."
    }
   ],
   "explanation": "Altöl ist Sondermüll und gehört zurück zur Annahmestelle. Wer Motoröl verkauft, muss Altöl bis zur verkauften Menge zurücknehmen (Altölverordnung § 8)."
@@ -2400,15 +2685,18 @@
   "answers": [
    {
     "text": "Autotüren übermäßig laut zuschlagen",
-    "correct": true
+    "correct": true,
+    "why": "Der Lärm ist vermeidbar und stört Anwohner."
    },
    {
     "text": "Innerorts unnütz hin- und herfahren, wenn es andere belästigt",
-    "correct": true
+    "correct": true,
+    "why": "Es macht Lärm und Abgase ohne Zweck."
    },
    {
     "text": "Mit dem Auto zur Arbeit fahren",
-    "correct": false
+    "correct": false,
+    "why": "Eine Fahrt mit Ziel ist nicht unnütz."
    }
   ],
   "explanation": "Unnötiger Lärm und vermeidbare Abgase sind verboten. Dazu zählen laut geschlagene Türen, unnötig laufende Motoren und unnützes Herumfahren innerorts (StVO § 30)."
@@ -2422,15 +2710,18 @@
   "answers": [
    {
     "text": "Ich brauche die vorgeschriebene Feinstaubplakette",
-    "correct": true
+    "correct": true,
+    "why": "Welche Farbe reicht, steht unter dem Schild."
    },
    {
     "text": "Die Plakette brauchen nur Anwohner",
-    "correct": false
+    "correct": false,
+    "why": "Sie gilt für alle, auch für Besucher."
    },
    {
     "text": "Ohne Plakette darf ich mit 30 km/h hinein",
-    "correct": false
+    "correct": false,
+    "why": "Langsam fahren ersetzt die Plakette nicht."
    }
   ],
   "explanation": "In eine Umweltzone nur mit passender Plakette. Die Zone beginnt am Zeichen 270.1 (StVO Anlage 2, 35. BImSchV)."
@@ -2444,15 +2735,18 @@
   "answers": [
    {
     "text": "Der Luftwiderstand steigt stark",
-    "correct": true
+    "correct": true,
+    "why": "Er wächst mit dem Quadrat des Tempos."
    },
    {
     "text": "Der Verbrauch steigt deutlich",
-    "correct": true
+    "correct": true,
+    "why": "Der Motor muss gegen viel mehr Luft arbeiten."
    },
    {
     "text": "Im höchsten Gang bleibt der Verbrauch gleich",
-    "correct": false
+    "correct": false,
+    "why": "Der Gang ändert nichts am Luftwiderstand."
    }
   ],
   "explanation": "Je schneller, desto mehr Sprit. Der Luftwiderstand wächst mit dem Quadrat der Geschwindigkeit."
@@ -2466,15 +2760,18 @@
   "answers": [
    {
     "text": "Sie stellt den Motor im Stand ab und spart Kraftstoff",
-    "correct": true
+    "correct": true,
+    "why": "Im Leerlauf würde er Kraftstoff ohne Nutzen verbrauchen."
    },
    {
     "text": "Im automatischen Stopp darf ich das Handy in die Hand nehmen",
-    "correct": false
+    "correct": false,
+    "why": "Der Motor gilt dabei nicht als ausgeschaltet."
    },
    {
     "text": "Sie schadet dem Motor und sollte immer aus sein",
-    "correct": false
+    "correct": false,
+    "why": "Anlasser und Batterie sind dafür gebaut."
    }
   ],
   "explanation": "Start-Stopp spart Sprit an Ampel und im Stau. Der automatische Stopp gilt aber nicht als ausgeschalteter Motor – das Handy bleibt liegen (StVO § 23 Abs. 1a, 1b)."
@@ -2488,15 +2785,18 @@
   "answers": [
    {
     "text": "Alle Scheiben vor der Fahrt freikratzen",
-    "correct": true
+    "correct": true,
+    "why": "Sie brauchen Sicht nach allen Seiten."
    },
    {
     "text": "Den Motor im Stand laufen lassen, bis das Eis taut",
-    "correct": false
+    "correct": false,
+    "why": "Das ist verboten und wärmt den Motor kaum."
    },
    {
     "text": "Ein kleines Guckloch vorn reicht",
-    "correct": false
+    "correct": false,
+    "why": "Zur Seite sehen Sie dann niemanden kommen."
    }
   ],
   "explanation": "Erst kratzen, dann losfahren. Sie brauchen freie Sicht rundum (StVO § 23 Abs. 1), und Warmlaufen im Stand ist verboten (StVO § 30)."
@@ -2510,15 +2810,18 @@
   "answers": [
    {
     "text": "Ich bremse seltener und muss seltener neu beschleunigen",
-    "correct": true
+    "correct": true,
+    "why": "Jedes Beschleunigen kostet Kraftstoff."
    },
    {
     "text": "Es entsteht weniger Abrieb von Bremsen und Reifen",
-    "correct": true
+    "correct": true,
+    "why": "Weniger Bremsen heißt weniger Feinstaub."
    },
    {
     "text": "Es spart nur Zeit, keinen Kraftstoff",
-    "correct": false
+    "correct": false,
+    "why": "Sie sparen vor allem Kraftstoff."
    }
   ],
   "explanation": "Wer weit vorausschaut, rollt mehr und bremst weniger. Das spart Kraftstoff und verringert Feinstaub aus Brems- und Reifenabrieb."
@@ -2532,15 +2835,18 @@
   "answers": [
    {
     "text": "Das Auto anschleppen",
-    "correct": true
+    "correct": true,
+    "why": "Dabei gelangt unverbrannter Kraftstoff in den Katalysator."
    },
    {
     "text": "Längere Fahrten mit Zündaussetzern",
-    "correct": true
+    "correct": true,
+    "why": "Auch hier kommt unverbrannter Kraftstoff an und überhitzt ihn."
    },
    {
     "text": "Normales Tanken des vorgeschriebenen Kraftstoffs",
-    "correct": false
+    "correct": false,
+    "why": "Dafür ist er gebaut."
    }
   ],
   "explanation": "Unverbrannter Kraftstoff zerstört den Katalysator. Darum nicht anschleppen und Zündaussetzer schnell reparieren lassen."
@@ -2554,15 +2860,18 @@
   "answers": [
    {
     "text": "Nur auf der Straßenseite, auf der es steht",
-    "correct": true
+    "correct": true,
+    "why": "Gegenüber braucht es ein eigenes Schild."
    },
    {
     "text": "Bis zur nächsten Kreuzung oder Einmündung, wenn es nicht vorher endet",
-    "correct": true
+    "correct": true,
+    "why": "Danach müsste das Schild wiederholt werden."
    },
    {
     "text": "Auf beiden Straßenseiten",
-    "correct": false
+    "correct": false,
+    "why": "Es gilt nur für seine eigene Seite."
    }
   ],
   "explanation": "Haltverbote gelten nur auf ihrer Straßenseite. Sie enden spätestens an der nächsten Kreuzung oder Einmündung (StVO Anlage 2, Zeichen 283).",
@@ -2577,15 +2886,18 @@
   "answers": [
    {
     "text": "Folge ich der Vorfahrtstraße, muss ich blinken",
-    "correct": true
+    "correct": true,
+    "why": "Sie ändern die Richtung, und andere müssen es sehen."
    },
    {
     "text": "Fahre ich geradeaus, verlasse ich die Vorfahrtstraße",
-    "correct": true
+    "correct": true,
+    "why": "Die Vorfahrt geht nach links weiter, nicht geradeaus."
    },
    {
     "text": "Ich muss nicht blinken, weil ich Vorfahrt habe",
-    "correct": false
+    "correct": false,
+    "why": "Vorfahrt ersetzt das Blinken nicht."
    }
   ],
   "explanation": "Wer der abknickenden Vorfahrt folgt, blinkt. Wer geradeaus fährt, verlässt die Vorfahrtstraße (StVO Anlage 3, Zeichen 306).",
@@ -2600,15 +2912,18 @@
   "answers": [
    {
     "text": "Mit mäßiger Geschwindigkeit, damit man sieht, dass ich warte",
-    "correct": true
+    "correct": true,
+    "why": "Wer zu schnell kommt, verunsichert den Querverkehr."
    },
    {
     "text": "Ich fahre nur weiter, wenn ich niemanden behindere oder gefährde",
-    "correct": true
+    "correct": true,
+    "why": "Schon ein erzwungenes Bremsen der anderen ist zu viel."
    },
    {
     "text": "Zügig, um vor dem Querverkehr durchzukommen",
-    "correct": false
+    "correct": false,
+    "why": "Damit gefährden Sie alle, die Vorfahrt haben."
    }
   ],
   "explanation": "Langsam heranfahren zeigt: Ich warte. Wer Vorfahrt gewähren muss, darf andere weder gefährden noch wesentlich behindern (StVO § 8 Abs. 2).",
@@ -2623,15 +2938,18 @@
   "answers": [
    {
     "text": "Dort, wo ich die Straße gut einsehen kann",
-    "correct": true
+    "correct": true,
+    "why": "Vorher sehen Sie den Querverkehr nicht."
    },
    {
     "text": "Erst mitten auf der Kreuzung",
-    "correct": false
+    "correct": false,
+    "why": "Dort stehen Sie dem Querverkehr im Weg."
    },
    {
     "text": "Gar nicht, wenn ich niemanden sehe",
-    "correct": false
+    "correct": false,
+    "why": "Halten ist hier immer Pflicht."
    }
   ],
   "explanation": "Ohne Haltlinie halten Sie dort, wo Sie die Straße überblicken. Anhalten müssen Sie immer (StVO Anlage 2, Zeichen 206).",
@@ -2646,15 +2964,18 @@
   "answers": [
    {
     "text": "Am rechten Fahrbahnrand",
-    "correct": true
+    "correct": true,
+    "why": "Der rechte Rand ist immer die Grundregel."
    },
    {
     "text": "Am linken Fahrbahnrand",
-    "correct": true
+    "correct": true,
+    "why": "Von vorn kommt niemand, darum ist auch links erlaubt."
    },
    {
     "text": "In der Fahrbahnmitte",
-    "correct": false
+    "correct": false,
+    "why": "Dort blockieren Sie die Straße."
    }
   ],
   "explanation": "In Einbahnstraßen dürfen Sie auch links halten und parken. Sonst gilt grundsätzlich der rechte Rand (StVO § 12 Abs. 4).",
@@ -2669,15 +2990,18 @@
   "answers": [
    {
     "text": "Rechts vor links",
-    "correct": true
+    "correct": true,
+    "why": "Das Zeichen galt nur für die erste Kreuzung."
    },
    {
     "text": "Ich habe weiter Vorfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Das gälte nur bei der gelben Raute."
    },
    {
     "text": "Wer schneller ist, fährt zuerst",
-    "correct": false
+    "correct": false,
+    "why": "Tempo gibt nie Vorfahrt."
    }
   ],
   "explanation": "Dieses Zeichen gilt nur für die nächste Kreuzung. Danach gilt ohne Zeichen wieder rechts vor links (StVO § 8 Abs. 1).",
@@ -2692,15 +3016,18 @@
   "answers": [
    {
     "text": "Nein, die Mittelinsel ist für Pkw tabu",
-    "correct": true
+    "correct": true,
+    "why": "Sie fahren immer um die Insel herum."
    },
    {
     "text": "Ja, wenn frei ist und es schneller geht",
-    "correct": false
+    "correct": false,
+    "why": "Auch bei freier Bahn bleibt sie gesperrt."
    },
    {
     "text": "Nur sehr große Fahrzeuge dürfen drüber, wenn es nicht anders geht",
-    "correct": true
+    "correct": true,
+    "why": "Lange Fahrzeuge kommen sonst nicht herum."
    }
   ],
   "explanation": "Die Mittelinsel dürfen Sie mit dem Pkw nicht überfahren. Ausnahme sind nur große Fahrzeuge, die anders nicht herumkommen (StVO Anlage 2, Zeichen 215).",
@@ -2715,15 +3042,18 @@
   "answers": [
    {
     "text": "Wenn sich ein Zug nähert",
-    "correct": true
+    "correct": true,
+    "why": "Der Zug hat immer Vorrang."
    },
    {
     "text": "Wenn sich die Schranken senken oder Rotlicht blinkt",
-    "correct": true
+    "correct": true,
+    "why": "Beides kündigt den Zug an."
    },
    {
     "text": "Nie, solange die Schranke noch oben ist",
-    "correct": false
+    "correct": false,
+    "why": "Es kann schon rot blinken, oder die Anlage ist gestört."
    }
   ],
   "explanation": "Kommt ein Zug, Schranke oder Rotlicht: vor dem Andreaskreuz warten. Schnell noch über die Gleise ist lebensgefährlich (StVO § 19 Abs. 2).",
@@ -2738,15 +3068,18 @@
   "answers": [
    {
     "text": "Mit dem Auto darf ich nicht hineinfahren",
-    "correct": true
+    "correct": true,
+    "why": "Der Zusatz gilt nur für Fahrräder."
    },
    {
     "text": "Radfahrer dürfen hineinfahren und kommen mir in der Einbahnstraße entgegen",
-    "correct": true
+    "correct": true,
+    "why": "Rechnen Sie in der ganzen Straße mit Rädern von vorn."
    },
    {
     "text": "Autos dürfen hinein, wenn gerade kein Radfahrer kommt",
-    "correct": false
+    "correct": false,
+    "why": "Für Autos bleibt die Einfahrt immer gesperrt."
    }
   ],
   "explanation": "Das Zusatzzeichen öffnet die Einfahrt nur für Räder. In der Einbahnstraße müssen Sie dann mit entgegenkommenden Radfahrern rechnen (StVO Anlage 2, Zeichen 267).",
@@ -2772,15 +3105,18 @@
   "answers": [
    {
     "text": "Die Wirkung kann sich gegenseitig verstärken",
-    "correct": true
+    "correct": true,
+    "why": "Beide wirken auf das Gehirn und machen langsamer."
    },
    {
     "text": "Ich kann viel stärker beeinträchtigt sein, als ich merke",
-    "correct": true
+    "correct": true,
+    "why": "Das Urteil über sich selbst leidet zuerst."
    },
    {
     "text": "Ein Glas ist immer unbedenklich",
-    "correct": false
+    "correct": false,
+    "why": "Mit Medikamenten kann schon ein Glas zu viel sein."
    }
   ],
   "explanation": "Alkohol und Medikamente zusammen sind unberechenbar. Im Zweifel nicht fahren und Ärztin oder Apotheke fragen."
@@ -2794,15 +3130,18 @@
   "answers": [
    {
     "text": "Fieber oder eine starke Erkältung",
-    "correct": true
+    "correct": true,
+    "why": "Fieber macht müde und verlängert die Reaktion."
    },
    {
     "text": "Ein heftiger Streit kurz vor der Fahrt",
-    "correct": true
+    "correct": true,
+    "why": "Die Gedanken bleiben beim Streit statt auf der Straße."
    },
    {
     "text": "Ein Glas Wasser",
-    "correct": false
+    "correct": false,
+    "why": "Trinken hält sogar wach und aufmerksam."
    }
   ],
   "explanation": "Fahren Sie nur, wenn Sie körperlich und geistig fit sind. Wer wegen Krankheit oder starker Gefühle nicht sicher fahren kann, muss Vorsorge treffen oder das Auto stehen lassen (FeV § 2 Abs. 1)."
@@ -2816,15 +3155,18 @@
   "answers": [
    {
     "text": "Ich muss beim Fahren eine Brille oder Kontaktlinsen tragen",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Sehhilfe sehen Sie nicht gut genug zum Fahren."
    },
    {
     "text": "Die Sehhilfe brauche ich nur nachts",
-    "correct": false
+    "correct": false,
+    "why": "Die Auflage gilt bei jeder Fahrt."
    },
    {
     "text": "Das betrifft nur Lkw-Fahrer",
-    "correct": false
+    "correct": false,
+    "why": "Sie gilt für die Person, nicht für das Fahrzeug."
    }
   ],
   "explanation": "Schlüsselzahl 01 heißt: nur mit Sehhilfe fahren. Das gilt bei jeder Fahrt (FeV Anlage 9)."
@@ -2838,15 +3180,18 @@
   "answers": [
    {
     "text": "Ich gähne oft und die Augenlider werden schwer",
-    "correct": true
+    "correct": true,
+    "why": "Der Körper verlangt nach Schlaf."
    },
    {
     "text": "Ich weiß nicht mehr, wie ich die letzten Kilometer gefahren bin",
-    "correct": true
+    "correct": true,
+    "why": "Ihr Gehirn hat dann schon abgeschaltet."
    },
    {
     "text": "Ich bin besonders konzentriert",
-    "correct": false
+    "correct": false,
+    "why": "Müdigkeit macht unaufmerksam, nicht wach."
    }
   ],
   "explanation": "Bei den ersten Anzeichen von Müdigkeit sofort Pause machen. Sekundenschlaf kommt ohne weitere Warnung."
@@ -2860,15 +3205,18 @@
   "answers": [
    {
     "text": "Am besten vor der Fahrt oder bei einem Halt",
-    "correct": true
+    "correct": true,
+    "why": "Dann haben Sie Zeit und beide Hände frei."
    },
    {
     "text": "Während der Fahrt nur mit kurzem Blick, ohne das Gerät in die Hand zu nehmen",
-    "correct": true
+    "correct": true,
+    "why": "Bei 50 km/h fahren Sie in einer Sekunde fast 14 m."
    },
    {
     "text": "Das Handy als Navi in der Hand halten ist erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Auch als Navi darf es nicht in die Hand."
    }
   ],
   "explanation": "Geräte nur kurz und ohne Halten bedienen, besser vor der Fahrt. Ein Handy dürfen Sie beim Fahren nicht in die Hand nehmen (StVO § 23 Abs. 1a)."
@@ -2882,15 +3230,18 @@
   "answers": [
    {
     "text": "Ab 3,5 ng/ml THC im Blutserum drohen Bußgeld und Fahrverbot",
-    "correct": true
+    "correct": true,
+    "why": "Ab diesem Wert ist es eine Ordnungswidrigkeit."
    },
    {
     "text": "Cannabis ist legal, also gibt es am Steuer keine Grenze",
-    "correct": false
+    "correct": false,
+    "why": "Erlaubter Besitz heißt nicht, dass Sie fahren dürfen."
    },
    {
     "text": "Der Grenzwert gilt nur für Fahranfänger",
-    "correct": false
+    "correct": false,
+    "why": "Für Anfänger ist es sogar ganz verboten."
    }
   ],
   "explanation": "Für erfahrene Fahrer liegt die Grenze bei 3,5 ng/ml THC im Blutserum. Für Fahranfänger und unter 21 gilt sogar ein absolutes Verbot (StVG §§ 24a, 24c)."
@@ -2904,15 +3255,18 @@
   "answers": [
    {
     "text": "Er wird etwa viermal so lang",
-    "correct": true
+    "correct": true,
+    "why": "Er wächst mit dem Quadrat: 2 mal 2 ist 4."
    },
    {
     "text": "Er wird doppelt so lang",
-    "correct": false
+    "correct": false,
+    "why": "Verdoppelt wird nur der Reaktionsweg."
    },
    {
     "text": "Er bleibt gleich",
-    "correct": false
+    "correct": false,
+    "why": "Mehr Tempo bedeutet immer mehr Bremsweg."
    }
   ],
   "explanation": "Doppelte Geschwindigkeit heißt vierfacher Bremsweg. Der Bremsweg wächst mit dem Quadrat der Geschwindigkeit."
@@ -2948,15 +3302,18 @@
   "answers": [
    {
     "text": "Den Reifendruck nach Herstellerangabe für Beladung",
-    "correct": true
+    "correct": true,
+    "why": "Beladen drücken mehr Kilo auf jeden Reifen."
    },
    {
     "text": "Die Leuchtweite der Scheinwerfer",
-    "correct": true
+    "correct": true,
+    "why": "Hinten tiefer heißt vorn höher, das Licht blendet dann."
    },
    {
     "text": "Nichts, das Auto stellt sich selbst ein",
-    "correct": false
+    "correct": false,
+    "why": "Reifendruck und oft auch Licht müssen Sie selbst einstellen."
    }
   ],
   "explanation": "Volle Beladung heißt: mehr Reifendruck und Scheinwerfer tiefer stellen. Sonst leiden Fahrverhalten und Bremsen, und der Gegenverkehr wird geblendet (StVZO § 50)."
@@ -2970,15 +3327,18 @@
   "answers": [
    {
     "text": "Wenn ich auf der Autobahn auf ein Stauende zufahre",
-    "correct": true
+    "correct": true,
+    "why": "Wer hinter Ihnen kommt, sieht das Stauende früher."
    },
    {
     "text": "Wenn ich abgeschleppt werde",
-    "correct": true
+    "correct": true,
+    "why": "Beim Abschleppen schalten beide Fahrzeuge es ein."
    },
    {
     "text": "Wenn ich kurz in zweiter Reihe parke",
-    "correct": false
+    "correct": false,
+    "why": "Damit wird das Parken in zweiter Reihe nicht erlaubt."
    }
   ],
   "explanation": "Warnblinklicht warnt vor Gefahr, es ist kein Parklicht. Erlaubt bei Stauende und Panne, beim Abschleppen Pflicht für beide Autos (StVO §§ 15a, 16)."
@@ -2992,15 +3352,18 @@
   "answers": [
    {
     "text": "Ohne ausreichende Straßenbeleuchtung reicht die Parkleuchte zur Fahrbahnseite",
-    "correct": true
+    "correct": true,
+    "why": "Sie zeigt anderen, wo Ihr Auto steht."
    },
    {
     "text": "Ist die Straße ausreichend beleuchtet, brauche ich kein eigenes Licht",
-    "correct": true
+    "correct": true,
+    "why": "Die Laterne macht das Auto sichtbar genug."
    },
    {
     "text": "Außerorts reicht es, wenn eine Laterne in der Nähe ist",
-    "correct": false
+    "correct": false,
+    "why": "Außerorts muss immer eigenes Licht an sein."
    }
   ],
   "explanation": "Innerorts muss Ihr Auto nachts zu sehen sein, notfalls mit der Parkleuchte. Außerorts brauchen Sie immer eigenes Licht (StVO § 17 Abs. 4)."
@@ -3025,15 +3388,18 @@
   "answers": [
    {
     "text": "Schweres nach unten und möglichst über die Achse",
-    "correct": true
+    "correct": true,
+    "why": "So bleibt der Anhänger ruhig auf der Straße."
    },
    {
     "text": "Die zulässige Stützlast der Anhängerkupplung einhalten",
-    "correct": true
+    "correct": true,
+    "why": "Zu viel oder zu wenig Last macht das Gespann unsicher."
    },
    {
     "text": "Schweres ganz nach hinten, damit die Kupplung entlastet wird",
-    "correct": false
+    "correct": false,
+    "why": "Dann hebt der Anhänger vorn an und schlingert."
    }
   ],
   "explanation": "Schwer nach unten, über die Achse, und die Stützlast beachten. Ladung hinten macht das Gespann unruhig und kann es ins Schlingern bringen (StVO § 22)."
@@ -3047,15 +3413,18 @@
   "answers": [
    {
     "text": "Mit einer hellroten Fahne, mindestens 30 × 30 cm",
-    "correct": true
+    "correct": true,
+    "why": "Sie fällt auch von Weitem auf."
    },
    {
     "text": "Mit einem gleich großen hellroten Schild",
-    "correct": true
+    "correct": true,
+    "why": "Das Schild ist der Fahne gleichgestellt."
    },
    {
     "text": "Mit einem weißen Tuch",
-    "correct": false
+    "correct": false,
+    "why": "Weiß warnt nicht, vorgeschrieben ist Hellrot."
    }
   ],
   "explanation": "Überstand über 1 m braucht hellrote Kennzeichnung am Ende. Nachts zusätzlich eine rote Leuchte und einen roten Rückstrahler (StVO § 22 Abs. 4)."
@@ -3091,15 +3460,18 @@
   "answers": [
    {
     "text": "Ich muss den Verkehr auf der Straße durchlassen",
-    "correct": true
+    "correct": true,
+    "why": "Beim Verlassen des Bereichs warten Sie immer."
    },
    {
     "text": "Ich darf niemanden gefährden",
-    "correct": true
+    "correct": true,
+    "why": "Fußgänger auf dem Gehweg gehören auch dazu."
    },
    {
     "text": "Rechts vor links gilt auch hier",
-    "correct": false
+    "correct": false,
+    "why": "Die Regel gilt beim Verlassen dieses Bereichs nicht."
    }
   ],
   "explanation": "Wer aus einem verkehrsberuhigten Bereich kommt, wartet. Sie müssen so einfahren, dass niemand gefährdet wird (StVO § 10)."
@@ -3113,15 +3485,18 @@
   "answers": [
    {
     "text": "Ich lasse die Fußgänger zuerst gehen",
-    "correct": true
+    "correct": true,
+    "why": "Sie haben Grün, Sie selbst haben Rot."
    },
    {
     "text": "Auch Radfahrer, die bei Grün fahren, haben Vorrang",
-    "correct": true
+    "correct": true,
+    "why": "Der Grünpfeil gibt Ihnen keinen Vorrang."
    },
    {
     "text": "Ich darf vor ihnen zügig abbiegen",
-    "correct": false
+    "correct": false,
+    "why": "Der Pfeil ist eine Erlaubnis, kein grünes Licht."
    }
   ],
   "explanation": "Beim Grünpfeil hat der Verkehr mit Grün immer Vorrang. Sie dürfen niemanden behindern oder gefährden, vor allem keine Fußgänger und Radfahrer (StVO § 37 Abs. 2).",
@@ -3136,15 +3511,18 @@
   "answers": [
    {
     "text": "Ich lasse die Straßenbahn zuerst fahren",
-    "correct": true
+    "correct": true,
+    "why": "Die Bahn kann nicht ausweichen und bremst langsam."
    },
    {
     "text": "Abbieger müssen auch Schienenfahrzeuge in gleicher Richtung durchlassen",
-    "correct": true
+    "correct": true,
+    "why": "Es ist dieselbe Regel wie beim Rad neben Ihnen."
    },
    {
     "text": "Ich habe Vorrang, weil ich vor ihr bin",
-    "correct": false
+    "correct": false,
+    "why": "Es zählt nicht, wer weiter vorn ist."
    }
   ],
   "explanation": "Beim Abbiegen haben Straßenbahnen in gleicher Richtung Vorrang. Das gilt genauso für Radfahrer neben Ihnen (StVO § 9 Abs. 3)."
@@ -3158,15 +3536,18 @@
   "answers": [
    {
     "text": "Vorher in den Spiegel und über die Schulter schauen",
-    "correct": true
+    "correct": true,
+    "why": "Ein Rad kann direkt neben Ihnen sein."
    },
    {
     "text": "Die Tür mit der rechten Hand öffnen, damit ich mich nach hinten drehe",
-    "correct": true
+    "correct": true,
+    "why": "So sehen Sie automatisch über die Schulter."
    },
    {
     "text": "Die Tür zügig öffnen, Radfahrer müssen ausweichen",
-    "correct": false
+    "correct": false,
+    "why": "Die Verantwortung liegt bei Ihnen, nicht beim Rad."
    }
   ],
   "explanation": "Vor dem Aussteigen immer nach hinten schauen. Eine plötzlich geöffnete Tür ist für Radfahrer lebensgefährlich (StVO § 14 Abs. 1)."
@@ -3180,15 +3561,18 @@
   "answers": [
    {
     "text": "Er ist blind oder stark sehbehindert",
-    "correct": true
+    "correct": true,
+    "why": "Der weiße Stock ist das Erkennungszeichen."
    },
    {
     "text": "Ich fahre besonders vorsichtig und bin bremsbereit",
-    "correct": true
+    "correct": true,
+    "why": "Der Mensch kann Ihr Auto nur hören."
    },
    {
     "text": "Er sieht mich und bleibt stehen",
-    "correct": false
+    "correct": false,
+    "why": "Rechnen Sie damit, dass er weitergeht."
    }
   ],
   "explanation": "Ein weißer Stock heißt: Dieser Mensch sieht Sie nicht. Langsam fahren, bremsbereit sein und ihn niemals gefährden (StVO § 3 Abs. 2a)."
@@ -3235,15 +3619,18 @@
   "answers": [
    {
     "text": "Möglichst weit rechts fahren, nicht nur bei Gegenverkehr",
-    "correct": true
+    "correct": true,
+    "why": "Rechts haben Sie Platz, wenn plötzlich jemand kommt."
    },
    {
     "text": "Auch in Kurven und vor Kuppen rechts bleiben",
-    "correct": true
+    "correct": true,
+    "why": "Dort sehen Sie den Gegenverkehr sehr spät."
    },
    {
     "text": "Auf der Autobahn darf ich dauerhaft in der Mitte fahren, wenn rechts frei ist",
-    "correct": false
+    "correct": false,
+    "why": "Ist rechts frei, müssen Sie zurück nach rechts."
    }
   ],
   "explanation": "Es ist möglichst weit rechts zu fahren, besonders bei Gegenverkehr, in Kurven und vor Kuppen (StVO § 2). Wer rechts frei hat, wechselt zurück."
@@ -3257,15 +3644,18 @@
   "answers": [
    {
     "text": "Ich darf den Fahrstreifen frei wählen",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt innerorts bis 3,5 t zulässiger Gesamtmasse."
    },
    {
     "text": "Ich darf dann auch rechts schneller fahren als links",
-    "correct": true
+    "correct": true,
+    "why": "Bei freier Wahl zählt das nicht als verbotenes Überholen."
    },
    {
     "text": "Ich muss immer den rechten Fahrstreifen benutzen",
-    "correct": false
+    "correct": false,
+    "why": "Innerorts gilt das bei zwei Streifen nicht."
    }
   ],
   "explanation": "Innerorts dürfen Fahrzeuge bis 3,5 t auf Fahrbahnen mit mehreren markierten Fahrstreifen je Richtung den Fahrstreifen frei wählen und rechts schneller fahren (StVO § 7)."
@@ -3279,15 +3669,18 @@
   "answers": [
    {
     "text": "An engen und unübersichtlichen Straßenstellen",
-    "correct": true
+    "correct": true,
+    "why": "Andere sehen Sie zu spät oder kommen nicht vorbei."
    },
    {
     "text": "Im Bereich von scharfen Kurven",
-    "correct": true
+    "correct": true,
+    "why": "Niemand kann hinter die Kurve sehen."
    },
    {
     "text": "Auf einem markierten Parkstreifen am rechten Rand",
-    "correct": false
+    "correct": false,
+    "why": "Dafür ist ein Parkstreifen da."
    }
   ],
   "explanation": "Halten ist unter anderem an engen und unübersichtlichen Stellen und im Bereich scharfer Kurven unzulässig (StVO § 12)."
@@ -3301,15 +3694,18 @@
   "answers": [
    {
     "text": "Vor Grundstücksein- und -ausfahrten",
-    "correct": true
+    "correct": true,
+    "why": "Dort muss jederzeit jemand herausfahren können."
    },
    {
     "text": "Auf schmalen Fahrbahnen auch gegenüber einer Einfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Sonst reicht der Platz zum Einbiegen nicht."
    },
    {
     "text": "Am Rand einer breiten Straße ohne Verbotszeichen",
-    "correct": false
+    "correct": false,
+    "why": "Dort ist genug Platz zum Vorbeifahren."
    }
   ],
   "explanation": "Parken ist vor Grundstücksein- und -ausfahrten verboten, auf schmalen Fahrbahnen auch ihnen gegenüber (StVO § 12)."
@@ -3323,15 +3719,18 @@
   "answers": [
    {
     "text": "Ich lasse es zuerst fahren",
-    "correct": true
+    "correct": true,
+    "why": "Es kommt von rechts und fährt deshalb zuerst."
    },
    {
     "text": "Rechts vor links gilt auch an Einmündungen",
-    "correct": true
+    "correct": true,
+    "why": "Eine Einmündung zählt hier wie eine Kreuzung."
    },
    {
     "text": "Wer auf der durchgehenden Straße fährt, hat immer Vorfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Geradeaus gibt ohne Zeichen keine Vorfahrt."
    }
   ],
   "explanation": "Ohne Zeichen gilt rechts vor links an Kreuzungen und Einmündungen (StVO § 8).",
@@ -3346,15 +3745,18 @@
   "answers": [
    {
     "text": "Ich warte vor der Kreuzung",
-    "correct": true
+    "correct": true,
+    "why": "Sonst stehen Sie dem Querverkehr im Weg."
    },
    {
     "text": "Ich fahre nur ein, wenn ich die Kreuzung ganz verlassen kann",
-    "correct": true
+    "correct": true,
+    "why": "Vor dem Einfahren muss dahinter Platz sein."
    },
    {
     "text": "Ich fahre ein, Grün ist Grün",
-    "correct": false
+    "correct": false,
+    "why": "Grün gibt kein Recht, die Kreuzung zu blockieren."
    }
   ],
   "explanation": "Stockt der Verkehr, darf trotz Vorfahrt oder Grün niemand in die Kreuzung einfahren, wenn er auf ihr warten müsste (StVO § 11)."
@@ -3368,15 +3770,18 @@
   "answers": [
    {
     "text": "Ich darf ihn nicht überholen",
-    "correct": true
+    "correct": true,
+    "why": "Gleich steigen Kinder aus."
    },
    {
     "text": "Ich rechne mit Kindern, die gleich über die Straße laufen",
-    "correct": true
+    "correct": true,
+    "why": "Manche laufen vor oder hinter dem Bus los."
    },
    {
     "text": "Ich überhole ihn zügig, bevor er hält",
-    "correct": false
+    "correct": false,
+    "why": "Schon beim Heranfahren mit Warnblinker ist das verboten."
    }
   ],
   "explanation": "Linien- und Schulbusse, die sich mit Warnblinklicht einer Haltestelle nähern, dürfen nicht überholt werden (StVO § 20)."
@@ -3390,15 +3795,18 @@
   "answers": [
    {
     "text": "Langsamer fahren und bremsbereit sein",
-    "correct": true
+    "correct": true,
+    "why": "So bleibt Zeit, wenn ein Kind losläuft."
    },
    {
     "text": "Damit rechnen, dass Kinder plötzlich über die Straße laufen",
-    "correct": true
+    "correct": true,
+    "why": "Kinder sehen das Eis, nicht das Auto."
    },
    {
     "text": "Normal weiterfahren, die Kinder achten auf den Verkehr",
-    "correct": false
+    "correct": false,
+    "why": "Abgelenkte Kinder achten nicht auf Autos."
    }
   ],
   "explanation": "Kinder sind abgelenkt und schätzen Gefahren schlecht ein. Wer mit ihnen rechnet, kann rechtzeitig bremsen (StVO § 3)."
@@ -3412,15 +3820,18 @@
   "answers": [
    {
     "text": "Die Autobahn wird bei der nächsten Ausfahrt verlassen",
-    "correct": true
+    "correct": true,
+    "why": "Ein langsames Gespann ist dort sehr gefährlich."
    },
    {
     "text": "Beide Fahrzeuge schalten das Warnblinklicht ein",
-    "correct": true
+    "correct": true,
+    "why": "So erkennen andere das langsame Gespann."
    },
    {
     "text": "Wir dürfen bis zur Werkstatt auf der Autobahn bleiben",
-    "correct": false
+    "correct": false,
+    "why": "Erlaubt ist nur der Weg bis zur nächsten Ausfahrt."
    }
   ],
   "explanation": "Beim Abschleppen von der Autobahn ist sie an der nächsten Ausfahrt zu verlassen; beide Fahrzeuge haben Warnblinklicht an (StVO § 15a)."
@@ -3434,15 +3845,18 @@
   "answers": [
    {
     "text": "Alle Mitfahrenden auf Sitzen mit Gurt",
-    "correct": true
+    "correct": true,
+    "why": "Vorn und hinten gilt dieselbe Pflicht."
    },
    {
     "text": "Auch auf kurzen Strecken innerorts",
-    "correct": true
+    "correct": true,
+    "why": "Schon bei 30 km/h kann ein Aufprall schwer verletzen."
    },
    {
     "text": "Auf der Rückbank ist der Gurt freiwillig",
-    "correct": false
+    "correct": false,
+    "why": "Ohne Gurt trifft man vorn Sitzende mit voller Wucht."
    }
   ],
   "explanation": "Vorgeschriebene Sicherheitsgurte müssen während der Fahrt auf allen Sitzen angelegt sein (StVO § 21a)."
@@ -3489,15 +3903,18 @@
   "answers": [
    {
     "text": "Es kann noch Restalkohol im Blut sein",
-    "correct": true
+    "correct": true,
+    "why": "Nach viel Alkohol reicht eine Nacht oft nicht."
    },
    {
     "text": "Nur Zeit baut Alkohol ab",
-    "correct": true
+    "correct": true,
+    "why": "Der Abbau lässt sich nicht beschleunigen."
    },
    {
     "text": "Kaffee und eine kalte Dusche machen schnell nüchtern",
-    "correct": false
+    "correct": false,
+    "why": "Sie fühlen sich wacher, der Wert bleibt gleich."
    }
   ],
   "explanation": "Der Körper baut nur etwa 0,1 bis 0,2 Promille pro Stunde ab. Kaffee oder Duschen ändern daran nichts."
@@ -3511,15 +3928,18 @@
   "answers": [
    {
     "text": "Fahren unter ihrer Wirkung ist verboten",
-    "correct": true
+    "correct": true,
+    "why": "Sie verändern Wahrnehmung und Reaktion."
    },
    {
     "text": "Die Wirkung kann länger anhalten, als man spürt",
-    "correct": true
+    "correct": true,
+    "why": "Manche wirken noch am nächsten Tag."
    },
    {
     "text": "Kleine Mengen sind erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Eine erlaubte Menge gibt es nicht."
    }
   ],
   "explanation": "Wer unter der Wirkung berauschender Mittel fährt, handelt ordnungswidrig oder macht sich strafbar (StVG § 24a, StGB § 316). Es gibt keine erlaubte Menge."
@@ -3533,15 +3953,18 @@
   "answers": [
    {
     "text": "Den Motor abstellen",
-    "correct": true
+    "correct": true,
+    "why": "Das spart Kraftstoff und schont die Luft."
    },
    {
     "text": "Den Motor laufen lassen, damit es warm bleibt",
-    "correct": false
+    "correct": false,
+    "why": "Unnötiges Laufenlassen ist verboten."
    },
    {
     "text": "Unnötiges Laufenlassen vermeiden, weil es Lärm und Abgase macht",
-    "correct": true
+    "correct": true,
+    "why": "Der Motor nützt im Stand niemandem."
    }
   ],
   "explanation": "Unnötiger Lärm und vermeidbare Abgase sind verboten (StVO § 30). Bei längerem Warten Motor aus."
@@ -3555,15 +3978,18 @@
   "answers": [
    {
     "text": "Ihn abbauen",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Träger gleitet das Auto leichter durch die Luft."
    },
    {
     "text": "Er erhöht den Luftwiderstand und damit den Verbrauch",
-    "correct": true
+    "correct": true,
+    "why": "Auch ein leerer Träger bremst."
    },
    {
     "text": "Er hat keinen Einfluss auf den Verbrauch",
-    "correct": false
+    "correct": false,
+    "why": "Besonders auf der Autobahn merken Sie den Unterschied."
    }
   ],
   "explanation": "Aufbauten auf dem Dach erhöhen den Luftwiderstand. Abbauen spart Kraftstoff und Abgase."
@@ -3577,15 +4003,18 @@
   "answers": [
    {
     "text": "Der Verbrauch steigt",
-    "correct": true
+    "correct": true,
+    "why": "Der Reifen verformt sich und rollt schwerer."
    },
    {
     "text": "Das Fahrverhalten wird schlechter",
-    "correct": true
+    "correct": true,
+    "why": "In Kurven gibt der weiche Reifen nach."
    },
    {
     "text": "Der Wagen bremst besser",
-    "correct": false
+    "correct": false,
+    "why": "Der Reifen liegt schlechter auf der Straße."
    }
   ],
   "explanation": "Zu wenig Luft erhöht den Rollwiderstand und verschlechtert Lenkung und Bremsen. Druck nach Herstellerangabe bei kalten Reifen prüfen."
@@ -3599,15 +4028,18 @@
   "answers": [
    {
     "text": "Mich erst beruhigen und dann fahren",
-    "correct": true
+    "correct": true,
+    "why": "Ein paar Minuten reichen oft schon."
    },
    {
     "text": "Starke Gefühle können die Aufmerksamkeit stören",
-    "correct": true
+    "correct": true,
+    "why": "Die Gedanken sind dann nicht auf der Straße."
    },
    {
     "text": "Eine schnelle Fahrt baut den Ärger ab",
-    "correct": false
+    "correct": false,
+    "why": "Wut verleitet zu riskantem Fahren."
    }
   ],
   "explanation": "Wut, Angst oder Trauer lenken ab und verleiten zu riskantem Fahren. Wer aufgewühlt ist, wartet besser."
@@ -3621,15 +4053,18 @@
   "answers": [
    {
     "text": "Nicht überholen",
-    "correct": true
+    "correct": true,
+    "why": "Hinter der Kuppe kann jemand entgegenkommen."
    },
    {
     "text": "Rechts fahren und mit Gegenverkehr rechnen",
-    "correct": true
+    "correct": true,
+    "why": "So bleibt beiden Platz."
    },
    {
     "text": "In der Mitte fahren, um besser zu sehen",
-    "correct": false
+    "correct": false,
+    "why": "Dort treffen Sie auf den Gegenverkehr."
    }
   ],
   "explanation": "Vor Kuppen ist die Sicht verdeckt: Überholen nur bei klarer Lage, möglichst weit rechts fahren (StVO §§ 2, 5)."
@@ -3643,15 +4078,18 @@
   "answers": [
    {
     "text": "Mit Arbeitern rechnen, die plötzlich auf die Straße treten",
-    "correct": true
+    "correct": true,
+    "why": "Sie arbeiten rund um den Wagen und sind schnell auf der Fahrbahn."
    },
    {
     "text": "Nur langsam und mit Abstand vorbeifahren",
-    "correct": true
+    "correct": true,
+    "why": "So können Sie jederzeit anhalten."
    },
    {
     "text": "Mit unverminderter Geschwindigkeit vorbeifahren",
-    "correct": false
+    "correct": false,
+    "why": "Zum Bremsen bliebe dann keine Zeit."
    }
   ],
   "explanation": "Gelbes Blinklicht warnt vor Gefahren. Hier ist mit Menschen auf der Fahrbahn zu rechnen (StVO § 38)."
@@ -3665,15 +4103,18 @@
   "answers": [
    {
     "text": "Der Radfahrer hat Vorfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Für Räder gilt Vorfahrt genauso wie für Autos."
    },
    {
     "text": "Ich warte, bis er vorbei ist",
-    "correct": true
+    "correct": true,
+    "why": "Sein Tempo wird leicht unterschätzt."
    },
    {
     "text": "Radfahrer müssen immer warten",
-    "correct": false
+    "correct": false,
+    "why": "Fahrräder sind Fahrzeuge mit gleichen Rechten."
    }
   ],
   "explanation": "Wer „Vorfahrt gewähren“ hat, lässt alle auf der Vorfahrtstraße durch – auch Radfahrer (StVO § 8)."
@@ -3687,15 +4128,18 @@
   "answers": [
    {
     "text": "Ich lasse den Gegenverkehr durch",
-    "correct": true
+    "correct": true,
+    "why": "Sie kreuzen seine Spur."
    },
    {
     "text": "Ich darf niemanden gefährden, notfalls lasse ich mich einweisen",
-    "correct": true
+    "correct": true,
+    "why": "Oft gehen dort auch Fußgänger."
    },
    {
     "text": "Der Gegenverkehr muss für mich bremsen",
-    "correct": false
+    "correct": false,
+    "why": "Wer abbiegt, wartet."
    }
   ],
   "explanation": "Beim Abbiegen in ein Grundstück muss eine Gefährdung anderer ausgeschlossen sein (StVO § 9)."
@@ -3709,15 +4153,18 @@
   "answers": [
    {
     "text": "Niemand darf gefährdet werden, notfalls lasse ich mich einweisen",
-    "correct": true
+    "correct": true,
+    "why": "Nach hinten sehen Sie nie alles."
    },
    {
     "text": "Auf der Autobahn ist Rückwärtsfahren verboten, auch zur verpassten Ausfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Fahren Sie zur nächsten Ausfahrt weiter."
    },
    {
     "text": "Auf dem Seitenstreifen der Autobahn ist es erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Auch dort kommen Fahrzeuge mit hohem Tempo an."
    }
   ],
   "explanation": "Beim Rückwärtsfahren muss eine Gefährdung anderer ausgeschlossen sein (StVO § 9). Auf Autobahnen sind Wenden und Rückwärtsfahren verboten (StVO § 18)."
@@ -3764,15 +4211,18 @@
   "answers": [
    {
     "text": "Sofort anhalten",
-    "correct": true
+    "correct": true,
+    "why": "Weiterfahren kann Unfallflucht sein."
    },
    {
     "text": "Die Unfallstelle sichern",
-    "correct": true
+    "correct": true,
+    "why": "Sonst droht ein zweiter Unfall."
    },
    {
     "text": "Weiterfahren, wenn der Schaden klein ist",
-    "correct": false
+    "correct": false,
+    "why": "Auch kleine Schäden müssen festgestellt werden."
    }
   ],
   "explanation": "Wer an einem Unfall beteiligt ist, muss halten, die Stelle sichern und Feststellungen ermöglichen (StVO § 34). Unerlaubtes Entfernen ist strafbar (StGB § 142)."
@@ -3786,15 +4236,18 @@
   "answers": [
    {
     "text": "Ich darf sie nicht überfahren",
-    "correct": true
+    "correct": true,
+    "why": "Sie trennt die Fahrtrichtungen wie eine Wand."
    },
    {
     "text": "Ich darf sie zum Überholen kurz überfahren",
-    "correct": false
+    "correct": false,
+    "why": "Gerade beim Überholen schützt sie den Gegenverkehr."
    },
    {
     "text": "Ich darf auch nicht auf ihr fahren",
-    "correct": true
+    "correct": true,
+    "why": "Auch auf der Linie zu fahren ist verboten."
    }
   ],
   "explanation": "Die Fahrstreifenbegrenzung (Zeichen 295) darf nicht überfahren und nicht befahren werden."
@@ -3808,15 +4261,18 @@
   "answers": [
    {
     "text": "Ich darf sie überfahren, wenn ich niemanden gefährde",
-    "correct": true
+    "correct": true,
+    "why": "Sie leitet nur, sie sperrt nicht."
    },
    {
     "text": "Ich darf sie nie überfahren",
-    "correct": false
+    "correct": false,
+    "why": "Das gilt für die durchgezogene Linie."
    },
    {
     "text": "Sie zeigt die Fahrstreifen an",
-    "correct": true
+    "correct": true,
+    "why": "So wissen alle, wo ihre Spur verläuft."
    }
   ],
   "explanation": "Leitlinien (Zeichen 340) markieren Fahrstreifen und dürfen überfahren werden, wenn der Verkehr dadurch nicht gefährdet wird."
@@ -3830,15 +4286,18 @@
   "answers": [
    {
     "text": "Die gelben",
-    "correct": true
+    "correct": true,
+    "why": "Sie gelten vorübergehend und gehen vor."
    },
    {
     "text": "Die weißen",
-    "correct": false
+    "correct": false,
+    "why": "Weiß zeigt nur den Verlauf ohne Baustelle."
    },
    {
     "text": "Die weißen sind dort aufgehoben",
-    "correct": true
+    "correct": true,
+    "why": "Sonst gäbe es zwei Regeln auf einmal."
    }
   ],
   "explanation": "Gelbe Markierungen (z. B. in Baustellen) gehen vor; weiße Markierungen gelten dann nicht (StVO Anlage 2)."
@@ -3852,15 +4311,18 @@
   "answers": [
    {
     "text": "Ich muss hier Vorfahrt gewähren",
-    "correct": true
+    "correct": true,
+    "why": "Die Spitzen zeigen auf den, der warten muss."
    },
    {
     "text": "Ich habe Vorfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Die Dreiecke stehen auf Ihrer Seite, also warten Sie."
    },
    {
     "text": "Wenn Verkehr kommt, warte ich",
-    "correct": true
+    "correct": true,
+    "why": "Radfahrer kommen dort oft schnell an."
    }
   ],
   "explanation": "Haifischzähne (Zeichen 342) heben eine bestehende Wartepflicht hervor, zum Beispiel an einem Radschnellweg."
@@ -3874,15 +4336,18 @@
   "answers": [
    {
     "text": "Halten ist verboten, auch auf dem Seitenstreifen",
-    "correct": true
+    "correct": true,
+    "why": "Auch dort kommt es zu schweren Auffahrunfällen."
    },
    {
     "text": "Nur bei einer Panne oder in einem Notfall darf ich dort anhalten",
-    "correct": true
+    "correct": true,
+    "why": "Dann Warnblinker an und hinter die Schutzplanke."
    },
    {
     "text": "Auf dem Seitenstreifen darf ich kurz für eine Pause halten",
-    "correct": false
+    "correct": false,
+    "why": "Pausen machen Sie auf Park- und Rastplätzen."
    }
   ],
   "explanation": "Auf Autobahnen ist Halten verboten, auch auf Seitenstreifen (StVO § 18). Pausen nur auf Park- oder Rastplätzen."
@@ -3896,15 +4361,18 @@
   "answers": [
    {
     "text": "Hier darf ich nicht überholen",
-    "correct": true
+    "correct": true,
+    "why": "Das andere Auto kann Fußgänger verdecken."
    },
    {
     "text": "Ich fahre mit mäßiger Geschwindigkeit heran",
-    "correct": true
+    "correct": true,
+    "why": "So können Sie jederzeit anhalten."
    },
    {
     "text": "Ist niemand zu sehen, darf ich vor dem Zebrastreifen überholen",
-    "correct": false
+    "correct": false,
+    "why": "Das Verbot gilt auch bei leerem Überweg."
    }
   ],
   "explanation": "An Fußgängerüberwegen darf nicht überholt werden; heranfahren nur mit mäßiger Geschwindigkeit (StVO § 26)."
@@ -3918,15 +4386,18 @@
   "answers": [
    {
     "text": "Außerorts, um ein Überholen anzukündigen",
-    "correct": true
+    "correct": true,
+    "why": "Außerorts ist das ein erlaubtes Zeichen."
    },
    {
     "text": "Wenn ich mich oder andere gefährdet sehe",
-    "correct": true
+    "correct": true,
+    "why": "Dafür ist sie da: warnen."
    },
    {
     "text": "Um den Vordermann zum Platzmachen zu drängen",
-    "correct": false
+    "correct": false,
+    "why": "Das ist Nötigung und kann strafbar sein."
    }
   ],
   "explanation": "Schall- und Leuchtzeichen sind nur außerorts zum Ankündigen des Überholens oder bei Gefahr erlaubt (StVO § 16). Drängeln ist verboten."
@@ -3940,15 +4411,18 @@
   "answers": [
    {
     "text": "Der Bremsweg wird länger",
-    "correct": true
+    "correct": true,
+    "why": "Wasser verringert die Haftung der Reifen."
    },
    {
     "text": "Ich vergrößere den Abstand",
-    "correct": true
+    "correct": true,
+    "why": "Mehr Weg zum Bremsen braucht mehr Platz."
    },
    {
     "text": "Mit ABS ist der Bremsweg so kurz wie bei Trockenheit",
-    "correct": false
+    "correct": false,
+    "why": "ABS hält lenkbar, macht die Straße aber nicht griffiger."
    }
   ],
   "explanation": "Auf nasser Straße haften die Reifen schlechter. Langsamer fahren und mehr Abstand halten; ABS verkürzt den Bremsweg nicht auf Trockenwerte."
@@ -3962,15 +4436,18 @@
   "answers": [
    {
     "text": "Ich rechne damit, dass er nach links abbiegt",
-    "correct": true
+    "correct": true,
+    "why": "Der Schulterblick zeigt es noch vor dem Arm."
    },
    {
     "text": "Ich lasse ihn sich einordnen und überhole nicht",
-    "correct": true
+    "correct": true,
+    "why": "Er muss vor Ihnen auf die linke Seite."
    },
    {
     "text": "Ich überhole ihn schnell, bevor er abbiegt",
-    "correct": false
+    "correct": false,
+    "why": "Er zieht Ihnen dann genau vor das Auto."
    }
   ],
   "explanation": "Das Handzeichen kündigt Linksabbiegen an. Wer jetzt überholt, gefährdet den Radfahrer."
@@ -3984,15 +4461,18 @@
   "answers": [
    {
     "text": "So schnell, dass ich innerhalb der Sichtweite anhalten kann",
-    "correct": true
+    "correct": true,
+    "why": "Dahinter kann jemand ohne Licht gehen."
    },
    {
     "text": "Langsamer als bei Tag, weil ich weniger sehe",
-    "correct": true
+    "correct": true,
+    "why": "Abblendlicht reicht oft nur etwa 50 m weit."
    },
    {
     "text": "Immer 100 km/h, das ist ja erlaubt",
-    "correct": false
+    "correct": false,
+    "why": "Bei 100 km/h ist der Anhalteweg viel länger als Ihre Sicht."
    }
   ],
   "explanation": "Man darf nur so schnell fahren, dass man innerhalb der übersehbaren Strecke halten kann (StVO § 3). 100 km/h ist eine Höchstgrenze, kein Richtwert."
@@ -4006,15 +4486,18 @@
   "answers": [
    {
     "text": "Ich mache sofort freie Bahn",
-    "correct": true
+    "correct": true,
+    "why": "Blaulicht mit Horn geht vor Ihrem Grün."
    },
    {
     "text": "Ich fahre nicht in die Kreuzung ein",
-    "correct": true
+    "correct": true,
+    "why": "Sonst versperren Sie der Feuerwehr den Weg."
    },
    {
     "text": "Ich fahre, weil ich Grün habe",
-    "correct": false
+    "correct": false,
+    "why": "Grün hilft gegenüber Blaulicht und Horn nicht."
    }
   ],
   "explanation": "Blaues Blinklicht zusammen mit Einsatzhorn bedeutet: Alle müssen sofort freie Bahn schaffen (StVO § 38) – auch bei Grün."
@@ -4028,15 +4511,18 @@
   "answers": [
    {
     "text": "Ich blinke links",
-    "correct": true
+    "correct": true,
+    "why": "Sie ändern Ihre Fahrtrichtung."
    },
    {
     "text": "Ich behalte die Vorfahrt gegenüber den einmündenden Straßen",
-    "correct": true
+    "correct": true,
+    "why": "Die Vorfahrt folgt dem dicken Strich auf dem Zusatzzeichen."
    },
    {
     "text": "Ich blinke nicht, weil ich ja der Straße folge",
-    "correct": false
+    "correct": false,
+    "why": "Andere wissen sonst nicht, ob Sie geradeaus fahren."
    }
   ],
   "explanation": "Wer dem Verlauf der abknickenden Vorfahrtstraße folgt, muss die Fahrtrichtungsänderung anzeigen (StVO § 9)."
@@ -4050,15 +4536,18 @@
   "answers": [
    {
     "text": "Ich mache sie vor der Fahrt frei",
-    "correct": true
+    "correct": true,
+    "why": "Das gehört zur Kontrolle vor der Fahrt."
    },
    {
     "text": "Kennzeichen müssen immer gut lesbar sein",
-    "correct": true
+    "correct": true,
+    "why": "Unlesbare Kennzeichen kosten ein Verwarnungsgeld."
    },
    {
     "text": "Das hintere Kennzeichen darf verdeckt sein",
-    "correct": false
+    "correct": false,
+    "why": "Vorn und hinten gilt dieselbe Regel."
    }
   ],
   "explanation": "Kennzeichen müssen stets gut lesbar sein (StVO § 23 Abs. 1). Vor der Fahrt also freimachen."
@@ -4083,15 +4572,18 @@
   "answers": [
    {
     "text": "Es hilft, ein Schleudern durch gezielte Bremseingriffe zu verhindern",
-    "correct": true
+    "correct": true,
+    "why": "Es bremst einzelne Räder ab und hält das Auto in der Spur."
    },
    {
     "text": "Es hebt die physikalischen Grenzen in Kurven auf",
-    "correct": false
+    "correct": false,
+    "why": "Bei zu hohem Tempo rutscht das Auto trotzdem."
    },
    {
     "text": "Es ersetzt eine angepasste Geschwindigkeit nicht",
-    "correct": true
+    "correct": true,
+    "why": "Das richtige Tempo wählen weiter Sie."
    }
   ],
   "explanation": "ESP bremst einzelne Räder und stabilisiert so das Auto. Zu schnelle Kurvenfahrt kann es nicht ausgleichen."
@@ -4105,15 +4597,18 @@
   "answers": [
    {
     "text": "Regelmäßig Pausen machen, etwa alle zwei Stunden",
-    "correct": true
+    "correct": true,
+    "why": "Die Aufmerksamkeit lässt nach, bevor Sie es merken."
    },
    {
     "text": "Bei Müdigkeit sofort eine Pause einlegen",
-    "correct": true
+    "correct": true,
+    "why": "Jede weitere Minute erhöht das Risiko."
    },
    {
     "text": "Durchfahren ist sicherer, weil ich schneller ankomme",
-    "correct": false
+    "correct": false,
+    "why": "Müde machen Sie mehr Fehler."
    }
   ],
   "explanation": "Ermüdung kommt schleichend. Regelmäßige Pausen mit Bewegung und frischer Luft halten aufmerksam."
@@ -4127,15 +4622,18 @@
   "answers": [
    {
     "text": "Der Verbrauch pro Kilometer ist besonders hoch",
-    "correct": true
+    "correct": true,
+    "why": "Der kalte Motor braucht viel mehr Kraftstoff."
    },
    {
     "text": "Für kurze Wege sind Gehen oder Rad oft besser",
-    "correct": true
+    "correct": true,
+    "why": "Auf kurzen Wegen wird der Motor gar nicht warm."
    },
    {
     "text": "Ein kalter Motor verbraucht weniger",
-    "correct": false
+    "correct": false,
+    "why": "Kaltes Öl ist zäh, das kostet Kraft."
    }
   ],
   "explanation": "Ein kalter Motor verbraucht mehr und verschleißt stärker. Kurze Wege lieber zu Fuß oder mit dem Rad."
@@ -4149,15 +4647,18 @@
   "answers": [
    {
     "text": "Ich darf sie nicht befahren",
-    "correct": true
+    "correct": true,
+    "why": "Die Fläche ist für alle Fahrzeuge gesperrt."
    },
    {
     "text": "Ich darf darauf nicht halten oder parken",
-    "correct": true
+    "correct": true,
+    "why": "Auch stehende Autos nehmen dort die Sicht."
    },
    {
     "text": "Ich darf sie zum Abkürzen benutzen",
-    "correct": false
+    "correct": false,
+    "why": "Abkürzen gefährdet andere, die nicht damit rechnen."
    }
   ],
   "explanation": "Sperrflächen (Zeichen 298) dürfen nicht befahren werden."
@@ -4171,15 +4672,18 @@
   "answers": [
    {
     "text": "Hier ist ein Halt- oder Parkverbot angezeigt oder verlängert",
-    "correct": true
+    "correct": true,
+    "why": "Sie macht ein Verbot sichtbar oder länger."
    },
    {
     "text": "Hier darf ich parken",
-    "correct": false
+    "correct": false,
+    "why": "Genau das ist auf der Linie verboten."
    },
    {
     "text": "Man findet sie oft an Haltestellen oder Einfahrten",
-    "correct": true
+    "correct": true,
+    "why": "Dort muss Platz bleiben."
    }
   ],
   "explanation": "Die Grenzmarkierung (Zeichen 299) bezeichnet oder verlängert Halt- und Parkverbote, z. B. an Haltestellen oder Einfahrten."
@@ -4193,15 +4697,18 @@
   "answers": [
    {
     "text": "Ausreichend Abstand halten",
-    "correct": true
+    "correct": true,
+    "why": "Abstand gibt Ihnen Zeit zum Reagieren."
    },
    {
     "text": "Weit vorausschauen, nicht nur auf das Auto direkt vor mir",
-    "correct": true
+    "correct": true,
+    "why": "Sie sehen das Bremsen schon einige Autos früher."
    },
    {
     "text": "Dicht auffahren, damit ich schneller reagieren kann",
-    "correct": false
+    "correct": false,
+    "why": "Dichter heißt weniger Zeit, nicht mehr."
    }
   ],
   "explanation": "Nur mit genug Abstand bleibt Zeit zum Reagieren und Bremsen (StVO § 4)."
@@ -4215,15 +4722,18 @@
   "answers": [
    {
     "text": "Der Überholweg ist lang, ich brauche weit freie Sicht",
-    "correct": true
+    "correct": true,
+    "why": "Lkw sind lang, und Sie sind lange auf der Gegenspur."
    },
    {
     "text": "Hinter dem Lkw kann Gegenverkehr verdeckt sein",
-    "correct": true
+    "correct": true,
+    "why": "Hinter dem Lkw sehen Sie nur einen Teil der Straße."
    },
    {
     "text": "Ich schere dicht hinter dem Lkw aus, dann geht es schneller",
-    "correct": false
+    "correct": false,
+    "why": "Von dort sehen Sie den Gegenverkehr nicht."
    }
   ],
   "explanation": "Mit Abstand hinter dem Lkw sehen Sie mehr. Überholen nur, wenn die ganze Strecke frei und überschaubar ist (StVO § 5)."
@@ -4237,15 +4747,18 @@
   "answers": [
    {
     "text": "Ich fahre nicht rechts an ihm vorbei",
-    "correct": true
+    "correct": true,
+    "why": "Der Anhänger schneidet beim Abbiegen die Kurve."
    },
    {
     "text": "Ich halte Abstand und warte, bis er abgebogen ist",
-    "correct": true
+    "correct": true,
+    "why": "Der Fahrer sieht Sie rechts oft nicht."
    },
    {
     "text": "Ich nutze die Lücke rechts und fahre vorbei",
-    "correct": false
+    "correct": false,
+    "why": "Der Lkw schließt die Lücke, wenn er einbiegt."
    }
   ],
   "explanation": "Große Fahrzeuge brauchen beim Abbiegen Platz. Wer rechts vorbeifährt, gerät leicht in den toten Winkel und unter die Räder."
@@ -4259,15 +4772,18 @@
   "answers": [
    {
     "text": "Die Unfallstelle absichern",
-    "correct": true
+    "correct": true,
+    "why": "Andere fahren sonst in die Unfallstelle."
    },
    {
     "text": "Die Polizei verständigen",
-    "correct": true
+    "correct": true,
+    "why": "Sie informiert den zuständigen Jäger."
    },
    {
     "text": "Das tote Tier mitnehmen",
-    "correct": false
+    "correct": false,
+    "why": "Das wäre Wilderei, auch bei einem Unfall."
    }
   ],
   "explanation": "Warnblinklicht, Warnweste, Warndreieck, dann Polizei (die den Jäger informiert). Das Tier nicht mitnehmen – das wäre Wilderei (StGB § 292)."
@@ -4281,15 +4797,18 @@
   "answers": [
    {
     "text": "Langsamer fahren",
-    "correct": true
+    "correct": true,
+    "why": "Auf losen Steinen rutschen die Reifen leicht."
    },
    {
     "text": "Den Abstand vergrößern, damit keine Steine an mein Auto fliegen",
-    "correct": true
+    "correct": true,
+    "why": "Das schützt Ihre Scheibe und Ihren Lack."
    },
    {
     "text": "Überholen ist hier unproblematisch",
-    "correct": false
+    "correct": false,
+    "why": "Sie rutschen leichter und schleudern Steine auf andere."
    }
   ],
   "explanation": "Auf Splitt ist die Haftung schlechter, aufgewirbelte Steine beschädigen Scheiben und Lack."
@@ -4303,15 +4822,18 @@
   "answers": [
    {
     "text": "Ich erkenne sie erst sehr spät",
-    "correct": true
+    "correct": true,
+    "why": "Dunkle Kleidung wirft kaum Licht zurück."
    },
    {
     "text": "Ich fahre so, dass ich innerhalb der überschaubaren Strecke anhalten kann",
-    "correct": true
+    "correct": true,
+    "why": "Nur dann reicht der Weg zum Anhalten."
    },
    {
     "text": "Mit Abblendlicht sehe ich sie immer rechtzeitig",
-    "correct": false
+    "correct": false,
+    "why": "Oft sind sie erst wenige Meter vorher zu sehen."
    }
   ],
   "explanation": "Dunkle Kleidung ist mit Abblendlicht oft erst auf kurze Entfernung zu sehen. Die Geschwindigkeit muss zur Sichtweite passen (StVO § 3)."
@@ -4325,15 +4847,18 @@
   "answers": [
    {
     "text": "Bei hoher Geschwindigkeit",
-    "correct": true
+    "correct": true,
+    "why": "Der Reifen kann das Wasser nicht schnell genug verdrängen."
    },
    {
     "text": "Bei abgefahrenen Reifen",
-    "correct": true
+    "correct": true,
+    "why": "Flaches Profil leitet kaum Wasser ab."
    },
    {
     "text": "Bei langsamer Fahrt auf trockener Straße",
-    "correct": false
+    "correct": false,
+    "why": "Ohne Wasser gibt es kein Aufschwimmen."
    }
   ],
   "explanation": "Je schneller und je weniger Profil, desto eher schwimmt das Auto auf Wasser auf."
@@ -4347,15 +4872,18 @@
   "answers": [
    {
     "text": "Voreinander, wenn die Verkehrslage es zulässt",
-    "correct": true
+    "correct": true,
+    "why": "So muss niemand die Spur des anderen kreuzen."
    },
    {
     "text": "Immer hintereinander",
-    "correct": false
+    "correct": false,
+    "why": "Der Normalfall ist voreinander."
    },
    {
     "text": "Hintereinander, wenn die Kreuzung so gestaltet oder markiert ist",
-    "correct": true
+    "correct": true,
+    "why": "Markierungen und Bauweise gehen der Grundregel vor."
    }
   ],
   "explanation": "Einander entgegenkommende Linksabbieger biegen voreinander ab, außer die Lage oder die Gestaltung der Kreuzung verlangt es anders (StVO § 9 Abs. 4).",
@@ -4370,15 +4898,18 @@
   "answers": [
    {
     "text": "Ich habe Vorfahrt",
-    "correct": true
+    "correct": true,
+    "why": "Die gelbe Raute gilt für diese Kreuzung mit."
    },
    {
     "text": "Das Auto von rechts hat Vorfahrt",
-    "correct": false
+    "correct": false,
+    "why": "Rechts vor links gilt hier nicht."
    },
    {
     "text": "Ich bleibe bremsbereit, falls es mich übersieht",
-    "correct": true
+    "correct": true,
+    "why": "Vorfahrt schützt nicht vor Fehlern anderer."
    }
   ],
   "explanation": "Auf der Vorfahrtstraße (Zeichen 306) haben Sie Vorfahrt. Trotzdem vorsichtig bleiben (StVO § 1).",
@@ -4394,15 +4925,18 @@
   "answers": [
    {
     "text": "Rechts vor links",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Regelung gilt die Grundregel."
    },
    {
     "text": "Wer zuerst kommt, fährt zuerst",
-    "correct": false
+    "correct": false,
+    "why": "Eine solche Regel gibt es in Deutschland nicht."
    },
    {
     "text": "Ich fahre besonders vorsichtig an die Kreuzung heran",
-    "correct": true
+    "correct": true,
+    "why": "Nicht alle erkennen sofort, dass die Ampel aus ist."
    }
   ],
   "explanation": "Ohne Ampel und ohne Zeichen gilt rechts vor links (StVO § 8). Stehen Vorfahrtzeichen am Ampelmast, gelten diese.",
@@ -4417,15 +4951,18 @@
   "answers": [
    {
     "text": "Ich halte trotzdem an der Haltlinie an",
-    "correct": true
+    "correct": true,
+    "why": "Anhalten ist Pflicht, auch ohne Verkehr."
    },
    {
     "text": "Ich darf ohne Anhalten weiterfahren",
-    "correct": false
+    "correct": false,
+    "why": "Auch Rollen im Schritttempo zählt nicht als Halt."
    },
    {
     "text": "Danach fahre ich an, wenn frei ist",
-    "correct": true
+    "correct": true,
+    "why": "Erst schauen, dann fahren."
    }
   ],
   "explanation": "Bei „Halt. Vorfahrt gewähren.“ (Zeichen 206) müssen Sie immer anhalten – auch wenn frei ist.",
@@ -4440,15 +4977,18 @@
   "answers": [
    {
     "text": "Der Gegenverkehr",
-    "correct": true
+    "correct": true,
+    "why": "Er fährt geradeaus, Sie kreuzen seine Spur."
    },
    {
     "text": "Ich, weil ich auf der Vorfahrtstraße bin",
-    "correct": false
+    "correct": false,
+    "why": "Die Vorfahrtstraße hilft nur gegen Seitenstraßen."
    },
    {
     "text": "Ich warte, bis der Gegenverkehr vorbei ist",
-    "correct": true
+    "correct": true,
+    "why": "Danach ist die Spur frei."
    }
   ],
   "explanation": "Wer links abbiegt, muss entgegenkommende Fahrzeuge durchfahren lassen – auch auf der Vorfahrtstraße (StVO § 9 Abs. 3).",
@@ -4463,15 +5003,18 @@
   "answers": [
    {
     "text": "Nur, wenn niemand gefährdet wird",
-    "correct": true
+    "correct": true,
+    "why": "Beim Wenden stehen Sie quer zur Fahrbahn."
    },
    {
     "text": "Auf Autobahnen und Kraftfahrstraßen ist Wenden verboten",
-    "correct": true
+    "correct": true,
+    "why": "Dort ist alles auf hohes Tempo ausgelegt."
    },
    {
     "text": "Wenden ist überall erlaubt, wenn ich blinke",
-    "correct": false
+    "correct": false,
+    "why": "Blinken allein macht das Wenden nicht erlaubt."
    }
   ],
   "explanation": "Beim Wenden darf niemand gefährdet werden (StVO § 9 Abs. 5); auf Autobahn und Kraftfahrstraße ist es verboten (§ 18 Abs. 7)."
@@ -4485,15 +5028,18 @@
   "answers": [
    {
     "text": "Wenn der Vordere sich zum Linksabbiegen eingeordnet und geblinkt hat",
-    "correct": true
+    "correct": true,
+    "why": "Links würden Sie ihm in den Weg fahren."
    },
    {
     "text": "Bei einer Straßenbahn, in der Regel",
-    "correct": true
+    "correct": true,
+    "why": "Links käme Ihnen oft der Gegenverkehr entgegen."
    },
    {
     "text": "Auf der Autobahn, wenn links jemand zu langsam fährt",
-    "correct": false
+    "correct": false,
+    "why": "Rechts überholen ist dort verboten und gefährlich."
    }
   ],
   "explanation": "Grundsätzlich wird links überholt. Ausnahmen: Linksabbieger und Schienenfahrzeuge werden rechts überholt (StVO § 5 Abs. 7)."
@@ -4507,15 +5053,18 @@
   "answers": [
    {
     "text": "Autos nur, wenn ein Zusatzzeichen es erlaubt",
-    "correct": true
+    "correct": true,
+    "why": "Ohne Zusatz ist die Straße für Autos gesperrt."
    },
    {
     "text": "Höchstens 30 km/h",
-    "correct": true
+    "correct": true,
+    "why": "Das Tempo richtet sich nach dem Radverkehr."
    },
    {
     "text": "Radfahrer müssen hintereinander fahren",
-    "correct": false
+    "correct": false,
+    "why": "Hier dürfen sie sogar nebeneinander fahren."
    }
   ],
   "explanation": "In der Fahrradstraße (Zeichen 244.1) dürfen Radfahrer nebeneinander fahren; andere Fahrzeuge nur mit Zusatzzeichen, höchstens 30 km/h."
@@ -4529,15 +5078,18 @@
   "answers": [
    {
     "text": "Höchstens 30 km/h",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt in jeder Straße der Zone."
    },
    {
     "text": "In der Regel gilt an Kreuzungen rechts vor links",
-    "correct": true
+    "correct": true,
+    "why": "Vorfahrtstraßen gibt es in der Zone meist nicht."
    },
    {
     "text": "An jeder Kreuzung gibt es einen Zebrastreifen",
-    "correct": false
+    "correct": false,
+    "why": "Zebrastreifen sind dort eher selten."
    }
   ],
   "explanation": "In Tempo-30-Zonen gilt höchstens 30 km/h; Vorfahrt ist dort meist nicht durch Zeichen geregelt, also rechts vor links."
@@ -4562,15 +5114,18 @@
   "answers": [
    {
     "text": "Langsamer und besonders aufmerksam fahren",
-    "correct": true
+    "correct": true,
+    "why": "Schmale Streifen verzeihen keine Fehler."
    },
    {
     "text": "Nicht neben einem Lkw fahren, wenn es eng wird",
-    "correct": true
+    "correct": true,
+    "why": "Ein Lkw braucht fast die ganze Spurbreite."
    },
    {
     "text": "Möglichst schnell alle Lkw überholen",
-    "correct": false
+    "correct": false,
+    "why": "Mehr Tempo erhöht nur die Unfallgefahr."
    }
   ],
   "explanation": "In Baustellen sind die Streifen schmal und die Wege kurz. Abstand halten, das Tempolimit beachten."
@@ -4584,15 +5139,18 @@
   "answers": [
    {
     "text": "Einfahren ist für alle Fahrzeuge verboten",
-    "correct": true
+    "correct": true,
+    "why": "Der weiße Balken steht für „keine Einfahrt“."
    },
    {
     "text": "Radfahrer dürfen auch ohne Zusatzzeichen einfahren",
-    "correct": false
+    "correct": false,
+    "why": "Räder brauchen den Zusatz „Radverkehr frei“."
    },
    {
     "text": "Es steht oft am Ende einer Einbahnstraße",
-    "correct": true
+    "correct": true,
+    "why": "Dort käme Ihnen der ganze Verkehr entgegen."
    }
   ],
   "explanation": "Verbot der Einfahrt (Zeichen 267). Radfahrer nur, wenn ein Zusatzzeichen sie ausnimmt.",
@@ -4607,15 +5165,18 @@
   "answers": [
    {
     "text": "Verbot für Fahrzeuge aller Art",
-    "correct": true
+    "correct": true,
+    "why": "Der leere rote Ring gilt für alle Fahrzeuge."
    },
    {
     "text": "Fahrräder und Motorräder darf ich schieben",
-    "correct": true
+    "correct": true,
+    "why": "Geschoben zählen sie nicht als fahrend."
    },
    {
     "text": "Mit dem Auto darf ich durchfahren, wenn frei ist",
-    "correct": false
+    "correct": false,
+    "why": "Eine freie Straße hebt das Verbot nicht auf."
    }
   ],
   "explanation": "Zeichen 250: Fahrzeuge aller Art verboten; Krafträder und Fahrräder dürfen geschoben werden.",
@@ -4630,15 +5191,18 @@
   "answers": [
    {
     "text": "Bei nasser Fahrbahn höchstens 80 km/h",
-    "correct": true
+    "correct": true,
+    "why": "Ein Wasserfilm auf der Straße genügt."
    },
    {
     "text": "Bei trockener Fahrbahn gilt die Beschränkung nicht",
-    "correct": true
+    "correct": true,
+    "why": "Der Zusatz schränkt das Schild auf Nässe ein."
    },
    {
     "text": "Es gilt nur, solange es regnet, nicht bei nasser Straße danach",
-    "correct": false
+    "correct": false,
+    "why": "Es zählt die nasse Fahrbahn, nicht der Regen."
    }
   ],
   "explanation": "„Bei Nässe“ bedeutet: wenn die Fahrbahn nass ist – auch nach dem Regen."
@@ -4652,15 +5216,18 @@
   "answers": [
    {
     "text": "Ich muss nach rechts fahren",
-    "correct": true
+    "correct": true,
+    "why": "Der Pfeil schreibt die Richtung vor."
    },
    {
     "text": "Ich darf auch geradeaus fahren",
-    "correct": false
+    "correct": false,
+    "why": "Andere Richtungen sind damit ausgeschlossen."
    },
    {
     "text": "Es ist ein Gebotszeichen",
-    "correct": true
+    "correct": true,
+    "why": "Blau und rund heißt: Das müssen Sie tun."
    }
   ],
   "explanation": "Vorgeschriebene Fahrtrichtung (Zeichen 209): Blaue runde Schilder gebieten etwas."
@@ -4674,15 +5241,18 @@
   "answers": [
    {
     "text": "Ab hier gelten die Regeln innerhalb geschlossener Ortschaften",
-    "correct": true
+    "correct": true,
+    "why": "Dazu gehören auch andere Regeln für Parken und Licht."
    },
    {
     "text": "Höchstens 50 km/h, wenn nichts anderes angezeigt ist",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt ohne weiteres Tempo-Schild."
    },
    {
     "text": "Es ist nur ein Wegweiser ohne Bedeutung für die Geschwindigkeit",
-    "correct": false
+    "correct": false,
+    "why": "Wegweiser sehen anders aus und ändern kein Tempo."
    }
   ],
   "explanation": "Die Ortstafel (Zeichen 310) zeigt den Beginn der geschlossenen Ortschaft; dort gilt für Pkw höchstens 50 km/h (StVO § 3)."
@@ -4696,15 +5266,18 @@
   "answers": [
    {
     "text": "Hier ist Parken erlaubt",
-    "correct": true
+    "correct": true,
+    "why": "Der Platz ist zum Parken gedacht."
    },
    {
     "text": "Zusatzzeichen können es einschränken, z. B. nur mit Parkscheibe",
-    "correct": true
+    "correct": true,
+    "why": "Lesen Sie immer auch das kleine Schild darunter."
    },
    {
     "text": "Hier ist das Halten verboten",
-    "correct": false
+    "correct": false,
+    "why": "Das zeigt ein blaues rundes Schild mit rotem Rand."
    }
   ],
   "explanation": "Parken (Zeichen 314). Zusatzzeichen regeln oft Dauer, Uhrzeit oder Fahrzeugart."
@@ -4729,15 +5302,18 @@
   "answers": [
    {
     "text": "Er hat eine gültige Fahrerlaubnis",
-    "correct": true
+    "correct": true,
+    "why": "Lassen Sie sich den Führerschein zeigen."
    },
    {
     "text": "Das Auto ist verkehrssicher",
-    "correct": true
+    "correct": true,
+    "why": "Als Halter tragen Sie dafür Verantwortung."
    },
    {
     "text": "Der Führerschein ist egal, wenn er gut fährt",
-    "correct": false
+    "correct": false,
+    "why": "Ohne Fahrerlaubnis machen Sie sich beide strafbar."
    }
   ],
   "explanation": "Wer sein Auto jemandem ohne Fahrerlaubnis überlässt, macht sich strafbar (StVG § 21)."
@@ -4751,15 +5327,18 @@
   "answers": [
    {
     "text": "Jede Person braucht einen Sitzplatz mit Gurt",
-    "correct": true
+    "correct": true,
+    "why": "Ein Gurt schützt immer nur einen Menschen."
    },
    {
     "text": "Im Kofferraum darf niemand mitfahren",
-    "correct": true
+    "correct": true,
+    "why": "Dort gibt es keinen Schutz bei einem Aufprall."
    },
    {
     "text": "Kinder dürfen auf dem Schoß mitfahren",
-    "correct": false
+    "correct": false,
+    "why": "Niemand kann ein Kind bei einem Aufprall festhalten."
    }
   ],
   "explanation": "Es dürfen nicht mehr Personen mitfahren, als Sitzplätze mit Gurt vorhanden sind (StVO § 21)."
@@ -4773,15 +5352,18 @@
   "answers": [
    {
     "text": "Ich melde die neue Anschrift der Zulassungsbehörde",
-    "correct": true
+    "correct": true,
+    "why": "Post und Bescheide müssen Sie erreichen."
    },
    {
     "text": "Das Kennzeichen darf ich behalten",
-    "correct": true
+    "correct": true,
+    "why": "Das geht seit einigen Jahren in ganz Deutschland."
    },
    {
     "text": "Ich muss nichts tun",
-    "correct": false
+    "correct": false,
+    "why": "Wer es versäumt, zahlt ein Bußgeld."
    }
   ],
   "explanation": "Eine neue Anschrift muss in die Zulassungsbescheinigung eingetragen werden (FZV § 15). Das bisherige Kennzeichen darf bleiben."
@@ -4795,15 +5377,18 @@
   "answers": [
    {
     "text": "Die Fahrerlaubnis besteht weiter",
-    "correct": true
+    "correct": true,
+    "why": "Verloren ist nur die Karte, nicht das Recht zu fahren."
    },
    {
     "text": "Ich beantrage einen Ersatz-Führerschein",
-    "correct": true
+    "correct": true,
+    "why": "Den bekommen Sie bei der Führerscheinstelle."
    },
    {
     "text": "Ich muss die Prüfung neu machen",
-    "correct": false
+    "correct": false,
+    "why": "Die bestandene Prüfung bleibt gültig."
    }
   ],
   "explanation": "Der Führerschein ist nur das Dokument. Die Fahrerlaubnis bleibt; das Dokument müssen Sie beim Fahren aber dabeihaben."
@@ -4817,15 +5402,18 @@
   "answers": [
    {
     "text": "Das Auto zieht zu einer Seite",
-    "correct": true
+    "correct": true,
+    "why": "Ein Reifen verliert Luft und bremst einseitig."
    },
    {
     "text": "Die Lenkung wird schwammig, es gibt Geräusche",
-    "correct": true
+    "correct": true,
+    "why": "Der weiche Reifen führt das Rad nicht mehr genau."
    },
    {
     "text": "Der Bremsweg wird kürzer",
-    "correct": false
+    "correct": false,
+    "why": "Mit einem kaputten Reifen wird er länger."
    }
   ],
   "explanation": "Lenkrad gut festhalten, behutsam bremsen und an sicherer Stelle anhalten."
@@ -4839,15 +5427,18 @@
   "answers": [
    {
     "text": "Sie nimmt mit der Zeit Wasser auf",
-    "correct": true
+    "correct": true,
+    "why": "Wasser senkt den Siedepunkt der Flüssigkeit."
    },
    {
     "text": "Bei starker Belastung können sich Dampfblasen bilden, die Bremse lässt nach",
-    "correct": true
+    "correct": true,
+    "why": "Dampf lässt sich zusammendrücken, das Pedal geht ins Leere."
    },
    {
     "text": "Sie verdunstet und muss nur nachgefüllt werden",
-    "correct": false
+    "correct": false,
+    "why": "Sie muss ganz gewechselt werden, meist alle zwei Jahre."
    }
   ],
   "explanation": "Bremsflüssigkeit zieht Wasser an. Dadurch sinkt ihr Siedepunkt, bei langen Bergabfahrten kann die Bremse versagen."
@@ -4861,15 +5452,18 @@
   "answers": [
    {
     "text": "Die Batterie wird nicht geladen, z. B. wegen der Lichtmaschine",
-    "correct": true
+    "correct": true,
+    "why": "Ist sie leer, fallen Licht und Motor aus."
    },
    {
     "text": "Ich lasse es bald in einer Werkstatt prüfen",
-    "correct": true
+    "correct": true,
+    "why": "Allein durch Weiterfahren verschwindet der Fehler nicht."
    },
    {
     "text": "Alles in Ordnung, die Batterie ist voll",
-    "correct": false
+    "correct": false,
+    "why": "Rot bedeutet immer eine Störung."
    }
   ],
   "explanation": "Ohne Ladung ist die Batterie bald leer. Oft ist auch der Keilriemen betroffen – dann zügig anhalten."
@@ -4883,15 +5477,18 @@
   "answers": [
    {
     "text": "Die Wischerblätter erneuern",
-    "correct": true
+    "correct": true,
+    "why": "Hartes Gummi verteilt das Wasser nur."
    },
    {
     "text": "Scheibe und Wischergummis reinigen",
-    "correct": true
+    "correct": true,
+    "why": "Oft hilft das schon, bevor Sie neue kaufen."
    },
    {
     "text": "Weiterfahren, die Sicht ist nicht so wichtig",
-    "correct": false
+    "correct": false,
+    "why": "Ohne klare Sicht übersehen Sie andere."
    }
   ],
   "explanation": "Freie Sicht ist Pflicht (StVO § 23). Verschlissene Wischerblätter rechtzeitig tauschen."
@@ -4905,15 +5502,18 @@
   "answers": [
    {
     "text": "Bei Dunkelheit und in der Dämmerung brauche ich Abblendlicht",
-    "correct": true
+    "correct": true,
+    "why": "Tagfahrlicht leuchtet die Straße nicht aus."
    },
    {
     "text": "Bei Nebel, Schnee oder Regen mit schlechter Sicht reicht Tagfahrlicht nicht",
-    "correct": true
+    "correct": true,
+    "why": "Hinten bleibt das Auto dabei oft ganz dunkel."
    },
    {
     "text": "Tagfahrlicht ersetzt das Abblendlicht immer",
-    "correct": false
+    "correct": false,
+    "why": "Es macht Sie nur bei Tag sichtbarer."
    }
   ],
   "explanation": "Tagfahrlicht ist nur bei Tageslicht erlaubt; bei Dämmerung, Dunkelheit oder schlechter Sicht muss Abblendlicht an (StVO § 17)."
@@ -4927,15 +5527,18 @@
   "answers": [
    {
     "text": "Ich lese den Beipackzettel, manche Mittel machen müde",
-    "correct": true
+    "correct": true,
+    "why": "Einige enthalten müde machende Stoffe oder Alkohol."
    },
    {
     "text": "Im Zweifel fahre ich nicht",
-    "correct": true
+    "correct": true,
+    "why": "Die Krankheit selbst schwächt schon."
    },
    {
     "text": "Erkältungsmittel haben nie Einfluss aufs Fahren",
-    "correct": false
+    "correct": false,
+    "why": "Müdigkeit ist eine häufige Nebenwirkung."
    }
   ],
   "explanation": "Manche Erkältungsmittel enthalten Wirkstoffe, die müde machen oder Alkohol enthalten."
@@ -4949,15 +5552,18 @@
   "answers": [
    {
     "text": "Gar nicht – nur Zeit hilft",
-    "correct": true
+    "correct": true,
+    "why": "Die Leber schafft etwa 0,1 Promille pro Stunde."
    },
    {
     "text": "Mit starkem Kaffee",
-    "correct": false
+    "correct": false,
+    "why": "Kaffee macht wacher, der Alkohol bleibt."
    },
    {
     "text": "Mit einer kalten Dusche",
-    "correct": false
+    "correct": false,
+    "why": "Kälte erreicht die Leber nicht."
    }
   ],
   "explanation": "Der Körper baut Alkohol gleichmäßig und langsam ab. Kaffee oder Duschen machen nur wacher, nicht nüchtern."
@@ -4971,15 +5577,18 @@
   "answers": [
    {
     "text": "Ich lasse meine Augen prüfen",
-    "correct": true
+    "correct": true,
+    "why": "Schlechteres Sehen kommt langsam und fällt kaum auf."
    },
    {
     "text": "Steht Schlüsselzahl 01 im Führerschein, trage ich beim Fahren immer Brille oder Linsen",
-    "correct": true
+    "correct": true,
+    "why": "Ohne sie fahren Sie gegen die Auflage."
    },
    {
     "text": "Nachts sieht man sowieso genug",
-    "correct": false
+    "correct": false,
+    "why": "Gerade nachts brauchen Sie gute Augen."
    }
   ],
   "explanation": "Gutes Sehen ist Voraussetzung fürs Fahren. Die Auflage 01 verpflichtet zur Sehhilfe."
@@ -4993,15 +5602,18 @@
   "answers": [
    {
     "text": "Ich höre Martinshorn und Warnsignale schlechter",
-    "correct": true
+    "correct": true,
+    "why": "Sie bemerken Einsatzfahrzeuge dann zu spät."
    },
    {
     "text": "Mein Gehör darf durch Geräte nicht beeinträchtigt sein",
-    "correct": true
+    "correct": true,
+    "why": "Das gilt auch für Kopfhörer."
    },
    {
     "text": "Laute Musik macht aufmerksamer",
-    "correct": false
+    "correct": false,
+    "why": "Sie lenkt ab und überdeckt Geräusche."
    }
   ],
   "explanation": "Wer fährt, muss sicherstellen, dass das Gehör nicht durch Geräte beeinträchtigt wird (StVO § 23 Abs. 1)."
@@ -5015,15 +5627,18 @@
   "answers": [
    {
     "text": "Unnötiges Gewicht erhöht den Verbrauch",
-    "correct": true
+    "correct": true,
+    "why": "Der Motor muss jedes Kilo beschleunigen."
    },
    {
     "text": "Ich lade es aus, wenn ich es nicht brauche",
-    "correct": true
+    "correct": true,
+    "why": "Das kostet nichts und spart sofort."
    },
    {
     "text": "Das Gewicht spielt für den Verbrauch keine Rolle",
-    "correct": false
+    "correct": false,
+    "why": "Vor allem beim Anfahren zählt jedes Kilo."
    }
   ],
   "explanation": "Jedes Kilo muss beschleunigt werden – vor allem im Stadtverkehr kostet das Kraftstoff."
@@ -5037,15 +5652,18 @@
   "answers": [
    {
     "text": "Sie erhöht den Verbrauch",
-    "correct": true
+    "correct": true,
+    "why": "Der Kompressor wird vom Motor angetrieben."
    },
    {
     "text": "Ich schalte sie nur bei Bedarf ein",
-    "correct": true
+    "correct": true,
+    "why": "Ausgeschaltet kostet sie nichts."
    },
    {
     "text": "Offene Fenster sparen auf der Autobahn immer mehr",
-    "correct": false
+    "correct": false,
+    "why": "Bei hohem Tempo bremsen offene Fenster stark."
    }
   ],
   "explanation": "Die Klimaanlage kostet Kraftstoff; bei hohem Tempo erhöhen offene Fenster aber den Luftwiderstand."
@@ -5059,15 +5677,18 @@
   "answers": [
    {
     "text": "In der Waschanlage oder auf einem Waschplatz mit Ölabscheider",
-    "correct": true
+    "correct": true,
+    "why": "Der Abscheider hält das Öl zurück."
    },
    {
     "text": "Auf der Straße ist Autowaschen meist verboten",
-    "correct": true
+    "correct": true,
+    "why": "Schmutz und Öl würden in den Boden laufen."
    },
    {
     "text": "Ölreste dürfen in den Gully",
-    "correct": false
+    "correct": false,
+    "why": "Von dort gelangt Öl in Flüsse."
    }
   ],
   "explanation": "Schmutz und Ölreste gehören nicht ins Abwasser. Waschanlagen reinigen das Wasser."
@@ -5081,15 +5702,18 @@
   "answers": [
    {
     "text": "Ich darf zuerst fahren",
-    "correct": true
+    "correct": true,
+    "why": "Von Blau aus kommen Sie von rechts."
    },
    {
     "text": "Das blaue Auto darf zuerst fahren",
-    "correct": false
+    "correct": false,
+    "why": "Rechts vor links spricht hier für Sie."
    },
    {
     "text": "Ich bleibe bremsbereit",
-    "correct": true
+    "correct": true,
+    "why": "Der andere kann Sie übersehen."
    }
   ],
   "explanation": "Von Blau aus gesehen kommen Sie von rechts, also muss Blau warten (rechts vor links, StVO § 8). Vorfahrt nie erzwingen.",
@@ -5104,15 +5728,18 @@
   "answers": [
    {
     "text": "Das blaue Auto von rechts",
-    "correct": true
+    "correct": true,
+    "why": "Rechts vor links, darum fährt Blau zuerst."
    },
    {
     "text": "Das graue Auto, das entgegenkommt",
-    "correct": true
+    "correct": true,
+    "why": "Beim Linksabbiegen lassen Sie den Gegenverkehr durch."
    },
    {
     "text": "Niemanden",
-    "correct": false
+    "correct": false,
+    "why": "Hier gelten gleich zwei Regeln gegen Sie."
    }
   ],
   "explanation": "Blau kommt von rechts (StVO § 8), Grau kommt entgegen, und Sie biegen links ab (StVO § 9 Abs. 3). Sie warten auf beide.",

@@ -27,6 +27,8 @@ struct LearningData: Codable, Equatable {
     var tallies: [String: HitTally]?
     /// Angefangene Übungsprüfung.
     var openExam: ExamDraft?
+    /// Selbst gewählte Fragenzahl am Tag, nil = aus dem Termin gerechnet.
+    var dailyGoal: Int?
     /// Tägliche Erinnerung: Minuten seit Mitternacht, nil = aus.
     var reminderMinutes: Int?
 }
@@ -204,7 +206,13 @@ final class LearningStore {
 
     /// Plan ohne Gratis-Grenze.
     private func fullPlan(now: Date) -> DailyPlan.Leg {
+        DailyPlan.today(newLeft: newQuestions.count, due: dueQuestions(now: now).count, daysLeft: planningDays(now: now), goal: data.dailyGoal)
+    }
+
+    /// Was die App ohne eigene Wahl für heute vorschlägt (mit Gratis-Grenze).
+    func suggestedTotal(now: Date = .now) -> Int {
         DailyPlan.today(newLeft: newQuestions.count, due: dueQuestions(now: now).count, daysLeft: planningDays(now: now))
+            .capped(to: practiceLeft(now: now)).total
     }
 
     /// Kaufstand hat sich geändert. Nach dem Kauf wächst eine gekürzte Etappe auf den vollen Umfang.
@@ -238,7 +246,13 @@ final class LearningStore {
     /// Fragen, die bis zur Prüfung nach heutigem Plan nicht mehr drankommen.
     func unseenAtExam(now: Date = .now) -> Int {
         DailyPlan.unseenAtExam(newLeft: newQuestions.count, due: dueQuestions(now: now).count,
-                               daysLeft: planningDays(now: now), limit: practiceLimit)
+                               daysLeft: planningDays(now: now), limit: practiceLimit, goal: data.dailyGoal)
+    }
+
+    /// So viele Fragen kommen bis zur Prüfung mindestens einmal dran, wenn man täglich `perDay` schafft (günstiger Fall: ohne Fehler).
+    func seenAtExam(perDay: Int, now: Date = .now) -> Int {
+        bank.count - DailyPlan.unseenAtExam(newLeft: newQuestions.count, due: dueQuestions(now: now).count,
+                                            daysLeft: planningDays(now: now), limit: perDay, goal: perDay)
     }
 
     // MARK: Übungsprüfung
@@ -297,6 +311,7 @@ final class LearningStore {
         save()
     }
 
+    func setDailyGoal(_ n: Int?) { data.dailyGoal = n.map { min(60, max(5, $0)) }; save() }
     func setExamKind(_ k: ExamKind) { data.examKind = k; save() }
     func setReminder(minutes: Int?) { data.reminderMinutes = minutes; save() }
 
@@ -419,6 +434,14 @@ final class LearningStore {
         }
         for q in todayQuestions(now: now).prefix(7) { record(q, correct: knows(q), leg: true, now: now) }
         save()
+    }
+
+    /// Nur für Bildschirmfotos (`-seedPlan YES`): eben ausgefüllter Fragebogen, Prüfung in etwa zwei Wochen.
+    func seedPlan(now: Date = .now) { setExamDate(Calendar.current.date(byAdding: .day, value: 14, to: now), rough: true) }
+
+    /// Nur für Bildschirmfotos (`-shotOpen legdone`): den Rest der heutigen Etappe beantworten.
+    func seedLegDone(now: Date = .now) {
+        for (i, q) in todayQuestions(now: now).enumerated() { record(q, correct: i > 1, leg: true, now: now) }
     }
 
     /// Nur für Bildschirmfotos: Gratis-Fragen des Tages sind verbraucht (`-shotLimit YES`).

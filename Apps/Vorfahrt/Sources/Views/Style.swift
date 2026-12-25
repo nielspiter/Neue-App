@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// Grundstil „Etappe“: Weiß, viel Luft, Haarlinien statt Rahmen, Knöpfe in Tinte als Pille, dazu als Markenzeichen
-/// die Straße (`RoadView`) mit gelbem Punkt. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
+/// die Straße (`RoadView`) mit dem gelben Auto. Dunkel: echtes Dunkel (#0B0B0F), Tinte und Papier tauschen.
 /// Alle Farben und Schriften nur hier.
 enum Palette {
     static let bg = Color(light: 0xFFFFFF, dark: 0x0B0B0F)
@@ -20,7 +20,8 @@ enum Palette {
     static let bad = Color(light: 0xC9343A, dark: 0xFF7A7E)
     /// Ruhige Umrisse, die noch gut zu sehen sind (leere Punkte, Kästchen).
     static let outline = Color(light: 0x9AA0A6, dark: 0x6F757D)
-    static let asphalt = Color(light: 0x2A2D31, dark: 0x34373D)
+    /// Straße: deutlich heller als die schwarzen Knöpfe, damit es je Seite nur eine kräftige Fläche gibt.
+    static let asphalt = Color(light: 0x5B626B, dark: 0x3F444C)
     static let signRed = Color(hex: 0xD7262B)
     static let signYellow = Color(hex: 0xFFC400)
     static let signBlue = Color(hex: 0x1F5FAF)
@@ -74,6 +75,18 @@ struct StopLine: View {
     var body: some View { Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true) }
 }
 
+/// Weicher Übergang vom Inhalt zur Seitenfarbe.
+struct SoftEdge: View {
+    static let height: CGFloat = 18
+    static let topHeight: CGFloat = 10
+    /// true = deckend oben (unter der Uhr), false = deckend unten (über einem Fuß).
+    let toTop: Bool
+    var body: some View {
+        LinearGradient(colors: [Palette.bg, Palette.bg.opacity(0)], startPoint: toTop ? .top : .bottom, endPoint: toTop ? .bottom : .top)
+            .frame(height: toTop ? Self.topHeight : Self.height).allowsHitTesting(false).accessibilityHidden(true)
+    }
+}
+
 /// Hauptknopf: breite Pille in Tinte, Text links, Pfeil rechts; Nebenknopf mit Haarlinie.
 struct LaneButton: View {
     let title: String
@@ -98,6 +111,7 @@ struct LaneButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(QuietPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
@@ -105,6 +119,14 @@ struct LaneButton: View {
 struct QuietPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Pfeil am Ende einer antippbaren Zeile, überall gleich.
+struct Chevron: View {
+    var symbol = "chevron.right"
+    var body: some View {
+        Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(Palette.muted).accessibilityHidden(true)
     }
 }
 
@@ -130,8 +152,8 @@ struct UnderlineButton: View {
     }
 }
 
-/// Symbole der Menüleiste und kleine Marker in Verkehrszeichen-Formen.
-enum SignForm { case diamond, square, octagon, triangle, circle }
+/// Grundformen der Verkehrszeichen.
+enum SignForm { case diamond, octagon, triangle }
 
 struct SignFormShape: Shape {
     let form: SignForm
@@ -142,8 +164,6 @@ struct SignFormShape: Shape {
         case .diamond:
             p.move(to: CGPoint(x: c.x, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: c.y))
             p.addLine(to: CGPoint(x: c.x, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX, y: c.y)); p.closeSubpath()
-        case .square:
-            p.addRect(r.insetBy(dx: w * 0.08, dy: h * 0.08))
         case .octagon:
             let k = w * 0.29
             p.move(to: CGPoint(x: r.minX + k, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX - k, y: r.minY))
@@ -153,8 +173,6 @@ struct SignFormShape: Shape {
         case .triangle:
             p.move(to: CGPoint(x: c.x, y: r.minY + h * 0.05)); p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - h * 0.05))
             p.addLine(to: CGPoint(x: r.minX, y: r.maxY - h * 0.05)); p.closeSubpath()
-        case .circle:
-            p.addEllipse(in: r.insetBy(dx: w * 0.04, dy: h * 0.04))
         }
         return p
     }
@@ -168,4 +186,10 @@ enum Haptic {
 extension View {
     /// Grundfarbe über den ganzen Bildschirm.
     func asphalt() -> some View { background(Palette.bg.ignoresSafeArea()) }
+
+    /// Fester Fuß unter einer Liste: Der Inhalt läuft darüber weich aus, statt hart abgeschnitten zu werden.
+    func softFooter() -> some View {
+        background(Palette.bg.ignoresSafeArea(edges: .bottom))
+            .overlay(alignment: .top) { SoftEdge(toTop: false).offset(y: -SoftEdge.height) }
+    }
 }

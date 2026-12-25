@@ -67,11 +67,14 @@ enum AppRecipe {
     /// Alle Dienste des Kerns. Kein Beispiel-Ergebnis: Ist die Auswertung nicht erreichbar, sagt die App das ehrlich,
     /// statt irgendein Schild zu „erkennen“.
     @MainActor static func services() -> CoreServices {
-        CoreServices(config: config, paywall: paywall, demoResult: nil)
+        let core = CoreServices(config: config, paywall: paywall, demoResult: nil)
+        // Etavo zeigt seine eigene Bezahlseite (`PaywallPage`), nie die des Kerns.
+        core.isPaywallPresented = false
+        return core
     }
 
     static var paywall: PaywallContent { PaywallContent(
-        headline: T("paywall.headline"),
+        headline: T("buy.title"),
         subheadline: T("paywall.sub"),
         benefits: [
             PaywallBenefit(systemImage: "road.lanes", text: T("paywall.b.legs"), freeValue: "\(FreeLimits.legQuestions)", premiumValue: "∞"),
@@ -85,8 +88,9 @@ enum AppRecipe {
     static var questions: [OnboardingQuestion] {
         [
             OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "road.lanes", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
+                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.b1"),
+                // Statt einer Häkchenliste zeigt `WelcomeRoad` eine echte Etappe und eine echte Frage.
+                kind: .info(systemImage: "road.lanes", bullets: [])
             ),
             OnboardingQuestion(
                 id: "kind", title: T("q.kind.title"), subtitle: T("q.kind.sub"),

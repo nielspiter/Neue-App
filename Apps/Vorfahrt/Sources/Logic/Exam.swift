@@ -154,7 +154,13 @@ enum DailyPlan {
     ///   - newLeft: Fragen, die noch nie beantwortet wurden.
     ///   - due: heute fällige Wiederholungen.
     ///   - daysLeft: Tage bis zur Prüfung (nil = kein Termin, dann 28 Tage angenommen).
-    static func today(newLeft: Int, due: Int, daysLeft: Int?) -> Leg {
+    ///   - goal: selbst gewählte Fragenzahl am Tag (nil = die App rechnet sie aus dem Termin).
+    static func today(newLeft: Int, due: Int, daysLeft: Int?, goal: Int? = nil) -> Leg {
+        // Am Prüfungstag nichts Neues, auch nicht mit eigener Zahl.
+        if let goal, daysLeft.map({ $0 > 0 }) ?? true {
+            let review = min(due, goal)
+            return Leg(fresh: min(newLeft, goal - review), review: review)
+        }
         // Die letzten 3 Tage vor der Prüfung zuerst wiederholen; Neues füllt nur auf 20 Fragen auf. Am Prüfungstag nichts Neues.
         let days = max(1, (daysLeft ?? 28) - 3)
         var fresh = newLeft == 0 ? 0 : Int((Double(newLeft) / Double(days)).rounded(.up))
@@ -166,17 +172,24 @@ enum DailyPlan {
 
     /// Rechnet den Plan Tag für Tag bis zur Prüfung durch (jede Antwort richtig, also der günstige Fall) und sagt,
     /// wie viele der heute noch neuen Fragen bis dahin nicht drankommen. Grundlage für den Satz im Plan.
-    static func unseenAtExam(newLeft: Int, due: Int, daysLeft: Int?, limit: Int?) -> Int {
+    static func unseenAtExam(newLeft: Int, due: Int, daysLeft: Int?, limit: Int?, goal: Int? = nil) -> Int {
         let days = daysLeft ?? 28
         var left = newLeft
-        var waiting: [Int: Int] = [0: due]
+        // Wie im Lernkasten: das erste Mal wiederholt nach einem Tag, dann nach drei, danach alle sieben.
+        var first: [Int: Int] = [0: due], later: [Int: Int] = [:]
         for day in 0..<max(0, days) {
-            let ready = waiting.filter { $0.key <= day }.values.reduce(0, +)
-            let leg = today(newLeft: left, due: ready, daysLeft: daysLeft == nil ? nil : days - day).capped(to: limit)
+            let readyFirst = first.filter { $0.key <= day }.values.reduce(0, +)
+            let readyLater = later.filter { $0.key <= day }.values.reduce(0, +)
+            let leg = today(newLeft: left, due: readyFirst + readyLater, daysLeft: daysLeft == nil ? nil : days - day, goal: goal)
+                .capped(to: limit)
             left -= leg.fresh
-            for key in waiting.keys where key <= day { waiting[key] = nil }
-            waiting[day + 1, default: 0] += ready - leg.review + leg.fresh
-            waiting[day + 3, default: 0] += leg.review
+            let doneFirst = min(readyFirst, leg.review), doneLater = leg.review - doneFirst
+            first = first.filter { $0.key > day }
+            later = later.filter { $0.key > day }
+            first[day + 1, default: 0] += readyFirst - doneFirst + leg.fresh
+            later[day + 1, default: 0] += readyLater - doneLater
+            later[day + 3, default: 0] += doneFirst
+            later[day + 7, default: 0] += doneLater
         }
         return left
     }

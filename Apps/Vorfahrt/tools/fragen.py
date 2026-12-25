@@ -771,12 +771,22 @@ SCENES={"p01":"right","p31":"right","p30":"right","p34":"left","p06":"oncomingLe
 here=os.path.dirname(os.path.abspath(__file__))
 out=os.path.join(here,"..","Resources","Fragen")
 os.makedirs(out,exist_ok=True)
+# Je Antwort ein Satz, warum sie stimmt oder nicht (tools/gruende.txt): Kennung|DE je Antwort||EN je Antwort.
+WHY={}
+with open(os.path.join(here,"gruende.txt"),encoding="utf-8") as f:
+    for line in f:
+        qid,rest=line.rstrip("\n").split("|",1)
+        assert qid not in WHY,qid
+        WHY[qid]=[part.split("|") for part in rest.split("||")]
+assert set(WHY)=={q[0] for q in Q if q[7][1]}
 for li,lang in ((7,"de"),(8,"en")):
     L=[]
     for q in Q:
         text,ans,ex=q[li]
+        why=WHY[q[0]][li-7] if ans else []
+        assert len(why)==len(ans) and all(why),q[0]
         d={"id":q[0],"topic":q[1],"basis":q[2],"points":q[3],"text":text,
-           "answers":[{"text":a,"correct":c} for a,c in ans],"explanation":ex}
+           "answers":[{"text":a,"correct":c,"why":w} for (a,c),w in zip(ans,why)],"explanation":ex}
         if q[0] in SCENES: d["scene"]=SCENES[q[0]]
         if q[4]: d["sign"]=q[4]
         if q[5] is not None: d["number"]=q[5]; d["unit"]=q[6] if isinstance(q[6],str) else q[6][0 if lang=="de" else 1]

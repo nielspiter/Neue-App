@@ -1,8 +1,9 @@
 # Name und Startargumente je Bildschirmfoto (Store-Reihenfolge; "dark"/"light" schaltet das Aussehen um).
-# -seedDemo YES = frischer Beispiel-Lernstand, -seedEmpty YES = ganz neu, -shotLimit YES = Gratis-Grenze erreicht,
-# -shotOpen quiz|legdone|exam|overview|result (-shotID <Frage>, -shotFeedback YES), -shotScroll bottom = Seite ganz unten.
+# -seedDemo YES = frischer Beispiel-Lernstand, -seedPlan YES = eben ausgefüllter Fragebogen, -seedEmpty YES = ganz neu,
+# -shotLimit YES = Gratis-Grenze erreicht, -shotOpen quiz|legdone|exam|overview|result (-shotID <Frage>, -shotFeedback YES),
+# -shotScroll bottom = Seite ganz unten. Höchstens 26 Fotos.
 1-fragebogen -shotStage 0 -seedEmpty YES
-2-plan -shotStage 1 -seedDemo YES
+2-plan -shotStage 1 -seedPlan YES
 3-heute -shotStage 2 -seedDemo YES
 4-themen -shotStage 2 -seedDemo YES -startTab topics
 5-schild-erkannt -shotStage 2 -seedDemo YES -startTab signs -shotSign YES
@@ -13,54 +14,25 @@
 10-frage-rueckmeldung -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotFeedback YES
 11-etappe-geschafft -shotStage 2 -seedDemo YES -shotOpen legdone
 12-pruefung-laeuft -shotStage 2 -seedDemo YES -startTab exam -shotOpen exam
-13-pruefung-uebersicht -shotStage 2 -seedDemo YES -startTab exam -shotOpen overview
-14-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
-15-schilder -shotStage 2 -seedDemo YES -startTab signs
-16-schilder-unten -shotStage 2 -seedDemo YES -startTab signs -shotScroll bottom
-17-schild-gross -shotStage 2 -seedDemo YES -startTab signs -shotDetail 306
-18-schild-kein-netz -shotStage 2 -seedDemo YES -startTab signs -shotSign YES -shotSignError YES
-19-zustimmung -shotStage 2 -seedDemo YES -startTab signs -shotAlert consent
-20-kamera-gesperrt -shotStage 2 -seedDemo YES -startTab signs -shotAlert denied
-21-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotScroll bottom
-22-themen-unten -shotStage 2 -seedDemo YES -startTab topics -shotScroll bottom
-23-gratis-grenze -shotStage 2 -seedDemo YES -shotLimit YES
-24-leer-plan -shotStage 1 -seedEmpty YES
-25-leer-heute -shotStage 2 -seedEmpty YES
-26-leer-themen -shotStage 2 -seedEmpty YES -startTab topics
-27-leer-pruefung -shotStage 2 -seedEmpty YES -startTab exam
-28-leer-ich -shotStage 2 -seedEmpty YES -startTab me
+13-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
+14-schilder -shotStage 2 -seedDemo YES -startTab signs -shotScroll bottom
+15-zustimmung -shotStage 2 -seedDemo YES -startTab signs -shotAlert consent
 
 # Größte Schrift
 gross-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-themen -shotStage 2 -seedDemo YES -startTab topics -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p35 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-pruefung -shotStage 2 -seedDemo YES -startTab exam -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 
 # Dunkel
 dark
-dunkel-fragebogen -shotStage 0 -seedEmpty YES
-dunkel-plan -shotStage 1 -seedDemo YES
 dunkel-heute -shotStage 2 -seedDemo YES
-dunkel-themen -shotStage 2 -seedDemo YES -startTab topics
-dunkel-pruefung -shotStage 2 -seedDemo YES -startTab exam
-dunkel-ergebnis -shotStage 2 -seedDemo YES -startTab exam -shotOpen result
+dunkel-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID p02 -shotFeedback YES
 dunkel-schilder -shotStage 2 -seedDemo YES -startTab signs
-dunkel-ich -shotStage 2 -seedDemo YES -startTab me
-dunkel-frage -shotStage 2 -seedDemo YES -shotOpen quiz -shotID g06 -shotFeedback YES
 dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
 
-# Hauptbildschirme und Bezahlseite in anderen Sprachen (App-Sprache per Startschalter app.language).
-en-1-fragebogen -shotStage 0 -seedEmpty YES -app.language en
-en-3-heute -shotStage 2 -seedDemo YES -app.language en
-en-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language en
-en-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language en
-fr-3-heute -shotStage 2 -seedDemo YES -app.language fr
-fr-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
-es-4-themen -shotStage 2 -seedDemo YES -startTab topics -app.language es
-it-6-pruefung -shotStage 2 -seedDemo YES -startTab exam -app.language it
-pt-7-ich -shotStage 2 -seedDemo YES -startTab me -app.language pt
-nl-3-heute -shotStage 2 -seedDemo YES -app.language nl
-pl-3-heute -shotStage 2 -seedDemo YES -app.language pl
-pl-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+# Andere Sprachen
+en-heute -shotStage 2 -seedDemo YES -app.language en
+fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+pl-themen -shotStage 2 -seedDemo YES -startTab topics -app.language pl

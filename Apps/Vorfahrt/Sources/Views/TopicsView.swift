@@ -1,15 +1,12 @@
 import SwiftUI
-import PhotoCore
 
-/// Themen: links die Straße bis zur Prüfung, daneben die vier Abschnitte des Lernkastens (neu, unsicher, fast, sicher) zum Üben,
-/// dann der Prüfungstermin und alle Themenbereiche. „Suche und Filter“ klappt Freitextsuche und gezielte Filter auf.
+/// Themen: oben die Suche, dann der Weg bis zur Prüfung, die vier Stufen des Lernkastens mit Erklärung, die Themenbereiche
+/// und zwei gezielte Übungsarten. Jede Zeile startet eine Runde.
 struct TopicsView: View {
     @Environment(LearningStore.self) private var store
-    @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var query = ""
-    @State private var showFilters = UserDefaults.standard.string(forKey: "shotScroll") == "bottom"
     @State private var editDate = false
 
     private var ordered: [Topic] {
@@ -21,65 +18,77 @@ struct TopicsView: View {
         }
     }
 
+    private var isSearching: Bool { !query.trimmingCharacters(in: .whitespaces).isEmpty }
+
     var body: some View {
-        let counts = store.counts
-        let road = store.road()
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    ScreenTitle(text: T("tab.topics"))
-                    Spacer()
-                    Text(T("topics.count", store.bank.count)).font(AppFont.small).foregroundStyle(Palette.muted)
-                }
-                Text(T("topics.lead")).font(AppFont.body).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-
-                VStack(spacing: 0) {
-                    ForEach(Stage.allCases, id: \.self) { s in
-                        stageRow(s, count: counts[s] ?? 0)
-                        if s != .solid { StopLine() }
-                    }
-                }
-                .padding(.leading, RoadView.column + 20)
-                .background(alignment: .leading) {
-                    RoadView(axis: .vertical, stage: road.stage, total: road.total, progress: road.progress, goal: RoadText.goal(store))
-                }
-                .padding(.top, 20)
-
-                mainButton(shaky: counts[.shaky] ?? 0, fresh: counts[.new] ?? 0).padding(.top, 20)
-                HStack(alignment: .center, spacing: 12) {
-                    Text(RoadText.caption(store)).font(AppFont.small).foregroundStyle(Palette.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
-                    UnderlineButton(title: T("me.change")) { editDate = true }
-                }
-                .padding(.top, 8)
-
-                Text(T("topics.byTopic")).font(AppFont.section).foregroundStyle(Palette.ink)
-                    .accessibilityAddTraits(.isHeader).padding(.top, 28).padding(.bottom, 4)
-                ForEach(ordered) { t in
-                    topicRow(t)
-                    StopLine()
-                }
-
-                Button { withAnimation(.easeOut(duration: 0.2)) { showFilters.toggle() } } label: {
-                    HStack {
-                        Text(showFilters ? T("topics.less") : T("topics.more")).font(AppFont.section).foregroundStyle(Palette.ink)
-                        Spacer()
-                        Image(systemName: showFilters ? "chevron.up" : "chevron.down").foregroundStyle(Palette.muted).accessibilityHidden(true)
-                    }
-                    .frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(.plain).padding(.top, 20)
-                if showFilters { filters }
-                Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+                ScreenTitle(text: T("tab.topics"))
+                Text(T("topics.count", store.bank.count)).font(AppFont.body).foregroundStyle(Palette.muted).padding(.top, 2)
+                searchField.padding(.top, 16)
+                if isSearching { searchResults.padding(.top, 14) } else { overview }
             }
             .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 32)
         }
         .shotScroll()
         .scrollDismissesKeyboard(.interactively)
         .sheet(isPresented: $editDate) { ExamDateSheet().environment(store) }
+    }
+
+    private var overview: some View {
+        let counts = store.counts
+        return VStack(alignment: .leading, spacing: 0) {
+            ExamRoad(height: 128).padding(.top, 14)
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            layout {
+                Text(RoadText.caption(store)).font(AppFont.small).foregroundStyle(Palette.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
+                UnderlineButton(title: T("me.change")) { editDate = true }
+            }
+            .padding(.top, 2)
+
+            VStack(spacing: 0) {
+                ForEach(Stage.allCases, id: \.self) { s in
+                    stageRow(s, count: counts[s] ?? 0)
+                    StopLine()
+                }
+            }
+            .padding(.top, 8)
+            mainButton(shaky: counts[.shaky] ?? 0, fresh: counts[.new] ?? 0).padding(.top, 22)
+
+            heading(T("topics.byTopic"))
+            ForEach(ordered) { t in
+                topicRow(t)
+                StopLine()
+            }
+            heading(T("topics.special"))
+            special
+            Text(T("legal.practice")).font(AppFont.small).foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true).padding(.top, 24)
+        }
+    }
+
+    private func heading(_ t: String) -> some View {
+        Text(t).font(AppFont.section).foregroundStyle(Palette.ink)
+            .accessibilityAddTraits(.isHeader).padding(.top, 32).padding(.bottom, 4)
+    }
+
+    /// Zahlenfragen und gemerkte Fragen: Zeilen wie die Themen.
+    @ViewBuilder private var special: some View {
+        let numbers = store.bank.filter(\.isNumber)
+        if !numbers.isEmpty {
+            row(T("topics.numbers", numbers.count), T("topics.numbersSub")) { start(numbers.shuffled()) }
+            StopLine()
+        }
+        let flagged = store.flagged
+        if flagged.isEmpty {
+            row(T("topics.flaggedNone"), T("topics.flaggedHint"), action: nil)
+        } else {
+            row(T("topics.flagged", flagged.count), T("topics.flaggedSub")) { start(flagged, kind: .flagged) }
+        }
+        StopLine()
     }
 
     @ViewBuilder private func mainButton(shaky: Int, fresh: Int) -> some View {
@@ -90,7 +99,7 @@ struct TopicsView: View {
         }
     }
 
-    private func start(_ qs: [Question], kind: Session.Kind = .mixed) { nav.practice(qs, kind: kind, store: store, core: core) }
+    private func start(_ qs: [Question], kind: Session.Kind = .mixed) { nav.practice(qs, kind: kind, store: store) }
 
     private func practice(_ stage: Stage) { start(store.bank.filter { store.state($0.id).stage == stage }.shuffled()) }
 
@@ -100,62 +109,60 @@ struct TopicsView: View {
     }
 
     private func stageRow(_ s: Stage, count: Int) -> some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-        return Button { practice(s) } label: {
-            layout {
-                Text(stageTitle(s)).font(AppFont.text(18)).foregroundStyle(Palette.ink).frame(maxWidth: .infinity, alignment: .leading)
-                Text("\(count)").font(AppFont.number(34)).foregroundStyle(count == 0 ? Palette.muted : Palette.ink).lineLimit(1)
+        Button { practice(s) } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(stageTitle(s)).font(AppFont.text(18)).foregroundStyle(Palette.ink)
+                    Text(T("\(s.titleKey).sub")).font(AppFont.small).foregroundStyle(Palette.muted)
+                    if typeSize.isAccessibilitySize { stageCount(count) }
+                }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if !typeSize.isAccessibilitySize { stageCount(count) }
+                Chevron().opacity(count == 0 ? 0 : 1)
             }
-            .frame(minHeight: 72).contentShape(Rectangle())
+            .padding(.vertical, 10).frame(minHeight: 66).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(QuietPress())
         .disabled(count == 0)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(T("topics.stage.a11y", stageTitle(s), count))
         .accessibilityAddTraits(.isButton)
     }
 
+    private func stageCount(_ count: Int) -> some View {
+        Text("\(count)").font(AppFont.number(32)).foregroundStyle(count == 0 ? Palette.muted : Palette.ink).lineLimit(1)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
     private func topicRow(_ t: Topic) -> some View {
         let c = store.counts(topic: t)
-        let total = store.questions(topic: t).count
-        return Button { start(store.questions(topic: t).shuffled(), kind: .topic(t)) } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(T(t.titleKey)).font(AppFont.text(17)).foregroundStyle(Palette.ink)
-                    Text(T("topics.row", c[.shaky] ?? 0, c[.solid] ?? 0, total)).font(AppFont.small).foregroundStyle(Palette.muted)
-                }
-                .multilineTextAlignment(.leading)
-                Spacer(minLength: 8)
-                Image(systemName: "arrow.right").foregroundStyle(Palette.muted).accessibilityHidden(true)
-            }
-            .padding(.vertical, 13).contentShape(Rectangle())
+        let all = store.questions(topic: t)
+        return row(T(t.titleKey), T("topics.row", c[.shaky] ?? 0, c[.solid] ?? 0, all.count)) {
+            start(all.shuffled(), kind: .topic(t))
         }
-        .buttonStyle(.plain)
         .accessibilityHint(T("topics.a11y.hint"))
     }
 
-    // MARK: Suche und Filter
-
-    @ViewBuilder private var filters: some View {
-        searchField.padding(.top, 8)
-        if !query.trimmingCharacters(in: .whitespaces).isEmpty { searchResults.padding(.top, 10) }
-        let numbers = store.bank.filter(\.isNumber)
-        VStack(spacing: 10) {
-            if !numbers.isEmpty {
-                LaneButton(title: T("topics.numbers", numbers.count), systemImage: "number", filled: false) { start(numbers.shuffled()) }
-            }
-            if !store.newQuestions.isEmpty {
-                LaneButton(title: T("topics.unseen", store.newQuestions.count), systemImage: "eye.slash", filled: false) { practice(.new) }
-            }
-            if !store.flagged.isEmpty {
-                LaneButton(title: T("topics.flagged", store.flagged.count), systemImage: "bookmark", filled: false) {
-                    start(store.flagged, kind: .flagged)
+    /// Eine Zeile mit Pfeil; ohne Aktion nur Auskunft.
+    private func row(_ title: String, _ detail: String, action: (() -> Void)?) -> some View {
+        Button { action?() } label: {
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(AppFont.text(17)).foregroundStyle(action == nil ? Palette.muted : Palette.ink)
+                    Text(detail).font(AppFont.small).foregroundStyle(Palette.muted)
                 }
+                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if action != nil { Chevron() }
             }
+            .padding(.vertical, 13).contentShape(Rectangle())
         }
-        .padding(.top, 14)
+        .buttonStyle(QuietPress())
+        .disabled(action == nil)
     }
+
+    // MARK: Suche
 
     /// Freitextsuche: Treffer als Liste, „üben“ startet eine Runde nur mit den Treffern.
     private var searchField: some View {

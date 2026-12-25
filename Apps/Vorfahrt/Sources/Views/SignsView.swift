@@ -29,12 +29,12 @@ struct SignsView: View {
     @Environment(LearningStore.self) private var store
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.openURL) private var openURL
     @AppStorage(ContentLang.key) private var content = ""
     @State private var picker: PickerSource?
     @State private var wanted: PickerSource = .camera
-    @State private var showConsent = false
-    @State private var showDenied = false
+    @State private var notice: Notice?
     @State private var photo: UIImage?
     @State private var result: SignResult?
     @State private var busy = false
@@ -76,7 +76,7 @@ struct SignsView: View {
                 Text(T("signs.gallery.note", all.count)).font(AppFont.small).foregroundStyle(Palette.muted)
                     .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
                 groups.padding(.top, 14)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 12, alignment: .top)], alignment: .leading, spacing: 22) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: typeSize.isAccessibilitySize ? 260 : 140), spacing: 16, alignment: .top)], alignment: .leading, spacing: 30) {
                     ForEach(all.filter { group == nil || $0.group == group }) { s in tile(s) }
                 }
                 .padding(.top, 20)
@@ -98,19 +98,20 @@ struct SignsView: View {
                 Task { try? await Task.sleep(nanoseconds: 450_000_000); practice(s.number) }
             }
         }
-        .alert(T("consent.title"), isPresented: $showConsent) {
-            Button(T("consent.yes")) { core.giveAIConsent(); openPicker() }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("consent.text", core.config.aiService.name, core.config.aiService.name))
-        }
-        .alert(T("signs.camera.denied.title"), isPresented: $showDenied) {
-            Button(T("common.openSettings")) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } }
-            Button(T("signs.library")) { picker = .library }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("signs.camera.denied"))
-        }
+        .notice($notice)
+    }
+
+    /// Vor dem ersten Foto: wohin es geht und was damit passiert.
+    private func askConsent() {
+        notice = Notice(title: T("consent.title"), text: T("consent.text", core.config.aiService.name, core.config.aiService.name),
+                        actions: [.init(title: T("consent.yes")) { core.giveAIConsent(); openPicker() }])
+    }
+
+    private func showDenied() {
+        notice = Notice(title: T("signs.camera.denied.title"), text: T("signs.camera.denied"), actions: [
+            .init(title: T("common.openSettings")) { if let u = URL(string: UIApplication.openSettingsURLString) { openURL(u) } },
+            .init(title: T("signs.library"), weight: .plain) { picker = .library }
+        ])
     }
 
     // MARK: Übersicht
@@ -141,8 +142,9 @@ struct SignsView: View {
     private func tile(_ s: SignInfo) -> some View {
         Button { detail = s } label: {
             VStack(spacing: 10) {
-                SignView(number: s.number, size: 68)
-                Text(SignCatalog.hyphenated(s.name)).font(AppFont.small).foregroundStyle(Palette.ink)
+                SignView(number: s.number, size: 96)
+                // Zwei breite Spalten: Die Namen passen ohne Trennung. Nur bei sehr großer Schrift helfen Trennstellen.
+                Text(typeSize.isAccessibilitySize ? SignCatalog.hyphenated(s.name) : s.name).font(AppFont.small).foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .top).contentShape(Rectangle())
@@ -255,8 +257,8 @@ struct SignsView: View {
     /// `-shotSignError YES` = kein Netz, `-shotAlert consent|denied` = Hinweise, `-shotDetail 306` = ein Schild groß.
     private func showDemoIfRequested() {
         switch UserDefaults.standard.string(forKey: "shotAlert") {
-        case "consent": showConsent = true
-        case "denied": showDenied = true
+        case "consent": askConsent()
+        case "denied": showDenied()
         default: break
         }
         if let n = UserDefaults.standard.string(forKey: "shotDetail") { detail = catalog.first { $0.number == n } }
@@ -281,13 +283,13 @@ struct SignsView: View {
     // MARK: Ablauf
 
     private func practice(_ n: String) {
-        nav.practice(store.questions(sign: n), kind: .sign(n), store: store, core: core)
+        nav.practice(store.questions(sign: n), kind: .sign(n), store: store)
     }
 
     private func startPhoto(_ source: PickerSource) {
-        guard core.gate.canScan else { core.isPaywallPresented = true; return }
+        guard core.gate.canScan else { nav.paywall = true; return }
         wanted = source
-        if core.hasAIConsent { openPicker() } else { showConsent = true }
+        if core.hasAIConsent { openPicker() } else { askConsent() }
     }
 
     /// Kamera nur mit Erlaubnis öffnen (sonst zeigt iOS nur Schwarz). Ohne Kamera (Simulator) die Fotos.
@@ -296,8 +298,8 @@ struct SignsView: View {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized: picker = .camera
         case .notDetermined:
-            Task { if await AVCaptureDevice.requestAccess(for: .video) { picker = .camera } else { showDenied = true } }
-        default: showDenied = true
+            Task { if await AVCaptureDevice.requestAccess(for: .video) { picker = .camera } else { showDenied() } }
+        default: showDenied()
         }
     }
 

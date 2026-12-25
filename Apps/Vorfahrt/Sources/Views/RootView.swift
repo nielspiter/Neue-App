@@ -20,15 +20,17 @@ final class AppNav {
     var next: Session?
     /// Bezahlseite öffnen, sobald der laufende Vollbild-Ablauf zu ist (zwei Fenster gleichzeitig zeigt iOS nicht).
     var paywallNext = false
+    /// Bezahlseite offen; `-showPaywall YES` nur für automatische Bildschirmfotos.
+    var paywall = UserDefaults.standard.bool(forKey: "showPaywall")
     /// Von selbst abgegebene Prüfung, deren Ergebnis noch gezeigt werden soll.
     var finished: ExamRecord?
 
     /// Startet eine Übungsrunde. Ist die Gratis-Grenze für heute erreicht, öffnet sich stattdessen die Bezahlseite.
-    func practice(_ questions: [Question], kind: Session.Kind = .mixed, store: LearningStore, core: CoreServices) {
+    func practice(_ questions: [Question], kind: Session.Kind = .mixed, store: LearningStore) {
         guard !questions.isEmpty else { return }
         let round = store.round(questions)
         guard !round.isEmpty else {
-            if session == nil { core.isPaywallPresented = true } else { paywallNext = true; session = nil }
+            if session == nil { paywall = true } else { paywallNext = true; session = nil }
             return
         }
         let s = Session(kind: kind, questions: round)
@@ -36,27 +38,27 @@ final class AppNav {
     }
 }
 
-/// Menüleiste: Heute · Themen · Prüfung · Schilder · Ich. Eigene Leiste mit Verkehrszeichen-Formen als Symbole
-/// (Raute, Quadrat, Achteck, Dreieck, Kreis); der aktive Platz ist gefüllt.
+/// Menüleiste: Heute · Themen · Prüfung · Schilder · Ich. Jedes Bildzeichen sagt, was dahinter liegt
+/// (Straße, Stapel, Ankreuzfeld, Warndreieck, Person); über dem aktiven Platz liegt eine gelbe Straßenmarkierung.
 struct RootView: View {
     @Environment(LearningStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(AppNav.self) private var nav
     @Environment(\.scenePhase) private var phase
-    @State private var showDamaged = false
+    @State private var notice: Notice?
     /// Kalendertag, für den die Seiten gezeichnet sind; ein neuer Tag zeichnet „Heute“ neu.
     @State private var today = Calendar.current.startOfDay(for: .now)
 
     private struct TabItem: Identifiable {
         let id: String
         let key: String
-        let form: SignForm
+        let symbol: String
     }
 
     private let items = [
-        TabItem(id: "today", key: "tab.today", form: .diamond), TabItem(id: "topics", key: "tab.topics", form: .square),
-        TabItem(id: "exam", key: "tab.exam", form: .octagon), TabItem(id: "signs", key: "tab.signs", form: .triangle),
-        TabItem(id: "me", key: "tab.me", form: .circle)
+        TabItem(id: "today", key: "tab.today", symbol: "road.lanes"), TabItem(id: "topics", key: "tab.topics", symbol: "rectangle.stack"),
+        TabItem(id: "exam", key: "tab.exam", symbol: "checkmark.square"), TabItem(id: "signs", key: "tab.signs", symbol: "exclamationmark.triangle"),
+        TabItem(id: "me", key: "tab.me", symbol: "person")
     ]
 
     var body: some View {
@@ -77,10 +79,16 @@ struct RootView: View {
         }
         .asphalt()
         // Beim Scrollen verschwindet der Inhalt unter Uhr und Kamera, statt hindurchzuscheinen.
-        .overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.bg, ignoresSafeAreaEdges: .top) }
+        .overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 1).background(Palette.bg, ignoresSafeAreaEdges: .top)
+                SoftEdge(toTop: true)
+            }
+            .allowsHitTesting(false)
+        }
         .fullScreenCover(item: $nav.session, onDismiss: {
             if let s = nav.next { nav.next = nil; nav.session = s }
-            if nav.paywallNext { nav.paywallNext = false; core.isPaywallPresented = true }
+            if nav.paywallNext { nav.paywallNext = false; nav.paywall = true }
         }) { s in
             SessionView(session: s).environment(store).environment(nav).environment(core)
         }
@@ -88,10 +96,15 @@ struct RootView: View {
             ExamResultView(record: r, before: nil) { nav.finished = nil }
                 .asphalt().environment(store).environment(nav).environment(core)
         }
-        .alert(T("me.section.learn"), isPresented: $showDamaged) {
-            Button(T("common.close"), role: .cancel) {}
-        } message: { Text(T("data.damaged")) }
-        .onAppear { refresh(); showDamaged = store.wasDamaged; openShotIfRequested() }
+        .fullScreenCover(isPresented: $nav.paywall) {
+            PaywallPage { nav.paywall = false }.environment(store).environment(core)
+        }
+        .notice($notice)
+        .onAppear {
+            refresh()
+            if store.wasDamaged { notice = Notice(title: T("me.section.learn"), text: T("data.damaged"), cancel: T("common.close")) }
+            openShotIfRequested()
+        }
         .onChange(of: phase) { _, p in if p == .active { refresh() } }
         .onChange(of: core.purchases.hasAccess) { _, _ in store.setAccess(core.purchases.hasAccess) }
         .onReceive(NotificationCenter.default.publisher(for: .NSCalendarDayChanged).receive(on: RunLoop.main)) { _ in refresh() }
@@ -134,14 +147,10 @@ struct RootView: View {
                     nav.tab = item.id
                 } label: {
                     VStack(spacing: 6) {
-                        ZStack {
-                            if on {
-                                SignFormShape(form: item.form).fill(Palette.accent)
-                            } else {
-                                SignFormShape(form: item.form).stroke(Palette.muted, lineWidth: 1.6)
-                            }
-                        }
-                        .frame(width: 22, height: 22)
+                        Image(systemName: item.symbol).symbolVariant(on ? .fill : .none)
+                            .font(.system(size: 20, weight: on ? .semibold : .regular))
+                            .foregroundStyle(on ? Palette.ink : Palette.muted)
+                            .frame(height: 22)
                         Text(T(item.key))
                             .font(AppFont.text(11, weight: on ? .heavy : .regular, relativeTo: .caption2))
                             .foregroundStyle(on ? Palette.ink : Palette.muted)
@@ -149,6 +158,7 @@ struct RootView: View {
                     }
                     .padding(.top, 10)
                     .frame(maxWidth: .infinity, minHeight: 56, alignment: .top)
+                    .overlay(alignment: .top) { if on { Capsule().fill(Palette.marker).frame(width: 22, height: 4) } }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -178,6 +188,7 @@ struct SessionView: View {
     @State private var record: ExamRecord?
     @State private var wrong: [Question]?
     @State private var readinessBefore: Readiness.Estimate?
+    /// Anteil der Etappe vor dieser Runde: Von dort fährt das Auto am Ende weiter.
     @State private var roadBefore = 0.0
     @State private var hadExam = false
 
@@ -204,42 +215,78 @@ struct SessionView: View {
         }
         .asphalt()
         .onAppear {
-            roadBefore = store.road().progress
-            if UserDefaults.standard.string(forKey: "shotOpen") == "legdone" { wrong = Array(session.questions.prefix(2)) }
+            let p = store.legProgress(now: session.started)
+            roadBefore = p.total == 0 ? 0 : Double(p.done) / Double(p.total)
+            if UserDefaults.standard.string(forKey: "shotOpen") == "legdone" {
+                store.seedLegDone()
+                store.finishLeg()
+                wrong = Array(session.questions.prefix(2))
+            }
         }
     }
 }
 
-/// Nach einer Übungsrunde: wie viele richtig, wohin die Fragen gerückt sind; der gelbe Punkt fährt ein Stück weiter.
+/// Nach einer Übungsrunde. Ist die Etappe geschafft, fährt das Auto über die Ziellinie und die Tage in Folge stehen groß da;
+/// sonst zeigt die Zahl, wie viele richtig waren, und das Auto rückt auf der Etappe vor.
 struct LegDoneView: View {
     let session: Session
     let wrong: [Question]
     let roadBefore: Double
     let onDone: () -> Void
     @Environment(LearningStore.self) private var store
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var position: Double?
+
+    private var legDone: Bool { session.kind == .leg && store.isLegDone(now: session.started) }
+
+    /// Wo das Auto nach dieser Runde steht.
+    private var target: Double {
+        if legDone { return RoadView.past }
+        let p = store.legProgress(now: session.started)
+        return p.total == 0 ? 0 : p.done >= p.total ? RoadView.past : Double(p.done) / Double(p.total)
+    }
 
     var body: some View {
-        let count = session.questions.count
-        let legDone = session.kind == .leg && store.isLegDone(now: session.started)
+        let count = session.questions.count, right = count - wrong.count
+        let streak = store.streak()
+        let showsStreak = legDone && streak > 1
+        let p = store.legProgress(now: session.started)
+        let stage = store.road(now: session.started).stage
         VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(legDone ? T("done.leg") : T("done.round")).font(AppFont.body).foregroundStyle(Palette.muted)
-                    Text(T("done.title", count - wrong.count, count))
-                        .font(AppFont.head(40, relativeTo: .largeTitle)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true).padding(.top, 8)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(wrong.isEmpty ? T("done.allRight") : T("done.wrongBack", wrong.count))
-                        .font(AppFont.text(18)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 14)
-                    RoadBlock(from: roadBefore).padding(.top, 40)
-                    if store.streak() > 1 {
-                        Text(T("done.streak", store.streak())).font(AppFont.bodyBold).foregroundStyle(Palette.ink).padding(.top, 20)
+                    Text(legDone ? T("done.leg") : T("done.round")).font(AppFont.head(28, relativeTo: .title)).foregroundStyle(Palette.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: "\(showsStreak ? streak : right)").font(AppFont.number(148)).foregroundStyle(Palette.ink)
+                            .lineLimit(1).minimumScaleFactor(0.5).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        Text(showsStreak ? T("done.days", streak) : T("done.ofRight", count)).font(AppFont.text(20)).foregroundStyle(Palette.muted)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .accessibilityElement(children: .combine)
+                    .padding(.top, 20)
+                    RoadView(marks: max(1, p.total), progress: position ?? roadBefore, label: T("road.stage.a11y", stage, p.done, p.total), height: 170)
+                        .padding(.horizontal, -24).padding(.top, 28)
+                    RoadLabels(left: T("road.of", p.done, p.total), right: T("road.stage", stage))
+                    if showsStreak {
+                        Text(T("done.title", right, count)).font(AppFont.bodyBold).foregroundStyle(Palette.ink).padding(.top, 26)
+                    }
+                    Text(wrong.isEmpty ? T("done.allRight") : T("done.wrongBack", wrong.count))
+                        .font(AppFont.body).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, showsStreak ? 4 : 26)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 24).padding(.top, 48).padding(.bottom, 24)
+                .padding(.horizontal, 24).padding(.top, 40).padding(.bottom, 24)
             }
-            LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone).padding(.horizontal, 24).padding(.vertical, 12)
+            LaneButton(title: T("common.done"), systemImage: "checkmark", action: onDone)
+                .padding(.horizontal, 24).padding(.vertical, 12).softFooter()
+        }
+        .onAppear {
+            guard position == nil else { return }
+            if reduceMotion { position = target } else {
+                position = roadBefore
+                withAnimation(.easeInOut(duration: 1.6).delay(0.35)) { position = target }
+            }
         }
     }
 }
