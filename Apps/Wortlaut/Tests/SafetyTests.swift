@@ -32,9 +32,10 @@ final class SafetyTests: XCTestCase {
         container = nil
     }
 
-    private func recorder(freeBytes: @escaping () -> Int64? = { nil }, write: @escaping AudioTap.Write = { try $0.write(from: $1) }) -> Recorder {
+    private func recorder(offerResume: Double = 20, freeBytes: @escaping () -> Int64? = { nil },
+                          write: @escaping AudioTap.Write = { try $0.write(from: $1) }) -> Recorder {
         let timing = Recorder.Timing(final: 0.3, resumeDelays: [0, 0.05], quietBase: 0.01, quietMax: 0.05, draftEvery: 0.1, tick: 0.05,
-                                     silenceOfInput: 600, settle: 0.02)
+                                     silenceOfInput: 600, settle: 0.02, offerResume: offerResume)
         let clock = clock
         return Recorder(languageCode: "de-DE", input: input, speech: speech, store: store, alerts: alerts, timing: timing,
                         now: { clock.now }, freeBytes: freeBytes, write: write)
@@ -319,6 +320,21 @@ final class SafetyTests: XCTestCase {
         XCTAssertEqual(recorder.gaps.first { $0.kind == .interruption }?.missing ?? 0, 300, accuracy: 0.1)
     }
 
+    /// Meldet das iPhone das Ende eines Anrufs nicht, gibt es nach einer Weile einen Knopf zum Weitermachen.
+    func testResumeIsOfferedWhenTheCallNeverEnds() async {
+        let recorder = recorder(offerResume: 0.3)
+        await recorder.start()
+        input.play(2)
+        NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+                                        userInfo: [AVAudioSessionInterruptionTypeKey: AVAudioSession.InterruptionType.began.rawValue])
+        await wait("unterbrochen") { recorder.phase == .interrupted }
+        await wait("Knopf angeboten") { recorder.offersResume }
+        recorder.resume()
+        XCTAssertEqual(recorder.phase, .recording)
+        XCTAssertFalse(recorder.offersResume)
+        await recorder.stop()
+    }
+
     func testOutageOfRecognitionLeavesTextGap() async {
         let recorder = recorder()
         await recorder.start()
@@ -381,6 +397,7 @@ final class SafetyTests: XCTestCase {
         input.play(3)
         await wait("angehalten") { recorder.phase == .interrupted }
         XCTAssertTrue(recorder.storageFull)
+        XCTAssertTrue(recorder.offersResume)
         XCTAssertEqual(alerts.reasons.last, .storage, "Die Mitteilung nennt den vollen Speicher")
         XCTAssertEqual(recorder.elapsed, 12, accuracy: 0.2, "Die Uhr zählt nur, was gesichert ist")
         disk.isFull = false
@@ -421,10 +438,27 @@ final class LanguageAndPlusTests: XCTestCase {
         UserDefaults.standard.set("fr", forKey: AppLanguageChoice.storageKey)
         XCTAssertEqual(T("plus.title"), "Transcrire sans limite")
         let today = Date(timeIntervalSince1970: 1_797_940_800) // 22.12.2026
-        let fine = PlusPlan.finePrint(priceLine: T("plus.perYear", "29,99 €"), trialDays: 7, today: today)
-        XCTAssertTrue(fine.contains("décembre 2026"), fine)
-        XCTAssertTrue(fine.contains("29,99 € par an"), fine)
-        XCTAssertFalse(PlusPlan.finePrint(priceLine: "29,99 €", trialDays: 0).contains("7"), "Ohne Anspruch keine Gratis-Tage")
+        let fine = PlusPlan.finePrint(isYearly: true, price: "29,99 €", trialDays: 7, today: today)
+        XCTAssertTrue(fine.replacingOccurrences(of: "\u{00A0}", with: " ").contains("décembre 2026"), fine)
+        XCTAssertTrue(fine.contains("29,99 €"), fine)
+        let monthly = PlusPlan.finePrint(isYearly: false, price: "4,99 €", trialDays: 0, today: today)
+        XCTAssertTrue(monthly.contains(T("plus.perMonth", "4,99 €")), monthly)
+        XCTAssertFalse(monthly.contains("7") || monthly.contains("2026"), "Ohne Anspruch keine Gratis-Tage")
+    }
+
+    /// Betrag, Tag und Zeitraum stehen in jeder Sprache im Kaufhinweis; Jahr und Monat sind unterschiedliche Sätze.
+    func testFinePrintNamesDayAndPriceInEveryLanguage() {
+        let today = Date(timeIntervalSince1970: 1_797_940_800)
+        for code in AppLanguageChoice.codes {
+            UserDefaults.standard.set(code, forKey: AppLanguageChoice.storageKey)
+            let yearly = PlusPlan.finePrint(isYearly: true, price: "29,99", trialDays: 7, today: today)
+            let monthly = PlusPlan.finePrint(isYearly: false, price: "29,99", trialDays: 7, today: today)
+            XCTAssertNotEqual(yearly, monthly, code)
+            for text in [yearly, monthly] {
+                XCTAssertTrue(text.contains("29,99") && text.contains("2026"), "\(code): \(text)")
+                XCTAssertFalse(text.contains("%") || text.contains("plus."), "\(code): \(text)")
+            }
+        }
     }
 
     func testDatesUseTheHabitsOfTheLanguage() {
@@ -469,9 +503,9 @@ final class LanguageAndPlusTests: XCTestCase {
         XCTAssertEqual(Allowance.logged(defaults: defaults).count, 1, "Alte Zeitpunkte werden vergessen")
     }
 
-    func testBandIsTintedUntilNamesAreGiven() {
+    func testBandIsGreyUntilNamesAreGiven() {
         var segments = [Segment(start: 0, end: 5, text: "a"), Segment(start: 5, end: 9, text: "b")]
-        XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.first, .first])
+        XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.unknown, .unknown])
         segments[0].speaker = "Ich"
         XCTAssertEqual(Band.make(segments: segments, duration: 9).spans.map(\.voice), [.me, .unknown])
     }

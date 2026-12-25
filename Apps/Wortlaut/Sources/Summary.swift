@@ -17,6 +17,21 @@ struct SummaryLine: Equatable {
             return line.isEmpty ? nil : SummaryLine(text: line, isBullet: false)
         }
     }
+
+    /// Beginn des Absatzes, in dem es darum ging: mindestens zwei gemeinsame Wörter ab 4 Buchstaben, und kein anderer Absatz
+    /// passt ebenso gut. Sonst lieber keine Stelle als eine falsche.
+    static func time(of line: String, in segments: [Segment]) -> Double? {
+        let wanted = words(line)
+        guard wanted.count >= 2 else { return nil }
+        let scores = segments.map { (start: $0.start, count: wanted.intersection(words($0.text)).count) }
+        guard let best = scores.map(\.count).max(), best >= 2 else { return nil }
+        let matches = scores.filter { $0.count == best }
+        return matches.count == 1 ? matches[0].start : nil
+    }
+
+    private static func words(_ text: String) -> Set<String> {
+        Set(text.lowercased().split { !$0.isLetter }.map(String.init).filter { $0.count >= 4 })
+    }
 }
 
 /// Zusammenfassung nur mit Apples Sprachmodell **auf diesem iPhone** (iOS 26 und Apple Intelligence).

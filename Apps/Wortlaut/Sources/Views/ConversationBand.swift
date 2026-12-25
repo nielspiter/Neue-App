@@ -1,63 +1,96 @@
 import SwiftUI
 import PhotoCore
 
-/// Das Gesprächsband, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Die anderen stehen über der Mittellinie,
-/// „Ich“ darunter; so liest man es auch ohne Farben. Länge maßstäblich zur Dauer, Stücke maßstäblich zur Redezeit,
-/// markierte Stellen als Fähnchen darüber. In der Abschrift wandert ein Zeiger mit.
+/// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Die anderen stehen über der Mittellinie,
+/// „Ich“ darunter, grau in der Mitte, wer noch keinen Namen hat; so liest man es auch ohne Farben. Er füllt immer die
+/// volle Breite. Fähnchen: markierte Stellen. In der Abschrift wandert ein Zeiger mit, in der Suche tragen die Fundstellen
+/// einen Ring.
 struct ConversationBand: View {
     let band: Band
-    /// Anteil der verfügbaren Breite (längstes Gespräch der Liste = 1).
-    var scale: Double = 1
     /// Zeigerstelle in Sekunden; `nil` = kein Zeiger.
     var pointer: Double?
+    /// Fundstellen in Sekunden (dann ohne Fähnchen).
+    var hits: [Double] = []
     /// Höhe einer Spur; über und unter der Mittellinie liegt je eine.
     var lane: CGFloat = 9
+    /// Kleinere Fähnchen in ruhigen Listenzeilen.
+    var flagScale: CGFloat = 1
+    var showsFlags = true
+    /// Farbe des Grundes, auf dem der Streifen liegt (Hof des Zeigers).
+    var ground: Color = AppRecipe.Palette.paper
 
     static let flagHeight: CGFloat = 11
+    static let hitMargin: CGFloat = 7
     private typealias P = AppRecipe.Palette
 
     /// Beide Spuren und die Mittellinie.
-    private var height: CGFloat { lane * 2 + 2 }
+    private var lanes: CGFloat { lane * 2 + 2 }
+    private var top: CGFloat { !hits.isEmpty ? Self.hitMargin : showsFlags ? Self.flagHeight * flagScale : pointer == nil ? 0 : 4 }
+    private var bottom: CGFloat { !hits.isEmpty ? Self.hitMargin : pointer == nil ? 0 : 4 }
 
     var body: some View {
-        GeometryReader { geo in
-            let width = min(geo.size.width, max(28, geo.size.width * scale))
-            Canvas { context, size in
-                draw(in: context, size: size)
-            }
-            .frame(width: width)
+        let layout = BandLayout(band, focus: hits + [pointer].compactMap { $0 })
+        Canvas { context, size in
+            draw(layout, in: context, size: size)
         }
-        .frame(height: height + Self.flagHeight + (pointer == nil ? 0 : 4))
+        .frame(height: lanes + top + bottom)
+        .frame(maxWidth: .infinity)
         .accessibilityHidden(true)
     }
 
-    private func draw(in context: GraphicsContext, size: CGSize) {
-        let top = Self.flagHeight
-        let middle = top + height / 2
+    private func draw(_ layout: BandLayout, in context: GraphicsContext, size: CGSize) {
+        let middle = top + lanes / 2
+        let step = size.width / CGFloat(layout.fields)
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
+        let spots = hits.map { hit in
+            CGRect(x: min(size.width - 18.6, max(0.6, size.width * layout.position(of: hit) - 5)), y: 0.6, width: 18, height: size.height - 1.2)
+        }
+        for spot in spots { context.fill(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.marker)) }
 
-        let fields = max(1, Int(size.width / 6))
-        let step = size.width / CGFloat(fields)
-        for run in band.runs(fields: fields) {
-            let width = max(2, CGFloat(run.to - run.from) * step - 1.5)
-            let rect = CGRect(x: CGFloat(run.from) * step, y: laneTop(run.voice, middle: middle), width: width, height: lane)
-            context.fill(Path(roundedRect: rect, cornerRadius: min(2, width / 2)), with: .color(Self.color(run.voice)))
+        for run in layout.runs {
+            let width = max(2, CGFloat(run.to - run.from) * step - 2)
+            let rect = CGRect(x: CGFloat(run.from) * step, y: Self.laneTop(run.voice, lane: lane, middle: middle), width: width, height: lane)
+            context.fill(Path(roundedRect: rect, cornerRadius: min(lane > 14 ? 4 : 3, width / 2)), with: .color(Self.color(run.voice)))
         }
-        drawHoles(in: context, size: size, top: top)
-        for mark in band.marks {
-            let x = min(size.width - 9, max(0, size.width * CGFloat(mark / band.duration)))
-            context.fill(Self.flag(x: x, foot: middle), with: .color(P.ink))
+        drawEmptyPlaces(layout, in: context, width: size.width)
+        for cut in layout.cuts {
+            let from = CGFloat(cut.lowerBound) * step, to = CGFloat(cut.upperBound) * step - 2
+            context.fill(Path(CGRect(x: from - 1, y: middle - 1.5, width: to - from + 3, height: 3)), with: .color(ground))
+            context.stroke(Self.dash(from: from, to: to, y: middle), with: .color(P.muted), style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
         }
-        if let pointer {
-            let x = min(size.width - 2, max(2, size.width * CGFloat(pointer / band.duration)))
-            let bar = CGRect(x: x - 1.5, y: top - 3, width: 3, height: height + 7)
-            context.fill(Path(roundedRect: bar.insetBy(dx: -2, dy: 0), cornerRadius: 1.5), with: .color(P.paper))
+        for spot in spots { context.stroke(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.brick), lineWidth: 1.2) }
+        drawFlagsAndPointer(layout, in: context, size: size, middle: middle)
+    }
+
+    /// Ton ohne Text: ein leerer Rahmen.
+    private func drawEmptyPlaces(_ layout: BandLayout, in context: GraphicsContext, width: CGFloat) {
+        for hole in band.holes where hole.end - hole.start >= 0.01 {
+            let from = width * layout.position(of: hole.start), to = width * layout.position(of: min(hole.end, band.duration))
+            let frame = CGRect(x: from + 0.75, y: top + 0.75, width: max(6, to - from - 3), height: lanes - 1.5)
+            context.fill(Path(roundedRect: frame.insetBy(dx: -1.5, dy: -0.75), cornerRadius: 3), with: .color(ground))
+            context.stroke(Path(roundedRect: frame, cornerRadius: 3), with: .color(P.muted), lineWidth: 1.5)
+        }
+    }
+
+    private func drawFlagsAndPointer(_ layout: BandLayout, in context: GraphicsContext, size: CGSize, middle: CGFloat) {
+        let place = pointer.map { min(size.width - 2, max(2, size.width * layout.position(of: $0))) }
+        if showsFlags, hits.isEmpty {
+            for mark in band.marks {
+                var x = min(size.width - 9.5 * flagScale, max(0, size.width * layout.position(of: mark)))
+                // Zeiger und Fähnchen an derselben Stelle: das Fähnchen rückt daneben, sonst verschmelzen beide.
+                if let place, abs(x - place) < 6 { x = min(size.width - 9.5 * flagScale, place + 5) }
+                context.fill(Self.flag(x: x, foot: middle, scale: flagScale), with: .color(P.ink))
+            }
+        }
+        if let place {
+            let bar = CGRect(x: place - 1.5, y: top - 3, width: 3, height: lanes + 6)
+            context.fill(Path(roundedRect: bar.insetBy(dx: -2, dy: 0), cornerRadius: 1.5), with: .color(ground))
             context.fill(Path(roundedRect: bar, cornerRadius: 1.5), with: .color(P.ink))
         }
     }
 
     /// Über der Linie die anderen, darunter „Ich“, auf der Linie Stimmen ohne Namen.
-    private func laneTop(_ voice: Band.Voice, middle: CGFloat) -> CGFloat {
+    nonisolated static func laneTop(_ voice: Band.Voice, lane: CGFloat, middle: CGFloat) -> CGFloat {
         switch voice {
         case .first, .third: return middle - 1 - lane
         case .me: return middle + 1
@@ -65,42 +98,29 @@ struct ConversationBand: View {
         }
     }
 
-    /// Lücken: ein Schnitt, wo Ton fehlt; ein leerer Rahmen, wo es Ton, aber keinen Text gibt.
-    private func drawHoles(in context: GraphicsContext, size: CGSize, top: CGFloat) {
-        for hole in band.holes {
-            let from = size.width * CGFloat(hole.start / band.duration)
-            let to = size.width * CGFloat(min(hole.end, band.duration) / band.duration)
-            if to - from < 4 {
-                let x = min(size.width - 4, max(4, from))
-                context.fill(Path(CGRect(x: x - 4, y: top - 1, width: 8, height: height + 2)), with: .color(P.paper))
-                for edge in [x - 3, x + 2] {
-                    context.fill(Path(CGRect(x: edge, y: top - 1, width: 1, height: height + 2)), with: .color(P.muted))
-                }
-            } else {
-                let frame = CGRect(x: from + 0.5, y: top + 0.5, width: to - from - 2, height: height - 1)
-                context.fill(Path(roundedRect: frame, cornerRadius: 2), with: .color(P.paper))
-                context.stroke(Path(roundedRect: frame, cornerRadius: 2), with: .color(P.muted), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-            }
-        }
+    nonisolated static func dash(from: CGFloat, to: CGFloat, y: CGFloat) -> Path {
+        var line = Path()
+        line.move(to: CGPoint(x: from, y: y))
+        line.addLine(to: CGPoint(x: max(from + 1, to), y: y))
+        return line
     }
 
-    /// Das Fähnchen: Mast bis `foot`, Wimpel nach rechts. Auch auf der Bezahlseite.
-    static func flag(x: CGFloat, foot: CGFloat) -> Path {
+    /// Das Fähnchen: Mast bis `foot`, Wimpel nach rechts.
+    nonisolated static func flag(x: CGFloat, foot: CGFloat, top: CGFloat = 0, scale: CGFloat = 1) -> Path {
         var flag = Path()
-        flag.addRect(CGRect(x: x, y: 0, width: 1.5, height: foot))
-        flag.move(to: CGPoint(x: x + 1.5, y: 0))
-        flag.addLine(to: CGPoint(x: x + 9, y: 3.5))
-        flag.addLine(to: CGPoint(x: x + 1.5, y: 7))
+        flag.addRect(CGRect(x: x, y: top, width: 1.5, height: foot - top))
+        flag.move(to: CGPoint(x: x + 1.5, y: top))
+        flag.addLine(to: CGPoint(x: x + 1.5 + 8 * scale, y: top + 3.6 * scale))
+        flag.addLine(to: CGPoint(x: x + 1.5, y: top + 7.2 * scale))
         flag.closeSubpath()
         return flag
     }
 
-    /// Beispiel für Einstieg, leeren Start und die Bezahlseite ohne Preise.
-    static let sample = Band(spans: [Band.Span(start: 0, end: 18, voice: .first), Band.Span(start: 19, end: 26, voice: .me),
-                                     Band.Span(start: 27, end: 47, voice: .first), Band.Span(start: 49, end: 53, voice: .me),
-                                     Band.Span(start: 54, end: 66, voice: .first), Band.Span(start: 68, end: 79, voice: .me),
-                                     Band.Span(start: 80, end: 100, voice: .first)],
-                             marks: [30], duration: 100)
+    /// Beispiel für den Einstieg und die leere Startseite: Fähnchen, Pause und beide Seiten kommen einmal vor.
+    static let sample = Band(spans: [Band.Span(start: 0, end: 6, voice: .first), Band.Span(start: 6, end: 9, voice: .me),
+                                     Band.Span(start: 9, end: 17, voice: .first), Band.Span(start: 18, end: 22, voice: .me),
+                                     Band.Span(start: 22, end: 28, voice: .first)],
+                             marks: [11.2], duration: 28)
 
     static func color(_ voice: Band.Voice) -> Color {
         switch voice {
@@ -109,6 +129,124 @@ struct ConversationBand: View {
         case .third: return P.voiceThird
         case .unknown: return P.voice3
         }
+    }
+}
+
+/// Dasselbe Fähnchen als Zeichen neben Text.
+struct FlagMark: Shape {
+    func path(in rect: CGRect) -> Path {
+        ConversationBand.flag(x: rect.minX, foot: rect.maxY, top: rect.minY, scale: (rect.width - 1.5) / 8)
+    }
+}
+
+/// Kurzer Streifen eines Gesprächs (Ordner, Ich): Seine Länge steht für die Dauer, ohne Fähnchen und Schnitte.
+struct ShortBand: View {
+    /// `nil` = mehrere ältere Gespräche zusammen, als graues Stück.
+    let band: Band?
+    let width: CGFloat
+    var lane: CGFloat = 9
+
+    var body: some View {
+        Canvas { context, size in
+            let middle = size.height / 2
+            guard let band else {
+                let rect = CGRect(x: 0, y: middle - lane / 2, width: size.width, height: lane)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(3, size.width / 2)), with: .color(AppRecipe.Palette.voice3))
+                return
+            }
+            context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(AppRecipe.Palette.line))
+            var x: CGFloat = 0
+            for piece in band.short(width: size.width) {
+                let rect = CGRect(x: x, y: ConversationBand.laneTop(piece.voice, lane: lane, middle: middle), width: piece.width, height: lane)
+                context.fill(Path(roundedRect: rect, cornerRadius: min(3, piece.width / 2)), with: .color(ConversationBand.color(piece.voice)))
+                x += piece.width + 2
+            }
+        }
+        .frame(width: max(5, width), height: lane * 2 + 2)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Mehrere Gespräche nebeneinander in einem gemeinsamen Maßstab. Sind es viele, stehen die neuesten einzeln und der Rest
+/// als ein graues Stück davor.
+struct ShortBands: View {
+    let conversations: [Conversation]
+    /// Dauer, die der vollen Breite entspricht (längster Ordner).
+    let full: Double
+    /// So viele stehen höchstens einzeln.
+    let limit: Int
+    var joint: CGFloat = 8
+    var lane: CGFloat = 9
+    /// Ältestes links (Ich) oder neuestes links (Ordner).
+    var oldestFirst = false
+
+    private struct Item: Identifiable {
+        let id: Int
+        let band: Band?
+        let duration: Double
+    }
+
+    var body: some View {
+        let items = self.items
+        GeometryReader { geo in
+            let room = max(10, geo.size.width - CGFloat(items.count - 1) * joint)
+            HStack(spacing: joint) {
+                ForEach(items) { item in
+                    ShortBand(band: item.band, width: room * CGFloat(item.duration / max(full, 1)), lane: lane)
+                }
+            }
+        }
+        .frame(height: lane * 2 + 2)
+        .accessibilityHidden(true)
+    }
+
+    private var items: [Item] {
+        let sorted = conversations.sorted { $0.createdAt > $1.createdAt }
+        let single = sorted.count > limit ? limit - 1 : sorted.count
+        var result = sorted.prefix(single).enumerated().map { Item(id: $0.offset, band: BandCache.band(for: $0.element), duration: $0.element.duration) }
+        let rest = sorted.dropFirst(single).reduce(0) { $0 + $1.duration }
+        if rest > 0 { result.append(Item(id: single, band: nil, duration: rest)) }
+        return oldestFirst ? result.reversed() : result
+    }
+}
+
+/// Dauer als leichte große Zahl, die Einheit kleiner und ruhiger: „19 Min.“, „4 Std. 28 Min.“.
+struct DurationLabel: View {
+    let seconds: Double
+    let size: CGFloat
+    var style: Font.TextStyle = .title2
+
+    var body: some View {
+        parts.reduce(Text(verbatim: "")) { text, part in
+            text + Text(verbatim: part.text)
+                .font(AppRecipe.Typo.gantari(part.isNumber ? size : size * 0.68, part.isNumber ? .light : .regular, relativeTo: style))
+                .foregroundColor(part.isNumber ? AppRecipe.Palette.ink : AppRecipe.Palette.muted)
+        }
+        .monospacedDigit()
+        .accessibilityLabel(DurationText.full(seconds))
+    }
+
+    /// Zahlen und Einheiten getrennt; die Wörter kommen aus der Übersetzung.
+    private var parts: [(text: String, isNumber: Bool)] {
+        var result: [(text: String, isNumber: Bool)] = []
+        for character in DurationText.full(seconds) {
+            // Zwischenräume gehören zur Einheit.
+            let isNumber = character.isNumber
+            if let last = result.last, last.isNumber == isNumber { result[result.count - 1].text.append(character) } else {
+                result.append((String(character), isNumber))
+            }
+        }
+        return result
+    }
+}
+
+/// „19 Min.“ oder „4 Std. 28 Min.“, nie umbrochen.
+enum DurationText {
+    static func full(_ seconds: Double) -> String {
+        let minutes = max(1, Int((seconds / 60).rounded()))
+        let text = minutes < 60 ? T("folders.minutes", minutes)
+            : minutes % 60 == 0 ? T("folders.hours", minutes / 60) : T("folders.hoursMinutes", minutes / 60, minutes % 60)
+        return text.replacingOccurrences(of: " ", with: "\u{00A0}")
     }
 }
 
@@ -146,60 +284,79 @@ enum BandCache {
     }
 }
 
-/// Zeile eines Gesprächs an einer linken Kante: Titel, Angaben, Gesprächsband. Das neueste ist größer und zeigt den Satz,
-/// den der Nutzer darin zuerst markiert hat.
+/// Zeile eines Gesprächs an einer linken Kante: Titel und Dauer auf einer Grundlinie, Angaben, Gesprächsstreifen. Das neueste
+/// ist größer und zeigt den Satz, den der Nutzer darin zuerst markiert hat.
 struct ConversationRow: View {
     let conversation: Conversation
-    /// Dauer des längsten Gesprächs der Liste: Maßstab der Bänder.
-    let longest: Double
     var isNewest = false
     /// Im Ordner fehlt die Überschrift mit dem Tag; dann steht er in der Zeile.
     var showsDay = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(conversation.title)
-                .font(AppRecipe.Typo.gantari(isNewest ? 24 : 19, .semibold, relativeTo: isNewest ? .title2 : .headline))
-                .foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .keepsWordsWhole()
+        VStack(alignment: .leading, spacing: 0) {
+            heading
             Text(meta).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            ConversationBand(band: BandCache.band(for: conversation), scale: conversation.duration / max(longest, 1))
-                .padding(.top, 3)
+                .padding(.top, 2)
+            ConversationBand(band: BandCache.band(for: conversation), lane: isNewest ? 9 : 7, flagScale: isNewest ? 1 : 0.8)
+                .padding(.top, 5)
             if isNewest, let quote = BandCache.quote(for: conversation) {
-                Text(AppLanguageChoice.quoted(TranscriptSearch.opening(quote, limit: 110)))
-                    .font(.body).foregroundStyle(P.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    FlagMark().fill(P.ink).frame(width: 11, height: 15)
+                        .alignmentGuide(.firstTextBaseline) { $0[.bottom] - 1 }
+                    Text(AppLanguageChoice.quoted(TranscriptSearch.opening(quote, limit: 110)))
+                        .font(.body).foregroundStyle(P.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, 10)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
     }
 
+    @ViewBuilder private var heading: some View {
+        if typeSize.isAccessibilitySize {
+            title
+            DurationLabel(seconds: conversation.duration, size: 22).padding(.top, 2)
+        } else {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                title.frame(maxWidth: .infinity, alignment: .leading)
+                DurationLabel(seconds: conversation.duration, size: isNewest ? 30 : 22)
+                    .lineLimit(1).fixedSize()
+            }
+        }
+    }
+
+    private var title: some View {
+        Text(conversation.title)
+            .font(AppRecipe.Typo.gantari(isNewest ? 25 : 19, .semibold, relativeTo: isNewest ? .title2 : .headline))
+            .foregroundStyle(P.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .keepsWordsWhole()
+    }
+
     private var meta: String {
-        var parts = [conversation.createdAt.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: AppLanguageChoice.locale)),
-                     T("folders.minutes", max(1, Int((conversation.duration / 60).rounded())))]
-        if showsDay { parts.insert(DayText.short(conversation.createdAt, now: .now), at: 0) }
+        var parts = [DayText.time(conversation.createdAt)]
+        if showsDay { parts.insert(DayText.short(conversation.createdAt, now: AppClock.now), at: 0) }
         // Im Ordner steht sein Name schon oben.
         if !showsDay, let folder = conversation.folder { parts.append(folder.name) }
-        return parts.joined(separator: " · ")
+        return MetaText.joined(parts, typeSize: typeSize)
+    }
+}
+
+/// Angaben in einer Zeile: Der Punkt steht nie am Zeilenende, bei sehr großer Schrift trennen Kommas.
+enum MetaText {
+    static func joined(_ parts: [String], typeSize: DynamicTypeSize) -> String {
+        typeSize.isAccessibilitySize ? parts.joined(separator: ", ") : parts.joined(separator: " ·\u{00A0}")
     }
 }
 
 extension View {
-    /// Zeilen einer Einstellungsliste auf dem Seitengrund, mit den Haarlinien des Systems und dem Rand der App.
-    func flatRows() -> some View {
-        listRowBackground(AppRecipe.Palette.paper)
-            .listRowSeparatorTint(AppRecipe.Palette.line)
-            .listRowInsets(EdgeInsets(top: 12, leading: AppRecipe.margin, bottom: 12, trailing: AppRecipe.margin))
-    }
-
     /// Zeile ohne Trennlinie auf dem Seitengrund, überall mit demselben Rand von 20 pt.
     func plainRow(top: CGFloat = 0, bottom: CGFloat = 0) -> some View {
         listRowSeparator(.hidden)

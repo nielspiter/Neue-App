@@ -4,10 +4,12 @@ import Speech
 import StoreKit
 import PhotoCore
 
-/// Ich: große Überschrift, Datenblatt („Übertragen: nichts“, Ort, Speicher, Konto), darunter eine flache Liste mit Sprache, Erkennung, Teilen, Einwilligungs-Hinweis, Abo und Rechtlichem.
+/// Ich: groß die Dauer aller Gespräche, darunter alle als ein Streifen, der belegte Speicher und „Nichts gesendet“. Dann eine
+/// flache Liste: Abo, Sprachen, Teilen, die Frage nach dem Einverständnis, Rechtliches und ganz unten Löschen.
 /// Eigene Seite statt `CoreSettingsView`, weil deren Datenschutz-Block von Fotos und einem KI-Dienst spricht
 /// (Wunsch an den Kern in APP.md).
 struct ProfileView: View {
+    @Binding var path: NavigationPath
     @Environment(\.openPlus) private var openPlus
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -22,128 +24,27 @@ struct ProfileView: View {
     @State private var confirmDelete = false
     @State private var restoreMessage: String?
     @State private var bytes: Int64 = 0
-    @State private var showDataSheet = false
 
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { proxy in
+        ScrollViewReader { proxy in
             List {
-                Section {
-                    Text(T("me.title")).paperTitle()
-                        .plainRow(top: 12, bottom: 12)
-                    Button { showDataSheet = true } label: { dataSheetCard }
-                        .buttonStyle(.plain)
-                        .plainRow()
+                Text(T("me.title")).paperTitle().plainRow(top: 12, bottom: 12)
+                overview.plainRow(bottom: 10)
+                settings
+                Color.clear.frame(height: 14).accessibilityHidden(true).plainRow()
+                legal
+                // Gefährliche Aktion räumlich abgesetzt, mit Rückfrage.
+                Button { confirmDelete = true } label: {
+                    Text(T("me.delete")).font(.body).foregroundStyle(P.danger)
+                        .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
-
-                groupGap
-                Section {
-                    Picker(selection: $appLanguage) {
-                        Text(T("me.appLanguage.system")).tag("")
-                        ForEach(AppLanguageChoice.codes, id: \.self) { code in
-                            Text(AppLanguageChoice.ownName(code)).tag(code)
-                        }
-                    } label: {
-                        Label(T("me.appLanguage"), systemImage: "globe")
-                    }
-                    NavigationLink {
-                        RecognitionLanguageView(selection: languageBinding)
-                    } label: {
-                        if typeSize >= .xxLarge {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Label(T("me.language"), systemImage: "mic")
-                                Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
-                            }
-                        } else {
-                            HStack(spacing: 8) {
-                                Label(T("me.language"), systemImage: "mic")
-                                Spacer(minLength: 0)
-                                Text(Self.shortLanguageName(languageBinding.wrappedValue)).foregroundStyle(P.muted)
-                                    .lineLimit(1).fixedSize()
-                            }
-                        }
-                    }
-                    NavigationLink {
-                        ExportSettingsView(options: $options)
-                    } label: {
-                        LabeledContent {
-                            Text(options.speakers ? T("me.export.speakersOn") : T("me.export.speakersOff"))
-                        } label: {
-                            Label(T("me.export"), systemImage: "square.and.arrow.up")
-                        }
-                    }
-                    Toggle(isOn: $consentEachTime) {
-                        Label {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(T("me.consent"))
-                                Text(T("me.consent.sub")).font(.footnote).foregroundStyle(P.muted)
-                            }
-                        } icon: {
-                            Image(systemName: "hand.raised")
-                        }
-                    }
-                    .tint(P.brick)
-                }
-                .flatRows()
-                .onChange(of: options) { _, value in value.save() }
-                smallPrint(T("me.consent.footer"))
-
-                Section {
-                    if core.purchases.hasAccess {
-                        LabeledContent {
-                            Text(T("me.plus.active"))
-                        } label: {
-                            Label(T("me.plus"), systemImage: "infinity")
-                        }
-                        Button(T("me.manage")) { showManage = true }
-                    } else {
-                        Button(action: openPlus) {
-                            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 8))
-                            layout {
-                                Label {
-                                    VStack(alignment: .leading, spacing: 2) {
-                                        Text(T("me.plus")).foregroundStyle(P.ink)
-                                        Text(T("me.free.sub", Allowance.freePerWeek)).font(.footnote).foregroundStyle(P.muted)
-                                    }
-                                } icon: {
-                                    Image(systemName: "infinity").foregroundStyle(P.ink)
-                                }
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                Text(T("me.free") + " · " + T("me.try"))
-                                    .font(.subheadline)
-                                    .underline()
-                                    .foregroundStyle(P.ink)
-                            }
-                        }
-                    }
-                    Button(T("me.restore")) {
-                        Task {
-                            restoreMessage = PlusPlan.restoreMessage(await core.purchases.restorePurchases())
-                        }
-                    }
-                }
-                .flatRows()
-
-                groupGap
-                Section {
-                    Button(T("me.privacy")) { openURL(core.config.legal.privacy) }
-                    Button(T("me.terms")) { openURL(core.config.legal.terms) }
-                    if let support = core.config.legal.support { Button(T("me.support")) { openURL(support) } }
-                }
-                .flatRows()
-                smallPrint(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
-
-                // Gefährliche Aktion räumlich abgesetzt (Astra R3), mit Rückfrage.
-                Section {
-                    Button(role: .destructive) { confirmDelete = true } label: {
-                        Label(T("me.delete"), systemImage: "trash").foregroundStyle(P.danger)
-                    }
-                    .accessibilityIdentifier("me.delete")
-                    .id("end")
-                }
-                .flatRows()
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("me.delete")
+                .plainRow(top: 14, bottom: 12)
+                .id("end")
             }
             // Nur für Bildschirmfotos: `-shotEnd YES` zeigt das Ende der Seite, `-shotSheet deleteAll` die Rückfrage.
             .task {
@@ -153,92 +54,162 @@ struct ProfileView: View {
                 proxy.scrollTo("end", anchor: .bottom)
                 if defaults.string(forKey: "shotSheet") == "deleteAll" { confirmDelete = true }
             }
-            }
-            .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 1)
-            .scrollContentBackground(.hidden)
-            .background(P.paper)
-            .coversStatusBar()
-            .tint(P.ink)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showDataSheet) { DataSheetView() }
-            .manageSubscriptionsSheet(isPresented: $showManage)
-            .onAppear { bytes = Storage.usedBytes() }
-            .confirmationDialog(T("me.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
-                Button(T("me.delete.confirm"), role: .destructive) { deleteAll() }
-            } message: {
-                Text(T("me.delete.body"))
-            }
-            .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
-                Button(T("common.ok")) {}
-            }
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .background(P.paper)
+        .coversStatusBar()
+        .manageSubscriptionsSheet(isPresented: $showManage)
+        .onAppear {
+            bytes = UserDefaults.standard.bool(forKey: "seedDemo") ? DemoData.bytes(of: conversations) : Storage.usedBytes()
+            options = .saved
+        }
+        .confirmationDialog(T("me.delete.title"), isPresented: $confirmDelete, titleVisibility: .visible) {
+            Button(T("me.delete.confirm"), role: .destructive) { deleteAll() }
+        } message: {
+            Text(T("me.delete.body"))
+        }
+        .alert(restoreMessage ?? "", isPresented: Binding(get: { restoreMessage != nil }, set: { if !$0 { restoreMessage = nil } })) {
+            Button(T("common.ok")) {}
         }
     }
 
-    /// Abstand statt Kästen: Die Gruppen der Seite trennt nur Luft.
-    private var groupGap: some View { Color.clear.frame(height: 26).accessibilityHidden(true).plainRow() }
+    // MARK: Überblick
+
+    private var overview: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if !conversations.isEmpty {
+                let total = conversations.reduce(0) { $0 + $1.duration }
+                DurationLabel(seconds: total, size: 56, style: .largeTitle)
+                    .tracking(-1)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.leading, -2)
+                Text(conversations.count == 1 ? T("me.total.one") : T("me.total", conversations.count))
+                    .font(.body).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                ShortBands(conversations: conversations, full: total, limit: 8, joint: 5, lane: 12, oldestFirst: true)
+                    .padding(.top, 20)
+            }
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+            layout {
+                Text(T("me.used", ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("me.sent.none"))
+            }
+            .font(.subheadline).foregroundStyle(P.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, conversations.isEmpty ? 4 : 12)
+            Text(T("me.backup")).font(.subheadline).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
+            Button { path.append(Route.dataSheet) } label: {
+                HStack(spacing: 6) {
+                    Text(T("me.datasheet.open"))
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).iconSize()
+                }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    // MARK: Liste
+
+    @ViewBuilder private var settings: some View {
+        let hasPlus = core.purchases.hasAccess || DemoData.showsPlus
+        row(T("me.plus"), detail: hasPlus ? nil : T("me.free.sub", Allowance.freePerWeek), value: hasPlus ? T("me.plus.active") : T("me.try")) {
+            if hasPlus { showManage = true } else { openPlus() }
+        }
+        .accessibilityHint(hasPlus ? T("me.manage") : "")
+        Menu {
+            Picker(T("me.appLanguage"), selection: $appLanguage) {
+                Text(T("me.appLanguage.system")).tag("")
+                ForEach(AppLanguageChoice.codes, id: \.self) { code in
+                    Text(AppLanguageChoice.ownName(code)).tag(code)
+                }
+            }
+        } label: {
+            rowLabel(T("me.appLanguage"), detail: nil, symbol: "chevron.up.chevron.down",
+                     value: AppLanguageChoice.chosen.isEmpty ? T("me.appLanguage.system") : AppLanguageChoice.ownName(AppLanguageChoice.chosen))
+        }
+        .plainRow()
+        row(T("me.language"), value: Self.shortLanguageName(recognitionLanguage)) { path.append(Route.recognitionLanguage) }
+        row(T("me.export"), value: options.speakers ? T("me.export.speakersOn") : T("me.export.speakersOff")) { path.append(Route.sharing) }
+        Toggle(isOn: $consentEachTime) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(T("me.consent")).font(.body).foregroundStyle(P.ink)
+                Text(AppLanguageChoice.quoted(T("consent.title"))).font(.footnote).foregroundStyle(P.muted)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .tint(P.brick)
+        .padding(.vertical, 12)
+        .frame(minHeight: 66)
+        .overlay(alignment: .bottom) { line }
+        .plainRow()
+        row(T("me.restore"), symbol: nil) {
+            Task { restoreMessage = PlusPlan.restoreMessage(await core.purchases.restorePurchases()) }
+        }
+        smallPrint(T("me.consent.footer"))
+    }
+
+    @ViewBuilder private var legal: some View {
+        row(T("me.privacy"), symbol: "arrow.up.right") { openURL(core.config.legal.privacy) }
+        row(T("me.terms"), symbol: "arrow.up.right") { openURL(core.config.legal.terms) }
+        if let support = core.config.legal.support {
+            row(T("me.support"), symbol: "arrow.up.right") { openURL(support) }
+        }
+        smallPrint(T("me.footer", Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"))
+    }
+
+    private func row(_ title: String, detail: String? = nil, symbol: String? = "chevron.right", value: String? = nil,
+                     action: @escaping () -> Void) -> some View {
+        Button(action: action) { rowLabel(title, detail: detail, symbol: symbol, value: value) }
+            .buttonStyle(.plain)
+            .plainRow()
+    }
+
+    /// Links das Wort, rechts der jetzige Wert; bei sehr großer Schrift untereinander.
+    private func rowLabel(_ title: String, detail: String?, symbol: String?, value: String?) -> some View {
+        let layout = typeSize >= .xxxLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(spacing: 14))
+        return HStack(spacing: 8) {
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.body).foregroundStyle(P.ink)
+                    if let detail { Text(detail).font(.footnote).foregroundStyle(P.muted) }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let value { Text(value).font(.body).foregroundStyle(P.muted).multilineTextAlignment(.leading) }
+            }
+            if let symbol {
+                Image(systemName: symbol).font(.footnote.weight(.semibold)).foregroundStyle(P.muted).iconSize()
+                    .frame(width: 16)
+                    .accessibilityHidden(true)
+            }
+        }
+        .padding(.vertical, 10)
+        .frame(minHeight: detail == nil ? 54 : 66)
+        .overlay(alignment: .bottom) { line }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    private var line: some View { Rectangle().fill(P.line).frame(height: 1) }
 
     private func smallPrint(_ text: String) -> some View {
         Text(text).font(.footnote).foregroundStyle(P.muted)
             .fixedSize(horizontal: false, vertical: true)
-            .plainRow(top: 10, bottom: 26)
+            .plainRow(top: 12, bottom: 12)
     }
 
-    /// Datenblatt: groß der wichtigste Satz, darunter kurze Zeilen.
-    private var dataSheetCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(T("me.trust.title"))
-                    .font(AppRecipe.Typo.gantari(24, .semibold, relativeTo: .title2))
-                    .foregroundStyle(P.ink)
-                    .keepsWordsWhole()
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(P.muted)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                sheetRow(T("data.sent"), T("me.sheet.sent.value"), bold: true)
-                sheetRow(T("me.sheet.stored"), T("me.sheet.stored.value"))
-                sheetRow(T("me.sheet.size"), sizeText)
-                sheetRow(T("me.sheet.account"), T("me.sheet.account.value"))
-                sheetRow(T("me.sheet.backup"), T("me.sheet.backup.value"))
-            }
-            .font(.subheadline)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func sheetRow(_ label: String, _ value: String, bold: Bool = false) -> some View {
-        // Bei großer Schrift steht der Wert unter dem Wort; nebeneinander würden beide zerbrechen.
-        let stacks = typeSize >= .xxxLarge
-        let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 1)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
-        return layout {
-            Text(label)
-                .foregroundStyle(P.muted)
-                .lineLimit(stacks ? nil : 1)
-                .minimumScaleFactor(0.8)
-                .frame(width: stacks ? nil : 100, alignment: .leading)
-            Text(value)
-                .fontWeight(bold ? .semibold : .regular)
-                .foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    /// „4 Gespräche · 12 MB“; ohne Tondateien nur die Anzahl.
-    private var sizeText: String {
-        let count = conversations.count
-        let countText = count == 1 ? T("folders.count.one") : T("folders.count", count)
-        return bytes > 0 ? countText + " · " + ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file) : countText
-    }
-
-    private var languageBinding: Binding<String> {
-        Binding(get: { language.isEmpty ? Recorder.preferredLanguage : language }, set: { language = $0 })
-    }
+    private var recognitionLanguage: String { language.isEmpty ? Recorder.preferredLanguage : language }
 
     static let languages = ["de-DE", "de-AT", "de-CH", "en-GB", "en-US", "fr-FR", "es-ES", "it-IT",
                             "pt-PT", "nl-NL", "pl-PL", "tr-TR"]
@@ -312,7 +283,7 @@ struct DataSheetView: View {
 
 /// Teilen-Einstellungen: Sprecher und Zeitmarken in Text, PDF und Untertiteln.
 struct ExportSettingsView: View {
-    @Binding var options: ExportOptions
+    @State private var options = ExportOptions.saved
 
     var body: some View {
         List {
@@ -327,14 +298,17 @@ struct ExportSettingsView: View {
         .background(AppRecipe.Palette.paper)
         .navigationTitle(T("me.export"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(AppRecipe.Palette.paper, for: .navigationBar)
+        .onChange(of: options) { _, value in value.save() }
     }
 }
 
 /// Sprache der Erkennung wählen. Kann das iPhone sie noch nicht ohne Internet, steht hier, wie sie geladen wird;
 /// ab iOS 26 geht das direkt in der App (geladen wird nur das Sprachpaket von Apple, Ton wird nie gesendet).
 struct RecognitionLanguageView: View {
-    @Binding var selection: String
+    @AppStorage("wortlaut.language") private var language = ""
     @State private var pack = SpeechPack()
+    private var selection: String { language.isEmpty ? Recorder.preferredLanguage : language }
 
     private typealias P = AppRecipe.Palette
 
@@ -360,7 +334,7 @@ struct RecognitionLanguageView: View {
             }
             Section {
                 ForEach(ProfileView.languages, id: \.self) { code in
-                    Button { selection = code } label: {
+                    Button { language = code } label: {
                         HStack {
                             Text(ProfileView.languageName(code)).foregroundStyle(P.ink)
                             Spacer()
@@ -376,6 +350,7 @@ struct RecognitionLanguageView: View {
         .background(P.paper)
         .navigationTitle(T("me.language"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(P.paper, for: .navigationBar)
         .task(id: selection) { await pack.check(selection) }
     }
 }

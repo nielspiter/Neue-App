@@ -2,10 +2,10 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite: große Überschrift, darunter die Gespräche nach Tagen mit ihrem Gesprächsband, das neueste am größten.
+/// Startseite: große Überschrift, darunter die Gespräche nach Tagen mit ihrem Gesprächsstreifen, das neueste am größten.
 /// Alles steht an einer linken Kante (20 pt). Aufgenommen wird nur über den großen Knopf in der Menüleiste.
 struct ConversationsView: View {
-    @Binding var path: [Conversation]
+    @Binding var path: NavigationPath
     /// Was nach einem Absturz gerettet wurde (leer = kein Hinweis).
     var rescued = Rescue.Report()
     var onRetryRescue: () -> Void = {}
@@ -16,7 +16,7 @@ struct ConversationsView: View {
     /// Vor dem Löschen wird gefragt: Der Ton lässt sich nicht zurückholen.
     @State private var toDelete: Conversation?
     @State private var deleteFailed = false
-    @State private var now = Date.now
+    @State private var now = AppClock.now
     @State private var pack = SpeechPack()
     /// Das Angebot stand schon da: Dann sagt die Karte auch, dass das Paket geladen ist.
     @State private var packWasOffered = false
@@ -27,53 +27,48 @@ struct ConversationsView: View {
     private typealias P = AppRecipe.Palette
 
     var body: some View {
-        NavigationStack(path: $path) {
-            List {
-                header.plainRow(top: 12, bottom: 6)
-                if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
-                if showsAllowance {
-                    allowanceLine.plainRow(bottom: 6)
-                }
-                if showsPack { packNote.plainRow(top: 6, bottom: 8) }
-                if conversations.isEmpty {
-                    emptyState.plainRow(top: 44)
-                }
-                let longest = conversations.map(\.duration).max() ?? 1
-                ForEach(days, id: \.day) { group in
-                    Text(group.title)
-                        .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
-                        .foregroundStyle(P.ink)
-                        .accessibilityAddTraits(.isHeader)
-                        .plainRow(top: 20, bottom: 2)
-                    ForEach(group.items) { conversation in
-                        Button { path.append(conversation) } label: {
-                            ConversationRow(conversation: conversation, longest: longest, isNewest: conversation.id == conversations.first?.id)
-                        }
-                        .buttonStyle(.plain)
-                        .plainRow()
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button { toDelete = conversation } label: { Label(T("transcript.delete"), systemImage: "trash") }
-                                .tint(P.danger)
-                        }
+        List {
+            header.plainRow(top: 12, bottom: 6)
+            if rescued != Rescue.Report() { rescuedNote.plainRow(top: 6, bottom: 8) }
+            if showsAllowance, !conversations.isEmpty {
+                allowanceLine.plainRow(bottom: 2)
+            }
+            if showsPack { packNote.plainRow(top: 6, bottom: 8) }
+            if conversations.isEmpty {
+                emptyState.plainRow(top: 40, bottom: 12)
+            }
+            ForEach(Array(days.enumerated()), id: \.element.day) { number, group in
+                Text(group.title)
+                    .font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline))
+                    .foregroundStyle(P.muted)
+                    .accessibilityAddTraits(.isHeader)
+                    .plainRow(top: number == 0 ? 16 : 6, bottom: 8)
+                ForEach(group.items) { conversation in
+                    Button { path.append(conversation) } label: {
+                        ConversationRow(conversation: conversation, isNewest: conversation.id == conversations.first?.id)
+                    }
+                    .buttonStyle(.plain)
+                    .plainRow(bottom: 28)
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        Button { toDelete = conversation } label: { Label(T("transcript.delete"), systemImage: "trash") }
+                            .tint(P.danger)
                     }
                 }
             }
-            .listStyle(.plain)
-            .environment(\.defaultMinListRowHeight, 1)
-            .scrollContentBackground(.hidden)
-            .background(P.paper)
-            .coversStatusBar()
-            .keepsToday($now)
-            .task(id: conversations.isEmpty ? "" : recognitionLanguage) { await checkPack() }
-            .onChange(of: pack.isOffered) { _, isOffered in if isOffered { packWasOffered = true } }
-            .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
-            .toolbar(.hidden, for: .navigationBar)
-            .confirmationDialog(T("transcript.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
-                                titleVisibility: .visible, presenting: toDelete) { item in
-                Button(T("transcript.delete.confirm"), role: .destructive) { delete(item) }
-            }
-            .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .background(P.paper)
+        .coversStatusBar()
+        .keepsToday($now)
+        .task(id: conversations.isEmpty ? "" : recognitionLanguage) { await checkPack() }
+        .onChange(of: pack.isOffered) { _, isOffered in if isOffered { packWasOffered = true } }
+        .confirmationDialog(T("transcript.delete.title"), isPresented: Binding(get: { toDelete != nil }, set: { if !$0 { toDelete = nil } }),
+                            titleVisibility: .visible, presenting: toDelete) { item in
+            Button(T("transcript.delete.confirm"), role: .destructive) { delete(item) }
+        }
+        .alert(T("me.delete.failed"), isPresented: $deleteFailed) { Button(T("common.ok")) {} }
     }
 
     private var header: some View {
@@ -162,33 +157,50 @@ struct ConversationsView: View {
         }
     }
 
-    /// Leerer Start: ein leeres Band und der Hinweis auf den Aufnahmeknopf.
+    /// Leerer Start: ein Beispielstreifen, der Hinweis auf das Mikrofon und drei Handgriffe für eine gute Abschrift.
     private var emptyState: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ConversationBand(band: ConversationBand.sample, lane: 14)
-                .padding(.trailing, -AppRecipe.margin)
-            Text(T("home.empty.title")).paperHeading()
+        VStack(alignment: .leading, spacing: 0) {
+            ConversationBand(band: ConversationBand.sample, lane: 16)
+            Text(T("home.sample")).font(.footnote).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+            Text(T("home.empty.title"))
+                .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
+                .bigTitle()
+                .padding(.top, 34)
             Text(T("home.empty.body")).font(.body).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
-            // Drei Handgriffe, die über eine gute Abschrift entscheiden.
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T("home.tips")).font(AppRecipe.Typo.gantari(15, .semibold, relativeTo: .subheadline)).foregroundStyle(P.ink)
-                    .padding(.bottom, 4)
-                ForEach(Array([T("home.tip.1"), T("home.tip.2"), T("home.tip.3")].enumerated()), id: \.offset) { index, tip in
-                    if index > 0 { Rectangle().fill(P.line).frame(height: 1) }
-                    Text(tip).font(.body).foregroundStyle(P.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 12)
-                }
-            }
-            .padding(.top, 26)
+                .padding(.top, 6)
+            Text(T("home.tips")).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+                .keepsWordsWhole()
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 34).padding(.bottom, 4)
+            tip("mic", T("home.tip.1"))
+            tipLine
+            tip("iphone.slash", T("home.tip.2"))
+            tipLine
+            tip("flag", T("home.tip.3"))
+            if showsAllowance { allowanceLine.padding(.top, 14) }
         }
     }
 
+    private func tip(_ symbol: String, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 16) {
+            Image(systemName: symbol).font(.system(size: 19)).foregroundStyle(P.muted).frame(width: 24)
+                .accessibilityHidden(true)
+            Text(text).font(.body).foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var tipLine: some View { Rectangle().fill(P.line).frame(height: 1).padding(.leading, 40) }
+
     /// In den vollen Beispieldaten hätte der Nutzer Plus, dort fehlt die Zeile. `-demoCount 2` zeigt sie.
     private var showsAllowance: Bool {
-        let defaults = UserDefaults.standard
-        return !core.purchases.hasAccess && (!defaults.bool(forKey: "seedDemo") || defaults.integer(forKey: "demoCount") > 0)
+        !core.purchases.hasAccess && !DemoData.showsPlus
     }
 
     private var allowanceLine: some View {
@@ -197,7 +209,8 @@ struct ConversationsView: View {
             Text(left == 0 ? T("home.left.none") : left == 1 ? T("home.left.one") : T("home.left", left))
                 .font(.subheadline).foregroundStyle(P.muted)
                 .underline()
-                .frame(maxWidth: .infinity, minHeight: 32, alignment: .leading)
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

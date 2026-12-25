@@ -1,0 +1,328 @@
+import SwiftUI
+import PhotoCore
+
+/// „Wer spricht?“: ein Absatz nach dem anderen. Oben der Streifen mit der Stelle und der Satz zum Anhören, darunter die Namen
+/// und wen der gewählte Name noch betrifft. Ein Tipp auf einen Namen vergibt ihn, danach erscheint der nächste Absatz ohne
+/// Namen. (Die App erkennt Stimmen nicht selbst.)
+struct SpeakerPicker: View {
+    let band: Band
+    let player: Player
+    let onSave: ([Segment]) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var segments: [Segment]
+    @State private var currentID: UUID
+    /// Frühere Schritte für „Zurück“.
+    @State private var history: [Step] = []
+    /// Gerade angetippt: Die Kapsel bleibt kurz gefüllt, bevor es weitergeht.
+    @State private var chosen: String?
+    /// Bei schon benannten Absätzen meist eine Umbenennung (an), bei unbenannten nur auf Wunsch (aus).
+    @State private var isWide: Bool
+    @State private var asksName = false
+    @State private var newName = ""
+
+    private struct Step {
+        let segments: [Segment]
+        let id: UUID
+        let isWide: Bool
+    }
+
+    private typealias P = AppRecipe.Palette
+
+    init(segments: [Segment], start: Segment, band: Band, player: Player, onSave: @escaping ([Segment]) -> Void) {
+        self.band = band
+        self.player = player
+        self.onSave = onSave
+        _segments = State(initialValue: segments)
+        _currentID = State(initialValue: start.id)
+        _isWide = State(initialValue: !(start.speaker ?? "").isEmpty)
+    }
+
+    private var index: Int { segments.firstIndex { $0.id == currentID } ?? 0 }
+    private var current: Segment? { segments.indices.contains(index) ? segments[index] : nil }
+    private var isNamed: Bool { !(current?.speaker ?? "").isEmpty }
+    /// So viele Absätze danach haben noch keinen Namen.
+    private var unnamedAfter: Int { segments.dropFirst(index + 1).filter { ($0.speaker ?? "").isEmpty }.count }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header.padding(.horizontal, AppRecipe.margin)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let current {
+                        Text(T("speaker.position", index + 1, segments.count))
+                            .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                        ConversationBand(band: liveBand, pointer: current.start, lane: 12, showsFlags: false)
+                            .padding(.top, 10)
+                        quote(current).padding(.top, 24)
+                        Rectangle().fill(P.line).frame(height: 1).padding(.top, 24).padding(.bottom, 20)
+                        names
+                        scopes.padding(.top, 14)
+                        Text(T("speaker.byHand")).font(.footnote).foregroundStyle(P.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 14)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.bottom, 16)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            footer.padding(.horizontal, AppRecipe.margin)
+        }
+        .padding(.top, 18)
+        .background(P.paper.ignoresSafeArea())
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(640), .large])
+        .presentationCornerRadius(36)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(P.paper)
+        .onDisappear { player.pause() }
+        .alert(T("speaker.new"), isPresented: $asksName) {
+            TextField(T("speaker.new"), text: $newName).textInputAutocapitalization(.words)
+            Button(T("common.add")) {
+                let name = newName.trimmingCharacters(in: .whitespaces)
+                if !name.isEmpty { pick(Speaker.normalized(name) ?? name) }
+            }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+
+    /// Der Streifen färbt sich schon beim Vergeben.
+    private var liveBand: Band {
+        let voices = Band.voices(in: segments)
+        var result = band
+        result.spans = segments.map { Band.Span(start: $0.start, end: $0.end, voice: Band.voice(of: $0, in: voices)) }
+        return result
+    }
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(T("transcript.whoSpeaks"))
+                .font(AppRecipe.Typo.gantari(28, .semibold, relativeTo: .title)).foregroundStyle(P.ink)
+                .bigTitle()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Button { dismiss() } label: {
+                Text(T("folders.done"))
+                    .font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.brick)
+                    .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
+    }
+
+    private func quote(_ segment: Segment) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+        return layout {
+            Button {
+                if player.isPlaying { player.pause() } else { player.play(from: segment.start, until: segment.end) }
+            } label: {
+                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
+                    .font(.system(size: 18)).foregroundStyle(P.ink)
+                    .frame(width: 44, height: 44)
+                    .background(P.card, in: Circle())
+                    .overlay(Circle().stroke(P.line, lineWidth: 1))
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!player.hasAudio)
+            .opacity(player.hasAudio ? 1 : 0.4)
+            .accessibilityLabel(player.isPlaying ? T("player.pause") : T("transcript.playFrom", TimeText.clock(segment.start)))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TimeText.clock(segment.start)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+                Text(AppLanguageChoice.quoted(TranscriptSearch.opening(segment.text, limit: 110)))
+                    .font(AppRecipe.Typo.gantari(24, .regular, relativeTo: .title2)).foregroundStyle(P.ink)
+                    .lineSpacing(2)
+                    .keepsWordsWhole()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    // MARK: Namen
+
+    /// Erst die anderen in der Reihenfolge ihres Auftretens, dann „Ich“.
+    private var known: [String] {
+        var names: [String] = []
+        for segment in segments {
+            if let name = segment.speaker, !name.isEmpty, !Speaker.isMe(name), !names.contains(name) { names.append(name) }
+        }
+        return names + [Speaker.me]
+    }
+
+    private var names: some View {
+        let voices = Band.voices(in: segments)
+        return ChipLayout(spacing: 10) {
+            ForEach(known, id: \.self) { name in
+                chip(Speaker.display(name), voice: Speaker.isMe(name) ? .me : voices[name] ?? .first,
+                     isSelected: (chosen ?? current?.speaker) == name) { pick(name) }
+            }
+            chip(T("speaker.new"), voice: nil, isSelected: false) { newName = ""; asksName = true }
+        }
+        .disabled(chosen != nil)
+    }
+
+    private func chip(_ title: String, voice: Band.Voice?, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                if let voice {
+                    RoundedRectangle(cornerRadius: 3).fill(isSelected ? P.onBrick : ConversationBand.color(voice)).frame(width: 16, height: 8)
+                } else {
+                    Image(systemName: "plus").font(.system(size: 16, weight: .semibold))
+                }
+                Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline))
+                    .multilineTextAlignment(.leading)
+            }
+            .foregroundStyle(isSelected ? P.onBrick : P.ink)
+            .padding(.horizontal, 20).padding(.vertical, 8)
+            .frame(minHeight: 52)
+            .background(isSelected ? P.brick : P.card, in: Capsule())
+            .overlay { if !isSelected { Capsule().stroke(P.line, lineWidth: 1) } }
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    // MARK: Reichweite
+
+    /// Gilt für den nächsten Tipp auf einen Namen.
+    @ViewBuilder private var scopes: some View {
+        if isNamed {
+            scopeRow(T("speaker.onlyThis"), wide: false)
+            scopeRow(T("speaker.everywhere"), wide: true)
+            Button { pick(nil) } label: {
+                Text(T("speaker.remove")).font(.body).foregroundStyle(P.danger)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        } else if unnamedAfter > 0 {
+            scopeRow(T("speaker.onlyThis"), wide: false)
+            scopeRow(unnamedAfter == 1 ? T("speaker.rest.one") : T("speaker.rest", unnamedAfter), wide: true)
+        }
+    }
+
+    private func scopeRow(_ title: String, wide: Bool) -> some View {
+        let isSelected = isWide == wide
+        return Button { isWide = wide; Haptics.tick() } label: {
+            HStack(spacing: 12) {
+                Image(systemName: isSelected ? "largecircle.fill.circle" : "circle")
+                    .font(.system(size: 21)).foregroundStyle(isSelected ? P.brick : P.muted)
+                Text(title).font(.body).foregroundStyle(P.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    // MARK: Weiter und zurück
+
+    private var footer: some View {
+        HStack {
+            Button(action: undo) {
+                Label(T("q.back"), systemImage: "chevron.left").frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .disabled(history.isEmpty || chosen != nil)
+            .opacity(history.isEmpty ? 0.35 : 1)
+            Spacer(minLength: 12)
+            if !isNamed, nextUnnamed(after: index, in: segments) != nil {
+                Button(action: skip) { Text(T("speaker.skip")).frame(minHeight: 44).contentShape(Rectangle()) }
+                    .disabled(chosen != nil)
+            }
+        }
+        .buttonStyle(.plain)
+        .font(.subheadline.weight(.semibold)).foregroundStyle(P.ink)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.bottom, 4)
+    }
+
+    /// Vergibt den Namen, zeigt ihn kurz gefüllt und geht weiter.
+    private func pick(_ name: String?) {
+        guard let current, chosen == nil else { return }
+        let wasNamed = isNamed
+        history.append(Step(segments: segments, id: currentID, isWide: isWide))
+        let scope: SpeakerScope = name == nil || !isWide ? .one : wasNamed ? .sameName : .unnamedAfter
+        let changed = SpeakerScope.assign(name, to: current.id, scope: scope, in: segments)
+        chosen = name
+        Haptics.tick()
+        player.pause()
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { segments = changed }
+        onSave(changed)
+        // Aus einem benannten Absatz heraus war es eine einzelne Korrektur.
+        let next = wasNamed ? nil : nextUnnamed(after: index, in: changed)
+        guard wasNamed == false || name != nil else { isWide = false; return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(0.35))
+            chosen = nil
+            if let next { show(next) } else { dismiss() }
+        }
+    }
+
+    private func skip() {
+        guard let next = nextUnnamed(after: index, in: segments) else { return }
+        history.append(Step(segments: segments, id: currentID, isWide: isWide))
+        show(next)
+    }
+
+    private func show(_ id: UUID) {
+        player.pause()
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) { currentID = id }
+        isWide = false
+    }
+
+    private func undo() {
+        guard let step = history.popLast() else { return }
+        let hasChanged = step.segments != segments
+        player.pause()
+        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+            segments = step.segments
+            currentID = step.id
+        }
+        isWide = step.isWide
+        if hasChanged { onSave(step.segments) }
+    }
+
+    /// Der nächste Absatz ohne Namen; hinter dem letzten geht es vorn weiter.
+    private func nextUnnamed(after index: Int, in list: [Segment]) -> UUID? {
+        let order = Array(list.dropFirst(index + 1)) + Array(list.prefix(index))
+        return order.first { ($0.speaker ?? "").isEmpty }?.id
+    }
+}
+
+/// Kapseln nebeneinander, was nicht passt, rutscht in die nächste Zeile.
+struct ChipLayout: Layout {
+    var spacing: CGFloat = 10
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 320
+        let places = arrange(subviews, width: width)
+        return CGSize(width: width, height: places.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, place) in zip(subviews, arrange(subviews, width: bounds.width)) {
+            subview.place(at: CGPoint(x: bounds.minX + place.minX, y: bounds.minY + place.minY), proposal: ProposedViewSize(place.size))
+        }
+    }
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> [CGRect] {
+        var result: [CGRect] = []
+        var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0
+        for subview in subviews {
+            var size = subview.sizeThatFits(.unspecified)
+            if size.width > width { size = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
+            if x > 0, x + size.width > width { x = 0; y += row + spacing; row = 0 }
+            result.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
+            x += size.width + spacing
+            row = max(row, size.height)
+        }
+        return result
+    }
+}

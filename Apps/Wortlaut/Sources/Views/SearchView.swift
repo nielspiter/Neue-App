@@ -2,18 +2,17 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Suche nach Platz 1 (Variante 2 „Fundstellen mit Randzeit“, Einigung Claude + Astra 15.12.): Suchfeld oben,
-/// Überschrift „5 Stellen in 3 Gesprächen“, Treffer nach Gespräch gruppiert; über dem Satz Sprecher und Zeit im Gespräch,
-/// die Fundstelle ist hinterlegt. Die ganze Zeile springt an die Stelle.
+/// Suche: Suchfeld, „3 Stellen in 2 Gesprächen“, dann je Gespräch sein Streifen mit umrandeten Fundstellen und die Sätze dazu.
+/// Ein Tipp auf die Fundstelle oder den Satz springt dorthin.
 struct SearchView: View {
+    @Binding var path: NavigationPath
     @Query(sort: \Conversation.createdAt, order: .reverse) private var conversations: [Conversation]
     @State private var query = ""
-    @State private var path = NavigationPath()
     /// Namen aus den Abschriften mit der Zahl ihrer Gespräche, häufigste zuerst.
     @State private var people: [SearchSuggestions.Person] = []
     @Query(sort: \Folder.createdAt) private var folders: [Folder]
     @State private var recent: [String] = RecentSearches.load()
-    @State private var now = Date.now
+    @State private var now = AppClock.now
     @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var fieldFocused: Bool
 
@@ -27,7 +26,6 @@ struct SearchView: View {
                 refresh()
             }
             .onChange(of: conversations.count) { _, _ in refresh() }
-            .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
             .onReceive(NotificationCenter.default.publisher(for: RecentSearches.didChange)) { _ in query = ""; refresh() }
     }
 
@@ -37,62 +35,44 @@ struct SearchView: View {
     }
 
     private var content: some View {
-        NavigationStack(path: $path) {
-            List {
-                Section {
-                    Text(T("search.title")).paperTitle()
-                        .padding(.top, 8)
-                    searchField
-                    if !recent.isEmpty && trimmed.count < 2 { recentBlock }
-                    statusLine
-                }
-                .listRowSeparator(.hidden)
-                .listRowBackground(P.paper)
-                .listRowInsets(EdgeInsets(top: 6, leading: 20, bottom: 6, trailing: 20))
-
-                if trimmed.count < 2 { suggestions }
-
-                ForEach(groups, id: \.id) { group in
-                    Section {
-                        ForEach(group.hits) { hit in
-                            HitRow(hit: hit, query: trimmed, speaker: speaker(for: hit)) { open(hit) }
-                                .listRowSeparator(.hidden)
-                                .listRowBackground(P.paper)
-                                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
-                        }
-                    } header: {
-                        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
-                        layout {
-                            Text(group.title).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline))
-                                .foregroundStyle(P.ink).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
-                                .keepsWordsWhole()
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text(group.day).font(.subheadline).foregroundStyle(P.muted)
-                        }
-                        .textCase(nil)
-                        .padding(.top, 10)
-                        .listRowInsets(EdgeInsets(top: 0, leading: AppRecipe.margin, bottom: 4, trailing: AppRecipe.margin))
-                    }
-                    .listSectionSeparator(.hidden)
-                }
-            }
-            .listStyle(.plain)
-            .scrollContentBackground(.hidden)
-            .scrollDismissesKeyboard(.interactively)
-            .background(P.paper)
-            .coversStatusBar()
-            .keepsToday($now)
-            .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(for: Folder.self) { folder in
-                ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id })
-            }
-            .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
-            .navigationDestination(for: SearchTarget.self) { target in
-                if let conversation = conversations.first(where: { $0.id == target.id }) {
-                    TranscriptView(conversation: conversation, startAt: target.time)
+        // Einmal suchen, nicht für jede Zeile neu.
+        let groups = self.groups
+        return List {
+            Text(T("search.title")).paperTitle().plainRow(top: 12, bottom: 12)
+            searchField.plainRow()
+            if !recent.isEmpty && trimmed.count < 2 { recentBlock.plainRow(top: 14) }
+            statusLine(groups).plainRow(top: 14)
+            if trimmed.count < 2 { suggestions }
+            ForEach(groups, id: \.id) { group in
+                groupHeader(group).plainRow(top: 26)
+                HitBand(group: group) { open($0) }.plainRow(top: 6, bottom: 4)
+                ForEach(group.hits) { hit in
+                    HitRow(hit: hit, query: trimmed, speaker: hit.speaker(in: group.segments), voice: group.voice(of: hit)) { open(hit) }
+                        .plainRow()
                 }
             }
         }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background(P.paper)
+        .coversStatusBar()
+        .keepsToday($now)
+    }
+
+    private func groupHeader(_ group: HitGroup) -> some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return layout {
+            Text(group.title).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+                .foregroundStyle(P.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .keepsWordsWhole()
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(group.day).font(.subheadline).foregroundStyle(P.muted)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     /// Einstieg ohne Tippen: wer vorkommt, welche Ordner es gibt und die letzten Gespräche.
@@ -159,7 +139,7 @@ struct SearchView: View {
                                 .font(.subheadline.weight(.medium))
                                 .foregroundStyle(P.ink)
                                 .lineLimit(1)
-                                .padding(.horizontal, 12).padding(.vertical, 8)
+                                .padding(.horizontal, 14).frame(minHeight: 44)
                                 .background(P.card, in: Capsule())
                                 .overlay(Capsule().stroke(P.line))
                         }
@@ -170,19 +150,12 @@ struct SearchView: View {
         }
     }
 
-    @ViewBuilder
-    private var statusLine: some View {
-        if !hits.isEmpty {
-            Text(hits.count == 1 ? T("search.places.one") : T("search.places", hits.count, groups.count))
-                .font(AppRecipe.Typo.gantari(22, .semibold, relativeTo: .title2))
-                .foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
-        } else if trimmed.count >= 2 {
-            Text(T("search.none")).font(.body).foregroundStyle(P.muted)
-        } else {
-            Text(T("search.hint")).font(.subheadline).foregroundStyle(P.muted)
-        }
+    private func statusLine(_ groups: [HitGroup]) -> some View {
+        let count = groups.reduce(0) { $0 + $1.hits.count }
+        let text = count > 0 ? (count == 1 ? T("search.places.one") : T("search.places", count, groups.count))
+            : trimmed.count >= 2 ? T("search.none") : T("search.hint")
+        return Text(text).font(.subheadline).foregroundStyle(P.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var searchField: some View {
@@ -195,37 +168,27 @@ struct SearchView: View {
                 .submitLabel(.search)
                 .onSubmit { remember(trimmed) }
             if !query.isEmpty {
-                Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                Button { query = "" } label: { Image(systemName: "xmark.circle.fill").font(.title3).iconSize().frame(width: 44, height: 44).contentShape(Rectangle()) }
                     .buttonStyle(.plain)
                     .foregroundStyle(P.muted)
                     .accessibilityLabel(T("search.clear"))
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.leading, 16).padding(.trailing, query.isEmpty ? 16 : 4)
         .frame(minHeight: 48)
-        .background(P.card, in: RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: AppRecipe.radius, style: .continuous)
-            .stroke(fieldFocused ? P.ink : P.line, lineWidth: fieldFocused ? 1.5 : 1))
+        .background(P.field, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay { if fieldFocused { RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(P.ink, lineWidth: 1.5) } }
     }
 
-    private var hits: [TranscriptSearch.Hit] {
-        let sources = conversations.map { conversation in
-            TranscriptSearch.Source(id: conversation.id, title: conversation.title, segments: conversation.segments)
-        }
-        return TranscriptSearch.run(query, in: sources)
-    }
-
-    /// Treffer je Gespräch, in der Reihenfolge der Suche.
+    /// Treffer je Gespräch, neueste Gespräche zuerst.
     private var groups: [HitGroup] {
-        var order: [UUID] = []
-        var byID: [UUID: [TranscriptSearch.Hit]] = [:]
-        for hit in hits {
-            if byID[hit.conversationID] == nil { order.append(hit.conversationID) }
-            byID[hit.conversationID, default: []].append(hit)
-        }
-        return order.map { id in
-            let list = byID[id] ?? []
-            return HitGroup(id: id, title: list.first?.title ?? "", day: day(for: id), hits: list)
+        guard trimmed.count >= 2 else { return [] }
+        let sources = conversations.map { TranscriptSearch.Source(id: $0.id, title: $0.title, segments: $0.segments) }
+        let hits = Dictionary(grouping: TranscriptSearch.run(query, in: sources), by: \.conversationID)
+        return conversations.enumerated().compactMap { index, conversation in
+            guard let list = hits[conversation.id] else { return nil }
+            return HitGroup(id: conversation.id, title: conversation.title, day: day(conversation.createdAt),
+                            band: BandCache.band(for: conversation), segments: sources[index].segments, hits: list)
         }
     }
 
@@ -239,17 +202,10 @@ struct SearchView: View {
         recent = RecentSearches.add(term, to: recent)
     }
 
-    private func speaker(for hit: TranscriptSearch.Hit) -> String? {
-        guard let conversation = conversations.first(where: { $0.id == hit.conversationID }) else { return nil }
-        let segments = conversation.segments
-        guard segments.indices.contains(hit.segmentIndex) else { return nil }
-        return segments[hit.segmentIndex].speaker.map(Speaker.display)
-    }
-
-    /// „Heute“, „3. Feb.“ oder „3. Feb. 2025“.
-    private func day(for id: UUID) -> String {
-        guard let date = conversations.first(where: { $0.id == id })?.createdAt else { return "" }
-        return DayText.short(date, now: now)
+    /// „Heute“, „Gestern“, „Montag“, „3. Feb.“ oder „3. Feb. 2025“.
+    private func day(_ date: Date) -> String {
+        let text = DayText.inline(date, now: now)
+        return text.prefix(1).uppercased(with: AppLanguageChoice.locale) + text.dropFirst()
     }
 }
 
@@ -257,7 +213,45 @@ struct HitGroup {
     let id: UUID
     let title: String
     let day: String
+    let band: Band
+    let segments: [Segment]
     let hits: [TranscriptSearch.Hit]
+
+    func voice(of hit: TranscriptSearch.Hit) -> Band.Voice {
+        guard segments.indices.contains(hit.segmentIndex) else { return .unknown }
+        return Band.voice(of: segments[hit.segmentIndex], in: Band.voices(in: segments))
+    }
+}
+
+private extension TranscriptSearch.Hit {
+    func speaker(in segments: [Segment]) -> String? {
+        segments.indices.contains(segmentIndex) ? segments[segmentIndex].speaker.map(Speaker.display) : nil
+    }
+}
+
+/// Der Streifen eines Gesprächs mit umrandeten Fundstellen; ein Tipp darauf springt hin.
+struct HitBand: View {
+    let group: HitGroup
+    let onOpen: (TranscriptSearch.Hit) -> Void
+
+    var body: some View {
+        let times = group.hits.map(\.time)
+        let layout = BandLayout(group.band, focus: times)
+        ConversationBand(band: group.band, hits: times)
+            .overlay {
+                GeometryReader { geo in
+                    ForEach(group.hits) { hit in
+                        Color.clear
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                            .onTapGesture { onOpen(hit) }
+                            .position(x: geo.size.width * layout.position(of: hit.time) + 4, y: geo.size.height / 2)
+                    }
+                }
+                // Dieselben Stellen stehen darunter als Zeilen.
+                .accessibilityHidden(true)
+            }
+    }
 }
 
 /// Die letzten fünf Suchbegriffe, nur auf diesem Gerät (UserDefaults).
@@ -293,6 +287,7 @@ struct HitRow: View {
     let hit: TranscriptSearch.Hit
     let query: String
     let speaker: String?
+    let voice: Band.Voice
     let action: () -> Void
 
     private typealias P = AppRecipe.Palette
@@ -308,7 +303,11 @@ struct HitRow: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.vertical, 9)
+            .padding(.leading, 15)
+            .overlay(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(voice)).frame(width: 3).padding(.vertical, 2)
+            }
+            .padding(.vertical, 10)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -316,9 +315,9 @@ struct HitRow: View {
         .accessibilityHint(T("search.play"))
     }
 
-    /// Satz in Anführungszeichen der App-Sprache, Fundstelle in der Markertönung.
+    /// Fundstelle in der Markertönung.
     private var highlighted: AttributedString {
-        var text = AttributedString(AppLanguageChoice.quoted(hit.snippet))
+        var text = AttributedString(hit.snippet)
         if !query.isEmpty, let range = text.range(of: query, options: [.caseInsensitive, .diacriticInsensitive]) {
             text[range].backgroundColor = P.marker
             text[range].font = .body.weight(.semibold)

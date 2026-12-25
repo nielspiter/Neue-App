@@ -62,8 +62,8 @@ final class WortlautTests: XCTestCase {
     func testExportTextAndSubtitles() {
         let segments = [Segment(start: 0, end: 2, text: "Hallo.", speaker: "Ich"), Segment(start: 2, end: 2, text: "Ja.")]
         let text = Exporter.plainText(title: "T", date: "D", segments: segments, options: ExportOptions(speakers: true, timestamps: true))
-        XCTAssertTrue(text.contains("Ich · 0:00: Hallo."))
-        XCTAssertTrue(text.contains("0:02: Ja."))
+        XCTAssertTrue(text.contains("Ich · 00:00: Hallo."))
+        XCTAssertTrue(text.contains("00:02: Ja."))
         let srt = Exporter.srt(segments: segments, options: ExportOptions(speakers: false, timestamps: false))
         XCTAssertTrue(srt.hasPrefix("1\n00:00:00,000 --> 00:00:02,000\nHallo.\n"))
         // Ein Absatz ohne Dauer bekommt mindestens eine halbe Sekunde.

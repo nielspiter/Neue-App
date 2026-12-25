@@ -17,11 +17,17 @@ final class Player {
     static let rates: [Float] = [1, 1.25, 1.5, 2]
 
     private var loadedURL: URL?
+    /// Ende des Absatzes, wenn nur er zu hören sein soll.
+    private var stopsAt: Double?
 
     func load(_ url: URL?, fallbackDuration: Double) {
         if player != nil, url == loadedURL { return }
         loadedURL = url
         duration = fallbackDuration
+        #if DEBUG
+        // Bildschirmfoto der laufenden Wiedergabe: Beispiel-Gespräche haben keinen Ton.
+        if UserDefaults.standard.bool(forKey: "shotPlaying") { isPlaying = true; currentTime = 456 }
+        #endif
         guard let url, FileManager.default.fileExists(atPath: url.path),
               let player = try? AVAudioPlayer(contentsOf: url) else { return }
         player.enableRate = true
@@ -34,26 +40,40 @@ final class Player {
     var hasAudio: Bool { player != nil || UserDefaults.standard.bool(forKey: "seedDemo") }
 
     func toggle() {
+        stopsAt = nil
         guard let player else { return }
         if player.isPlaying {
             player.pause()
             isPlaying = false
             stopTimer()
         } else {
-            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
-            try? AVAudioSession.sharedInstance().setActive(true)
-            player.currentTime = currentTime
-            player.rate = rate
-            player.play()
-            isPlaying = true
-            startTimer()
+            start(player)
         }
+    }
+
+    /// Spielt nur eine Stelle (ein Absatz in „Wer spricht?“).
+    func play(from start: Double, until end: Double) {
+        guard let player else { return }
+        seek(to: start)
+        stopsAt = max(start + 1, end)
+        if !player.isPlaying { self.start(player) }
+    }
+
+    private func start(_ player: AVAudioPlayer) {
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        player.currentTime = currentTime
+        player.rate = rate
+        player.play()
+        isPlaying = true
+        startTimer()
     }
 
     func seek(to seconds: Double) {
         let target = max(0, min(seconds, duration))
         player?.currentTime = target
         currentTime = target
+        stopsAt = nil
     }
 
     /// Merkt die Stelle nur vor (beim Blättern): Abspielen beginnt dort.
@@ -98,6 +118,7 @@ final class Player {
     private func tick() {
         guard let player else { return }
         currentTime = player.currentTime
+        if let stopsAt, currentTime >= stopsAt { pause(); self.stopsAt = nil }
         if !player.isPlaying {
             isPlaying = false
             stopTimer()

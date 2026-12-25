@@ -38,12 +38,14 @@ enum AppRecipe {
         /// Schrift auf `fir`.
         static let onFir = AppRecipe.dynamic(0xFFFFFF, 0xF3F4F6)
         /// Helle Tönung der Kopiertinte: gespieltes Wort, Fundstelle.
-        static let marker = AppRecipe.dynamic(0xF6E3F8, 0x4A1F52)
-        /// Zweite Stimme in der Sprecherspur (die erste ist Kopiertinte), dritte und unbekannte Stimme grau.
+        static let marker = AppRecipe.dynamic(0xF6E3F8, 0x3A1A41)
+        /// „Ich“ im Streifen und Stimmen ohne Namen (grau).
         static let voice2 = AppRecipe.dynamic(0x111827, 0xF3F4F6)
-        static let voice3 = AppRecipe.dynamic(0xC3C7CF, 0x5B6270)
-        /// Dritte benannte Stimme: helle Kopiertinte.
-        static let voiceThird = AppRecipe.dynamic(0xD9A3E0, 0x8A4A95)
+        static let voice3 = AppRecipe.dynamic(0xB4B9C3, 0x5B6270)
+        /// Dritte und weitere Personen: eigener zweiter Ton der Kopiertinte, auch am Absatz (mindestens 3 : 1 auf dem Grund).
+        static let voiceThird = AppRecipe.dynamic(0xC76BD4, 0x9B4FA8)
+        /// Feld für Eingaben und ruhige Knöpfe auf dem Seitengrund.
+        static let field = AppRecipe.dynamic(0xF0F1F4, 0x1D1F26)
         /// Ältere Zeilen der Live-Abschrift.
         static let faded = AppRecipe.dynamic(0x6A7280, 0x8A909C)
         /// Löschen: Rot, nie Kopiertinte.
@@ -84,7 +86,7 @@ enum AppRecipe {
             backdrop: .plain,
             headingWeight: .semibold,
             layout: LayoutVariants(
-                shell: .dock,
+                shell: .floating,
                 onboardingProgress: .counter,
                 onboardingOptions: .tiles,
                 entry: .straightToScan,
@@ -136,6 +138,26 @@ enum AppRecipe {
         case "work": return [T("folder.work"), T("folder.health")]
         default: return [T("folder.health"), T("folder.work")]
         }
+    }
+}
+
+/// Hauptknopf der App: Kapsel, 56 hoch, Gantari 19. Gefüllt in Kopiertinte oder nur als Umriss.
+struct PillButtonStyle: ButtonStyle {
+    var isOutline = false
+    @Environment(\.isEnabled) private var isEnabled
+    private typealias P = AppRecipe.Palette
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(isOutline ? P.ink : P.onBrick)
+            .padding(.horizontal, 20).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: 56)
+            .background(isOutline ? P.card : P.brick, in: Capsule())
+            .overlay { if isOutline { Capsule().stroke(P.line, lineWidth: 1.5) } }
+            .contentShape(Capsule())
+            .opacity(isEnabled ? (configuration.isPressed ? 0.75 : 1) : 0.4)
     }
 }
 

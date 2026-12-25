@@ -317,6 +317,10 @@ final class ReviewTests: XCTestCase {
         XCTAssertTrue(DayText.compact(try day(2026, 12, 22), now: now, calendar: calendar).contains("2026"))
         let same = DayText.title(try day(2026, 12, 22), now: try day(2026, 12, 28), calendar: calendar)
         XCTAssertFalse(same.contains("2026"), same)
+        XCTAssertEqual(same, "Dienstag", "Vor 2 bis 6 Tagen genügt der Wochentag")
+        let week = DayText.title(try day(2026, 12, 21), now: try day(2026, 12, 28), calendar: calendar)
+        XCTAssertTrue(week.contains("21. Dezember"), "Vor 7 Tagen wäre der Wochentag zweideutig: \(week)")
+        XCTAssertEqual(DayText.inline(try day(2026, 12, 31), now: now, calendar: calendar), "gestern")
     }
 
     // MARK: M13 – kein Geheimnis im Paket

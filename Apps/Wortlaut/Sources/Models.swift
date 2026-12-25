@@ -63,6 +63,8 @@ final class Conversation {
     var isHandEdited: Bool?
     /// Der Text wurde nach dem Zusammenfassen geändert.
     var isSummaryOutdated: Bool?
+    /// Abgehakte Punkte aus „Zu erledigen“ (JSON `[String]`).
+    var doneTasksData: Data?
     var folder: Folder?
 
     init(title: String, createdAt: Date = .now, duration: Double = 0, audioFile: String = "",
@@ -129,6 +131,12 @@ final class Conversation {
     var markTimes: [Double] {
         get { marksData.flatMap { try? JSONDecoder().decode([Double].self, from: $0) } ?? [] }
         set { marksData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
+    }
+
+    /// Wortlaut der abgehakten Punkte aus „Zu erledigen“.
+    var doneTasks: [String] {
+        get { doneTasksData.flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? [] }
+        set { doneTasksData = newValue.isEmpty ? nil : try? JSONEncoder().encode(newValue) }
     }
 
     var fullText: String { segments.map(\.text).joined(separator: " ") }

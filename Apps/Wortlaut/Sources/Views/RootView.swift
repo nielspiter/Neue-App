@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü nach Leiste-B1: Gespräche · Ordner · [● Aufnehmen] · Suche · Ich.
+/// Menüleiste mit Gespräche, Ordner, Suche, Ich und dem Mikrofon. Ein einziger Seitenstapel liegt um sie herum, deshalb
+/// verschwindet die Leiste, sobald ein Gespräch, ein Ordner oder eine Einstellung offen ist.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.modelContext) private var context
@@ -10,8 +11,14 @@ struct RootView: View {
     /// Bleibt beim Wechsel der App-Sprache erhalten (die Ansicht wird dabei neu gezeichnet).
     @SceneStorage("wortlaut.tab") private var tab = "home"
     @State private var showRecorder = false
-    @State private var showConsentNote = false
-    @State private var homePath: [Conversation] = []
+    /// Vor dieser Aufnahme wurde das Einverständnis bestätigt.
+    @State private var consentConfirmed = false
+    @State private var showConsent = false
+    @State private var showQuestions = false
+    @State private var questions = OpenQuestions.both
+    /// Nach dem Schließen eines Blatts geht es hier weiter (zwei Blätter gleichzeitig zeigt iOS nicht).
+    @State private var startsNext = false
+    @State private var path = NavigationPath()
     @Binding var rescued: Rescue.Report
     @State private var askAlerts = false
     @State private var offersPlusNext = false
@@ -22,41 +29,44 @@ struct RootView: View {
     @MainActor private static var didRescue = false
 
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "text.bubble") {
-                    ConversationsView(path: $homePath, rescued: rescued, onRetryRescue: { Task { await rescue() } },
-                                      onDismissRescued: { rescued = Rescue.Report() })
-                },
-                ShellTab(id: "folders", title: T("tab.folders"), systemImage: "folder") {
-                    FoldersView()
-                },
-                ShellTab(id: "search", title: T("tab.search"), systemImage: "magnifyingglass") {
-                    SearchView()
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
-                    ProfileView()
+        NavigationStack(path: $path) {
+            AppShell(selection: $tab, onRecord: startRecording) { page($0) }
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(for: Conversation.self) { TranscriptView(conversation: $0) }
+                .navigationDestination(for: SearchTarget.self) { target in
+                    if let conversation = conversations.first(where: { $0.id == target.id }) {
+                        TranscriptView(conversation: conversation, startAt: target.time)
+                    }
                 }
-            ],
-            selection: $tab,
-            scanLabel: T("tab.record"),
-            onScan: startRecording
-        )
+                .navigationDestination(for: Folder.self) { folder in
+                    ConversationList(title: folder.name, items: conversations.filter { $0.folder?.id == folder.id })
+                }
+                .navigationDestination(for: FolderFilter.self) { _ in
+                    ConversationList(title: T("folders.none"), items: conversations.filter { $0.folder == nil })
+                }
+                .navigationDestination(for: Route.self) { route in
+                    switch route {
+                    case .dataSheet: DataSheetView()
+                    case .recognitionLanguage: RecognitionLanguageView()
+                    case .sharing: ExportSettingsView()
+                    }
+                }
+        }
         .tint(AppRecipe.Palette.brick)
         .environment(\.openPlus, { showPlus = true })
-        .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in homePath = [] }
+        .onReceive(NotificationCenter.default.publisher(for: Removal.willDelete)) { _ in path = NavigationPath() }
         .fullScreenCover(isPresented: $showPlus) { PlusView { showPlus = false } }
         .fullScreenCover(isPresented: $showRecorder) {
-            RecordView(onFinish: { result in
+            RecordView(isConsentConfirmed: consentConfirmed, onFinish: { result in
                 showRecorder = false
                 if let result { save(result) }
             })
         }
-        .alert(T("consent.alert.title"), isPresented: $showConsentNote) {
-            Button(T("consent.alert.go")) { openRecorder() }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: {
-            Text(T("consent.alert.body"))
+        .fullScreenCover(isPresented: $showQuestions, onDismiss: { if takeNext() { askConsent() } }) {
+            QuestionsPage(questions: questions, onDone: { startsNext = true; showQuestions = false }, onCancel: { showQuestions = false })
+        }
+        .sheet(isPresented: $showConsent, onDismiss: { if takeNext() { openRecorder(confirmed: true) } }) {
+            ConsentSheet(onConfirm: { startsNext = true; showConsent = false }, onCancel: { showConsent = false })
         }
         .alert(T("alerts.ask.title"), isPresented: $askAlerts) {
             Button(T("alerts.ask.go")) { Task { await Reminders.requestPermission(); offerPlusIfNext() } }
@@ -76,24 +86,52 @@ struct RootView: View {
             core.wantsImmediateScan = false
             createStarterFolders()
             // Bildschirmfotos zeigen nie die echte Aufnahme (kein Mikrofon im Simulator).
-            if !UserDefaults.standard.bool(forKey: "shotScan") { openRecorder() }
+            if !UserDefaults.standard.bool(forKey: "shotScan") { startRecording() }
         }
         .onAppear(perform: prepareForScreenshots)
     }
 
-    /// Prüft die Gratis-Grenze und fragt vor jeder Aufnahme nach der Einwilligung (unter „Ich“ abschaltbar).
+    @ViewBuilder
+    private func page(_ tab: AppTab) -> some View {
+        switch tab {
+        case .home:
+            ConversationsView(path: $path, rescued: rescued, onRetryRescue: { Task { await rescue() } },
+                              onDismissRescued: { rescued = Rescue.Report() })
+        case .folders: FoldersView(path: $path)
+        case .search: SearchView(path: $path)
+        case .me: ProfileView(path: $path)
+        }
+    }
+
+    /// Weg zur Aufnahme: Gratis-Grenze, noch offene Fragen des iPhones, Einverständnis.
     private func startRecording() {
         let dates = Allowance.counted(conversations.map(\.createdAt), logged: Allowance.logged())
         guard Allowance.canRecord(dates: dates, hasAccess: core.purchases.hasAccess) else {
             showPlus = true
             return
         }
-        if ConsentNote.isOn { showConsentNote = true } else { openRecorder() }
+        questions = OpenQuestions.current
+        if questions.isEmpty { askConsent() } else { showQuestions = true }
     }
 
-    private func openRecorder() {
+    /// Unter „Ich“ abschaltbar, aber vor der allerersten Aufnahme kommt die Frage immer.
+    private func askConsent() {
+        if ConsentNote.isOn || (conversations.isEmpty && Allowance.logged().isEmpty) {
+            showConsent = true
+        } else {
+            openRecorder(confirmed: false)
+        }
+    }
+
+    private func takeNext() -> Bool {
+        defer { startsNext = false }
+        return startsNext
+    }
+
+    private func openRecorder(confirmed: Bool) {
         // Ein gerade abgespieltes Gespräch würde sonst mit aufgenommen.
         NotificationCenter.default.post(name: Player.stopAll, object: nil)
+        consentConfirmed = confirmed
         showRecorder = true
         if !UserDefaults.standard.bool(forKey: "shotRecord") { Task { await AlertPermission.allowQuietly() } }
     }
@@ -116,8 +154,13 @@ struct RootView: View {
         improveTitle(of: conversation)
         core.notePositiveMoment()
         tab = "home"
-        homePath = [conversation]
+        open(conversation)
         offerOnce()
+    }
+
+    private func open(_ conversation: Conversation) {
+        path = NavigationPath()
+        path.append(conversation)
     }
 
     /// Kann das iPhone selbst zusammenfassen, liest dasselbe Modell das Gespräch und findet einen besseren Titel.
@@ -185,39 +228,37 @@ struct RootView: View {
         try? context.save()
     }
 
-    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`, `-startTab <id>`, `-openFirst YES`).
+    /// Nur für automatische Bildschirmfotos (`-seedDemo YES`, `-startTab <id>`, `-openFirst YES`, `-openNumber 3`).
     private func prepareForScreenshots() {
         let defaults = UserDefaults.standard
+        guard !Self.didSeed else { return }
         if let start = defaults.string(forKey: "startTab") { tab = start }
-        if defaults.bool(forKey: "shotRecord") || defaults.bool(forKey: "qaRecord") { showRecorder = true }
+        if defaults.bool(forKey: "shotRecord") || defaults.bool(forKey: "qaRecord") { consentConfirmed = true; showRecorder = true }
         if defaults.bool(forKey: "showPaywall") { showPlus = true }
+        if defaults.bool(forKey: "shotConsent") { showConsent = true }
+        if defaults.bool(forKey: "shotQuestions") { questions = OpenQuestions(microphone: false, speech: true); showQuestions = true }
         switch defaults.string(forKey: "shotRescue") {
         case "waiting": rescued = Rescue.Report(rescued: 0, waiting: 1, lost: 0)
         case "done": rescued = Rescue.Report(rescued: 1, waiting: 0, lost: 0)
         default: break
         }
-        guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
-        // Store-Fotos je Sprache: Beispieldaten in der Sprache der App neu anlegen, wenn sie in einer anderen Sprache vorliegen.
-        let language = AppLanguageChoice.effective
-        if !conversations.isEmpty {
-            guard defaults.string(forKey: "wortlaut.demoLanguage") != DemoData.signature(language) else {
-                // Beispieldaten passen schon: nur noch das neueste Gespräch öffnen.
-                if defaults.bool(forKey: "openFirst"), let first = conversations.first { homePath = [first] }
-                return
-            }
-            // Einzeln löschen (Sammel-Löschen erreicht die schon geladenen Objekte nicht zuverlässig).
-            for item in (try? context.fetch(FetchDescriptor<Conversation>())) ?? [] { context.delete(item) }
-            for item in (try? context.fetch(FetchDescriptor<Folder>())) ?? [] { context.delete(item) }
-            try? context.save()
-        }
+        let isEmpty = defaults.bool(forKey: "seedEmpty")
+        guard defaults.bool(forKey: "seedDemo") || isEmpty else { return }
         Self.didSeed = true
-        defaults.set(DemoData.signature(language), forKey: "wortlaut.demoLanguage")
-        let first = DemoData.seed(into: context)
-        if defaults.bool(forKey: "openFirst"), let first { homePath = [first] }
+        // Beispiele ersetzen immer alles, was von einem früheren Start noch da ist, auch ohne neue Installation.
+        // Einzeln löschen (Sammel-Löschen erreicht die schon geladenen Objekte nicht zuverlässig).
+        for item in (try? context.fetch(FetchDescriptor<Conversation>())) ?? [] { context.delete(item) }
+        for item in (try? context.fetch(FetchDescriptor<Folder>())) ?? [] { context.delete(item) }
+        try? context.save()
+        BandCache.forgetAll()
+        guard !isEmpty else { return }
+        let seeded = DemoData.seed(into: context)
+        let number = defaults.bool(forKey: "openFirst") ? 1 : defaults.integer(forKey: "openNumber")
+        if number > 0, seeded.count >= number { open(seeded[number - 1]) }
     }
 }
 
-/// Hinweis „Alle einverstanden?“ vor jeder Aufnahme. Ab Werk an.
+/// „Sind alle einverstanden?“ vor jeder Aufnahme. Ab Werk an.
 enum ConsentNote {
     static let key = "wortlaut.consentEachTime"
     static var isOn: Bool {

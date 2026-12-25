@@ -103,6 +103,10 @@ Ausführlich in `SOLL.md`.
 | 30-Min.-Grenze, Abbuchung ohne Erinnerung | keine Längen-Grenze; Erinnerung vor Ende der Probezeit; Bezahlseite erst nach der ersten Abschrift | ehrliche Bezahlseite |
 | Widget, Siri | dazu Live-Aktivität (Pause/Stopp auf dem Sperrbildschirm) und Kurzbefehl für den Action-Button | Lücke beim Leitbild |
 
+**Gebaute Fassung (25.12.2026, weicht vom Soll oben ab):** Das Mikrofon steht als Kreis rechts neben der Leiste statt in ihrer Mitte.
+Das Einverständnis wird vor **jeder** Aufnahme gefragt und bleibt im Aufnahmebild stehen. Sprecher vergibt man Absatz für Absatz
+in „Wer spricht?“; einen Vorschlag bei Sprecherwechsel gibt es nicht. Die Zusammenfassung zeigt zuerst Aufgaben zum Abhaken.
+
 ## 4. Entwurfsseite (Schritt 4)
 
 Je Bildschirm (Gespräche/Startseite, Aufnahme, Abschrift, Menüleiste, Ordner und Suche, Bezahlseite, Ich/Profil,

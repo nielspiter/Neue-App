@@ -1,99 +1,121 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-einstieg -shotStage 0
-0-start-leer -shotStage 2
-1-einstieg-nutzung -shotStage 0 -shotQuestion 1
-1-einstieg-einwilligung -shotStage 0 -shotQuestion 2
-3-start -shotStage 2 -seedDemo YES
-4-abschrift -shotStage 2 -seedDemo YES -openFirst YES
-4-abschrift-mitte -shotStage 2 -seedDemo YES -openFirst YES -shotTime 620
-4-abschrift-zusammenfassung -shotStage 2 -seedDemo YES -openFirst YES -shotTab summary
-5-ordner -shotStage 2 -seedDemo YES -startTab folders
-6-suche -shotStage 2 -seedDemo YES -startTab search -shotSearch Freitag
-6-suche-leer -shotStage 2 -seedDemo YES -startTab search
-7-ich -shotStage 2 -seedDemo YES -startTab me
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-2-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES
-# Zweiter Durchgang: Zustände, die echte Nutzer sehen
-3-start-gratis -shotStage 2 -seedDemo YES -demoCount 2
-3-start-gerettet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue done
-3-start-sprachpaket -shotStage 2 -seedDemo YES -demoCount 2 -shotPack YES
-3-start-ton-wartet -shotStage 2 -seedDemo YES -demoCount 2 -shotRescue waiting
-4-abschrift-frisch -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES
-4-abschrift-luecken -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
-4-abschrift-namen -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES -shotSheet speaker
-4-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -openFirst YES -shotSheet redo
-4-abschrift-loeschen -shotStage 2 -seedDemo YES -openFirst YES -shotSheet delete
-4-zusammenfassung-fehler -shotStage 2 -seedDemo YES -openFirst YES -shotTab summary -shotSheet summaryError
-2-aufnahme-anruf -shotStage 2 -seedDemo YES -shotRecord YES -shotState call
-2-aufnahme-speicher-voll -shotStage 2 -seedDemo YES -shotRecord YES -shotState full
-2-aufnahme-kein-platz -shotStage 2 -seedDemo YES -qaRecord YES -qaMic tone -qaStorage full
-2-aufnahme-mikrofon-abgelehnt -shotStage 2 -seedDemo YES -qaRecord YES -qaMic denied
-2-aufnahme-erkennung-abgelehnt -shotStage 2 -seedDemo YES -qaRecord YES -qaMic tone -qaSpeech denied
-7-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotEnd YES
-7-ich-loeschen -shotStage 2 -seedDemo YES -startTab me -shotSheet deleteAll
-8-bezahlseite-franzoesisch -shotStage 2 -seedDemo YES -showPaywall YES -wortlaut.appLanguage fr
-8-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -wortlaut.appLanguage pl
-1-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr
-gross-aufnahme -shotStage 2 -seedDemo YES -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-gross-abschrift -shotStage 2 -seedDemo YES -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-gross-ordner -shotStage 2 -seedDemo YES -startTab folders -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-suche -shotStage 2 -seedDemo YES -startTab search -shotSearch Freitag -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-start -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
-gross-start-groesste -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-abschrift-groesste -shotStage 2 -seedDemo YES -openFirst YES -demoFresh YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-3-start-polnisch -shotStage 2 -seedDemo YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-4-abschrift-polnisch -shotStage 2 -seedDemo YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+# 01 bis 20: dieselben Namen wie die Bilder des Entwurfs; leere Seiten zuerst.
+light
+02-einstieg -shotStage 0
+02-einstieg-nutzung -shotStage 0 -shotQuestion 1
+03-vor-der-abfrage -shotStage 0 -shotQuestion 2
+14-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-08
+04-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES
+16-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES
+01-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+05-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
+06-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call
+07-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES
+08-abschrift-laeuft -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 456 -shotPlaying YES
+09-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker
+10-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 761
+11-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary
+12-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders
+13-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag
+15-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
 dark
-1-einstieg-dunkel -shotStage 0
-9-ich-dunkel -shotStage 2 -seedDemo YES -startTab me
-9-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-9-luecken-dunkel -shotStage 2 -seedDemo YES -openFirst YES -demoGap YES
-9-start-dunkel -shotStage 2 -seedDemo YES -startTab home
-9-abschrift-dunkel -shotStage 2 -seedDemo YES -openFirst YES
-9-aufnahme-dunkel -shotStage 2 -seedDemo YES -shotRecord YES
+17-start-dunkel -shotStage 2 -seedDemo YES -shotDay 2026-12-17
+light
+18-abschrift-gross -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-gross -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-gross-unten -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -shotEnd YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+# Weitere Zustände, die echte Nutzer sehen
+03-eine-frage -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotQuestions YES
+01-start-gratis -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2
+01-start-gerettet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue done
+01-start-sprachpaket -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotPack YES
+01-start-ton-wartet -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoCount 2 -shotRescue waiting
+05-aufnahme-mikrofon-abgelehnt -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic denied
+05-aufnahme-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaSpeech denied
+05-aufnahme-kein-platz -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -qaRecord YES -qaMic tone -qaStorage full
+06-speicher-voll -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState full
+07-abschrift-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES
+07-abschrift-drei-personen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openNumber 4 -shotTime 1870
+07-abschrift-markiert -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab marked
+07-abschrift-neu-erstellen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet redo
+07-abschrift-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotSheet delete
+09-wer-spricht-frisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoFresh YES -shotSheet speaker
+10-luecke-ohne-text -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
+11-zusammenfassung-fehler -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -shotSheet summaryError
+13-suche-leer -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search
+15-ich-unten -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotEnd YES
+15-ich-loeschen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -shotSheet deleteAll
+# Engste Seiten in Französisch und Polnisch
+01-start-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL
+02-einstieg-franzoesisch -shotStage 0 -wortlaut.appLanguage fr -wortlaut.language fr-FR
+05-aufnahme-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+09-wer-spricht-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -wortlaut.appLanguage pl -wortlaut.language pl-PL
+15-ich-franzoesisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
+16-bezahlseite-franzoesisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+16-bezahlseite-polnisch -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+# Größte Schrift
+gross-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-leer -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-vor-der-abfrage -shotStage 0 -shotQuestion 2 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-unterbrochen -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES -shotState call -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-wer-spricht -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoNaming YES -shotSheet speaker -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-zusammenfassung -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTab summary -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ordner -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab folders -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+gross-start-polnisch -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -wortlaut.appLanguage pl -wortlaut.language pl-PL -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityL
+dark
+dunkel-einstieg -shotStage 0
+dunkel-einverstanden -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -shotConsent YES
+dunkel-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -shotRecord YES
+dunkel-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -shotTime 456 -shotPlaying YES
+dunkel-luecke -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -openFirst YES -demoGap YES
+dunkel-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab search -shotSearch Freitag
+dunkel-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -startTab me
+dunkel-bezahlseite -shotStage 2 -seedEmpty YES -shotDay 2026-12-08 -showPaywall YES
 light
 # App-Store-Fotos je Sprache (Sprache der App über die eigene Auswahl). `-demoFresh YES`: Das neueste Gespräch ist noch ohne
 # Namen, damit kein Bild eine automatische Sprecher-Erkennung nahelegt; Namen vergibt man von Hand.
-store-de-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage de -wortlaut.language de-DE
-store-de-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage de -wortlaut.language de-DE -shotSearch Freitag
-store-de-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage de -wortlaut.language de-DE
-store-en-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage en -wortlaut.language en-GB
-store-en-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage en -wortlaut.language en-GB -shotSearch Friday
-store-en-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage en -wortlaut.language en-GB
-store-fr-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-fr-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage fr -wortlaut.language fr-FR -shotSearch vendredi
-store-fr-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
-store-es-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage es -wortlaut.language es-ES
-store-es-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage es -wortlaut.language es-ES -shotSearch viernes
-store-es-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage es -wortlaut.language es-ES
-store-it-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage it -wortlaut.language it-IT
-store-it-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage it -wortlaut.language it-IT -shotSearch venerdì
-store-it-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage it -wortlaut.language it-IT
-store-pt-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-pt-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage pt -wortlaut.language pt-PT -shotSearch sexta
-store-pt-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage pt -wortlaut.language pt-PT
-store-nl-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-nl-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage nl -wortlaut.language nl-NL -shotSearch vrijdag
-store-nl-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage nl -wortlaut.language nl-NL
-store-pl-1-start -shotStage 2 -seedDemo YES -demoFresh YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-2-aufnahme -shotStage 2 -seedDemo YES -demoFresh YES -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-3-abschrift -shotStage 2 -seedDemo YES -demoFresh YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
-store-pl-4-suche -shotStage 2 -seedDemo YES -demoFresh YES -startTab search -wortlaut.appLanguage pl -wortlaut.language pl-PL -shotSearch piąt
-store-pl-5-ich -shotStage 2 -seedDemo YES -demoFresh YES -startTab me -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-de-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage de -wortlaut.language de-DE
+store-de-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage de -wortlaut.language de-DE -shotSearch Freitag
+store-de-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage de -wortlaut.language de-DE
+store-en-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage en -wortlaut.language en-GB
+store-en-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage en -wortlaut.language en-GB -shotSearch Friday
+store-en-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage en -wortlaut.language en-GB
+store-fr-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-fr-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage fr -wortlaut.language fr-FR -shotSearch vendredi
+store-fr-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage fr -wortlaut.language fr-FR
+store-es-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage es -wortlaut.language es-ES
+store-es-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage es -wortlaut.language es-ES -shotSearch viernes
+store-es-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage es -wortlaut.language es-ES
+store-it-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage it -wortlaut.language it-IT
+store-it-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage it -wortlaut.language it-IT -shotSearch venerdì
+store-it-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage it -wortlaut.language it-IT
+store-pt-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-pt-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage pt -wortlaut.language pt-PT -shotSearch sexta
+store-pt-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage pt -wortlaut.language pt-PT
+store-nl-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-nl-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage nl -wortlaut.language nl-NL -shotSearch vrijdag
+store-nl-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage nl -wortlaut.language nl-NL
+store-pl-1-start -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-2-aufnahme -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -shotRecord YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-3-abschrift -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -openFirst YES -wortlaut.appLanguage pl -wortlaut.language pl-PL
+store-pl-4-suche -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab search -wortlaut.appLanguage pl -wortlaut.language pl-PL -shotSearch piąt
+store-pl-5-ich -shotStage 2 -seedDemo YES -shotDay 2026-12-17 -demoFresh YES -startTab me -wortlaut.appLanguage pl -wortlaut.language pl-PL

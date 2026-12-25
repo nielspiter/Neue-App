@@ -140,9 +140,6 @@ final class AssemblerTests: XCTestCase {
         XCTAssertEqual(band.runs(fields: 20), [Band.Run(from: 0, to: 10, voice: .first), Band.Run(from: 10, to: 15, voice: .me),
                                                Band.Run(from: 18, to: 20, voice: .first)])
         XCTAssertEqual(band.marks, [50])
-        let both = Band.joined([band, band])
-        XCTAssertEqual(both.duration, 202.4, accuracy: 0.001)
-        XCTAssertEqual(both.marks.count, 2)
     }
 }
 

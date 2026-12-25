@@ -34,6 +34,8 @@ final class Recorder {
         /// Kommt so lange kein Ton an, wird das Mikrofon neu gestartet.
         var silenceOfInput: Double = 5
         var settle: Double = 0.2
+        /// So lange nach einer Unterbrechung wird „Weiter aufnehmen“ angeboten, falls das System deren Ende nicht meldet.
+        var offerResume: Double = 20
         /// Neustart der Erkennung: ab hier in der nächsten Sprechpause, spätestens am zweiten Wert.
         var rotateAfter: Double = 55
         var rotateLatest: Double = 240
@@ -56,6 +58,8 @@ final class Recorder {
     private(set) var transcription: Transcription = .on
     /// Der Speicher ist voll: Die Aufnahme hält an, alles bis hierher ist gesichert.
     private(set) var storageFull = false
+    /// Von selbst ging es nicht weiter: „Weiter aufnehmen“ anbieten.
+    private(set) var offersResume = false
     private(set) var draft: RecordingDraft
     let languageCode: String
 
@@ -75,6 +79,7 @@ final class Recorder {
     @ObservationIgnored private var failures = 0
     @ObservationIgnored private var restartTask: Task<Void, Never>?
     @ObservationIgnored private var resumeTask: Task<Void, Never>?
+    @ObservationIgnored private var offerTask: Task<Void, Never>?
     @ObservationIgnored private var settleTask: Task<Void, Never>?
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private var observers: [NSObjectProtocol] = []
@@ -118,19 +123,16 @@ final class Recorder {
     /// `-shotState full|call` zeigt sie angehalten.
     static func demo() -> Recorder {
         let recorder = Recorder()
-        let lines = T("demo.1.lines").split(separator: "|").map { line in
-            String(line.split(separator: "#", maxSplits: 1).last ?? "")
-        }
         recorder.isDemo = true
         recorder.phase = .recording
         recorder.elapsed = 768
         recorder.levels = (0..<40).map { Float(0.2 + 0.7 * abs(sin(Double($0) * 0.9) * cos(Double($0) * 0.23))) }
-        recorder.segments = lines.dropLast().enumerated().map { index, text in
-            Segment(start: Double(index) * 120, end: Double(index) * 120 + 100, text: text)
-        }
-        recorder.liveText = lines.last ?? ""
+        let spoken = DemoData.appointment().filter { $0.start < 768 }
+        recorder.segments = spoken.dropLast().map { Segment(start: $0.start, end: $0.end, text: $0.text) }
+        recorder.liveText = spoken.last?.text ?? ""
+        recorder.marks = [15, 428]
         switch UserDefaults.standard.string(forKey: "shotState") {
-        case "full": recorder.phase = .interrupted; recorder.storageFull = true
+        case "full": recorder.phase = .interrupted; recorder.storageFull = true; recorder.offersResume = true
         case "call": recorder.phase = .interrupted
         default: break
         }
@@ -192,7 +194,10 @@ final class Recorder {
     func resume() {
         guard phase == .paused || phase == .interrupted else { return }
         resumeTask?.cancel()
-        if !tryToContinue() { phase = .interrupted }
+        if !tryToContinue() {
+            phase = .interrupted
+            offersResume = true
+        }
     }
 
     func mark() {
@@ -245,7 +250,7 @@ final class Recorder {
     }
 
     private func tearDown() {
-        [restartTask, resumeTask, settleTask, ticker].forEach { $0?.cancel() }
+        [restartTask, resumeTask, offerTask, settleTask, ticker].forEach { $0?.cancel() }
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers = []
         input.onConfigurationChange = nil
@@ -296,6 +301,8 @@ final class Recorder {
             return false
         }
         storageFull = false
+        offersResume = false
+        offerTask?.cancel()
         tap.forgetFailure()
         closeHalt()
         lastSound = now()
@@ -338,6 +345,13 @@ final class Recorder {
         guard phase == .recording else { return }
         phase = .interrupted
         halt(.interruption, since: since)
+        offersResume = false
+        offerTask?.cancel()
+        offerTask = Task { [weak self, timing] in
+            try? await Task.sleep(for: .seconds(timing.offerResume))
+            guard !Task.isCancelled, let self, self.phase == .interrupted else { return }
+            self.offersResume = true
+        }
         alerts.schedule(after: 60, reason: .interruption)
     }
 
@@ -355,6 +369,7 @@ final class Recorder {
                 if self.tryToContinue() { return }
             }
             guard !Task.isCancelled, let self, self.phase == .interrupted else { return }
+            self.offersResume = true
             self.alerts.schedule(after: 1, reason: .interruption)
         }
     }
@@ -387,6 +402,7 @@ final class Recorder {
         storageFull = true
         phase = .interrupted
         halt(.storage)
+        offersResume = true
         alerts.schedule(after: 1, reason: .storage)
     }
 

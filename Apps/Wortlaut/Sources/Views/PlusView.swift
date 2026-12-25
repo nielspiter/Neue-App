@@ -57,29 +57,30 @@ struct PlusPlan: Identifiable {
         }
     }
 
-    static func chargeDay(after days: Int, from today: Date = CoreClock.now, calendar: Calendar = .current) -> Date {
+    static func chargeDay(after days: Int, from today: Date = AppClock.now, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .day, value: days, to: today) ?? today
     }
 
     /// Tag und Monat für den Zeitstrahl („31. Dez.“); das Jahr steht im Satz unter dem Knopf.
-    static func shortDay(after days: Int, from today: Date = CoreClock.now) -> String {
+    static func shortDay(after days: Int, from today: Date = AppClock.now) -> String {
         let style = Date.FormatStyle(locale: AppLanguageChoice.locale).day().month(.abbreviated)
         return chargeDay(after: days, from: today).formatted(style)
     }
 
     /// Der Satz unter dem Kaufknopf, ganz in der Sprache der App (auch das Datum).
-    static func finePrint(priceLine: String, trialDays: Int, today: Date = CoreClock.now) -> String {
-        guard trialDays > 0 else { return T("plus.fine", priceLine) }
+    static func finePrint(isYearly: Bool, price: String, trialDays: Int, today: Date = AppClock.now) -> String {
+        guard trialDays > 0 else { return T("plus.fine", isYearly ? T("plus.perYear", price) : T("plus.perMonth", price)) }
         let day = chargeDay(after: trialDays, from: today).formatted(Date.FormatStyle(date: .long, time: .omitted, locale: AppLanguageChoice.locale))
-        return T("plus.fine.trial", trialDays, day, priceLine)
+            .replacingOccurrences(of: " ", with: "\u{00A0}")
+        return T(isYearly ? "plus.fine.trial" : "plus.fine.trial.monthly", day, price)
     }
 }
 
 /// Bezahlseite von Fonotinta. Eigene Seite statt der des Kerns: Deren Texte und Datumsangaben folgen immer dem iPhone,
 /// hier gilt die in der App gewählte Sprache. Käufe laufen weiter über `core.purchases`.
 ///
-/// Statt einer Liste mit Häkchen zeigt sie das Band der Gratis-Tage: Es läuft in Kopiertinte bis zum Tag der ersten
-/// Abbuchung und danach dunkel aus dem Bild. Das Fähnchen steht am Tag der Erinnerung.
+/// Oben das Band der Gratis-Tage: Kopiertinte bis zum Tag der ersten Abbuchung, danach dunkel. Darunter vier Zeilen: was, und
+/// was sich gegenüber gratis ändert. Bei gewähltem Monatstarif ohne Gratis-Tage gibt es weder Band noch Erinnerung.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
 /// Der Tag der ersten Abbuchung steht unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
@@ -99,38 +100,39 @@ struct PlusView: View {
     private var scrollsAll: Bool { typeSize >= .xxLarge }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                closeButton
-                Text(T("plus.title"))
-                    .font(AppRecipe.Typo.gantari(36, .semibold, relativeTo: .largeTitle))
-                    .foregroundStyle(P.ink)
-                    .bigTitle()
-                    .padding(.top, 6)
-                hero.padding(.top, 22)
-                benefits.padding(.top, 24)
-                // Nur wenn die Mitteilung noch eine Erlaubnis braucht; sonst genügt das Fähnchen.
-                if reminder == .ifAllowed, let reminderText {
-                    Text(reminderText)
-                        .font(.footnote)
-                        .foregroundStyle(P.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 16)
+        VStack(spacing: 0) {
+            closeButton
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AppRecipe.margin)
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(text: T("plus.title")).padding(.top, 4)
+                    if !typeSize.isAccessibilitySize { hero.padding(.top, 26) }
+                    if scrollsAll {
+                        planList.padding(.top, 20)
+                        finePrint.padding(.top, 18)
+                        // Ohne Band steht die Erinnerung als Satz.
+                        if typeSize.isAccessibilitySize || reminder == .ifAllowed { reminderNote.padding(.top, 10) }
+                        benefits.padding(.top, 24)
+                        Rectangle().fill(P.line).frame(height: 1).padding(.top, 20)
+                        links
+                    } else {
+                        benefits.padding(.top, 24)
+                        // Nur wenn die Mitteilung noch eine Erlaubnis braucht; sonst genügt die Angabe am Band.
+                        if reminder == .ifAllowed { reminderNote.padding(.top, 14) }
+                    }
                 }
-                if scrollsAll {
-                    planList.padding(.top, 22)
-                    VStack(spacing: 8) { finePrint; links }.padding(.top, 16)
-                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.bottom, 20)
             }
-            .padding(.horizontal, AppRecipe.margin)
-            .padding(.bottom, 20)
+            .scrollBounceBehavior(.basedOnSize)
+            .defaultScrollAnchor(startsAtEnd ? .bottom : nil)
+            buyBar
         }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
         .background(P.paper.ignoresSafeArea())
-        .coversStatusBar()
         .task { await purchases.loadProducts() }
-        .task { reminder = await Self.reminderPromise() }
+        .task { if showsSamples { reminder = .sure } else { reminder = await Self.reminderPromise() } }
         .onChange(of: purchases.hasAccess) { _, hasAccess in if hasAccess { onClose() } }
         .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
             Button(T("common.ok")) {}
@@ -153,33 +155,48 @@ struct PlusView: View {
         .accessibilityIdentifier("plus.close")
     }
 
-    /// Die Gratis-Tage als Band; ohne Preise ein Gespräch, das kein Ende hat.
+    /// Die Gratis-Tage als Band; ohne Preise der Beispielstreifen.
     @ViewBuilder
     private var hero: some View {
         if let selected {
-            TrialBand(days: selected.trialDays,
-                      reminderDay: reminder == .none ? nil : PlusPlan.reminderDay(trialDays: selected.trialDays),
-                      price: selected.price)
-                .padding(.trailing, -AppRecipe.margin)
+            if selected.trialDays > 0 {
+                TrialBand(days: selected.trialDays,
+                          reminderDay: reminder == .none ? nil : PlusPlan.reminderDay(trialDays: selected.trialDays),
+                          price: selected.price)
+            }
         } else {
             ConversationBand(band: ConversationBand.sample, lane: 16)
-                .padding(.trailing, -AppRecipe.margin)
         }
     }
 
+    @ViewBuilder private var reminderNote: some View {
+        if let reminderText {
+            Text(reminderText)
+                .font(typeSize.isAccessibilitySize ? .body : .footnote)
+                .foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Links was, rechts der Unterschied zu gratis.
     private var benefits: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            benefit(T("plus.b1"), T("plus.b1.sub"))
-            benefit(T("plus.b3"), T("plus.b3.sub"))
-            benefit(T("plus.b2"), nil)
+        VStack(alignment: .leading, spacing: scrollsAll ? 18 : 14) {
+            benefit(T("tab.home"), T("plus.v.talks", Allowance.freePerWeek))
+            benefit(T("folders.title"), T("plus.v.folders", 2))
+            benefit(T("me.export"), T("plus.v.share"))
+            benefit(T("transcript.tab.summary"), T("plus.v.summary"))
         }
     }
 
-    private func benefit(_ title: String, _ detail: String?) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(title).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+    private func benefit(_ title: String, _ detail: String) -> some View {
+        let layout = scrollsAll ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        return layout {
+            Text(title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
                 .keepsWordsWhole()
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(P.muted) }
+                .layoutPriority(1)
+            Text(detail).font(.subheadline).foregroundStyle(P.muted)
+                .multilineTextAlignment(scrollsAll ? .leading : .trailing)
+                .frame(maxWidth: .infinity, alignment: scrollsAll ? .leading : .trailing)
         }
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .combine)
@@ -204,124 +221,154 @@ struct PlusView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            VStack(spacing: 2) { ForEach(plans) { planRow($0) } }
-                // Die Hinterlegung ragt etwas hinaus, der Text bleibt an der gemeinsamen Kante.
-                .padding(.horizontal, -8)
+            VStack(spacing: 8) { ForEach(plans) { planRow($0) } }
         }
     }
 
-    /// Der gewählte Tarif ist hinterlegt wie der Absatz, der gerade abgespielt wird, und trägt einen Haken.
+    /// Der gewählte Tarif ist getönt und trägt den Haken. Groß steht nur der Betrag, den Apple abbucht.
     private func planRow(_ plan: PlusPlan) -> some View {
         let isSelected = plan.id == selected?.id
-        let stacks = typeSize.isAccessibilitySize
-        let layout = stacks ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
+        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
         return Button { Haptics.tick(); selectedID = plan.id } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Image(systemName: "checkmark")
-                    .font(.body.weight(.bold))
-                    .foregroundStyle(P.brick)
-                    .iconSize()
-                    .opacity(isSelected ? 1 : 0)
-                    .frame(width: 28, alignment: .leading)
-                    .accessibilityHidden(true)
-                layout {
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(plan.title).font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
-                        if plan.trialDays > 0 {
-                            Text(T("plus.trialDays", plan.trialDays)).font(.footnote).foregroundStyle(P.muted)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(alignment: stacks ? .leading : .trailing, spacing: 1) {
-                        Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
-                        if let perMonth = plan.perMonth {
-                            Text(T("plus.equals", perMonth)).font(.footnote).monospacedDigit().foregroundStyle(P.muted)
-                        }
-                    }
-                    .multilineTextAlignment(stacks ? .leading : .trailing)
-                }
+            Group {
+                if typeSize.isAccessibilitySize { stackedPlan(plan, isSelected) } else { widePlan(plan, isSelected) }
             }
             .fixedSize(horizontal: false, vertical: true)
             .keepsWordsWhole()
-            .padding(.horizontal, 12)
-            .padding(.vertical, 12)
-            .frame(minHeight: 48)
-            .background(isSelected ? P.marker : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, minHeight: 64)
+            .background(isSelected ? P.marker : P.card, in: shape)
+            .overlay { if !isSelected { shape.stroke(P.line, lineWidth: 1) } }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
     }
 
-    private var buyBar: some View {
-        VStack(spacing: 8) {
-            if !scrollsAll { planList.padding(.bottom, 6) }
-            Button { Task { await buy() } } label: {
-                Group {
-                    if isBuying {
-                        ProgressView().tint(P.onBrick)
-                    } else {
-                        Text((selected?.trialDays ?? 0) > 0 ? T("plus.cta.trial", selected?.trialDays ?? 0) : T("plus.cta"))
-                            .font(AppRecipe.Typo.gantari(19, .semibold, relativeTo: .headline))
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .foregroundStyle(P.onBrick)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 56)
-                .background(P.brick.opacity(selected == nil ? 0.4 : 1), in: Capsule())
-                .contentShape(Capsule())
+    private func widePlan(_ plan: PlusPlan, _ isSelected: Bool) -> some View {
+        HStack(spacing: 12) {
+            mark(isSelected, size: 24)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(plan.title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+                Text(trialText(plan)).font(.footnote).foregroundStyle(P.muted)
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .trailing, spacing: 1) {
+                Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+                if let perMonth = plan.perMonth {
+                    Text(T("plus.equals", perMonth)).font(.footnote).monospacedDigit().foregroundStyle(P.muted)
+                }
+            }
+            .multilineTextAlignment(.trailing)
+            .layoutPriority(1)
+        }
+        .padding(.leading, 14).padding(.trailing, 16).padding(.vertical, 9)
+    }
+
+    private func stackedPlan(_ plan: PlusPlan, _ isSelected: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                Text(plan.title).font(AppRecipe.Typo.gantari(18, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                mark(isSelected, size: 32)
+            }
+            Text(plan.priceLine).font(.body.weight(.semibold)).monospacedDigit().foregroundStyle(P.ink)
+            if let perMonth = plan.perMonth { Text(T("plus.equals", perMonth)).font(.subheadline).monospacedDigit().foregroundStyle(P.muted) }
+            Text(trialText(plan)).font(.subheadline).foregroundStyle(P.muted)
+        }
+        .multilineTextAlignment(.leading)
+        .padding(18)
+    }
+
+    private func trialText(_ plan: PlusPlan) -> String { plan.trialDays > 0 ? T("plus.trialDays", plan.trialDays) : T("plus.noTrial") }
+
+    private func mark(_ isSelected: Bool, size: CGFloat) -> some View {
+        ZStack {
+            if isSelected {
+                Circle().fill(P.brick)
+                Image(systemName: "checkmark").font(.system(size: size * 0.5, weight: .bold)).foregroundStyle(P.onBrick)
+            } else {
+                Circle().stroke(P.voice3, lineWidth: 1.8)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+
+    private var buyBar: some View {
+        VStack(spacing: 0) {
+            if !scrollsAll { planList.padding(.bottom, 16) }
+            Button { Task { await buy() } } label: {
+                if isBuying {
+                    ProgressView().tint(P.onBrick)
+                } else {
+                    Text((selected?.trialDays ?? 0) > 0 ? T("plus.cta.trial", selected?.trialDays ?? 0) : T("plus.cta"))
+                }
+            }
+            .buttonStyle(PillButtonStyle())
             .disabled(selected == nil || isBuying)
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            if !scrollsAll { finePrint; links }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            if !scrollsAll {
+                finePrint.padding(.top, 12)
+                links
+            }
         }
         .padding(.horizontal, AppRecipe.margin)
-        .padding(.top, 12)
-        .padding(.bottom, scrollsAll ? 8 : 0)
+        .padding(.top, 8)
+        .padding(.bottom, scrollsAll ? ScreenEdge.gap(38) : 0)
+        // Deckende Fläche mit kurzem Übergang: Über dem Knopf steht nie eine halbe Zeile.
         .background(P.paper)
-        // Weiche Kante statt Linie: Auf kleinen iPhones läuft der Inhalt darunter weiter.
         .overlay(alignment: .top) {
             LinearGradient(colors: [P.paper.opacity(0), P.paper], startPoint: .top, endPoint: .bottom)
-                .frame(height: 20).offset(y: -20).allowsHitTesting(false)
+                .frame(height: 10).offset(y: -10).allowsHitTesting(false)
         }
     }
 
     @ViewBuilder
     private var finePrint: some View {
         if let selected {
-            Text((showsSamples ? T("plus.sample") + " " : "") + PlusPlan.finePrint(priceLine: selected.priceLine, trialDays: selected.trialDays))
-                .font(.caption)
-                .foregroundStyle(P.muted)
-                .multilineTextAlignment(.center)
+            Text(PlusPlan.finePrint(isYearly: selected.isYearly, price: selected.price, trialDays: selected.trialDays))
+                .font(typeSize.isAccessibilitySize ? .body : .caption)
+                .foregroundStyle(typeSize.isAccessibilitySize ? P.ink : P.muted)
+                .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .center)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
+                .frame(maxWidth: .infinity, alignment: typeSize.isAccessibilitySize ? .leading : .center)
         }
     }
 
+    @ViewBuilder
     private var links: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 20) { linkButtons }
-            VStack(spacing: 0) { linkButtons }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 0) { linkButtons }.font(.body).foregroundStyle(P.ink)
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { linkButtons }
+                HStack(spacing: 8) { linkButtons }.minimumScaleFactor(0.75)
+            }
+            .font(.caption.weight(.medium))
+            .foregroundStyle(P.muted)
         }
-        .font(.caption.weight(.medium))
-        .foregroundStyle(P.muted)
-        .frame(maxWidth: .infinity)
     }
 
     @ViewBuilder
     private var linkButtons: some View {
         link(T("plus.restore")) { Task { await restore() } }
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         link(T("plus.terms")) { openURL(core.config.legal.terms) }
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
         link(T("plus.privacy")) { openURL(core.config.legal.privacy) }
     }
 
     private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Text(title).lineLimit(1).fixedSize().frame(minWidth: 44, minHeight: 44).contentShape(Rectangle()) }
-            .buttonStyle(.plain)
+        let isLarge = typeSize.isAccessibilitySize
+        return Button(action: action) {
+            Text(title)
+                .lineLimit(isLarge ? nil : 1)
+                .multilineTextAlignment(.leading)
+                .frame(minWidth: 44, minHeight: isLarge ? 56 : 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: Tarife
@@ -330,6 +377,15 @@ struct PlusView: View {
     private var showsSamples: Bool {
         #if DEBUG
         return UserDefaults.standard.bool(forKey: "showPaywall")
+        #else
+        return false
+        #endif
+    }
+
+    /// Nur für automatische Bildschirmfotos (`-shotEnd YES`): die Seite unten.
+    private var startsAtEnd: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "shotEnd")
         #else
         return false
         #endif
@@ -403,62 +459,42 @@ struct PlusView: View {
     }
 }
 
-/// Die Gratis-Tage als Gesprächsband: je Tag ein Stück in Kopiertinte, das Fähnchen am Tag der Erinnerung, ab der ersten
-/// Abbuchung dunkel und ohne Ende. Ohne Gratis-Tage beginnt das dunkle Band sofort.
+/// Die Gratis-Tage: je Tag ein Stück in Kopiertinte, über dem Tag der Erinnerung ein Wort mit Strich, ab der ersten Abbuchung
+/// dunkel. (Bei sehr großer Schrift steht all das im Kaufhinweis.)
 struct TrialBand: View {
     let days: Int
     let reminderDay: Int?
     let price: String
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private typealias P = AppRecipe.Palette
-    private static let barHeight: CGFloat = 30
-    /// Anteil der Breite, den die Gratis-Tage einnehmen; der Rest läuft aus dem Bild.
-    private static let freeShare: CGFloat = 0.74
+    private static let barHeight: CGFloat = 20
+    /// Anteil der Breite, den die Gratis-Tage einnehmen.
+    private static let freeShare: CGFloat = 0.72
 
-    private var chargeShare: CGFloat { days > 0 ? Self.freeShare : 0 }
+    /// Mitte des Tages, an dem die Erinnerung kommt.
     private var reminderShare: CGFloat? {
-        guard let reminderDay, days > 0 else { return nil }
-        return Self.freeShare * CGFloat(reminderDay) / CGFloat(days)
+        reminderDay.map { Self.freeShare * (CGFloat($0) + 0.5) / CGFloat(max(1, days)) }
     }
 
-    private var chargeDay: String { days > 0 ? PlusPlan.shortDay(after: days) : T("day.today") }
-    private var reminderText: String? { reminderDay.map { T("plus.line.reminder", PlusPlan.shortDay(after: $0)) } }
-
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            VStack(alignment: .leading, spacing: 0) {
-                // Bei sehr großer Schrift stehen alle Angaben als Zeilen unter dem Band.
-                if !typeSize.isAccessibilitySize, let reminderText, let reminderShare {
-                    AtShare {
-                        Text(reminderText)
-                            .font(.footnote).foregroundStyle(P.ink)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .padding(.leading, 16)
-                            .share(reminderShare)
-                    }
-                    .padding(.bottom, 6)
-                } else {
-                    Color.clear.frame(height: 22)
+        VStack(alignment: .leading, spacing: 0) {
+            if let reminderDay, let reminderShare {
+                GeometryReader { geo in
+                    Text(T("plus.line.reminder", PlusPlan.shortDay(after: reminderDay)))
+                        .font(.footnote).foregroundStyle(P.ink)
+                        .lineLimit(1).fixedSize()
+                        .position(x: geo.size.width * reminderShare, y: 9)
+                    Rectangle().fill(P.muted).frame(width: 1, height: 8)
+                        .position(x: geo.size.width * reminderShare, y: 24)
                 }
-                Color.clear.frame(height: Self.barHeight)
+                .frame(height: 30)
             }
-            .background { Canvas { context, size in draw(in: context, size: size) } }
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 4) {
-                    if days > 0 { Text(T("day.today") + ": " + T("plus.line.free")) }
-                    if let reminderText { Text(reminderText) }
-                    Text(chargeDay + ": " + price)
-                }
-                .font(.subheadline).foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, AppRecipe.margin)
-            } else {
-                AtShare {
-                    if days > 0 { label(T("day.today"), T("plus.line.free")).share(0) }
-                    label(chargeDay, price).share(chargeShare)
-                }
+            Canvas { context, size in draw(in: context, size: size) }.frame(height: Self.barHeight)
+            AtShare {
+                label(T("day.today"), T("plus.line.free")).share(0)
+                label(PlusPlan.shortDay(after: days), price).share(Self.freeShare)
             }
+            .padding(.top, 7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
@@ -472,25 +508,19 @@ struct TrialBand: View {
         .font(.subheadline)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
-        .padding(.trailing, 8)
     }
 
     private func draw(in context: GraphicsContext, size: CGSize) {
-        let top = size.height - Self.barHeight
-        let charge = size.width * chargeShare
+        let charge = size.width * Self.freeShare
         // Sehr lange Gratis-Zeiten als ein Stück; einzelne Tage wären dann nur noch Striche.
-        let pieces = days > 14 ? 1 : max(days, 0)
+        let pieces = days > 14 ? 1 : max(days, 1)
+        let step = charge / CGFloat(pieces)
         for index in 0..<pieces {
-            let step = charge / CGFloat(pieces)
-            let rect = CGRect(x: CGFloat(index) * step, y: top, width: step - 3, height: Self.barHeight)
+            let rect = CGRect(x: CGFloat(index) * step, y: 0, width: step - 3, height: size.height)
             context.fill(Path(roundedRect: rect, cornerRadius: 4), with: .color(P.brick))
         }
-        // Rechts über den Rand hinaus gezeichnet, damit dort keine Ecke zu sehen ist.
-        let rest = CGRect(x: charge, y: top, width: size.width - charge + 8, height: Self.barHeight)
+        let rest = CGRect(x: charge, y: 0, width: size.width - charge, height: size.height)
         context.fill(Path(roundedRect: rest, cornerRadius: 4), with: .color(P.ink))
-        if let reminderShare {
-            context.fill(ConversationBand.flag(x: size.width * reminderShare - 2.25, foot: size.height), with: .color(P.ink))
-        }
     }
 }
 

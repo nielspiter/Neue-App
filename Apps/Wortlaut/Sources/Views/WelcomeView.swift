@@ -1,17 +1,21 @@
 import SwiftUI
 import PhotoCore
 
-/// Einstieg in drei Schritten: was die App tut, wofür, Einwilligung. Danach beginnt sofort die erste Aufnahme.
+/// Einstieg in drei Schritten: was die App tut, wofür, welche zwei Fragen das iPhone gleich stellt. Danach kommen Apples
+/// Fragen und das Einverständnis-Blatt vor der ersten Aufnahme.
 /// Eigene Seiten statt `OnboardingFlow`, damit Schrift, Band und Sprache dieselben sind wie in der App.
 struct WelcomeView: View {
     /// Antwort auf „Wofür?“.
     let onFinish: (String) -> Void
     @Environment(CoreServices.self) private var core
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// `-shotQuestion 1` nur für Bildschirmfotos.
     @State private var step = min(2, max(0, UserDefaults.standard.integer(forKey: "shotQuestion")))
     @State private var use = "other"
     @State private var filled: Double = 0
+    @State private var showsLabels = false
+    @State private var isAsking = false
 
     private typealias P = AppRecipe.Palette
 
@@ -23,7 +27,7 @@ struct WelcomeView: View {
                     switch step {
                     case 0: welcome
                     case 1: purpose
-                    default: consent
+                    default: questions
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,29 +58,14 @@ struct WelcomeView: View {
         .padding(.top, 4)
     }
 
-    private func title(_ text: String) -> some View {
-        Text(text)
-            .font(AppRecipe.Typo.gantari(36, .semibold, relativeTo: .largeTitle))
-            .foregroundStyle(P.ink)
-            .bigTitle()
-    }
-
     // MARK: 1 – Was die App tut
 
     private var welcome: some View {
         VStack(alignment: .leading, spacing: 0) {
-            title(T("q.welcome.title")).padding(.top, 20)
+            PageTitle(text: T("q.welcome.title")).padding(.top, 8)
             Text(T("q.welcome.sub")).font(.body).foregroundStyle(P.muted).padding(.top, 10)
                 .fixedSize(horizontal: false, vertical: true)
-            // Das Gesprächsband füllt sich, wie es später bei jeder Aufnahme entsteht, und läuft rechts aus dem Bild.
-            ConversationBand(band: ConversationBand.sample, lane: 16)
-                .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
-                .padding(.trailing, -AppRecipe.margin)
-                .padding(.top, 34)
-                .padding(.bottom, 24)
-                .onAppear {
-                    if reduceMotion { filled = 1 } else { withAnimation(.easeInOut(duration: 1.8).delay(0.2)) { filled = 1 } }
-                }
+            sampleStrip.padding(.top, 34).padding(.bottom, 20)
             // Darunter, was daraus wird: der Anfang einer Abschrift statt einer Liste von Vorteilen.
             ForEach(Array(DemoData.lines("demo.1").prefix(2).enumerated()), id: \.offset) { index, line in
                 VStack(alignment: .leading, spacing: 3) {
@@ -100,11 +89,63 @@ struct WelcomeView: View {
         }
     }
 
+    /// Der Streifen füllt sich, wie er später bei jeder Aufnahme entsteht; danach erscheinen die Wörter dazu.
+    private var sampleStrip: some View {
+        let band = ConversationBand.sample
+        return ConversationBand(band: band, lane: 16)
+            .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
+            .padding(.vertical, 33)
+            .overlay {
+                if !typeSize.isAccessibilitySize {
+                    GeometryReader { geo in sampleLabels(width: geo.size.width, band: band) }
+                        .opacity(showsLabels ? 1 : 0)
+                }
+            }
+            .padding(.vertical, typeSize.isAccessibilitySize ? -33 : 0)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(T("home.sample"))
+            .task {
+                guard filled < 1 else { return }
+                if reduceMotion { filled = 1; showsLabels = true; return }
+                withAnimation(.easeInOut(duration: 1.8).delay(0.2)) { filled = 1 }
+                try? await Task.sleep(for: .seconds(2))
+                withAnimation(.easeOut(duration: 0.3)) { showsLabels = true }
+            }
+    }
+
+    /// Wer spricht, was das Fähnchen und was der Zwischenraum bedeutet.
+    private func sampleLabels(width: CGFloat, band: Band) -> some View {
+        let layout = BandLayout(band)
+        func place(_ time: Double) -> CGFloat { width * layout.position(of: time) }
+        let flag = place(band.marks.first ?? 0)
+        // Oberkante des Streifens (mit Fähnchen) liegt bei 33, die Spuren sind je 16 hoch.
+        let lanes = 33 + ConversationBand.flagHeight, below = lanes + 34
+        return ZStack(alignment: .topLeading) {
+            tick(x: 6, from: 19, to: lanes)
+            Text(DemoData.lines("demo.1").first?.speaker ?? "").fontWeight(.semibold)
+            tick(x: flag + 0.5, from: 8, to: 33)
+            Rectangle().fill(P.muted.opacity(0.55)).frame(width: 10, height: 1).offset(x: flag + 0.5, y: 8)
+            Text(T("q.sample.marked")).offset(x: flag + 14)
+            tick(x: place(6) + 6, from: below + 4, to: below + 20)
+            Text(T("speaker.me")).fontWeight(.semibold).offset(x: place(6), y: below + 21)
+            tick(x: place(17.5), from: below - 12, to: below + 20)
+            Text(T("q.sample.pause")).fixedSize().offset(x: place(17.5) - 18, y: below + 21)
+        }
+        .font(.footnote).foregroundStyle(P.ink)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    private func tick(x: CGFloat, from: CGFloat, to: CGFloat) -> some View {
+        Rectangle().fill(P.muted.opacity(0.55)).frame(width: 1, height: max(0, to - from)).offset(x: x, y: from)
+    }
+
     // MARK: 2 – Wofür
 
     private var purpose: some View {
         VStack(alignment: .leading, spacing: 0) {
-            title(T("q.use.title")).padding(.top, 20)
+            PageTitle(text: T("q.use.title")).padding(.top, 8)
             Text(T("q.use.sub")).font(.body).foregroundStyle(P.muted).padding(.top, 10).padding(.bottom, 20)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach([("health", T("q.use.health")), ("school", T("q.use.school")), ("work", T("q.use.work")), ("other", T("q.use.other"))], id: \.0) { id, name in
@@ -125,24 +166,12 @@ struct WelcomeView: View {
         }
     }
 
-    // MARK: 3 – Einwilligung
+    // MARK: 3 – Was das iPhone gleich fragt
 
-    private var consent: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            title(T("q.consent.title")).padding(.top, 20)
-            Text(T("q.consent.sub")).font(.body).foregroundStyle(P.muted).padding(.top, 10)
-                .fixedSize(horizontal: false, vertical: true)
-            // Der Satz zum Vorlesen, groß wie die Mitschrift bei der Aufnahme.
-            Text(AppLanguageChoice.quoted(T("q.consent.phrase")))
-                .font(AppRecipe.Typo.gantari(28, .light, relativeTo: .title))
-                .foregroundStyle(P.brick)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.leading, 16)
-                .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 1.5).fill(P.brick).frame(width: 3) }
-                .padding(.vertical, 40)
-            Text(T("q.consent.b1")).font(.body).foregroundStyle(P.ink)
-                .fixedSize(horizontal: false, vertical: true)
+    private var questions: some View {
+        VStack(alignment: .leading, spacing: 34) {
+            PageTitle(text: T("q.ask.two")).padding(.top, 8)
+            QuestionsOnThread(questions: .both)
         }
     }
 
@@ -151,20 +180,32 @@ struct WelcomeView: View {
     @ViewBuilder
     private var footer: some View {
         if step != 1 {
-            VStack(spacing: 10) {
-                Button(step == 0 ? T("q.next") : T("q.finish")) {
-                    if step == 0 { move(to: 1) } else { onFinish(use) }
-                }
-                .buttonStyle(.primary)
-                .accessibilityIdentifier("welcome.next")
+            VStack(spacing: 14) {
                 // Der Preis steht schon hier, nicht erst später.
                 if step == 2, !core.purchases.hasAccess {
-                    Text(priceHint).font(.caption).foregroundStyle(P.muted).multilineTextAlignment(.center)
+                    Text(priceHint).font(.footnote).foregroundStyle(P.muted).multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 }
+                Button(step == 0 ? T("q.next") : T("q.finish"), action: advance)
+                    .buttonStyle(PillButtonStyle())
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .disabled(isAsking)
+                    .accessibilityIdentifier("welcome.next")
             }
             .padding(.horizontal, AppRecipe.margin)
-            .padding(.bottom, 12)
+            .padding(.top, 8)
+            .padding(.bottom, ScreenEdge.gap(46))
+        }
+    }
+
+    /// Letzter Schritt: erst Apples zwei Fragen, dann weiter zum Einverständnis-Blatt.
+    private func advance() {
+        guard step == 2 else { move(to: 1); return }
+        isAsking = true
+        Task {
+            await OpenQuestions.current.ask()
+            onFinish(use)
         }
     }
 
