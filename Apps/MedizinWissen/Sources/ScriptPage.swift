@@ -106,6 +106,8 @@ struct PageMark: Identifiable, Equatable {
         case peeled(CGFloat)
         /// Aufgedeckt, heller Textmarker.
         case known
+        /// Später dran: ebenfalls verdeckt, aber grau, damit Grün allein die gesuchte Stelle zeigt.
+        case resting
     }
 
     let id: String
@@ -119,6 +121,8 @@ struct StripShape: View, Animatable {
     var size: CGSize
     var peeled: CGFloat
     var lifted = false
+    /// Grau statt grün: heute noch offen, aber gerade nicht gefragt.
+    var resting = false
     @Environment(\.colorScheme) private var scheme
 
     var animatableData: CGFloat {
@@ -149,9 +153,9 @@ struct StripShape: View, Animatable {
         let flat = quad(CGPoint(x: slant, y: 0), CGPoint(x: edge, y: 0), CGPoint(x: edge, y: h), CGPoint(x: 0, y: h))
         var under = context
         under.translateBy(x: 0, y: max(0.6, h * 0.035))
-        under.fill(flat, with: .color(Color(hex: 0x0A3B20).opacity(0.22)))
-        let top = Color(hex: dark ? 0x2BC673 : 0x1BB25F)
-        let bottom = Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
+        under.fill(flat, with: .color(Color(hex: resting ? 0x141822 : 0x0A3B20).opacity(0.22)))
+        let top = resting ? Color(hex: dark ? 0x4A505E : 0xD3D8E1) : Color(hex: dark ? 0x2BC673 : 0x1BB25F)
+        let bottom = resting ? Color(hex: dark ? 0x424856 : 0xC8CED9) : Color(hex: dark ? 0x1BA85A : 0x0F9A4A)
         context.fill(flat, with: .linearGradient(Gradient(colors: [top, bottom]), startPoint: .zero, endPoint: CGPoint(x: 0, y: h)))
         var shine = Path()
         shine.move(to: CGPoint(x: slant, y: 0.5))
@@ -246,14 +250,15 @@ struct ScriptPage: View {
 
     @ViewBuilder
     private func strip(_ mark: PageMark, _ box: CGRect, isFirst: Bool) -> some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 3, style: .continuous)
-                .fill(scheme == .dark ? Color(hex: 0x34D27A, opacity: 0.30) : Color(hex: 0x26C468, opacity: 0.30))
-                .opacity(showsMarker(mark.look) ? 1 : 0)
+        RoundedRectangle(cornerRadius: 3, style: .continuous)
+            .fill(scheme == .dark ? Color(hex: 0x34D27A, opacity: 0.30) : Color(hex: 0x26C468, opacity: 0.30))
+            .opacity(showsMarker(mark.look) ? 1 : 0)
+            .frame(width: box.width, height: box.height)
+            // Als Auflage, nicht im ZStack: Der Streifen zeichnet über seinen Rand hinaus und würde den Marker dort auf drei Zeilen aufziehen.
             // Immer dieselbe Ansicht, damit der Streifen vom Verdecken bis zum Abziehen durchgehend läuft.
-            StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true))
-        }
-        .frame(width: box.width, height: box.height)
+            .overlay {
+                StripShape(size: box.size, peeled: share(mark.look), lifted: mark.look == .covered(lifted: true), resting: mark.look == .resting)
+            }
         .overlay { if let onMark { touch(mark, isFirst: isFirst, action: onMark) } }
         .overlay { if mark.id == pullID { pull(box) } }
         .offset(x: box.minX, y: box.minY)
@@ -261,15 +266,17 @@ struct ScriptPage: View {
 
     private func share(_ look: PageMark.Look) -> CGFloat {
         switch look {
-        case .covered: return 0
+        case .covered, .resting: return 0
         case .peeled(let share): return share
         case .known: return 1
         }
     }
 
     private func showsMarker(_ look: PageMark.Look) -> Bool {
-        if case .covered = look { return false }
-        return true
+        switch look {
+        case .covered, .resting: return false
+        case .peeled, .known: return true
+        }
     }
 
     private func touch(_ mark: PageMark, isFirst: Bool, action: @escaping (String) -> Void) -> some View {
@@ -296,6 +303,8 @@ struct ScriptPage: View {
 /// Lädt eine Seite und zeigt bis dahin ein leeres Blatt.
 struct PageLoader<Content: View>: View {
     let page: PageRef
+    /// Höhe des leeren Blatts; ohne Angabe A4.
+    var height: CGFloat? = nil
     @ViewBuilder let content: (UIImage) -> Content
     @Environment(\.colorScheme) private var scheme
     @State private var loaded: UIImage?
@@ -309,6 +318,8 @@ struct PageLoader<Content: View>: View {
         Group {
             if let image {
                 content(image)
+            } else if let height {
+                Rectangle().fill(Palette.card).frame(height: height)
             } else {
                 Rectangle().fill(Palette.card).aspectRatio(1 / 1.414, contentMode: .fit)
             }
@@ -346,56 +357,116 @@ struct SheetView: View {
     }
 }
 
-/// Ausschnitt der Seite: Die gesuchte Zeile ist klar und groß, der Rest tritt zurück.
+/// Ausschnitt der Seite in voller Deckung: ganze Zeilen, die gesuchte in der Mitte. Oben und unten endet er zwischen zwei Zeilen,
+/// deshalb braucht er keinen Schleier und schneidet keine Schrift an. Die Höhe ergibt sich aus der Zahl der Zeilen.
 struct PageWindow: View {
     let page: PageRef
     let marks: [PageMark]
-    /// Zeile(n) der Stelle in Anteilen des Fotos.
-    let focus: CGRect
-    /// Höhe, auf der die Zeile steht.
-    let lineY: CGFloat
-    var angle: Double = -1.2
+    /// Stelle, um die es geht.
+    let place: Place
+    /// Gewünschte Höhe; gezeigt werden so viele ganze Zeilen, wie hineinpassen, mindestens drei.
+    let target: CGFloat
+    var zoom: CGFloat = 1.15
     var pullID: String?
     var onPull: (CGFloat) -> Void = { _ in }
     var onPullEnd: (CGFloat) -> Void = { _ in }
 
     var body: some View {
-        GeometryReader { geo in
-            PageLoader(page: page) { image in
-                let place = Self.place(focus, page: image.size, view: geo.size.width, lineY: lineY)
-                ZStack(alignment: .topLeading) {
-                    ScriptPage(image: image, marks: marks, width: place.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
-                        .rotationEffect(.degrees(angle), anchor: UnitPoint(x: (geo.size.width / 2 - place.origin.x) / place.width, y: focus.midY))
-                        .offset(x: place.origin.x, y: place.origin.y)
-                    veil(half: place.height * focus.height / 2, height: geo.size.height)
+        PageLoader(page: page, height: target) { image in
+            WindowLayout(place: place, page: image.size, target: target, zoom: zoom) {
+                GeometryReader { geo in
+                    let crop = Self.crop(place, page: image.size, view: geo.size.width, target: target, zoom: zoom)
+                    ScriptPage(image: image, marks: marks, width: crop.page.width, pullID: pullID, onPull: onPull, onPullEnd: onPullEnd)
+                        .offset(x: crop.page.minX, y: crop.page.minY)
                 }
-                .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             }
-            .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
             .clipped()
         }
     }
 
-    /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, höchstens anderthalbfach.
-    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat) -> CGRect {
-        let width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * 1.5)
+    /// Lage der Seite (in Punkten): so groß, dass die Zeile die Breite füllt, aber höchstens `zoom`-fach, damit auch die Nachbarzeilen ganz bleiben.
+    static func place(_ focus: CGRect, page: CGSize, view: CGFloat, lineY: CGFloat, zoom: CGFloat = 1.15) -> CGRect {
+        let width = min(max((view - 44) / max(focus.width, 0.05), view * 1.06), view * zoom)
         let height = width * page.height / max(page.width, 1)
-        let x = min(0, max(view - width, 22 - focus.minX * width))
+        let x = min(0, max(view - width, 16 - focus.minX * width))
         return CGRect(x: x, y: lineY - focus.midY * height, width: width, height: height)
     }
 
-    private func veil(half: CGFloat, height: CGFloat) -> some View {
-        let total = max(height, 1)
-        func at(_ y: CGFloat) -> CGFloat { min(1, max(0, y / total)) }
-        let stops: [Gradient.Stop] = [
-            Gradient.Stop(color: Palette.paper, location: at(lineY - half - 118)),
-            Gradient.Stop(color: Palette.paper.opacity(0.78), location: at(lineY - half - 20)),
-            Gradient.Stop(color: Palette.paper.opacity(0), location: at(lineY - half - 5)),
-            Gradient.Stop(color: Palette.paper.opacity(0), location: at(lineY + half + 5)),
-            Gradient.Stop(color: Palette.paper.opacity(0.78), location: at(lineY + half + 20)),
-            Gradient.Stop(color: Palette.paper, location: at(lineY + half + 118))
-        ]
-        return LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
+    /// Lage der Seite und Höhe des Ausschnitts. Eine Zeile samt Abstand gilt als vier Drittel ihrer Worthöhe.
+    static func crop(_ place: Place, page: CGSize, view: CGFloat, target: CGFloat, zoom: CGFloat) -> (page: CGRect, height: CGFloat) {
+        let line = place.line
+        let sheet = Self.place(line, page: page, view: max(view, 100), lineY: 0, zoom: zoom)
+        let word = max(place.answer.first?.height ?? line.height, 0.005)
+        let pitch = word * 4 / 3
+        let gap = (pitch - word) / 2
+        let total = max(3, (target / (pitch * max(sheet.height, 1))).rounded(.down))
+        let rest = max(2, total - max(1, (line.height / pitch).rounded(.up)))
+        let roomAbove = max(0, ((line.minY - gap) / pitch).rounded(.down))
+        let roomBelow = max(0, ((1 - line.maxY - gap) / pitch).rounded(.down))
+        // Fehlen auf einer Seite Zeilen, rückt die andere nach: Der Ausschnitt bleibt von Karte zu Karte gleich hoch.
+        var above = min((rest / 2).rounded(.down), roomAbove)
+        let below = min(rest - above, roomBelow)
+        above = min(rest - below, roomAbove)
+        let top = line.minY - gap - above * pitch
+        let bottom = line.maxY + gap + below * pitch
+        return (CGRect(x: sheet.minX, y: -top * sheet.height, width: sheet.width, height: sheet.height), (bottom - top) * sheet.height)
+    }
+}
+
+/// Gibt dem Ausschnitt die Höhe seiner ganzen Zeilen.
+private struct WindowLayout: Layout {
+    let place: Place
+    let page: CGSize
+    let target: CGFloat
+    let zoom: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let offered = proposal.width ?? 353
+        let width = offered.isFinite ? offered : 353
+        return CGSize(width: width, height: PageWindow.crop(place, page: page, view: width, target: target, zoom: zoom).height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews { subview.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size)) }
+    }
+}
+
+extension View {
+    /// Feine Kante oben und unten, wo die Seite an die Oberfläche stößt.
+    func pageEdges() -> some View {
+        overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Palette.line).frame(height: 1) }
+    }
+}
+
+/// Die Zeile im Skript, die eine Antwort belegt, mit je einer Nachbarzeile. Nach einer Fallfrage zieht sich dort der Streifen ab.
+struct SourceLine: View {
+    let card: StudyCard
+    var peels = false
+    let onOpen: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var peeled: CGFloat = 0
+
+    var body: some View {
+        if let page = card.page, let place = card.place {
+            PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: peels ? .peeled(peeled) : .known)], place: place,
+                       target: 84, zoom: typeSize.isAccessibilitySize ? 1.5 : 1.15)
+                .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.line, lineWidth: 1))
+                .contentShape(Rectangle())
+                .onTapGesture(perform: onOpen)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("learn.window.open", card.sourceQuote))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onOpen() }
+                .task {
+                    guard peels, peeled == 0 else { return }
+                    if reduceMotion { peeled = 1; return }
+                    try? await Task.sleep(for: .milliseconds(350))
+                    withAnimation(.easeInOut(duration: 0.45)) { peeled = 1 }
+                }
+        }
     }
 }
 

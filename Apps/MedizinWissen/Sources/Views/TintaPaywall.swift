@@ -22,7 +22,7 @@ struct PlanLine: Identifiable, Equatable {
     }
 }
 
-/// Bezahlseite: drei Seiten eines Beispielskripts, was das Abo bringt und was gratis bleibt, beide Abos mit vollem Preis, ein Knopf und
+/// Bezahlseite: zwei Seiten aus Beispielskripten, was das Abo bringt und was gratis bleibt, beide Abos mit vollem Preis, ein Knopf und
 /// die erste Abbuchung mit Tag und Betrag. Ohne Antwort von Apple steht kein Preis da.
 struct TintaPaywall: View {
     let onClose: () -> Void
@@ -103,7 +103,6 @@ struct TintaPaywall: View {
     private var page: some View {
         ExamplePages()
             .frame(height: 226)
-            .padding(.horizontal, -Palette.margin)
             .overlay(alignment: .topTrailing) { closeButton }
         Text(T("paywall.sample")).font(.footnote).foregroundStyle(Palette.muted)
         PageTitle(T("paywall.headline"), size: 32).padding(.top, 6)
@@ -111,12 +110,15 @@ struct TintaPaywall: View {
         plans.padding(.top, 10)
         buyButton.padding(.top, 12)
         finePrint.padding(.top, 10)
-        HStack(spacing: 8) {
-            restoreLink
-            Spacer(minLength: 0)
-            termsLink
-            Spacer(minLength: 0)
-            privacyLink
+        // Alle drei Verweise gleich groß: Passt die Zeile nicht, werden alle kleiner oder stehen untereinander.
+        ViewThatFits(in: .horizontal) {
+            links(.footnote)
+            links(.caption2)
+            VStack(alignment: .leading, spacing: 0) {
+                restoreLink()
+                termsLink()
+                privacyLink()
+            }
         }
         .padding(.top, 2)
     }
@@ -130,12 +132,12 @@ struct TintaPaywall: View {
         buyButton.padding(.top, 16)
         finePrint.padding(.top, 14)
         promises.padding(.top, 20)
-        ExamplePages().frame(height: 240).padding(.horizontal, -Palette.margin).padding(.top, 20)
+        ExamplePages().frame(height: 226).padding(.top, 20)
         Text(T("paywall.sample")).font(.subheadline).foregroundStyle(Palette.muted)
         VStack(alignment: .leading, spacing: 0) {
-            restoreLink
-            termsLink
-            privacyLink
+            restoreLink()
+            termsLink()
+            privacyLink()
         }
         .padding(.top, 12)
     }
@@ -293,17 +295,27 @@ struct TintaPaywall: View {
         }
     }
 
-    private var restoreLink: some View { link(CoreText.current("paywall.restore")) { restore() } }
-    private var termsLink: some View { link(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) } }
-    private var privacyLink: some View { link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) } }
+    private func links(_ font: Font) -> some View {
+        HStack(spacing: 8) {
+            restoreLink(font)
+            Spacer(minLength: 0)
+            termsLink(font)
+            Spacer(minLength: 0)
+            privacyLink(font)
+        }
+    }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+    private func restoreLink(_ font: Font = .footnote) -> some View { link(CoreText.current("paywall.restore"), font) { restore() } }
+    private func termsLink(_ font: Font = .footnote) -> some View { link(CoreText.current("paywall.terms"), font) { openURL(core.config.legal.terms) } }
+    private func privacyLink(_ font: Font = .footnote) -> some View { link(CoreText.current("paywall.privacy"), font) { openURL(core.config.legal.privacy) } }
+
+    private func link(_ title: String, _ font: Font, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(isLarge ? .body : .footnote)
+                .font(isLarge ? .body : font)
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(isLarge ? 0.7 : 1)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Rectangle())
         }
@@ -377,20 +389,17 @@ extension View {
     }
 }
 
-/// Drei Seiten eines erfundenen Skripts, verschieden weit gelernt. Immer als Beispiel beschriftet.
+/// Zwei Seiten aus erfundenen Skripten nebeneinander: links alles verdeckt, rechts mit Abbildung und schon weiter gelernt.
+/// Immer als Beispiel beschriftet. Rechts oben bleibt Platz für das Schließen-Kreuz.
 private struct ExamplePages: View {
     var body: some View {
         GeometryReader { geo in
-            let w = geo.size.width
-            ZStack(alignment: .top) {
-                sheet("kidney", known: [0, 1, 3, 4, 5], width: w * 0.62).rotationEffect(.degrees(-8)).offset(x: -w * 0.38, y: 46)
-                sheet("pancreas", known: [0, 2, 3, 5], width: w * 0.62).rotationEffect(.degrees(8)).offset(x: w * 0.38, y: 34)
-                sheet("diabetes", known: [], width: w * 0.72).offset(y: 6)
-            }
-            .frame(width: w, height: geo.size.height, alignment: .top)
-            .clipped()
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom).frame(height: 76)
+            // Beide Blätter enden zwischen zwei Zeilen: links nach „3 Formen“, rechts am Ende der Seite.
+            let left = (geo.size.width * 0.58).rounded()
+            HStack(alignment: .bottom, spacing: 12) {
+                sheet("diabetes", known: [], from: 0, width: left, height: min(geo.size.height, left * 1.15 * 0.917))
+                // Ab „Tubulus“ bis zum Ende der Seite, damit die Abbildung ganz zu sehen ist.
+                sheet("kidney", known: [2, 3, 5], from: 0.25, width: geo.size.width - left - 12, height: geo.size.height - 60)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -398,10 +407,15 @@ private struct ExamplePages: View {
         .accessibilityAddTraits(.isImage)
     }
 
-    private func sheet(_ name: String, known: Set<Int>, width: CGFloat) -> some View {
-        PageLoader(page: SampleDeck.ref(name)) { image in
-            ScriptPage(image: image, marks: SampleDeck.marks(name, known: known), width: width)
+    private func sheet(_ name: String, known: Set<Int>, from top: CGFloat, width: CGFloat, height: CGFloat) -> some View {
+        let page = width * 1.15
+        return PageLoader(page: SampleDeck.ref(name)) { image in
+            ScriptPage(image: image, marks: SampleDeck.marks(name, known: known), width: page)
+                .offset(x: -page * 0.06, y: -page * image.size.height / max(image.size.width, 1) * top)
         }
-        .frame(width: width, alignment: .top)
+        .frame(width: width, height: height, alignment: .topLeading)
+        .background(Palette.card)
+        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Palette.line, lineWidth: 1))
     }
 }

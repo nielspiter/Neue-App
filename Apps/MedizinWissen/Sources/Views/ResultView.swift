@@ -87,7 +87,8 @@ struct ResultView: View {
             VStack(alignment: .leading, spacing: 0) {
                 intro.padding(.top, 14)
                 ForEach(photos.indices, id: \.self) { i in page(i) }
-                list.padding(.top, 36)
+                target.padding(.top, 28)
+                list.padding(.top, 28)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, Palette.margin)
@@ -196,6 +197,22 @@ struct ResultView: View {
         withAnimation(.easeOut(duration: 0.25)) {
             draft = draft.located(in: lines)
             isSearching = false
+        }
+    }
+
+    /// In welches Skript gespeichert wird; steht im Text, damit unten nur der eine Knopf bleibt.
+    @ViewBuilder private var target: some View {
+        if !decks.isEmpty {
+            PairRow {
+                Text(T("result.target")).foregroundStyle(Palette.ink)
+            } trailing: {
+                Picker(T("result.target"), selection: $targetID) {
+                    Text(T("result.target.new")).tag(UUID?.none)
+                    ForEach(decks) { Text($0.title).tag(UUID?.some($0.id)) }
+                }
+                .tint(Palette.muted)
+            }
+            .frame(minHeight: 44)
         }
     }
 
@@ -321,24 +338,10 @@ struct ResultView: View {
     // MARK: Speichern
 
     private var saveBar: some View {
-        VStack(spacing: 6) {
-            if !decks.isEmpty {
-                PairRow {
-                    Text(T("result.target")).foregroundStyle(Palette.ink)
-                } trailing: {
-                    Picker(T("result.target"), selection: $targetID) {
-                        Text(T("result.target.new")).tag(UUID?.none)
-                        ForEach(decks) { Text($0.title).tag(UUID?.some($0.id)) }
-                    }
-                    .tint(Palette.muted)
-                }
-                .frame(minHeight: 44)
-            }
-            Button(saveTitle, action: save)
-                .buttonStyle(.ink)
-                .disabled(saved || kept.isEmpty || photos.isEmpty)
-        }
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        Button(saveTitle, action: save)
+            .buttonStyle(.ink)
+            .disabled(saved || kept.isEmpty || photos.isEmpty)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     private var saveTitle: String {

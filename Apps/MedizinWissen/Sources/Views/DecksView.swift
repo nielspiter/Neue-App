@@ -192,7 +192,8 @@ enum DeckStatus {
     }
 }
 
-/// Oberer Teil der Seite, so groß, dass man sie wiedererkennt. Ohne Foto steht ein Blatt mit den eigenen Fragen da.
+/// Oberer Teil der Seite in voller Breite: An Überschriften und Abbildungen erkennt man sie wieder, und keine Zeile bricht ab.
+/// Ohne Foto steht ein Blatt mit den eigenen Fragen da.
 struct DeckPreview: View {
     let deck: Deck
 
@@ -202,7 +203,7 @@ struct DeckPreview: View {
                 if let number = deck.pageNumbers.first {
                     let marks = deck.marks(page: number)
                     PageLoader(page: deck.page(number)) { image in
-                        let width = max(geo.size.width * 1.75, 300)
+                        let width = geo.size.width * 1.15
                         ScriptPage(image: image, marks: marks, width: width)
                             .offset(shift(marks, width, image.size))
                     }
@@ -311,13 +312,6 @@ struct DeckDetailView: View {
                 .listRowSeparator(.hidden)
             }
             Section {
-                Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
-                    .buttonStyle(.ink)
-                    .disabled(deck.cards.isEmpty)
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-            }
-            Section {
                 LabeledContent(T("practice.subject"), value: Subjects.title(deck.subject))
                 LabeledContent(T("deck.secure"), value: "\(Repetition.securePercent(deck.cards)) %")
                 LabeledContent(T("deck.created"), value: deck.created.local(date: .abbreviated, time: .omitted))
@@ -365,6 +359,11 @@ struct DeckDetailView: View {
         .navigationTitle(deck.title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { ToolbarItem(placement: .primaryAction) { Button(T("result.edit")) { editingDeck = true } } }
+        .bottomArea {
+            Button(T("deck.learnAll")) { session = LearnSession(cards: deck.cards.shuffled()) }
+                .buttonStyle(.ink)
+                .disabled(deck.cards.isEmpty)
+        }
         .onAppear(perform: refreshExport)
         .task { await PlaceSearch.run(deck, in: context) }
         .confirmationDialog(T("deck.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {

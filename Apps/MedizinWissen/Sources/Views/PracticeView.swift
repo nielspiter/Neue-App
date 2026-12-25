@@ -73,9 +73,11 @@ struct PracticeView: View {
     @ViewBuilder private var preview: some View {
         if !typeSize.isAccessibilitySize, let card = sessionCards.first(where: { $0.page != nil && $0.place != nil }),
            let page = card.page, let place = card.place, let deck = card.deck {
-            PageWindow(page: page, marks: practiceMarks(deck, card.sourcePhoto), focus: place.line, lineY: 104)
-                .frame(height: 208)
+            PageWindow(page: page, marks: practiceMarks(deck, card.sourcePhoto), place: place, target: 180)
+                .pageEdges()
                 .padding(.horizontal, -Palette.margin)
+                .padding(.top, 14)
+                .padding(.bottom, 24)
                 .accessibilityHidden(true)
         }
     }

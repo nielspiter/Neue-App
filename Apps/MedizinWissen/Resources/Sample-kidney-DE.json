@@ -85,6 +85,7 @@
  "number": "57",
  "handwriting": "vgl. S. 61",
  "note_line": 8,
+ "figure": {"caption": "Abb. 3: Nephron (Schema). 1 bis 5: vom Filtrat zum Harn", "cortex": "Rinde", "medulla": "Mark", "note": ["1 bis 5", "benennen!"]},
  "page": [
   "# Niere: Filtration",
   "Filtriert wird im Glomerulus",

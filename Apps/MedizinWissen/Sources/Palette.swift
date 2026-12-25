@@ -173,26 +173,32 @@ struct ValueRow<Value: View>: View {
     }
 }
 
+extension AttributedString {
+    /// Text mit Textmarker: Er liegt Zeile für Zeile genau auf den Wörtern, wie im Skript.
+    static func marked(_ text: String, _ isMarked: Bool = true) -> AttributedString {
+        var line = AttributedString(text)
+        if isMarked { line.swiftUI.backgroundColor = Palette.marker }
+        return line
+    }
+}
+
 extension View {
     /// Beim Rollen läuft nichts unter die Uhr.
     func topCover() -> some View {
         overlay(alignment: .top) { Color.clear.frame(height: 1).background(Palette.paper, ignoresSafeAreaEdges: .top) }
     }
 
-    /// Knopfbereich unten: Der Inhalt blendet weich aus, statt an einer Kante zu enden.
+    /// Knopfbereich unten, deckend mit feiner Kante: Kein Text scheint unter dem Knopf durch.
     func bottomArea<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         let inner = content()
         return safeAreaInset(edge: .bottom, spacing: 0) {
             inner
                 .padding(.horizontal, Palette.margin)
-                .padding(.top, 26)
+                .padding(.top, 14)
                 .padding(.bottom, 14)
                 .frame(maxWidth: .infinity)
-                .background {
-                    LinearGradient(stops: [.init(color: Palette.paper.opacity(0), location: 0), .init(color: Palette.paper, location: 0.34)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea(edges: .bottom)
-                }
+                .background(Palette.paper, ignoresSafeAreaEdges: .bottom)
+                .overlay(alignment: .top) { Rectangle().fill(Palette.line).frame(height: 1) }
         }
     }
 }

@@ -7,7 +7,7 @@ struct LearnSession: Identifiable {
     let cards: [StudyCard]
 }
 
-/// Lernen: Die gesuchte Zeile steht groß da, der Streifen verdeckt die Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
+/// Lernen: die eigene Seite in voller Deckung, der einzige grüne Streifen verdeckt die gesuchte Antwort. Abziehen oder „Aufdecken“, dann nochmal / unsicher / sicher.
 /// Fallfrage: Antwort antippen, nach einem Fehler eine zweite Chance, danach Begründung und die Stelle im Skript.
 struct LearnView: View {
     let onClose: () -> Void
@@ -80,11 +80,7 @@ struct LearnView: View {
         }
         .padding(.horizontal, Palette.margin)
         .padding(.vertical, 6)
-        .background {
-            LinearGradient(stops: [.init(color: Palette.paper, location: 0.75), .init(color: Palette.paper.opacity(0), location: 1)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-        }
+        .background(Palette.paper, ignoresSafeAreaEdges: .top)
     }
 
     // MARK: Karteikarte
@@ -92,21 +88,24 @@ struct LearnView: View {
     @ViewBuilder
     private func cardBody(_ card: StudyCard, height: CGFloat) -> some View {
         if let page = card.page, let place = card.place {
-            let windowHeight = min(330, max(190, height * (isLarge ? 0.34 : 0.56)))
-            PageWindow(page: page, marks: marks(card, place), focus: place.line, lineY: windowHeight * 0.55,
+            // Nach dem Aufdecken ist der Knopfbereich etwas höher; der Ausschnitt soll dabei stehen bleiben.
+            let room = height - (revealed ? 0 : 36)
+            PageWindow(page: page, marks: marks(card, place), place: place,
+                       target: isLarge ? 180 : min(280, max(180, room * 0.48)), zoom: isLarge ? 1.5 : 1.15,
                        pullID: revealed ? nil : card.id.uuidString,
                        onPull: { peeled = $0 },
                        onPullEnd: { share in
                            if share >= 0.4 { reveal() } else { withAnimation(.easeOut(duration: 0.2)) { peeled = 0 } }
                        })
-                .frame(height: windowHeight)
+                .pageEdges()
+                .contentShape(Rectangle())
                 .onTapGesture { if revealed { showSource = true } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(revealed ? T("learn.window.open", card.sourceQuote) : T("learn.window.covered"))
                 .accessibilityAddTraits(revealed ? .isButton : [])
                 .accessibilityHint(revealed ? T("learn.source.hint") : "")
                 .accessibilityAction { if revealed { showSource = true } }
-            cardText(card).padding(.horizontal, Palette.margin).padding(.top, 4)
+            cardText(card).padding(.horizontal, Palette.margin).padding(.top, 20)
         } else {
             cardText(card).padding(.horizontal, Palette.margin).padding(.top, isLarge ? 12 : 48)
         }
@@ -116,16 +115,22 @@ struct LearnView: View {
     private func cardText(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             if revealed {
-                Text(card.front).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+                if !isLarge { askedAgain(card) }
                 PageTitle(headline(card.back), size: card.back.count > 160 ? 22 : 30)
                 if let rest = remainder(card.back) {
                     Text(rest).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 }
+                // Größte Schrift: zuerst die Antwort, die eben gelesene Frage danach.
+                if isLarge { askedAgain(card) }
                 SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
             } else {
                 PageTitle(card.front, size: card.front.count > 90 ? 26 : 32)
             }
         }
+    }
+
+    private func askedAgain(_ card: StudyCard) -> some View {
+        Text(card.front).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Der erste Satz steht groß, der Rest darunter in Lesegröße.
@@ -141,11 +146,12 @@ struct LearnView: View {
         return rest.isEmpty ? nil : rest
     }
 
-    /// Die gesuchte Stelle und alle anderen dieser Seite.
+    /// Grün ist nur die gesuchte Stelle. Was heute noch drankommt, bleibt grau verdeckt, damit es nichts verrät; Gewusstes steht offen da.
     private func marks(_ card: StudyCard, _ place: Place) -> [PageMark] {
         let others = (card.deck?.marks(page: card.sourcePhoto) ?? []).filter { mark in
-            !Place(line: place.line, answer: mark.rects).overlaps(place)
+            mark.look != .known && !Place(line: place.line, answer: mark.rects).overlaps(place)
         }
+        .map { PageMark(id: $0.id, rects: $0.rects, look: .resting) }
         let look: PageMark.Look = peeled > 0 ? .peeled(peeled) : .covered(lifted: true)
         return others + [PageMark(id: card.id.uuidString, rects: place.answer, look: look)]
     }
@@ -175,21 +181,12 @@ struct LearnView: View {
                 }
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold)).foregroundStyle(solvedAtFirst(card) ? Palette.ink : Palette.redText)
+                    SourceLine(card: card, peels: true) { showSource = true }
                     Text(card.back).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
                 }
             }
             .padding(.horizontal, Palette.margin)
-            if revealed, let page = card.page, let place = card.place {
-                PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: .known)], focus: place.line, lineY: 78)
-                    .frame(height: 156)
-                    .contentShape(Rectangle())
-                    .onTapGesture { showSource = true }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(T("learn.window.open", card.sourceQuote))
-                    .accessibilityAddTraits(.isButton)
-                    .accessibilityAction { showSource = true }
-            }
         }
         .padding(.top, 14)
     }
@@ -210,13 +207,10 @@ struct LearnView: View {
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(LetterDot.name(i)).font(.body.weight(.semibold)).frame(minWidth: 20, alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
-                Text(card.options[i])
+                Text(AttributedString.marked(card.options[i], isRight))
                     .fontWeight(isRight ? .semibold : .regular)
                     .strikethrough(isStruck, color: Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, isRight ? 5 : 0)
-                    .padding(.vertical, isRight ? 2 : 0)
-                    .background(isRight ? Palette.marker : Color.clear, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
                     .foregroundStyle(isRight ? Palette.ink : (isWrong ? Palette.redText : (isQuiet ? Palette.muted : Palette.ink)))
                 if isWrong, i < card.wrongExplanations.count, !card.wrongExplanations[i].isEmpty {
                     Text(card.wrongExplanations[i]).font(.subheadline).foregroundStyle(Palette.redText).fixedSize(horizontal: false, vertical: true)
@@ -280,13 +274,11 @@ struct LearnView: View {
             Button(T("learn.reveal"), action: reveal).buttonStyle(.ink)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text(T("learn.howwell")).font(.subheadline).foregroundStyle(Palette.muted)
-                if isLarge {
-                    VStack(spacing: 8) { answerButtons(card) }
-                } else {
-                    HStack(spacing: 8) { answerButtons(card) }
-                }
+                // Größte Schrift: Die Knöpfe bleiben nebeneinander, sonst verdecken sie die Antwort.
+                if !isLarge { Text(T("learn.howwell")).font(.subheadline).foregroundStyle(Palette.muted) }
+                HStack(spacing: 8) { answerButtons(card) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
@@ -324,25 +316,20 @@ struct LearnView: View {
     private var dueLeft: Int { Spot.count(Repetition.dueCards(allCards)) }
 
     /// Seite der letzten Karte mit Foto, jetzt offen.
-    private var lastPage: (page: PageRef, marks: [PageMark])? {
-        guard let card = queue.last(where: { $0.page != nil && $0.place != nil }), let page = card.page, let deck = card.deck else { return nil }
-        return (page, deck.marks(page: card.sourcePhoto))
+    private var lastPage: (page: PageRef, place: Place, marks: [PageMark])? {
+        guard let card = queue.last(where: { $0.page != nil && $0.place != nil }), let page = card.page, let place = card.place,
+              let deck = card.deck else { return nil }
+        return (page, place, deck.marks(page: card.sourcePhoto))
     }
 
     private var finished: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
                 if let lastPage {
-                    SheetView(page: lastPage.page, marks: lastPage.marks)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(height: isLarge ? 260 : 430, alignment: .top)
-                        // Unten abschneiden, seitlich darf die Seite über den Rand ragen.
-                        .mask { Rectangle().padding(.horizontal, -80).padding(.top, -40) }
-                        .overlay(alignment: .bottom) {
-                            LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 170)
-                                .padding(.horizontal, -Palette.margin)
-                        }
+                    PageWindow(page: lastPage.page, marks: lastPage.marks, place: lastPage.place, target: isLarge ? 180 : 380)
+                        .pageEdges()
+                        .padding(.horizontal, -Palette.margin)
+                        .padding(.bottom, 12)
                         .accessibilityHidden(true)
                 }
                 PageTitle(T(dueLeft == 0 ? "learn.done.title" : "learn.done.round"))

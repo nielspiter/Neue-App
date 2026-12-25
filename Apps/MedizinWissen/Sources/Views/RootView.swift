@@ -112,7 +112,7 @@ enum ScreenshotSupport {
             context.insert(deck)
         }
         deck("diabetes", age: 0, days: [0, 9, 0, 0, 0, 0, 10, 10], boxes: [1, 4, 1, 2, 1, 1, 4, 4])
-        deck("antidiabetics", age: 4, days: [2, 2, 8, 8, 9], boxes: [1, 1, 3, 3, 3], wrong: [0, 1, 3])
+        deck("antidiabetics", age: 4, days: [1, 2, 8, 8, 9], boxes: [1, 1, 3, 3, 3], wrong: [0, 1, 3])
         deck("kidney", age: 9, days: [3, 8, 9, 10, 11, 12], boxes: [2, 3, 4, 4, 4, 4])
         deck("pancreas", age: 15, days: [5, 5, 5, 11, 12, 13], boxes: [3, 3, 3, 4, 4, 4])
 

@@ -15,12 +15,9 @@ struct SourceNote: View {
         if !card.isOwn {
             VStack(alignment: .leading, spacing: 6) {
                 if showsQuote, !card.sourceQuote.isEmpty {
-                    Text(T("quote", card.sourceQuote))
+                    Text(AttributedString.marked(T("quote", card.sourceQuote)))
                         .font(.subheadline)
                         .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 1)
-                        .background(Palette.marker, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
                 }
                 if card.needsCheck {
                     Label(T("learn.check"), systemImage: "exclamationmark.circle")
@@ -211,14 +208,7 @@ struct CardDetailSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     content
-                    if let page = card.page, let place = card.place {
-                        PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: .known)], focus: place.line, lineY: 80)
-                            .frame(height: 160)
-                            .padding(.horizontal, -Palette.margin)
-                            .contentShape(Rectangle())
-                            .onTapGesture { showSource = true }
-                            .accessibilityHidden(true)
-                    }
+                    SourceLine(card: card) { showSource = true }
                     SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
                     if card.needsCheck {
                         Button(T("card.checked")) {
@@ -284,11 +274,8 @@ struct AnswerLine: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
             Text(letter).font(.body.weight(.semibold)).frame(minWidth: 20, alignment: .leading)
-            Text(text)
+            Text(AttributedString.marked(text, mark == .known))
                 .fontWeight(mark == .known ? .semibold : .regular)
-                .padding(.horizontal, mark == .known ? 5 : 0)
-                .padding(.vertical, mark == .known ? 2 : 0)
-                .background(mark == .known ? Palette.marker : Color.clear, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
         }
         .fixedSize(horizontal: false, vertical: true)
         .foregroundStyle(mark == .known ? Palette.ink : (mark == .wrong ? Palette.redText : Palette.muted))

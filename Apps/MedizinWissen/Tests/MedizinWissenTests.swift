@@ -317,6 +317,35 @@ final class MedizinWissenTests: XCTestCase {
         }
     }
 
+    /// Der Ausschnitt endet immer zwischen zwei Zeilen, zeigt die gesuchte Zeile ganz und bleibt auf der Seite.
+    func testPageWindowShowsWholeLines() throws {
+        for name in SampleDeck.names {
+            let page = try XCTUnwrap(SampleDeck.page(name, language: "de"))
+            let lines = SamplePage(page).lines
+            for place in try XCTUnwrap(SampleDeck.analysis(name, language: "de")).cards.compactMap(\.place) {
+                for (view, target, zoom) in [(393, 280, 1.15), (353, 84, 1.15), (393, 180, 1.5)] as [(CGFloat, CGFloat, CGFloat)] {
+                    let crop = PageWindow.crop(place, page: SamplePage.size, view: view, target: target, zoom: zoom)
+                    let top = -crop.page.minY / crop.page.height, bottom = top + crop.height / crop.page.height
+                    XCTAssertGreaterThanOrEqual(top, -0.001)
+                    XCTAssertLessThanOrEqual(bottom, 1.001)
+                    XCTAssertLessThan(top, place.line.minY)
+                    XCTAssertGreaterThan(bottom, place.line.maxY)
+                    for line in lines {
+                        for edge in [top, bottom] { XCTAssertFalse(edge > line.box.minY && edge < line.box.maxY, "\(name): \(line.text)") }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Streifen in Nachbarzeilen bleiben getrennt, auch wenn sich ihre Rechtecke im Foto leicht überschneiden.
+    func testMergedPlacesStayOneLineHigh() {
+        let first = CGRect(x: 0.2, y: 0.100, width: 0.4, height: 0.030)
+        let second = CGRect(x: 0.2, y: 0.126, width: 0.4, height: 0.030)
+        let merged = Place(line: first, answer: [first]).merged(with: Place(line: second, answer: [second]))
+        XCTAssertEqual(merged.answer, [first, second])
+    }
+
     /// Helle Seiten werden im Dunkelmodus dunkel, damit sie nicht blenden.
     func testDarkPageIsDark() throws {
         let data = try XCTUnwrap(SampleDeck.pageJPEG())

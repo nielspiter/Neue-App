@@ -14,7 +14,7 @@ struct WelcomePage: View {
 
     var body: some View {
         GeometryReader { geo in
-            let height = isLarge ? 210 : min(440, geo.size.height * 0.54)
+            let height = isLarge ? 180 : min(400, geo.size.height * 0.54)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     picture(height: height)
@@ -26,7 +26,7 @@ struct WelcomePage: View {
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, Palette.margin)
-                    .padding(.top, 4)
+                    .padding(.top, 16)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -41,24 +41,16 @@ struct WelcomePage: View {
         }
     }
 
-    /// Die obere Hälfte der Seite, etwas größer als der Bildschirm und leicht gedreht.
+    /// Der obere Teil der Seite; die Zeilen stehen gerade und ganz da.
+    @ViewBuilder
     private func picture(height: CGFloat) -> some View {
-        GeometryReader { geo in
-            let width = geo.size.width * 1.5
-            PageLoader(page: SampleDeck.ref("diabetes")) { image in
-                ScriptPage(image: image, marks: SampleDeck.marks("diabetes", peeled: [0: peeled]), width: width)
-                    .rotationEffect(.degrees(-2.4), anchor: .topLeading)
-                    .offset(x: -width * 0.055, y: 14)
-            }
-            .frame(width: geo.size.width, height: height, alignment: .topLeading)
-            .clipped()
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [Palette.paper.opacity(0), Palette.paper], startPoint: .top, endPoint: .bottom).frame(height: height * 0.3)
-            }
+        if let first = SampleDeck.places("diabetes").first {
+            PageWindow(page: SampleDeck.ref("diabetes"), marks: SampleDeck.marks("diabetes", peeled: [0: peeled]), place: first, target: height,
+                       zoom: isLarge ? 1.5 : 1.15)
+                .pageEdges()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(T("sample.a11y"))
+                .accessibilityAddTraits(.isImage)
         }
-        .frame(height: height)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T("sample.a11y"))
-        .accessibilityAddTraits(.isImage)
     }
 }

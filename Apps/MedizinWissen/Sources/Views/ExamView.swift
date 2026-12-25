@@ -138,6 +138,7 @@ struct ExamView: View {
     }
 
     private func answerForShot() {
+        startedAt = Date.now.addingTimeInterval(-Double(limit) * 0.63)
         for i in cards.indices { answers[i] = i == 1 ? (cards[i].correctIndex + 1) % 5 : cards[i].correctIndex }
         submit()
     }
@@ -205,15 +206,8 @@ struct ExamResultView: View {
             if card.options.indices.contains(card.correctIndex) {
                 line(card.options[card.correctIndex], LetterDot.name(card.correctIndex), .known)
             }
+            SourceLine(card: card) { source = card }
             Text(card.back).foregroundStyle(Palette.ink)
-            if let page = card.page, let place = card.place {
-                PageWindow(page: page, marks: [PageMark(id: "answer", rects: place.answer, look: .known)], focus: place.line, lineY: 74)
-                    .frame(height: 148)
-                    .padding(.horizontal, -Palette.margin)
-                    .contentShape(Rectangle())
-                    .onTapGesture { source = card }
-                    .accessibilityHidden(true)
-            }
             SourceNote(card: card, showsQuote: card.place == nil) { source = card }
         }
     }

@@ -7,7 +7,8 @@ Leitbild AMBOSS (LEITBILD.md), Soll SOLL.md. Zweig claude/medizinwissen-leitbild
 ## Gestaltung und Aufbau (Meisterbau, 25.12.2026)
 Idee: Das eigene Skript fragt ab. Auf dem Foto der Seite liegt über jeder Antwort ein grüner Klebestreifen; abziehen deckt auf, darunter bleibt der Textmarker.
 Palette.swift: kühles Papier, Tinte für alle Handlungen, Grün nur für Streifen und Marker, Rot nur für „falsch“ und „bitte prüfen“.
-- ScriptPage.swift: Seite, Streifen, Ausschnitt mit klarer Zeile (`PageWindow`), Dunkelmodus (helle Seiten werden umgekehrt).
+- ScriptPage.swift: Seite, Streifen, Ausschnitt in voller Deckung aus ganzen Zeilen (`PageWindow`, kein Schleier), Belegzeile unter Fallfragen (`SourceLine`),
+  Dunkelmodus (helle Seiten werden umgekehrt). Beim Lernen ist nur die gesuchte Stelle grün, andere heute offene sind grau verdeckt. Knopfbereiche unten sind deckend.
 - Places.swift: sucht auf dem iPhone die Wörter der Antwort in der zitierten Zeile (`SourceFinder.place`). Kein gemeinsames Wort = ganze Zeile, Zeile nicht gefunden = keine
   Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden Stellen (`Spot.count`).
   Ältere Skripte holen die Suche beim ersten Öffnen nach.
@@ -28,6 +29,7 @@ DemoStudy(.EN).json und Sample-*.json; SampleDeck.swift setzt die Seiten, es lie
 - HbA1c spiegelt 8 bis 12 Wochen: WHO, Use of Glycated Haemoglobin, 2011 (NBK304271). Hormone der Inseln: StatPearls, Physiology, Pancreas (NBK459261).
 - Antidiabetika: StatPearls, Oral Hypoglycemic Medications (NBK482386). Pankreas, Lage, Gang, Arterien: StatPearls, Pancreas (NBK532912).
 - Niere: OpenStax, Anatomy and Physiology, 25.6; GFR etwa 120 ml/min und 180 Liter am Tag: StatPearls (NBK500032); Renin: StatPearls, Renal Blood Flow and Filtration.
+- Abbildung auf der Nieren-Seite: selbst gezeichnetes Schema eines Nephrons (`NephronFigure`), Lage der Teile in Rinde und Mark nach OpenStax 25.6.
 Geänderte Aussagen (alt → neu):
 - „Blutzucker nüchtern“ → „Nüchtern-Plasmaglukose“ (ADA). HbA1c „Mittel der letzten Monate, etwa 120 Tage“ → „8 bis 12 Wochen“ (WHO); gefragt wird jetzt der Wert 6,5 % (ADA).
 - „Die Diagnose Diabetes ist gesichert“ → „Das Kriterium für Diabetes ist erfüllt“; 200 mg/dl gilt für oGTT und Zufallswerte mit Beschwerden (ADA).

@@ -28,9 +28,14 @@ struct Place: Equatable, Sendable {
     func merged(with other: Place) -> Place {
         var boxes = answer
         for box in other.answer {
-            if let i = boxes.firstIndex(where: { $0.intersects(box) }) { boxes[i] = boxes[i].union(box) } else { boxes.append(box) }
+            if let i = boxes.firstIndex(where: { $0.intersects(box) && Self.sameRow($0, box) }) { boxes[i] = boxes[i].union(box) } else { boxes.append(box) }
         }
         return Place(line: line.union(other.line), answer: boxes)
+    }
+
+    /// Nachbarzeilen können sich im Foto leicht überschneiden; sie bleiben trotzdem zwei Streifen.
+    private static func sameRow(_ a: CGRect, _ b: CGRect) -> Bool {
+        min(a.maxY, b.maxY) - max(a.minY, b.minY) > min(a.height, b.height) * 0.5
     }
 
     /// Fasst Stellen zusammen, die dieselben Wörter verdecken; `members` sind die Plätze in der übergebenen Liste.

@@ -85,6 +85,7 @@
  "number": "57",
  "handwriting": "see p. 61",
  "note_line": 8,
+ "figure": {"caption": "Fig. 3: Nephron (diagram). 1 to 5: from filtrate to urine", "cortex": "Cortex", "medulla": "Medulla", "note": ["name parts", "1 to 5!"]},
  "page": [
   "# Kidney: filtration",
   "Filtration happens in the glomerulus",

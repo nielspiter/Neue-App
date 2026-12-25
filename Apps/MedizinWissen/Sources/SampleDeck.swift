@@ -12,9 +12,19 @@ enum SampleDeck {
         let handwriting: String
         let noteLine: Int
         let page: [String]
+        let figure: Figure?
         enum CodingKeys: String, CodingKey {
-            case sampleTitle = "sample_title", header, number, handwriting, noteLine = "note_line", page
+            case sampleTitle = "sample_title", header, number, handwriting, noteLine = "note_line", page, figure
         }
+    }
+
+    /// Beschriftung der gezeichneten Abbildung (Nephron, Schema). Die Teile tragen Zahlen statt Namen, damit sie keine Antwort verraten.
+    struct Figure: Decodable {
+        let caption: String
+        let cortex: String
+        let medulla: String
+        /// Handschrift neben der Zeichnung.
+        let note: [String]
     }
 
     static let names = ["diabetes", "antidiabetics", "kidney", "pancreas"]
@@ -61,7 +71,7 @@ enum SampleDeck {
     private static let memo = NSCache<NSString, PlaceBox>()
 
     /// Stellen einer Beispielseite, einmal berechnet.
-    private static func places(_ name: String) -> [Place] {
+    static func places(_ name: String) -> [Place] {
         let key = "\(name)-\(AppSprache.code)" as NSString
         if let box = memo.object(forKey: key) { return box.places }
         guard let analysis = analysis(name) else { return [] }
@@ -102,7 +112,8 @@ struct SamplePage {
         for line in page.page {
             let isTitle = line.hasPrefix("# ")
             let text = isTitle ? String(line.dropFirst(2)) : line
-            if isTitle, !rows.isEmpty { y += 24 }
+            // Eine ganze Leerzeile: So enden Ausschnitte immer zwischen zwei Zeilen.
+            if isTitle, !rows.isEmpty { y += 56 }
             rows.append(Row(text: text, font: Self.fitting(text, size: isTitle ? 35 : 33, weight: isTitle ? .semibold : .regular), y: y))
             y += 56
         }
@@ -161,18 +172,35 @@ struct SamplePage {
                 (row.text as NSString).draw(at: CGPoint(x: Self.left, y: y), withAttributes: [.font: row.font, .foregroundColor: ink])
             }
             handwriting(cg)
+            if let figure = page.figure { NephronFigure(figure: figure, left: Self.left, right: Self.left + Self.lineWidth, font: Self.serif(25, .regular), hand: Self.hand(32)).draw(in: cg) }
             shade(cg)
         }
+    }
+
+    static let pen = UIColor(red: 0.18, green: 0.27, blue: 0.62, alpha: 1)
+
+    private static func hand(_ size: CGFloat) -> UIFont {
+        UIFont(name: "BradleyHandITCTT-Bold", size: size) ?? UIFont.italicSystemFont(ofSize: size - 2)
     }
 
     private func handwriting(_ cg: CGContext) {
         guard rows.indices.contains(page.noteLine), !page.handwriting.isEmpty else { return }
         let row = rows[page.noteLine]
-        let font = UIFont(name: "BradleyHandITCTT-Bold", size: 34) ?? UIFont.italicSystemFont(ofSize: 32)
+        let font = Self.hand(34)
+        // Mit dem Kugelschreiber unterstrichen.
+        let end = Self.left + Self.width(row.text, row.font)
+        let line = UIBezierPath()
+        line.move(to: CGPoint(x: Self.left + 2, y: row.y + 47))
+        line.addCurve(to: CGPoint(x: end - 2, y: row.y + 44), controlPoint1: CGPoint(x: Self.left + (end - Self.left) * 0.3, y: row.y + 42),
+                      controlPoint2: CGPoint(x: Self.left + (end - Self.left) * 0.7, y: row.y + 50))
+        line.lineWidth = 3
+        line.lineCapStyle = .round
+        Self.pen.setStroke()
+        line.stroke()
         cg.saveGState()
         cg.translateBy(x: Self.left + Self.width(row.text, row.font) + 26, y: row.y + 4)
         cg.rotate(by: -4 * .pi / 180)
-        (page.handwriting as NSString).draw(at: .zero, withAttributes: [.font: font, .foregroundColor: UIColor(red: 0.18, green: 0.27, blue: 0.62, alpha: 1)])
+        (page.handwriting as NSString).draw(at: .zero, withAttributes: [.font: font, .foregroundColor: Self.pen])
         cg.restoreGState()
     }
 
@@ -189,5 +217,132 @@ struct SamplePage {
         if let light = gradient(0, 0.075) {
             cg.drawLinearGradient(light, start: CGPoint(x: 200, y: 0), end: CGPoint(x: Self.size.width, y: Self.size.height), options: [])
         }
+    }
+}
+
+/// Selbst gezeichnetes Schema eines Nephrons, von links nach rechts: Kapsel mit Gefäßknäuel (1), proximaler Tubulus (2), Henle-Schleife (3),
+/// distaler Tubulus (4), Sammelrohr (5). Kapsel und gewundene Teile liegen in der Rinde, die Schleife taucht ins Mark. Quelle: OpenStax 25.6.
+private struct NephronFigure {
+    let figure: SampleDeck.Figure
+    let left: CGFloat
+    let right: CGFloat
+    let font: UIFont
+    let hand: UIFont
+
+    private static let line = UIColor(red: 0.17, green: 0.18, blue: 0.21, alpha: 1)
+    private static let paper = UIColor(red: 0.985, green: 0.988, blue: 0.99, alpha: 1)
+    private static let tint = UIColor(red: 0.90, green: 0.92, blue: 0.95, alpha: 1)
+    private static let quiet = UIColor(white: 0.36, alpha: 1)
+
+    private typealias Curve = (to: CGPoint, a: CGPoint, b: CGPoint)
+
+    func draw(in cg: CGContext) {
+        border()
+        tube(from: CGPoint(x: 800, y: 930), [], to: CGPoint(x: 800, y: 1340), width: 32)
+        // Dünner Teil der Schleife zuerst, die dicken Teile liegen darüber.
+        tube(from: CGPoint(x: 500, y: 1080), [(p(500, 1250), p(500, 1130), p(500, 1200)), (p(548, 1250), p(500, 1290), p(548, 1290))],
+             to: CGPoint(x: 548, y: 1190), width: 12)
+        tube(from: CGPoint(x: 548, y: 1210), [(p(548, 1010), p(548, 1140), p(548, 1070)), (p(600, 1000), p(548, 950), p(600, 950)),
+                                              (p(652, 1000), p(600, 1050), p(652, 1050)), (p(704, 990), p(652, 950), p(704, 950)),
+                                              (p(790, 1010), p(704, 1016), p(740, 1010))], to: nil, width: 20)
+        tube(from: CGPoint(x: 330, y: 1000), [(p(392, 950), p(360, 1000), p(364, 950)), (p(448, 1050), p(420, 950), p(420, 1050)),
+                                              (p(486, 960), p(470, 1050), p(470, 960)), (p(500, 1100), p(500, 960), p(500, 990))], to: nil, width: 24)
+        capsule()
+        flowArrow()
+        for (number, x, y) in [(1, 288, 922), (2, 448, 922), (3, 456, 1262), (4, 652, 922), (5, 850, 1200)] as [(Int, CGFloat, CGFloat)] {
+            badge(number, CGPoint(x: x, y: y))
+        }
+        text(figure.cortex, at: CGPoint(x: left, y: 1070))
+        text(figure.medulla, at: CGPoint(x: left, y: 1114))
+        text(figure.caption, at: CGPoint(x: left, y: 1360))
+        note(in: cg)
+    }
+
+    private func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+
+    private func text(_ string: String, at point: CGPoint) {
+        (string as NSString).draw(at: point, withAttributes: [.font: font, .foregroundColor: Self.quiet])
+    }
+
+    /// Grenze zwischen Rinde und Mark.
+    private func border() {
+        let path = UIBezierPath()
+        path.move(to: CGPoint(x: left, y: 1108))
+        path.addLine(to: CGPoint(x: right, y: 1108))
+        path.setLineDash([10, 8], count: 2, phase: 0)
+        path.lineWidth = 2
+        UIColor(white: 0.55, alpha: 1).setStroke()
+        path.stroke()
+    }
+
+    /// Röhre: breiter dunkler Strich, darin ein schmalerer heller.
+    private func tube(from start: CGPoint, _ curves: [Curve], to end: CGPoint?, width: CGFloat) {
+        let path = UIBezierPath()
+        path.move(to: start)
+        for curve in curves { path.addCurve(to: curve.to, controlPoint1: curve.a, controlPoint2: curve.b) }
+        if let end { path.addLine(to: end) }
+        path.lineJoinStyle = .round
+        path.lineWidth = width
+        Self.line.setStroke()
+        path.stroke()
+        path.lineWidth = width - 5
+        Self.tint.setStroke()
+        path.stroke()
+    }
+
+    private func capsule() {
+        // Offen zum Tubulus hin (rechts).
+        let ring = UIBezierPath(arcCenter: CGPoint(x: 288, y: 1000), radius: 48, startAngle: -0.25, endAngle: 0.25, clockwise: false)
+        Self.paper.setFill()
+        ring.fill()
+        ring.lineWidth = 3
+        Self.line.setStroke()
+        ring.stroke()
+        // Zu- und abführendes Gefäß mit dem Knäuel dazwischen.
+        let vessel = UIBezierPath()
+        vessel.move(to: p(190, 978))
+        let curves: [Curve] = [
+            (p(262, 990), p(230, 978), p(246, 984)), (p(284, 980), p(240, 960), p(280, 950)), (p(304, 994), p(296, 956), p(326, 976)),
+            (p(292, 1016), p(330, 1004), p(312, 1034)), (p(266, 1008), p(288, 1040), p(252, 1034)), (p(190, 1022), p(246, 1016), p(230, 1022))
+        ]
+        for curve in curves { vessel.addCurve(to: curve.to, controlPoint1: curve.a, controlPoint2: curve.b) }
+        vessel.lineWidth = 7
+        vessel.lineJoinStyle = .round
+        vessel.stroke()
+    }
+
+    private func flowArrow() {
+        let arrow = UIBezierPath()
+        arrow.move(to: p(800, 1286))
+        arrow.addLine(to: p(800, 1326))
+        arrow.move(to: p(790, 1314))
+        arrow.addLine(to: p(800, 1328))
+        arrow.addLine(to: p(810, 1314))
+        arrow.lineWidth = 3
+        Self.line.setStroke()
+        arrow.stroke()
+    }
+
+    private func badge(_ number: Int, _ center: CGPoint) {
+        let circle = UIBezierPath(arcCenter: center, radius: 17, startAngle: 0, endAngle: 2 * .pi, clockwise: true)
+        Self.paper.setFill()
+        circle.fill()
+        circle.lineWidth = 2
+        Self.line.setStroke()
+        circle.stroke()
+        let label = "\(number)" as NSString
+        let attributes: [NSAttributedString.Key: Any] = [.font: font.withSize(23), .foregroundColor: Self.line]
+        let size = label.size(withAttributes: attributes)
+        label.draw(at: CGPoint(x: center.x - size.width / 2, y: center.y - size.height / 2), withAttributes: attributes)
+    }
+
+    private func note(in cg: CGContext) {
+        cg.saveGState()
+        cg.translateBy(x: 584, y: 1164)
+        cg.rotate(by: -5 * .pi / 180)
+        for (row, line) in figure.note.enumerated() {
+            (line as NSString).draw(at: CGPoint(x: 0, y: CGFloat(row) * 42), withAttributes: [.font: hand, .foregroundColor: SamplePage.pen])
+        }
+        cg.restoreGState()
     }
 }
