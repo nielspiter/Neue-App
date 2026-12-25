@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "missed";
-"conn.guideValue" = "%d min guide";
+"conn.guideValue" = "%d min guide";
 "conn.guideText" = "An assumption made by Avinota, not an airport figure. Your airline may also sell shorter connections.";
 "conn.guideWhy" = "Explain the guide";
 "conn.goneLanded" = "%@ was due to have left";

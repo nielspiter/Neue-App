@@ -318,7 +318,7 @@
 "remind.on" = "Activar";
 "conn.tight" = "Justo: %@ de margen";
 "conn.planned" = "Previsto justo";
-"conn.plannedBy" = ", %1$@ bajo la referencia de %2$d min";
+"conn.plannedBy" = ", %1$@ bajo la referencia de %2$d min";
 "conn.plannedOK" = "La aerolínea puede calcular menos.";
 "conn.guide" = "Referencia";
 "conn.estimated" = "Llegada estimada";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "perdido";
-"conn.guideValue" = "referencia de %d min";
+"conn.guideValue" = "referencia de %d min";
 "conn.guideText" = "Una suposición de Avinota, no un dato del aeropuerto. Su aerolínea puede vender conexiones más cortas.";
 "conn.guideWhy" = "Explicar la referencia";
 "conn.goneLanded" = "%@ ya debía haber salido";

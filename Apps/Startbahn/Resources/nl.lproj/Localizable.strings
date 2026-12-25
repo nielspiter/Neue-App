@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "gemist";
-"conn.guideValue" = "richtwaarde %d min";
+"conn.guideValue" = "richtwaarde %d min";
 "conn.guideText" = "Een aanname van Avinota, geen waarde van de luchthaven. Uw airline kan ook kortere overstappen verkopen.";
 "conn.guideWhy" = "Richtwaarde uitleggen";
 "conn.goneLanded" = "%@ is volgens schema al weg";

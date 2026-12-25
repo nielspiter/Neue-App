@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "verpasst";
-"conn.guideValue" = "Richtwert %d min";
+"conn.guideValue" = "Richtwert %d min";
 "conn.guideText" = "Eine Annahme von Avinota, kein Wert des Flughafens. Ihre Airline kann auch kürzere Umstiege verkaufen.";
 "conn.guideWhy" = "Richtwert erklären";
 "conn.goneLanded" = "%@ ist laut Plan schon weg";

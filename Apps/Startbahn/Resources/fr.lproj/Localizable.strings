@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "manqué";
-"conn.guideValue" = "repère de %d min";
+"conn.guideValue" = "repère de %d min";
 "conn.guideText" = "Une hypothèse d’Avinota, pas une donnée de l’aéroport. Votre compagnie peut vendre des correspondances plus courtes.";
 "conn.guideWhy" = "Expliquer le repère";
 "conn.goneLanded" = "%@ devait déjà être parti";

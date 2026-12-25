@@ -318,7 +318,7 @@
 "remind.on" = "Attiva";
 "conn.tight" = "Giusto: %@ di margine";
 "conn.planned" = "Previsto stretto";
-"conn.plannedBy" = ", %1$@ sotto il riferimento di %2$d min";
+"conn.plannedBy" = ", %1$@ sotto il riferimento di %2$d min";
 "conn.plannedOK" = "La compagnia può calcolare meno.";
 "conn.guide" = "Indicativo";
 "conn.estimated" = "Arrivo stimato";
@@ -416,7 +416,7 @@
 
 /* Runde 10 */
 "state.missed" = "perso";
-"conn.guideValue" = "riferimento di %d min";
+"conn.guideValue" = "riferimento di %d min";
 "conn.guideText" = "Un’ipotesi di Avinota, non un dato dell’aeroporto. La compagnia può vendere anche coincidenze più brevi.";
 "conn.guideWhy" = "Spiega il riferimento";
 "conn.goneLanded" = "%@ doveva essere già partito";
