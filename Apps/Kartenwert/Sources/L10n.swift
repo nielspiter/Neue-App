@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprachauswahl in der App (SOLL.md Nachtrag 14.12.2026 04:40): Profil → „Sprache“ mit „Wie das iPhone“ und acht Sprachen.
 /// Die Wahl liegt nur lokal (UserDefaults). Leer = Sprache des iPhones. `T()` liest die Texte aus dem passenden `<sprache>.lproj`,
