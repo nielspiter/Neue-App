@@ -2325,16 +2325,17 @@ final class RundeElfTests: XCTestCase {
         let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let nav = AppNav()
         inAllenSprachen { code in
-            for schluessel in ["undo.pickedUp", "undo.sent", "undo.money"] {
+            // Auch jeder Stand, den man von Hand wählt, kann in der Zeile stehen.
+            for vorlage in ["undo.pickedUp", "undo.sent", "undo.money"].map({ T($0) }) + ShipmentStatus.allCases.map({ AppNav.vorlage($0) }) {
                 for name in ["Tee", T("demo.sparepart"), T("demo.gift")] {
-                    nav.anbieten(T(schluessel), name: name, band: true) {}
+                    nav.anbieten(vorlage, name: name, band: true) {}
                     guard let u = nav.undo else { return XCTFail(code) }
                     XCTAssertFalse(u.kurz.isEmpty, code)
                     for breite: CGFloat in [327, 345] {
                         for stufe: DynamicTypeSize in [.large, .accessibility5] {
                             let text = UndoSatz.text(u, breite: breite, stufe: stufe)
                             XCTAssertTrue([u.ganz, u.kurz].contains(text), code)
-                            let gilt = min(stufe, .accessibility1), platz = breite - 54 - Stil.stark.breite(T("action.undo"), gilt)
+                            let gilt = min(stufe, .accessibility1), platz = breite - (gilt.isAccessibilitySize ? 8 : 54) - Stil.stark.breite(T("action.undo"), gilt)
                             XCTAssertLessThanOrEqual(Stil.text.zeilen(text, in: platz, gilt), gilt.isAccessibilitySize ? 2 : 1, "\(code) \(breite) \(text)")
                             for wort in text.components(separatedBy: " ") { XCTAssertLessThanOrEqual(Stil.text.breite(wort, gilt), platz, "\(code) \(breite) \(wort)") }
                         }

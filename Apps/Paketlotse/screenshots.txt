@@ -1,13 +1,7 @@
 # Pakuno: Name und Startargumente (scripts/screenshots.sh). Sprache über -app.language, Beispieldaten über -demo, -demoReturns, -demoCode (Sources/DemoData.swift).
 # Bildschirme aus dem Entwurf C6, in seiner Reihenfolge
-01-start-paket-heute -shotStage 2 -seedDemo YES
-09-abholen-gerade-abgeholt -shotStage 2 -seedDemo YES -startTab pickup -demo letzter -shotUndo YES
-11-abholen-langer-name-rueckgaengig -shotStage 2 -seedDemo YES -startTab pickup -demo langername -shotUndo lang
 # Proben aus dem Entwurf
-46-start-lange-liste -shotStage 2 -seedDemo YES -demo lang
 # Nicht im Entwurf gezeichnet
-70-frist-waehlen -shotStage 2 -seedDemo YES -startTab pickup -demo frist -shotEdit YES -shotDay YES
-71-code-eintragen -shotStage 2 -seedDemo YES -startTab pickup -demo frist -shotEdit YES -shotCode YES
 # Andere Sprachen
 # Größte Schrift
 103-abholen-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab pickup -shotUndo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
@@ -15,6 +9,4 @@ dark
 light
 # Kleines iPhone (iPhone SE, 375 breit)
 klein
-130-klein-start -shotStage 2 -seedDemo YES
-138-klein-abholen-langer-name-rueckgaengig -shotStage 2 -seedDemo YES -startTab pickup -demo langername -shotUndo lang
-151-klein-start-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+154-klein-retouren-rueckgaengig-groesste-schrift -shotStage 2 -seedDemo YES -startTab returns -demoReturns weg -shotUndo retoure -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

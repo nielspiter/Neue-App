@@ -797,9 +797,10 @@ struct UndoZeile: View {
 
     var body: some View {
         if let u = nav.undo {
-            HStack(spacing: 16) {
+            HStack(spacing: UndoSatz.luecke(stufe)) {
                 HStack(spacing: 10) {
-                    if u.band { BandRest().fill(Palette.band).frame(width: 28, height: 12).accessibilityHidden(true) }
+                    // Bei sehr großer Schrift braucht das Wort den Platz.
+                    if u.band, !stufe.isAccessibilitySize { BandRest().fill(Palette.band).frame(width: 28, height: 12).accessibilityHidden(true) }
                     was(u)
                 }
                 Spacer(minLength: 0)
@@ -836,9 +837,12 @@ struct UndoZeile: View {
 /// „Kaffeebohnen abgeholt“. Passt das nicht neben „Rückgängig“ in eine Zeile (bei sehr großer Schrift zwei), nur „Abgeholt“.
 @MainActor
 enum UndoSatz {
+    /// Bei sehr großer Schrift enger: Sonst passt „Zustellversuch“ auf dem kleinen iPhone nur knapp neben „Rückgängig“.
+    static func luecke(_ stufe: DynamicTypeSize) -> CGFloat { stufe.isAccessibilitySize ? 8 : 16 }
+
     static func text(_ u: AppNav.Undo, breite: CGFloat, stufe: DynamicTypeSize) -> String {
         let gilt = min(stufe, .accessibility1)
-        let platz = breite - 16 - Stil.stark.breite(T("action.undo"), gilt) - (u.band ? 38 : 0)
+        let platz = breite - luecke(gilt) - Stil.stark.breite(T("action.undo"), gilt) - (u.band && !gilt.isAccessibilitySize ? 38 : 0)
         // Auch kein Wort darf mitten durch brechen.
         let worteGanz = u.ganz.components(separatedBy: " ").allSatisfy { Stil.text.breite($0, gilt) <= platz }
         return worteGanz && Stil.text.zeilen(u.ganz, in: platz, gilt) <= (gilt.isAccessibilitySize ? 2 : 1) ? u.ganz : u.kurz
