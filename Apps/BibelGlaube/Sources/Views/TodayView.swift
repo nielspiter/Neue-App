@@ -46,7 +46,7 @@ struct TodayView: View {
             VStack(alignment: .leading, spacing: 0) {
                 if isLarge {
                     dailyVerse
-                    summary(step).padding(.top, 8)
+                    summary(step).padding(.top, 22)
                     mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 14)
                     book(step).padding(.horizontal, -24).padding(.top, 4)
                 } else {
@@ -85,7 +85,7 @@ struct TodayView: View {
         let text = verseText
         let size = min(verseSize, 33) * (isLongVerse ? 0.85 : 1)
         return VStack(alignment: .leading, spacing: 0) {
-            Text(AppRecipe.keepLastWordsTogether(text))
+            Text(isLarge ? text : AppRecipe.keepLastWordsTogether(text))
                 .font(AppFont.scripture(fixed: WordFit.size(text, wanted: size, isScripture: true)))
                 .lineSpacing(4)
                 .foregroundStyle(Palette.ink)

@@ -193,7 +193,7 @@ private struct ShelfPage: View {
 
     /// Was Gold und Punkte heißen. Die Punkte zeigen Farben, die es im Raster wirklich gibt.
     private func legend(_ tabs: [Int: [Int]]) -> some View {
-        let used = Array(Set(tabs.values.flatMap { $0 })).sorted().suffix(2)
+        let used = Array(Set(tabs.values.flatMap { $0 })).sorted()
         return AdaptiveStack(spacing: 14) {
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Palette.gold).frame(width: 12, height: 12)

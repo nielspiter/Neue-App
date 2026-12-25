@@ -237,11 +237,15 @@ struct PlansView: View {
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minWidth: 64, alignment: .leading)
-                Text(text)
+                // Fehlt für eine Zeile nur wenig, etwas kleiner statt umbrochen.
+                ViewThatFits(in: .horizontal) {
+                    Text(text).lineLimit(1)
+                    Text(text).font(.callout).tracking(-0.2).lineLimit(1)
+                    Text(text).fixedSize(horizontal: false, vertical: true)
+                }
                     .fontWeight(row.isNext ? .semibold : .regular)
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if row.isNext {
                     ReadPill(title: action, isWide: false)
@@ -721,6 +725,8 @@ struct DayDoneView: View {
                 }
             }
             .frame(minHeight: 44)
+            // Die Stelle und der Verweis bleiben kleiner als der Vers darüber.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
     }
 
