@@ -1,0 +1,155 @@
+<!doctype html><html lang="de"><meta charset=utf-8><title>Restlos</title><style>*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DDE2E8;font-family:Inter,sans-serif;display:flex;flex-wrap:wrap;gap:28px;padding:28px;width:1740px;-webkit-font-smoothing:antialiased}
+.s{--t:#101217;--k:#5C6370;--g:#fff;--f:#F1F3F6;--l:#E3E6EB;--rot:#DE1B2C;--rt:#fff;--brett:#C9D0DA;--bk:#101217;--bt:#fff;width:393px;height:852px;background:var(--g);color:var(--t);position:relative;overflow:hidden;font-size:17px;line-height:1.3;letter-spacing:-.012em}
+.s.d{--t:#F4F5F8;--k:#A0A6B3;--g:#0B0B0F;--f:#1B1D24;--l:#2A2D36;--rot:#D21F30;--brett:#454B58;--bk:#F4F5F8;--bt:#101217}
+.a{position:absolute}.k{color:var(--k)}.sm{font-size:15px}.b6{font-weight:600}
+h1{font:600 32px/1.12 'Inter Display',Inter;letter-spacing:-.022em}
+.st{left:0;right:0;top:0;height:54px;z-index:9;font-weight:600}.st span{position:absolute;left:52px;top:17px}.st i{position:absolute;left:50%;top:11px;width:124px;height:36px;margin-left:-62px;border-radius:20px;background:#000}.st svg{position:absolute;right:28px;top:21px;color:var(--sb,var(--t))}
+.hm{bottom:8px;left:127px;width:139px;height:5px;border-radius:3px;background:var(--t);z-index:9}
+.rot{background:var(--rot);right:0}
+.w{font-family:'Inter Display',Inter;font-weight:600;letter-spacing:-.025em;white-space:nowrap;line-height:1}
+.br{height:4px;border-radius:0 2px 2px 0;background:var(--brett);left:0}
+.btn{height:56px;border-radius:28px;background:var(--bk);color:var(--bt);font-weight:600;font-size:18px;display:flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+.btn.h{background:var(--f);color:var(--t)}
+.r{width:44px;height:44px;border-radius:22px;background:var(--f);display:grid;place-items:center}
+svg.i{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.tab{left:0;right:0;bottom:0;height:83px;border-top:1px solid var(--l);background:var(--g);display:flex;padding:9px 12px 0}.tab div{flex:1;font-size:11px;font-weight:500;color:var(--k);text-align:center;letter-spacing:0}.tab svg{margin:0 auto 4px}.tab .an{color:var(--t);font-weight:600}.tab .an svg{stroke-width:2.4}
+.o{width:26px;height:26px;border-radius:13px;border:1.8px solid #8B92A0;display:grid;place-items:center}.o.v{background:var(--bk);border-color:var(--bk);color:var(--bt)}.o svg{width:15px;height:15px;stroke-width:3}
+</style><body></body><script>const I={kamera:'<path d="M4 8h3l1.6-2.5h6.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>',kuehl:'<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M6 10h12M9 6v1.5M9 13v3"/>',rezept:'<path d="M5 4.5h10a4 4 0 0 1 4 4V20H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h6"/>',einkauf:'<path d="M5 8h14l-1.2 12H6.200zM9 8a3 3 0 0 1 6 0"/>',bilanz:'<path d="M4 20h16M6 16h5M6 11h9M6 6h12"/>',ich:'<circle cx="12" cy="8.500" r="3.700"/><path d="M4.500 20c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7"/>',zur:'<path d="M14.500 5l-7 7 7 7"/>',vor:'<path d="M9.500 5l7 7-7 7"/>',plus:'<path d="M12 5v14M5 12h14"/>',teil:'<path d="M12 15V3.500M8 7l4-3.500L16 7M6 11H5v9.500h14V11h-1"/>',uhr:'<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/>'};
+const i=(n,s='')=>`<svg class="i" viewBox="0 0 24 24" style="${s}">${I[n]}</svg>`;
+const st=(z,w=0)=>st1(z)+(w?`<div class="a" style="right:0;top:0;width:${w}px;height:54px;overflow:hidden;z-index:10"><div class="a" style="right:0;top:0;width:393px;height:54px;--sb:#fff">${st1(z).replace(/<div class="a hm"><\/div>/,'')}</div></div>`:'');
+const st1=z=>`<div class="a st"><span>${z}</span><i></i><svg width="78" height="14" viewBox="0 0 78 14" fill="currentColor"><rect y="8" width="3.200" height="5" rx="1"/><rect x="5" y="5.500" width="3.200" height="7.500" rx="1"/><rect x="10" y="3" width="3.200" height="10" rx="1"/><rect x="15" y=".5" width="3.200" height="12.500" rx="1"/><path d="M33 3.200c2.600 0 5 1 6.700 2.700l1.300-1.400A11.500 11.500 0 0 0 33 1.200c-3.100 0-6 1.300-8 3.300l1.300 1.400A9.500 9.500 0 0 1 33 3.200zm0 4.300c1.400 0 2.700.5 3.700 1.500L38 7.600a7.200 7.200 0 0 0-10 0L29.300 9c1-1 2.300-1.500 3.700-1.500zm2.200 3-2.200 2.300-2.200-2.300a3 3 0 0 1 4.400 0z"/><rect x="48.500" y=".5" width="24" height="12" rx="3.500" fill="none" stroke="currentColor" opacity=".45"/><rect x="50.500" y="2.500" width="20" height="8" rx="2"/><path d="M74 4.500c1.500.6 1.500 3.400 0 4z" opacity=".5"/></svg></div><div class="a hm"></div>`;
+const tab=n=>`<div class="a tab">${[['kuehl','Kühlschrank'],['rezept','Rezepte'],['einkauf','Einkauf'],['bilanz','Bilanz']].map((t,k)=>`<div class="${k==n?'an':''}">${i(t[0])}${t[1]}</div>`).join('')}</div>`;
+const S=(id,inh,c='')=>document.body.insertAdjacentHTML('beforeend',`<div class="s ${c}" id="s${id}">${inh}</div>`);
+const D=[['Reis vom Vortag',0],['Feta',1],['Cherrytomaten',2],['Zucchini',3],['Naturjoghurt',5],['Blumenkohl',6],['Eier',14]];
+const tg=n=>n==0?'heute':n==1?'1 Tag':n+' Tage';
+const kreis=v=>`<div class="o ${v?'v':''}">${v?i('ok'):''}</div>`;
+const E=284,R=393-E;
+const gap=n=>[0,56,72,84,92,99,104,110,116,122,128,134,140,146,152][Math.min(n,14)];
+// Text, der über die Kante läuft: schwarz auf Weiß, weiß auf Rot. h = ganzer Bereich
+const zwei=(inner,e,h,top=0)=>`<div class="a" style="left:0;top:${top}px;width:${e}px;height:${h}px;overflow:hidden"><div class="a" style="left:0;top:0;width:393px;height:${h}px">${inner}</div></div><div class="a" style="left:${e}px;top:${top}px;width:${393-e}px;height:${h}px;overflow:hidden;color:#fff"><div class="a" style="left:-${e}px;top:0;width:393px;height:${h}px">${inner}</div></div>`;
+const rot=(h,w=R,top=0)=>`<div class="a rot" style="top:${top}px;height:${h}px;width:${w}px"></div>`;
+const brett=(y,w,c='',d=4)=>`<div class="a br" style="z-index:0;top:${y}px;width:${w}px;height:${d}px;${c}"></div>`;
+// Wort kippt um die Brettkante. y = Oberkante Brett, r = Überstand
+const kipp=(n,fs,y,e,ue,g)=>`<div class="a w" style="right:${393-e-ue}px;top:${y-fs*.94}px;font-size:${fs}px;transform:rotate(${g}deg);transform-origin:calc(100% - ${ue}px) 94%">${n}</div>`;
+const steh=(n,fs,y,r,c='')=>`<div class="a w" style="right:${r}px;top:${y-fs*.9}px;font-size:${fs}px;${c}">${n}</div>`;
+const T=(l,t,h,s='')=>`<div class="a" style="left:${l}px;top:${t}px;${s}">${h}</div>`;
+const rund=(n,s)=>`<div class="a r" style="${s}">${i(n)}</div>`;
+
+// 01 Einstieg
+S('01-einstieg',rot(486,120)+brett(330,273,'',7)+zwei(kipp('Reis',134,330,273,92,13),273,486)+st('17:36',120)
++`<h1 class="a" style="left:20px;right:20px;top:516px;font-size:36px">Iss zuerst, was<br>zuerst weg muss.</h1>`
++T(20,610,'Ein Foto vom Kühlschrank zeigt dir,<br>was bald fällig ist und was du daraus kochst.')
++T(20,668,'Foto und Küchenangaben werden dafür gesendet,<br>aber nicht von uns gespeichert. Ohne Konto.','font-size:15px;color:var(--k)')
++`<div class="a btn" style="left:20px;right:20px;top:748px">Weiter</div>`);
+
+// 02 Kühlschrank
+function kuehl(id,c){let h=rot(769),y=216;
+ h+=brett(y,E)+zwei(kipp('Reis vom Vortag',41,y,E,95,8),E,600);
+ h+=T(E,y+30,'heute','right:0;text-align:center;color:#fff;font-weight:600');y+=62;
+ D.slice(1).forEach(([n,t])=>{h+=brett(y,E)+steh(n,27,y,R+gap(t))+T(0,y-22.5,tg(t),`left:auto;right:${R+10}px;font-size:15px;color:var(--k)`);y+=58});
+ h+=`<h1 class="a" style="left:20px;top:64px">Was zuerst<br>weg muss</h1>`;
+ h+=T(20,580,'Tippe an, was weg ist.<br>Tage geschätzt, die Packung gilt.','font-size:14px;color:var(--k)');
+ h+=rund('ich',`left:${393-20-44}px;top:62px;background:#fff;color:#101217`);
+ h+=T(20,630,'<div class="b6" style="font-size:19px">Gebratener Reis mit Ei</div><div class="k sm">20 Min, alles da</div>');
+ h+=`<div class="a btn h" style="left:20px;width:110px;top:694px">${i('kamera')}Foto</div><div class="a btn" style="left:140px;right:20px;top:694px">Jetzt kochen</div>`;
+ S(id,h+st('17:45',R)+tab(0),c)}
+kuehl('02-kuehlschrank');
+
+// 03 Stimmt das?
+(()=>{let h=rot(798,28,54)+st('17:39');h+=rund('x','left:20px;top:62px')+`<h1 class="a" style="left:20px;top:122px">7 Sachen erkannt.<br>Stimmt das?</h1>`;
+ let y=252;D.forEach(([n,t])=>{const u=n=='Naturjoghurt';h+=T(20,y-31,kreis(1))+`<div class="a w" style="left:58px;top:${y-29}px;font-size:24px">${n}${u?'?':''}</div>`+T(0,y-26,tg(t),'left:auto;right:42px;font-size:15px;color:var(--k)')+brett(y+4,365);
+  if(u){h+=T(58,y+14,'Nur vermutet. Stimmt es nicht, abwählen.','font-size:15px;color:var(--k)');y+=30} y+=54});
+ h+=`<div class="a b6" style="left:20px;top:${y-28}px;height:44px;display:flex;align-items:center;gap:12px">${i('plus','margin:0 2px')}Etwas ergänzen</div>`;
+ S('03-stimmt-das',h+`<div class="a btn" style="left:20px;right:48px;top:748px">7 in den Kühlschrank</div>`)})();
+
+// 04 Rezepte
+(()=>{let h=rot(852);h+=rund('x','left:20px;top:62px')+`<h1 class="a" style="left:20px;top:122px">Das rettet<br>den Reis</h1>`;
+ const zb=(y,d)=>`<div class="a" style="left:0;right:0;top:${y}px;height:${d}px;background:var(--bk)"></div>`;
+ h+=zwei(steh('Reis vom Vortag',41,268,14),E,852)+zb(276,12);
+ h+=T(20,304,`<div class="w" style="font-size:26px;line-height:1.15">Gebratener<br>Reis mit Ei</div><div class="k" style="margin-top:6px">20 Min, alles da</div>`)+T(0,318,i('vor'),'left:auto;right:20px;color:#fff');
+ h+=T(20,436,'Oder','color:var(--k)');
+ h+=zwei(steh('Feta, Cherrytomaten',25,494,14),E,852)+zb(500,6)+T(20,516,'<div class="b6">Zucchini-Feta-Omelett</div><div class="k sm">15 Min, alles da</div>')+T(0,520,i('vor'),'left:auto;right:20px;color:#fff');
+ h+=zwei(steh('Cherrytomaten',25,616,14),E,852)+zb(622,6)+T(20,638,'<div class="b6">Nudeln mit Blumenkohl</div><div class="k sm">25 Min, Nudeln fehlen</div>')+T(0,642,i('vor'),'left:auto;right:20px;color:#fff');
+ S('04-rezepte',h+st('17:40',R)+`<div class="a btn" style="left:20px;right:20px;top:748px">Reis jetzt kochen</div>`)})();
+
+// 05 Kochen
+S('05-kochen',rot(798,44,54)+st('18:19')+rund('x','left:20px;top:62px')+T(76,73,'Schritt 4 von 5','color:var(--k)')
++`<div class="a w" style="left:20px;top:150px;font-size:42px;line-height:1.1;white-space:normal;width:318px">Eier an den Rand schlagen, 3&nbsp;Minuten stocken lassen, unterrühren.</div>`
++`<div class="a btn h" style="left:20px;width:196px;top:440px">${i('uhr')}3 Min starten</div>`
++T(20,560,'Danach','color:var(--k)')+T(20,584,'Mit Salz und Pfeffer abschmecken.','width:300px;font-size:19px')
++T(20,690,'Der Bildschirm bleibt beim Kochen an.','font-size:15px;color:var(--k)')
++`<div class="a btn" style="left:20px;right:64px;top:748px">Erledigt, weiter</div>`);
+
+// 06 Gegessen
+S('06-gegessen',st('18:20')+T(20,176,'Gebratener Reis mit Ei','color:var(--k)')
++`<div class="a w" style="left:17px;top:210px;font-size:74px;line-height:.98;letter-spacing:-.04em">Restlos<br>gegessen</div>`+`<div class="a" style="left:0;right:0;top:366px;height:12px;background:var(--bk)"></div>`
++T(20,404,'Reis vom Vortag, Zucchini und Eier<br>sind aus dem Kühlschrank.','font-size:19px')
++`<div class="a" style="left:20px;right:20px;top:622px;height:1px;background:var(--l)"></div>`+T(20,642,'<div class="k sm">Als Nächstes</div><div class="b6" style="font-size:22px;letter-spacing:-.02em">Feta</div>')+T(0,664,'noch 1 Tag','left:auto;right:20px;color:var(--k)')
++`<div class="a btn" style="left:20px;right:20px;top:748px">Fertig</div>`);
+
+// 07 Bilanz
+(()=>{const w=56;let h=rot(715,w,54);h+=`<h1 class="a" style="left:20px;top:64px">6 gegessen,<br>1 weggeworfen</h1>`+T(20,142,'Diese Woche, gerettet ca. 7 € (geschätzt)','color:var(--k);font-size:15px');
+ let y=566;['Paprika','Kartoffeln','Brokkoli','Reis vom Vortag','Zucchini','Eier'].forEach(n=>{h+=`<div class="a w" style="left:20px;top:${y-49}px;font-size:43px">${n}</div>`;y-=59.500;});
+ h+=[0,1,2,3,4].map(k=>brett(566-59.5*(k+1),393-w,'opacity:.55;height:2px')).join('')+brett(566,393-w,'background:var(--bk)',8);
+ h+=`<div class="a w" style="right:0;width:56px;bottom:${852-566}px;font-size:40px;color:#fff;writing-mode:vertical-rl;line-height:56px;text-align:left">Sahne</div>`;
+ h+=T(20,600,'Reste-Gerichte','')+T(0,600,'2 von 3',`left:auto;right:${w+16}px;color:var(--k)`)+`<div class="a" style="left:20px;right:${w+16}px;top:642px;height:1px;background:var(--l)"></div>`+T(20,662,'Abzeichen')+T(0,662,'3 von 7',`left:auto;right:${w+16}px;color:var(--k)`);
+ S('07-bilanz',h+st('18:30')+tab(3))})();
+
+// 08 Bezahlseite
+(()=>{let h=rot(318);h+=rund('x','left:329px;top:62px;background:#fff;color:#101217')+`<h1 class="a" style="left:20px;top:64px;font-size:30px;width:262px">Jeden Abend<br>wissen, was<br>weg muss</h1>`;
+ h+=zwei(kipp('Reis vom Vortag',38,232,E,88,8),E,318)+brett(232,E)+T(20,206,'Beispiel','font-size:15px;color:var(--k)');
+ h+=`<div class="a btn" style="left:0;right:0;top:270px;height:48px;border-radius:0;justify-content:flex-start;padding:0 20px;font-size:18px">Gebratener Reis mit Ei<span style="margin-left:auto;font-weight:400">20 Min</span></div>`;
+ h+=T(20,346,'Unbegrenzt Fotos vom Kühlschrank,<br>jedes mit drei passenden Rezepten.','font-size:19px;letter-spacing:-.018em')
+ +T(20,404,'Gratis bleiben 3 Fotos, Kühlschrank, Kochmodus,<br>Einkauf und Bilanz.','font-size:15px;color:var(--k)');
+ const pl=(y,v,a,b,c,d)=>`<div class="a" style="left:20px;right:20px;top:${y}px;height:64px;border-top:1px solid var(--l);display:flex;align-items:center;gap:14px"><div class="o" style="${v?'border:8px solid var(--bk)':''}"></div><div><div class="b6">${a}</div><div class="k sm">${b}</div></div><div style="margin-left:auto;text-align:right"><div class="b6" style="font-size:19px">${c}</div><div class="k sm">${d}</div></div></div>`;
+ h+=pl(462,1,'Jährlich','7 Tage gratis','26,99 € pro Jahr','2,25 € im Monat')+pl(526,0,'Monatlich','ohne Gratis-Tage','5,99 € pro Monat','');
+ h+=`<div class="a btn" style="left:20px;right:20px;top:606px">7 Tage gratis testen</div>`+T(20,674,'Erste Abbuchung am 21.&nbsp;Januar 2027: 26,99&nbsp;€.<br>Verlängert sich jährlich. Kündbar in den iPhone-<br>Einstellungen, bis 24 Stunden vor der Verlängerung.','right:20px;font-size:14px;color:var(--k)');
+ h+=`<div class="a sm" style="left:20px;right:20px;top:772px;display:flex;justify-content:space-between"><span>Wiederherstellen</span><span>Bedingungen</span><span>Datenschutz</span></div>`;
+ S('08-bezahlseite',h+st('17:41',R))})();
+
+// 09 größte Schrift, zweite Aufnahme gerollt
+(()=>{const e=349;let h=rot(606,44,54);
+ h+=zwei(`<div class="a w" style="left:138px;top:104px;font-size:58px;line-height:1.02;transform:rotate(7deg);transform-origin:211px 118px">Reis vom<br>Vortag</div>`,e,300,-6)+brett(236,e,'',7)+T(20,250,'heute','font-size:53px;font-weight:600');
+ h+=`<div class="a w" style="left:20px;top:350px;font-size:58px">Feta</div>`+brett(414,e,'',7)+T(20,428,'1 Tag','font-size:53px;color:var(--k)');
+ h+=`<div class="a w" style="left:20px;top:548px;font-size:58px">Cherry-</div>`+T(20,608,'<span class="w" style="font-size:58px">tomaten</span>');
+ h+=`<div class="a" style="left:0;right:0;bottom:0;height:200px;background:var(--g);border-top:1px solid var(--l)"></div><div class="a btn" style="left:20px;right:20px;top:668px;height:84px;border-radius:42px;font-size:40px;letter-spacing:-.03em">Jetzt kochen</div>`;
+ const t=tab(0);S('09-groesste-schrift',h+st('17:45')+t)})();
+kuehl('10-dunkel','d');
+
+// 11 Ich
+(()=>{let h=rund('zur','left:20px;top:62px')+T(76,73,'Ich','font-weight:600')+`<h1 class="a" style="left:20px;top:122px">Immer da</h1>`+T(0,130,'Ändern','left:auto;right:20px;font-weight:600');
+ h+=`<div class="a w" style="left:20px;top:182px;font-size:27px">Salz, Pfeffer, Öl</div>`+brett(210,393)+`<div class="a w" style="left:20px;top:236px;font-size:27px">Zucker, Mehl, Zwiebeln</div>`+brett(264,393)+T(20,280,'Kommt nie auf die Einkaufsliste.','font-size:15px;color:var(--k)');
+ let y=334;const z=(a,b,s)=>{h+=`<div class="a" style="left:20px;right:20px;top:${y}px;height:${s?62:50}px;border-top:1px solid var(--l);display:flex;align-items:center;justify-content:space-between"><div>${a}${s?`<div class="k" style="font-size:14px">${s}</div>`:''}</div><div class="k" style="display:flex;align-items:center;gap:6px">${b}</div></div>`;y+=s?62:50};
+ const v=i('vor','width:16px;height:16px');
+ z('Ernährung','Alles'+v);z('Unverträglich','Nichts davon'+v);z('Personen','2'+v);z('Zeit zum Kochen','bis 30 Min'+v);
+ z('Erinnern, bevor etwas fällig ist','<div style="width:52px;height:32px;border-radius:16px;background:var(--bk);position:relative"><div style="position:absolute;right:3px;top:3px;width:26px;height:26px;border-radius:13px;background:var(--bt)"></div></div>','am Vortag um 17 Uhr');
+ z('Premium','noch 2 Fotos gratis'+v);z('Kühlschrank und Rezepte exportieren',v);z('Alle Daten löschen',v);
+ S('11-ich',h+st('18:32'))})();
+
+// 12 Einkauf
+(()=>{let h=`<h1 class="a" style="left:20px;top:64px">Fehlt noch</h1>`+rund('teil','right:20px;top:58px');
+ const hohl='color:transparent;-webkit-text-stroke:1.6px var(--t);letter-spacing:0';
+ h+=T(20,170,kreis(0))+`<div class="a w" style="left:62px;top:157px;font-size:50px;${hohl}">Nudeln</div>`+brett(212,393,'',6)+T(62,226,'für Nudeln mit Blumenkohl','color:var(--k)');
+ h+=T(20,300,kreis(0))+`<div class="a w" style="left:62px;top:287px;font-size:50px;${hohl}">Basilikum</div>`+brett(342,393,'',6);
+ h+=T(20,408,'Gekauft','color:var(--k)')+T(0,408,'Entfernen','left:auto;right:20px;font-weight:600')+T(20,457,kreis(1))+`<div class="a w" style="left:62px;top:444px;font-size:50px">Milch</div>`+brett(499,393,'',6);
+ h+=`<div class="a btn" style="left:20px;right:20px;top:694px">${i('plus')}Etwas aufschreiben</div>`;
+ S('12-einkauf',h+st('17:50')+tab(2))})();
+
+// 13 Wort angetippt
+(()=>{const z=(y,a,b)=>`<div class="a" style="left:20px;right:20px;top:${y}px;height:58px;border-top:1px solid var(--l);display:flex;align-items:center;justify-content:space-between"><span>${a}</span><span class="k" style="display:flex;align-items:center;gap:6px">${b}</span></div>`;const v=i('vor','width:16px;height:16px');
+ let h=rot(330)+rund('x','left:20px;top:62px')+steh('Feta',92,266,R+gap(1)+4)+T(0,230,'1 Tag',`left:auto;right:${R+10}px;color:var(--k)`)+brett(266,E,'',7);
+ h+=T(20,356,'Fällig am Freitag, 15. Januar','font-size:22px;font-weight:600;letter-spacing:-.02em')+T(20,390,'Aus dem Foto geschätzt. Das Datum auf der Packung gilt.','font-size:15px;color:var(--k);right:20px');
+ h+=z(440,'2 Tage länger',i('plus','width:18px'))+z(498,'Datum ändern',v)+z(556,'Menge','½ Packung'+v);
+ h+=`<div class="a btn h" style="left:20px;right:20px;top:682px">Weggeworfen</div><div class="a btn" style="left:20px;right:20px;top:748px">Gegessen</div>`;S('13-feta',h+st('17:46',R))})();
+
+// 14 Rezepte: Rot nur neben dem, was heute fällig ist. Schwarzes Brett = Rezept.
+(()=>{let h=rot(262)+`<h1 class="a" style="left:20px;top:64px">Rezepte</h1>`;
+ const zb=(y,d)=>`<div class="a" style="left:0;right:0;top:${y}px;height:${d}px;background:var(--bk)"></div>`;
+ const z=(y,a,b,c,w)=>{h+=zb(y,8)+`<div class="a w" style="left:20px;top:${y-85}px;font-size:38px;line-height:1.05">${a}</div>`+T(20,y+22,b,'color:var(--k)')+(w?T(E,y-34,c,'right:0;text-align:center;color:#fff;font-weight:600'):T(0,y-34,c,'left:auto;right:20px;color:var(--k)'))};
+ z(230,'Gebratener<br>Reis mit Ei','20 Min, rettet Reis vom Vortag','heute',1);h=h.replace('height:262px','height:230px');
+ z(384,'Nudeln mit<br>Blumenkohl','25 Min, Nudeln fehlen','2 Tage');
+ h+=T(20,474,'Gekocht','color:var(--k)')+zb(542,4)+`<div class="a w" style="left:20px;top:507px;font-size:25px">Kartoffel-Paprika-Pfanne</div>`+T(0,512,'Montag','left:auto;right:20px;color:var(--k)');
+ h+=`<div class="a btn" style="left:20px;right:20px;top:694px">${i('kamera')}Kühlschrank fotografieren</div>`;
+ S('14-rezeptliste',h+st('17:50',R)+tab(1))})();
+</script></html>
