@@ -33,3 +33,11 @@ Feste Bedeutungen: Kopiertinte = die erste andere Person, Ring und Faden zu ihr.
 Messung `node pruef.js`: kein Kontrast unter 4,5:1 bei Text, keine Überlappung. Übrige Treffer gewollt: große Zeit (03) und Titel (09, 10) optisch an die Kante gerückt; Zeilen, die unter der Leiste weiterrollen (02, 08, 12, 13).
 
 Nach den Prüfern geändert (04, 05, 06, 07, 09 bis 11, 14): siehe Nachtrag am Ende von BAUPLAN.md.
+
+## Runde 3 (Ursachen der Geräteprüfung, gilt vor allem oben)
+- Eine Schrift: San Francisco (in den Bildern Inter). Gantari ist entfernt.
+- 04: gespielter Absatz 24/31, die anderen 17/23 und dunkel. 04 und 05: derselbe Kopf und derselbe Abspieler.
+- 06: zwei Namen groß, „Neuer Name“ als dritte Taste, darunter leise Abkürzung und „Weiß ich nicht“; Pfeil und Kreuz oben; Griffe statt Ring und Hinweis.
+- 07: drei Vorteile je eine Zeile; der Tag steht nur im Zeitstrahl, unter dem Knopf der Betrag.
+- 02: in den Listen nur zwei Farben. 09: Satz höchstens vier Zeilen, das nächste Gespräch ist angeschnitten.
+- 15 neu: Profil mit einem Balken je Gespräch. „Aufnehmen“ steht nur noch bei den Gesprächen.
