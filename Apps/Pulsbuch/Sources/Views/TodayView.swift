@@ -4,7 +4,7 @@ import SwiftData
 import PhotoCore
 
 /// Startseite „Heute“: zuerst, ob die neueste Tageszeit im Ziel ist, dann ihre zwei Zahlen groß neben ihrem Strich mit beiden Grenzen.
-/// Darunter flach die letzten sieben Tage; in der ersten Woche stattdessen der Kreis der Messwoche, der sich ab dem ersten Tag füllt.
+/// Darunter der Kreis der Messwoche: Er füllt sich ab dem ersten Tag und zeigt danach immer, wie voll die letzten sieben Tage sind.
 /// Gezeigt wird das Mittel der Tageszeit (Messwoche: je 2 Werte morgens und abends).
 /// Keine Deutung: nur Vergleich mit dem selbst eingetragenen Ziel.
 struct TodayView: View {
@@ -259,14 +259,16 @@ struct TodayView: View {
 
     // MARK: Die Woche
 
-    /// Genau eine Zeichnung: in der ersten Woche der Kreis, danach die letzten sieben Tage.
+    /// Genau eine Zeichnung: der Kreis der Messwoche. Nur wer in den letzten sieben Tagen weder morgens noch abends gemessen hat, sondern
+    /// tagsüber oder nachts, sieht diese Messungen als flache Woche; im Kreis hätten sie keinen Platz.
     @ViewBuilder
     private func week(now: Date, height: CGFloat) -> some View {
         let values = readings.map(\.value)
-        if let columns = Insights.firstWeekColumns(values, now: now) {
-            firstWeek(columns, now: now, side: isLarge ? 240 : min(height + 84, 200))
-        } else {
+        let columns = Insights.measuringWeek(values, now: now)
+        if Insights.weekCount(columns) == 0, !Insights.within(values, days: 7, now: now).isEmpty {
             lastDays(values, now: now, height: height)
+        } else {
+            measuringWeek(columns, now: now, side: isLarge ? 240 : min(height + 84, 200))
         }
     }
 
@@ -284,31 +286,29 @@ struct TodayView: View {
         }
     }
 
-    /// Derselbe Kreis wie am Ende der Messwoche. Er füllt sich ab dem ersten Tag, in der Mitte steht, wie viele der 28 Messungen da sind.
+    /// Derselbe Kreis wie am Ende der Messwoche, in der Mitte steht, wie viele der 28 Messungen da sind. Im Kreis stehen keine Zahlen: Was
+    /// Himbeere heißt, sagt die Zeile daneben, sobald sie vorkommt.
     @ViewBuilder
-    private func firstWeek(_ columns: [WeekColumn], now: Date, side: CGFloat) -> some View {
+    private func measuringWeek(_ columns: [WeekColumn], now: Date, side: CGFloat) -> some View {
         let count = T("count.readings.of", Insights.weekCount(columns), Insights.weekGoal)
         if isLarge {
             VStack(alignment: .leading, spacing: 12) {
-                weekTitle(T("week.first"))
+                weekTitle(T("week.measuring"))
                 Text(count).font(Praxis.text(17)).foregroundStyle(Praxis.mute).fixedSize(horizontal: false, vertical: true)
                 WeekRing(days: columns, target: target, now: now, side: side, showsDays: false).accessibilityHidden(true)
                 StrokeLegend(columns, target: target)
             }
         } else {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 18) {
-                    WeekCountRing(days: columns, target: target, now: now, side: side)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(count)
-                    VStack(alignment: .leading, spacing: 4) {
-                        weekTitle(T("week.first")).padding(.bottom, 8)
-                        PartKey(part: .morning)
-                        PartKey(part: .evening)
-                    }
+            HStack(spacing: 18) {
+                WeekCountRing(days: columns, target: target, now: now, side: side)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(count)
+                VStack(alignment: .leading, spacing: 4) {
+                    weekTitle(T("week.measuring")).padding(.bottom, 6)
+                    PartKey(part: .morning)
+                    PartKey(part: .evening)
+                    if let missed = StrokeLegend(columns, target: target).missed { OverKey(target: missed) }
                 }
-                // Im Kreis stehen keine Zahlen: Was Himbeere heißt, sagt die Zeile, sobald sie vorkommt.
-                if let missed = StrokeLegend(columns, target: target).missed { OverKey(target: missed) }
             }
         }
     }

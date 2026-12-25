@@ -36,7 +36,7 @@ struct RootView: View {
     }
 
     /// Messungen der angezeigten Person, neueste zuerst.
-    private var readings: [Reading] { everyone.filter { $0.person == people.activeID } }
+    private var readings: [Reading] { everyone.alive.filter { $0.person == people.activeID } }
 
     /// Neunzig Tage; für automatische Bildschirmfotos auch `-shotPeriod month`.
     private static var offerPeriod: Period {

@@ -50,7 +50,7 @@ final class People {
         activeID = stored.contains { $0.id == wanted } ? wanted : Person.mainID
     }
 
-    var active: Person { list.first { $0.id == activeID } ?? list[0] }
+    var active: Person { list.first { $0.id == activeID } ?? list.first ?? Person(id: Person.mainID, name: "", target: nil) }
     var hasSeveral: Bool { list.count > 1 }
 
     func select(_ id: String) {

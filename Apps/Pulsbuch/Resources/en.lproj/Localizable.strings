@@ -130,7 +130,7 @@
 "me.premium.get" = "See Premium";
 "me.premium.off" = "not active";
 "me.premium.on" = "active";
-"me.privacy.body" = "No account, no ads, no server of ours. Your readings are kept on this iPhone. A report goes out only when you share it yourself. TensiNote uses Apple Health only if you turn it on in the settings.";
+"me.privacy.body" = "No account, no ads, no server of ours. TensiNote stores readings, targets and people with their name and date of birth on this iPhone and sends none of it to us. The date of birth is optional and appears only in the PDF. The PDF and the table go out only when you share them yourself. If you back up your iPhone, for example with iCloud, the data is part of your backup. TensiNote uses Apple Health only if you turn it on in the settings, and only for blood pressure and pulse.";
 "me.privacy.link" = "Privacy policy";
 "me.reminders" = "Reminders";
 "me.reminders.denied" = "Notifications are turned off for TensiNote, so no reminder will arrive.";
@@ -278,7 +278,7 @@
 "week.done.one" = "Only one is missing: %1$@, %2$@.";
 "week.done.text" = "A week like this is best taken along to your doctor’s appointment.";
 "week.done.title" = "Seven days done";
-"week.first" = "Readings in your first 7 days";
+"week.measuring" = "Your week of readings";
 "week.report" = "Open the report for your doctor";
 "week.spoken" = "Last 7 days: measured in the morning on %1$d of 7 days, in the evening on %2$d of 7.";
 "week.title" = "Your last 7 days";
@@ -299,7 +299,7 @@
 "report.mark" = "%@ in the table";
 "report.mark.text" = "This reading is not in target.";
 "report.person" = "Name, date of birth";
-"report.person.note" = "Both are optional. They appear at the top of the PDF and are saved only on this iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
+"report.person.note" = "Both are optional, appear at the top of the PDF and are saved on this iPhone. They leave it only when you share a report or back up the iPhone. If you leave them out, TensiNote prints a line there to fill in by hand.";
 "report.today" = "today";
 "week.done.full" = "Your week of readings is complete.";
 "week.mean.few" = "Average for the week from %d readings, mmHg";

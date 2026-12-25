@@ -71,7 +71,9 @@ struct WeekDoneView: View {
         // Der Kreis bleibt mit den Namen der Tage im Seitenrand, auch auf schmalen iPhones.
         let full = min(side, UIScreen.main.bounds.width - 2 * Praxis.gutter)
         return VStack(alignment: .leading, spacing: 0) {
-            if isLarge { title.padding(.bottom, 12) }
+            // Größte Schrift: Das Ergebnis steht im ersten Bild, der Kreis darunter.
+            if isLarge { title.padding(.bottom, 20) }
+            if let mean, isLarge { result(mean) }
             Spacer(minLength: 8)
             WeekRing(days: shown, target: target, now: lastDay, side: full, showsDays: !isLarge, progress: progress)
                 .overlay { if !isLarge, let mean { center(mean, scale: full / WeekRing.base) } }
@@ -79,7 +81,6 @@ struct WeekDoneView: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(mean.map { Spoken.mean($0, target: target) } ?? "–")
             Spacer(minLength: 12)
-            if let mean, isLarge { result(mean) }
             own(shown.flatMap(\.readings)).opacity(isComplete ? 1 : 0)
             Text(((mean.map { TN("week.mean", $0.count) + ". " } ?? "") + Self.sentence(columns)).withoutWidow)
                 .font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute)

@@ -17,7 +17,7 @@ struct DaySheet: View {
     private var target: TargetRange? { people.active.target }
 
     private var readings: [Reading] {
-        everyone.filter { $0.person == people.activeID && Calendar.current.isDate($0.wallDate, inSameDayAs: day) }
+        everyone.alive.filter { $0.person == people.activeID && Calendar.current.isDate($0.wallDate, inSameDayAs: day) }
             .sorted { $0.wallDate < $1.wallDate }
     }
 

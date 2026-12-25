@@ -130,7 +130,7 @@
 "me.premium.get" = "Ver Premium";
 "me.premium.off" = "no activo";
 "me.premium.on" = "activo";
-"me.privacy.body" = "Sin cuenta, sin publicidad, sin servidor nuestro. Sus mediciones están en este iPhone. Un informe solo sale si usted lo comparte. TensiNote usa Apple Health solo si usted lo activa en los ajustes.";
+"me.privacy.body" = "Sin cuenta, sin publicidad, sin servidor nuestro. TensiNote guarda en este iPhone las mediciones, los objetivos y las personas con su nombre y fecha de nacimiento, y no nos envía nada de ello. La fecha de nacimiento es opcional y solo aparece en el PDF. El PDF y la tabla solo salen si usted los comparte. Si hace una copia de seguridad del iPhone, por ejemplo con iCloud, los datos forman parte de su copia. TensiNote usa Apple Health solo si usted lo activa en los ajustes, y solo para la presión arterial y el pulso.";
 "me.privacy.link" = "Política de privacidad";
 "me.reminders" = "Recordatorios";
 "me.reminders.denied" = "Las notificaciones de TensiNote están desactivadas. No llegará ningún recordatorio.";
@@ -278,7 +278,7 @@
 "week.done.one" = "Solo falta una: %1$@, %2$@.";
 "week.done.text" = "Una semana así es lo mejor que puede llevar a la consulta.";
 "week.done.title" = "Siete días completados";
-"week.first" = "Mediciones de sus primeros 7 días";
+"week.measuring" = "Su semana de mediciones";
 "week.report" = "Abrir el informe para la consulta";
 "week.spoken" = "Últimos 7 días: medido por la mañana en %1$d de 7 días, por la noche en %2$d de 7.";
 "week.title" = "Sus últimos 7 días";
@@ -299,7 +299,7 @@
 "report.mark" = "%@ en la tabla";
 "report.mark.text" = "Esta medición está fuera del objetivo.";
 "report.person" = "Nombre, fecha de nacimiento";
-"report.person.note" = "Ambos datos son opcionales, aparecen al principio del PDF y se guardan solo en este iPhone. Si los deja en blanco, TensiNote imprime una línea para rellenarla a mano.";
+"report.person.note" = "Ambos datos son opcionales, aparecen al principio del PDF y se guardan en este iPhone. Solo salen de él si usted comparte un informe o hace una copia de seguridad del iPhone. Si los deja en blanco, TensiNote imprime una línea para rellenarla a mano.";
 "report.today" = "hoy";
 "week.done.full" = "Su semana de mediciones está completa.";
 "week.mean.few" = "Media de la semana de %d mediciones, mmHg";

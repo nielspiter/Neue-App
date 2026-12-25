@@ -130,7 +130,7 @@
 "me.premium.get" = "Voir Premium";
 "me.premium.off" = "non actif";
 "me.premium.on" = "actif";
-"me.privacy.body" = "Pas de compte, pas de publicité, pas de serveur à nous. Vos mesures se trouvent sur cet iPhone. Un rapport ne sort que si vous le partagez vous-même. TensiNote n’utilise Apple Health que si vous l’activez dans les réglages.";
+"me.privacy.body" = "Pas de compte, pas de publicité, pas de serveur à nous. TensiNote enregistre sur cet iPhone les mesures, les objectifs et les personnes avec leur nom et leur date de naissance, et ne nous en transmet rien. La date de naissance est facultative et ne figure que dans le PDF. Le PDF et le tableau ne sortent que si vous les partagez vous-même. Si vous sauvegardez votre iPhone, par exemple avec iCloud, ces données font partie de votre sauvegarde. TensiNote n’utilise Apple Health que si vous l’activez dans les réglages, et seulement pour la tension et le pouls.";
 "me.privacy.link" = "Politique de confidentialité";
 "me.reminders" = "Rappels";
 "me.reminders.denied" = "Les notifications sont désactivées pour TensiNote. Aucun rappel n’arrivera.";
@@ -278,7 +278,7 @@
 "week.done.one" = "Il n’en manque qu’une : %1$@, %2$@.";
 "week.done.text" = "Une semaine comme celle-ci est idéale à emporter chez le médecin.";
 "week.done.title" = "Sept jours, c’est fait";
-"week.first" = "Mesures de vos 7 premiers jours";
+"week.measuring" = "Votre semaine de mesures";
 "week.report" = "Ouvrir le rapport pour le cabinet";
 "week.spoken" = "7 derniers jours : mesures le matin %1$d jours sur 7, le soir %2$d sur 7.";
 "week.title" = "Vos 7 derniers jours";
@@ -299,7 +299,7 @@
 "report.mark" = "%@ dans le tableau";
 "report.mark.text" = "Cette mesure est hors objectif.";
 "report.person" = "Nom, date de naissance";
-"report.person.note" = "Ces deux informations sont facultatives. Elles figurent en haut du PDF et sont enregistrées uniquement sur cet iPhone. Sans elles, TensiNote imprime une ligne à remplir à la main.";
+"report.person.note" = "Ces deux informations sont facultatives, figurent en haut du PDF et sont enregistrées sur cet iPhone. Elles ne le quittent que si vous partagez un rapport ou sauvegardez l’iPhone. Sans elles, TensiNote imprime une ligne à remplir à la main.";
 "report.today" = "aujourd’hui";
 "week.done.full" = "Votre semaine de mesures est complète.";
 "week.mean.few" = "Moyenne de la semaine sur %d mesures, mmHg";

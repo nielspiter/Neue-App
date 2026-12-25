@@ -55,6 +55,12 @@ final class Reading {
     }
 }
 
+extension Sequence where Element == Reading {
+    /// Ohne gerade gelöschte Messungen. Eine Liste aus der Datenbank kann sie noch einen Augenblick enthalten; ihre Werte zu lesen,
+    /// bricht die App ab.
+    var alive: [Reading] { filter { !$0.isDeleted && $0.modelContext != nil } }
+}
+
 /// Reine Werte einer Messung (für Rechnungen und Tests ohne Datenbank).
 struct ReadingValue: Equatable, Sendable {
     var date: Date

@@ -382,7 +382,7 @@ struct ReportPreview: View {
     }
 }
 
-/// Name und Geburtsdatum für den Kopf des PDF. Beides ist freiwillig und wird nur auf dem iPhone gespeichert; ohne Angabe druckt das PDF
+/// Name und Geburtsdatum für den Kopf des PDF. Beides ist freiwillig und bleibt auf dem iPhone, bis jemand den Bericht teilt; ohne Angabe druckt das PDF
 /// eine Schreiblinie.
 struct ReportPersonSheet: View {
     let onDone: (String, Date?) -> Void

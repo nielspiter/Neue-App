@@ -15,7 +15,9 @@ struct MeView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-    @Query(sort: \Reading.date) private var readings: [Reading]
+    @Query(sort: \Reading.date) private var stored: [Reading]
+    /// Nach dem Löschen (Person entfernen, alles löschen) zeichnet die Seite neu, bevor die Datenbank die Liste erneuert hat.
+    private var readings: [Reading] { stored.alive }
 
     @State private var plan = ReminderPlan.load()
     @State private var remindersDenied = false
@@ -470,6 +472,8 @@ struct MeView: View {
     /// Berichte und die Antworten vom Anfang. Danach beginnt die App wie neu.
     private func deleteEverything() {
         guard deleteReadings(readings) else { return }
+        // Vor dem Schließen gemerkt: Danach gibt es diese Seite nicht mehr.
+        let services = core
         ReminderScheduler.cancelAll()
         UserDefaults.standard.removeObject(forKey: ReminderPlan.key)
         HealthSync.reset()
@@ -482,7 +486,7 @@ struct MeView: View {
         // Erst das Blatt schließen, dann zurück zur Begrüßung.
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 500_000_000)
-            core.resetOnboarding()
+            services.resetOnboarding()
         }
     }
 
@@ -504,8 +508,9 @@ struct MeView: View {
     private func restore() {
         isRestoring = true
         restoreNote = nil
+        let purchases = core.purchases
         Task {
-            switch await core.purchases.restorePurchases() {
+            switch await purchases.restorePurchases() {
             case .restored: restoreNote = T("me.restore.ok")
             case .notFound: restoreNote = T("me.restore.none")
             case .unreachable: restoreNote = T("me.restore.unreachable")
@@ -672,6 +677,7 @@ struct TargetEditor: View {
     var onDone: ((TargetRange) -> Void)?
     @Environment(\.dismiss) private var dismiss
     @Environment(People.self) private var people
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var on: Bool
     @State private var upper: Int
     @State private var lower: Int
@@ -680,8 +686,20 @@ struct TargetEditor: View {
         self.person = person
         self.onDone = onDone
         _on = State(initialValue: person.target != nil || onDone != nil)
-        _upper = State(initialValue: person.target?.systolicBelow ?? 130)
-        _lower = State(initialValue: person.target?.diastolicBelow ?? 80)
+        let start = Self.start(person.target)
+        _upper = State(initialValue: start.systolicBelow)
+        _lower = State(initialValue: start.diastolicBelow)
+    }
+
+    static let uppers = 100...180
+    /// Der untere Wert bleibt mindestens 10 unter dem oberen. Die Spanne ist nie leer, auch nicht bei einem ungewöhnlichen gespeicherten Ziel.
+    static func lowers(_ upper: Int) -> ClosedRange<Int> { 60...Swift.max(60, Swift.min(110, upper - 10)) }
+
+    /// Womit die Seite beginnt: das gespeicherte Ziel, in die einstellbaren Grenzen gerückt.
+    static func start(_ target: TargetRange?) -> TargetRange {
+        let upper = Swift.min(Swift.max(target?.systolicBelow ?? 130, uppers.lowerBound), uppers.upperBound)
+        let range = lowers(upper)
+        return TargetRange(systolicBelow: upper, diastolicBelow: Swift.min(Swift.max(target?.diastolicBelow ?? 80, range.lowerBound), range.upperBound))
     }
 
     var body: some View {
@@ -690,8 +708,8 @@ struct TargetEditor: View {
                 Section {
                     if onDone == nil { Toggle(T("target.use"), isOn: $on).tint(Praxis.action) }
                     if on {
-                        Stepper(value: $upper, in: 100...180, step: 5) { Text(T("target.sys", upper)) }
-                        Stepper(value: $lower, in: 60...min(110, upper - 10), step: 5) { Text(T("target.dia", lower)) }
+                        Stepper(value: $upper, in: Self.uppers, step: 5) { limit(upper, T("value.top"), spoken: T("target.sys", upper)) }
+                        Stepper(value: $lower, in: Self.lowers(upper), step: 5) { limit(lower, T("value.bottom"), spoken: T("target.dia", lower)) }
                     }
                 } footer: { Text(T("target.footer")).font(Praxis.text(15, relativeTo: .footnote)).foregroundStyle(Praxis.mute) }
             }
@@ -699,7 +717,7 @@ struct TargetEditor: View {
             .scrollContentBackground(.hidden)
             .background(Praxis.paper)
             .tint(Praxis.ink)
-            .onChange(of: upper) { _, value in lower = min(lower, value - 10) }
+            .onChange(of: upper) { _, value in lower = Swift.min(lower, Self.lowers(value).upperBound) }
             .navigationTitle(T("me.goal"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -712,6 +730,20 @@ struct TargetEditor: View {
                     }
                 }
             }
+        }
+    }
+
+    /// Wie überall: gepunktete Linie, darunter die Zahl, unter der eine Messung liegen soll. Größte Schrift: der Satz, er bricht sauber um.
+    @ViewBuilder
+    private func limit(_ value: Int, _ name: String, spoken: String) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            Text(spoken)
+        } else {
+            GoalLimit(value: value, size: 40, name: name)
+                .padding(.vertical, 8)
+                .padding(.trailing, 12)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
         }
     }
 }

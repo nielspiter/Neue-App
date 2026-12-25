@@ -130,7 +130,7 @@
 "me.premium.get" = "Premium bekijken";
 "me.premium.off" = "niet actief";
 "me.premium.on" = "actief";
-"me.privacy.body" = "Geen account, geen reclame, geen server van ons. Uw metingen staan op deze iPhone. Een rapport gaat er alleen uit als u het zelf deelt. TensiNote gebruikt Apple Health alleen als u het in de instellingen inschakelt.";
+"me.privacy.body" = "Geen account, geen reclame, geen server van ons. TensiNote bewaart metingen, doelen en personen met naam en geboortedatum op deze iPhone en stuurt daarvan niets naar ons. De geboortedatum is optioneel en staat alleen in de pdf. De pdf en de tabel gaan er alleen uit als u ze zelf deelt. Maakt u een reservekopie van uw iPhone, bijvoorbeeld met iCloud, dan zitten de gegevens in uw reservekopie. TensiNote gebruikt Apple Health alleen als u het in de instellingen inschakelt, en alleen voor bloeddruk en pols.";
 "me.privacy.link" = "Privacybeleid";
 "me.reminders" = "Herinneringen";
 "me.reminders.denied" = "Meldingen staan uit voor TensiNote. Er komt dus geen herinnering.";
@@ -278,7 +278,7 @@
 "week.done.one" = "Er ontbreekt er maar één: %1$@, %2$@.";
 "week.done.text" = "Zo’n week kunt u het best meenemen naar uw arts.";
 "week.done.title" = "Zeven dagen gelukt";
-"week.first" = "Metingen van uw eerste 7 dagen";
+"week.measuring" = "Uw meetweek";
 "week.report" = "Rapport voor de praktijk openen";
 "week.spoken" = "Laatste 7 dagen: ’s ochtends gemeten op %1$d van 7 dagen, ’s avonds op %2$d van 7.";
 "week.title" = "Uw laatste 7 dagen";
@@ -299,7 +299,7 @@
 "report.mark" = "%@ in de tabel";
 "report.mark.text" = "Deze meting valt buiten het doel.";
 "report.person" = "Naam, geboortedatum";
-"report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden alleen op deze iPhone bewaard. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
+"report.person.note" = "Beide zijn optioneel, staan boven aan de pdf en worden op deze iPhone bewaard. Ze verlaten de iPhone alleen als u een rapport deelt of een reservekopie maakt. Vult u niets in, dan drukt TensiNote daar een lijn af om met de hand in te vullen.";
 "report.today" = "vandaag";
 "week.done.full" = "Uw meetweek is compleet.";
 "week.mean.few" = "Weekgemiddelde van %d metingen, mmHg";

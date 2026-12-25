@@ -130,7 +130,7 @@
 "me.premium.get" = "Zobacz Premium";
 "me.premium.off" = "nieaktywne";
 "me.premium.on" = "aktywne";
-"me.privacy.body" = "Bez konta, bez reklam, bez naszego serwera. Pomiary znajdują się na tym iPhonie. Raport wychodzi tylko po samodzielnym udostępnieniu. TensiNote używa Apple Health tylko po włączeniu w ustawieniach.";
+"me.privacy.body" = "Bez konta, bez reklam, bez naszego serwera. TensiNote zapisuje na tym iPhonie pomiary, cele i osoby z imieniem i datą urodzenia i niczego z tego nam nie przesyła. Data urodzenia jest dobrowolna i widnieje tylko w pliku PDF. Plik PDF i tabela wychodzą tylko po samodzielnym udostępnieniu. Kopia zapasowa iPhone’a, na przykład w iCloud, zawiera także te dane. TensiNote używa Apple Health tylko po włączeniu w ustawieniach i tylko dla ciśnienia i tętna.";
 "me.privacy.link" = "Polityka prywatności";
 "me.reminders" = "Przypomnienia";
 "me.reminders.denied" = "Powiadomienia dla TensiNote są wyłączone. Przypomnienie nie przyjdzie.";
@@ -278,7 +278,7 @@
 "week.done.one" = "Brakuje tylko jednego: %1$@, %2$@.";
 "week.done.text" = "Taki tydzień najlepiej zabrać ze sobą do lekarza.";
 "week.done.title" = "Siedem dni za Tobą";
-"week.first" = "Pomiary z pierwszych 7 dni";
+"week.measuring" = "Tydzień pomiarów";
 "week.report" = "Otwórz raport dla lekarza";
 "week.spoken" = "Ostatnie 7 dni: pomiar rano w %1$d z 7 dni, wieczorem w %2$d z 7.";
 "week.title" = "Ostatnie 7 dni";
@@ -299,7 +299,7 @@
 "report.mark" = "%@ w tabeli";
 "report.mark.text" = "Ten pomiar jest poza celem.";
 "report.person" = "Imię, data urodzenia";
-"report.person.note" = "Obie dane są dobrowolne, widnieją u góry pliku PDF i są zapisywane tylko na tym iPhonie. Bez nich TensiNote drukuje tam linię do wypełnienia odręcznie.";
+"report.person.note" = "Obie dane są dobrowolne, widnieją u góry pliku PDF i są zapisywane na tym iPhonie. Opuszczają go tylko po udostępnieniu raportu lub przy tworzeniu kopii zapasowej iPhone’a. Bez nich TensiNote drukuje tam linię do wypełnienia odręcznie.";
 "report.today" = "dzisiaj";
 "week.done.full" = "Tydzień pomiarów jest kompletny.";
 "week.mean.few" = "Średnia tygodnia z %d pomiarów, mmHg";

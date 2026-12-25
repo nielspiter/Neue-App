@@ -180,7 +180,7 @@ struct OfferView: View {
     }
 
     private func picture(_ unit: CGFloat) -> some View {
-        let own = Self.own(everyone.filter { $0.person == people.activeID }.map(\.value), target: people.active.target, period: period)
+        let own = Self.own(everyone.alive.filter { $0.person == people.activeID }.map(\.value), target: people.active.target, period: period)
         let shown = own?.result ?? Self.example
         let part = own?.part ?? .morning
         let name = own == nil ? T("paywall.example") : T(part == .morning ? "paywall.own.morning" : "paywall.own.evening")
