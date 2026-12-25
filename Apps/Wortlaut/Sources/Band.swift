@@ -161,6 +161,19 @@ struct BandLayout: Equatable {
         return section.start + part * (section.end - section.start)
     }
 
+    /// Das Stück, das zu einer Stelle gehört: möglichst eines dieser Stimme gleich daneben, sonst das nächste.
+    func run(at time: Double, voice: Band.Voice?) -> Int? {
+        let field = min(fields - 1, Int(position(of: time) * Double(fields) + 0.000_001))
+        // Ein Absatz beginnt an dieser Stelle; bei gleichem Abstand gilt deshalb das Stück dahinter.
+        func distance(_ index: Int) -> Int {
+            let run = runs[index]
+            if run.from > field { return (run.from - field) * 2 }
+            return run.to <= field ? (field - run.to + 1) * 2 + 1 : 0
+        }
+        let near = runs.indices.filter { runs[$0].voice == voice && distance($0) <= 5 }
+        return (near.isEmpty ? Array(runs.indices) : near).min { distance($0) < distance($1) }
+    }
+
     // MARK: Felder
 
     private struct Cell {

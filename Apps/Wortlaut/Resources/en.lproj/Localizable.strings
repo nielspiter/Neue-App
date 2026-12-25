@@ -59,7 +59,7 @@
 "summary.make" = "Create summary";
 "summary.working" = "Summarising …";
 "summary.unavailable.title" = "Summary not available on this iPhone";
-"summary.unavailable.body" = "Fonotinta only summarises with Apple’s on-device model (iOS 26 with Apple Intelligence). Nothing is sent to any other service. Your marked passages are the key sentences.";
+"summary.unavailable.body" = "Fonotinta only summarises with Apple’s on-device model (iOS 26 with Apple Intelligence). Nothing is sent to any other service. Your marked passages are the key sentences.";
 "summary.showMarked" = "Show marked passages";
 "export.title" = "Share";
 "export.pdf" = "PDF";
@@ -317,7 +317,9 @@
 "rec.halt.saved" = "Everything up to %@ is saved.";
 "rec.halt.stop" = "Stop and save";
 "rec.halt.resume" = "Keep recording";
-"speaker.position" = "Paragraph %d of %d";
+"speaker.open.one" = "1 paragraph still open";
+"speaker.open" = "%d paragraphs still open";
+"speaker.next" = "Up next";
 "speaker.rest.one" = "Also for the paragraph after it";
 "speaker.rest" = "Also for the %d paragraphs after it";
 "speaker.skip" = "Skip";
@@ -336,8 +338,10 @@
 "me.sent.none" = "Nothing sent";
 "me.backup" = "Only your own iPhone backup, such as iCloud, includes audio and text.";
 "me.datasheet.open" = "View data sheet";
-"plus.s.talks" = "As many conversations as you like instead of %d a week.";
-"plus.s.folders" = "As many folders as you like instead of %d, sharing also as PDF and subtitles.";
-"plus.s.summary" = "Summaries with Apple Intelligence, iOS 26 or later.";
+"plus.s.talks" = "Unlimited conversations, not %d a week";
+"plus.s.folders" = "Unlimited folders, PDF and subtitles";
+"plus.s.summary" = "Summary with to-dos";
+"plus.s.summary.needs" = "With Apple Intelligence, iOS 26 or later";
+"plus.sample" = "Example";
 "plus.noTrial" = "no free days";
 "plus.fine.trial.monthly" = "First charge on %1$@: %2$@. Renews monthly. Cancel with Apple up to 24 hours before.";

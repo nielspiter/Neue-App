@@ -46,6 +46,7 @@ struct TranscriptView: View {
     enum Tab: Hashable { case text, summary, marked }
     private typealias P = AppRecipe.Palette
     private static let space = "transcript"
+    private static let titleID = "transcript.title"
     /// Unterhalb dieser Höhe beginnt der gelesene Text (die Reiter stehen darüber fest).
     private static let readingLine: CGFloat = 100
 
@@ -63,6 +64,7 @@ struct TranscriptView: View {
                     titleBlock
                         .padding(.horizontal, AppRecipe.margin)
                         .padding(.bottom, 6)
+                        .id(Self.titleID)
                     Section {
                         VStack(alignment: .leading, spacing: 0) {
                             if isRewriting { redoProgress.pageText() }
@@ -87,6 +89,7 @@ struct TranscriptView: View {
                 .onPreferenceChange(ParagraphFrames.self) { value in follow(value) }
             }
             .coordinateSpace(name: Self.space)
+            .background(HeightReader { scroll.viewHeight = $0 })
             .safeAreaInset(edge: .bottom, spacing: 0) { playerCard(proxy) }
             // Deckt den Bereich unter Uhr und Navigation ab, sonst scheint der Text dort beim Blättern durch.
             .overlay(alignment: .top) { Color.clear.frame(height: 1).background(P.paper, ignoresSafeAreaEdges: .top) }
@@ -231,16 +234,41 @@ struct TranscriptView: View {
         scroll.pausedUntil = .now.addingTimeInterval(0.8)
         player.seek(to: seconds)
         tab = .text
-        guard let target = segments.last(where: { $0.start <= seconds + 0.01 }) ?? segments.first else { return }
+        guard !segments.isEmpty else { return }
+        let index = segments.lastIndex { $0.start <= seconds + 0.01 } ?? 0
+        // Darüber steht zum Einlesen der Absatz davor, aber nur ganz: Er beginnt genau unter den Reitern.
+        let showsPrevious = index > 0 && !typeSize.isAccessibilitySize && segments[index - 1].text.count < 160
+        let topIndex = showsPrevious ? index - 1 : index
+        let top = segments[topIndex]
+        scroll.jumps += 1
+        let number = scroll.jumps
+        // Anteil der freien Höhe; die Höhe des Absatzes ist noch geschätzt und wird danach berichtigt.
+        let share = scroll.tabHeight / max(200, scroll.viewHeight - 90)
         // Erst nach dem Neuzeichnen: Beim Wechsel aus „Markiert“ gibt es den Absatz sonst noch nicht.
         DispatchQueue.main.async {
-            withAnimation(.easeInOut(duration: 0.25)) { proxy.scrollTo(target.id, anchor: UnitPoint(x: 0.5, y: 0.3)) }
+            withAnimation(.easeInOut(duration: 0.25)) {
+                if topIndex == 0 {
+                    proxy.scrollTo(Self.titleID, anchor: .top)
+                } else {
+                    proxy.scrollTo(top.id, anchor: UnitPoint(x: 0.5, y: share))
+                }
+            }
+        }
+        guard topIndex > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+            guard number == scroll.jumps, tab == .text,
+                  let place = scroll.frames.first(where: { $0.start == top.start })?.top,
+                  abs(place) > 1, abs(place - scroll.tabHeight) > 3 else { return }
+            // Die Lage wächst gleichmäßig mit dem Anteil, also genügt ein Dreisatz.
+            let exact = min(1, max(-3, share * scroll.tabHeight / place))
+            proxy.scrollTo(top.id, anchor: UnitPoint(x: 0.5, y: exact))
         }
     }
 
     /// Der Zeiger folgt dem Blättern, solange nicht abgespielt wird.
     private func follow(_ value: ParagraphFrames.Value) {
         defer { scroll.offset = value.offset }
+        scroll.frames = value.frames
         let isAway = value.offset < -40
         if isAway != isTitleAway { withAnimation(.easeOut(duration: 0.15)) { isTitleAway = isAway } }
         guard tab == .text, !player.isPlaying, Date.now > scroll.pausedUntil,
@@ -263,6 +291,7 @@ struct TranscriptView: View {
         .padding(.horizontal, AppRecipe.margin)
         .background(alignment: .bottom) { Rectangle().fill(P.line).frame(height: 1).padding(.horizontal, AppRecipe.margin) }
         .background(P.paper)
+        .background(HeightReader { scroll.tabHeight = $0 })
         // Die Leiste steht fest über dem Text und darf ihn nicht verdrängen.
         .quietText()
     }
@@ -494,6 +523,19 @@ struct TranscriptView: View {
                 Text(T("summary.outdated")).font(.subheadline).foregroundStyle(P.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
+                if OnDeviceSummary.isAvailable, !summary.isRunning {
+                    Button(T("summary.again")) { makeSummary() }
+                        .buttonStyle(.plain)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
+                        .frame(minHeight: 44)
+                }
+            }
+            if summary.isRunning {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text(summaryProgress).font(.subheadline).foregroundStyle(P.muted)
+                }
+                .padding(.top, 12)
             }
             if !tasks.isEmpty {
                 Text(T("summary.todo")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 18).padding(.bottom, 4)
@@ -503,7 +545,7 @@ struct TranscriptView: View {
                 Text(T("summary.talked")).paperHeading().accessibilityAddTraits(.isHeader).padding(.top, 18).padding(.bottom, 4)
                 ForEach(Array(points.enumerated()), id: \.offset) { _, line in
                     summaryRow(line.text) {
-                        Text(line.text).font(.body).monospacedDigit().foregroundStyle(P.ink)
+                        Text(line.text).font(.body).foregroundStyle(P.ink)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -513,13 +555,6 @@ struct TranscriptView: View {
             Label(T("summary.onDevice"), systemImage: "lock").font(.footnote).foregroundStyle(P.muted)
                 .labelStyle(TintedIconLabel())
                 .padding(.top, 14)
-            if OnDeviceSummary.isAvailable {
-                Button(summary.isRunning ? summaryProgress : T("summary.again")) { makeSummary() }
-                    .buttonStyle(.plain)
-                    .font(.subheadline.weight(.semibold)).foregroundStyle(P.brick)
-                    .frame(minHeight: 44)
-                    .disabled(summary.isRunning)
-            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -534,7 +569,7 @@ struct TranscriptView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
                         .font(.system(size: 23)).foregroundStyle(isDone ? P.brick : P.muted)
-                    Text(text).font(.body).monospacedDigit()
+                    Text(text).font(.body)
                         .strikethrough(isDone)
                         .foregroundStyle(isDone ? P.muted : P.ink)
                         .multilineTextAlignment(.leading)
@@ -594,6 +629,10 @@ struct TranscriptView: View {
                 Button(T("transcript.rename"), systemImage: "pencil") { newTitle = conversation.title; renaming = true }
                 if player.hasAudio, !isBusy {
                     Button(T("transcript.redo"), systemImage: "arrow.clockwise") { confirmRedo = true }
+                }
+                // Auf der Seite steht der Knopf nur, wenn die Zusammenfassung veraltet ist.
+                if conversation.summary?.isEmpty == false, OnDeviceSummary.isAvailable, !summary.isRunning {
+                    Button(T("summary.again"), systemImage: "list.bullet") { tab = .summary; makeSummary() }
                 }
                 if !versions.isEmpty, !isBusy {
                     if versions.count == 1 {
@@ -1075,7 +1114,7 @@ struct ParagraphRow: View {
             }
             Text(segment.text)
                 // Fließtext in der Systemschrift: Sie liest sich über viele Seiten ruhiger als die Schrift der Überschriften.
-                .font(.body).monospacedDigit()
+                .font(.body)
                 .foregroundStyle(P.ink)
                 // Keine Silbentrennung: Sie macht manche Absätze eine Zeile länger als gemessen und schneidet sie ab. Mit „en“
                 // trennte iOS nach englischen Regeln („spä-ter“); für Indonesisch hat es kein Trennwörterbuch.
@@ -1130,6 +1169,27 @@ final class ScrollMemory {
     var offset: CGFloat?
     /// Nach einem Sprung kurz nicht dem Blättern folgen.
     var pausedUntil = Date.distantPast
+    /// Lage der sichtbaren Absätze und die Maße, aus denen ein Sprung sein Ziel berechnet.
+    var frames: [ParagraphFrames.Item] = []
+    var viewHeight: CGFloat = 560
+    var tabHeight: CGFloat = 45
+    /// Zählt Sprünge, damit nur der letzte berichtigt wird.
+    var jumps = 0
+}
+
+/// Meldet die Höhe der Ansicht, hinter der sie liegt.
+private struct HeightReader: View {
+    let onChange: (CGFloat) -> Void
+
+    init(_ onChange: @escaping (CGFloat) -> Void) { self.onChange = onChange }
+
+    var body: some View {
+        GeometryReader { geo in
+            Color.clear
+                .onAppear { onChange(geo.size.height) }
+                .onChange(of: geo.size.height) { _, height in onChange(height) }
+        }
+    }
 }
 
 /// Der Abspieler: der Gesprächsstreifen als Abspielleiste (Tippen oder Ziehen springt an die Stelle), beide Zeiten, 15 s zurück,
@@ -1137,7 +1197,7 @@ final class ScrollMemory {
 struct PlayerBand: View {
     let player: Player
     let band: Band
-    /// Stellen der Zusammenfassung, im Streifen umrandet wie Fundstellen.
+    /// Stellen der Zusammenfassung, im Streifen hervorgehoben wie Fundstellen.
     var spots: [Double] = []
     /// Warum es keinen Ton gibt.
     var note: String?
@@ -1153,7 +1213,7 @@ struct PlayerBand: View {
         let time = dragged ?? player.currentTime
         VStack(spacing: 0) {
             GeometryReader { geo in
-                ConversationBand(band: band, pointer: time, hits: spots, ground: P.card)
+                ConversationBand(band: band, pointer: time, hits: spots, separatesOthers: true, ground: P.card)
                     .contentShape(Rectangle().inset(by: -8))
                     .gesture(DragGesture(minimumDistance: 0)
                         .onChanged { dragged = target($0, width: geo.size.width) }

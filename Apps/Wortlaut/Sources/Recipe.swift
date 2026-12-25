@@ -161,6 +161,21 @@ struct PillButtonStyle: ButtonStyle {
     }
 }
 
+/// Runder Kopfknopf (Zurück, Schließen, Mehr): auf allen eigenen Seiten gleich groß und immer ein Kreis.
+struct HeadIcon: View {
+    let symbol: String
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        Image(systemName: symbol).font(.body.weight(.semibold)).foregroundStyle(P.ink)
+            .iconSize()
+            .frame(width: 44, height: 44)
+            .background(P.card, in: Circle())
+            .overlay { Circle().stroke(P.line, lineWidth: 1) }
+            .contentShape(Circle())
+    }
+}
+
 /// Bausteine der Welt „Hellzeile“ (Namen aus der ersten Fassung beibehalten): Gantari für Überschriften,
 /// Systemschrift für Fließtext, Karten weiß mit Haarlinie und Ecken 18.
 extension View {

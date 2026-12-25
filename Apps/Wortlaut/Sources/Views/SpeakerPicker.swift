@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// „Wer spricht?“: ein Absatz nach dem anderen. Oben der Streifen mit der Stelle und der Satz zum Anhören, darunter die Namen.
+/// „Wer spricht?“: ein Absatz nach dem anderen. Oben der Streifen mit der Stelle, der Satz zum Anhören und die nächsten Absätze,
+/// unten die Namen.
 /// Ein Tipp auf einen Namen vergibt ihn und springt weiter. Danach steht einmal das Angebot da, denselben Namen auch für die
 /// übrigen Absätze zu nehmen. (Die App erkennt Stimmen nicht selbst; das sagt der Einstieg.)
 struct SpeakerPicker: View {
@@ -20,6 +21,8 @@ struct SpeakerPicker: View {
     /// Nach dem ersten Namen: derselbe auch für die übrigen Absätze. Kommt nur einmal.
     @State private var offer: Offer?
     @State private var hadOffer = false
+    /// Der Nutzer geht mit den Pfeilen durch die Absätze: Nach einem Namen geht es weiter, statt das Blatt zu schließen.
+    @State private var isBrowsing = false
     @State private var asksName = false
     @State private var newName = ""
 
@@ -52,29 +55,36 @@ struct SpeakerPicker: View {
     var body: some View {
         VStack(spacing: 0) {
             header.padding(.horizontal, AppRecipe.margin)
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    if let current {
-                        steps
-                        ConversationBand(band: liveBand, pointer: current.start, lane: 12, showsFlags: false)
-                            .padding(.top, 10)
-                        quote(current).padding(.top, 24)
-                        Rectangle().fill(P.line).frame(height: 1).padding(.top, 24).padding(.bottom, 20)
-                        names
-                        if let offer { offerButton(offer).padding(.top, 20) }
-                        if isNamed, offer == nil { removeButton.padding(.top, 14) }
+            if typeSize.isAccessibilitySize {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        page(upcoming: 0)
+                        choices.padding(.top, 24)
                     }
+                    .padding(.bottom, 16)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, AppRecipe.margin)
-                .padding(.bottom, 16)
+                .scrollBounceBehavior(.basedOnSize)
+            } else {
+                // So viele der nächsten Absätze, wie ganz hineinpassen; nie eine angeschnittene Zeile.
+                ViewThatFits(in: .vertical) {
+                    page(upcoming: 3)
+                    page(upcoming: 2)
+                    page(upcoming: 1)
+                    page(upcoming: 0)
+                    ScrollView { page(upcoming: 0).padding(.bottom, 16) }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+                choices
+                    .padding(.top, 16)
+                    .padding(.bottom, 12)
+                    .background(P.paper)
+                    .overlay(alignment: .top) { Rectangle().fill(P.line).frame(height: 1) }
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .padding(.top, 18)
         .pageText()
         .background(P.paper.ignoresSafeArea())
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(600), .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(640), .large])
         .presentationCornerRadius(36)
         .presentationDragIndicator(.visible)
         .presentationBackground(P.paper)
@@ -87,6 +97,54 @@ struct SpeakerPicker: View {
             }
             Button(T("common.cancel"), role: .cancel) {}
         }
+    }
+
+    /// Die Stelle im Gespräch, der Satz und was danach kommt.
+    @ViewBuilder
+    private func page(upcoming: Int) -> some View {
+        if let current {
+            VStack(alignment: .leading, spacing: 0) {
+                steps
+                ConversationBand(band: liveBand, pointer: current.start, lane: 12, showsFlags: false, separatesOthers: true)
+                    .padding(.top, 10)
+                quote(current).padding(.top, 24)
+                if isNamed, offer == nil { removeButton.padding(.top, 14) }
+                let next = Array(unnamed(after: index, in: segments).prefix(upcoming))
+                if !next.isEmpty { preview(next).padding(.top, 26) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, AppRecipe.margin)
+        }
+    }
+
+    /// Unten in Daumennähe: das Angebot und die Namen.
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let offer { offerButton(offer) }
+            names
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+    }
+
+    /// Die nächsten Absätze ohne Namen, je eine ruhige Zeile.
+    private func preview(_ next: [Segment]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(T("speaker.next")).font(.subheadline.weight(.semibold)).foregroundStyle(P.muted)
+            ForEach(next) { segment in
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text(TimeText.clock(segment.start)).font(.subheadline).monospacedDigit()
+                    Text(segment.text).font(.body).lineLimit(1)
+                }
+                .foregroundStyle(P.muted)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, 15)
+                .overlay(alignment: .leading) {
+                    RoundedRectangle(cornerRadius: 1.5).fill(ConversationBand.color(.unknown)).frame(width: 3)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 
     /// Der Streifen färbt sich schon beim Vergeben.
@@ -225,14 +283,18 @@ struct SpeakerPicker: View {
 
     // MARK: Weiter und zurück
 
-    /// Eine Zeile: zurück, „Absatz 19 von 48“, überspringen.
+    /// Eine Zeile: „Noch 30 Absätze offen“, zurück, weiter.
     private var steps: some View {
         HStack(spacing: 4) {
-            Text(T("speaker.position", index + 1, segments.count))
-                .font(.subheadline).monospacedDigit().foregroundStyle(P.muted)
+            let open = segments.filter { ($0.speaker ?? "").isEmpty }.count
+            if open > 0 {
+                Text(open == 1 ? T("speaker.open.one") : T("speaker.open", open))
+                    .font(.subheadline).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             Spacer(minLength: 8)
-            arrow("chevron.left", T("q.back"), isOn: !history.isEmpty, action: undo)
-            arrow("chevron.right", T("speaker.skip"), isOn: !isNamed && nextUnnamed(after: index, in: segments) != nil, action: skip)
+            arrow("chevron.left", T("q.back"), isOn: !history.isEmpty || index > 0, action: back)
+            arrow("chevron.right", T("speaker.skip"), isOn: nextUnnamed(after: index, in: segments) != nil, action: skip)
         }
         .quietText()
     }
@@ -261,7 +323,7 @@ struct SpeakerPicker: View {
         chosen = name
         apply(changed)
         // Aus einem benannten Absatz heraus war es eine einzelne Korrektur; gibt es nichts weiter zu tun, schließt das Blatt.
-        let following = wasNamed ? nil : nextUnnamed(after: index, in: changed)
+        let following = wasNamed && !isBrowsing ? nil : nextUnnamed(after: index, in: changed)
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(0.35))
             chosen = nil
@@ -284,7 +346,7 @@ struct SpeakerPicker: View {
         let wasCorrection = isNamed
         offer = nil
         apply(accepted.segments)
-        if !wasCorrection, let next = nextUnnamed(after: index, in: accepted.segments) { show(next) } else { dismiss() }
+        if !wasCorrection || isBrowsing, let next = nextUnnamed(after: index, in: accepted.segments) { show(next) } else { dismiss() }
     }
 
     private func removeName() {
@@ -303,8 +365,18 @@ struct SpeakerPicker: View {
     private func skip() {
         guard let next = nextUnnamed(after: index, in: segments) else { return }
         history.append(Step(segments: segments, id: currentID))
+        isBrowsing = true
         offer = nil
         show(next)
+    }
+
+    /// Nimmt den letzten Schritt zurück; gibt es keinen, geht es einen Absatz zurück.
+    private func back() {
+        guard history.isEmpty else { undo(); return }
+        guard index > 0 else { return }
+        isBrowsing = true
+        offer = nil
+        show(segments[index - 1].id)
     }
 
     private func show(_ id: UUID) {
@@ -328,8 +400,12 @@ struct SpeakerPicker: View {
 
     /// Der nächste Absatz ohne Namen; hinter dem letzten geht es vorn weiter.
     private func nextUnnamed(after index: Int, in list: [Segment]) -> UUID? {
+        unnamed(after: index, in: list).first?.id
+    }
+
+    private func unnamed(after index: Int, in list: [Segment]) -> [Segment] {
         let order = Array(list.dropFirst(index + 1)) + Array(list.prefix(index))
-        return order.first { ($0.speaker ?? "").isEmpty }?.id
+        return order.filter { ($0.speaker ?? "").isEmpty }
     }
 }
 

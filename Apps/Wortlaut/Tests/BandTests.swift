@@ -93,6 +93,27 @@ final class BandTests: XCTestCase {
         }
     }
 
+    /// Hervorgehoben wird das Stück dessen, der an der Fundstelle spricht, nicht das des Nachbarn.
+    func testHitLightsTheRightPiece() throws {
+        let talk = band([(0, 300, .first), (300, 303, .me), (303, 600, .first)], duration: 600)
+        let layout = BandLayout(talk)
+        let mine = try XCTUnwrap(layout.run(at: 300, voice: .me))
+        XCTAssertEqual(layout.runs[mine].voice, .me)
+        let after = try XCTUnwrap(layout.run(at: 303, voice: .first))
+        XCTAssertEqual(layout.runs[after].from, layout.runs[mine].to, "Der Absatz beginnt hinter dem Einwurf")
+        XCTAssertEqual(layout.run(at: 600, voice: .first), layout.runs.count - 1)
+        XCTAssertNil(BandLayout(band([], duration: 10)).run(at: 3, voice: nil))
+    }
+
+    /// Jede Fundstelle des Beispiels trifft ein Stück ihrer Stimme.
+    func testEveryDemoMarkLightsItsSpeaker() {
+        let talk = Band.make(segments: DemoData.appointment(), duration: 1_122, gaps: [Gap(kind: .interruption, start: 768, missing: 120)])
+        let layout = BandLayout(talk)
+        for time in talk.marks {
+            XCTAssertEqual(layout.run(at: time, voice: talk.voice(at: time)).map { layout.runs[$0].voice }, talk.voice(at: time), "\(time)")
+        }
+    }
+
     func testLegendNamesEveryoneOnce() {
         let segments = ["Dr. Brandt", Speaker.me, "Dr. Brandt", nil, "Frau Köhler"].enumerated().map {
             Segment(start: Double($0.offset), end: Double($0.offset + 1), text: "a", speaker: $0.element)

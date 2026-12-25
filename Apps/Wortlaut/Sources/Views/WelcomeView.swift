@@ -47,10 +47,9 @@ struct WelcomeView: View {
     private var header: some View {
         HStack {
             Button { move(to: step - 1) } label: {
-                Image(systemName: "chevron.left").font(.body.weight(.semibold)).foregroundStyle(P.ink)
-                    .iconSize()
-                    .frame(width: 44, height: 44, alignment: .leading).contentShape(Rectangle())
+                HeadIcon(symbol: "chevron.left")
             }
+            .buttonStyle(.plain)
             .opacity(step > 0 ? 1 : 0)
             .disabled(step == 0)
             .accessibilityLabel(T("q.back"))
@@ -68,24 +67,13 @@ struct WelcomeView: View {
             PageTitle(text: T("q.welcome.title")).padding(.top, 8)
             Text(T("q.welcome.sub")).font(.body).foregroundStyle(P.muted).padding(.top, 10)
                 .fixedSize(horizontal: false, vertical: true)
-            sampleStrip.padding(.top, 34).padding(.bottom, 20)
-            // Darunter, was daraus wird: der Anfang einer Abschrift statt einer Liste von Vorteilen.
-            ForEach(Array(DemoData.lines("demo.1").prefix(2).enumerated()), id: \.offset) { index, line in
-                VStack(alignment: .leading, spacing: 3) {
-                    VoiceLine(name: line.speaker ?? "", time: index == 0 ? 0 : 9)
-                    Text(line.text).font(AppRecipe.Typo.gantari(20, .regular, relativeTo: .title3)).foregroundStyle(P.ink)
-                        .quietText()
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 14)
-                .overlay(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                        .fill(ConversationBand.color(index == 0 ? .first : .me)).frame(width: 3)
-                }
-                .padding(.vertical, 9)
-                .accessibilityElement(children: .combine)
+            // Aus dem Streifen laufen die zwei Sätze heraus: oben, was die anderen sagen, unten „Ich“.
+            VStack(alignment: .leading, spacing: 0) {
+                sampleLine(0)
+                sampleStrip
+                sampleLine(1)
             }
+            .padding(.top, 30)
             // Ehrlich dazu: Die Namen im Beispiel kommen nicht von selbst.
             Text(T("speaker.byHand")).font(.subheadline).foregroundStyle(P.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -93,19 +81,44 @@ struct WelcomeView: View {
         }
     }
 
-    /// Der Streifen füllt sich, wie er später bei jeder Aufnahme entsteht; danach erscheinen die Wörter dazu.
+    /// Ein Satz des Beispiels; seine Linie geht in den Faden zum Streifen über.
+    @ViewBuilder
+    private func sampleLine(_ index: Int) -> some View {
+        let lines = DemoData.lines("demo.1")
+        if lines.indices.contains(index) {
+            VStack(alignment: .leading, spacing: 3) {
+                VoiceLine(name: lines[index].speaker ?? "", time: index == 0 ? 0 : 9)
+                Text(lines[index].text).font(AppRecipe.Typo.gantari(22, .regular, relativeTo: .title2)).foregroundStyle(P.ink)
+                    .quietText()
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, 18)
+            .overlay(alignment: .leading) {
+                Rectangle().fill(ConversationBand.color(index == 0 ? .first : .me)).frame(width: 3)
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// Freier Raum über und unter dem Streifen für Fäden und Wörter.
+    private static let stripMargin: CGFloat = 36
+
+    /// Der Streifen füllt sich, wie er später bei jeder Aufnahme entsteht; danach erscheinen Fäden und Wörter dazu.
     private var sampleStrip: some View {
         let band = ConversationBand.sample
         return ConversationBand(band: band, lane: Self.lane)
             .mask(alignment: .leading) { GeometryReader { geo in Rectangle().frame(width: geo.size.width * filled) } }
-            .padding(.vertical, 33)
+            .padding(.vertical, Self.stripMargin)
             .overlay {
-                if !typeSize.isAccessibilitySize {
-                    GeometryReader { geo in sampleLabels(width: geo.size.width, band: band) }
-                        .opacity(showsLabels ? 1 : 0)
+                GeometryReader { geo in
+                    ZStack(alignment: .topLeading) {
+                        sampleThreads(size: geo.size, band: band)
+                        if !typeSize.isAccessibilitySize { sampleLabels(width: geo.size.width, band: band) }
+                    }
                 }
+                .opacity(showsLabels ? 1 : 0)
             }
-            .padding(.vertical, typeSize.isAccessibilitySize ? -33 : 0)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(T("home.sample"))
             .task {
@@ -117,23 +130,36 @@ struct WelcomeView: View {
             }
     }
 
-    /// Wer spricht, was das Fähnchen und was der Zwischenraum bedeutet.
+    /// Vom ersten Satz senkrecht in sein Stück, vom Stück „Ich“ im Bogen zum zweiten Satz, wie der Faden der Aufnahme.
+    @ViewBuilder
+    private func sampleThreads(size: CGSize, band: Band) -> some View {
+        let top = Self.stripMargin + ConversationBand.flagHeight
+        Rectangle().fill(ConversationBand.color(.first)).frame(width: 3, height: top + 6)
+        Path { path in
+            let x = size.width * BandLayout(band).position(of: 7.5)
+            let from = top + Self.lane * 2 - 4, turn = size.height - Self.stripMargin / 2, arc: CGFloat = 14
+            path.move(to: CGPoint(x: x, y: from))
+            path.addLine(to: CGPoint(x: x, y: turn - arc))
+            path.addQuadCurve(to: CGPoint(x: x - arc, y: turn), control: CGPoint(x: x, y: turn))
+            path.addLine(to: CGPoint(x: 1.5 + arc, y: turn))
+            path.addQuadCurve(to: CGPoint(x: 1.5, y: turn + arc), control: CGPoint(x: 1.5, y: turn))
+            path.addLine(to: CGPoint(x: 1.5, y: size.height))
+        }
+        .stroke(ConversationBand.color(.me), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
+    }
+
+    /// Was das Fähnchen und was der Zwischenraum bedeutet. Wer spricht, steht an den Sätzen.
     private func sampleLabels(width: CGFloat, band: Band) -> some View {
         let layout = BandLayout(band)
         func place(_ time: Double) -> CGFloat { width * layout.position(of: time) }
         let flag = place(band.marks.first ?? 0)
-        // Oberkante des Streifens (mit Fähnchen) liegt bei 33, die Spuren sind je `lane` hoch.
-        let lanes = 33 + ConversationBand.flagHeight, below = lanes + Self.lane * 2 + 2
+        let below = Self.stripMargin + ConversationBand.flagHeight + Self.lane * 2 + 2
         return ZStack(alignment: .topLeading) {
-            tick(x: 6, from: 19, to: lanes)
-            Text(DemoData.lines("demo.1").first?.speaker ?? "").fontWeight(.semibold)
-            tick(x: flag + 0.5, from: 8, to: 33)
-            Rectangle().fill(P.muted.opacity(0.55)).frame(width: 10, height: 1).offset(x: flag + 0.5, y: 8)
-            Text(T("q.sample.marked")).offset(x: flag + 14)
-            tick(x: place(6) + 6, from: below + 4, to: below + 20)
-            Text(T("speaker.me")).fontWeight(.semibold).offset(x: place(6), y: below + 21)
-            tick(x: place(17.5), from: below - 12, to: below + 20)
-            Text(T("q.sample.pause")).fixedSize().offset(x: place(17.5) - 18, y: below + 21)
+            tick(x: flag + 0.5, from: 14, to: Self.stripMargin)
+            Rectangle().fill(P.muted.opacity(0.55)).frame(width: 10, height: 1).offset(x: flag + 0.5, y: 14)
+            Text(T("q.sample.marked")).offset(x: flag + 14, y: 6)
+            tick(x: place(17.5), from: below - 12, to: below + 10)
+            Text(T("q.sample.pause")).fixedSize().offset(x: place(17.5) - 18, y: below + 11)
         }
         .font(.footnote).foregroundStyle(P.ink)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -181,25 +207,26 @@ struct WelcomeView: View {
 
     // MARK: Fuß
 
+    /// Der Preis steht schon beim „Wofür?“, vor den Fragen des iPhones: Diese Seite hat danach nur eine Aussage.
     @ViewBuilder
     private var footer: some View {
         if step != 1 {
-            VStack(spacing: 14) {
-                // Der Preis steht schon hier, nicht erst später.
-                if step == 2, !core.purchases.hasAccess {
-                    Text(priceHint).font(.footnote).foregroundStyle(P.muted).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                }
-                Button(step == 0 ? T("q.next") : T("q.finish"), action: advance)
-                    .buttonStyle(PillButtonStyle())
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .disabled(isAsking)
-                    .accessibilityIdentifier("welcome.next")
-            }
-            .padding(.horizontal, AppRecipe.margin)
-            .padding(.top, 8)
-            .padding(.bottom, ScreenEdge.gap(46))
+            Button(step == 0 ? T("q.next") : T("q.finish"), action: advance)
+                .buttonStyle(PillButtonStyle())
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .disabled(isAsking)
+                .accessibilityIdentifier("welcome.next")
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 8)
+                .padding(.bottom, ScreenEdge.gap(46))
+        } else if !core.purchases.hasAccess {
+            Text(priceHint).font(.footnote).foregroundStyle(P.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, AppRecipe.margin)
+                .padding(.top, 8)
+                .padding(.bottom, ScreenEdge.gap(46))
         }
     }
 

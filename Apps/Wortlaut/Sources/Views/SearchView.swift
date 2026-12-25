@@ -2,7 +2,7 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Suche: Suchfeld, „3 Stellen in 2 Gesprächen“, dann je Gespräch sein Streifen mit umrandeten Fundstellen und die Sätze dazu.
+/// Suche: Suchfeld, „3 Stellen in 2 Gesprächen“, dann je Gespräch sein Streifen, in dem nur die Fundstellen voll gefärbt sind, und die Sätze dazu.
 /// Ein Tipp auf die Fundstelle oder den Satz springt dorthin.
 struct SearchView: View {
     @Binding var path: NavigationPath
@@ -45,7 +45,7 @@ struct SearchView: View {
             if trimmed.count < 2 { suggestions }
             ForEach(groups, id: \.id) { group in
                 groupHeader(group).plainRow(top: 26)
-                HitBand(group: group) { open($0) }.plainRow(top: 6, bottom: 4)
+                HitBand(group: group) { open($0) }.plainRow(top: 10, bottom: 8)
                 ForEach(group.hits) { hit in
                     HitRow(hit: hit, query: trimmed, speaker: hit.speaker(in: group.segments), voice: group.voice(of: hit)) { open(hit) }
                         .plainRow()
@@ -219,7 +219,9 @@ struct HitGroup {
 
     func voice(of hit: TranscriptSearch.Hit) -> Band.Voice {
         guard segments.indices.contains(hit.segmentIndex) else { return .unknown }
-        return Band.voice(of: segments[hit.segmentIndex], in: Band.voices(in: segments))
+        let voice = Band.voice(of: segments[hit.segmentIndex], in: Band.voices(in: segments))
+        // Dieselbe Farbe wie im Streifen darüber.
+        return voice == .third ? .first : voice
     }
 }
 
@@ -229,7 +231,7 @@ private extension TranscriptSearch.Hit {
     }
 }
 
-/// Der Streifen eines Gesprächs mit umrandeten Fundstellen; ein Tipp darauf springt hin.
+/// Der Streifen eines Gesprächs mit hervorgehobenen Fundstellen; ein Tipp darauf springt hin.
 struct HitBand: View {
     let group: HitGroup
     let onOpen: (TranscriptSearch.Hit) -> Void
@@ -237,7 +239,7 @@ struct HitBand: View {
     var body: some View {
         let times = group.hits.map(\.time)
         let layout = BandLayout(group.band)
-        ConversationBand(band: group.band, hits: times)
+        ConversationBand(band: group.band, hits: times, showsFlags: false)
             .overlay {
                 GeometryReader { geo in
                     ForEach(group.hits) { hit in

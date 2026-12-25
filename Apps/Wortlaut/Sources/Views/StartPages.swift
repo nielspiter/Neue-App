@@ -70,9 +70,7 @@ struct QuestionsPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button(action: onCancel) {
-                Image(systemName: "xmark").font(.body.weight(.semibold)).foregroundStyle(P.ink)
-                    .iconSize()
-                    .frame(width: 44, height: 44, alignment: .leading).contentShape(Rectangle())
+                HeadIcon(symbol: "xmark")
             }
             .buttonStyle(.plain)
             .accessibilityLabel(T("rec.close"))

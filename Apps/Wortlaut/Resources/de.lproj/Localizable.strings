@@ -59,7 +59,7 @@
 "summary.make" = "Zusammenfassung erstellen";
 "summary.working" = "Wird zusammengefasst …";
 "summary.unavailable.title" = "Zusammenfassung auf diesem iPhone nicht möglich";
-"summary.unavailable.body" = "Fonotinta fasst nur mit Apples Sprachmodell auf dem Gerät zusammen (ab iOS 26 mit Apple Intelligence). An einen fremden Dienst wird nichts geschickt. Ihre markierten Stellen sind die wichtigsten Sätze.";
+"summary.unavailable.body" = "Fonotinta fasst nur mit Apples Sprachmodell auf dem Gerät zusammen (ab iOS 26 mit Apple Intelligence). An einen fremden Dienst wird nichts geschickt. Ihre markierten Stellen sind die wichtigsten Sätze.";
 "summary.showMarked" = "Markierte Stellen zeigen";
 "export.title" = "Teilen";
 "export.pdf" = "PDF";
@@ -317,7 +317,9 @@
 "rec.halt.saved" = "Bis %@ ist alles gesichert.";
 "rec.halt.stop" = "Beenden und sichern";
 "rec.halt.resume" = "Weiter aufnehmen";
-"speaker.position" = "Absatz %d von %d";
+"speaker.open.one" = "Noch 1 Absatz offen";
+"speaker.open" = "Noch %d Absätze offen";
+"speaker.next" = "Danach";
 "speaker.rest.one" = "Auch für den Absatz danach";
 "speaker.rest" = "Auch für die %d Absätze danach";
 "speaker.skip" = "Überspringen";
@@ -336,8 +338,10 @@
 "me.sent.none" = "Nichts gesendet";
 "me.backup" = "Nur Ihre eigene iPhone-Sicherung, etwa iCloud, enthält Ton und Text mit.";
 "me.datasheet.open" = "Datenblatt ansehen";
-"plus.s.talks" = "Beliebig viele Gespräche statt %d je Woche.";
-"plus.s.folders" = "Beliebig viele Ordner statt %d, Teilen auch als PDF und Untertitel.";
-"plus.s.summary" = "Zusammenfassungen mit Apple Intelligence, ab iOS 26.";
+"plus.s.talks" = "Unbegrenzt Gespräche statt %d je Woche";
+"plus.s.folders" = "Unbegrenzt Ordner, PDF und Untertitel";
+"plus.s.summary" = "Zusammenfassung mit Aufgaben";
+"plus.s.summary.needs" = "Mit Apple Intelligence, ab iOS 26";
+"plus.sample" = "Beispiel";
 "plus.noTrial" = "ohne Gratis-Tage";
 "plus.fine.trial.monthly" = "Erste Abbuchung am %1$@: %2$@. Verlängert sich monatlich. Kündbar bei Apple bis 24 Stunden vorher.";

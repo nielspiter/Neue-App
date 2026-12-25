@@ -59,7 +59,7 @@
 "summary.make" = "Criar resumo";
 "summary.working" = "A resumir…";
 "summary.unavailable.title" = "Resumo indisponível neste iPhone";
-"summary.unavailable.body" = "O Fonotinta só resume com o modelo de linguagem da Apple no dispositivo (a partir do iOS 26 com Apple Intelligence). Nada é enviado para serviços externos. As passagens marcadas são as frases mais importantes.";
+"summary.unavailable.body" = "O Fonotinta só resume com o modelo de linguagem da Apple no dispositivo (a partir do iOS 26 com Apple Intelligence). Nada é enviado para serviços externos. As passagens marcadas são as frases mais importantes.";
 "summary.showMarked" = "Mostrar passagens marcadas";
 "export.title" = "Partilhar";
 "export.pdf" = "PDF";
@@ -317,7 +317,9 @@
 "rec.halt.saved" = "Está tudo guardado até %@.";
 "rec.halt.stop" = "Terminar e guardar";
 "rec.halt.resume" = "Continuar a gravar";
-"speaker.position" = "Parágrafo %d de %d";
+"speaker.open.one" = "Ainda 1 parágrafo sem nome";
+"speaker.open" = "Ainda %d parágrafos sem nome";
+"speaker.next" = "A seguir";
 "speaker.rest.one" = "Também para o parágrafo seguinte";
 "speaker.rest" = "Também para os %d parágrafos seguintes";
 "speaker.skip" = "Saltar";
@@ -336,8 +338,10 @@
 "me.sent.none" = "Nada enviado";
 "me.backup" = "Só a cópia de segurança do seu iPhone, por exemplo iCloud, inclui áudio e texto.";
 "me.datasheet.open" = "Ver a ficha de dados";
-"plus.s.talks" = "Todas as conversas que quiser em vez de %d por semana.";
-"plus.s.folders" = "Todas as pastas que quiser em vez de %d, partilha também em PDF e legendas.";
-"plus.s.summary" = "Resumos com Apple Intelligence, a partir do iOS 26.";
+"plus.s.talks" = "Conversas ilimitadas em vez de %d por semana";
+"plus.s.folders" = "Pastas ilimitadas, PDF e legendas";
+"plus.s.summary" = "Resumo com tarefas";
+"plus.s.summary.needs" = "Com Apple Intelligence, a partir do iOS 26";
+"plus.sample" = "Exemplo";
 "plus.noTrial" = "sem dias grátis";
 "plus.fine.trial.monthly" = "Primeira cobrança a %1$@: %2$@. Renova-se mensalmente. Pode cancelar na Apple até 24 horas antes.";

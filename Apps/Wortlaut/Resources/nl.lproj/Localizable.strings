@@ -59,7 +59,7 @@
 "summary.make" = "Samenvatting maken";
 "summary.working" = "Bezig met samenvatten …";
 "summary.unavailable.title" = "Samenvatting niet mogelijk op deze iPhone";
-"summary.unavailable.body" = "Fonotinta vat alleen samen met het taalmodel van Apple op het apparaat (vanaf iOS 26 met Apple Intelligence). Er wordt niets naar een andere dienst gestuurd. Uw gemarkeerde passages zijn de belangrijkste zinnen.";
+"summary.unavailable.body" = "Fonotinta vat alleen samen met het taalmodel van Apple op het apparaat (vanaf iOS 26 met Apple Intelligence). Er wordt niets naar een andere dienst gestuurd. Uw gemarkeerde passages zijn de belangrijkste zinnen.";
 "summary.showMarked" = "Gemarkeerde passages tonen";
 "export.title" = "Delen";
 "export.pdf" = "PDF";
@@ -317,7 +317,9 @@
 "rec.halt.saved" = "Tot %@ is alles bewaard.";
 "rec.halt.stop" = "Stoppen en bewaren";
 "rec.halt.resume" = "Verder opnemen";
-"speaker.position" = "Alinea %d van %d";
+"speaker.open.one" = "Nog 1 alinea zonder naam";
+"speaker.open" = "Nog %d alinea’s zonder naam";
+"speaker.next" = "Daarna";
 "speaker.rest.one" = "Ook voor de alinea erna";
 "speaker.rest" = "Ook voor de %d alinea’s erna";
 "speaker.skip" = "Overslaan";
@@ -336,8 +338,10 @@
 "me.sent.none" = "Niets verstuurd";
 "me.backup" = "Alleen uw eigen iPhone-reservekopie, zoals iCloud, bevat ook geluid en tekst.";
 "me.datasheet.open" = "Gegevensblad bekijken";
-"plus.s.talks" = "Zoveel gesprekken als u wilt in plaats van %d per week.";
-"plus.s.folders" = "Zoveel mappen als u wilt in plaats van %d, delen ook als pdf en ondertitels.";
-"plus.s.summary" = "Samenvattingen met Apple Intelligence, vanaf iOS 26.";
+"plus.s.talks" = "Onbeperkt gesprekken in plaats van %d per week";
+"plus.s.folders" = "Onbeperkt mappen, pdf en ondertitels";
+"plus.s.summary" = "Samenvatting met taken";
+"plus.s.summary.needs" = "Met Apple Intelligence, vanaf iOS 26";
+"plus.sample" = "Voorbeeld";
 "plus.noTrial" = "zonder gratis dagen";
 "plus.fine.trial.monthly" = "Eerste afschrijving op %1$@: %2$@. Wordt maandelijks verlengd. Opzegbaar bij Apple tot 24 uur ervoor.";

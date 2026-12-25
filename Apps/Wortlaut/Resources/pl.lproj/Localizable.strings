@@ -59,7 +59,7 @@
 "summary.make" = "Utwórz podsumowanie";
 "summary.working" = "Trwa podsumowywanie …";
 "summary.unavailable.title" = "Podsumowanie niedostępne na tym iPhonie";
-"summary.unavailable.body" = "Fonotinta podsumowuje wyłącznie za pomocą modelu językowego Apple na urządzeniu (od iOS 26 z Apple Intelligence). Nic nie jest wysyłane do zewnętrznych usług. Oznaczone fragmenty to najważniejsze zdania.";
+"summary.unavailable.body" = "Fonotinta podsumowuje wyłącznie za pomocą modelu językowego Apple na urządzeniu (od iOS 26 z Apple Intelligence). Nic nie jest wysyłane do zewnętrznych usług. Oznaczone fragmenty to najważniejsze zdania.";
 "summary.showMarked" = "Pokaż oznaczone fragmenty";
 "export.title" = "Udostępnij";
 "export.pdf" = "PDF";
@@ -317,7 +317,9 @@
 "rec.halt.saved" = "Wszystko do %@ jest zapisane.";
 "rec.halt.stop" = "Zakończ i zapisz";
 "rec.halt.resume" = "Nagrywaj dalej";
-"speaker.position" = "Akapit %d z %d";
+"speaker.open.one" = "Akapity bez imienia: 1";
+"speaker.open" = "Akapity bez imienia: %d";
+"speaker.next" = "Następnie";
 "speaker.rest.one" = "Także dla następnego akapitu";
 "speaker.rest" = "Także dla kolejnych akapitów (%d)";
 "speaker.skip" = "Pomiń";
@@ -336,8 +338,10 @@
 "me.sent.none" = "Nic nie wysłano";
 "me.backup" = "Tylko kopia zapasowa iPhone’a, na przykład iCloud, zawiera też dźwięk i tekst.";
 "me.datasheet.open" = "Zobacz kartę danych";
-"plus.s.talks" = "Dowolna liczba rozmów zamiast %d tygodniowo.";
-"plus.s.folders" = "Dowolna liczba folderów zamiast %d, udostępnianie także jako PDF i napisy.";
-"plus.s.summary" = "Podsumowania z Apple Intelligence, od iOS 26.";
+"plus.s.talks" = "Rozmowy bez limitu zamiast %d tygodniowo";
+"plus.s.folders" = "Foldery bez limitu, PDF i napisy";
+"plus.s.summary" = "Podsumowanie z zadaniami";
+"plus.s.summary.needs" = "Z Apple Intelligence, od iOS 26";
+"plus.sample" = "Przykład";
 "plus.noTrial" = "bez darmowych dni";
 "plus.fine.trial.monthly" = "Pierwsze obciążenie %1$@: %2$@. Odnawia się co miesiąc. Zrezygnować można w Apple do 24 godzin wcześniej.";

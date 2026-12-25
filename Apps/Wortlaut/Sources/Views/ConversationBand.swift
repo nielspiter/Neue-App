@@ -3,30 +3,31 @@ import PhotoCore
 
 /// Der Gesprächsstreifen, Markenzeichen von Fonotinta: ein Gespräch als Hin und Her. Die anderen stehen über der Mittellinie,
 /// „Ich“ darunter, grau in der Mitte, wer noch keinen Namen hat; so liest man es auch ohne Farben. Er füllt immer die
-/// volle Breite. Fähnchen: markierte Stellen. In der Abschrift wandert ein Zeiger mit, in der Suche tragen die Fundstellen
-/// einen Ring. Beides liegt nur darüber: Die Stücke sind für ein Gespräch überall dieselben (`BandLayout`).
+/// volle Breite. Fähnchen: markierte Stellen. In der Abschrift wandert ein Zeiger mit. Fundstellen stehen in voller
+/// Farbe, der Rest tritt zurück. Beides ändert nur die Farbe: Die Stücke sind für ein Gespräch überall dieselben (`BandLayout`).
 struct ConversationBand: View {
     let band: Band
     /// Zeigerstelle in Sekunden; `nil` = kein Zeiger.
     var pointer: Double?
-    /// Fundstellen in Sekunden (dann ohne Fähnchen).
+    /// Fundstellen in Sekunden: Ihre Stücke bleiben voll gefärbt, alle anderen verblassen.
     var hits: [Double] = []
     /// Höhe einer Spur; über und unter der Mittellinie liegt je eine.
     var lane: CGFloat = 9
     /// Kleinere Fähnchen in ruhigen Listenzeilen.
     var flagScale: CGFloat = 1
     var showsFlags = true
-    /// Farbe des Grundes, auf dem der Streifen liegt (Hof des Zeigers).
+    /// Weitere Personen im zweiten Ton. Nur dort, wo daneben steht, wem er gehört; sonst sind alle anderen Kopiertinte.
+    var separatesOthers = false
+    /// Farbe des Grundes, auf dem der Streifen liegt.
     var ground: Color = AppRecipe.Palette.paper
 
     static let flagHeight: CGFloat = 11
-    static let hitMargin: CGFloat = 7
     private typealias P = AppRecipe.Palette
 
     /// Beide Spuren und die Mittellinie.
     private var lanes: CGFloat { lane * 2 + 2 }
-    private var top: CGFloat { !hits.isEmpty ? Self.hitMargin : showsFlags ? Self.flagHeight * flagScale : pointer == nil ? 0 : 4 }
-    private var bottom: CGFloat { !hits.isEmpty ? Self.hitMargin : pointer == nil ? 0 : 4 }
+    private var top: CGFloat { showsFlags ? Self.flagHeight * flagScale : pointer == nil ? 0 : 4 }
+    private var bottom: CGFloat { pointer == nil ? 0 : 4 }
 
     var body: some View {
         let layout = BandLayout(band)
@@ -42,24 +43,21 @@ struct ConversationBand: View {
         let middle = top + lanes / 2
         let step = size.width / CGFloat(layout.fields)
         context.fill(Path(CGRect(x: 0, y: middle - 0.75, width: size.width, height: 1.5)), with: .color(P.line))
-        let spots = hits.map { hit in
-            CGRect(x: min(size.width - 18.6, max(0.6, size.width * layout.position(of: hit) - 5)), y: 0.6, width: 18, height: size.height - 1.2)
-        }
-        for spot in spots { context.fill(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.marker)) }
-
-        Self.drawRuns(layout, in: context, step: step, lane: lane, middle: middle)
+        let lit = hits.isEmpty ? nil : Set(hits.compactMap { layout.run(at: $0, voice: band.voice(at: $0)) })
+        Self.drawRuns(layout, in: context, step: step, lane: lane, middle: middle, separatesOthers: separatesOthers, lit: lit)
         drawEmptyPlaces(layout, in: context, width: size.width)
         for cut in layout.cuts {
             let from = CGFloat(cut.lowerBound) * step, to = CGFloat(cut.upperBound) * step - 2
             context.fill(Path(CGRect(x: from - 1, y: middle - 1.5, width: to - from + 3, height: 3)), with: .color(ground))
             context.stroke(Self.dash(from: from, to: to, y: middle), with: .color(P.muted), style: StrokeStyle(lineWidth: 2, dash: [3, 3]))
         }
-        for spot in spots { context.stroke(Path(roundedRect: spot, cornerRadius: 9), with: .color(P.brick), lineWidth: 1.2) }
         drawFlagsAndPointer(layout, in: context, size: size, middle: middle)
     }
 
     /// Die Stücke; gemeinsam für den vollen und den kurzen Streifen. Folgt in derselben Spur gleich das nächste, ist die Fuge breiter.
-    static func drawRuns(_ layout: BandLayout, in context: GraphicsContext, step: CGFloat, lane: CGFloat, middle: CGFloat) {
+    /// `lit`: Nur diese Stücke stehen in voller Farbe.
+    static func drawRuns(_ layout: BandLayout, in context: GraphicsContext, step: CGFloat, lane: CGFloat, middle: CGFloat,
+                         separatesOthers: Bool = false, lit: Set<Int>? = nil) {
         for (index, run) in layout.runs.enumerated() {
             let top = laneTop(run.voice, lane: lane, middle: middle)
             var joint: CGFloat = 1
@@ -69,7 +67,11 @@ struct ConversationBand: View {
             }
             let width = max(1.5, CGFloat(run.to - run.from) * step - joint)
             let rect = CGRect(x: CGFloat(run.from) * step, y: top, width: width, height: lane)
-            context.fill(Path(roundedRect: rect, cornerRadius: min(lane > 14 ? 4 : 3, width / 2)), with: .color(color(run.voice)))
+            let isLit = lit?.contains(index) ?? true
+            var tone = color(run.voice == .third && !separatesOthers ? .first : run.voice)
+            // Das Grau ohne Namen ist selbst schon blass; eine Fundstelle braucht mehr Kraft.
+            if lit != nil, isLit, run.voice == .unknown { tone = P.muted }
+            context.fill(Path(roundedRect: rect, cornerRadius: min(lane > 14 ? 4 : 3, width / 2)), with: .color(tone.opacity(isLit ? 1 : 0.3)))
         }
     }
 
@@ -85,7 +87,7 @@ struct ConversationBand: View {
 
     private func drawFlagsAndPointer(_ layout: BandLayout, in context: GraphicsContext, size: CGSize, middle: CGFloat) {
         let place = pointer.map { min(size.width - 2, max(2, size.width * layout.position(of: $0))) }
-        if showsFlags, hits.isEmpty {
+        if showsFlags {
             for mark in band.marks {
                 var x = min(size.width - 9.5 * flagScale, max(0, size.width * layout.position(of: mark)))
                 // Zeiger und Fähnchen an derselben Stelle: das Fähnchen rückt daneben, sonst verschmelzen beide.
@@ -95,7 +97,6 @@ struct ConversationBand: View {
         }
         if let place {
             let bar = CGRect(x: place - 1.5, y: top - 3, width: 3, height: lanes + 6)
-            context.fill(Path(roundedRect: bar.insetBy(dx: -2, dy: 0), cornerRadius: 1.5), with: .color(ground))
             context.fill(Path(roundedRect: bar, cornerRadius: 1.5), with: .color(P.ink))
         }
     }
@@ -343,6 +344,9 @@ struct ConversationRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// Das Fähnchen vor dem Satz wächst mit der Schrift.
     @ScaledMetric(relativeTo: .body) private var flagWidth: CGFloat = 11
+    @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
+    /// Der Streifen wächst mit der Schrift, bis die Stücke fast doppelt so hoch sind.
+    private var bandScale: CGFloat { min(1.8, max(1, textScale)) }
     private typealias P = AppRecipe.Palette
 
     var body: some View {
@@ -352,7 +356,8 @@ struct ConversationRow: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .quietText()
                 .padding(.top, 2)
-            ConversationBand(band: BandCache.band(for: conversation), lane: isNewest ? 9 : 7, flagScale: isNewest ? 1 : 0.8)
+            ConversationBand(band: BandCache.band(for: conversation), lane: (isNewest ? 9 : 7) * bandScale,
+                             flagScale: (isNewest ? 1 : 0.8) * bandScale, separatesOthers: isNewest)
                 .padding(.top, 5)
             if isNewest {
                 let people = BandCache.people(for: conversation)

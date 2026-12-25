@@ -96,12 +96,7 @@ struct RecordView: View {
                 Button(T("rec.discard"), systemImage: "trash", role: .destructive) { confirmDiscard = true }
                     .disabled(isEnding)
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(P.ink)
-                    .iconSize()
-                    .frame(width: 44, height: 44, alignment: .trailing)
-                    .contentShape(Rectangle())
+                HeadIcon(symbol: "ellipsis")
             }
             .accessibilityLabel(T("common.more"))
             .opacity(isEnding ? 0.4 : 1)

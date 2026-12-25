@@ -79,8 +79,9 @@ struct PlusPlan: Identifiable {
 /// Bezahlseite von Fonotinta. Eigene Seite statt der des Kerns: Deren Texte und Datumsangaben folgen immer dem iPhone,
 /// hier gilt die in der App gewählte Sprache. Käufe laufen weiter über `core.purchases`.
 ///
-/// Oben das Band der Gratis-Tage: Kopiertinte bis zum Tag der ersten Abbuchung, danach dunkel. Darunter drei Sätze: was sich
-/// gegenüber gratis ändert. Bei gewähltem Monatstarif ohne Gratis-Tage gibt es weder Band noch Erinnerung.
+/// Oben das Band der Gratis-Tage: Kopiertinte bis zum Tag der ersten Abbuchung, danach dunkel. Darunter drei kurze Zeilen: was
+/// sich gegenüber gratis ändert, mit einem Ausschnitt der Zusammenfassung. Bei gewähltem Monatstarif ohne Gratis-Tage gibt es
+/// weder Band noch Erinnerung.
 ///
 /// Es gelten dieselben Regeln wie im Kern: Groß steht nur der Betrag, den Apple abbucht. Das Jahr ist vorausgewählt.
 /// Der Tag der ersten Abbuchung steht unter dem Knopf. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf.
@@ -106,30 +107,20 @@ struct PlusView: View {
                 .padding(.horizontal, AppRecipe.margin)
                 // Klare Kante: Beim Blättern endet der Text an dieser Linie, nicht unter dem Kreuz.
                 .overlay(alignment: .bottom) { if scrollsAll { edge } }
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    PageTitle(text: T("plus.title")).padding(.top, 4)
-                    if !typeSize.isAccessibilitySize { hero.padding(.top, 20) }
-                    if scrollsAll {
-                        planList.padding(.top, 20)
-                        finePrint.padding(.top, 18)
-                        // Ohne Band steht die Erinnerung als Satz.
-                        if typeSize.isAccessibilitySize || reminder == .ifAllowed { reminderNote.padding(.top, 10) }
-                        benefits.padding(.top, 24)
-                        Rectangle().fill(P.line).frame(height: 1).padding(.top, 20)
-                        links
-                    } else {
-                        benefits.padding(.top, 20)
-                        // Nur wenn die Mitteilung noch eine Erlaubnis braucht; sonst genügt die Angabe am Band.
-                        if reminder == .ifAllowed { reminderNote.padding(.top, 14) }
-                    }
+            if scrollsAll {
+                ScrollView { largePage }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .defaultScrollAnchor(startsAtEnd ? .bottom : nil)
+            } else {
+                // Der Ausschnitt der Zusammenfassung richtet sich nach dem Platz: Die Seite steht ganz da, nichts ist angeschnitten.
+                ViewThatFits(in: .vertical) {
+                    page(sampleRows: 2)
+                    page(sampleRows: 1)
+                    page(sampleRows: 0)
+                    ScrollView { page(sampleRows: 0) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, AppRecipe.margin)
-                .padding(.bottom, 20)
+                .frame(maxHeight: .infinity, alignment: .top)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .defaultScrollAnchor(startsAtEnd ? .bottom : nil)
             buyBar
         }
         .pageText()
@@ -144,14 +135,39 @@ struct PlusView: View {
 
     // MARK: Teile
 
+    private func page(sampleRows: Int) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(text: T("plus.title")).padding(.top, 8)
+            hero.padding(.top, 20)
+            benefits(sampleRows: sampleRows).padding(.top, 18)
+            // Nur wenn die Mitteilung noch eine Erlaubnis braucht; sonst genügt die Angabe am Band.
+            if reminder == .ifAllowed { reminderNote.padding(.top, 12) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+        .padding(.bottom, 12)
+    }
+
+    private var largePage: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PageTitle(text: T("plus.title")).padding(.top, 8)
+            if !typeSize.isAccessibilitySize { hero.padding(.top, 20) }
+            planList.padding(.top, 20)
+            finePrint.padding(.top, 18)
+            // Ohne Band steht die Erinnerung als Satz.
+            if typeSize.isAccessibilitySize || reminder == .ifAllowed { reminderNote.padding(.top, 10) }
+            benefits(sampleRows: typeSize.isAccessibilitySize ? 0 : 2).padding(.top, 24)
+            Rectangle().fill(P.line).frame(height: 1).padding(.top, 20)
+            links
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AppRecipe.margin)
+        .padding(.bottom, 20)
+    }
+
     private var closeButton: some View {
         Button { Haptics.tap(); onClose() } label: {
-            Image(systemName: "xmark")
-                .font(.body.weight(.semibold))
-                .foregroundStyle(P.ink)
-                .iconSize()
-                .frame(width: 44, height: 44, alignment: .leading)
-                .contentShape(Rectangle())
+            HeadIcon(symbol: "xmark")
         }
         .buttonStyle(.plain)
         .accessibilityLabel(T("rec.close"))
@@ -181,17 +197,23 @@ struct PlusView: View {
         }
     }
 
-    /// Drei Sätze: was sich gegenüber gratis ändert.
-    private var benefits: some View {
-        VStack(alignment: .leading, spacing: scrollsAll ? 16 : 10) {
+    /// Drei kurze Zeilen: was sich gegenüber gratis ändert. Darunter, wie eine Zusammenfassung aussieht.
+    private func benefits(sampleRows: Int) -> some View {
+        VStack(alignment: .leading, spacing: scrollsAll ? 16 : 8) {
             benefit(T("plus.s.talks", Allowance.freePerWeek))
-            benefit(T("plus.s.folders", 2))
-            benefit(T("plus.s.summary"))
+            benefit(T("plus.s.folders"))
+            VStack(alignment: .leading, spacing: 2) {
+                benefit(T("plus.s.summary"))
+                Text(T("plus.s.summary.needs") + (sampleRows > 0 ? " ·\u{00A0}" + T("plus.sample") : ""))
+                    .font(.footnote).foregroundStyle(P.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                if sampleRows > 0 { SummarySample(rows: sampleRows).padding(.top, 6) }
+            }
         }
     }
 
     private func benefit(_ text: String) -> some View {
-        Text(text).font(scrollsAll ? .body : .subheadline).foregroundStyle(P.ink)
+        Text(text).font(AppRecipe.Typo.gantari(17, .semibold, relativeTo: .headline)).foregroundStyle(P.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -449,6 +471,40 @@ struct PlusView: View {
         let outcome = await purchases.restorePurchases()
         // Bei Erfolg schließt sich die Seite von selbst.
         if outcome == .restored { Haptics.success() } else { message = PlusPlan.restoreMessage(outcome) }
+    }
+}
+
+/// Ausschnitt einer Zusammenfassung, wie sie in der Abschrift steht: Aufgaben zum Abhaken mit ihrer Stelle im Gespräch.
+struct SummarySample: View {
+    let rows: Int
+    private typealias P = AppRecipe.Palette
+
+    var body: some View {
+        let segments = DemoData.appointment()
+        let tasks = SummaryLine.parse(T("demo.1.summary")).filter { !$0.isBullet }.prefix(rows)
+        VStack(alignment: .leading, spacing: 5) {
+            ForEach(Array(tasks.enumerated()), id: \.offset) { index, task in
+                row(task.text, time: SummaryLine.time(of: task.text, in: segments), isDone: index == 1)
+            }
+        }
+        .padding(.leading, 13)
+        .overlay(alignment: .leading) { RoundedRectangle(cornerRadius: 1.5).fill(P.brick).frame(width: 3) }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func row(_ text: String, time: Double?, isDone: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 9) {
+            Image(systemName: isDone ? "checkmark.circle.fill" : "circle")
+                .foregroundStyle(isDone ? P.brick : P.muted)
+                .accessibilityHidden(true)
+            Text(text).strikethrough(isDone).foregroundStyle(isDone ? P.muted : P.ink)
+                .lineLimit(1).minimumScaleFactor(0.85)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if let time {
+                Text(TimeText.clock(time)).fontWeight(.semibold).monospacedDigit().foregroundStyle(P.brick)
+            }
+        }
+        .font(.subheadline)
     }
 }
 
