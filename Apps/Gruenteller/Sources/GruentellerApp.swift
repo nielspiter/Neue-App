@@ -15,21 +15,27 @@ struct GruentellerApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    targetsStore.targets = NutrientTargets.make(from: answers)
-                },
-                plan: { _, next in
-                    TargetsRevealView(onContinue: next)
-                },
-                main: { RootView() }
-            )
+            AppEntry {
+                CoreRoot(
+                    questions: AppRecipe.questions,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { answers in
+                        targetsStore.targets = NutrientTargets.make(from: answers)
+                    },
+                    plan: { _, next in
+                        TargetsRevealView(onContinue: next)
+                    },
+                    main: { RootView() }
+                )
+            }
             .environment(core)
             .environment(targetsStore)
             .environment(badges)
             .environment(\.theme, AppRecipe.theme)
+            // Eigene Bezahlseite überall, auch im Foto-Ablauf des Kerns.
+            .environment(\.paywallPage, { close in AnyView(PlatePaywall(onClose: close)) })
+            // Letzte Seite des Fragebogens: der noch leere Teller statt eines Symbols.
+            .environment(\.onboardingHero, AnyView(PlateView(radius: 96).accessibilityHidden(true)))
         }
         .modelContainer(for: [Plate.self, SupplementLog.self, ShoppingItem.self])
     }

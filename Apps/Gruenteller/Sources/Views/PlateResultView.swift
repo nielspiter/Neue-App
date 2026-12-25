@@ -2,163 +2,46 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Ergebnis nach dem Foto: Nährstoff-Blüte, stärkste Quelle und größte Lücke, Tausch-Ideen, Vegan-Check.
+/// Ergebnis nach dem Foto: Dein Teller teilt sich in sechs Felder. Voll heißt viel, klein heißt etwas, grau heißt noch Platz.
+/// Darunter, was das Foto nicht sieht, dann Ideen, Mengen und Zutaten.
 struct PlateResultView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Query private var shopping: [ShoppingItem]
+    @Query private var logs: [SupplementLog]
 
     let image: UIImage
     let analysis: PlateAnalysis
     let isDemo: Bool
+    /// Kreis der Kamera im Foto; ohne Angabe zählt die Bildmitte.
+    var focusSquare: CGRect?
     let onDone: () -> Void
     let onRetake: () -> Void
 
+    @State private var plateID = UUID()
+    @State private var round: UIImage?
+    @State private var cut: CGFloat = 0
     @State private var portion: Double = 1
     @State private var name = ""
     @State private var saved = false
     @State private var addedSwaps: Set<String> = []
     @State private var showItems = false
     @State private var extras: Set<PlateExtra> = []
+    /// Zuletzt angetippte Ergänzung, für die Überschrift „… ist jetzt dabei“.
+    @State private var lastExtra: PlateExtra?
     /// Zutaten, die der Nutzer als „nicht auf dem Teller“ markiert hat (die KI hat sich geirrt).
     @State private var removedItems: Set<String> = []
     @State private var showNumbers = false
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
+    private var covered: Set<Nutrient> { WeekPlate.coveredToday(logs: logs, targets: targets) }
     private var scaled: NutrientAmounts {
         PlateMath.total(analysis: analysis, removing: removedItems).scaled(portion) + PlateExtra.total(extras)
     }
-    private var ratios: [Nutrient: Double] {
-        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, scaled[$0] / max(targets.daily[$0], 0.0001)) })
-    }
-    /// Nährstoffe nach Anteil am Tagesziel, der stärkste zuerst.
-    private var ranked: [Nutrient] { Nutrient.allCases.sorted { (ratios[$0] ?? 0) > (ratios[$1] ?? 0) } }
-    private var strong: [Nutrient] { ranked.filter { (ratios[$0] ?? 0) >= 0.3 }.prefix(2).map { $0 } }
-    private var weak: [Nutrient] {
-        ranked.reversed().filter { n in (ratios[n] ?? 0) < 0.1 && !targets.supplements.contains { $0.covers == n } }.prefix(2).map { $0 }
-    }
-
-    var body: some View {
-        Group {
-            if analysis.isFood { content } else { notFood }
-        }
-        .screenBackground()
-        .onAppear {
-            name = analysis.mealName
-            if analysis.isFood { extras = targets.defaultExtras }
-        }
-    }
-
-    private var notFood: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Image(uiImage: image).resizable().scaledToFill()
-                .frame(width: 170, height: 170)
-                .clipShape(Circle())
-            Text(T("result.notFood.title")).font(theme.font(.title2, weight: .bold))
-            Text(T("result.notFood.body")).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            Text(T("result.notFood.free")).font(theme.font(.footnote)).foregroundStyle(.secondary)
-            Spacer()
-            Button(T("result.notFood.retake"), action: onRetake).buttonStyle(.primary)
-            Button(T("common.close"), action: onDone).buttonStyle(.secondary)
-        }
-        .padding(28)
-    }
-
-    private var content: some View {
-        ScrollView {
-            VStack(spacing: 18) {
-                topBar
-                NutrientFlower(ratios: ratios, image: image, size: 250)
-                    .padding(.top, 4)
-                headline
-                veganCard
-                extrasCard
-                sharesCard
-                if !analysis.swaps.isEmpty { swapsSection }
-                if !analysis.absorptionTip.isEmpty { absorptionCard }
-                portionCard
-                itemsCard
-                if isDemo { DemoPill() }
-                MedicalDisclaimer(text: T("disclaimer"))
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 24)
-        }
-        .safeAreaInset(edge: .bottom) { actions }
-    }
-
-    private var topBar: some View {
-        HStack {
-            Button(action: onDone) {
-                Image(systemName: "xmark")
-                    .font(.body.weight(.bold))
-                    .frame(width: 40, height: 40)
-                    .background(Color.cardBackground, in: Circle())
-            }
-            .accessibilityLabel(T("common.close"))
-            Spacer()
-            confidencePill
-        }
-        .padding(.top, 8)
-    }
-
-    private var confidencePill: some View {
-        let (text, icon, tint): (String, String, Color) = {
-            switch analysis.confidence {
-            case "high": return (T("result.conf.high"), "checkmark.shield.fill", .green)
-            case "low": return (T("result.conf.low"), "questionmark.circle.fill", .orange)
-            default: return (T("result.conf.medium"), "shield.lefthalf.filled", .blue)
-            }
-        }()
-        return InfoPill(text, systemImage: icon, tint: tint)
-    }
-
-    private var headline: some View {
-        VStack(spacing: 8) {
-            TextField(T("result.name"), text: $name)
-                .font(theme.font(.title3, weight: .bold))
-                .multilineTextAlignment(.center)
-            if let best = strong.first {
-                Text(strong.count > 1 ? T("result.strong.two", strong[0].title, strong[1].title) : T("result.strong.one", best.title))
-                    .font(theme.font(.title2, weight: .heavy))
-                    .foregroundStyle(theme.gradient)
-                    .multilineTextAlignment(.center)
-            } else {
-                Text(T("result.strong.none")).font(theme.font(.title3, weight: .bold)).multilineTextAlignment(.center)
-            }
-            if !weak.isEmpty {
-                Text(T("result.weak", weak.map(\.title).formatted(.list(type: .and))))
-                    .font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-            if !analysis.note.isEmpty {
-                Text(analysis.note).font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var veganCard: some View {
-        if analysis.veganStatus != "vegan" {
-            Card {
-                VStack(alignment: .leading, spacing: 8) {
-                    Label(analysis.veganStatus == "not_vegan" ? T("vegan.not") : T("vegan.unsure"),
-                          systemImage: "exclamationmark.triangle.fill")
-                        .font(theme.font(.headline, weight: .bold))
-                        .foregroundStyle(.orange)
-                    ForEach(analysis.veganFlags, id: \.self) { flag in
-                        Text("• \(flag.item): \(flag.reason)").font(theme.font(.subheadline))
-                    }
-                    Text(T("vegan.check")).font(.caption).foregroundStyle(.secondary)
-                }
-            }
-        } else {
-            InfoPill(T("vegan.ok"), systemImage: "leaf.fill", tint: theme.accent)
-        }
-    }
-
     private var insights: [NutrientInsight] {
         NutrientInsight.make(
             total: scaled,
@@ -167,51 +50,257 @@ struct PlateResultView: View {
         )
     }
 
-    /// Je Nährstoff: Stufe in Worten, Grund und Sicherheit; Zahlen erst auf Wunsch und nur als Spanne.
-    private var sharesCard: some View {
-        Card {
+    var body: some View {
+        Group {
+            if analysis.isFood { content } else { notFood }
+        }
+        .background(Gruen.page.ignoresSafeArea())
+        .onAppear(perform: start)
+    }
+
+    private func start() {
+        guard round == nil else { return }
+        round = PlatePhotos.square(image, focus: focusSquare)
+        name = analysis.mealName
+        guard analysis.isFood else { return }
+        extras = targets.defaultExtras
+        #if DEBUG
+        // Nur für Bildschirmfotos: Jodsalz ist schon angetippt.
+        if UserDefaults.standard.bool(forKey: "shotSalt") {
+            extras.insert(.iodisedSalt)
+            lastExtra = .iodisedSalt
+        }
+        #endif
+        if reduceMotion || UserDefaults.standard.bool(forKey: "shotScan") {
+            cut = 1
+        } else {
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.85).delay(0.45)) { cut = 1 }
+        }
+    }
+
+    // MARK: Kein Essen
+
+    private var notFood: some View {
+        ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack {
-                    Text(T("result.shares")).font(theme.font(.subheadline, weight: .semibold))
-                    Spacer()
-                    Button(showNumbers ? T("result.numbers.hide") : T("result.numbers.show")) {
-                        withAnimation(.snappy) { showNumbers.toggle() }
-                    }
-                    .font(.caption.weight(.semibold))
-                }
-                ForEach(insights, id: \.nutrient) { insight in
-                    VStack(alignment: .leading, spacing: 5) {
-                        HStack(alignment: .firstTextBaseline) {
-                            Label(insight.nutrient.title, systemImage: insight.nutrient.systemImage)
-                                .font(theme.font(.subheadline, weight: .semibold))
-                                .foregroundStyle(insight.nutrient.tint)
-                            Spacer()
-                            Text(insight.levelLabel).font(theme.font(.subheadline, weight: .bold))
-                        }
-                        if insight.nutrient.photoEstimable {
-                            ShareBar(ratio: insight.ratio, tint: insight.nutrient.tint)
-                        }
-                        HStack(spacing: 6) {
-                            Text(insight.sources.isEmpty ? T("result.reason.none") : T("result.reason", insight.sources.formatted(.list(type: .and))))
-                            Spacer(minLength: 4)
-                            Text(insight.certainty.label).foregroundStyle(insight.certainty == .low ? Color.orange : Color.secondary)
-                        }
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        if showNumbers {
-                            Text(numbersText(insight))
-                                .font(.caption.monospacedDigit())
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-                if showNumbers {
-                    Text(T("result.kcal", Int(scaled.kcal.rounded()))).font(.caption2).foregroundStyle(.secondary)
-                }
-                Text(T("result.shares.hint")).font(.caption2).foregroundStyle(.secondary)
+                closeButton
+                PageTitle(T("result.notFood.title"))
+                Text(T("result.notFood.body")).foregroundStyle(Gruen.ink)
+                PlateView(radius: 130, whole: round, cut: 0)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 24)
+                    .accessibilityHidden(true)
+                SmallPrint(T("result.notFood.free"))
+            }
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 4)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar {
+                Button(T("result.notFood.retake"), action: onRetake).buttonStyle(PlateButtonStyle())
             }
         }
+    }
+
+    // MARK: Ergebnis
+
+    private var content: some View {
+        let insights = self.insights
+        let fields = PlateFill.plate(plateID, insights: insights, extras: PlateExtra.total(extras), covered: covered)
+        let words = self.words(insights)
+        return ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                topBar
+                if analysis.veganStatus != "vegan" { veganWarning.padding(.top, 14) }
+                PageTitle(PlateStory.result(insights, covered: covered, added: lastExtra?.main)).padding(.top, 10)
+                plate(fields, words: words, gap: PlateStory.gap(insights.filter { !covered.contains($0.nutrient) }))
+                extrasSection.padding(.top, 22)
+                if isDemo { DemoPill().padding(.top, 14) }
+                details.padding(.top, 30)
+            }
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 4)
+            .padding(.bottom, 24)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+    }
+
+    private func words(_ insights: [NutrientInsight]) -> [Nutrient: String] {
+        Dictionary(uniqueKeysWithValues: insights.map { insight in
+            (insight.nutrient, covered.contains(insight.nutrient) ? T("level.ticked") : insight.levelLabel)
+        })
+    }
+
+    @ViewBuilder
+    private func plate(_ fields: [Nutrient: PlateField], words: [Nutrient: String], gap: Nutrient?) -> some View {
+        let view = PlateView(radius: isLarge ? 110 : 130, fields: fields, whole: round, plus: gap.map { [$0] } ?? [], cut: cut, words: words)
+        if isLarge {
+            view.frame(maxWidth: .infinity).padding(.vertical, 24)
+            NutrientList(levels: fields.mapValues(\.level), words: words, order: Nutrient.plateOrder)
+        } else {
+            NamedPlate(plate: view, words: words).padding(.top, 12)
+        }
+    }
+
+    private var closeButton: some View {
+        Button(action: onDone) { RoundSymbol(systemImage: "xmark") }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("common.close"))
+    }
+
+    private var topBar: some View {
+        HStack(spacing: 12) {
+            closeButton
+            Spacer(minLength: 8)
+            Text(status)
+                .font(.subheadline)
+                .foregroundStyle(Gruen.mute)
+                .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// „Sieht vegan aus, gut erkannt“; ohne Vegan-Zusage nur, wie sicher das Foto erkannt ist.
+    private var status: String {
+        let certainty = T("result.conf.\(["high", "low"].contains(analysis.confidence) ? analysis.confidence : "medium")")
+        return analysis.veganStatus == "vegan" ? T("vegan.ok") + ", " + certainty : certainty
+    }
+
+    /// Warnung zuerst: Tierisches oder Unklares steht vor allem anderen.
+    private var veganWarning: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Label(T(analysis.veganStatus == "not_vegan" ? "vegan.not" : "vegan.unsure"), systemImage: "exclamationmark.triangle.fill")
+                .font(.body.weight(.semibold))
+            ForEach(analysis.veganFlags, id: \.self) { flag in
+                Text("\(flag.item): \(flag.reason)").font(.subheadline)
+            }
+            Text(T("vegan.check")).font(.footnote).foregroundStyle(Gruen.mute)
+        }
+        .foregroundStyle(Gruen.ink)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Gruen.ink, lineWidth: 1.5))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Angereichertes sieht kein Foto: mit einem Tipp ergänzen, die App rechnet es auf dem Gerät dazu.
+    private var extrasSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PartTitle(T("extra.title")).padding(.bottom, 2)
+            ForEach(PlateExtra.allCases) { extra in
+                let on = extras.contains(extra)
+                Button {
+                    Haptics.tick()
+                    withAnimation(reduceMotion ? nil : .snappy) {
+                        if on { extras.remove(extra) } else { extras.insert(extra) }
+                        lastExtra = on ? nil : extra
+                    }
+                } label: {
+                    FlexRow(minHeight: 50) {
+                        HStack(spacing: 12) {
+                            CheckDot(on: on)
+                            Text(extra.title).font(.body.weight(.medium)).foregroundStyle(Gruen.ink)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    } trailing: {
+                        Text(extra.detail).font(.footnote).foregroundStyle(Gruen.mute)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityElement(children: .combine)
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+                if extra != PlateExtra.allCases.last { Rule() }
+            }
+        }
+    }
+
+    // MARK: Weiter unten
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 30) {
+            if !analysis.swaps.isEmpty { swapsSection }
+            sharesSection
+            if !analysis.absorptionTip.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    PartTitle(T("result.absorption"))
+                    Text(analysis.absorptionTip).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            portionSection
+            itemsSection
+            VStack(alignment: .leading, spacing: 6) {
+                PartTitle(T("result.name"))
+                TextField(T("result.name"), text: $name, axis: .vertical)
+                    .submitLabel(.done)
+                    .padding(14)
+                    .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                if !analysis.note.isEmpty { SmallPrint(analysis.note) }
+            }
+            SmallPrint(T("disclaimer"))
+        }
+    }
+
+    private var swapsSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            PartTitle(T("result.swaps"))
+            ForEach(analysis.swaps) { swap in
+                let added = addedSwaps.contains(swap.id) || shopping.contains { $0.source == "swap" && $0.title == swap.to }
+                FlexRow(minHeight: 62) {
+                    RowText(title: swap.to, detail: swapDetail(swap))
+                } trailing: {
+                    Button(T(added ? "result.swap.added" : "result.swap.add")) { addSwap(swap) }
+                        .buttonStyle(PillButtonStyle())
+                        .disabled(added)
+                }
+                if swap.id != analysis.swaps.last?.id { Rule() }
+            }
+        }
+    }
+
+    private func swapDetail(_ swap: Swap) -> String {
+        swap.from.isEmpty ? swap.gain : [T("result.swap.from", swap.from), swap.gain].joined(separator: ", ")
+    }
+
+    /// Je Nährstoff: Stufe in Worten, Grund und Sicherheit; Zahlen erst auf Wunsch und nur als Spanne.
+    private var sharesSection: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            FlexRow {
+                PartTitle(T("result.shares"))
+            } trailing: {
+                Button(T(showNumbers ? "result.numbers.hide" : "result.numbers.show")) {
+                    withAnimation(reduceMotion ? nil : .snappy) { showNumbers.toggle() }
+                }
+                .buttonStyle(PillButtonStyle())
+            }
+            ForEach(insights, id: \.nutrient) { insight in
+                HStack(alignment: .top, spacing: 12) {
+                    MiniPlate(nutrient: insight.nutrient, level: insight.level.fill)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(insight.nutrient.title): \(insight.levelLabel)").font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
+                        Text(reason(insight)).font(.footnote).foregroundStyle(Gruen.mute)
+                        if showNumbers { Text(numbersText(insight)).font(.footnote.monospacedDigit()).foregroundStyle(Gruen.ink) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 9)
+                .accessibilityElement(children: .combine)
+                Rule()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                if showNumbers { SmallPrint(T("result.kcal", Int(scaled.kcal.rounded()))) }
+                SmallPrint(T("result.shares.hint"))
+            }
+            .padding(.top, 10)
+        }
+    }
+
+    private func reason(_ insight: NutrientInsight) -> String {
+        let source = insight.sources.isEmpty ? T("result.reason.none") : T("result.reason", insight.sources.formatted(.list(type: .and)))
+        return source + ", " + insight.certainty.label
     }
 
     /// Zahlen nur, wo ein Foto sie hergibt (Eiweiß, Eisen) oder der Nutzer selbst etwas angehakt hat.
@@ -221,160 +310,82 @@ struct PlateResultView: View {
         return ticked > 0 ? T("result.range.ticked", insight.nutrient.estimate(ticked)) : T("result.range.none")
     }
 
-    /// Angereichertes sieht kein Foto: mit einem Tipp ergänzen, die App rechnet es auf dem Gerät dazu.
-    private var extrasCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(T("extra.title")).font(theme.font(.subheadline, weight: .semibold))
-                ForEach(PlateExtra.allCases) { extra in
-                    let on = extras.contains(extra)
-                    Button {
-                        Haptics.tick()
-                        withAnimation(.snappy) {
-                            if on { extras.remove(extra) } else { extras.insert(extra) }
-                        }
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: on ? "checkmark.circle.fill" : "plus.circle")
-                                .font(.title3)
-                                .foregroundStyle(on ? theme.accent : .secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(extra.title).font(theme.font(.subheadline, weight: .semibold))
-                                Text(extra.detail).font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? .isSelected : [])
-                }
+    private var portionSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                PartTitle(T("result.portion"))
+                Text(portion.formatted(.percent.precision(.fractionLength(0)))).font(.body.weight(.semibold)).monospacedDigit()
+                    .foregroundStyle(Gruen.ink)
             }
+            Slider(value: $portion, in: 0.25...2.5, step: 0.25) { Text(T("result.portion")) }
+                .tint(Gruen.ink)
+            SmallPrint(T("result.portion.hint"))
         }
     }
 
-    private var swapsSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("result.swaps"))
-            ForEach(analysis.swaps) { swap in
-                let added = addedSwaps.contains(swap.id) || shopping.contains { $0.source == "swap" && $0.title == swap.to }
-                Card(padding: 14) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(alignment: .top, spacing: 10) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                if !swap.from.isEmpty {
-                                    Text(T("result.swap.from", swap.from)).font(theme.font(.caption)).foregroundStyle(.secondary)
-                                }
-                                Label(swap.to, systemImage: "arrow.turn.down.right")
-                                    .font(theme.font(.subheadline, weight: .semibold))
-                            }
-                            Spacer()
-                            if let n = swap.nutrientValue {
-                                Text(swap.gain)
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(.white)
-                                    .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(n.tint, in: Capsule())
-                            }
-                        }
-                        Button {
-                            addSwap(swap)
-                        } label: {
-                            Label(added ? T("result.swap.added") : T("result.swap.add"), systemImage: added ? "checkmark" : "cart.badge.plus")
-                        }
-                        .buttonStyle(.secondary)
-                        .disabled(added)
-                    }
+    private var itemsSection: some View {
+        DisclosureGroup(isExpanded: $showItems) {
+            VStack(alignment: .leading, spacing: 0) {
+                SmallPrint(T("result.items.hint")).padding(.vertical, 8)
+                ForEach(analysis.items) { item in
+                    itemRow(item)
+                    Rule()
                 }
             }
+        } label: {
+            Text(T("result.items", analysis.items.count))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(Gruen.ink)
+                .multilineTextAlignment(.leading)
+                .frame(minHeight: 44)
         }
+        .tint(Gruen.ink)
     }
 
-    private var absorptionCard: some View {
-        Card {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: "drop.triangle.fill")
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 36, height: 36)
-                    .background(theme.gradient, in: Circle())
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(T("result.absorption")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                    Text(analysis.absorptionTip).font(theme.font(.subheadline))
-                }
+    private func itemRow(_ item: PlateItem) -> some View {
+        let removed = removedItems.contains(item.id)
+        return HStack(spacing: 8) {
+            VStack(alignment: .leading, spacing: 1) {
+                Text(item.name).strikethrough(removed).foregroundStyle(removed ? Gruen.mute : Gruen.ink)
+                Text(T("amount.span", Certainty.medium.roughSpan(item.grams * portion, step: 5), "g"))
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(Gruen.mute)
             }
-        }
-    }
-
-    private var portionCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Text(T("result.portion")).font(theme.font(.subheadline, weight: .semibold))
-                    Spacer()
-                    Text(portion.formatted(.percent.precision(.fractionLength(0))))
-                        .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(theme.accent)
+            .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 8)
+            Button {
+                Haptics.tick()
+                withAnimation(reduceMotion ? nil : .snappy) {
+                    if removed { removedItems.remove(item.id) } else { removedItems.insert(item.id) }
                 }
-                Slider(value: $portion, in: 0.25...2.5, step: 0.25, onEditingChanged: { _ in Haptics.tick() })
-                    .tint(theme.accent)
-                Text(T("result.portion.hint")).font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    private var itemsCard: some View {
-        Card {
-            DisclosureGroup(isExpanded: $showItems) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text(T("result.items.hint")).font(.caption).foregroundStyle(.secondary)
-                    ForEach(analysis.items) { item in
-                        let removed = removedItems.contains(item.id)
-                        HStack {
-                            Text(item.name).font(.subheadline).strikethrough(removed)
-                                .foregroundStyle(removed ? Color.secondary : Color.primary)
-                            Spacer()
-                            Text(T("amount.span", Certainty.medium.roughSpan(item.grams * portion, step: 5), "g"))
-                                .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
-                            Button {
-                                Haptics.tick()
-                                withAnimation(.snappy) {
-                                    if removed { removedItems.remove(item.id) } else { removedItems.insert(item.id) }
-                                }
-                            } label: {
-                                Image(systemName: removed ? "arrow.uturn.backward.circle" : "minus.circle")
-                                    .font(.title3)
-                                    .foregroundStyle(removed ? theme.accent : Color.secondary)
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(removed ? T("result.item.restore") : T("result.item.remove"))
-                        }
-                        Divider()
-                    }
-                }
-                .padding(.top, 8)
             } label: {
-                Text(T("result.items", analysis.items.count)).font(theme.font(.subheadline, weight: .semibold))
+                Image(systemName: removed ? "arrow.uturn.backward" : "minus")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(Gruen.ink)
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
             }
-            .tint(theme.accent)
+            .buttonStyle(.plain)
+            .accessibilityLabel(T(removed ? "result.item.restore" : "result.item.remove") + ": " + item.name)
         }
+        .padding(.vertical, 6)
     }
+
+    // MARK: Sichern
 
     private var actions: some View {
-        VStack(spacing: 10) {
+        BottomBar {
             Button {
-                save()
+                if saved { onDone() } else { save() }
             } label: {
-                Label(saved ? T("result.saved") : T("result.save"), systemImage: saved ? "checkmark" : "plus")
+                if saved {
+                    Label(T("result.saved"), systemImage: "checkmark")
+                } else {
+                    Text(T("result.save"))
+                }
             }
-            .buttonStyle(.primary)
-            .disabled(saved)
-            if saved {
-                Button(T("result.done"), action: onDone).buttonStyle(.secondary)
-            }
+            .buttonStyle(PlateButtonStyle())
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(.bar)
     }
 
     private func addSwap(_ swap: Swap) {
@@ -387,18 +398,18 @@ struct PlateResultView: View {
 
     private func save() {
         let plate = Plate(
-            name: name.isEmpty ? analysis.mealName : name,
+            name: name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? analysis.mealName : name,
             amounts: scaled,
             confidence: analysis.confidence,
             veganStatus: analysis.veganStatus,
-            photo: ImagePrep.thumbnailJPEG(image),
+            photo: ImagePrep.thumbnailJPEG(round ?? image),
             swaps: analysis.swaps,
             plantNames: analysis.items.filter { !removedItems.contains($0.id) }.map(\.name)
         )
         context.insert(plate)
         try? context.save()
         Haptics.success()
-        withAnimation(.spring) { saved = true }
+        withAnimation(reduceMotion ? nil : .spring) { saved = true }
         Achievements.evaluate(context: context, badges: badges, targets: targets)
         Task {
             try? await Task.sleep(nanoseconds: 1_100_000_000)
@@ -407,16 +418,32 @@ struct PlateResultView: View {
     }
 }
 
-/// Gespeicherter Teller: Blüte, Anteile, Tausch-Ideen.
+extension PlateExtra {
+    /// Der Nährstoff, um den es bei dieser Ergänzung vor allem geht (für die Überschrift).
+    var main: Nutrient {
+        switch self {
+        case .iodisedSalt: return .iodine
+        case .fortifiedDrink: return .calcium
+        case .linseedOil: return .omega3
+        }
+    }
+}
+
+/// Gespeicherter Teller: dieselben sechs Felder, noch einmal eintragen, Ideen, löschen.
 struct PlateDetailView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     let plate: Plate
 
     @State private var again = false
+
+    private var targets: NutrientTargets { targetsStore.current }
+    private var insights: [NutrientInsight] {
+        NutrientInsight.make(total: plate.amounts, items: [], portion: 1, extras: [], confidence: plate.confidence, targets: targets)
+    }
 
     /// Gleichen Teller noch einmal eintragen, ohne neues Foto und ohne neue Auswertung (spart eine Gratis-Analyse).
     private func eatAgain() {
@@ -425,47 +452,62 @@ struct PlateDetailView: View {
                              plantNames: plate.plantNames, source: plate.source))
         try? context.save()
         Haptics.success()
-        withAnimation(.spring) { again = true }
-        Achievements.evaluate(context: context, badges: badges, targets: targetsStore.current)
+        again = true
+        Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 
-    private var ratios: [Nutrient: Double] {
-        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, plate.amounts[$0] / max(targetsStore.current.daily[$0], 0.0001)) })
+    private var note: String {
+        var parts = [plate.date.formatted(date: .complete, time: .shortened)]
+        parts.append(T(plate.source == "table" ? "export.source.table" : "export.source.photo"))
+        if plate.confidence == "low" { parts.append(T("row.uncertain")) }
+        return parts.joined(separator: ", ")
     }
 
     var body: some View {
+        let photo = PlatePhotos.image(plate)
+        let fields = PlateFill.plate(plate.id, insights: insights, hasPhoto: photo != nil)
+        let words = Dictionary(uniqueKeysWithValues: insights.map { ($0.nutrient, $0.levelLabel) })
+        let view = PlateView(radius: typeSize.isAccessibilitySize ? 110 : 130, fields: fields, whole: photo, words: words)
         ScrollView {
-            VStack(spacing: 16) {
-                NutrientFlower(ratios: ratios, image: plate.photo.flatMap(UIImage.init(data:)), size: 220)
-                Text(plate.date.formatted(date: .complete, time: .shortened)).font(.caption).foregroundStyle(.secondary)
-                Card {
-                    VStack(spacing: 10) {
-                        ForEach(Nutrient.allCases) { nutrient in
-                            HStack {
-                                Label(nutrient.title, systemImage: nutrient.systemImage).foregroundStyle(nutrient.tint)
-                                Spacer()
-                                if nutrient.photoEstimable {
-                                    Text(nutrient.shown(plate.amounts[nutrient], source: plate.source, confidence: plate.confidence)).monospacedDigit().foregroundStyle(.secondary)
-                                }
-                                Text(T("level.\(NutrientInsight.level(for: ratios[nutrient] ?? 0).rawValue)"))
-                                    .fontWeight(.semibold)
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(plate.name)
+                SmallPrint(note).padding(.top, 4)
+                if plate.veganStatus != "vegan" {
+                    Label(T(plate.veganStatus == "not_vegan" ? "vegan.not" : "vegan.unsure"), systemImage: "exclamationmark.triangle.fill")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Gruen.ink)
+                        .padding(.top, 12)
+                }
+                if typeSize.isAccessibilitySize {
+                    view.frame(maxWidth: .infinity).padding(.vertical, 24)
+                } else {
+                    NamedPlate(plate: view, words: words).padding(.top, 12)
+                }
+                VStack(spacing: 0) {
+                    ForEach(insights, id: \.nutrient) { insight in
+                        FlexRow(minHeight: 50) {
+                            HStack(spacing: 12) {
+                                MiniPlate(nutrient: insight.nutrient, level: insight.level.fill)
+                                Text(insight.nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
                             }
-                            .font(theme.font(.subheadline))
+                        } trailing: {
+                            Text(value(insight)).font(.subheadline).foregroundStyle(Gruen.mute)
                         }
+                        .accessibilityElement(children: .combine)
+                        Rule()
                     }
                 }
-                Button {
-                    eatAgain()
-                } label: {
-                    Label(again ? T("detail.again.done") : T("detail.again"), systemImage: again ? "checkmark" : "arrow.counterclockwise")
-                }
-                .buttonStyle(.primary)
-                .disabled(again)
-                Text(T("detail.again.hint")).font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                .padding(.top, 16)
+                Button(T(again ? "detail.again.done" : "detail.again")) { eatAgain() }
+                    .buttonStyle(PlateButtonStyle())
+                    .disabled(again)
+                    .padding(.top, 20)
+                SmallPrint(T("detail.again.hint")).padding(.top, 8)
                 if !plate.swaps.isEmpty {
-                    SectionHeader(T("result.swaps"))
+                    PartTitle(T("result.swaps")).padding(.top, 28)
                     ForEach(plate.swaps) { swap in
-                        KeyValueRow(swap.to, value: swap.gain, systemImage: "arrow.triangle.swap")
+                        RowText(title: swap.to, detail: swap.gain).padding(.vertical, 10)
+                        Rule()
                     }
                 }
                 Button(role: .destructive) {
@@ -473,14 +515,24 @@ struct PlateDetailView: View {
                     try? context.save()
                     dismiss()
                 } label: {
-                    Label(T("common.delete"), systemImage: "trash")
+                    Text(T("common.delete"))
                 }
-                .buttonStyle(.secondary)
+                .buttonStyle(PlateButtonStyle(soft: true))
+                .padding(.top, 24)
+                SmallPrint(T("disclaimer")).padding(.top, 20)
             }
-            .padding(20)
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 8)
+            .padding(.bottom, 28)
         }
-        .screenBackground()
-        .navigationTitle(plate.name)
+        .background(Gruen.page.ignoresSafeArea())
+        .navigationTitle("")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// Stufe in Worten, bei Protein und Eisen dazu die Menge (aus dem Foto nur als Spanne).
+    private func value(_ insight: NutrientInsight) -> String {
+        guard insight.nutrient.photoEstimable, insight.amount > 0 else { return insight.levelLabel }
+        return insight.levelLabel + ", " + insight.nutrient.shown(insight.amount, source: plate.source, confidence: plate.confidence)
     }
 }

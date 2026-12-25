@@ -371,6 +371,8 @@ public struct LayoutVariants: Sendable {
         case rounded
         /// Hochkant (3:4), z. B. für Kleidung, Karten, Briefe.
         case portrait
+        /// Kreis mit sechs Kerben für einen Teller von oben, außen abgedunkelt. `ScanResult.focusSquare` nennt den Ausschnitt.
+        case plate
         case none
     }
 
@@ -447,11 +449,24 @@ private struct OnboardingHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
+/// Baut die eigene Bezahlseite einer App; `onClose` schließt sie.
+public typealias PaywallPageBuilder = (_ onClose: @escaping () -> Void) -> AnyView
+
+private struct PaywallPageKey: EnvironmentKey {
+    nonisolated(unsafe) static let defaultValue: PaywallPageBuilder? = nil
+}
+
 private struct PaywallHeroKey: EnvironmentKey {
     nonisolated(unsafe) static let defaultValue: AnyView? = nil
 }
 
 public extension EnvironmentValues {
+    /// Ganze Bezahlseite der App statt der des Kerns (überall, wo der Kern sie öffnet). `nil` (Standard) = `PaywallView`.
+    var paywallPage: PaywallPageBuilder? {
+        get { self[PaywallPageKey.self] }
+        set { self[PaywallPageKey.self] = newValue }
+    }
+
     /// Eigenes Bild der App oben auf der ruhigen Bezahlseite statt des kleinen Symbols.
     var paywallHero: AnyView? {
         get { self[PaywallHeroKey.self] }

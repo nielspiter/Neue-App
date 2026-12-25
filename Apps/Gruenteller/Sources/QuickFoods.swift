@@ -130,7 +130,7 @@ enum MealReminder {
     static let hour = 20
     static let minute = 30
 
-    static func refresh(todayDates: [Date], now: Date = .now, calendar: Calendar = .current) async {
+    static func refresh(todayDates: [Date], now: Date = AppClock.now, calendar: Calendar = .current) async {
         Reminders.cancel([id])
         guard UserDefaults.standard.bool(forKey: settingKey),
               let today = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: now) else { return }

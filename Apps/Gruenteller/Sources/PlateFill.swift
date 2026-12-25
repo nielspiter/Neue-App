@@ -1,0 +1,161 @@
+import Foundation
+
+/// Ein Feld auf dem Teller: wie voll es ist und woher der größte Beitrag stammt.
+struct PlateField: Equatable, Sendable {
+    enum Source: Equatable, Sendable {
+        /// Aus einem Foto geschätzt; das Feld zeigt dieses Foto.
+        case photo(UUID)
+        /// Ohne Foto eingetragen oder abgehakt; das Feld ist grün.
+        case own
+    }
+
+    /// 0 = noch Platz, 1 = etwas, 2 = voll.
+    var level: Int
+    var source: Source = .own
+
+    static let empty = PlateField(level: 0)
+    static let allEmpty: [Nutrient: PlateField] = Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, .empty) })
+}
+
+/// Rechnet aus, was in den sechs Feldern liegt. Nur auf dem Gerät.
+enum PlateFill {
+    struct Meal: Sendable {
+        var id: UUID
+        var name: String
+        var date: Date
+        var amounts: NutrientAmounts
+        var hasPhoto: Bool
+    }
+
+    /// Jod und B12 sieht kein Foto: Was dort liegt, hat immer der Nutzer angegeben.
+    static func isInvisible(_ nutrient: Nutrient) -> Bool { nutrient == .iodine || nutrient == .b12 }
+
+    /// Felder einer Woche: Stand aus dem Wochenschnitt, Bild aus der Mahlzeit mit dem größten Beitrag. Liegt eine noch nicht
+    /// gezeigte Mahlzeit höchstens 20 % darunter, kommt sie dran, damit nicht ein Foto alle Felder füllt.
+    static func week(_ week: WeekStatus, meals: [Meal], covered: Set<Nutrient> = [], calendar: Calendar = .current) -> [Nutrient: PlateField] {
+        var newest: [String: Meal] = [:]
+        for meal in meals where week.countedDays.contains(calendar.startOfDay(for: meal.date)) {
+            let key = meal.name.lowercased()
+            if let known = newest[key], known.date >= meal.date { continue }
+            newest[key] = meal
+        }
+        let pool = newest.values.sorted { $0.date == $1.date ? $0.name < $1.name : $0.date > $1.date }
+        var used: Set<UUID> = []
+        var fields = PlateField.allEmpty
+        for nutrient in [Nutrient.iron, .calcium, .protein, .omega3, .iodine, .b12] {
+            let level = week.coverage(for: nutrient)?.light.fill ?? 0
+            guard level > 0 else { continue }
+            let ranked = pool.sorted { $0.amounts[nutrient] > $1.amounts[nutrient] }
+            guard let top = ranked.first, top.hasPhoto, !isInvisible(nutrient), !covered.contains(nutrient) else {
+                fields[nutrient] = PlateField(level: level, source: .own)
+                continue
+            }
+            let close = ranked.filter { $0.hasPhoto && $0.amounts[nutrient] >= top.amounts[nutrient] * 0.8 }
+            let pick = close.first { !used.contains($0.id) } ?? top
+            used.insert(pick.id)
+            fields[nutrient] = PlateField(level: level, source: .photo(pick.id))
+        }
+        return fields
+    }
+
+    /// Felder eines einzelnen Tellers. `covered`: heute abgehakte Ergänzungen, `extras`: was der Nutzer am Ergebnis angetippt hat.
+    static func plate(_ id: UUID, insights: [NutrientInsight], extras: NutrientAmounts = .zero, covered: Set<Nutrient> = [],
+                      hasPhoto: Bool = true) -> [Nutrient: PlateField] {
+        var fields = PlateField.allEmpty
+        for insight in insights {
+            let nutrient = insight.nutrient
+            if covered.contains(nutrient) {
+                fields[nutrient] = PlateField(level: 2, source: .own)
+                continue
+            }
+            let level = insight.level.fill
+            let isOwn = !hasPhoto || isInvisible(nutrient) || extras[nutrient] > insight.amount / 2
+            fields[nutrient] = PlateField(level: level, source: isOwn ? .own : .photo(id))
+        }
+        return fields
+    }
+}
+
+extension NutrientInsight.Level {
+    var fill: Int {
+        switch self {
+        case .much: return 2
+        case .some: return 1
+        case .little: return 0
+        }
+    }
+}
+
+/// Überschriften, die der Teller selbst erzählt.
+enum PlateStory {
+    /// Überschrift am Ergebnis: die stärksten Nährstoffe, dann der erste leere Platz oder das gerade Ergänzte.
+    static func result(_ insights: [NutrientInsight], covered: Set<Nutrient> = [], added: Nutrient? = nil) -> String {
+        let open = insights.filter { !covered.contains($0.nutrient) }
+        let strong = open.filter { $0.level == .much }.sorted { $0.ratio > $1.ratio }.prefix(2).map(\.nutrient.inSentence)
+        let first: String
+        switch strong.count {
+        case 0: first = T("result.title.none")
+        case 1: first = T("result.title.one", strong[0])
+        default: first = T("result.title.two", strong[0], strong[1])
+        }
+        if let added, let now = open.first(where: { $0.nutrient == added }), now.level != .little {
+            return first + ",\n" + T("result.title.added", added.inSentence) + "."
+        }
+        if let empty = Self.gap(open) { return first + ".\n" + T("room.for", empty.inSentence) }
+        return first + "."
+    }
+
+    /// Der leerste Platz eines Tellers.
+    static func gap(_ insights: [NutrientInsight]) -> Nutrient? {
+        insights.filter { $0.level == .little }.min { $0.ratio < $1.ratio }?.nutrient
+    }
+
+    /// Nährstoff, der in allen vier Wochen mit Daten leer blieb; sonst `nil`.
+    static func emptyForWeeks(_ weeks: [WeekStatus]) -> Nutrient? {
+        guard weeks.count == 4, weeks.allSatisfy({ $0.plateCount > 0 }) else { return nil }
+        let always = Nutrient.allCases.filter { nutrient in weeks.allSatisfy { $0.coverage(for: nutrient)?.light == .red } }
+        let last = weeks[weeks.count - 1]
+        return always.min { (last.coverage(for: $0)?.ratio ?? 0) < (last.coverage(for: $1)?.ratio ?? 0) }
+    }
+
+    /// Überschrift im Verlauf (älteste Woche zuerst, die laufende zuletzt).
+    static func journey(_ weeks: [WeekStatus]) -> String {
+        guard weeks.contains(where: { $0.plateCount > 0 }) else { return T("journey.empty.title") }
+        if let empty = emptyForWeeks(weeks) { return T("journey.title.empty", empty.title) }
+        let full = weeks.last?.greenCount ?? 0
+        switch full {
+        case 0: return T("journey.title.none")
+        case 1: return T("journey.title.one")
+        case 6: return T("week.title.full")
+        default: return T("journey.title.many", full)
+        }
+    }
+
+    /// Überschrift im Einkauf: „Zwei Dinge für die leeren Plätze.“
+    static func shopping(open count: Int, language: String = Bundle.main.preferredLocalizations.first ?? "de") -> String {
+        switch count {
+        case 0: return T("shop.title.none")
+        case 1: return T("shop.title.one")
+        default: return T("shop.title.many", number(count, language: language))
+        }
+    }
+
+    /// Zahl als Wort bis zwölf, am Satzanfang groß.
+    static func number(_ value: Int, language: String) -> String {
+        guard value <= 12 else { return String(value) }
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .spellOut
+        formatter.locale = Locale(identifier: language)
+        let word = formatter.string(from: NSNumber(value: value)) ?? String(value)
+        return word.prefix(1).uppercased() + word.dropFirst()
+    }
+
+    /// Kurze Zeile unter einem Teller: der stärkste Nährstoff in Worten.
+    static func strongest(_ amounts: NutrientAmounts, targets: NutrientTargets) -> String? {
+        let ranked = Nutrient.allCases.map { ($0, amounts[$0] / max(targets.daily[$0], 0.0001)) }
+        guard let top = ranked.max(by: { $0.1 < $1.1 }) else { return nil }
+        let level = NutrientInsight.level(for: top.1)
+        guard level != .little else { return nil }
+        return T(level == .much ? "row.much" : "row.some", top.0.inSentence)
+    }
+}

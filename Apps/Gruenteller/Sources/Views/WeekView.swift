@@ -2,10 +2,11 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Start: Wochen-Ampel der sechs Nährstoffe, größte Lücke als nächster Schritt, Ergänzungen, heutige Teller.
+/// Start: der Wochenteller. Er zeigt, was schon drauf ist und welcher Platz leer bleibt; darunter ein Vorschlag, die Ergänzungen
+/// und die zwei Wege zum nächsten Eintrag.
 struct WeekView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
@@ -19,34 +20,35 @@ struct WeekView: View {
     @State private var selected: Nutrient?
     @State private var showQuick = false
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
-    private var week: WeekStatus { WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets) }
-    private var todayPlates: [Plate] { plates.on(.now) }
-    private var streak: Int { Streaks.compute(dates: plates.map(\.date)).current }
-    /// Verschiedene Pflanzen auf den Tellern dieser Woche (Vorbild: „30 Pflanzen pro Woche“).
-    private var plantsThisWeek: Int {
-        PlantVariety.count(names: plates.filter { $0.date >= week.weekStart }.map(\.plantNames))
-    }
+    private var todayPlates: [Plate] { plates.on(AppClock.now) }
 
     var body: some View {
+        let plate = WeekPlate(plates: plates, logs: logs, targets: targets)
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 18) {
-                    header
-                    lightsCard
-                    nextStepCard
-                    if !targets.supplements.isEmpty { supplementsCard }
-                    todaySection
-                    MedicalDisclaimer(text: T("disclaimer")).padding(.top, 4)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        if isLarge { largeTop(plate) } else { top(plate) }
+                        more(plate.week)
+                    }
+                    .padding(.horizontal, Gruen.margin)
+                    .padding(.top, 4)
+                    .padding(.bottom, 24)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
+                .task {
+                    // Nur für Bildschirmfotos: weiter unten beginnen.
+                    guard UserDefaults.standard.string(forKey: "scrollTo") == "nutrients" else { return }
+                    try? await Task.sleep(for: .milliseconds(400))
+                    scroller.scrollTo("nutrients", anchor: .top)
+                }
             }
-            .screenBackground()
-            .navigationTitle(T("tab.week"))
-            .navigationBarTitleDisplayMode(.inline)
+            .background(Gruen.page.ignoresSafeArea())
+            .safeAreaInset(edge: .bottom, spacing: 0) { actions }
+            .toolbar(.hidden, for: .navigationBar)
             .sheet(item: $selected) { nutrient in
-                NutrientDetailSheet(nutrient: nutrient, coverage: week.coverage(for: nutrient), onScan: onScan)
+                NutrientDetailSheet(nutrient: nutrient, coverage: plate.week.coverage(for: nutrient), onScan: onScan)
             }
             .sheet(isPresented: $showQuick) {
                 QuickEntryView(prefill: UserDefaults.standard.bool(forKey: "shotQuick") ? T("quick.sentence.example") : "")
@@ -61,206 +63,158 @@ struct WeekView: View {
         }
     }
 
-    private var header: some View {
-        VStack(spacing: 6) {
-            Text(weekTitle)
-                .font(theme.font(.subheadline, weight: .medium))
-                .foregroundStyle(.secondary)
-            HStack(spacing: 8) {
-                if streak > 0 {
-                    InfoPill(T("week.streak", streak), systemImage: "flame.fill", tint: theme.accentSecondary)
-                }
-                if plantsThisWeek > 0 {
-                    InfoPill(T("week.plants", plantsThisWeek, PlantVariety.weeklyGoal), systemImage: "leaf.fill", tint: theme.accent)
-                }
-                if !core.purchases.hasAccess {
-                    InfoPill(T("week.free", core.gate.freeScansLeft), systemImage: "camera", tint: .secondary)
-                }
-            }
-        }
-        .padding(.top, 6)
-    }
+    // MARK: Oben
 
-    private var weekTitle: String {
-        let start = week.weekStart
-        let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
-        return T("week.range", start.formatted(.dateTime.day().month(.abbreviated)), end.formatted(.dateTime.day().month(.abbreviated)))
-    }
-
-    private var lightsCard: some View {
-        Card(padding: 20) {
-            VStack(spacing: 18) {
-                VStack(spacing: 4) {
-                    if week.loggedDays == 0 {
-                        Text(T("week.empty.title")).font(theme.font(.title2, weight: .bold)).multilineTextAlignment(.center)
-                        Text(T("week.empty.sub")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text("\(week.greenCount)")
-                                .font(.system(size: 56, weight: .heavy, design: theme.fontDesign))
-                                .foregroundStyle(theme.gradient)
-                                .contentTransition(.numericText())
-                            Text(T("week.ofSix")).font(theme.font(.title3, weight: .semibold)).foregroundStyle(.secondary)
-                        }
-                        Text(T("week.green")).font(theme.font(.headline, weight: .semibold))
-                        Text(T("week.basis", week.loggedDays)).font(.caption).foregroundStyle(.secondary)
-                        if week.uncertainCount > 0 {
-                            Label(T("week.uncertain", week.uncertainCount, week.plateCount), systemImage: "questionmark.circle")
-                                .font(.caption)
-                                .foregroundStyle(.orange)
-                        }
-                    }
-                }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 16) {
-                    ForEach(week.coverage, id: \.nutrient) { coverage in
-                        Button {
-                            Haptics.tap()
-                            selected = coverage.nutrient
-                        } label: {
-                            NutrientLight(coverage: coverage, target: targets.daily[coverage.nutrient])
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                Text(T("week.tapHint")).font(.caption2).foregroundStyle(.tertiary)
-            }
-            .frame(maxWidth: .infinity)
-        }
-    }
-
-    /// Der Nutzer soll immer wissen, was als Nächstes kommt: die größte Lücke und wie man sie schließt.
     @ViewBuilder
-    private var nextStepCard: some View {
-        if week.loggedDays == 0 || todayPlates.isEmpty {
-            // Fotografieren geht über den runden Knopf der Menüleiste; hier steht der andere Weg, damit nichts doppelt ist.
-            stepCard(
-                icon: "camera.fill", label: T("next.label"),
-                title: todayPlates.isEmpty && week.loggedDays > 0 ? T("next.today") : T("next.first"),
-                detail: T("next.first.d"),
-                button: (T("quick.open"), { showQuick = true })
-            )
-        } else if let gap = week.gaps.first {
-            let food = GapFoods.foods(for: gap.nutrient).first { !targets.ownedFoods.contains($0.id) }
-            let onList = shopping.contains { !$0.done && $0.nutrient == gap.nutrient }
-            stepCard(
-                icon: gap.nutrient.systemImage, label: T("next.gap.label"),
-                title: T("next.gap", gap.nutrient.title),
-                detail: food.map { T("next.gap.food", $0.title, $0.detail) } ?? gap.nutrient.why,
-                button: onList ? (T("next.openList"), onOpenShopping) : (T("next.addGaps"), addGapsToList)
-            )
-        } else {
-            stepCard(
-                icon: "checkmark.seal.fill", label: T("next.label"),
-                title: T("next.allGreen"), detail: T("next.allGreen.d"),
-                button: (T("next.openList"), onOpenShopping)
-            )
+    private func top(_ plate: WeekPlate) -> some View {
+        Text(T("week.range", WeekLabel.range(from: plate.week.weekStart, wide: true)))
+            .font(.subheadline)
+            .foregroundStyle(Gruen.mute)
+        PageTitle(title(plate.week)).padding(.top, 2)
+        NamedPlate(plate: plate.view(radius: 132, plus: plus(plate.week), onTap: { select($0) }), words: plate.words)
+            .padding(.top, 10)
+        PlateLegend(sample: plate.pictures[.iron] ?? plate.pictures[.protein] ?? plate.pictures[.calcium]).padding(.top, 12)
+        VStack(spacing: 0) {
+            if let food = suggestion(plate.week) {
+                suggestionRow(food)
+                if !targets.supplements.isEmpty { Rule() }
+            }
+            supplementRows
+        }
+        .padding(.top, 8)
+        notes(plate.week)
+    }
+
+    /// Größte Schrift: kurzer Satz, Teller, Vorschlag, dann alle sechs Nährstoffe als Liste.
+    @ViewBuilder
+    private func largeTop(_ plate: WeekPlate) -> some View {
+        PageTitle(title(plate.week))
+        plate.view(radius: 94, plus: plus(plate.week), onTap: { select($0) })
+            .frame(maxWidth: .infinity)
+            .padding(.top, 18)
+            .padding(.bottom, 16)
+        if let food = suggestion(plate.week) { suggestionRow(food) }
+        supplementRows
+        PageTitle(T("week.nutrients")).padding(.top, 24).id("nutrients")
+        NutrientList(levels: plate.levels, words: plate.words, order: plate.order, onTap: { select($0) })
+        notes(plate.week)
+        Button(T("quick.open")) { showQuick = true }
+            .buttonStyle(PlateButtonStyle(soft: true))
+            .padding(.top, 20)
+    }
+
+    private func select(_ nutrient: Nutrient) {
+        Haptics.tap()
+        selected = nutrient
+    }
+
+    private func title(_ week: WeekStatus) -> String {
+        guard week.plateCount > 0 else { return T("week.title.empty") }
+        guard let gap = week.gaps.first else { return T("week.title.full") }
+        return T(isLarge ? "room.for" : "week.title.gap", gap.nutrient.inSentence)
+    }
+
+    private func plus(_ week: WeekStatus) -> Set<Nutrient> {
+        guard week.plateCount > 0, let gap = week.gaps.first else { return [] }
+        return [gap.nutrient]
+    }
+
+    /// Einfachster Weg, den größten leeren Platz zu füllen. Was im Haus ist, wird nicht vorgeschlagen.
+    private func suggestion(_ week: WeekStatus) -> GapFoods.Food? {
+        guard week.plateCount > 0, let gap = week.gaps.first else { return nil }
+        return GapFoods.foods(for: gap.nutrient).first { !targets.ownedFoods.contains($0.id) }
+    }
+
+    private func suggestionRow(_ food: GapFoods.Food) -> some View {
+        let onList = shopping.contains { !$0.done && $0.foodID == food.id }
+        return FlexRow(minHeight: 58) {
+            RowText(title: food.title, detail: isLarge ? "" : food.detail)
+        } trailing: {
+            Button(T(onList ? "week.openList" : "week.addToList")) {
+                if onList { onOpenShopping() } else { add(food) }
+            }
+            .buttonStyle(PillButtonStyle())
         }
     }
 
-    private func stepCard(icon: String, label: String, title: String, detail: String, button: (String, () -> Void)) -> some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
+    private func add(_ food: GapFoods.Food) {
+        context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
+        try? context.save()
+        Haptics.success()
+    }
+
+    // MARK: Ergänzungen
+
+    private var supplementRows: some View {
+        ForEach(targets.supplements) { supplement in
+            let done = isTaken(supplement)
+            Button { toggle(supplement) } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: icon)
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(theme.onAccent)
-                        .frame(width: 46, height: 46)
-                        .background(theme.gradient, in: Circle())
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(label).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                        Text(title).font(theme.font(.headline, weight: .bold))
-                    }
+                    Text(T(isWeekly(supplement) ? "supp.taken.weekly" : "supp.taken.\(supplement.rawValue)"))
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Gruen.ink)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    CheckDot(on: done)
                 }
-                Text(detail).font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                Button(button.0, action: button.1).buttonStyle(.primary)
+                .padding(.vertical, 6)
+                .frame(minHeight: 52)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(done ? .isSelected : [])
+            if supplement != targets.supplements.last { Rule() }
         }
     }
 
-    private var supplementsCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                SectionHeader(T("supp.today"))
-                ForEach(targets.supplements) { supplement in
-                    let done = takenToday(supplement)
-                    Button {
-                        toggle(supplement)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: done ? "checkmark.circle.fill" : "circle")
-                                .font(.title2)
-                                .foregroundStyle(done ? theme.accent : .secondary)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(supplement.title).font(theme.font(.subheadline, weight: .semibold))
-                                if supplement == .b12 && targets.b12Weekly {
-                                    Text(weeklyB12Taken ? T("supp.weekly.done") : T("supp.weekly.open"))
-                                        .font(.caption).foregroundStyle(.secondary)
-                                }
-                            }
-                            Spacer()
-                            Image(systemName: supplement.systemImage).foregroundStyle(supplement.covers.tint)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(done ? .isSelected : [])
-                }
-            }
+    private func isWeekly(_ supplement: Supplement) -> Bool { supplement == .b12 && targets.b12Weekly }
+
+    /// Einträge, die heute gelten: von heute, bei der Wochendosis aus dieser Woche.
+    private func active(_ supplement: Supplement) -> [SupplementLog] {
+        logs.filter { log in
+            guard log.supplement == supplement else { return false }
+            return isWeekly(supplement)
+                ? Calendar.current.isDate(log.date, equalTo: AppClock.now, toGranularity: .weekOfYear)
+                : AppClock.isToday(log.date)
         }
     }
 
-    private var weeklyB12Taken: Bool {
-        logs.contains { $0.supplement == .b12 && Calendar.current.isDate($0.date, equalTo: .now, toGranularity: .weekOfYear) }
-    }
-
-    private func takenToday(_ supplement: Supplement) -> Bool {
-        logs.contains { $0.supplement == supplement && Calendar.current.isDateInToday($0.date) }
-    }
+    private func isTaken(_ supplement: Supplement) -> Bool { !active(supplement).isEmpty }
 
     private func toggle(_ supplement: Supplement) {
-        if let existing = logs.first(where: { $0.supplement == supplement && Calendar.current.isDateInToday($0.date) }) {
-            context.delete(existing)
-        } else {
-            context.insert(SupplementLog(supplement: supplement))
+        let existing = active(supplement)
+        if existing.isEmpty {
+            context.insert(SupplementLog(date: AppClock.now, supplement: supplement))
             Haptics.success()
+        } else {
+            existing.forEach { context.delete($0) }
         }
         try? context.save()
         Achievements.evaluate(context: context, badges: badges, targets: targets)
     }
 
-    private func addGapsToList() {
-        let existing = Set(shopping.filter { !$0.done }.map(\.foodID))
-        let foods = GapFoods.suggestions(for: week, perGap: 2, skipping: existing.union(targets.ownedFoods))
-        for food in foods {
-            context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
+    // MARK: Hinweise
+
+    @ViewBuilder
+    private func notes(_ week: WeekStatus) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if week.loggedDays > 0 { SmallPrint(week.loggedDays == 1 ? T("week.basis.one") : T("week.basis", week.loggedDays)) }
+            if week.todayPending { SmallPrint(T("week.pending")) }
+            if week.uncertainCount > 0 { SmallPrint(T("week.uncertain", week.uncertainCount, week.plateCount)) }
         }
-        try? context.save()
-        Haptics.success()
-        onOpenShopping()
+        .padding(.top, 14)
     }
 
-    private var todaySection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            SectionHeader(T("week.today"), trailing: todayPlates.isEmpty ? nil : T("week.platesCount", todayPlates.count))
-            Button {
-                showQuick = true
-            } label: {
-                Label(T("quick.open"), systemImage: "text.badge.plus")
-                    .font(theme.font(.subheadline, weight: .semibold))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .buttonStyle(.secondary)
-            if todayPlates.isEmpty {
-                Card {
-                    EmptyStateView(systemImage: "camera.viewfinder", title: T("week.noPlates.title"), message: T("week.noPlates.body"))
-                }
-            } else {
-                ForEach(todayPlates) { plate in
-                    NavigationLink {
-                        PlateDetailView(plate: plate)
-                    } label: {
-                        PlateRow(plate: plate)
-                    }
+    // MARK: Weiter unten
+
+    private func more(_ week: WeekStatus) -> some View {
+        let plants = PlantVariety.count(names: plates.filter { week.weekStart <= $0.date }.map(\.plantNames))
+        return VStack(alignment: .leading, spacing: 0) {
+            PartTitle(T("week.today")).padding(.top, 24)
+            if todayPlates.isEmpty { SmallPrint(T("week.today.empty")).padding(.top, 6) }
+            ForEach(todayPlates) { plate in
+                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button(role: .destructive) {
@@ -270,65 +224,125 @@ struct WeekView: View {
                             Label(T("common.delete"), systemImage: "trash")
                         }
                     }
+                if plate.id != todayPlates.last?.id { Rule() }
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                if plants > 0 { SmallPrint(T("week.plants", plants, PlantVariety.weeklyGoal)) }
+                if !core.purchases.hasAccess {
+                    let left = core.gate.freeScansLeft
+                    SmallPrint(left == 1 ? T("week.free.one") : T("week.free", left))
+                }
+                SmallPrint(T("week.privacy"))
+                SmallPrint(T("disclaimer"))
+            }
+            .padding(.top, 20)
+        }
+    }
+
+    private var actions: some View {
+        BottomBar {
+            HStack(spacing: 10) {
+                Button(action: onScan) {
+                    Label(T("week.photo"), systemImage: "camera")
+                        .labelStyle(CameraLabel(showsIcon: !isLarge))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+                .buttonStyle(PlateButtonStyle())
+                .layoutPriority(1)
+                if !isLarge {
+                    Button(T("quick.title")) { showQuick = true }
+                        .buttonStyle(PlateButtonStyle(soft: true))
+                        .frame(maxWidth: 134)
                 }
             }
         }
     }
 }
 
-/// Erklärung eines Nährstoffs: Wochenschnitt, Ziel, warum wichtig, gute Quellen.
+/// Kamera-Zeichen neben dem Wort; bei sehr großer Schrift nur das Wort.
+private struct CameraLabel: LabelStyle {
+    let showsIcon: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 10) {
+            if showsIcon { configuration.icon }
+            configuration.title
+        }
+    }
+}
+
+/// Erklärung eines Nährstoffs: Stand, warum wichtig, gute Quellen (mit einem Tipp auf die Liste).
 struct NutrientDetailSheet: View {
-    @Environment(\.theme) private var theme
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var context
     @Environment(TargetsStore.self) private var targetsStore
+    @Query private var shopping: [ShoppingItem]
     let nutrient: Nutrient
     let coverage: Coverage?
     let onScan: () -> Void
 
+    private var light: Light { coverage?.light ?? .empty }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    HStack(spacing: 14) {
-                        NutrientLight(coverage: coverage ?? Coverage(nutrient: nutrient, ratio: 0, light: .empty, averagePerDay: 0))
-                            .frame(width: 96)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text((coverage?.light ?? .empty).label).font(theme.font(.headline, weight: .bold))
-                            Text(nutrient.photoEstimable
-                                 ? T("detail.avg", nutrient.span(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
-                                 : T("detail.avg.words"))
-                                .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                        }
-                    }
-                    Card {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text(T("detail.why")).font(.caption.weight(.semibold)).foregroundStyle(theme.accent)
-                            Text(nutrient.why).font(theme.font(.subheadline))
-                        }
-                    }
-                    SectionHeader(T("detail.sources"))
-                    ForEach(GapFoods.foods(for: nutrient)) { food in
-                        KeyValueRow(food.title, value: food.detail, systemImage: "leaf")
-                    }
-                    if nutrient == .b12 || nutrient == .iodine || nutrient == .iron {
-                        Text(T("detail.blood")).font(.footnote).foregroundStyle(.secondary)
-                    }
-                    Button {
-                        dismiss()
-                        onScan()
-                    } label: {
-                        Label(T("next.scan"), systemImage: "camera.fill")
-                    }
-                    .buttonStyle(.primary)
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .top, spacing: 12) {
+                    PageTitle(nutrient.title)
+                    Button { dismiss() } label: { RoundSymbol(systemImage: "xmark") }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(T("common.close"))
                 }
-                .padding(20)
+                HStack(spacing: 14) {
+                    MiniPlate(nutrient: nutrient, level: light.fill, size: 54)
+                    RowText(title: light.label, detail: average)
+                }
+                .padding(.top, 10)
+                Text(nutrient.why).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 16)
+                PartTitle(T("detail.sources")).padding(.top, 26)
+                ForEach(GapFoods.foods(for: nutrient)) { food in
+                    let onList = shopping.contains { !$0.done && $0.foodID == food.id }
+                    FlexRow(minHeight: 62) {
+                        RowText(title: food.title, detail: food.detail)
+                    } trailing: {
+                        Button(T(onList ? "result.swap.added" : "week.addToList")) { add(food) }
+                            .buttonStyle(PillButtonStyle())
+                            .disabled(onList)
+                    }
+                    Rule()
+                }
+                if nutrient == .b12 || nutrient == .iodine || nutrient == .iron {
+                    SmallPrint(T("detail.blood")).padding(.top, 14)
+                }
             }
-            .navigationTitle(nutrient.title)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) { Button(T("common.close")) { dismiss() } }
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 20)
+            .padding(.bottom, 24)
+        }
+        .background(Gruen.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar {
+                Button {
+                    dismiss()
+                    onScan()
+                } label: {
+                    Text(T("next.scan"))
+                }
+                .buttonStyle(PlateButtonStyle())
             }
         }
         .presentationDetents([.medium, .large])
+        .presentationBackground(Gruen.page)
+    }
+
+    private var average: String {
+        guard nutrient.photoEstimable else { return T("detail.avg.words") }
+        return T("detail.avg", nutrient.span(coverage?.averagePerDay ?? 0), nutrient.format(targetsStore.current.daily[nutrient]))
+    }
+
+    private func add(_ food: GapFoods.Food) {
+        context.insert(ShoppingItem(title: food.title, detail: food.detail, nutrient: food.nutrient, source: "gap", foodID: food.id))
+        try? context.save()
+        Haptics.success()
     }
 }

@@ -9,7 +9,7 @@ enum Achievements {
         let plates = (try? context.fetch(FetchDescriptor<Plate>())) ?? []
         let logs = (try? context.fetch(FetchDescriptor<SupplementLog>())) ?? []
         let shopping = (try? context.fetch(FetchDescriptor<ShoppingItem>())) ?? []
-        let streak = Streaks.compute(dates: plates.map(\.date))
+        let streak = Streaks.compute(dates: plates.map(\.date), now: AppClock.now)
         let week = WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets)
 
         badges.evaluate("first_plate", when: !plates.isEmpty)

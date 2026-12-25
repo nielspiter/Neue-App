@@ -2,136 +2,105 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// "Deine sechs Nährstoff-Ziele": Lichter gehen nacheinander an, dann Ziele, Ergänzungen und Hinweise.
+/// Nach dem Fragebogen: der noch leere Teller bekommt nacheinander deine sechs Richtwerte, darunter Hinweise zu B12.
 struct TargetsRevealView: View {
-    @Environment(\.theme) private var theme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @Environment(CoreServices.self) private var core
     let onContinue: () -> Void
 
-    @State private var litCount = 0
-    @State private var revealed = false
+    @State private var shown = 0
 
     private var targets: NutrientTargets { targetsStore.current }
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
-                VStack(spacing: 8) {
-                    Text(revealed ? T("plan.title") : T("plan.building"))
-                        .font(theme.font(.largeTitle, weight: .bold))
-                        .multilineTextAlignment(.center)
-                        .contentTransition(.opacity)
-                    Text(T("plan.subtitle")).font(theme.font(.subheadline)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            VStack(alignment: .leading, spacing: 0) {
+                PageTitle(T("me.title"))
+                Text(T("me.sub")).font(.subheadline).foregroundStyle(Gruen.mute).padding(.top, 4)
+                    .fixedSize(horizontal: false, vertical: true)
+                if !typeSize.isAccessibilitySize {
+                    TargetPlate(targets: targets, shown: shown).padding(.top, 10)
                 }
-                .padding(.top, 28)
-
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 14) {
-                    ForEach(Array(Nutrient.allCases.enumerated()), id: \.element) { index, nutrient in
-                        VStack(spacing: 6) {
-                            Circle()
-                                .fill(index < litCount ? AnyShapeStyle(nutrient.tint.gradient) : AnyShapeStyle(Color.secondary.opacity(0.15)))
-                                .frame(width: 54, height: 54)
-                                .overlay(Image(systemName: nutrient.systemImage).foregroundStyle(.white).font(.title3.weight(.bold)))
-                                .scaleEffect(index < litCount ? 1 : 0.85)
-                            Text(nutrient.title).font(theme.font(.caption, weight: .semibold))
-                        }
+                VStack(alignment: .leading, spacing: 14) {
+                    note(T(targets.supplements.contains(.b12) ? "plan.b12.ok" : "plan.b12.missing"), strong: !targets.supplements.contains(.b12))
+                    if targets.pregnancyCaution { note(T("plan.pregnant"), strong: true) }
+                    if targets.newToVegan { note(T("plan.newVegan")) }
+                }
+                .padding(.top, 20)
+                VStack(spacing: 0) {
+                    ForEach(Nutrient.plateOrder) { nutrient in
+                        targetRow(nutrient)
+                        Rule()
                     }
                 }
-
-                if revealed {
-                    VStack(spacing: 10) {
-                        ForEach(Nutrient.allCases) { nutrient in
-                            targetRow(nutrient)
-                        }
-                    }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-
-                    supplementCard
-                    if targets.pregnancyCaution { cautionCard(T("plan.pregnant")) }
-                    if targets.newToVegan { cautionCard(T("plan.newVegan"), icon: "sparkle", tint: theme.accent) }
-                    Text(T("plan.source")).font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                    MedicalDisclaimer(text: T("disclaimer"))
+                .padding(.top, 20)
+                VStack(alignment: .leading, spacing: 8) {
+                    SmallPrint(T("plan.source"))
+                    SmallPrint(T("disclaimer"))
                 }
+                .padding(.top, 16)
             }
-            .padding(.horizontal, 22)
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 12)
             .padding(.bottom, 24)
         }
-        .screenBackground()
-        .safeAreaInset(edge: .bottom) {
-            if revealed {
+        .background(Gruen.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            BottomBar {
                 VStack(spacing: 8) {
                     // Einstieg ohne Bezahlseite: erst ausprobieren, das Angebot kommt erst nach den Gratis-Fotos.
-                    Label(T("plan.free", core.gate.freeScansLeft), systemImage: "gift")
+                    Text(T("plan.free", core.gate.freeScans))
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    Button(T("plan.cta"), action: onContinue)
-                        .buttonStyle(.primary)
+                        .foregroundStyle(Gruen.mute)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button(T("plan.cta"), action: onContinue).buttonStyle(PlateButtonStyle())
                 }
-                    .padding(.horizontal, 22)
-                    .padding(.vertical, 10)
-                    .background(.bar)
             }
         }
-        .task {
-            // Für Bildschirmfotos gleich das fertige Ergebnis zeigen (der langsame Simulator hielt sonst mitten im Aufbau an).
-            if UserDefaults.standard.object(forKey: "shotStage") != nil {
-                litCount = Nutrient.allCases.count
-                revealed = true
-                ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
-                return
-            }
-            ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
-            for step in 1...Nutrient.allCases.count {
-                try? await Task.sleep(nanoseconds: 320_000_000)
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { litCount = step }
-                Haptics.tick()
-            }
-            try? await Task.sleep(nanoseconds: 350_000_000)
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.85)) { revealed = true }
-            Haptics.success()
+        .task { await fill() }
+    }
+
+    private func fill() async {
+        ScreenshotSupport.seedIfRequested(context: context, targetsStore: targetsStore, badges: badges)
+        // Für Bildschirmfotos und bei „Bewegung reduzieren“ gleich fertig.
+        if reduceMotion || UserDefaults.standard.object(forKey: "shotStage") != nil {
+            shown = Nutrient.allCases.count
+            return
         }
+        for step in 1...Nutrient.allCases.count {
+            try? await Task.sleep(nanoseconds: 220_000_000)
+            withAnimation(.easeOut(duration: 0.3)) { shown = step }
+            Haptics.tick()
+        }
+    }
+
+    private func note(_ text: String, strong: Bool = false) -> some View {
+        Text(text)
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay {
+                if strong { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Gruen.ink, lineWidth: 1.5) }
+            }
     }
 
     private func targetRow(_ nutrient: Nutrient) -> some View {
-        Card(padding: 14) {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: nutrient.systemImage)
-                    .foregroundStyle(.white)
-                    .frame(width: 34, height: 34)
-                    .background(nutrient.tint, in: Circle())
-                VStack(alignment: .leading, spacing: 3) {
-                    HStack {
-                        Text(nutrient.title).font(theme.font(.subheadline, weight: .bold))
-                        Spacer()
-                        Text(T("plan.perDay", nutrient.format(targets.daily[nutrient])))
-                            .font(theme.font(.subheadline, weight: .semibold)).monospacedDigit()
-                            .foregroundStyle(nutrient.tint)
-                    }
-                    Text(nutrient.why).font(.caption).foregroundStyle(.secondary)
-                }
+        VStack(alignment: .leading, spacing: 2) {
+            FlexRow(minHeight: 30) {
+                Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
+            } trailing: {
+                Text(T("plan.perDay", nutrient.format(targets.daily[nutrient]))).monospacedDigit().foregroundStyle(Gruen.ink)
             }
+            Text(nutrient.why).font(.footnote).foregroundStyle(Gruen.mute).fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    @ViewBuilder
-    private var supplementCard: some View {
-        if targets.supplements.contains(.b12) {
-            cautionCard(T("plan.b12.ok"), icon: "checkmark.seal.fill", tint: theme.accent)
-        } else {
-            cautionCard(T("plan.b12.missing"), icon: "pills.fill", tint: .orange)
-        }
-    }
-
-    private func cautionCard(_ text: String, icon: String = "heart.fill", tint: Color = .orange) -> some View {
-        Card {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: icon).font(.title3).foregroundStyle(tint)
-                Text(text).font(theme.font(.subheadline))
-                Spacer(minLength: 0)
-            }
-        }
+        .padding(.vertical, 8)
+        .accessibilityElement(children: .combine)
     }
 }

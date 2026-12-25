@@ -25,7 +25,7 @@ final class Plate {
     /// "photo" (KI-Schätzung) oder "table" (ohne Foto, aus der Tabelle in der App).
     var source: String = "photo"
 
-    init(date: Date = .now, name: String, amounts: NutrientAmounts, confidence: String = "medium", veganStatus: String = "vegan",
+    init(date: Date = AppClock.now, name: String, amounts: NutrientAmounts, confidence: String = "medium", veganStatus: String = "vegan",
          photo: Data? = nil, swaps: [Swap] = [], plantNames: [String] = [], source: String = "photo") {
         self.date = date
         self.name = name
@@ -60,7 +60,7 @@ final class SupplementLog {
     var date: Date = Date()
     var kind: String = Supplement.b12.rawValue
 
-    init(date: Date = .now, supplement: Supplement) {
+    init(date: Date = AppClock.now, supplement: Supplement) {
         self.date = date
         self.kind = supplement.rawValue
     }
@@ -160,6 +160,11 @@ struct Swap: Codable, Equatable, Hashable, Identifiable {
 extension Array where Element == Plate {
     func on(_ day: Date, calendar: Calendar = .current) -> [Plate] {
         filter { calendar.isDate($0.date, inSameDayAs: day) }
+    }
+
+    /// Für die Felder des Tellers.
+    var meals: [PlateFill.Meal] {
+        map { PlateFill.Meal(id: $0.id, name: $0.name, date: $0.date, amounts: $0.amounts, hasPhoto: $0.source != "table" && $0.photo != nil) }
     }
 
     var entries: [WeekStatus.Entry] { map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts, uncertain: $0.confidence == "low") } }

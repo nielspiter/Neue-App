@@ -5,7 +5,6 @@ import PhotoCore
 /// Mahlzeit ohne Foto eintragen: in einem Satz beschreiben oder in der Tabelle suchen.
 /// Rechnet nur mit der Tabelle auf dem Gerät, schickt nichts weg und kostet keine Auswertung.
 struct QuickEntryView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(TargetsStore.self) private var targetsStore
@@ -16,7 +15,7 @@ struct QuickEntryView: View {
     @State private var picks: [String: Double] = [:]
     @State private var order: [String] = []
     @State private var fromSentence: Set<String> = []
-    @State private var when = Date.now
+    @State private var when = AppClock.now
     @Query(sort: \Plate.date, order: .reverse) private var history: [Plate]
 
     /// Zuletzt gegessene Teller, je Name nur einmal: mit einem Tipp noch einmal eintragen.
@@ -40,98 +39,100 @@ struct QuickEntryView: View {
     var body: some View {
         NavigationStack {
             List {
-                if !recent.isEmpty && order.isEmpty {
+                Group {
+                    if !recent.isEmpty && order.isEmpty {
+                        Section {
+                            ForEach(recent) { plate in
+                                Button {
+                                    again(plate)
+                                } label: {
+                                    HStack(spacing: 12) {
+                                        PlateThumb(plate: plate, size: 36)
+                                        Text(plate.name).foregroundStyle(Gruen.ink).multilineTextAlignment(.leading)
+                                        Spacer(minLength: 8)
+                                        Image(systemName: "plus").foregroundStyle(Gruen.ink).accessibilityHidden(true)
+                                    }
+                                    .contentShape(Rectangle())
+                                }
+                            }
+                        } header: {
+                            Text(T("quick.recent"))
+                        } footer: {
+                            Text(T("quick.recent.footer"))
+                        }
+                    }
                     Section {
-                        ForEach(recent) { plate in
+                        DatePicker(T("quick.when"), selection: $when, in: ...AppClock.now)
+                    }
+                    Section {
+                        TextField(T("quick.sentence.ph"), text: $sentence, axis: .vertical)
+                            .lineLimit(2...4)
+                            .onChange(of: sentence) { _, text in applySentence(text) }
+                    } header: {
+                        Text(T("quick.sentence"))
+                    } footer: {
+                        Text(T("quick.sentence.footer"))
+                    }
+
+                    Section {
+                        TextField(T("quick.search.ph"), text: $query)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                        ForEach(results) { food in
                             Button {
-                                again(plate)
+                                add(food.id, manual: true)
                             } label: {
                                 HStack(spacing: 12) {
-                                    PlateThumb(data: plate.photo, size: 36)
-                                    Text(plate.name)
-                                        .font(theme.font(.subheadline, weight: .semibold))
-                                        .foregroundStyle(.primary)
-                                        .lineLimit(1)
-                                    Spacer()
-                                    Image(systemName: "arrow.counterclockwise.circle.fill").foregroundStyle(theme.accent)
+                                    RowText(title: food.title, detail: food.portion)
+                                    Spacer(minLength: 8)
+                                    Image(systemName: "plus").foregroundStyle(Gruen.ink).accessibilityHidden(true)
                                 }
+                                .contentShape(Rectangle())
                             }
                         }
                     } header: {
-                        Text(T("quick.recent"))
-                    } footer: {
-                        Text(T("quick.recent.footer"))
+                        Text(T("quick.search"))
                     }
-                }
-                Section {
-                    DatePicker(T("quick.when"), selection: $when, in: ...Date.now)
-                }
-                Section {
-                    TextField(T("quick.sentence.ph"), text: $sentence, axis: .vertical)
-                        .lineLimit(2...4)
-                        .onChange(of: sentence) { _, text in applySentence(text) }
-                } header: {
-                    Text(T("quick.sentence"))
-                } footer: {
-                    Text(T("quick.sentence.footer"))
-                }
 
-                Section {
-                    TextField(T("quick.search.ph"), text: $query)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    ForEach(results) { food in
-                        Button {
-                            add(food.id, manual: true)
-                        } label: {
-                            HStack(spacing: 12) {
-                                Image(systemName: "plus.circle.fill").foregroundStyle(theme.accent).font(.title3)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(food.title).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                                    Text(food.portion).font(.caption).foregroundStyle(.secondary)
+                    if !order.isEmpty {
+                        Section {
+                            ForEach(order, id: \.self) { id in
+                                if let food = QuickFoods.food(id) { pickedRow(food) }
+                            }
+                            .onDelete { offsets in
+                                for index in offsets {
+                                    picks[order[index]] = nil
+                                    fromSentence.remove(order[index])
                                 }
+                                order.remove(atOffsets: offsets)
                             }
+                        } header: {
+                            Text(T("quick.picked"))
                         }
-                    }
-                } header: {
-                    Text(T("quick.search"))
-                }
 
-                if !order.isEmpty {
-                    Section {
-                        ForEach(order, id: \.self) { id in
-                            if let food = QuickFoods.food(id) { pickedRow(food) }
-                        }
-                        .onDelete { offsets in
-                            for index in offsets {
-                                picks[order[index]] = nil
-                                fromSentence.remove(order[index])
+                        Section {
+                            ForEach(Nutrient.allCases) { nutrient in
+                                let level = NutrientInsight.level(for: total[nutrient] / max(targets.daily[nutrient], 0.0001))
+                                HStack(spacing: 12) {
+                                    MiniPlate(nutrient: nutrient, level: level.fill, size: 30)
+                                    Text(nutrient.title).foregroundStyle(Gruen.ink)
+                                    Spacer(minLength: 8)
+                                    Text(T("level.\(level.rawValue)")).foregroundStyle(Gruen.mute)
+                                }
+                                .accessibilityElement(children: .combine)
                             }
-                            order.remove(atOffsets: offsets)
+                        } header: {
+                            Text(T("quick.result"))
+                        } footer: {
+                            Text(T("quick.source"))
                         }
-                    } header: {
-                        Text(T("quick.picked"))
-                    }
-
-                    Section {
-                        ForEach(Nutrient.allCases) { nutrient in
-                            let ratio = total[nutrient] / max(targets.daily[nutrient], 0.0001)
-                            HStack {
-                                Image(systemName: nutrient.systemImage).foregroundStyle(nutrient.tint).frame(width: 24)
-                                Text(nutrient.title).font(theme.font(.subheadline))
-                                Spacer()
-                                Text(T("level.\(NutrientInsight.level(for: ratio).rawValue)"))
-                                    .font(theme.font(.subheadline, weight: .bold))
-                            }
-                        }
-                    } header: {
-                        Text(T("quick.result"))
-                    } footer: {
-                        Text(T("quick.source"))
                     }
                 }
+                .listRowBackground(Gruen.soft)
             }
             .scrollDismissesKeyboard(.interactively)
+            .scrollContentBackground(.hidden)
+            .background(Gruen.page.ignoresSafeArea())
             .onAppear {
                 if !prefill.isEmpty && sentence.isEmpty { sentence = prefill }
             }
@@ -151,11 +152,7 @@ struct QuickEntryView: View {
     private func pickedRow(_ food: QuickFood) -> some View {
         let amount = picks[food.id] ?? 1
         return Stepper(value: Binding(get: { amount }, set: { picks[food.id] = $0 }), in: 0.5...4, step: 0.5) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(food.title).font(theme.font(.subheadline, weight: .semibold))
-                Text(T("quick.portions", amount.formatted(.number.precision(.fractionLength(0...1))), food.portion))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
+            RowText(title: food.title, detail: T("quick.portions", amount.formatted(.number.precision(.fractionLength(0...1))), food.portion))
         }
     }
 

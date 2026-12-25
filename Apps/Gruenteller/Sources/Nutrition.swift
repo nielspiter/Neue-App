@@ -1,6 +1,5 @@
 import Foundation
 import Observation
-import SwiftUI
 import PhotoCore
 
 /// Die sechs Nährstoffe, auf die vegan lebende Menschen besonders achten.
@@ -19,28 +18,11 @@ enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
         }
     }
 
-    var systemImage: String {
-        switch self {
-        case .protein: return "bolt.fill"
-        case .iron: return "drop.fill"
-        case .calcium: return "figure.stand"
-        case .iodine: return "sparkles"
-        case .b12: return "pills.fill"
-        case .omega3: return "leaf.fill"
-        }
-    }
+    /// Name mitten im Satz (Englisch klein geschrieben).
+    var inSentence: String { T("nut.\(rawValue).in") }
 
-    /// Eigene, gut unterscheidbare Farbe je Nährstoff (Blütenblätter, Balken).
-    var tint: Color {
-        switch self {
-        case .protein: return Color(hex: 0x2F9E5B)
-        case .iron: return Color(hex: 0xA8683A)
-        case .calcium: return Color(hex: 0x5B8DEF)
-        case .iodine: return Color(hex: 0x9B6BD6)
-        case .b12: return Color(hex: 0xE39B26)
-        case .omega3: return Color(hex: 0x1E9AA8)
-        }
-    }
+    /// Reihenfolge der Felder auf dem Teller: oben beginnend, im Uhrzeigersinn.
+    static let plateOrder: [Nutrient] = [.protein, .b12, .iodine, .calcium, .omega3, .iron]
 
     /// Geschätzte Menge ohne Scheingenauigkeit: ganze Zahl mit "ca.", unter 1 als "unter 1".
     /// Nur Eiweiß und Eisen lassen sich aus sichtbaren Zutaten grob in Zahlen schätzen. Jod, B12, Calcium und Omega-3
@@ -64,6 +46,11 @@ enum Nutrient: String, CaseIterable, Codable, Identifiable, Sendable {
     /// Menge eines gespeicherten Tellers: aus der Tabelle gerechnet als Zahl, aus einem Foto nur als Spanne.
     func shown(_ value: Double, source: String, confidence: String) -> String {
         source == "table" ? format(value) : span(value, certainty: .from(confidence))
+    }
+
+    /// Richtwert als Zahl und Einheit getrennt, z. B. („1,1“, „g“). Ohne überflüssige Nachkommastelle.
+    func parts(_ value: Double) -> (String, String) {
+        (value.formatted(.number.precision(.fractionLength(0...1)).grouping(.never)), unit)
     }
 
     /// Menge lesbar mit sinnvollen Nachkommastellen.
@@ -144,13 +131,6 @@ enum Supplement: String, CaseIterable, Codable, Identifiable, Sendable {
         case .algae: return .omega3
         }
     }
-    var systemImage: String {
-        switch self {
-        case .b12: return "pills.fill"
-        case .iodine: return "capsule.fill"
-        case .algae: return "drop.circle.fill"
-        }
-    }
 }
 
 /// Persönliche Tagesziele aus dem Fragebogen. Angelehnt an die Referenzwerte von DGE/D-A-CH, ohne Gewähr.
@@ -222,21 +202,19 @@ struct NutrientTargets: Codable, Equatable, Sendable {
     static let fallback = NutrientTargets.make(from: OnboardingAnswers())
 }
 
-/// Ampel-Stufe eines Nährstoffs.
+/// Stufe eines Nährstoffs in der Woche.
 enum Light: String, Sendable {
     case green, yellow, red, empty
 
-    var color: Color {
+    var label: String { T("light.\(rawValue)") }
+    /// Füllstand des Felds auf dem Teller: 2 = voll, 1 = teilweise, 0 = noch Platz.
+    var fill: Int {
         switch self {
-        case .green: return Color(hex: 0x2FA45A)
-        case .yellow: return Color(hex: 0xE7B416)
-        case .red: return Color(hex: 0xD9483B)
-        case .empty: return Color.secondary.opacity(0.35)
+        case .green: return 2
+        case .yellow: return 1
+        case .red, .empty: return 0
         }
     }
-
-    var label: String { T("light.\(rawValue)") }
-    var shortLabel: String { T("light.short.\(rawValue)") }
 
     static func from(ratio: Double) -> Light {
         ratio >= 0.9 ? .green : ratio >= 0.6 ? .yellow : .red
@@ -253,7 +231,8 @@ struct Coverage: Equatable, Sendable {
     var averagePerDay: Double
 }
 
-/// Wochen-Ampel: Schnitt der erfassten Tage einer Kalenderwoche, Ergänzungen eingerechnet.
+/// Wochenteller: Schnitt der erfassten Tage einer Kalenderwoche, Ergänzungen eingerechnet. Der laufende Tag zählt erst
+/// ab zwei Mahlzeiten mit, sonst sähe jeder Morgen nach einer Lücke aus.
 struct WeekStatus: Equatable, Sendable {
     struct Entry: Sendable {
         var date: Date
@@ -270,9 +249,16 @@ struct WeekStatus: Equatable, Sendable {
     var weekStart: Date
     var loggedDays: Int
     var coverage: [Coverage]
-    /// Teller dieser Woche und wie viele davon unsicher geschätzt sind (gleiche Grundmenge wie die Ampel).
+    /// Gezählte Teller dieser Woche und wie viele davon unsicher geschätzt sind (gleiche Grundmenge wie der Wochenteller).
     var plateCount: Int = 0
     var uncertainCount: Int = 0
+    /// Tage (Tagesbeginn), die im Schnitt stecken.
+    var countedDays: Set<Date> = []
+    /// Heute liegt genau eine Mahlzeit vor, die noch nicht mitzählt.
+    var todayPending: Bool = false
+
+    /// Ab so vielen Mahlzeiten zählt der laufende Tag im Schnitt mit.
+    static let mealsUntilTodayCounts = 2
 
     var greenCount: Int { coverage.filter { $0.light == .green }.count }
     /// Lücken, die größte zuerst.
@@ -284,7 +270,7 @@ struct WeekStatus: Equatable, Sendable {
 
     static func compute(
         entries: [Entry], supplements: [SupplementTaken], targets: NutrientTargets,
-        weekOf day: Date = .now, calendar: Calendar = .current
+        weekOf day: Date = AppClock.now, calendar: Calendar = .current, now: Date = AppClock.now
     ) -> WeekStatus {
         let interval = calendar.dateInterval(of: .weekOfYear, for: day)
             ?? DateInterval(start: calendar.startOfDay(for: day), duration: 7 * 86_400)
@@ -301,7 +287,16 @@ struct WeekStatus: Equatable, Sendable {
         for taken in weekSupps {
             suppDays[taken.supplement, default: []].insert(calendar.startOfDay(for: taken.date))
         }
-        let days = Set(perDay.keys).union(suppDays.values.flatMap { $0 })
+        var days = Set(perDay.keys).union(suppDays.values.flatMap { $0 })
+        let today = calendar.startOfDay(for: now)
+        let mealsToday = weekEntries.filter { calendar.startOfDay(for: $0.date) == today }.count
+        // Der allererste erfasste Tag der Woche zählt sofort, sonst bliebe der Teller nach dem ersten Foto leer.
+        let hasOtherMeals = perDay.keys.contains { $0 != today }
+        var todayPending = false
+        if days.contains(today), mealsToday < mealsUntilTodayCounts, hasOtherMeals {
+            days.remove(today)
+            todayPending = mealsToday > 0
+        }
         guard !days.isEmpty else {
             return WeekStatus(
                 weekStart: interval.start, loggedDays: 0,
@@ -328,8 +323,10 @@ struct WeekStatus: Equatable, Sendable {
             let ratio = ratioSum / Double(days.count)
             return Coverage(nutrient: nutrient, ratio: ratio, light: .from(ratio: ratio), averagePerDay: amountSum / Double(days.count))
         }
+        let counted = weekEntries.filter { days.contains(calendar.startOfDay(for: $0.date)) }
         return WeekStatus(weekStart: interval.start, loggedDays: days.count, coverage: coverage,
-                          plateCount: weekEntries.count, uncertainCount: weekEntries.filter(\.uncertain).count)
+                          plateCount: counted.count, uncertainCount: counted.filter(\.uncertain).count,
+                          countedDays: days, todayPending: todayPending)
     }
 }
 

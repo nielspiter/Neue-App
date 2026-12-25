@@ -2,10 +2,12 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil: Tagesziele, Ergänzungen, Erinnerungen und die gemeinsamen Einstellungen des Kerns.
+/// Ich: der Teller mit deinen Richtwerten, B12, Erinnerungen, Einkaufstag, Angaben und die Einstellungen des Kerns.
 struct ProfileScreen: View {
-    @Environment(\.theme) private var theme
+    private enum Page: String, Hashable { case reminders, person, settings }
+
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @AppStorage("gruen.rem.supplement") private var supplementReminder = false
@@ -17,105 +19,243 @@ struct ProfileScreen: View {
 
     /// Einkaufstag (1 = Sonntag … 7 = Samstag, 0 = keiner). Früher im Fragebogen gefragt, jetzt nur hier.
     @AppStorage("gruen.shopDay") private var shopDay = 0
+    @State private var path: [Page] = []
+
     private var shopWeekday: Int { shopDay > 0 ? shopDay : (OnboardingStore.load().int("shopDay") ?? 0) }
+    private var targets: NutrientTargets { targetsStore.current }
 
     var body: some View {
-        NavigationStack {
-            CoreSettingsView(onDeleteAllData: deleteAll) {
-                targetsSection
-                supplementsSection
-                remindersSection
-            }
-            .navigationTitle(T("tab.profile"))
-            // Platz unter der letzten Zeile, damit der Foto-Knopf der Menüleiste nichts verdeckt.
-            .safeAreaInset(edge: .bottom) { Color.clear.frame(height: 44) }
-        }
-    }
-
-    @ViewBuilder
-    private var targetsSection: some View {
-        if let targets = targetsStore.targets {
-            Section {
-                Stepper(value: Binding(
-                    get: { targets.daily.protein },
-                    set: { targetsStore.targets?.daily.protein = $0 }
-                ), in: 30...250, step: 5) {
-                    LabeledContent(Nutrient.protein.title, value: Nutrient.protein.format(targets.daily.protein))
-                }
-                Stepper(value: Binding(
-                    get: { targets.daily.iron },
-                    set: { targetsStore.targets?.daily.iron = $0 }
-                ), in: 5...30, step: 1) {
-                    LabeledContent(Nutrient.iron.title, value: Nutrient.iron.format(targets.daily.iron))
-                }
-                ForEach([Nutrient.calcium, .iodine, .b12, .omega3]) { nutrient in
-                    LabeledContent(nutrient.title, value: nutrient.format(targets.daily[nutrient]))
-                }
-                Button(T("profile.redo")) { OnboardingStore.reset() }
-            } header: {
-                Text(T("profile.targets"))
-            } footer: {
-                Text(T("plan.source"))
-            }
-        }
-    }
-
-    @ViewBuilder
-    private var supplementsSection: some View {
-        if let targets = targetsStore.targets {
-            Section {
-                ForEach(Supplement.allCases) { supplement in
-                    Toggle(isOn: Binding(
-                        get: { targets.supplements.contains(supplement) },
-                        set: { on in
-                            var list = targetsStore.targets?.supplements ?? []
-                            list.removeAll { $0 == supplement }
-                            if on { list.append(supplement) }
-                            targetsStore.targets?.supplements = Supplement.allCases.filter { list.contains($0) }
-                        }
-                    )) {
-                        Label(supplement.title, systemImage: supplement.systemImage)
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    PageTitle(T("me.title"))
+                    Text(T("me.sub")).font(.subheadline).foregroundStyle(Gruen.mute).padding(.top, 4)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if typeSize.isAccessibilitySize {
+                        targetList.padding(.top, 16)
+                    } else {
+                        TargetPlate(targets: targets).padding(.top, 10)
                     }
+                    rows.padding(.top, 22)
+                    SmallPrint(T("disclaimer")).padding(.top, 20)
                 }
-                if targets.supplements.contains(.b12) {
-                    Toggle(T("profile.b12weekly"), isOn: Binding(
-                        get: { targets.b12Weekly },
-                        set: { targetsStore.targets?.b12Weekly = $0 }
-                    ))
+                .padding(.horizontal, Gruen.margin)
+                .padding(.top, 4)
+                .padding(.bottom, 28)
+            }
+            .background(Gruen.page.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .reminders: remindersPage
+                case .person: personPage
+                case .settings: settingsPage
                 }
-            } header: {
-                Text(T("profile.supplements"))
-            } footer: {
-                Text(T("profile.supplements.footer"))
+            }
+            .onAppear {
+                // Nur für Bildschirmfotos: gleich eine Unterseite öffnen.
+                if path.isEmpty, let shot = UserDefaults.standard.string(forKey: "shotPage").flatMap(Page.init(rawValue:)) { path = [shot] }
             }
         }
     }
 
-    private var remindersSection: some View {
-        Section {
-            Toggle(T("profile.rem.supplement"), isOn: $supplementReminder)
-                .onChange(of: supplementReminder) { _, on in Task { await updateSupplementReminder(on) } }
-            Picker(T("profile.shopDay"), selection: Binding(get: { shopWeekday }, set: { shopDay = $0 })) {
+    private var targetList: some View {
+        VStack(spacing: 0) {
+            ForEach(Nutrient.plateOrder) { nutrient in
+                HStack(spacing: 16) {
+                    MiniPlate(nutrient: nutrient, level: 0, size: 54)
+                    RowText(title: nutrient.title, detail: nutrient.format(targets.daily[nutrient]))
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 10)
+                .accessibilityElement(children: .combine)
+                Rule()
+            }
+        }
+    }
+
+    // MARK: Zeilen
+
+    private var rows: some View {
+        VStack(spacing: 0) {
+            Toggle(isOn: supplementBinding(.b12)) {
+                Text(T(targets.b12Weekly ? "me.b12.weekly" : "me.b12")).foregroundStyle(Gruen.ink)
+            }
+            .tint(Gruen.green)
+            .padding(.vertical, 6)
+            .frame(minHeight: 52)
+            Rule()
+            link(.reminders, T("profile.reminders"), reminderText)
+            Rule()
+            shopDayRow
+            Rule()
+            link(.person, T("me.person"), personText)
+            Rule()
+            link(.settings, T("me.settings"), "")
+        }
+    }
+
+    private func link(_ page: Page, _ title: String, _ value: String) -> some View {
+        Button { path.append(page) } label: {
+            FlexRow {
+                Text(title).foregroundStyle(Gruen.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            } trailing: {
+                HStack(spacing: 8) {
+                    Text(value).foregroundStyle(Gruen.mute).multilineTextAlignment(.leading)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var shopDayRow: some View {
+        Menu {
+            Picker(T("profile.shopDay"), selection: Binding(get: { shopWeekday }, set: { setShopDay($0) })) {
                 Text(T("profile.shopDay.none")).tag(0)
                 ForEach([2, 3, 4, 5, 6, 7, 1], id: \.self) { day in
                     Text(Calendar.current.weekdaySymbols[day - 1]).tag(day)
                 }
             }
-            .onChange(of: shopDay) { _, _ in Task { await updateShoppingReminder(shoppingReminder) } }
-            if shopWeekday > 0 {
-                Toggle(T("profile.rem.shopping"), isOn: $shoppingReminder)
-                    .onChange(of: shoppingReminder) { _, on in Task { await updateShoppingReminder(on) } }
+        } label: {
+            FlexRow {
+                Text(T("profile.shopDay")).foregroundStyle(Gruen.ink)
+            } trailing: {
+                HStack(spacing: 8) {
+                    Text(shopWeekday > 0 ? Calendar.current.weekdaySymbols[shopWeekday - 1] : T("profile.shopDay.none"))
+                        .foregroundStyle(Gruen.mute)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
+                }
             }
-            Toggle(T("profile.rem.meal"), isOn: $mealReminder)
-                .onChange(of: mealReminder) { _, on in Task { await updateMealReminder(on) } }
-            Toggle(T("profile.rem.blood"), isOn: $bloodReminder)
-                .onChange(of: bloodReminder) { _, on in Task { await updateBloodReminder(on) } }
-        } header: {
-            Text(T("profile.reminders"))
-        } footer: {
-            Text(T("profile.reminders.footer"))
         }
+        .buttonStyle(.plain)
     }
+
+    private var reminderText: String {
+        if supplementReminder { return T(targets.b12Weekly ? "me.rem.weekly" : "me.rem.daily") }
+        return T(shoppingReminder || mealReminder || bloodReminder ? "me.rem.on" : "me.rem.off")
+    }
+
+    private var personText: String {
+        let weight = T("me.weight", Int(targets.weightKg.rounded()))
+        guard let year = OnboardingStore.load().int("birthYear") else { return weight }
+        return weight + ", " + T("me.age", AgeGate.age(birthYear: year, now: AppClock.now))
+    }
+
+    private func setShopDay(_ day: Int) {
+        shopDay = day
+        if day == 0 {
+            // Auch eine alte Antwort aus dem Fragebogen gilt dann nicht mehr.
+            var answers = OnboardingStore.load()
+            answers.values["shopDay"] = nil
+            OnboardingStore.save(answers)
+            shoppingReminder = false
+        }
+        Task { await updateShoppingReminder(shoppingReminder) }
+    }
+
+    private func supplementBinding(_ supplement: Supplement) -> Binding<Bool> {
+        Binding(
+            get: { targets.supplements.contains(supplement) },
+            set: { on in
+                var next = targets
+                var list = next.supplements.filter { $0 != supplement }
+                if on { list.append(supplement) }
+                next.supplements = Supplement.allCases.filter { list.contains($0) }
+                targetsStore.targets = next
+            }
+        )
+    }
+
+    // MARK: Unterseiten
+
+    private var remindersPage: some View {
+        Form {
+            Section {
+                Toggle(T("profile.rem.supplement"), isOn: $supplementReminder)
+                    .onChange(of: supplementReminder) { _, on in Task { await updateSupplementReminder(on) } }
+                if shopWeekday > 0 {
+                    Toggle(T("profile.rem.shopping"), isOn: $shoppingReminder)
+                        .onChange(of: shoppingReminder) { _, on in Task { await updateShoppingReminder(on) } }
+                }
+                Toggle(T("profile.rem.meal"), isOn: $mealReminder)
+                    .onChange(of: mealReminder) { _, on in Task { await updateMealReminder(on) } }
+                Toggle(T("profile.rem.blood"), isOn: $bloodReminder)
+                    .onChange(of: bloodReminder) { _, on in Task { await updateBloodReminder(on) } }
+            } footer: {
+                Text(T(shopWeekday > 0 ? "profile.reminders.footer" : "me.rem.shopHint")).foregroundStyle(Gruen.mute)
+            }
+            .listRowBackground(Gruen.soft)
+        }
+        .modifier(SubPage(title: T("profile.reminders")))
+    }
+
+    private var personPage: some View {
+        Form {
+            Section {
+                Stepper(value: dailyBinding(\.protein), in: 30...250, step: 5) {
+                    LabeledContent(Nutrient.protein.title, value: Nutrient.protein.format(targets.daily.protein))
+                }
+                Stepper(value: dailyBinding(\.iron), in: 5...30, step: 1) {
+                    LabeledContent(Nutrient.iron.title, value: Nutrient.iron.format(targets.daily.iron))
+                }
+                ForEach([Nutrient.calcium, .iodine, .b12, .omega3]) { nutrient in
+                    LabeledContent(nutrient.title, value: nutrient.format(targets.daily[nutrient]))
+                }
+            } header: {
+                Text(T("profile.targets"))
+            } footer: {
+                Text(T("plan.source")).foregroundStyle(Gruen.mute)
+            }
+            .listRowBackground(Gruen.soft)
+            Section {
+                ForEach(Supplement.allCases) { supplement in
+                    Toggle(supplement.title, isOn: supplementBinding(supplement))
+                }
+                if targets.supplements.contains(.b12) {
+                    Toggle(T("profile.b12weekly"), isOn: Binding(
+                        get: { targets.b12Weekly },
+                        set: { on in
+                            var next = targets
+                            next.b12Weekly = on
+                            targetsStore.targets = next
+                            if supplementReminder { Task { await updateSupplementReminder(true) } }
+                        }
+                    ))
+                }
+            } header: {
+                Text(T("profile.supplements"))
+            } footer: {
+                Text(T("profile.supplements.footer")).foregroundStyle(Gruen.mute)
+            }
+            .listRowBackground(Gruen.soft)
+            Section {
+                Button(T("profile.redo")) { OnboardingStore.reset() }.foregroundStyle(Gruen.ink)
+            }
+            .listRowBackground(Gruen.soft)
+        }
+        .modifier(SubPage(title: T("me.person")))
+    }
+
+    private var settingsPage: some View {
+        CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
+            .navigationTitle(T("me.settings"))
+            .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func dailyBinding(_ key: WritableKeyPath<NutrientAmounts, Double>) -> Binding<Double> {
+        Binding(
+            get: { targets.daily[keyPath: key] },
+            set: { value in
+                var next = targets
+                next.daily[keyPath: key] = value
+                targetsStore.targets = next
+            }
+        )
+    }
+
+    // MARK: Erinnerungen
 
     private func updateSupplementReminder(_ on: Bool) async {
         Reminders.cancel(["gruen.supplement"])
@@ -139,7 +279,7 @@ struct ProfileScreen: View {
 
     private func updateMealReminder(_ on: Bool) async {
         if on, !(await Reminders.requestPermission()) { mealReminder = false }
-        await MealReminder.refresh(todayDates: plates.on(.now).map(\.date))
+        await MealReminder.refresh(todayDates: plates.on(AppClock.now).map(\.date))
     }
 
     private func updateBloodReminder(_ on: Bool) async {
@@ -154,6 +294,7 @@ struct ProfileScreen: View {
         try? context.delete(model: SupplementLog.self)
         try? context.delete(model: ShoppingItem.self)
         try? context.save()
+        PlatePhotos.clear()
         targetsStore.targets = nil
         badges.reset()
         supplementReminder = false
@@ -161,6 +302,21 @@ struct ProfileScreen: View {
         bloodReminder = false
         bloodCheckDone = false
         mealReminder = false
+        shopDay = 0
         Reminders.cancel(["gruen.supplement", "gruen.shopping", "gruen.blood", MealReminder.id])
+    }
+}
+
+/// Unterseiten mit Formular: Seite wie überall, Zeilen auf zarter Fläche.
+private struct SubPage: ViewModifier {
+    let title: String
+
+    func body(content: Content) -> some View {
+        content
+            .scrollContentBackground(.hidden)
+            .background(Gruen.page.ignoresSafeArea())
+            .toggleStyle(SwitchToggleStyle(tint: Gruen.green))
+            .navigationTitle(title)
+            .navigationBarTitleDisplayMode(.inline)
     }
 }

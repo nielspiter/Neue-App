@@ -5,31 +5,37 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "vegan"
 
-    /// Zeile "Grünteller (Vegan-Coach)" in docs/VARIANTEN.md.
-    static let theme = Theme(
-        accent: Color(hex: 0x3B8F5A),
-        accentSecondary: Color(hex: 0xE0A526),
-        onAccent: .white,
-        fontDesign: .rounded,
-        cornerRadius: 20,
-        scanSymbol: "leaf.fill",
-        surface: .elevated,
-        buttonShape: .rounded,
-        buttonFill: .gradient,
-        backdrop: .plain,
-        headingWeight: .bold,
-        layout: LayoutVariants(
-            shell: .dock,
-            onboardingProgress: .segments,
-            onboardingOptions: .rows,
-            onboardingCentered: true,
-            entry: .planThenMain,
-            paywall: .comparison,
-            discovery: .checklist,
-            captureFrame: .corners,
-            roadmap: .cards
+    /// Porzellan und Tinte: ein weißer Teller, schwarze Schrift und Knöpfe. Grün gehört nur den Feldern (siehe LEITBILD.md).
+    static let theme: Theme = {
+        var theme = Theme(
+            accent: Gruen.ink,
+            accentSecondary: Gruen.ink,
+            onAccent: Gruen.onInk,
+            fontDesign: .default,
+            cornerRadius: 18,
+            scanSymbol: "camera",
+            surface: .outlined,
+            buttonShape: .capsule,
+            buttonFill: .solid,
+            backdrop: .plain,
+            headingWeight: .semibold,
+            layout: LayoutVariants(
+                shell: .classic,
+                onboardingProgress: .segments,
+                onboardingOptions: .rows,
+                onboardingCentered: false,
+                entry: .planThenMain,
+                paywall: .calm,
+                discovery: .rings,
+                captureFrame: .plate,
+                roadmap: .timeline,
+                consent: .hairline,
+                profile: .list
+            )
         )
-    )
+        theme.page = Gruen.page
+        return theme
+    }()
 
     static let config = AppConfig(
         id: appID,
@@ -51,24 +57,18 @@ enum AppRecipe {
         showsMedicalDisclaimer: true
     )
 
-    /// Ehrlich: Ampel, Einkaufsliste, Ergänzungen und Verlauf gehen auch ohne Abo.
+    /// Der Kern braucht einen Inhalt; gezeigt wird die eigene Bezahlseite (`PlatePaywall`).
     static let paywall = PaywallContent(
         headline: T("paywall.headline"),
         subheadline: T("paywall.sub"),
-        benefits: [
-            PaywallBenefit(systemImage: "camera.viewfinder", text: T("paywall.b.scans"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "arrow.triangle.swap", text: T("paywall.b.swaps"), freeValue: "3×", premiumValue: "∞"),
-            PaywallBenefit(systemImage: "circle.grid.3x3.fill", text: T("paywall.b.lights"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "cart.fill", text: T("paywall.b.shopping"), freeValue: "✓"),
-            PaywallBenefit(systemImage: "pills.fill", text: T("paywall.b.supplements"), freeValue: "✓")
-        ],
-        symbol: "leaf.fill"
+        benefits: [],
+        symbol: "camera"
     )
 
     static func scanConfig(focus: [Nutrient], supplements: [Supplement]) -> ScanFlowConfig {
         ScanFlowConfig(
             title: T("scan.title"),
-            tips: [T("scan.tip.1"), T("scan.tip.2"), T("scan.tip.3")],
+            tips: [T("scan.tip.2"), T("scan.tip.3")],
             analyzingSteps: [T("scan.step.1"), T("scan.step.2"), T("scan.step.3"), T("scan.step.4")],
             descriptionPrompt: T("scan.describe"),
             context: {
@@ -95,10 +95,6 @@ enum AppRecipe {
 
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "leaf.circle.fill", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
             OnboardingQuestion(
                 id: "since", title: T("q.since.title"),
                 kind: .choice([
@@ -160,7 +156,7 @@ enum AppRecipe {
             ),
             OnboardingQuestion(
                 id: "ready", title: T("q.ready.title"), subtitle: T("q.ready.sub"),
-                kind: .info(systemImage: "circle.grid.3x3.fill", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
+                kind: .info(systemImage: "chart.pie", bullets: [T("q.ready.b1"), T("q.ready.b2"), T("q.ready.b3")])
             )
         ]
     }

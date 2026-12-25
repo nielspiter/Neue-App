@@ -1,213 +1,204 @@
 import SwiftUI
 import PhotoCore
 
-/// "Nährstoff-Blüte": sechs Blätter um das Foto, jedes so lang wie der Anteil am Tagesziel.
-struct NutrientFlower: View {
-    /// Anteil je Nährstoff (1 = Tagesziel), wird bei 1 gekappt.
-    let ratios: [Nutrient: Double]
-    var image: UIImage?
-    var size: CGFloat = 260
+/// Fotos der Teller, einmal entpackt und im Speicher gehalten (die Woche zeigt dieselben Bilder auf mehreren Seiten).
+@MainActor
+enum PlatePhotos {
+    private static let cache = NSCache<NSUUID, UIImage>()
 
-    @State private var grown = false
+    static func image(_ plate: Plate) -> UIImage? {
+        if let known = cache.object(forKey: plate.id as NSUUID) { return known }
+        guard let data = plate.photo, let image = UIImage(data: data) else { return nil }
+        cache.setObject(image, forKey: plate.id as NSUUID)
+        return image
+    }
+
+    static func clear() { cache.removeAllObjects() }
+
+    /// Quadrat um den Teller: der Kreis der Kamera, sonst die Mitte des Fotos.
+    static func square(_ image: UIImage, focus: CGRect?) -> UIImage {
+        let part = PlateCrop.rect(size: image.size, focus: focus)
+        guard part.width > 0, part.height > 0 else { return image }
+        let side = min(part.width, 1200)
+        let scale = side / part.width
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            image.draw(in: CGRect(x: -part.minX * scale, y: -part.minY * scale,
+                                  width: image.size.width * scale, height: image.size.height * scale))
+        }
+    }
+
+    /// Mitgeliefertes Beispielfoto.
+    static func sample(_ name: String) -> UIImage? {
+        Bundle.main.path(forResource: name, ofType: "jpg").flatMap { UIImage(contentsOfFile: $0) }
+    }
+}
+
+enum PlateCrop {
+    /// Quadratischer Ausschnitt in Bildpunkten. `focus` in Anteilen (0 bis 1); ohne Angabe die Bildmitte.
+    static func rect(size: CGSize, focus: CGRect?) -> CGRect {
+        var side = min(size.width, size.height)
+        var center = CGPoint(x: size.width / 2, y: size.height / 2)
+        if let focus, focus.width > 0, focus.height > 0 {
+            side = min(side, max(focus.width * size.width, focus.height * size.height))
+            center = CGPoint(x: focus.midX * size.width, y: focus.midY * size.height)
+        }
+        let x = min(max(center.x - side / 2, 0), size.width - side)
+        let y = min(max(center.y - side / 2, 0), size.height - side)
+        return CGRect(x: x, y: y, width: side, height: side)
+    }
+}
+
+/// Eine Woche als Teller: Stand, Felder und die Fotos darin.
+@MainActor
+struct WeekPlate {
+    let week: WeekStatus
+    let fields: [Nutrient: PlateField]
+    let pictures: [Nutrient: UIImage]
+
+    init(plates: [Plate], logs: [SupplementLog], targets: NutrientTargets, weekOf day: Date = AppClock.now) {
+        let week = WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets, weekOf: day)
+        let end = Calendar.current.date(byAdding: .day, value: 7, to: week.weekStart) ?? week.weekStart
+        let covered = Set(logs.filter { $0.date >= week.weekStart && $0.date < end }.compactMap { $0.supplement?.covers })
+        let fields = PlateFill.week(week, meals: plates.meals, covered: covered)
+        var pictures: [Nutrient: UIImage] = [:]
+        for (nutrient, field) in fields {
+            guard case .photo(let id) = field.source, let plate = plates.first(where: { $0.id == id }) else { continue }
+            pictures[nutrient] = PlatePhotos.image(plate)
+        }
+        self.week = week
+        self.fields = fields
+        self.pictures = pictures
+    }
+
+    var levels: [Nutrient: Int] { fields.mapValues(\.level) }
+
+    /// „gut erfasst“, „etwas erfasst“, „noch Platz“.
+    var words: [Nutrient: String] {
+        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, (week.coverage(for: $0)?.light ?? .empty).label) })
+    }
+
+    /// Größte Lücke zuerst.
+    var order: [Nutrient] {
+        week.coverage.sorted { $0.ratio == $1.ratio ? $0.nutrient.rawValue < $1.nutrient.rawValue : $0.ratio < $1.ratio }.map(\.nutrient)
+    }
+
+    func view(radius: CGFloat, gap: CGFloat = 5, plus: Set<Nutrient> = [], plusRadius: CGFloat = 17, plusAt: CGFloat = 0.6,
+              marked: Nutrient? = nil, onTap: ((Nutrient) -> Void)? = nil) -> PlateView {
+        PlateView(radius: radius, fields: fields, pictures: pictures, gap: gap, plus: plus, plusRadius: plusRadius, plusAt: plusAt,
+                  marked: marked, words: words, onTap: onTap)
+    }
+
+    /// Welche Nährstoffe heute durch abgehakte Ergänzungen gedeckt sind (B12 auch durch die Wochendosis).
+    static func coveredToday(logs: [SupplementLog], targets: NutrientTargets) -> Set<Nutrient> {
+        let calendar = Calendar.current
+        var out: Set<Nutrient> = []
+        for log in logs {
+            guard let supplement = log.supplement else { continue }
+            let weekly = supplement == .b12 && targets.b12Weekly
+                && calendar.isDate(log.date, equalTo: AppClock.now, toGranularity: .weekOfYear)
+            if weekly || AppClock.isToday(log.date) { out.insert(supplement.covers) }
+        }
+        return out
+    }
+}
+
+/// Zeitraum einer Woche, z. B. „11.–17. Januar“.
+enum WeekLabel {
+    static func range(from start: Date, wide: Bool = false) -> String {
+        let end = Calendar.current.date(byAdding: .day, value: 6, to: start) ?? start
+        let style = Date.IntervalFormatStyle().day().month(wide ? .wide : .abbreviated)
+        return (start..<max(end, start.addingTimeInterval(1))).formatted(style)
+    }
+}
+
+/// Erklärung der zwei Füllungen: Foto = geschätzt, Grün = selbst angegeben.
+struct PlateLegend: View {
+    let sample: UIImage?
 
     var body: some View {
-        let inner = size * 0.27
-        ZStack {
-            ForEach(Array(Nutrient.allCases.enumerated()), id: \.element) { index, nutrient in
-                let ratio = min(max(ratios[nutrient] ?? 0, 0), 1)
-                PetalShape(index: index, count: Nutrient.allCases.count, innerRadius: inner, fraction: 1)
-                    .fill(nutrient.tint.opacity(0.12))
-                PetalShape(index: index, count: Nutrient.allCases.count, innerRadius: inner, fraction: grown ? max(ratio, 0.04) : 0.04)
-                    .fill(nutrient.tint.gradient)
-            }
-            Group {
-                if let image {
-                    Image(uiImage: image).resizable().scaledToFill()
-                } else {
-                    Image(systemName: "leaf.fill").font(.system(size: inner * 0.7)).foregroundStyle(.white)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.green.gradient)
+        HStack(spacing: 16) {
+            HStack(spacing: 6) {
+                Group {
+                    if let sample {
+                        Image(uiImage: sample).resizable().scaledToFill()
+                    } else {
+                        Gruen.quiet
+                    }
                 }
+                .frame(width: 14, height: 14)
+                .clipShape(Circle())
+                Text(T("plate.legend.photo"))
             }
-            .frame(width: inner * 2 - 8, height: inner * 2 - 8)
-            .clipShape(Circle())
-            .overlay(Circle().stroke(.background, lineWidth: 4))
-            ForEach(Array(Nutrient.allCases.enumerated()), id: \.element) { index, nutrient in
-                let angle = PetalShape.midAngle(index: index, count: Nutrient.allCases.count)
-                Image(systemName: nutrient.systemImage)
-                    .font(.system(size: 12, weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(width: 24, height: 24)
-                    .background(nutrient.tint, in: Circle())
-                    .offset(x: cos(angle.radians) * (size / 2 + 2), y: sin(angle.radians) * (size / 2 + 2))
+            HStack(spacing: 6) {
+                Circle().fill(Gruen.field).overlay(Circle().strokeBorder(Gruen.green, lineWidth: 1)).frame(width: 14, height: 14)
+                Text(T("plate.legend.own"))
             }
         }
-        .frame(width: size + 28, height: size + 28)
-        .onAppear { withAnimation(.spring(response: 0.9, dampingFraction: 0.75).delay(0.15)) { grown = true } }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Nutrient.allCases.map { "\($0.title): \(T("level.\(NutrientInsight.level(for: ratios[$0] ?? 0).rawValue)"))" }.joined(separator: ", "))
-    }
-}
-
-/// Ein Blatt der Blüte (Ringsegment).
-struct PetalShape: Shape {
-    let index: Int
-    let count: Int
-    let innerRadius: CGFloat
-    var fraction: CGFloat
-
-    var animatableData: CGFloat {
-        get { fraction }
-        set { fraction = newValue }
-    }
-
-    static func midAngle(index: Int, count: Int) -> Angle {
-        .degrees(-90 + 360 / Double(count) * (Double(index) + 0.5))
-    }
-
-    func path(in rect: CGRect) -> Path {
-        let center = CGPoint(x: rect.midX, y: rect.midY)
-        let outerMax = min(rect.width, rect.height) / 2 - 14
-        let outer = innerRadius + (outerMax - innerRadius) * fraction
-        let step = 360 / Double(count)
-        let gap = 3.0
-        let start = Angle.degrees(-90 + step * Double(index) + gap / 2)
-        let end = Angle.degrees(-90 + step * Double(index + 1) - gap / 2)
-        var path = Path()
-        path.addArc(center: center, radius: outer, startAngle: start, endAngle: end, clockwise: false)
-        path.addArc(center: center, radius: innerRadius, startAngle: end, endAngle: start, clockwise: true)
-        path.closeSubpath()
-        return path
-    }
-}
-
-/// Ampel-Licht eines Nährstoffs für die Wochen-Ansicht.
-struct NutrientLight: View {
-    @Environment(\.theme) private var theme
-    let coverage: Coverage
-    /// Tagesziel; wenn gesetzt, steht unter dem Licht, was im Schnitt noch fehlt.
-    var target: Double = 0
-
-    private var missingText: String? {
-        guard target > 0, coverage.nutrient.photoEstimable, coverage.light == .yellow || coverage.light == .red else { return nil }
-        return T("week.missing", coverage.nutrient.span(target - coverage.averagePerDay))
-    }
-
-    var body: some View {
-        VStack(spacing: 8) {
-            ZStack {
-                Circle()
-                    .fill(coverage.light.color.gradient)
-                    .shadow(color: coverage.light == .empty ? .clear : coverage.light.color.opacity(0.45), radius: 10, y: 3)
-                Image(systemName: coverage.nutrient.systemImage)
-                    .font(.system(size: 20, weight: .bold))
-                    .foregroundStyle(.white)
-            }
-            .frame(width: 58, height: 58)
-            Text(coverage.nutrient.title)
-                .font(theme.font(.caption, weight: .semibold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-            Text(coverage.light.shortLabel)
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(.secondary)
-            if let missingText {
-                Text(missingText)
-                    .font(.caption2.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.8)
-            }
-        }
+        .font(.footnote)
+        .foregroundStyle(Gruen.mute)
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(coverage.nutrient.title): \(coverage.light.label)")
+        .accessibilityElement(children: .combine)
     }
 }
 
-/// Schmaler Balken für den Anteil am Tagesziel.
-struct ShareBar: View {
-    let ratio: Double
-    let tint: Color
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(tint.opacity(0.15))
-                Capsule().fill(tint.gradient).frame(width: max(geo.size.width * min(ratio, 1), 4))
-            }
-        }
-        .frame(height: 7)
-    }
-}
-
-/// Vorschaubild eines Tellers.
+/// Rundes Vorschaubild eines Tellers; ohne Foto ein grüner Kreis mit Haken (selbst eingetragen).
 struct PlateThumb: View {
-    @Environment(\.theme) private var theme
-    let data: Data?
-    var size: CGFloat = 52
+    let plate: Plate
+    var size: CGFloat = 44
 
     var body: some View {
         Group {
-            if let data, let image = UIImage(data: data) {
+            if let image = PlatePhotos.image(plate) {
                 Image(uiImage: image).resizable().scaledToFill()
             } else {
-                ZStack {
-                    theme.accent.opacity(0.14)
-                    Image(systemName: "leaf.fill").foregroundStyle(theme.accent)
+                Gruen.field.overlay {
+                    Image(systemName: "checkmark").font(.system(size: size * 0.36, weight: .semibold)).foregroundStyle(Gruen.onField)
                 }
             }
         }
         .frame(width: size, height: size)
         .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 }
 
-/// Zeile eines Tellers mit den sechs Nährstoffen als Punkte.
+/// Zeile eines Tellers: Foto, Name, Uhrzeit und der stärkste Nährstoff in Worten.
 struct PlateRow: View {
-    @Environment(\.theme) private var theme
     @Environment(TargetsStore.self) private var targetsStore
+    @Environment(\.dynamicTypeSize) private var typeSize
     let plate: Plate
 
+    private var detail: String {
+        let time = plate.date.formatted(date: .omitted, time: .shortened)
+        let parts = [time, PlateStory.strongest(plate.amounts, targets: targetsStore.current),
+                     plate.confidence == "low" ? T("row.uncertain") : nil]
+        return parts.compactMap { $0 }.joined(separator: ", ")
+    }
+
     var body: some View {
-        Card(padding: 12) {
-            HStack(spacing: 12) {
-                PlateThumb(data: plate.photo)
-                VStack(alignment: .leading, spacing: 5) {
-                    HStack(spacing: 6) {
-                        Text(plate.name).font(theme.font(.subheadline, weight: .semibold)).lineLimit(1)
-                        if plate.veganStatus != "vegan" {
-                            Image(systemName: "exclamationmark.circle.fill").foregroundStyle(.orange)
-                                .accessibilityLabel(T("vegan.unsure"))
-                        }
-                    }
-                    if plate.confidence == "low" {
-                        Label(T("row.uncertain"), systemImage: "questionmark.circle")
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(.orange)
-                    }
-                    HStack(spacing: 5) {
-                        ForEach(Nutrient.allCases) { nutrient in
-                            let ratio = plate.amounts[nutrient] / max(targetsStore.current.daily[nutrient], 0.0001)
-                            Circle()
-                                .fill(nutrient.tint.opacity(0.2 + 0.8 * min(ratio * 2.5, 1)))
-                                .frame(width: 10, height: 10)
-                        }
-                        Text(plate.date.formatted(date: .omitted, time: .shortened))
-                            .font(.caption2).foregroundStyle(.secondary)
-                            .padding(.leading, 4)
-                    }
-                }
-                Spacer(minLength: 4)
-                VStack(alignment: .trailing, spacing: 1) {
-                    Text(Nutrient.protein.shown(plate.protein, source: plate.source, confidence: plate.confidence))
-                        .lineLimit(1).minimumScaleFactor(0.8)
-                        .font(theme.font(.subheadline, weight: .bold)).monospacedDigit()
-                    Text(T("nut.protein")).font(.caption2).foregroundStyle(.secondary)
+        HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
+            PlateThumb(plate: plate, size: typeSize.isAccessibilitySize ? 60 : 44)
+            VStack(alignment: .leading, spacing: 1) {
+                RowText(title: plate.name, detail: detail)
+                if plate.veganStatus != "vegan" {
+                    Label(T(plate.veganStatus == "not_vegan" ? "vegan.not" : "vegan.unsure"), systemImage: "exclamationmark.triangle")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(Gruen.ink)
                 }
             }
+            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize {
+                Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(Gruen.mute).accessibilityHidden(true)
+            }
         }
+        .padding(.vertical, 8)
+        .frame(minHeight: 60)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

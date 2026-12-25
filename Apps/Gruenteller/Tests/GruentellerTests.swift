@@ -163,7 +163,7 @@ final class GruentellerTests: XCTestCase {
         XCTAssertEqual(iodine.certainty, .low, "Jod ist aus einem Foto nie sicher")
         let protein = try XCTUnwrap(plain.first { $0.nutrient == .protein })
         XCTAssertEqual(protein.certainty, .medium, "Fünf Zutaten: gemischtes Gericht, eine Stufe unsicherer")
-        XCTAssertEqual(protein.sources.first, "Rote Linsen, gekocht")
+        XCTAssertEqual(protein.sources.first, "Falafel")
         XCTAssertFalse(protein.rangeText.contains(","), "Spanne ohne Nachkommastellen")
         XCTAssertLessThan(protein.low, protein.amount)
         XCTAssertGreaterThan(protein.high, protein.amount)
@@ -265,5 +265,51 @@ final class GruentellerTests: XCTestCase {
         XCTAssertTrue(lines[0].contains("protein_g_from,protein_g_to,iron_mg_from,iron_mg_to"))
         XCTAssertTrue(lines[1].contains(",18,28,3,6,"), lines[1])
         XCTAssertTrue(lines[2].contains(",23,23,4.6,4.6,"), lines[2])
+    }
+
+    // MARK: Der laufende Tag zählt ab zwei Mahlzeiten
+
+    private func meal(_ offset: Int, hour: Int, protein: Double) -> WeekStatus.Entry {
+        let date = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day(offset))!
+        return WeekStatus.Entry(date: date, amounts: NutrientAmounts(protein: protein))
+    }
+
+    private func proteinWeek(_ entries: [WeekStatus.Entry], taken: [WeekStatus.SupplementTaken] = [], weekly: Bool = false) -> WeekStatus {
+        var targets = NutrientTargets.fallback
+        targets.daily.protein = 60
+        targets.b12Weekly = weekly
+        return WeekStatus.compute(entries: entries, supplements: taken, targets: targets, weekOf: wednesday, calendar: calendar, now: wednesday)
+    }
+
+    func testTodayCountsOnlyFromTheSecondMeal() {
+        let before = [meal(-2, hour: 12, protein: 60), meal(-1, hour: 12, protein: 60)]
+        let one = proteinWeek(before + [meal(0, hour: 8, protein: 10)])
+        XCTAssertEqual(one.loggedDays, 2)
+        XCTAssertTrue(one.todayPending)
+        XCTAssertEqual(one.plateCount, 2, "der noch nicht gezählte Teller fehlt auch in der Grundmenge")
+        XCTAssertEqual(one.coverage(for: .protein)?.ratio ?? 0, 1, accuracy: 0.001)
+
+        let two = proteinWeek(before + [meal(0, hour: 8, protein: 10), meal(0, hour: 12, protein: 20)])
+        XCTAssertEqual(two.loggedDays, 3)
+        XCTAssertFalse(two.todayPending)
+        XCTAssertEqual(two.coverage(for: .protein)?.ratio ?? 0, 2.5 / 3, accuracy: 0.001)
+    }
+
+    func testFirstMealOfAnEmptyWeekShowsAtOnce() {
+        let week = proteinWeek([meal(0, hour: 8, protein: 30)])
+        XCTAssertEqual(week.loggedDays, 1)
+        XCTAssertFalse(week.todayPending)
+        XCTAssertEqual(week.coverage(for: .protein)?.ratio ?? 0, 0.5, accuracy: 0.001)
+    }
+
+    func testPastDaysWithOneMealStillCount() {
+        XCTAssertEqual(proteinWeek([meal(-2, hour: 12, protein: 60), meal(-1, hour: 12, protein: 0)]).loggedDays, 2)
+    }
+
+    func testWeeklyDoseFromAPendingDayStillCoversTheWeek() {
+        let taken = [WeekStatus.SupplementTaken(date: wednesday, supplement: .b12)]
+        let week = proteinWeek([meal(-1, hour: 12, protein: 60), meal(0, hour: 8, protein: 10)], taken: taken, weekly: true)
+        XCTAssertEqual(week.loggedDays, 1)
+        XCTAssertEqual(week.coverage(for: .b12)?.light, .green)
     }
 }

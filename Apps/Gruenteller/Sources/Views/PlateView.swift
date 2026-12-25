@@ -1,0 +1,363 @@
+import SwiftUI
+import PhotoCore
+
+/// Ein Tortenstück mit runden Ecken und gerader Fuge. `index` 0 zeigt nach oben, dann im Uhrzeigersinn (je 60 Grad).
+/// `reach` = Anteil des Radius, `gap` = Breite der Fuge.
+struct PlateWedge: Shape {
+    let index: Int
+    var reach: CGFloat = 1
+    var gap: CGFloat = 5
+    var corner: CGFloat = 9
+
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(reach, gap) }
+        set { reach = newValue.first; gap = newValue.second }
+    }
+
+    static func angle(_ index: Int) -> CGFloat { CGFloat(index) * .pi / 3 }
+
+    /// Punkt im Abstand `radius` von der Mitte; Winkel 0 zeigt nach oben.
+    static func place(_ angle: CGFloat, _ radius: CGFloat) -> CGSize {
+        CGSize(width: sin(angle) * radius, height: -cos(angle) * radius)
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let radius = min(rect.width, rect.height) / 2 * reach
+        var path = Path()
+        guard radius > max(gap, 2) else { return path }
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        func polar(_ angle: CGFloat, _ distance: CGFloat) -> CGPoint {
+            CGPoint(x: center.x + sin(angle) * distance, y: center.y - cos(angle) * distance)
+        }
+        func toward(_ from: CGPoint, _ to: CGPoint, _ distance: CGFloat) -> CGPoint {
+            let length = max(hypot(to.x - from.x, to.y - from.y), 0.001)
+            return CGPoint(x: from.x + (to.x - from.x) * distance / length, y: from.y + (to.y - from.y) * distance / length)
+        }
+        let middle = Self.angle(index)
+        let half = CGFloat.pi / 6
+        let shift = asin(gap / 2 / radius)
+        let start = middle - half + shift
+        let end = middle + half - shift
+        let round = min(corner, radius * 0.22)
+        let apex = polar(middle, gap / 2 / sin(half))
+        let left = polar(start, radius)
+        let right = polar(end, radius)
+
+        path.move(to: toward(apex, left, round / 2))
+        path.addLine(to: toward(left, apex, round))
+        path.addQuadCurve(to: polar(start + round / radius, radius), control: left)
+        path.addArc(center: center, radius: radius,
+                    startAngle: .radians(Double(start + round / radius) - .pi / 2),
+                    endAngle: .radians(Double(end - round / radius) - .pi / 2), clockwise: false)
+        path.addQuadCurve(to: toward(right, apex, round), control: right)
+        path.addLine(to: toward(apex, right, round / 2))
+        path.addQuadCurve(to: toward(apex, left, round / 2), control: apex)
+        path.closeSubpath()
+        return path
+    }
+}
+
+/// Der Teller: sechs Felder, gefüllt mit deinen Fotos (geschätzt) oder grün (von dir angegeben), leere Plätze grau.
+struct PlateView: View {
+    @Environment(\.colorScheme) private var scheme
+    let radius: CGFloat
+    var fields: [Nutrient: PlateField] = PlateField.allEmpty
+    /// Foto je Feld (Wochenteller).
+    var pictures: [Nutrient: UIImage] = [:]
+    /// Ein Foto über alle Felder (Ergebnis).
+    var whole: UIImage?
+    var gap: CGFloat = 5
+    var plus: Set<Nutrient> = []
+    var plusRadius: CGFloat = 17
+    /// Abstand des Pluszeichens von der Mitte, Anteil der Essfläche.
+    var plusAt: CGFloat = 0.6
+    /// Feld mit schwarzem Rand und Namen (Verlauf).
+    var marked: Nutrient?
+    /// 0 = ganzes Foto, 1 = in Felder geteilt (nur Ergebnis).
+    var cut: CGFloat = 1
+    /// Worte je Feld für VoiceOver, z. B. „noch Platz“.
+    var words: [Nutrient: String] = [:]
+    var onTap: ((Nutrient) -> Void)?
+
+    private var well: CGFloat { radius * 0.84 }
+
+    var body: some View {
+        ZStack {
+            china
+            ForEach(Array(Nutrient.plateOrder.enumerated()), id: \.element) { index, nutrient in
+                field(nutrient, index: index)
+            }
+            ForEach(Nutrient.plateOrder.filter { plus.contains($0) }) { nutrient in
+                plusMark
+                    .offset(position(nutrient, plusAt))
+                    .opacity(cut)
+            }
+            if let marked {
+                Text(marked.title)
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Gruen.ink)
+                    .offset(position(marked, 0.62))
+            }
+        }
+        .frame(width: radius * 2, height: radius * 2)
+        .modifier(PlateSpeech(isWhole: onTap == nil, label: summary))
+    }
+
+    private var summary: String {
+        Nutrient.plateOrder.map { "\($0.title): \(words[$0] ?? "")" }.joined(separator: ", ")
+    }
+
+    private func position(_ nutrient: Nutrient, _ share: CGFloat) -> CGSize {
+        PlateWedge.place(PlateWedge.angle(Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0), well * share)
+    }
+
+    private var china: some View {
+        ZStack {
+            Ellipse()
+                .fill(Gruen.shade(scheme))
+                .frame(width: radius * 1.94, height: radius * 1.92)
+                .offset(y: radius * 0.07)
+                .blur(radius: radius * 0.06)
+            Circle().fill(RadialGradient(colors: [Gruen.rimLight, Gruen.rimShade], center: UnitPoint(x: 0.38, y: 0.3),
+                                         startRadius: 0, endRadius: radius * 1.7))
+            Circle().strokeBorder(Gruen.outline, lineWidth: 1.2)
+            Circle()
+                .fill(RadialGradient(stops: [.init(color: Gruen.wellLight, location: 0.9), .init(color: Gruen.wellShade, location: 1)],
+                                     center: .center, startRadius: 0, endRadius: radius * 0.885))
+                .frame(width: radius * 1.77, height: radius * 1.77)
+        }
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder
+    private func field(_ nutrient: Nutrient, index: Int) -> some View {
+        let shape = ZStack {
+            fieldShape(nutrient, index: index)
+        }
+        .frame(width: well * 2, height: well * 2)
+        if let onTap {
+            shape
+                .contentShape(PlateWedge(index: index, gap: gap))
+                .onTapGesture { onTap(nutrient) }
+                .accessibilityElement(children: .ignore)
+                .contentShape(.accessibility, PlateWedge(index: index, gap: gap))
+                .accessibilityLabel("\(nutrient.title), \(words[nutrient] ?? "")")
+                .accessibilityHint(T("plate.hint"))
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction { onTap(nutrient) }
+        } else {
+            shape
+        }
+    }
+
+    @ViewBuilder
+    private func fieldShape(_ nutrient: Nutrient, index: Int) -> some View {
+        let state = fields[nutrient] ?? .empty
+        let target: CGFloat = state.level == 2 ? 1 : state.level == 1 ? 0.64 : 0
+        let isOwn = state.level > 0 && state.source == .own
+        let shownGap = whole == nil ? gap : gap * cut
+        if state.level < 2 {
+            PlateWedge(index: index, gap: shownGap).fill(Gruen.hole)
+        }
+        if marked == nutrient {
+            PlateWedge(index: index, gap: shownGap)
+                .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.8, lineJoin: .round))
+        }
+        if let whole {
+            // Vor dem Teilen liegt das ganze Foto auf dem Teller; danach schrumpfen die schwachen Felder.
+            let photoTarget: CGFloat = isOwn ? 0 : target
+            picture(whole, side: well * 2, at: .zero)
+                .clipShape(PlateWedge(index: index, reach: 1 - (1 - photoTarget) * cut, gap: shownGap))
+        }
+        if state.level > 0 {
+            if isOwn {
+                ZStack {
+                    PlateWedge(index: index, reach: target, gap: gap).fill(Gruen.field)
+                    if state.level == 2 {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: max(radius * 0.12, 10), weight: .semibold))
+                            .foregroundStyle(Gruen.onField)
+                            .offset(PlateWedge.place(PlateWedge.angle(index), well * 0.58))
+                    }
+                }
+                .opacity(whole == nil ? 1 : cut)
+            } else if whole == nil {
+                if let image = pictures[nutrient] {
+                    picture(image, side: well * target * 1.2, at: PlateWedge.place(PlateWedge.angle(index), well * target * 0.58))
+                        .clipShape(PlateWedge(index: index, reach: target, gap: gap))
+                } else {
+                    PlateWedge(index: index, reach: target, gap: gap).fill(Gruen.quiet)
+                }
+            }
+        }
+    }
+
+    private func picture(_ image: UIImage, side: CGFloat, at offset: CGSize) -> some View {
+        Color.clear
+            .overlay {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: side, height: side)
+                    .clipped()
+                    .offset(offset)
+            }
+    }
+
+    private var plusMark: some View {
+        ZStack {
+            Circle().fill(Gruen.ink)
+            Image(systemName: "plus").font(.system(size: plusRadius, weight: .semibold)).foregroundStyle(Gruen.onInk)
+        }
+        .frame(width: plusRadius * 2, height: plusRadius * 2)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Ohne tippbare Felder ist der Teller ein einziges Bild mit einer Beschreibung.
+private struct PlateSpeech: ViewModifier {
+    let isWhole: Bool
+    let label: String
+
+    func body(content: Content) -> some View {
+        if isWhole {
+            content
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(label)
+                .accessibilityAddTraits(.isImage)
+        } else {
+            content.accessibilityElement(children: .contain)
+        }
+    }
+}
+
+/// Teller mit den sechs Namen ringsum. Die Wörter stehen in den Ecken, die der runde Teller frei lässt.
+struct NamedPlate: View {
+    let plate: PlateView
+    /// Kleines Wort unter dem Namen, z. B. „gut erfasst“.
+    var words: [Nutrient: String] = [:]
+    var nameFont: Font = .callout.weight(.semibold)
+
+    private var rowHeight: CGFloat { words.isEmpty ? 26 : 44 }
+
+    var body: some View {
+        let radius = plate.radius
+        ZStack(alignment: .top) {
+            plate.padding(.top, rowHeight)
+            label(.protein, .center).frame(maxWidth: .infinity)
+            label(.iron, .leading).padding(.top, rowHeight + radius * 0.22 - 15)
+            label(.b12, .trailing).padding(.top, rowHeight + radius * 0.22 - 15)
+            label(.omega3, .leading).padding(.top, rowHeight + radius * 1.84 - 15)
+            label(.iodine, .trailing).padding(.top, rowHeight + radius * 1.84 - 15)
+            label(.calcium, .center).padding(.top, rowHeight + radius * 2 + 10)
+        }
+        .frame(maxWidth: .infinity)
+        // Die Wörter liegen am Bild und wachsen nur so weit, wie Platz ist; ab großer Schrift gibt es die Liste.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    private func label(_ nutrient: Nutrient, _ side: HorizontalAlignment) -> some View {
+        let edge: Alignment = side == .leading ? .leading : side == .trailing ? .trailing : .center
+        return VStack(alignment: side, spacing: 0) {
+            Text(nutrient.title).font(nameFont).foregroundStyle(Gruen.ink)
+            if let word = words[nutrient] { Text(word).font(.footnote).foregroundStyle(Gruen.mute) }
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(maxWidth: .infinity, alignment: edge)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Kleiner Teller neben einer Zeile: zeigt nur das Feld eines Nährstoffs und wie voll es ist.
+struct MiniPlate: View {
+    let nutrient: Nutrient
+    let level: Int
+    var size: CGFloat = 36
+
+    var body: some View {
+        let index = Nutrient.plateOrder.firstIndex(of: nutrient) ?? 0
+        ZStack {
+            Circle().fill(Gruen.soft)
+            Circle().strokeBorder(Gruen.quiet, lineWidth: 1.3)
+            Group {
+                if level > 0 {
+                    PlateWedge(index: index, reach: level == 2 ? 1 : 0.66, gap: 0.8, corner: 1).fill(Gruen.ink)
+                }
+                PlateWedge(index: index, gap: 0.8, corner: 1)
+                    .stroke(Gruen.ink, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
+            }
+            .padding(2.5)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Leerer Teller mit den Richtwerten eines Tages.
+struct TargetPlate: View {
+    let targets: NutrientTargets
+    /// So viele Felder sind schon beschriftet (Aufbau nach dem Fragebogen).
+    var shown = 6
+
+    var body: some View {
+        NamedPlate(plate: PlateView(radius: 134, words: values))
+            .overlay(alignment: .top) {
+                ZStack {
+                    ForEach(Array(Nutrient.plateOrder.prefix(shown).enumerated()), id: \.element) { index, nutrient in
+                        let parts = nutrient.parts(targets.daily[nutrient])
+                        VStack(spacing: -1) {
+                            Text(parts.0).font(.system(size: 24)).foregroundStyle(Gruen.ink)
+                            Text(parts.1).font(.system(size: 13)).foregroundStyle(Gruen.mute)
+                        }
+                        .offset(PlateWedge.place(PlateWedge.angle(index), 80))
+                        .transition(.opacity)
+                    }
+                }
+                .frame(width: 268, height: 268)
+                .padding(.top, 26)
+                .accessibilityHidden(true)
+            }
+    }
+
+    private var values: [Nutrient: String] {
+        Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, $0.format(targets.daily[$0])) })
+    }
+}
+
+/// Die sechs Nährstoffe als Liste mit kleinen Tellern (größte Schrift, und überall, wo Worte gebraucht werden).
+struct NutrientList: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let levels: [Nutrient: Int]
+    let words: [Nutrient: String]
+    let order: [Nutrient]
+    var onTap: ((Nutrient) -> Void)?
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(order) { nutrient in
+                Button {
+                    onTap?(nutrient)
+                } label: {
+                    HStack(spacing: 16) {
+                        MiniPlate(nutrient: nutrient, level: levels[nutrient] ?? 0, size: typeSize.isAccessibilitySize ? 54 : 36)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(nutrient.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
+                            Text(words[nutrient] ?? "").font(typeSize.isAccessibilitySize ? .callout : .footnote).foregroundStyle(Gruen.mute)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.vertical, 10)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .disabled(onTap == nil)
+                .accessibilityElement(children: .combine)
+                Rule()
+            }
+        }
+    }
+}

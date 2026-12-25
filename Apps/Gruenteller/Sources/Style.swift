@@ -1,0 +1,220 @@
+import SwiftUI
+import PhotoCore
+
+/// Farben der App. Grün heißt immer „von dir angegeben“ und ist nie Schrift oder Knopf; alles andere ist Tinte und Porzellan.
+enum Gruen {
+    static let page = pair(0xFFFFFF, 0x0E0F13)
+    static let ink = pair(0x14161B, 0xF3F4F7)
+    static let onInk = pair(0xFFFFFF, 0x14161B)
+    static let mute = pair(0x616672, 0xA2A7B3)
+    static let line = pair(0xE8EAEE, 0x262932)
+    static let soft = pair(0xF3F4F7, 0x1B1D24)
+    static let quiet = pair(0xA6ABB6, 0x646A78)
+    /// Haken in Listen und Schalter.
+    static let green = pair(0x74B72B, 0x7FC833)
+    static let onGreen = pair(0x14161B, 0x14161B)
+    /// Grünes Feld auf dem Teller und der Haken darin.
+    static let field = pair(0xBFE08F, 0x5C9A20)
+    static let onField = pair(0x2C5209, 0xFFFFFF)
+    /// Porzellan: Rand, Spiegel, Umriss, leeres Feld.
+    static let rimLight = pair(0xFFFFFF, 0x33363F)
+    static let rimShade = pair(0xEDEFF3, 0x22242B)
+    static let wellLight = pair(0xFBFBFC, 0x1F2128)
+    static let wellShade = pair(0xEDEFF3, 0x292C34)
+    static let outline = pair(0xE1E4EA, 0x444853)
+    static let hole = pair(0xDDE2EA, 0x121318)
+
+    static func shade(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? Color.black.opacity(0.6) : Color(hex: 0x1C2230, opacity: 0.17)
+    }
+
+    static let margin: CGFloat = 20
+
+    private static func pair(_ light: UInt32, _ dark: UInt32) -> Color {
+        Color(uiColor: UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light))
+        })
+    }
+}
+
+/// Große Überschrift jeder Seite.
+struct PageTitle: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.largeTitle.weight(.semibold))
+            .tracking(typeSize.isAccessibilitySize ? -1.5 : -0.8)
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zwischenüberschrift.
+struct PartTitle: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.title3.weight(.semibold))
+            .foregroundStyle(Gruen.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Feine Trennlinie.
+struct Rule: View {
+    var body: some View { Gruen.line.frame(height: 1).accessibilityHidden(true) }
+}
+
+/// Großer Knopf: Tinte (eine Hauptaktion je Seite) oder zarte Fläche.
+struct PlateButtonStyle: ButtonStyle {
+    var soft = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .foregroundStyle(soft ? Gruen.ink : Gruen.onInk)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54)
+            .background(soft ? Gruen.soft : Gruen.ink, in: Capsule())
+            .opacity(configuration.isPressed ? 0.7 : isEnabled ? 1 : 0.45)
+            .contentShape(Capsule())
+    }
+}
+
+/// Kleiner Knopf in einer Zeile.
+struct PillButtonStyle: ButtonStyle {
+    var onSoft = false
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(isEnabled ? Gruen.ink : Gruen.mute)
+            .padding(.horizontal, 17)
+            .padding(.vertical, 6)
+            .frame(minHeight: 44)
+            .background(onSoft ? Gruen.page : Gruen.soft, in: Capsule())
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Capsule())
+    }
+}
+
+/// Runder Zeichen-Knopf (schließen, teilen), 44 Punkt.
+struct RoundSymbol: View {
+    let systemImage: String
+
+    var body: some View {
+        Image(systemName: systemImage)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(Gruen.ink)
+            .frame(width: 44, height: 44)
+            .background(Gruen.soft, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// Runder Haken in Listen.
+struct CheckDot: View {
+    let on: Bool
+
+    var body: some View {
+        ZStack {
+            if on {
+                Circle().fill(Gruen.green)
+                Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(Gruen.onGreen)
+            } else {
+                Circle().strokeBorder(Gruen.quiet, lineWidth: 1.8)
+            }
+        }
+        .frame(width: 28, height: 28)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Zeile, die bei sehr großer Schrift untereinander statt nebeneinander steht.
+struct FlexRow<Leading: View, Trailing: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var minHeight: CGFloat = 52
+    @ViewBuilder var leading: () -> Leading
+    @ViewBuilder var trailing: () -> Trailing
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    leading()
+                    trailing()
+                }
+                .padding(.vertical, 12)
+            } else {
+                HStack(spacing: 12) {
+                    leading()
+                    Spacer(minLength: 8)
+                    trailing()
+                }
+                .padding(.vertical, 6)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Titel mit kleiner Zeile darunter.
+struct RowText: View {
+    let title: String
+    var detail: String = ""
+    var struck = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.body.weight(.semibold)).foregroundStyle(struck ? Gruen.mute : Gruen.ink)
+            if !detail.isEmpty { Text(detail).font(.footnote).foregroundStyle(Gruen.mute) }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// Kleiner Hinweistext am Seitenende.
+struct SmallPrint: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.footnote)
+            .foregroundStyle(Gruen.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Feste Knöpfe am unteren Rand auf ruhiger Fläche; bei großer Schrift mit Linie, weil dort Inhalt darunter durchläuft.
+struct BottomBar<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        content()
+            .padding(.horizontal, Gruen.margin)
+            .padding(.top, 12)
+            .padding(.bottom, 16)
+            .frame(maxWidth: .infinity)
+            .background(Gruen.page)
+            .overlay(alignment: .top) { if typeSize.isAccessibilitySize { Rule() } }
+    }
+}

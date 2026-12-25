@@ -2,181 +2,156 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Einkaufsliste der Lücken: Vorschläge aus der Wochen-Ampel, Tausch-Ideen aus den Fotos, eigene Einträge.
+/// Einkaufsliste: füllt die leeren Plätze. Jede Zeile zeigt mit einem kleinen Teller, für welches Feld sie gedacht ist.
 struct ShoppingView: View {
-    @Environment(\.theme) private var theme
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \ShoppingItem.createdAt) private var items: [ShoppingItem]
-    @Query private var plates: [Plate]
+    @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
     @Query private var logs: [SupplementLog]
 
     @State private var newItem = ""
     @FocusState private var typing: Bool
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
-    private var week: WeekStatus { WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets) }
     private var open: [ShoppingItem] { items.filter { !$0.done } }
     private var done: [ShoppingItem] { items.filter(\.done) }
-    private var suggestions: [GapFoods.Food] {
-        GapFoods.suggestions(for: week, perGap: 2, skipping: Set(open.map(\.foodID)).union(targets.ownedFoods))
-    }
 
     var body: some View {
-        NavigationStack {
-            List {
-                summarySection
-                if !suggestions.isEmpty { suggestionSection }
-                ForEach(groups, id: \.title) { group in
-                    Section(group.title) {
-                        ForEach(group.items) { item in row(item) }
-                            .onDelete { offsets in delete(group.items, at: offsets) }
-                    }
+        let plate = WeekPlate(plates: plates, logs: logs, targets: targets)
+        let ideas = GapFoods.suggestions(for: plate.week, perGap: 2, skipping: Set(open.map(\.foodID)).union(targets.ownedFoods))
+        List {
+            Group {
+                header.listRowSeparator(.hidden)
+                picture(plate).listRowSeparator(.hidden)
+                ForEach(open + done) { item in
+                    row(item, level: item.nutrient.flatMap { plate.levels[$0] })
+                        .swipeActions(edge: .trailing) {
+                            Button(role: .destructive) { delete(item) } label: { Label(T("common.delete"), systemImage: "trash") }
+                        }
                 }
-                addSection
+                ownRow
                 if !done.isEmpty {
-                    Section {
-                        ForEach(done) { item in row(item) }
-                        Button(T("shop.clearDone"), role: .destructive) {
-                            for item in done { context.delete(item) }
-                            try? context.save()
-                        }
-                    } header: {
-                        Text(T("shop.done", done.count))
-                    }
+                    Button(T("shop.clearDone")) { done.forEach(delete) }
+                        .buttonStyle(PillButtonStyle())
+                        .padding(.vertical, 10)
+                        .listRowSeparator(.hidden)
                 }
+                if !ideas.isEmpty { suggestions(ideas) }
+                SmallPrint(T("shop.source")).padding(.vertical, 16).listRowSeparator(.hidden)
             }
-            .listStyle(.insetGrouped)
-            .scrollContentBackground(.hidden)
-            .screenBackground()
-            .navigationTitle(T("tab.shop"))
-            .toolbar {
-                if !open.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        ShareLink(item: shareText) {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("shop.share"))
-                    }
-                }
+            .listRowInsets(EdgeInsets(top: 0, leading: Gruen.margin, bottom: 0, trailing: Gruen.margin))
+            .listRowBackground(Gruen.page)
+            .listRowSeparatorTint(Gruen.line)
+        }
+        .listStyle(.plain)
+        .environment(\.defaultMinListRowHeight, 1)
+        .scrollContentBackground(.hidden)
+        .scrollDismissesKeyboard(.interactively)
+        .background(Gruen.page.ignoresSafeArea())
+    }
+
+    private var header: some View {
+        HStack(alignment: .top, spacing: 12) {
+            PageTitle(PlateStory.shopping(open: open.count))
+            if !open.isEmpty {
+                ShareLink(item: shareText) { RoundSymbol(systemImage: "square.and.arrow.up") }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("shop.share"))
             }
+        }
+        .padding(.top, 4)
+    }
+
+    @ViewBuilder
+    private func picture(_ plate: WeekPlate) -> some View {
+        let wanted = Set(open.compactMap(\.nutrient)).filter { (plate.levels[$0] ?? 0) < 2 }
+        let view = plate.view(radius: isLarge ? 94 : 104, plus: wanted, plusRadius: 14, plusAt: 0.8)
+        if isLarge {
+            view.frame(maxWidth: .infinity).padding(.vertical, 20)
+        } else {
+            NamedPlate(plate: view, nameFont: .subheadline.weight(.semibold)).padding(.top, 6).padding(.bottom, 10)
         }
     }
 
-    private struct ItemGroup {
-        var title: String
-        var items: [ShoppingItem]
-    }
-
-    /// Offene Einträge: erst die Lücken nach Nährstoff, dann Tausch-Ideen, dann eigene.
-    private var groups: [ItemGroup] {
-        var out: [ItemGroup] = []
-        for nutrient in Nutrient.allCases {
-            let list = open.filter { $0.source == "gap" && $0.nutrient == nutrient }
-            if !list.isEmpty { out.append(ItemGroup(title: T("shop.for", nutrient.title), items: list)) }
-        }
-        let swaps = open.filter { $0.source == "swap" }
-        if !swaps.isEmpty { out.append(ItemGroup(title: T("shop.swaps"), items: swaps)) }
-        let own = open.filter { $0.source == "own" || ($0.source == "gap" && $0.nutrient == nil) }
-        if !own.isEmpty { out.append(ItemGroup(title: T("shop.own"), items: own)) }
-        return out
-    }
-
-    private var summarySection: some View {
-        Section {
-            HStack(spacing: 14) {
-                Image(systemName: "cart.fill")
-                    .font(.title2)
-                    .foregroundStyle(theme.onAccent)
-                    .frame(width: 50, height: 50)
-                    .background(theme.gradient, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(open.isEmpty ? T("shop.empty.title") : T("shop.openCount", open.count))
-                        .font(theme.font(.headline, weight: .bold))
-                    Text(week.gaps.isEmpty ? T("shop.noGaps") : T("shop.gaps", week.gaps.map(\.nutrient.title).formatted(.list(type: .and))))
-                        .font(theme.font(.subheadline)).foregroundStyle(.secondary)
-                }
-            }
-            .padding(.vertical, 4)
-        }
-    }
-
-    private var suggestionSection: some View {
-        Section {
-            ForEach(suggestions) { food in
-                Button {
-                    add(food)
-                } label: {
-                    HStack(spacing: 12) {
-                        Image(systemName: "plus.circle.fill").foregroundStyle(food.nutrient.tint).font(.title3)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(food.title).font(theme.font(.subheadline, weight: .semibold)).foregroundStyle(.primary)
-                            Text(food.detail).font(.caption).foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        Text(food.nutrient.title).font(.caption2.weight(.bold)).foregroundStyle(food.nutrient.tint)
-                    }
-                }
-            }
-            Button(T("shop.addAll")) {
-                suggestions.forEach(add)
-            }
-            .font(theme.font(.subheadline, weight: .semibold))
-        } header: {
-            Text(T("shop.suggestions"))
-        } footer: {
-            Text(T("shop.suggestions.footer"))
-        }
-    }
-
-    private var addSection: some View {
-        Section(T("shop.addOwn")) {
-            HStack {
-                TextField(T("shop.placeholder"), text: $newItem)
-                    .focused($typing)
-                    .submitLabel(.done)
-                    .onSubmit(addOwn)
-                Button(action: addOwn) {
-                    Image(systemName: "plus.circle.fill").font(.title3)
-                }
-                .disabled(newItem.trimmingCharacters(in: .whitespaces).isEmpty)
-                .accessibilityLabel(T("shop.addOwn"))
-            }
-        }
-    }
-
-    private func row(_ item: ShoppingItem) -> some View {
+    private func row(_ item: ShoppingItem, level: Int?) -> some View {
         Button {
             withAnimation(.snappy) {
                 item.done.toggle()
-                item.doneAt = item.done ? .now : nil
+                item.doneAt = item.done ? AppClock.now : nil
             }
             try? context.save()
             if item.done { Haptics.success() }
             Achievements.evaluate(context: context, badges: badges, targets: targets)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(item.done ? theme.accent : .secondary)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.title)
-                        .font(theme.font(.subheadline, weight: .semibold))
-                        .strikethrough(item.done)
-                        .foregroundStyle(item.done ? Color.secondary : Color.primary)
-                    if !item.detail.isEmpty {
-                        Text(item.detail).font(.caption).foregroundStyle(.secondary)
-                    }
-                }
-                Spacer()
-                if let nutrient = item.nutrient {
-                    Circle().fill(nutrient.tint).frame(width: 10, height: 10)
-                        .accessibilityLabel(nutrient.title)
-                }
+                CheckDot(on: item.done)
+                RowText(title: item.title, detail: detail(item), struck: item.done)
+                Spacer(minLength: 8)
+                if let nutrient = item.nutrient, !isLarge { MiniPlate(nutrient: nutrient, level: level ?? 0) }
             }
+            .padding(.vertical, 8)
+            .frame(minHeight: 62)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(item.done ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func detail(_ item: ShoppingItem) -> String {
+        guard let nutrient = item.nutrient else { return item.done ? T("shop.bought") : "" }
+        return item.done ? nutrient.title + ", " + T("shop.bought") : item.detail.isEmpty ? nutrient.title : item.detail
+    }
+
+    private var ownRow: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "plus").font(.system(size: 18, weight: .medium)).frame(width: 28).accessibilityHidden(true)
+            TextField(T("shop.addOwn"), text: $newItem, prompt: Text(T("shop.addOwn")).foregroundStyle(Gruen.ink))
+                .focused($typing)
+                .submitLabel(.done)
+                .onSubmit(addOwn)
+            if !newItem.trimmingCharacters(in: .whitespaces).isEmpty {
+                Button(T("shop.add"), action: addOwn).buttonStyle(PillButtonStyle())
+            }
+        }
+        .foregroundStyle(Gruen.ink)
+        .padding(.vertical, 4)
+        .frame(minHeight: 52)
+    }
+
+    /// Vorschläge zu den leeren Plätzen: der erste groß, weitere darunter, oder alle auf einmal.
+    @ViewBuilder
+    private func suggestions(_ ideas: [GapFoods.Food]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(ideas) { food in
+                FlexRow(minHeight: 60) {
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(T("shop.for", food.nutrient.inSentence)).font(.footnote).foregroundStyle(Gruen.mute)
+                        Text(food.title).font(.body.weight(.semibold)).foregroundStyle(Gruen.ink)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                } trailing: {
+                    Button(T("shop.add")) { add(food) }.buttonStyle(PillButtonStyle(onSoft: true))
+                }
+                .accessibilityElement(children: .combine)
+                if food.id != ideas.last?.id { Rule() }
+            }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 4)
+        .background(Gruen.soft, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.top, 14)
+        .listRowSeparator(.hidden)
+        if ideas.count > 1 {
+            Button(T("shop.addAll")) { ideas.forEach(add) }
+                .buttonStyle(PillButtonStyle())
+                .padding(.top, 12)
+                .listRowSeparator(.hidden)
+        }
     }
 
     private var shareText: String {
@@ -197,8 +172,8 @@ struct ShoppingView: View {
         newItem = ""
     }
 
-    private func delete(_ list: [ShoppingItem], at offsets: IndexSet) {
-        for index in offsets { context.delete(list[index]) }
+    private func delete(_ item: ShoppingItem) {
+        context.delete(item)
         try? context.save()
     }
 }

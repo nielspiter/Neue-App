@@ -155,6 +155,9 @@ public struct ScanResult<Output> {
     public let captureID: UUID
     /// Entfernungs-Messung des Hauptfotos, wenn `ScanFlowConfig.measuresDepth` an ist und das Gerät sie liefert.
     public let depth: DepthReading?
+    /// Ausschnitt um den Kreis der Kamera (Rahmen `.plate`) im Hauptfoto, in Anteilen der Bildgröße (0 bis 1).
+    /// `nil` bei anderen Rahmen und bei Fotos aus der Mediathek.
+    public var focusSquare: CGRect? = nil
 
     public var image: UIImage { images[0] }
     public var canReanalyze: Bool { reanalysesLeft > 0 }
@@ -258,6 +261,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @Environment(\.theme) private var theme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.paywallPage) private var paywallPage
 
     let config: ScanFlowConfig
     let presetImages: [UIImage]
@@ -291,6 +295,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     @State private var captureID = UUID()
     /// Entfernungs-Messung des Hauptfotos (`nil` = keine).
     @State private var depth: DepthReading?
+    /// Ausschnitt im Kreis der Kamera (nur Rahmen `.plate`).
+    @State private var focusSquare: CGRect?
     /// Die App lag während der laufenden Auswertung im Hintergrund.
     @State private var leftWhileAnalyzing = false
     /// Diese Auswertung wurde nach einem Abbruch im Hintergrund schon einmal still wiederholt.
@@ -370,9 +376,13 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
     public var body: some View {
         Group {
             if needsPaywall {
-                PaywallView(content: core.paywall, onClose: {
-                    if !core.gate.canScan { close() }
-                })
+                if let paywallPage {
+                    paywallPage { if !core.gate.canScan { close() } }
+                } else {
+                    PaywallView(content: core.paywall, onClose: {
+                        if !core.gate.canScan { close() }
+                    })
+                }
             } else if needsConsent {
                 AIConsentView(
                     appName: core.config.displayName,
@@ -404,6 +414,7 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         measuresDepth: config.measuresDepth,
                         privacyText: config.capturePrivacyLine,
                         onDepth: { depth = $0 },
+                        onFocusSquare: { focusSquare = $0 },
                         userDescription: $userDescription,
                         onImages: { images in begin(images) },
                         onClose: close
@@ -443,7 +454,8 @@ public struct ScanFlowView<Output: Decodable, ResultContent: View>: View {
                         question: question,
                         ask: { text in ask(images, question: text) },
                         captureID: captureID,
-                        depth: depth
+                        depth: depth,
+                        focusSquare: focusSquare
                     ))
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity))
                 case .rejected(let images, let rejection):

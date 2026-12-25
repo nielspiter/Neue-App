@@ -1,12 +1,11 @@
 import SwiftUI
 import SwiftData
-import Charts
 import PhotoCore
 
-/// Verlauf: grüne Lichter je Woche, Weg zur ausgewogenen Woche (Fahrplan), Abzeichen, alle Teller nach Tagen.
+/// Verlauf: vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet. Darunter alle Teller nach Tagen,
+/// der Weg zur vollen Woche und die Abzeichen.
 struct JourneyView: View {
-    @Environment(\.theme) private var theme
-    @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TargetsStore.self) private var targetsStore
     @Environment(BadgeStore.self) private var badges
     @Query(sort: \Plate.date, order: .reverse) private var plates: [Plate]
@@ -17,14 +16,14 @@ struct JourneyView: View {
     let onScan: () -> Void
     let onOpenShopping: () -> Void
 
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var targets: NutrientTargets { targetsStore.current }
 
     /// Die letzten vier Kalenderwochen, älteste zuerst.
-    private var weeks: [WeekStatus] {
-        let calendar = Calendar.current
-        return (0..<4).reversed().compactMap { back in
-            calendar.date(byAdding: .weekOfYear, value: -back, to: .now).map {
-                WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targets, weekOf: $0)
+    private var weekPlates: [WeekPlate] {
+        (0..<4).reversed().compactMap { back in
+            Calendar.current.date(byAdding: .weekOfYear, value: -back, to: AppClock.now).map {
+                WeekPlate(plates: plates, logs: logs, targets: targets, weekOf: $0)
             }
         }
     }
@@ -42,125 +41,114 @@ struct JourneyView: View {
     }
 
     var body: some View {
+        let four = weekPlates
+        let weeks = four.map(\.week)
         NavigationStack {
             ScrollViewReader { scroller in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    chartCard
-                    SectionHeader(T("journey.road"))
-                    RoadmapView(steps: roadmapSteps)
-                    SectionHeader(T("journey.badges"), trailing: "\(badges.unlocked.count)/\(badges.all.count)")
-                    Card { BadgeGrid(store: badges) }
-                    SectionHeader(T("journey.plates")).id("plates")
-                    if days.isEmpty {
-                        Card {
-                            EmptyStateView(systemImage: "leaf", title: T("journey.empty.title"), message: T("journey.empty.body"),
-                                           actionTitle: T("next.scan"), action: onScan)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        header(weeks)
+                        if plates.isEmpty {
+                            empty
+                        } else {
+                            plateGrid(four, marked: PlateStory.emptyForWeeks(weeks))
+                            SmallPrint(T("journey.blood")).padding(.top, 18)
                         }
+                        dayList
+                        path(weeks)
+                        SmallPrint(T("disclaimer")).padding(.top, 24)
                     }
-                    ForEach(days) { entry in
-                        Text(entry.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
-                            .font(theme.font(.caption, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 4)
-                        ForEach(entry.plates) { plate in
-                            NavigationLink {
-                                PlateDetailView(plate: plate)
-                            } label: {
-                                PlateRow(plate: plate)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
+                    .padding(.horizontal, Gruen.margin)
+                    .padding(.top, 4)
+                    .padding(.bottom, 28)
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, 28)
-            }
-            .task {
-                // Nur für Bildschirmfotos: nach dem Aufbau direkt zur Teller-Liste springen.
-                guard UserDefaults.standard.string(forKey: "scrollTo") == "plates" else { return }
-                try? await Task.sleep(for: .milliseconds(400))
-                scroller.scrollTo("plates", anchor: .top)
-            }
-            }
-            .screenBackground()
-            .navigationTitle(T("tab.journey"))
-            .toolbar {
-                if !plates.isEmpty {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Menu {
-                            ShareLink(item: exportText) {
-                                Label(T("journey.share.text"), systemImage: "text.alignleft")
-                            }
-                            ShareLink(item: csvFile()) {
-                                Label(T("journey.share.csv"), systemImage: "tablecells")
-                            }
-                        } label: {
-                            Image(systemName: "square.and.arrow.up")
-                        }
-                        .accessibilityLabel(T("journey.share"))
-                    }
+                .task {
+                    // Nur für Bildschirmfotos: nach dem Aufbau weiter unten beginnen.
+                    guard let target = UserDefaults.standard.string(forKey: "scrollTo") else { return }
+                    try? await Task.sleep(for: .milliseconds(400))
+                    scroller.scrollTo(target, anchor: .top)
                 }
+            }
+            .background(Gruen.page.ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    // MARK: Vier Wochen
+
+    private func header(_ weeks: [WeekStatus]) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            PageTitle(PlateStory.journey(weeks))
+            if !plates.isEmpty {
+                Menu {
+                    ShareLink(item: exportText(weeks)) { Label(T("journey.share.text"), systemImage: "text.alignleft") }
+                    ShareLink(item: csvFile()) { Label(T("journey.share.csv"), systemImage: "tablecells") }
+                } label: {
+                    RoundSymbol(systemImage: "square.and.arrow.up")
+                }
+                .accessibilityLabel(T("journey.share"))
             }
         }
     }
 
-    private var exportRows: [HistoryExport.Row] {
-        plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
-                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames) }
-    }
-
-    /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).
-    private var exportText: String {
-        var lines = [T("journey.export.title")]
-        for week in weeks where week.loggedDays > 0 {
-            let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
-            lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
-            if week.uncertainCount > 0 { lines.append(T("week.uncertain", week.uncertainCount, week.plateCount)) }
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text(T("journey.empty.body")).foregroundStyle(Gruen.ink).fixedSize(horizontal: false, vertical: true).padding(.top, 8)
+            PlateView(radius: 110, words: Dictionary(uniqueKeysWithValues: Nutrient.allCases.map { ($0, Light.empty.label) }))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
+            Button(T("next.scan"), action: onScan).buttonStyle(PlateButtonStyle())
         }
-        lines.append("")
-        lines += exportRows.prefix(60).map(HistoryExport.textLine)
-        lines.append("")
-        lines.append(T("disclaimer"))
-        return lines.joined(separator: "\n")
     }
 
-    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
-    private func csvFile() -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
-        try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
-        return url
-    }
-
-    private var chartCard: some View {
-        Card {
-            VStack(alignment: .leading, spacing: 12) {
-                Text(T("journey.chart")).font(theme.font(.subheadline, weight: .semibold))
-                Chart {
-                    ForEach(weeks, id: \.weekStart) { week in
-                        BarMark(
-                            x: .value(T("journey.week"), week.weekStart.formatted(.dateTime.day().month(.abbreviated))),
-                            y: .value(T("journey.greenAxis"), week.greenCount)
-                        )
-                        .foregroundStyle(theme.gradient)
-                        .cornerRadius(8)
-                        .annotation(position: .top) {
-                            Text(week.loggedDays == 0 ? "–" : "\(week.greenCount)").font(.caption2.weight(.bold))
-                        }
-                    }
-                    RuleMark(y: .value(T("journey.goal"), 6))
-                        .foregroundStyle(Color.secondary.opacity(0.5))
-                        .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
+    private func plateGrid(_ four: [WeekPlate], marked: Nutrient?) -> some View {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 12), count: isLarge ? 1 : 2)
+        return LazyVGrid(columns: columns, spacing: 24) {
+            ForEach(Array(four.enumerated()), id: \.offset) { index, item in
+                VStack(spacing: 12) {
+                    item.view(radius: isLarge ? 120 : 76, gap: 3.5, marked: marked)
+                    Text(index == four.count - 1 ? T("journey.thisWeek") : WeekLabel.range(from: item.week.weekStart))
+                        .font(.subheadline.weight(index == four.count - 1 ? .semibold : .medium))
+                        .foregroundStyle(Gruen.ink)
+                        .multilineTextAlignment(.center)
                 }
-                .chartYScale(domain: 0...6)
-                .chartYAxis { AxisMarks(values: [0, 2, 4, 6]) }
-                .frame(height: 170)
-                Text(T("journey.chart.hint")).font(.caption).foregroundStyle(.secondary)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.top, 20)
+    }
+
+    // MARK: Alle Teller
+
+    @ViewBuilder
+    private var dayList: some View {
+        ForEach(days) { entry in
+            PartTitle(AppClock.isToday(entry.day) ? T("week.today") : entry.day.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                .padding(.top, 24)
+                .id(entry.id == days.first?.id ? "plates" : entry.day.formatted(.iso8601))
+            ForEach(entry.plates) { plate in
+                NavigationLink { PlateDetailView(plate: plate) } label: { PlateRow(plate: plate) }
+                    .buttonStyle(.plain)
+                if plate.id != entry.plates.last?.id { Rule() }
             }
         }
     }
 
-    private var roadmapSteps: [RoadmapStep] {
+    // MARK: Weg und Abzeichen
+
+    private func path(_ weeks: [WeekStatus]) -> some View {
+        let streak = Streaks.compute(dates: plates.map(\.date), now: AppClock.now).current
+        return VStack(alignment: .leading, spacing: 12) {
+            PartTitle(T("journey.road")).id("road")
+            if streak > 1 { SmallPrint(T("week.streak", streak)) }
+            RoadmapView(steps: roadmapSteps(weeks))
+            PartTitle(T("journey.badges", badges.unlocked.count, badges.all.count)).padding(.top, 16)
+            BadgeGrid(store: badges)
+        }
+        .padding(.top, 36)
+    }
+
+    private func roadmapSteps(_ weeks: [WeekStatus]) -> [RoadmapStep] {
         let loggedDays = Set(plates.map { Calendar.current.startOfDay(for: $0.date) }).count
         let bestGreen = weeks.filter { $0.loggedDays >= 3 }.map(\.greenCount).max() ?? 0
         let b12Safe = targets.supplements.contains(.b12) || logs.contains { $0.supplement == .b12 }
@@ -194,5 +182,34 @@ struct JourneyView: View {
                 action: state == .current ? milestone.action?.1 : nil
             )
         }
+    }
+
+    // MARK: Teilen
+
+    private var exportRows: [HistoryExport.Row] {
+        plates.map { HistoryExport.Row(date: $0.date, name: $0.name, source: $0.source, amounts: $0.amounts,
+                                       confidence: $0.confidence, veganStatus: $0.veganStatus, plants: $0.plantNames) }
+    }
+
+    /// Verlauf als Text zum Teilen (Export immer frei, auch ohne Abo).
+    private func exportText(_ weeks: [WeekStatus]) -> String {
+        var lines = [T("journey.export.title")]
+        for week in weeks where week.loggedDays > 0 {
+            let parts = week.coverage.map { "\($0.nutrient.title): \($0.light.label)" }.joined(separator: ", ")
+            lines.append(T("journey.export.week", week.weekStart.formatted(date: .abbreviated, time: .omitted), parts))
+            if week.uncertainCount > 0 { lines.append(T("week.uncertain", week.uncertainCount, week.plateCount)) }
+        }
+        lines.append("")
+        lines += exportRows.prefix(60).map(HistoryExport.textLine)
+        lines.append("")
+        lines.append(T("disclaimer"))
+        return lines.joined(separator: "\n")
+    }
+
+    /// Alle Teller als Tabelle (CSV) zum Öffnen in Numbers oder Excel. Export immer frei.
+    private func csvFile() -> URL {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("gruenteller.csv")
+        try? HistoryExport.csv(exportRows, targets: targets).write(to: url, atomically: true, encoding: .utf8)
+        return url
     }
 }

@@ -1,15 +1,39 @@
 # Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-2-ziele -shotStage 1 -seedDemo YES
-3-woche -shotStage 2 -seedDemo YES -startTab week
-3c-licht-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iodine
-3b-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-4-ergebnis -shotStage 2 -seedDemo YES -shotScan YES
-5-einkauf -shotStage 2 -seedDemo YES -startTab shop
-5b-ohne-foto -shotStage 2 -seedDemo YES -shotQuick YES
-6-verlauf -shotStage 2 -seedDemo YES -startTab journey
-6b-verlauf-teller -shotStage 2 -seedDemo YES -startTab journey -scrollTo plates
-7-profil -shotStage 2 -seedDemo YES -startTab profile
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# -seedDemo YES ersetzt vorhandene Daten durch die Beispielperson und stellt die Uhr der App auf Do, 14.1.2027, 19:05.
+light
+# Leere Zustände zuerst
+20-woche-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab week
+21-verlauf-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab journey
+22-einkauf-leer -shotStage 2 -seedDemo YES -seedStand leer -startTab shop
+01-einstieg -shotStage 0
+23-frage -shotStage 0 -shotQuestion 1
+24-richtwerte -shotStage 1 -seedDemo YES
+02-woche -shotStage 2 -seedDemo YES -startTab week
+25-woche-erste-mahlzeit -shotStage 2 -seedDemo YES -seedStand morgen -startTab week
+26-jod-blatt -shotStage 2 -seedDemo YES -startTab week -shotDetail iodine
+27-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
+03-foto -shotStage 2 -seedDemo YES -shotCameraPreview YES
+04-ergebnis -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg
+11-ergebnis-jodsalz -shotStage 2 -seedDemo YES -shotScan YES -shotSalt YES -qaPhoto demo-bowl.jpg
+05-verlauf -shotStage 2 -seedDemo YES -seedStand nachher -startTab journey
+28-verlauf-weg -shotStage 2 -seedDemo YES -seedStand nachher -startTab journey -scrollTo road
+09-einkauf -shotStage 2 -seedDemo YES -startTab shop
+10-ich -shotStage 2 -seedDemo YES -startTab profile
+29-angaben -shotStage 2 -seedDemo YES -startTab profile -shotPage person
+30-einstellungen -shotStage 2 -seedDemo YES -startTab profile -shotPage settings
+31-ohne-foto -shotStage 2 -seedDemo YES -shotQuick YES
+06-premium -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
+32-woche-englisch -shotStage 2 -seedDemo YES -startTab week -AppleLanguages (en) -AppleLocale en_US
+# Größte Schrift
+07-woche-gross -shotStage 2 -seedDemo YES -startTab week -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+12-woche-gross-weiter -shotStage 2 -seedDemo YES -startTab week -scrollTo nutrients -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+33-einstieg-gross -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+34-ergebnis-gross -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+35-premium-gross -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+36-einkauf-gross -shotStage 2 -seedDemo YES -startTab shop -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-9-woche-dunkel -shotStage 2 -seedDemo YES -startTab week
+08-woche-dunkel -shotStage 2 -seedDemo YES -startTab week
+37-ergebnis-dunkel -shotStage 2 -seedDemo YES -shotScan YES -qaPhoto demo-bowl.jpg
+38-premium-dunkel -shotStage 2 -seedDemo YES -seedStand frei -showPaywall YES
+39-einstieg-dunkel -shotStage 0
+light

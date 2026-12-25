@@ -12,42 +12,63 @@ struct RootView: View {
 
     @State private var tab = "week"
     @State private var showScan = false
+    @State private var showQuick = false
+    /// „Ohne Foto“ an der Kamera: Das Eingabe-Blatt öffnet sich, sobald die Kamera zu ist.
+    @State private var quickAfterScan = false
 
     private var focus: [Nutrient] {
         WeekStatus.compute(entries: plates.entries, supplements: logs.taken, targets: targetsStore.current).gaps.map(\.nutrient)
     }
 
+    private var scanConfig: ScanFlowConfig {
+        var config = AppRecipe.scanConfig(focus: focus, supplements: targetsStore.current.supplements)
+        config.alternateEntry = AlternateEntry(title: T("quick.title")) {
+            quickAfterScan = true
+            showScan = false
+        }
+        return config
+    }
+
     var body: some View {
         TabShell(
             tabs: [
-                ShellTab(id: "week", title: T("tab.week"), systemImage: "circle.grid.3x3") {
+                ShellTab(id: "week", title: T("tab.week"), systemImage: "chart.pie") {
                     WeekView(onScan: { showScan = true }, onOpenShopping: { tab = "shop" })
                 },
-                ShellTab(id: "journey", title: T("tab.journey"), systemImage: "point.topleft.down.to.point.bottomright.curvepath") {
+                ShellTab(id: "journey", title: T("tab.journey"), systemImage: "circle.grid.2x2") {
                     JourneyView(onScan: { showScan = true }, onOpenShopping: { tab = "shop" })
                 },
-                ShellTab(id: "shop", title: T("tab.shop"), systemImage: "cart") {
+                ShellTab(id: "shop", title: T("tab.shop"), systemImage: "bag") {
                     ShoppingView()
                 },
-                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person.crop.circle") {
+                ShellTab(id: "profile", title: T("tab.profile"), systemImage: "person") {
                     ProfileScreen()
                 }
             ],
             selection: $tab,
-            scanLabel: T("scan.title"),
+            scanLabel: T("next.scan"),
+            // Fotografieren steht groß auf der Woche; ein zweiter schwebender Knopf wäre doppelt.
+            hidesScanButtonOn: ["week", "journey", "shop", "profile"],
+            reservesBarInStacks: true,
             onScan: { showScan = true }
         )
         .badgeCelebration(store: badges)
-        .fullScreenCover(isPresented: $showScan) {
+        .fullScreenCover(isPresented: $showScan, onDismiss: {
+            guard quickAfterScan else { return }
+            quickAfterScan = false
+            showQuick = true
+        }) {
             ScanFlowView<PlateAnalysis, PlateResultView>(
-                config: AppRecipe.scanConfig(focus: focus, supplements: targetsStore.current.supplements),
+                config: scanConfig,
                 countsAsScan: { $0.isFood },
                 onClose: { showScan = false }
             ) { scan in
-                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo, onDone: scan.close, onRetake: scan.retake)
+                PlateResultView(image: scan.image, analysis: scan.output, isDemo: scan.isDemo,
+                                focusSquare: scan.focusSquare, onDone: scan.close, onRetake: scan.retake)
             }
         }
-        .reviewPrompt(core: core, isBusy: showScan)
+        .sheet(isPresented: $showQuick) { QuickEntryView() }
+        .reviewPrompt(core: core, isBusy: showScan || showQuick)
         .onChange(of: core.wantsImmediateScan, initial: true) { _, wants in
             guard wants else { return }
             core.wantsImmediateScan = false

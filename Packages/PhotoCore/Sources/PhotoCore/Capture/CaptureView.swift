@@ -32,6 +32,8 @@ struct CaptureView: View {
     /// Eigener Datenschutz-Satz der App; `nil` = allgemeiner Satz des Kerns.
     var privacyText: String?
     var onDepth: (DepthReading?) -> Void = { _ in }
+    /// Ausschnitt um den Kreis im Hauptfoto (nur Rahmen `.plate`, nur Fotos aus der Kamera).
+    var onFocusSquare: (CGRect?) -> Void = { _ in }
     @Binding var userDescription: String
     /// Alle Fotos sind da (das erste ist das Hauptfoto).
     let onImages: ([UIImage]) -> Void
@@ -47,6 +49,10 @@ struct CaptureView: View {
     @State private var loadFailed = false
     @State private var showsReference = true
     @State private var wantsMoreShots = false
+    /// Fläche des Kamerabilds und des Rahmens auf dem Bildschirm, für den Ausschnitt um den Kreis.
+    @State private var screenArea = CGRect.zero
+    @State private var overlayArea = CGRect.zero
+    @State private var focusSquare: CGRect?
     @FocusState private var descriptionFocused: Bool
 
     private var maxShots: Int { 1 + extraShots.count }
@@ -63,7 +69,9 @@ struct CaptureView: View {
 
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.black
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { screenArea = $0 }
+                .ignoresSafeArea()
             cameraLayer
             if showsReference, let reference = currentReference {
                 Color.clear
@@ -145,7 +153,17 @@ struct CaptureView: View {
 
     @ViewBuilder
     private var cameraLayer: some View {
-        if isShotPreview {
+        if isShotPreview, theme.layout.captureFrame == .plate {
+            // Das Beispielfoto liegt mit seiner Mitte genau im Kreis.
+            GeometryReader { proxy in
+                Image(uiImage: QA.shotPhoto ?? ImagePrep.placeholder(color: .darkGray))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: proxy.size.width)
+                    .position(x: proxy.size.width / 2, y: proxy.size.height * PlateFrame.centerY)
+            }
+            .accessibilityHidden(true)
+        } else if isShotPreview {
             Color.black
                 .overlay {
                     Image(uiImage: QA.shotPhoto ?? ImagePrep.placeholder(color: .darkGray))
@@ -211,6 +229,11 @@ struct CaptureView: View {
             let width = min(proxy.size.width - 64, proxy.size.height * 0.5)
             let height = style == .portrait ? min(width * 4 / 3, proxy.size.height * 0.52) : width
             let frameWidth = style == .portrait ? height * 3 / 4 : width
+            if style == .plate {
+                PlateFrame()
+                    .frame(width: PlateFrame.side(in: proxy.size), height: PlateFrame.side(in: proxy.size))
+                    .position(x: proxy.size.width / 2, y: proxy.size.height * PlateFrame.centerY)
+            } else {
             Group {
                 switch style {
                 case .corners, .portrait:
@@ -219,15 +242,17 @@ struct CaptureView: View {
                 case .rounded:
                     RoundedRectangle(cornerRadius: 36, style: .continuous)
                         .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 3, dash: [14, 10]))
-                case .none:
+                case .plate, .none:
                     EmptyView()
                 }
             }
             .frame(width: frameWidth, height: height)
             .position(x: proxy.size.width / 2, y: proxy.size.height * 0.44)
+            }
         }
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { overlayArea = $0 }
         .allowsHitTesting(false)
-        .opacity(camera.status == .ready ? 1 : 0)
+        .opacity(camera.status == .ready || (isShotPreview && theme.layout.captureFrame == .plate) ? 1 : 0)
     }
 
     private var topBar: some View {
@@ -507,6 +532,7 @@ struct CaptureView: View {
                     withAnimation(.spring) {
                         _ = shots.remove(at: index)
                         if depths.indices.contains(index) { depths.remove(at: index) }
+                        if index == 0 { focusSquare = nil }
                     }
                 } label: {
                     Image(uiImage: image)
@@ -559,11 +585,14 @@ struct CaptureView: View {
             withAnimation(.easeOut(duration: 0.08)) { flashScreen = true }
             withAnimation(.easeIn(duration: 0.25).delay(0.08)) { flashScreen = false }
             isCapturing = false
-            if let image { add(image, depth: depth) }
+            if let image {
+                add(image, depth: depth, focus: PlateFrame.square(overlay: overlayArea, screen: screenArea, photo: image.size))
+            }
         }
     }
 
-    private func add(_ image: UIImage, depth: DepthReading? = nil) {
+    private func add(_ image: UIImage, depth: DepthReading? = nil, focus: CGRect? = nil) {
+        if shots.isEmpty { focusSquare = theme.layout.captureFrame == .plate ? focus : nil }
         var next = shots
         next.append(image)
         let measured = depths + [depth]
@@ -578,7 +607,63 @@ struct CaptureView: View {
     /// Alle Fotos sind da: erst die Messung des Hauptfotos melden, dann die Fotos.
     private func finish(_ images: [UIImage], depth: DepthReading?) {
         onDepth(measuresDepth ? depth : nil)
+        onFocusSquare(focusSquare)
         onImages(images)
+    }
+}
+
+/// Kreis mit sechs Kerben für einen Teller von oben; außerhalb ist das Kamerabild abgedunkelt.
+struct PlateFrame: View {
+    /// Mitte des Kreises, Anteil der Höhe.
+    nonisolated static let centerY: CGFloat = 0.425
+
+    nonisolated static func side(in size: CGSize) -> CGFloat { max(min(size.width - 36, size.height * 0.46), 0) }
+
+    /// Quadrat um den Kreis im Foto (Anteile 0 bis 1). Das Kamerabild füllt den Bildschirm, überstehende Ränder sind unsichtbar.
+    nonisolated static func square(overlay: CGRect, screen: CGRect, photo: CGSize) -> CGRect? {
+        guard photo.width > 0, photo.height > 0, screen.width > 0, screen.height > 0 else { return nil }
+        let side = Self.side(in: overlay.size)
+        guard side > 0 else { return nil }
+        let scale = max(screen.width / photo.width, screen.height / photo.height)
+        let shown = CGSize(width: photo.width * scale, height: photo.height * scale)
+        let x = overlay.midX - side / 2 - (screen.midX - shown.width / 2)
+        let y = overlay.minY + overlay.height * centerY - side / 2 - (screen.midY - shown.height / 2)
+        let square = CGRect(x: x / shown.width, y: y / shown.height, width: side / shown.width, height: side / shown.height)
+            .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+        return square.isNull || square.isEmpty ? nil : square
+    }
+
+    var body: some View {
+        ZStack {
+            Outside().fill(.black.opacity(0.45), style: FillStyle(eoFill: true))
+            Circle().stroke(.white, lineWidth: 3)
+            Notches().stroke(.white, style: StrokeStyle(lineWidth: 3, lineCap: .round))
+        }
+        .accessibilityHidden(true)
+    }
+
+    private struct Outside: Shape {
+        func path(in rect: CGRect) -> Path {
+            var path = Path()
+            path.addRect(rect.insetBy(dx: -2000, dy: -2000))
+            path.addEllipse(in: rect)
+            return path
+        }
+    }
+
+    private struct Notches: Shape {
+        func path(in rect: CGRect) -> Path {
+            let center = CGPoint(x: rect.midX, y: rect.midY)
+            let radius = min(rect.width, rect.height) / 2
+            var path = Path()
+            for step in 0..<6 {
+                let angle = (CGFloat(step) + 0.5) * .pi / 3
+                let direction = CGPoint(x: sin(angle), y: -cos(angle))
+                path.move(to: CGPoint(x: center.x + direction.x * radius, y: center.y + direction.y * radius))
+                path.addLine(to: CGPoint(x: center.x + direction.x * (radius - 18), y: center.y + direction.y * (radius - 18)))
+            }
+            return path
+        }
     }
 }
 

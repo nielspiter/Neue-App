@@ -10,24 +10,27 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
 | Anzeigename | Grünteller |
 | Bundle-ID | `com.nielspiter.gruenteller` |
 | Proxy-ID | `vegan` (`proxy/src/recipes/vegan.ts`) |
-| Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (5,99 €); kein Wochenabo (Messlatte A4) |
-| Gratis | 3 Teller-Fotos; Wochen-Ampel, Einkaufsliste, Ergänzungen, Erinnerungen und Verlauf immer frei |
-| Aufbau (Zeile „Grünteller“ in `docs/VARIANTEN.md`, Welle 2) | Menü mit großem Mittelknopf, Fragebogen in Abschnitten, Zeilen, mittig, Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1), Bezahlseite als Vergleichstabelle, Analyse als Liste zum Abhaken, Kamerarahmen mit Ecken, Fahrplan als nummerierte Karten, erhabene Karten, abgerundete Knöpfe mit Verlauf, schlichter Hintergrund, runde Schrift fett |
-| Farben | Waldgrün `#3B8F5A`, Kurkuma-Gelb `#E0A526`; je Nährstoff eine eigene Farbe |
+| Abos | `gruenteller.premium.yearly` (Vorschlag 29,99 €, 7 Tage gratis), `gruenteller.premium.monthly` (Vorschlag 5,99 €; die Beispielpreise auf Bildschirmfotos zeigen 4,99 €, bitte einen Preis festlegen); kein Wochenabo (Messlatte A4) |
+| Gratis | 3 Teller-Fotos; Wochenteller, Einkaufsliste, Eintragen ohne Foto, Ergänzungen, Erinnerungen und Verlauf immer frei |
+| Aufbau | Leitbild „Der Teller“, siehe `LEITBILD.md`: eigene Einstiegsseite, Menüleiste mit vier Punkten ohne Mittelknopf, Kamera mit rundem Rahmen, Ergebnis und Woche als Teller, eigene Bezahlseite (`PlatePaywall`), Fragen → Ziele → App (Bezahlseite erst nach den 3 Gratis-Fotos, Messlatte A1) |
+| Farben | Porzellan und Tinte `#14161B`, einzige Buntfarbe Grün `#74B72B` / `#BFE08F` für „von dir angegeben“ |
 | Datenschutz | `docs/gruenteller/privacy.html`, `docs/gruenteller/support.html` |
 
 ## Eigener Nutzen (anders als GainPlate und Restlos)
-- **Wochen-Ampel** für B12, Eisen, Protein, Omega-3, Jod und Calcium: Schnitt der erfassten Tage der Woche,
-  Stufen „gut erfasst“ ab 90 %, „etwas erfasst“ ab 60 %, sonst „wenig erfasst“ (nie „Mangel“). Ein einzelner Tag zählt höchstens mit 150 %, damit ein Ausreißer keine Lücke verdeckt.
-  Tippen auf ein Licht erklärt den Nährstoff und zeigt gute vegane Quellen.
+- **Wochenteller** für Protein, B12, Jod, Calcium, Omega-3 und Eisen: Schnitt der erfassten Tage der Woche, Stufen „gut erfasst“
+  ab 90 % (Feld voll), „etwas erfasst“ ab 60 % (kleineres Stück), sonst „noch Platz“ (nie „Mangel“). Ein einzelner Tag zählt höchstens
+  mit 150 %, damit ein Ausreißer keine Lücke verdeckt. Das Feld zeigt das Foto der Mahlzeit mit dem größten Beitrag; Grün heißt „von dir
+  angegeben“. Tippen auf ein Feld erklärt den Nährstoff und zeigt gute vegane Quellen.
+- **Der laufende Tag zählt erst ab zwei Mahlzeiten** im Schnitt mit, sonst sähe jeder Morgen nach einer Lücke aus; bis dahin steht ein
+  Hinweis unter dem Teller. Ausnahme: Ist heute der einzige Tag der Woche mit einer Mahlzeit, zählt er sofort. Vergangene Tage zählen immer.
 - **Ergänzungen abhaken** (B12, Jod-Tablette, Algenöl). B12 wahlweise als Tages- oder Wochen-Dosis.
-- **Ergebnis als Nährstoff-Blüte:** sechs Blätter um das Foto, jedes so lang wie der Anteil am Tagesziel. Dazu
-  „Stark bei …“, „Kaum dabei …“, **Vegan-Check** (z. B. Honig, Käse), Tipp zur Aufnahme (Vitamin C und Eisen).
+- **Ergebnis als Teller:** Das Foto teilt sich in sechs Felder, die Überschrift nennt das Stärkste und den leeren Platz. „Was das Foto nicht
+  sieht“ (Jodsalz, Drink, Leinöl) füllt Felder mit einem Tipp. Dazu **Vegan-Check** (z. B. Honig, Käse) und Tipp zur Aufnahme.
 - **Tausch-Ideen aus dem Foto** (die KI bevorzugt die Lücken der Woche), mit einem Tipp auf die Einkaufsliste.
 - **Einkaufsliste der Lücken:** Vorschläge aus einer festen, geprüften Liste je Nährstoff, eigene Einträge, teilen
   per Teilen-Menü. Erinnerung am Abend vor dem Einkaufstag.
-- **Verlauf:** grüne Lichter je Woche (4 Wochen), Fahrplan bis zur „grünen Woche“ inklusive Blutwerte-Check
-  beim Arzt, Abzeichen.
+- **Verlauf:** vier Wochenteller nebeneinander, der dauerhaft leere Platz ist umrandet; alle Teller nach Tagen, Weg zum vollen Teller
+  inklusive Blutwerte-Check beim Arzt, Abzeichen, Export als Text und Tabelle.
 
 ## Besonderheiten
 - Mindestalter 16, Essstörungs-Hilfe und Gesundheitshinweis aktiv. Kalorien werden nur klein angezeigt, es gibt kein
@@ -37,10 +40,21 @@ muss: Protein, Eisen, Calcium, Jod, Vitamin B12 und Omega-3. Schätzung, keine D
   Schwangere bekommen einen Hinweis, die Ziele werden nicht verändert.
 - KI-Anleitung: keine Medikamente, keine Eisentabletten, keine Algen als Jodquelle (zu viel Jod möglich).
 
+## Fotos vor dem Store
+- Drei weitere vegane Teller mit freier Lizenz oder selbst fotografiert, senkrecht von oben, runder Teller, mindestens 1200 Pixel:
+  Haferbrei mit Walnüssen, Linsen mit Spinat, Nudeln oder Ofengemüse. Bisher teilen sich alle Beispiele drei Fotos.
+- Neues App-Symbol: Das jetzige (grün) passt nicht mehr zu Porzellan und Tinte. Vorschlag: weißer Teller mit sechs Feldern, eines leer.
+- Bildnachweise: `BILDNACHWEISE.md`.
+
+## Bildschirmfotos
+`screenshots.txt`. `-seedDemo YES` ersetzt die Daten der Testfassung durch die Beispielperson und stellt die Uhr der App auf Donnerstag,
+14. Januar 2027, 19:05 Uhr. `-seedStand` wählt den Stand: `leer`, `morgen` (heute erst eine Mahlzeit), `nachher` (mit Abendessen),
+`frei` (Gratis-Fotos aufgebraucht). Weitere: `-shotSalt YES`, `-shotPage reminders|person|settings`, `-scrollTo nutrients|plates|road`.
+
 ## Offene Punkte (Niels)
 - Name prüfen (Markenrecht, App Store). „Grünteller“ ist ein Arbeitsname.
 - Datenschutz- und Hilfeseite: Name, Anschrift, E-Mail eintragen (gelb markiert).
-- App-ID, App in App Store Connect und die drei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
+- App-ID, App in App Store Connect und die zwei Abos anlegen (wie in `docs/EINRICHTUNG.md`).
 - Vor dem Start: Schätzungen mit echten Fotos prüfen, ideal ein kurzer Blick einer Ernährungsfachkraft auf
   die Zielwerte (`Sources/Nutrition.swift`) und die Lebensmittel-Liste (Texte `food.*`).
 
@@ -66,7 +80,7 @@ keiner nach Ablehnung, keine Ortsangaben im Foto.
 
 ## Wünsche an den Kern
 - ~~Zustimmung vor dem ersten Foto (A21)~~: erledigt in Kern-Runde 1.
-- Bezahlseite: Kopfbild je App (hier ein Teller) statt nur Symbol.
+- ~~Bezahlseite mit eigenem Teller~~: gelöst über `\.paywallPage` (Kern, additiv), ebenso der runde Kamerarahmen `.plate`.
 - ~~Teller aus dem Verlauf erneut einfügen~~: in der App gelöst („Schon mal gegessen“ beim Eintragen ohne Foto).
 - Ergebnis-Ansicht: „Zutat ergänzen und neu auswerten“ (Messlatte A11, Vorlagen-Blatt): Text der Ergänzung als
   `description` mit demselben Foto erneut schicken; das Ergebnis aus dem Speicher darf dabei nicht greifen.

@@ -1,0 +1,123 @@
+import XCTest
+import SwiftUI
+@testable import Gruenteller
+
+/// Der Teller: welche Felder voll sind, woher ihr Bild kommt und was die Überschriften sagen.
+final class PlateTests: XCTestCase {
+    private let calendar = Calendar.current
+    private let day = Calendar.current.date(from: DateComponents(year: 2026, month: 11, day: 25, hour: 12))!
+    private var targets: NutrientTargets {
+        var targets = NutrientTargets.fallback
+        targets.daily = NutrientAmounts(protein: 62, iron: 15, calcium: 1000, iodine: 150, b12: 4, omega3: 1.1)
+        return targets
+    }
+
+    private func meal(_ name: String, _ amounts: NutrientAmounts, photo: Bool = true, minutes: Double = 0) -> PlateFill.Meal {
+        PlateFill.Meal(id: UUID(), name: name, date: day.addingTimeInterval(minutes * 60), amounts: amounts, hasPhoto: photo)
+    }
+
+    private func week(_ meals: [PlateFill.Meal]) -> WeekStatus {
+        let later = calendar.date(byAdding: .day, value: 2, to: day)!
+        return WeekStatus.compute(entries: meals.map { WeekStatus.Entry(date: $0.date, amounts: $0.amounts) }, supplements: [],
+                                  targets: targets, weekOf: day, calendar: calendar, now: later)
+    }
+
+    func testFieldsShowThePhotoWithTheBiggestShareAndAvoidRepeats() {
+        let curry = meal("Curry", NutrientAmounts(protein: 24, iron: 6.5, calcium: 160, iodine: 5, omega3: 0.2))
+        let tofu = meal("Tofu", NutrientAmounts(protein: 26, iron: 4.5, calcium: 900, iodine: 6, omega3: 0.5), minutes: 1)
+        let bowl = meal("Bowl", NutrientAmounts(protein: 22, iron: 5.8, calcium: 190, iodine: 4, omega3: 0.3), minutes: 2)
+        let oats = meal("Brei", NutrientAmounts(protein: 20, iron: 3, calcium: 100, iodine: 3, omega3: 5), photo: false, minutes: 3)
+        let meals = [curry, tofu, bowl, oats]
+        let fields = PlateFill.week(week(meals), meals: meals, calendar: calendar)
+        XCTAssertEqual(fields[.iron], PlateField(level: 2, source: .photo(curry.id)))
+        XCTAssertEqual(fields[.calcium], PlateField(level: 2, source: .photo(tofu.id)))
+        XCTAssertEqual(fields[.protein], PlateField(level: 2, source: .photo(bowl.id)), "höchstens 20 % darunter und noch nicht gezeigt")
+        XCTAssertEqual(fields[.omega3], PlateField(level: 2, source: .own), "größter Beitrag ohne Foto")
+        XCTAssertEqual(fields[.iodine]?.level, 0)
+        XCTAssertEqual(fields[.b12]?.level, 0)
+    }
+
+    func testMealsFromOtherWeeksDoNotFillFields() {
+        let now = meal("Curry", NutrientAmounts(protein: 62))
+        let old = PlateFill.Meal(id: UUID(), name: "Alt", date: calendar.date(byAdding: .day, value: -10, to: day)!,
+                                 amounts: NutrientAmounts(protein: 90), hasPhoto: true)
+        let fields = PlateFill.week(week([now]), meals: [now, old], calendar: calendar)
+        XCTAssertEqual(fields[.protein]?.source, .photo(now.id))
+    }
+
+    /// Jod und B12 sieht kein Foto; angetippte Ergänzungen sind immer als eigene Angabe grün.
+    func testSinglePlateMarksWhatYouAddedYourself() {
+        let id = UUID()
+        let base = NutrientAmounts(kcal: 650, protein: 22, iron: 5.8, calcium: 190, iodine: 4, b12: 0, omega3: 0.3)
+        let extras = PlateExtra.total([.iodisedSalt])
+        let insights = NutrientInsight.make(total: base + extras, items: [], portion: 1, extras: [.iodisedSalt], confidence: "high", targets: targets)
+        let fields = PlateFill.plate(id, insights: insights, extras: extras, covered: [.b12])
+        XCTAssertEqual(fields[.iron], PlateField(level: 2, source: .photo(id)))
+        XCTAssertEqual(fields[.calcium], PlateField(level: 1, source: .photo(id)))
+        XCTAssertEqual(fields[.iodine], PlateField(level: 1, source: .own))
+        XCTAssertEqual(fields[.b12], PlateField(level: 2, source: .own))
+        XCTAssertEqual(PlateStory.gap(insights.filter { $0.nutrient != .b12 }), nil)
+        XCTAssertTrue(PlateStory.result(insights, covered: [.b12], added: .iodine).contains(T("result.title.added", Nutrient.iodine.inSentence)))
+    }
+
+    func testResultTitleNamesTheEmptyPlace() {
+        let insights = NutrientInsight.make(total: NutrientAmounts(protein: 22, iron: 5.8, calcium: 190, iodine: 4, omega3: 0.3), items: [],
+                                            portion: 1, extras: [], confidence: "high", targets: targets)
+        let title = PlateStory.result(insights, covered: [.b12])
+        XCTAssertTrue(title.hasPrefix(T("result.title.two", Nutrient.iron.inSentence, Nutrient.protein.inSentence)), title)
+        XCTAssertTrue(title.hasSuffix(T("room.for", Nutrient.iodine.inSentence)), title)
+    }
+
+    func testJourneyOnlyClaimsFourEmptyWeeksWhenAllFourHaveData() {
+        let full = NutrientAmounts(protein: 62, iron: 15, calcium: 1000, iodine: 0, b12: 4, omega3: 1.1)
+        let good = week([meal("Teller", full)])
+        XCTAssertEqual(PlateStory.emptyForWeeks([good, good, good, good]), .iodine)
+        XCTAssertEqual(PlateStory.journey([good, good, good, good]), T("journey.title.empty", Nutrient.iodine.title))
+        let nothing = week([])
+        XCTAssertNil(PlateStory.emptyForWeeks([nothing, good, good, good]))
+        XCTAssertEqual(PlateStory.journey([nothing, good, good, good]), T("journey.title.many", 5))
+        XCTAssertEqual(PlateStory.journey([nothing]), T("journey.empty.title"))
+    }
+
+    func testNumbersAsWordsAndSingular() {
+        XCTAssertEqual(PlateStory.number(2, language: "de"), "Zwei")
+        XCTAssertEqual(PlateStory.number(3, language: "en"), "Three")
+        XCTAssertEqual(PlateStory.number(13, language: "de"), "13")
+        XCTAssertEqual(PlateStory.shopping(open: 1), T("shop.title.one"))
+        XCTAssertEqual(PlateStory.shopping(open: 0), T("shop.title.none"))
+    }
+
+    func testCropFollowsTheCircleAndStaysInsideThePhoto() {
+        let size = CGSize(width: 3000, height: 4000)
+        XCTAssertEqual(PlateCrop.rect(size: size, focus: nil), CGRect(x: 0, y: 500, width: 3000, height: 3000))
+        let circle = PlateCrop.rect(size: size, focus: CGRect(x: 0.2, y: 0.3, width: 0.6, height: 0.45))
+        XCTAssertEqual(circle.width, 1800, accuracy: 1)
+        XCTAssertEqual(circle.midX, 1500, accuracy: 1)
+        XCTAssertEqual(circle.midY, 2100, accuracy: 1)
+        let edge = PlateCrop.rect(size: size, focus: CGRect(x: 0, y: 0, width: 0.4, height: 0.1))
+        XCTAssertGreaterThanOrEqual(edge.minY, 0)
+    }
+
+    /// (Der Rahmen eines Pfads schließt Hilfspunkte der Bögen ein, daher etwas Luft.)
+    /// Sechs Felder, ohne Überlappung in der Mitte, alle innerhalb des Tellers.
+    func testWedgesStayInsideThePlate() {
+        let rect = CGRect(x: 0, y: 0, width: 200, height: 200)
+        for index in 0..<6 {
+            let path = PlateWedge(index: index).path(in: rect)
+            XCTAssertTrue(rect.insetBy(dx: -6, dy: -6).contains(path.boundingRect), "Feld \(index)")
+            let middle = PlateWedge.place(PlateWedge.angle(index), 60)
+            XCTAssertTrue(path.contains(CGPoint(x: 100 + middle.width, y: 100 + middle.height)), "Feld \(index)")
+            XCTAssertFalse(path.contains(CGPoint(x: 100, y: 100)))
+        }
+        XCTAssertTrue(PlateWedge(index: 0, reach: 0).path(in: rect).isEmpty)
+    }
+
+    func testPaywallTermsNameDayAndPrice() {
+        let yearly = PlanLine(id: "a", isYearly: true, price: "29,99 €", perMonth: "2,50 €", trialDays: 7)
+        let charge = Calendar.current.date(byAdding: .day, value: 7, to: day)!
+        XCTAssertTrue(yearly.terms(now: day).contains(charge.formatted(.dateTime.day().month(.wide))))
+        XCTAssertTrue(yearly.terms(now: day).contains("29,99 €"))
+        let noTrial = PlanLine(id: "a", isYearly: true, price: "29,99 €", perMonth: nil, trialDays: 0)
+        XCTAssertEqual(noTrial.terms(now: day), T("paywall.terms.today", T("paywall.perYear", "29,99 €")))
+    }
+}
