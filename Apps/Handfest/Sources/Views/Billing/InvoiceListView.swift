@@ -131,13 +131,14 @@ struct InvoiceListView: View {
     private func overdueButtons(_ doc: BillingDocument, isOldest: Bool) -> some View {
         let canPay = store.rights(for: doc).pay
         if typeSize.isAccessibilitySize {
-            // Kurz und in einer Zeile, damit „Heute“ noch auf die erste Seite passt.
-            HStack(spacing: 10) {
-                pill(T("invoices.remind.short"), look: isOldest ? .solid : .outline) { sendID = doc.id }
+            // Untereinander und in Worten; die Schrift der Knöpfe ist begrenzt, damit beide auf die erste Seite passen.
+            VStack(spacing: 10) {
+                pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
                 if canPay {
-                    PaidCircle { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+                    pill(T("pay.add"), look: .outline) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         } else {
             let remind = pill(T("invoices.remind"), look: isOldest ? .solid : .outline) { sendID = doc.id }
             if canPay {
@@ -326,26 +327,6 @@ struct InvoiceListView: View {
             }
             .accessibilityElement(children: .combine)
         })
-    }
-}
-
-/// „Zahlung erfassen“ bei sehr großer Schrift: ein Haken neben „Erinnern“; die Rückfrage danach nennt Kunde und Betrag.
-private struct PaidCircle: View {
-    let action: () -> Void
-    @ScaledMetric(relativeTo: .subheadline) private var scaled: CGFloat = 22
-
-    var body: some View {
-        let size = max(44, scaled)
-        Button(action: action) {
-            Image(systemName: "checkmark")
-                .font(.system(size: size * 0.42, weight: .semibold))
-                .foregroundStyle(Palette.ink)
-                .frame(width: size, height: size)
-                .overlay(Circle().strokeBorder(Palette.tick, lineWidth: 2))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(T("pay.add"))
     }
 }
 

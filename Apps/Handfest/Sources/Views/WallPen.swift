@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Die geflieste Wand mit dem Maßband darunter: das Bild der ersten Seite und der Bezahlseite. Beide Male ist die Breite genau
+/// Die geflieste Wand mit dem Maßband darunter: das Bild der ersten Seite; die Bezahlseite nimmt nur das Band. Die Breite ist genau
 /// 4,80 m, die Fliesen sind 60 × 60 cm und vom Boden aus gelegt.
 enum WallPen {
     static let width: CGFloat = 4.8

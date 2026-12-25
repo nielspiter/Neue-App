@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: oben randlos die geflieste Wand der ersten Seite mit ihrer Rechnung davor und dem Maßband darunter, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: oben randlos eine ruhige Fläche in Limette mit einer Beispielrechnung, darunter das Maßband, dann was mit und was ohne Abo gilt, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -11,6 +11,12 @@ struct MetrivaPaywall: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var bodySize: CGFloat = 17
     let onClose: () -> Void
+
+    /// Die zwei Posten der Beispielrechnung.
+    static let sampleLines: [LineItem] = [
+        LineItem(title: "", quantityMilli: 10_110, unit: .squareMetre, unitPriceCents: 7_800),
+        LineItem(title: "", quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900)
+    ]
 
     struct Offer: Identifiable, Equatable {
         let id: String
@@ -120,7 +126,7 @@ struct MetrivaPaywall: View {
                     if isLarge { largeContent } else { content(pinsTerms: pinsTerms, top: top) }
                 }
                 .endsAboveFooter($edge)
-                .padding(.bottom, isLarge ? 20 : 4)
+                .padding(.bottom, isLarge ? 20 : 12)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -158,7 +164,7 @@ struct MetrivaPaywall: View {
 
     @ViewBuilder
     private func content(pinsTerms: Bool, top: CGFloat) -> some View {
-        BilledSample(statusBar: top, above: 56)
+        BilledSample(statusBar: top, above: 60)
         VStack(alignment: .leading, spacing: 0) {
             headline(.appSize(36, .light, relativeTo: .largeTitle)).tracking(-0.8).lineLimit(2).minimumScaleFactor(0.7)
             benefits.padding(.top, 6)
@@ -166,7 +172,7 @@ struct MetrivaPaywall: View {
             if !pinsTerms { smallPrint.padding(.top, 16) }
         }
         .padding(.horizontal, 20)
-        .padding(.top, 16)
+        .padding(.top, 18)
         .background {
             GeometryReader { proxy in
                 Color.clear.onChange(of: proxy.frame(in: .global).minY < top + 52, initial: true) { _, new in coversTop = new }
@@ -465,8 +471,8 @@ struct MetrivaPaywall: View {
     }
 }
 
-/// Das Bild der Bezahlseite: vor der gefliesten Wand die Rechnung, die daraus wird. Dasselbe Beispiel wie auf der ersten Seite:
-/// 10,11 m² mal 78 €, dazu Armatur, Anfahrt und 19 % MwSt.; gerechnet wie jede Rechnung der App. Fläche und Karte sind hell und
+/// Das Bild der Bezahlseite: eine Rechnung, wie sie die App schreibt, auf Limette. Dasselbe Beispiel wie auf der ersten Seite:
+/// 10,11 m² mal 78 € und eine Armatur, dazu 19 % MwSt.; gerechnet wie jede Rechnung der App. Fläche und Karte sind hell und
 /// dunkel gleich.
 private struct BilledSample: View {
     /// So weit reicht die Fläche unter die Statusleiste.
@@ -475,76 +481,73 @@ private struct BilledSample: View {
     let above: CGFloat
     @Environment(\.colorScheme) private var scheme
 
-    private static let area = LineItem(title: "", quantityMilli: 10_110, unit: .squareMetre, unitPriceCents: 7_800)
-    private static let lines: [LineItem] = [
-        area,
-        LineItem(title: "", quantityMilli: 1000, unit: .piece, unitPriceCents: 18_900),
-        LineItem(title: "", quantityMilli: 1000, unit: .lumpSum, unitPriceCents: 3_500)
-    ]
+    private static let lines = MetrivaPaywall.sampleLines
 
     var body: some View {
         invoice
             .padding(.top, above)
-            .padding(.leading, 20)
-            .padding(.bottom, 6 + Self.tape)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 20)
+            .padding(.bottom, 20 + Self.tape)
             .background(alignment: .bottom) {
-                Canvas { context, size in WallPen.tape(context, size: size) }.frame(height: Self.tape)
+                Canvas { context, size in WallPen.tape(context, size: size) }
+                    .frame(height: Self.tape)
+                    .environment(\.layoutDirection, .leftToRight)
             }
             .background {
-                // Dunkel sind Uhr und Akku weiß: Dort beginnt die Fläche erst darunter, mit klarer Kante.
-                Canvas { context, size in WallPen.tiles(context, size: size) }
-                    .padding(.bottom, Self.tape)
-                    .padding(.top, scheme == .dark ? 0 : -statusBar)
+                Palette.lime.padding(.bottom, Self.tape).padding(.top, scheme == .dark ? 0 : -statusBar)
+                    .overlay(alignment: .top) {
+                        // Dunkel sind Uhr und Akku weiß: Dort läuft die Fläche nach oben weich ins Dunkel aus.
+                        if scheme == .dark, statusBar > 0 {
+                            LinearGradient(colors: [Palette.lime.opacity(0), Palette.lime], startPoint: .top, endPoint: .bottom)
+                                .frame(height: 28)
+                                .offset(y: -28)
+                        }
+                    }
             }
-            .environment(\.layoutDirection, .leftToRight)
             .accessibilityHidden(true)
     }
 
-    /// Höhe des Maßbands unter der Wand.
-    private static let tape: CGFloat = 30
+    /// Höhe des Maßbands unter der Fläche.
+    private static let tape: CGFloat = 28
 
     private var invoice: some View {
         let totals = Totals(items: Self.lines, discountBasisPoints: 0, prepaidCents: 0)
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: 5) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(DocumentKind.invoice.title).font(.appFixed(17, .semibold))
                 Spacer(minLength: 0)
                 Text(T("paper.example")).font(.appFixed(13)).foregroundStyle(Self.quiet)
             }
-            row(T("sample.tiles"), Self.lines[0].netCents)
-            Text(Self.area.quantityText + " × " + Self.area.unitPriceCents.euro.unbroken)
-                .font(.appFixed(13))
-                .monospacedDigit()
-                .foregroundStyle(Self.quiet)
+            .padding(.bottom, 3)
+            row(T("sample.tiles") + ", " + Self.lines[0].quantityText, Self.lines[0].netCents)
             row(T("paywall.sample.tap"), Self.lines[1].netCents)
-            row(T("sample.travel"), Self.lines[2].netCents)
-            row(T("sum.vat", "19", totals.taxBasisCents.euro.unbroken), totals.taxCents, size: 13).foregroundStyle(Self.quiet)
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(T("sum.gross")).font(.appFixed(15)).foregroundStyle(Self.quiet)
+            HStack(alignment: .center, spacing: 12) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("sum.gross")).font(.appFixed(15))
+                    Text(T("paywall.sample.vat", "19")).font(.appFixed(13)).foregroundStyle(Self.quiet)
+                }
                 Spacer(minLength: 0)
-                Text(totals.grossCents.euro).font(.appFixed(36, .light)).tracking(-1).monospacedDigit().layoutPriority(1)
+                Text(totals.grossCents.euro).font(.appFixed(40, .light)).tracking(-1.2).monospacedDigit().layoutPriority(1)
             }
-            .padding(.top, 2)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .foregroundStyle(Palette.onLime)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 10)
-        .frame(width: 304)
+        .padding(.horizontal, 18)
+        .padding(.top, 12)
+        .padding(.bottom, 8)
         .background(Color.white, in: RoundedRectangle(cornerRadius: 20))
     }
 
     private static let quiet = Palette.onLime.opacity(0.62)
 
-    private func row(_ title: String, _ cents: Int, size: CGFloat = 14) -> some View {
+    private func row(_ title: String, _ cents: Int) -> some View {
         HStack(spacing: 8) {
             Text(title)
             Spacer(minLength: 0)
             Text(Self.plain(cents)).monospacedDigit().layoutPriority(1)
         }
-        .font(.appFixed(size))
+        .font(.appFixed(15))
     }
 
     /// Ohne Währungszeichen, in der Schreibweise der gewählten Sprache wie die Summe darunter.

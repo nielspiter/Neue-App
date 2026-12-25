@@ -3,7 +3,7 @@ import PDFKit
 import PhotoCore
 
 /// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter klein die erste Seite des echten PDFs (ein Tipp zeigt es ganz) und
-/// lesbar jede Position mit den Summen. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
+/// lesbar das Zahlungsziel als Maßband und jede Position mit den Summen. Dann die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
 /// für die XRechnung. Unten die E-Mail und direkt darunter EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
@@ -142,7 +142,8 @@ struct SendView: View {
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            sheetRow(doc, isReminder: isReminder).padding(.top, 16)
+            sheetRow(doc, isReminder: isReminder).padding(.top, 14)
+            if !isReminder, let due = termEnd(doc) { term(doc, due: due).padding(.top, 14) }
             Hairline().padding(.top, 14).padding(.bottom, 6)
             ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
             if content.hidden > 0 {
@@ -180,7 +181,7 @@ struct SendView: View {
         }
     }
 
-    private static let sheetSize = CGSize(width: 72, height: 102)
+    private static let sheetSize = CGSize(width: 60, height: 85)
 
     private static func firstPage(_ url: URL) -> UIImage? {
         PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 4, height: sheetSize.height * 4), for: .mediaBox)
@@ -210,7 +211,7 @@ struct SendView: View {
     private func naming(_ doc: BillingDocument, isReminder: Bool) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(DocumentPDF.title(doc) + " " + doc.number).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-            if let due = doc.dueDate, doc.cancelsNumber == nil {
+            if isReminder || termEnd(doc) == nil, let due = doc.dueDate, doc.cancelsNumber == nil {
                 let date = ScalePen.shortDate(due)
                 Group {
                     if isReminder {
@@ -227,16 +228,49 @@ struct SendView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func excerptLine(_ line: SendExcerpt.Line) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(line.title).font(.app(.body, .medium)).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
-            } trailing: {
-                Text(line.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
+    /// Das Zahlungsziel (beim Angebot die Gültigkeit), wenn es eine Strecke gibt; sonst steht es nur als Text neben dem Blatt.
+    private func termEnd(_ doc: BillingDocument) -> Date? {
+        guard !typeSize.isAccessibilitySize, doc.cancelsNumber == nil, let due = doc.dueDate, doc.issueDate.days(to: due) > 0 else { return nil }
+        return due
+    }
+
+    /// Von der Rechnung bis zum Zahlungsziel, ein Strich je Tag.
+    private func term(_ doc: BillingDocument, due: Date) -> some View {
+        let isToday = store.today.days(to: doc.issueDate) == 0
+        let end = ScalePen.shortDate(due)
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(isToday ? T("scale.today") : ScalePen.shortDate(doc.issueDate))
+                Spacer(minLength: 0)
+                Text(TermRuler.text(doc.issueDate.days(to: due))).foregroundStyle(Palette.muted)
+                Spacer(minLength: 0)
+                Text(doc.kind == .offer ? T("row.validUntil", end) : T("send.payBy", end)).font(.app(.subheadline, .semibold))
             }
+            .font(.app(.subheadline))
+            .monospacedDigit()
             .foregroundStyle(Palette.ink)
-            if !line.detail.isEmpty {
-                Text(line.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            TermRuler(start: doc.issueDate, end: due)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private func excerptLine(_ line: SendExcerpt.Line) -> some View {
+        SideBySide(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(line.title).font(.app(.body, .medium)).foregroundStyle(Palette.ink).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                if !line.detail.isEmpty {
+                    Text(line.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
+                }
+            }
+        } trailing: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                // Gemessenes in Limette: dieselbe Wand wie beim Schreiben, bündig mit der Oberkante der Schrift.
+                if let sketch = line.sketch, !typeSize.isAccessibilitySize {
+                    WallMini(measurement: sketch).alignmentGuide(.firstTextBaseline) { _ in 13 }
+                }
+                Text(line.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6).foregroundStyle(Palette.ink)
             }
         }
         .padding(.vertical, 5)

@@ -594,6 +594,7 @@
 "paywall.line.free" = "Sem subscrição: 3 documentos e 3 sugestões por foto no total.";
 "paywall.perMonth.saves" = "%1$@ por mês, poupa %2$@";
 "paywall.sample.tap" = "Torneira";
+"paywall.sample.vat" = "IVA %@ %% incluído";
 "pay.confirm" = "%1$@: %2$@ pagos?";
 "pay.confirm.today" = "Tudo pago hoje";
 "pay.confirm.other" = "Outro valor ou outro dia";

@@ -9,6 +9,8 @@ struct PaidView: View {
     @Environment(Navigator.self) private var navigator
     @Environment(\.dynamicTypeSize) private var typeSize
     let moment: PaidMoment
+    /// Sehr große Schrift: Text ist unter die Uhr gerollt.
+    @State private var isRolled = false
 
     /// So viele der nächsten Rechnungen stehen darunter; alle stehen auf der Startseite.
     private static let shown = 3
@@ -28,7 +30,7 @@ struct PaidView: View {
             VStack(alignment: .leading, spacing: 0) {
                 headline(doc, font: .appSize(46, .light, relativeTo: .largeTitle))
                 block(doc).padding(.top, 44)
-                stillOpen
+                stillOpen(PaidSpan(due: doc?.dueDate, paid: moment.date).dayPace)
             }
             .padding(.top, 16)
         } footer: {
@@ -46,6 +48,11 @@ struct PaidView: View {
     private func largePage(_ doc: BillingDocument?) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: 0).background {
+                    GeometryReader { proxy in
+                        Color.clear.onChange(of: proxy.frame(in: .named("paid")).minY < 0, initial: true) { _, new in isRolled = new }
+                    }
+                }
                 headline(doc, font: .appFixed(50, .light))
                 block(doc).padding(.top, 20)
                 VStack(alignment: .leading, spacing: 0) {
@@ -57,8 +64,10 @@ struct PaidView: View {
                 .padding(.horizontal, 20)
             }
             .padding(.top, 8)
-            .padding(.bottom, 36)
+            .padding(.bottom, 56)
         }
+        .coordinateSpace(name: "paid")
+        .overlay(alignment: .top) { fade(from: .top).opacity(isRolled ? 1 : 0) }
         .background(Palette.canvas.ignoresSafeArea())
         .safeAreaInset(edge: .bottom, spacing: 0) {
             Button(T("common.done")) { close() }
@@ -67,14 +76,19 @@ struct PaidView: View {
                 .padding(.vertical, 8)
                 .background { Palette.canvas.ignoresSafeArea(edges: .bottom) }
                 .overlay(alignment: .top) {
-                    // Weich auslaufend, damit über dem Knopf keine Zeile mitten im Buchstaben endet.
-                    LinearGradient(colors: [Palette.canvas.opacity(0), Palette.canvas], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
-                        .offset(y: -24)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
+                    fade(from: .bottom).offset(y: -Self.fadeHeight)
                 }
         }
+    }
+
+    private static let fadeHeight: CGFloat = 44
+
+    /// Weich auslaufend über fast eine Zeile, damit am Rand kein Buchstabe hart abgeschnitten ist.
+    private func fade(from edge: UnitPoint) -> some View {
+        LinearGradient(colors: [Palette.canvas, Palette.canvas.opacity(0)], startPoint: edge, endPoint: edge == .top ? .bottom : .top)
+            .frame(height: Self.fadeHeight)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 
     private func headline(_ doc: BillingDocument?, font: Font) -> some View {
@@ -169,10 +183,10 @@ struct PaidView: View {
     }
 
     /// Das Band läuft unter dem Block weiter, im selben Maß.
-    private var stillOpen: some View {
+    private func stillOpen(_ pace: CGFloat) -> some View {
         let open = store.outstandingEntries
-        let model = TapeModel(next(of: open), today: moment.date, pace: PaidSpan.pace)
-        return TapeList(model: model, today: moment.date, continuesBlock: true, row: { entry in
+        let model = TapeModel(next(of: open), today: moment.date, pace: pace)
+        return TapeList(model: model, today: moment.date, above: PaidSpan.below, row: { entry in
             if let doc = store.document(entry.id) { nextRow(doc) }
         }, now: {
             openSum(open)
@@ -390,6 +404,11 @@ private struct PaidStrip: View, Animatable {
             for day in span.tickedDays {
                 TapePen.day(context, y: top + CGFloat(day) * length / CGFloat(span.late), width: size.width,
                             isMonday: TapePen.isMonday(due, plus: day), color: Palette.onLime.opacity(0.6))
+            }
+            // Der erste Tag nach dem Zahltag liegt noch im Block.
+            if length > 0, span.dayPace < PaidSpan.below {
+                TapePen.day(context, y: top + length + span.dayPace, width: size.width, isMonday: TapePen.isMonday(due, plus: span.late + 1),
+                            color: Palette.onLime.opacity(0.6))
             }
             let date = Text(ScalePen.shortDate(due)).font(.appFixed(15, .semibold)).foregroundColor(turned > 0.1 ? Palette.onLime : Palette.alert)
             context.draw(date, at: CGPoint(x: Tape.margin, y: top), anchor: .leading)

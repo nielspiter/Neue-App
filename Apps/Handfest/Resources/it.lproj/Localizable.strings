@@ -594,6 +594,7 @@
 "paywall.line.free" = "Senza abbonamento: 3 documenti e 3 suggerimenti da foto in totale.";
 "paywall.perMonth.saves" = "%1$@ al mese, risparmia %2$@";
 "paywall.sample.tap" = "Miscelatore";
+"paywall.sample.vat" = "IVA %@ %% inclusa";
 "pay.confirm" = "%1$@: %2$@ pagati?";
 "pay.confirm.today" = "Pagato tutto oggi";
 "pay.confirm.other" = "Altro importo o altro giorno";

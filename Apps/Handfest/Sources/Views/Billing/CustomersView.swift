@@ -140,11 +140,17 @@ struct CustomerRow: View {
     var body: some View {
         let sums = CustomerSums(docs, store: store)
         let count = docs.count == 1 ? T("customers.doc.one") : T("customers.docs", docs.count)
+        let place = [customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · ")
+        let isLate = sums.overdue > 0 || (sums.nextDue ?? 0) < 0
+        // Wer noch zahlen muss: wann, als Satz und als Strecke. Ort und Dokumente stehen beim Kunden selbst.
         LedgerRow(title: customer.party.name,
-                  subtitle: [customer.party.city, count].filter { !$0.isEmpty }.joined(separator: " · "),
+                  subtitle: sums.nextDue.map(TapeModel.dueText) ?? place,
+                  subtitleColor: sums.nextDue != nil && isLate ? Palette.alert : Palette.muted,
                   amount: sums.open > 0 ? sums.open.euro : "",
-                  amountColor: sums.overdue > 0 ? Palette.alert : Palette.ink, showsDivider: false) {
-            if sums.open > 0 {
+                  amountColor: isLate ? Palette.alert : Palette.ink, showsDivider: false) {
+            if let days = sums.nextDue {
+                DayStrip(days: days).padding(.top, 5)
+            } else if sums.open > 0 {
                 Text(sums.overdue > 0 ? T("start.overdue") : T("customers.open"))
                     .font(.app(.subheadline))
                     .foregroundStyle(sums.overdue > 0 ? Palette.alert : Palette.muted)
@@ -159,9 +165,14 @@ struct CustomerRow: View {
 struct CustomerSums {
     let open: Int
     let overdue: Int
+    /// Tage bis zur frühesten offenen Fälligkeit, negativ danach; `nil`, wenn nichts offen ist.
+    let nextDue: Int?
 
     init(_ docs: [BillingDocument], store: BillingStore) {
-        open = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }.reduce(0) { $0 + $1.totals.dueCents }
+        let owing = docs.filter { [.sent, .overdue, .partlyPaid].contains(store.status(of: $0)) && $0.kind != .offer }
+            .filter { $0.totals.dueCents > 0 }
+        open = owing.reduce(0) { $0 + $1.totals.dueCents }
+        nextDue = owing.compactMap(\.dueDate).min().map { store.today.days(to: $0) }
         overdue = docs.filter { store.status(of: $0) == .overdue }.reduce(0) { $0 + $1.totals.dueCents }
     }
 }

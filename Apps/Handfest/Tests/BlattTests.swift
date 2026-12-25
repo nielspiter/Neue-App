@@ -177,6 +177,50 @@ final class BlattTests: XCTestCase {
         }
     }
 
+    /// Unter „… hat bezahlt.“ läuft das Maß des Blocks weiter: 24 Punkte seit „Heute“ stehen schon im Block, bis zum 14.12. sind es
+    /// zusammen vier Tage zu 17, und kein Tag bleibt ohne Strich.
+    func testTapeUnderThePaidBlockKeepsItsScale() {
+        let model = TapeModel([entry(4, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
+        let scale = model.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
+        XCTAssertEqual(scale.pace, 17)
+        XCTAssertEqual(scale.heights, [44, 68, 60])
+        XCTAssertEqual(scale.isCut, [false, false, false])
+        XCTAssertEqual(TapeModel.ticks(height: 44, days: 4, pace: 17, above: 24).map(\.y), [10, 27], "der erste Tag liegt noch im Block")
+        XCTAssertEqual(model.scale(contents: scale.heights, isEven: true, above: PaidSpan.below), scale)
+        let near = TapeModel([entry(1, 100), entry(8, 100)], today: today, pace: PaidSpan.pace)
+        let crowded = near.scale(contents: [43, 60, 60], isEven: true, above: PaidSpan.below)
+        XCTAssertEqual(crowded.pace, 17, "das Maß des Blocks gilt weiter")
+        XCTAssertEqual(crowded.heights, [43, 119, 60])
+        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 5), paid: today).dayPace, PaidSpan.least / 5, accuracy: 0.01)
+        XCTAssertEqual(PaidSpan(due: Cases.date(2026, 12, 1), paid: today).dayPace, 17)
+    }
+
+    /// Das Zahlungsziel als liegendes Band: 14 Tage haben 13 Striche, sehr lange Fristen nur die Montage.
+    func testTermRulerCountsEveryDay() {
+        XCTAssertEqual(TermRuler.ticks(today, days: 14, width: 353), Array(1...13))
+        XCTAssertEqual(TermRuler.ticks(today, days: 1, width: 353), [])
+        XCTAssertEqual(Array(TermRuler.ticks(today, days: 200, width: 353).prefix(2)), [4, 11], "der 10.12.2026 ist ein Donnerstag")
+        XCTAssertEqual(TermRuler.text(1), "")
+        XCTAssertEqual(DayStrip.width(-9), 36)
+        XCTAssertEqual(DayStrip.width(-62), DayStrip.width(20), "länger wird der Streifen nicht")
+    }
+
+    func testCustomerListKnowsTheEarliestDueDay() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let late = try XCTUnwrap(store.customers.first { $0.party.name == "Lenz Immobilien" })
+        XCTAssertEqual(CustomerSums(store.documents(for: late), store: store).nextDue, -9)
+        let settled = try XCTUnwrap(store.customers.first { $0.party.name == SampleData.finalCustomer })
+        XCTAssertNil(CustomerSums(store.documents(for: settled), store: store).nextDue)
+    }
+
+    /// Die Beispielrechnung der Bezahlseite: zwei Posten, die mit der Steuer genau die Summe ergeben.
+    func testPaywallSampleAddsUp() {
+        let totals = Totals(items: MetrivaPaywall.sampleLines, discountBasisPoints: 0, prepaidCents: 0)
+        XCTAssertEqual(MetrivaPaywall.sampleLines.map(\.netCents), [78_858, 18_900])
+        XCTAssertEqual(totals.grossCents, 116_332)
+    }
+
     /// Das Band zeichnet aus den fertigen Höhen dasselbe Maß, das die Anordnung gewählt hat.
     func testScaleOfTheFinishedTapeIsTheSame() {
         let days: [[Int]] = [[-62, -3, 0, 1, 1, 2], [-9, 4, 8, 14], [-2, -1, 3, 30], [1, 2, 3, 12]]

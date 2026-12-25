@@ -594,6 +594,7 @@
 "paywall.line.free" = "Ohne Abo insgesamt 3 Dokumente, 3 Fotovorschläge.";
 "paywall.perMonth.saves" = "%1$@ im Monat, spart %2$@";
 "paywall.sample.tap" = "Einhebelmischer";
+"paywall.sample.vat" = "inkl. %@ %% MwSt.";
 "pay.confirm" = "%1$@: %2$@ bezahlt?";
 "pay.confirm.today" = "Heute ganz bezahlt";
 "pay.confirm.other" = "Anderer Betrag oder Tag";
