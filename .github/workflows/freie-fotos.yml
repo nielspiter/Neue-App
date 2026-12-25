@@ -12,8 +12,9 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - run: pip install --quiet pillow && python3 holen.py
-      - run: |
+      - run: pip install --quiet pillow; git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; python3 holen.py
+      - if: false
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add kandidaten && git commit -qm "Kandidaten [skip ci]" && git pull -q --rebase && git push -q
