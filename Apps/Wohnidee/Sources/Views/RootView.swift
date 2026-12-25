@@ -65,6 +65,8 @@ struct RootView: View {
             scanLabel: T("scan.button"),
             // Jede Seite hat ihren eigenen einen Hauptknopf; ein zweiter Knopf in der Leiste entfällt.
             hidesScanButtonOn: ["ideas", "rooms", "plan", "profile"],
+            // Der Hauptknopf steht in der Seite fest unten, also über der Leiste.
+            reservesBarInStacks: true,
             onScan: chooseNew
         )
         .badgeCelebration(store: badges)

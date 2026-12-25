@@ -40,14 +40,15 @@ struct SchrittMarke: View {
                 Image(systemName: "checkmark").font(.system(size: size * 0.42, weight: .bold)).foregroundStyle(Grundriss.onDone)
             } else {
                 Text("\(number)").font(.custom(Grundriss.strongFont, fixedSize: size * 0.5))
-                    .foregroundStyle(isNow ? Grundriss.onInk : Color(hex: Grundriss.inkHex))
+                    .foregroundStyle(isNow ? Color.white : Color(hex: Grundriss.inkHex))
             }
         }
         .frame(width: size, height: size)
         .shadow(color: .black.opacity(0.22), radius: 4, y: 1)
     }
 
-    static func fill(isDone: Bool, isNow: Bool) -> Color { isDone ? Grundriss.done : (isNow ? Grundriss.ink : Color.white) }
+    /// Auf dem Foto immer dieselben Farben: Im Dunkeln wäre „jetzt dran“ sonst weiß wie die übrigen.
+    static func fill(isDone: Bool, isNow: Bool) -> Color { isDone ? Grundriss.done : (isNow ? Color(hex: Grundriss.inkHex) : Color.white) }
 }
 
 /// Schritte auf einem Foto: ein Punkt genau an der Stelle, ein Strich und die Scheibe mit der Nummer daneben.
@@ -82,16 +83,18 @@ struct FotoMarken: View {
             (changes[index].spot?.isVisible ?? false) && (!showsOnlySelected || index == selected)
         }
         let points = shown.map { SpotMap.position(changes[$0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame, anchor: anchor) }
-        let wanted = points.map { SpotMap.disc(for: $0, reach: reach, radius: size / 2, frame: frame, blocked: blocked) }
+        // Liegt die Stelle außerhalb des Ausschnitts, zeigte die Marke auf nichts: Dann steht der Schritt nur in Strecke und Liste.
+        let seen = shown.indices.filter { CGRect(origin: .zero, size: frame).contains(points[$0]) }
+        let wanted = seen.map { points[$0] }.map { SpotMap.disc(for: $0, reach: reach, radius: size / 2, frame: frame, blocked: blocked) }
         let discs = SpotMap.spread(wanted, distance: size * 1.2, frame: frame, inset: size * 0.6)
-        return shown.indices.map { Place(index: shown[$0], point: points[$0], disc: discs[$0]) }
+        return seen.indices.map { Place(index: shown[seen[$0]], point: points[seen[$0]], disc: discs[$0]) }
     }
 
     var body: some View {
         let places = self.places
         ZStack {
             ForEach(places, id: \.index) { place in
-                if CGRect(origin: .zero, size: frame).contains(place.point) { line(place) }
+                line(place)
             }
             ForEach(places, id: \.index) { place in
                 disc(place.index).position(place.disc)

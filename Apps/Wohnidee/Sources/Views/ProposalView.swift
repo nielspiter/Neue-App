@@ -98,7 +98,7 @@ struct ProposalView: View {
             Vorhang(before: photo, after: preview, height: height, share: Self.curtain, isUnderClock: true, handleAt: Self.handle,
                     afterLabel: T("paint.wall.only"), showsBeforeLabel: false) { frame in
                 FotoMarken(changes: proposal.changes, selected: selected, image: photo.size, frame: frame,
-                           blocked: RaumFoto.controls(frame.width) + [grip(frame)], onSelect: select)
+                           blocked: RaumFoto.controls(frame.width) + [grip(frame), sign(frame)], onSelect: select)
             }
         } else {
             RaumFoto(image: photo, changes: proposal.changes, selected: selected, height: height, isUnderClock: true, onSelect: select)
@@ -111,6 +111,12 @@ struct ProposalView: View {
     /// Platz des Griffs am Vorhang, damit keine Nummer darunter liegt.
     private func grip(_ frame: CGSize) -> CGRect {
         CGRect(x: frame.width * CGFloat(Self.curtain) - 26, y: frame.height * Self.handle - 26, width: 52, height: 52)
+    }
+
+    /// Platz des Schilds unten rechts, das die Farbprobe benennt.
+    private func sign(_ frame: CGSize) -> CGRect {
+        let left = frame.width * CGFloat(Self.curtain)
+        return CGRect(x: left, y: frame.height - 48, width: frame.width - left, height: 48)
     }
 
     private var controls: some View {

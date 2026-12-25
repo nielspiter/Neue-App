@@ -373,6 +373,8 @@ private struct BeispielSchritte: View {
     private func labels(_ changes: [InteriorProposal.Change], image: CGSize, frame: CGSize) -> some View {
         // Oberkante der drei Schilder: das erste unter seiner Stelle, die beiden anderen darüber.
         let tops: [CGFloat] = [frame.height * 0.58, max(frame.height * 0.242, 62), frame.height * 0.412]
+        // Der Strich der ersten Stelle endet im Schild, nicht an seiner runden Ecke.
+        let first = SpotMap.position(changes[0].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame).x
         return ZStack(alignment: .topLeading) {
             ForEach(changes.indices, id: \.self) { index in
                 let point = SpotMap.position(changes[index].spot ?? PhotoSpot(x: 50, y: 50), image: image, frame: frame)
@@ -384,7 +386,7 @@ private struct BeispielSchritte: View {
                     .frame(width: 11, height: 11)
                     .offset(x: point.x - 5.5, y: point.y - 5.5)
             }
-            label(1, changes[0]).padding(.leading, 20).offset(y: tops[0])
+            label(1, changes[0]).padding(.leading, min(20, max(6, first - 18))).offset(y: tops[0])
             label(2, changes[1]).padding(.leading, frame.width * 0.25).offset(y: tops[1])
             label(3, changes[2]).padding(.trailing, 12).frame(width: frame.width, alignment: .trailing).offset(y: tops[2])
         }
