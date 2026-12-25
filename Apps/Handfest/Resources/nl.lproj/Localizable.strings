@@ -506,7 +506,9 @@
 "more.fact.missing" = "ontbreekt";
 "overview.andTax" = "Overzicht en boekhouder";
 "paywall.title" = "3 documenten zonder abonnement.\nOnbeperkt met Plus.";
-"paywall.line" = "En 3 suggesties uit foto’s. Opmeten, e-factuur en uw documenten blijven altijd bruikbaar.";
+"paywall.line.photos" = "Fotovoorstellen: 3 gratis, onbeperkt met Plus";
+"paywall.line.measure" = "Opmeten en e-factuur ook zonder abonnement";
+"paywall.line.documents" = "Uw documenten blijven altijd bruikbaar";
 "paywall.perMonth" = "%@ per maand";
 "paywall.terms" = "Eerste afschrijving op %1$@: %2$@ per %3$@. Wordt automatisch verlengd; bij Apple opzegbaar tot 24 uur voor het einde.";
 "paywall.link.restore" = "Herstellen";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Vloer";
 "measure.choose" = "Werk kiezen";
 "measure.remove" = "Verwijderen";
-"send.to" = "Aan";
 "send.addEmail" = "E-mail toevoegen";
 "send.xrechnung.sub" = "E-factuur voor bedrijven en overheden";
 "paywall.per" = "per %@";

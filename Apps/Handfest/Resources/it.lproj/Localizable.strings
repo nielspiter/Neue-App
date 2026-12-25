@@ -506,7 +506,9 @@
 "more.fact.missing" = "manca";
 "overview.andTax" = "Panoramica e commercialista";
 "paywall.title" = "3 documenti senza abbonamento.\nCon Plus senza limiti.";
-"paywall.line" = "E 3 suggerimenti dalle foto. Misure, fattura elettronica e i Suoi documenti restano sempre utilizzabili.";
+"paywall.line.photos" = "Suggerimenti da foto: 3 gratis, illimitati con Plus";
+"paywall.line.measure" = "Misure e fattura elettronica senza abbonamento";
+"paywall.line.documents" = "I Suoi documenti restano sempre utilizzabili";
 "paywall.perMonth" = "%@ al mese";
 "paywall.terms" = "Primo addebito il %1$@: %2$@ per %3$@. Si rinnova automaticamente; può disdire da Apple fino a 24 ore prima della scadenza.";
 "paywall.link.restore" = "Ripristina";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Pavimento";
 "measure.choose" = "Scegli il lavoro";
 "measure.remove" = "Rimuovi";
-"send.to" = "A";
 "send.addEmail" = "Aggiungi e-mail";
 "send.xrechnung.sub" = "Fattura elettronica per aziende ed enti pubblici";
 "paywall.per" = "per %@";

@@ -265,9 +265,7 @@ struct CustomerDetailView: View {
                 }
                 .padding(.horizontal, 20)
                 .accessibilityElement(children: .combine)
-                // Alles ein Kunde: An den Säulen steht der Betrag statt des Namens.
-                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) },
-                         received: BillingStore.receivedEntries(docs), today: store.today, caption: { $0.cents.wholeEuro }) { ids in
+                DayScale(entries: outstanding.map { DayScaleModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.dueCents) }, today: store.today) { ids in
                     if let id = ids.first, let doc = store.document(id) { navigator.open(doc) }
                 }
                 .padding(.top, 16)

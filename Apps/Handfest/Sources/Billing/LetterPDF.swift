@@ -43,9 +43,19 @@ struct LetterPDF {
         return UIGraphicsPDFRenderer(bounds: bounds, format: format).pdfData { _ = draw(in: $0, pages: pages) }
     }
 
+    /// Unterkante der Summe in Punkten der ersten Seite; `nil`, wenn sie erst auf einer späteren Seite steht.
+    func totalBottom() -> CGFloat? {
+        var found: CGFloat?
+        _ = UIGraphicsPDFRenderer(bounds: CGRect(origin: .zero, size: Self.page)).pdfData { context in
+            _ = draw(in: context, pages: 1) { page, bottom in found = page == 1 ? bottom : nil }
+        }
+        return found
+    }
+
     // MARK: Ablauf
 
-    private func draw(in context: UIGraphicsPDFRendererContext, pages: Int) -> Int {
+    /// `onTotal` meldet Seite und Unterkante der Summe.
+    private func draw(in context: UIGraphicsPDFRendererContext, pages: Int, onTotal: (Int, CGFloat) -> Void = { _, _ in }) -> Int {
         var number = 0
         var y: CGFloat = 0
         func newPage() {
@@ -132,6 +142,7 @@ struct LetterPDF {
         }
         ensure(48)
         y = totalRow(sums.total, at: y + 4)
+        onTotal(number, y - 6)  // knapp über der ersten Zeile danach
 
         // Notiz, Storno-Satz, Zahlung
         for paragraph in ([DocumentPDF.stornoText(doc), doc.note].compactMap { $0 } + doc.homeownerHintTexts) {

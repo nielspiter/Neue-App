@@ -506,7 +506,9 @@
 "more.fact.missing" = "em falta";
 "overview.andTax" = "Resumo e contabilista";
 "paywall.title" = "3 documentos sem subscrição.\nIlimitados com Plus.";
-"paywall.line" = "E 3 sugestões a partir de fotos. A medição, a fatura eletrónica e os seus documentos continuam sempre disponíveis.";
+"paywall.line.photos" = "Sugestões por foto: 3 grátis, sem limite com Plus";
+"paywall.line.measure" = "Medição e fatura eletrónica sem subscrição";
+"paywall.line.documents" = "Os seus documentos ficam sempre disponíveis";
 "paywall.perMonth" = "%@ por mês";
 "paywall.terms" = "Primeira cobrança a %1$@: %2$@ por %3$@. Renova-se automaticamente; pode cancelar na Apple até 24 horas antes do fim.";
 "paywall.link.restore" = "Restaurar";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Chão";
 "measure.choose" = "Escolher o trabalho";
 "measure.remove" = "Remover";
-"send.to" = "Para";
 "send.addEmail" = "Adicionar e-mail";
 "send.xrechnung.sub" = "Fatura eletrónica para empresas e entidades públicas";
 "paywall.per" = "por %@";

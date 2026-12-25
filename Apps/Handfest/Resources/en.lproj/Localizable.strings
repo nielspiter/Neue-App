@@ -506,7 +506,9 @@
 "more.fact.missing" = "missing";
 "overview.andTax" = "Overview and accountant";
 "paywall.title" = "3 documents without a plan.\nUnlimited with Plus.";
-"paywall.line" = "Plus 3 suggestions from photos. Measuring, e-invoices and your finished documents always stay usable.";
+"paywall.line.photos" = "Photo suggestions: 3 free, unlimited with Plus";
+"paywall.line.measure" = "Measuring and e-invoices even without a plan";
+"paywall.line.documents" = "Finished documents always stay usable";
 "paywall.perMonth" = "%@ a month";
 "paywall.terms" = "First charge on %1$@: %2$@ per %3$@. Renews automatically; cancel with Apple up to 24 hours before it ends.";
 "paywall.link.restore" = "Restore";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Floor";
 "measure.choose" = "Choose the work";
 "measure.remove" = "Remove";
-"send.to" = "To";
 "send.addEmail" = "Add email";
 "send.xrechnung.sub" = "E-invoice for companies and public bodies";
 "paywall.per" = "per %@";

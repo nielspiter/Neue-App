@@ -21,17 +21,17 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 
 ## Bildschirme (Fassung „Tagesskala“, 25.12.2026)
 Bildmotiv: eine feine Skala, auf der ein Strich genau eine Einheit ist (`Views/Billing/DayScale.swift`): ein Tag, ein Meter oder 10 cm.
-- **Rechnungen (Start):** groß, was noch aussteht; darunter je offener Rechnung eine Säule am Fälligkeitstag (rot = überfällig). Zahl, Säulen und die Zeilen unter Überfällig („Erinnern“) und Offen sind immer dieselben Rechnungen. Entwürfe stehen unter „Noch nicht gesendet“ und zählen nicht mit.
+- **Rechnungen (Start):** groß, was noch aussteht; darunter je offener Rechnung eine Säule mit ihrem Betrag am Fälligkeitstag (rot = überfällig); Bezahltes steht nur in der Liste. Zahl, Säulen und die Zeilen unter Überfällig („Erinnern“) und Offen sind immer dieselben Rechnungen. Entwürfe stehen unter „Noch nicht gesendet“ und zählen nicht mit.
 - **Plus „Neu“:** drei Zeilen: Angebot, Rechnung (mit nächster Nummer), „Mit Aufmaß beginnen“.
 - **Aufmaß:** Wand, Boden oder Strecke, Abzüge, maßstäbliche Skizze mit dem Ergebnis, Leistung und Preis; Rechenweg und Skizze bleiben an der Position.
 - **Schreiben:** ruhiges Formular in der Reihenfolge des PDFs; „Position hinzufügen“ öffnet Aufmaß, Aus Foto, Artikel oder eigene Position.
-- **Senden:** das echte PDF, Empfänger, Pflichtangaben und „XRechnung beilegen“ als Zeilen, ein Hauptknopf.
+- **Senden:** das echte PDF, so breit wie die Seite und bis zur Summe, Pflichtangaben und „XRechnung beilegen“ als Zeilen; unten Betrag und Empfänger, direkt darunter ein Hauptknopf.
 - **„… hat bezahlt.“:** nach der letzten Zahlung springt die Säule vom Fälligkeitstag zum Zahltag; darunter, was noch offen ist.
 - **Auftrag im Verlauf:** senkrechte Tagesskala vom Angebot bis heute. „Alles bezahlt“ erst, wenn auch die Schlussrechnung gesendet und bezahlt ist; vorher „noch abzurechnen“ (`JobTimeline.headline`).
 - **Angebote:** Summe der wartenden Angebote, alle auf einer gemeinsamen Zeitachse mit „Heute“, dann Zugesagt (Rechnung schreiben), Entwürfe, Erledigt.
 - **Kunden:** Verzeichnis; je Kunde offener Betrag mit Tagesskala, ein Hauptknopf für den nächsten Schritt, Aufträge (→ Verlauf) und Dokumente.
 - **Mehr:** Briefkopf, Firmendaten, Artikel und Preise, Vorgaben, Übersicht und Steuerberater, Metriva Plus, Sprache, Datenschutz und Hilfe (Kern).
-- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): ein großes Bild (grüne gemessene Wand, davor die Rechnung daraus, als „Beispiel“ gekennzeichnet), ein Satz mit dem Gratis-Umfang, beim Jahresabo Monatswert und Ersparnis.
+- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): ein großes Bild (grüne gemessene Wand, davor die Rechnung daraus, als „Beispiel“ gekennzeichnet), drei kurze Zeilen mit dem Gratis-Umfang (3 Fotovorschläge ohne Abo, mit Plus unbegrenzt), beim Jahresabo Monatswert und Ersparnis.
 - Farben nur in `AppRecipe.Palette`: Grund Weiß, Schwarz #0B0B0F (Knöpfe, Schrift), Limette #A3E635 (nur „gemessen“ und „bezahlt“, nie Knopf oder Schrift; laufende Fristen grau), Rot #C9302B (nur überfällig oder fehlend). Store-Texte: `STORE.md`.
 
 ## Abgrenzung (Apple 4.3)

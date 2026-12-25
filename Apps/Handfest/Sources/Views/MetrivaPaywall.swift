@@ -2,7 +2,7 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: ein großes Bild (die gemessene Wand und die Rechnung daraus), was mit und ohne Abo gilt, zwei Preiszeilen, ein Knopf.
+/// Bezahlseite: ein großes Bild (die gemessene Wand und die Rechnung daraus), was mit und ohne Abo gilt, in drei kurzen Zeilen, zwei Preiszeilen, ein Knopf.
 /// Preise und Testzeit kommen immer von Apple; ohne Antwort steht keiner da.
 /// Bei sehr großer Schrift stehen die Preise zuerst, und über dem festen Knopf steht, was er kostet.
 struct MetrivaPaywall: View {
@@ -35,6 +35,7 @@ struct MetrivaPaywall: View {
     @State private var isRestoring = false
     @State private var notice: Notice?
     @State private var promise: Reminders.Promise = .none
+    @State private var edge = FooterEdge()
 
     /// Nur für Bildschirmfotos (Testfassung mit `-showPaywall YES`), wenn Apple keine oder fremde Preise liefert.
     private var isSample: Bool {
@@ -116,6 +117,7 @@ struct MetrivaPaywall: View {
                 VStack(alignment: .leading, spacing: 0) {
                     if isLarge { largeContent } else { content(pinsTerms: pinsTerms) }
                 }
+                .endsAboveFooter($edge)
                 .padding(.bottom, isLarge ? 20 : 4)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -128,7 +130,7 @@ struct MetrivaPaywall: View {
         WallToInvoice().padding(.top, 2)
         VStack(alignment: .leading, spacing: 0) {
             headline(.app(.title, .semibold))
-            sentence.padding(.top, 6)
+            benefits.padding(.top, 8)
             plans.padding(.top, 10)
             if !pinsTerms { smallPrint.padding(.top, 16) }
         }
@@ -136,7 +138,7 @@ struct MetrivaPaywall: View {
         .padding(.top, 10)
     }
 
-    /// Zuerst Titel und beide Preise, dann das Bild, der Satz, die Bedingungen und die Verweise als Zeilen.
+    /// Zuerst Titel und beide Preise, dann das Bild, die drei Zeilen, die Bedingungen und die Verweise als Zeilen.
     @ViewBuilder
     private var largeContent: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -146,7 +148,7 @@ struct MetrivaPaywall: View {
         .padding(.horizontal, 20)
         WallToInvoice().padding(.top, 28)
         VStack(alignment: .leading, spacing: 20) {
-            sentence
+            benefits
             if let offer = selected {
                 Text(terms(offer)).font(.appFixed(planFont)).foregroundStyle(Palette.muted)
             }
@@ -169,11 +171,26 @@ struct MetrivaPaywall: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    private var sentence: some View {
-        Text(T("paywall.line").keepsHyphen)
-            .font(isLarge ? .appFixed(planFont) : .app(.subheadline))
-            .foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
+    /// Drei kurze Zeilen; die erste sagt klar, was ohne Abo und was mit Plus gilt (`freeScans` im Rezept).
+    private var benefits: some View {
+        VStack(alignment: .leading, spacing: isLarge ? 14 : 3) {
+            benefit(T("paywall.line.photos"))
+            benefit(T("paywall.line.measure"))
+            benefit(T("paywall.line.documents"))
+        }
+    }
+
+    private func benefit(_ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: isLarge ? 12 : 7) {
+            Image(systemName: "checkmark")
+                .font(.system(size: isLarge ? planFont * 0.7 : 12, weight: .semibold))
+                .frame(minWidth: 15)
+                .accessibilityHidden(true)
+            Text(text.keepsHyphen)
+                .font(isLarge ? .appFixed(planFont) : .app(.subheadline))
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .foregroundStyle(Palette.ink)
     }
 
     private func largeLink(_ title: String, action: @escaping () -> Void) -> some View {
@@ -306,8 +323,7 @@ struct MetrivaPaywall: View {
         .padding(.top, 10)
         .padding(.bottom, pinsTerms ? 0 : 8)
         .frame(maxWidth: .infinity)
-        .background(Palette.canvas.ignoresSafeArea(edges: .bottom))
-        .overlay(alignment: .top) { Hairline() }
+        .footerGround($edge)
     }
 
     /// „Kostenlos testen“ steht nur da, wenn Apple für dieses Abo die Testzeit meldet.

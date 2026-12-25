@@ -180,8 +180,10 @@ private struct PaidHopDrawing: View, Animatable {
             // Jenseits der Lücke gelten andere Tage; dort nur gleichmäßige Striche.
             let isMonday = gap == nil && Calendar.current.component(.weekday, from: date) == 2
             let color = day >= 0 && day <= end && end > 0 ? Palette.tickOnTerm : Palette.tick
-            ScalePen.tick(context, x: x(day), y: Self.base, length: Self.tick + (isMonday ? 6 : 0), color: color)
-            if isMonday { drawDate(context, ScalePen.shortDate(date), day: day, size: size) }
+            // Ein langer Strich trägt immer sein Datum: ein Montag, der Platz hat, oder der Fälligkeitstag.
+            let isNamed = isMonday && drawDate(context, ScalePen.shortDate(date), day: day, size: size)
+            let isOrigin = model.late != 0 && day == model.originDay
+            ScalePen.tick(context, x: x(day), y: Self.base, length: Self.tick + (isNamed || isOrigin ? 6 : 0), color: color)
         }
         if let gap {
             context.draw(Text(verbatim: "⋯").font(.appFixed(16)).foregroundColor(Palette.muted), at: CGPoint(x: x(gap), y: Self.base + 5), anchor: .center)
@@ -209,12 +211,14 @@ private struct PaidHopDrawing: View, Animatable {
         return dateRect(ScalePen.shortDate(dueDay), day: model.originDay)
     }
 
-    private func drawDate(_ context: GraphicsContext, _ text: String, day: Int, size: CGSize) {
+    /// Schreibt das Datum, wenn dafür Platz ist.
+    private func drawDate(_ context: GraphicsContext, _ text: String, day: Int, size: CGSize) -> Bool {
         let rect = dateRect(text, day: day)
         // Heute steht schon in der Kapsel, der Fälligkeitstag schon an seiner Säule.
-        guard day != 0, rect.maxX < size.width - 4, !rect.insetBy(dx: -6, dy: 0).intersects(originLabel) else { return }
-        guard x(day) - rect.width / 2 > 4 else { return }
+        guard day != 0, rect.maxX < size.width - 4, !rect.insetBy(dx: -6, dy: 0).intersects(originLabel) else { return false }
+        guard x(day) - rect.width / 2 > 4 else { return false }
         context.draw(Text(text).font(.appFixed(dateSize)).foregroundColor(Palette.muted), at: CGPoint(x: rect.midX, y: rect.midY), anchor: .center)
+        return true
     }
 
     private func drawCapsule(_ context: GraphicsContext) {

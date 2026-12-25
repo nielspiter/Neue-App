@@ -87,7 +87,7 @@ struct WallSketch: View {
             }
             drawResult(context, walls: rects, holes: holes)
         }
-        drawScales(context, walls: rects, sizes: shown, scale: scale, floor: floor, showsNumbers: !isExample)
+        drawScales(context, walls: rects, sizes: shown, scale: scale, floor: floor, canvasWidth: size.width, showsNumbers: !isExample)
     }
 
     /// Öffnungen stehen am Boden der Wand, von rechts nach links; bei mehreren Wänden reihum.
@@ -151,7 +151,7 @@ struct WallSketch: View {
 
     // MARK: Skalen
 
-    private func drawScales(_ context: GraphicsContext, walls: [CGRect], sizes: [CGSize], scale: CGFloat, floor: CGFloat, showsNumbers: Bool) {
+    private func drawScales(_ context: GraphicsContext, walls: [CGRect], sizes: [CGSize], scale: CGFloat, floor: CGFloat, canvasWidth: CGFloat, showsNumbers: Bool) {
         let tenth = scale / 10
         let every = Self.tickStep(tenth)
         for (rect, size) in zip(walls, sizes) {
@@ -171,20 +171,22 @@ struct WallSketch: View {
         }
         guard showsNumbers else { return }
         let total = sizes.reduce(CGFloat(0)) { $0 + $1.width }
-        drawMetreNumbers(context, first: first, last: last, isSingle: walls.count == 1, length: total, height: height, scale: scale, floor: floor)
+        drawMetreNumbers(context, first: first, last: last, isSingle: walls.count == 1, length: total, height: height, scale: scale,
+                         floor: floor, canvasWidth: canvasWidth)
     }
 
     private func drawMetreNumbers(_ context: GraphicsContext, first: CGRect, last: CGRect, isSingle: Bool, length: CGFloat, height: CGFloat,
-                                  scale: CGFloat, floor: CGFloat) {
+                                  scale: CGFloat, floor: CGFloat, canvasWidth: CGFloat) {
         let every = max(1, Int((26 / max(scale, 0.01)).rounded(.up)))
         let y = floor + 30
-        let endGap: CGFloat = isLarge ? 70 : 60
+        // Das Endmaß steht mittig unter der Kante, damit auch der letzte volle Meter seine Zahl behält.
+        let endHalf = ScalePen.width(Self.metresText(length), size: labelSize, weight: .semibold) / 2
+        let endX = min(last.maxX, canvasWidth - 4 - endHalf)
         // Bei mehreren Wänden steht unten nur die ganze Länge, sonst wären die Zahlen durch die Lücken verschoben.
         if isSingle {
-            var metre = every
-            while CGFloat(metre) * scale < first.width - endGap {
+            let free = endX - endHalf - first.minX
+            for metre in Self.metreNumbers(scale: scale, every: every, free: free, digit: ScalePen.width("0", size: labelSize)) {
                 context.draw(number("\(metre)"), at: CGPoint(x: first.minX + CGFloat(metre) * scale, y: y), anchor: .center)
-                metre += every
             }
         }
         var metre = every
@@ -192,14 +194,28 @@ struct WallSketch: View {
             context.draw(number("\(metre)"), at: CGPoint(x: first.minX - 27, y: floor - CGFloat(metre) * scale), anchor: .trailing)
             metre += every
         }
-        context.draw(endMark(length), at: CGPoint(x: last.maxX, y: y), anchor: .trailing)
+        context.draw(endMark(length), at: CGPoint(x: endX, y: y), anchor: .center)
         context.draw(endMark(height), at: CGPoint(x: max(12, first.minX - 38), y: first.minY - 6), anchor: .bottomLeading)
     }
+
+    /// Volle Meter, deren Zahl vor dem Endmaß Platz hat. `free`: Punkte vom Anfang bis zum Endmaß, `digit`: Breite einer Ziffer.
+    nonisolated static func metreNumbers(scale: CGFloat, every: Int, free: CGFloat, digit: CGFloat) -> [Int] {
+        guard scale > 0, every > 0 else { return [] }
+        var numbers: [Int] = []
+        var metre = every
+        while CGFloat(metre) * scale + CGFloat(String(metre).count) * digit / 2 + 5 <= free {
+            numbers.append(metre)
+            metre += every
+        }
+        return numbers
+    }
+
+    private static func metresText(_ metres: CGFloat) -> String { SiteMeasurement.metres(Int((metres * 1000).rounded())) + "\u{00A0}m" }
 
     private func number(_ text: String) -> Text { Text(verbatim: text).font(.appFixed(labelSize)).foregroundColor(Palette.muted) }
 
     private func endMark(_ metres: CGFloat) -> Text {
-        Text(verbatim: SiteMeasurement.metres(Int((metres * 1000).rounded())) + "\u{00A0}m").font(.appFixed(labelSize, .semibold)).foregroundColor(Palette.ink)
+        Text(verbatim: Self.metresText(metres)).font(.appFixed(labelSize, .semibold)).foregroundColor(Palette.ink)
     }
 
     /// Große Wände: Striche ausdünnen, damit sie zählbar bleiben.

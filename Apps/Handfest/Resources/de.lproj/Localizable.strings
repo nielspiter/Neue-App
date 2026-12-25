@@ -506,7 +506,9 @@
 "more.fact.missing" = "fehlt noch";
 "overview.andTax" = "Übersicht und Steuerberater";
 "paywall.title" = "Ohne Abo 3 Dokumente.\nMit Plus unbegrenzt.";
-"paywall.line" = "Dazu 3 Vorschläge aus Fotos. Aufmaß, E-Rechnung und Ihre fertigen Dokumente bleiben immer nutzbar.";
+"paywall.line.photos" = "Fotovorschläge: ohne Abo 3, mit Plus unbegrenzt";
+"paywall.line.measure" = "Aufmaß und E-Rechnung auch ohne Abo";
+"paywall.line.documents" = "Fertige Dokumente bleiben immer nutzbar";
 "paywall.perMonth" = "%@ im Monat";
 "paywall.terms" = "Erste Abbuchung am %1$@: %2$@ pro %3$@. Verlängert sich automatisch, bei Apple kündbar bis 24 Stunden vor Ablauf.";
 "paywall.link.restore" = "Wiederherstellen";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Boden";
 "measure.choose" = "Leistung wählen";
 "measure.remove" = "Entfernen";
-"send.to" = "An";
 "send.addEmail" = "E-Mail ergänzen";
 "send.xrechnung.sub" = "E-Rechnung für Firmen und Ämter";
 "paywall.per" = "pro %@";

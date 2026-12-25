@@ -116,7 +116,7 @@ struct LedgerRow<Trailing: View>: View {
         HStack(alignment: amount.isEmpty ? .center : .firstTextBaseline, spacing: 14) {
             VStack(alignment: .leading, spacing: 1) {
                 titleText.lineLimit(2)
-                if !subtitle.isEmpty { subtitleText.lineLimit(2) }
+                if !subtitle.isEmpty { fittedSubtitle }
             }
             Spacer(minLength: 0)
             VStack(alignment: .trailing, spacing: 1) {
@@ -141,6 +141,19 @@ struct LedgerRow<Trailing: View>: View {
         .multilineTextAlignment(.leading)
         .padding(.vertical, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Passt „Arbeit · Zustand“ nicht in eine Zeile, steht jeder Teil in seiner eigenen, statt dass der Punkt am Ende hängt.
+    @ViewBuilder
+    private var fittedSubtitle: some View {
+        if subtitle.contains(" · ") {
+            ViewThatFits(in: .horizontal) {
+                subtitleText.lineLimit(1)
+                Text(subtitle.stackedParts).font(.app(.subheadline)).monospacedDigit().foregroundStyle(subtitleColor).lineLimit(3)
+            }
+        } else {
+            subtitleText.lineLimit(2)
+        }
     }
 
     private var titleText: some View { Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink) }
@@ -373,7 +386,40 @@ private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
     }
 }
 
-/// Rollende Seite mit festem, deckendem Fuß und klarer Oberkante. Bei sehr großer Schrift rollt der Fuß am Ende mit, damit
+/// Linie über dem festen Fuß, nur solange Inhalt darunter durchrollt. `footerTop` ist die Oberkante des Fußes, das Ende des
+/// Inhalts meldet `endsAboveFooter`; beides in Bildschirmpunkten.
+struct FooterEdge: Equatable {
+    var footerTop: CGFloat = .infinity
+    var showsLine = false
+}
+
+extension View {
+    /// An den rollenden Inhalt (ohne seinen Abstand unten).
+    func endsAboveFooter(_ edge: Binding<FooterEdge>) -> some View {
+        background {
+            GeometryReader { proxy in
+                let isCovered = proxy.frame(in: .global).maxY > edge.wrappedValue.footerTop + 1
+                Color.clear.onChange(of: isCovered, initial: true) { _, new in edge.wrappedValue.showsLine = new }
+            }
+        }
+    }
+
+    /// An den festen Fuß: deckender Grund, Linie nur bei Bedarf.
+    func footerGround(_ edge: Binding<FooterEdge>) -> some View {
+        background {
+            GeometryReader { proxy in
+                Color.clear.onChange(of: proxy.frame(in: .global).minY, initial: true) { _, new in edge.wrappedValue.footerTop = new }
+            }
+        }
+        .background {
+            Palette.canvas
+                .ignoresSafeArea(edges: .bottom)
+                .overlay(alignment: .top) { Hairline().opacity(edge.wrappedValue.showsLine ? 1 : 0) }
+        }
+    }
+}
+
+/// Rollende Seite mit festem, deckendem Fuß. Bei sehr großer Schrift rollt der Fuß am Ende mit, damit
 /// der Inhalt Platz hat; mit `keepsFooter` bleibt er auch dann unten stehen, in begrenzter Schriftgröße.
 struct FooterPage<Content: View, Footer: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -381,6 +427,7 @@ struct FooterPage<Content: View, Footer: View>: View {
     var keepsFooter = false
     @ViewBuilder let content: () -> Content
     @ViewBuilder let footer: () -> Footer
+    @State private var edge = FooterEdge()
 
     var body: some View {
         let rollsFooter = typeSize.isAccessibilitySize && !keepsFooter
@@ -390,6 +437,7 @@ struct FooterPage<Content: View, Footer: View>: View {
                 if rollsFooter, showsFooter { footer().padding(20) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .endsAboveFooter($edge)
             .padding(.bottom, 24)
         }
         .background(Palette.canvas.ignoresSafeArea())
@@ -404,11 +452,7 @@ struct FooterPage<Content: View, Footer: View>: View {
             .padding(.top, 12)
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
-            .background {
-                Palette.canvas
-                    .ignoresSafeArea(edges: .bottom)
-                    .overlay(alignment: .top) { Hairline() }
-            }
+            .footerGround($edge)
     }
 }
 

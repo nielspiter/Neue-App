@@ -506,7 +506,9 @@
 "more.fact.missing" = "brak";
 "overview.andTax" = "Przegląd i księgowy";
 "paywall.title" = "3 dokumenty bez subskrypcji.\nZ Plus bez limitu.";
-"paywall.line" = "Do tego 3 propozycje ze zdjęć. Obmiar, e-faktura i gotowe dokumenty zostają zawsze do użytku.";
+"paywall.line.photos" = "Propozycje ze zdjęć: 3 gratis, z Plus bez limitu";
+"paywall.line.measure" = "Obmiar i e-faktura także bez subskrypcji";
+"paywall.line.documents" = "Gotowe dokumenty zostają zawsze do użytku";
 "paywall.perMonth" = "%@ miesięcznie";
 "paywall.terms" = "Pierwsza opłata %1$@: %2$@ za %3$@. Odnawia się automatycznie, rezygnacja w Apple do 24 godzin przed końcem.";
 "paywall.link.restore" = "Przywróć";
@@ -567,7 +569,6 @@
 "measure.addFloor" = "+ Podłoga";
 "measure.choose" = "Wybierz pracę";
 "measure.remove" = "Usuń";
-"send.to" = "Do";
 "send.addEmail" = "Dodaj e-mail";
 "send.xrechnung.sub" = "E-faktura dla firm i urzędów";
 "paywall.per" = "za %@";

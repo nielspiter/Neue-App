@@ -151,37 +151,40 @@ final class BlattTests: XCTestCase {
         XCTAssertEqual([short.first, short.last], [-7, 14], "auch ohne Angebote liegt Heute auf der Achse")
     }
 
-    func testReceivedMoneyStandsOnTheAxisButNotInTheSum() {
-        let today = Cases.date(2026, 12, 10)
-        let open = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 12, 14), cents: 5_000, name: "Lenz")
-        let paid = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 12, 8), cents: 9_000, name: "Wagner")
-        let long = DayScaleModel.Entry(id: UUID(), due: Cases.date(2026, 10, 1), cents: 7_000, name: "Alt")
-        let model = DayScaleModel([open], received: [paid, long], today: today)
-        XCTAssertEqual(model.totalCents, 5_000)
-        XCTAssertEqual(model.received.map(\.day), [-2], "was länger her ist, steht nicht mehr auf der Achse")
-        XCTAssertEqual(model.received.map(\.title), ["Wagner"])
-        XCTAssertFalse(model.received[0].isOverdue)
-        XCTAssertEqual(model.height(of: model.received[0], tallest: 90), 90, accuracy: 0.01)
-        XCTAssertEqual(model.height(of: model.bars[0], tallest: 90), 50, accuracy: 0.01)
+    func testPaidInvoicesAreNotOnTheOutstandingScale() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let paid = Set(store.invoices(in: .paid).map(\.id))
+        XCTAssertFalse(paid.isEmpty)
+        let model = DayScaleModel(store.outstandingEntries, today: store.today)
+        XCTAssertTrue(paid.isDisjoint(with: model.bars.flatMap(\.ids)), "unter „stehen noch aus“ steht kein bezahltes Geld")
     }
 
     func testBarsCarryTheirCustomers() {
         let today = Cases.date(2026, 12, 10)
         func entry(_ name: String) -> DayScaleModel.Entry { .init(id: UUID(), due: today, cents: 100, name: name) }
-        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Lenz")], today: today).bars[0].title, "Lenz")
-        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Wagner")], today: today).bars[0].title, "Lenz +1")
-        XCTAssertEqual(DayScaleModel.shortName("Hausverwaltung Sonnenhof Nord GmbH"), "Hausverwaltung")
-        XCTAssertEqual(DayScaleModel.shortName("Donaudampfschifffahrtsgesellschaft").count, 22)
+        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Lenz")], today: today).bars[0].names, ["Lenz"])
+        XCTAssertEqual(DayScaleModel([entry("Lenz"), entry("Wagner")], today: today).bars[0].names, ["Lenz", "Wagner"])
     }
 
-    func testCustomerNamesNeverOverlap() {
-        typealias Flag = DayScaleModel.Flag
-        let apart = [Flag(x: 0, width: 40, weight: 1), Flag(x: 100, width: 40, weight: 1)]
-        XCTAssertEqual(DayScaleModel.lanes(apart, most: 3), [0, 0])
-        let close = [Flag(x: 0, width: 80, weight: 9), Flag(x: 30, width: 80, weight: 1), Flag(x: 60, width: 80, weight: 5)]
-        XCTAssertEqual(DayScaleModel.lanes(close, most: 3), [2, 1, 0])
-        XCTAssertEqual(DayScaleModel.lanes(close, most: 2), [1, nil, 0], "der kleinste Betrag gibt seinen Namen zuerst auf")
-        XCTAssertEqual(DayScaleModel.lanes([], most: 2), [])
+    func testRulerNamesEveryWholeMetreBeforeTheEnd() {
+        // 4,80 m bei 64 Punkten je Meter, das Endmaß beginnt 20 Punkte vor der Kante: auch die 4 hat Platz.
+        XCTAssertEqual(WallSketch.metreNumbers(scale: 64, every: 1, free: 4.8 * 64 - 20, digit: 8), [1, 2, 3, 4])
+        XCTAssertEqual(WallSketch.metreNumbers(scale: 64, every: 1, free: 4.1 * 64 - 20, digit: 8), [1, 2, 3], "die 4 stieße ans Endmaß")
+        XCTAssertEqual(WallSketch.metreNumbers(scale: 13, every: 2, free: 100, digit: 8), [2, 4, 6])
+        XCTAssertEqual(WallSketch.metreNumbers(scale: 0, every: 1, free: 100, digit: 8), [])
+    }
+
+    func testPreviewReachesTheTotal() throws {
+        let store = BillingStore(fileURL: nil)
+        store.replaceAll(with: SampleData.make())
+        let doc = try XCTUnwrap(store.invoices.first { $0.customer.name == SampleData.draftCustomer })
+        let bottom = try XCTUnwrap(LetterPDF(doc: doc, company: store.company).totalBottom())
+        XCTAssertGreaterThan(bottom, 350)
+        XCTAssertLessThan(bottom, 650)
+        var long = doc
+        long.items = (1...60).map { LineItem(title: "Leistung Nr. \($0)", unitPriceCents: 1_000) }
+        XCTAssertNil(LetterPDF(doc: long, company: store.company).totalBottom(), "Summe erst auf einer späteren Seite")
     }
 
     func testNextStepIsWhatIsMissing() throws {
