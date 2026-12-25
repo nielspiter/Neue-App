@@ -17,6 +17,8 @@ struct SpaceDetailView: View {
     @State private var newTaskTitle = ""
     @State private var renamingZone: String?
     @State private var newZoneName = ""
+    /// Beim Öffnen schon geschaffte Fächer stehen unten. Beim Abhaken springt nichts, erst beim nächsten Öffnen.
+    @State private var settled: Set<String> = []
 
     var body: some View {
         ScrollView {
@@ -49,6 +51,7 @@ struct SpaceDetailView: View {
                 .accessibilityLabel(T("space.share"))
         }
         .leichtPage()
+        .onAppear { settled = Set(space.tasks.map(\.zone)).subtracting(space.tasks.filter { !$0.isDone }.map(\.zone)) }
         .safeAreaInset(edge: .bottom, spacing: 0) { mainButton }
         .confirmationDialog(T("space.delete.confirm"), isPresented: $confirmDelete, titleVisibility: .visible) {
             Button(T("space.delete"), role: .destructive, action: deleteSpace)
@@ -101,7 +104,8 @@ struct SpaceDetailView: View {
 
     private var zoneNames: [String] {
         let used = Set(space.tasks.map(\.zone))
-        return Tally.zoneOrder(zones: space.zones, tasks: space.tasks).filter { used.contains($0) }
+        let names = Tally.zoneOrder(zones: space.zones, tasks: space.tasks).filter { used.contains($0) }
+        return names.filter { !settled.contains($0) } + names.filter { settled.contains($0) }
     }
 
     private var tasks: some View {
