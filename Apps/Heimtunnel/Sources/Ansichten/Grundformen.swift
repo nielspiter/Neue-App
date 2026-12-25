@@ -577,6 +577,17 @@ struct BlattKopf<Rechts: View>: View {
 }
 
 extension View {
+    /// Seite ohne Kopfleiste von iOS: Was nach oben rollt, verschwindet hinter der Statusleiste statt unter der Uhrzeit zu stehen.
+    func htStatusleiste() -> some View {
+        overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 0)
+                .background(HTStyle.Farbe.grund, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// Blatt: eigene Grundfarbe im Dunkeln und eigener Platz.
     func htBlatt() -> some View {
         PlatzMesser { self }

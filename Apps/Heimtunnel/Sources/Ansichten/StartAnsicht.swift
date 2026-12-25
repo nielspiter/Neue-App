@@ -41,6 +41,7 @@ struct StartAnsicht: View {
             } fuss: {
                 unten(platz)
             }
+            .htStatusleiste()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(isPresented: $zeigePruefung) {
                 WLANAnsicht(zeigeEinrichten: zeigeEinrichten, zeigeBezahlseite: zeigeBezahlseite)

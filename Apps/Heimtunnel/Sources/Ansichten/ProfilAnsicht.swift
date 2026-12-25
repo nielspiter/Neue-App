@@ -31,6 +31,7 @@ struct ProfilAnsicht: View {
                 .padding(.top, platz.klein ? 6 : 9)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
+            .htStatusleiste()
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
         }

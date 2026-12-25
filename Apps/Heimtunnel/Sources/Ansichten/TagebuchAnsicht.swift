@@ -36,6 +36,7 @@ struct TagebuchAnsicht: View {
                     rolle.scrollTo("ende", anchor: .bottom)
                 }
             }
+            .htStatusleiste()
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("diary.clear.title"), isPresented: $leerenFragen, titleVisibility: .visible) {

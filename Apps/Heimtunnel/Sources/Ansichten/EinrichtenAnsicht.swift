@@ -366,7 +366,7 @@ struct EinrichtenAnsicht: View {
                 fehlerText(fuer: [.nameFehlt])
             }
             .id(Self.kennung(.name))
-            if bearbeiten == nil { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, platz.klein ? 14 : 4) }
+            if bearbeiten == nil { iosHinweis(.satz, HTStyle.Farbe.text).padding(.top, 14) }
         }
         .padding(.top, 14)
     }
@@ -448,7 +448,7 @@ struct EinrichtenAnsicht: View {
             .id(Self.kennung(.wgName))
             if bearbeiten == nil {
                 iosHinweis(kleiner ? .zusatz : .satz, kleiner ? HTStyle.Farbe.leise : HTStyle.Farbe.text)
-                    .padding(.top, platz.klein ? 7 : 4)
+                    .padding(.top, kleiner ? 7 : 14)
             }
         }
         .padding(.top, 10)

@@ -39,6 +39,7 @@ struct ZuhauseAnsicht: View {
                 .padding(.top, platz.klein ? 2 : 6)
                 .padding(.bottom, HTStyle.Mass.abstand * 2)
             }
+            .htStatusleiste()
             .background(HTStyle.Farbe.grund)
             .toolbar(.hidden, for: .navigationBar)
             .confirmationDialog(T("homes.delete.title"), isPresented: Binding(get: { zuLoeschen != nil },
