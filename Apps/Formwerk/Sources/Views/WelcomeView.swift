@@ -47,6 +47,7 @@ struct WelcomeView: View {
             .padding(.bottom, 14)
             .frame(maxWidth: .infinity)
             .background(Ink.ground)
+            .softEdge()
         }
         .background(Ink.ground.ignoresSafeArea())
     }

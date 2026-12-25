@@ -362,7 +362,7 @@
 "welcome.blue" = "Il blu è la differenza dalla tua prima foto.";
 "welcome.continue" = "Continua";
 "welcome.foot" = "Esempio disegnato. Dai 18 anni, senza account.";
-"home.next" = "Prossima foto tra %d giorni.";
+"home.next" = "Prossima foto tra\U00A0%d\U00A0giorni.";
 "home.next.one" = "Prossima foto domani.";
 "home.until" = "Fino ad allora, allena";
 "home.photo" = "Foto";

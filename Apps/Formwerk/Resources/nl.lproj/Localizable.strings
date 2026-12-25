@@ -362,7 +362,7 @@
 "welcome.blue" = "Blauw is het verschil met je eerste foto.";
 "welcome.continue" = "Verder";
 "welcome.foot" = "Getekend voorbeeld. Vanaf 18, geen account nodig.";
-"home.next" = "Volgende foto over %d dagen.";
+"home.next" = "Volgende foto over\U00A0%d\U00A0dagen.";
 "home.next.one" = "Volgende foto morgen.";
 "home.until" = "Tot dan trainen";
 "home.photo" = "Foto";

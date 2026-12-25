@@ -362,7 +362,7 @@
 "welcome.blue" = "En bleu : l'écart avec votre première photo.";
 "welcome.continue" = "Continuer";
 "welcome.foot" = "Exemple dessiné. Dès 18 ans, sans compte.";
-"home.next" = "Prochaine photo dans %d jours.";
+"home.next" = "Prochaine photo dans\U00A0%d\U00A0jours.";
 "home.next.one" = "Prochaine photo demain.";
 "home.until" = "D'ici là, à travailler";
 "home.photo" = "Photo";

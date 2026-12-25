@@ -53,7 +53,7 @@ struct HomeView: View {
                 .padding(.bottom, 24)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
-                if !isLarge { buttons.padding(.horizontal, FormLayout.margin).padding(.vertical, 14).background(Ink.ground) }
+                if !isLarge { buttons.padding(.horizontal, FormLayout.margin).padding(.vertical, 14).background(Ink.ground).softEdge() }
             }
             .background(Ink.ground.ignoresSafeArea())
             .coversStatusBar()
@@ -89,8 +89,8 @@ struct HomeView: View {
         .padding(.horizontal, FormLayout.margin)
         .padding(.top, 9)
         figure(story, place: FigurePlace(height: 1100, axisX: width + 27, crownY: -166), lineWidth: 2.6)
-            .frame(height: 120)
-            .fadesOut(top: 20, bottom: 40)
+            .frame(height: 104)
+            .fadesOut(top: 20, bottom: 34)
             .padding(.vertical, 12)
         VStack(alignment: .leading, spacing: 20) {
             exercises
@@ -233,6 +233,11 @@ struct HomeView: View {
             HStack(spacing: 12) {
                 weekText.lineLimit(1)
                 Spacer(minLength: 8)
+                TrainingRings(done: week.count, goal: weekGoal)
+            }
+            // Lange Wörter (Französisch, Polnisch): etwas kleiner, dafür bleiben die Ringe über den Knöpfen sichtbar.
+            HStack(spacing: 12) {
+                weekText.lineLimit(1).minimumScaleFactor(0.75).frame(idealWidth: 176, maxWidth: .infinity, alignment: .leading)
                 TrainingRings(done: week.count, goal: weekGoal)
             }
             VStack(alignment: .leading, spacing: 10) {

@@ -53,7 +53,7 @@ struct CompareView: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if ends != nil, !isLarge {
-                shareButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground)
+                shareButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground).softEdge()
             }
         }
         .sheet(isPresented: $showImport) { ImportPhotosView() }

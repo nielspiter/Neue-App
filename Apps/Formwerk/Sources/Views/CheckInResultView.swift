@@ -483,6 +483,7 @@ struct CheckInResultView: View {
         .padding(.top, 10)
         .padding(.bottom, 8)
         .background(Ink.ground)
+        .softEdge()
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 

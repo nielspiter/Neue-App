@@ -362,7 +362,7 @@
 "welcome.blue" = "Blau ist der Unterschied zu deinem ersten Foto.";
 "welcome.continue" = "Weiter";
 "welcome.foot" = "Gezeichnetes Beispiel. Ab 18, kein Konto nötig.";
-"home.next" = "Nächstes Foto in %d Tagen.";
+"home.next" = "Nächstes Foto in\U00A0%d\U00A0Tagen.";
 "home.next.one" = "Nächstes Foto morgen.";
 "home.until" = "Bis dahin trainieren";
 "home.photo" = "Foto";
@@ -394,7 +394,7 @@
 "hist.planned" = "geplant";
 "compare.since" = "Blau: seit dem %@.";
 "compare.drag" = "Zieh am Punkt.";
-"pay.title" = "Nach jedem Foto wissen, was dran ist.";
+"pay.title" = "Nach jedem Foto wissen, was dran\U00A0ist.";
 "pay.example" = "Beispiel: deine Auswertung vom %@";
 "pay.drawn" = "Gezeichnetes Beispiel";
 "pay.next" = "als Nächstes";

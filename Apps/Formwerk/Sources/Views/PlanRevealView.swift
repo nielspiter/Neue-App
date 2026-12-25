@@ -66,7 +66,7 @@ struct PlanRevealView: View {
             .frame(maxWidth: .infinity)
         }
         .coversStatusBar()
-        .safeAreaInset(edge: .bottom) { footer }
+        .safeAreaInset(edge: .bottom, spacing: 0) { footer }
     }
 
     private func rhythm(_ plan: BodyPlan) -> String {
@@ -92,7 +92,6 @@ struct PlanRevealView: View {
 
     private var footer: some View {
         VStack(spacing: 8) {
-            Hairline()
             VStack(spacing: 8) {
                 Button(T("plan.cta"), action: onContinue).buttonStyle(.formMain)
                 // Preis vor dem ersten Foto nennen (Soll V1, Messlatte A2).
@@ -108,6 +107,7 @@ struct PlanRevealView: View {
             .padding(.bottom, 8)
         }
         .background(Ink.ground)
+        .softEdge()
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 

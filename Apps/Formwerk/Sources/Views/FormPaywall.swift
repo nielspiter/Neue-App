@@ -107,7 +107,7 @@ struct FormPaywall: View {
     @ViewBuilder
     private func page(_ example: PaywallExample, height: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .top, spacing: 12) {
+            HStack(alignment: .top, spacing: 4) {
                 PageTitle(T("pay.title"))
                 Spacer(minLength: 0)
                 closeButton
@@ -115,7 +115,7 @@ struct FormPaywall: View {
             Text(example.title).font(.subheadline).foregroundStyle(Ink.sub).fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, FormLayout.margin)
-        ExampleFigure(example: example, height: min(max(height - 500, 232), 288)).padding(.top, 8)
+        ExampleFigure(example: example, height: min(max(height - 536, 208), 288)).padding(.top, 8)
         VStack(alignment: .leading, spacing: 0) {
             plans.padding(.top, 8)
             promises.padding(.top, 14)

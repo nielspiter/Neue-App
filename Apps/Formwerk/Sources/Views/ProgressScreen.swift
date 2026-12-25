@@ -65,7 +65,7 @@ struct ProgressScreen: View {
             }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 if !isLarge {
-                    measureButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground)
+                    measureButton.padding(.horizontal, FormLayout.margin).padding(.vertical, 12).background(Ink.ground).softEdge()
                 }
             }
             .toolbar(.hidden, for: .navigationBar)

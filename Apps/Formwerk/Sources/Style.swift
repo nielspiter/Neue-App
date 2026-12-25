@@ -227,6 +227,17 @@ struct FormPage<Content: View>: View {
 }
 
 extension View {
+    /// Über festen Knöpfen läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
+    func softEdge() -> some View {
+        overlay(alignment: .top) {
+            LinearGradient(colors: [Ink.ground.opacity(0), Ink.ground], startPoint: .top, endPoint: .bottom)
+                .frame(height: 28)
+                .offset(y: -28)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
     /// Beim Scrollen läuft kein Text unter Uhrzeit und Akku durch.
     func coversStatusBar() -> some View {
         overlay(alignment: .top) {
