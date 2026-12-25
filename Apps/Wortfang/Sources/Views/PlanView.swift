@@ -1,7 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Persönlicher Plan nach dem Fragebogen: dasselbe Frühstück in der gewählten Sprache, wie die Tage aussehen und was gratis ist.
+/// Persönlicher Plan nach dem Fragebogen: dasselbe Frühstück in der gewählten Sprache, darunter, was die Schilder bedeuten
+/// (weiß = gelernt wird, rot = fehlt heute, Ring = sitzt), und was gratis ist.
 struct PlanView: View {
     let answers: OnboardingAnswers
     let onContinue: () -> Void
@@ -33,23 +34,23 @@ struct PlanView: View {
                              ausschnitt: .mitte(CGPoint(x: 0.5, y: 0.6), zoom: 1), schrift: Schildschrift.groesse(schriftgroesse))
                     .frame(height: 250)
                 VStack(alignment: .leading, spacing: 0) {
-                    schritt(T("plan.step1.title"), T("plan.step1.body"))
+                    schritt(.wort, T("plan.step1.title"), T("plan.step1.body"))
                     Haarlinie()
-                    schritt(T("plan.step2.title"), T("plan.step2.body"))
+                    schritt(.leer, T("plan.step2.title"), T("plan.step2.body"))
                     Haarlinie()
-                    schritt(T("plan.step3.title"), T("plan.step3.body"))
+                    schritt(.sitzt, T("plan.step3.title"), T("plan.step3.body"))
                     Text(T("paywall.free")).schrift(.notiz).foregroundStyle(Stil.leise)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 6)
                 }
                 .padding(.horizontal, Stil.rand)
                 .padding(.top, 8)
-                if gross { knopf.padding(.top, 20) }
             }
             .padding(.bottom, 20)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross { knopf.padding(.top, 10).background(Stil.papier.ignoresSafeArea(edges: .bottom)) }
+            // Auch in der größten Schrift gleich zu sehen.
+            knopf.padding(.top, 10).background(Stil.papier.ignoresSafeArea(edges: .bottom))
         }
         .wortGrund()
         .unterUhr()
@@ -62,14 +63,57 @@ struct PlanView: View {
             .padding(.bottom, 12)
     }
 
-    private func schritt(_ titel: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(titel).schrift(.textStark).foregroundStyle(Stil.tinte)
-            Text(text).schrift(.notiz).foregroundStyle(Stil.leise)
+    /// Dasselbe Ei wie im Foto darüber.
+    private var beispielWort: String {
+        let form = BeispielSzenen.szene("fruehstueck")?.woerter.first { $0.id == "uovo" }?.f[target] ?? []
+        return form.count >= 2 ? WordCard.join(form[0], form[1]).gesetzt : ""
+    }
+
+    private func schritt(_ zustand: SchildZustand, _ titel: String, _ text: String) -> some View {
+        let anordnung = gross
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+            : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+        return anordnung {
+            SchildZeichen(zustand: zustand, wort: beispielWort).frame(width: gross ? nil : 72)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(titel).schrift(.textStark).foregroundStyle(Stil.tinte)
+                Text(text).schrift(.notiz).foregroundStyle(Stil.leise)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
-        .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Ein Schild ohne Foto, als Erklärung neben einem Satz: weiß mit Wort, rot und leer oder nur der Ring.
+struct SchildZeichen: View {
+    let zustand: SchildZustand
+    let wort: String
+
+    var body: some View {
+        let form = RoundedRectangle(cornerRadius: 7, style: .continuous)
+        Group {
+            switch zustand {
+            case .leer:
+                form.fill(Stil.fehlt)
+                    .frame(width: 64, height: 30)
+                    .overlay(alignment: .bottom) { Capsule().fill(Color.white).frame(width: 42, height: 2).padding(.bottom, 8) }
+            case .sitzt:
+                Circle().strokeBorder(Stil.tinte, lineWidth: 2.5).frame(width: 18, height: 18)
+            default:
+                Text(wort)
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(Stil.schildSchrift)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .padding(.horizontal, 8)
+                    .frame(minWidth: 64, minHeight: 30)
+                    .background(form.fill(Color.white))
+                    .overlay(form.strokeBorder(Stil.rahmen, lineWidth: 1))
+            }
+        }
+        .accessibilityHidden(true)
     }
 }

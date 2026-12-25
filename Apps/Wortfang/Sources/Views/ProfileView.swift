@@ -119,9 +119,10 @@ struct ProfileView: View {
             Text(TN("today.streak", store.streak(now: jetzt))).schrift(.zwischen).foregroundStyle(Stil.tinte)
                 .accessibilityAddTraits(.isHeader)
             WochenFelder(woche: Serie.woche(runden: store.rounds, heute: jetzt))
-            Text(Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt) ? T("me.free.used") : T("me.free.open"))
-                .schrift(.klein)
-                .foregroundStyle(Stil.leise)
+            // Nur wenn es einen freien Tag zu erklären gibt.
+            if Serie.freierTagGenutzt(runden: store.rounds, heute: jetzt) {
+                Text(T("me.free.used")).schrift(.klein).foregroundStyle(Stil.leise)
+            }
         }
         .fixedSize(horizontal: false, vertical: true)
     }

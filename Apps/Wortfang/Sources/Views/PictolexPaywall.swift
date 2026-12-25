@@ -95,7 +95,9 @@ struct PictolexPaywall: View {
                         .padding(.horizontal, Stil.rand)
                         .padding(.top, oben + 4)
                     } else {
-                        foto(breite: geo.size.width, oben: oben).frame(minHeight: 210, maxHeight: .infinity)
+                        foto(breite: geo.size.width, oben: oben)
+                            // Kleine iPhones: weniger Foto, damit das Kleingedruckte nicht angeschnitten wird.
+                            .frame(minHeight: geo.size.height + oben < 700 ? 140 : 210, maxHeight: .infinity)
                     }
                     inhalt
                         .padding(.horizontal, Stil.rand)
@@ -202,8 +204,8 @@ struct PictolexPaywall: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).schrift(.textStark).foregroundStyle(Stil.tinte)
                         Text(angebot.preis).schrift(.textStark).foregroundStyle(Stil.tinte)
-                        Text(neben).schrift(.notiz).foregroundStyle(Stil.leise)
-                        Text(test).schrift(.notiz).foregroundStyle(Stil.leise)
+                        // Nur beim gewählten Abo, damit beide Preise und der Knopf zusammen zu sehen sind.
+                        if an { Text(test).schrift(.notiz).foregroundStyle(Stil.leise) }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)

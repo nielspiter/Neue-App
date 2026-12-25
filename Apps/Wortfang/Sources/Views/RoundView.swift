@@ -431,21 +431,16 @@ struct AufgabenFrage: View {
     }
 }
 
-/// „Weiß ich nicht“ mit dem Hinweis, was das bedeutet.
+/// „Weiß ich nicht“. Was das bedeutet, steht gleich danach in der Rückmeldung; VoiceOver sagt es vorher.
 struct WeissNicht: View {
     let modus: RundenModus
     let action: () -> Void
 
     var body: some View {
-        VStack(spacing: 4) {
-            Button(T("round.dontKnow"), action: action).buttonStyle(WortLinkTaste(rolle: .textStark))
-            Text(modus == .tag ? T("round.dontKnow.note") : T("round.again.free"))
-                .schrift(.klein)
-                .foregroundStyle(Stil.leise)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
+        Button(T("round.dontKnow"), action: action)
+            .buttonStyle(WortLinkTaste(rolle: .textStark))
+            .accessibilityHint(modus == .tag ? T("round.dontKnow.note") : T("round.again.free"))
+            .frame(maxWidth: .infinity)
     }
 }
 

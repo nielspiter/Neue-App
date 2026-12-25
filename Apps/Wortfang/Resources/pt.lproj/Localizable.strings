@@ -46,12 +46,12 @@
 "q.minutes.value" = "%d minutos";
 "q.finish" = "Ver o meu plano";
 "plan.title" = "O teu plano: %@";
-"plan.step1.title" = "Começar já";
-"plan.step1.body" = "O pacote inicial com 12 imagens do dia a dia, como café, estação e médico, já cá está.";
-"plan.step2.title" = "Tirar as tuas fotografias";
-"plan.step2.body" = "Fotografa a tua cozinha, uma placa ou uma ementa. Verificas as palavras antes de as guardar.";
-"plan.step3.title" = "Uma ronda por dia";
-"plan.step3.body" = "As palavras voltam depois de 1, 3, 7, 14 e 30 dias. Um erro só faz a palavra voltar mais cedo.";
+"plan.step1.title" = "Tirar as tuas fotografias";
+"plan.step1.body" = "Cada coisa recebe a sua palavra. Verificas antes de a guardar.";
+"plan.step2.title" = "Uma ronda por dia";
+"plan.step2.body" = "As etiquetas vermelhas são as palavras que faltam hoje. Tu completas.";
+"plan.step3.title" = "Até a saberes";
+"plan.step3.body" = "A partir de 7 dias de pausa, a etiqueta passa a anel. Um erro só faz a palavra voltar mais cedo.";
 "plan.start" = "Vamos";
 "today.streak" = "%d dias seguidos";
 "today.round.start" = "Começar ronda";
@@ -193,7 +193,6 @@
 "language.app.footer" = "Idioma dos botões e textos. Aplica-se de imediato. As traduções e explicações definem-se em «Idioma das explicações».";
 "language.learn.footer" = "O idioma que estás a aprender. Cada idioma tem as suas cenas e palavras; nada se perde ao mudar.";
 "language.native.footer" = "As traduções, frases de exemplo e explicações chegam neste idioma – normalmente a tua língua materna. Independente do idioma da app.";
-"me.free.open" = "Um dia livre por semana não quebra a sequência. Ainda o tens.";
 "me.free.used" = "Um dia livre por semana não quebra a sequência. Já o usaste.";
 "me.minutes.daily" = "%d minutos por dia";
 "me.plan.change" = "Mudar plano";

@@ -46,12 +46,12 @@
 "q.minutes.value" = "%d minutes";
 "q.finish" = "Show my plan";
 "plan.title" = "Your plan: %@";
-"plan.step1.title" = "Start right away";
-"plan.step1.body" = "The starter pack with 12 everyday pictures such as café, station and doctor is already here.";
-"plan.step2.title" = "Take your own photos";
-"plan.step2.body" = "Take a photo of your kitchen, a sign or a menu. You check the words before they are saved.";
-"plan.step3.title" = "One round every day";
-"plan.step3.body" = "Words come back after 1, 3, 7, 14 and 30 days. A mistake only brings the word back sooner.";
+"plan.step1.title" = "Take your own photos";
+"plan.step1.body" = "Every thing gets its word. You check it before it is saved.";
+"plan.step2.title" = "One round every day";
+"plan.step2.body" = "Red labels are the words missing today. You fill them in.";
+"plan.step3.title" = "Until you know it";
+"plan.step3.body" = "From a 7-day break on, the label turns into a ring. A mistake only brings the word back sooner.";
 "plan.start" = "Let's go";
 "today.streak" = "%d days in a row";
 "today.round.start" = "Start round";
@@ -193,7 +193,6 @@
 "language.app.footer" = "Language of buttons and texts. Applies at once. Translations and explanations are set under “Explanation language”.";
 "language.learn.footer" = "The language you are learning. Each learning language has its own scenes and words; nothing is lost when you switch.";
 "language.native.footer" = "Translations, example sentences and explanations come in this language – usually your native language. Independent of the app language.";
-"me.free.open" = "One day off a week is free. You still have it.";
 "me.free.used" = "One day off a week is free. You have used it this week.";
 "me.minutes.daily" = "%d minutes a day";
 "me.plan.change" = "Change plan";

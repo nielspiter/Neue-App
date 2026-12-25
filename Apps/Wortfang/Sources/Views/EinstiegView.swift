@@ -28,19 +28,14 @@ struct EinstiegView: View {
                         .accessibilityAddTraits(.isHeader)
                         .padding(.horizontal, Stil.rand)
                         .padding(.top, 28)
-                    Text(T("intro.text"))
-                        .schrift(.text)
-                        .foregroundStyle(Stil.leise)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, Stil.rand)
-                        .padding(.top, 12)
-                    if gross { Spacer(minLength: 0) }
-                    Button(T("round.next"), action: onNext)
-                        .buttonStyle(WortTaste())
-                        .accessibilityIdentifier("intro.next")
-                        .padding(.horizontal, Stil.rand)
-                        .padding(.top, 28)
-                        .padding(.bottom, 8)
+                    if gross {
+                        // Größte Schrift: Der Knopf steht über der Erklärung, damit er ohne Rollen zu sehen ist.
+                        weiter.padding(.top, 20)
+                        erklaerung.padding(.top, 20).padding(.bottom, 24)
+                    } else {
+                        erklaerung.padding(.top, 12)
+                        weiter.padding(.top, 28).padding(.bottom, 8)
+                    }
                 }
                 .frame(minHeight: geo.size.height + oben, alignment: .top)
             }
@@ -50,5 +45,20 @@ struct EinstiegView: View {
         .wortGrund()
         // Das Foto reicht bis an den Rand; die Uhr wäre darauf nicht lesbar.
         .statusBarHidden(true)
+    }
+
+    private var erklaerung: some View {
+        Text(T("intro.text"))
+            .schrift(.text)
+            .foregroundStyle(Stil.leise)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, Stil.rand)
+    }
+
+    private var weiter: some View {
+        Button(T("round.next"), action: onNext)
+            .buttonStyle(WortTaste())
+            .accessibilityIdentifier("intro.next")
+            .padding(.horizontal, Stil.rand)
     }
 }

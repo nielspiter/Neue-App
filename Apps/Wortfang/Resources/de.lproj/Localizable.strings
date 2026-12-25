@@ -46,12 +46,12 @@
 "q.minutes.value" = "%d Minuten";
 "q.finish" = "Meinen Plan zeigen";
 "plan.title" = "Dein Plan: %@";
-"plan.step1.title" = "Sofort loslegen";
-"plan.step1.body" = "Das Startpaket mit 12 Alltagsbildern wie Café, Bahnhof und Arzt ist schon da.";
-"plan.step2.title" = "Eigene Fotos machen";
-"plan.step2.body" = "Fotografiere deine Küche, ein Schild oder eine Speisekarte. Du prüfst die Wörter, bevor sie gespeichert werden.";
-"plan.step3.title" = "Jeden Tag eine Runde";
-"plan.step3.body" = "Wörter kommen nach 1, 3, 7, 14 und 30 Tagen wieder. Ein Fehler holt das Wort nur früher zurück.";
+"plan.step1.title" = "Eigene Fotos machen";
+"plan.step1.body" = "Jedes Ding bekommt sein Wort. Du prüfst es, bevor es gespeichert wird.";
+"plan.step2.title" = "Jeden Tag eine Runde";
+"plan.step2.body" = "Rote Schilder sind die Wörter, die heute fehlen. Du ergänzt sie.";
+"plan.step3.title" = "Bis es sitzt";
+"plan.step3.body" = "Ab 7 Tagen Pause wird das Schild zum Ring. Ein Fehler holt das Wort nur früher zurück.";
 "plan.start" = "Los geht's";
 "today.streak" = "%d Tage in Folge";
 "today.round.start" = "Runde starten";
@@ -193,7 +193,6 @@
 "language.app.footer" = "Sprache der Knöpfe und Texte. Gilt sofort. Übersetzungen und Erklärungen stellst du unter „Erklärsprache“ ein.";
 "language.learn.footer" = "Die Sprache, die du lernst. Jede Lernsprache hat ihre eigenen Szenen und Wörter; nichts geht beim Wechseln verloren.";
 "language.native.footer" = "In dieser Sprache kommen Übersetzungen, Beispielsätze und Erklärungen – meist deine Muttersprache. Unabhängig von der Sprache der App.";
-"me.free.open" = "Ein Tag Pause je Woche ist frei. Er ist noch übrig.";
 "me.free.used" = "Ein Tag Pause je Woche ist frei. Er ist diese Woche genutzt.";
 "me.minutes.daily" = "%d Minuten täglich";
 "me.plan.change" = "Plan ändern";

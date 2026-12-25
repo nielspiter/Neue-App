@@ -46,12 +46,12 @@
 "q.minutes.value" = "%d minutes";
 "q.finish" = "Voir mon plan";
 "plan.title" = "Ton plan : %@";
-"plan.step1.title" = "Commencer tout de suite";
-"plan.step1.body" = "Le pack de départ avec 12 images du quotidien (café, gare, médecin…) est déjà là.";
-"plan.step2.title" = "Prendre tes photos";
-"plan.step2.body" = "Photographie ta cuisine, un panneau ou un menu. Tu vérifies les mots avant qu'ils soient enregistrés.";
-"plan.step3.title" = "Une session par jour";
-"plan.step3.body" = "Les mots reviennent après 1, 3, 7, 14 et 30 jours. Une erreur fait seulement revenir le mot plus tôt.";
+"plan.step1.title" = "Prendre tes photos";
+"plan.step1.body" = "Chaque chose reçoit son mot. Tu le vérifies avant qu’il soit enregistré.";
+"plan.step2.title" = "Une session par jour";
+"plan.step2.body" = "Les étiquettes rouges sont les mots qui manquent aujourd’hui. À toi de les compléter.";
+"plan.step3.title" = "Jusqu’à ce qu’il soit acquis";
+"plan.step3.body" = "À partir de 7 jours de pause, l’étiquette devient un anneau. Une erreur fait seulement revenir le mot plus tôt.";
 "plan.start" = "C'est parti";
 "today.streak" = "%d jours d'affilée";
 "today.round.start" = "Commencer la session";
@@ -193,7 +193,6 @@
 "language.app.footer" = "Langue des boutons et des textes. S’applique tout de suite. Les traductions et explications se règlent sous « Langue d’explication ».";
 "language.learn.footer" = "La langue que tu apprends. Chaque langue a ses propres scènes et mots ; rien n’est perdu quand tu changes.";
 "language.native.footer" = "Les traductions, phrases d’exemple et explications arrivent dans cette langue – en général ta langue maternelle. Indépendante de la langue de l’app.";
-"me.free.open" = "Un jour de repos par semaine est offert. Il te reste.";
 "me.free.used" = "Un jour de repos par semaine est offert. Il est déjà pris.";
 "me.minutes.daily" = "%d minutes par jour";
 "me.plan.change" = "Modifier le plan";

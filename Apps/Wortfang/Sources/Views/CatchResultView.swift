@@ -58,9 +58,9 @@ struct CatchResultView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         kopf.padding(.horizontal, Stil.rand).padding(.top, 1).padding(.bottom, 12)
                             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { kopfHoehe = $0 }
-                        foto.frame(height: gross ? 300 : max(geo.size.height - 179 - kopfHoehe, 240))
+                        foto.frame(height: gross ? 240 : max(geo.size.height - 179 - kopfHoehe, 240))
                         klaerung(leser).padding(.horizontal, Stil.rand).padding(.top, 16)
-                        if gross { sichern.padding(.horizontal, Stil.rand).padding(.top, 16) }
+                        if gross { vorbehalt.padding(.horizontal, Stil.rand).padding(.top, 16) }
                         rest.padding(.horizontal, Stil.rand).padding(.top, 28).id(Self.listenAnker)
                     }
                     .padding(.bottom, 24)
@@ -69,13 +69,11 @@ struct CatchResultView: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !gross {
-                sichern
-                    .padding(.horizontal, Stil.rand)
-                    .padding(.top, 10)
-                    .padding(.bottom, 22)
-                    .background(Stil.papier.ignoresSafeArea(edges: .bottom))
-            }
+            sichern
+                .padding(.horizontal, Stil.rand)
+                .padding(.top, 10)
+                .padding(.bottom, gross ? 8 : 22)
+                .background(Stil.papier.ignoresSafeArea(edges: .bottom))
         }
         .wortGrund()
         .unterUhr()
@@ -100,11 +98,16 @@ struct CatchResultView: View {
             SeitenKopf(titel: TN("catch.caught", words.count), symbol: "xmark", ansage: T("common.close")) {
                 if words.isEmpty { onDone(nil) } else { fragtNach = true }
             }
-            Text(unsicher > 0 ? TN("catch.unsure", unsicher) : T("catch.suggestions.note"))
-                .schrift(.notiz)
-                .foregroundStyle(Stil.leise)
-                .fixedSize(horizontal: false, vertical: true)
+            // Größte Schrift: Der Vorbehalt steht unter dem gezeigten Wort, sonst bliebe für Foto und Frage kein Platz.
+            if !gross { vorbehalt }
         }
+    }
+
+    private var vorbehalt: some View {
+        Text(unsicher > 0 ? TN("catch.unsure", unsicher) : T("catch.suggestions.note"))
+            .schrift(.notiz)
+            .foregroundStyle(Stil.leise)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     private var foto: some View {

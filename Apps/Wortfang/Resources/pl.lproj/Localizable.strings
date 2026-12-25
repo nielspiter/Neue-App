@@ -46,12 +46,12 @@
 "q.minutes.value" = "%d min";
 "q.finish" = "Pokaż mój plan";
 "plan.title" = "Twój plan: %@";
-"plan.step1.title" = "Zacznij od razu";
-"plan.step1.body" = "Pakiet startowy z 12 obrazkami z codzienności, jak kawiarnia, dworzec i lekarz, już czeka.";
-"plan.step2.title" = "Rób własne zdjęcia";
-"plan.step2.body" = "Sfotografuj swoją kuchnię, tabliczkę albo menu. Sprawdzasz słowa, zanim zostaną zapisane.";
-"plan.step3.title" = "Jedna runda dziennie";
-"plan.step3.body" = "Słowa wracają po 1, 3, 7, 14 i 30 dniach. Błąd sprawia tylko, że słowo wraca wcześniej.";
+"plan.step1.title" = "Rób własne zdjęcia";
+"plan.step1.body" = "Każda rzecz dostaje swoje słowo. Sprawdzasz je, zanim zostanie zapisane.";
+"plan.step2.title" = "Jedna runda dziennie";
+"plan.step2.body" = "Czerwone etykiety to słowa, których dziś brakuje. Ty je uzupełniasz.";
+"plan.step3.title" = "Aż je umiesz";
+"plan.step3.body" = "Od 7 dni przerwy etykieta zmienia się w pierścień. Błąd sprawia tylko, że słowo wraca wcześniej.";
 "plan.start" = "Zaczynamy";
 "today.streak" = "%d dni z rzędu";
 "today.round.start" = "Zacznij rundę";
@@ -193,7 +193,6 @@
 "language.app.footer" = "Język przycisków i tekstów. Działa od razu. Tłumaczenia i objaśnienia ustawiasz w „Język objaśnień”.";
 "language.learn.footer" = "Język, którego się uczysz. Każdy ma własne sceny i słowa; przy zmianie nic nie przepada.";
 "language.native.footer" = "W tym języku dostajesz tłumaczenia, przykładowe zdania i objaśnienia – zwykle twój język ojczysty. Niezależnie od języka aplikacji.";
-"me.free.open" = "Jeden wolny dzień w tygodniu nie przerywa serii. Jeszcze go masz.";
 "me.free.used" = "Jeden wolny dzień w tygodniu nie przerywa serii. Ten już wykorzystany.";
 "me.minutes.daily" = "%d min dziennie";
 "me.plan.change" = "Zmień plan";
