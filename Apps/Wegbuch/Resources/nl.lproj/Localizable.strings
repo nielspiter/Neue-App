@@ -32,6 +32,7 @@
 "due.one" = "nog 1 dag";
 "due.days" = "nog %ld dagen";
 "inbox.confirmAll" = "Alle %ld invoeren zoals getoond";
+"inbox.tile.hint" = "Zet deze rit bovenaan om in te delen.";
 "inbox.suggestion" = "Voorstel: %@";
 "inbox.empty.message" = "Nieuwe ritten verschijnen hier. Deel elke rit binnen 7 dagen in.";
 "trip.noRoute" = "Route ontbreekt";

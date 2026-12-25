@@ -32,6 +32,7 @@
 "due.one" = "ancora 1 giorno";
 "due.days" = "ancora %ld giorni";
 "inbox.confirmAll" = "Registra tutti i %ld come mostrato";
+"inbox.tile.hint" = "Porta questo viaggio in alto per classificarlo.";
 "inbox.suggestion" = "Proposta: %@";
 "inbox.empty.message" = "I nuovi viaggi compaiono qui. Ordinali entro 7 giorni.";
 "trip.noRoute" = "Percorso mancante";

@@ -1302,6 +1302,23 @@ final class WegbuchTests: XCTestCase {
         XCTAssertTrue(Rules.chain([]).isEmpty)
     }
 
+    /// „Fahrten“ nach Tagen: Datum einmal, Summe ohne Lücke und ohne Gelöschtes; die Kette selbst bleibt unverändert.
+    func testDayHeadsStandAtTheMarkBeforeEachDay() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
+        let b = trip(date(2026, 12, 2), odo: (120, 150))
+        let c = trip(date(2026, 12, 2, 15), odo: (163, 170), purpose: .privat)
+        var gone = trip(date(2026, 12, 2, 18), odo: (170, 180), purpose: .privat)
+        let gaps = Rules.gaps([a, b, c], vehicleID: "v1")
+        let heads = Rules.dayHeads(Rules.chain(Rules.column([c, b, a], gaps: gaps)), calendar: cal)
+        XCTAssertEqual(heads, [0: DayHead(date: c.start, km: 37, count: 2), 6: DayHead(date: a.start, km: 20, count: 1)])
+        gone.deleted = true
+        let deleted = Rules.dayHeads(Rules.chain([.trip(gone), .trip(c)]), calendar: cal)
+        XCTAssertEqual(deleted.values.first?.km, 7)
+        XCTAssertEqual(deleted.values.first?.count, 1)
+        XCTAssertEqual(deleted.count, 1)
+        XCTAssertTrue(Rules.dayHeads([]).isEmpty)
+    }
+
     func testLatestStandKnowsItsDate() {
         let a = trip(date(2026, 12, 1), odo: (100, 120))
         let read = OdometerReading(vehicleID: "v1", time: date(2026, 12, 5).timeIntervalSince1970, value: 120)

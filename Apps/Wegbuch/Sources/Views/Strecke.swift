@@ -99,6 +99,8 @@ struct RoadStrip: View {
     var bookedLabel: String?
     /// In langen Formularen flacher, damit die Felder Platz haben.
     var height: CGFloat = 104
+    /// Höhe bei großer Schrift; im Eingang flacher, damit Knopf und Fahrtarten Platz haben.
+    var largeHeight: CGFloat = 96
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -125,7 +127,7 @@ struct RoadStrip: View {
                 piece.frame(width: width)
                 RoadBlock(kind: after).padding(.trailing, -14)
             }
-            .frame(height: large ? 96 : height)
+            .frame(height: large ? largeHeight : height)
             .clipped()
             if showsStands { stands(width, left: left) }
         }
@@ -161,7 +163,7 @@ struct RoadStrip: View {
             }
             .overlay(alignment: .leading) {
                 Text(label)
-                    .font(.custom("SofiaSans-Regular", fixedSize: large ? 60 : (height < 90 ? height * 0.6 : 56)))
+                    .font(.custom("SofiaSans-Regular", fixedSize: large ? min(largeHeight * 0.7, 60) : (height < 90 ? height * 0.6 : 56)))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
@@ -200,11 +202,71 @@ extension RoadStrip {
     /// Das Band für eine Fahrt, mit ihren wirklichen Nachbarn. `kind`: nur für die laufende Fahrt; `booked`: gerade
     /// eingetragene Fahrt direkt davor.
     init(_ trip: Trip, in trips: [Trip], kind: RoadKind? = nil, target: Purpose? = nil, filled: Bool = false, booked: Trip? = nil,
-         height: CGFloat = 104, showsStands: Bool = true) {
+         height: CGFloat = 104, largeHeight: CGFloat = 96, showsStands: Bool = true) {
         let around = Rules.roadAround(trip, in: trips)
         self.init(before: around.before, main: kind ?? RoadKind(trip), after: around.after, label: TripText.km(trip),
                   km: trip.distance > 0 ? trip.distance : nil, start: trip.odoStart, end: trip.odoEnd, showsStands: showsStands,
-                  target: target, filled: filled, bookedLabel: booked.map { TripText.km($0) }, height: height)
+                  target: target, filled: filled, bookedLabel: booked.map { TripText.km($0) }, height: height,
+                  largeHeight: largeHeight)
+    }
+}
+
+/// Die freie Straße als Startfläche: der Stand, mit dem die nächste Fahrt beginnt, und der Knopf im Stück selbst; die ganze
+/// Fläche ist antippbar. Links ein Rest der Fahrt davor. Läuft schon eine Fahrt, beendet sie der Knopf.
+struct RoadStart: View {
+    let before: RoadKind?
+    let stand: Double?
+    /// Beginn der laufenden Fahrt.
+    var runningSince: Date?
+    let action: () -> Void
+
+    private var note: String { runningSince.map { T("plus.card.running", $0.timeShort) } ?? T("plus.head") }
+    private var title: String { runningSince == nil ? T("plus.record") : T("plus.record.stop") }
+    private var shown: String { stand.map { T("report.km", $0.odo) } ?? "–" }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Group {
+                    if let before { RoadBlock(kind: before).padding(.leading, -14) } else { Color.clear }
+                }
+                .frame(width: W.margin - 3)
+                surface
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .clipped()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(title)
+        .accessibilityValue(note + " " + shown)
+    }
+
+    private var surface: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // Volle Tinte: Auf der grauen Fläche wäre der Nebenton zu blass.
+            Text(note).wegNote(W.fg)
+            Text(shown).weg(.price).foregroundStyle(W.fg)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+            Text(title).weg(.button).foregroundStyle(W.onAc)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 54)
+                .background(W.ac, in: RoundedRectangle(cornerRadius: 27, style: .continuous))
+                .padding(.top, 14)
+        }
+        .padding(.vertical, 16)
+        .padding(.leading, 18)
+        .padding(.trailing, W.margin)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        // Die Straße läuft über den rechten Rand hinaus.
+        .background { RoadBlock(kind: runningSince == nil ? .ahead : .running).padding(.trailing, -14) }
     }
 }
 

@@ -32,6 +32,7 @@
 "due.one" = "encore 1 jour";
 "due.days" = "encore %ld jours";
 "inbox.confirmAll" = "Inscrire les %ld comme affiché";
+"inbox.tile.hint" = "Place ce trajet en haut pour le classer.";
 "inbox.suggestion" = "Suggestion : %@";
 "inbox.empty.message" = "Les nouveaux trajets apparaissent ici. Classez-les sous 7 jours.";
 "trip.noRoute" = "Trajet manquant";

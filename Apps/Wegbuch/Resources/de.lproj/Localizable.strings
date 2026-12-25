@@ -32,6 +32,7 @@
 "due.one" = "noch 1 Tag";
 "due.days" = "noch %ld Tage";
 "inbox.confirmAll" = "Alle %ld wie gezeigt eintragen";
+"inbox.tile.hint" = "Holt diese Fahrt zum Einordnen nach oben.";
 "inbox.suggestion" = "Vorschlag: %@";
 "inbox.empty.message" = "Neue Fahrten erscheinen hier. Ordnen Sie jede innerhalb von 7 Tagen ein.";
 "trip.noRoute" = "Strecke fehlt";

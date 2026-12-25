@@ -380,6 +380,15 @@ struct WegPage<Content: View, Foot: View>: View {
         .defaultScrollAnchor(WegShot.showsEnd ? .bottom : nil)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        // Große Schrift: Durchlaufender Text läuft unter dem Kopfknopf weich aus, statt mitten in der Zeile zu enden.
+        .overlay(alignment: .top) {
+            if rolls && lead != .none {
+                LinearGradient(colors: [W.bg, W.bg.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 24)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
+        }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if hasFoot && !rolls { fixedFoot }
         }

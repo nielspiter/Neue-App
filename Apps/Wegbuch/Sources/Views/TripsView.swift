@@ -2,7 +2,7 @@ import SwiftUI
 import PhotoCore
 
 /// „Fahrten“: der Monat als senkrechtes Band von Tachostand zu Tachostand. Jede Fahrt ist ein Stück im Maßstab
-/// ihrer Kilometer und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
+/// ihrer Kilometer, nach Tagen gegliedert, und beginnt bei dem Stand, bei dem die vorige endete; wo Kilometer fehlen, bleibt ein Loch und lässt sich
 /// dort schließen.
 struct TripsView: View {
     @Environment(LogbookStore.self) private var store
@@ -147,10 +147,12 @@ struct TripsView: View {
     private var trackWidth: CGFloat { large ? 14 : 52 }
 
     private func column(_ items: [ChainItem], conflicts: Set<UUID>, scale: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+        let days: [Int: DayHead] = Rules.dayHeads(items)
+        return VStack(alignment: .leading, spacing: 3) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 switch item {
-                case .stand(let value): standRow(value)
+                case .stand(let value):
+                    if let day = days[index] { dayRow(day, stand: value, isFirst: index == 0) } else { standRow(value) }
                 case .step(.trip(let trip)): tripRow(trip, conflict: conflicts.contains(trip.id), scale: scale)
                 case .step(.gap(let gap)): gapRow(gap, scale: scale)
                 }
@@ -174,6 +176,28 @@ struct TripsView: View {
         }
         // Vorgelesen wird der Stand bei der Fahrt.
         .accessibilityHidden(true)
+    }
+
+    /// Ein neuer Tag: das Datum einmal, rechts die Summe seiner Fahrten (nur ab zwei), links wie immer der Stand.
+    private func dayRow(_ day: DayHead, stand: Double?, isFirst: Bool) -> some View {
+        let title = Text(day.date.dayWord).wegSection()
+        let sum: String? = day.count > 1 ? T("report.km", day.km.kmShort) : nil
+        return HStack(alignment: .lastTextBaseline, spacing: 16) {
+            if !large {
+                Text(stand?.odo ?? "").weg(.small).foregroundStyle(W.mute)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: trackWidth, alignment: .leading)
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                if large, let stand { Text(stand.odo).weg(.small).foregroundStyle(W.mute).accessibilityHidden(true) }
+                title
+            }
+            if let sum { Text(sum).weg(.note).foregroundStyle(W.mute).fixedSize() }
+        }
+        .padding(.top, isFirst ? 0 : 14)
+        .padding(.bottom, 2)
     }
 
     /// Punkte je Kilometer, für den ganzen Monat gleich: 4,4, bei langen Fahrten so viel weniger, dass die längste auf 160
@@ -216,7 +240,7 @@ struct TripsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(TripText.route(trip)).weg(.bodyStrong).foregroundStyle(ink)
                             .strikethrough(trip.deleted)
-                        Text(verbatim: trip.start.dayWord + ", " + what(trip)).weg(.note).foregroundStyle(W.mute)
+                        Text(what(trip)).weg(.note).foregroundStyle(W.mute)
                         TripFlags(trip: trip, conflict: conflict)
                         if let change = lastChange(trip) {
                             Text(ChangeText.when(change.date, trip: trip)).weg(.note).foregroundStyle(W.mute)
@@ -231,7 +255,7 @@ struct TripsView: View {
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
-        .accessibilityValue(trip.deleted ? "" : spoken(trip))
+        .accessibilityValue(trip.start.dayWord + (trip.deleted ? "" : ", " + spoken(trip)))
         .accessibilityHint(T("trips.row.hint"))
     }
 

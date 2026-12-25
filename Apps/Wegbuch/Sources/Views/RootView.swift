@@ -339,13 +339,13 @@ private struct PlusHeight: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(612), .large])
+            .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(540), .large])
             .presentationCornerRadius(32)
             .presentationDragIndicator(.visible)
     }
 }
 
-/// „Neu“: der Stand, mit dem die nächste Fahrt beginnt, und die freie Straße danach. Hauptknopf „Fahrt starten“, darunter die
+/// „Neu“: die freie Straße nach der letzten Fahrt ist die Startfläche, mit dem Stand und „Fahrt starten“. Darunter die
 /// Fahrt von Hand mit den letzten Zielen und der Kilometerstand.
 struct PlusView: View {
     @Environment(LogbookStore.self) private var store
@@ -353,35 +353,16 @@ struct PlusView: View {
     let choose: (Sheet) -> Void
 
     var body: some View {
-        let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
-        let running = store.running
         let last = store.roadTrips.first { !$0.deleted && $0.vehicleID == store.drivingVehicleID }
         WegPage("", onLeave: { dismiss() }) {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(running.map { T("plus.card.running", $0.start.timeShort) } ?? T("plus.head")).wegNote()
-                    .accessibilityAddTraits(.isHeader)
-                Text(odo.map { T("report.km", $0.odo) } ?? "–").weg(.display).foregroundStyle(W.fg)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                if store.usableVehicles.count > 1 { Text(TripText.vehicle(store.drivingVehicle)).wegNote() }
+            if store.usableVehicles.count > 1 {
+                Text(TripText.vehicle(store.drivingVehicle)).wegNote().wegMargin().padding(.bottom, 8)
             }
-            .wegMargin()
-            HStack(spacing: 3) {
-                if let last {
-                    RoadBlock(kind: RoadKind(last)).padding(.leading, -14).frame(width: 122)
-                }
-                RoadBlock(kind: running == nil ? .ahead : .running)
-                    .padding(.trailing, -14)
-                    .padding(.leading, last == nil ? W.margin : 0)
-            }
-            .frame(height: 104)
-            .padding(.top, 14)
+            RoadStart(before: last.map { RoadKind($0) }, stand: store.suggestedOdoStart(vehicleID: store.drivingVehicleID),
+                      runningSince: store.running?.start) { choose(.record) }
+                .padding(.top, 4)
+                .padding(.bottom, 8)
             VStack(alignment: .leading, spacing: 0) {
-                Button(running != nil ? T("plus.record.stop") : T("plus.record")) { choose(.record) }
-                    .buttonStyle(WegButtonStyle())
-                    .padding(.top, 20)
-                    .padding(.bottom, 8)
                 WegRow(T("plus.manual"), sub: T("plus.manual.sub"), line: recentDestinations.isEmpty) { choose(.newTrip) }
                 recentPlaces
                 WegRow(T("plus.odometer"), sub: lastReadingText) { choose(.odometer) }

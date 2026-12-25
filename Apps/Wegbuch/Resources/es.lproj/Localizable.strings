@@ -32,6 +32,7 @@
 "due.one" = "queda 1 día";
 "due.days" = "quedan %ld días";
 "inbox.confirmAll" = "Anotar los %ld como se muestra";
+"inbox.tile.hint" = "Sube este viaje para clasificarlo.";
 "inbox.suggestion" = "Sugerencia: %@";
 "inbox.empty.message" = "Los viajes nuevos aparecen aquí. Clasifica cada uno en 7 días.";
 "trip.noRoute" = "Falta la ruta";

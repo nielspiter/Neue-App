@@ -47,6 +47,15 @@ enum ChainItem: Equatable, Sendable {
     case step(RoadStep)
 }
 
+/// Kopf eines Tages in „Fahrten“: das Datum einmal und die Kilometer seiner Fahrten.
+struct DayHead: Equatable, Sendable {
+    /// Beginn der obersten Fahrt des Tages.
+    let date: Date
+    var km: Double = 0
+    /// Zahl der Fahrten; gelöschte zählen nicht mit.
+    var count = 0
+}
+
 /// Eine Zeile im Bericht: eine Woche oder ein Monat.
 struct RoadRow: Equatable, Sendable {
     let first: Date
@@ -145,6 +154,28 @@ extension Rules {
             result.append(.step(step))
             mark = bottom
             if let bottom { result.append(.stand(bottom)) }
+        }
+        return result
+    }
+
+    /// Tagesköpfe für die Kette: Stelle der Marke, an der ein neuer Tag beginnt. Die Reihenfolge der Kette bleibt, wie sie ist;
+    /// Lücken gehören zu keinem Tag und zählen nicht mit.
+    static func dayHeads(_ items: [ChainItem], calendar: Calendar = .current) -> [Int: DayHead] {
+        var result: [Int: DayHead] = [:]
+        var current: Int?
+        for (index, item) in items.enumerated() {
+            guard case .step(.trip(let trip)) = item else { continue }
+            let known: Date? = current.flatMap { result[$0]?.date }
+            let sameDay: Bool = known.map { calendar.isDate($0, inSameDayAs: trip.start) } ?? false
+            if !sameDay {
+                // Vor jeder Fahrt steht in der Kette eine Marke.
+                current = max(index - 1, 0)
+                result[max(index - 1, 0)] = DayHead(date: trip.start)
+            }
+            if let current, !trip.deleted {
+                result[current]?.km += trip.distance
+                result[current]?.count += 1
+            }
         }
         return result
     }

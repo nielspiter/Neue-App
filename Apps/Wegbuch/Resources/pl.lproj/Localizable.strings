@@ -32,6 +32,7 @@
 "due.one" = "został 1 dzień";
 "due.days" = "zostało dni: %ld";
 "inbox.confirmAll" = "Wpisz wszystkie (%ld) tak, jak pokazano";
+"inbox.tile.hint" = "Przenosi ten przejazd na górę, aby go przypisać.";
 "inbox.suggestion" = "Propozycja: %@";
 "inbox.empty.message" = "Nowe przejazdy pojawiają się tutaj. Przypisz każdy w ciągu 7 dni.";
 "trip.noRoute" = "Brak trasy";

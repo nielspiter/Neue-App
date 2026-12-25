@@ -160,11 +160,11 @@ struct ReportView: View {
     private func pill(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title).weg(.note)
-                .foregroundStyle(on ? W.bg : W.mute)
+                .foregroundStyle(on ? W.bg : W.fg)
                 .lineLimit(1)
                 .padding(.horizontal, 15)
                 .frame(minHeight: 44)
-                .background(on ? W.fg : Color.clear, in: Capsule(style: .continuous))
+                .background(on ? W.fg : W.soft, in: Capsule(style: .continuous))
                 .contentShape(Capsule(style: .continuous))
         }
         .buttonStyle(.plain)
