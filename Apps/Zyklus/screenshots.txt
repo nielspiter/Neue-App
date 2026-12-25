@@ -1,28 +1,43 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-begruessung -shotStage 0
-1-fragebogen-ziel -shotStage 0 -shotQuestion 1
-2-letzte-periode -shotStage 1 -seedDemo YES
-2-heute-leer -shotStage 2
-3-heute -shotStage 2 -seedDemo YES
-4-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
-5-kalender -shotStage 2 -seedDemo YES -startTab calendar
-6-verlauf -shotStage 2 -seedDemo YES -startTab history
-6-verlauf-leer -shotStage 2 -startTab history
-7-ich -shotStage 2 -seedDemo YES -startTab me
-7-ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
-7-ich-quellen -shotStage 2 -seedDemo YES -startTab me -shotPage sources
-8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Namen wie im Entwurf.
+# Beispieldaten: -seedDemo YES ersetzt alle Einträge, -seedCase wählt den Fall (empty, start, period, late, conceive).
+light
+01-begruessung -shotStage 0
+02-ziel -shotStage 0 -shotQuestion 1
+10-heute-leer -shotStage 2 -seedDemo YES -seedCase empty
+11-verlauf-leer -shotStage 2 -seedDemo YES -seedCase empty -startTab history
+letzte-periode -shotStage 1 -seedDemo YES
+03-heute -shotStage 2 -seedDemo YES
+04-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotDraft YES
+05-periode-beginnt -shotStage 2 -seedDemo YES -seedCase start
+06-kalender -shotStage 2 -seedDemo YES -startTab calendar
+07-verlauf -shotStage 2 -seedDemo YES -startTab history
+08-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+09-muster -shotStage 2 -seedDemo YES -startTab history -shotPage patterns
+12-ich -shotStage 2 -seedDemo YES -startTab me
+13-erinnerungen -shotStage 2 -seedDemo YES -startTab me -shotPage reminders
+21-ueberfaellig -shotStage 2 -seedDemo YES -seedCase late
+22-periode-tag-3 -shotStage 2 -seedDemo YES -seedCase period
+23-kinderwunsch -shotStage 2 -seedDemo YES -seedCase conceive
+24-kalender-zeichen -shotStage 2 -seedDemo YES -startTab calendar -shotOpen legend
+ich-daten -shotStage 2 -seedDemo YES -startTab me -shotPage data
+ich-quellen -shotStage 2 -seedDemo YES -startTab me -shotPage sources
 # Größte Schrift (nichts darf mitten im Wort umbrechen oder abgeschnitten sein)
-G-heute -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-G-kalender -shotStage 2 -seedDemo YES -startTab calendar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+15-heute-groesste-schrift -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+16-heute-groesste-schrift-unten -shotStage 2 -seedDemo YES -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-kalender-groesste-schrift -shotStage 2 -seedDemo YES -startTab calendar -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+18-eintragen-groesste-schrift -shotStage 2 -seedDemo YES -shotOpen entry -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+19-bezahlseite-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-bezahlseite-groesste-schrift-unten -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll end -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 G-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-G-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-# Sprachen (lange Texte prüfen; App-eigene Sprachwahl)
+# Sprachen: die engsten Seiten auf Französisch und Polnisch (App-eigene Sprachwahl)
 L-fr-heute -shotStage 2 -seedDemo YES -appLanguage fr
+L-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage fr
+L-fr-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotDraft YES -appLanguage fr
+L-pl-heute -shotStage 2 -seedDemo YES -appLanguage pl
 L-pl-verlauf -shotStage 2 -seedDemo YES -startTab history -appLanguage pl
-L-it-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage it
+L-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -appLanguage pl
 dark
-D-heute -shotStage 2 -seedDemo YES
-D-eintragen -shotStage 2 -seedDemo YES -shotOpen entry
+14-heute-dunkel -shotStage 2 -seedDemo YES
+D-eintragen -shotStage 2 -seedDemo YES -shotOpen entry -shotDraft YES
 D-kalender -shotStage 2 -seedDemo YES -startTab calendar
 D-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES

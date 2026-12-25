@@ -41,6 +41,23 @@ struct ReminderPlan: Codable, Equatable, Sendable {
 
     var isAnyOn: Bool { periodSoon || fertile || pill }
 
+    enum Kind: Sendable { case period, fertile, pill }
+
+    /// Was auf dem Sperrbildschirm steht. Eine Quelle für die Mitteilung und ihre Vorschau unter „Ich“.
+    func text(_ kind: Kind) -> (title: String, body: String) {
+        if discreet { return ("Calendula", kind == .pill ? T("rem.neutral.daily") : T("rem.neutral.body")) }
+        switch kind {
+        case .period: return (T("rem.period.title"), T("rem.period.body"))
+        case .fertile: return (T("rem.fertile.title"), T("rem.fertile.body"))
+        case .pill: return (T("rem.pill.title"), T("rem.pill.body"))
+        }
+    }
+
+    /// Vorschau: die erste eingeschaltete Erinnerung.
+    var preview: (title: String, body: String) {
+        text(!periodSoon && fertile ? .fertile : !periodSoon && pill ? .pill : .period)
+    }
+
     static func load(_ defaults: UserDefaults = .standard) -> ReminderPlan {
         guard let d = defaults.data(forKey: key), let p = try? JSONDecoder().decode(ReminderPlan.self, from: d) else { return ReminderPlan() }
         return p
@@ -88,19 +105,17 @@ struct ReminderPlan: Codable, Equatable, Sendable {
         let plan = request.plan
         guard request.allowed, plan.isAnyOn, !request.settings.paused else { return }
         let d = plan.dates(for: request.forecast, settings: request.settings, showsFertile: request.showsFertile)
-        let neutral = T("rem.neutral.body")
         if let at = d.period, !Task.isCancelled {
-            await Reminders.scheduleOnce(id: ids[0], at: at, title: plan.discreet ? "Calendula" : T("rem.period.title"),
-                                         body: plan.discreet ? neutral : T("rem.period.body"))
+            let text = plan.text(.period)
+            await Reminders.scheduleOnce(id: ids[0], at: at, title: text.title, body: text.body)
         }
         if let at = d.fertile, !Task.isCancelled {
-            await Reminders.scheduleOnce(id: ids[1], at: at, title: plan.discreet ? "Calendula" : T("rem.fertile.title"),
-                                         body: plan.discreet ? neutral : T("rem.fertile.body"))
+            let text = plan.text(.fertile)
+            await Reminders.scheduleOnce(id: ids[1], at: at, title: text.title, body: text.body)
         }
         if plan.pill, !Task.isCancelled {
-            await Reminders.scheduleDaily(id: ids[2], hour: plan.pillHour, minute: plan.pillMinute,
-                                          title: plan.discreet ? "Calendula" : T("rem.pill.title"),
-                                          body: plan.discreet ? T("rem.neutral.daily") : T("rem.pill.body"))
+            let text = plan.text(.pill)
+            await Reminders.scheduleDaily(id: ids[2], hour: plan.pillHour, minute: plan.pillMinute, title: text.title, body: text.body)
         }
     }
 

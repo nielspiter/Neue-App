@@ -24,8 +24,8 @@ REGISTRAR EN SEGUNDOS
 • Casi 40 síntomas agrupados: estado de ánimo, cuerpo y dolor, flujo, sueño y energía, digestión y apetito, sexo y deseo, píldora. Además, una nota.
 • Añade o corrige reglas anteriores en el calendario.
 
-TU CICLO COMO LÍNEA
-Hasta hoy tu ciclo es una línea; desde hoy se divide: un brazo por cada duración de tus últimos ciclos. Ves un margen en vez de un día fijo. En el historial, cada ciclo está en la misma escala.
+TU CICLO COMO PLANTA
+Tu ciclo crece y la regla es la flor. Las flores vacías marcan el día más temprano, el más probable y el más tardío. Ves un margen en vez de un día fijo. En el historial, cada ciclo está en la misma escala.
 
 PREVISIÓN HONESTA
 • La próxima regla como margen, p. ej. «en 5–7 días» y «24–26 dic, estimación», nunca como día fijo.
@@ -71,7 +71,7 @@ periodo,ciclo,menstrual,calendario,ovulación,fértiles,temperatura,basal,píldo
 
 ## Neu in dieser Version
 
-Primera versión de Calendula: registra tu regla con un toque, tu ciclo como línea, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
+Primera versión de Calendula: registra tu regla con un toque, tu ciclo como planta, una previsión estimada con honestidad, un informe en PDF para tu ginecóloga y ocho idiomas. Todo se queda en tu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3875 | 4000 | ja |
+| Beschreibung | 3839 | 4000 | ja |
 | Schlüsselwörter | 98 Bytes | 100 | ja |
-| Neu in dieser Version | 201 | 4000 | ja |
+| Neu in dieser Version | 203 | 4000 | ja |

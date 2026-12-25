@@ -84,6 +84,10 @@ extension Date {
     var shortDay: String { formatted(.dateTime.weekday(.abbreviated).day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
     /// "19. Dez."
     var dayMonth: String { formatted(.dateTime.day().month(.abbreviated).locale(AppLanguageChoice.locale)) }
+    /// "19. Dezember"
+    var dayMonthLong: String { formatted(.dateTime.day().month(.wide).locale(AppLanguageChoice.locale)) }
+    /// "19.12." für die Beschriftung unter den Stielen.
+    var dayMonthNumbers: String { formatted(.dateTime.day().month(.defaultDigits).locale(AppLanguageChoice.locale)) }
     /// "4. Jul", "29. Sep", "25. Nov": Monat immer gleich gekürzt, für Spalten untereinander (Verlauf). Blindtest v13: Die
     /// übliche Kurzform mischt „Okt.“/„Sept.“ mit „Juli“; die Einzelform des Monats (`LLL`, deutsch „Jul“, „Sep“, „Okt“)
     /// ist einheitlich drei Buchstaben ohne Punkt. Reihenfolge und Trennzeichen kommen aus der Sprache (Vorlage „dMMM“).
@@ -131,21 +135,9 @@ enum NoBreak {
         s.replacingOccurrences(of: " · ", with: dot)
     }
 
-    /// Teile einer Zeile mit Trennpunkt einzeln („Periode in 6 Tagen“, „ca. 25. Dez.“), für die Darstellung in zwei
-    /// Zeilen ohne „·“, wenn die Zeile nicht in eine Zeile passt (Blindtest v22, F2: sonst hängt der Punkt am Zeilenende).
-    static func parts(_ s: String) -> [String] {
-        dots(s).components(separatedBy: dot).filter { !$0.isEmpty }
-    }
-
     /// Alle Leerzeichen geschützt: kurze Gruppen wie „ca. 25. Dez.“, „25 dec“, „in 6 Tagen“, „18.–20. Dez.“.
     static func all(_ s: String) -> String {
         s.replacingOccurrences(of: " ", with: space)
-    }
-
-    /// Nur das letzte Wort hängt am vorletzten („Periode, Tag 3“): Die Zahl steht nie allein in einer Zeile.
-    static func lastWord(_ s: String) -> String {
-        guard let i = s.lastIndex(of: " ") else { return s }
-        return s.replacingCharacters(in: i...i, with: space)
     }
 
     /// Nur Zahl und folgendes Wort („5 Tage“, „5 dagen“) sowie „Ø“ und Zahl („Ø 5“) zusammen; sonst darf die Zeile

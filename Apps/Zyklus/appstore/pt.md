@@ -25,8 +25,8 @@ REGISTAR EM SEGUNDOS
 • Quase 40 sintomas organizados por grupos: humor, corpo e dores, corrimento, sono e energia, digestão e apetite, sexo e desejo, pílula. E ainda uma nota.
 • Acrescenta ou corrige menstruações anteriores no calendário.
 
-O TEU CICLO COMO LINHA
-Até hoje, o ciclo é uma linha; a partir de hoje, divide-se: um braço por cada duração dos teus últimos ciclos. Vês um intervalo em vez de um dia certo. No histórico, cada ciclo está na mesma escala.
+O TEU CICLO COMO PLANTA
+O ciclo cresce e a menstruação é a flor. As flores vazias marcam o dia mais cedo, o mais provável e o mais tarde. Vês um intervalo em vez de um dia certo. No histórico, cada ciclo está na mesma escala.
 
 PREVISÃO HONESTA
 • A próxima menstruação como intervalo, p. ex. “em 5–7 dias” e “24–26 dez., estimativa”, nunca como dia certo.
@@ -72,7 +72,7 @@ menstruação,ciclo,calendário,ovulação,férteis,temperatura,pílula,ginecolo
 
 ## Neu in dieser Version
 
-Primeira versão da Calendula: regista a menstruação com um toque, o ciclo como linha, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
+Primeira versão da Calendula: regista a menstruação com um toque, o ciclo como planta, uma previsão estimada com honestidade, um relatório em PDF para a tua ginecologista e oito idiomas. Tudo fica no teu iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -102,6 +102,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 28 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3919 | 4000 | ja |
+| Beschreibung | 3879 | 4000 | ja |
 | Schlüsselwörter | 94 Bytes | 100 | ja |
-| Neu in dieser Version | 209 | 4000 | ja |
+| Neu in dieser Version | 211 | 4000 | ja |

@@ -2,8 +2,8 @@ import SwiftUI
 import StoreKit
 import PhotoCore
 
-/// Bezahlseite: was Premium zeigt, als Bild mit erfundenen Zyklen (so benannt), zwei Preiszeilen, ein Knopf und ein Satz
-/// zu Preis, erster Abbuchung und Kündigung. Preise kommen immer von Apple; ohne Antwort stehen keine da. Gratis-Tage
+/// Bezahlseite: was Premium zeigt, als Bild mit erfundenen Zyklen (so benannt), zwei Tarife, ein Knopf und ein Satz zu
+/// Preis, erster Abbuchung und Kündigung. Preise kommen immer von Apple; ohne Antwort stehen keine da. Gratis-Tage
 /// werden nur genannt, wenn Apple sie dieser Nutzerin wirklich gibt.
 struct CyclePaywall: View {
     @Environment(CoreServices.self) private var core
@@ -74,21 +74,47 @@ struct CyclePaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
+    /// Erfundenes Beispiel: Tage vor der Periode, an denen die Beschwerde notiert war (nil = nicht notiert).
+    static let exampleDays: [Int?] = [3, 2, nil, 4, 3]
+    private static var exampleHits: Int { exampleDays.compactMap { $0 }.count }
+
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 intro
                 plans
-                fineprint
+                // Bei sehr großer Schrift rollt alles mit; der Umfang steht dann unter dem Knopf, damit der Preis früh kommt.
+                if isLarge {
+                    VStack(alignment: .leading, spacing: 18) {
+                        purchase
+                        scope
+                        VStack(alignment: .leading, spacing: 0) { links(Palette.coralText) }
+                        sampleNote
+                    }
+                    .padding(.top, 16)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 4)
+            .padding(.horizontal, Metrics.gutter)
             .padding(.bottom, 20)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .shotScroll()
         .appBackground()
         .safeAreaInset(edge: .top, spacing: 0) { closeBar }
-        .safeAreaInset(edge: .bottom, spacing: 0) { buyBar }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !isLarge {
+                FootBar {
+                    purchase
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 0) { links(Palette.ink) }
+                        VStack(spacing: 0) { links(Palette.ink) }
+                    }
+                    sampleNote
+                }
+            }
+        }
         .limitsLargestType()
         .tint(Palette.coralText)
         .task {
@@ -108,49 +134,48 @@ struct CyclePaywall: View {
 
     private var closeBar: some View {
         HStack {
-            Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 18, weight: .regular))
-                    .foregroundStyle(Palette.ink)
-                    .frame(width: 44, height: 44, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("core.common.close"))
+            IconButton(systemImage: "xmark", label: T("core.common.close"), alignment: .leading, action: onClose)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 16)
+        .padding(.horizontal, Metrics.gutter)
         .background(Palette.bg.ignoresSafeArea(edges: .top))
     }
 
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(T("pay.title"))
-                .font(Typo.title)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.bottom, 8)
-            Text(T("pay.sub"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 18)
-            PatternPicture()
-            (Text(T("pay.found", Symptom.cravings.standaloneTitle, PatternPicture.hits, PatternPicture.days.count))
-                .fontWeight(.semibold).foregroundColor(Palette.ink)
-             + Text("  " + T("pay.example")).foregroundColor(Palette.mute))
-                .font(Typo.body)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            Text(T("pay.also"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-                .padding(.bottom, 10)
+            AppTitle(T("pay.title"))
+            PatternPicture(days: Self.exampleDays, pitch: isLarge ? 13 : 23, radius: isLarge ? 22 : 24)
+                .padding(.horizontal, -Metrics.gutter)
+                .padding(.top, 18)
+            found
+                .padding(.top, 12)
+            if !isLarge { scope.padding(.top, 8) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.bottom, 20)
+    }
+
+    /// „Heißhunger in 4 von 5 Zyklen“ mit dem Wort „Beispiel“: Die Zyklen im Bild sind erfunden.
+    private var found: some View {
+        let text = Text(T("pay.found", Symptom.cravings.standaloneTitle, Self.exampleHits, Self.exampleDays.count))
+            .fontWeight(.semibold).foregroundColor(Palette.ink)
+        let example = Text(T("pay.example")).foregroundColor(Palette.mute)
+        return ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) {
+                LeafView(length: 28)
+                text.lineLimit(1)
+                Spacer(minLength: 0)
+                example.lineLimit(1)
+            }
+            (text + Text(verbatim: " ") + example)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(Typo.body)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var scope: some View {
+        NoteText(T("pay.also"), font: isLarge ? Typo.body : Typo.label)
     }
 
     // MARK: Preise
@@ -163,9 +188,9 @@ struct CyclePaywall: View {
                         .font(Typo.body)
                         .foregroundStyle(Palette.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    textButton(T("core.common.retry")) { Task { await core.purchases.reloadProducts() } }
+                    LinkButton(title: T("core.common.retry")) { Task { await core.purchases.reloadProducts() } }
                     if core.purchases.canUseDeveloperUnlock {
-                        textButton(T("core.paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
+                        LinkButton(title: T("core.paywall.devUnlock")) { core.purchases.setDeveloperUnlock(true) }
                     }
                 }
                 .padding(.vertical, 8)
@@ -173,70 +198,58 @@ struct CyclePaywall: View {
                 ProgressView().frame(maxWidth: .infinity, minHeight: 120)
             }
         } else {
-            VStack(spacing: 0) {
-                ForEach(offers) { offer in
-                    planRow(offer)
-                        .overlay(alignment: .bottom) { Hairline() }
-                }
+            VStack(spacing: 8) {
+                ForEach(offers) { planRow($0) }
             }
         }
     }
 
-    private func textButton(_ title: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(title)
-                .font(Typo.bodyStrong)
-                .foregroundStyle(Palette.coralText)
-                .multilineTextAlignment(.leading)
-                .frame(minHeight: 44)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-
-    /// Eine Preiszeile. Gewählt: dicke Linie davor und halbfett, wie überall in der App „dick“ für „steht fest“ steht.
+    /// Ein Tarif: gewählt mit dickem Rand und Haken.
     private func planRow(_ offer: Offer) -> some View {
         let isOn = offer.id == selected?.id
+        let shape = RoundedRectangle(cornerRadius: Metrics.plan, style: .continuous)
         return Button {
             guard !isOn else { return }
             selectedID = offer.id
             Haptics.tick()
         } label: {
-            HStack(spacing: 14) {
-                Capsule()
-                    .fill(isOn ? Palette.action : Palette.trunk)
-                    .frame(width: isOn ? 9 : 2.5, height: 44)
-                    .frame(width: 9)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        planTitle(offer, isOn)
-                        Spacer(minLength: 8)
-                        planPrice(offer, isOn, alignment: .trailing)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        planTitle(offer, isOn)
+            HStack(alignment: isLarge ? .top : .center, spacing: 14) {
+                RadioMark(isOn: isOn)
+                if isLarge {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(offer.title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
                         planPrice(offer, isOn, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 12) {
+                            planTitle(offer)
+                            Spacer(minLength: 0)
+                            planPrice(offer, isOn, alignment: .trailing)
+                        }
+                        VStack(alignment: .leading, spacing: 4) {
+                            planTitle(offer)
+                            planPrice(offer, isOn, alignment: .leading)
+                        }
+                    }
                 }
+                if isLarge { Spacer(minLength: 0) }
             }
-            .padding(.vertical, 10)
-            .frame(minHeight: 68)
-            .contentShape(Rectangle())
+            .padding(.horizontal, isLarge ? 16 : 18)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 70, alignment: .leading)
+            .overlay { shape.strokeBorder(isOn ? Palette.action : Palette.line, lineWidth: isOn ? 2 : 1) }
+            .contentShape(shape)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
     }
 
-    private func planTitle(_ offer: Offer, _ isOn: Bool) -> some View {
+    private func planTitle(_ offer: Offer) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(offer.title)
-                .font(isOn ? Typo.bodyStrong : Typo.body)
-                .foregroundStyle(Palette.ink)
-            Text(offer.detail)
-                .font(Typo.label)
-                .foregroundStyle(Palette.mute)
+            Text(offer.title).font(Typo.bodyStrong).foregroundStyle(Palette.ink)
+            Text(offer.detail).font(Typo.label).foregroundStyle(Palette.mute)
         }
         .multilineTextAlignment(.leading)
     }
@@ -244,48 +257,59 @@ struct CyclePaywall: View {
     private func planPrice(_ offer: Offer, _ isOn: Bool, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
             Text(NoBreak.all(offer.price))
-                .font(isOn ? Typo.bodyStrong : Typo.body)
+                .font(.system(.title3, design: .default, weight: isOn ? .semibold : .regular))
                 .foregroundStyle(Palette.ink)
                 .monospacedDigit()
             Text(T("core.plan.per", offer.period))
-                .font(Typo.label)
+                .font(isLarge ? Typo.body : Typo.label)
                 .foregroundStyle(Palette.mute)
         }
     }
 
-    /// Verweise in einer Zeile. Bei sehr großer Schrift steht hier auch der Satz zum Preis, damit unten nur der Knopf
-    /// fest bleibt.
-    private var fineprint: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if typeSize.isAccessibilitySize, let offer = selected { termsText(offer) }
-            if isSample {
-                Text(T("core.paywall.fine.sample"))
-                    .font(Typo.note)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
+    // MARK: Knopf und Bedingungen
+
+    /// Der Knopf und direkt darunter, was er kostet.
+    @ViewBuilder private var purchase: some View {
+        if let offer = selected {
+            Button { buy(offer) } label: {
+                if isBusy {
+                    ProgressView().tint(Palette.onAction)
+                } else {
+                    Text(cta(offer))
+                }
             }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 20) { links }
-                VStack(alignment: .leading, spacing: 0) { links }
-            }
+            .buttonStyle(PillStyle())
+            .disabled(isBusy)
+            termsText(offer)
         }
-        .padding(.top, 12)
     }
 
-    /// Der eine Satz zu Gratis-Tagen, erster Abbuchung und Kündigung.
+    private func cta(_ offer: Offer) -> String {
+        guard offer.trialDays > 0 else { return T("core.paywall.cta.start") }
+        // Bei sehr großer Schrift steht die Zahl der Tage im Satz darunter.
+        return isLarge ? T("paywall.ctaTrial") : T("pay.cta.trial", offer.trialDays)
+    }
+
     private func termsText(_ offer: Offer) -> some View {
-        Text(terms(offer))
-            .font(Typo.note)
-            .foregroundStyle(Palette.mute)
+        let days = isLarge && offer.trialDays > 0
+            ? Text(T("core.plan.trialNote", offer.trialDays) + ". ").fontWeight(.semibold).foregroundColor(Palette.ink) : Text(verbatim: "")
+        return (days + Text(terms(offer)).foregroundColor(isLarge ? Palette.ink : Palette.mute))
+            .font(isLarge ? Typo.body : Typo.note)
+            .multilineTextAlignment(isLarge ? .leading : .center)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+    }
+
+    /// Nur in der Testfassung mit Beispielpreisen.
+    @ViewBuilder private var sampleNote: some View {
+        if isSample { NoteText(T("core.paywall.fine.sample"), font: .system(size: 11)) }
     }
 
     private func terms(_ offer: Offer) -> String {
         let price = NoBreak.all(offer.price)
         guard offer.trialDays > 0 else { return T("core.paywall.fine.plain", price, offer.period) }
         let charge = CycleMath.add(offer.trialDays, to: .now)
-        var text = T("pay.terms.trial", offer.trialDays, NoBreak.all(charge.dayMonth), price, offer.period)
+        var text = T("pay.terms.trial", NoBreak.all(charge.dayMonthLong), price, offer.period)
         if offer.trialDays > 1 {
             let day = Reminders.trialReminderDay(trialDays: offer.trialDays)
             switch promise {
@@ -297,57 +321,27 @@ struct CyclePaywall: View {
         return NoBreak.numbers(text)
     }
 
-    @ViewBuilder private var links: some View {
-        link(T("pay.link.restore")) { restore() }
-        link(T("pay.link.terms")) { openURL(core.config.legal.terms) }
-        link(T("core.paywall.privacy")) { openURL(core.config.legal.privacy) }
+    @ViewBuilder private func links(_ color: Color) -> some View {
+        link(T("pay.link.restore"), color, .leading) { restore() }
+        link(T("pay.link.terms"), color, .center) { openURL(core.config.legal.terms) }
+        link(T("core.paywall.privacy"), color, .trailing) { openURL(core.config.legal.privacy) }
     }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
+    private func link(_ title: String, _ color: Color, _ alignment: Alignment, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(Typo.note)
-                .foregroundStyle(Palette.coralText)
+                .font(isLarge ? Typo.body : Typo.label)
+                .foregroundStyle(color)
                 .lineLimit(1)
                 .fixedSize()
                 .frame(minHeight: 44)
+                .frame(maxWidth: .infinity, alignment: isLarge ? .leading : alignment)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
     // MARK: Kaufen
-
-    /// Fest unten: der Knopf und direkt darunter, was er kostet.
-    @ViewBuilder private var buyBar: some View {
-        if let offer = selected {
-            VStack(alignment: .leading, spacing: 10) {
-                Button { buy(offer) } label: {
-                    if isBusy {
-                        ProgressView().tint(Palette.onAction)
-                    } else {
-                        Text(offer.trialDays > 0 ? T("paywall.ctaTrial") : T("core.paywall.cta.start"))
-                    }
-                }
-                .buttonStyle(PillButtonStyle())
-                .disabled(isBusy)
-                if !typeSize.isAccessibilitySize { termsText(offer) }
-            }
-            .padding(.horizontal, 16)
-            .padding(.bottom, 8)
-            .background(alignment: .top) {
-                // Der Inhalt läuft über dem Knopf weich aus.
-                VStack(spacing: 0) {
-                    LinearGradient(colors: [Palette.bg.opacity(0), Palette.bg], startPoint: .top, endPoint: .bottom)
-                        .frame(height: 24)
-                    Palette.bg
-                }
-                .padding(.top, -24)
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-            }
-        }
-    }
 
     private func buy(_ offer: Offer) {
         guard !isBusy, let product = core.purchases.products.first(where: { $0.id == offer.id }) else { return }
@@ -392,65 +386,5 @@ struct CyclePaywall: View {
                 notice = Notice(title: T("pay.link.restore"), message: T("me.restore.unreachable"))
             }
         }
-    }
-}
-
-/// Fünf erfundene Zyklen untereinander, am Beginn der Periode ausgerichtet. Der Punkt ist ein Tag mit derselben
-/// Beschwerde: So sieht man, was die Auswertung findet.
-struct PatternPicture: View {
-    /// Tage vor der Periode, an denen die Beschwerde notiert war (nil = nicht notiert).
-    static let days: [Int?] = [3, 2, nil, 4, 3]
-    static var hits: Int { days.compactMap { $0 }.count }
-    private static let lengths = [28, 29, 30, 28, 29]
-    private static let row: CGFloat = 27
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Canvas { context, size in draw(context, size) }
-                .frame(height: Self.row * CGFloat(Self.days.count) + 24)
-                .frame(maxWidth: .infinity)
-        }
-        // Datum und Linie teilen sich die Zeile; größer liefe das Datum in die Linie.
-        .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .accessibilityHidden(true)
-    }
-
-    /// Beginn der fünf Beispiel-Zyklen, ältester zuerst.
-    private var starts: [Date] {
-        var start = CycleMath.add(-23, to: .now)
-        var result: [Date] = []
-        for length in Self.lengths.reversed() {
-            start = CycleMath.add(-length, to: start)
-            result.insert(start, at: 0)
-        }
-        return result
-    }
-
-    private func draw(_ context: GraphicsContext, _ size: CGSize) {
-        let left: CGFloat = 92
-        let onset = left + (size.width - left) * 0.74
-        let day = (onset - left) / 5.6
-        let starts = self.starts
-        for (index, before) in Self.days.enumerated() {
-            let y = Self.row * CGFloat(index) + Self.row / 2
-            let date = Text(NoBreak.all(starts[index].dayMonthColumn)).font(Typo.label).foregroundColor(Palette.mute)
-            context.draw(date, at: CGPoint(x: 0, y: y), anchor: .leading)
-            let whole = CGRect(x: left, y: y - 4.5, width: size.width - left, height: 9)
-            context.drawLayer { layer in
-                layer.clip(to: Path(roundedRect: whole, cornerRadius: 4.5))
-                layer.fill(Path(whole), with: .color(Palette.trunk))
-                layer.fill(Path(CGRect(x: onset, y: whole.minY, width: size.width - onset, height: 9)), with: .color(Palette.coral))
-            }
-            if let before {
-                let x = onset - day * CGFloat(before) + day / 2
-                context.fill(Path(ellipseIn: CGRect(x: x - 10, y: y - 10, width: 20, height: 20)), with: .color(Palette.bg))
-                context.fill(Path(ellipseIn: CGRect(x: x - 7, y: y - 7, width: 14, height: 14)), with: .color(Palette.ink))
-            }
-        }
-        let foot = Self.row * CGFloat(Self.days.count) + 12
-        context.draw(Text(T("pay.before")).font(Typo.note).foregroundColor(Palette.mute),
-                     at: CGPoint(x: onset - 10, y: foot), anchor: .trailing)
-        context.draw(Text(T("legend.period")).font(Typo.note).foregroundColor(Palette.mute),
-                     at: CGPoint(x: size.width, y: foot), anchor: .trailing)
     }
 }

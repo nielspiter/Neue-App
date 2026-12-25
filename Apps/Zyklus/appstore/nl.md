@@ -24,8 +24,8 @@ SNEL INGEVOERD
 • Bijna 40 kenmerken in groepen: stemming, lichaam en pijn, afscheiding, slaap en energie, spijsvertering en eetlust, seks en zin, pil. Plus een notitie.
 • Eerdere menstruaties in de kalender toevoegen of corrigeren.
 
-JE CYCLUS ALS LIJN
-Tot vandaag is je cyclus één lijn, vanaf vandaag splitst die zich: een tak voor elke lengte van je laatste cycli. Je ziet een periode in plaats van één vaste dag. In het overzicht staat elke cyclus op dezelfde schaal.
+JE CYCLUS ALS PLANT
+Je cyclus groeit, je menstruatie is de bloem. Open bloemen tonen de vroegste, waarschijnlijkste en laatste dag. Je ziet een periode in plaats van één vaste dag. In het overzicht staat elke cyclus op dezelfde schaal.
 
 EERLIJKE VOORSPELLING
 • Je volgende menstruatie als periode, bijv. ‘over 5–7 dagen’ en ‘24–26 dec, geschat’, nooit als vaste dag.
@@ -71,7 +71,7 @@ menstruatie,ongesteld,kalender,ovulatie,vruchtbaar,dagboek,temperatuur,basaal,lh
 
 ## Neu in dieser Version
 
-De eerste versie van Calendula: menstruatie invoeren met één tik, je cyclus als lijn, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
+De eerste versie van Calendula: menstruatie invoeren met één tik, je cyclus als plant, een eerlijk geschatte voorspelling, een pdf-rapport voor je gynaecoloog en acht talen. Alles blijft op je iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 158 | 170 | ja |
-| Beschreibung | 3897 | 4000 | ja |
+| Beschreibung | 3857 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
 | Neu in dieser Version | 200 | 4000 | ja |

@@ -15,22 +15,24 @@ geschätzt sehen und der Frauenärztin einen Bericht (PDF/CSV) mitgeben. Nur Tag
 | Gratis | eintragen ohne Grenze, Kalender, Vorausschau, Erinnerungen, Bericht der letzten 3 abgeschlossenen Zyklen samt laufendem, sichern (CSV) und wieder einlesen |
 | Abo | Muster rund um die Periode, Bericht über alle Zyklen |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL; Auswahl unter Ich → Sprache (sofort) |
-| Aufbau | classic (ohne Mittelknopf) · counter · tiles · mittig · planThenMain · calm · calm · none · cards · filled · capsule, solid · grouped · default, semibold |
-| Farben | hell (Weiß/kühles Grau), Koralle #F2655A (Periode, Fläche; STILREGISTER „Calendula … GEWÄHLT“), Knöpfe und Kern-Akzent #D0473C mit weißer Schrift 4,52:1 (seit Blindtest v19 statt #C24036, das wie Rotstift #C62E3A wirkte; ΔE2000 zu Rotstift 6,7, zu #F2655A 10,4; dunkel #F2655A mit dunkler Schrift 6,4:1), Text-Koralle #B8392F (dunkel #FF8A80) auch als System-Akzent (`tint`, AccentColor), Tönung #FDEDEB, Grund #F6F7F9 (Kern-Grund #F2F2F7, über das Rezept nicht einstellbar); seit 19.12. zurück von Ringelblumen-Orange auf Koralle (Prüfung Zugang 2: Orange ist an Setfolio und Estimaro vergeben); Himmelblau #3B8FE8 (fruchtbar), Eisprung #1D5FAF (Raute) – gültig: Sources/Recipe.swift (Palette) |
+| Aufbau | eigene Wurzel, Leiste, Fragebogen und Bezahlseite in der App; Kern-Variante: classic (ohne Mittelknopf) · counter · tiles · planThenMain · calm · calm · none · cards · filled · capsule, solid · plain · default, semibold |
+| Farben | Weiß bzw. echtes Dunkel (#0B0B0F), keine Karten, keine Schatten; Koralle #F2655A (Blüten), Knöpfe #D0473C mit weißer Schrift 4,52:1 (dunkel #F2655A mit dunkler Schrift), Text-Koralle #B8392F (dunkel #FF8A80); Himmelblau #3B8FE8 (fruchtbar, geschätzt) – gültig: Sources/Recipe.swift (Palette) |
 | Schrift | SF Pro (Systemschrift) überall: Titel halbfett, große Zahlen leicht, Text normal; keine Serife, kein Rounded (seit 19.12., DESIGN_STANDARD §1 „Keine Serifen-Titel“) – gültig: Sources/Recipe.swift (Typo) |
 
-## Stand der Bildschirme (24.12.2026)
-- Fragebogen, dann eine einzige Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch).
-- Heute: Spanne bis zur Periode („in 5–7 Tagen“), darunter die Linie, die sich ab heute teilt (ein Arm je Länge der letzten Zyklen, antippbar; `Sources/Branch.swift`, `Views/BranchView.swift`), Eintragen, Beginn/Ende mit Rückgängig.
-- Kalender mit Bändern und einzeiliger Legende, Karte des gewählten Tages. Verlauf mit Balken je Zyklus und Bericht.
-- Ich: Ziel, Werte, Erinnerungen (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen.
+## Stand der Bildschirme (25.12.2026): „Der Zyklus wächst, die Periode ist die Blüte“
+Vier Zeichen, überall gleich: volle Blüte = eingetragene Periode (Größe = Stärke), Blüte als Umriss = möglich, blauer Punkt = fruchtbar (geschätzt), Blatt = eigener Eintrag; Punkt in Tinte = heute (`Views/Bloom.swift`).
+- Fünf kurze Startseiten (`Views/StartFlow.swift`), dann eine Frage: Wann begann die letzte Periode? („Weiß ich nicht“ geht auch).
+- Heute: große Spanne („5–7 Tage“), darunter die Pflanze (`Plant.swift`, `Views/PlantView.swift`), Eintragen, Beginn/Ende mit Rückgängig den ganzen Tag. Am ersten Tag der Periode öffnet sich die Blüte. Größte Schrift: Liste derselben Zeichen.
+- Eintragen: „Wie gestern“ zum Übernehmen, Blutung als Blüten, Stimmung als kleine Blumen, Knopf zählt mit.
+- Kalender mit denselben Tagen wie Heute, Zeichenerklärung hinter dem Info-Zeichen. Verlauf: ein Stiel je Zyklus ab null; Muster (Premium) und Tabelle auf eigenen Unterseiten; Bericht.
+- Ich: Werte, Ziel, Erinnerungen mit Vorschau (anfangs aus, neutraler Text), sichern und einlesen, alles löschen, Quellen.
 - Mit Pille und bei überfälliger Periode keine fruchtbaren Tage.
 
 ## Eigener Nutzen (Apple 4.3)
 Nichts verlässt das iPhone (kein Konto, keine Cloud, keine Gemeinschaft), Bericht für die Frauenärztin (letzte 3 Zyklen gratis, alle mit Premium),
 Periode in 1 Tipp, keine Kaufaufforderung vor dem ersten Eintrag. Klar getrennt von „Schwangerschaft“ (andere Lebensphase).
 Abgrenzung zu Apple Health (Zyklusprotokoll, gratis, auf dem Gerät): Tagebuch mit fast 40 Merkmalen, Bericht für die Frauenärztin,
-Verlauf je Zyklus als Balken, Kinderwunsch-Modus mit Basaltemperatur und LH-Tests (Prüfnotiz in appstore/README.md).
+Verlauf mit einem Stiel je Zyklus, Kinderwunsch-Modus mit Basaltemperatur und LH-Tests (Prüfnotiz in appstore/README.md).
 
 ## Datenblatt
 Perioden, Merkmale, Notizen, Temperaturen nur auf dem iPhone (SwiftData). Kein Server, keine KI, kein Konto.

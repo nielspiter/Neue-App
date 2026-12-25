@@ -16,7 +16,7 @@ Note tes règles en un geste, vois les prochaines sous forme d'estimation honnê
 
 ## Beschreibung
 
-Calendula est un journal pour tes règles et ton projet bébé, plus qu'un simple affichage du cycle : près de 40 symptômes à noter, un rapport pour ta gynécologue, chaque cycle en barre dans l'historique et un mode désir d'enfant avec température basale et tests LH. Sans compte, sans cloud, sans IA, sans serveur.
+Calendula est un journal pour tes règles et ton projet bébé, plus qu'un simple affichage du cycle : près de 40 symptômes à noter, un rapport pour ta gynécologue, chaque cycle en tige dans l'historique et un mode désir d'enfant avec température basale et tests LH. Sans compte, sans cloud, sans IA, sans serveur.
 
 NOTER EN QUELQUES SECONDES
 • « Mes règles ont commencé aujourd'hui » : un seul geste sur l'écran d'accueil.
@@ -24,8 +24,8 @@ NOTER EN QUELQUES SECONDES
 • Symptômes par thème : humeur, corps et douleurs, pertes, sommeil et énergie, digestion et appétit, sexe et désir, pilule. Plus une note.
 • Ajoute ou corrige tes règles passées dans le calendrier.
 
-TON CYCLE EN UNE LIGNE
-Jusqu'à aujourd'hui, ton cycle est une ligne ; ensuite, elle se divise : un bras pour chaque durée de tes derniers cycles. Tu vois une période, pas un jour fixe. L'historique montre chaque cycle sur la même échelle.
+TON CYCLE EN PLANTE
+Ton cycle pousse, les règles sont la fleur. Des fleurs vides montrent le jour le plus tôt, le plus probable et le plus tard. Tu vois une période, pas un jour fixe. L'historique montre chaque cycle sur la même échelle.
 
 UNE PRÉVISION HONNÊTE
 • Les prochaines règles sous forme de période, p. ex. « dans 5–7 jours » et « 24–26 déc., estimation », jamais un jour fixe.
@@ -71,7 +71,7 @@ cycle,menstruel,calendrier,ovulation,fertilité,journal,température,basale,pilu
 
 ## Neu in dieser Version
 
-Première version de Calendula : noter ses règles en un geste, ton cycle en une ligne, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
+Première version de Calendula : noter ses règles en un geste, ton cycle en plante, une prévision honnêtement estimée, un rapport PDF pour ta gynécologue et huit langues. Tout reste sur ton iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 156 | 170 | ja |
-| Beschreibung | 3983 | 4000 | ja |
+| Beschreibung | 3958 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 195 | 4000 | ja |
+| Neu in dieser Version | 196 | 4000 | ja |

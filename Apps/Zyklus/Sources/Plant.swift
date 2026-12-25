@@ -1,0 +1,298 @@
+import CoreGraphics
+import Foundation
+
+// Der Zyklus wächst, die Periode ist die Blüte: das Bild der App. Unten beginnt der Zyklus, darüber steht heute. Von dort
+// führen Triebe zu den Tagen, an denen die nächste Periode beginnen könnte. So ist die Schätzung schon als Bild eine
+// Spanne und kein Versprechen. Hier nur die Rechnung, ohne Oberfläche (getestet in PflanzeTests).
+
+/// Tage (1-basiert ab dem ersten Periodentag), an denen die nächste Periode beginnen könnte. Nie nur ein einzelner Tag:
+/// mindestens ein Tag davor und danach, ohne zwei abgeschlossene Zyklen drei.
+struct StartSpan: Equatable, Sendable {
+    var first: Int
+    var expected: Int
+    var last: Int
+
+    static let margin = 1
+    static let marginWithoutHistory = 3
+
+    static func make(_ f: Forecast) -> StartSpan {
+        let expected = f.cycleLength + 1
+        let recent = f.recentCycles
+        guard recent.count >= 2, let shortest = recent.min(), let longest = recent.max() else {
+            return StartSpan(first: max(2, expected - marginWithoutHistory), expected: expected,
+                             last: expected + marginWithoutHistory)
+        }
+        return StartSpan(first: min(shortest + 1, expected - margin), expected: expected,
+                         last: max(longest + 1, expected + margin))
+    }
+
+    /// Dieselbe Spanne als Kalendertage, nil ohne eingetragene Periode. `ahead` = so viele Zyklen weiter: Mit jedem Zyklus
+    /// wächst die Unsicherheit, deshalb wird die Spanne breiter.
+    static func dates(_ f: Forecast, ahead: Int = 0) -> ClosedRange<Date>? {
+        guard let start = f.cycleStart else { return nil }
+        let span = make(f), k = max(0, ahead) + 1
+        return CycleMath.add((span.first - 1) * k, to: start)...CycleMath.add((span.last - 1) * k, to: start)
+    }
+
+    /// Wahrscheinlichster Tag, `ahead` Zyklen weiter.
+    static func expectedDate(_ f: Forecast, ahead: Int = 0) -> Date? {
+        f.cycleStart.map { CycleMath.add(f.cycleLength * (max(0, ahead) + 1), to: $0) }
+    }
+}
+
+extension Forecast {
+    /// Erster Tag des laufenden Zyklus.
+    var cycleStart: Date? { nextStart.map { CycleMath.add(-cycleLength, to: $0) } }
+}
+
+/// Mögliche Anfänge der Periode im Kalender: dieselben Tage wie auf „Heute“, dazu zwei weitere Zyklen.
+struct PossibleStarts: Equatable, Sendable {
+    var likely: Set<Date> = []
+    var possible: Set<Date> = []
+
+    static let cycles = 3
+    /// Überfällig: So viele Tage ab heute zeigt der Kalender als möglich. Weiter voraus lässt sich nichts sagen.
+    static let lateDays = 7
+
+    static func make(_ f: Forecast, today: Date) -> PossibleStarts {
+        let now = CycleMath.day(today)
+        guard let span = StartSpan.dates(f) else { return PossibleStarts() }
+        if now > span.upperBound, f.periodDay == nil {
+            return PossibleStarts(likely: [], possible: Set((0..<lateDays).map { CycleMath.add($0, to: now) }))
+        }
+        var result = PossibleStarts()
+        for k in 0..<cycles {
+            guard let days = StartSpan.dates(f, ahead: k), let likely = StartSpan.expectedDate(f, ahead: k) else { continue }
+            var d = days.lowerBound
+            while d <= days.upperBound {
+                // Vergangene Tage ohne Periode sind nicht mehr möglich.
+                if d >= now { if d == likely { result.likely.insert(d) } else { result.possible.insert(d) } }
+                d = CycleMath.add(1, to: d)
+            }
+        }
+        return result
+    }
+}
+
+/// Kopf von „Heute“: eine große Angabe, die Einheit daneben und eine Zeile darunter. Ohne `figure` ist `title` ein Satz.
+struct TodayHead: Equatable, Sendable {
+    /// „5–7“, „3“, „Tag 3“; nil = nur ein Satz.
+    var figure: String?
+    var title: String
+    var detail: String
+    /// Auch der letzte Tag der Spanne ist vorbei.
+    var isLate = false
+
+    /// `fertile`: das fruchtbare Fenster, wenn es im Vordergrund steht (Kinderwunsch); dann zählt die Zahl bis dorthin.
+    static func make(_ f: Forecast, today: Date, fertile: ClosedRange<Date>? = nil) -> TodayHead? {
+        guard let day = f.cycleDay, let dates = StartSpan.dates(f) else { return nil }
+        let span = StartSpan.make(f)
+        let when = NoBreak.all(DayRange.text(dates))
+        if let p = f.periodDay {
+            return TodayHead(figure: T("today.fig.period", p), title: T("today.unit.period"), detail: T("today.head.next", when))
+        }
+        if day > span.last {
+            let late = day - span.last
+            return TodayHead(figure: "\(late)", title: late == 1 ? T("today.unit.late.one") : T("today.unit.late"),
+                             detail: T("today.expectedWas", when), isLate: true)
+        }
+        if let fertile, let head = conceive(fertile, today: CycleMath.day(today)) { return head }
+        if day >= span.first {
+            return TodayHead(figure: nil, title: T("today.head.any"),
+                             detail: T("today.head.until", NoBreak.all(dates.upperBound.dayMonth)))
+        }
+        return TodayHead(figure: range(span.first - day, span.last - day), title: T("unit.days"), detail: T("today.until"))
+    }
+
+    private static func conceive(_ window: ClosedRange<Date>, today: Date) -> TodayHead? {
+        if window.contains(today) {
+            return TodayHead(figure: nil, title: T("phase.fertile"),
+                             detail: T("today.fertile.until", NoBreak.all(window.upperBound.dayMonth)))
+        }
+        let days = CycleMath.days(from: today, to: window.lowerBound)
+        guard days > 0 else { return nil }
+        return TodayHead(figure: "\(days)", title: days == 1 ? T("unit.day") : T("unit.days"), detail: T("today.untilFertile"))
+    }
+
+    /// „5–7“ mit feiner Luft um den Strich; gleiche Werte nur einmal.
+    static func range(_ a: Int, _ b: Int) -> String {
+        a == b ? "\(a)" : "\(a)\u{200A}–\u{200A}\(b)"
+    }
+
+    /// Zum Vorlesen: „5 bis 7 Tage bis zur Periode, geschätzt“.
+    var spoken: String {
+        let number = figure.map { $0.replacingOccurrences(of: "\u{200A}–\u{200A}", with: " – ") + " " } ?? ""
+        return number + title + ", " + detail
+    }
+}
+
+/// Was die Pflanze zeigt.
+struct PlantModel: Equatable, Sendable {
+    /// Vor der Spanne oder darin, danach überfällig, oder die Periode läuft.
+    enum Stage: Equatable, Sendable { case waiting, late, period }
+
+    /// Erster Tag des Zyklus.
+    var start: Date
+    var today: Int
+    /// Blutung je Periodentag ab Tag 1, nil = eingetragen ohne Stärke.
+    var flows: [Flow?]
+    var fertile: ClosedRange<Int>?
+    var span: StartSpan
+    var stage: Stage
+
+    static func make(spans: [PeriodSpan], flows: [Date: Flow], forecast f: Forecast, showFertile: Bool) -> PlantModel? {
+        guard let last = spans.max(by: { $0.start < $1.start }), let cycleDay = f.cycleDay else { return nil }
+        let today = max(1, cycleDay), span = StartSpan.make(f)
+        let stage: Stage = f.periodDay != nil ? .period : today > span.last ? .late : .waiting
+        var fertile: ClosedRange<Int>?
+        // Überfällig zählt nur noch, dass jeden Tag etwas möglich ist.
+        if showFertile, stage != .late, let window = f.fertile {
+            let a = max(1, CycleMath.days(from: last.start, to: window.lowerBound) + 1)
+            let b = CycleMath.days(from: last.start, to: window.upperBound) + 1
+            if a <= b { fertile = a...b }
+        }
+        let days: [Flow?] = (0..<max(1, last.length)).map { flows[CycleMath.add($0, to: last.start)] }
+        return PlantModel(start: last.start, today: today, flows: days, fertile: fertile, span: span, stage: stage)
+    }
+
+    var periodDays: Int { flows.count }
+    var lastDay: Int { max(today, span.last) }
+
+    func date(_ day: Int) -> Date { CycleMath.add(day - 1, to: start) }
+
+    /// Fruchtbare Tage, die noch kommen (heute zählt als erreicht).
+    var fertileAhead: [Int] { fertile.map { $0.filter { $0 > today } } ?? [] }
+    /// Fruchtbare Tage bis heute; Periodentage gehören der Blüte.
+    var fertilePassed: [Int] { fertile.map { $0.filter { $0 <= today && $0 > periodDays } } ?? [] }
+
+    enum Tone: Equatable, Sendable { case period, fertile, possible, plain }
+
+    func tone(_ day: Int) -> Tone {
+        if day <= periodDays { return .period }
+        if day >= span.first, day <= span.last, day >= today { return .possible }
+        if fertile?.contains(day) == true { return .fertile }
+        return .plain
+    }
+}
+
+/// Lage der Pflanze. Die Zeit wächst nach oben: Tag 1 unten, darüber heute, ganz oben die möglichen Anfänge.
+struct PlantLayout: Equatable, Sendable {
+    /// Eine Umrissblüte für einen möglichen Beginn.
+    struct Top: Equatable, Sendable {
+        var day: Int
+        var center: CGPoint
+        var radius: CGFloat
+        var isLikely: Bool
+    }
+
+    let model: PlantModel
+    /// Mitte des Stiels.
+    let x: CGFloat
+    let todayY: CGFloat
+    /// Hier teilt sich der Stiel in die Triebe.
+    let fork: CGFloat
+    let tops: [Top]
+    /// Vergangene mögliche Tage am Stiel (nur überfällig).
+    let passed: [Top]
+    let bottom: CGFloat
+    /// Laufende Periode: Platz für „Tag 2 / stark“ neben jeder Blüte.
+    let labelsPeriodDays: Bool
+    private let anchors: [Anchor]
+
+    private struct Anchor: Equatable, Sendable {
+        var day: Int
+        var y: CGFloat
+    }
+
+    static let gap: CGFloat = 28
+    static let periodStep: CGFloat = 13
+    static let dotStep: CGFloat = 9
+
+    init(_ model: PlantModel, width: CGFloat = 393) {
+        self.model = model
+        x = (width / 2).rounded(.down) - 10
+        let today = model.today
+        let bloomed = min(model.periodDays, max(0, today - 1))
+        var anchors: [Anchor] = []
+        if model.stage == .late {
+            todayY = 140
+            fork = 97
+            let span = model.span
+            tops = [Top(day: today, center: CGPoint(x: x, y: 52), radius: 38, isLikely: true)]
+            let days: [(Int, CGFloat, CGFloat)] = [(span.last, 192, 1), (span.expected, 218, -1), (span.first, 244, 1)]
+            let stem = x
+            passed = days.map { Top(day: $0.0, center: CGPoint(x: stem + $0.2 * 33, y: $0.1 - 3), radius: 12.5, isLikely: false) }
+            anchors = [Anchor(day: today, y: 140), Anchor(day: span.last, y: 192), Anchor(day: span.expected, y: 218),
+                       Anchor(day: span.first, y: 244)]
+            let between = max(1, span.first - bloomed)
+            let top = 244 + CGFloat(between) * min(2.7, 65 / CGFloat(between))
+            anchors += Self.period(bloomed, from: top, step: Self.periodStep)
+            labelsPeriodDays = false
+        } else {
+            let ahead = !model.fertileAhead.isEmpty
+            fork = ahead ? 214 : 236
+            let now: CGFloat = ahead ? 324 : 240
+            todayY = now
+            let span = model.span
+            tops = [Top(day: span.first, center: CGPoint(x: x - 120, y: 146), radius: 24, isLikely: false),
+                    Top(day: span.expected, center: CGPoint(x: x, y: 110), radius: 38, isLikely: true),
+                    Top(day: span.last, center: CGPoint(x: x + 136, y: 70), radius: 24, isLikely: false)]
+            passed = []
+            anchors = [Anchor(day: today, y: now)]
+            if model.stage == .period {
+                let count = max(1, bloomed)
+                let step = min(36, 72 / CGFloat(max(1, count - 1)))
+                labelsPeriodDays = step >= 34
+                anchors += Self.period(bloomed, from: now + 44, step: step)
+            } else {
+                labelsPeriodDays = false
+                let between = max(0, today - 1 - bloomed)
+                var room = 164 - CGFloat(max(0, bloomed - 1)) * Self.periodStep
+                if ahead { room -= 72 }
+                let step = between == 0 ? 0 : min(6.2, max(24, room) / CGFloat(between))
+                if between > 0 { anchors.append(Anchor(day: today - 1, y: now + Self.gap)) }
+                anchors += Self.period(bloomed, from: now + Self.gap + CGFloat(between) * step, step: Self.periodStep)
+            }
+        }
+        bottom = (anchors.last?.y ?? todayY) + 12
+        self.anchors = anchors
+    }
+
+    /// Periodentage: letzter oben, Tag 1 unten.
+    private static func period(_ count: Int, from top: CGFloat, step: CGFloat) -> [Anchor] {
+        guard count > 0 else { return [] }
+        return (0..<count).map { Anchor(day: count - $0, y: top + CGFloat($0) * step) }
+    }
+
+    var height: CGFloat { bottom + 4 }
+
+    /// Senkrechte Lage eines Tages am Stiel (Tag 1 bis heute).
+    func y(_ day: Int) -> CGFloat {
+        guard let newest = anchors.first, let oldest = anchors.last else { return todayY }
+        if day >= newest.day { return newest.y }
+        if day <= oldest.day { return oldest.y }
+        for (upper, lower) in zip(anchors, anchors.dropFirst()) where day <= upper.day && day >= lower.day {
+            guard upper.day > lower.day else { return upper.y }
+            let share = CGFloat(upper.day - day) / CGFloat(upper.day - lower.day)
+            return upper.y + (lower.y - upper.y) * share
+        }
+        return todayY
+    }
+
+    /// Punkt eines fruchtbaren Tages, der noch kommt: zwischen heute und der Teilung, der nächste unten.
+    func aheadY(_ day: Int) -> CGFloat {
+        guard let first = model.fertileAhead.first else { return fork }
+        return todayY - 30 - CGFloat(day - first) * Self.dotStep
+    }
+
+    /// Tag, der dem Finger am nächsten liegt.
+    func day(at point: CGPoint) -> Int {
+        if model.stage != .late, point.y < fork {
+            let nearest = tops.min { hypot($0.center.x - point.x, $0.center.y - point.y) < hypot($1.center.x - point.x, $1.center.y - point.y) }
+            return nearest?.day ?? model.today
+        }
+        var candidates = (1...model.today).map { (day: $0, y: y($0)) }
+        candidates += model.fertileAhead.map { (day: $0, y: aheadY($0)) }
+        return candidates.min { abs($0.y - point.y) < abs($1.y - point.y) }?.day ?? model.today
+    }
+}

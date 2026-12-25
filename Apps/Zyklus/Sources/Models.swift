@@ -142,15 +142,6 @@ enum Flow: String, CaseIterable, Identifiable, Sendable {
     var title: String { T("flow.\(rawValue)") }
     /// Schmierblutung zählt nicht als Periodentag.
     var countsAsPeriod: Bool { self != .spotting }
-    /// Stufe 1–4 = Anzahl der Tropfen im Eintragen-Blatt (Schmierblutung 1 bis stark 4).
-    var level: Int {
-        switch self {
-        case .spotting: return 1
-        case .light: return 2
-        case .medium: return 3
-        case .heavy: return 4
-        }
-    }
 }
 
 /// Gruppen im Eintragen-Blatt (Reihenfolge wie im Soll).
@@ -159,7 +150,7 @@ enum SymptomGroup: String, CaseIterable, Identifiable, Sendable {
     var id: String { rawValue }
     var title: String { T("group.\(rawValue)") }
     /// Kinderwunsch-Gruppe nur im Ziel Kinderwunsch oben, sonst am Ende.
-    /// Reihenfolge im Eintragen-Blatt. Körper & Schmerzen: häufigste Beschwerden rund um die Periode zuerst (Blindtest
+    /// Reihenfolge im Eintragen-Blatt. Körper: häufigste Beschwerden rund um die Periode zuerst (Blindtest
     /// v14: gleichförmige Liste ohne Gewichtung). Eine Häufigkeitslogik aus den eigenen Einträgen gibt es nicht; die
     /// Reihenfolge ist fest, damit Felder nicht unter dem Finger wandern.
     var symptoms: [Symptom] {
@@ -167,8 +158,7 @@ enum SymptomGroup: String, CaseIterable, Identifiable, Sendable {
         guard self == .body else { return members }
         return Self.bodyCommonFirst.filter { members.contains($0) } + members.filter { !Self.bodyCommonFirst.contains($0) }
     }
-    /// Krämpfe, Blähbauch, Brust empfindlich, Kopfschmerzen, Rückenschmerzen, Heißhunger, Pickel, Übelkeit.
-    static let bodyCommonFirst: [Symptom] = [.cramps, .bloating, .tenderBreasts, .headache, .backPain, .cravings, .acne, .nausea]
+    static let bodyCommonFirst: [Symptom] = [.cramps, .bloating, .headache, .backPain, .tenderBreasts, .cravings, .acne, .nausea]
     /// Nur ein Merkmal je Gruppe (z. B. eine Art Ausfluss, ein LH-Ergebnis).
     var isExclusive: Bool { self == .discharge }
     /// Eigenes „nein“-Merkmal der Gruppe (Ausfluss: „kein Ausfluss“); sonst gibt es den Knopf „nichts davon“.
@@ -199,7 +189,8 @@ enum Symptom: String, CaseIterable, Identifiable, Sendable {
     /// Titel außerhalb des Eintragen-Blatts, wo keine Gruppenüberschrift steht: Ausfluss mit Etikett
     /// („Ausfluss: wie Eiweiß“ statt nur „wie Eiweiß“, Blindtest v7). „kein Ausfluss“ ist schon eindeutig.
     var standaloneTitle: String {
-        group == .discharge && self != .dischargeNone ? T("sym.discharge.labeled", title) : title
+        if self == .moodSwings { return T("sym.moodSwings.long") }
+        return group == .discharge && self != .dischargeNone ? T("sym.discharge.labeled", title) : title
     }
 
     var group: SymptomGroup {

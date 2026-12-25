@@ -16,7 +16,7 @@ Periode mit einem Tipp eintragen, die nächste als ehrliche Schätzung sehen, Be
 
 ## Beschreibung
 
-Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch, mehr als eine einfache Zyklus-Anzeige: fast 40 Merkmale zum Eintragen, ein Bericht für deine Frauenärztin, der Verlauf jedes Zyklus als Balken und ein eigener Kinderwunsch-Modus mit Basaltemperatur und LH-Tests. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
+Calendula ist ein Tagebuch für deine Periode und deinen Kinderwunsch, mehr als eine einfache Zyklus-Anzeige: fast 40 Merkmale zum Eintragen, ein Bericht für deine Frauenärztin, jeder Zyklus als Stiel im Verlauf und ein eigener Kinderwunsch-Modus mit Basaltemperatur und LH-Tests. Ohne Konto, ohne Cloud, ohne KI, ohne Server.
 
 SCHNELL EINGETRAGEN
 • „Periode hat heute begonnen“: ein Tipp auf der Startseite.
@@ -24,8 +24,8 @@ SCHNELL EINGETRAGEN
 • Fast 40 Merkmale in Gruppen: Stimmung, Körper und Schmerzen, Ausfluss, Schlaf und Energie, Verdauung und Appetit, Sex und Lust, Pille. Dazu eine Notiz.
 • Frühere Perioden im Kalender nachtragen oder korrigieren.
 
-DEIN ZYKLUS ALS LINIE
-Bis heute ist dein Zyklus eine Linie, ab heute teilt sie sich: ein Arm für jede Länge, die deine letzten Zyklen hatten. Du siehst eine Spanne statt eines festen Tages. Im Verlauf liegt jeder Zyklus auf derselben Skala.
+DEIN ZYKLUS ALS PFLANZE
+Dein Zyklus wächst, die Periode ist die Blüte. Umrissblüten zeigen frühesten, wahrscheinlichsten und spätesten Tag. Du siehst eine Spanne statt eines festen Tages. Im Verlauf liegt jeder Zyklus auf derselben Skala.
 
 EHRLICHE VORAUSSCHAU
 • Die nächste Periode als Spanne, z. B. „in 5–7 Tagen“ und „24.–26. Dez., geschätzt“, nie als fester Tag.
@@ -71,7 +71,7 @@ zyklus,periodenkalender,menstruation,eisprung,fruchtbare,tage,tagebuch,basaltemp
 
 ## Neu in dieser Version
 
-Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklus als Linie, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
+Die erste Fassung von Calendula: Periode mit einem Tipp eintragen, Zyklus als Pflanze, ehrlich geschätzte Vorausschau, Bericht als PDF für die Frauenärztin, acht Sprachen. Alles bleibt auf deinem iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 30 | 30 | ja |
 | Werbetext | 148 | 170 | ja |
-| Beschreibung | 3986 | 4000 | ja |
+| Beschreibung | 3944 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 201 | 4000 | ja |
+| Neu in dieser Version | 203 | 4000 | ja |

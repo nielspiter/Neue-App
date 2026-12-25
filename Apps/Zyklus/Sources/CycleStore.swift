@@ -10,6 +10,8 @@ final class CycleStore {
     var settings: CycleSettings { didSet { if settings != oldValue { settings.save() } } }
     var plan: ReminderPlan { didSet { if plan != oldValue { plan.save() } } }
     var tab = "today"
+    /// Reiter, in denen gerade eine Unterseite offen ist: Dort tritt die Menüleiste zurück.
+    var deepTabs: Set<String> = []
     /// Eigene Bezahlseite (`CyclePaywall`) statt der des Kerns.
     var showsPaywall = false
     /// Mitternacht des heutigen Tages. Neu beim Öffnen, um Mitternacht und nach einem Wechsel der Zeitzone.
@@ -35,6 +37,11 @@ final class CycleStore {
     }
 
     func refreshPermission() async {
+        // Bildschirmfotos: Der Simulator kann die Erlaubnis nicht erteilen, der Stand soll trotzdem stimmen.
+        if DemoData.isRequested {
+            notificationsAllowed = true
+            return
+        }
         notificationsAllowed = await Reminders.isAuthorized()
     }
 
@@ -54,6 +61,11 @@ final class CycleStore {
         FertileWindow.isShown(settings, plan: plan, lastPill: Diary.lastPill(logs), today: today)
     }
 
+    /// Fruchtbares Fenster, das im Kopf von „Heute“ im Vordergrund steht: nur beim Ziel Kinderwunsch.
+    func headlineFertile(_ f: Forecast, _ logs: [DayLog]) -> ClosedRange<Date>? {
+        settings.goal == .conceive && showsFertile(logs) ? f.fertile : nil
+    }
+
     /// Fruchtbare Tage sind nur wegen der Pille ausgeblendet.
     func hidesFertileForPill(_ logs: [DayLog]) -> Bool {
         settings.showFertile && FertileWindow.hiddenByPill(plan: plan, lastPill: Diary.lastPill(logs), today: today)
@@ -69,6 +81,7 @@ final class CycleStore {
         settings = CycleSettings()
         plan = ReminderPlan()
         tab = "today"
+        deepTabs = []
         let defaults = UserDefaults.standard
         for key in [CycleSettings.key, ReminderPlan.key, AppLanguageChoice.storageKey] { defaults.removeObject(forKey: key) }
         core.resetOnboarding()

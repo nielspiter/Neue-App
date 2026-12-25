@@ -129,3 +129,6 @@ Fragebogen Seite für Seite; Bezahlseite (wann, Preise, Testzeit); Erinnerungen;
 - Erinnerungen: Zyklus (Periode bald, Beginn, Ende, Eisprung mit Uhrzeit), Pille, Lebensstil.
 - Bezahlseite: teils sofort beim Öffnen; **Jahr 59,99 $**, Familie 79,99 $; Test umschaltbar; Grund-Tracking gratis.
 - Übernommen (14.12.): „Vorausschau aktualisiert“, „Zurück zu heute“, zweistufiges Eintragen („Mehr: Kinderwunsch und Pille“). Nicht übernommen: Gemeinschaft, Partner, Konto, Bezahlseite beim Öffnen, Symptom-Prüfer (Diagnose).
+
+## Nachtrag 25.12.2026: eigenes Bild
+Leitidee „Der Zyklus wächst, die Periode ist die Blüte“: Eine Pflanze statt Kreis oder Wochenband, die mögliche Spanne steht als Umrissblüten darüber. Damit gleicht Calendula keiner der verglichenen Zyklus-Apps (kein Ring, kein Rosa, kein Türkis). Funktionen und Gratis-Umfang sind unverändert.

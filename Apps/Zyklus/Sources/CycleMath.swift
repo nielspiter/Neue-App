@@ -17,7 +17,6 @@ struct PeriodSpan: Equatable, Sendable {
 enum CyclePhase: String, Sendable, CaseIterable {
     case period, follicular, fertile, luteal, late
 
-    var title: String { T("phase.\(rawValue)") }
     var detail: String { T("phase.\(rawValue).d") }
 }
 
@@ -74,7 +73,7 @@ struct CycleStats: Equatable, Sendable {
     var isIrregular: Bool { (spread ?? 0) > 7 }
 }
 
-/// Kopfzeile im Verlauf: „Ø 28 Tage · Spanne 27–30 Tage · 6 abgeschlossene Zyklen“. Nur abgeschlossene Zyklen
+/// Kennzahlen für den Kopf im Verlauf. Nur abgeschlossene Zyklen
 /// (Beginn bis zum nächsten Beginn); der laufende Zyklus zählt nicht mit.
 struct CycleSummary: Equatable, Sendable {
     var average: Int
@@ -272,26 +271,17 @@ enum CycleMath {
         return today < ovulation ? .follicular : .luteal
     }
 
-    /// Erwartete Periodentage und fruchtbare Tage in einem Zeitraum (für den Kalender), bis zu `cycles` Zyklen voraus.
+    /// Geschätzte fruchtbare Tage und Eisprünge für den Kalender, bis zu `cycles` Zyklen voraus. Überfällig: nichts.
     static func projected(periods: [PeriodSpan], today: Date, usualCycle: Int, usualPeriod: Int, cycles: Int = 3)
-        -> (period: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>) {
+        -> (fertile: Set<Date>, ovulation: Set<Date>) {
         let f = forecast(periods: periods, today: today, usualCycle: usualCycle, usualPeriod: usualPeriod)
-        guard let next = f.nextStart else { return ([], [], []) }
-        var p = Set<Date>(), fe = Set<Date>(), ov = Set<Date>()
-        // Überfällig: Die Periode kann ab heute jeden Tag beginnen. Weiter voraus lässt sich nichts sagen.
-        if f.lateDays > 0 {
-            for i in 0..<max(1, f.periodLength) { p.insert(add(i, to: today)) }
-            return (p, fe, ov)
-        }
+        guard let next = f.nextStart, f.lateDays == 0 else { return ([], []) }
+        var fe = Set<Date>(), ov = Set<Date>()
         for k in 0..<cycles {
-            let start = add(k * f.cycleLength, to: next)
-            for i in 0..<f.periodLength { p.insert(add(i, to: start)) }
-            let o = add(-lutealDays, to: start)
-            if o >= day(today) || k == 0 {
-                ov.insert(o)
-                for i in -fertileBefore...fertileAfter { fe.insert(add(i, to: o)) }
-            }
+            let o = add(k * f.cycleLength - lutealDays, to: next)
+            ov.insert(o)
+            for i in -fertileBefore...fertileAfter { fe.insert(add(i, to: o)) }
         }
-        return (p, fe, ov)
+        return (fe, ov)
     }
 }

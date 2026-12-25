@@ -17,7 +17,7 @@ Log your period in one tap, see the next one as an honest estimate and take a PD
 
 ## Beschreibung
 
-Calendula is a diary for your period and for trying to conceive, and more than a simple cycle display: almost 40 things to log, a report for your gynaecologist, every cycle as a bar in your history and a dedicated trying-to-conceive mode with basal temperature and LH tests. No account, no cloud, no AI, no server.
+Calendula is a diary for your period and for trying to conceive, and more than a simple cycle display: almost 40 things to log, a report for your gynaecologist, every cycle as a stem in your history and a dedicated trying-to-conceive mode with basal temperature and LH tests. No account, no cloud, no AI, no server.
 
 QUICK TO LOG
 • "My period started today": one tap on the home screen.
@@ -25,8 +25,8 @@ QUICK TO LOG
 • Almost 40 symptoms in groups: mood, body and pain, discharge, sleep and energy, digestion and appetite, sex and desire, pill. Plus a note.
 • Add or correct past periods in the calendar.
 
-YOUR CYCLE AS A LINE
-Up to today your cycle is one line, from today it divides: one branch for each length your recent cycles had. You see a range instead of a fixed day. In your history, every cycle sits on the same scale.
+YOUR CYCLE AS A PLANT
+Your cycle grows and your period is the flower. Outlined flowers mark the earliest, likeliest and latest day. You see a range instead of a fixed day. In your history, every cycle sits on the same scale.
 
 HONEST FORECAST
 • Your next period as a range, e.g. “in 5–7 days” and “24–26 Dec, estimated”, never as a fixed day.
@@ -72,7 +72,7 @@ cycle,tracker,menstrual,calendar,ovulation,fertile,fertility,bbt,temperature,lh,
 
 ## Neu in dieser Version
 
-The first version of Calendula: log your period in one tap, your cycle as a line, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
+The first version of Calendula: log your period in one tap, your cycle as a plant, an honestly estimated forecast, a PDF report for your gynaecologist and eight languages. Everything stays on your iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -102,6 +102,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 165 | 170 | ja |
-| Beschreibung | 3762 | 4000 | ja |
+| Beschreibung | 3728 | 4000 | ja |
 | Schlüsselwörter | 100 Bytes | 100 | ja |
-| Neu in dieser Version | 205 | 4000 | ja |
+| Neu in dieser Version | 204 | 4000 | ja |

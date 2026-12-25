@@ -1,0 +1,778 @@
+import SwiftUI
+import PhotoCore
+
+// Bausteine der Seiten: Titel, große Zahl, Knöpfe, Zeilen, Auswahlfelder. Keine Karten, keine Schatten; getrennt wird durch
+// Weißraum und Haarlinien. Farben und Schriften nur aus `Palette` und `Typo` (Recipe.swift).
+
+enum Metrics {
+    /// Rand links und rechts, auf jeder Seite.
+    static let gutter: CGFloat = 20
+    /// Freiraum am Ende jeder Seite.
+    static let pageBottom: CGFloat = 24
+    static let tile: CGFloat = 18
+    static let plan: CGFloat = 20
+    static let goal: CGFloat = 24
+}
+
+// MARK: Seiten
+
+extension View {
+    func appBackground() -> some View {
+        background(Palette.bg.ignoresSafeArea())
+    }
+
+    /// Deckender Streifen hinter Uhr und Akku: Auf Seiten ohne Kopfleiste liefe der Inhalt sonst beim Rollen unter die
+    /// Uhrzeit.
+    func coversStatusBar() -> some View {
+        overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 1)
+                .background(Palette.bg, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Schrift wächst mit, höchstens bis zur zweiten der fünf besonders großen Stufen: Darüber bräche jedes längere Wort
+    /// mitten im Wort um.
+    func limitsLargestType() -> some View {
+        dynamicTypeSize(...DynamicTypeSize.accessibility2)
+    }
+
+    /// Nur für Bildschirmfotos (`-shotScroll end`): Die Seite beginnt unten.
+    @ViewBuilder func shotScroll() -> some View {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "shotScroll") == "end" {
+            defaultScrollAnchor(.bottom)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
+    }
+
+    /// Haarlinie über einer Zeile.
+    func ruled() -> some View {
+        overlay(alignment: .top) { Hairline() }
+    }
+}
+
+/// Seite, die rollt, mit Knöpfen am unteren Rand. Bei sehr großer Schrift rollen die Knöpfe mit, sonst nähmen sie den
+/// halben Schirm ein.
+struct FootPage<Content: View, Foot: View>: View {
+    let content: Content
+    let foot: Foot
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(@ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
+        self.content = content()
+        self.foot = foot()
+    }
+
+    var body: some View {
+        let rolls = typeSize.isAccessibilitySize
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                content
+                if rolls {
+                    VStack(spacing: 12) { foot }
+                        .padding(.horizontal, Metrics.gutter)
+                        .padding(.top, 26)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, Metrics.pageBottom)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .shotScroll()
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if !rolls { FootBar { foot } }
+        }
+        .appBackground()
+    }
+}
+
+/// Knöpfe am unteren Rand; der Inhalt läuft darüber weich aus.
+struct FootBar<Content: View>: View {
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        VStack(spacing: 8) { content }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 4)
+            .padding(.bottom, 12)
+            .background(alignment: .top) {
+                VStack(spacing: 0) {
+                    LinearGradient(colors: [Palette.bg.opacity(0), Palette.bg], startPoint: .top, endPoint: .bottom)
+                        .frame(height: 20)
+                    Palette.bg
+                }
+                .padding(.top, -20)
+                .ignoresSafeArea(edges: .bottom)
+                .allowsHitTesting(false)
+            }
+    }
+}
+
+// MARK: Schrift
+
+/// Seitentitel, 32 halbfett.
+struct AppTitle: View {
+    let text: String
+    @ScaledMetric(relativeTo: .largeTitle) private var size: CGFloat = 32
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: size, weight: .semibold))
+            .tracking(-0.5)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Zwischentitel, 20 halbfett.
+struct SectionTitle: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
+
+    var body: some View {
+        Text(text)
+            .font(Typo.section)
+            .foregroundStyle(Palette.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Große dünne Zahl mit der Einheit daneben („5–7 Tage“). Passt beides nicht nebeneinander, steht die Einheit darunter.
+struct BigNumber: View {
+    let figure: String
+    var unit: String = ""
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric private var size: CGFloat
+    @ScaledMetric(relativeTo: .title2) private var unitSize: CGFloat = 24
+
+    init(_ figure: String, unit: String = "", size: CGFloat = 68) {
+        self.figure = figure
+        self.unit = unit
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        Group {
+            if typeSize.isAccessibilitySize {
+                stacked
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: 9) {
+                        number
+                        if !unit.isEmpty { unitText.lineLimit(1) }
+                    }
+                    stacked
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            number
+            if !unit.isEmpty { unitText.fixedSize(horizontal: false, vertical: true) }
+        }
+    }
+
+    private var number: some View {
+        Text(figure)
+            .font(.system(size: size, weight: .light))
+            .tracking(-size * 0.03)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .padding(.leading, -size * 0.04)
+    }
+
+    private var unitText: some View {
+        Text(unit)
+            .font(.system(size: unitSize, weight: .semibold))
+            .foregroundStyle(Palette.ink)
+    }
+}
+
+// MARK: Knöpfe
+
+/// Pillenknopf: `main` in Koralle (einer je Seite, 56 hoch), `second` auf ruhiger Fläche (48), `due` mit Rand in Koralle,
+/// wenn gerade diese Handlung ansteht, `idle` grau, solange es noch nichts zu tun gibt.
+struct PillStyle: ButtonStyle {
+    enum Kind { case main, second, due, idle }
+    var kind: Kind = .main
+
+    func makeBody(configuration: Configuration) -> some View {
+        PillBody(kind: kind, isPressed: configuration.isPressed, label: configuration.label)
+    }
+}
+
+private struct PillBody<Label: View>: View {
+    let kind: PillStyle.Kind
+    let isPressed: Bool
+    let label: Label
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .body) private var mainSize: CGFloat = 18
+
+    var body: some View {
+        label
+            .font(isTall ? .system(size: mainSize, weight: .semibold) : Typo.bodyStrong)
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: minHeight)
+            .background(background, in: shape)
+            .overlay { if kind == .due { shape.strokeBorder(Palette.action, lineWidth: 2) } }
+            .contentShape(shape)
+            .opacity(isPressed ? 0.7 : 1)
+    }
+
+    /// Mehrzeilig bei großer Schrift: Radius begrenzt, sonst schneidet die Rundung in die Schrift.
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: typeSize.isAccessibilitySize ? 39 : 28, style: .circular) }
+
+    private var minHeight: CGFloat {
+        if typeSize.isAccessibilitySize { return 78 }
+        return isTall ? 56 : 48
+    }
+
+    private var isTall: Bool { kind == .main || kind == .idle }
+
+    private var foreground: Color {
+        guard isEnabled else { return Palette.mute }
+        switch kind {
+        case .main: return Palette.onAction
+        case .second: return Palette.ink
+        case .idle: return Palette.mute
+        case .due: return Palette.coralText
+        }
+    }
+
+    private var background: Color {
+        guard isEnabled else { return Palette.soft }
+        switch kind {
+        case .main: return Palette.action
+        case .second, .idle: return Palette.soft
+        case .due: return Palette.bg
+        }
+    }
+}
+
+/// Verweis in Koralle, mindestens 44 hoch.
+struct LinkButton: View {
+    let title: String
+    var color: Color = Palette.coralText
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(Typo.bodyStrong)
+                .foregroundStyle(color)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Zeichen-Knopf ohne Fläche, 44 × 44.
+struct IconButton: View {
+    let systemImage: String
+    let label: String
+    var color: Color = Palette.ink
+    var alignment: Alignment = .center
+    let action: () -> Void
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 19
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: min(size, 30), weight: .regular))
+                .foregroundStyle(color)
+                .frame(width: 44, height: 44, alignment: alignment)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+    }
+}
+
+// MARK: Zeilen
+
+/// Feine Trennlinie.
+struct Hairline: View {
+    var body: some View {
+        Rectangle().fill(Palette.line).frame(height: 1).accessibilityHidden(true)
+    }
+}
+
+/// Titel eines Blatts in der Leiste oben.
+struct SheetTitle: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(Typo.bodyStrong)
+            .foregroundStyle(Palette.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// Kleiner Pfeil nach rechts am Zeilenende.
+struct Chevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(size: 14, weight: .medium))
+            .foregroundStyle(Palette.mute)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Zeile „Titel (Zusatz darunter) ……… Wert ›“, 54 hoch, Haarlinie darüber. Passen Titel und Wert nicht nebeneinander, steht
+/// der Wert darunter.
+struct RowLabel: View {
+    let title: String
+    var value: String? = nil
+    var detail: String? = nil
+    var color: Color = Palette.ink
+    var chevron: Bool = true
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let value {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        titleText.lineLimit(1)
+                        Spacer(minLength: 0)
+                        valueText(value).lineLimit(1)
+                    }
+                    VStack(alignment: .leading, spacing: 2) {
+                        titleText
+                        valueText(value)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                VStack(alignment: .leading, spacing: 2) {
+                    titleText
+                    if let detail {
+                        Text(detail)
+                            .font(Typo.label)
+                            .foregroundStyle(Palette.mute)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            if chevron { Chevron() }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: detail == nil ? 54 : 66, alignment: .leading)
+        .ruled()
+        .contentShape(Rectangle())
+    }
+
+    private var titleText: some View {
+        Text(title).font(Typo.body).foregroundStyle(color).multilineTextAlignment(.leading)
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(verbatim: value).font(Typo.body).foregroundStyle(Palette.mute).multilineTextAlignment(.leading)
+    }
+}
+
+/// Schalter-Zeile, optional mit Zeichen davor und erklärender Zeile darunter.
+struct ToggleRow<Icon: View>: View {
+    let title: String
+    var detail: String?
+    @Binding var isOn: Bool
+    let icon: Icon
+
+    init(title: String, detail: String? = nil, isOn: Binding<Bool>, @ViewBuilder icon: () -> Icon) {
+        self.title = title
+        self.detail = detail
+        _isOn = isOn
+        self.icon = icon()
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            icon
+            Toggle(isOn: $isOn) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(Typo.body).foregroundStyle(Palette.ink)
+                    if let detail {
+                        Text(detail).font(Typo.label).foregroundStyle(Palette.mute)
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .tint(Palette.action)
+        }
+        .padding(.vertical, 8)
+        .frame(minHeight: 66)
+        .ruled()
+    }
+}
+
+extension ToggleRow where Icon == EmptyView {
+    init(title: String, detail: String? = nil, isOn: Binding<Bool>) {
+        self.init(title: title, detail: detail, isOn: isOn) { EmptyView() }
+    }
+}
+
+/// Kleiner grauer Absatz.
+struct NoteText: View {
+    let text: String
+    var font: Font = Typo.label
+
+    init(_ text: String, font: Font = Typo.label) {
+        self.text = text
+        self.font = font
+    }
+
+    var body: some View {
+        Text(text)
+            .font(font)
+            .foregroundStyle(Palette.mute)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Etikett links, Inhalt rechts. Passt das Etikett nicht in die Spalte (lange Wörter, große Schrift), steht es über
+/// dem Inhalt. Erwartet genau zwei Unteransichten: Etikett und Inhalt.
+struct LabelColumn: Layout {
+    var labelWidth: CGFloat
+    var spacing: CGFloat = 12
+    var forceStack: Bool = false
+    /// Höhe der ersten Inhaltszeile, an der das Etikett mittig steht.
+    var firstLine: CGFloat = 44
+
+    private func sideBySide(_ subviews: Subviews) -> Bool {
+        guard !forceStack, subviews.count == 2 else { return false }
+        let ideal = subviews[0].sizeThatFits(.unspecified)
+        if ideal.width <= labelWidth { return true }
+        // Zwei Zeilen sind in Ordnung, solange das Etikett nicht viel breiter als die Spalte ist.
+        let wrapped = subviews[0].sizeThatFits(ProposedViewSize(width: labelWidth, height: nil))
+        return ideal.width <= labelWidth * 1.8 && wrapped.height <= ideal.height * 2.2
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360
+        guard subviews.count == 2 else { return CGSize(width: width, height: 0) }
+        if sideBySide(subviews) {
+            let contentWidth = max(0, width - labelWidth - spacing)
+            let l = subviews[0].sizeThatFits(ProposedViewSize(width: labelWidth, height: nil))
+            let c = subviews[1].sizeThatFits(ProposedViewSize(width: contentWidth, height: nil))
+            return CGSize(width: width, height: max(l.height, c.height))
+        }
+        let l = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        let c = subviews[1].sizeThatFits(ProposedViewSize(width: width, height: nil))
+        return CGSize(width: width, height: l.height + 4 + c.height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        guard subviews.count == 2 else { return }
+        if sideBySide(subviews) {
+            let contentWidth = max(0, bounds.width - labelWidth - spacing)
+            let l = subviews[0].sizeThatFits(ProposedViewSize(width: labelWidth, height: nil))
+            let c = subviews[1].sizeThatFits(ProposedViewSize(width: contentWidth, height: nil))
+            let lineHeight = min(c.height, firstLine)
+            let labelY = bounds.minY + max(0, (lineHeight - l.height) / 2)
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: labelY), proposal: ProposedViewSize(width: labelWidth, height: l.height))
+            subviews[1].place(at: CGPoint(x: bounds.minX + labelWidth + spacing, y: bounds.minY),
+                              proposal: ProposedViewSize(width: contentWidth, height: c.height))
+        } else {
+            let l = subviews[0].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            let c = subviews[1].sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.minY), proposal: ProposedViewSize(width: bounds.width, height: l.height))
+            subviews[1].place(at: CGPoint(x: bounds.minX, y: bounds.minY + l.height + 4),
+                              proposal: ProposedViewSize(width: bounds.width, height: c.height))
+        }
+    }
+}
+
+/// Zeile mit Etikett links (grau) und Inhalt rechts, Haarlinie darüber.
+struct RuledRow<Content: View>: View {
+    let label: String
+    let content: Content
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ScaledMetric(relativeTo: .subheadline) private var labelWidth: CGFloat = 104
+
+    init(_ label: String, @ViewBuilder content: () -> Content) {
+        self.label = label
+        self.content = content()
+    }
+
+    var body: some View {
+        LabelColumn(labelWidth: labelWidth, forceStack: typeSize.isAccessibilitySize, firstLine: 23) {
+            Text(label)
+                .font(Typo.label)
+                .foregroundStyle(Palette.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 6) { content }
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .ruled()
+    }
+}
+
+// MARK: Auswahl
+
+/// Auswahlfeld, 44 hoch. Gewählt: Fläche in Tinte, Schrift hell und halbfett, also auch ohne Farbe erkennbar. `isQuiet` für
+/// „nichts davon“: Schrift in Grau.
+struct Chip: View {
+    let title: String
+    let isOn: Bool
+    var isQuiet = false
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            action()
+            Haptics.tick()
+        } label: {
+            Text(title)
+                .font(isOn ? Typo.bodyStrong : Typo.body)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .foregroundStyle(isOn ? Palette.onInk : isQuiet ? Palette.mute : Palette.ink)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .frame(minWidth: 44, minHeight: 44)
+                .background(isOn ? Palette.ink : Palette.soft, in: RoundedRectangle(cornerRadius: 22, style: .circular))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+}
+
+/// Runder Auswahlkreis: gewählt gefüllt mit Haken.
+struct RadioMark: View {
+    let isOn: Bool
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 26
+
+    var body: some View {
+        let size = min(self.size, 36)
+        ZStack {
+            if isOn {
+                Circle().fill(Palette.action)
+                Image(systemName: "checkmark")
+                    .font(.system(size: size * 0.5, weight: .bold))
+                    .foregroundStyle(Palette.onAction)
+            } else {
+                Circle().strokeBorder(Palette.passed, lineWidth: 1.5)
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Stärke der Blutung als Kacheln mit wachsender Blüte. Lange Wörter: zwei Reihen; sehr große Schrift: je Stärke eine Zeile.
+struct FlowTiles: View {
+    var levels: [Flow] = Flow.allCases
+    let selected: Flow?
+    let pick: (Flow) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: 10) {
+                ForEach(levels) { tile($0, isRow: true) }
+            }
+        } else {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    ForEach(levels) { tile($0, isRow: false) }
+                }
+                VStack(spacing: 6) {
+                    HStack(spacing: 6) { ForEach(levels.prefix(2)) { tile($0, isRow: false) } }
+                    HStack(spacing: 6) { ForEach(levels.dropFirst(2)) { tile($0, isRow: false) } }
+                }
+            }
+        }
+    }
+
+    private func tile(_ flow: Flow, isRow: Bool) -> some View {
+        let isOn = selected == flow
+        return Button {
+            pick(flow)
+            Haptics.tick()
+        } label: {
+            Group {
+                if isRow {
+                    HStack(spacing: 14) {
+                        BloomView(radius: flow.tile.radius * 1.2, count: flow.tile.count).frame(width: 72)
+                        name(flow, isOn: isOn, font: isOn ? Typo.bodyStrong : Typo.body)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 8)
+                    .frame(maxWidth: .infinity, minHeight: 92)
+                } else {
+                    VStack(spacing: 2) {
+                        BloomView(radius: flow.tile.radius, count: flow.tile.count).frame(height: 62)
+                        name(flow, isOn: isOn, font: isOn ? Typo.labelStrong : Typo.label)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    .padding(.horizontal, 9)
+                    .frame(maxWidth: .infinity, minHeight: 104)
+                }
+            }
+            .background(isOn ? Palette.ink : Palette.soft, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(flow.title)
+        .accessibilityAddTraits(isOn ? [.isSelected] : [])
+    }
+
+    private func name(_ flow: Flow, isOn: Bool, font: Font) -> some View {
+        Text(flow.title).font(font).foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+    }
+}
+
+/// Zeilen, die umbrechen (Chips).
+struct FlowRows: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? 360
+        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
+        for s in subviews {
+            let sz = s.sizeThatFits(ProposedViewSize(width: width, height: nil))
+            if x + sz.width > width, x > 0 { x = 0; y += rowH + spacing; rowH = 0 }
+            x += sz.width + spacing
+            rowH = max(rowH, sz.height)
+        }
+        return CGSize(width: width, height: y + rowH)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
+        for s in subviews {
+            let sz = s.sizeThatFits(ProposedViewSize(width: bounds.width, height: nil))
+            if x + sz.width > bounds.maxX, x > bounds.minX { x = bounds.minX; y += rowH + spacing; rowH = 0 }
+            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
+            x += sz.width + spacing
+            rowH = max(rowH, sz.height)
+        }
+    }
+}
+
+// MARK: Monat zum Antippen
+
+/// Monatskalender, in dem man einen Tag wählt. Anders als der des iPhones beginnt er ohne Auswahl: Niemand übernimmt
+/// aus Versehen einen vorgeschlagenen Tag.
+struct MonthPick: View {
+    @Binding var day: Date?
+    let range: ClosedRange<Date>
+    @State private var month: Date
+
+    init(day: Binding<Date?>, range: ClosedRange<Date>) {
+        _day = day
+        self.range = CycleMath.day(range.lowerBound)...CycleMath.day(range.upperBound)
+        _month = State(initialValue: CycleMath.monthStart(day.wrappedValue ?? range.upperBound))
+    }
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 8) {
+                Text(month.monthYear)
+                    .font(Typo.section)
+                    .foregroundStyle(Palette.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                IconButton(systemImage: "chevron.left", label: T("cal.prev")) { shift(-1) }
+                    .disabled(!canShift(-1))
+                    .opacity(canShift(-1) ? 1 : 0.35)
+                IconButton(systemImage: "chevron.right", label: T("cal.next")) { shift(1) }
+                    .disabled(!canShift(1))
+                    .opacity(canShift(1) ? 1 : 0.35)
+            }
+            HStack(spacing: 0) {
+                ForEach(Array(CycleMath.weekdaySymbols(AppLanguageChoice.locale).enumerated()), id: \.offset) { _, name in
+                    Text(name)
+                        .font(Typo.note)
+                        .foregroundStyle(Palette.mute)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .accessibilityHidden(true)
+            ForEach(CycleMath.weeks(of: month), id: \.self) { monday in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { i in
+                        cell(CycleMath.add(i, to: monday))
+                    }
+                }
+            }
+        }
+        // Sieben Spalten: Größere Ziffern passten nicht mehr nebeneinander.
+        .dynamicTypeSize(...DynamicTypeSize.xLarge)
+    }
+
+    @ViewBuilder private func cell(_ d: Date) -> some View {
+        if CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month) {
+            let isOn = d == day
+            let isOpen = range.contains(d)
+            Button {
+                day = d
+                Haptics.tick()
+            } label: {
+                Text(verbatim: "\(CycleMath.calendar.component(.day, from: d))")
+                    .font(isOn ? Typo.bodyStrong : Typo.body)
+                    .foregroundStyle(isOn ? Palette.onInk : (isOpen ? Palette.ink : Palette.mute))
+                    .frame(width: 40, height: 40)
+                    .background(isOn ? Palette.ink : Color.clear, in: Circle())
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .disabled(!isOpen)
+            .accessibilityLabel(d.longDay)
+            .accessibilityAddTraits(isOn ? [.isSelected] : [])
+        } else {
+            Color.clear.frame(maxWidth: .infinity, minHeight: 44).accessibilityHidden(true)
+        }
+    }
+
+    private func canShift(_ by: Int) -> Bool {
+        guard let m = CycleMath.calendar.date(byAdding: .month, value: by, to: month) else { return false }
+        return by < 0 ? month > range.lowerBound : m <= range.upperBound
+    }
+
+    private func shift(_ by: Int) {
+        guard canShift(by), let m = CycleMath.calendar.date(byAdding: .month, value: by, to: month) else { return }
+        withAnimation(Motion.selectAnimation) { month = m }
+    }
+}

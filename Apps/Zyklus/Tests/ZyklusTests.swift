@@ -88,12 +88,8 @@ final class CycleMathTests: XCTestCase {
 
     func testProjectedCalendarDays() {
         let p = [PeriodSpan(start: d(2026, 12, 1), length: 5)]
-        // Periodenlänge kommt aus der eingetragenen Periode (5 Tage), nicht aus dem Fragebogen (4).
         let r = CycleMath.projected(periods: p, today: d(2026, 12, 2), usualCycle: 28, usualPeriod: 4, cycles: 2)
-        XCTAssertTrue(r.period.contains(d(2026, 12, 29)))
-        XCTAssertTrue(r.period.contains(d(2027, 1, 2)))
-        XCTAssertFalse(r.period.contains(d(2027, 1, 3)))
-        XCTAssertTrue(r.ovulation.contains(d(2026, 12, 15)))
+        XCTAssertEqual(r.ovulation, [d(2026, 12, 15), d(2027, 1, 12)])
         XCTAssertEqual(r.fertile.count, 14)
     }
 }
@@ -191,35 +187,6 @@ final class LeitbildLogicTests: XCTestCase {
         XCTAssertEqual(f.startWindow, d(2026, 12, 31)...d(2026, 12, 31))
     }
 
-    /// Blindtest v6: Heute, Bogen und Kalender nennen dieselben Tage – Beginn = `nextStart`, genau Ø-Dauer lang,
-    /// „in X Tagen“ zählt bis zu diesem Beginn (nicht bis zum Anfang der Spanne).
-    func testNextPeriodIsOneSourceForAllScreens() {
-        let p = [PeriodSpan(start: d(2026, 9, 1), length: 5), PeriodSpan(start: d(2026, 9, 28), length: 5),
-                 PeriodSpan(start: d(2026, 10, 28), length: 5)]
-        let today = d(2026, 11, 10)
-        let f = CycleMath.forecast(periods: p, today: today)
-        XCTAssertEqual(NextPeriod.days(f), d(2026, 11, 26)...d(2026, 11, 30))
-        XCTAssertEqual(f.daysUntilNext(from: today), 16)
-        let r = CycleMath.projected(periods: p, today: today, usualCycle: 28, usualPeriod: 5, cycles: 1)
-        XCTAssertEqual(r.period.count, 5)
-        XCTAssertEqual(r.period.min(), d(2026, 11, 26))
-        let model = RulerModel.current(spans: p, forecast: f, showFertile: false)
-        XCTAssertEqual(model?.next?.count, 5)
-        XCTAssertEqual(NextPeriod.window(f), d(2026, 11, 24)...d(2026, 11, 27))
-        // Blindtest v16: Heute nennt denselben frühesten Tag, den der Kalender als „früher möglich“ zeigt.
-        XCTAssertEqual(NextPeriod.possibleEarly(f, today: today).min(), d(2026, 11, 24))
-        let text = ForecastText(f, today: today, showFertile: false, conceive: false)
-        let earliest = T("today.earliest", NoBreak.all(d(2026, 11, 24).dayMonth))
-        // Blindtest v22: „Frühestens“ und „Dauer“ stehen als eigene Zeilen im Ausklapper, keine graue Zeile darunter.
-        XCTAssertNil(text.detail)
-        XCTAssertEqual(text.more.count, 2)
-        XCTAssertEqual(text.more.first, earliest)
-        // Blindtest v19: Datum und „Zahl Einheit“ ohne normales Leerzeichen dazwischen.
-        XCTAssertFalse(text.more.joined(separator: "|").contains("5 "))
-        XCTAssertFalse(text.more.joined().contains("·"), "keine Trennpunkte in den Zusatzzeilen")
-        XCTAssertEqual(NextPeriod.dateText(f)?.contains(" "), false)
-    }
-
     // MARK: Eintragen: dreiwertig (nicht erfasst / nein / ja)
 
     func testAnswerIsNotRecordedByDefault() {
@@ -276,7 +243,7 @@ final class LeitbildLogicTests: XCTestCase {
     }
 }
 
-/// Design v3.1: Zykluslineal, Hervorhebung „Periode hat begonnen“, fruchtbares Fenster nie „vorbei“, Verwerfen.
+/// Hervorhebung „Periode hat begonnen“, fruchtbares Fenster nie „vorbei“, Verwerfen.
 final class DesignV31LogicTests: XCTestCase {
     private let cal = CycleMath.calendar
 
@@ -330,34 +297,8 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(next!.window.upperBound, d(2026, 12, 20))
     }
 
-    // MARK: Zykluslineal
 
-    func testRulerForCompletedCycle() {
-        let p = periods
-        let f = CycleMath.forecast(periods: p, today: d(2026, 11, 10))
-        let r = RulerModel.containing(d(2026, 9, 10), spans: p, forecast: f, showFertile: true)
-        XCTAssertEqual(r?.days, 27)
-        XCTAssertEqual(r?.periodDays, 5)
-        XCTAssertEqual(r?.marker, 10)
-        XCTAssertEqual(r?.isCompleted, true)
-        XCTAssertNil(r?.next, "abgeschlossene Zyklen zeigen keine Schätzung")
-        XCTAssertNil(r?.fertile)
-    }
-
-    func testRulerForCurrentCycleUsesForecast() {
-        let p = periods
-        let today = d(2026, 11, 10)
-        let f = CycleMath.forecast(periods: p, today: today)
-        let r = RulerModel.current(spans: p, forecast: f, showFertile: true)
-        XCTAssertEqual(r?.marker, 14)
-        XCTAssertEqual(r?.isCompleted, false)
-        XCTAssertEqual(r?.next?.lowerBound, 30, "erwarteter Beginn 26. Nov. = Tag 30")
-        XCTAssertEqual(r?.ovulation, 16)
-        XCTAssertNil(RulerModel.current(spans: p, forecast: f, showFertile: false)?.fertile)
-        XCTAssertNil(RulerModel.containing(d(2026, 8, 1), spans: p, forecast: f, showFertile: true), "vor der ersten Periode")
-    }
-
-    // MARK: Verlauf: Balken auf gemeinsamer Skala
+    // MARK: Verlauf: Lücke und laufender Zyklus
 
     func testCycleBarsScaleAndGap() {
         let rows = [CycleReport.Row(start: d(2026, 12, 1), cycleLength: nil, periodLength: 5, topSymptoms: []),
@@ -369,73 +310,6 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertFalse(bars[0].isGap, "laufender Zyklus ist nie eine Lücke")
         XCTAssertTrue(bars[1].isGap)
         XCTAssertFalse(bars[2].isGap)
-        // Achse: 28 Tage kürzester abgeschlossener Zyklus → Anfang 20; Ende höchstens 60.
-        XCTAssertEqual(CycleBar.axis(bars), 20...60)
-        XCTAssertEqual(CycleBar.axis(Array(bars.suffix(1))), 20...32)
-    }
-
-    /// Blindtest v7: 28, 29 und 30 Tage sind sichtbar verschieden (mindestens 5 % der Breite je Tag), der laufende
-    /// Zyklus liegt auf derselben Achse, kurze Zyklen ziehen den Achsenanfang nach unten.
-    func testCycleBarAxisSeparatesSimilarLengths() {
-        let rows = [CycleReport.Row(start: d(2026, 11, 25), cycleLength: nil, periodLength: 5, topSymptoms: []),
-                    CycleReport.Row(start: d(2026, 10, 27), cycleLength: 29, periodLength: 5, topSymptoms: []),
-                    CycleReport.Row(start: d(2026, 9, 29), cycleLength: 28, periodLength: 5, topSymptoms: []),
-                    CycleReport.Row(start: d(2026, 8, 30), cycleLength: 30, periodLength: 5, topSymptoms: [])]
-        let bars = CycleBar.make(rows: rows, today: d(2026, 12, 18))
-        XCTAssertEqual(bars[0].length, 24)
-        let axis = CycleBar.axis(bars)
-        XCTAssertEqual(axis, 20...33)
-        let f28 = CycleBar.fraction(28, axis: axis), f29 = CycleBar.fraction(29, axis: axis), f30 = CycleBar.fraction(30, axis: axis)
-        XCTAssertGreaterThan(f29 - f28, 0.05)
-        XCTAssertGreaterThan(f30 - f29, 0.05)
-        XCTAssertEqual(CycleBar.fraction(10, axis: axis), 0, "kürzer als der Achsenanfang")
-        XCTAssertEqual(CycleBar.fraction(24, axis: axis), 4.0 / 13.0, accuracy: 0.0001, "laufender Zyklus auf derselben Achse")
-        let short = [CycleBar(start: d(2026, 9, 1), length: 22, periodLength: 5, isRunning: false)]
-        XCTAssertEqual(CycleBar.axis(short).lowerBound, 15)
-    }
-
-    /// Blindtest v9: Ø-Linie beim genauen Durchschnitt (28,8), der Punkt für 29 Tage mit seiner Mitte genau auf 29,
-    /// also rechts der Linie; 28 links davon. Vorher endete der Punkt am Wert (Mitte 5 pt ≈ 0,3 Tage zu weit links).
-    func testCycleBarDotSitsOnValueRightOfAverage() throws {
-        let lengths = [28, 29, 30, 28, 29]
-        let mean = try XCTUnwrap(CycleBar.mean(lengths))
-        XCTAssertEqual(mean, 28.8, accuracy: 0.0001)
-        XCTAssertNil(CycleBar.mean([]))
-        let axis = 20...33, width = 200.0, inset = 5.0
-        let avgX = CycleBar.position(mean, axis: axis, width: width, inset: inset)
-        let x29 = CycleBar.position(29, axis: axis, width: width, inset: inset)
-        let x28 = CycleBar.position(28, axis: axis, width: width, inset: inset)
-        XCTAssertGreaterThan(x29, avgX, "29 liegt rechts der Ø-Linie 28,8")
-        XCTAssertLessThan(x28, avgX)
-        // Ein Tag = (200 − 10) ÷ 13 Punkte; 0,2 Tage Abstand zwischen 28,8 und 29.
-        XCTAssertEqual(x29 - avgX, 0.2 * 190.0 / 13.0, accuracy: 0.0001)
-        XCTAssertEqual(CycleBar.position(20, axis: axis, width: width, inset: inset), inset, "Achsenanfang")
-        XCTAssertEqual(CycleBar.position(33, axis: axis, width: width, inset: inset), width - inset, "Achsenende: Punkt ganz sichtbar")
-        XCTAssertEqual(CycleBar.position(40, axis: axis, width: width, inset: inset), width - inset, "außerhalb = Rand")
-    }
-
-    /// Blindtest v22 (F2): Die Hauptzeile zerfällt am Trennpunkt in genau zwei Teile (für die Darstellung in zwei Zeilen
-    /// ohne Punkt, wenn sie nicht in eine Zeile passt); in keinem Teil bleibt ein „·“. 8 Sprachen.
-    func testMainLineSplitsAtDotInAllLanguages() {
-        let key = AppLanguageChoice.storageKey
-        let before = UserDefaults.standard.string(forKey: key)
-        defer {
-            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
-        }
-        let p = [PeriodSpan(start: d(2026, 9, 28), length: 5), PeriodSpan(start: d(2026, 10, 28), length: 5),
-                 PeriodSpan(start: d(2026, 11, 26), length: 5)]
-        let today = d(2026, 12, 19)
-        let f = CycleMath.forecast(periods: p, today: today)
-        for code in AppLanguageChoice.supported {
-            UserDefaults.standard.set(code, forKey: key)
-            let text = ForecastText(f, today: today, showFertile: false, conceive: false)
-            let parts = NoBreak.parts(text.main)
-            XCTAssertEqual(parts.count, 2, "\(code): \(text.main)")
-            XCTAssertFalse(parts.joined().contains("·"), code)
-            XCTAssertEqual(parts.last, NextPeriod.dateText(f), code)
-            XCTAssertNil(text.detail, code)
-        }
-        XCTAssertEqual(NoBreak.parts("ohne Punkt"), ["ohne Punkt"])
     }
 
     /// Blindtest v22 (F3): Reiter und Seitentitel heißen auf Französisch gleich („Aujourd’hui“), wie in DE/IT/NL/PT.
@@ -452,16 +326,40 @@ final class DesignV31LogicTests: XCTestCase {
         }
     }
 
-    /// Blindtest v22 (Maßnahme 2): randlose Auswahlfelder. Schrift auf der ruhigen Fläche und auf der Koralle-Tönung
-    /// mindestens 4,5:1, hell und dunkel; die Fläche hebt sich sichtbar vom Blatt ab, bleibt aber ruhig.
-    func testBorderlessChipsKeepContrast() {
+    /// Beet im Verlauf: ab null, gleiche Höhe je Tag. Ein doppelt so langer Zyklus steht doppelt so hoch, und auch eine
+    /// lange Lücke sprengt die Seite nicht.
+    func testBedScaleStartsAtZeroAndFitsThePage() {
+        let usual = BedScale([28, 29, 30])
+        XCTAssertEqual(usual.perDay, BedScale.usual)
+        XCTAssertEqual(usual.height(0), 0)
+        XCTAssertEqual(usual.height(28), usual.height(14) * 2, accuracy: 0.001)
+        XCTAssertEqual(usual.tallest, 30 * BedScale.usual, accuracy: 0.001)
+        XCTAssertEqual(BedScale([28, 61]).tallest, BedScale.maxHeight, accuracy: 0.001)
+        XCTAssertGreaterThan(BedScale([]).perDay, 0)
+        XCTAssertEqual(CycleBar.mean([28, 29, 30, 28, 29]) ?? 0, 28.8, accuracy: 0.0001)
+        XCTAssertNil(CycleBar.mean([]))
+    }
+
+    /// Schrift mindestens 4,5:1, Zeichen mindestens 3:1, hell und dunkel. Die Marken-Koralle ist nie Schrift.
+    func testContrastsOfThePalette() {
         for style in [UIUserInterfaceStyle.light, .dark] {
-            XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.chipFill, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralSelectText, Palette.coralSelect, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.fertileText, Palette.fertileSelect, style), 4.5)
-            let edge = contrast(Palette.chipFill, Palette.surface, style)
-            XCTAssertGreaterThan(edge, 1.05, "Fläche sichtbar")
-            XCTAssertLessThan(edge, 1.5, "Fläche ruhig")
+            let texts: [(String, Color, Color)] = [
+                ("Knopf", Palette.onAction, Palette.action), ("Kern-Knopf", Palette.onCoreAccent, Palette.coreAccent),
+                ("Text", Palette.ink, Palette.bg), ("Text auf Fläche", Palette.ink, Palette.soft),
+                ("Nebentext", Palette.mute, Palette.bg), ("Nebentext auf Fläche", Palette.mute, Palette.soft),
+                ("Auswahl", Palette.onInk, Palette.ink), ("Koralle-Text", Palette.coralText, Palette.bg),
+                ("Koralle-Text auf Fläche", Palette.coralText, Palette.soft), ("fruchtbar", Palette.fertileText, Palette.bg)
+            ]
+            for (name, text, ground) in texts {
+                XCTAssertGreaterThanOrEqual(contrast(text, ground, style), 4.5, "\(name) \(style.rawValue)")
+            }
+            let signs: [(String, Color, Color)] = [
+                ("Blüte", Palette.coral, Palette.bg), ("Punkt", Palette.fertile, Palette.bg), ("Blume", Palette.passed, Palette.bg),
+                ("Rand", Palette.action, Palette.bg)
+            ]
+            for (name, sign, ground) in signs {
+                XCTAssertGreaterThanOrEqual(contrast(sign, ground, style), 3, "\(name) \(style.rawValue)")
+            }
         }
     }
 
@@ -480,35 +378,8 @@ final class DesignV31LogicTests: XCTestCase {
         return (max(x, y) + 0.05) / (min(x, y) + 0.05)
     }
 
-    /// Prüfung Zugang 2 (19.12.): Koralle-Familie (STILREGISTER). Knopf-Koralle mit weißer bzw. dunkler Schrift,
-    /// Kern-Akzent als Knopf und als Text auf Weiß, Text-Koralle auf Karte, Grund und Tönung, Auswahlfeld – alles
-    /// mindestens 4,5:1, hell und dunkel. Blindtest v19: Knopf-Koralle hell #D0473C (heller, weniger Rotstift), dunkel
-    /// #F2655A mit dunkler Schrift; Akzent-Text auf dem Grund kommt aus `coralText` (System-`tint` in RootView), der
-    /// Kern-Akzent steht auf dem Grund nur als Zeichen (mindestens 3:1).
-    func testCoralContrastsAfterReviewZ2() {
-        for style in [UIUserInterfaceStyle.light, .dark] {
-            XCTAssertGreaterThanOrEqual(contrast(Palette.action, Palette.onAction, style), 4.5, "Knopfschrift \(style.rawValue)")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.onCoreAccent, style), 4.5, "Kern-Knopfschrift")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.surface, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.bg, style), 4.5, "tint-Text auf dem Grund")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralText, Palette.coralTint, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coralSelectText, Palette.coralSelect, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.surface, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.mute, Palette.bg, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.ink, Palette.bg, style), 4.5)
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.surface, style), 4.5, "Kern schreibt Akzent-Text auf Karten")
-            XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Palette.bg, style), 3.0, "Akzent-Zeichen auf dem Grund")
-            // #F2F2F7 ist der helle Kern-Grund (.grouped); im Dunkelmodus ist der Kern-Grund dunkel, daher nur hell prüfen.
-            if style == .light {
-                XCTAssertGreaterThanOrEqual(contrast(Palette.coreAccent, Color(.sRGB, red: 0xF2 / 255, green: 0xF2 / 255,
-                                                                               blue: 0xF7 / 255), style), 3.0,
-                                            "Akzent-Zeichen auf dem Kern-Grund #F2F2F7")
-            }
-        }
-    }
-
     /// Blindtest v19: Die Knopf-Koralle ist im Hellen die hellste, die weiße Schrift noch trägt (Leuchtdichte höchstens
-    /// 0,183), und nicht mehr Rotstift-Karmin #C24036; App-Flächen (Periode, Bogen) bleiben die Marken-Koralle #F2655A.
+    /// 0,183), und nicht mehr Rotstift-Karmin #C24036; die Blüten bleiben die Marken-Koralle #F2655A.
     func testButtonCoralIsLighterThanBefore() {
         func lum(_ c: Color) -> Double {
             var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
@@ -539,173 +410,7 @@ final class DesignV31LogicTests: XCTestCase {
         XCTAssertEqual(String(format: texts["onboarding.counter"] ?? "", 1, 5).contains("1"), true)
     }
 
-    /// Blindtest v12: „Ø 29“ steht über der Ø-Linie und bleibt ganz in der Zeile.
-    func testCycleAverageLabelStaysOverLineAndInside() {
-        XCTAssertEqual(CycleBar.labelCenter(100, labelWidth: 30, width: 200), 100, "mittig über der Linie")
-        XCTAssertEqual(CycleBar.labelCenter(5, labelWidth: 30, width: 200), 15, "am Anfang nach innen geschoben")
-        XCTAssertEqual(CycleBar.labelCenter(198, labelWidth: 30, width: 200), 185, "am Ende nach innen geschoben")
-        XCTAssertEqual(CycleBar.labelCenter(50, labelWidth: 300, width: 200), 100, "breiter als die Zeile: mittig")
-    }
 
-    /// Blindtest v13: Spanne 23.–25. Dez., erwartet 24. Dez. → die Spanne nennt alle drei Tage (Text auf Heute), die
-    /// Punktlinie „möglicher Beginn“ im Kalender und in der Zeitleiste nur den 23. (vor dem gestreiften Balken); vergangene
-    /// Tage nicht.
-    func testPossibleEarlyStopsBeforeExpectedDay() {
-        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
-                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
-                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
-        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 18))
-        XCTAssertEqual(f.nextStart, d(2026, 12, 24))
-        XCTAssertEqual(NextPeriod.window(f), d(2026, 12, 23)...d(2026, 12, 25))
-        XCTAssertEqual(NextPeriod.possibleStart(f, today: d(2026, 12, 18)), [d(2026, 12, 23), d(2026, 12, 24), d(2026, 12, 25)])
-        XCTAssertEqual(NextPeriod.possibleStart(f, today: d(2026, 12, 24)), [d(2026, 12, 24), d(2026, 12, 25)], "der 23. ist vorbei")
-        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 18)), [d(2026, 12, 23)], "nur vor dem erwarteten Tag")
-        XCTAssertEqual(NextPeriod.possibleEarly(f, today: d(2026, 12, 24)), [], "am erwarteten Tag nichts mehr davor")
-        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
-        let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25)], possible: [d(2026, 12, 23)], forecast: [d(2026, 12, 24)],
-                                         fertile: [], ovulation: [], entries: [], inMonth: inDecember)
-        XCTAssertEqual(kinds, [.possible, .forecast], "Blindtest v10: Periode des Vormonats ohne sichtbaren Tag steht nicht in der Legende; v24: früher möglich und erwartet als zwei Einträge")
-        // Zeitleiste der Tageskarte: dieselben Tage wie im Raster (Tag 29 = 23. Dez.), Beginn am Tag 30 (24. Dez.).
-        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
-        XCTAssertEqual(model.possible, 29...29)
-        XCTAssertEqual(model.next?.lowerBound, 30)
-        // Bogen auf Heute: kein eigenes Zeichen für die Spanne; Tag 30 (erwartet) liegt genau am runden Ende.
-        let arc = ArcDays.make(model: model, forecast: f)
-        XCTAssertTrue(arc.endCap)
-        XCTAssertEqual(arc.startFraction(30), 1, accuracy: 0.0001)
-        XCTAssertEqual(arc.startFraction(29), 28.0 / 29.0, accuracy: 0.0001)
-    }
-
-    /// Blindtest v10: Intimes (Ausfluss, Lust) steht auf Heute nur als Anzahl, Blutung, Stimmung und Körper offen.
-    func testEntrySummaryHidesIntimateDetails() {
-        let s = EntrySummary.make(flow: .medium, isPeriod: true, symptoms: [.irritable, .cravings, .eggWhite, .libidoHigh],
-                                  temperature: 36.5, note: " ", declined: 1)
-        XCTAssertEqual(s.shown.count, 3, "Blutung, gereizt, Heißhunger")
-        XCTAssertEqual(s.hidden, 4, "Ausfluss, Lust, Temperatur, ein „nein“; leere Notiz zählt nicht")
-        let onlyPrivate = EntrySummary.make(flow: nil, isPeriod: false, symptoms: [.sexProtected], temperature: nil, note: "")
-        XCTAssertTrue(onlyPrivate.shown.isEmpty)
-        XCTAssertEqual(onlyPrivate.hidden, 1)
-        XCTAssertEqual(Flow.allCases.map(\.level), [1, 2, 3, 4])
-    }
-
-    /// Blindtest v21 (F3, NL „Menstruatie over 6 dagen ·“ / „ca. 25 dec“): Vor jedem Trennpunkt „·“ steht ein geschütztes
-    /// Leerzeichen, nie ein normales – in allen acht Sprachen, in Texten aus `T()` und in zusammengesetzten Zeilen.
-    func testDotSeparatorNeverEndsALine() {
-        XCTAssertEqual(NoBreak.dots("a · b · c"), "a\u{00A0}· b\u{00A0}· c")
-        XCTAssertEqual(NoBreak.dot, "\u{00A0}· ")
-        let key = AppLanguageChoice.storageKey
-        let before = UserDefaults.standard.string(forKey: key)
-        defer {
-            if let before { UserDefaults.standard.set(before, forKey: key) } else { UserDefaults.standard.removeObject(forKey: key) }
-        }
-        let p = [PeriodSpan(start: d(2026, 9, 28), length: 5), PeriodSpan(start: d(2026, 10, 28), length: 5),
-                 PeriodSpan(start: d(2026, 11, 26), length: 5)]
-        let today = d(2026, 12, 19)
-        let f = CycleMath.forecast(periods: p, today: today)
-        for code in AppLanguageChoice.supported {
-            UserDefaults.standard.set(code, forKey: key)
-            let text = ForecastText(f, today: today, showFertile: true, conceive: true)
-            let summary = EntrySummary.make(flow: .medium, isPeriod: true, symptoms: [.irritable, .cravings, .eggWhite],
-                                            temperature: nil, note: "").text
-            let lines = [text.main, text.detail ?? "", text.fertile ?? "", summary, T("cal.legend.note"),
-                         T("cal.legend.fertile"), T("note.estimate"), T("today.next", "x", "y")]
-            for line in lines {
-                XCTAssertFalse(line.contains(" ·"), "\(code): normales Leerzeichen vor „·“ in „\(line)“")
-            }
-            XCTAssertTrue(T("cal.legend.note").contains("\u{00A0}·"), code)
-        }
-    }
-
-    // MARK: Heute: Bogen = genau ein Zyklus
-
-    /// Blindtest v7: Tag 24 von ca. 29 steht bei 24/29 des Bogens (vorher bei 69 %, weil der Bogen bis zum Ende der
-    /// nächsten Periode reichte); die nächste Periode ist das runde Ende.
-    func testArcPlacesTodayAtDayOverCycleLength() {
-        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
-                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
-                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
-        let today = d(2026, 12, 18)
-        let f = CycleMath.forecast(periods: p, today: today)
-        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: true) else { return XCTFail("kein Modell") }
-        let arc = ArcDays.make(model: model, forecast: f)
-        XCTAssertEqual(arc.today, 24)
-        XCTAssertEqual(arc.days, f.cycleLength)
-        XCTAssertEqual(arc.todayFraction, Double(24) / Double(f.cycleLength), accuracy: 0.0001)
-        XCTAssertTrue(arc.endCap)
-        XCTAssertLessThanOrEqual(arc.fertile?.upperBound ?? 0, arc.days)
-        XCTAssertEqual(arc.days, 29, "die Spanne verlängert den Bogen nicht: heute bleibt bei 24/29")
-    }
-
-    /// Blindtest v13: Am erwarteten Tag gibt es keinen „möglichen früheren Beginn“ mehr in der Zeitleiste.
-    func testRulerPossibleEmptyOnExpectedDay() {
-        let p = [PeriodSpan(start: d(2026, 7, 4), length: 5), PeriodSpan(start: d(2026, 8, 1), length: 5),
-                 PeriodSpan(start: d(2026, 8, 30), length: 5), PeriodSpan(start: d(2026, 9, 29), length: 5),
-                 PeriodSpan(start: d(2026, 10, 27), length: 5), PeriodSpan(start: d(2026, 11, 25), length: 5)]
-        let f = CycleMath.forecast(periods: p, today: d(2026, 12, 24))
-        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
-        XCTAssertNil(model.possible)
-        XCTAssertEqual(model.next?.lowerBound, 30)
-    }
-
-    func testArcGrowsWhenLate() {
-        let p = [PeriodSpan(start: d(2026, 10, 1), length: 5)]
-        let today = d(2026, 11, 5)
-        let f = CycleMath.forecast(periods: p, today: today, usualCycle: 28, usualPeriod: 5)
-        guard let model = RulerModel.current(spans: p, forecast: f, showFertile: false) else { return XCTFail("kein Modell") }
-        let arc = ArcDays.make(model: model, forecast: f)
-        XCTAssertEqual(arc.today, 36)
-        XCTAssertEqual(arc.days, 36, "verspätet: Bogen reicht bis heute")
-        XCTAssertNil(arc.fertile)
-    }
-
-    // MARK: Kalender: Legende nur mit dem, was im Monat vorkommt
-
-    func testCalendarLegendOnlyListsKindsInMonth() {
-        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
-        let kinds = CalendarLegend.kinds(period: [d(2026, 11, 25), d(2026, 11, 29)], forecast: [d(2026, 12, 24)],
-                                         fertile: [d(2026, 12, 5), d(2027, 1, 3)], ovulation: [d(2026, 12, 10)],
-                                         entries: [], inMonth: inDecember)
-        XCTAssertEqual(kinds, [.forecast, .fertileOvulation], "Blindtest v15: fruchtbar und Eisprung als ein Eintrag")
-        XCTAssertTrue(CalendarLegend.kinds(period: [], forecast: [], fertile: [d(2027, 1, 3)], ovulation: [], entries: [],
-                                           inMonth: inDecember).isEmpty)
-    }
-
-    /// Blindtest v15: Die Periode vom 26. bis 30. Nov. ist im Dezember-Raster am 30. Nov. (Nachbarmonat) zu sehen, also
-    /// steht sie in der Legende; das fruchtbare Fenster ab 3. Jan. bleibt draußen.
-    func testCalendarLegendCountsLoggedPeriodOnVisibleNeighbourDays() {
-        let inDecember: (Date) -> Bool = { CycleMath.calendar.isDate($0, equalTo: self.d(2026, 12, 1), toGranularity: .month) }
-        let gridStart = d(2026, 11, 30), gridEnd = d(2027, 1, 3)
-        let period: Set<Date> = Set((26...30).map { d(2026, 11, $0) })
-        let kinds = CalendarLegend.kinds(period: period, forecast: [d(2026, 12, 25)], fertile: [d(2027, 1, 3)],
-                                         ovulation: [], entries: [d(2026, 12, 18)], inMonth: inDecember,
-                                         inGrid: { $0 >= gridStart && $0 <= gridEnd })
-        XCTAssertEqual(kinds, [.period, .forecast, .entry])
-    }
-
-    /// Blindtest v15, Regel Nachbarmonat: Eingetragenes überall sichtbar (gedimmt), Vorausberechnetes nur im Monat.
-    func testNeighbourMonthShowsLoggedButNoEstimates() {
-        XCTAssertTrue(CalendarBands.visible(.logged, inMonth: false, editing: false), "30. Nov.: Periode sichtbar")
-        XCTAssertFalse(CalendarBands.visible(.estimate, inMonth: false, editing: false), "3. Jan.: kein Blau")
-        XCTAssertTrue(CalendarBands.visible(.estimate, inMonth: true, editing: false))
-        XCTAssertTrue(CalendarBands.visible(.estimate, inMonth: false, editing: true))
-    }
-
-    /// Blindtest v15: Fruchtbar 6.–12. Dez. 2026 (So.–Sa.). Der 7. (Montag, Spalte 0) verbindet nicht zum 6. in der Zeile
-    /// darüber – das Band beginnt unter der 7 mit runder Kappe, nicht links am Rand; der 6. (Sonntag) endet rund.
-    func testBandsNeverJoinAcrossWeekRows() {
-        let fertile: Set<Date> = Set((6...12).map { d(2026, 12, $0) })
-        func column(_ day: Date) -> Int { (CycleMath.calendar.component(.weekday, from: day) + 5) % 7 }
-        let sixth = d(2026, 12, 6), seventh = d(2026, 12, 7), twelfth = d(2026, 12, 12)
-        XCTAssertEqual(column(sixth), 6)
-        XCTAssertEqual(column(seventh), 0)
-        XCTAssertFalse(CalendarBands.joinsAfter(column: column(sixth), nextMarked: fertile.contains(seventh)))
-        XCTAssertFalse(CalendarBands.joinsBefore(column: column(seventh), previousMarked: fertile.contains(sixth)))
-        XCTAssertTrue(CalendarBands.joinsAfter(column: column(seventh), nextMarked: fertile.contains(d(2026, 12, 8))))
-        XCTAssertFalse(CalendarBands.joinsAfter(column: column(twelfth), nextMarked: fertile.contains(d(2026, 12, 13))))
-        XCTAssertTrue(CalendarBands.joinsBefore(column: column(twelfth), previousMarked: fertile.contains(d(2026, 12, 11))))
-        // Erster markierter Tag mitten in der Woche: kein Anschluss nach links.
-        XCTAssertFalse(CalendarBands.joinsBefore(column: 3, previousMarked: false))
-    }
 
     // MARK: Eintragen: Verwerfen nur bei echten Änderungen
 

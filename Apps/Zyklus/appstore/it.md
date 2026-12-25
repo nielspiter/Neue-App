@@ -24,8 +24,8 @@ REGISTRARE IN POCHI SECONDI
 • Quasi 40 sintomi divisi per gruppi: umore, corpo e dolori, perdite, sonno ed energia, digestione e appetito, sesso e desiderio, pillola. In più, una nota.
 • Aggiungi o correggi le mestruazioni passate nel calendario.
 
-IL TUO CICLO COME LINEA
-Fino a oggi il ciclo è una linea, da oggi si divide: un ramo per ogni durata dei tuoi ultimi cicli. Vedi un intervallo invece di un giorno fisso. Nello storico ogni ciclo è sulla stessa scala.
+IL TUO CICLO COME PIANTA
+Il ciclo cresce, le mestruazioni sono il fiore. I fiori vuoti: giorno più vicino, più probabile, più lontano. Vedi un intervallo invece di un giorno fisso. Nello storico ogni ciclo è sulla stessa scala.
 
 PREVISIONE ONESTA
 • Le prossime mestruazioni come intervallo, ad es. “tra 5–7 giorni” e “24–26 dic, stima”, mai come giorno fisso.
@@ -71,7 +71,7 @@ mestruazioni,mestruale,calendario,ovulazione,fertili,diario,temperatura,basale,p
 
 ## Neu in dieser Version
 
-Prima versione di Calendula: registra le mestruazioni con un tocco, il ciclo come linea, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
+Prima versione di Calendula: registra le mestruazioni con un tocco, il ciclo come pianta, una previsione stimata con onestà, un report PDF per la tua ginecologa e otto lingue. Tutto resta sul tuo iPhone.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 29 | 30 | ja |
 | Werbetext | 154 | 170 | ja |
-| Beschreibung | 3979 | 4000 | ja |
+| Beschreibung | 3940 | 4000 | ja |
 | Schlüsselwörter | 97 Bytes | 100 | ja |
-| Neu in dieser Version | 202 | 4000 | ja |
+| Neu in dieser Version | 203 | 4000 | ja |

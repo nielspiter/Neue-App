@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Eingetragenes ist eine dicke Linie unter
-/// den Tagen, Geschätztes sind dünne Linien: drei für die erwartete Periode, eine für die Tage, an denen sie schon beginnen
-/// könnte, zwei blaue für fruchtbare Tage. Darunter der gewählte Tag mit dem Knopf zum Eintragen.
+/// Kalender: Monatskopf mit zwei Pfeilen und Wischen, ein Raster ohne Kästchen. Unter jeder Ziffer steht dasselbe Zeichen
+/// wie auf „Heute“: volle Blüte = eingetragene Periode, Umriss = möglich, blauer Punkt = fruchtbar, Blatt = Eintrag.
+/// Darunter der gewählte Tag, was als Nächstes kommt und der Knopf zum Eintragen.
 struct CalendarView: View {
     @Environment(\.modelContext) private var context
     @Environment(CycleStore.self) private var store
@@ -13,127 +13,118 @@ struct CalendarView: View {
     @State private var month = CycleMath.monthStart(.now)
     @State private var editing = false
     @State private var editDays: Set<Date> = []
-    @State private var selected: Date? = CycleMath.day(.now)
-    /// Zeilenhöhe des Rasters (Blindtest v7: kompakter, damit die Tageskarte früher sichtbar ist). 62 pt: Ziffernkreis 38
-    /// (Eintrags-Punkt darin), 2 pt, Bänder-Zeile 10, dann 12 pt Luft plus 4 pt Zeilenabstand bis zur nächsten Woche
-    /// (Blindtest v15: Bänder gehören sichtbar zur Zeile darüber; vom Band zur eigenen Ziffer ≈ 14 pt, zur nächsten ≈ 28 pt).
-    @ScaledMetric(relativeTo: .title3) private var rowHeight: CGFloat = 62
+    @State private var selected: Date = CycleMath.day(.now)
+    @State private var showLegend = false
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 32
     let onAdd: (Date) -> Void
 
     private var settings: CycleSettings { store.settings }
     private var today: Date { store.today }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
 
-    typealias Marks = (period: Set<Date>, possible: Set<Date>, forecast: Set<Date>, fertile: Set<Date>, ovulation: Set<Date>,
-                       entries: Set<Date>)
+    /// Alles, was das Raster zeigt, einmal je Bild berechnet.
+    private struct Marks {
+        var period: Set<Date> = []
+        var flows: [Date: Flow] = [:]
+        var entries: Set<Date> = []
+        var starts = PossibleStarts()
+        var fertile: Set<Date> = []
+        var ovulation: Set<Date> = []
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    monthHeader
-                    VStack(alignment: .leading, spacing: 12) {
-                        weekGrid
-                            .simultaneousGesture(swipe)
-                        if !editing {
-                            legend
-                        }
-                    }
-                    if editing {
-                        editBar
-                    } else {
-                        if let selected { dayBlock(selected) }
-                        upcoming
-                    }
+        let marks = self.marks
+        FootPage {
+            VStack(alignment: .leading, spacing: 0) {
+                monthHeader
+                grid(marks)
+                    .simultaneousGesture(swipe)
+                    .padding(.top, 6)
+                NoteText(T("cal.legend.note"), font: isLarge ? Typo.label : Typo.note)
+                    .padding(.bottom, 10)
+                if editing {
+                    NoteText(T("cal.edit.hint"), font: Typo.body)
+                        .padding(.top, 12)
+                        .ruled()
+                } else {
+                    dayBlock(selected, marks)
+                    upcoming
                 }
-                .padding(.horizontal, 16)
-                .padding(.bottom, Leicht.pageBottom)
             }
-            .appBackground()
-            .coversStatusBar()
-            .toolbar(.hidden, for: .navigationBar)
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 4)
+        } foot: {
+            foot
         }
+        .coversStatusBar()
+        .sheet(isPresented: $showLegend) { LegendSheet() }
         // Neuer Tag oder neue Zeitzone: wieder heute zeigen, außer es wird gerade bearbeitet.
         .onChange(of: store.today) { _, now in
             guard !editing else { return }
             selected = now
             month = CycleMath.monthStart(now)
         }
+        .onAppear {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "shotOpen") == "legend" { showLegend = true }
+            #endif
+        }
     }
 
     // MARK: Kopf
 
-    /// Monatskopf: „Dezember 2026“ mit zwei runden Pfeilen (je 44 pt), darunter „Zurück zu heute“ und
-    /// „Periodentage bearbeiten“.
     private var monthHeader: some View {
-        let cal = CycleMath.calendar
-        return VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .center, spacing: 12) {
-                (Text(month.formatted(.dateTime.month(.wide).locale(AppLanguageChoice.locale)))
-                    .foregroundColor(Palette.ink)
-                 + Text(verbatim: " \(cal.component(.year, from: month))")
-                    .foregroundColor(Palette.mute))
-                    .font(Typo.title)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .accessibilityLabel(month.monthYear)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) {
+                if isLarge {
+                    VStack(alignment: .leading, spacing: 0) {
+                        monthText
+                        Text(verbatim: year).font(Typo.body).foregroundStyle(Palette.mute)
+                    }
+                    .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
-                RoundIconButton(systemImage: "chevron.left", label: T("cal.prev")) { shift(-1) }
-                RoundIconButton(systemImage: "chevron.right", label: T("cal.next")) { shift(1) }
-            }
-            .padding(.horizontal, 4)
-            // Bei sehr großer Schrift untereinander, sonst brächen die Wörter in den Knöpfen.
-            let buttons = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                                                       : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            buttons {
-                if !cal.isDate(month, equalTo: today, toGranularity: .month) {
-                    Button {
-                        withAnimation(Motion.selectAnimation) {
-                            month = CycleMath.monthStart(today)
-                            selected = today
-                        }
-                    } label: {
-                        Text(T("cal.backToday"))
-                            .font(Typo.bodyStrong)
-                            .foregroundStyle(Palette.coralText)
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
+                } else {
+                    (monthText + Text(verbatim: " ") + yearText)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                if !editing {
-                    Button { startEdit() } label: {
-                        HStack(spacing: 6) {
-                            Image(systemName: "pencil")
-                                .font(.system(size: 13, weight: .regular))
-                                .accessibilityHidden(true)
-                            Text(T("cal.edit"))
-                                .font(Typo.label)
-                                .multilineTextAlignment(.center)
-                        }
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Palette.surface, in: Capsule())
-                        .overlay(Capsule().strokeBorder(Palette.line, lineWidth: 1))
-                        .frame(minHeight: 44)
-                        .contentShape(Capsule())
+                Spacer(minLength: 0)
+                IconButton(systemImage: "info.circle", label: T("cal.legend.title"), color: Palette.mute) { showLegend = true }
+                IconButton(systemImage: "chevron.left", label: T("cal.prev")) { shift(-1) }
+                IconButton(systemImage: "chevron.right", label: T("cal.next"), alignment: .trailing) { shift(1) }
+            }
+            .frame(minHeight: 52)
+            if !CycleMath.calendar.isDate(month, equalTo: today, toGranularity: .month) {
+                LinkButton(title: T("cal.backToday")) {
+                    withAnimation(Motion.selectAnimation) {
+                        month = CycleMath.monthStart(today)
+                        selected = today
                     }
-                    .buttonStyle(.plain)
                 }
             }
-            .padding(.horizontal, 4)
         }
-        .padding(.top, PremiumMetrics.tight)
     }
 
-    /// Waagrecht wischen: nach links = nächster Monat, nach rechts = voriger. Senkrechtes Scrollen bleibt frei.
+    private var monthText: Text {
+        Text(month.formatted(.dateTime.month(.wide).locale(AppLanguageChoice.locale)))
+            .font(.system(size: titleSize, weight: .semibold))
+            .foregroundColor(Palette.ink)
+    }
+
+    private var year: String { "\(CycleMath.calendar.component(.year, from: month))" }
+
+    private var yearText: Text {
+        Text(verbatim: year)
+            .font(.system(size: titleSize, weight: .regular))
+            .foregroundColor(Palette.mute)
+    }
+
+    /// Waagrecht wischen: nach links = nächster Monat, nach rechts = voriger. Senkrechtes Rollen bleibt frei.
     private var swipe: some Gesture {
         DragGesture(minimumDistance: 24)
             .onEnded { value in
-                let dx = value.translation.width
-                let dy = value.translation.height
+                let dx = value.translation.width, dy = value.translation.height
                 guard abs(dx) > 60, abs(dx) > abs(dy) * 1.5 else { return }
                 shift(dx < 0 ? 1 : -1)
                 Haptics.tick()
@@ -141,84 +132,60 @@ struct CalendarView: View {
     }
 
     private func shift(_ by: Int) {
-        if let m = CycleMath.calendar.date(byAdding: .month, value: by, to: month) { withAnimation(Motion.selectAnimation) { month = m } }
+        if let m = CycleMath.calendar.date(byAdding: .month, value: by, to: month) {
+            withAnimation(Motion.selectAnimation) { month = m }
+        }
     }
 
-    // MARK: Wochenraster
+    // MARK: Raster
 
     private var marks: Marks {
+        var marks = Marks()
+        for log in logs {
+            if log.isPeriod { marks.period.insert(log.day) }
+            if let flow = log.flow { marks.flows[log.day] = flow }
+            if !log.symptomsRaw.isEmpty || !log.note.isEmpty || log.temperature != nil || !(log.declinedRaw ?? "").isEmpty {
+                marks.entries.insert(log.day)
+            }
+        }
         let spans = Diary.periodSpans(logs)
-        let period = Set(logs.filter(\.isPeriod).map(\.day))
-        let entries = Set(logs.filter { log in
-            !log.symptomsRaw.isEmpty || !log.note.isEmpty || log.temperature != nil || !(log.declinedRaw ?? "").isEmpty
-        }.map(\.day))
-        guard !spans.isEmpty, !settings.paused else { return (period, [], [], [], [], entries) }
-        let p = CycleMath.projected(periods: spans, today: today, usualCycle: settings.usualCycle,
-                                    usualPeriod: settings.usualPeriod, cycles: 3)
-        let showFertile = store.showsFertile(logs)
-        let forecast = p.period
-        let f = store.forecast(spans)
-        let possible = StartSpan.earlyDays(f, today: today).subtracting(period).subtracting(forecast)
-        return (period, possible, forecast.subtracting(period), showFertile ? p.fertile : [], showFertile ? p.ovulation : [],
-                entries)
+        guard !spans.isEmpty, !settings.paused else { return marks }
+        marks.starts = PossibleStarts.make(store.forecast(spans), today: today)
+        if store.showsFertile(logs) {
+            let p = CycleMath.projected(periods: spans, today: today, usualCycle: settings.usualCycle, usualPeriod: settings.usualPeriod)
+            marks.fertile = p.fertile
+            marks.ovulation = p.ovulation
+        }
+        return marks
     }
 
-    private var weekGrid: some View {
-        let m = marks
+    private func grid(_ marks: Marks) -> some View {
         let symbols = CycleMath.weekdaySymbols(AppLanguageChoice.locale)
-        let starts = CycleMath.weeks(of: month)
-        return VStack(spacing: 4) {
+        return VStack(spacing: 0) {
             HStack(spacing: 0) {
                 ForEach(0..<7, id: \.self) { i in
-                    Text(symbols[i])
-                        .font(Typo.label)
+                    Text(isLarge ? String(symbols[i].prefix(1)) : symbols[i])
+                        .font(isLarge ? Typo.label : .system(size: 14))
                         .foregroundStyle(Palette.mute)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .frame(maxWidth: .infinity)
                 }
             }
-            .padding(.bottom, 4)
+            .padding(.bottom, 8)
             .accessibilityHidden(true)
-            ForEach(starts, id: \.self) { monday in
-                weekRow(monday, m)
+            ForEach(CycleMath.weeks(of: month), id: \.self) { monday in
+                HStack(spacing: 0) {
+                    ForEach(0..<7, id: \.self) { i in cell(CycleMath.add(i, to: monday), marks) }
+                }
             }
         }
     }
 
-    private func weekRow(_ monday: Date, _ m: Marks) -> some View {
-        HStack(spacing: 0) {
-            ForEach(0..<7, id: \.self) { i in
-                dayCell(CycleMath.add(i, to: monday), m, column: i)
-            }
-        }
-        .frame(height: rowHeight)
-    }
-
-    private func dayCell(_ d: Date, _ m: Marks, column: Int) -> some View {
-        let isPeriod = editing ? editDays.contains(d) : m.period.contains(d)
-        let prev = CycleMath.add(-1, to: d), next = CycleMath.add(1, to: d)
-        // Bänder enden an jedem Wochenrand mit runder Kappe (Blindtest v15): Jede Zeile trägt nur ihre eigenen Tage, eine
-        // Zeile beginnt nie am linken Rand vor der ersten Tageszelle (`CalendarBands.joinsBefore/After`). Vorher (v13)
-        // liefen sie bis an den Rand und blendeten weich aus – das las sich wie eine Linie ab dem Bildschirmrand.
-        let periodBefore = editing ? editDays.contains(prev) : m.period.contains(prev)
-        let periodAfter = editing ? editDays.contains(next) : m.period.contains(next)
+    private func cell(_ d: Date, _ marks: Marks) -> some View {
+        let inMonth = CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month)
         let isFuture = d > today
-        let inMonth = isInMonth(d)
-        // Regel Nachbarmonat (Blindtest v15, `CalendarBands.visible`): Eingetragenes (Periode, Eintrags-Punkt) steht auch
-        // an Tagen des Nachbarmonats, das Band in voller Farbe, nur die Ziffer gedimmt (Blindtest v19); Vorausberechnetes (Periode, früher möglich, fruchtbar,
-        // Eisprung) nur im gezeigten Monat (Blindtest v7: sonst stand am 3. Jan. ein einzelnes Blau).
-        let showsLogged = CalendarBands.visible(.logged, inMonth: inMonth, editing: editing)
-        let showsEstimate = !editing && CalendarBands.visible(.estimate, inMonth: inMonth, editing: editing)
-        let prevEstimate = !editing && CalendarBands.visible(.estimate, inMonth: isInMonth(prev), editing: editing)
-        let nextEstimate = !editing && CalendarBands.visible(.estimate, inMonth: isInMonth(next), editing: editing)
-        let forecastBefore = prevEstimate && m.forecast.contains(prev)
-        let forecastAfter = nextEstimate && m.forecast.contains(next)
-        let possibleBefore = prevEstimate && m.possible.contains(prev)
-        // Die eine dünne Linie mündet in die drei der erwarteten Periode.
-        let possibleAfter = nextEstimate && (m.possible.contains(next) || m.forecast.contains(next))
-        let fertileBefore = prevEstimate && m.fertile.contains(prev)
-        let fertileAfter = nextEstimate && m.fertile.contains(next)
+        let mark = self.mark(d, marks)
         return Button {
             if editing {
                 guard !isFuture else { return }
@@ -228,106 +195,35 @@ struct CalendarView: View {
                 selected = d
             }
         } label: {
-            DayCell(day: CycleMath.calendar.component(.day, from: d),
-                    isPeriod: showsLogged && isPeriod,
-                    isForecast: showsEstimate && !isPeriod && m.forecast.contains(d),
-                    isPossible: showsEstimate && !isPeriod && m.possible.contains(d),
-                    isFertile: showsEstimate && m.fertile.contains(d),
-                    joinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: isPeriod ? periodBefore : forecastBefore),
-                    joinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: isPeriod ? periodAfter : forecastAfter),
-                    possibleJoinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: possibleBefore),
-                    possibleJoinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: possibleAfter),
-                    fertileJoinsBefore: CalendarBands.joinsBefore(column: column, previousMarked: fertileBefore),
-                    fertileJoinsAfter: CalendarBands.joinsAfter(column: column, nextMarked: fertileAfter),
-                    hasEntry: showsLogged && !editing && m.entries.contains(d),
-                    isToday: d == today,
-                    isSelected: !editing && selected == d,
-                    dimmed: !inMonth || (editing && isFuture))
+            DayCell(day: CycleMath.calendar.component(.day, from: d), mark: mark, isToday: d == today,
+                    isSelected: !editing && selected == d, isDimmed: !inMonth || (editing && isFuture), isLarge: isLarge)
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity, minHeight: 44)
-        .accessibilityLabel(accessibility(d, m, isPeriod: isPeriod))
-        .accessibilityAddTraits(selected == d ? [.isSelected] : [])
+        .accessibilityLabel(spoken(d, mark, marks))
+        .accessibilityAddTraits(!editing && selected == d ? [.isSelected] : [])
     }
 
-    private func isInMonth(_ d: Date) -> Bool {
-        CycleMath.calendar.isDate(d, equalTo: month, toGranularity: .month)
+    private func mark(_ d: Date, _ marks: Marks) -> CalendarMark {
+        if editing {
+            return CalendarMark.make(isPeriod: editDays.contains(d), flow: editDays.contains(d) ? marks.flows[d] : nil,
+                                     isLikely: false, isPossible: false, isFertile: false, hasEntry: false)
+        }
+        return CalendarMark.make(isPeriod: marks.period.contains(d), flow: marks.flows[d], isLikely: marks.starts.likely.contains(d),
+                                 isPossible: marks.starts.possible.contains(d), isFertile: marks.fertile.contains(d),
+                                 hasEntry: marks.entries.contains(d))
     }
 
-    private func accessibility(_ d: Date, _ m: Marks, isPeriod: Bool) -> String {
+    private func spoken(_ d: Date, _ mark: CalendarMark, _ marks: Marks) -> String {
         var parts = [d.longDay]
-        // Nachbarmonat: nur Eingetragenes, wie im Raster (`CalendarBands.visible`).
-        guard editing || isInMonth(d) else {
-            if isPeriod { parts.append(T("legend.measured")) }
-            if m.entries.contains(d) { parts.append(T("legend.entry")) }
-            return parts.joined(separator: ", ")
+        switch mark.kind {
+        case .period(let flow): parts.append(flow == .spotting ? Flow.spotting.title : T("legend.measured"))
+        case .likely: parts.append(T("plant.day.likely"))
+        case .possible: parts.append(T("plant.day.possible"))
+        case .fertile: parts.append(marks.ovulation.contains(d) ? T("legend.ovulation") : T("flower.fertile"))
+        case .none: break
         }
-        if isPeriod { parts.append(T("legend.measured")) }
-        if m.possible.contains(d) { parts.append(T("legend.possible")) }
-        if m.forecast.contains(d) { parts.append(T("legend.forecast")) }
-        if m.ovulation.contains(d) { parts.append(T("legend.ovulation")) } else if m.fertile.contains(d) { parts.append(T("legend.fertile")) }
-        if m.entries.contains(d) { parts.append(T("legend.entry")) }
+        if mark.hasEntry { parts.append(T("legend.entry")) }
         return parts.joined(separator: ", ")
-    }
-
-    /// Legende in einer Zeile, nur mit dem, was im Raster zu sehen ist, darunter der Hinweis.
-    private var legend: some View {
-        let m = marks
-        let starts = CycleMath.weeks(of: month)
-        let gridStart = starts.first ?? month
-        let gridEnd = CycleMath.add(starts.count * 7 - 1, to: gridStart)
-        let all = CalendarLegend.kinds(period: m.period, possible: m.possible, forecast: m.forecast, fertile: m.fertile,
-                                       ovulation: m.ovulation, entries: m.entries, inMonth: isInMonth,
-                                       inGrid: { $0 >= gridStart && $0 <= gridEnd })
-        let kinds = CalendarLegend.compact(all)
-        return VStack(alignment: .leading, spacing: 6) {
-            if !kinds.isEmpty {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 18) { legendItems(kinds) }
-                    VStack(alignment: .leading, spacing: 6) { legendItems(kinds) }
-                }
-            }
-            Text(T("cal.legend.note"))
-                .font(Typo.note)
-                .foregroundStyle(Palette.mute)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
-    }
-
-    private func legendItems(_ kinds: [LegendItem.Kind]) -> some View {
-        ForEach(kinds, id: \.self) { kind in
-            LegendItem(kind: kind, title: legendTitle(kind))
-        }
-    }
-
-    private func legendTitle(_ kind: LegendItem.Kind) -> String {
-        switch kind {
-        case .period: return T("cal.legend.period")
-        case .possible: return T("legend.possible")
-        case .forecast, .forecastEarly: return T("cal.legend.forecast")
-        case .fertile, .fertileOvulation: return T("cal.legend.fertile")
-        case .ovulation: return T("legend.ovulation.plain")
-        case .entry: return T("legend.entry")
-        }
-    }
-
-    // MARK: Bearbeiten
-
-    private var editBar: some View {
-        Card(spacing: PremiumMetrics.row) {
-            Text(T("cal.edit.hint"))
-                .font(Typo.body)
-                .foregroundStyle(Palette.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: PremiumMetrics.row) {
-                Button { editing = false } label: { Text(T("common.cancel")) }
-                    .buttonStyle(PillButtonStyle(kind: .quiet))
-                Button { saveEdit() } label: { Text(T("common.save")) }
-                    .buttonStyle(PillButtonStyle())
-            }
-        }
     }
 
     // MARK: Gewählter Tag
@@ -339,114 +235,69 @@ struct CalendarView: View {
         return n <= 60 ? n : nil
     }
 
-    /// Der gewählte Tag: Datum, Zyklustag, Schätzung, Angaben und der Knopf zum Eintragen.
-    private func dayBlock(_ d: Date) -> some View {
-        let log = logs.first { $0.day == d }
-        let hasLog = log.map { !$0.isEmpty } ?? false
-        return VStack(alignment: .leading, spacing: 0) {
-            dayHeader(d)
-                .padding(.bottom, 6)
-            estimateRow(d)
-            if let log, hasLog {
-                loggedRows(log)
-            } else {
-                Text(T("cal.day.empty"))
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    @ViewBuilder private func dayBlock(_ d: Date, _ marks: Marks) -> some View {
+        let log = logs.first { $0.day == d && !$0.isEmpty }
+        let name = d == today ? T("today.title") : d.longDay
+        let state = [cycleDay(d).map { T("today.cycleDay", $0) }, log == nil && d <= today ? T("cal.day.empty") : nil]
+            .compactMap { $0 }.joined(separator: ", ")
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                dayName(name).lineLimit(1)
+                Spacer(minLength: 0)
+                Text(state).font(Typo.body).foregroundStyle(Palette.mute).lineLimit(1)
             }
-            // Für kommende Tage gibt es nichts einzutragen.
-            if d <= today {
-                Button { onAdd(d) } label: { Text(hasLog ? T("cal.add.change") : T("entry.add")) }
-                    .buttonStyle(PillButtonStyle())
-                    .padding(.top, 14)
+            VStack(alignment: .leading, spacing: 0) {
+                dayName(name)
+                if !state.isEmpty { Text(state).font(Typo.body).foregroundStyle(Palette.mute) }
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .padding(.vertical, 8)
+        .frame(minHeight: 48)
+        .ruled()
+        let estimate = estimateText(d, marks)
+        if !estimate.isEmpty { RuledRow(T("cal.day.estimate")) { Text(estimate) } }
+        if let log { loggedRows(log) }
     }
 
-    /// Kopf des gewählten Tages: Datum und „Zyklustag 24“ in einer Zeile, wenn beides ungekürzt passt, sonst der Zyklustag
-    /// unter dem Datum (Blindtest v19, Portugiesisch: „sábado, 19 de / dezembro“ brach neben „Dia do ciclo 24“ um).
-    /// Ohne Verkleinern der Schrift: In `ViewThatFits` kein `minimumScaleFactor` (Fotolauf 26: leere Seiten).
-    @ViewBuilder private func dayHeader(_ d: Date) -> some View {
-        if let cd = cycleDay(d) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    Text(d.longDay)
-                        .font(Typo.sheetTitle)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 0)
-                    Text(T("today.cycleDay", cd))
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
-                        .lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(d.longDay)
-                        .font(Typo.sheetTitle)
-                        .foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("today.cycleDay", cd))
-                        .font(Typo.label)
-                        .foregroundStyle(Palette.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else {
-            CardHeader(d.longDay)
-        }
+    private func dayName(_ name: String) -> some View {
+        Text(name).font(Typo.bodyStrong).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
     }
 
-    private func valueText(_ s: String) -> some View {
-        Text(s).font(Typo.body).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// Was für diesen Tag nur geschätzt ist (vorausberechnete Periode, fruchtbar, Eisprung).
-    @ViewBuilder private func estimateRow(_ d: Date) -> some View {
-        let parts = estimateParts(d)
-        if !parts.isEmpty {
-            RuledRow(T("cal.day.estimate")) { valueText(parts.joined(separator: NoBreak.dot)) }
-        }
-    }
-
-    private func estimateParts(_ d: Date) -> [String] {
-        let m = marks
+    /// Was für diesen Tag nur geschätzt ist. Die Zeile heißt schon „Geschätzt“.
+    private func estimateText(_ d: Date, _ marks: Marks) -> String {
         var parts: [String] = []
-        // Die Zeile heißt schon „Geschätzt“: die Werte ohne zweiten Zusatz.
-        if m.possible.contains(d) { parts.append(T("legend.possible")) }
-        if m.forecast.contains(d) { parts.append(T("legend.period")) }
-        if m.ovulation.contains(d) {
+        if marks.starts.likely.contains(d) { parts.append(T("plant.day.likely.title")) }
+        if marks.starts.possible.contains(d) { parts.append(T("cal.upcoming.start")) }
+        if marks.ovulation.contains(d) {
             parts.append(T("legend.ovulation.plain"))
-        } else if m.fertile.contains(d) {
-            parts.append(T("legend.fertile.plain"))
+        } else if marks.fertile.contains(d) {
+            parts.append(T("legend.fertile.short"))
         }
-        return parts
+        return parts.joined(separator: NoBreak.dot)
     }
 
     /// Eingetragene Angaben: Blutung, Merkmale, ausdrücklich „nein“, Temperatur, Notiz.
     @ViewBuilder private func loggedRows(_ log: DayLog) -> some View {
-        if let f = log.flow {
-            RuledRow(T("group.flow")) { valueText(f.title) }
+        if let flow = log.flow {
+            RuledRow(T("group.flow")) { Text(flow.title) }
         } else if log.isPeriod {
-            RuledRow(T("group.flow")) { valueText(T("legend.measured")) }
+            RuledRow(T("group.flow")) { Text(T("legend.measured")) }
         }
         let symptoms = Symptom.allCases.filter(log.symptoms.contains)
         if !symptoms.isEmpty {
-            RuledRow(T("csv.symptoms")) { valueText(symptoms.map(\.standaloneTitle).joined(separator: NoBreak.dot)) }
+            RuledRow(T("csv.symptoms")) { Text(symptoms.map(\.standaloneTitle).joined(separator: ", ")) }
         }
         let declined = declinedTitles(log.declined)
         if !declined.isEmpty {
-            RuledRow(T("cal.day.no")) { valueText(declined.joined(separator: NoBreak.dot)) }
+            RuledRow(T("cal.day.no")) { Text(declined.joined(separator: ", ")) }
         }
         if let t = log.temperature {
-            RuledRow(T("report.col.temp")) { valueText(t.twoDecimals + " °C") }
+            RuledRow(T("report.col.temp")) { Text(t.twoDecimals + " °C") }
         }
         if !log.note.isEmpty {
-            RuledRow(T("entry.note")) { valueText(log.note) }
+            RuledRow(T("entry.note")) { Text(log.note) }
         }
     }
 
@@ -459,9 +310,11 @@ struct CalendarView: View {
 
     // MARK: Was kommt (geschätzt)
 
+    private enum Sign { case possible, fertile, ovulation }
+
     private struct Upcoming: Identifiable {
         let id: String
-        let kind: LegendItem.Kind
+        let sign: Sign
         let title: String
         let when: String
         let date: Date
@@ -471,63 +324,82 @@ struct CalendarView: View {
         let spans = Diary.periodSpans(logs)
         guard !spans.isEmpty, !settings.paused else { return [] }
         let f = store.forecast(spans)
-        guard let next = f.nextStart else { return [] }
-        var items: [Upcoming] = []
         // Dieselbe Spanne wie auf „Heute“; ab ihrem ersten Tag kann die Periode jeden Tag beginnen.
-        let span = StartSpan.dates(f) ?? next...next
-        items.append(Upcoming(id: "period", kind: .forecast, title: T("cal.upcoming.start"),
+        guard let span = StartSpan.dates(f) else { return [] }
+        var items = [Upcoming(id: "period", sign: .possible, title: T("cal.upcoming.start"),
                               when: span.lowerBound <= today ? T("cal.upcoming.anyDay") : NoBreak.all(DayRange.text(span)),
-                              date: max(span.lowerBound, today)))
-        if store.showsFertile(logs), let upcoming = CycleMath.upcomingFertile(f, today: today) {
-            items.append(Upcoming(id: "fertile", kind: .fertile, title: T("cal.upcoming.fertile"),
-                                  when: DayRange.text(upcoming.window), date: upcoming.window.lowerBound))
-            // Kopfzeile „Was kommt · geschätzt“ deckt alle Zeilen ab: kein „ca.“/„(geschätzt)“ je Zeile.
-            items.append(Upcoming(id: "ovulation", kind: .ovulation, title: T("legend.ovulation.plain"),
-                                  when: upcoming.ovulation.dayMonth, date: upcoming.ovulation))
+                              date: max(span.lowerBound, today))]
+        if store.showsFertile(logs), let next = CycleMath.upcomingFertile(f, today: today) {
+            items.append(Upcoming(id: "fertile", sign: .fertile, title: T("legend.fertile.short"),
+                                  when: NoBreak.all(DayRange.text(next.window)), date: next.window.lowerBound))
+            if settings.goal == .conceive {
+                items.append(Upcoming(id: "ovulation", sign: .ovulation, title: T("legend.ovulation.plain"),
+                                      when: NoBreak.all(next.ovulation.dayMonth), date: next.ovulation))
+            }
         }
         return items.sorted { $0.date < $1.date }
     }
 
-    private var upcoming: some View {
+    @ViewBuilder private var upcoming: some View {
         let items = upcomingItems
-        return VStack(alignment: .leading, spacing: 0) {
-            CardHeader(T("cal.upcoming"))
-                .padding(.horizontal, 4)
-                .padding(.bottom, 8)
-            Hairline()
-            if items.isEmpty {
-                Text(settings.paused ? T("cal.upcoming.paused") : T("cal.upcoming.none"))
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 10)
-            }
-            ForEach(items) { item in
-                HStack(alignment: .center, spacing: 12) {
-                    LegendSwatch(kind: item.kind)
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(item.title).font(Typo.body).foregroundStyle(Palette.ink)
-                            Spacer(minLength: 8)
-                            Text(item.when).font(Typo.body).foregroundStyle(Palette.ink).monospacedDigit()
-                        }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.title).font(Typo.body).foregroundStyle(Palette.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(item.when).font(Typo.body).foregroundStyle(Palette.ink).monospacedDigit()
-                        }
+        if items.isEmpty {
+            NoteText(settings.paused ? T("cal.upcoming.paused") : T("cal.upcoming.none"), font: Typo.body)
+                .padding(.vertical, 12)
+                .ruled()
+        }
+        ForEach(items) { item in
+            HStack(spacing: 12) {
+                sign(item.sign).frame(width: 28)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        Text(item.title).lineLimit(1)
+                        Spacer(minLength: 0)
+                        Text(item.when).lineLimit(1)
                     }
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(item.title)
+                        Text(item.when)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .padding(.horizontal, 4)
-                .padding(.vertical, 10)
-                .frame(minHeight: 48)
-                .overlay(alignment: .bottom) { Hairline() }
-                .accessibilityElement(children: .combine)
+                .font(Typo.body)
+                .foregroundStyle(Palette.ink)
             }
+            .padding(.vertical, 6)
+            .frame(minHeight: 46)
+            .ruled()
+            .accessibilityElement(children: .combine)
         }
     }
 
-    // MARK: Bearbeiten speichern
+    @ViewBuilder private func sign(_ sign: Sign) -> some View {
+        switch sign {
+        case .possible: BloomView(radius: 12.5, outline: true)
+        case .fertile: DotView(radius: 5)
+        // Der Eisprung liegt im fruchtbaren Fenster: derselbe Punkt mit Ring.
+        case .ovulation: DotView(radius: 4).padding(4).overlay { Circle().strokeBorder(Palette.fertile, lineWidth: 1.5) }
+        }
+    }
+
+    // MARK: Knöpfe und Bearbeiten
+
+    @ViewBuilder private var foot: some View {
+        if editing {
+            Button { saveEdit() } label: { Text(T("common.save")) }
+                .buttonStyle(PillStyle())
+            Button { editing = false } label: { Text(T("common.cancel")) }
+                .buttonStyle(PillStyle(kind: .second))
+        } else {
+            // Für kommende Tage gibt es nichts einzutragen.
+            if selected <= today {
+                let hasLog = logs.contains { $0.day == selected && !$0.isEmpty }
+                Button { onAdd(selected) } label: { Text(hasLog ? T("cal.add.change") : T("entry.add")) }
+                    .buttonStyle(PillStyle())
+            }
+            Button { startEdit() } label: { Text(T("cal.edit")) }
+                .buttonStyle(PillStyle(kind: .second))
+        }
+    }
 
     private func startEdit() {
         editDays = Set(logs.filter(\.isPeriod).map(\.day))
@@ -535,8 +407,7 @@ struct CalendarView: View {
     }
 
     private func saveEdit() {
-        let range = Date.distantPast...today
-        Diary.setPeriodDays(editDays, inMonthsOf: range, in: context)
+        Diary.setPeriodDays(editDays, inMonthsOf: Date.distantPast...today, in: context)
         // Nachgetragene Perioden gelten als beendet (keine automatische Fortführung).
         for s in CycleMath.spans(fromDays: editDays) where s.end < today { Diary.endPeriod(startedOn: s.start) }
         // Reicht die bearbeitete Periode bis heute, läuft sie wieder.
@@ -546,95 +417,102 @@ struct CalendarView: View {
     }
 }
 
-/// Ein Tag im Monatsraster: Ziffer mittig (heute dunkler Kreis, gewählt neutrale Fläche mit Rand), Eintrag als Punkt im
-/// Kreis, darunter die Linien: eine dicke = eingetragene Periode, drei dünne = erwartet, eine dünne = könnte schon
-/// beginnen, zwei blaue = fruchtbar. Sie laufen über benachbarte Tage durch und enden an jedem Wochenrand rund.
+/// Ein Tag im Monatsraster: Ziffer (gewählt = Kreis in Tinte, heute = Ring), darunter das Zeichen.
 struct DayCell: View {
     let day: Int
-    let isPeriod: Bool
-    let isForecast: Bool
-    var isPossible: Bool = false
-    let isFertile: Bool
-    var joinsBefore: Bool = false
-    var joinsAfter: Bool = false
-    var possibleJoinsBefore: Bool = false
-    var possibleJoinsAfter: Bool = false
-    var fertileJoinsBefore: Bool = false
-    var fertileJoinsAfter: Bool = false
-    let hasEntry: Bool
+    let mark: CalendarMark
     let isToday: Bool
     let isSelected: Bool
-    let dimmed: Bool
-    private static let circle: CGFloat = 38
+    let isDimmed: Bool
+    let isLarge: Bool
+    @ScaledMetric(relativeTo: .body) private var digits: CGFloat = 19
 
     var body: some View {
-        // Bänder direkt unter der Ziffer (2 pt unter dem Kreis), Luft darunter zur nächsten Woche (Blindtest v15: die
-        // Linien hingen mittig zwischen zwei Zeilen). Der Eintrags-Punkt sitzt im Ziffernkreis unter der Ziffer.
+        let circle: CGFloat = isLarge ? 48 : 38
+        let scale: CGFloat = isLarge ? 1.3 : 1
         VStack(spacing: 0) {
-            dayNumber
-                .frame(maxWidth: .infinity)
-            // Bänder immer in voller Farbe, auch im Nachbarmonat (Blindtest v19: der 30. Nov. stand blassrosa da, die Legende
-            // zeigt kräftiges Koralle). Gedimmt ist nur die Ziffer: Sie sagt „anderer Monat“, das Band „Periode“ – wie im
-            // Kalender des iPhones, wo Termine im Nachbarmonat ihre Farbe behalten. Im Nachbarmonat stehen nur eingetragene
-            // Bänder (`CalendarBands.visible`), keine Vorausberechnung; beim Bearbeiten sind künftige Tage leer.
-            bands
-                .frame(height: 11)
-                .padding(.top, 2)
-            Spacer(minLength: 0)
+            Text(verbatim: "\(day)")
+                .font(.system(size: isLarge ? 28 : min(digits, 23), weight: isToday || isSelected ? .semibold : .regular))
+                .foregroundStyle(isSelected ? Palette.onInk : isDimmed ? Palette.mute : Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: circle, height: circle)
+                .background { if isSelected { Circle().fill(Palette.ink) } }
+                .overlay { if isToday, !isSelected { Circle().strokeBorder(Palette.ink, lineWidth: 1.5) } }
+            Canvas { context, size in draw(context, size, scale) }
+                .frame(height: 27 * scale)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity)
+        .frame(height: isLarge ? 84 : 65, alignment: .top)
         .contentShape(Rectangle())
     }
 
-    private var dayNumber: some View {
-        Text("\(day)")
-            .font(Typo.calendarDay)
-            .lineLimit(1)
-            .minimumScaleFactor(0.6)
-            .foregroundStyle(isToday ? Palette.onInk : Palette.ink)
-            // Nur die Ziffer gedimmt (Blindtest v19), nicht Eintrags-Punkt und Auswahlkreis.
-            .opacity(dimmed ? 0.4 : 1)
-            .frame(width: Self.circle, height: Self.circle)
-            .background {
-                if isToday {
-                    Circle().fill(Palette.ink)
-                } else if isSelected {
-                    Circle().fill(Palette.coralTint)
+    private func draw(_ c: GraphicsContext, _ size: CGSize, _ z: CGFloat) {
+        let y = size.height / 2
+        // Mit Eintrag am selben Tag rücken Zeichen und Blatt auseinander.
+        var x = size.width / 2
+        let isEmpty = mark.kind == .none
+        if mark.hasEntry, !isEmpty { x -= 8 * z }
+        switch mark.kind {
+        case .period(let flow):
+            // Neben dem Blatt höchstens so groß, dass beide in die Spalte passen.
+            let radius = (flow?.bloomRadius ?? Flow.unknownRadius) * z
+            c.bloom(CGPoint(x: x, y: y), mark.hasEntry ? min(radius, 10 * z) : radius)
+        case .likely: c.bloom(CGPoint(x: x, y: y), 13 * z, outline: true)
+        case .possible: c.bloom(CGPoint(x: x, y: y), 9 * z, outline: true)
+        case .fertile: c.dot(CGPoint(x: x, y: y), 4 * z, color: Palette.fertile)
+        case .none: break
+        }
+        if mark.hasEntry {
+            let start = isEmpty ? size.width / 2 - 8 * z : size.width / 2 + 5 * z
+            c.leaf(CGPoint(x: start, y: y + 4 * z), degrees: -28, length: (isEmpty ? 18 : 16) * z)
+        }
+    }
+}
+
+/// „Was die Zeichen heißen“: alle Zeichen des Kalenders in Worten.
+struct LegendSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 8) {
+                    SectionTitle(T("cal.legend.title"))
+                    IconButton(systemImage: "xmark", label: T("core.common.close"), alignment: .trailing) { dismiss() }
                 }
-            }
-            .overlay {
-                if isSelected, !isToday { Circle().strokeBorder(Palette.ink, lineWidth: 1.5) }
-            }
-            .overlay(alignment: .bottom) {
-                // Eintrag: Punkt unter der Ziffer im Kreis (wie im Kalender des iPhones), am heutigen Tag hell.
-                if hasEntry {
-                    Circle()
-                        .fill(isToday ? Palette.onInk : Palette.mute)
-                        .frame(width: 5, height: 5)
-                        .padding(.bottom, 4)
-                        .accessibilityHidden(true)
+                .padding(.bottom, 8)
+                row(T("legend.measured"), T("cal.legend.flow")) { BloomView(radius: 14) }
+                row(T("plant.day.likely.title"), T("plant.estimated")) { BloomView(radius: 16, outline: true) }
+                row(T("cal.upcoming.start"), T("plant.estimated")) { BloomView(radius: 11, outline: true) }
+                if FertileWindow.enabled {
+                    row(T("legend.fertile.short"), T("me.display.note")) { DotView(radius: 5) }
                 }
+                row(T("legend.entry"), T("cal.legend.entry")) { LeafView(length: 25) }
             }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 20)
+            .padding(.bottom, Metrics.pageBottom)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .appBackground()
+        .presentationDetents([.height(440), .large])
+        .limitsLargestType()
     }
 
-    @ViewBuilder private var bands: some View {
-        ZStack {
-            if isPeriod {
-                BandShape(joinsBefore: joinsBefore, joinsAfter: joinsAfter)
-                    .fill(Palette.coral)
-                    .frame(height: 9)
-                    .padding(.leading, joinsBefore ? 0 : 5)
-                    .padding(.trailing, joinsAfter ? 0 : 5)
-            } else if isForecast {
-                ThinLines(count: 3, color: Palette.coral, joinsBefore: joinsBefore, joinsAfter: joinsAfter, inset: 5)
-            } else if isPossible {
-                ThinLines(count: 1, color: Palette.coral, joinsBefore: possibleJoinsBefore, joinsAfter: possibleJoinsAfter,
-                          inset: 5)
-            } else if isFertile {
-                ThinLines(count: 2, color: Palette.fertile, joinsBefore: fertileJoinsBefore, joinsAfter: fertileJoinsAfter,
-                          inset: 5)
+    private func row<Icon: View>(_ title: String, _ detail: String, @ViewBuilder icon: () -> Icon) -> some View {
+        HStack(spacing: 12) {
+            icon().frame(width: 40)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(Typo.body).foregroundStyle(Palette.ink)
+                Text(detail).font(Typo.label).foregroundStyle(Palette.mute)
             }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
+        .frame(minHeight: 62)
+        .ruled()
+        .accessibilityElement(children: .combine)
     }
 }

@@ -14,43 +14,22 @@ struct PlanView: View {
     static let daysBack = 120
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                Text(T("plan.title"))
-                    .font(.system(.title, design: .default, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(T("plan.sub"))
-                    .font(Typo.body)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                Card { MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today) }
+        FootPage {
+            VStack(alignment: .leading, spacing: 8) {
+                AppTitle(T("plan.title"))
+                NoteText(T("plan.sub"), font: Typo.body)
+                MonthPick(day: $start, range: CycleMath.add(-Self.daysBack, to: store.today)...store.today)
+                    .padding(.top, 20)
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, Metrics.gutter)
             .padding(.top, 24)
-            .padding(.bottom, 16)
+        } foot: {
+            Button { save() } label: { Text(T("core.common.continue")) }
+                .buttonStyle(PillStyle(kind: start == nil ? .idle : .main))
+                .disabled(start == nil)
+            Button(action: onContinue) { Text(T("plan.unknown")) }
+                .buttonStyle(PillStyle(kind: .second))
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VStack(spacing: 4) {
-                Button { save() } label: { Text(T("q.finish")) }
-                    .buttonStyle(PillButtonStyle())
-                    .disabled(start == nil)
-                Button(action: onContinue) {
-                    Text(T("plan.unknown"))
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.coralText)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 8)
-            .padding(.bottom, 4)
-            .background(Palette.bg)
-        }
-        .appBackground()
         .coversStatusBar()
         .limitsLargestType()
         .onChange(of: scenePhase) { _, phase in
@@ -58,7 +37,7 @@ struct PlanView: View {
         }
         .onAppear {
             // Nur für Bildschirmfotos: ein gewählter Tag.
-            if start == nil, UserDefaults.standard.bool(forKey: "seedDemo") { start = CycleMath.add(-9, to: store.today) }
+            if start == nil, DemoData.isRequested { start = CycleMath.add(-23, to: store.today) }
         }
     }
 

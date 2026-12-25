@@ -1,0 +1,211 @@
+import Foundation
+
+// Reine Rechnungen und Texte für Heute, Kalender und Verlauf. Ohne Oberfläche, damit sie getestet werden können.
+
+/// Ein Stiel im Verlauf: abgeschlossener (oder laufender) Zyklus.
+struct CycleBar: Equatable, Identifiable, Sendable {
+    var start: Date
+    /// Länge in Tagen; beim laufenden Zyklus die bisherigen Tage.
+    var length: Int
+    var periodLength: Int
+    var isRunning: Bool
+    var id: Date { start }
+
+    /// Länger als üblich möglich: vermutlich fehlt eine eingetragene Periode (Lücke).
+    var isGap: Bool { !isRunning && length > CycleBar.gapThreshold }
+
+    static let gapThreshold = 45
+
+    /// Genauer Durchschnitt der abgeschlossenen Zyklen (z. B. 28,8), nil ohne Zyklus.
+    static func mean(_ lengths: [Int]) -> Double? {
+        guard !lengths.isEmpty else { return nil }
+        return Double(lengths.reduce(0, +)) / Double(lengths.count)
+    }
+
+    /// Aus den Zeilen des Verlaufs (neueste zuerst), laufender Zyklus mit den Tagen bis `today`.
+    static func make(rows: [CycleReport.Row], today: Date) -> [CycleBar] {
+        rows.map { row in
+            let running = row.cycleLength == nil
+            let length = row.cycleLength ?? max(1, CycleMath.days(from: row.start, to: today) + 1)
+            return CycleBar(start: row.start, length: length, periodLength: min(row.periodLength, length), isRunning: running)
+        }
+    }
+}
+
+/// Maßstab des Beets im Verlauf: gleiche Höhe je Tag für alle Stiele, ab null, nie eine gekürzte Achse.
+struct BedScale: Equatable, Sendable {
+    /// Punkte je Tag.
+    let perDay: CGFloat
+    /// Höhe des höchsten Stiels.
+    let tallest: CGFloat
+
+    static let usual: CGFloat = 7.6
+    static let maxHeight: CGFloat = 250
+
+    init(_ lengths: [Int]) {
+        let longest = CGFloat(max(1, lengths.max() ?? 1))
+        perDay = min(Self.usual, Self.maxHeight / longest)
+        tallest = longest * perDay
+    }
+
+    func height(_ days: Double) -> CGFloat { CGFloat(days) * perDay }
+}
+
+/// „Periode hat begonnen“ ist nur um den erwarteten Beginn hervorgehoben (±3 Tage um das Beginn-Fenster), sonst eine
+/// ruhige zweite Handlung. Während einer laufenden Periode und ohne Vorausschau nie hervorgehoben.
+enum PeriodStartEmphasis {
+    static let marginDays = 3
+
+    static func isEmphasized(_ f: Forecast, today: Date) -> Bool {
+        guard f.periodDay == nil, let next = f.nextStart else { return false }
+        let window = f.startWindow ?? next...next
+        let t = CycleMath.day(today)
+        return t >= CycleMath.add(-marginDays, to: window.lowerBound) && t <= CycleMath.add(marginDays, to: window.upperBound)
+    }
+}
+
+extension CycleMath {
+    /// Geschätztes fruchtbares Fenster, das heute läuft oder als nächstes kommt (nie ein vergangenes: kein „vorbei“).
+    static func upcomingFertile(_ f: Forecast, today: Date) -> (window: ClosedRange<Date>, ovulation: Date)? {
+        guard f.lateDays == 0, let fertile = f.fertile, let ovulation = f.ovulation else { return nil }
+        let t = day(today)
+        guard fertile.upperBound < t else { return (fertile, ovulation) }
+        let shift = max(1, f.cycleLength)
+        var lo = fertile.lowerBound, hi = fertile.upperBound, ov = ovulation
+        while hi < t {
+            lo = add(shift, to: lo); hi = add(shift, to: hi); ov = add(shift, to: ov)
+        }
+        return (lo...hi, ov)
+    }
+}
+
+/// Was bei Überfälligkeit dazu gesagt wird: erst Gründe, dann ein vergessener Eintrag, dann der Rat zum Arzt.
+enum LateText {
+    static func make(_ f: Forecast) -> String {
+        if f.suggestsDoctor { return T("today.late.doctor") }
+        if f.mayMissEntry { return T("today.late.missing", f.cycleDay ?? f.lateDays) }
+        return T("phase.late.d")
+    }
+}
+
+/// Zeichen im Kalender. Eingetragenes zählt vor Geschätztem.
+struct CalendarMark: Equatable, Sendable {
+    enum Kind: Equatable, Sendable { case none, period(Flow?), likely, possible, fertile }
+    var kind: Kind = .none
+    var hasEntry = false
+
+    static func make(isPeriod: Bool, flow: Flow?, isLikely: Bool, isPossible: Bool, isFertile: Bool, hasEntry: Bool) -> CalendarMark {
+        var mark = CalendarMark(kind: .none, hasEntry: hasEntry)
+        if isPeriod || flow == .spotting {
+            mark.kind = .period(flow)
+        } else if isLikely {
+            mark.kind = .likely
+        } else if isPossible {
+            mark.kind = .possible
+        } else if isFertile {
+            mark.kind = .fertile
+        }
+        return mark
+    }
+}
+
+/// Muster vor der Periode (Premium): je Beschwerde, in welchen Zyklen sie in den Tagen vor der Periode notiert war.
+struct PatternModel: Equatable, Sendable {
+    struct Row: Equatable, Identifiable, Sendable {
+        let symptom: Symptom
+        /// Je Zyklus: so viele Tage vor der Periode war sie zuletzt notiert, nil = nicht notiert.
+        let days: [Int?]
+        var count: Int { days.compactMap { $0 }.count }
+        var id: String { symptom.rawValue }
+    }
+
+    /// Beginn der gezählten Zyklen, ältester zuerst.
+    var starts: [Date]
+    var rows: [Row]
+
+    /// Gezählt werden nur ganze Zyklen, in denen es vor der nächsten Periode schon Einträge gab.
+    static func make(values: [DayValue], periods: [PeriodSpan], days: Int, limit: Int, top: Int = 4) -> PatternModel {
+        let sorted = periods.sorted { $0.start < $1.start }
+        guard let firstEntry = values.map(\.day).min() else { return PatternModel(starts: [], rows: []) }
+        let cycles = zip(sorted, sorted.dropFirst()).filter { firstEntry < $0.1.start }.suffix(limit)
+        var found: [Symptom: [Int?]] = [:]
+        for (index, cycle) in cycles.enumerated() {
+            let onset = cycle.1.start, from = CycleMath.add(-days, to: onset)
+            for v in values where v.day >= from && v.day < onset {
+                let before = CycleMath.days(from: v.day, to: onset)
+                for s in v.symptoms where s != .dischargeNone {
+                    var list = found[s] ?? Array(repeating: nil, count: cycles.count)
+                    list[index] = min(before, list[index] ?? before)
+                    found[s] = list
+                }
+            }
+        }
+        let rows = found.map { Row(symptom: $0.key, days: $0.value) }
+            .sorted { $0.count != $1.count ? $0.count > $1.count : $0.symptom.rawValue < $1.symptom.rawValue }
+        return PatternModel(starts: cycles.map { $0.0.start }, rows: Array(rows.prefix(top)))
+    }
+}
+
+/// „Wie gestern“: die Angaben, die sich oft wiederholen, mit einem Tipp übernehmen. Nie Blutung, Tests, Sex, Pille,
+/// Temperatur oder Notiz: Die gehören zu genau einem Tag.
+struct RepeatSuggestion: Equatable, Sendable {
+    var day: Date
+    var symptoms: [Symptom]
+
+    static let groups: Set<SymptomGroup> = [.mood, .body, .sleep, .digestion]
+
+    /// Letzter Eintrag vor `day` mit solchen Angaben, höchstens `maxAge` Tage alt.
+    static func make(values: [DayValue], before day: Date, maxAge: Int = 14) -> RepeatSuggestion? {
+        let d = CycleMath.day(day)
+        let last = values.filter { v in
+            v.day < d && CycleMath.days(from: v.day, to: d) <= maxAge && v.symptoms.contains { groups.contains($0.group) }
+        }.max { $0.day < $1.day }
+        guard let last else { return nil }
+        return RepeatSuggestion(day: last.day, symptoms: Symptom.allCases.filter { last.symptoms.contains($0) && groups.contains($0.group) })
+    }
+
+    /// Übernehmen: ergänzt, was noch fehlt. Schon Gewähltes bleibt; ein Gegenstück dazu kommt nicht dazu.
+    func apply(to draft: inout EntryDraft) {
+        for s in symptoms where !draft.symptoms.contains(s) {
+            if let opposite = s.opposite, draft.symptoms.contains(opposite) { continue }
+            draft.toggle(s)
+        }
+    }
+
+    func isTaken(by draft: EntryDraft) -> Bool {
+        symptoms.allSatisfy { s in
+            draft.symptoms.contains(s) || s.opposite.map(draft.symptoms.contains) == true
+        }
+    }
+
+    var text: String { symptoms.map(\.standaloneTitle).joined(separator: ", ") }
+}
+
+/// Kurzfassung eines Tages auf „Heute“. Offen stehen Blutung, Stimmung, Körper und Schlaf; Intimes (Ausfluss, Sex, Tests,
+/// Pille, Verdauung, Temperatur, Notiz, ausdrückliche „nein“) wird nie genannt.
+struct EntrySummary: Equatable, Sendable {
+    /// Offen gezeigte Stichworte in fester Reihenfolge.
+    var shown: [String]
+    /// Anzahl der nicht gezeigten Angaben.
+    var hidden: Int
+
+    static let openGroups: Set<SymptomGroup> = [.mood, .body, .sleep]
+    static let maxShown = 3
+
+    static func make(_ v: DayValue) -> EntrySummary {
+        var shown: [String] = []
+        if let flow = v.flow { shown.append(flow.title) } else if v.isPeriod { shown.append(T("legend.period")) }
+        let ordered = Symptom.allCases.filter(v.symptoms.contains)
+        shown += ordered.filter { openGroups.contains($0.group) }.map(\.standaloneTitle)
+        var hidden = ordered.filter { !openGroups.contains($0.group) }.count + v.declined.count
+        if v.temperature != nil { hidden += 1 }
+        if !v.note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { hidden += 1 }
+        return EntrySummary(shown: shown, hidden: hidden)
+    }
+
+    /// „müde, gereizt, Heißhunger“ (höchstens drei); nur Verborgenes: „vertraulicher Eintrag“.
+    var line: String {
+        guard !shown.isEmpty else { return hidden == 0 ? "" : T("today.entry.private") }
+        return shown.prefix(Self.maxShown).joined(separator: ", ")
+    }
+}

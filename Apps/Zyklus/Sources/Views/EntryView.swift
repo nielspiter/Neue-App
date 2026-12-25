@@ -68,12 +68,13 @@ struct EntryDraft: Equatable {
     }
 }
 
-/// Eintragen: oben „Abbrechen“ und „Speichern“, dann groß der Tag (antippen = anderen Tag wählen), die Blutung als Linie in
-/// vier Stärken und je Frage runde Auswahlfelder. Nichts gewählt heißt „nicht erfasst“, „keine Blutung“ und „nichts davon“
-/// heißen bewusst nein. Speichern geht, sobald sich etwas geändert hat, auch wenn dabei alles abgewählt wurde. Mit
+/// Eintragen: oben „Abbrechen“ und der Tag (antippen = anderen Tag wählen), dann „Wie gestern“ zum Übernehmen, die Blutung
+/// als wachsende Blüte, die Stimmung als kleine Blumen und je Frage runde Auswahlfelder. Nichts gewählt heißt „nicht
+/// erfasst“, „keine Blutung“ und „nichts davon“ heißen bewusst nein. Gespeichert wird unten; der Knopf zählt mit. Mit
 /// Änderungen lässt sich das Blatt nicht wegwischen, und vor einem Tageswechsel fragt die App.
 struct EntryView: View {
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(CycleStore.self) private var store
@@ -83,6 +84,7 @@ struct EntryView: View {
     @State private var draft = EntryDraft()
     /// Gespeicherter Stand des gezeigten Tages.
     @State private var stored = EntryDraft()
+    @State private var suggestion: RepeatSuggestion?
     @State private var saving = false
     @State private var showMore = false
     @State private var pickDay = false
@@ -92,6 +94,7 @@ struct EntryView: View {
 
     private var settings: CycleSettings { store.settings }
     private var today: Date { store.today }
+    private var isLarge: Bool { typeSize.isAccessibilitySize }
     private var selectedDay: Date { draft.day ?? CycleMath.day(day) }
     private var hasChanges: Bool { draft.hasChanges(comparedTo: stored) }
     private var canSave: Bool { hasChanges && !draft.hasInvalidTemperature }
@@ -101,19 +104,20 @@ struct EntryView: View {
     private var showsFertility: Bool {
         settings.goal == .conceive || draft.answer(.group(.fertility)) != .notRecorded || !draft.temperature.isEmpty
     }
+
     private var groups: [SymptomGroup] {
         let pillOpen = showMore || draft.answer(.group(.pill)) != .notRecorded
         return SymptomGroup.allCases.filter { g in
             switch g {
+            case .mood: return false
             case .fertility: return showsFertility
             case .pill: return pillOpen
             default: return true
             }
         }
     }
-    private var hasHiddenGroups: Bool { !groups.contains(.pill) }
 
-    /// Zyklustag des gewählten Tages (für den kleinen Stempel „Zyklustag n“), nil ohne Periode davor.
+    /// Zyklustag des gewählten Tages, nil ohne Periode davor.
     private var cycleDay: Int? {
         guard let start = Diary.periodSpans(logs).last(where: { $0.start <= selectedDay })?.start else { return nil }
         let d = CycleMath.days(from: start, to: selectedDay) + 1
@@ -121,75 +125,54 @@ struct EntryView: View {
     }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
-                    dayHeader
-                    flowRow
-                    ForEach(groups) { g in
-                        if g == .fertility { fertilityCard } else { groupRow(g) }
-                    }
-                    if hasHiddenGroups {
-                        Button { withAnimation(Motion.selectAnimation) { showMore = true } } label: {
-                            LineButtonLabel(title: "+ " + T("entry.more.pill"), chevron: false)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    noteRow
+        FootPage {
+            VStack(alignment: .leading, spacing: 24) {
+                repeatRow
+                flowSection
+                moodSection
+                ForEach(groups) { g in groupSection(g) }
+                if !groups.contains(.pill) {
+                    Chip(title: T("entry.more.pill"), isOn: false) { withAnimation(Motion.selectAnimation) { showMore = true } }
                 }
-                .padding(.horizontal, 20)
-                .padding(.bottom, PremiumMetrics.section)
+                noteSection
             }
-            .safeAreaInset(edge: .top, spacing: 0) { topBar }
-            .background(Palette.surface.ignoresSafeArea())
-            .toolbar(.hidden, for: .navigationBar)
-            .sheet(isPresented: $pickDay, onDismiss: applyPickedDay) { dayPicker }
-            .confirmationDialog(T("entry.switch.title"), isPresented: $confirmSwitch, titleVisibility: .visible) {
-                if canSave { Button(T("entry.switch.save")) { switchDay(saving: true) } }
-                Button(T("entry.discard"), role: .destructive) { switchDay(saving: false) }
-                Button(T("entry.keepEditing"), role: .cancel) { pickedDay = nil }
-            }
-            .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
-                Button(T("entry.discard"), role: .destructive) { discard() }
-                Button(T("entry.keepEditing"), role: .cancel) {}
-            }
+            .padding(.horizontal, Metrics.gutter)
+            .padding(.top, 8)
+        } foot: {
+            saveButton
+        }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar }
+        .sheet(isPresented: $pickDay, onDismiss: applyPickedDay) { dayPicker }
+        .confirmationDialog(T("entry.switch.title"), isPresented: $confirmSwitch, titleVisibility: .visible) {
+            if canSave { Button(T("entry.switch.save")) { switchDay(saving: true) } }
+            Button(T("entry.discard"), role: .destructive) { switchDay(saving: false) }
+            Button(T("entry.keepEditing"), role: .cancel) { pickedDay = nil }
+        }
+        .confirmationDialog(T("entry.discard.title"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+            Button(T("entry.discard"), role: .destructive) { discard() }
+            Button(T("entry.keepEditing"), role: .cancel) {}
         }
         .interactiveDismissDisabled(hasChanges)
         .limitsLargestType()
         .onAppear {
-            if draft.day == nil { load(CycleMath.day(day)) }
+            guard draft.day == nil else { return }
+            load(CycleMath.day(day))
+            #if DEBUG
+            // Bildschirmfotos: Stand nach drei Tipps.
+            if UserDefaults.standard.bool(forKey: "shotDraft") {
+                draft.toggle(Flow.light)
+                draft.toggle(Symptom.calm)
+                draft.toggle(Symptom.cramps)
+            }
+            #endif
         }
     }
 
     // MARK: Kopfleiste
 
-    /// „Abbrechen“ links, „Speichern“ rechts. Eine Zeile darunter sagt, warum Speichern noch nicht geht.
     private var topBar: some View {
-        VStack(alignment: .center, spacing: 6) {
-            topButtons
-            if let hint = saveHint {
-                Text(hint)
-                    .font(Typo.note)
-                    .foregroundStyle(Palette.mute)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .center)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.horizontal, 20)
-        .padding(.top, 12)
-        .padding(.bottom, 4)
-        .background(Palette.surface)
-    }
-
-    private var saveHint: String? {
-        if draft.hasInvalidTemperature { return T("entry.temp.invalid") }
-        return draft.count == 0 && !hasChanges ? T("entry.save.empty") : nil
-    }
-
-    private var topButtons: some View {
-        HStack(spacing: 12) {
+        let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             Button { cancelTapped() } label: {
                 Text(T("common.cancel"))
                     .font(Typo.body)
@@ -199,220 +182,159 @@ struct EntryView: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Spacer(minLength: 8)
-            saveButton
+            if !isLarge { Spacer(minLength: 0) }
+            dayButton
         }
-        // Zwei Knöpfe nebeneinander: größer passen die Wörter nicht mehr in eine Zeile.
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, Metrics.gutter)
+        .padding(.top, 10)
+        .padding(.bottom, 4)
+        .background(Palette.bg)
     }
 
-    // MARK: Kopf: eine Datumszeile
-
-    private var dayHeader: some View {
-        Button {
+    private var dayButton: some View {
+        let name = selectedDay == today ? T("entry.today", today.dayMonthLong) : selectedDay.longDay
+        return Button {
             pickedDay = nil
             pickDay = true
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(selectedDay.longDay)
-                    .font(.system(.title2, design: .default, weight: .semibold))
-                    .foregroundStyle(Palette.ink)
-                HStack(spacing: 6) {
-                    Text((cycleDay.map { T("today.cycleDay", $0) + NoBreak.dot } ?? "") + T("entry.changeDay"))
-                        .font(Typo.body)
-                        .foregroundStyle(Palette.mute)
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundStyle(Palette.mute)
-                        .accessibilityHidden(true)
-                }
+            HStack(spacing: 6) {
+                Text(name)
+                    .font(Typo.bodyStrong)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                Image(systemName: "chevron.down")
+                    .font(.system(size: 12, weight: .semibold))
+                    .accessibilityHidden(true)
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .foregroundStyle(Palette.ink)
+            .frame(minHeight: 44)
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(selectedDay.longDay + (cycleDay.map { ", " + T("today.cycleDay", $0) } ?? "") + ", " + T("entry.changeDay"))
-        .padding(.top, 8)
+        .accessibilityLabel(name + (cycleDay.map { ", " + T("today.cycleDay", $0) } ?? "") + ", " + T("entry.changeDay"))
+    }
+
+    // MARK: Wie gestern
+
+    /// Was sich oft wiederholt, mit einem Tipp übernehmen. Verschwindet, sobald es übernommen ist.
+    @ViewBuilder private var repeatRow: some View {
+        if let suggestion, !suggestion.isTaken(by: draft) {
+            let isYesterday = selectedDay == today && CycleMath.days(from: suggestion.day, to: today) == 1
+            let layout = isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 12))
+            layout {
+                if !isLarge { LeafView(length: 28) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(isYesterday ? T("entry.repeat.yesterday") : T("entry.repeat.last"))
+                        .font(Typo.bodyStrong)
+                        .foregroundStyle(Palette.ink)
+                    Text(suggestion.text)
+                        .font(isLarge ? Typo.body : Typo.label)
+                        .foregroundStyle(Palette.mute)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                LinkButton(title: T("entry.repeat.take")) {
+                    withAnimation(Motion.selectAnimation) { suggestion.apply(to: &draft) }
+                    Haptics.tick()
+                }
+            }
+            .padding(.vertical, 10)
+            .padding(.horizontal, 14)
+            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
+        }
     }
 
     // MARK: Fragen
 
-    /// Frage als Überschrift, darunter die Auswahlfelder. `count` > 0: kleine Zahl der gewählten Angaben dahinter, damit man
-    /// beim Rollen sieht, wo schon etwas gewählt ist (für VoiceOver verborgen, die Gruppe nennt ihre Antwort als Wert).
-    private func section<Content: View>(_ title: String, count: Int = 0,
-                                        tone: GroupTone = .coral,
-                                        @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Text(title)
-                    .font(Typo.sheetTitle)
-                    .foregroundStyle(Palette.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                if count > 0 {
-                    Text(verbatim: "\(count)")
-                        .font(Typo.kicker)
-                        .monospacedDigit()
-                        .foregroundStyle(tone.text)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 2)
-                        .background(tone.tint, in: Capsule())
-                        .accessibilityHidden(true)
-                }
-            }
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionTitle(title)
             content()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Ton der gewählten Felder je Gruppe: Himmelblau für Ausfluss und Kinderwunsch, sonst Koralle (Blutung,
-    /// Körper, Sex, Stimmung, Schlaf, Verdauung, Pille).
-    private func tone(_ g: SymptomGroup) -> GroupTone {
-        switch g {
-        case .body, .sex: return .coral
-        case .discharge, .fertility: return .teal
-        case .mood, .sleep, .digestion, .pill: return .neutral
-        }
-    }
-
-    /// Blutungsstärke als Linie in vier Stärken, dasselbe Zeichen wie die eingetragene Periode im Kalender. Passt die Reihe
-    /// nicht (lange Wörter, große Schrift), stehen die Stufen als Felder nebeneinander und brechen um.
-    private var flowRow: some View {
+    private var flowSection: some View {
         section(T("group.flow")) {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 8) {
-                    ForEach(Flow.allCases) { f in flowLevel(f, stacked: true) }
-                }
-                FlowRows(spacing: 10) {
-                    ForEach(Flow.allCases) { f in flowLevel(f, stacked: false) }
-                }
-            }
-            noButton(.flow, title: T("entry.no.flow"), tone: .coral)
-            if draft.flow == .spotting {
-                Text(T("entry.spotting.note"))
-                    .font(Typo.note)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            FlowTiles(selected: draft.flow) { draft.toggle($0) }
+            noChip(.flow, title: T("entry.no.flow"))
+            if draft.flow == .spotting { NoteText(T("entry.spotting.note"), font: Typo.note) }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityValue(answerText(draft.answer(.flow)))
         .accessibilityHint(T("entry.tristate.hint"))
     }
 
-    /// Dicke der Linie je Stufe.
-    private static let flowLines: [CGFloat] = [3, 7, 13, 20]
-
-    /// Eine Stufe: Linie (Dicke = Stärke) und Wort, gewählt getönt.
-    private func flowLevel(_ f: Flow, stacked: Bool) -> some View {
-        let isOn = draft.flow == f
-        let thickness = Self.flowLines[min(max(f.level, 1), Self.flowLines.count) - 1]
-        let line = Capsule()
-            .fill(Palette.coral)
-            .frame(width: 42, height: thickness)
-            .frame(height: 22)
-            .accessibilityHidden(true)
-        // In der Reihe etwas kleinere Schrift (Beschriftung statt Fließtext), damit „Schmierblutung“ und drei kurze Wörter
-        // auf 353 pt passen (ca. 330 pt); sonst greift die umbrechende Darstellung.
-        let font: Font = stacked
-            ? (isOn ? Font.system(.subheadline, design: .default, weight: .semibold) : Typo.label)
-            : (isOn ? Typo.bodyStrong : Typo.body)
-        let selTone = GroupTone.coral
-        let title = Text(f.title)
-            .font(font)
-            .foregroundStyle(isOn ? selTone.text : Palette.ink)
-            .lineLimit(1)
-            .fixedSize()
-        return Button {
-            draft.toggle(f)
-            Haptics.tick()
-        } label: {
-            Group {
-                if stacked {
-                    VStack(spacing: 6) {
-                        line
-                        title
-                    }
-                    .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity)
-                } else {
-                    HStack(spacing: 8) {
-                        line
-                        title
-                    }
-                    .padding(.vertical, 8)
+    /// Sieben Blumen und „nichts davon“ (nur der Stiel). Bei sehr großer Schrift je Stimmung eine Zeile.
+    private var moodSection: some View {
+        let moods = SymptomGroup.mood.symptoms
+        let columns = isLarge ? [GridItem(.flexible())] : Array(repeating: GridItem(.flexible(), spacing: 6), count: 4)
+        return section(T("group.mood")) {
+            LazyVGrid(columns: columns, spacing: 6) {
+                ForEach(moods) { s in
+                    moodTile(s, title: s.title, isOn: draft.symptoms.contains(s)) { draft.toggle(s) }
+                }
+                moodTile(nil, title: T("entry.no.group"), isOn: draft.declined.contains(.group(.mood))) {
+                    draft.toggleNo(.group(.mood))
                 }
             }
-            .padding(.horizontal, stacked ? 6 : 14)
-            .frame(minWidth: 44, minHeight: 46)
-            // Ohne Rand wie die Auswahlfelder (Blindtest v22, Maßnahme 2): ruhige Fläche, gewählt Koralle-Tönung.
-            .background(isOn ? selTone.tint : Palette.chipFill,
-                        in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-            .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityValue(answerText(draft.answer(.group(.mood))))
+        .accessibilityHint(T("entry.tristate.hint"))
+    }
+
+    private func moodTile(_ mood: Symptom?, title: String, isOn: Bool, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            Haptics.tick()
+        } label: {
+            let layout = isLarge ? AnyLayout(HStackLayout(spacing: 14)) : AnyLayout(VStackLayout(spacing: 2))
+            layout {
+                MoodFigure(mood: mood, color: isOn ? Palette.onInk : Palette.passed)
+                Text(title)
+                    .font(isLarge ? (isOn ? Typo.bodyStrong : Typo.body) : (isOn ? Typo.labelStrong : Typo.label))
+                    .foregroundStyle(isOn ? Palette.onInk : Palette.ink)
+                    .lineLimit(isLarge ? 2 : 1)
+                    .minimumScaleFactor(isLarge ? 1 : 0.6)
+                    .frame(maxWidth: .infinity, alignment: isLarge ? .leading : .center)
+            }
+            .padding(.horizontal, isLarge ? 12 : 3)
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .background {
+                let shape = RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous)
+                if isOn { shape.fill(Palette.ink) } else if isLarge { shape.fill(Palette.soft) }
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(f.title)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
     }
 
-    private func groupRow(_ g: SymptomGroup) -> some View {
-        let chosen = draft.symptoms.filter { $0.group == g && $0 != g.noneSymptom }.count
-        return section(g.title, count: chosen, tone: tone(g)) {
-            if g == .fertility {
-                Text(T("entry.lh.note"))
-                    .font(Typo.note)
-                    .foregroundStyle(Palette.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            // „nein“ als letzte, zurückhaltende Kapsel in derselben Reihe (Blindtest v12: gleiche Form wie die Felder,
-            // gestrichelter Rand, Nebentext-Grau); eigenes „nein“-Merkmal (z. B. „kein Ausfluss“) ebenso.
-            FlowRows(spacing: 10) {
+    private func groupSection(_ g: SymptomGroup) -> some View {
+        section(g.title) {
+            if g == .fertility { NoteText(T("entry.lh.note"), font: Typo.note) }
+            // „nein“ steht als letztes Feld in der Reihe; der Ausfluss hat dafür ein eigenes Merkmal.
+            FlowRows(spacing: 8) {
                 ForEach(g.symptoms.filter { $0 != g.noneSymptom }) { s in
-                    chip(s, tone: tone(g))
+                    Chip(title: s.title, isOn: draft.symptoms.contains(s)) { draft.toggle(s) }
                 }
                 if let none = g.noneSymptom {
-                    NoneChip(title: none.title, isOn: draft.symptoms.contains(none), tone: tone(g)) {
-                        draft.toggle(none)
-                        Haptics.tick()
-                    }
+                    Chip(title: none.title, isOn: draft.symptoms.contains(none), isQuiet: true) { draft.toggle(none) }
                 } else {
-                    noButton(.group(g), title: T("entry.no.group"), tone: tone(g))
+                    noChip(.group(g), title: T("entry.no.group"))
                 }
             }
+            if g == .fertility { temperatureRow }
         }
+        .accessibilityElement(children: .contain)
         .accessibilityValue(answerText(draft.answer(.group(g))))
         .accessibilityHint(T("entry.tristate.hint"))
     }
 
-    /// Kinderwunsch (LH-Test, Schwangerschaftstest) und Temperatur in einer eigenen hellen Karte.
-    private var fertilityCard: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            groupRow(.fertility)
-            Hairline()
-            temperatureRow
-        }
-        .padding(16)
-        .background(Palette.inset, in: RoundedRectangle(cornerRadius: Leicht.radius, style: .continuous))
-    }
-
-    private func chip(_ s: Symptom, tone: GroupTone) -> some View {
-        // Alle Merkmale als reine Wort-Kapseln (Blindtest v13: Wetter-Bildchen nur bei Stimmungen, Beschwerden ohne –
-        // uneinheitlich; für Krämpfe, Brust, Pickel, Blähbauch gibt es keine eindeutigen SF-Symbole).
-        // In der hellen Kinderwunsch-Karte (#F6F7F9) weiße Felder, sonst die ruhige Fläche auf dem weißen Blatt.
-        ChoiceChip(title: s.title, isOn: draft.symptoms.contains(s), tone: tone,
-                   fill: s.group == .fertility ? Palette.surface : Palette.chipFill) {
-            draft.toggle(s)
-            Haptics.tick()
-        }
-    }
-
-    /// „nein“ einer Frage („keine Blutung“, „nichts davon“) als zurückhaltende Kapsel am Ende der Gruppe.
-    private func noButton(_ q: EntryQuestion, title: String, tone: GroupTone) -> some View {
-        NoneChip(title: title, isOn: draft.declined.contains(q), tone: tone) {
-            draft.toggleNo(q)
-            Haptics.tick()
-        }
+    private func noChip(_ q: EntryQuestion, title: String) -> some View {
+        Chip(title: title, isOn: draft.declined.contains(q), isQuiet: true) { draft.toggleNo(q) }
     }
 
     private func answerText(_ a: EntryAnswer) -> String {
@@ -425,7 +347,7 @@ struct EntryView: View {
 
     private var temperatureRow: some View {
         VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .center, spacing: 10) {
+            HStack(spacing: 10) {
                 Text(T("report.col.temp"))
                     .font(Typo.body)
                     .foregroundStyle(Palette.ink)
@@ -439,13 +361,16 @@ struct EntryView: View {
                     .frame(maxWidth: 130, minHeight: 44)
                 Text(verbatim: "°C").font(Typo.label).foregroundStyle(Palette.mute)
             }
+            .padding(.top, 6)
+            .ruled()
             if draft.hasInvalidTemperature {
                 Text(T("entry.temp.invalid")).font(Typo.note).foregroundStyle(Palette.coralText)
             }
         }
+        .padding(.top, 6)
     }
 
-    private var noteRow: some View {
+    private var noteSection: some View {
         section(T("entry.note")) {
             TextField(T("entry.note.placeholder"), text: $draft.note, axis: .vertical)
                 .lineLimit(2...5)
@@ -453,29 +378,28 @@ struct EntryView: View {
                 .foregroundStyle(Palette.ink)
                 .padding(14)
                 .frame(minHeight: 44)
-                .background(Palette.inset, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .background(Palette.soft, in: RoundedRectangle(cornerRadius: Metrics.tile, style: .continuous))
         }
     }
 
-    /// „Speichern“ oben rechts: gefüllt, sobald es etwas zu speichern gibt, sonst grau und gut lesbar.
+    // MARK: Speichern
+
+    /// „3 Angaben speichern“; ohne Änderung grau mit dem Grund. Nicht gesperrt: Das System blasst gesperrte Knöpfe so weit
+    /// aus, dass man sie kaum lesen kann. `save()` prüft selbst.
     private var saveButton: some View {
-        let active = canSave
-        return Button { save() } label: {
-            Text(active && draft.count > 0 ? T("entry.save.count", draft.count) : T("entry.save"))
-                .font(Typo.bodyStrong)
-                .foregroundStyle(active ? Palette.onAction : Palette.mute)
-                .lineLimit(1)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 40)
-                .background(active ? Palette.action : Palette.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(active ? Color.clear : Palette.line, lineWidth: 1))
-                .frame(minHeight: 44)
-                .contentShape(Capsule())
+        Button { save() } label: { Text(saveTitle) }
+            .buttonStyle(PillStyle(kind: canSave ? .main : .idle))
+            .disabled(saving)
+    }
+
+    private var saveTitle: String {
+        if draft.hasInvalidTemperature { return T("entry.temp.invalid") }
+        guard hasChanges else { return draft.count == 0 ? T("entry.save.empty") : T("entry.save.same") }
+        switch draft.count {
+        case 0: return T("entry.save")
+        case 1: return T("entry.save.one")
+        default: return T("entry.save.count", draft.count)
         }
-        .buttonStyle(.plain)
-        // Nicht gesperrt: Das System blasst gesperrte Knöpfe so weit aus, dass man sie kaum lesen kann. `save()` prüft selbst.
-        .disabled(saving)
-        .accessibilityHint(saveHint ?? "")
     }
 
     private var dayPicker: some View {
@@ -485,7 +409,7 @@ struct EntryView: View {
                            selection: Binding(get: { pickedDay ?? selectedDay }, set: { pickedDay = CycleMath.day($0) }),
                            in: CycleMath.add(-3650, to: today)...Date.now, displayedComponents: .date)
                     .datePickerStyle(.graphical)
-                    .tint(Palette.coralText)
+                    .tint(Palette.action)
                     .padding()
             }
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(T("common.done")) { pickDay = false } } }
@@ -519,6 +443,7 @@ struct EntryView: View {
     private func load(_ d: Date) {
         stored = EntryDraft.from(Diary.log(for: d, in: context), day: d)
         draft = stored
+        suggestion = RepeatSuggestion.make(values: Diary.all(context).map(\.value), before: d)
         pickedDay = nil
     }
 

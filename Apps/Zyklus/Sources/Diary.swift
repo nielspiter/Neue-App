@@ -72,8 +72,8 @@ enum Diary {
         return undo
     }
 
-    /// Zustand des Tages vor „Periode hat heute begonnen“ (für „Rückgängig“).
-    struct StartUndo: Equatable {
+    /// Zustand des Tages vor „Periode hat heute begonnen“ (für „Rückgängig“, das den ganzen Tag bleibt).
+    struct StartUndo: Equatable, Codable {
         var day: Date
         var existed: Bool
         var wasPeriod: Bool
@@ -83,19 +83,41 @@ enum Diary {
         var reopened: Date?
     }
 
-    /// „Rückgängig“: den Tag so herstellen, wie er vor dem Tipp war.
-    static func undoStart(_ undo: StartUndo, in context: ModelContext) {
-        guard let entry = log(for: undo.day, in: context) else { return }
-        if undo.existed {
-            entry.isPeriod = undo.wasPeriod
-            entry.flowRaw = undo.flowRaw
-            entry.declinedRaw = undo.declinedRaw
-            if entry.isEmpty { context.delete(entry) }
+    /// Rücknahme des Tipps von heute merken, auch über einen Neustart der App.
+    static func remember(_ undo: StartUndo?) {
+        if let undo, let data = try? JSONEncoder().encode(undo) {
+            UserDefaults.standard.set(data, forKey: undoKey)
         } else {
-            context.delete(entry)
+            UserDefaults.standard.removeObject(forKey: undoKey)
         }
+    }
+
+    /// Gemerkte Rücknahme, nur am selben Tag und solange er noch als Periodentag eingetragen ist.
+    static func rememberedUndo(today: Date, logs: [DayLog]) -> StartUndo? {
+        guard let data = UserDefaults.standard.data(forKey: undoKey),
+              let undo = try? JSONDecoder().decode(StartUndo.self, from: data), undo.day == CycleMath.day(today),
+              logs.contains(where: { $0.day == undo.day && $0.isPeriod }) else { return nil }
+        return undo
+    }
+
+    /// „Rückgängig“: Periode und Blutung des Tages wie vor dem Tipp. Was danach dazugekommen ist (Beschwerden, Notiz),
+    /// bleibt stehen.
+    static func undoStart(_ undo: StartUndo, in context: ModelContext) {
+        remember(nil)
+        guard let entry = log(for: undo.day, in: context) else { return }
+        entry.isPeriod = undo.wasPeriod
+        entry.flowRaw = undo.flowRaw
+        if EntryQuestion.decode(undo.declinedRaw ?? "").contains(.flow) { entry.declined.insert(.flow) }
+        if entry.isEmpty { context.delete(entry) }
         try? context.save()
         if let start = undo.reopened { endPeriod(startedOn: start) }
+    }
+
+    /// Stärke eines laufenden Periodentags setzen („Wie stark ist sie heute?“); derselbe Tipp noch einmal nimmt sie weg.
+    static func setFlow(_ flow: Flow, on day: Date, in context: ModelContext) {
+        guard flow.countsAsPeriod, let entry = log(for: day, in: context), entry.isPeriod else { return }
+        entry.flow = entry.flow == flow ? nil : flow
+        try? context.save()
     }
 
     /// Tage, die eine offene Periode bis heute ergänzt: ab dem Tag nach dem letzten eingetragenen bis zur üblichen
@@ -162,6 +184,7 @@ enum Diary {
     }
 
     private static let endedKey = "endedPeriods"
+    private static let undoKey = "startUndo"
 
     /// Ist ein Tag nach dem Speichern ein Periodentag? Blutung (außer Schmierblutung) ja; „keine Blutung“,
     /// Schmierblutung oder eine wieder abgewählte Stärke nein; ohne Angabe bleibt es, wie es war.
@@ -252,36 +275,96 @@ enum Diary {
         for log in all(context) { context.delete(log) }
         try? context.save()
         UserDefaults.standard.removeObject(forKey: endedKey)
+        remember(nil)
     }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES`): erfundene Beispiel-Einträge der letzten Monate.
+/// Nur für automatische Bildschirmfotos (`-seedDemo YES`): erfundene Einträge. Sie ERSETZEN alles, was schon da ist, damit
+/// jedes Foto denselben Stand zeigt. `-seedCase` wählt den Fall. In der veröffentlichten Fassung ohne Wirkung.
 @MainActor
 enum DemoData {
-    static func seedIfRequested(context: ModelContext) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<DayLog>())) ?? 0) == 0 else { return }
-        for log in samples() { context.insert(log) }
-        try? context.save()
-    }
+    enum Case: String, CaseIterable {
+        /// Tag 24 von etwa 29, vier Tage nach dem Fenster, Eintrag von gestern.
+        case usual
+        /// Noch nichts eingetragen.
+        case empty
+        /// Die Periode begann heute.
+        case start
+        /// Dritter Tag der Periode.
+        case period
+        /// Drei Tage später als geschätzt.
+        case late
+        /// Kinderwunsch, zwei Tage vor den fruchtbaren Tagen.
+        case conceive
 
-    /// Sechs Zyklen mit 28–30 Tagen; die letzte Periode begann vor 23 Tagen.
-    static func samples(today: Date = .now) -> [DayLog] {
-        let lengths = [29, 28, 30, 29, 28, 29]
-        var start = CycleMath.add(-23, to: today)
-        var starts = [start]
-        for l in lengths.dropLast() { start = CycleMath.add(-l, to: start); starts.append(start) }
-        var result: [DayLog] = []
-        let syms: [[Symptom]] = [[.cramps, .tired], [.cramps, .headache], [.bloating], [.cramps, .irritable], [.tired], [.backPain]]
-        for (i, s) in starts.enumerated() {
-            for k in 0..<5 {
-                let flow: Flow = k == 0 ? .medium : k < 3 ? .heavy : .light
-                result.append(DayLog(day: CycleMath.add(k, to: s), isPeriod: true, flow: flow,
-                                     symptoms: k < 2 ? Set(syms[i % syms.count]) : []))
+        /// So viele Tage ist der Beginn der letzten Periode her.
+        var daysAgo: Int {
+            switch self {
+            case .usual, .empty: return 23
+            case .start: return 0
+            case .period: return 2
+            case .late: return 33
+            case .conceive: return 8
             }
         }
-        result.append(DayLog(day: CycleMath.add(-9, to: today), symptoms: [.eggWhite, .libidoHigh]))
-        result.append(DayLog(day: CycleMath.add(-1, to: today), symptoms: [.irritable, .cravings, .tired], note: ""))
+    }
+
+    static var isRequested: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "seedDemo")
+        #else
+        return false
+        #endif
+    }
+
+    static func seedIfRequested(context: ModelContext, store: CycleStore) {
+        guard isRequested else { return }
+        seed(Case(rawValue: UserDefaults.standard.string(forKey: "seedCase") ?? "") ?? .usual, context: context, store: store)
+    }
+
+    static func seed(_ example: Case, context: ModelContext, store: CycleStore) {
+        Diary.deleteAll(in: context)
+        var settings = CycleSettings()
+        settings.goal = example == .conceive ? .conceive : .track
+        store.settings = settings
+        store.plan = ReminderPlan(periodSoon: example != .empty)
+        guard example != .empty else { return }
+        for log in samples(example) where example != .start || log.day < CycleMath.day(.now) { context.insert(log) }
+        try? context.save()
+        for span in Diary.periodSpans(Diary.all(context)) where span.end < CycleMath.add(-3, to: .now) {
+            Diary.endPeriod(startedOn: span.start)
+        }
+        if example == .start { Diary.remember(Diary.startPeriod(on: .now, in: context)) }
+    }
+
+    /// Längen der abgeschlossenen Zyklen, neueste zuerst.
+    static let lengths = [29, 29, 28, 30, 29]
+    private static let flows: [Flow] = [.medium, .heavy, .heavy, .light, .light]
+    /// Beschwerden vor der Periode, je Zyklus (neueste zuerst): Tage vorher.
+    private static let before: [[Int: Set<Symptom>]] = [
+        [3: [.cravings, .tired], 1: [.irritable]], [4: [.cravings], 2: [.headache]], [:],
+        [2: [.cravings, .tired], 1: [.irritable]], [3: [.cravings], 1: [.tired]]
+    ]
+
+    static func samples(_ example: Case = .usual, today: Date = .now) -> [DayLog] {
+        var start = CycleMath.add(-example.daysAgo, to: today)
+        var starts = [start]
+        for l in lengths { start = CycleMath.add(-l, to: start); starts.append(start) }
+        var result: [DayLog] = []
+        for (i, s) in starts.enumerated() {
+            for (k, flow) in flows.enumerated() where i > 0 || k <= example.daysAgo {
+                let symptoms: Set<Symptom> = k == 0 ? [.cramps, .tired] : k == 1 ? [.cramps] : []
+                result.append(DayLog(day: CycleMath.add(k, to: s), isPeriod: true, flow: flow, symptoms: symptoms))
+            }
+            guard i < before.count else { continue }
+            for (days, symptoms) in before[i] {
+                result.append(DayLog(day: CycleMath.add(-days, to: s), symptoms: symptoms))
+            }
+        }
+        if example.daysAgo >= 23 {
+            result.append(DayLog(day: CycleMath.add(-9, to: today), symptoms: [.eggWhite, .libidoHigh]))
+            result.append(DayLog(day: CycleMath.add(-1, to: today), symptoms: [.irritable, .cravings, .tired]))
+        }
         return result
     }
 }

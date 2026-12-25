@@ -24,8 +24,8 @@ ZAPIS W KILKA SEKUND
 • Prawie 40 objawów w grupach: nastrój, ciało i ból, wydzielina, sen i energia, trawienie i apetyt, seks i ochota, tabletka. Do tego notatka.
 • Wcześniejsze okresy dodasz lub poprawisz w kalendarzu.
 
-TWÓJ CYKL JAKO LINIA
-Do dziś cykl jest jedną linią, od dziś linia się rozdziela: jedna odnoga na każdą długość ostatnich cykli. Widzisz zakres zamiast jednego dnia. W historii każdy cykl jest na tej samej skali.
+TWÓJ CYKL JAKO ROŚLINA
+Cykl rośnie, a okres to kwiat. Puste kwiaty pokazują najwcześniejszy, najbardziej prawdopodobny i najpóźniejszy dzień. Widzisz zakres zamiast jednego dnia. W historii każdy cykl jest na tej samej skali.
 
 UCZCIWA PROGNOZA
 • Następny okres jako zakres, np. „za 5–7 dni” i „24–26 gru, szacunek”, nigdy jako jeden dzień.
@@ -71,7 +71,7 @@ miesiączka,cykl,kalendarz,owulacja,płodne,dni,dziennik,temperatura,tabletka,gi
 
 ## Neu in dieser Version
 
-Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, cykl jako linia, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
+Pierwsza wersja Calendula: zapis okresu jednym dotknięciem, cykl jako roślina, uczciwie szacowana prognoza, raport PDF dla ginekolożki i osiem języków. Wszystko zostaje na Twoim iPhonie.
 
 ## Datenschutz-Etiketten
 
@@ -101,6 +101,6 @@ Gezählt mit Python am 24.12.2026 (Zeichen = `len(text)`, Stichwörter = UTF-8-B
 | Name | 9 | 30 | ja |
 | Untertitel | 26 | 30 | ja |
 | Werbetext | 137 | 170 | ja |
-| Beschreibung | 3848 | 4000 | ja |
+| Beschreibung | 3823 | 4000 | ja |
 | Schlüsselwörter | 99 Bytes | 100 | ja |
-| Neu in dieser Version | 184 | 4000 | ja |
+| Neu in dieser Version | 186 | 4000 | ja |

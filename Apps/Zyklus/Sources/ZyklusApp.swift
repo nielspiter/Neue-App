@@ -30,30 +30,21 @@ struct ZyklusApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: {
-                    AppRecipe.apply($0)
-                    store.settings = CycleSettings.load()
-                },
-                plan: { _, next in PlanView(onContinue: next) },
-                main: { RootView() }
-            )
-            .environment(core)
-            .environment(badges)
-            .environment(store)
-            .environment(\.theme, AppRecipe.theme)
-            .environment(\.locale, AppLanguageChoice.locale)
-            .environment(\.onboardingHero, AnyView(WelcomePicture()))
-            // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL-Nachtrag 04:40).
-            .id(language)
-            // Kern-Texte, Bezahlseite und Abzeichen in der neuen Sprache. Käufe und Erinnerungen bleiben, wie sie sind.
-            .onChange(of: language) { _, _ in
-                CoreText.apply(language: AppLanguageChoice.resolvedCode, overrides: AppRecipe.coreTexts)
-                core.paywall = AppRecipe.paywall
-                badges = BadgeStore(badges: AppRecipe.badges)
-            }
+            StartRoot()
+                .environment(core)
+                .environment(badges)
+                .environment(store)
+                .environment(\.theme, AppRecipe.theme)
+                .environment(\.locale, AppLanguageChoice.locale)
+                .tint(Palette.coralText)
+                // Sprache sofort umschalten: alle Ansichten neu zeichnen (SOLL-Nachtrag 04:40).
+                .id(language)
+                // Kern-Texte, Bezahlseite und Abzeichen in der neuen Sprache. Käufe und Erinnerungen bleiben, wie sie sind.
+                .onChange(of: language) { _, _ in
+                    CoreText.apply(language: AppLanguageChoice.resolvedCode, overrides: AppRecipe.coreTexts)
+                    core.paywall = AppRecipe.paywall
+                    badges = BadgeStore(badges: AppRecipe.badges)
+                }
         }
         .modelContainer(for: DayLog.self)
     }
