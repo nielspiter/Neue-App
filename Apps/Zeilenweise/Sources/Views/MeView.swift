@@ -2,75 +2,92 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// „Ich“: Sprachen als ruhige Zeilen mit Auswahl, Seiten und Abo (mit dem Stand des Monats), was mit den Daten geschieht.
-/// Preise stehen nur auf der Bezahlseite.
+/// „Ich“: wie viele Seiten frei sind, Sprachen, Bildnachweise, Zustimmung, Rechtliches, Löschen. Preise stehen nur auf der Bezahlseite.
 struct MeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
     @AppStorage(AppLang.key) private var appLanguage = AppLang.system
     @AppStorage(TargetLanguage.key) private var target = ""
-    @State private var showsMore = false
+    @State private var path: [Page] = []
+    @State private var showsConsent = false
+    @State private var asksToDelete = false
     let onLanguageChange: () -> Void
 
+    private enum Page: Hashable { case credits, legal }
+
     var body: some View {
-        NavigationStack {
-            ScrollViewReader { reader in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 20)
-                            .accessibilityAddTraits(.isHeader)
-                        RuleLabel(text: T("me.languages")).padding(.bottom, 4)
-                        choice(T("me.target"), value: name(currentTarget)) {
-                            ForEach(AppLang.codes, id: \.self) { code in
-                                option(name(code), selected: code == currentTarget) { TargetLanguage.choose(code); target = code }
-                            }
-                        }
-                        choice(T("me.appLanguage"), value: appLanguage == AppLang.system ? T("lang.system") : AppLang.ownName(appLanguage)) {
-                            option(T("lang.system"), selected: appLanguage == AppLang.system) { pick(AppLang.system) }
-                            ForEach(AppLang.codes, id: \.self) { code in
-                                option(AppLang.ownName(code), selected: code == appLanguage) { pick(code) }
-                            }
-                        }
-                        note(T("me.target.hint")).padding(.top, 10)
-
-                        RuleLabel(text: T("me.pages")).padding(.top, 32)
-                        pagesAndPlan.padding(.top, 10)
-
-                        RuleLabel(text: T("me.data")).padding(.top, 32)
-                        dataBlock.padding(.top, 8)
-
-                        Rectangle().fill(Ink.rule).frame(height: 0.5).padding(.top, 20)
-                        Button { showsMore = true } label: {
-                            row { Text(T("me.more")).font(Typo.body).foregroundStyle(Ink.text) } trailing: {
-                                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Ink.muted)
-                            }
-                        }
-                        .buttonStyle(.plain)
-                        .id("end")
-                    }
-                    .padding(.horizontal, StyleMetrics.margin)
-                    .padding(.top, 10)
-                    .padding(.bottom, StyleMetrics.endPadding)
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(T("tab.me")).font(Typo.screenTitle).foregroundStyle(Ink.text).padding(.bottom, 18)
+                        .accessibilityAddTraits(.isHeader)
+                    pages
+                    languages.padding(.top, 24)
+                    more.padding(.top, 36)
+                    deletion.padding(.top, 36)
                 }
-                .task {
-                    if ScreenshotSupport.scrollsToEnd {
-                        try? await Task.sleep(for: .milliseconds(400))
-                        reader.scrollTo("end", anchor: .bottom)
-                    }
-                    if ScreenshotSupport.opensSettings { showsMore = true }
-                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, StyleMetrics.margin)
+                .padding(.top, 14)
+                .padding(.bottom, StyleMetrics.endPadding)
             }
             .deskBackground()
             .keepsClockClear()
             .toolbar(.hidden, for: .navigationBar)
-            .navigationDestination(isPresented: $showsMore) {
-                CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
-                    // Die Menüleiste liegt über geöffneten Unterseiten: Platz lassen, damit auch die letzte Zeile erreichbar ist.
-                    .safeAreaInset(edge: .bottom, spacing: 0) { Color.clear.frame(height: 60).allowsHitTesting(false) }
-                    .task { if ScreenshotSupport.opensSettings { await ScreenshotSupport.scrollDown() } }
+            .navigationDestination(for: Page.self) { page in
+                switch page {
+                case .credits:
+                    CreditsView()
+                case .legal:
+                    CoreSettingsView(onDeleteAllData: deleteAll) { EmptyView() }
+                        .navigationTitle(T("me.legal"))
+                        .navigationBarTitleDisplayMode(.inline)
+                        .toolbar(.visible, for: .navigationBar)
+                        .task { if ScreenshotSupport.opensSettings { await ScreenshotSupport.scrollDown() } }
+                }
+            }
+            .task {
+                if ScreenshotSupport.opensSettings { path = [.legal] }
+                if ScreenshotSupport.opensCredits { path = [.credits] }
             }
         }
+    }
+
+    // MARK: Seiten
+
+    private var pages: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Group {
+                if core.purchases.hasAccess {
+                    let month = MonthlyPages.own
+                    headline(T("me.pages.month", month.used, MonthlyPages.limit))
+                    note(T("me.pages.rule", month.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
+                } else {
+                    let left = core.gate.freeScansLeft
+                    headline(left == 1 ? T("me.free.one") : T("me.free", left))
+                    note(T("me.free.samples"))
+                }
+            }
+            let pack = PackPages.own.left(of: core.gate.paidScansLeft)
+            if pack > 0 {
+                Text(pack == 1 ? T("me.pages.pack.one") : T("me.pages.pack", pack)).font(Typo.body).foregroundStyle(Ink.text).padding(.top, 10)
+                if core.purchases.hasAccess { note(T("me.pages.pack.rule", MonthlyPages.limit)) }
+            }
+            if !core.purchases.hasAccess {
+                Button { core.isPaywallPresented = true } label: { Text(T("me.offers")).frame(maxWidth: .infinity) }
+                    .buttonStyle(BlockButtonStyle())
+                    .padding(.top, 14)
+            }
+        }
+    }
+
+    private func headline(_ text: String) -> some View {
+        Text(text).font(Typo.bold(28, .title1)).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 4)
     }
 
     // MARK: Sprachen
@@ -85,6 +102,24 @@ struct MeView: View {
         onLanguageChange()
     }
 
+    private var languages: some View {
+        VStack(spacing: 0) {
+            choice(T("me.target"), value: name(currentTarget)) {
+                Section(T("me.target.hint")) {
+                    ForEach(AppLang.codes, id: \.self) { code in
+                        option(name(code), selected: code == currentTarget) { TargetLanguage.choose(code); target = code }
+                    }
+                }
+            }
+            choice(T("me.appLanguage"), value: appLanguage == AppLang.system ? T("lang.system") : AppLang.ownName(appLanguage)) {
+                option(T("lang.system"), selected: appLanguage == AppLang.system) { pick(AppLang.system) }
+                ForEach(AppLang.codes, id: \.self) { code in
+                    option(AppLang.ownName(code), selected: code == appLanguage) { pick(code) }
+                }
+            }
+        }
+    }
+
     private func option(_ title: String, selected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) { if selected { Label(title, systemImage: "checkmark") } else { Text(title) } }
     }
@@ -92,87 +127,115 @@ struct MeView: View {
     /// Zeile mit Beschriftung links und gewähltem Wert rechts; ein Tipp öffnet die Auswahl.
     private func choice<Options: View>(_ label: String, value: String, @ViewBuilder options: () -> Options) -> some View {
         Menu(content: options) {
-            row { Text(label).font(Typo.body).foregroundStyle(Ink.text) } trailing: {
-                HStack(spacing: 6) {
-                    Text(value).font(Typo.body).foregroundStyle(Ink.accentText)
-                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Ink.accentText)
+            ListRow(title: label) {
+                HStack(spacing: 8) {
+                    Text(value).font(Typo.body)
+                    Image(systemName: "chevron.up.chevron.down").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
                 }
+                .foregroundStyle(Ink.accentText)
             }
         }
         .accessibilityLabel(label)
         .accessibilityValue(value)
     }
 
-    private func row<Leading: View, Trailing: View>(@ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing) -> some View {
+    // MARK: Nachweise, Zustimmung, Rechtliches
+
+    private var more: some View {
         VStack(spacing: 0) {
-            // Passt beides nicht nebeneinander (große Schrift, lange Wörter), steht der Wert darunter.
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { leading().fixedSize(); Spacer(minLength: 0); trailing().fixedSize() }
-                VStack(alignment: .leading, spacing: 4) { leading(); trailing() }.frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .padding(.vertical, 8)
-            .frame(minHeight: 55)
-            Rectangle().fill(Ink.rule).frame(height: 0.5)
-        }
-        .contentShape(Rectangle())
-    }
-
-    private func note(_ text: String) -> some View {
-        Text(text).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
-    }
-
-    // MARK: Seiten & Abo
-
-    private var pagesAndPlan: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            if core.purchases.hasAccess {
-                let pages = MonthlyPages.own
-                meter(used: pages.used, of: MonthlyPages.limit, text: T("me.pages.month", pages.used, MonthlyPages.limit))
-                note(T("me.pages.rule", pages.renewal.formatted(.dateTime.day().month(.wide).locale(AppLang.locale))))
-            } else {
-                meter(used: AppRecipe.freePages - core.gate.freeScansLeft, of: AppRecipe.freePages,
-                      text: T("me.pages.left", core.gate.freeScansLeft, AppRecipe.freePages))
-                note(T("me.price.honest"))
-                Button { core.isPaywallPresented = true } label: { Text(T("me.offers")).frame(maxWidth: .infinity) }
-                    .buttonStyle(BlockButtonStyle())
-            }
-            let pack = PackPages.own.left(of: core.gate.paidScansLeft)
-            if pack > 0 {
-                Text(T("me.pages.pack", pack)).font(Typo.body).foregroundStyle(Ink.text)
-                if core.purchases.hasAccess { note(T("me.pages.pack.rule", MonthlyPages.limit)) }
-            }
-        }
-    }
-
-    private func meter(used: Int, of total: Int, text: String) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(text).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Ink.rule)
-                    Capsule().fill(Ink.accent).frame(width: geo.size.width * CGFloat(min(total, max(0, used))) / CGFloat(max(1, total)))
+            Button { path = [.credits] } label: { ListRow(title: T("credits.title")) }
+            Button { showsConsent = true } label: { ListRow(title: T("me.consent"), value: T(core.hasAIConsent ? "me.consent.given" : "me.consent.none")) }
+                .confirmationDialog(T("me.consent"), isPresented: $showsConsent, titleVisibility: .visible) {
+                    if core.hasAIConsent { Button(T("me.data.withdraw"), role: .destructive) { core.withdrawAIConsent() } }
+                    Button(T("common.close"), role: .cancel) {}
+                } message: {
+                    Text(core.hasAIConsent ? T("me.data.text") : T("me.data.noConsent"))
                 }
-            }
-            .frame(height: 6)
-            .accessibilityHidden(true)
+            Button { path = [.legal] } label: { ListRow(title: T("me.legal")) }
         }
     }
 
-    // MARK: Daten
+    // MARK: Löschen
 
-    private var dataBlock: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("me.data.text")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
-            if core.hasAIConsent {
-                Button(T("me.data.withdraw")) { core.withdrawAIConsent() }
-                    .font(Typo.medium(17)).foregroundStyle(Ink.accentText).frame(minHeight: 44)
-            } else {
-                note(T("me.data.noConsent")).padding(.top, 6)
+    private var deletion: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { asksToDelete = true } label: {
+                Text(T("me.delete")).font(Typo.body).foregroundStyle(Ink.danger).frame(minHeight: 44).contentShape(Rectangle())
             }
+            .confirmationDialog(coreText("settings.delete.confirmTitle"), isPresented: $asksToDelete, titleVisibility: .visible) {
+                Button(coreText("settings.delete.confirm"), role: .destructive) { deleteAll(); core.resetOnboarding() }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(coreText("settings.delete.message"))
+            }
+            note(T("me.keep"))
         }
     }
 
     private func deleteAll() { AppData.deleteAll(context: context, badges: badges) }
+}
+
+/// Herkunft der Beispielseiten. Die Lizenz CC BY verlangt, dass Urheber, Quelle und Änderung in der App stehen.
+struct CreditsView: View {
+    struct Credit: Identifiable {
+        let id: String
+        /// Urheber und Bestand, in jeder Sprache gleich.
+        let source: String
+        let license: String
+        let link: String
+    }
+
+    static let credits = [
+        Credit(id: "wilhelm",
+               source: "Fanny Mendelssohn, 1829. Staatsbibliothek zu Berlin – PK, MA Depos. 3,5 (Mappe 2), Bl. 18r. Transkription: Kuhn, Schmidt-Hensel, „Fanny loves Wilhelm“ v1.0.",
+               license: "Public Domain Mark 1.0; Transkription CC BY 4.0", link: "https://doi.org/10.5281/zenodo.15223355"),
+        Credit(id: "aarau",
+               source: "Alfred Escher, Korrespondenz, 1864. Staatsarchiv Zürich. ICDAR2017 READ: Sánchez, Romero, Toselli, Villegas, Vidal.",
+               license: "CC BY 4.0", link: "https://doi.org/10.5281/zenodo.835489"),
+        Credit(id: "humboldt",
+               source: "Alexander von Humboldt, Kosmos-Vorlesung, 1827/28. Staatsbibliothek zu Berlin – PK, Ms. germ. qu. 2345, S. 259. Transkription: Deutsches Textarchiv.",
+               license: "Public Domain Mark 1.0; Transkription CC BY 4.0", link: "https://www.deutschestextarchiv.de/nn_msgermqu2345_1827"),
+        Credit(id: "greifswald",
+               source: "Konzilsprotokoll, 1794/95. Universitätsarchiv Greifswald. Grüning, Leifert, Michael, Strauß, Weidemann, Labahn.",
+               license: "CC BY 4.0", link: "https://doi.org/10.5281/zenodo.215383")
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 28) {
+                Text(T("credits.title")).font(Typo.screenTitle).foregroundStyle(Ink.text).accessibilityAddTraits(.isHeader)
+                Text(T("credits.changes")).font(Typo.body).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                let sources = Samples.sources()
+                ForEach(Self.credits) { credit in
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let source = sources.first(where: { $0.sampleID == credit.id }) {
+                            if let line = source.firstLine {
+                                SourceBand(source: source, lines: [line]).padding(.horizontal, -StyleMetrics.margin).padding(.bottom, 6)
+                            }
+                            Text(source.title).font(Typo.bold(20, .title3)).foregroundStyle(Ink.text)
+                        }
+                        Text(credit.source).font(Typo.small).foregroundStyle(Ink.text).fixedSize(horizontal: false, vertical: true)
+                        Text(credit.license).font(Typo.small).foregroundStyle(Ink.muted).fixedSize(horizontal: false, vertical: true)
+                        if let url = URL(string: credit.link) { link(credit.link.replacingOccurrences(of: "https://", with: ""), url) }
+                    }
+                }
+                if let url = URL(string: "https://creativecommons.org/licenses/by/4.0/") { link("creativecommons.org/licenses/by/4.0", url) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, StyleMetrics.margin)
+            .padding(.bottom, StyleMetrics.endPadding)
+        }
+        .deskBackground()
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.visible, for: .navigationBar)
+    }
+
+    private func link(_ title: String, _ url: URL) -> some View {
+        Link(destination: url) {
+            Text(title).font(Typo.small).foregroundStyle(Ink.accentText).multilineTextAlignment(.leading)
+                .frame(minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        }
+    }
 }
 
 /// Alles, was die App selbst ablegt. Fragebogen, zwischengespeicherte Ergebnisse und Zustimmung löscht der Kern. Zähler und
@@ -184,7 +247,9 @@ enum AppData {
         try? context.save()
         badges.reset()
         defaults.removeObject(forKey: TargetLanguage.key)
+        // Merker älterer Fassungen.
         defaults.removeObject(forKey: "zeilenweise.rulerUsed")
+        CutStore.clear()
         ExportFolder.clear()
     }
 }

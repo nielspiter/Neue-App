@@ -32,7 +32,7 @@ struct HandwritingReading: Codable, Equatable {
         documentKind = (try? c.decodeIfPresent(String.self, forKey: .documentKind)) ?? "other"
         approximateYear = (try? c.decodeIfPresent(String.self, forKey: .approximateYear)) ?? ""
         title = (try? c.decodeIfPresent(String.self, forKey: .title)) ?? ""
-        lines = Self.numbered((try? c.decodeIfPresent([ReadLine].self, forKey: .lines)) ?? [])
+        lines = LineGeometry.repaired(Self.numbered((try? c.decodeIfPresent([ReadLine].self, forKey: .lines)) ?? []))
         people = (try? c.decodeIfPresent([Person].self, forKey: .people)) ?? []
         events = (try? c.decodeIfPresent([LifeEvent].self, forKey: .events)) ?? []
         terms = (try? c.decodeIfPresent([Term].self, forKey: .terms)) ?? []
@@ -62,13 +62,6 @@ struct HandwritingReading: Codable, Equatable {
     var isUsable: Bool { lines.contains { !$0.original.isEmpty || !$0.modern.isEmpty } }
 
     var pageCount: Int { max(1, lines.map(\.page).max() ?? 1) }
-
-    /// Anzahl Zeilen je Lesbarkeit (für das Lineal und seine Legende).
-    var counts: (sure: Int, unsure: Int, illegible: Int) {
-        (lines.filter { $0.legibility == .sure }.count,
-         lines.filter { $0.legibility == .unsure }.count,
-         lines.filter { $0.legibility == .illegible }.count)
-    }
 
     /// Wichtigste Person (für den Reiter in der Mappe): erste sicher gelesene, sonst die erste, sonst leer.
     var mainPerson: String { Person.main(people) }
@@ -201,15 +194,6 @@ struct WordReading: Codable, Equatable, Identifiable {
     /// Dieselbe Lesart in heutiger Schreibweise (seit Rezept-Fassung 2).
     var modern: String? = nil
     var id: String { text }
-
-    /// Balken von 5 Feldern: hoch 4, mittel 3, niedrig 1.
-    var bars: Int {
-        switch confidence {
-        case "high": return 4
-        case "medium": return 3
-        default: return 1
-        }
-    }
 }
 
 struct Person: Codable, Equatable, Identifiable {
@@ -255,25 +239,11 @@ struct LifeEvent: Codable, Equatable, Identifiable {
         line = LineGeometry.count((try? c.decodeIfPresent(Double.self, forKey: .line)) ?? 0)
     }
 
-    /// Genealogisches Zeichen statt Symbol im Farbkreis: * Geburt, ~ Taufe, ⚭ Heirat, † Tod, □ Begräbnis.
-    var sign: String {
-        switch kind {
-        case "birth": return "*"
-        case "baptism": return "~"
-        case "marriage": return "⚭"
-        case "death": return "†"
-        case "burial": return "□"
-        case "residence": return "⌂"
-        case "occupation": return "⚒"
-        default: return "·"
-        }
-    }
-
     var label: String {
         T("event.\(["birth", "baptism", "marriage", "death", "burial", "residence", "occupation"].contains(kind) ? kind : "other")")
     }
 
-    /// Datum zum Anzeigen: „1843-03-14“ → „14.03.1843“; Teilangaben bleiben, wie sie sind.
+    /// Datum zum Anzeigen: „1843-03-14“ → „14. März 1843“; Teilangaben bleiben, wie sie sind.
     var displayDate: String { Genealogy.displayDate(date) }
 }
 
@@ -305,9 +275,73 @@ enum LineGeometry {
         return (t, b)
     }
 
+    /// Rand über und unter einer Zeile: ein Zehntel ihrer Höhe, damit Ober- und Unterlängen nicht abgeschnitten werden und die
+    /// Nachbarzeile trotzdem nicht hineinragt.
+    static func margin(top: Double, bottom: Double) -> Double { min(0.012, max(0.004, 0.1 * (bottom - top))) }
+
+    /// Breite geteilt durch Höhe des Streifens samt Rand, aus der Größe des Fotos. So steht die Höhe jeder Zeile fest, bevor das
+    /// Foto geschnitten ist, und beim Lesen rückt nichts nach.
+    static func aspect(of page: CGSize, top: Double, bottom: Double) -> CGFloat {
+        let rand = margin(top: top, bottom: bottom)
+        let height = CGFloat(min(1, bottom + rand) - max(0, top - rand)) * page.height
+        return page.width > 0 && height > 0 ? page.width / height : 14
+    }
+
+    /// Nennt die Auswertung keine Lage (oben und unten 0)? `clamp` macht daraus den schmalen Streifen am oberen Rand.
+    private static func isMissing(_ line: ReadLine) -> Bool { line.top <= 0.0001 && line.bottom <= 0.0301 }
+
+    /// Ersatzweg für den Zeilenschnitt: Fehlen die Zeilenkoordinaten einer Seite ganz oder überwiegend, werden die Zeilen gleichmäßig
+    /// über die Seite verteilt. Fehlen einzelne, kommen sie zwischen ihre Nachbarn. Genannte Lagen bleiben, wie sie sind.
+    static func repaired(_ lines: [ReadLine]) -> [ReadLine] {
+        var out = lines
+        for page in Set(lines.map(\.page)) {
+            let own = lines.indices.filter { lines[$0].page == page }
+            var missing = Set(own.filter { isMissing(lines[$0]) })
+            // Eine einzelne erste Zeile ganz oben kann wirklich dort stehen.
+            if missing.count == 1, own.count > 1, missing.first == own.first { missing = [] }
+            let middles = Set(own.map { Int(((lines[$0].top + lines[$0].bottom) * 500).rounded()) })
+            if missing.count * 2 > own.count || (own.count > 2 && middles.count == 1) {
+                spread(own, from: 0.04, to: 0.97, in: &out)
+                continue
+            }
+            guard !missing.isEmpty else { continue }
+            let known = own.filter { !missing.contains($0) }
+            let usual = known.reduce(0) { $0 + lines[$1].bottom - lines[$1].top } / Double(max(1, known.count))
+            var place = 0
+            while place < own.count {
+                guard missing.contains(own[place]) else { place += 1; continue }
+                var end = place
+                while end < own.count, missing.contains(own[end]) { end += 1 }
+                let need = usual * Double(end - place)
+                let before = place > 0 ? out[own[place - 1]].bottom : nil
+                let after = end < own.count ? lines[own[end]].top : nil
+                var from = before ?? max(0, (after ?? 1) - need)
+                var to = after ?? min(1, from + need)
+                // Kein Platz zwischen den Nachbarn: übliche Zeilenhöhe um die Mitte.
+                if to - from < 0.3 * need {
+                    let middle = (from + to) / 2
+                    from = max(0, middle - need / 2)
+                    to = min(1, middle + need / 2)
+                }
+                spread(Array(own[place..<end]), from: from, to: to, in: &out)
+                place = end
+            }
+        }
+        return out
+    }
+
+    private static func spread(_ indices: [Int], from: Double, to: Double, in lines: inout [ReadLine]) {
+        let step = (to - from) / Double(max(1, indices.count))
+        for (place, index) in indices.enumerated() {
+            lines[index].top = from + Double(place) * step
+            lines[index].bottom = from + Double(place + 1) * step
+        }
+    }
+
     /// Schneidet den Streifen einer Zeile aus dem Foto der Seite (mit etwas Rand oben und unten).
-    static func strip(of image: UIImage, top: Double, bottom: Double, margin: Double = 0.006) -> UIImage? {
+    static func strip(of image: UIImage, top: Double, bottom: Double, margin rand: Double? = nil) -> UIImage? {
         let upright = upright(image)
+        let margin = rand ?? Self.margin(top: top, bottom: bottom)
         guard let cg = upright.cgImage else { return nil }
         let height = Double(cg.height)
         let y0 = max(0, (top - margin) * height)
@@ -329,41 +363,17 @@ enum LineGeometry {
     }
 }
 
-/// Ein Ereignis mit der Seite, aus der es stammt.
-struct EventItem: Identifiable {
-    let event: LifeEvent
-    let document: SavedDocument
-    var id: String { event.id }
-}
-
 enum Genealogy {
     private static let calendar = Calendar(identifier: .gregorian)
 
-    /// „1843-03-14“ → Tagesdatum in der Sprache der App; „1868“ oder „um 1870“ bleiben stehen.
+    /// „1843-03-14“ → langes Datum in der Sprache der App; „1868“ oder „um 1870“ bleiben stehen.
     static func displayDate(_ raw: String) -> String {
         let parts = raw.split(separator: "-")
         guard parts.count == 3, let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
               let date = calendar.date(from: DateComponents(year: y, month: m, day: d)),
               // Verlesene Tage wie der 30. Februar bleiben stehen, statt still auf den 2. März zu rutschen.
               calendar.component(.day, from: date) == d, calendar.component(.month, from: date) == m else { return raw }
-        return date.shortDay
-    }
-
-    /// Ereignisse einer Person aus allen Seiten, ohne Doppelte, nach Datum.
-    static func events(of name: String, in documents: [SavedDocument]) -> [EventItem] {
-        let key = name.lowercased()
-        guard !key.isEmpty else { return [] }
-        var seen = Set<String>()
-        var out: [EventItem] = []
-        for document in documents {
-            guard let page = document.page else { continue }
-            for event in page.events where Self.matches(event.person, key) {
-                // Zwei Orte ohne Datum sind zwei Angaben, kein Doppel.
-                let id = [event.kind, event.date, event.place.lowercased()].joined(separator: "|")
-                if seen.insert(id).inserted { out.append(EventItem(event: event, document: document)) }
-            }
-        }
-        return out.sorted { $0.event.date < $1.event.date }
+        return date.longDay
     }
 
     /// Gleiche Person: Alle Wörter des einen Namens stehen als ganze Wörter im anderen. „Anna“ passt zu „Anna Petersen“, nie zu
@@ -373,15 +383,6 @@ enum Genealogy {
         let a = words(person), b = words(key)
         guard !a.isEmpty, !b.isEmpty else { return false }
         return a.isSubset(of: b) || b.isSubset(of: a)
-    }
-
-    /// Text für „Liste kopieren“: eine Zeile je Ereignis, Unsicheres mit „?“.
-    static func listText(name: String, events: [EventItem]) -> String {
-        ([name] + events.map { item in
-            let event = item.event
-            let facts = [event.sign, event.displayDate, event.uncertain ? "?" : "", event.place].filter { !$0.isEmpty }.joined(separator: " ")
-            return "\(facts) – \(event.label) (\(item.document.title))"
-        }).joined(separator: "\n")
     }
 }
 
@@ -403,8 +404,10 @@ final class SavedDocument {
     var chosenReadings: [String: String]
     /// Alle Änderungen des Nutzers (`PageEdits` als JSON); `nil` bei Seiten aus älteren Fassungen.
     var editsData: Data? = nil
-    /// Sprache, in der die Übersetzung gerade gezeigt wird; `nil` = die der ersten Lesung.
+    /// Sprache, in der die Übersetzung gerade gezeigt wird; leer = heutige Schreibweise, `nil` = noch nichts gewählt.
     var shownLanguage: String? = nil
+    /// Kennung des mitgelieferten Beispiels (`Samples`), leer bei eigenen Seiten. So steht ein Beispiel nie als eigene Seite da.
+    var sampleID: String = ""
 
     init(reading: HandwritingReading, pages: [Data], targetLanguage: String, edits: PageEdits = PageEdits()) {
         createdAt = .now

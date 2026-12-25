@@ -81,10 +81,17 @@ func T(_ key: String, _ args: CVarArg...) -> String {
 }
 
 extension Date {
-    /// Datum kurz und tabellarisch, z. B. „03.05.1916“ (Deutsch) oder „05/03/1916“.
-    var shortDay: String {
-        formatted(Date.FormatStyle(date: .numeric, time: .omitted, locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)))
+    /// Langes Datum, z. B. „6. März 1864“ oder „6 March 1864“.
+    var longDay: String {
+        formatted(Date.FormatStyle(locale: AppLang.locale, calendar: Calendar(identifier: .gregorian)).day().month(.wide).year())
     }
+}
+
+/// Text des Kerns in der Sprache und im Wortlaut der App.
+func coreText(_ key: String) -> String { CoreText.current(key) }
+
+func coreText(_ key: String, _ args: CVarArg...) -> String {
+    String(format: CoreText.current(key), locale: AppLang.locale, arguments: args)
 }
 
 /// Wortlaut der Kern-Texte (Kamera, Bezahlseite, Einstellungen), die nur hier stimmen: Seiten statt Auswertungen, was gelöscht

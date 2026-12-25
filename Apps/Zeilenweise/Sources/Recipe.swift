@@ -5,6 +5,9 @@ import PhotoCore
 enum AppRecipe {
     static let appID = "zeilenweise"
     static let freePages = 3
+    static let packPages = 100
+    /// Nur für Bildschirmfotos ohne Antwort von Apple; echte Preise kommen aus dem App Store.
+    static let samplePackPrice = 9.99
 
     /// Aufbau-Variante aus APP.md (quiet · counter · rows · straightToScan · calm · beam · none · timeline ·
     /// outlined · capsule/solid · plain · semibold). Farben aus dem Grundstil „UV-Licht“ (Style.swift, Runde 2).
@@ -47,7 +50,7 @@ enum AppRecipe {
             // Kein Wochenabo (Messlatte Nr. 23, SOLL.md 8).
             trialDays: 7,
             // Seiten-Paket für Erben, die nur einmal eine Kiste Briefe lesen (SOLL.md 11).
-            oneTime: OneTimeOffers(packID: "zeilenweise.pages100", packScans: 100, listedFirst: false),
+            oneTime: OneTimeOffers(packID: "zeilenweise.pages100", packScans: packPages, listedFirst: false),
             sampleYearlyPrice: 39.99,
             sampleMonthlyPrice: 6.99
         ),
@@ -62,7 +65,8 @@ enum AppRecipe {
         texts: CoreWording.texts(for: AppLang.effective)
     ) }
 
-    /// Neu berechnet, wenn die Sprache der App wechselt.
+    /// Inhalt für die Bezahlseite des Kerns. Gezeigt wird die eigene (`ManuPaywall`); diese hier erscheint nur, falls der Kern im
+    /// Foto-Ablauf selbst eine öffnen muss.
     static var paywall: PaywallContent {
         PaywallContent(
             headline: T("paywall.headline"),
@@ -70,9 +74,7 @@ enum AppRecipe {
             benefits: [
                 PaywallBenefit(systemImage: "text.viewfinder", text: T("paywall.b.pages", MonthlyPages.limit)),
                 PaywallBenefit(systemImage: "text.alignleft", text: T("paywall.b.lines")),
-                PaywallBenefit(systemImage: "questionmark.square.dashed", text: T("paywall.b.words")),
-                PaywallBenefit(systemImage: "person.text.rectangle", text: T("paywall.b.people")),
-                PaywallBenefit(systemImage: "book.closed", text: T("paywall.b.dictionary"))
+                PaywallBenefit(systemImage: "questionmark.square.dashed", text: T("paywall.b.words"))
             ],
             symbol: "signature",
             freeNote: T("paywall.free", freePages)
@@ -106,25 +108,6 @@ enum AppRecipe {
             Badge(id: "pages_10", title: T("badge.pages_10"), detail: T("badge.pages_10.d"), systemImage: "books.vertical"),
             Badge(id: "word_decided", title: T("badge.word_decided"), detail: T("badge.word_decided.d"), systemImage: "checkmark.square"),
             Badge(id: "family_3", title: T("badge.family_3"), detail: T("badge.family_3.d"), systemImage: "person.3")
-        ]
-    }
-
-    /// Kurz: Beispiel zeigen, Zielsprache wählen, dann sofort die erste Seite fotografieren.
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "demo-feldpost.jpg", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.detail"), systemImage: "text.alignleft"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.detail"), systemImage: "questionmark.square.dashed")
-                ], footnote: T("q.welcome.foot", freePages))
-            ),
-            OnboardingQuestion(
-                id: "target", title: T("q.target.title"), subtitle: T("q.target.sub"),
-                kind: .choice(AppLang.codes.map { code in
-                    OnboardingOption(code, title: AppLang.name(code), subtitle: code == "de" ? T("lang.de.modern") : nil)
-                })
-            )
         ]
     }
 }

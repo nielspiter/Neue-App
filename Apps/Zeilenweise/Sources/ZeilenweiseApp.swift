@@ -23,16 +23,7 @@ struct ZeilenweiseApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    if let target = answers["target"] { TargetLanguage.choose(target) }
-                },
-                // Einstieg direkt zur Kamera: keine Plan-Seite.
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView(onLanguageChange: languageChanged) }
-            )
+            ManuRoot(onLanguageChange: languageChanged)
             .id(languageStamp)
             .environment(\.locale, AppLang.locale)
             .environment(core)

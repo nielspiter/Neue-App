@@ -96,17 +96,16 @@ enum LineTranslator {
         return parts.count == 2 && key.count == 2 ? parts[0] * 26 + parts[1] : nil
     }
 
-    /// Mitgelieferte Übersetzungen der Beispielseite: Sprache → heutige Zeile → Übersetzung.
+    /// Mitgelieferte Übersetzungen der Beispiele: Sprache → heutige Zeile → Übersetzung.
     static let samples: [String: [String: String]] = {
         guard let url = Bundle.main.url(forResource: "DemoTranslations", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [:] }
         return (try? JSONDecoder().decode([String: [String: String]].self, from: data)) ?? [:]
     }()
 
-    /// Beispielseite mit der mitgelieferten Übersetzung in der gewünschten Sprache; sonst (Sprache des Briefs, unbekannt) Englisch.
+    /// Beispiel mit der mitgelieferten Übersetzung in der gewünschten Sprache; sonst (Sprache des Briefs, unbekannt) Englisch.
     /// Es wird nichts verschickt.
-    @MainActor
     static func sampleReading(_ reading: HandwritingReading, in target: String) -> (reading: HandwritingReading, language: String) {
-        let fallback = (reading: reading, language: ScreenshotSupport.demoLanguage)
+        let fallback = (reading: reading, language: Samples.language)
         guard target != String(reading.sourceLanguage.prefix(2)).lowercased(), target != fallback.language, let known = samples[target] else { return fallback }
         var out = reading
         for index in out.lines.indices {

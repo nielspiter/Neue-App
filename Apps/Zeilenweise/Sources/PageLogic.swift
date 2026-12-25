@@ -45,6 +45,14 @@ enum Words {
         return out
     }
 
+    /// Plätze eines Textstücks, gezählt in Wörtern. Beginnt es mitten in einem Wort („(Hansen“), gehört es zu diesem.
+    static func slots(of place: Range<String.Index>, in text: String) -> Range<Int> {
+        let before = tokens(String(text[..<place.lowerBound])).count
+        let isGlued = place.lowerBound > text.startIndex && !text[text.index(before: place.lowerBound)].isWhitespace
+        let first = isGlued ? max(0, before - 1) : before
+        return first..<(first + max(1, tokens(String(text[place])).count))
+    }
+
     static func tokens(_ text: String) -> [String] { text.split(whereSeparator: \.isWhitespace).map(String.init) }
 
     /// Wort ohne Satzzeichen am Rand: „Paradeplatz.“ → „Paradeplatz“. Lücken „[...]“ bleiben, wie sie sind.
@@ -179,8 +187,8 @@ struct PageEdits: Codable, Equatable {
     var offsets: [String: Double] = [:]
     /// Übersetzungen je Sprache und Zeile, die nicht aus der ersten Lesung stammen.
     var translations: [String: [String: LineTranslation]] = [:]
-    /// Der Nutzer möchte statt der freigestellten Tinte die Ausschnitte aus dem Foto sehen.
-    var showsPhotoStrips = false
+    /// Der Nutzer möchte statt der Ausschnitte aus dem Foto nur die freigestellte Tinte sehen.
+    var showsInk = false
 
     init() {}
 
@@ -190,7 +198,7 @@ struct PageEdits: Codable, Equatable {
         lines = (try? c.decodeIfPresent([String: LineEdit].self, forKey: .lines)) ?? [:]
         offsets = (try? c.decodeIfPresent([String: Double].self, forKey: .offsets)) ?? [:]
         translations = (try? c.decodeIfPresent([String: [String: LineTranslation]].self, forKey: .translations)) ?? [:]
-        showsPhotoStrips = (try? c.decodeIfPresent(Bool.self, forKey: .showsPhotoStrips)) ?? false
+        showsInk = (try? c.decodeIfPresent(Bool.self, forKey: .showsInk)) ?? false
     }
 }
 

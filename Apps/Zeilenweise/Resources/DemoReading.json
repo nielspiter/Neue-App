@@ -3,135 +3,119 @@
  "script": "kurrent",
  "source_language": "de",
  "document_kind": "letter",
- "approximate_year": "1916",
- "title": "Feldpost an die Mutter",
+ "approximate_year": "1829",
+ "title": "demo.wilhelm.title",
  "lines": [
   {
    "page": 1,
    "line": 1,
-   "top": 0.105,
-   "bottom": 0.181,
-   "original": "Rendsburg, d. 3. Mai 1916",
-   "modern": "Rendsburg, den 3. Mai 1916",
-   "translation": "Rendsburg, 3 May 1916",
+   "top": 0.0351,
+   "bottom": 0.1132,
+   "original": "Lieber Wilhelm, Mutter will fahren. Für",
+   "modern": "Lieber Wilhelm, Mutter will fahren. Für",
+   "translation": "Dear Wilhelm, Mother wants to go. As for",
    "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 2,
-   "top": 0.199,
-   "bottom": 0.275,
-   "original": "Liebe Mutter!",
-   "modern": "Liebe Mutter!",
-   "translation": "Dear Mother,",
+   "top": 0.118,
+   "bottom": 0.185,
+   "original": "mich sag ich dir nur soviel, daß, wenn du",
+   "modern": "mich sag ich dir nur so viel, dass, wenn du",
+   "translation": "me, I will only tell you this much: if you",
    "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 3,
-   "top": 0.292,
-   "bottom": 0.369,
-   "original": "Wir sind gestern in Rendsburg angekommen",
-   "modern": "Wir sind gestern in Rendsburg angekommen",
-   "translation": "We arrived in Rendsburg yesterday",
+   "top": 0.185,
+   "bottom": 0.2552,
+   "original": "mir nicht bestimmt durch Carl sagen läßt, daß",
+   "modern": "mir nicht bestimmt durch Carl sagen lässt, dass",
+   "translation": "do not send me firm word through Carl that",
    "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 4,
-   "top": 0.386,
-   "bottom": 0.463,
-   "original": "u. liegen nun in der Kaserne am Paradeplatz.",
-   "modern": "und liegen nun in der Kaserne am Paradeplatz.",
-   "translation": "and are now quartered in the barracks on Paradeplatz.",
-   "legibility": "unsure",
-   "uncertain_words": [
-    {
-     "text": "Paradeplatz",
-     "readings": [
-      {
-       "text": "Paradeplatz",
-       "confidence": "medium",
-       "modern": "Paradeplatz"
-      },
-      {
-       "text": "Paradiesplatz",
-       "confidence": "low",
-       "modern": "Paradiesplatz"
-      }
-     ],
-     "term": "Exerzier- und Aufmarschplatz vor der Kaserne.",
-     "text_original": "Paradeplatz",
-     "nth_original": 1,
-     "text_modern": "Paradeplatz",
-     "nth_modern": 1
-    }
-   ]
+   "top": 0.2552,
+   "bottom": 0.3261,
+   "original": "du mit oder doch nachköm̄st, ich auf keinen",
+   "modern": "du mit oder doch nachkommst, ich auf keinen",
+   "translation": "you are coming along or at least following, I shall on no",
+   "legibility": "sure",
+   "uncertain_words": []
   },
   {
    "page": 1,
    "line": 5,
-   "top": 0.48,
-   "bottom": 0.556,
-   "original": "Das Essen ist gut, nur das Brod ist knapp.",
-   "modern": "Das Essen ist gut, nur das Brot ist knapp.",
-   "translation": "The food is good, only bread is short.",
+   "top": 0.3261,
+   "bottom": 0.4003,
+   "original": "Fall mitfahre, sondern Zahnweh, oder irgend",
+   "modern": "Fall mitfahre, sondern Zahnweh oder irgend",
+   "translation": "account go too, but will plead toothache or some",
    "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 6,
-   "top": 0.574,
-   "bottom": 0.65,
-   "original": "Wir exerzieren den ganzen Tag u. [...]",
-   "modern": "Wir exerzieren den ganzen Tag und [...]",
-   "translation": "We drill all day and [...]",
-   "legibility": "illegible",
+   "top": 0.4003,
+   "bottom": 0.4713,
+   "original": "etwas vorschütze, u. in jedem Fall zu Haus",
+   "modern": "etwas vorschütze und in jedem Fall zu Haus",
+   "translation": "other excuse, and in any case stay at",
+   "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 7,
-   "top": 0.667,
-   "bottom": 0.744,
-   "original": "putzen wir die Stiefel bis spät.",
-   "modern": "putzen wir die Stiefel bis spät.",
-   "translation": "we polish our boots until late.",
+   "top": 0.4713,
+   "bottom": 0.5375,
+   "original": "bleibe. Freundlich wärs, wenn du, wenn",
+   "modern": "bleibe. Freundlich wär’s, wenn du, wenn",
+   "translation": "home. It would be kind if you, should",
    "legibility": "sure",
    "uncertain_words": []
   },
   {
    "page": 1,
    "line": 8,
-   "top": 0.761,
-   "bottom": 0.838,
-   "original": "Grüße an Vater u. die Geschwister.",
-   "modern": "Grüße an Vater und die Geschwister.",
-   "translation": "Greetings to Father and my brothers and sisters.",
+   "top": 0.5375,
+   "bottom": 0.6061,
+   "original": "die Heister nicht kom̄t, um 4 hier wärest,",
+   "modern": "die Heister nicht kommt, um 4 hier wärest,",
+   "translation": "Miss Heister not come, were here at 4;",
    "legibility": "unsure",
    "uncertain_words": [
     {
-     "text": "Geschwister",
+     "text": "Heister",
      "readings": [
       {
-       "text": "Geschwister",
+       "text": "Heister",
        "confidence": "high",
-       "modern": "Geschwister"
+       "modern": "Heister"
       },
       {
-       "text": "Gevatter",
+       "text": "Geister",
+       "confidence": "medium",
+       "modern": "Geister"
+      },
+      {
+       "text": "Meister",
        "confidence": "low",
-       "modern": "Gevatter"
+       "modern": "Meister"
       }
      ],
      "term": "",
-     "text_original": "Geschwister",
+     "text_original": "Heister",
      "nth_original": 1,
-     "text_modern": "Geschwister",
+     "text_modern": "Heister",
      "nth_modern": 1
     }
    ]
@@ -139,63 +123,94 @@
   {
    "page": 1,
    "line": 9,
-   "top": 0.855,
-   "bottom": 0.931,
-   "original": "Dein treuer Sohn Heinrich",
-   "modern": "Dein treuer Sohn Heinrich",
-   "translation": "Your faithful son Heinrich",
+   "top": 0.6061,
+   "bottom": 0.6746,
+   "original": "darauf rechnet Mutter auch. Aber wie gesagt,",
+   "modern": "darauf rechnet Mutter auch. Aber wie gesagt,",
+   "translation": "Mother is counting on it too. But as I said,",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 10,
+   "top": 0.6746,
+   "bottom": 0.7432,
+   "original": "du hast die Wahl. Läßt du mir nichts Bestim̄tes",
+   "modern": "du hast die Wahl. Lässt du mir nichts Bestimmtes",
+   "translation": "the choice is yours. If you send me no definite",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 11,
+   "top": 0.7432,
+   "bottom": 0.8126,
+   "original": "sagen, so bleib ich zu Haus; mache mir auch",
+   "modern": "sagen, so bleib ich zu Haus; mache mir auch",
+   "translation": "word, I shall stay at home; nor do I mind",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 12,
+   "top": 0.8126,
+   "bottom": 0.8732,
+   "original": "gar nichts daraus, u. wir fahren dann einen",
+   "modern": "gar nichts daraus, und wir fahren dann einen",
+   "translation": "that at all, and we shall then go together some",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 13,
+   "top": 0.8732,
+   "bottom": 0.9362,
+   "original": "andern Tag zusam̄en. Loreley lasse ich also",
+   "modern": "andern Tag zusammen. Loreley lasse ich also",
+   "translation": "other day. So I am leaving Loreley",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 14,
+   "top": 0.9362,
+   "bottom": 0.9952,
+   "original": "heut liegen. Deine F.",
+   "modern": "heute liegen. Deine F.",
+   "translation": "aside today. Yours, F.",
    "legibility": "sure",
    "uncertain_words": []
   }
  ],
  "people": [
   {
-   "name": "Heinrich Hansen",
-   "role": "Absender, Sohn",
+   "name": "Wilhelm",
+   "role": "demo.wilhelm.role.wilhelm",
    "uncertain": false
   },
   {
-   "name": "Mutter Hansen",
-   "role": "Empfängerin",
-   "uncertain": true
-  }
- ],
- "events": [
-  {
-   "kind": "residence",
-   "person": "Heinrich Hansen",
-   "date": "1916-05-03",
-   "place": "Rendsburg",
-   "quote": "Wir sind gestern in Rendsburg angekommen",
-   "uncertain": false,
-   "page": 1,
-   "line": 3
+   "name": "Carl",
+   "role": "demo.wilhelm.role.carl",
+   "uncertain": false
   },
   {
-   "kind": "occupation",
-   "person": "Heinrich Hansen",
-   "date": "1916",
-   "place": "Rendsburg",
-   "quote": "Wir exerzieren den ganzen Tag",
-   "uncertain": true,
-   "page": 1,
-   "line": 6
+   "name": "Heister",
+   "role": "demo.wilhelm.role.heister",
+   "uncertain": false
   }
  ],
+ "events": [],
  "terms": [
   {
-   "term": "Feldpost",
-   "meaning": "Post von und zu Soldaten im Krieg, portofrei befördert."
-  },
-  {
-   "term": "exerzieren",
-   "meaning": "militärisch üben: Marschieren, Griffe, Aufstellung."
-  },
-  {
-   "term": "Brod",
-   "meaning": "alte Schreibweise von „Brot“ (bis 1901 üblich)."
+   "term": "nachköm̄st",
+   "meaning": "demo.wilhelm.term.nachkommst"
   }
  ],
- "summary": "Heinrich schreibt seiner Mutter aus der Kaserne in Rendsburg. Das Essen ist gut, nur Brot ist knapp; tagsüber wird exerziert.",
- "note": "Ein Wasserfleck in Zeile 6 macht ein Wort unlesbar."
+ "summary": "demo.wilhelm.summary",
+ "note": ""
 }

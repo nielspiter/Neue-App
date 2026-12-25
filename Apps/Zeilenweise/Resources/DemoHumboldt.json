@@ -1,0 +1,53 @@
+{
+ "is_handwriting": true,
+ "script": "mixed",
+ "source_language": "de",
+ "document_kind": "other",
+ "approximate_year": "1827/28",
+ "title": "demo.humboldt.title",
+ "lines": [
+  {
+   "page": 1,
+   "line": 1,
+   "top": 0.0238,
+   "bottom": 0.339,
+   "original": "Dagegen ist es am Ausfluße der Columbia milder im Winter,",
+   "modern": "Dagegen ist es am Ausflusse der Columbia milder im Winter,",
+   "translation": "At the mouth of the Columbia, by contrast, winter is milder",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 2,
+   "top": 0.339,
+   "bottom": 0.6576,
+   "original": "als in Europa. Peking, Berlin, New York bilden eine isotherme",
+   "modern": "als in Europa. Peking, Berlin, New York bilden eine isotherme",
+   "translation": "than in Europe. Peking, Berlin and New York form an isothermal",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 3,
+   "top": 0.6576,
+   "bottom": 0.9727,
+   "original": "Linie mit convexem Scheitel.",
+   "modern": "Linie mit konvexem Scheitel.",
+   "translation": "line with a convex crest.",
+   "legibility": "sure",
+   "uncertain_words": []
+  }
+ ],
+ "people": [],
+ "events": [],
+ "terms": [
+  {
+   "term": "isotherme",
+   "meaning": "demo.humboldt.term.isotherme"
+  }
+ ],
+ "summary": "demo.humboldt.summary",
+ "note": ""
+}

@@ -1038,5 +1038,57 @@
 "nl": "veldpost",
 "pl": "poczta polowa"
 }
+},
+{
+"term": "dritthalb",
+"also": "drittehalb, dritthalbe",
+"latin": "",
+"cat": "measure",
+"meaning": {
+"de": "Zwei ganze und das dritte nur halb, also zweieinhalb.",
+"en": "Two whole ones and only half of the third, so two and a half.",
+"fr": "Deux entiers et la moitié du troisième, donc deux et demi.",
+"es": "Dos enteros y solo la mitad del tercero, es decir, dos y medio.",
+"it": "Due interi e solo metà del terzo, quindi due e mezzo.",
+"pt": "Dois inteiros e só metade do terceiro, ou seja, dois e meio.",
+"nl": "Twee hele en van de derde maar de helft, dus tweeënhalf.",
+"pl": "Dwa całe i tylko połowa trzeciego, czyli dwa i pół."
+},
+"today": {
+"de": "zweieinhalb",
+"en": "two and a half",
+"fr": "deux et demi",
+"es": "dos y medio",
+"it": "due e mezzo",
+"pt": "dois e meio",
+"nl": "tweeënhalf",
+"pl": "dwa i pół"
+}
+},
+{
+"term": "Conclusum",
+"also": "Conclusi",
+"latin": "",
+"cat": "abbr",
+"meaning": {
+"de": "Lateinisch für einen gefassten Beschluss, üblich in Protokollen von Räten und Universitäten.",
+"en": "Latin for a resolution that was passed, common in the minutes of councils and universities.",
+"fr": "Mot latin pour une décision prise, courant dans les procès-verbaux de conseils et d’universités.",
+"es": "Voz latina para un acuerdo adoptado, habitual en actas de consejos y universidades.",
+"it": "Termine latino per una decisione presa, comune nei verbali di consigli e università.",
+"pt": "Termo latino para uma decisão tomada, comum em atas de conselhos e universidades.",
+"nl": "Latijn voor een genomen besluit, gebruikelijk in notulen van raden en universiteiten.",
+"pl": "Łacińskie określenie podjętej uchwały, częste w protokołach rad i uniwersytetów."
+},
+"today": {
+"de": "Beschluss",
+"en": "resolution",
+"fr": "décision",
+"es": "acuerdo",
+"it": "deliberazione",
+"pt": "deliberação",
+"nl": "besluit",
+"pl": "uchwała"
+}
 }
 ]

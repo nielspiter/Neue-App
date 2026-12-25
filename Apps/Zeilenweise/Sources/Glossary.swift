@@ -14,12 +14,6 @@ struct GlossaryEntry: Codable, Identifiable, Equatable {
     func meaningText(_ lang: String = AppLang.effective) -> String { meaning[lang] ?? meaning["en"] ?? "" }
     func todayText(_ lang: String = AppLang.effective) -> String { today[lang] ?? today["en"] ?? "" }
 
-    /// Anfangsbuchstabe für den Daumenindex (Ä → A).
-    var letter: String {
-        let first = term.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: nil).first.map(String.init) ?? "#"
-        return first.uppercased()
-    }
-
     /// Alle Schreibweisen, unter denen der Begriff gefunden wird.
     var spellings: [String] {
         ([term, latin] + also.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }).filter { !$0.isEmpty }

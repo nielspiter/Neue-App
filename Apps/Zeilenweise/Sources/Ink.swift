@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Freigestellte Handschrift einer Zeile: nur die Tinte, ohne Papier. Als Vorlagenbild wird sie in der Schriftfarbe der App
-/// gezeichnet (hell wie dunkel). Dazu die Lage der Wörter, damit das Leselineal die Druckschrift genau darüber setzen kann.
+/// gezeichnet (hell wie dunkel). Dazu die Lage der Wörter, damit sich ein Wort im Foto zeigen lässt.
 struct InkLine {
     /// Tinte als Deckkraft (Vorlagenbild), Papier durchsichtig.
     let image: UIImage
@@ -12,13 +12,6 @@ struct InkLine {
     let height: CGFloat
     /// Wortgrenzen in Bildpunkten, gemessen auf halber Höhe.
     let words: [InkWord]
-    /// Neigung der Schrift: so weit rückt ein Strich je Bildpunkt Höhe nach rechts.
-    let slant: CGFloat
-    /// Mittellinie der Schrift in Bildpunkten von oben: Höhe am linken Rand und Anstieg je Bildpunkt nach rechts.
-    var base: CGFloat
-    var rise: CGFloat
-
-    func middle(at x: CGFloat) -> CGFloat { base + rise * x }
 
     var left: CGFloat { words.first?.start ?? 0 }
     var right: CGFloat { words.last?.end ?? width }
@@ -44,14 +37,12 @@ enum InkMask {
         let w = max(8, Int(Double(cg.width) * scale)), h = max(8, Int(Double(cg.height) * scale))
         guard var gray = grayscale(cg, width: w, height: h), let mask = alpha(&gray, width: w, height: h),
               let image = template(mask, width: w, height: h) else { return nil }
-        let layout = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text))
-        var found = layout.words
+        var found = WordLayout.find(in: mask, width: w, height: h, words: Words.tokens(text))
         // Unlesbares am Zeilenende („[...]“) ist oft nur ein blasser Rest: bis zur letzten Spur von Tinte mitnehmen.
         if let end = Words.tokens(text).last, end.contains("["), !found.isEmpty {
             found[found.count - 1].end = max(found[found.count - 1].end, lastTrace(in: mask, width: w, height: h))
         }
-        let line = middleLine(of: mask, width: w, height: h, words: found)
-        return InkLine(image: image, width: CGFloat(w), height: CGFloat(h), words: found, slant: layout.slant, base: line.base, rise: line.rise)
+        return InkLine(image: image, width: CGFloat(w), height: CGFloat(h), words: found)
     }
 
     /// Letzte Spalte mit einer zusammenhängenden Spur von Tinte (einzelne Sprenkel zählen nicht).
@@ -65,30 +56,6 @@ enum InkMask {
             x -= 1
         }
         return 0
-    }
-
-    /// Ausgleichsgerade durch die Mitte der Tinte jedes Worts, nach Wortbreite gewichtet. Oberlängen und Unterlängen gleichen
-    /// sich über die Zeile aus; bei einem einzelnen Wort gilt kein Anstieg.
-    static func middleLine(of mask: [UInt8], width: Int, height: Int, words: [InkWord]) -> (base: CGFloat, rise: CGFloat) {
-        var points: [(x: Double, y: Double, weight: Double)] = []
-        for word in words {
-            let from = max(0, Int(word.start)), to = min(width, Int(word.end))
-            guard to - from >= 4 else { continue }
-            var rows = [Int](repeating: 0, count: height)
-            for y in 0..<height { for x in from..<to { rows[y] += Int(mask[y * width + x]) } }
-            let total = rows.reduce(0, +)
-            guard total > 0 else { continue }
-            var sum = 0
-            let y = rows.firstIndex { sum += $0; return 2 * sum >= total } ?? height / 2
-            points.append((x: Double(word.center), y: Double(y), weight: Double(to - from)))
-        }
-        let weight = points.reduce(0) { $0 + $1.weight }
-        guard weight > 0 else { return (CGFloat(height) / 2, 0) }
-        let mx = points.reduce(0) { $0 + $1.x * $1.weight } / weight, my = points.reduce(0) { $0 + $1.y * $1.weight } / weight
-        let spread = points.reduce(0) { $0 + ($1.x - mx) * ($1.x - mx) * $1.weight }
-        let slope = points.count < 3 || spread <= 0 ? 0 : points.reduce(0) { $0 + ($1.x - mx) * ($1.y - my) * $1.weight } / spread
-        let rise = min(0.05, max(-0.05, slope))
-        return (CGFloat(my - rise * mx), CGFloat(rise))
     }
 
     private static func grayscale(_ image: CGImage, width: Int, height: Int) -> [UInt8]? {
@@ -231,10 +198,10 @@ enum InkMask {
 /// Findet die Wörter einer handgeschriebenen Zeile. Die Zahl der Wörter ist aus der Lesung bekannt; gesucht werden die
 /// Lücken, die am besten zu den Wortlängen passen, bei schräger Schrift entlang der Neigung.
 enum WordLayout {
-    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String]) -> (words: [InkWord], slant: CGFloat) {
-        guard !words.isEmpty else { return ([], 0) }
+    static func find(in alpha: [UInt8], width: Int, height: Int, words: [String]) -> [InkWord] {
+        guard !words.isEmpty else { return [] }
         let weights = words.map(weight)
-        var best: (cost: Double, slant: Double, words: [InkWord])?
+        var best: (cost: Double, words: [InkWord])?
         var extent: (Int, Int)?
         for step in 0..<9 {
             let slant = Double(step) * 0.12
@@ -242,18 +209,20 @@ enum WordLayout {
             guard let span = inkSpan(sums, height: height) else { continue }
             if extent == nil { extent = span }
             guard let found = fit(sums, span: span, weights: weights, height: height) else { continue }
-            if best == nil || found.cost < best!.cost { best = (found.cost, slant, found.words) }
+            if best == nil || found.cost < best!.cost { best = found }
         }
-        if let best { return (best.words, CGFloat(best.slant)) }
+        if let best { return best.words }
         // Keine passenden Lücken (verbundene Schrift): Wörter nach ihrer Länge verteilen.
         let span = extent ?? (0, width)
-        return (spread(weights, from: CGFloat(span.0), to: CGFloat(span.1)), 0)
+        return spread(weights, from: CGFloat(span.0), to: CGFloat(span.1))
     }
 
     /// Geschätzte Breite eines Worts in Buchstabenbreiten.
     static func weight(_ word: String) -> Double {
         if word.hasPrefix("[") { return 5 }
-        let sum = word.reduce(0.0) { total, c in
+        let sum = word.reduce(0.0) { total, letter in
+            // „m̄“ ist so breit wie „m“.
+            let c = letter.unicodeScalars.first.map { Character($0) } ?? letter
             if "iljtfr.,;:!'|()[]I1".contains(c) { return total + 0.55 }
             if "mwMW".contains(c) { return total + 1.5 }
             return total + (c.isUppercase ? 1.25 : 1)
@@ -360,26 +329,5 @@ enum WordLayout {
             j = p
         }
         return (table[n - 1][count], out.reversed())
-    }
-}
-
-/// Ordnet die Wörter der gedruckten Zeile den Plätzen der Handschrift zu.
-enum PrintLayout {
-    /// Verteilt die Wörter der gedruckten Zeile auf die Plätze der Handschrift. Gleich viele: eins zu eins. Sonst nach Anteil,
-    /// damit „d. J.“ → „des Jahres“ oder aufgelöste Kürzel trotzdem an der richtigen Stelle stehen.
-    static func assign(_ printed: [String], to slots: Int) -> [String] {
-        guard slots > 0 else { return [] }
-        if printed.count == slots { return printed }
-        var out = [String](repeating: "", count: slots)
-        for (i, word) in printed.enumerated() {
-            let slot = Self.slot(of: i, tokens: printed.count, slots: slots)
-            out[slot] += out[slot].isEmpty ? word : " " + word
-        }
-        return out
-    }
-
-    /// Platz des i-ten gedruckten Worts.
-    static func slot(of index: Int, tokens: Int, slots: Int) -> Int {
-        tokens == slots ? index : max(0, min(slots - 1, index * slots / max(1, tokens)))
     }
 }

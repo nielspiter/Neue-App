@@ -45,6 +45,11 @@ Stand 14.12.2026 · Konto 2 · Quellen am Ende. Eigene Worte, keine Bilder, Text
 Übernehmen: Menüleiste unten, Sprachpaar oben mit Tausch, Ergebnis mit Vorlesen/Kopieren/Merken, Sammlung mit Suche, Sprachführer-Idee → **Wörterbuch alter Begriffe**.
 Nicht: Gespräch und Tastatur (Apple kann das gratis), Abo-Druck vor dem ersten Ergebnis, Wochenabo.
 
+## 7. Umsetzung im Meisterentwurf (24.12.2026)
+Das Original führt, der Text folgt: gerade geschnittene Streifen aus dem Foto über die volle Breite, darunter in einer Schrift, was sie heißen.
+„Lesen“ zeigt einen ganzen Satz statt eines Zeilenstapels. Jede Angabe, jedes alte Wort und jede Lesart steht unter ihrer Stelle im Original.
+Das frühere Lineal mit Wischen entfällt; Unsicheres ist gepunktet unterstrichen und unten gezählt.
+
 ## Quellen (abgerufen 14.12.2026)
 - App Store iTranslate: https://apps.apple.com/app/id288113403
 - Macworld, iTranslate 10 Test: https://www.macworld.com/article/3123048/itranslate-10-review-offline-and-voice-conversation-but-only-for-paid-subscribers.html

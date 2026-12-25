@@ -1,5 +1,11 @@
 # Übergabe Zeilenweise (Übersetzer, Projekt-id uebersetzer)
 
+
+## Stand Meisterentwurf (25.12.2026) – gilt vor allem Älteren unten
+Oberfläche nach dem Meisterentwurf neu gebaut (Einzelheiten `APP.md`, „Bau“). Leselineal und erfundene Beispielseite „Feldpost 1916“ sind entfernt.
+Hier nur auf Schreibfehler geprüft (kein Mac): Bau, Tests und Fotos stehen aus. `LineTranslator.isSwitchedOn` bleibt aus.
+Am Gerät besonders ansehen: Lage der Streifen bei echten Fotos, Öffnen an der gemerkten Zeile, Wort-Unterstreichung, größte Schrift.
+
 ## Stand 24.12.2026 (gilt vor allem Älteren unten, noch nicht gebaut)
 - Lauf 51120941200 war rot wegen eines echten Fehlers: „Weiterlesen“ auf Seite 4 landete auf Seite 2. SwiftUI nahm das Nachrücken mitten im
   Bildaufbau zurück. Jetzt rückt `ReadingDesk` erst danach nach und prüft am Ende, dass die gemerkte Zeile oben steht.

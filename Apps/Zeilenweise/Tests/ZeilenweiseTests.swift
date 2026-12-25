@@ -12,13 +12,12 @@ final class ZeilenweiseTests: XCTestCase {
     func testDemoDecodesWithLinesPeopleAndEvents() throws {
         let reading = try demo()
         XCTAssertTrue(reading.isUsable)
-        XCTAssertEqual(reading.lines.count, 9)
-        XCTAssertEqual(reading.counts.sure, 6)
-        XCTAssertEqual(reading.counts.unsure, 2)
-        XCTAssertEqual(reading.counts.illegible, 1)
-        XCTAssertEqual(reading.mainPerson, "Heinrich Hansen")
-        XCTAssertFalse(reading.events.isEmpty)
-        XCTAssertEqual(reading.lines[3].uncertainWords.first?.readings.count, 2)
+        XCTAssertEqual(reading.lines.count, 14)
+        XCTAssertEqual(reading.lines.filter { $0.legibility == .sure }.count, 13)
+        XCTAssertEqual(reading.lines.filter { $0.legibility == .unsure }.count, 1)
+        XCTAssertEqual(reading.mainPerson, "Wilhelm")
+        XCTAssertEqual(try XCTUnwrap(Samples.reading("aarau")).events.count, 2)
+        XCTAssertEqual(reading.lines[7].uncertainWords.first?.readings.count, 3)
     }
 
     func testHalfAnswerStillDecodes() throws {
@@ -56,14 +55,14 @@ final class ZeilenweiseTests: XCTestCase {
 
     func testChosenReadingReplacesWord() throws {
         let reading = try demo()
-        let line = reading.lines[3]
+        let line = reading.lines[7]
         let word = try XCTUnwrap(line.uncertainWords.first)
         var page = PageText(reading, baseLanguage: "en")
         XCTAssertEqual(page.modern(line), line.modern)
-        page.choose("Paradiesplatz", line: line, word: word)
-        XCTAssertTrue(page.modern(line).contains("Paradiesplatz"))
-        XCTAssertTrue(page.original(line).contains("Paradiesplatz"))
-        XCTAssertFalse(page.modern(line).contains("Paradeplatz"))
+        page.choose("Meister", line: line, word: word)
+        XCTAssertTrue(page.modern(line).contains("Meister"))
+        XCTAssertTrue(page.original(line).contains("Meister"))
+        XCTAssertFalse(page.modern(line).contains("Heister"))
     }
 
     func testDisplayDateKeepsPartialDates() {
@@ -116,12 +115,13 @@ final class ZeilenweiseTests: XCTestCase {
     }
 
     /// Der Start zeigt genau die Zeile, an der es weitergeht.
+    @MainActor
     func testHomeShowsTheLineToContinueAt() throws {
         let lines = try demo().lines
         XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 4)?.line, 4)
         XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 1)?.line, 1)
-        XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 99)?.line, 9)
-        XCTAssertTrue(HomeView.continueTitle(lines[3], pages: 1).contains("4"))
+        XCTAssertEqual(SavedDocument.current(in: lines, page: 1, line: 99)?.line, 14)
+        XCTAssertEqual(HomeView.place(of: lines[9], in: lines), T("line.of", 10, 14))
     }
 
     func testPersonMatchingDoesNotGuess() {

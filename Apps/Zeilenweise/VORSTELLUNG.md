@@ -6,10 +6,10 @@
 
 ## Was die App kann
 - **Foto einer alten Seite** (Brief, Postkarte, Feldpost, Kirchenbuch, Urkunde, Rezeptheft), bis 4 Seiten je Brief.
-- **Zeile für Zeile lesen:** über jeder Zeile der Bildausschnitt des Originals, darunter die genaue Abschrift, die heutige Schreibweise und die Übersetzung
-  in eine von 8 Sprachen. Jede Ebene kann man ein- und ausschalten.
-- **Ehrlich, wo es unsicher ist:** unsichere Wörter sind gepunktet markiert; antippen zeigt den Ausschnitt groß und die möglichen Lesarten. Das
-  Lesbarkeits-Lineal zeigt für jede Zeile: sicher, unsicher oder unlesbar.
+- **Zeile für Zeile lesen:** über jeder Zeile der Bildausschnitt des Originals, darunter die genaue Abschrift, die heutige Schreibweise oder die Übersetzung
+  in eine von 8 Sprachen. Die Fassung wählt man oben.
+- **Ehrlich, wo es unsicher ist:** unsichere Wörter sind gepunktet markiert; antippen zeigt den Ausschnitt groß und die möglichen Lesarten.
+  Unter der Seite steht, wie viele Wörter noch offen sind.
 - **Mappe nach Personen** mit herausgezogenen Namen und Daten (Taufe, Heirat, Tod) zum Kopieren für den Stammbaum.
 - **Wörterbuch alter Begriffe** (Berufe, Maße, Krankheiten, Kirchenbuch-Kürzel), ohne Internet, mit Fundstellen aus den eigenen Seiten.
 - Vorlesen, Kopieren, als PDF teilen. App in Deutsch, Englisch, Französisch, Spanisch, Italienisch, Portugiesisch, Niederländisch, Polnisch.
@@ -24,7 +24,7 @@ gegenüber Apple (Regel 4.3).
 |---|---|
 | Name / Logo | ManuLinea (Hand + Zeile) · Symbol: Handschriftzeile über zwei Abschrift-Blöcken auf UV-Orchidee |
 | Aussehen | „UV-Licht“: weiß und leicht, eine Akzentfarbe UV-Orchidee – wie die UV-Lampe, unter der Archive verblasste Tinte lesen |
-| Markenzeichen | Bildstreifen der Originalzeile über jeder Lesung · Lesbarkeits-Lineal |
+| Markenzeichen | Bildstreifen der Originalzeile über jeder Lesung, gerade geschnitten |
 | Preis | 3 Seiten gratis vor jeder Bezahlseite · 6,99 €/Monat oder 39,99 €/Jahr (bis 300 Seiten/Monat, 7 Tage gratis) · 100 Seiten einmalig 9,99 € · kein Wochenabo |
 | Daten | Kein Konto. Das Foto geht mit Hinweis, Sprachen, Land und zufälliger Kennung – nach Zustimmung, verschlüsselt – zum Lesen an OpenAI. Wir speichern es nicht, OpenAI kann Anfragen kurz vorhalten; Mappe und Ergebnisse bleiben auf dem iPhone |
 

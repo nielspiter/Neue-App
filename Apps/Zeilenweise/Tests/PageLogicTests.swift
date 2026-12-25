@@ -8,7 +8,7 @@ import XCTest
 /// Gewählte Lesart, Handänderung, Verschiebung, Übersetzung: Was der Nutzer ändert, steht überall gleich da.
 @MainActor
 final class PageLogicTests: XCTestCase {
-    private func demo() throws -> HandwritingReading { try XCTUnwrap(ScreenshotSupport.demoReading()) }
+    private func demo() throws -> HandwritingReading { try XCTUnwrap(Samples.reading("wilhelm")) }
 
     private func reading(_ json: String) throws -> HandwritingReading {
         try JSONDecoder().decode(HandwritingReading.self, from: Data(json.utf8))
@@ -63,16 +63,17 @@ final class PageLogicTests: XCTestCase {
         XCTAssertEqual(text.renamed(page.title), "Taufe Johann Weyer")
         let saved = SavedDocument(reading: page, pages: [], targetLanguage: "en", edits: text.edits)
         XCTAssertEqual(saved.person, "Johann Weyer")
-        XCTAssertEqual(Genealogy.events(of: "Johann Weyer", in: [saved]).first?.event.date, "1843-03-19")
+        let fact = try XCTUnwrap(FactList.facts(of: XCTUnwrap(saved.page), person: "Johann Weyer").first { $0.title.hasPrefix("Meyerhof") })
+        XCTAssertTrue(fact.title.contains("19"), fact.title)
+        XCTAssertTrue(fact.isUncertain, "Das Jahr steht nicht in der Zeile")
     }
 
     func testPagesFromOlderVersionsKeepTheirChoices() throws {
         let page = try demo()
-        let line = page.lines[3]
         let old = SavedDocument(reading: page, pages: [], targetLanguage: "en")
         old.editsData = nil
-        old.chosenReadings = ["1-4|Paradeplatz": "Paradiesplatz"]
-        XCTAssertTrue(try XCTUnwrap(old.page).modern(line).contains("Paradiesplatz"))
+        old.chosenReadings = ["1-8|Heister": "Meister"]
+        XCTAssertTrue(try XCTUnwrap(old.page).modern(page.lines[7]).contains("Meister"))
     }
 
     // MARK: P4 / P5 – Zeile ändern und verschieben
@@ -95,7 +96,7 @@ final class PageLogicTests: XCTestCase {
         XCTAssertTrue(now.isEdited)
         let layers = PageText.Layers(original: false, modern: true, translation: true)
         XCTAssertTrue(stored.plainText(title: "T", layers: layers, language: "en", footer: "f").contains("Das Essen ist schlecht."))
-        let url = try XCTUnwrap(PDFExport.make(page: stored, strips: nil, layers: layers, language: "en"))
+        let url = try XCTUnwrap(PDFExport.make(page: stored, title: "T", strips: nil, layers: layers, language: "en"))
         let pdf = try XCTUnwrap(PDFDocument(url: url)?.string)
         XCTAssertTrue(pdf.contains("Das Essen ist schlecht."), pdf)
         XCTAssertTrue(pdf.contains("The food is bad."), pdf)
@@ -144,10 +145,10 @@ final class PageLogicTests: XCTestCase {
         var text = PageText(page, baseLanguage: "en")
         let strips = PageStrips(pages: [photo])
         await strips.prepare(page.lines, in: text)
-        XCTAssertGreaterThan(try brightness(XCTUnwrap(strips.photo(of: line))), 200)
+        XCTAssertGreaterThan(try brightness(XCTUnwrap(strips.cut(of: line)?.image)), 200)
         text.move(line, to: 0.5, withLinesBelow: false)
         await strips.prepare(page.lines, in: text)
-        XCTAssertLessThan(try brightness(XCTUnwrap(strips.photo(of: line))), 50)
+        XCTAssertLessThan(try brightness(XCTUnwrap(strips.cut(of: line)?.image)), 50)
     }
 
     // MARK: P6 – Übersetzung
@@ -181,7 +182,7 @@ final class PageLogicTests: XCTestCase {
         var text = PageText(page, baseLanguage: "en")
         XCTAssertTrue(text.untranslated(in: "en").isEmpty)
         let open = text.untranslated(in: "fr").map { LineTranslator.Line(id: $0.id, text: text.modern($0) + " \(UUID().uuidString)") }
-        XCTAssertEqual(open.count, 9)
+        XCTAssertEqual(open.count, 14)
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [Relay.self]
         let client = AnalysisClient(appID: "zeilenweise", proxy: ProxyConfig(baseURL: URL(string: "https://proxy.invalid"), sharedSecret: "x"),
@@ -191,10 +192,10 @@ final class PageLogicTests: XCTestCase {
         XCTAssertEqual(Relay.bodies.first?["app"] as? String, "zeilenweise_uebersetzen")
         XCTAssertEqual((Relay.bodies.first?["images"] as? [String])?.count, 0, "Es geht kein Foto hinaus")
         XCTAssertEqual((Relay.bodies.first?["context"] as? [String: String])?["target_language"], "fr")
-        XCTAssertEqual(found.count, 9)
+        XCTAssertEqual(found.count, 14)
         text.store(found.mapValues { LineTranslation(text: $0.text, source: String($0.source.dropLast(37))) }, language: "fr")
         let now = text.line(page.lines[2], language: "fr")
-        XCTAssertTrue(now.translation.hasPrefix("FR Wir sind gestern"), now.translation)
+        XCTAssertTrue(now.translation.hasPrefix("FR mir nicht bestimmt"), now.translation)
         XCTAssertFalse(now.translationIsStale)
         XCTAssertEqual(text.line(page.lines[2], language: "en").translation, page.lines[2].translation)
     }
@@ -251,7 +252,7 @@ final class PageLogicTests: XCTestCase {
         let page = try demo()
         let french = LineTranslator.sampleReading(page, in: "fr")
         XCTAssertEqual(french.language, "fr")
-        XCTAssertEqual(french.reading.lines[1].translation, LineTranslator.samples["fr"]?["Liebe Mutter!"])
+        XCTAssertEqual(french.reading.lines[0].translation, LineTranslator.samples["fr"]?[page.lines[0].modern])
         XCTAssertEqual(LineTranslator.sampleReading(page, in: "de").language, "en")
     }
 
@@ -262,7 +263,7 @@ final class PageLogicTests: XCTestCase {
         for code in AppLang.codes {
             let lines = page.lines.map { LineTranslator.Line(id: $0.id, text: text.modern($0)) }
             let found = try await LineTranslator.translate(lines, from: "de", to: code, client: client, isSample: true, isSwitchedOn: true)
-            XCTAssertEqual(found.count, 9, code)
+            XCTAssertEqual(found.count, 14, code)
         }
     }
 
@@ -328,14 +329,17 @@ final class PageLogicTests: XCTestCase {
         XCTAssertEqual(AppLang.best(of: ["de-AT", "en"]), "de")
     }
 
-    func testLegendUsesTheSingular() {
+    func testCountsUseTheSingular() {
         let before = UserDefaults.standard.string(forKey: AppLang.key)
         defer { AppLang.choose(before ?? AppLang.system) }
-        func line(_ number: Int, _ legibility: Legibility) -> ReadLine {
-            ReadLine(page: 1, line: number, top: 0, bottom: 0.1, original: "a", modern: "a", translation: "", legibility: legibility)
+        for code in AppLang.codes {
+            AppLang.choose(code)
+            for key in ["reading.unsure", "reading.illegible", "folder.pages", "folder.samples", "me.free", "me.pages.pack"] {
+                let one = T(key + ".one")
+                XCTAssertTrue(one.contains("1") && !one.contains("%"), "\(code) \(key)")
+                XCTAssertTrue(T(key, 7).contains("7"), "\(code) \(key)")
+            }
         }
-        AppLang.choose("it")
-        XCTAssertEqual(LegibilityRuler.legend([line(1, .sure), line(2, .sure), line(3, .unsure)]), "sicure: 2 · incerta: 1")
     }
 
     // MARK: Löschen
@@ -361,15 +365,17 @@ final class PageLogicTests: XCTestCase {
 
     func testFactsWithoutDateStaySeparateByPlace() throws {
         var page = try demo()
-        page.lines = []
+        page.lines = ["Anna in Husum", "Anna in Kiel, Johanna Petersen in Flensburg"].enumerated().map { index, text in
+            ReadLine(page: 1, line: index + 1, top: 0.1 * Double(index), bottom: 0.1 * Double(index) + 0.08, original: text, modern: text, translation: "", legibility: .sure)
+        }
         page.people = [Person(name: "Anna", role: "", uncertain: false)]
         page.events = [("Anna", "Husum"), ("Anna", "Kiel"), ("Anna", "Kiel"), ("Johanna Petersen", "Flensburg")].map {
             LifeEvent(kind: "residence", person: $0.0, date: "", place: $0.1, quote: "", uncertain: false)
         }
-        let saved = SavedDocument(reading: page, pages: [], targetLanguage: "en")
-        let events = Genealogy.events(of: "Anna", in: [saved])
-        XCTAssertEqual(events.map(\.event.place), ["Husum", "Kiel"])
-        XCTAssertFalse(Genealogy.listText(name: "Anna", events: events).contains("  "), "Kein Loch, wo das Datum fehlt")
+        let facts = FactList.facts(of: PageText(page, baseLanguage: "en"), person: "Anna")
+        XCTAssertEqual(facts.map(\.title), ["Anna", "Husum", "Kiel"])
+        XCTAssertEqual(facts.map(\.line.line), [1, 1, 2])
+        XCTAssertFalse(FactList.listText(title: "Anna", facts: facts).contains("  "), "Kein Loch, wo das Datum fehlt")
     }
 
     func testTextStopsGrowingBeforeWordsBreak() {
@@ -379,10 +385,10 @@ final class PageLogicTests: XCTestCase {
     }
 }
 
-/// Lesestand und Leselineal an der echten Ansicht und am echten Beispielbild.
+/// Lesestand und Streifen an der echten Ansicht und am echten Beispielbild.
 @MainActor
 final class ReadingViewTests: XCTestCase {
-    private func demo() throws -> HandwritingReading { try XCTUnwrap(ScreenshotSupport.demoReading()) }
+    private func demo() throws -> HandwritingReading { try XCTUnwrap(Samples.reading("wilhelm")) }
 
     // MARK: P3 – Lesestand
 
@@ -408,7 +414,7 @@ final class ReadingViewTests: XCTestCase {
 
     private func show(_ reading: HandwritingReading, page: Int, line: Int, photoWidth: CGFloat? = nil) async throws -> Stage {
         let container = try ModelContainer(for: SavedDocument.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
-        var image = try XCTUnwrap(UIImage(named: "demo-feldpost.jpg"))
+        var image = try XCTUnwrap(UIImage(named: "beispiel-wilhelm.jpg"))
         if let photoWidth {
             let size = CGSize(width: photoWidth, height: photoWidth * image.size.height / image.size.width)
             let format = UIGraphicsImageRendererFormat()
@@ -423,9 +429,7 @@ final class ReadingViewTests: XCTestCase {
         container.mainContext.insert(document)
         let desk = ReadingDesk()
         let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: nil)
-        let view = NavigationStack {
-            ReadingView(reading: reading, images: document.images, isDemo: false, document: document, target: "en", desk: desk)
-        }
+        let view = ReadingView(reading: reading, images: document.images, document: document, target: "en", onClose: {}, desk: desk)
         .environment(core)
         .environment(BadgeStore(badges: AppRecipe.badges))
         .environment(\.theme, AppRecipe.theme)
@@ -434,7 +438,7 @@ final class ReadingViewTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: view)
         window.isHidden = false
         window.layoutIfNeeded()
-        // Warten, bis alle Zeilen freigestellt sind; bis dahin kann die Seite noch wachsen.
+        // Warten, bis alle Streifen geschnitten sind.
         for _ in 0..<240 where !desk.isComplete { try await wait(0.25) }
         XCTAssertTrue(desk.isComplete)
         try await wait(0.5)
@@ -475,7 +479,7 @@ final class ReadingViewTests: XCTestCase {
         stage.window.isHidden = true
     }
 
-    /// Vier Seiten mit langen Zeilen: Sie wachsen erst beim Freistellen, also nach dem ersten Sprung zur gemerkten Zeile.
+    /// Vier Seiten mit langen Zeilen, die unter dem Streifen umbrechen.
     func testReadingPositionOnFourthPageWithLongLines() async throws {
         var reading = try demo()
         reading.lines = (1...4).flatMap { page in
@@ -504,13 +508,13 @@ final class ReadingViewTests: XCTestCase {
         }
         let line = ReadLine(page: 1, line: 1, top: 0.1, bottom: 0.2, original: "N. N. und N. Meyer", modern: "N. N. und N. Meyer", translation: "",
                             legibility: .unsure, uncertainWords: [word(1), word(3)])
-        XCTAssertEqual(ReadingRow.slots(of: line.uncertainWords[0], in: line, count: 5), [0])
-        XCTAssertEqual(ReadingRow.slots(of: line.uncertainWords[1], in: line, count: 5), [3])
+        let slots = line.uncertainWords.map { word in PageText.place(word, of: line, in: .original).map { Words.slots(of: $0, in: line.original) } }
+        XCTAssertEqual(slots, [0..<1, 3..<4])
         XCTAssertNotEqual(WordFocus(line: line, word: line.uncertainWords[0]).id, WordFocus(line: line, word: line.uncertainWords[1]).id)
         var reading = try demo()
         reading.lines = [line]
         let marks = PageText(reading, baseLanguage: "en").marks(line, .modern)
-        XCTAssertEqual(marks.map { ReadingRow.printSlots(of: $0, in: line.modern, count: 5) }, [[0], [3]])
+        XCTAssertEqual(marks.map(\.range), [0..<2, 10..<12])
     }
 
     // MARK: P14 – Foto, wenn das Freistellen schadet
@@ -536,24 +540,24 @@ final class ReadingViewTests: XCTestCase {
         XCTAssertNil(paper(ink: 110) { gray, width, _ in for y in 61..<63 { for x in 0..<width { gray[y * width + x] = 150 } } }, "Hilfslinie")
     }
 
-    func testPhotoSwitchShowsTheOriginalCut() async throws {
+    /// Der Ausschnitt aus dem Foto ist immer da; die freigestellte Tinte kommt nur auf Wunsch dazu.
+    func testInkIsOnlyMadeOnRequest() async throws {
         let reading = try demo()
-        let line = reading.lines[3]
-        let strips = PageStrips(pages: [try XCTUnwrap(UIImage(named: "demo-feldpost.jpg"))])
-        await strips.prepare([line], in: PageText(reading, baseLanguage: "en"))
-        XCTAssertNotNil(strips.ink(of: line))
-        strips.showsPhotos = true
+        let line = reading.lines[7]
+        let text = PageText(reading, baseLanguage: "en")
+        XCTAssertFalse(text.edits.showsInk)
+        let strips = PageStrips(pages: [try XCTUnwrap(UIImage(named: "beispiel-wilhelm.jpg"))])
+        await strips.prepare([line], in: text)
+        let cut = try XCTUnwrap(strips.cut(of: line))
         XCTAssertNil(strips.ink(of: line))
-        guard case .photo = strips.state(of: line) else { return XCTFail("Foto erwartet") }
-        // Flache Zeilen stehen auf mehreren Reihen, ohne dass etwas fehlt.
-        let parts = PhotoStrip.parts(size: CGSize(width: 1200, height: 80), width: 327)
-        XCTAssertGreaterThan(parts.count, 1)
-        XCTAssertEqual(parts.first?.lowerBound, 0)
-        XCTAssertEqual(parts.last?.upperBound, 1)
-        for (one, next) in zip(parts, parts.dropFirst()) { XCTAssertGreaterThan(one.upperBound, next.lowerBound) }
+        await strips.prepareInk([line], in: text)
+        XCTAssertNotNil(strips.ink(of: line))
+        XCTAssertNotNil(strips.cut(of: line))
+        // Die Höhe steht schon vor dem Schneiden fest.
+        XCTAssertEqual(strips.aspect(of: line, in: text), cut.aspect, accuracy: 0.4)
     }
 
-    // MARK: D1 / D3 – Tinte und Leselineal
+    // MARK: D1 – Tinte und Wortstellen
 
     func testPaperDisappearsAndInkStays() throws {
         let width = 400, height = 80
@@ -568,42 +572,34 @@ final class ReadingViewTests: XCTestCase {
     }
 
     private func inkLine(_ line: ReadLine) throws -> InkLine {
-        let photo = try XCTUnwrap(UIImage(named: "demo-feldpost.jpg"))
+        let photo = try XCTUnwrap(UIImage(named: "beispiel-wilhelm.jpg"))
         let strip = try XCTUnwrap(LineGeometry.strip(of: photo, top: line.top, bottom: line.bottom))
         return try XCTUnwrap(InkMask.make(from: strip, text: line.original))
     }
 
     func testWordsOfTheSampleLineAreFoundWhereTheyAre() throws {
-        let line = try demo().lines[3]
+        let line = try demo().lines[7]
         let ink = try inkLine(line)
         // Von Hand am Beispielbild gemessen (Bildbreite 1200).
-        let expected: [(CGFloat, CGFloat)] = [(86, 129), (150, 279), (298, 392), (411, 456), (475, 564), (574, 783), (801, 875), (895, 1187)]
+        let expected: [(CGFloat, CGFloat)] = [(46, 110), (132, 371), (401, 569), (590, 724), (750, 821), (865, 895), (917, 1024), (1039, 1200)]
         XCTAssertEqual(ink.words.count, expected.count)
         for (word, want) in zip(ink.words, expected) {
-            XCTAssertEqual(word.start * 1200 / ink.width, want.0, accuracy: 25)
-            XCTAssertEqual(word.end * 1200 / ink.width, want.1, accuracy: 25)
+            XCTAssertEqual(word.start * 1200 / ink.width, want.0, accuracy: 30)
+            XCTAssertEqual(word.end * 1200 / ink.width, want.1, accuracy: 30)
         }
     }
 
-    func testRulerLeavesHalfTheLineAsHandwriting() throws {
-        let line = try demo().lines[3]
+    /// Der Ausschnitt zeigt das ganze Wort und reicht nie in das Nachbarwort.
+    func testClipShowsExactlyTheWord() throws {
+        let line = try demo().lines[7]
         let ink = try inkLine(line)
-        let now = PageText(try demo(), baseLanguage: "en").line(line, language: "en")
-        let layout = ReadingRow.layout(ink: ink, line: line, now: now, open: line.uncertainWords, showsOriginal: false, width: 327)
-        let halves = layout.rows.indices.map { layout.passed(row: $0, progress: layout.half) }
-        let printed = halves.reduce(0, +)
-        XCTAssertGreaterThanOrEqual(printed, 2)
-        XCTAssertLessThanOrEqual(printed, 6)
-        for index in layout.rows.indices {
-            let row = layout.rows[index]
-            XCTAssertGreaterThanOrEqual(row.fontSize, 15)
-            for passed in 0...row.slots.count {
-                let places = layout.places(row: index, passed: passed)
-                XCTAssertFalse(places.contains { $0.isPrint && line.uncertainWords[0].text == Words.bare(layout.printed[$0.slot]) }, "Unsicheres bleibt Handschrift")
-                // Druck und stehen gebliebene Handschrift überdecken sich nie und bleiben im Bild.
-                for (one, next) in zip(places, places.dropFirst()) { XCTAssertLessThan(one.end, next.x) }
-                XCTAssertLessThanOrEqual(places.last?.end ?? 0, layout.width)
-            }
-        }
+        let size = CGSize(width: ink.width, height: ink.height)
+        let part = SourceClip.part(1..<2, ink: ink, size: size)
+        XCTAssertLessThanOrEqual(part.lowerBound, ink.words[1].start)
+        XCTAssertGreaterThanOrEqual(part.upperBound, ink.words[1].end)
+        XCTAssertGreaterThan(part.lowerBound, ink.words[0].end)
+        XCTAssertLessThan(part.upperBound, ink.words[2].start)
+        XCTAssertEqual(SourceClip.part(1..<2, ink: nil, size: size), 0..<size.width, "Ohne Wortstellen die ganze Zeile")
+        XCTAssertGreaterThan(SourceClip.part(90..<91, ink: ink, size: size).upperBound, ink.words[6].end, "Unbekannter Platz: ganze Zeile")
     }
 }

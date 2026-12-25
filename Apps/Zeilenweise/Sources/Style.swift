@@ -1,9 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// Grundstil „UV-Licht“ (Projektstandard Design 14.12., Designprüfung 21.12.): Weiß, freigestellte Tinte, feine Linien,
-/// neben der Handschrift nur eine Schrift (SF Pro) und als einzige Akzentfarbe UV-Orchidee – das Licht der UV-Lampe, unter
-/// der Archive verblasste Tinte wieder lesbar machen.
+/// Grundstil „UV-Licht“ (Projektstandard Design 14.12., Designprüfung 21.12., Meisterentwurf 24.12.): Weiß, darauf
+/// gerade geschnittene Streifen aus dem Originalfoto, feine Linien, neben der Handschrift nur eine Schrift (SF Pro) und als einzige
+/// Akzentfarbe UV-Orchidee – das Licht der UV-Lampe, unter der Archive verblasste Tinte wieder lesbar machen.
 /// Alle Farben und Schriften stehen nur hier, damit ein anderer Grundstil ein Austausch dieser Datei ist.
 enum Ink {
     private static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
@@ -12,8 +12,6 @@ enum Ink {
 
     /// Fläche des Bildschirms (Weiß, im Dunkeln echtes Dunkel ohne Braun).
     static let desk = dynamic(0xFFFFFF, 0x0E0F13)
-    /// Karte / Blatt.
-    static let sheet = dynamic(0xFFFFFF, 0x17181D)
     /// Schrift und Tinte.
     static let text = dynamic(0x1B2430, 0xF2F3F5)
     /// Zweitschrift (Kontrast 5,9:1 auf Weiß, Zielgruppe 45–75).
@@ -26,16 +24,12 @@ enum Ink {
     static let accent = dynamic(0xA0219B, 0xB444AF)
     /// Akzentfarbe als Schrift (im Dunkeln heller, damit kleiner Text gut lesbar bleibt).
     static let accentText = dynamic(0xA0219B, 0xE08BDC)
-    /// Helle Tönung der Akzentfarbe (Flächen hinter Auswahl und zweiten Knöpfen).
-    static let tint = dynamic(0xFBEFFA, 0x2A1A2A)
     /// Unsicher gelesen (Bernstein nur als Status-Akzent; immer zusammen mit Punktmuster oder „?“, nie nur Farbe).
     static let unsure = dynamic(0xB26A00, 0xE8AE2E)
-    /// Unlesbar (Status-Akzent; immer mit Schraffur oder Wort „unlesbar“).
-    static let illegible = dynamic(0xB8321A, 0xE0614A)
     /// Unsicher als Schrift (dunkler als die Linie, damit kleiner Text gut lesbar bleibt).
     static let unsureText = dynamic(0x8F5500, 0xE8AE2E)
-    /// Sicher gelesen im Lesbarkeits-Band.
-    static let sure = dynamic(0xC3CEDA, 0x47505D)
+    /// Löschen und andere Schritte, die sich nicht zurücknehmen lassen.
+    static let danger = dynamic(0xB8321A, 0xF0806B)
 }
 
 private extension UIColor {
@@ -61,7 +55,8 @@ enum Typo {
     static func bold(_ size: CGFloat, _ style: UIFont.TextStyle = .body) -> Font { system(size, .semibold, style) }
 
     static var screenTitle: Font { bold(32, .largeTitle) }
-    static var reading: Font { sans(20) }
+    /// Der Satz, an dem es weitergeht.
+    static var passage: Font { medium(28, .title1) }
     static var body: Font { sans(17) }
     /// Nebenzeilen: 15 pt (Zielgruppe 45–75).
     static var small: Font { sans(15, .subheadline) }
@@ -69,21 +64,17 @@ enum Typo {
     static var tiny: Font { sans(13, .footnote).monospacedDigit() }
 }
 
-/// Formen: Karten Radius 18 mit feiner Linie, Knöpfe als Pille.
+/// Formen und Maße. Streifen gehen über die volle Breite, Text und Knöpfe halten 20 pt Rand.
 enum StyleMetrics {
-    /// Luft am Ende jeder Liste (der Foto-Knopf sitzt in der Leiste und verdeckt nichts).
+    /// Luft am Ende jeder Liste.
     static let endPadding: CGFloat = 28
-    static let cardRadius: CGFloat = 18
     /// Seitenrand aller Bildschirme.
     static let margin: CGFloat = 20
-    /// Höhe und Rundung der Hauptknöpfe.
+    /// Höhe der Hauptknöpfe.
     static let pill: CGFloat = 54
-    /// Höhe einer Handschrift-Zeile.
-    static let line: CGFloat = 44
-    /// Spalte der Zeilennummern samt Abstand.
-    static let numberColumn: CGFloat = 26
-    /// Nutzbare Breite (nur iPhone, nur Hochformat).
-    @MainActor static var contentWidth: CGFloat { UIScreen.main.bounds.width - 2 * margin }
+    /// Nur iPhone, nur Hochformat: Die Breite ändert sich nie.
+    @MainActor static var screenWidth: CGFloat { UIScreen.main.bounds.width }
+    @MainActor static var contentWidth: CGFloat { screenWidth - 2 * margin }
 }
 
 extension View {
@@ -98,40 +89,84 @@ extension View {
             Color.clear.frame(height: 1).background(Ink.desk, ignoresSafeAreaEdges: .top).allowsHitTesting(false).accessibilityHidden(true)
         }
     }
-
-    /// Weiße Karte mit Radius 18 und feiner Linie, ohne Schatten.
-    func sheetBox() -> some View {
-        background(Ink.sheet, in: RoundedRectangle(cornerRadius: StyleMetrics.cardRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: StyleMetrics.cardRadius, style: .continuous).stroke(Ink.rule, lineWidth: 1))
-    }
 }
 
 /// Kopf eines Abschnitts in normaler Schreibung, z. B. „Namen & Daten“ (semibold, keine Versalien).
 struct RuleLabel: View {
     let text: String
-    var trailing: String? = nil
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(text).font(Typo.bold(17, .headline)).foregroundStyle(Ink.text)
-            Spacer()
-            if let trailing { Text(trailing).font(Typo.sans(15, .subheadline)).foregroundStyle(Ink.muted) }
-        }
-        .accessibilityAddTraits(.isHeader)
+        Text(text).font(Typo.bold(17, .headline)).foregroundStyle(Ink.text)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
 /// Pillen-Knopf: voll in UV-Orchidee (erste Wahl) oder hellgrau ohne Rahmen (zweite Wahl).
 struct BlockButtonStyle: ButtonStyle {
     var filled = false
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(Typo.bold(17, .headline))
-            .foregroundStyle(filled ? Color.white : Ink.text)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 6)
-            .frame(minHeight: StyleMetrics.pill)
-            .background(filled ? Ink.accent : Ink.hair, in: Capsule())
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .contentShape(Capsule())
+    func makeBody(configuration: Configuration) -> some View { Pill(configuration: configuration, filled: filled) }
+
+    private struct Pill: View {
+        @Environment(\.dynamicTypeSize) private var typeSize
+        let configuration: Configuration
+        let filled: Bool
+
+        var body: some View {
+            configuration.label
+                .font(Typo.bold(17, .headline))
+                .multilineTextAlignment(.center)
+                .foregroundStyle(filled ? Color.white : Ink.text)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 6)
+                .frame(minHeight: typeSize.isAccessibilitySize ? 76 : StyleMetrics.pill)
+                .background(filled ? Ink.accent : Ink.hair, in: Capsule())
+                .opacity(configuration.isPressed ? 0.7 : 1)
+                .contentShape(Capsule())
+        }
+    }
+}
+
+/// Haarlinie.
+struct Hairline: View {
+    var body: some View { Rectangle().fill(Ink.rule).frame(height: 0.5).accessibilityHidden(true) }
+}
+
+/// Runder Knopf im Kopf einer Seite (schließen, zurück, teilen).
+struct RoundSymbol: View {
+    let symbol: String
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(Ink.text)
+            .frame(width: 44, height: 44).background(Ink.hair, in: Circle()).contentShape(Circle())
+    }
+}
+
+/// Verweis als Text in der Akzentfarbe mit Pfeil: „Weiterlesen ›“.
+struct ForwardLabel: View {
+    let title: String
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(title).font(Typo.bold(17, .headline)).multilineTextAlignment(.leading)
+            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).accessibilityHidden(true)
+        }
+        .foregroundStyle(Ink.accentText)
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+}
+
+/// Kreis zum Auswählen: leer mit feiner Linie, gewählt gefüllt mit Haken.
+struct ChoiceMark: View {
+    let isOn: Bool
+    var body: some View {
+        ZStack {
+            if isOn {
+                Circle().fill(Ink.accent)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+            } else {
+                Circle().strokeBorder(Ink.muted, lineWidth: 1)
+            }
+        }
+        .frame(width: 26, height: 26)
+        .accessibilityHidden(true)
     }
 }

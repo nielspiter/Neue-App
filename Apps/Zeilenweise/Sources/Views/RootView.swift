@@ -2,36 +2,37 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Menü: Lesen · Mappe · [Fotografieren] · Wörterbuch · Ich (SOLL.md P1).
+/// Menü unten: Lesen, Mappe, Wörterbuch, Ich. Eigene Leiste, damit Foto-Knopf und Leiste zusammen eine ruhige Fläche bilden.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
-    @SceneStorage("zeilenweise.tab") private var tab = "home"
+    @SceneStorage("zeilenweise.tab") private var tab = RootTab.home.rawValue
+    /// Schon einmal geöffnete Bereiche bleiben stehen, wie sie waren.
+    @State private var visited: Set<RootTab> = []
     @State private var showScan = false
     @State private var showLimit = false
     let onLanguageChange: () -> Void
 
+    private var selected: RootTab { RootTab(rawValue: tab) ?? .home }
+
     var body: some View {
-        TabShell(
-            tabs: [
-                ShellTab(id: "home", title: T("tab.home"), systemImage: "text.justify.left") {
-                    HomeView(onScan: scan)
-                },
-                ShellTab(id: "folder", title: T("tab.folder"), systemImage: "folder") {
-                    FolderView(onScan: scan)
-                },
-                ShellTab(id: "dictionary", title: T("tab.dictionary"), systemImage: "book") {
-                    DictionaryView()
-                },
-                ShellTab(id: "me", title: T("tab.me"), systemImage: "person") {
-                    MeView(onLanguageChange: onLanguageChange)
+        VStack(spacing: 0) {
+            ZStack {
+                ForEach(RootTab.allCases) { item in
+                    if item == selected || visited.contains(item) {
+                        content(item)
+                            .opacity(item == selected ? 1 : 0)
+                            .allowsHitTesting(item == selected)
+                            .accessibilityHidden(item != selected)
+                    }
                 }
-            ],
-            selection: $tab,
-            scanLabel: T("scan.button"),
-            onScan: scan
-        )
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            RootBar(selected: selected) { visited.insert(selected); visited.insert($0); tab = $0.rawValue }
+        }
+        .background(Ink.desk.ignoresSafeArea())
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .badgeCelebration(store: badges)
         .onAppear {
             if let start = ScreenshotSupport.startTab { tab = start }
@@ -44,16 +45,18 @@ struct RootView: View {
             ScanFlowView<HandwritingReading, AnyView>(
                 config: AppRecipe.scanConfig(),
                 countsAsScan: { output in
+                    // Probe-Auswertungen zeigen das Beispiel und kosten nichts.
+                    guard output.isUsable, !core.analysis.isDemo else { return false }
                     // Im Abo zählt die App selbst (der Kern zählt nur Gratis- und Paket-Seiten).
-                    if output.isUsable, core.purchases.hasAccess { PageAllowance.record(output.fingerprint, month: .own, pack: .own) }
-                    return output.isUsable
+                    if core.purchases.hasAccess { PageAllowance.record(output.fingerprint, month: .own, pack: .own) }
+                    return true
                 },
                 rejection: { output in
                     output.isUsable ? nil : ScanRejection(title: T("result.none.title"), tip: output.note.isEmpty ? T("result.none.tip") : output.note)
                 },
                 onClose: { showScan = false }
             ) { scan in
-                AnyView(ResultScreen(scan: scan, onSaved: { tab = "home" }))
+                AnyView(ResultScreen(scan: scan, onSaved: { tab = RootTab.home.rawValue }, onOffers: { showScan = false; core.offerPaywallSoon() }))
             }
         }
         .reviewPrompt(core: core, isBusy: showScan)
@@ -64,10 +67,98 @@ struct RootView: View {
         }
     }
 
+    @ViewBuilder private func content(_ item: RootTab) -> some View {
+        switch item {
+        case .home: HomeView(onScan: scan)
+        case .folder: FolderView(onScan: scan)
+        case .dictionary: DictionaryView()
+        case .me: MeView(onLanguageChange: onLanguageChange)
+        }
+    }
+
     /// Im Abo sind 300 Seiten im Monat enthalten, danach gelten gekaufte Paket-Seiten. Sind auch die verbraucht, öffnet sich statt
-    /// der Kamera ein Hinweis mit dem nächsten Termin.
+    /// der Kamera ein Hinweis mit dem nächsten Termin; ohne Abo und ohne freie Seite die Bezahlseite.
     private func scan() {
-        if PageAllowance.isBlocked(core) { showLimit = true } else { showScan = true }
+        if PageAllowance.isBlocked(core) {
+            showLimit = true
+        } else if !core.gate.canScan {
+            core.isPaywallPresented = true
+        } else {
+            showScan = true
+        }
+    }
+}
+
+enum RootTab: String, CaseIterable, Identifiable {
+    case home, folder, dictionary, me
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .home: return T("tab.home")
+        case .folder: return T("tab.folder")
+        case .dictionary: return T("tab.dictionary")
+        case .me: return T("tab.me")
+        }
+    }
+}
+
+/// Menüleiste: Zeichen und Name, gewählt in Schwarz und kräftig. Bei sehr großer Schrift nur Zeichen, etwas größer.
+private struct RootBar: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let selected: RootTab
+    let onSelect: (RootTab) -> Void
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(RootTab.allCases) { item in
+                let isOn = item == selected
+                Button { onSelect(item) } label: {
+                    VStack(spacing: 5) {
+                        symbol(item, isOn)
+                        Text(item.title).font(.system(size: 12, weight: isOn ? .semibold : .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(isOn ? Ink.text : Ink.muted)
+                    .frame(maxWidth: .infinity, minHeight: 50)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(item.title)
+                .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)
+                // Lange drücken zeigt den Namen groß, wie bei der Leiste von iOS.
+                .accessibilityShowsLargeContentViewer { Text(item.title) }
+            }
+        }
+        .padding(.horizontal, 8)
+        .padding(.top, 6)
+        .background(Ink.desk.ignoresSafeArea(edges: .bottom))
+    }
+
+    @ViewBuilder private func symbol(_ item: RootTab, _ isOn: Bool) -> some View {
+        let weight: Font.Weight = isOn ? .semibold : .regular
+        Group {
+            switch item {
+            case .home: LinesSymbol(isStrong: isOn)
+            case .folder: Image(systemName: "folder").font(.system(size: 20, weight: weight))
+            case .dictionary: Image(systemName: "book.closed").font(.system(size: 20, weight: weight))
+            case .me: Image(systemName: "person").font(.system(size: 20, weight: weight))
+            }
+        }
+        .frame(height: 24)
+    }
+}
+
+/// Zeichen für „Lesen“: Streifen und Zeile im Wechsel, wie auf der Leseseite.
+private struct LinesSymbol: View {
+    let isStrong: Bool
+
+    var body: some View {
+        let line: CGFloat = isStrong ? 2 : 1.6
+        VStack(spacing: 2.6) {
+            RoundedRectangle(cornerRadius: 1).strokeBorder(lineWidth: line).frame(width: 21, height: 6)
+            Capsule().frame(width: 15, height: line)
+            RoundedRectangle(cornerRadius: 1).strokeBorder(lineWidth: line).frame(width: 21, height: 6)
+        }
     }
 }
 
@@ -98,13 +189,15 @@ private extension View {
     }
 }
 
-/// Frisches Ergebnis im Foto-Ablauf: Lesung zeilenweise, „In Mappe“ legt die Seite ab.
+/// Frisches Ergebnis im Foto-Ablauf: Lesung zeilenweise, „In die Mappe“ legt die Seite ab.
 struct ResultScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(BadgeStore.self) private var badges
     @Environment(CoreServices.self) private var core
     let scan: ScanResult<HandwritingReading>
     let onSaved: () -> Void
+    /// Schließen und die Bezahlseite zeigen.
+    let onOffers: () -> Void
     @State private var target = TargetLanguage.current
     @State private var isSaved = false
     @State private var asksToClose = false
@@ -112,37 +205,39 @@ struct ResultScreen: View {
     @State private var showsLimit = false
 
     var body: some View {
-        NavigationStack {
-            ReadingView(reading: shown.reading, images: scan.images, isDemo: scan.isDemo, target: shown.language,
-                        onSave: save, onRetake: retake, onDone: scan.close, onSavedChange: { isSaved = $0 })
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(T("common.close")) { if isSaved { scan.close() } else { asksToClose = true } }
-                    }
-                }
-                .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
-                    Button(T("result.close.discard"), role: .destructive) { scan.close() }
+        ReadingView(reading: shown.reading, images: images, sampleID: sampleID, target: shown.language,
+                    onClose: { if isSaved { scan.close() } else { asksToClose = true } },
+                    onSave: save, onRetake: retake, onSavedChange: { isSaved = $0 })
+            .confirmationDialog(T("result.close.title"), isPresented: $asksToClose, titleVisibility: .visible) {
+                Button(T("result.close.discard"), role: .destructive) { scan.close() }
+                Button(T("common.cancel"), role: .cancel) {}
+            } message: {
+                Text(T("result.close.text"))
+            }
+            // Ein zweiter Dialog an derselben Ansicht würde den ersten verdecken.
+            .background {
+                Color.clear.confirmationDialog(T("result.close.title"), isPresented: $asksToRetake, titleVisibility: .visible) {
+                    // Ohne freie Seite führt der Weg über die Angebote.
+                    Button(T("result.close.retake"), role: .destructive) { if core.gate.canScan { scan.retake() } else { onOffers() } }
                     Button(T("common.cancel"), role: .cancel) {}
                 } message: {
                     Text(T("result.close.text"))
                 }
-                .confirmationDialog(T("result.close.title"), isPresented: $asksToRetake, titleVisibility: .visible) {
-                    Button(T("result.close.retake"), role: .destructive) { scan.retake() }
-                    Button(T("common.cancel"), role: .cancel) {}
-                } message: {
-                    Text(T("result.close.text"))
-                }
-                .limitAlert($showsLimit)
-        }
+            }
+            .limitAlert($showsLimit)
     }
 
-    /// Die Beispielseite zeigt ihre mitgelieferte Übersetzung in der gewählten Zielsprache.
+    /// Eine Probe-Auswertung zeigt das Beispiel mit seinem eigenen Bild, in der gewählten Zielsprache.
+    private var sampleID: String { scan.isDemo ? Samples.ids[0] : "" }
+    private var images: [UIImage] { scan.isDemo ? [Samples.image(sampleID)].compactMap { $0 } : scan.images }
     private var shown: (reading: HandwritingReading, language: String) {
-        scan.isDemo ? LineTranslator.sampleReading(scan.output, in: target) : (reading: scan.output, language: target)
+        scan.isDemo ? LineTranslator.sampleReading(Samples.localized(scan.output), in: target) : (reading: scan.output, language: target)
     }
 
     private func retake() {
         switch RetakeStep.next(isSaved: isSaved, isBlocked: PageAllowance.isBlocked(core)) {
+        // Gesichert, aber keine Seite mehr frei: zu den Angeboten.
+        case .retake where !core.gate.canScan: onOffers()
         case .ask: asksToRetake = true
         case .retake: scan.retake()
         // Das Ergebnis bleibt offen: Es darf nicht verloren gehen, nur weil keine neue Seite mehr frei ist.
@@ -151,9 +246,9 @@ struct ResultScreen: View {
     }
 
     private func save(_ edits: PageEdits) -> SavedDocument? {
-        let pages = (scan.isDemo ? [UIImage(named: "demo-feldpost.jpg")].compactMap { $0 } : scan.images)
-            .compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048), fine: true) }
+        let pages = images.compactMap { ImagePrep.uploadJPEG(ImagePrep.resized($0, maxSide: 2048), fine: true) }
         let document = SavedDocument(reading: shown.reading, pages: pages, targetLanguage: shown.language, edits: edits)
+        document.sampleID = sampleID
         context.insert(document)
         guard (try? context.save()) != nil else { return nil }
         let all = (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? []
@@ -164,29 +259,32 @@ struct ResultScreen: View {
     }
 }
 
-/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`, `-shotWord YES`).
+/// Nur für automatische Bildschirmfotos in der CI (`-seedDemo YES -startTab folder`, `-shotOpen YES -shotWord YES`).
 @MainActor
 enum ScreenshotSupport {
     static var startTab: String? { UserDefaults.standard.string(forKey: "startTab") }
-    /// `-shotWord YES`: im Ergebnis gleich das Wort-Detail des ersten unsicheren Worts öffnen.
+    /// `-shotWord YES`: in der Lesung gleich das Wort-Detail des ersten unsicheren Worts öffnen.
     static var opensWord: Bool { UserDefaults.standard.bool(forKey: "shotWord") }
-
+    /// `-shotFacts YES`: in der Lesung gleich „Namen und Daten“ öffnen.
+    static var opensFacts: Bool { UserDefaults.standard.bool(forKey: "shotFacts") }
     /// `-shotEdit YES`: „Zeile ändern“ der ersten unsicheren Zeile öffnen.
     static var opensEditor: Bool { UserDefaults.standard.bool(forKey: "shotEdit") }
     /// `-shotPhoto YES`: das Originalfoto öffnen.
     static var opensPhoto: Bool { UserDefaults.standard.bool(forKey: "shotPhoto") }
-    /// `-shotOpen YES`: vom Start aus die zuletzt gelesene Seite öffnen („Weiterlesen“).
+    /// `-shotOpen YES`: vom Start aus die zuletzt gelesene Seite öffnen („Weiterlesen“), mit `-shotSample aarau` dieses Beispiel.
     static var opensPage: Bool { UserDefaults.standard.bool(forKey: "shotOpen") }
+    static var sampleToOpen: String { UserDefaults.standard.string(forKey: "shotSample") ?? "wilhelm" }
     /// `-shotTranslation fr`: Übersetzung in dieser Sprache zeigen.
     static var translation: String? { UserDefaults.standard.string(forKey: "shotTranslation") }
-    /// `-shotStrips YES`: Zeilen als Ausschnitt aus dem Foto zeigen.
-    static var showsStrips: Bool { UserDefaults.standard.bool(forKey: "shotStrips") }
-    /// `-shotIntro YES`: Das Lineal läuft von selbst los und bleibt für das Foto in der fünften Zeile stehen.
-    static var stopsIntro: Bool { UserDefaults.standard.bool(forKey: "shotIntro") }
-    /// `-shotEnd YES`: „Ich“ gleich ganz nach unten rollen.
-    static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
-    /// `-shotSettings YES`: „Abo, Rechtliches, Daten löschen“ öffnen, ganz unten.
+    /// `-shotInk YES`: nur die freigestellte Tinte zeigen.
+    static var showsInk: Bool { UserDefaults.standard.bool(forKey: "shotInk") }
+    /// `-shotSettings YES`: „Rechtliches“ öffnen, ganz unten.
     static var opensSettings: Bool { UserDefaults.standard.bool(forKey: "shotSettings") }
+    /// `-shotCredits YES`: „Bildnachweise“ öffnen.
+    static var opensCredits: Bool { UserDefaults.standard.bool(forKey: "shotCredits") }
+    /// `-shotEnd YES`: Bezahlseite gleich ganz nach unten rollen.
+    static var scrollsToEnd: Bool { UserDefaults.standard.bool(forKey: "shotEnd") }
+
     /// Die größte sichtbare Liste ganz nach unten rollen.
     static func scrollDown() async {
         try? await Task.sleep(for: .milliseconds(1200))
@@ -204,62 +302,31 @@ enum ScreenshotSupport {
     }
 
     /// Beim Fotografieren keine Bewegung abwarten.
-    static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
+    nonisolated static var isShot: Bool { UserDefaults.standard.object(forKey: "shotStage") != nil }
 
-    /// Sprache der mitgelieferten Übersetzung in `DemoReading.json`.
-    static let demoLanguage = "en"
-
-    static func demoReading() -> HandwritingReading? {
-        guard let url = Bundle.main.url(forResource: "DemoReading", withExtension: "json"),
-              let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode(HandwritingReading.self, from: data)
-    }
-
-    /// Vier Seiten zu drei Personen, damit Start, Mappe und Wörterbuch echte Inhalte zeigen.
+    /// `-seedDemo YES`: die vier Beispiele als gespeicherte Seiten, „Fanny an Wilhelm“ zuletzt gelesen bis Zeile 10. Sie ersetzen vorhandene
+    /// Beispiele, eigene Seiten bleiben. Fotos ohne `-seedDemo` zeigen die App ohne Seiten: Dann werden alte Beispiele entfernt.
     static func seedIfRequested(context: ModelContext, badges: BadgeStore) {
-        guard UserDefaults.standard.bool(forKey: "seedDemo"),
-              ((try? context.fetchCount(FetchDescriptor<SavedDocument>())) ?? 0) == 0,
-              let demo = demoReading() else { return }
-        let page = UIImage(named: "demo-feldpost.jpg").flatMap { ImagePrep.uploadJPEG($0) }.map { [$0] } ?? []
-        let calendar = Calendar.current
-
-        var baptism = demo
-        baptism.title = T("demo.baptism.title")
-        baptism.documentKind = "church_record"
-        baptism.script = "latin_cursive"
-        baptism.approximateYear = "1843"
-        baptism.people = [Person(name: "Johann Friedrich Hansen", role: T("demo.baptism.role"), uncertain: false)]
-        baptism.events = [
-            LifeEvent(kind: "baptism", person: "Johann Friedrich Hansen", date: "1843-03-14", place: "Hollingstedt", quote: "", uncertain: false),
-            LifeEvent(kind: "marriage", person: "Johann Friedrich Hansen", date: "1868", place: "Hollingstedt", quote: "", uncertain: true),
-            LifeEvent(kind: "death", person: "Johann Friedrich Hansen", date: "1917-11-02", place: "Rendsburg", quote: "", uncertain: false)
-        ]
-        baptism.terms = [Term(term: "Hufner", meaning: T("demo.baptism.term"))]
-
-        var husum = demo
-        husum.title = T("demo.husum.title")
-        husum.approximateYear = "1902"
-        husum.people = [Person(name: "Johann Friedrich Hansen", role: "", uncertain: false)]
-        husum.events = []
-
-        var postcard = demo
-        postcard.title = T("demo.postcard.title")
-        postcard.documentKind = "postcard"
-        postcard.approximateYear = "1909"
-        postcard.people = [Person(name: "Anna Petersen", role: "", uncertain: false)]
-        postcard.events = []
-
-        let samples: [(HandwritingReading, Int, Int)] = [(postcard, -55, 2), (husum, -40, 5), (baptism, -12, 3), (demo, -1, 4)]
-        for (reading, days, lastLine) in samples {
-            let document = SavedDocument(reading: reading, pages: page, targetLanguage: demoLanguage)
-            document.createdAt = calendar.date(byAdding: .day, value: days, to: .now) ?? .now
-            document.lastOpened = calendar.date(byAdding: .day, value: days, to: .now) ?? .now
-            document.lastLine = lastLine
-            context.insert(document)
-        }
+        guard isShot else { return }
+        for old in (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? [] where !old.sampleID.isEmpty { context.delete(old) }
+        if UserDefaults.standard.bool(forKey: "seedDemo") { seed(context: context) }
         try? context.save()
         let all = (try? context.fetch(FetchDescriptor<SavedDocument>())) ?? []
         Achievements.evaluate(documents: all, badges: badges)
         badges.justUnlocked = nil
+    }
+
+    static func seed(context: ModelContext, now: Date = .now) {
+        for (index, source) in Samples.sources().enumerated() {
+            let photo = source.images().compactMap { ImagePrep.uploadJPEG($0, fine: true) }
+            let document = SavedDocument(reading: source.page.reading, pages: photo, targetLanguage: source.page.baseLanguage)
+            document.sampleID = source.sampleID
+            // Wer einen Beispielbrief schrieb, ist keine Person der eigenen Familie.
+            document.person = ""
+            document.createdAt = now.addingTimeInterval(-86_400 * Double(index + 1))
+            document.lastOpened = document.createdAt
+            if index == 0 { document.lastLine = 10 }
+            context.insert(document)
+        }
     }
 }

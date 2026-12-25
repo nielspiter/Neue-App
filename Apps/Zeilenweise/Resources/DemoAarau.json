@@ -1,0 +1,177 @@
+{
+ "is_handwriting": true,
+ "script": "kurrent",
+ "source_language": "de",
+ "document_kind": "letter",
+ "approximate_year": "1864",
+ "title": "demo.aarau.title",
+ "lines": [
+  {
+   "page": 1,
+   "line": 1,
+   "top": 0.0333,
+   "bottom": 0.1071,
+   "original": "Aarau den 6 Merz 1864.",
+   "modern": "Aarau, den 6. März 1864.",
+   "translation": "Aarau, 6 March 1864.",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 2,
+   "top": 0.1548,
+   "bottom": 0.2452,
+   "original": "Hochgeachteter Herr!",
+   "modern": "Hochgeachteter Herr!",
+   "translation": "Most esteemed Sir,",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 3,
+   "top": 0.2583,
+   "bottom": 0.3571,
+   "original": "Vor dritthalb Wochen besuchte mich Herr Dr. Schmidlin und fragte",
+   "modern": "Vor dritthalb Wochen besuchte mich Herr Dr. Schmidlin und fragte",
+   "translation": "Two and a half weeks ago Dr. Schmidlin called on me and asked",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 4,
+   "top": 0.3571,
+   "bottom": 0.4369,
+   "original": "mich in Ihrem Namen an, ob ich nicht geneigt wäre gemeinschaftlich mit",
+   "modern": "mich in Ihrem Namen an, ob ich nicht geneigt wäre, gemeinschaftlich mit",
+   "translation": "me on your behalf whether I might be inclined, together with",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 5,
+   "top": 0.4369,
+   "bottom": 0.5155,
+   "original": "Herrn H. Fiertz in Gotthardtangelegenheiten eine Mißion nach Turin zu",
+   "modern": "Herrn H. Fiertz in Gotthardangelegenheiten eine Mission nach Turin zu",
+   "translation": "Mr H. Fiertz, to undertake a mission to Turin on Gotthard",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 6,
+   "top": 0.5155,
+   "bottom": 0.594,
+   "original": "übernehmen. In der Vermuthung daß diese Abordnung bald möglichst",
+   "modern": "übernehmen. In der Vermutung, dass diese Abordnung baldmöglichst",
+   "translation": "matters. Presuming that this delegation was to take place as soon",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 7,
+   "top": 0.594,
+   "bottom": 0.6702,
+   "original": "statt zu finden habe erklärte ich zuvörderst für meine Person die Unmöglich-",
+   "modern": "stattzufinden habe, erklärte ich zuvörderst für meine Person die Unmöglich-",
+   "translation": "as possible, I first of all declared that for my part it was impos-",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 8,
+   "top": 0.6702,
+   "bottom": 0.7488,
+   "original": "keit daran Theil zu nehmen. Als jedoch Herr Schmidlin sich dahin",
+   "modern": "keit, daran teilzunehmen. Als jedoch Herr Schmidlin sich dahin",
+   "translation": "sible to take part. When, however, Mr Schmidlin",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 9,
+   "top": 0.7488,
+   "bottom": 0.8298,
+   "original": "ergänzte, daß diese Reise nicht dränge sondern füglich erst im",
+   "modern": "ergänzte, dass diese Reise nicht dränge, sondern füglich erst im",
+   "translation": "added that this journey was not urgent and might well be made only in the",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 10,
+   "top": 0.8298,
+   "bottom": 0.9119,
+   "original": "Laufe April unternommen werden könne, ertheilte ich ihm eine bedingte",
+   "modern": "Laufe April unternommen werden könne, erteilte ich ihm eine bedingte",
+   "translation": "course of April, I gave him a conditional",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 11,
+   "top": 0.9119,
+   "bottom": 0.9905,
+   "original": "Zusage von welcher er Ihnen zweifelsohne Kenntniß gegeben haben wird.",
+   "modern": "Zusage, von welcher er Ihnen zweifelsohne Kenntnis gegeben haben wird.",
+   "translation": "acceptance, of which he will no doubt have informed you.",
+   "legibility": "sure",
+   "uncertain_words": []
+  }
+ ],
+ "people": [
+  {
+   "name": "Dr. Schmidlin",
+   "role": "demo.aarau.role.schmidlin",
+   "uncertain": false
+  },
+  {
+   "name": "H. Fiertz",
+   "role": "demo.aarau.role.fiertz",
+   "uncertain": false
+  }
+ ],
+ "events": [
+  {
+   "kind": "other",
+   "person": "",
+   "date": "1864-03-06",
+   "place": "Aarau",
+   "quote": "Aarau den 6 Merz 1864.",
+   "uncertain": false,
+   "page": 1,
+   "line": 1
+  },
+  {
+   "kind": "other",
+   "person": "",
+   "date": "",
+   "place": "Turin",
+   "quote": "Mißion nach Turin",
+   "uncertain": false,
+   "page": 1,
+   "line": 5
+  }
+ ],
+ "terms": [
+  {
+   "term": "zuvörderst",
+   "meaning": "demo.aarau.term.zuvoerderst"
+  },
+  {
+   "term": "füglich",
+   "meaning": "demo.aarau.term.fueglich"
+  }
+ ],
+ "summary": "demo.aarau.summary",
+ "note": ""
+}

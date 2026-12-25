@@ -34,12 +34,23 @@ Scan-Strahl passt zum zeilenweisen Lesen; Kombination ist in VARIANTEN.md noch f
 Grundstil zentral in `Sources/Style.swift` (Weiß, SF Pro, UV-Orchidee). Rechenlogik ohne Oberfläche in `Sources/PageLogic.swift`
 (ganze Wörter tauschen, Handänderungen, Verschiebung, Übersetzungen je Sprache, Lesestand); Zähler in `Sources/PageCount.swift`.
 Eine Wortwahl gilt nur für genau eine Stelle (Schlüssel mit Nummer); ist die Stelle nicht eindeutig, ändert sich nichts von selbst.
-Hebt sich die Tinte nicht sauber ab (blass, Flecken, Hilfslinien), zeigt die Zeile den Ausschnitt aus dem Foto.
-Handschrift freistellen und Wörter finden: `Sources/Ink.swift` (läuft auf dem iPhone). Leselineal: `Sources/Views/RulerLine.swift`.
+Hebt sich die Tinte nicht sauber ab (blass, Flecken, Hilfslinien), bleibt auch bei „Nur Tinte zeigen“ der Ausschnitt aus dem Foto.
+Meisterentwurf (24.12.2026): Streifen aus dem Foto mit geraden Kanten über die volle Breite (`Sources/LineCut.swift`, `Sources/Views/Bands.swift`),
+darunter der Text. Geschnitten wird auf dem iPhone aus den Zeilenkoordinaten der Auswertung; fehlen sie, verteilt `LineGeometry.repaired` die
+Zeilen gleichmäßig oder setzt einzelne zwischen ihre Nachbarn. „Lesen“ zeigt höchstens drei Originalzeilen und darunter den ganzen Satz
+(`Sources/Passage.swift`). „Namen und Daten“ zeigt nur Angaben, die sich in einer Zeile wiederfinden (`Sources/Facts.swift`).
+Tinte freistellen („Nur Tinte zeigen“) und Wörter finden: `Sources/Ink.swift`. Eigener Einstieg `Sources/Views/ManuRoot.swift`, eigene Bezahlseite
+`Sources/Views/ManuPaywall.swift` (Preise und Testzeit immer von Apple).
 Zeile ändern und Originalfoto: `Sources/Views/LineEditView.swift`. Gelesene Seite in eine andere Sprache übersetzen: `Sources/LineTranslator.swift`,
 **abgeschaltet** über `LineTranslator.isSwitchedOn = false`, weil gelesener Text zusätzlich an den KI-Dienst ginge (Ja des Inhabers fehlt)
-(Beispielseite: `Resources/DemoTranslations.json`). Kern-Texte in der gewählten Sprache, Deutsch in Sie-Form: `CoreWording` in `L10n.swift`
-und `Resources/core-sie.json`. Beispielseite „Feldpost 1916“ erfunden, erzeugt mit `beispielseite.py`.
+(Beispiele: `Resources/DemoTranslations.json`). Kern-Texte in der gewählten Sprache, Deutsch in Sie-Form: `CoreWording` in `L10n.swift`
+und `Resources/core-sie.json`. Vier echte Beispiele
+(`Sources/Samples.swift`, Quellen in `BILDNACHWEISE.md` und in der App unter „Ich“, „Bildnachweise“); sie kosten keine Seite.
+
+## Fotos vor dem Store
+- Ein echtes Familienstück in Kurrent (Feldpost oder Brief um 1916) mit Einwilligung der Familie und geprüfter Umschrift, Foto ab 2400 px Breite.
+  Bis dahin zeigt die App nur Stücke aus öffentlichen Sammlungen.
+- Lizenz der vier Beispiele an der Originalquelle nachsehen (Zenodo, Staatsbibliothek zu Berlin), siehe `BILDNACHWEISE.md`.
 
 ## Offene Punkte
 - Wörterbuch-Bedeutungen in allen 8 Sprachen (FR, ES, IT, PT, NL, PL am 14.12. ergänzt; Gegenlesen durch Astra beantragt).

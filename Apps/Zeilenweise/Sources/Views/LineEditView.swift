@@ -36,7 +36,7 @@ struct LineEditView: View {
                     if let note { Text(note).font(Typo.body).foregroundStyle(Ink.unsureText).fixedSize(horizontal: false, vertical: true) }
                     if let photo { position(photo) }
                     field(T("layer.original"), $original)
-                    field(T(page.reading.sourceLanguage.lowercased().hasPrefix("la") ? "layer.resolved" : "layer.modern"), $modern)
+                    field(ShownText.modern.name(of: page), $modern)
                     if String(page.reading.sourceLanguage.prefix(2)).lowercased() != language {
                         field(T("translation.in", AppLang.name(language)), $translation)
                     }

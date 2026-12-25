@@ -1,0 +1,68 @@
+{
+ "is_handwriting": true,
+ "script": "mixed",
+ "source_language": "de",
+ "document_kind": "other",
+ "approximate_year": "1794/95",
+ "title": "demo.greifswald.title",
+ "lines": [
+  {
+   "page": 1,
+   "line": 1,
+   "top": 0.0276,
+   "bottom": 0.2627,
+   "original": "Conclusum",
+   "modern": "Conclusum",
+   "translation": "Resolution",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 2,
+   "top": 0.2627,
+   "bottom": 0.5034,
+   "original": "Es sollen die Globen mit einem Überzug",
+   "modern": "Es sollen die Globen mit einem Überzug",
+   "translation": "The globes shall be given a cover",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 3,
+   "top": 0.5034,
+   "bottom": 0.7414,
+   "original": "von grünem Wachstuch versehen und derselbe",
+   "modern": "von grünem Wachstuch versehen und derselbe",
+   "translation": "of green oilcloth, and this",
+   "legibility": "sure",
+   "uncertain_words": []
+  },
+  {
+   "page": 1,
+   "line": 4,
+   "top": 0.7414,
+   "bottom": 0.9846,
+   "original": "mit Kattun Lein untergefüttert werden.",
+   "modern": "mit Kattun Lein untergefüttert werden.",
+   "translation": "shall be lined with cotton cloth.",
+   "legibility": "sure",
+   "uncertain_words": []
+  }
+ ],
+ "people": [],
+ "events": [],
+ "terms": [
+  {
+   "term": "Kattun",
+   "meaning": "demo.greifswald.term.kattun"
+  },
+  {
+   "term": "Wachstuch",
+   "meaning": "demo.greifswald.term.wachstuch"
+  }
+ ],
+ "summary": "demo.greifswald.summary",
+ "note": ""
+}
