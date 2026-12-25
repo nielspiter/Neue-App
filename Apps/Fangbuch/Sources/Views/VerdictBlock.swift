@@ -302,26 +302,22 @@ struct VerdictBlock: View {
         }
     }
 
-    /// Bei großer Schrift steht das Zeichen im Text, sonst nähme es jeder Zeile Platz weg. „Über dem Schonmaß“ bleibt in einer Zeile: Dafür
-    /// steht das Zeichen vor der zweiten, und die ist kleiner als die Antwort.
+    /// Bei großer Schrift steht das Zeichen im Text vor der Antwort, sonst nähme es jeder Zeile Platz weg. Passt beides in eine
+    /// Zeile, wird die Antwort dafür etwas kleiner, sonst bricht sie um.
     @ViewBuilder private var largeSignal: some View {
         let symbol = Text(Image(systemName: text.mark.rawValue))
-        let answer: Text = text.under == nil ? symbol + Text(verbatim: " " + text.headline) : Text(text.headline)
+        let answer: Text = symbol + Text(verbatim: " " + text.headline)
         ViewThatFits(in: .horizontal) {
             answer.font(FangStyle.font(26, .semibold)).lineLimit(1)
             answer.font(.system(size: 40, weight: .semibold)).lineLimit(1)
             answer.font(.system(size: 36, weight: .semibold)).lineLimit(1)
+            answer.font(.system(size: 32, weight: .semibold)).lineLimit(1)
             answer.font(FangStyle.font(26, .semibold)).minimumScaleFactor(0.45).fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(text.color)
         .accessibilityLabel(text.headline)
         if let under = text.under {
-            let both: Text = symbol.foregroundColor(text.color) + Text(verbatim: " " + under)
-            both
-                .font(FangStyle.font(13))
-                .foregroundStyle(FangStyle.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityLabel(under)
+            line(under, 13)
         }
         if let caveat = text.caveat { line(caveat, 15, weight: .semibold) }
         if text.explains, !text.detail.isEmpty { line(text.detail, 15) }

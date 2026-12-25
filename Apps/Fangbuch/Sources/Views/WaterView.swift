@@ -124,7 +124,7 @@ struct WaterView: View {
             VStack(alignment: .leading, spacing: 0) {
                 CatchPicture(item: item, height: height, showsPhoto: false)
                 FangStack(alignment: .top, spacing: 12) {
-                    if item.lengthCm > 0 { CatchPhoto(item.photo, width: 72, height: 56) }
+                    if item.lengthCm > 0 { CatchPhoto(item.photo, width: 60) }
                     CatchHeadline(item: item, now: now, isRecord: CatchInsights.isRecord(item, among: catches), showsMeasured: false)
                 }
                 .padding(.horizontal, FangStyle.gutter)
