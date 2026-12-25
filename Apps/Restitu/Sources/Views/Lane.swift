@@ -234,7 +234,7 @@ struct BandView: View {
     private var labelFont: UIFont { Typo.fixedUI(15, .semibold, max: 24) }
     /// Liegt „heute“ noch hinten, steht das Wort über dem Band. Ab 14 offenen Tagen ist das auf jedem iPhone so.
     private var headroom: CGFloat {
-        guard showsToday, case .days(let n) = look, n >= 14, n < BandRule.days else { return 0 }
+        guard showsToday, case .days(let n) = look, n >= 14, n < BandRule.days || !backText.isEmpty else { return 0 }
         return labelFont.lineHeight + 12
     }
 
@@ -308,7 +308,8 @@ struct BandView: View {
         let font = Typo.fixedUI(backSize, .semibold, max: backSize + 5)
         let long = backText.isEmpty ? 0 : Typo.width(backText, font)
         // Kurz nach dem Absenden liegt „heute“ unter der Schrift: Dann steht sie über dem Band und der Strich entfällt.
-        let isAbove = slice.map { !$0.isFront && $0.x < metrics.tip + long + 10 } ?? false
+        // Sind alle Tage offen, liefen sonst die weißen Fugen durch die Schrift.
+        let isAbove = slice.map { !$0.isFront && $0.x < metrics.tip + long + 10 } ?? (openDays == BandRule.days)
         if !backText.isEmpty {
             Text(backText).font(Font(font)).foregroundStyle(isAbove ? Palette.ink : Color.white)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -332,12 +333,13 @@ struct BandView: View {
     /// Der Strich „heute“ und sein Wort: vorn rechts daneben, wenn dort Platz ist, in der Biegung darunter, hinten darüber.
     @ViewBuilder private func mark(_ s: BandMetrics.Slice, _ w: CGFloat) -> some View {
         let isLow = metrics == .low
-        let up: CGFloat = isLow ? 6 : 10, down: CGFloat = isLow ? 8 : 16
+        let word = T("band.today"), long = Typo.width(word, labelFont), line = labelFont.lineHeight
+        let place = Self.todayPlace(s, metrics: metrics, width: w, word: long)
+        // In der Biegung liegt das dunkle Band gleich darüber: Dort beginnt der Strich erst am hellen Teil.
+        let up: CGFloat = place == .below ? 0 : isLow ? 6 : 10, down: CGFloat = isLow ? 8 : 16
         Capsule().fill(Palette.ink).frame(width: isLow ? 4 : 3, height: s.height + up + down)
             .offset(x: s.x - (isLow ? 2 : 1.5), y: s.y - up)
         if showsToday {
-            let word = T("band.today"), long = Typo.width(word, labelFont), line = labelFont.lineHeight
-            let place = Self.todayPlace(s, metrics: metrics, width: w, word: long)
             let y = Self.todayY(place, s, metrics: metrics, up: up, down: down, line: line)
             let x = place == .inside ? s.x + 12 : min(max(s.x - long / 2, metrics.tip), w - BandMetrics.edge - long)
             Text(word).font(Font(labelFont)).foregroundStyle(place == .inside ? Palette.onAccent : Palette.ink)

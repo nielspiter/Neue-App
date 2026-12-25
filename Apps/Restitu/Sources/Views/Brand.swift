@@ -461,8 +461,8 @@ private struct HiddenBelow: ViewModifier {
     func body(content: Content) -> some View {
         if #available(iOS 18.0, *) {
             content.onScrollGeometryChange(for: Bool.self) { geo in
-                // 24 = der leere Rand am Ende jeder Seite.
-                geo.visibleRect.maxY < geo.contentSize.height - 25
+                // 24 = der leere Rand am Ende jeder Seite. Der Teil unter dem Fuß (`contentInsets`) zählt als verdeckt.
+                geo.visibleRect.maxY - geo.contentInsets.bottom < geo.contentSize.height - 25
             } action: { _, new in
                 isHidden = new
             }
