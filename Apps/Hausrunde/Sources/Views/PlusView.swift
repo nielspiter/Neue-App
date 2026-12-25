@@ -182,7 +182,7 @@ struct PlusView: View {
         } label: {
             let price = Text(offer.price).font(S.num(26, bold: false)).foregroundStyle(S.ink).monospacedDigit().lineLimit(1).fixedSize()
             HStack(spacing: 14) {
-                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(on ? S.ink : S.track)
+                Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.system(size: 22)).foregroundStyle(on ? S.ink : S.past)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(S.text(18, weight: .medium)).foregroundStyle(S.ink)
                     if size.isAccessibilitySize { price }
@@ -294,8 +294,10 @@ struct PlusView: View {
 
 /// Was Plus kann, in drei Zeilen (Bezahlseite und „Ich“).
 struct PlusLines: View {
+    var spacing: CGFloat = 4
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: spacing) {
             ForEach(["live", "splits", "year"], id: \.self) { Text(T("paywall.b.\($0)")) }
         }
         .font(S.text(16)).foregroundStyle(S.ink)

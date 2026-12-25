@@ -32,9 +32,17 @@ enum DemoData {
         // Belegbild „erster Tag“: Beispieldaten der vorigen Bilder entfernen.
         if UserDefaults.standard.bool(forKey: "shotEmpty") { Library.deleteAll(context: context) }
         #endif
-        // Die drei Läufe zur Frage „neue Runde?“ gehören nur auf ihr eigenes Bild.
-        if requested, !UserDefaults.standard.bool(forKey: "shotOffer"),
-           ((try? context.fetch(FetchDescriptor<HomeRoute>())) ?? []).contains(where: { $0.offer != nil }) { Library.deleteAll(context: context) }
+        #if DEBUG
+        // Die drei Läufe zur Frage „neue Runde?“, die eigene Angabe, viele Läufe und lange Namen gehören nur auf ihr eigenes Bild, und die Namen der
+        // Runden zur Sprache des Bilds: Hat das vorige Bild etwas verändert, beginnt dieses mit frischen Beispielen.
+        if requested {
+            let extras = ["shotOffer", "shotClaim", "shotMany", "shotNames"].filter { shot($0) != nil }
+            let state = LanguageChoice.effective + " " + extras.joined(separator: " ")
+            let before = UserDefaults.standard.string(forKey: "shotState")
+            if !extras.isEmpty || before != state { Library.deleteAll(context: context) }
+            UserDefaults.standard.set(state, forKey: "shotState")
+        }
+        #endif
         guard requested, ((try? context.fetchCount(FetchDescriptor<Activity>())) ?? 0) == 0 else { return }
         if UserDefaults.standard.object(forKey: Prefs.goalKey) == nil { Prefs.weekGoalKm = 30 }
         let lake = loop(center: (47.990, 7.860), meters: 7400, wobble: 0.22, seed: 1)

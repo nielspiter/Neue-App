@@ -116,7 +116,14 @@ struct PageTitle: View {
     init(_ text: String) { self.text = text }
 
     var body: some View {
-        Text(text).font(S.head(30)).foregroundStyle(S.ink).hrLine(30, 40).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        // Jede Zeile für sich: So gilt der enge Zeilenabstand auch bei einem Titel mit Umbruch.
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(text.components(separatedBy: "\n").enumerated()), id: \.offset) { _, line in
+                Text(line).font(S.head(30)).foregroundStyle(S.ink).hrLine(30, 40).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 

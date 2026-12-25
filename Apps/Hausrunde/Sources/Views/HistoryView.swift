@@ -54,7 +54,7 @@ struct HistoryView: View {
             for _ in 0..<20 where !activities.contains(where: { $0.routeID == DemoData.lakeID }) {
                 try? await Task.sleep(for: .seconds(0.2))
             }
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(0.4))
             let runs = activities.filter { $0.routeID == DemoData.lakeID }
             if UserDefaults.standard.bool(forKey: "shotClaim") { runs.first?.ownWhole = true }
             switch UserDefaults.standard.string(forKey: "shotOpen") {

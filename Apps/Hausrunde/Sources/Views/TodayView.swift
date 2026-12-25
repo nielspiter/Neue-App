@@ -19,7 +19,8 @@ struct TodayView: View {
                 main
                 offer
                 week.padding(.top, isLow ? 20 : 22)
-                others.padding(.top, 10)
+                // Kleines iPhone: Die Woche steht ganz über der Leiste, die weiteren Runden kommen beim Rollen, statt halb hervorzuschauen.
+                others.padding(.top, isLow && !large ? 48 : 10)
             }
             .padding(.horizontal, 16)
             .padding(.top, 2).padding(.bottom, 12)
@@ -89,7 +90,7 @@ struct TodayView: View {
                 .padding(.top, large ? 18 : 10)
             }
             // Etwas Abstand: Auf dem kleinen iPhone ragten sonst nur die Spitzen der Buchstaben über den festen Knopf.
-            if large { facts(sport, route, count: runs.count, best: best).padding(.top, isLow ? 24 : 12) }
+            if large { facts(sport, route, count: runs.count, best: best).padding(.top, isLow ? 60 : 12) }
         }
     }
 

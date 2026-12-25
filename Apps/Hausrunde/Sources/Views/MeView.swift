@@ -173,7 +173,7 @@ struct MeView: View {
         VStack(alignment: .leading, spacing: 0) {
             Text(core.purchases.hasAccess ? T("me.plus.active") : T("plus.title")).font(S.head(22)).foregroundStyle(S.ink).accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 2)
-            PlusLines()
+            PlusLines(spacing: 0)
             if !core.purchases.hasAccess {
                 WrapLayout(spacing: 22) {
                     // Nur echte Preise aus dem App Store; solange sie fehlen, steht hier keiner.

@@ -52,7 +52,7 @@ struct RoutesView: View {
         .task {
             // Belegbild „Eine Runde“.
             guard UserDefaults.standard.string(forKey: "shotOpen") == "route" else { return }
-            try? await Task.sleep(for: .seconds(1))
+            try? await Task.sleep(for: .seconds(0.4))
             path = [DemoData.lakeID]
         }
         #endif

@@ -112,6 +112,7 @@ struct StartFragen: View {
                 } action: { answer("goal", "\(km)") }
             }
         }
+        .padding(.top, short ? -4 : -10)
         if !core.purchases.hasAccess {
             // Der Preis steht schon hier, nicht erst nach dem Fragebogen (Messlatte A2).
             Text(priceLine).font(S.text(14)).foregroundStyle(S.sub).fixedSize(horizontal: false, vertical: true)
