@@ -192,11 +192,15 @@ final class FarbsaisonTests: XCTestCase {
     }
 
     func testColourWords() {
-        XCTAssertEqual(ColorMath.word(0x000000), T("cw.black"))
-        XCTAssertEqual(ColorMath.word(0xFFFFFF), T("cw.white"))
+        XCTAssertEqual(ColorMath.roughWord(0x000000), T("cw.black"))
+        XCTAssertEqual(ColorMath.roughWord(0xFFFFFF), T("cw.white"))
+        XCTAssertEqual(ColorMath.roughWord(0x808080), T("cw.grey"))
+        XCTAssertEqual(ColorMath.roughWord(0x2060D0), T("cw.blue"))
+        XCTAssertEqual(ColorMath.roughWord(0xD02020), T("cw.red"))
+        // Liegt die Farbe sehr nahe an einer Palettenfarbe, gilt deren Name; sonst das grobe Farbwort.
+        XCTAssertEqual(ColorMath.word(0xFFFFFF), T("c.white"))
+        XCTAssertEqual(ColorMath.word(0x2060D0), T("c.cobalt"))
         XCTAssertEqual(ColorMath.word(0x808080), T("cw.grey"))
-        XCTAssertEqual(ColorMath.word(0x2060D0), T("cw.blue"))
-        XCTAssertEqual(ColorMath.word(0xD02020), T("cw.red"))
     }
 
     func testSelfHintsGuessAndPrompt() {
