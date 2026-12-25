@@ -233,7 +233,7 @@ struct OdoScanButton: View {
             }
         }
         .buttonStyle(.borderless)
-        .foregroundStyle(W.ac)
+        .foregroundStyle(W.fg)
         .disabled(busy)
         .accessibilityLabel(T("odo.scan"))
         .fullScreenCover(isPresented: $picking) {
@@ -260,7 +260,7 @@ struct OdoScanButton: View {
     }
 }
 
-/// Eigene Zeile mit Knopf und Hinweis darunter (für `KmField(input:)`).
+/// Eigene Zeile mit Knopf und Hinweis darunter (für `OdoEntry`).
 struct OdoScanRow: View {
     @Binding var value: Double?
     let hint: Double?

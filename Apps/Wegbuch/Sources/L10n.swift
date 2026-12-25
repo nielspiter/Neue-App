@@ -62,14 +62,30 @@ extension Double {
     var kmShort: String { formatted(.number.precision(.fractionLength(0...1)).locale(WegLanguage.locale)) }
 }
 
+extension String {
+    /// Leerzeichen durch geschützte ersetzt, damit Datum oder Betrag nicht auseinanderbricht.
+    var keptTogether: String { replacingOccurrences(of: " ", with: "\u{00A0}") }
+}
+
+extension String {
+    /// Erster Buchstabe groß, der Rest bleibt („décembre 2026“ als Überschrift).
+    var capitalizedFirst: String { self.prefix(1).uppercased(with: WegLanguage.locale) + self.dropFirst() }
+}
+
 extension Date {
-    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(WegLanguage.locale)) }
+    var dayShort: String { formatted(.dateTime.weekday(.abbreviated).day().month(.twoDigits).locale(WegLanguage.locale)).keptTogether }
+    /// „27. Dezember“, bricht nicht um.
+    var dayMonthName: String { formatted(.dateTime.day().month(.wide).locale(WegLanguage.locale)).keptTogether }
+    /// „Sonntag, 27. Dezember“; Umbruch nur nach dem Wochentag.
+    var dayLong: String { formatted(.dateTime.weekday(.wide).locale(WegLanguage.locale)) + ", " + dayMonthName }
     /// Tag, Monat und Jahr („12.12.2026“).
     var dayYear: String { formatted(.dateTime.day(.twoDigits).month(.twoDigits).year().locale(WegLanguage.locale)) }
     var timeShort: String { formatted(.dateTime.hour().minute().locale(WegLanguage.locale)) }
     var monthYear: String { formatted(.dateTime.month(.wide).year().locale(WegLanguage.locale)) }
     /// Monatsname allein („Dezember“).
     var monthName: String { formatted(.dateTime.month(.wide).locale(WegLanguage.locale)) }
+    /// Monatsname als Titel, immer groß geschrieben („Décembre“).
+    var monthTitle: String { monthName.capitalizedFirst }
     /// Kurzer Monatsname für Reiter („Dez“).
     var monthShort: String { formatted(.dateTime.month(.abbreviated).locale(WegLanguage.locale)) }
     /// Monat für die Reiter; in einem anderen Jahr mit Jahreszahl („Dez 25“).
@@ -78,5 +94,5 @@ extension Date {
         return formatted(.dateTime.month(.abbreviated).year(.twoDigits).locale(WegLanguage.locale))
     }
     /// Tag und Monat ohne Wochentag („12.12.“).
-    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(WegLanguage.locale)) }
+    var dayMonth: String { formatted(.dateTime.day().month(.twoDigits).locale(WegLanguage.locale)).keptTogether }
 }

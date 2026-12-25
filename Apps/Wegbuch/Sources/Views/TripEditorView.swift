@@ -118,7 +118,7 @@ struct TripEditorView: View {
                 }
                 Button(T("common.cancel"), role: .cancel) {}
             } message: {
-                Text(T("editor.delete.message"))
+                Text(TripText.route(trip) + ", " + trip.start.dayShort + ". " + T("editor.delete.message"))
             }
             .alert(T("error.save.title"), isPresented: $saveFailed) {
                 Button(T("common.close"), role: .cancel) { store.clearError() }
@@ -144,10 +144,7 @@ struct TripEditorView: View {
 
     private var styledForm: some View {
         form
-            .font(W.font(.body))
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .wegKeyboardDone()
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
@@ -161,6 +158,18 @@ struct TripEditorView: View {
 
     private var form: some View {
         Form {
+            // Das Bild der Fahrt wächst beim Ausfüllen mit: Stände und Farbe des Zwecks.
+            Section {
+                VStack(alignment: .leading, spacing: 10) {
+                    TripPicture(trip, big: true)
+                    if trip.distance > 0 {
+                        Text(TripText.km(trip)).weg(.figure).foregroundStyle(W.fg)
+                            .frame(maxWidth: .infinity)
+                    }
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 4, leading: 0, bottom: 4, trailing: 0))
+            }
             // Fahrzeug auch nachträglich wechseln (Fahrt beim falschen Auto erfasst); beim Ändern mit Grund protokolliert.
             if vehicleChoices.count > 1 {
                 Picker(T("trips.vehicle"), selection: $trip.vehicleID) {
@@ -186,12 +195,10 @@ struct TripEditorView: View {
                         HStack {
                             ForEach(store.places) { place in
                                 Button { pick(place) } label: {
-                                    Text(place.name)
-                                        .weg(.note)
-                                        .padding(.horizontal, 10)
-                                        .padding(.vertical, 6)
-                                        .foregroundStyle(W.fg)
-                                        .overlay(Capsule(style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
+                                    Text(place.name).weg(.noteStrong).foregroundStyle(W.fg)
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 8)
+                                        .background(W.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                                         .frame(minHeight: 44)
                                         .contentShape(Rectangle())
                                 }
@@ -217,14 +224,7 @@ struct TripEditorView: View {
                               scanHint: trip.odoStart ?? Rules.odoBefore(draft, trips: store.trips, readings: store.readings))
                     .listRowBackground(highlight(.odoEnd))
                 if Rules.odometerProblem(trip) {
-                    Text(T("editor.odoProblem"))
-                        .weg(.noteStrong)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .foregroundStyle(W.onAc2)
-                        .background(W.ac2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                } else if trip.distance > 0 {
-                    KeyValueRow(T("field.km"), value: trip.distance.km)
+                    WegWarning(T("editor.odoProblem"))
                 }
                 if let gps = Rules.odoProposal(for: draft, trips: store.trips, readings: store.readings) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -307,7 +307,7 @@ struct TripEditorView: View {
     }
 
     private func highlight(_ field: MissingField) -> Color? {
-        showMissing && Rules.missing(trip).contains(field) ? W.ac2.opacity(0.35) : nil
+        showMissing && Rules.missing(trip).contains(field) ? W.ac2Tint : nil
     }
 
     private func prefill() {
@@ -371,8 +371,8 @@ struct TripEditorView: View {
                 Text(message).weg(.note).foregroundStyle(W.mute)
             }
             if !routeOptions.isEmpty {
-                SuggestionChips(items: routeOptions.map { "\($0.km) km" }) { picked in
-                    if let km = routeOptions.first(where: { "\($0.km) km" == picked }) {
+                SuggestionChips(items: routeOptions.map { $0.km + "\u{00A0}" + T("unit.km") }) { picked in
+                    if let km = routeOptions.first(where: { $0.km + "\u{00A0}" + T("unit.km") == picked }) {
                         trip = Rules.applyingRoute(km, to: trip)
                     }
                 }
@@ -450,8 +450,7 @@ struct OdometerSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    KmField(input: $value, caption: store.drivingVehicle.map { T("odo.value") + " · " + $0.name } ?? T("odo.value"))
-                        .padding(.vertical, 6)
+                    OdoEntry(value: $value, caption: store.drivingVehicle.map { T("odo.value") + " · " + $0.name } ?? T("odo.value"))
                     OdoScanRow(value: $value, hint: known)
                     DatePicker(T("setup.readAt"), selection: $date, in: ...max(Date(), date))
                 } footer: {
@@ -459,12 +458,7 @@ struct OdometerSheet: View {
                 }
                 if let value, Rules.readingProblem(value, at: date.timeIntervalSince1970, trips: store.trips,
                                                    readings: store.readings, vehicleID: id) {
-                    Text(T("odo.mismatch"))
-                        .weg(.noteStrong)
-                        .padding(.horizontal, 10)
-                        .padding(.vertical, 6)
-                        .foregroundStyle(W.onAc2)
-                        .background(W.ac2, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    WegWarning(T("odo.mismatch"))
                 }
                 if failed {
                     Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
@@ -473,9 +467,7 @@ struct OdometerSheet: View {
                     Text(T("odo.scan.privacy")).weg(.note).foregroundStyle(W.mute)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .wegKeyboardDone()
             .navigationTitle(T("plus.odometer"))
             .navigationBarTitleDisplayMode(.inline)
@@ -519,15 +511,19 @@ struct RecordSheet: View {
             Form {
                 if let running = store.running {
                     Section {
-                        KeyValueRow(T("record.since"), value: "\(running.start.dayShort) · \(running.start.timeShort)")
-                        if let a = running.odoStart { KeyValueRow(T("field.odoStart"), value: a.odo) }
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(T("record.since") + " " + running.start.dayShort + " · " + running.start.timeShort).weg(.bodyStrong)
+                                .foregroundStyle(W.fg)
+                                .fixedSize(horizontal: false, vertical: true)
+                            TripPicture(start: running.odoStart, end: odo, purpose: nil)
+                        }
+                        .padding(.vertical, 4)
                     }
                     Section {
-                        KmField(input: $odo, caption: T("field.odoEnd"))
-                            .padding(.vertical, 6)
+                        OdoEntry(value: $odo, caption: T("field.odoEnd"))
                         OdoScanRow(value: $odo, hint: running.odoStart ?? store.suggestedOdoStart(vehicleID: running.vehicleID))
                         if backwards {
-                            Text(T("odo.inconsistent")).weg(.noteStrong).foregroundStyle(W.fg)
+                            WegWarning(T("odo.inconsistent"))
                         }
                         VStack(alignment: .leading, spacing: 8) {
                             TextField(T("field.to"), text: $destination)
@@ -535,8 +531,10 @@ struct RecordSheet: View {
                         }
                     }
                     Section {
-                        BlockButton(title: T("record.stop"), glyph: .stop, action: stop)
+                        Button(action: stop) { Text(T("record.stop")) }
+                            .buttonStyle(WegButtonStyle())
                             .disabled(backwards)
+                            .listRowInsets(EdgeInsets())
                         if failed {
                             Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
                         }
@@ -547,24 +545,25 @@ struct RecordSheet: View {
                     }
                 } else {
                     Section {
-                        KmField(input: $odo, caption: T("field.odoStart"))
-                            .padding(.vertical, 6)
+                        OdoEntry(value: $odo, caption: T("field.odoStart"))
                         OdoScanRow(value: $odo, hint: store.suggestedOdoStart(vehicleID: store.drivingVehicleID))
                     } footer: {
                         Text(T("record.hint"))
                     }
                     Section {
-                        BlockButton(title: T("record.start"), glyph: .play) {
+                        Button {
                             store.startRecording(odoStart: odo)
                             Haptics.success()
                             dismiss()
+                        } label: {
+                            Text(T("record.start"))
                         }
+                        .buttonStyle(WegButtonStyle())
+                        .listRowInsets(EdgeInsets())
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .wegKeyboardDone()
             .navigationTitle(store.running == nil ? T("plus.record") : T("plus.record.stop"))
             .navigationBarTitleDisplayMode(.inline)
@@ -615,7 +614,8 @@ struct SplitTripView: View {
         NavigationStack {
             Form {
                 Section {
-                    KeyValueRow(T("field.km"), value: trip.distance.km)
+                    TripPicture(trip)
+                    KeyValueRow(T("field.km"), value: TripText.km(trip))
                     OdometerField(title: T("split.km"), value: $km)
                     DatePicker(T("split.time"), selection: $time, in: trip.start...max(trip.start, trip.end))
                     TextField(T("split.stop"), text: $stop)
@@ -626,10 +626,7 @@ struct SplitTripView: View {
                     Text(store.lastError ?? T("error.save")).weg(.note).foregroundStyle(W.danger)
                 }
             }
-            .font(W.font(.body))
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .wegKeyboardDone()
             .navigationTitle(T("editor.split"))
             .navigationBarTitleDisplayMode(.inline)

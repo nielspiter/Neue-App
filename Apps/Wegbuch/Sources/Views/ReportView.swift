@@ -1,22 +1,24 @@
 import SwiftUI
 import PhotoCore
 
-/// „Bericht“: Monatsleiste, Summenkarte (Kilometer groß, darunter ein Balken aus Geschäftlich, Arbeitsweg und Privat),
-/// Kilometer je Zweck, Hinweiskarte, „PDF teilen“ und Tabelle, Karte zum Buch (Prüfsumme, Änderungen).
+/// „Bericht“: die Kilometer des Zeitraums groß, ihre Aufteilung als Band, darunter die Liste dessen, was fürs Finanzamt noch
+/// fehlt (jede Zeile führt zur Stelle), dann „PDF teilen“ und die Versiegelung des Buchs.
 /// Lesen und Exportieren gespeicherter Fahrten geht immer, auch ohne Abo.
 struct ReportView: View {
     @Environment(LogbookStore.self) private var store
     /// Index in `periods` (0–2 Vormonate, 3 laufender Monat, 4 Jahr, 5 frei); nil = laufender Monat.
     @Binding var choice: Int?
+    @Binding var sheet: Sheet?
+    /// Wechselt den Reiter („inbox“, „trips“).
+    var openTab: (String) -> Void = { _ in }
     /// Vormonat in `periods` (für die Berichts-Erinnerung am Monatsanfang).
     static let previousMonthIndex = 2
     @State private var pdfURL: URL?
     @State private var csvURL: URL?
     @State private var isVisible = false
-    /// Freier Zeitraum („…“ in der Leiste): Vorjahr oder von–bis.
+    /// Freier Zeitraum („Zeitraum wählen“ in der Leiste): Vorjahr oder von–bis.
     @State private var custom: ReportBuilder.Period?
     @State private var pickingPeriod = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Drei Vormonate, laufender Monat, Jahr.
     private var periods: [(label: String, period: ReportBuilder.Period)] {
@@ -40,43 +42,34 @@ struct ReportView: View {
         let period = all[index].period
         let vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
         let list = ReportBuilder.trips(store.trips, vehicleID: vehicle.id, period: period)
+        let gaps = ReportBuilder.gaps(store.trips, vehicleID: vehicle.id, period: period)
         let totals = Rules.totals(list, in: period.interval)
-        let sum = totals.values.reduce(0, +)
-        let open = list.filter(\.isOpen).count
-        let sorted = list.filter { !$0.deleted && $0.purpose != nil }.count
+        let check = TaxCheck(list, gaps: gaps)
         let readingDone = store.readings.contains { $0.vehicleID == vehicle.id && period.interval.holds(Date(timeIntervalSince1970: $0.time)) }
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: W.cardGap) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        WegHeader(title: T("tab.report"))
-                        periodBar(all.map { $0.label }, selected: index)
+                VStack(alignment: .leading, spacing: 0) {
+                    PeriodTabs(labels: all.map { $0.label }, selected: index, fromEnd: true,
+                               extra: (title: T("report.custom.title"), action: { pickingPeriod = true })) { i in
+                        choice = i
+                        pdfURL = nil
+                        csvURL = nil
                     }
-                    summary(period: period, sorted: sorted, totals: totals, sum: sum)
-                    legend(totals: totals, sum: sum)
-                    // Hinweise gesammelt in einer ruhigen Zeile statt einzelner Punkt-Zeilen.
-                    notice([
-                        (done: readingDone, text: T("report.check.reading", period.title)),
-                        (done: open == 0, text: open == 0 ? T("report.check.allSorted") : TN("report.openWarning", open))
-                    ])
+                    summary(period: period, list: list, gaps: gaps, totals: totals)
+                        .padding(.top, 10)
+                    checkList(check, readingDone: readingDone, period: period)
+                        .padding(.top, 28)
                     shareButtons(vehicle: vehicle)
-                        .padding(.top, 8)
+                        .padding(.top, 24)
                     seal
+                        .padding(.top, 32)
                     Text(T("report.disclaimer")).weg(.note).foregroundStyle(W.mute)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 4)
+                        .padding(.top, 20)
                 }
                 .wegMargin()
-                .padding(.top, 16)
-                // Luft über der Menüleiste: auch die letzte Karte und der Hinweis lassen sich ganz darüber schieben.
-                .padding(.bottom, 100)
-            }
-            // Karten laufen über der Menüleiste weich aus statt mit harter Kante.
-            .overlay(alignment: .bottom) {
-                LinearGradient(colors: [W.bg.opacity(0), W.bg], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 20)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                .padding(.top, 8)
+                .padding(.bottom, 48)
             }
             .wegScreen()
             .wegStatusBar()
@@ -111,213 +104,166 @@ struct ReportView: View {
         csvURL = ReportBuilder.file(ReportBuilder.csvFile(trips: list), name: fileName(period, "csv"))
     }
 
-    // MARK: Teile
+    // MARK: Kilometer
 
-    /// Monatsleiste: der gewählte Zeitraum in Kobalt mit kleinem Strich darunter; „…“ öffnet den freien Zeitraum.
-    /// Bei sehr großer Schrift seitlich zu verschieben, damit kein Wort schrumpft.
-    @ViewBuilder
-    private func periodBar(_ labels: [String], selected: Int) -> some View {
-        if typeSize.isAccessibilitySize {
-            ScrollView(.horizontal, showsIndicators: false) {
-                periodRow(labels, selected: selected).fixedSize()
+    private func summary(period: ReportBuilder.Period, list: [Trip], gaps: [OdometerGap], totals: [Purpose: Double]) -> some View {
+        let sum: Double = totals.values.reduce(0, +)
+        let active = list.filter { !$0.deleted }
+        let sorted: Int = active.filter { $0.purpose != nil }.count
+        let number = Text(sum.kmShort).font(W.font(.display)).foregroundColor(W.fg)
+        let unit = Text(verbatim: "\u{00A0}" + T("unit.km")).font(W.font(.section)).foregroundColor(W.fg)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(period.title.capitalizedFirst).weg(.section).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            (number + unit)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text(sortedLine(sorted, of: active.count)).weg(.note).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+            KilometerBand(parts: byPurpose(totals, active: active, gaps: gaps))
+                .padding(.top, 14)
+                .padding(.bottom, 4)
+            ForEach([Purpose.business, .commute, .privat]) { purpose in
+                purposeRow(purpose, km: totals[purpose, default: 0], sum: sum)
             }
-            .defaultScrollAnchor(.trailing)
-        } else {
-            periodRow(labels, selected: selected)
         }
     }
 
-    private func periodRow(_ labels: [String], selected: Int) -> some View {
-        HStack(spacing: typeSize.isAccessibilitySize ? 24 : 0) {
-            ForEach(Array(labels.enumerated()), id: \.offset) { i, label in
-                let active = i == selected
-                Button {
-                    if choice != i { Haptics.tick() }
-                    choice = i
-                    pdfURL = nil
-                    csvURL = nil
-                } label: {
-                    VStack(spacing: 6) {
-                        Text(label)
-                            .weg(.body)
-                            .fontWeight(active ? .semibold : .regular)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                            .foregroundStyle(active ? W.ac : W.mute)
-                        Capsule(style: .continuous)
-                            .fill(active ? W.ac : Color.clear)
-                            .frame(width: 20, height: 4)
-                            .accessibilityHidden(true)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .contentShape(Rectangle())
+    private func sortedLine(_ sorted: Int, of count: Int) -> String {
+        sorted == count ? TN("report.sorted", sorted) : T("report.sortedOf", sorted, count)
+    }
+
+    /// Band nach Zweck zusammengefasst; was noch offen ist oder fehlt, bleibt gelb bzw. leer am Ende sichtbar.
+    private func byPurpose(_ totals: [Purpose: Double], active: [Trip], gaps: [OdometerGap]) -> [BandPart] {
+        var parts: [BandPart] = []
+        for purpose in [Purpose.business, .commute, .privat] {
+            let km: Double = totals[purpose, default: 0]
+            if km > 0 { parts.append(.trip(km: km, purpose: purpose)) }
+        }
+        let open: Double = active.filter(\.isOpen).reduce(0) { $0 + $1.distance }
+        if open > 0 { parts.append(.trip(km: open, purpose: nil)) }
+        let driven: Double = parts.reduce(0) { $0 + $1.km }
+        let missing: Double = gaps.reduce(0) { $0 + $1.km }
+        if missing > 0 && driven > 0 { parts.append(.gap(km: min(missing, driven * 2 / 3))) }
+        return parts
+    }
+
+    private func purposeRow(_ purpose: Purpose, km: Double, sum: Double) -> some View {
+        let share: Double = sum > 0 ? km / sum : 0
+        let percent: String = share.formatted(.percent.precision(.fractionLength(0)).locale(WegLanguage.locale))
+        return HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Rectangle().fill(purpose.fill).frame(width: 12, height: 12)
+                .accessibilityHidden(true)
+            Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text(T("report.km", km.kmShort)).weg(.cellFigure).foregroundStyle(W.fg)
+                .fixedSize()
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .bottom) { WegRule() }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(percent)
+    }
+
+    // MARK: Was noch fehlt
+
+    private func checkList(_ check: TaxCheck, readingDone: Bool, period: ReportBuilder.Period) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(check.isEmpty ? T("report.needs.none") : T("report.needs")).weg(.section).foregroundStyle(W.fg)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 4)
+            if check.unsorted > 0 {
+                needRow(TN("report.needs.open", check.unsorted)) { openTab("inbox") }
+            }
+            if check.incomplete > 0 {
+                needRow(TN("report.needs.incomplete", check.incomplete)) { openTab("inbox") }
+            }
+            if check.gaps > 0 {
+                needRow(TN("report.needs.gaps", check.gaps)) { openTab("trips") }
+            }
+            if !readingDone {
+                needRow(T("report.needs.reading"), urgent: false) { sheet = .odometer }
+            }
+        }
+    }
+
+    /// Gelbes Quadrat = fehlt; ohne = guter Rat. Tippen führt dorthin, wo es sich erledigen lässt.
+    private func needRow(_ text: String, urgent: Bool = true, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Rectangle().fill(urgent ? W.ac2 : Color.clear)
+                    .overlay(Rectangle().strokeBorder(urgent ? Color.clear : W.stroke, lineWidth: 1.5))
+                    .frame(width: 12, height: 12)
+                    .accessibilityHidden(true)
+                Text(text).weg(.body).foregroundStyle(W.fg)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                WegChevron()
+            }
+            .padding(.vertical, 12)
+            .overlay(alignment: .bottom) { WegRule() }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Teilen und Siegel
+
+    @ViewBuilder
+    private func shareButtons(vehicle: Vehicle) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if let pdfURL {
+                ShareLink(item: pdfURL) { Text(T("report.share.pdf.tax")) }
+                    .buttonStyle(WegButtonStyle())
+            } else {
+                Button {} label: { Text(T("report.preparing")) }
+                    .buttonStyle(WegButtonStyle())
+                    .disabled(true)
+            }
+            Text(T("report.pdf.detail", vehicle.name)).weg(.note).foregroundStyle(W.mute)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 4)
+            if let csvURL {
+                ShareLink(item: csvURL) {
+                    Text(T("report.share.csv.tax")).weg(.bodyStrong).underline().foregroundStyle(W.fg)
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(active ? [.isSelected] : [])
-            }
-            Button { pickingPeriod = true } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 17, weight: .light))
-                    .foregroundStyle(W.mute)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("report.custom.title"))
-        }
-    }
-
-    /// Summenkarte: eingeordnete Kilometer groß, „Dezember 2026 · 3 Fahrten eingeordnet“ und der Balken je Zweck.
-    private func summary(period: ReportBuilder.Period, sorted: Int, totals: [Purpose: Double], sum: Double) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(sum.kmShort).weg(.display).foregroundStyle(W.fg)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
-            }
-            .accessibilityElement(children: .combine)
-            Text(period.title + " · " + TN("report.sorted", sorted)).weg(.note).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            SplitBar(totals: totals, sum: sum)
-                .padding(.top, 16)
-        }
-        .wegCard()
-    }
-
-    /// Kilometer je Zweck als drei schlichte Zeilen in einer Karte (Marke · Zweck · km; Anteil nur für VoiceOver).
-    private func legend(totals: [Purpose: Double], sum: Double) -> some View {
-        let purposes: [Purpose] = [.business, .commute, .privat]
-        return VStack(spacing: 0) {
-            ForEach(Array(purposes.enumerated()), id: \.element) { index, purpose in
-                if index > 0 { WegRule().padding(.leading, 44) }
-                legendRow(purpose, km: totals[purpose, default: 0], sum: sum)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .wegFrame()
     }
 
-    private func legendRow(_ purpose: Purpose, km: Double, sum: Double) -> some View {
-        let name = Text(T(purpose.titleKey)).weg(.body).foregroundStyle(W.fg)
-        let value = Text(T("report.km", km.kmShort))
-            .font(.system(.body, design: .rounded, weight: purpose == .business ? .semibold : .regular))
-            .monospacedDigit().foregroundStyle(W.fg)
-        return HStack(alignment: .center, spacing: 14) {
-            PurposeFill(purpose: purpose)
-                .frame(width: 12, height: 12)
-                .clipShape(Circle())
-                .accessibilityHidden(true)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 8) {
-                    name.fixedSize()
-                    Spacer(minLength: 8)
-                    value.fixedSize()
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    name
-                    value
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
-        .frame(minHeight: 56)
-        .accessibilityElement(children: .combine)
-        .accessibilityValue(shareText(km, of: sum))
-    }
-
-    private func shareText(_ km: Double, of sum: Double) -> String {
-        let share: Double = sum > 0 ? km / sum : 0
-        return share.formatted(.percent.precision(.fractionLength(0)).locale(WegLanguage.locale))
-    }
-
+    /// Versiegelung: So viele Einträge, keiner nachträglich verändert, dazu die Prüfsumme zum Vergleichen mit dem PDF.
     private var seal: some View {
         let entries = store.chain.entries
         let changes = entries.filter { $0.corrects != nil && ($0.reason ?? "") != T("reason.classified") }.count
         let hash = String(store.headHash.prefix(8)).uppercased()
         let grouped = hash.count == 8 ? "\(hash.prefix(4)) \(hash.suffix(4))" : hash
-        return HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "lock")
-                .font(.system(size: 20, weight: .light))
-                .foregroundStyle(store.chainProblem == nil ? W.fg : W.danger)
-            VStack(alignment: .leading, spacing: 2) {
-                if store.chainProblem == nil {
-                    Text(TN("report.seal.ok", entries.count)).weg(.noteStrong)
-                    Text(T("report.seal.hash", grouped) + " · " + TN("report.seal.changes", changes))
-                        .weg(.note).monospacedDigit()
-                } else {
-                    Text(T("error.chain")).weg(.noteStrong).foregroundStyle(W.danger)
-                }
+        let intact: Bool = store.chainProblem == nil
+        let ink: Color = intact ? W.ac : W.danger
+        let lines: String = T("report.seal.hash", grouped.keptTogether) + " · " + TN("report.seal.changes", changes)
+        return VStack(alignment: .leading, spacing: 4) {
+            Text(intact ? TN("report.seal.ok", entries.count) : T("error.chain")).weg(.rowTitle).foregroundStyle(ink)
+            if intact {
+                Text(lines).weg(.note).monospacedDigit().foregroundStyle(W.fg)
             }
-            .foregroundStyle(W.fg)
-            Spacer(minLength: 0)
         }
-        .wegCard(padding: 18)
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 2)
+        .padding(.leading, 14)
+        // Heftrand des Buchs: durchgehend, solange nichts verändert wurde.
+        .overlay(alignment: .leading) { Rectangle().fill(ink).frame(width: 4) }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-    }
-
-    /// Eine ruhige Hinweiskarte: ein Statuspunkt (Kobalt mit Haken, wenn alles erledigt ist,
-    /// sonst hell getönt) und die Punkte darunter; erledigte grau, offene in Grundfarbe.
-    private func notice(_ items: [(done: Bool, text: String)]) -> some View {
-        let allDone = items.allSatisfy { $0.done }
-        let label = items.map { ($0.done ? T("a11y.done") : T("a11y.open")) + ": " + $0.text }.joined(separator: ". ")
-        return HStack(alignment: .top, spacing: 12) {
-            // Ruhig: erledigt = Kobalt mit Haken, sonst helle Kobalt-Tönung mit Ausrufezeichen (kein Gelb).
-            ZStack {
-                Circle().fill(allDone ? W.ac : W.acTint)
-                Image(systemName: allDone ? "checkmark" : "exclamationmark")
-                    .font(.system(size: 10, weight: .bold))
-                    .foregroundStyle(allDone ? W.onAc : W.ac)
-            }
-            .frame(width: 18, height: 18)
-            .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 4) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
-                    Text(item.text).weg(.body).foregroundStyle(item.done ? W.mute : W.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .wegCard(padding: 18)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-    }
-
-    @ViewBuilder
-    private func shareButtons(vehicle: Vehicle) -> some View {
-        VStack(spacing: 12) {
-            if let pdfURL {
-                ShareLink(item: pdfURL) {
-                    shareLabel(T("report.share.pdf.tax"), symbol: "square.and.arrow.up", style: .button)
-                }
-                .buttonStyle(WegButtonStyle(kind: .sign))
-            } else {
-                Button {} label: { shareLabel(T("report.preparing"), symbol: nil, style: .button) }
-                    .buttonStyle(WegButtonStyle(kind: .sign))
-                    .disabled(true)
-            }
-            if let csvURL {
-                ShareLink(item: csvURL) {
-                    shareLabel(T("report.share.csv.tax"), symbol: nil, style: .bodyStrong)
-                        .padding(.vertical, 8)
-                }
-                .buttonStyle(WegButtonStyle(kind: .frame))
-            }
-            Text(T("report.pdf.detail", vehicle.name)).weg(.note).foregroundStyle(W.mute)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 8)
-        }
-    }
-
-    private func shareLabel(_ title: String, symbol: String?, style: WegType) -> some View {
-        HStack(spacing: 10) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 17, weight: .regular)) }
-            Text(title).weg(style).multilineTextAlignment(.center)
-        }
     }
 
     private func fileName(_ period: ReportBuilder.Period, _ ext: String) -> String {
@@ -326,28 +272,22 @@ struct ReportView: View {
     }
 }
 
-/// Balken der eingeordneten Kilometer: Geschäftlich, Arbeitsweg, Privat (12 pt hoch, Farben wie in der Liste darunter).
-struct SplitBar: View {
-    let totals: [Purpose: Double]
-    let sum: Double
+/// Was im Zeitraum fürs Finanzamt noch fehlt.
+struct TaxCheck: Equatable, Sendable {
+    /// Fahrten ohne Zweck.
+    let unsorted: Int
+    /// Eingeordnet, aber Pflichtangaben fehlen.
+    let incomplete: Int
+    let gaps: Int
 
-    var body: some View {
-        GeometryReader { geo in
-            HStack(spacing: 2) {
-                ForEach([Purpose.business, .commute, .privat]) { purpose in
-                    let share: Double = sum > 0 ? totals[purpose, default: 0] / sum : 0
-                    if share > 0 {
-                        PurposeFill(purpose: purpose)
-                            .frame(width: max(0, (geo.size.width - 4) * share))
-                    }
-                }
-            }
-        }
-        .frame(height: 12)
-        .background(W.line)
-        .clipShape(Capsule(style: .continuous))
-        .accessibilityHidden(true)
+    init(_ trips: [Trip], gaps: [OdometerGap]) {
+        let active = trips.filter { !$0.deleted }
+        unsorted = active.filter(\.isOpen).count
+        incomplete = active.filter { $0.purpose != nil && !Rules.missing($0).isEmpty }.count
+        self.gaps = gaps.count
     }
+
+    var isEmpty: Bool { unsorted == 0 && incomplete == 0 && gaps == 0 }
 }
 
 /// Freier Berichtszeitraum: Vorjahr mit einem Tipp oder „von – bis“ (z. B. abweichendes Wirtschaftsjahr).
@@ -373,10 +313,7 @@ struct PeriodPicker: View {
                     Button(T("report.custom.apply")) { pick(ReportBuilder.custom(from: from, to: to)) }
                 }
             }
-            .font(W.font(.body))
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .navigationTitle(T("report.custom.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

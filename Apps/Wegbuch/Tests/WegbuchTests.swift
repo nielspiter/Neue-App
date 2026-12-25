@@ -1141,4 +1141,81 @@ final class WegbuchTests: XCTestCase {
         let text = TN("change.later", 3, "29.11.")
         XCTAssertTrue(text.contains("3") && text.contains("29.11."))
     }
+
+    // MARK: Bild der App (Kette, Band, Prüfliste, Bezahlseite)
+
+    func testChainShowsSharedStandOnceAndGapBetweenTwoStands() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
+        let b = trip(date(2026, 12, 2), odo: (120, 150))
+        let c = trip(date(2026, 12, 3), odo: (163, 170), purpose: .privat)
+        let gaps = Rules.gaps([a, b, c], vehicleID: "v1")
+        XCTAssertEqual(gaps.count, 1)
+        let items = Rules.chainItems([c, b, a], gaps: gaps)
+        XCTAssertEqual(items, [.stand(170), .trip(c), .stand(163), .gap(gaps[0]), .stand(150), .trip(b), .stand(120), .trip(a), .stand(100)])
+    }
+
+    func testChainKeepsDeletedTripsVisible() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .commute)
+        var b = trip(date(2026, 12, 2), odo: (120, 150), purpose: .privat)
+        b.deleted = true
+        XCTAssertEqual(Rules.chainItems([b, a], gaps: []), [.trip(b), .stand(120), .trip(a), .stand(100)])
+    }
+
+    func testBandFollowsDrivingOrderAndShortensLongGaps() {
+        let a = trip(date(2026, 12, 1), odo: (100, 120), purpose: .business)
+        let b = trip(date(2026, 12, 2), odo: (1_000, 1_010))
+        let gaps = Rules.gaps([a, b], vehicleID: "v1")
+        XCTAssertEqual(Rules.band([b, a], gaps: gaps), [.trip(km: 20, purpose: .business), .gap(km: 20), .trip(km: 10, purpose: nil)])
+        XCTAssertTrue(Rules.band([], gaps: []).isEmpty)
+    }
+
+    func testTaxCheckCountsWhatIsMissing() {
+        let open = trip(date(2026, 12, 1), odo: (100, 120))
+        let incomplete = trip(date(2026, 12, 2), odo: (125, 130), purpose: .business, to: "Kunde")
+        var deleted = trip(date(2026, 12, 3))
+        deleted.deleted = true
+        let check = TaxCheck([open, incomplete, deleted], gaps: Rules.gaps([open, incomplete], vehicleID: "v1"))
+        XCTAssertEqual(check.unsorted, 1)
+        XCTAssertEqual(check.incomplete, 1)
+        XCTAssertEqual(check.gaps, 1)
+        XCTAssertFalse(check.isEmpty)
+        XCTAssertTrue(TaxCheck([trip(date(2026, 12, 1), odo: (1, 2), purpose: .privat)], gaps: []).isEmpty)
+    }
+
+    func testInboxOnlyWarnsAboutGapsOfThisMonth() {
+        let list = [trip(date(2026, 11, 10), odo: (100, 120)), trip(date(2026, 11, 12), odo: (130, 140)),
+                    trip(date(2026, 12, 2), odo: (150, 160))]
+        XCTAssertEqual(Rules.gaps(list, vehicleID: "v1").count, 2)
+        let current = Rules.gaps(list, vehicleID: "v1", startingInMonthOf: date(2026, 12, 20), calendar: cal)
+        XCTAssertEqual(current.map(\.toKm), [150])
+    }
+
+    @MainActor
+    func testInboxTurnsBlueOnlyWhenNothingIsMissing() throws {
+        let store = makeStore("head")
+        let id = store.activeVehicleID
+        XCTAssertEqual(InboxState(store: store, open: []).tone, .missing)
+        store.add(trip(date(2026, 12, 1), odo: (100, 120), vehicle: id))
+        XCTAssertTrue(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2)).showsDeadline)
+        var sorted = try XCTUnwrap(store.openTrips.first)
+        sorted.purpose = .privat
+        store.update(sorted, reason: "x")
+        XCTAssertEqual(InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2)).tone, .done)
+        store.add(trip(date(2026, 12, 2), odo: (130, 140), purpose: .privat, vehicle: id))
+        let state = InboxState(store: store, open: store.openTrips, now: date(2026, 12, 2))
+        XCTAssertTrue(state.hasGaps)
+        XCTAssertEqual(state.tone, .missing)
+    }
+
+    func testFinePrintNamesPriceAndChargeDay() {
+        let trial = PlusPlan.finePrint(priceLine: "44,99", trialDays: 7, now: date(2026, 12, 20), calendar: cal)
+        XCTAssertTrue(trial.contains("44,99") && trial.contains("27"), trial)
+        XCTAssertFalse(PlusPlan.finePrint(priceLine: "5,99", trialDays: 0).contains("24"))
+    }
+
+    func testSetupChoiceBecomesWorkHours() {
+        XCTAssertEqual(AppRecipe.workHours("office"), WorkHours())
+        XCTAssertFalse(AppRecipe.workHours("none").enabled)
+        XCTAssertTrue(AppRecipe.workHours("long").weekdays.contains(7))
+    }
 }

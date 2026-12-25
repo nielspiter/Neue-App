@@ -2,27 +2,25 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Rezept der App: Aussehen, Abos, Bezahlseite, Fragebogen.
-/// Aussehen nach dem Design-Standard des Inhabers (14.12.2026, Grundstil „Leicht“): weiß/kühles Grau, Kobaltblau,
-/// Gelb nur sparsam für Frist, offen und Fehlendes, Systemschrift, Pillen-Knöpfe. Werte zentral in `Views/WegStyle.swift`.
-/// Aufbau-Variante laut `SOLL.md` Abschnitt 6 (unverändert).
+/// Rezept der App: Aussehen der Kern-Bausteine (Profil), Abos, Kern-Texte. Einstieg und Bezahlseite sind eigene Seiten
+/// (`Views/StartView.swift`, `Views/PlusPage.swift`). Farben und Schriften zentral in `Views/WegStyle.swift`.
 enum AppRecipe {
     /// Erster Stand ohne KI: die Kennung dient nur dem Kern (Speicher-Schlüssel, Bezahlseite).
     static let appID = "wegbuch"
 
     static let theme: Theme = {
         var theme = Theme(
-            accent: Palette.accent,
-            accentSecondary: Palette.accent,
-            onAccent: Palette.onAccent,
+            accent: W.ac,
+            accentSecondary: W.ac,
+            onAccent: W.onAc,
             fontDesign: .default,
             cornerRadius: W.radius,
             scanSymbol: "plus",
-            surface: W.isLight ? .outlined : .filled,
-            buttonShape: W.isLight ? .capsule : .block,
+            surface: .outlined,
+            buttonShape: .rounded,
             buttonFill: .solid,
-            backdrop: W.isLight ? .plain : .tinted,
-            headingWeight: .semibold,
+            backdrop: .plain,
+            headingWeight: .bold,
             layout: LayoutVariants(
                 shell: .dock,
                 onboardingProgress: .bar,
@@ -39,6 +37,8 @@ enum AppRecipe {
         // Profil-Aufbau wie bisher (Karte), auch wenn der Hintergrund jetzt schlicht ist.
         theme.layout.profile = .card
         theme.system = .premium
+        theme.typeface = Theme.Typeface(regular: "SofiaSans-Regular", strong: "SofiaSans-Bold")
+        theme.page = W.formBg
         return theme
     }()
 
@@ -91,66 +91,23 @@ enum AppRecipe {
         CoreText.apply(language: code.isEmpty ? nil : code, overrides: coreTexts)
     }
 
+    /// Der Kern verlangt einen Inhalt; gezeigt wird die eigene Seite (`PlusPage`).
     static var paywall: PaywallContent {
         PaywallContent(
-            headline: T("paywall.headline"),
-            subheadline: T("paywall.sub"),
-            benefits: [
-                PaywallBenefit(systemImage: "car", text: T("paywall.b.trips"), freeValue: "\(Rules.freeTripsPerMonth)", premiumValue: "∞"),
-                PaywallBenefit(systemImage: "location", text: T("paywall.b.auto"), freeValue: "–", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "tray", text: T("paywall.b.inbox"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "lock.doc", text: T("paywall.b.chain"), freeValue: "✓", premiumValue: "✓"),
-                PaywallBenefit(systemImage: "doc.richtext", text: T("paywall.b.report"), freeValue: "✓", premiumValue: "✓")
-            ],
+            headline: T("pay.title"),
+            subheadline: T("core.noFree"),
+            benefits: [T("pay.b1"), T("pay.b2"), T("pay.b3")].map { PaywallBenefit(systemImage: "car", text: $0) },
             symbol: "numbers.rectangle",
-            freeNote: T("paywall.free")
+            freeNote: T("pay.b3")
         )
     }
 
-    static var questions: [OnboardingQuestion] {
-        [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .info(systemImage: "numbers.rectangle", bullets: [T("q.welcome.b1"), T("q.welcome.b2"), T("q.welcome.b3")])
-            ),
-            OnboardingQuestion(
-                id: "role", title: T("q.role.title"),
-                kind: .choice([
-                    OnboardingOption("self", title: T("q.role.self"), systemImage: "briefcase"),
-                    OnboardingOption("employee", title: T("q.role.employee"), systemImage: "building.2"),
-                    OnboardingOption("other", title: T("q.role.other"), systemImage: "car")
-                ])
-            ),
-            OnboardingQuestion(
-                id: "hours", title: T("q.hours.title"), subtitle: T("q.hours.sub"),
-                kind: .choice([
-                    OnboardingOption("office", title: T("q.hours.office")),
-                    OnboardingOption("long", title: T("q.hours.long")),
-                    OnboardingOption("none", title: T("q.hours.none"))
-                ])
-            )
-        ]
-    }
-
-    /// Arbeitszeiten aus dem Fragebogen.
-    static func workHours(_ answers: OnboardingAnswers) -> WorkHours {
-        switch answers["hours"] {
+    /// Arbeitszeiten zur Auswahl in der Einrichtung (`FirstSetupView`).
+    static func workHours(_ choice: String) -> WorkHours {
+        switch choice {
         case "long": return WorkHours(weekdays: [2, 3, 4, 5, 6, 7], startHour: 6, endHour: 20, enabled: true)
         case "none": return WorkHours(enabled: false)
         default: return WorkHours()
         }
     }
-}
-
-/// Farben für die Kern-Bausteine (Fragebogen, Bezahlseite, Profil). Kommen aus den zentralen Stil-Werten
-/// (`Views/WegStyle.swift`), damit ein Stilwechsel nur dort passiert. Gelb nur für Fristen und Lücken.
-enum Palette {
-    static var accent: Color { W.ac }
-    static var onAccent: Color { W.onAc }
-    static var card: Color { W.card }
-    static var muted: Color { W.mute }
-    static var line: Color { W.line }
-    static var chip: Color { W.bg }
-    static var signal: Color { W.ac2 }
-    static var ink: Color { W.fg }
 }

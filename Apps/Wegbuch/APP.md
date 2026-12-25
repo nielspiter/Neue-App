@@ -10,7 +10,8 @@ abläuft; Änderungen bleiben sichtbar (Prüfsummen-Kette), Monatsbericht als PD
 | Proxy-ID | keine (ohne KI; das Tacho-Foto liest das iPhone selbst) |
 | Abos | `wegbuch.premium.yearly` 44,99 € · `wegbuch.premium.monthly` 5,99 € · 7 Tage gratis · kein Wochenabo (Vorschlag, Geld entscheidet der Inhaber) |
 | Gratis | 15 neue Fahrten im Monat; Lesen und Export gespeicherter Fahrten immer |
-| Aufbau-Variante | dock · bar · tiles · links · planThenMain · timeline · calm · none · cards · filled · block, solid · tinted · default, semibold |
+| Aufbau | eigene Seiten: Begrüßung und Bezahlseite (`StartView`, `PlusPage`), eigene Leiste (`WegDock`); Profil aus dem Kern |
+| Aussehen | „Tachometer“: Zählwerk und Fahrtbild (Strecke zwischen zwei Ständen). Gelb = fehlt noch, Blau = im Buch; Sofia Sans (`Views/WegStyle.swift`, `Views/Zaehlwerk.swift`) |
 | Sprachen | DE, EN, FR, ES, IT, PT, NL, PL (`werkzeuge/texte.py`), Sprachauswahl unter Mehr |
 | Alter / Hinweise | kein Mindestalter; Hinweis „Finanzamt entscheidet“ in Bericht und Hilfe; nie „anerkannt“ |
 

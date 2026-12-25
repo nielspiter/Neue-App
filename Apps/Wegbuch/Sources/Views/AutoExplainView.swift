@@ -10,80 +10,63 @@ struct AutoExplainView: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    WegHeader(title: T("auto.explain.title")) {
-                        Button { dismiss() } label: { WegIcon(kind: .close, size: 22).foregroundStyle(W.fg) }
-                            .buttonStyle(.plain)
-                            .frame(minWidth: 44, minHeight: 44)
-                            .accessibilityLabel(T("common.close"))
-                    }
-                    Text(T("auto.explain.lead"))
-                        .weg(.bodyStrong)
-                        .foregroundStyle(W.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(W.acTint, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-                    VStack(alignment: .leading, spacing: 0) {
-                        block(T("auto.explain.how.title"), T("auto.explain.how"))
-                        WegRule()
-                        block(T("auto.explain.saved.title"), T("auto.explain.saved"))
-                        WegRule()
-                        block(T("auto.explain.apple.title"), T("auto.explain.apple"))
-                        WegRule()
-                        block(T("auto.explain.off.title"), T("auto.explain.off"))
-                    }
-                    .padding(.horizontal, 16)
-                    .wegFrame()
-                    if tracker.permission == .denied {
-                        Text(T("auto.explain.denied")).weg(.bodyStrong).foregroundStyle(W.fg)
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        HStack(alignment: .top, spacing: 8) {
-                            WegIcon(kind: .lock, size: 16).foregroundStyle(W.mute)
-                            Text(T("auto.explain.ask")).weg(.note).foregroundStyle(W.mute)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.horizontal, 4)
-                    }
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
+        let denied: Bool = tracker.permission == .denied
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                WegCloseButton { dismiss() }
+                Text(T("auto.explain.title")).weg(.screenTitle).foregroundStyle(W.fg)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("auto.explain.lead")).weg(.body).foregroundStyle(W.fg)
+                    .padding(.top, 6)
+                    .padding(.bottom, 14)
+                block(T("auto.explain.how.title"), T("auto.explain.how"))
+                block(T("auto.explain.saved.title"), T("auto.explain.saved"))
+                block(T("auto.explain.apple.title"), T("auto.explain.apple"))
+                block(T("auto.explain.off.title"), T("auto.explain.off"))
+                Text(denied ? T("auto.explain.denied") : T("auto.explain.ask")).weg(.bodyStrong).foregroundStyle(W.fg)
+                    .padding(.top, 18)
             }
-            VStack(spacing: 8) {
-                if tracker.permission == .denied {
-                    BlockButton(title: T("auto.settings"), glyph: .arrowRight) {
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .wegMargin()
+            .padding(.top, 8)
+            .padding(.bottom, 28)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 2) {
+                Button {
+                    if denied {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                        dismiss()
-                    }
-                } else {
-                    BlockButton(title: T("auto.explain.go"), glyph: .arrowRight) {
+                    } else {
                         tracker.requestPermission()
                         Haptics.tap()
-                        dismiss()
                     }
+                    dismiss()
+                } label: {
+                    Text(denied ? T("auto.settings") : T("auto.explain.go"))
                 }
-                BlockButton(title: T("auto.explain.later"), outlined: true) { dismiss() }
+                .buttonStyle(WegButtonStyle())
+                WegTextButton(title: T("auto.explain.later"), centered: true) { dismiss() }
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
+            .wegMargin()
+            .padding(.top, 6)
+            .padding(.bottom, 8)
             .background(W.bg)
+            .wegTopFade()
         }
         .wegScreen()
     }
 
     private func block(_ title: String, _ text: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(title).weg(.rowTitle).foregroundStyle(W.fg)
             Text(text).weg(.body).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 10)
+        .padding(.vertical, 13)
+        .overlay(alignment: .top) { WegRule() }
         .accessibilityElement(children: .combine)
     }
 }

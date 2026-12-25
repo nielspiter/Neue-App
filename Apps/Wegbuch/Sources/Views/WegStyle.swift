@@ -2,34 +2,9 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-// Zentrale Stil-Werte von Wegbuch (Bauvorlage `entwuerfe/theme-platz1.md`).
-// Alle Bildschirme nehmen Farben, Schriften, Radien und Linien NUR von hier. Ein Wechsel des Grundstils
-// (die übrigen vier Stile aus `entwuerfe/entwuerfe.json → stile[].vars`) betrifft damit nur diese Datei.
-// Gewählt wird der Stil über `WegStil.current` (Standard: Leicht nach `koordination/DESIGN_STANDARD.md`;
-// zum Ausprobieren eines älteren Stils `-wb.stil kassenbuch` als Startargument).
-
-/// Grundstile. Standard ist „Leicht“ (Design-Standard des Inhabers 14.12.2026: weiß/kühles Grau, Kobaltblau,
-/// Systemschrift, feine Linien, Pillen-Knöpfe). Die fünf Stile der Entwurfsrunde bleiben zum Vergleich erhalten.
-enum WegStil: String, CaseIterable, Identifiable, Sendable {
-    case leicht
-    case wegweiser
-    case kassenbuch
-    case fahrzeugschein
-    case leitplanke
-    case strassenatlas
-
-    var id: String { rawValue }
-
-    static let key = "wb.stil"
-
-    /// Standard für alle Nutzer ist „Leicht“. Früher gespeicherte Werte (z. B. „wegweiser“) zählen nicht mehr;
-    /// ein älterer Stil gilt nur, wenn er beim Start ausdrücklich als Argument (`-wb.stil …`) übergeben wird.
-    static var current: WegStil {
-        let arguments: [String: Any] = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
-        if let raw = arguments[key] as? String, let chosen = WegStil(rawValue: raw) { return chosen }
-        return .leicht
-    }
-}
+// Stil „Tachometer“ von Kilovia. Alle Bildschirme nehmen Farben, Schriften und Formen NUR von hier.
+// Farben aus dem App-Symbol: Signalgelb, Tintenschwarz, Schilderblau. Gelb heißt immer „hier fehlt noch etwas“,
+// Blau heißt „steht im Buch“. Schriften: Sofia Sans (Text) und Sofia Sans Extra Condensed (Titel, Zahlen, Zählwerk).
 
 /// Farb-Paar hell/dunkel als Hex-Werte.
 struct WegHex: Sendable {
@@ -52,397 +27,164 @@ struct WegHex: Sendable {
     }
 }
 
-/// Schrift-Rangordnung (mindestens drei Stufen, Dynamic Type über `relativeTo`).
+/// Schrift-Rangordnung. Alle Stufen wachsen mit der Schriftgröße des iPhones.
 enum WegType: Sendable {
-    /// Bildschirmtitel, Schild-Titel (30 pt, Titelschrift).
+    /// Bildschirmtitel (40 pt, schmal).
     case screenTitle
-    /// Große Titel (Fahrten-Monat, Zweck beim Einordnen; 34 pt).
+    /// Begrüßung (54 pt, schmal).
     case hero
-    /// Sehr große Zahl bzw. Frist in Worten (Stil Leicht: 48 pt leicht, gerundet).
+    /// Größte Zahl einer Seite (64 pt, schmal).
     case display
-    /// Große Zahl (km, Summen; 26 pt Titelschrift).
+    /// Kilometer einer hervorgehobenen Fahrt (26 pt, schmal).
     case figure
-    /// Kleine große Zahl (Fristzelle, Tachostand in der Kette; 18 pt Titelschrift).
+    /// Kilometer in einer Zeile (21 pt, schmal).
     case cellFigure
-    /// Zeilentitel (Ziel; 17 pt fett).
+    /// Überschrift eines Abschnitts (27 pt, schmal).
+    case section
+    /// Zeilentitel (19 pt, fett).
     case rowTitle
-    /// Grundtext (15 pt).
+    /// Grundtext (17 pt).
     case body
-    /// Grundtext betont (15 pt halbfett).
+    /// Grundtext betont (17 pt, halbfett).
     case bodyStrong
-    /// Nebentext (13 pt, nie kleiner).
+    /// Nebentext (15 pt).
     case note
-    /// Nebentext betont (13 pt fett).
+    /// Nebentext betont (15 pt, halbfett).
     case noteStrong
-    /// Abschnitts-Etikett („ANGABEN FÜRS FINANZAMT“; 14 pt Titelschrift).
+    /// Beschriftung über einem Feld (15 pt, halbfett).
     case label
-    /// Knopf-Beschriftung (18 pt Titelschrift).
+    /// Knopf (18 pt, fett).
     case button
-    /// Reiter-Beschriftung der Menüleiste (12 pt Titelschrift).
-    case tab
+    /// Kleingedrucktes und Reiter (13 pt).
+    case small
 
-    /// Titelschrift (schmal, Versalien) oder Grundschrift.
-    var isHead: Bool {
+    var fontName: String {
         switch self {
-        case .screenTitle, .hero, .display, .figure, .cellFigure, .label, .button, .tab: return true
-        default: return false
-        }
-    }
-
-    /// Versalien nur für Titel, Reiter und Knöpfe; Zahlen und Fließtext nie.
-    var isCaps: Bool {
-        switch self {
-        case .screenTitle, .hero, .label, .button, .tab, .cellFigure: return true
-        default: return false
+        case .screenTitle, .hero, .display, .figure, .cellFigure, .section: return "SofiaSansExtraCondensed-ExtraBold"
+        case .rowTitle, .button: return "SofiaSans-Bold"
+        case .bodyStrong, .noteStrong, .label: return "SofiaSans-SemiBold"
+        case .body, .note, .small: return "SofiaSans-Regular"
         }
     }
 
     var size: CGFloat {
         switch self {
-        case .screenTitle: return 30
-        case .hero: return 34
-        case .display: return 48
+        case .screenTitle: return 40
+        case .hero: return 54
+        case .display: return 64
         case .figure: return 26
-        case .cellFigure: return 18
-        case .rowTitle: return 17
-        case .body, .bodyStrong: return 15
-        case .note, .noteStrong: return 13
-        case .label: return 14
+        case .cellFigure: return 21
+        case .section: return 27
+        case .rowTitle: return 19
+        case .body, .bodyStrong: return 17
+        case .note, .noteStrong, .label: return 15
         case .button: return 18
-        case .tab: return 12
+        case .small: return 13
         }
     }
 
     var textStyle: Font.TextStyle {
         switch self {
-        case .screenTitle: return .title
-        case .hero, .display: return .largeTitle
-        case .figure: return .title2
-        case .cellFigure, .rowTitle, .button: return .headline
-        case .body, .bodyStrong: return .subheadline
-        case .note, .noteStrong, .label: return .footnote
-        case .tab: return .caption2
-        }
-    }
-
-    var weight: Font.Weight {
-        switch self {
-        case .screenTitle, .hero, .display, .figure, .cellFigure, .label, .button, .tab: return .heavy
-        case .rowTitle, .noteStrong: return .bold
-        case .bodyStrong: return .semibold
-        case .body, .note: return .regular
+        case .screenTitle, .hero, .display: return .largeTitle
+        case .figure, .section: return .title2
+        case .cellFigure: return .title3
+        case .rowTitle, .button: return .headline
+        case .body, .bodyStrong: return .body
+        case .note, .noteStrong, .label: return .subheadline
+        case .small: return .footnote
         }
     }
 }
 
-/// Alle Werte eines Grundstils.
+/// Farben, Schriften und Maße.
 struct WegStyle: Sendable {
-    let stil: WegStil
+    var bg: Color { WegHex(0xFFFFFF, 0x111112).color }
+    var fg: Color { WegHex(0x1B1B1B, 0xF3F3F1).color }
+    var mute: Color { WegHex(0x5F6368, 0xA5A8AC).color }
+    /// Schilderblau: im Buch, ausgewählt.
+    var ac: Color { WegHex(0x1450A0, 0x6FA0EA).color }
+    var onAc: Color { WegHex(0xFFFFFF, 0x111112).color }
+    var acTint: Color { WegHex(0xE9F0FA, 0x1B2A42).color }
+    /// Signalgelb: hier fehlt noch etwas.
+    var ac2: Color { WegHex(0xFFC72C, 0xFFC72C).color }
+    var onAc2: Color { WegHex(0x1B1B1B, 0x1B1B1B).color }
+    var ac2Tint: Color { WegHex(0xFFF6DC, 0x2E2812).color }
+    /// Flächen auf dem Grund (Vorschläge zum Antippen).
+    var soft: Color { WegHex(0xF1F2F4, 0x242528).color }
+    /// Grund von Formularen und Listen.
+    var formBg: Color { WegHex(0xF1F2F4, 0x111112).color }
+    var card: Color { WegHex(0xFFFFFF, 0x1D1D1F).color }
+    var line: Color { WegHex(0xE3E4E6, 0x2E2F32).color }
+    /// Rand von Feldern und Auswahlknöpfen.
+    var stroke: Color { WegHex(0xA9ADB3, 0x5C5F66).color }
+    var danger: Color { WegHex(0xB3261E, 0xFF8A80).color }
+    /// Gehäuse des Zählwerks: in beiden Ansichten schwarz.
+    var drum: Color { WegHex(0x1B1B1B, 0x0A0A0A).color }
+    var drumLine: Color { WegHex(0x1B1B1B, 0x4A4C51).color }
 
-    // Farben (CSS-Variablen der Entwürfe)
-    let bgHex: WegHex       // --bg
-    let fgHex: WegHex       // --fg
-    let muteHex: WegHex     // --mute
-    let acHex: WegHex       // --ac   Schild / Hauptfarbe
-    let onAcHex: WegHex     // --onac
-    let frameHex: WegHex    // --frame Innenkante im Schild
-    let ac2Hex: WegHex      // --ac2  nur Frist, Lücke, Zähler, offen
-    let onAc2Hex: WegHex    // --onac2
-    let cardHex: WegHex     // --card
-    let lineHex: WegHex     // --line
-    let pvHex: WegHex       // --pv   privat
-    let awHex: WegHex       // --aw   Arbeitsweg (Schraffur)
-    let dangerHex: WegHex   // Kette gebrochen, Löschen
-
-    /// PostScript-Vorsilbe der Grundschrift (z. B. "SofiaSans"); `nil` = Systemschrift.
-    let bodyFont: String?
-    /// PostScript-Vorsilbe der Titelschrift; `nil` = Systemschrift in schmaler Breite.
-    let headFont: String?
-    /// Titel in Versalien.
-    let caps: Bool
-    /// Laufweite der Titelschrift in em.
-    let trackingEm: CGFloat
-
-    /// Ecken aller Flächen (`--radius`).
-    let radius: CGFloat
-    /// Rahmen und Hauptlinien (`--bw`).
-    let border: CGFloat
-    /// Zeilentrenner.
-    let hairline: CGFloat = 1
-
-    /// Stil „Leicht“ (Design-Standard): Systemschrift, Pillen, feine Linien, leichter Schatten.
-    var isLight: Bool { stil == .leicht }
-    /// Strichstärke der eigenen Symbole (Leicht: fein und einheitlich).
-    var glyphStroke: CGFloat { isLight ? 1.7 : 2.2 }
-    /// Helle Tönung der Akzentfarbe (gewählter Monat, Hinweisflächen).
-    var acTint: Color { isLight ? WegHex(0xEAF0FD, 0x1A2547).color : card }
-    /// Schatten unter Karten (Runde 3, Cal-AI-Leichtigkeit): hell sehr weich (0 4 16, Schwarz 5 %), dunkel keiner.
-    var shadowColor: Color {
-        guard isLight else { return Color.clear }
-        return Color(UIColor { traits in
-            traits.userInterfaceStyle == .dark ? UIColor.clear : UIColor(white: 0, alpha: 0.05)
-        })
-    }
-    /// Helles Gelb hinter Lücken-Karten (Frist/offen mit Text, nie als Aktionsfarbe).
-    var ac2Tint: Color { isLight ? WegHex(0xFFF7DF, 0x3A3115).color : ac2.opacity(0.18) }
-    /// Gefüllte Eingabefelder: weiß auf dem hellgrauen Grund (mit feiner Linie), dunkel leicht abgesetzt.
-    var fieldFill: Color { isLight ? WegHex(0xFFFFFF, 0x1C1D23).color : card }
-    /// Ziffernfelder des Zählwerks: weiß mit feinem Rand.
-    var digitFill: Color { WegHex(0xFFFFFF, 0x1C1D23).color }
-    var digitLine: Color { WegHex(0xD9DFE7, 0x3A3D46).color }
-    /// Zwecke im Berichtsbalken: Geschäftlich kräftig, Arbeitsweg hellblau, Privat grau.
     var businessFill: Color { ac }
-    var commuteFill: Color { WegHex(0x93B4F8, 0x2F4A8F).color }
-    var privateFill: Color { WegHex(0xD5DAE1, 0x4A4E59).color }
-    /// Gelb nur für die eine Frist, die bald endet (und für fehlende Kilometer).
-    var signal: Color { ac2 }
-    /// Abstand zwischen Karten (16 pt) und Innenabstand einer Karte (20 pt).
-    var cardGap: CGFloat { 16 }
-    var cardPadding: CGFloat { 20 }
-    /// Große gerundete Zahl (SF Pro Rounded, gleich breite Ziffern), mit Dynamic Type skaliert.
-    func number(_ size: CGFloat, weight: Font.Weight = .light, relativeTo style: UIFont.TextStyle = .largeTitle) -> Font {
-        let scaled: CGFloat = UIFontMetrics(forTextStyle: style).scaledValue(for: size)
-        return Font.system(size: scaled, weight: weight, design: .rounded).monospacedDigit()
-    }
+    var commuteFill: Color { WegHex(0x8FB0DC, 0x355B94).color }
+    var privateFill: Color { WegHex(0xC2C6CC, 0x5C5F66).color }
 
-    /// Hauptknopf: im Stil Leicht schwarz (dunkel: weiß mit dunkler Schrift), sonst die Akzentfarbe.
-    var primaryFill: Color { isLight ? fg : ac }
-    var onPrimary: Color { isLight ? bg : onAc }
-    /// Höhe des Hauptknopfs (Leicht: 56 pt volle Breite).
-    var primaryHeight: CGFloat { isLight ? 56 : 52 }
-
-    /// Seitenrand: 24 pt, auf schmalen Bildschirmen (unter 375 pt Breite) 16 pt.
-    static func margin(forWidth width: CGFloat) -> CGFloat { width > 0 && width < 375 ? 16 : 24 }
-
-    var bg: Color { bgHex.color }
-    var fg: Color { fgHex.color }
-    var mute: Color { muteHex.color }
-    var ac: Color { acHex.color }
-    var onAc: Color { onAcHex.color }
-    var frame: Color { frameHex.color }
-    var ac2: Color { ac2Hex.color }
-    var onAc2: Color { onAc2Hex.color }
-    var card: Color { cardHex.color }
-    var line: Color { lineHex.color }
-    var pv: Color { pvHex.color }
-    var aw: Color { awHex.color }
-    var danger: Color { dangerHex.color }
-
-    /// Gewählter Grundstil (einmal beim Start gelesen).
-    static let current = WegStyle.make(WegStil.current)
-
-    // MARK: Schrift
+    let radius: CGFloat = 12
+    let hairline: CGFloat = 1
+    let margin: CGFloat = 20
 
     func font(_ type: WegType) -> Font {
-        if isLight { return Self.lightFont(type) }
-        let family = type.isHead ? headFont : bodyFont
-        if let family {
-            return Font.custom("\(family)-\(Self.weightName(type.weight, head: type.isHead))", size: type.size, relativeTo: type.textStyle)
-        }
-        // Ohne eingebettete Schrift: Systemschrift, Titel schmal.
-        let base = Font.system(type.textStyle, design: .default, weight: type.weight)
-        return type.isHead ? base.width(.condensed) : base
-    }
-
-    func tracking(_ type: WegType) -> CGFloat { type.isHead ? trackingEm * type.size : 0 }
-
-    func uppercased(_ type: WegType) -> Bool { caps && type.isCaps }
-
-    /// Schrift-Rangordnung des Stils „Leicht“: SF Pro, Titel halbfett, Zahlen gerundet und leicht.
-    private static func lightFont(_ type: WegType) -> Font {
-        switch type {
-        case .screenTitle:
-            // SF Pro 34 Semibold (Titel).
-            return Font.system(.largeTitle, design: .default, weight: .semibold)
-        case .hero:
-            return Font.system(.largeTitle, design: .default, weight: .semibold)
-        case .display:
-            // Runde 3: große Zahlen in SF Pro Rounded, leicht, 52 pt, gleich breite Ziffern.
-            let size: CGFloat = UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: 52)
-            return Font.system(size: size, weight: .light, design: .rounded).monospacedDigit()
-        case .figure:
-            return Font.system(.title, design: .rounded, weight: .regular).monospacedDigit()
-        case .cellFigure:
-            return Font.system(.headline, design: .rounded, weight: .medium).monospacedDigit()
-        case .rowTitle:
-            return Font.system(.headline, design: .default, weight: .semibold)
-        case .body:
-            // Runde 3: Grundtext 17 pt (Blindtest: zu viel kleiner grauer Text).
-            return Font.system(.body, design: .default, weight: .regular)
-        case .bodyStrong:
-            return Font.system(.body, design: .default, weight: .semibold)
-        case .note:
-            // Nebentext 15 pt (vorher 13 pt).
-            return Font.system(.subheadline, design: .default, weight: .regular)
-        case .noteStrong:
-            return Font.system(.subheadline, design: .default, weight: .semibold)
-        case .label:
-            return Font.system(.subheadline, design: .default, weight: .medium)
-        case .button:
-            return Font.system(.headline, design: .default, weight: .semibold)
-        case .tab:
-            // Menüleiste: 11 pt halbfett.
-            return Font.system(.caption2, design: .default, weight: .semibold)
-        }
-    }
-
-    /// Schnitte der eingebetteten Dateien (Resources/Fonts). Titelschrift gibt es nur fett und extrafett.
-    private static func weightName(_ weight: Font.Weight, head: Bool) -> String {
-        if head { return weight == .bold ? "Bold" : "ExtraBold" }
-        switch weight {
-        case .heavy, .black: return "ExtraBold"
-        case .bold: return "Bold"
-        case .semibold, .medium: return "SemiBold"
-        default: return "Regular"
-        }
-    }
-
-    // MARK: Die Grundstile
-
-    static func make(_ stil: WegStil) -> WegStyle {
-        switch stil {
-        case .leicht:
-            // Runde 3 (Blindtest 16.12.2026, Cal-AI-Richtung): Grund sehr helles
-            // kühles Grau #F6F7F9 (dunkel echtes Dunkel #0B0B0F), weiße Karten (dunkel #16171C) mit Radius 22, feiner Linie
-            // #ECEDF0 und sehr weichem Schatten; Text #111318/#626B79, Akzent Blau #1D4ED8, Gelb #FFC928 nur für knappe Frist.
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xF6F7F9, 0x0B0B0F), fgHex: WegHex(0x111318, 0xF2F3F5), muteHex: WegHex(0x626B79, 0x9CA3AF),
-                acHex: WegHex(0x1D4ED8, 0x5B82F0), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0x1D4ED8, 0x5B82F0),
-                ac2Hex: WegHex(0xFFC928, 0xFFC928), onAc2Hex: WegHex(0x111318, 0x111318), cardHex: WegHex(0xFFFFFF, 0x16171C),
-                lineHex: WegHex(0xECEDF0, 0x24262D), pvHex: WegHex(0xD5D9E0, 0x3A3D46), awHex: WegHex(0x8A93A3, 0x7C8594),
-                dangerHex: WegHex(0xD92D20, 0xFF6B60),
-                bodyFont: nil, headFont: nil, caps: false, trackingEm: 0,
-                radius: 22, border: 1
-            )
-        case .wegweiser:
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xEEF1F4, 0x0B1420), fgHex: WegHex(0x0D1B2A, 0xE8EEF4), muteHex: WegHex(0x4C5B6B, 0x9AA9B8),
-                acHex: WegHex(0x1450A0, 0x2A6BC4), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0xFFFFFF, 0xFFFFFF),
-                ac2Hex: WegHex(0xF6C200, 0xF6C200), onAc2Hex: WegHex(0x0D1B2A, 0x0D1B2A), cardHex: WegHex(0xFFFFFF, 0x132234),
-                lineHex: WegHex(0x0D1B2A, 0xE8EEF4), pvHex: WegHex(0x8A97A6, 0x6E7C8C), awHex: WegHex(0x0D1B2A, 0xE8EEF4),
-                dangerHex: WegHex(0xB3261E, 0xFF8A80),
-                bodyFont: "SofiaSans", headFont: "SofiaSansExtraCondensed", caps: true, trackingEm: 0.02,
-                radius: 5, border: 2
-            )
-        case .kassenbuch:
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xF5F7F8, 0x10131A), fgHex: WegHex(0x141B2D, 0xE6E9EF), muteHex: WegHex(0x596173, 0x9AA1B0),
-                acHex: WegHex(0xB5121B, 0xE0464D), onAcHex: WegHex(0xFFFFFF, 0xFFFFFF), frameHex: WegHex(0xFFFFFF, 0xFFFFFF),
-                ac2Hex: WegHex(0x141B2D, 0xE6E9EF), onAc2Hex: WegHex(0xFFFFFF, 0x141B2D), cardHex: WegHex(0xFFFFFF, 0x1A1F2B),
-                lineHex: WegHex(0x141B2D, 0xE6E9EF), pvHex: WegHex(0x9AA0AB, 0x6B7280), awHex: WegHex(0x141B2D, 0xE6E9EF),
-                dangerHex: WegHex(0xB5121B, 0xFF8A80),
-                bodyFont: nil, headFont: nil, caps: false, trackingEm: 0,
-                radius: 0, border: 1
-            )
-        case .fahrzeugschein:
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xE5EEE8, 0x111814), fgHex: WegHex(0x1E2622, 0xE3ECE6), muteHex: WegHex(0x4F5B55, 0x9AA8A0),
-                acHex: WegHex(0x1E2622, 0xE3ECE6), onAcHex: WegHex(0xFFFFFF, 0x1E2622), frameHex: WegHex(0xE5EEE8, 0x111814),
-                ac2Hex: WegHex(0xB4432F, 0xD9644E), onAc2Hex: WegHex(0xFFFFFF, 0xFFFFFF), cardHex: WegHex(0xF4F8F5, 0x1A231E),
-                lineHex: WegHex(0x1E2622, 0xE3ECE6), pvHex: WegHex(0xA3B0A9, 0x6F7C75), awHex: WegHex(0x1E2622, 0xE3ECE6),
-                dangerHex: WegHex(0xB4432F, 0xFF8A80),
-                bodyFont: nil, headFont: nil, caps: false, trackingEm: -0.01,
-                radius: 1, border: 1
-            )
-        case .leitplanke:
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xD9DEE2, 0x14181C), fgHex: WegHex(0x1C2126, 0xE4E8EC), muteHex: WegHex(0x4B535B, 0x9AA3AB),
-                acHex: WegHex(0xF28C00, 0xF29A1F), onAcHex: WegHex(0x1C2126, 0x1C2126), frameHex: WegHex(0x1C2126, 0x1C2126),
-                ac2Hex: WegHex(0x1C2126, 0xE4E8EC), onAc2Hex: WegHex(0xFFFFFF, 0x1C2126), cardHex: WegHex(0xEEF1F3, 0x1E2328),
-                lineHex: WegHex(0x1C2126, 0xE4E8EC), pvHex: WegHex(0x9AA3AB, 0x6B747C), awHex: WegHex(0x1C2126, 0xE4E8EC),
-                dangerHex: WegHex(0xB3261E, 0xFF8A80),
-                bodyFont: nil, headFont: nil, caps: true, trackingEm: 0.03,
-                radius: 0, border: 2
-            )
-        case .strassenatlas:
-            return WegStyle(
-                stil: stil,
-                bgHex: WegHex(0xFFFFFF, 0x121212), fgHex: WegHex(0x1B1B1B, 0xEDEDED), muteHex: WegHex(0x5C5C5C, 0xA3A3A3),
-                acHex: WegHex(0xFFC72C, 0xFFC72C), onAcHex: WegHex(0x1B1B1B, 0x1B1B1B), frameHex: WegHex(0x2B2B2B, 0x2B2B2B),
-                ac2Hex: WegHex(0xC8102E, 0xE5484D), onAc2Hex: WegHex(0xFFFFFF, 0xFFFFFF), cardHex: WegHex(0xF3F4F5, 0x1E1E1E),
-                lineHex: WegHex(0x2B2B2B, 0xDADADA), pvHex: WegHex(0x9B9B9B, 0x6E6E6E), awHex: WegHex(0x2B2B2B, 0xDADADA),
-                dangerHex: WegHex(0xC8102E, 0xFF8A80),
-                bodyFont: nil, headFont: nil, caps: true, trackingEm: 0.03,
-                radius: 3, border: 1.5
-            )
-        }
+        Font.custom(type.fontName, size: type.size, relativeTo: type.textStyle)
     }
 }
 
 /// Kurzname für die Bildschirme: `W.ac`, `W.font(.note)` …
-let W = WegStyle.current
+let W = WegStyle()
 
-// MARK: - Bausteine aus den Stil-Werten
+/// Stimmung der Kopffläche: gelb = es fehlt etwas, blau = alles im Buch.
+enum PanelTone: Equatable, Sendable {
+    case missing, done
 
-struct WegTextModifier: ViewModifier {
-    let type: WegType
+    var fill: Color {
+        switch self {
+        case .missing: return WegHex(0xFFC72C, 0x1D1D1F).color
+        case .done: return WegHex(0xB4D0F7, 0x16243A).color
+        }
+    }
 
-    func body(content: Content) -> some View {
-        content
-            .font(W.font(type))
-            .textCase(W.uppercased(type) ? .uppercase : nil)
-            .tracking(W.tracking(type))
+    var ink: Color {
+        switch self {
+        case .missing: return WegHex(0x1B1B1B, 0xFFC72C).color
+        case .done: return WegHex(0x0B2A55, 0xB4D0F7).color
+        }
+    }
+
+    var note: Color {
+        switch self {
+        case .missing: return WegHex(0x4A3A05, 0xC9CACC).color
+        case .done: return WegHex(0x1B3C6B, 0xC3CFE0).color
+        }
     }
 }
 
-/// Seitenrand nach Bildschirmbreite (24 pt, schmal 16 pt), gemessen am eigenen Platz.
-struct WegMarginModifier: ViewModifier {
-    @State private var width: CGFloat = 0
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.horizontal, WegStyle.margin(forWidth: width))
-            .background {
-                GeometryReader { geo in
-                    Color.clear
-                        .onAppear { width = geo.size.width }
-                        .onChange(of: geo.size.width) { _, new in width = new }
-                }
-            }
-    }
-}
+// MARK: - Bausteine
 
 extension View {
-    /// Seitenrand des Designs (24 pt, auf schmalen Bildschirmen 16 pt).
-    func wegMargin() -> some View { modifier(WegMarginModifier()) }
+    /// Schrift-Rangstufe aus dem Stil.
+    func weg(_ type: WegType) -> some View { font(W.font(type)) }
 
-    /// Schrift-Rangstufe aus dem Stil (Schrift, Versalien, Laufweite).
-    func weg(_ type: WegType) -> some View { modifier(WegTextModifier(type: type)) }
+    /// Seitenrand (20 pt).
+    func wegMargin() -> some View { padding(.horizontal, W.margin) }
 
     /// Fläche des Bildschirms (Hintergrund bis unter die Leisten).
-    func wegScreen() -> some View {
-        background(W.bg.ignoresSafeArea())
+    func wegScreen() -> some View { background(W.bg.ignoresSafeArea()) }
+
+    /// Formulare und Listen: ruhiger grauer Grund, Schrift und Farbe der App.
+    func wegForm() -> some View {
+        font(W.font(.body))
+            .scrollContentBackground(.hidden)
+            .background(W.formBg.ignoresSafeArea())
+            .tint(W.ac)
     }
 
-    /// Karte: Fläche mit feiner Linie (Stil-Rahmenstärke) und im Stil Leicht mit sehr leichtem Schatten.
-    func wegFrame(fill: Color? = nil, dashed: Bool = false, color: Color? = nil) -> some View {
-        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
-        let surface: Color = fill ?? W.card
-        // Schatten 0 4 16 (CSS) ≈ Radius 8, Versatz 4.
-        return background {
-                shape.fill(surface).shadow(color: W.shadowColor, radius: 8, x: 0, y: 4)
-            }
-            .overlay {
-                shape.strokeBorder(color ?? W.line, style: StrokeStyle(lineWidth: W.border, dash: dashed ? [6, 4] : []))
-            }
-    }
-}
-
-extension View {
-    /// Weiße Inhaltskarte (Runde 3): Innenabstand, volle Breite, Radius 22, feine Linie, weicher Schatten.
-    func wegCard(padding: CGFloat = W.cardPadding) -> some View {
-        self.padding(padding)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wegFrame()
-    }
-
-    /// Weicher Übergang in die Grundfarbe direkt über einer festen unteren Leiste, damit darunter laufende Karten
-    /// nicht mit harter Kante hervorschauen. Zeichnet über dem oberen Rand der Leiste und fängt keine Tipps ab.
+    /// Weicher Übergang in die Grundfarbe direkt über einer festen unteren Leiste.
     func wegTopFade(height: CGFloat = 24) -> some View {
         background(alignment: .top) {
             LinearGradient(colors: [W.bg.opacity(0), W.bg], startPoint: .top, endPoint: .bottom)
@@ -452,181 +194,155 @@ extension View {
                 .accessibilityHidden(true)
         }
     }
-}
 
-/// Kleine Marke in Kobalt auf heller Tönung (z. B. Vorschlag „Geschäftlich?“).
-struct WegChip: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.system(.subheadline, design: .default, weight: .semibold))
-            .foregroundStyle(W.ac)
-            .multilineTextAlignment(.leading)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(W.acTint, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    /// Deckt den Streifen unter der Uhr, damit durchlaufender Inhalt dort nicht sichtbar ist.
+    func wegStatusBar(_ color: Color = W.bg) -> some View {
+        overlay(alignment: .top) {
+            Color.clear.frame(height: 1)
+                .background(color, ignoresSafeAreaEdges: .top)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 
-/// Trennlinie (1 pt Zeilentrenner oder 2 pt Hauptlinie), optional gestrichelt.
+/// Feine Trennlinie.
 struct WegRule: View {
-    var thick = false
-    var dashed = false
-    var color: Color?
-
     var body: some View {
-        let width = thick ? W.border : W.hairline
-        WegLineShape()
-            .stroke(color ?? W.line, style: StrokeStyle(lineWidth: width, dash: dashed ? [4, 3] : []))
-            .frame(height: width)
-            .accessibilityHidden(true)
+        Rectangle().fill(W.line).frame(height: W.hairline).accessibilityHidden(true)
     }
 }
 
-struct WegLineShape: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
-        return p
-    }
-}
-
-/// Schraffur 135° (nur für „Arbeitsweg“): 2 pt Strich, 3 pt Lücke.
-struct WegHatch: Shape {
-    var spacing: CGFloat = 5
-
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        var x = rect.minX - rect.height
-        while x < rect.maxX + rect.height {
-            p.move(to: CGPoint(x: x, y: rect.maxY))
-            p.addLine(to: CGPoint(x: x + rect.height, y: rect.minY))
-            x += spacing
-        }
-        return p
-    }
-}
-
-/// Zweck-Fläche, nie nur über Farbe: dienstlich voll, privat hell mit Rand, Arbeitsweg Schraffur, offen gelb.
-struct PurposeFill: View {
-    let purpose: Purpose?
-
-    @ViewBuilder
-    var body: some View {
-        if W.isLight { plain } else { patterned }
-    }
-
-    /// Stil Leicht: ruhige Flächen in den Farben des Berichtsbalkens.
-    private var plain: some View {
-        let color: Color
-        switch purpose {
-        case .some(.business): color = W.businessFill
-        case .some(.commute): color = W.commuteFill
-        case .some(.privat): color = W.privateFill
-        case .none: color = W.ac2
-        }
-        return Rectangle().fill(color)
-    }
-
-    @ViewBuilder
-    private var patterned: some View {
-        switch purpose {
-        case .some(.business):
-            Rectangle().fill(W.ac)
-        case .some(.privat):
-            Rectangle().fill(W.pv).overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
-        case .some(.commute):
-            Rectangle().fill(W.card)
-                .overlay(WegHatch().stroke(W.aw, lineWidth: 1.5).clipped())
-                .overlay(Rectangle().strokeBorder(W.line, lineWidth: W.hairline))
-        case .none:
-            Rectangle().fill(W.ac2)
+extension Purpose {
+    var fill: Color {
+        switch self {
+        case .business: return W.businessFill
+        case .commute: return W.commuteFill
+        case .privat: return W.privateFill
         }
     }
 }
 
-/// Kleine Zweck-Marke mit Wort (z. B. in der Fristliste).
-struct PurposeMark: View {
-    let purpose: Purpose?
-    @ScaledMetric(relativeTo: .footnote) private var side: CGFloat = 10
-
-    var body: some View {
-        HStack(spacing: 5) {
-            PurposeFill(purpose: purpose)
-                .frame(width: side, height: side)
-                .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
-            Text(purpose.map { T($0.titleKey) } ?? T("report.open")).weg(.noteStrong).foregroundStyle(W.fg)
-        }
-    }
-}
-
-/// Hauptfläche in der Akzentfarbe (eine je Bildschirm): ruhige, abgerundete Fläche ohne Innenrahmen.
-struct WegSign<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .foregroundStyle(W.onAc)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(W.ac, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-    }
-}
-
-/// Knopf-Arten aus dem Stil: Hauptknopf (Akzent), zweiter Hauptknopf (Akzent), feine Linie.
 enum WegButtonKind {
-    case sign
-    case block
+    /// Die eine kräftige Fläche der Seite.
+    case main
+    /// Nebenknopf mit feinem Rand.
     case frame
 }
 
-/// Knöpfe in Pillenform: Hauptknopf (Stil Leicht: schwarz, 56 pt, volle Breite; sonst Akzentfarbe),
-/// Nebenknopf hell mit feiner Linie.
 struct WegButtonStyle: ButtonStyle {
-    var kind: WegButtonKind = .block
-    var compact = false
+    var kind: WegButtonKind = .main
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        let shape = Capsule(style: .continuous)
-        let filled: Bool = kind != .frame
-        // Deaktiviert: hellgraue Fläche mit Nebentext (z. B. „Übernehmen“, solange Pflichtangaben fehlen).
-        let fill: Color = filled ? (isEnabled ? W.primaryFill : W.line) : W.card
-        let text: Color = filled ? (isEnabled ? W.onPrimary : W.mute) : (isEnabled ? W.fg : W.mute)
-        let stroke: Color = filled ? Color.clear : W.line
-        let height: CGFloat = compact ? 44 : W.primaryHeight
+        let shape = RoundedRectangle(cornerRadius: W.radius, style: .continuous)
+        let filled: Bool = kind == .main
+        let fill: Color = filled ? (isEnabled ? W.fg : W.soft) : Color.clear
+        let text: Color = filled ? (isEnabled ? W.bg : W.mute) : (isEnabled ? W.fg : W.mute)
         return configuration.label
+            .font(W.font(.button))
+            .multilineTextAlignment(.center)
+            // Knöpfe wachsen mit, verdecken bei größter Schrift aber nie die halbe Seite.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .foregroundStyle(text)
-            .padding(.horizontal, 20)
-            .frame(maxWidth: .infinity, minHeight: height)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .frame(maxWidth: .infinity, minHeight: filled ? 54 : 48)
             .background(fill, in: shape)
-            .overlay(shape.strokeBorder(stroke, lineWidth: W.hairline))
+            .overlay(shape.strokeBorder(filled ? Color.clear : W.stroke, lineWidth: W.hairline))
             .opacity(configuration.isPressed ? 0.75 : 1)
             .contentShape(shape)
     }
 }
 
-/// Bildschirm-Kopf: Titel links (Titelschrift), optional etwas rechts.
-struct WegHeader<Trailing: View>: View {
+/// Textknopf: unterstrichen, damit er ohne Farbe als Knopf erkennbar ist.
+struct WegTextButton: View {
     let title: String
-    @ViewBuilder var trailing: Trailing
+    var centered = false
+    let action: () -> Void
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).weg(.screenTitle).foregroundStyle(W.fg)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 8)
-            trailing
+        Button(action: action) {
+            Text(title).weg(.bodyStrong).underline()
+                .foregroundStyle(W.fg)
+                .multilineTextAlignment(centered ? .center : .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: centered ? .infinity : nil, minHeight: 44, alignment: centered ? .center : .leading)
+                .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
     }
 }
 
-extension WegHeader where Trailing == EmptyView {
-    init(title: String) {
-        self.title = title
-        self.trailing = EmptyView()
+/// Pfeil am Ende einer antippbaren Zeile; wächst mit der Schrift.
+struct WegChevron: View {
+    var body: some View {
+        Image(systemName: "chevron.right")
+            .font(.system(.footnote, weight: .bold))
+            .foregroundStyle(W.mute)
+            .accessibilityHidden(true)
+    }
+}
+
+/// Schließen-Kreuz ohne Kreis.
+struct WegCloseButton: View {
+    var color: Color = W.fg
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "xmark")
+                .font(.system(size: 19, weight: .semibold))
+                .foregroundStyle(color)
+                .frame(width: 44, height: 44, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("common.close"))
+    }
+}
+
+/// Zeiträume als Wörter, der gewählte unterstrichen. Bei Platzmangel seitlich zu verschieben.
+struct PeriodTabs: View {
+    let labels: [String]
+    let selected: Int
+    var fromEnd = false
+    /// Letztes Wort „Zeitraum wählen“ (nur Bericht).
+    var extra: (title: String, action: () -> Void)?
+    let onSelect: (Int) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 22) {
+                ForEach(Array(labels.enumerated()), id: \.offset) { index, label in
+                    tab(label, active: index == selected) {
+                        if index != selected { Haptics.tick() }
+                        onSelect(index)
+                    }
+                }
+                if let extra { tab(extra.title, active: false, action: extra.action) }
+            }
+            .padding(.horizontal, W.margin)
+        }
+        .defaultScrollAnchor(fromEnd ? .trailing : .leading)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        // Der Inhalt läuft bis an den Bildschirmrand, beginnt aber auf der Seitenlinie.
+        .padding(.horizontal, -W.margin)
+    }
+
+    private func tab(_ label: String, active: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(label).weg(.bodyStrong)
+                .foregroundStyle(active ? W.fg : W.mute)
+                .padding(.bottom, 5)
+                .overlay(alignment: .bottom) {
+                    Rectangle().fill(active ? W.fg : Color.clear).frame(height: 3)
+                }
+                .frame(minHeight: 44)
+                .fixedSize()
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 }

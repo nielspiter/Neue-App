@@ -1,36 +1,30 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um).
-1-fragebogen -shotStage 0
-1-fragebogen-auswahl -shotStage 0 -shotQuestion 1
-2-erster-plan -shotStage 1
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Höchstens 26 Fotos.
+# Zuerst, solange noch keine Beispieldaten im Buch stehen.
+0-eingang-leer -shotStage 2
+1-begruessung -shotStage 0
+2-einrichtung -shotStage 1
 3-eingang -shotStage 2 -seedDemo YES
-4-fahrten -shotStage 2 -seedDemo YES -startTab trips
-5-bericht -shotStage 2 -seedDemo YES -startTab report
-6-mehr -shotStage 2 -seedDemo YES -startTab more
-7-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+3b-eingang-alles-im-buch -shotStage 2 -seedDemo YES -shotAllDone YES
+4-einordnen -shotStage 2 -seedDemo YES -shotOpen classify
+5-fahrten -shotStage 2 -seedDemo YES -startTab trips
+6-bericht -shotStage 2 -seedDemo YES -startTab report
+7-mehr -shotStage 2 -seedDemo YES -startTab more
+8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
+9-neu -shotStage 2 -seedDemo YES -shotOpen plus
+9b-fahrt-von-hand -shotStage 2 -seedDemo YES -shotOpen new
+9c-fahrt-aendern -shotStage 2 -seedDemo YES -shotOpen edit
+9d-kilometerstand -shotStage 2 -seedDemo YES -shotOpen odometer
+9e-angaben-ergaenzen -shotStage 2 -seedDemo YES -shotOpen complete
 dark
-8-eingang-dunkel -shotStage 2 -seedDemo YES
-8b-fahrten-dunkel -shotStage 2 -seedDemo YES -startTab trips
-8c-bericht-dunkel -shotStage 2 -seedDemo YES -startTab report
-8d-mehr-dunkel -shotStage 2 -seedDemo YES -startTab more
-8e-einordnen-dunkel -shotStage 2 -seedDemo YES -shotOpen classify
-8f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+10-dunkel-eingang -shotStage 2 -seedDemo YES
+10b-dunkel-fahrten -shotStage 2 -seedDemo YES -startTab trips
+10c-dunkel-bericht -shotStage 2 -seedDemo YES -startTab report
+10d-dunkel-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 light
-9-einordnen -shotStage 2 -seedDemo YES -shotOpen classify
-9b-neu-auswahl -shotStage 2 -seedDemo YES -shotOpen plus
-9c-neue-fahrt -shotStage 2 -seedDemo YES -shotOpen new
-9d-fahrt-berichtigen -shotStage 2 -seedDemo YES -shotOpen edit
-9e-tachostand -shotStage 2 -seedDemo YES -shotOpen odometer
-9f-angaben-ergaenzen -shotStage 2 -seedDemo YES -shotOpen complete
-10-gross-eingang -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10b-gross-fahrten -shotStage 2 -seedDemo YES -startTab trips -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10c-gross-bericht -shotStage 2 -seedDemo YES -startTab report -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10d-gross-mehr -shotStage 2 -seedDemo YES -startTab more -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10e-gross-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-10f-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-11-fr-eingang -shotStage 2 -seedDemo YES -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-11b-fr-fahrten -shotStage 2 -seedDemo YES -startTab trips -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-11c-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
-11d-fr-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR
+11-gross-eingang -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11b-gross-fahrten -shotStage 2 -seedDemo YES -startTab trips -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11c-gross-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11d-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 12-pl-eingang -shotStage 2 -seedDemo YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12b-pl-mehr -shotStage 2 -seedDemo YES -startTab more -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
-12c-pl-einordnen -shotStage 2 -seedDemo YES -shotOpen classify -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12b-pl-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -wb.language pl -AppleLanguages (pl) -AppleLocale pl_PL
+12c-fr-bericht -shotStage 2 -seedDemo YES -startTab report -wb.language fr -AppleLanguages (fr) -AppleLocale fr_FR

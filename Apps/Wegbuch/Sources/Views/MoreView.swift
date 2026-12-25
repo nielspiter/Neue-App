@@ -3,14 +3,12 @@ import UIKit
 import UniformTypeIdentifiers
 import PhotoCore
 
-/// „Mehr“: oben die Fahrzeugkarte mit dem letzten Stand, darunter Vorschläge, Aufzeichnung, Erinnerungen und Verwaltung.
-/// Jede Zeile ist gleich gebaut: Titel, darunter der Wert, rechts entweder ein Schalter oder ein Pfeil.
-/// Danach das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
+/// „Mehr“: Fahrzeug mit seinem Stand, dann Vorschläge, Erkennung und alles rund ums Buch, Werte rechts, Pfeile zu den
+/// Unterseiten. Danach das Profil des Kerns (Abo, Datenschutz, Hilfe, Rechtliches, Alle Daten löschen).
 struct MoreView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(CoreServices.self) private var core
     @Environment(AutoTracker.self) private var tracker
-    @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
     @AppStorage(DeadlineReminders.key) private var remindersOn = true
     @AppStorage(OdoReminders.key) private var odoReminderOn = true
@@ -21,25 +19,20 @@ struct MoreView: View {
     @State private var page: Page?
     @State private var checkResult: String?
     @State private var explainAuto = false
-    @State private var backupURL: URL?
-    @State private var backupMessage: String?
-    @State private var importing = false
-    @State private var waitingBackup: BookBackup?
 
     /// Unterseiten von „Mehr“.
     enum Page: String, Identifiable, Hashable {
-        case vehicles, places, hours, readings
+        case vehicles, places, hours, readings, reminders, backup
         var id: String { rawValue }
     }
 
     var body: some View {
         NavigationStack {
             settings
-                .scrollContentBackground(.hidden)
+                .wegForm()
                 // Luft unten, damit auch die letzte Gruppe ganz über die Menüleiste geschoben werden kann.
-                .contentMargins(.bottom, 100, for: .scrollContent)
-                .wegScreen()
-                .wegStatusBar()
+                .contentMargins(.bottom, 48, for: .scrollContent)
+                .wegStatusBar(W.formBg)
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationTitle(T("tab.more"))
                 .navigationDestination(item: $page) { target in
@@ -47,20 +40,7 @@ struct MoreView: View {
                 }
         }
         .sheet(isPresented: $explainAuto) { AutoExplainView() }
-        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
-            readBackup(result)
-        }
-        .alert(T("backup.restore.confirm"), isPresented: restoreQuestion, presenting: waitingBackup) { backup in
-            Button(T("backup.restore.replace"), role: .destructive) { restore(backup) }
-            Button(T("common.cancel"), role: .cancel) {}
-        } message: { _ in
-            Text(TN("backup.restore.message", store.trips.count))
-        }
         .task(id: scenePhase) { await readPermission() }
-    }
-
-    private var restoreQuestion: Binding<Bool> {
-        Binding(get: { waitingBackup != nil }, set: { if !$0 { waitingBackup = nil } })
     }
 
     private var settings: some View {
@@ -68,23 +48,10 @@ struct MoreView: View {
             store.deleteAll()
             tracker.reset()
         }) {
-            Section {
-                WegHeader(title: T("tab.more"))
-                    .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 4, trailing: 12))
-                Group {
-                    vehicleCard
-                    suggestionsGroup
-                    recordingGroup
-                    remindersGroup
-                    adminGroup
-                    stamp
-                }
-                .listRowInsets(EdgeInsets(top: 4, leading: 12, bottom: 8, trailing: 12))
-            }
-            .listRowBackground(Color.clear)
-            .listRowSeparator(.hidden)
-            // Mehrere Knöpfe je Zeile: jeder nur für sich antippbar (sonst löst die ganze Zeile alle aus).
-            .buttonStyle(.plain)
+            titleSection
+            suggestSection
+            autoSection
+            bookSection
         }
     }
 
@@ -95,37 +62,45 @@ struct MoreView: View {
         case .places: PlacesView()
         case .hours: WorkHoursView()
         case .readings: ReadingsView()
+        case .reminders: RemindersView()
+        case .backup: BackupView()
         }
     }
 
-    // MARK: Fahrzeug
+    // MARK: Gruppen
 
-    /// Fahrzeugkarte: Name und Kennzeichen, darunter das Zählwerk mit dem letzten Stand im Buch. Tippen öffnet die Fahrzeuge.
-    private var vehicleCard: some View {
+    /// Titel und Fahrzeug: Name, Kennzeichen und letzter Stand im Buch (nie als scheinbar aktueller Tachostand).
+    private var titleSection: some View {
         let vehicle = store.activeVehicle
-        let odo = store.suggestedOdoStart(vehicleID: store.activeVehicleID)
-        let plate = vehicle?.plate.trimmed ?? ""
-        return Button { page = .vehicles } label: {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .center, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(vehicle?.name ?? T("vehicle.default")).weg(.rowTitle).foregroundStyle(W.fg)
-                        Text(plate.isEmpty ? T("more.plate.add") : plate).font(Self.valueFont).foregroundStyle(W.mute)
+        let plate: String = vehicle?.plate.trimmed ?? ""
+        return Section {
+            Button { page = .vehicles } label: {
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(vehicle?.name ?? T("vehicle.default")).weg(.rowTitle).foregroundStyle(W.fg)
+                            Text(plate.isEmpty ? T("more.plate.add") : plate).weg(.note).foregroundStyle(W.mute)
+                        }
+                        StandWindow(value: store.suggestedOdoStart(vehicleID: store.activeVehicleID), big: true)
+                        Text(T("more.odo.last") + " · " + sinceText).weg(.note).foregroundStyle(W.mute)
                     }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    chevron
+                    WegChevron()
                 }
-                OdoCounter(value: odo, size: .medium)
-                // Letzter Stand im Buch (nie als scheinbar aktueller Tachostand).
-                Text(T("more.odo.last") + " · " + sinceText).weg(.note).foregroundStyle(W.mute)
+                .padding(.vertical, 6)
+                .contentShape(Rectangle())
             }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .wegCard()
-            .contentShape(Rectangle())
+            .buttonStyle(.plain)
+            .accessibilityElement(children: .combine)
+            .accessibilityHint(T("more.vehicle.switch"))
+        } header: {
+            Text(T("tab.more")).weg(.screenTitle).foregroundStyle(W.fg)
+                .textCase(nil)
+                .accessibilityAddTraits(.isHeader)
+                .listRowInsets(EdgeInsets(top: 8, leading: 0, bottom: 12, trailing: 0))
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityHint(T("more.vehicle.switch"))
     }
 
     /// „seit 1.1.2026 im Buch“: erste Zeile des Buchs.
@@ -134,103 +109,27 @@ struct MoreView: View {
         return T("more.since", first.dayYear)
     }
 
-    // MARK: Bausteine
-
-    /// Werte unter dem Titel: 14 pt, wächst mit der Schriftgröße.
-    private static var valueFont: Font {
-        .system(size: UIFontMetrics(forTextStyle: .subheadline).scaledValue(for: 14))
-    }
-
-    private func group<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(W.fg)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, 12)
-                .padding(.leading, 4)
-            VStack(alignment: .leading, spacing: 0) {
-                content()
-            }
-            .padding(.horizontal, 18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .wegFrame()
-        }
-    }
-
-    /// Titel 17 pt, darunter der Wert 14 pt in Grau.
-    private func words(_ title: String, _ value: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(.body)).foregroundStyle(W.fg)
-            if !value.isEmpty {
-                Text(value).font(Self.valueFont).monospacedDigit().foregroundStyle(W.mute)
-            }
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var chevron: some View {
-        Image(systemName: "chevron.right")
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundStyle(W.mute)
-            .accessibilityHidden(true)
-    }
-
-    private func linkRow(_ title: String, _ value: String, arrow: Bool = true, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(alignment: .center, spacing: 12) {
-                words(title, value)
-                if arrow { chevron }
-            }
-            .padding(.vertical, 13)
-            .frame(minHeight: 56)
-            .contentShape(Rectangle())
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func toggleRow(_ title: String, _ value: String, isOn: Binding<Bool>) -> some View {
-        Toggle(isOn: isOn) { words(title, value) }
-            .toggleStyle(.switch)
-            .tint(W.ac)
-            .padding(.vertical, 13)
-            .frame(minHeight: 56)
-    }
-
-    private var settingsButton: some View {
-        Button {
-            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-        } label: {
-            Text(T("auto.settings")).weg(.bodyStrong).multilineTextAlignment(.center)
-        }
-        .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
-        .padding(.bottom, 14)
-    }
-
-    // MARK: Gruppen
-
-    private var suggestionsGroup: some View {
+    private var suggestSection: some View {
         let hours = store.workHours
         let hoursValue: String = hours.enabled ? T("more.hours.value", hours.startHour, hours.endHour) : T("toggle.off")
-        let count = store.places.count
-        let placesValue: String = count == 0 ? T("places.empty") : TN("more.places.value", count)
-        return group(T("more.group.suggest")) {
-            linkRow(T("more.hours"), hoursValue) { page = .hours }
-            WegRule()
-            linkRow(T("more.places"), placesValue) { page = .places }
+        return Section {
+            WegValueRow(T("more.hours"), hoursValue) { page = .hours }
+            WegValueRow(T("more.places"), String(store.places.count)) { page = .places }
+        } header: {
+            Text(T("places.purpose"))
         }
     }
 
-    /// Aufzeichnung: automatische Fahrterkennung (Abo, Standard aus) und die Mitteilung danach.
-    private var recordingGroup: some View {
+    /// Automatische Fahrterkennung (Abo, Standard aus) und die Mitteilung danach.
+    private var autoSection: some View {
         let limited: Bool = tracker.permission == .denied || tracker.permission == .whenInUse
         let needsSettings: Bool = tracker.enabled && core.purchases.hasAccess && limited
-        return group(T("more.group.record")) {
-            toggleRow(T("more.auto"), autoStatus, isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) }))
-            if needsSettings { settingsButton }
+        let footer: String = tracker.enabled && core.purchases.hasAccess ? autoStatus + "\n" + notifyStatus : autoStatus
+        let deniedNotice: Bool = tracker.enabled && notifyTrips && notifyDenied
+        return Section {
+            Toggle(T("more.auto"), isOn: Binding(get: { tracker.isOn }, set: { on in switchAuto(on) }))
             if tracker.enabled {
-                WegRule()
-                toggleRow(T("more.notify"), notifyStatus, isOn: $notifyTrips)
+                Toggle(T("more.notify"), isOn: $notifyTrips)
                     .onChange(of: notifyTrips) { _, on in
                         if on { Task { await askNotifications() } }
                     }
@@ -238,42 +137,46 @@ struct MoreView: View {
                     .task(id: tracker.isOn) {
                         if tracker.isOn && notifyTrips { await askNotifications() }
                     }
-                if notifyTrips && notifyDenied { settingsButton }
             }
+            if needsSettings || deniedNotice { SystemSettingsButton() }
+        } header: {
+            Text(T("more.group.record"))
+        } footer: {
+            Text(footer)
         }
     }
+
+    private var bookSection: some View {
+        let remindersCount: Int = [remindersOn, odoReminderOn, reportReminderOn].filter { $0 }.count
+        return Section {
+            WegValueRow(T("readings.title"), String(store.readingLines.count)) { page = .readings }
+            WegValueRow(T("more.group.remind"), remindersCount == 0 ? T("toggle.off") : T("more.remind.value", remindersCount)) {
+                page = .reminders
+            }
+            WegValueRow(T("backup.title"), store.lastBackup?.dayMonth ?? T("backup.never")) { page = .backup }
+            VStack(alignment: .leading, spacing: 4) {
+                WegValueRow(T("more.check"), "", arrow: false) {
+                    checkResult = store.chainProblem == nil ? TN("more.check.ok", store.chain.entries.count) : T("error.chain")
+                    Haptics.tick()
+                }
+                Text(checkResult ?? T("more.check.sub")).weg(.note)
+                    .foregroundStyle(checkResult == nil ? W.mute : (store.chainProblem == nil ? W.ac : W.danger))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Picker(T("more.language"), selection: $language) {
+                ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
+            }
+            .pickerStyle(.menu)
+        } header: {
+            Text(T("report.file"))
+        }
+    }
+
+    // MARK: Erkennung und Mitteilungen
 
     private var notifyStatus: String {
         guard notifyTrips else { return T("notify.status.off") }
         return notifyDenied ? T("notify.status.denied") : T("notify.status.on")
-    }
-
-    private var remindersGroup: some View {
-        let anyOn: Bool = remindersOn || odoReminderOn || reportReminderOn
-        return group(T("more.group.remind")) {
-            toggleRow(T("more.remind.trip"), T("more.remind.trip.value"), isOn: $remindersOn)
-                .onChange(of: remindersOn) { _, on in remindersChanged(on) }
-            WegRule()
-            toggleRow(T("reminder.odo.title"), T("more.remind.odo.value"), isOn: $odoReminderOn)
-                .onChange(of: odoReminderOn) { _, on in remindersChanged(on) }
-            WegRule()
-            toggleRow(T("more.remind.report"), T("more.remind.report.value"), isOn: $reportReminderOn)
-                .onChange(of: reportReminderOn) { _, on in remindersChanged(on) }
-            if anyOn && notifyDenied {
-                WegRule()
-                Text(T("notify.status.denied")).font(Self.valueFont).foregroundStyle(W.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 12)
-                settingsButton
-            }
-        }
-    }
-
-    private func remindersChanged(_ on: Bool) {
-        Task {
-            if on { await askNotifications() }
-            store.planReminders()
-        }
     }
 
     /// Fragt nur, solange iOS noch nie gefragt hat; danach nur den Stand lesen.
@@ -314,65 +217,117 @@ struct MoreView: View {
             explainAuto = true
         }
     }
+}
 
-    // MARK: Verwaltung
+/// Knopf zu den iOS-Einstellungen von Kilovia.
+struct SystemSettingsButton: View {
+    @Environment(\.openURL) private var openURL
 
-    private var adminGroup: some View {
-        group(T("more.group.admin")) {
-            linkRow(T("readings.title"), TN("readings.value", store.readingLines.count)) { page = .readings }
-            WegRule()
-            Menu {
-                Picker(selection: $language) {
-                    ForEach(WegLanguage.codes, id: \.self) { Text(WegLanguage.name($0)).tag($0) }
-                } label: {
-                    EmptyView()
-                }
-            } label: {
-                HStack(alignment: .center, spacing: 12) {
-                    words(T("more.language"), WegLanguage.name(language))
-                    chevron
-                }
-                .padding(.vertical, 13)
-                .frame(minHeight: 56)
-                .contentShape(Rectangle())
+    var body: some View {
+        Button(T("auto.settings")) {
+            if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+        }
+    }
+}
+
+/// Welche Erinnerungen kommen und wann.
+struct RemindersView: View {
+    @Environment(LogbookStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
+    @AppStorage(DeadlineReminders.key) private var remindersOn = true
+    @AppStorage(OdoReminders.key) private var odoReminderOn = true
+    @AppStorage(ReportReminders.key) private var reportReminderOn = true
+    @State private var notifyDenied = false
+
+    var body: some View {
+        let anyOn: Bool = remindersOn || odoReminderOn || reportReminderOn
+        Form {
+            Section {
+                toggle(T("more.remind.trip"), T("more.remind.trip.value"), isOn: $remindersOn)
+                toggle(T("reminder.odo.title"), T("more.remind.odo.value"), isOn: $odoReminderOn)
+                toggle(T("more.remind.report"), T("more.remind.report.value"), isOn: $reportReminderOn)
             }
-            WegRule()
-            linkRow(T("more.check"), checkResult ?? T("more.check.sub"), arrow: false) {
-                checkResult = store.chainProblem == nil ? TN("more.check.ok", store.chain.entries.count) : T("error.chain")
-                Haptics.tick()
+            if anyOn && notifyDenied {
+                Section {
+                    WegWarning(T("notify.status.denied"))
+                    SystemSettingsButton()
+                }
             }
-            WegRule()
-            backup
+        }
+        .wegForm()
+        .toolbar(.visible, for: .navigationBar)
+        .navigationTitle(T("more.group.remind"))
+        .navigationBarTitleDisplayMode(.inline)
+        .onChange(of: remindersOn) { _, on in remindersChanged(on) }
+        .onChange(of: odoReminderOn) { _, on in remindersChanged(on) }
+        .onChange(of: reportReminderOn) { _, on in remindersChanged(on) }
+        .task(id: scenePhase) { await readPermission() }
+    }
+
+    private func toggle(_ title: String, _ detail: String, isOn: Binding<Bool>) -> some View {
+        Toggle(isOn: isOn) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).weg(.body).foregroundStyle(W.fg)
+                Text(detail).weg(.note).foregroundStyle(W.mute)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
-    private var backupStatus: String {
-        let added = store.tripsAdded(since: store.lastBackup)
-        guard let last = store.lastBackup else { return T("backup.none") + " · " + TN("backup.inBook", added) }
-        return T("backup.last", last.dayMonth) + " · " + TN("backup.new", added)
+    private func remindersChanged(_ on: Bool) {
+        Task {
+            if on { await askNotifications() }
+            store.planReminders()
+        }
     }
 
-    /// Datensicherung: Stand, Erklärung und die beiden Knöpfe „Sicherung exportieren“ und „Sicherung einlesen“.
-    /// Die Datei entsteht erst beim Tippen; wohin sie geht, wählt der Nutzer im Teilen-Menü.
-    private var backup: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            words(T("backup.title"), backupStatus)
-            Text(T("backup.note")).font(Self.valueFont).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            Button { exportBackup() } label: {
-                Text(T("backup.export")).weg(.bodyStrong).multilineTextAlignment(.center)
-            }
-            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
-            Button { importing = true } label: {
-                Text(T("backup.restore")).weg(.bodyStrong).multilineTextAlignment(.center)
-            }
-            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
-            if let backupMessage {
-                Text(backupMessage).weg(.noteStrong).foregroundStyle(W.fg)
-                    .fixedSize(horizontal: false, vertical: true)
+    /// Fragt nur, solange iOS noch nie gefragt hat; danach nur den Stand lesen.
+    private func askNotifications() async {
+        _ = await Reminders.requestPermission()
+        await readPermission()
+    }
+
+    private func readPermission() async {
+        let promise: Reminders.Promise = await Reminders.promise()
+        if case .none = promise { notifyDenied = true } else { notifyDenied = false }
+    }
+}
+
+/// Datensicherung: Stand, Erklärung, „Sicherung exportieren“ und „Sicherung einlesen“. Die Datei entsteht erst beim Tippen;
+/// wohin sie geht, wählt der Nutzer im Teilen-Menü.
+struct BackupView: View {
+    @Environment(LogbookStore.self) private var store
+    @State private var backupURL: URL?
+    @State private var backupMessage: String?
+    @State private var importing = false
+    @State private var waitingBackup: BookBackup?
+
+    var body: some View {
+        Form {
+            Section {
+                Text(backupStatus).weg(.bodyStrong).foregroundStyle(W.fg)
+                Button(T("backup.export"), action: exportBackup)
+                Button(T("backup.restore")) { importing = true }
+                if let backupMessage {
+                    Text(backupMessage).weg(.noteStrong).foregroundStyle(W.fg)
+                }
+            } footer: {
+                Text(T("backup.note"))
             }
         }
-        .padding(.vertical, 14)
+        .wegForm()
+        .toolbar(.visible, for: .navigationBar)
+        .navigationTitle(T("backup.title"))
+        .navigationBarTitleDisplayMode(.inline)
+        .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
+            readBackup(result)
+        }
+        .alert(T("backup.restore.confirm"), isPresented: restoreQuestion, presenting: waitingBackup) { backup in
+            Button(T("backup.restore.replace"), role: .destructive) { restore(backup) }
+            Button(T("common.cancel"), role: .cancel) {}
+        } message: { _ in
+            Text(TN("backup.restore.message", store.trips.count))
+        }
         .sheet(isPresented: Binding(get: { backupURL != nil }, set: { if !$0 { backupURL = nil } })) {
             if let url = backupURL {
                 ShareSheet(items: [url]) { completed in
@@ -382,6 +337,16 @@ struct MoreView: View {
                 .ignoresSafeArea()
             }
         }
+    }
+
+    private var restoreQuestion: Binding<Bool> {
+        Binding(get: { waitingBackup != nil }, set: { if !$0 { waitingBackup = nil } })
+    }
+
+    private var backupStatus: String {
+        let added = store.tripsAdded(since: store.lastBackup)
+        guard let last = store.lastBackup else { return T("backup.none") + " · " + TN("backup.inBook", added) }
+        return T("backup.last", last.dayMonth) + " · " + TN("backup.new", added)
     }
 
     private func exportBackup() {
@@ -420,18 +385,6 @@ struct MoreView: View {
             Haptics.warning()
         }
     }
-
-    /// Alles bleibt auf diesem iPhone.
-    private var stamp: some View {
-        HStack(alignment: .top, spacing: 8) {
-            Image(systemName: "lock").font(.system(size: 13, weight: .light)).foregroundStyle(W.mute)
-            Text(T("more.local")).weg(.note).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, 8)
-        .accessibilityElement(children: .combine)
-    }
 }
 
 /// Fahrzeuge: antippen zum Bearbeiten, „Verwenden“ wählt das Fahrzeug für neue Fahrten. Mit Fahrten im Buch wird ein
@@ -444,20 +397,12 @@ struct VehiclesView: View {
         List {
             Section {
                 ForEach(store.vehicles) { vehicle in row(vehicle) }
-                Button { editing = Vehicle(name: "", plate: "") } label: {
-                    HStack(spacing: 8) {
-                        WegIcon(kind: .plus, size: 16)
-                        Text(T("vehicle.add")).weg(.bodyStrong)
-                    }
-                    .frame(minHeight: 44)
-                }
+                Button(T("vehicle.add")) { editing = Vehicle(name: "", plate: "") }
             } footer: {
                 Text(T("vehicle.footer"))
             }
         }
-        .scrollContentBackground(.hidden)
-        .wegScreen()
-        .tint(W.ac)
+        .wegForm()
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.vehicles"))
         .sheet(item: $editing) { vehicle in
@@ -476,7 +421,9 @@ struct VehiclesView: View {
                         if vehicle.isRetired { Text(T("vehicle.retired")).weg(.note).foregroundStyle(W.mute) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    if active { WegIcon(kind: .check, size: 18).foregroundStyle(W.ac) }
+                    if active {
+                        Image(systemName: "checkmark").font(.system(.body, weight: .bold)).foregroundStyle(W.ac)
+                    }
                 }
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
@@ -502,8 +449,8 @@ struct VehiclesView: View {
     }
 
     private func action(_ title: String, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) { Text(title).weg(.bodyStrong) }
-            .buttonStyle(WegButtonStyle(kind: .frame, compact: true))
+        Button(action: run) { Text(title) }
+            .buttonStyle(WegButtonStyle(kind: .frame))
     }
 }
 
@@ -537,9 +484,7 @@ struct VehicleForm: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .navigationTitle(known == nil ? T("vehicle.add") : T("trips.vehicle"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -570,8 +515,8 @@ struct ReadingsView: View {
                 }
                 ForEach(lines) { line in
                     Button { editing = line } label: {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(T("report.km", line.reading.value.odo)).weg(.bodyStrong).monospacedDigit().foregroundStyle(W.fg)
+                        VStack(alignment: .leading, spacing: 6) {
+                            StandWindow(value: line.reading.value)
                             Text(subtitle(line.reading)).weg(.note).foregroundStyle(W.mute)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -583,9 +528,7 @@ struct ReadingsView: View {
                 if !lines.isEmpty { Text(T("readings.footer")) }
             }
         }
-        .scrollContentBackground(.hidden)
-        .wegScreen()
-        .tint(W.ac)
+        .wegForm()
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("readings.title"))
         .sheet(item: $editing) { line in ReadingForm(line: line) }
@@ -640,9 +583,7 @@ struct ReadingForm: View {
                     Text(error).weg(.note).foregroundStyle(W.danger)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .wegKeyboardDone()
             .navigationTitle(T("odo.value"))
             .navigationBarTitleDisplayMode(.inline)
@@ -700,13 +641,9 @@ struct PlacesView: View {
                 .buttonStyle(.plain)
                 .swipeActions { Button(T("common.remove"), role: .destructive) { store.removePlace(place.id) } }
             }
-            Button { editing = Place(name: "", address: "") } label: {
-                HStack(spacing: 8) { WegIcon(kind: .plus, size: 16); Text(T("places.add")).weg(.bodyStrong) }
-            }
+            Button(T("places.add")) { editing = Place(name: "", address: "") }
         }
-        .scrollContentBackground(.hidden)
-        .wegScreen()
-        .tint(W.ac)
+        .wegForm()
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.places"))
         .sheet(item: $editing) { place in PlaceForm(place: place) }
@@ -738,9 +675,7 @@ struct PlaceForm: View {
                     }
                 }
             }
-            .scrollContentBackground(.hidden)
-            .wegScreen()
-            .tint(W.ac)
+            .wegForm()
             .navigationTitle(T("more.places"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -776,9 +711,7 @@ struct WorkHoursView: View {
             }
             Text(T("hours.hint")).weg(.note).foregroundStyle(W.mute)
         }
-        .scrollContentBackground(.hidden)
-        .wegScreen()
-        .tint(W.ac)
+        .wegForm()
         .toolbar(.visible, for: .navigationBar)
         .navigationTitle(T("more.hours"))
         .onAppear { hours = store.workHours }
@@ -797,9 +730,9 @@ struct WorkHoursView: View {
     }
 }
 
-/// Erste Einrichtung nach dem Fragebogen: Kennzeichen, Tachostand, „Abgelesen am“, Fahrzeugname und Orte, dann direkt ins
-/// Buch (A7). Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“). Wer die Begrüßung später noch einmal ansieht,
-/// bekommt keinen zweiten, gleichen Tachostand eingetragen.
+/// Erste Einrichtung nach der Begrüßung: Tachostand am Zählwerk, Kennzeichen, Arbeitszeit und auf Wunsch Name und Orte, dann
+/// direkt ins Buch (A7). Der Knopf nennt den Anfangsstand („Mit 35.186 km beginnen“). Wer die Begrüßung später noch einmal
+/// ansieht, bekommt keinen zweiten, gleichen Tachostand eingetragen.
 struct FirstSetupView: View {
     @Environment(LogbookStore.self) private var store
     let onContinue: () -> Void
@@ -809,12 +742,11 @@ struct FirstSetupView: View {
     /// Schon bekannter Stand beim Öffnen; unverändert wird er nicht noch einmal eingetragen.
     @State private var knownOdo: Double?
     @State private var readAt = Date()
-    @State private var showsName = false
+    /// Auswahl „Wann arbeiten Sie meistens?“ (`AppRecipe.workHours`).
+    @State private var hours = "office"
     @State private var home = ""
     @State private var work = ""
-    @Environment(\.dynamicTypeSize) private var typeSize
     @FocusState private var focus: Field?
-    @FocusState private var odoFocus: Bool
 
     private enum Field: Hashable { case plate, name, home, work }
 
@@ -822,123 +754,85 @@ struct FirstSetupView: View {
     init(onContinue: @escaping () -> Void) { self.onContinue = onContinue }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(verbatim: "Kilovia").weg(.rowTitle).foregroundStyle(W.ac)
-                    Spacer(minLength: 8)
+        Form {
+            Section {
+                OdoEntry(value: $odo, caption: T("setup.odo.now"))
+                OdoScanRow(value: $odo, hint: nil)
+                if let odo, let knownOdo, odo + Rules.gapTolerance < knownOdo {
+                    WegWarning(T("odo.inconsistent"))
                 }
-                .padding(.bottom, 8)
-
-                Text(T("setup.first.title")).weg(.screenTitle).foregroundStyle(W.fg)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 18)
-                Text(T("setup.first.intro")).weg(.body).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 6)
-
-                // Ohne Randspalte und senkrechte Linie: schlichte Felder auf hellgrauer Fläche, damit klar ist, was einzutragen ist.
-                fieldCaption(T("vehicle.plate")).padding(.top, 32)
-                TextField("", text: $plate, prompt: Self.prompt(Text(T("setup.plate.example"))))
-                    .font(.system(.title2, design: .default, weight: .semibold))
+                DatePicker(T("setup.readAt"), selection: $readAt, in: ...Date(), displayedComponents: .date)
+            } header: {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(T("setup.first.title")).weg(.screenTitle).foregroundStyle(W.fg)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("setup.first.intro")).weg(.body).foregroundStyle(W.mute)
+                }
+                .textCase(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 14, trailing: 0))
+            }
+            Section(T("trips.vehicle")) {
+                TextField(T("vehicle.plate"), text: $plate, prompt: Text(T("vehicle.plate") + ", " + T("setup.plate.example")))
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .focused($focus, equals: .plate)
                     .submitLabel(.next)
-                    .onSubmit { odoFocus = true }
-                    .foregroundStyle(W.fg)
-                    .accessibilityLabel(T("vehicle.plate"))
-                    .filledField()
-
-                fieldCaption(T("setup.odo.now")).padding(.top, 24)
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    DigitField(value: $odo, prompt: Self.prompt(Text(T("setup.odo.prompt"))))
-                        .font(.system(.title2, design: .default, weight: .semibold).monospacedDigit())
-                        .focused($odoFocus)
-                        .foregroundStyle(W.fg)
-                        .accessibilityLabel(T("setup.odo.now"))
-                    Text(T("unit.km")).weg(.body).foregroundStyle(W.mute)
-                        .accessibilityHidden(true)
-                }
-                .filledField()
-                OdoScanRow(value: $odo, hint: nil)
-                    .padding(.top, 8)
-                if let odo, let knownOdo, odo + Rules.gapTolerance < knownOdo {
-                    Text(T("odo.inconsistent")).weg(.noteStrong).foregroundStyle(W.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-
-                DatePicker(selection: $readAt, in: ...Date(), displayedComponents: .date) {
-                    Text(T("setup.readAt")).weg(.body).foregroundStyle(W.fg)
-                }
-                .tint(W.ac)
-                .padding(.top, 16)
-
-                if showsName {
-                    fieldCaption(T("setup.name")).padding(.top, 24)
-                    TextField("", text: $name, prompt: Text(T("vehicle.name")))
-                        .font(W.font(.rowTitle))
-                        .focused($focus, equals: .name)
-                        .foregroundStyle(W.fg)
-                        .filledField()
-                } else {
-                    Button {
-                        showsName = true
-                        focus = .name
-                    } label: {
-                        HStack(spacing: 6) {
-                            Text(T("setup.name.add")).weg(.bodyStrong)
-                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .light))
-                        }
-                        .foregroundStyle(W.ac)
-                        .frame(minHeight: 44)
-                        .contentShape(Rectangle())
+                    .onSubmit { focus = .name }
+                TextField(T("setup.name"), text: $name)
+                    .focused($focus, equals: .name)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .home }
+            }
+            if store.chain.entries.isEmpty {
+                Section {
+                    Picker(T("more.hours"), selection: $hours) {
+                        Text(T("q.hours.office")).tag("office")
+                        Text(T("q.hours.long")).tag("long")
+                        Text(T("q.hours.none")).tag("none")
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 8)
+                    .pickerStyle(.menu)
+                } footer: {
+                    Text(T("hours.hint"))
                 }
-
-                placesBlock
-
-                HStack(alignment: .top, spacing: 8) {
-                    Image(systemName: "lock").font(.system(size: 13, weight: .light)).foregroundStyle(W.mute)
-                    Text(T("setup.noAccount")).weg(.note).foregroundStyle(W.mute)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 32)
             }
-            .wegMargin()
-            .padding(.top, 24)
-            .padding(.bottom, 24)
+            Section {
+                TextField(T("setup.home"), text: $home, prompt: Text(T("setup.home") + ": " + T("setup.address.prompt")))
+                    .textContentType(.fullStreetAddress)
+                    .focused($focus, equals: .home)
+                    .submitLabel(.next)
+                    .onSubmit { focus = .work }
+                TextField(T("setup.work"), text: $work, prompt: Text(T("setup.work") + ": " + T("setup.address.prompt")))
+                    .textContentType(.fullStreetAddress)
+                    .focused($focus, equals: .work)
+                    .submitLabel(.done)
+            } header: {
+                Text(T("setup.places.title"))
+            } footer: {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(T("setup.places.hint"))
+                    Text(T("setup.noAccount"))
+                }
+            }
         }
+        .wegForm()
         .scrollDismissesKeyboard(.interactively)
-        // Weiter-Knopf fest unten, damit er ohne Scrollen erreichbar ist (gleiche Aktion wie bisher).
+        // Weiter-Knopf fest unten, damit er ohne Scrollen erreichbar ist.
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            Button { finish() } label: {
-                HStack(spacing: 10) {
-                    Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create"))
-                        .weg(.button)
-                        .multilineTextAlignment(.center)
-                }
-            }
-            .buttonStyle(WegButtonStyle(kind: .block))
-            .wegMargin()
-            .padding(.top, 12)
-            .padding(.bottom, 12)
-            .background(W.bg)
-            .wegTopFade()
+            Button { finish() } label: { Text(odo.map { T("setup.startWith", $0.odo) } ?? T("setup.create")) }
+                .buttonStyle(WegButtonStyle())
+                .wegMargin()
+                .padding(.top, 12)
+                .padding(.bottom, 12)
+                .background(W.formBg)
         }
-        .wegScreen()
-        .wegStatusBar()
+        .wegStatusBar(W.formBg)
         .wegKeyboardDone()
         .onAppear {
             if let vehicle = store.drivingVehicle {
                 plate = vehicle.plate
                 if vehicle.name != T("vehicle.default") && !vehicle.name.trimmed.isEmpty {
                     name = vehicle.name
-                    showsName = true
                 }
             }
             knownOdo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
@@ -948,61 +842,9 @@ struct FirstSetupView: View {
         }
     }
 
-    /// Platzhalter: kleiner und leichter als der eingegebene Wert, in ruhigem Grau mit ausreichendem Kontrast.
-    private static func prompt(_ text: Text) -> Text {
-        text.font(.system(.title3, design: .default, weight: .regular)).foregroundColor(W.mute)
-    }
-
-    private func fieldTitle(_ text: String) -> some View {
-        Text(text).weg(.bodyStrong).foregroundStyle(W.fg).padding(.bottom, 6)
-    }
-
-    /// Beschriftung über einem gefüllten Feld (Nebentext, ruhig).
-    private func fieldCaption(_ text: String) -> some View {
-        Text(text).weg(.label).foregroundStyle(W.mute)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.bottom, 8)
-    }
-
-    /// „Zuhause“ und „Büro“ gleich im Einstieg (Driversnote-Ablauf, VIDEO_AUSWERTUNG Prio 2), beides freiwillig.
-    private var placesBlock: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            fieldTitle(T("setup.places.title")).padding(.top, 32)
-            Text(T("setup.places.hint")).weg(.note).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.bottom, 8)
-            VStack(spacing: 0) {
-                placeField(T("setup.home"), text: $home, field: .home, next: .work)
-                WegRule()
-                placeField(T("setup.work"), text: $work, field: .work, next: nil)
-            }
-            .padding(.horizontal, 16)
-            .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
-        }
-    }
-
-    private func placeField(_ title: String, text: Binding<String>, field: Field, next: Field?) -> some View {
-        let large = typeSize.isAccessibilitySize
-        let layout = large
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(spacing: 12))
-        return layout {
-            Text(title).weg(.bodyStrong).foregroundStyle(W.fg)
-                .frame(minWidth: 72, alignment: .leading)
-            TextField("", text: text, prompt: Text(T("setup.address.prompt")))
-                .font(W.font(.body))
-                .foregroundStyle(W.fg)
-                .textContentType(.fullStreetAddress)
-                .focused($focus, equals: field)
-                .submitLabel(next == nil ? .done : .next)
-                .onSubmit { focus = next }
-        }
-        .padding(.vertical, large ? 12 : 0)
-        .frame(minHeight: 48)
-    }
-
     private func finish() {
+        // Begrüßung später noch einmal angesehen: eigene Arbeitszeiten bleiben.
+        if store.chain.entries.isEmpty { store.saveWorkHours(AppRecipe.workHours(hours)) }
         var vehicle = store.drivingVehicle ?? Vehicle(name: "", plate: "")
         vehicle.name = name.trimmed.isEmpty ? T("vehicle.default") : name.trimmed
         vehicle.plate = plate.trimmed
@@ -1018,17 +860,5 @@ struct FirstSetupView: View {
             store.savePlace(place)
         }
         onContinue()
-    }
-}
-
-private extension View {
-    /// Gefülltes Eingabefeld (Runde 3): weiße Fläche mit feiner Linie auf dem hellgrauen Grund, abgerundet.
-    /// Immer voll sichtbar (keine Deckkraft- oder Einblend-Animation).
-    func filledField() -> some View {
-        padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(W.fieldFill, in: RoundedRectangle(cornerRadius: W.radius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: W.radius, style: .continuous).strokeBorder(W.line, lineWidth: W.hairline))
     }
 }

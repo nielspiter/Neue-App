@@ -10,6 +10,8 @@ enum Sheet: Identifiable {
     /// Lücke nachtragen: Fahrt von Hand mit Tacho von–bis.
     case fillGap(Double, Double)
     case edit(Trip)
+    /// Offene Fahrt, deren Zweck auf der Startseite schon gewählt ist; es fehlen noch Angaben.
+    case classify(Trip, Purpose)
     /// Eingeordnete Fahrt, der noch Pflichtangaben fehlen.
     case complete(Trip)
     case odometer
@@ -22,6 +24,7 @@ enum Sheet: Identifiable {
         case .newTripTo(let to): return "new-\(to)"
         case .fillGap(let a, let b): return "gap-\(a)-\(b)"
         case .edit(let trip): return "edit-\(trip.id)"
+        case .classify(let trip, let purpose): return "classify-\(trip.id)-\(purpose.rawValue)"
         case .complete(let trip): return "complete-\(trip.id)"
         case .odometer: return "odo"
         case .record: return "record"
@@ -37,7 +40,7 @@ enum Sheet: Identifiable {
     }
 }
 
-/// Hauptbereich wie beim Leitbild: Eingang · Fahrten · NEU · Bericht · Mehr, mit eigener Menüleiste („Dock“).
+/// Hauptbereich: Eingang · Fahrten · Neu · Bericht · Mehr, mit eigener Menüleiste.
 struct RootView: View {
     @Environment(CoreServices.self) private var core
     @Environment(LogbookStore.self) private var store
@@ -53,13 +56,13 @@ struct RootView: View {
     var body: some View {
         VStack(spacing: 0) {
             TabView(selection: $tab) {
-                InboxView(sheet: gated, openMore: { tab = "more" })
+                InboxView(sheet: gated, openMore: { tab = "more" }, openTrips: { tab = "trips" })
                     .tag("inbox")
                     .toolbar(.hidden, for: .tabBar)
                 TripsView(sheet: gated)
                     .tag("trips")
                     .toolbar(.hidden, for: .tabBar)
-                ReportView(choice: $reportChoice)
+                ReportView(choice: $reportChoice, sheet: gated, openTab: { tab = $0 })
                     .tag("report")
                     .toolbar(.hidden, for: .tabBar)
                 MoreView()
@@ -94,6 +97,8 @@ struct RootView: View {
                 } else {
                     TripEditorView(mode: .edit(trip))
                 }
+            case .classify(let trip, let purpose):
+                ClassifyView(first: trip, chosen: purpose)
             case .complete(let trip):
                 TripEditorView(mode: .complete(trip))
             case .odometer:
@@ -218,38 +223,36 @@ struct RootView: View {
         if let start = defaults.string(forKey: "startTab") { tab = start }
         guard defaults.bool(forKey: "seedDemo"), !Self.didSeed else { return }
         Self.didSeed = true
-        DemoData.seed(into: store)
+        DemoData.seed(into: store, complete: defaults.bool(forKey: "shotAllDone"))
         openForShot(defaults.string(forKey: "shotOpen") ?? "")
     }
 }
 
-/// Eigene Menüleiste (Runde 3): weiß, oben eine feine Linie; Symbole 24 pt, Wörter 11 pt halbfett; aktiver Reiter in
-/// Kobalt, inaktive grau. „Neu“ als gefüllter Kobalt-Kreis (48 pt) mit weißem Plus, auf gleicher Höhe wie die Reiter.
-/// Zähler offener Fahrten als kleine gelbe Marke mit Zahl am Eingang.
+/// Eigene Menüleiste: fünf gleiche Plätze mit Zeichen und Wort, der aktive in Tinte und kräftiger. Die Zahl offener Fahrten
+/// steht gelb am Eingang, wie überall, wo noch etwas fehlt.
 struct WegDock: View {
     @Binding var selection: String
     let openCount: Int
     let onNew: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(spacing: 0) {
-            WegRule(color: W.line)
-            HStack(alignment: .center, spacing: 0) {
+            WegRule()
+            HStack(alignment: .top, spacing: 0) {
                 item("inbox", T("tab.inbox"), .inbox, badge: openCount)
                 item("trips", T("tab.trips"), .trips)
+                newButton
                 item("report", T("tab.report"), .report)
                 item("more", T("tab.more"), .more)
-                newButton
             }
-            .padding(.horizontal, 8)
-            .padding(.top, 6)
+            .padding(.horizontal, 6)
+            .padding(.top, 7)
             .padding(.bottom, 2)
         }
-        .background(W.card.ignoresSafeArea(edges: .bottom))
+        // Die Leiste wächst nur wenig mit; bei großer Schrift zeigt langes Drücken das Wort groß.
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .background(W.bg.ignoresSafeArea(edges: .bottom))
     }
-
-    private var showsLabels: Bool { !typeSize.isAccessibilitySize }
 
     private func item(_ id: String, _ title: String, _ glyph: WegGlyphKind, badge: Int = 0) -> some View {
         let active = selection == id
@@ -257,208 +260,151 @@ struct WegDock: View {
             if selection != id { Haptics.tick() }
             selection = id
         } label: {
-            VStack(spacing: 4) {
-                WegIcon(kind: glyph, size: 24)
-                    .overlay(alignment: .topTrailing) {
-                        if badge > 0 {
-                            Text(verbatim: badge > 99 ? "99+" : String(badge))
-                                .font(.system(.caption2, design: .rounded, weight: .bold))
-                                .monospacedDigit()
-                                .padding(.horizontal, 5)
-                                .padding(.vertical, 1)
-                                .foregroundStyle(W.onAc2)
-                                .background(W.ac2, in: Capsule(style: .continuous))
-                                .fixedSize()
-                                .offset(x: 10, y: -6)
-                        }
+            face(title, glyph, strong: active)
+                .overlay(alignment: .top) {
+                    if badge > 0 {
+                        Text(verbatim: badge > 99 ? "99+" : String(badge))
+                            .font(.custom("SofiaSans-Bold", fixedSize: 13))
+                            .monospacedDigit()
+                            .foregroundStyle(W.onAc2)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 19, minHeight: 19)
+                            .background(W.ac2, in: Capsule(style: .continuous))
+                            .overlay(Capsule(style: .continuous).stroke(W.bg, lineWidth: 2))
+                            .fixedSize()
+                            .offset(x: 15, y: -5)
                     }
-                if showsLabels {
-                    Text(title)
-                        .weg(.tab)
-                        .lineLimit(2)
-                        .minimumScaleFactor(0.8)
-                        .multilineTextAlignment(.center)
                 }
-            }
-            .foregroundStyle(active ? W.ac : W.mute)
-            .frame(maxWidth: .infinity, minHeight: 52)
-            .contentShape(Rectangle())
+                .foregroundStyle(active ? W.fg : W.mute)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(badge > 0 ? T("tab.inbox.count", badge) : title)
         .accessibilityAddTraits(active ? [.isSelected] : [])
+        .accessibilityShowsLargeContentViewer { Text(title) }
     }
 
-    /// „Neu“: gefüllter Kobalt-Kreis (48 pt) mit weißem Plus, mittig auf Höhe der Reiter.
     private var newButton: some View {
-        Button(action: {
+        Button {
             Haptics.tap()
             onNew()
-        }) {
-            WegIcon(kind: .plus, size: 22)
-                .foregroundStyle(W.onAc)
-                .frame(width: 48, height: 48)
-                .background(W.ac, in: Circle())
-                .contentShape(Circle())
+        } label: {
+            face(T("plus.title"), .plus, strong: true).foregroundStyle(W.fg)
         }
         .buttonStyle(.plain)
-        .frame(maxWidth: .infinity, minHeight: 52)
         .accessibilityLabel(T("plus.title"))
+        .accessibilityShowsLargeContentViewer { Text(T("plus.title")) }
+    }
+
+    private func face(_ title: String, _ glyph: WegGlyphKind, strong: Bool) -> some View {
+        VStack(spacing: 4) {
+            WegIcon(kind: glyph, size: 24, strong: strong)
+            Text(title)
+                .font(.custom(strong ? "SofiaSans-Bold" : "SofiaSans-SemiBold", size: 12, relativeTo: .caption))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, minHeight: 48, alignment: .top)
+        .contentShape(Rectangle())
     }
 }
 
-/// Plus-Menü als eigener Bildschirm: Fahrzeug und Zählwerk mit dem letzten Stand, eine Karte „Fahrt starten“ mit dem
-/// Hauptknopf, darunter zwei schlichte Zeilen (Fahrt von Hand, Kilometerstand).
+/// „Neu“: das Zählwerk mit dem Stand, mit dem die nächste Fahrt beginnt, der Hauptknopf „Fahrt starten“, darunter die Fahrt
+/// von Hand mit den letzten Zielen und der Kilometerstand.
 struct PlusView: View {
     @Environment(LogbookStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
     let choose: (Sheet) -> Void
 
     var body: some View {
-        let vehicle = store.drivingVehicle
         let odo = store.suggestedOdoStart(vehicleID: store.drivingVehicleID)
+        let running = store.running
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                WegHeader(title: T("plus.title")) {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 20, weight: .light))
-                            .foregroundStyle(W.fg)
-                    }
-                    .buttonStyle(.plain)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .accessibilityLabel(T("common.close"))
-                }
-                Text(vehicleLine(vehicle)).weg(.body).foregroundStyle(W.mute)
-                    .padding(.top, 28)
-                VStack(alignment: .leading, spacing: 8) {
+                WegCloseButton { dismiss() }
+                Text(running.map { T("plus.card.running", $0.start.timeShort) } ?? T("plus.head")).weg(.screenTitle)
+                    .foregroundStyle(W.fg)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.top, 4)
+                VStack(spacing: 8) {
                     OdoCounter(value: odo)
-                    Text(T("plus.odoByBook")).weg(.note).foregroundStyle(W.mute)
+                    Text(vehicleLine(store.drivingVehicle)).weg(.note).foregroundStyle(W.mute)
+                        .multilineTextAlignment(.center)
                 }
-                .padding(.top, 12)
-                startCard
-                    .padding(.top, 32)
-                VStack(alignment: .leading, spacing: 16) {
-                    manualRow
-                    WegRule()
-                    odometerRow
+                .frame(maxWidth: .infinity)
+                .padding(.top, 20)
+                Button { choose(.record) } label: {
+                    Text(running != nil ? T("plus.record.stop") : T("plus.record"))
                 }
-                .padding(.top, 32)
+                .buttonStyle(WegButtonStyle())
+                .padding(.top, 20)
+                Text(running != nil ? T("plus.record.footStop") : T("plus.record.foot")).weg(.note).foregroundStyle(W.mute)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 8)
+                    .padding(.bottom, 20)
+                WegRule()
+                row(T("plus.manual"), sub: T("plus.manual.sub")) { choose(.newTrip) }
+                recentPlaces
+                WegRule()
+                row(T("plus.odometer"), sub: lastReadingText) { choose(.odometer) }
+                WegRule()
             }
             .wegMargin()
-            .padding(.top, 16)
+            .padding(.top, 8)
             .padding(.bottom, 24)
         }
         .wegScreen()
-        .wegStatusBar()
     }
-
-    private var showsSubtitles: Bool { typeSize < .xxLarge }
 
     private func vehicleLine(_ vehicle: Vehicle?) -> String {
         guard let vehicle else { return T("vehicle.default") }
         return [vehicle.name, vehicle.plate].filter { !$0.trimmed.isEmpty }.joined(separator: " · ")
     }
 
-    /// Karte „Fahrt starten“ bzw. „Fahrt beenden“: weiß mit feiner Linie, schwarzer Hauptknopf (der einzige der Seite).
-    private var startCard: some View {
-        let running = store.running != nil
-        let title: String = running
-            ? T("plus.card.running", store.running?.start.timeShort ?? "")
-            : T("plus.card.start")
-        return VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(.title3, design: .default, weight: .semibold)).foregroundStyle(W.fg)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(running ? T("plus.record.footStop") : T("plus.record.sub")).weg(.body).foregroundStyle(W.mute)
-                .fixedSize(horizontal: false, vertical: true)
-            if showsSubtitles && !running {
-                Text(T("plus.record.foot")).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            Button { choose(.record) } label: {
-                Text(running ? T("plus.record.stop") : T("plus.record"))
-                    .weg(.button)
-                    .multilineTextAlignment(.center)
-            }
-            .buttonStyle(WegButtonStyle(kind: .block))
-            .padding(.top, 12)
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .wegFrame()
-    }
-
-    /// Zeile „Fahrt von Hand“ mit den letzten Zielen (Tippen auf ein Ziel legt die Fahrt dorthin an).
-    private var manualRow: some View {
-        let recent = recentDestinations
-        return HStack(alignment: .top, spacing: 14) {
-            rowSymbol("square.and.pencil")
-            VStack(alignment: .leading, spacing: 6) {
-                Button { choose(.newTrip) } label: {
-                    rowHead(T("plus.manual"), sub: T("plus.manual.sub"))
-                }
-                .buttonStyle(.plain)
-                if !recent.isEmpty {
-                    FlowLayout(spacing: 6) {
-                        Text(T("plus.recent")).weg(.note).foregroundStyle(W.mute)
-                        ForEach(recent, id: \.self) { place in
-                            Button { choose(.newTripTo(place)) } label: {
-                                Text(place)
-                                    .weg(.noteStrong)
-                                    .multilineTextAlignment(.leading)
-                                    .foregroundStyle(W.ac)
-                                    .frame(minHeight: 44)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .accessibilityLabel(T("plus.recent.a11y", place))
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// Zeile „Kilometerstand“ mit dem letzten Ablesen.
-    private var odometerRow: some View {
-        HStack(alignment: .top, spacing: 14) {
-            rowSymbol("gauge.with.dots.needle.33percent")
-            VStack(alignment: .leading, spacing: 6) {
-                Button { choose(.odometer) } label: {
-                    rowHead(T("plus.odometer"), sub: T("plus.odometer.sub"))
-                }
-                .buttonStyle(.plain)
-                Text(lastReadingText).weg(.note).foregroundStyle(W.mute)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    private func rowSymbol(_ name: String) -> some View {
-        Image(systemName: name)
-            .font(.system(size: 22, weight: .light))
-            .foregroundStyle(W.ac)
-            .frame(width: 30, height: 44)
-            .accessibilityHidden(true)
-    }
-
-    private func rowHead(_ title: String, sub: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).weg(.bodyStrong).foregroundStyle(W.fg)
-                if showsSubtitles {
+    private func row(_ title: String, sub: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 10) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).weg(.rowTitle).foregroundStyle(W.fg)
                     Text(sub).weg(.note).foregroundStyle(W.mute)
-                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                WegChevron()
+            }
+            .padding(.vertical, 14)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Letzte Ziele: Antippen legt die Fahrt dorthin an.
+    @ViewBuilder
+    private var recentPlaces: some View {
+        let recent = recentDestinations
+        if !recent.isEmpty {
+            FlowLayout(spacing: 8) {
+                ForEach(recent, id: \.self) { place in
+                    Button { choose(.newTripTo(place)) } label: {
+                        Text(verbatim: "→\u{00A0}" + place).weg(.noteStrong)
+                            .multilineTextAlignment(.leading)
+                            .foregroundStyle(W.fg)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 8)
+                            .background(W.soft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            .frame(minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(T("plus.recent.a11y", place))
                 }
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 15, weight: .light))
-                .foregroundStyle(W.mute)
+            .padding(.bottom, 14)
         }
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
     }
 
     /// Letzte drei verschiedene Ziele des aktiven Fahrzeugs.
@@ -484,18 +430,24 @@ struct PlusView: View {
     }
 }
 
-/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`).
+/// Beispieldaten nur für Bildschirmfotos (`-seedDemo YES`). Mit `complete` (`-shotAllDone YES`) steht alles im Buch.
 enum DemoData {
     @MainActor
-    static func seed(into store: LogbookStore) {
+    static func seed(into store: LogbookStore, complete: Bool = false) {
         // Immer frisch: Sonst blieben Orte und Daten eines früheren Laufs in anderer Sprache stehen.
         let keep = WegLanguage.stored
         store.deleteAll()
         WegLanguage.restore(keep)
         let cal = Calendar.current
         let today = cal.startOfDay(for: .now)
-        func at(_ daysAgo: Int, _ hour: Int, _ minute: Int) -> Double {
-            let day = cal.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+        // Nur Werktage: Ein Weg zur Arbeit am Sonntag wäre kein glaubhaftes Beispiel.
+        var workdays: [Date] = []
+        for back in 1...16 {
+            guard let day = cal.date(byAdding: .day, value: -back, to: today), !cal.isDateInWeekend(day) else { continue }
+            workdays.append(day)
+        }
+        func at(_ workdaysAgo: Int, _ hour: Int, _ minute: Int) -> Double {
+            let day = workdays[min(max(workdaysAgo, 1), workdays.count) - 1]
             return (cal.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day).timeIntervalSince1970
         }
         var vehicle = store.activeVehicle ?? Vehicle(name: T("vehicle.default"), plate: "")
@@ -503,17 +455,17 @@ enum DemoData {
         vehicle.plate = "BI-WB 214"
         store.saveVehicle(vehicle)
         store.selectVehicle(vehicle.id)
-        store.addReading(OdometerReading(vehicleID: vehicle.id, time: at(10, 7, 0), value: 84_467),
-                         now: Date(timeIntervalSince1970: at(10, 7, 0)))
+        store.addReading(OdometerReading(vehicleID: vehicle.id, time: at(6, 7, 0), value: 84_467),
+                         now: Date(timeIntervalSince1970: at(6, 7, 0)))
         store.savePlace(Place(name: T("demo.office"), address: "Herforder Str. 3, Bielefeld", purpose: nil))
         store.savePlace(Place(name: "Meier GmbH", address: "Bielefeld", purpose: .business, partner: "Meier GmbH"))
         let v = vehicle.id
         let done: [Trip] = [
-            Trip(vehicleID: v, startTime: at(9, 7, 51), endTime: at(9, 8, 10), from: T("demo.home"), to: T("demo.office"),
+            Trip(vehicleID: v, startTime: at(6, 7, 51), endTime: at(6, 8, 10), from: T("demo.home"), to: T("demo.office"),
                  odoStart: 84_467, odoEnd: 84_480, purpose: .commute),
-            Trip(vehicleID: v, startTime: at(9, 17, 2), endTime: at(9, 17, 21), from: T("demo.office"), to: T("demo.home"),
+            Trip(vehicleID: v, startTime: at(6, 17, 2), endTime: at(6, 17, 21), from: T("demo.office"), to: T("demo.home"),
                  odoStart: 84_480, odoEnd: 84_493, purpose: .commute),
-            Trip(vehicleID: v, startTime: at(8, 9, 0), endTime: at(8, 9, 40), from: T("demo.office"), to: T("demo.adviser") + ", Herford",
+            Trip(vehicleID: v, startTime: at(5, 9, 0), endTime: at(5, 9, 40), from: T("demo.office"), to: T("demo.adviser") + ", Herford",
                  odoStart: 84_512, odoEnd: 84_530, purpose: .business, reason: T("demo.reason2"), partner: T("demo.adviser"))
         ]
         for trip in done { store.add(trip, now: trip.end) }
@@ -521,14 +473,28 @@ enum DemoData {
         var corrected = done[2]
         corrected.odoEnd = 84_529
         store.update(corrected, reason: T("demo.correction"), now: corrected.end.addingTimeInterval(86_400))
-        let open: [Trip] = [
-            Trip(vehicleID: v, startTime: at(5, 8, 12), endTime: at(5, 8, 41), from: T("demo.office"), to: "Meier GmbH",
+        var latest: [Trip] = [
+            Trip(vehicleID: v, startTime: at(3, 8, 12), endTime: at(3, 8, 41), from: T("demo.office"), to: "Meier GmbH",
                  odoStart: 84_529, odoEnd: 84_553, origin: .recorded),
-            Trip(vehicleID: v, startTime: at(5, 16, 5), endTime: at(5, 16, 38), from: "Meier GmbH", to: T("demo.office"),
+            Trip(vehicleID: v, startTime: at(3, 16, 5), endTime: at(3, 16, 38), from: "Meier GmbH", to: T("demo.office"),
                  odoStart: 84_553, odoEnd: 84_577, origin: .recorded),
-            Trip(vehicleID: v, startTime: at(2, 18, 20), endTime: at(2, 18, 31), from: T("demo.home"), to: T("demo.shop"),
+            Trip(vehicleID: v, startTime: at(1, 18, 20), endTime: at(1, 18, 31), from: T("demo.home"), to: T("demo.shop"),
                  odoStart: 84_590, odoEnd: 84_594, origin: .recorded)
         ]
-        for trip in open { store.add(trip, now: trip.end) }
+        if complete {
+            for index in latest.indices {
+                latest[index].purpose = index == 2 ? .privat : .business
+                latest[index].classifiedTime = latest[index].endTime
+                if index < 2 {
+                    latest[index].reason = T("reason.preset.customer")
+                    latest[index].partner = "Meier GmbH"
+                }
+            }
+            latest.append(Trip(vehicleID: v, startTime: at(5, 7, 50), endTime: at(5, 8, 20), from: T("demo.home"), to: T("demo.office"),
+                             odoStart: 84_493, odoEnd: 84_512, purpose: .commute))
+            latest.append(Trip(vehicleID: v, startTime: at(3, 17, 2), endTime: at(3, 17, 21), from: T("demo.office"), to: T("demo.home"),
+                             odoStart: 84_577, odoEnd: 84_590, purpose: .commute))
+        }
+        for trip in latest { store.add(trip, now: trip.end) }
     }
 }

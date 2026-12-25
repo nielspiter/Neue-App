@@ -25,26 +25,12 @@ struct WegbuchApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    // Begrüßung später noch einmal angesehen: eigene Arbeitszeiten bleiben.
-                    guard store.chain.entries.isEmpty else { return }
-                    store.saveWorkHours(AppRecipe.workHours(answers))
-                },
-                plan: { _, next in
-                    FirstSetupView(onContinue: next)
-                },
-                main: { RootView() }
-            )
+            StartView()
             .environment(core)
             .environment(store)
             .environment(tracker)
             .environment(notifier)
             .environment(\.theme, AppRecipe.theme)
-            // Markenzeichen auf dem Fragebogen: das Zählwerk.
-            .environment(\.onboardingHero, AnyView(OdoCounter(value: 84_530)))
             .environment(\.locale, WegLanguage.locale)
             .id(language)
             .onChange(of: language) { _, _ in

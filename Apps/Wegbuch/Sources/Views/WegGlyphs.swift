@@ -1,114 +1,71 @@
 import SwiftUI
 
-/// Eigene Symbole von Wegbuch (feiner Strich aus dem Stil, im Stil Leicht 1,7 pt mit runden Enden; offene Pfeilspitzen).
-/// Keine Systemsymbole im Kreis.
-/// Gezeichnet auf einem 24er-Raster und auf die Rahmengröße skaliert.
+/// Eigene Zeichen der Leiste, abgeleitet vom Bild der App: Zählwerk, Fahrt zwischen zwei Ständen, Blatt, Zeilen.
+/// Gezeichnet auf einem 24er-Raster.
 enum WegGlyphKind: Sendable {
-    /// Reiter Eingang: Ablagekorb.
+    /// Eingang: Fenster des Zählwerks.
     case inbox
-    /// Reiter Fahrten: drei Ziffernfelder des Zählwerks (Markenzeichen „Der Tacho“).
+    /// Fahrten: Stand, Strecke, Stand.
     case trips
-    /// Reiter Bericht: Blatt mit Eselsohr und Zeilen.
-    case report
-    /// Reiter Mehr: drei Striche, unten kürzer.
-    case more
     case plus
-    case check
-    case arrowRight
-    case play
-    case stop
-    case pencil
-    case gauge
-    case lock
-    case close
-    case share
+    /// Bericht: Blatt mit Eselsohr.
+    case report
+    case more
 }
 
 struct WegGlyph: Shape {
     let kind: WegGlyphKind
 
     func path(in rect: CGRect) -> Path {
-        let s = min(rect.width, rect.height) / 24
-        let ox = rect.midX - 12 * s
-        let oy = rect.midY - 12 * s
+        let s: CGFloat = min(rect.width, rect.height) / 24
+        let ox: CGFloat = rect.midX - 12 * s
+        let oy: CGFloat = rect.midY - 12 * s
         func pt(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: ox + x * s, y: oy + y * s) }
         var p = Path()
-        func poly(_ points: [(CGFloat, CGFloat)], closed: Bool = false) {
+        func line(_ points: [(CGFloat, CGFloat)], closed: Bool = false) {
             guard let first = points.first else { return }
             p.move(to: pt(first.0, first.1))
             for point in points.dropFirst() { p.addLine(to: pt(point.0, point.1)) }
             if closed { p.closeSubpath() }
         }
+        func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) {
+            let frame = CGRect(x: ox + x * s, y: oy + y * s, width: w * s, height: h * s)
+            p.addRoundedRect(in: frame, cornerSize: CGSize(width: 1.6 * s, height: 1.6 * s))
+        }
         switch kind {
         case .inbox:
-            poly([(3, 13), (6.5, 5), (17.5, 5), (21, 13), (21, 20), (3, 20)], closed: true)
-            poly([(3, 13), (8, 13), (9.5, 16), (14.5, 16), (16, 13), (21, 13)])
+            box(2.5, 6, 19, 12)
+            line([(8.8, 6), (8.8, 18)])
+            line([(15.2, 6), (15.2, 18)])
         case .trips:
-            poly([(2, 6.5), (22, 6.5), (22, 17.5), (2, 17.5)], closed: true)
-            poly([(8.7, 6.5), (8.7, 17.5)])
-            poly([(15.3, 6.5), (15.3, 17.5)])
-        case .report:
-            poly([(5, 3), (14, 3), (19, 8), (19, 21), (5, 21)], closed: true)
-            poly([(14, 3), (14, 8), (19, 8)])
-            poly([(8, 12), (16, 12)])
-            poly([(8, 16), (13, 16)])
-        case .more:
-            poly([(4, 6), (20, 6)])
-            poly([(4, 12), (20, 12)])
-            poly([(4, 18), (14, 18)])
+            box(4, 3, 16, 5)
+            box(4, 16, 16, 5)
+            line([(12, 8), (12, 16)])
         case .plus:
-            poly([(12, 4), (12, 20)])
-            poly([(4, 12), (20, 12)])
-        case .check:
-            poly([(4, 12.5), (9.5, 18), (20, 6.5)])
-        case .arrowRight:
-            poly([(3, 12), (20, 12)])
-            poly([(13, 5), (20, 12), (13, 19)])
-        case .play:
-            poly([(6, 4), (19.5, 12), (6, 20)], closed: true)
-        case .stop:
-            poly([(6, 6), (18, 6), (18, 18), (6, 18)], closed: true)
-        case .pencil:
-            poly([(4, 20), (4.5, 16), (15.5, 5), (19, 8.5), (8, 19.5)], closed: true)
-            poly([(13, 7.5), (16.5, 11)])
-        case .gauge:
-            // Halbbogen aus Punkten (kein addArc, damit die Richtung eindeutig bleibt) und Zeiger.
-            let steps = 12
-            let points: [(CGFloat, CGFloat)] = (0...steps).map { i in
-                let angle = Double.pi + Double.pi * Double(i) / Double(steps)
-                return (12 + 9 * CGFloat(cos(angle)), 17 + 9 * CGFloat(sin(angle)))
-            }
-            poly(points)
-            poly([(12, 17), (16.5, 10.5)])
-        case .lock:
-            poly([(5, 11), (19, 11), (19, 21), (5, 21)], closed: true)
-            poly([(8, 11), (8, 7), (10, 4), (14, 4), (16, 7), (16, 11)])
-        case .close:
-            poly([(5, 5), (19, 19)])
-            poly([(19, 5), (5, 19)])
-        case .share:
-            poly([(8, 9), (5, 9), (5, 21), (19, 21), (19, 9), (16, 9)])
-            poly([(12, 3), (12, 15)])
-            poly([(8, 7), (12, 3), (16, 7)])
+            line([(12, 4), (12, 20)])
+            line([(4, 12), (20, 12)])
+        case .report:
+            line([(5, 3), (14, 3), (19, 8), (19, 21), (5, 21)], closed: true)
+            line([(14, 3), (14, 8), (19, 8)])
+            line([(8.5, 13), (15.5, 13)])
+            line([(8.5, 17), (12.5, 17)])
+        case .more:
+            line([(4, 7), (20, 7)])
+            line([(4, 12), (20, 12)])
+            line([(4, 17), (14, 17)])
         }
         return p
     }
 }
 
-/// Symbol in Strichstärke und Größe des Stils.
 struct WegIcon: View {
     let kind: WegGlyphKind
-    var size: CGFloat = 22
-    var lineWidth: CGFloat?
+    var size: CGFloat = 24
+    var strong = false
 
     var body: some View {
-        // Stil Leicht: einheitliche Strichstärke (höchstens die Stilstärke), runde Enden.
-        let requested: CGFloat = lineWidth ?? W.glyphStroke
-        let width: CGFloat = W.isLight ? min(requested, W.glyphStroke) : requested
-        let cap: CGLineCap = W.isLight ? .round : .square
-        let join: CGLineJoin = W.isLight ? .round : .miter
-        return WegGlyph(kind: kind)
-            .stroke(style: StrokeStyle(lineWidth: width, lineCap: cap, lineJoin: join))
+        WegGlyph(kind: kind)
+            .stroke(style: StrokeStyle(lineWidth: strong ? 2.4 : 1.8, lineCap: .round, lineJoin: .round))
             .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
