@@ -35,7 +35,7 @@ struct JobTimelineView: View {
             }
         }
         .subpage("")
-        .remindSheet($remindID)
+        .sendSheet($remindID)
     }
 
     private func steps(_ offer: BillingDocument, _ line: JobTimeline) -> JobSteps {

@@ -1,9 +1,10 @@
 import SwiftUI
+import PDFKit
 import PhotoCore
 
-/// Senden (Prüfbericht D5): oben Betrag, Empfänger und ein gut lesbarer Auszug des Dokuments, darunter „Ganze Rechnung ansehen“
-/// (das echte PDF), die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter für die XRechnung. Unten die
-/// E-Mail und EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
+/// Senden (Prüfbericht D5): oben Betrag und Empfänger, darunter die erste Seite des echten PDFs und daneben lesbar, worauf es
+/// ankommt; ein Tipp zeigt es ganz. Dann die E-Mail, die Pflichtangaben (oder rot die Lücke mit dem Weg dorthin) und der Schalter
+/// für die XRechnung. Unten EIN Hauptknopf: fehlende Angabe ergänzen, senden oder erinnern. „Nur PDF teilen“ liegt im „…“-Menü.
 struct SendView: View {
     @Environment(BillingStore.self) private var store
     @Environment(Navigator.self) private var navigator
@@ -25,6 +26,8 @@ struct SendView: View {
 
     @State private var files: [URL] = []
     @State private var pdfOnly: [URL] = []
+    /// Erste Seite genau der PDF-Datei, die verschickt wird.
+    @State private var sheetImage: UIImage?
     @State private var showPreview = false
     @State private var showAllChecks = false
     @State private var mailDraft: MailDraft?
@@ -52,6 +55,9 @@ struct SendView: View {
         return FooterPage {
             VStack(alignment: .leading, spacing: 0) {
                 excerpt(doc, now)
+                Hairline().padding(.top, 26)
+                recipient(doc)
+                Hairline()
                 if now.isInvoice { checkLines(doc, now) }
             }
             .padding(.horizontal, 20)
@@ -62,6 +68,7 @@ struct SendView: View {
         .task(id: FileKey(doc: doc, company: company, xml: now.shareXML)) {
             files = SendFiles.write(doc: doc, company: company, includeXML: now.shareXML)
             pdfOnly = files.filter { $0.pathExtension.lowercased() == "pdf" }
+            if let pdf = pdfOnly.first { sheetImage = Self.firstPage(pdf) }
         }
         .sheet(isPresented: $showPreview) {
             PDFPreviewSheet(doc: doc, company: company)
@@ -121,81 +128,104 @@ struct SendView: View {
 
     // MARK: Auszug und Empfänger
 
-    /// Was an wen geht, in der Schrift der App statt als verkleinertes Blatt. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
+    /// Betrag und Empfänger groß, dann das Blatt mit seinen Angaben. Alle Zahlen kommen aus dem Dokument, das verschickt wird.
     private func excerpt(_ doc: BillingDocument, _ now: SendSituation) -> some View {
         let issued = doc.asIssued
         let content = SendExcerpt(issued)
+        let isReminder = now.step == .remind
         // Bei der Erinnerung zählt, was noch offen ist.
-        let amount = now.step == .remind ? doc.totals.dueCents : content.total.cents
-        let received = now.step == .remind ? doc.paidCents - issued.paidCents : 0
+        let amount = isReminder ? doc.totals.dueCents : content.total.cents
+        let received = isReminder ? doc.paidCents - issued.paidCents : 0
+        let fitsBeside = content.fitsBeside && !isReminder
         return VStack(alignment: .leading, spacing: 0) {
             BigAmount(text: amount.euro)
-            address(doc.customer)
+            Text(doc.customer.name.isEmpty ? T("doc.noCustomer") : T("send.to", doc.customer.name))
+                .font(.app(.body))
+                .foregroundStyle(Palette.ink)
             if received > 0 {
                 Text(T("row.partlyPaid", received.euro.unbroken)).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
             }
-            Hairline().padding(.top, 10)
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(DocumentPDF.title(doc) + " " + doc.number).font(.app(.body, .semibold)).foregroundStyle(Palette.ink)
-            } trailing: {
-                deadline(doc, now)
+            sheetAndFacts(doc, sums: fitsBeside ? content.sums : [], isReminder: isReminder).padding(.top, 22)
+            if !fitsBeside {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
+                    sumRow(content.total, isTotal: true).padding(.top, 4)
+                }
+                .padding(.top, 18)
             }
-            .padding(.top, 12)
-            .padding(.bottom, 4)
-            .accessibilityElement(children: .combine)
-            ForEach(Array(content.lines.enumerated()), id: \.offset) { _, line in excerptLine(line) }
-            if content.hidden > 0 {
-                Text(T("send.more", content.hidden)).font(.app(.subheadline)).foregroundStyle(Palette.muted).padding(.vertical, 9)
-            }
-            Hairline().padding(.top, 4).padding(.bottom, 8)
-            ForEach(Array(content.sums.enumerated()), id: \.offset) { _, row in sumRow(row, isTotal: false) }
-            if content.showsTotal || received > 0 { sumRow(content.total, isTotal: true).padding(.top, 4) }
-            wholeRow(doc)
         }
         .padding(.top, 4)
     }
 
-    private func address(_ party: Party) -> some View {
-        let town = [party.postcode, party.city].filter { !$0.isEmpty }.joined(separator: " ")
-        let place = [party.street, town].filter { !$0.isEmpty }.joined(separator: ", ")
-        return VStack(alignment: .leading, spacing: 0) {
-            Text(party.name.isEmpty ? T("doc.noCustomer") : T("send.to", party.name)).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
-            if !place.isEmpty { Text(place).font(.app(.subheadline)).foregroundStyle(Palette.muted) }
+    /// Links das Blatt, rechts Nummer, Frist und Summen, „Ansehen“ bündig mit der Unterkante. Bei sehr großer Schrift untereinander.
+    @ViewBuilder
+    private func sheetAndFacts(_ doc: BillingDocument, sums: [DocumentSums.Row], isReminder: Bool) -> some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 20) {
+                sheet
+                facts(doc, sums: sums, isReminder: isReminder)
+                viewButton
+            }
+        } else {
+            HStack(alignment: .top, spacing: 20) {
+                sheet
+                facts(doc, sums: sums, isReminder: isReminder)
+                    .padding(.bottom, 50)
+                    .frame(maxWidth: .infinity, minHeight: Self.sheetSize.height, alignment: .topLeading)
+                    .overlay(alignment: .bottomLeading) { viewButton }
+            }
         }
-        .padding(.top, 2)
-        .accessibilityElement(children: .combine)
     }
 
-    /// Bis wann: „Zahlbar bis 24.12.“, beim Angebot „gültig bis“, bei der Erinnerung die Tage über dem Ziel.
-    @ViewBuilder
-    private func deadline(_ doc: BillingDocument, _ now: SendSituation) -> some View {
-        if let due = doc.dueDate, doc.cancelsNumber == nil {
-            let date = ScalePen.shortDate(due)
-            Group {
-                if now.step == .remind {
-                    Text(TapeModel.dueText(store.today.days(to: due))).foregroundStyle(Palette.alert)
-                } else {
-                    Text(doc.kind == .offer ? T("row.validUntil", date) : T("send.payBy", date)).foregroundStyle(Palette.muted)
+    private static let sheetSize = CGSize(width: 170, height: 241)
+
+    private static func firstPage(_ url: URL) -> UIImage? {
+        PDFDocument(url: url)?.page(at: 0)?.thumbnail(of: CGSize(width: sheetSize.width * 3, height: sheetSize.height * 3), for: .mediaBox)
+    }
+
+    /// Das echte Blatt, verkleinert; immer weiß, auch dunkel.
+    private var sheet: some View {
+        Button { showPreview = true } label: {
+            ZStack {
+                Color.white
+                if let sheetImage { Image(uiImage: sheetImage).resizable().scaledToFit() }
+            }
+            .frame(width: Self.sheetSize.width, height: Self.sheetSize.height)
+            .clipShape(RoundedRectangle(cornerRadius: 4))
+            .overlay { RoundedRectangle(cornerRadius: 4).strokeBorder(Palette.tick, lineWidth: 1) }
+        }
+        .buttonStyle(.plain)
+        .accessibilityHidden(true)  // „Ansehen“ daneben tut dasselbe
+    }
+
+    private var viewButton: some View {
+        Button(T("send.view")) { showPreview = true }
+            .buttonStyle(OutlinePillStyle())
+            .accessibilityHint(T("send.preview.hint"))
+    }
+
+    private func facts(_ doc: BillingDocument, sums: [DocumentSums.Row], isReminder: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            fact(DocumentPDF.title(doc), doc.number)
+            if let due = doc.dueDate, doc.cancelsNumber == nil {
+                fact(doc.kind == .offer ? T("pdf.validUntil") : T("pdf.due"),
+                     due.formatted(.dateTime.day().month(.defaultDigits).year().locale(LanguageSettings.shared.locale)))
+                if isReminder {
+                    Text(TapeModel.dueText(store.today.days(to: due)))
+                        .font(.app(.body, .medium))
+                        .monospacedDigit()
+                        .foregroundStyle(Palette.alert)
                 }
             }
-            .font(.app(.subheadline))
-            .monospacedDigit()
+            ForEach(Array(sums.enumerated()), id: \.offset) { _, row in fact(row.title, row.cents.euro) }
         }
     }
 
-    private func excerptLine(_ line: SendExcerpt.Line) -> some View {
+    private func fact(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            SideBySide(alignment: .firstTextBaseline) {
-                Text(line.title).font(.app(.body, .medium)).lineLimit(3)
-            } trailing: {
-                Text(line.cents.euro).font(.app(.body)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            }
-            .foregroundStyle(Palette.ink)
-            if !line.detail.isEmpty {
-                Text(line.detail).font(.app(.subheadline)).monospacedDigit().foregroundStyle(Palette.muted)
-            }
+            Text(title).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+            Text(value).font(.app(.body)).monospacedDigit().foregroundStyle(Palette.ink).lineLimit(1).minimumScaleFactor(0.6)
         }
-        .padding(.vertical, 6)
         .accessibilityElement(children: .combine)
     }
 
@@ -213,29 +243,7 @@ struct SendView: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// Öffnet das echte PDF, so wie es beim Kunden ankommt.
-    private func wholeRow(_ doc: BillingDocument) -> some View {
-        let title = doc.kind == .offer ? T("send.whole.offer") : (doc.cancelsNumber == nil ? T("send.whole.invoice") : T("send.whole.storno"))
-        return VStack(spacing: 0) {
-            Hairline()
-            Button { showPreview = true } label: {
-                HStack(spacing: 14) {
-                    Text(title).font(.app(.body, .medium)).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    RowArrow()
-                }
-                .padding(.vertical, 11)
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityHint(T("send.preview.hint"))
-            Hairline()
-        }
-        .padding(.top, 8)
-    }
-
-    /// Die E-Mail gleich über dem Knopf. Ein Tipp ändert oder ergänzt sie; auf einer ausgestellten Rechnung steht sie fest.
+    /// An welche E-Mail es geht. Ein Tipp ändert oder ergänzt sie; auf einer ausgestellten Rechnung steht sie fest.
     @ViewBuilder
     private func recipient(_ doc: BillingDocument) -> some View {
         if doc.isLocked && !doc.customer.email.isEmpty {
@@ -259,13 +267,12 @@ struct SendView: View {
             Spacer(minLength: 0)
             if canEdit { RowArrow() }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: 52)
         .contentShape(Rectangle())
     }
 
     private func footer(_ doc: BillingDocument, company: Company, _ now: SendSituation) -> some View {
         VStack(spacing: 2) {
-            recipient(doc).padding(.bottom, 6)
             mainButton(doc, company: company, now)
             if let sent = doc.sentAt {
                 Text(T("send.sentOn", sent.formatted(.dateTime.day().month(.abbreviated).year().locale(LanguageSettings.shared.locale))))
@@ -313,7 +320,7 @@ struct SendView: View {
                 }
                 .foregroundStyle(missing.isEmpty ? Palette.ink : Palette.alert)
                 .padding(.vertical, 11)
-                .frame(minHeight: 48)
+                .frame(minHeight: 52)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
@@ -458,17 +465,26 @@ struct SendView: View {
     private func fix(_ key: ChecklistItem.Key) {
         // Schon bezahlt, aber nie gesendet: Das Formular erklärt, dass zuerst die Zahlung weg muss.
         if isHeldByPayment(store.document(documentID)), !Self.companyKeys.contains(key), key != .buyerEmail, key != .partialTooLate {
-            dismiss()
+            backToForm()
             return
         }
         switch key {
         case .items, .taxRate:
-            dismiss()
+            backToForm()
         case .partialTooLate:
-            if let doc = store.document(documentID), let final = store.finalInvoiceBlockingSend(of: doc) { navigator.open(final) }
+            if let doc = store.document(documentID), let final = store.finalInvoiceBlockingSend(of: doc) {
+                if isSheet { dismiss() }
+                navigator.open(final)
+            }
         default:
             fixing = FixTarget(key: key)
         }
+    }
+
+    /// Als Blatt über der Liste liegt das Formular nicht darunter; dann öffnet es sich.
+    private func backToForm() {
+        dismiss()
+        if isSheet, let doc = store.document(documentID) { navigator.open(doc) }
     }
 
     private func isHeldByPayment(_ doc: BillingDocument?) -> Bool { doc.map { $0.isLocked && !$0.isIssued } ?? false }

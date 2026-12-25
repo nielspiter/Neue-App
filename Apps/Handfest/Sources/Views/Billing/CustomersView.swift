@@ -160,7 +160,7 @@ struct CustomerDetailView: View {
         if let customer = store.data.customers.first(where: { $0.id == customerID }) {
             page(customer)
                 .subpage("") { menu(customer) }
-                .remindSheet($remindID)
+                .sendSheet($remindID)
                 .sheet(isPresented: $editing) {
                     NavigationStack { CustomerForm(customer: customer, isNew: false) }
                 }
@@ -208,7 +208,7 @@ struct CustomerDetailView: View {
     private func menu(_ customer: Customer) -> some View {
         Menu {
             Button(T("customer.newInvoice"), systemImage: "doc.text") { start(.invoice, for: customer) }
-            Button(T("customer.newOffer"), systemImage: "text.bubble") { start(.offer, for: customer) }
+            Button(T("customer.newOffer"), systemImage: "checkmark.rectangle.portrait") { start(.offer, for: customer) }
             Button(T("common.edit"), systemImage: "pencil") { editing = true }
         } label: {
             RoundIcon(symbol: "ellipsis").accessibilityLabel(T("editor.more"))

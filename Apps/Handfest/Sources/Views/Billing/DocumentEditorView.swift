@@ -65,6 +65,10 @@ struct DocumentEditorView: View {
             guard let new, new != store.document(documentID) else { return }
             store.save(new)
         }
+        .onChange(of: navigator.paid) { _, new in
+            // „Rückgängig“ auf „… hat bezahlt.“ ändert die Zahlungen im Speicher; ein alter Stand hier brächte sie zurück.
+            if new == nil { reload() }
+        }
         .onDisappear {
             // Ein nie ausgefülltes neues Dokument nicht als leere Leiche liegen lassen – aber nur, wenn die Seite
             // wirklich verlassen wurde (nicht, wenn nur „Senden“ oder die Kamera darüber liegt).

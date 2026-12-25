@@ -21,19 +21,19 @@ auch Kleinunternehmer nach § 19 UStG. Leitbild: Invoice Simple (`LEITBILD.md`),
 
 ## Bildschirme (Fassung „Maßband“, 25.12.2026)
 Bildmotiv: ein Maßband, auf dem ein Strich genau eine Einheit ist: senkrecht ein Tag (`Views/Billing/TapeList.swift`), waagerecht 10 cm (`WallSketch`).
-- **Einstieg:** eigene erste Seite (`WelcomePage`): Raum mit der gemessenen Wand, „Maße eintippen, Angebot fertig.“; danach der Fragebogen des Kerns.
-- **Rechnungen (Start):** groß, was noch aussteht; darunter ist das Maßband die Liste: jede offene Rechnung an ihrem Fälligkeitstag, Balkenlänge = Betrag, über „Heute“ der rote Rückstand mit „Erinnern“ (schwarz nur bei der ältesten). Entwürfe gestrichelt, zählen nicht mit. Danach zuletzt Bezahltes und Storniertes. Regeln für gleichen Tag, dichte Tage und lange Lücken: `TapeModel`.
+- **Einstieg:** eigene erste Seite (`WelcomePage`): die Wand 4,80 × 2,50 m maßstäblich über die ganze Breite (gezeichnet, kein Bild), darunter der Preis daraus, „Maße eintippen, Angebot fertig.“; danach der Fragebogen des Kerns.
+- **Rechnungen (Start):** groß, was noch aussteht; darunter ist das Maßband die Liste: jede offene Rechnung an ihrem Fälligkeitstag, über „Heute“ der rote Rückstand mit „Kunden erinnern“. Bei der ältesten steht daneben „Zahlung erfassen“ (kurze Rückfrage, dann „… hat bezahlt.“). Entwürfe gestrichelt mit „Senden“, zählen nicht mit. Danach zuletzt Bezahltes und Storniertes. Regeln für gleichen Tag, dichte Tage und lange Lücken: `TapeModel`; Tagesstriche stehen nur, wo ein Tag genau im Maß liegt. Leer: erst der Knopf, darunter das Zahlungsziel als Strecke.
 - **Plus „Neu“:** drei Zeilen: Angebot, Rechnung (mit nächster Nummer), „Mit Aufmaß beginnen“.
 - **Aufmaß:** Wand, Boden oder Strecke, Abzüge, maßstäbliche Skizze mit dem Ergebnis, Leistung und Preis; Rechenweg und Skizze bleiben an der Position.
 - **Schreiben:** ruhiges Formular in der Reihenfolge des PDFs; „Position hinzufügen“ öffnet Aufmaß, Aus Foto, Artikel oder eigene Position.
-- **Senden:** Betrag, Empfänger und lesbarer Auszug (`SendExcerpt`, dieselben Beträge wie PDF und XRechnung), „Ganze Rechnung ansehen“ öffnet das PDF; Pflichtangaben und „XRechnung beilegen“ als Zeilen; unten die E-Mail und ein Hauptknopf.
-- **„… hat bezahlt.“:** der rote Rückstand wird Limette und öffnet sich zum Block mit dem Betrag; darunter „Noch offen“ und die nächsten Rechnungen am Band.
+- **Senden:** Betrag, Empfänger, die erste Seite des echten PDFs mit Nummer, Frist und Summen daneben (`SendExcerpt`; mehr als ein Steuersatz, Abschläge, Storno und Erinnerung vollständig darunter), „Ansehen“ öffnet das PDF; E-Mail, Pflichtangaben und „XRechnung beilegen“ als Zeilen; unten ein Hauptknopf.
+- **„… hat bezahlt.“:** der rote Rückstand wird Limette und öffnet sich zu einem Block vom Fälligkeitstag bis zum Zahltag; darunter „Noch offen“ und die nächsten Rechnungen am Band. „Rückgängig“ nimmt genau diese Zahlung zurück.
 - **Auftrag im Verlauf:** senkrechte Tagesskala vom Angebot bis heute. „Alles bezahlt“ erst, wenn auch die Schlussrechnung gesendet und bezahlt ist; vorher „noch abzurechnen“ (`JobTimeline.headline`).
-- **Angebote:** Summe der wartenden Angebote, darunter jedes am Tag, an dem es abläuft, am selben Maßband; dann Zugesagt (Rechnung schreiben), Entwürfe, Erledigt.
+- **Angebote:** Summe der wartenden Angebote, darunter jedes am Tag, an dem es abläuft, am selben Maßband; „Antwort eintragen“ (zugesagt oder abgesagt) beim nächsten und bei bald ablaufenden; dann Zugesagt (Rechnung schreiben), Entwürfe, Erledigt.
 - **Kunden:** Verzeichnis; je Kunde offener Betrag mit Maßband, ein Hauptknopf für den nächsten Schritt, Aufträge (→ Verlauf) und Dokumente.
 - **Mehr:** Briefkopf, Firmendaten, Artikel und Preise, Vorgaben, Übersicht und Steuerberater, Metriva Plus, Sprache, Datenschutz und Hilfe (Kern).
-- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): randlos die grüne gemessene Wand, davor flach die Rechnung daraus (als „Beispiel“ gekennzeichnet), Nutzen in einem Satz, Gratis-Umfang in einer Zeile, beim Jahresabo Monatswert und Ersparnis.
-- Bilder `raum` und `wand`: eigenes 3D-Modell, mit Blender gerechnet, keine fremden Bilder oder Texturen.
+- **Bezahlseite:** eigene Seite (`MetrivaPaywall`): randlos Limette, darauf flach eine Rechnung (als „Beispiel“ gekennzeichnet), Nutzen in einem Satz, Gratis-Umfang in einer Zeile (insgesamt, nicht je Monat), beim Jahresabo Monatswert und Ersparnis.
+- Keine Bilddateien außer dem Symbol und dem Beispielfoto: Wand, Band und Rechnung sind gezeichnet.
 - Farben nur in `AppRecipe.Palette`: Grund Weiß, Schwarz #0B0B0F (Knöpfe, Schrift), Limette #A3E635 (nur „gemessen“ und „bezahlt“, nie Knopf oder Schrift; laufende Fristen grau), Rot #C9302B (nur überfällig oder fehlend). Store-Texte: `STORE.md`.
 
 ## Abgrenzung (Apple 4.3)

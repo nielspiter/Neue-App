@@ -56,7 +56,14 @@ final class Navigator {
     /// Nach „Als bezahlt markieren“: zeigt die Seite dazu, sobald wirklich nichts mehr offen ist.
     func celebrate(_ id: UUID, in store: BillingStore) {
         guard let doc = store.document(id), store.status(of: doc) == .paid, let last = doc.payments.last else { return }
-        paid = PaidMoment(id: id, cents: last.amountCents, date: last.date)
+        paid = PaidMoment(id: id, paymentID: last.id, cents: last.amountCents, date: last.date)
+    }
+
+    /// „Rückgängig“ auf der Seite „… hat bezahlt.“: Die Zahlung ist wieder weg, die Seite davor steht wie vorher da.
+    func undoPaid(in store: BillingStore) {
+        guard let moment = paid else { return }
+        store.removePayment(moment.paymentID, from: moment.id)
+        paid = nil
     }
 
     func open(_ doc: BillingDocument) {
@@ -73,6 +80,8 @@ final class Navigator {
 /// Eine Rechnung ist eben bezahlt worden.
 struct PaidMoment: Identifiable, Hashable {
     let id: UUID
+    /// Die Zahlung, mit der sie ganz bezahlt war; „Rückgängig“ nimmt genau sie zurück.
+    let paymentID: UUID
     let cents: Int
     let date: Date
 }

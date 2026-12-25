@@ -10,7 +10,11 @@ struct InvoiceListView: View {
     let onNew: () -> Void
     @State private var search = ""
     @State private var isSearching = false
-    @State private var remindID: UUID?
+    /// Liegt als Blatt „Senden“ über der Liste: eine Erinnerung oder ein Entwurf.
+    @State private var sendID: UUID?
+    /// Gefragt wird, bevor eine Zahlung eingetragen wird.
+    @State private var askPaid: PaidQuestion?
+    @State private var payingID: UUID?
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Feste Kennung des Beispiels im Leer-Zustand.
@@ -29,7 +33,12 @@ struct InvoiceListView: View {
             .navigationTitle(T("tab.invoices"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DocRoute.self) { DocDestination(route: $0) }
-            .remindSheet($remindID)
+            .sendSheet($sendID)
+            .paidQuestion($askPaid, today: { doc in
+                store.markPaid(doc.id)
+                navigator.celebrate(doc.id, in: store)
+            }, other: { payingID = $0.id })
+            .modifier(PartPaymentSheet(id: $payingID))
         }
     }
 
@@ -83,7 +92,7 @@ struct InvoiceListView: View {
         return VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 BigAmount(text: total.euro)
-                TapeCaption(text: total > 0 ? T("start.outstanding") : T("start.allPaid"), showsLegend: entries.count > 1)
+                TapeCaption(text: total > 0 ? T("start.outstanding") : T("start.allPaid"))
             }
             .padding(.horizontal, 20)
             .accessibilityElement(children: .combine)
@@ -94,13 +103,13 @@ struct InvoiceListView: View {
                 .padding(.top, 20)
             }
         }
-        .padding(.top, 6)
+        .padding(.top, 10)
     }
 
-    /// Tippen öffnet die Rechnung. Überfällige haben „Erinnern“ direkt darunter; nur der Knopf der ältesten ist schwarz.
+    /// Tippen öffnet die Rechnung. Überfällige haben „Kunden erinnern“ direkt darunter, die älteste schwarz und mit „Zahlung erfassen“
+    /// daneben. Bei den anderen steckt die Zahlung in der Rechnung und im langen Druck, sonst stünde die Seite voller Knöpfe.
     private func tapeRow(_ doc: BillingDocument, isOldest: Bool) -> some View {
         let group = store.invoiceGroup(of: doc)
-        let isLarge = typeSize.isAccessibilitySize
         return VStack(alignment: .leading, spacing: 10) {
             NavigationLink(value: DocRoute(id: doc.id)) {
                 TapeText(title: name(doc), amount: (group == .drafts ? doc.claimCents : doc.totals.dueCents).euro,
@@ -111,21 +120,41 @@ struct InvoiceListView: View {
             .buttonStyle(.plain)
             .contextMenu { paidAction(doc) }
             if group == .overdue {
-                Group {
-                    if isOldest {
-                        remindButton(doc, isLarge: isLarge).buttonStyle(SolidPillStyle())
-                    } else {
-                        remindButton(doc, isLarge: isLarge).buttonStyle(OutlinePillStyle())
-                    }
-                }
-                .accessibilityHint(name(doc))
+                overdueButtons(doc, isOldest: isOldest).accessibilityHint(name(doc))
+            } else if group == .drafts {
+                pill(T("send.title"), isSolid: false, inset: 18) { sendID = doc.id }.accessibilityHint(name(doc))
             }
         }
     }
 
-    private func remindButton(_ doc: BillingDocument, isLarge: Bool) -> some View {
-        Button { remindID = doc.id } label: {
-            Text(T("invoices.remind")).frame(maxWidth: isLarge ? .infinity : nil)
+    @ViewBuilder
+    private func overdueButtons(_ doc: BillingDocument, isOldest: Bool) -> some View {
+        let remind = pill(T("invoices.remind"), isSolid: isOldest) { sendID = doc.id }
+        if isOldest, store.rights(for: doc).pay {
+            let pay = pill(T("pay.add"), isSolid: false) { askPaid = PaidQuestion(doc: doc, name: name(doc)) }
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 12) { remind; pay }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) { remind; pay }
+                    VStack(alignment: .leading, spacing: 8) { remind; pay }
+                }
+            }
+        } else {
+            remind
+        }
+    }
+
+    /// Kapsel in einer Zeile; bei sehr großer Schrift über die ganze Breite.
+    @ViewBuilder
+    private func pill(_ title: String, isSolid: Bool, inset: CGFloat = 12, action: @escaping () -> Void) -> some View {
+        let button = Button(action: action) {
+            Text(title).frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
+        }
+        if isSolid {
+            button.buttonStyle(SolidPillStyle(inset: inset))
+        } else {
+            button.buttonStyle(OutlinePillStyle(inset: inset))
         }
     }
 
@@ -183,14 +212,14 @@ struct InvoiceListView: View {
 
     private func name(_ doc: BillingDocument) -> String { doc.customer.name.isEmpty ? T("doc.noCustomer") : doc.customer.name }
 
-    /// Tippen öffnet die Rechnung, der Knopf „Erinnern“ öffnet Senden mit Erinnerung (kein Knopf im Knopf).
+    /// Tippen öffnet die Rechnung, der Knopf „Kunden erinnern“ öffnet Senden mit Erinnerung (kein Knopf im Knopf).
     private func overdueRow(_ doc: BillingDocument, isLast: Bool) -> some View {
         let isLarge = typeSize.isAccessibilitySize
         let amount = doc.totals.dueCents.euro.unbroken
         let days = overdueText(doc)
         return LedgerRow(title: name(doc), subtitle: isLarge ? days : amount + " · " + days, subtitleColor: Palette.alert,
                          amount: isLarge ? amount : "", amountColor: Palette.alert, showsDivider: !isLast) {
-            Button(T("invoices.remind")) { remindID = doc.id }
+            Button(T("invoices.remind")) { sendID = doc.id }
                 .buttonStyle(OutlinePillStyle())
                 .padding(.top, isLarge ? 10 : 0)
                 .accessibilityHint(name(doc))
@@ -238,37 +267,106 @@ struct InvoiceListView: View {
         return due ?? doc.number
     }
 
-    /// Noch nichts geschrieben: das Maßband zeigt, wann das erste Geld käme, dann ein Satz und ein Knopf.
+    /// Noch nichts geschrieben: erst, was zu tun ist, darunter das Zahlungsziel als Strecke: So lange dauert es bis zum ersten Geld.
     private var emptyState: some View {
-        let days = store.company.paymentDays
-        let due = Calendar.current.date(byAdding: .day, value: days, to: store.today)
-        let first = TapeModel.Entry(id: Self.firstID, due: due, cents: 1, isPlanned: true)
-        return VStack(alignment: .leading, spacing: 0) {
-            TapeList(model: TapeModel([first], today: store.today, pace: 8, longest: 30), today: store.today) { _ in
-                TapeText(title: T("start.firstInvoice"), details: [TapeText.Detail(text: TapeModel.dueText(days))])
-                    .accessibilityElement(children: .combine)
-            }
-            VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Text(T("invoices.empty.title"))
-                    .font(.app(.title2, .semibold))
+                    .font(.appSize(38, .light, relativeTo: .largeTitle))
+                    .tracking(-0.8)
                     .foregroundStyle(Palette.ink)
-                Text(T("invoices.empty.message").keepsHyphen)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                    .accessibilityAddTraits(.isHeader)
+                Text(T("invoices.empty.message"))
                     .font(.app(.body))
                     .foregroundStyle(Palette.muted)
+                    .padding(.top, 6)
                 Button(T("invoices.empty.action"), action: onNew)
                     .buttonStyle(InkPillStyle())
-                    .padding(.top, 16)
+                    .padding(.top, 28)
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 20)
-            .padding(.top, 28)
+            firstTerm.padding(.top, 64)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, typeSize.isAccessibilitySize ? 16 : 40)
+        .padding(.top, 14)
+    }
+
+    private var firstTerm: some View {
+        let days = store.company.paymentDays
+        let due = Calendar.current.date(byAdding: .day, value: days, to: store.today)
+        let model = TapeModel([TapeModel.Entry(id: Self.firstID, due: due, cents: 1, isPlanned: true)], today: store.today, longest: 30)
+        return TapeList(model: model, today: store.today, row: { _ in
+            TapeText(title: days > 1 ? T("paid.due") : TapeModel.dueText(days)).accessibilityElement(children: .combine)
+        }, now: {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(T("start.firstInvoice")).font(.app(.body, .medium)).foregroundStyle(Palette.ink)
+                if days > 1 {
+                    Text(T("more.grid.days", days))
+                        .font(.appSize(34, .light, relativeTo: .title))
+                        .foregroundStyle(Palette.ink)
+                        .padding(.top, max(16, (model.stops.first?.minHeight ?? 0) / 2 - 54))
+                    Text(T("start.term")).font(.app(.body)).foregroundStyle(Palette.muted)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        })
     }
 }
 
-/// Öffnet „Senden“ mit der Erinnerung als Blatt über der Liste.
-private struct RemindSheet: ViewModifier {
+/// „Lenz Immobilien: 1.348,87 € bezahlt?“
+struct PaidQuestion: Identifiable, Equatable {
+    let id: UUID
+    let title: String
+
+    init(doc: BillingDocument, name: String) {
+        id = doc.id
+        title = T("pay.confirm", name, doc.totals.dueCents.euro.unbroken)
+    }
+}
+
+/// Fragt kurz nach, weil der Knopf dicht neben „Kunden erinnern“ liegt; danach gibt es noch „Rückgängig“.
+private struct PaidQuestionDialog: ViewModifier {
+    @Binding var question: PaidQuestion?
+    let today: (PaidQuestion) -> Void
+    let other: (PaidQuestion) -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(question?.title ?? "", isPresented: Binding(get: { question != nil }, set: { if !$0 { question = nil } }),
+                                   titleVisibility: .visible, presenting: question) { asked in
+            Button(T("pay.confirm.today")) { today(asked) }
+            Button(T("pay.confirm.other")) { other(asked) }
+            Button(T("common.cancel"), role: .cancel) {}
+        }
+    }
+}
+
+/// Anderer Betrag oder Tag: das Blatt „Zahlung erfassen“. Ist damit alles bezahlt, folgt „… hat bezahlt.“, sobald es zu ist.
+private struct PartPaymentSheet: ViewModifier {
+    @Environment(BillingStore.self) private var store
+    @Environment(Navigator.self) private var navigator
+    @Binding var id: UUID?
+    @State private var savedID: UUID?
+
+    private struct Target: Identifiable { let id: UUID }
+
+    func body(content: Content) -> some View {
+        content.sheet(item: Binding(get: { id.map { Target(id: $0) } }, set: { id = $0?.id }), onDismiss: {
+            guard let savedID else { return }
+            self.savedID = nil
+            navigator.celebrate(savedID, in: store)
+        }) { target in
+            PaymentSheet(dueCents: store.document(target.id)?.totals.dueCents ?? 0) { payment in
+                store.addPayment(payment, to: target.id)
+                savedID = target.id
+            }
+        }
+    }
+}
+
+/// Öffnet „Senden“ als Blatt über der Liste: Erinnerung oder Entwurf.
+private struct SendSheet: ViewModifier {
     @Binding var id: UUID?
 
     private struct Target: Identifiable { let id: UUID }
@@ -283,5 +381,10 @@ private struct RemindSheet: ViewModifier {
 }
 
 extension View {
-    func remindSheet(_ id: Binding<UUID?>) -> some View { modifier(RemindSheet(id: id)) }
+    func sendSheet(_ id: Binding<UUID?>) -> some View { modifier(SendSheet(id: id)) }
+
+    fileprivate func paidQuestion(_ question: Binding<PaidQuestion?>, today: @escaping (PaidQuestion) -> Void,
+                                  other: @escaping (PaidQuestion) -> Void) -> some View {
+        modifier(PaidQuestionDialog(question: question, today: today, other: other))
+    }
 }

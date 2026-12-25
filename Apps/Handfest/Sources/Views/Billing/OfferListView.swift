@@ -12,6 +12,8 @@ struct OfferListView: View {
     let onMeasure: () -> Void
     @State private var search = ""
     @State private var isSearching = false
+    /// Das Angebot, dessen Antwort gerade eingetragen wird.
+    @State private var answering: BillingDocument?
 
     /// Wer ist dran? Danach sind die Angebote sortiert.
     enum Group: String, CaseIterable, Identifiable {
@@ -50,6 +52,12 @@ struct OfferListView: View {
             .navigationTitle(T("tab.offers"))
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: DocRoute.self) { DocDestination(route: $0) }
+            .confirmationDialog(answering.map { T("offers.answer.title", name($0)) } ?? "",
+                                isPresented: Binding(get: { answering != nil }, set: { if !$0 { answering = nil } }),
+                                titleVisibility: .visible, presenting: answering) { doc in
+                answers(doc)
+                Button(T("common.cancel"), role: .cancel) {}
+            }
         }
     }
 
@@ -92,9 +100,9 @@ struct OfferListView: View {
         if !waiting.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
                 BigAmount(text: waiting.reduce(0) { $0 + $1.totals.grossCents }.euro)
-                TapeCaption(text: T("offers.waitingSum"), showsLegend: waiting.count > 1)
+                TapeCaption(text: T("offers.waitingSum"))
             }
-            .padding(.top, 6)
+            .padding(.top, 10)
             .accessibilityElement(children: .combine)
             waitingTape(waiting)
         }
@@ -140,19 +148,45 @@ struct OfferListView: View {
     private func waitingTape(_ docs: [BillingDocument]) -> some View {
         let entries = docs.map { TapeModel.Entry(id: $0.id, due: $0.dueDate, cents: $0.totals.grossCents) }
         return TapeList(model: TapeModel(entries, today: store.today, pace: 8, longest: 30), today: store.today, showsLate: false) { entry in
-            if let doc = store.document(entry.id) { waitingRow(doc) }
+            if let doc = store.document(entry.id) { waitingRow(doc, isNext: doc.id == docs.first?.id) }
         }
         .padding(.horizontal, -20)
         .padding(.top, 20)
     }
 
-    private func waitingRow(_ doc: BillingDocument) -> some View {
-        NavigationLink(value: DocRoute(id: doc.id)) {
-            TapeText(title: name(doc), amount: doc.totals.grossCents.euro, details: waitingDetails(doc))
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .combine)
+    /// Bei dem Angebot, das zuerst abläuft, und bei jedem, das bald abläuft oder abgelaufen ist, steht „Antwort eintragen“
+    /// darunter; bei den übrigen genügt ein langer Druck oder das Angebot selbst.
+    private func waitingRow(_ doc: BillingDocument, isNext: Bool) -> some View {
+        let validity = doc.dueDate.map { OfferValidity(end: $0, today: store.today) }
+        let isUrgent = validity.map { $0.isSoon || $0.isExpired } ?? false
+        return VStack(alignment: .leading, spacing: 10) {
+            NavigationLink(value: DocRoute(id: doc.id)) {
+                TapeText(title: name(doc), amount: doc.totals.grossCents.euro, details: waitingDetails(doc))
+                    .contentShape(Rectangle())
+                    .accessibilityElement(children: .combine)
+            }
+            .buttonStyle(.plain)
+            .contextMenu { answers(doc) }
+            if isNext || isUrgent {
+                Button { answering = doc } label: {
+                    Text(T("offers.answer")).frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil)
+                }
+                .buttonStyle(OutlinePillStyle(inset: 13))
+                .accessibilityHint(name(doc))
+            }
         }
-        .buttonStyle(.plain)
+    }
+
+    /// Zugesagt oder abgesagt; ändern lässt es sich im Angebot unter „Antwort des Kunden“.
+    @ViewBuilder
+    private func answers(_ doc: BillingDocument) -> some View {
+        Button(T("offers.answer.yes")) { answer(.accepted, doc) }
+        Button(T("offers.answer.no")) { answer(.declined, doc) }
+    }
+
+    private func answer(_ decision: OfferDecision, _ doc: BillingDocument) {
+        Haptics.tap()
+        withAnimation(.snappy) { store.setDecision(decision, for: doc.id) }
     }
 
     private func waitingDetails(_ doc: BillingDocument) -> [TapeText.Detail] {
@@ -178,12 +212,11 @@ struct OfferListView: View {
                 .accessibilityElement(children: .combine)
             }
             .buttonStyle(.plain)
-            Button(draft != nil ? T("offer.openInvoice") : (hasPartials ? T("job.writeFinal") : T("offer.convert"))) {
+            Button(draft != nil ? T("offer.openInvoice") : (hasPartials ? T("job.writeFinal") : T("offers.write"))) {
                 if let invoice = store.convertToInvoice(doc.id) { navigator.open(invoice) }
             }
             .buttonStyle(OutlinePillStyle())
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .padding(.bottom, 12)
             if !isLast { Hairline() }
         }
     }

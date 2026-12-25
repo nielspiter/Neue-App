@@ -10,18 +10,16 @@ enum Tape {
     static let margin: CGFloat = 20
 }
 
-/// Das Maßband ist die Liste: links ein Strich je Tag, an jedem Fälligkeitstag die Einträge mit einem Balken, dessen Länge
-/// der Betrag ist, dazwischen „Heute“. Überfälliges hängt am roten Rückstand. Wie dichte, gleichzeitige und lange
+/// Das Maßband ist die Liste: links ein Strich je Tag, an jedem Fälligkeitstag eine Linie mit den Einträgen darunter,
+/// dazwischen „Heute“. Überfälliges hängt am roten Rückstand. Wie dichte, gleichzeitige und lange
 /// überfällige Einträge stehen, regelt `TapeModel`.
 struct TapeList<Row: View, Now: View>: View {
     let model: TapeModel
     let today: Date
     /// Vergangenes ist Rückstand (Rechnungen, rot). Abgelaufene Angebote sind nur grau.
     var showsLate = true
-    /// Setzt das Band eine andere Zeichnung fort (Seite „… hat bezahlt.“), fehlt das Stück davor.
-    var showsLead = true
-    /// Anderes Wort in der Kapsel als „Heute“ (Zahltag).
-    var nowText: String?
+    /// Setzt das Band eine andere Zeichnung fort (Seite „… hat bezahlt.“), fehlen das Stück davor und die Linie „Heute“.
+    var continuesBlock = false
     @ViewBuilder let row: (TapeModel.Entry) -> Row
     /// Steht direkt unter der Linie „Heute“.
     @ViewBuilder let now: () -> Now
@@ -34,7 +32,7 @@ struct TapeList<Row: View, Now: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsLead { lead }
+            if !continuesBlock { lead }
             ForEach(model.stops) { stop($0) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -54,15 +52,18 @@ struct TapeList<Row: View, Now: View>: View {
     private func stop(_ stop: TapeModel.Stop) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if stop.isToday { underToday(stop) }
-            ForEach(stop.entries) { entry($0, at: stop) }
+            ForEach(stop.entries) { entry($0, at: stop, isFirst: $0.id == stop.entries.first?.id) }
         }
-        .frame(maxWidth: .infinity, minHeight: stop.minHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: startsBelow(stop) ? 0 : stop.minHeight, alignment: .topLeading)
         .background(alignment: .topLeading) {
-            TapeSegment(stop: stop, start: date(stop.day), pace: model.pace, isLate: showsLate && stop.isLate)
+            TapeSegment(stop: stop, start: date(stop.day), pace: model.pace, isLate: showsLate && stop.isLate, isPlain: startsBelow(stop))
                 .frame(width: Tape.band(isLarge))
         }
         .overlay(alignment: .topLeading) { mark(stop) }
     }
+
+    /// Das erste Stück unter dem bezahlten Block beginnt nicht genau am Zahltag und trägt darum kein Maß.
+    private func startsBelow(_ stop: TapeModel.Stop) -> Bool { continuesBlock && stop.isToday }
 
     private func date(_ day: Int) -> Date { Calendar.current.date(byAdding: .day, value: day, to: today) ?? today }
 
@@ -73,8 +74,8 @@ struct TapeList<Row: View, Now: View>: View {
             now()
                 .padding(.leading, Tape.text(isLarge))
                 .padding(.trailing, Tape.margin)
-                .padding(.top, isLarge ? 44 : 13)
-                .padding(.bottom, 16)
+                .padding(.top, continuesBlock ? 22 : (isLarge ? 44 : 13))
+                .padding(.bottom, continuesBlock ? 23 : 16)
         } else if !stop.entries.isEmpty || isLarge {
             Color.clear.frame(height: isLarge ? 56 : 32)
         }
@@ -84,7 +85,9 @@ struct TapeList<Row: View, Now: View>: View {
 
     @ViewBuilder
     private func mark(_ stop: TapeModel.Stop) -> some View {
-        if stop.isToday {
+        if stop.isToday, continuesBlock {
+            EmptyView()
+        } else if stop.isToday {
             Rectangle()
                 .fill(Palette.ink)
                 .frame(height: 1.5)
@@ -103,7 +106,7 @@ struct TapeList<Row: View, Now: View>: View {
         }
     }
 
-    private var capsule: some View { TapeCapsule(text: nowText ?? T("scale.today")) }
+    private var capsule: some View { TapeCapsule(text: T("scale.today")) }
 
     private func dateColor(_ stop: TapeModel.Stop) -> Color {
         guard stop.isLate else { return Palette.ink }
@@ -112,7 +115,7 @@ struct TapeList<Row: View, Now: View>: View {
 
     // MARK: Eintrag
 
-    private func entry(_ entry: TapeModel.Entry, at stop: TapeModel.Stop) -> some View {
+    private func entry(_ entry: TapeModel.Entry, at stop: TapeModel.Stop, isFirst: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if isLarge, !stop.isToday {
                 Text(ScalePen.shortDate(date(stop.day)))
@@ -127,31 +130,32 @@ struct TapeList<Row: View, Now: View>: View {
         .padding(.leading, Tape.text(isLarge) - Tape.band(isLarge))
         .padding(.trailing, Tape.margin)
         // Groß ragt die Kapsel „Heute“ 28 Punkt in den Eintrag darüber.
-        .padding(.bottom, isLarge ? 46 : 19)
+        .padding(.bottom, isLarge ? 46 : 11)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .overlay(alignment: .topLeading) { bar(entry, at: stop) }
+        .overlay(alignment: .topLeading) {
+            if isFirst { line(entry, at: stop) } else { divider }
+        }
         .padding(.leading, Tape.band(isLarge))
     }
 
-    private func bar(_ entry: TapeModel.Entry, at stop: TapeModel.Stop) -> some View {
-        // Große Schrift: volle Länge, der Balken trennt dann nur die Einträge.
-        let share = isLarge ? 1 : model.share(of: entry)
-        let color = stop.isLate ? (showsLate ? Palette.alert : Palette.faint) : Palette.ink
-        return GeometryReader { proxy in
-            let width = max(0, proxy.size.width - Tape.margin) * share * (isGrown ? 1 : 0)
-            Group {
-                if entry.isPlanned {
-                    TapeEnd().stroke(Palette.bandTick, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                } else {
-                    TapeEnd().fill(color)
-                }
-            }
-            .frame(width: width, height: 6)
-        }
-        .frame(height: 6)
-        .offset(y: -3)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    /// Vom Band bis kurz vor den Rand: der Fälligkeitstag. Rot ist überfällig, gestrichelt noch nicht gesendet.
+    private func line(_ entry: TapeModel.Entry, at stop: TapeModel.Stop) -> some View {
+        let color = stop.isLate && showsLate ? Palette.alert : (entry.isPlanned ? Palette.bandTick : Palette.tick)
+        return TapeLine()
+            .trim(from: 0, to: isGrown ? 1 : 0)
+            .stroke(color, style: StrokeStyle(lineWidth: 1.5, dash: entry.isPlanned ? [4, 3] : []))
+            .frame(height: 1.5)
+            .padding(.trailing, Tape.margin)
+            .offset(y: -0.75)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    /// Weitere Einträge am selben Tag trennt nur eine feine Linie ab der Schrift.
+    private var divider: some View {
+        Hairline()
+            .padding(.leading, Tape.text(isLarge) - Tape.band(isLarge))
+            .padding(.trailing, Tape.margin)
     }
 }
 
@@ -161,35 +165,41 @@ extension TapeList where Now == EmptyView {
     }
 }
 
-/// Balken: links am Band gerade, rechts rund.
-private struct TapeEnd: Shape {
+private struct TapeLine: Shape {
     func path(in rect: CGRect) -> Path {
-        UnevenRoundedRectangle(bottomTrailingRadius: 3, topTrailingRadius: 3).path(in: rect)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return path
     }
 }
 
 /// „Heute“ auf der Linie, in Knopffarbe.
 struct TapeCapsule: View {
     let text: String
+    /// Auf Limette immer schwarz mit weißer Schrift, auch dunkel.
+    var isOnLime = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let isLarge = typeSize.isAccessibilitySize
         Text(text)
             .font(.appFixed(isLarge ? 36 : 14.5, .semibold))
-            .foregroundStyle(Palette.onButton)
+            .foregroundStyle(isOnLime ? Color.white : Palette.onButton)
             .padding(.horizontal, isLarge ? 18 : 10)
             .frame(minWidth: 62, minHeight: isLarge ? 52 : 26)
-            .background(Palette.button, in: Capsule())
+            .background(isOnLime ? Palette.onLime : Palette.button, in: Capsule())
     }
 }
 
-/// Ein Stück Band von einer Haltestelle bis zur nächsten: je Tag ein Strich, Montage länger. Gestaucht steht „⋯“.
+/// Ein Stück Band von einer Haltestelle bis zur nächsten: je Tag ein Strich, Montage länger, aber nur, wenn das Stück genau
+/// im Maß liegt (`TapeModel.tickedDays`). Eine lange Lücke unterbricht das Band sichtbar.
 private struct TapeSegment: View {
     let stop: TapeModel.Stop
     let start: Date
     let pace: CGFloat
     let isLate: Bool
+    var isPlain = false
 
     var body: some View {
         Canvas { context, size in
@@ -198,9 +208,11 @@ private struct TapeSegment: View {
                 let strip = CGRect(x: size.width - Tape.late, y: 0, width: Tape.late, height: size.height)
                 context.fill(Path(strip), with: .color(Palette.alert))
             }
-            if stop.isSqueezed {
-                TapePen.gap(context, x: (size.width - (isLate ? Tape.late : 0)) / 2, y: size.height / 2)
-            } else {
+            if stop.isSqueezed, !isPlain {
+                let hole = CGRect(x: 0, y: size.height / 2 - 12, width: size.width, height: 24)
+                context.fill(Path(hole), with: .color(Palette.canvas))
+                TapePen.gap(context, x: size.width / 2, y: size.height / 2)
+            } else if !isPlain {
                 drawDays(context, size: size)
             }
         }
@@ -208,11 +220,8 @@ private struct TapeSegment: View {
     }
 
     private func drawDays(_ context: GraphicsContext, size: CGSize) {
-        // Nach der letzten Haltestelle läuft das Band im Maßstab weiter.
-        let step = stop.daysToNext.map { size.height / CGFloat($0) } ?? pace
-        let count = stop.daysToNext ?? Int(size.height / pace) + 1
-        for day in 1..<max(1, count) {
-            TapePen.day(context, y: CGFloat(day) * step, width: size.width, isMonday: TapePen.isMonday(start, plus: day),
+        for day in TapeModel.tickedDays(height: size.height, days: stop.daysToNext, pace: pace) {
+            TapePen.day(context, y: CGFloat(day) * pace, width: size.width, isMonday: TapePen.isMonday(start, plus: day),
                         color: isLate ? Color.white.opacity(0.85) : Palette.bandTick, longest: isLate ? Tape.late : 15)
         }
     }
@@ -298,38 +307,15 @@ struct TapeText: View {
     }
 }
 
-/// Unterzeile der großen Zahl; rechts erklärt ein kleiner Balken einmal, was die Länge bedeutet.
+/// Unterzeile der großen Zahl; sehr große Schrift nur begrenzt, damit der erste Eintrag mit seinem Knopf ins Bild passt.
 struct TapeCaption: View {
     let text: String
-    var showsLegend: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if showsLegend, !typeSize.isAccessibilitySize {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    words.fixedSize()
-                    Spacer(minLength: 0)
-                    legend
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    words
-                    legend
-                }
-            }
-        } else {
-            words
-        }
-    }
-
-    private var words: some View { Text(text).font(.app(.body)).foregroundStyle(Palette.muted) }
-
-    private var legend: some View {
-        HStack(spacing: 7) {
-            TapeEnd().fill(Palette.ink).frame(width: 22, height: 6)
-            Text(T("tape.legend")).font(.app(.footnote)).foregroundStyle(Palette.muted).lineLimit(1)
-        }
-        .fixedSize()
-        .accessibilityHidden(true)
+        Text(text)
+            .font(.app(.body))
+            .foregroundStyle(Palette.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }

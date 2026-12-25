@@ -1,8 +1,8 @@
-# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Maßband, höchstens 26 Fotos.
-# Die Nummern 01 bis 09 heißen wie die Entwurfsbilder. Leer-Zustände zuerst, jedes Foto legt seine Beispieldaten neu an.
+# Name und Startargumente je Bildschirmfoto ("dark"/"light" schaltet das Aussehen um). Stand 25.12.2026: Maßband, zweite Fassung, höchstens 26 Fotos.
+# Die Nummern 01 bis 15 heißen wie die Entwurfsbilder. Leer-Zustände zuerst, jedes Foto legt seine Beispieldaten neu an.
 light
-10-leer-rechnungen -shotStage 2 -seedDemo YES -seedSet empty -startTab invoices
-11-leer-angebote -shotStage 2 -seedDemo YES -seedSet empty -startTab offers
+14-leer -shotStage 2 -seedDemo YES -seedSet empty -startTab invoices
+16-leer-angebote -shotStage 2 -seedDemo YES -seedSet empty -startTab offers
 01-einstieg -shotStage 0
 02-rechnungen -shotStage 2 -seedDemo YES -startTab invoices
 03-aufmass -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure
@@ -10,22 +10,22 @@ light
 05-bezahlt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
 06-angebote -shotStage 2 -seedDemo YES -startTab offers
 07-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES
-08-groesste-schrift -shotStage 2 -seedDemo YES -startTab invoices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-09-dichte-termine -shotStage 2 -seedDemo YES -seedSet dense -startTab invoices
-12-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
-13-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
-14-aus-foto -shotStage 2 -seedDemo YES -shotScan YES
-15-einstieg-grosse-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-16-aufmass-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-17-senden-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-bezahlt-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-fr-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -AppleLanguages (fr) -AppleLocale fr_FR
-21-pl-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
+09-groesste-schrift -shotStage 2 -seedDemo YES -startTab invoices -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -startTab invoices -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11-dichte-termine -shotStage 2 -seedDemo YES -seedSet dense -startTab invoices
+12-bezahlt-groesste-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+13-bezahlt-groesste-schrift-gerollt -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid -shotScrollTo middle -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+17-rechnung-schreiben -shotStage 2 -seedDemo YES -startTab invoices -shotOpen editor
+18-kunde -shotStage 2 -seedDemo YES -startTab customers -shotOpen customer
+19-einstieg-grosse-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20-senden-grosse-schrift -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-bezahlseite-grosse-schrift -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-angebote-grosse-schrift -shotStage 2 -seedDemo YES -startTab offers -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-fr-rechnungen -shotStage 2 -seedDemo YES -startTab invoices -AppleLanguages (fr) -AppleLocale fr_FR
+24-fr-senden -shotStage 2 -seedDemo YES -startTab invoices -shotOpen send -AppleLanguages (fr) -AppleLocale fr_FR
+25-pl-bezahlseite -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES -AppleLanguages (pl) -AppleLocale pl_PL
 dark
-22-einstieg-dunkel -shotStage 0
-23-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
-24-aufmass-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen measure
-25-bezahlt-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
+08-rechnungen-dunkel -shotStage 2 -seedDemo YES -startTab invoices
+15-bezahlt-dunkel -shotStage 2 -seedDemo YES -startTab invoices -shotOpen paid
 26-bezahlseite-dunkel -shotStage 2 -seedDemo YES -seedSet paywall -showPaywall YES
 light

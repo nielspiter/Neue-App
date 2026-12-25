@@ -570,6 +570,16 @@ final class BillingStore {
         persist()
     }
 
+    /// „Rückgängig“ gleich nach dem Erfassen: nimmt genau diese Zahlung wieder heraus. Die Rechnung selbst bleibt, wie sie ist.
+    @discardableResult
+    func removePayment(_ paymentID: UUID, from id: UUID) -> Bool {
+        guard let index = data.documents.firstIndex(where: { $0.id == id }),
+              data.documents[index].payments.contains(where: { $0.id == paymentID }) else { return false }
+        data.documents[index].payments.removeAll { $0.id == paymentID }
+        persist()
+        return true
+    }
+
     /// Restbetrag als bezahlt erfassen.
     func markPaid(_ id: UUID, date: Date = .now) {
         guard let doc = document(id) else { return }

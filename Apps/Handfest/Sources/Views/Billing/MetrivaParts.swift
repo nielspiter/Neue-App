@@ -171,12 +171,15 @@ extension LedgerRow where Trailing == EmptyView {
 
 /// Knopf in einer Zeile: 44 pt hohe Kapsel mit feinem Rand (z. B. „Erinnern“).
 struct OutlinePillStyle: ButtonStyle {
+    /// Weniger Rand, wenn zwei Kapseln nebeneinander passen sollen.
+    var inset: CGFloat = 18
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline, .semibold))
             .foregroundStyle(Palette.ink)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, inset)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
             .overlay(Capsule().strokeBorder(Palette.tick, lineWidth: 1.2))
@@ -187,12 +190,14 @@ struct OutlinePillStyle: ButtonStyle {
 
 /// Dieselbe Kapsel in Schwarz für die eine Zeile, die zuerst dran ist.
 struct SolidPillStyle: ButtonStyle {
+    var inset: CGFloat = 18
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.app(.subheadline, .semibold))
             .foregroundStyle(Palette.onButton)
             .multilineTextAlignment(.center)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, inset)
             .padding(.vertical, 6)
             .frame(minHeight: 44)
             .background(Palette.button, in: Capsule())

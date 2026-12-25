@@ -73,7 +73,7 @@ struct MeasureSheet: View {
                         .frame(height: isLarge ? 226 : 238)
                         .animation(.easeOut(duration: 0.2), value: measurement)
                     VStack(alignment: .leading, spacing: 0) {
-                        modePicker.padding(.top, 14).padding(.bottom, 8)
+                        modePicker.padding(.top, 18).padding(.bottom, 8)
                         ForEach(measurement.walls + measurement.deductions) { partRow($0).padding(.top, isStacked ? 16 : 8) }
                         addButtons.padding(.top, 16)
                         work
@@ -363,7 +363,7 @@ struct MeasureSheet: View {
         let own = title.trimmingCharacters(in: .whitespaces)
         let name = article?.item.title ?? own
         return VStack(alignment: .leading, spacing: 0) {
-            Hairline().padding(.top, 22)
+            Hairline().padding(.top, 34)
             NavigationLink {
                 MeasureWorkPage(articles: articles, selectedID: article?.id, articleID: $articleID, isOwn: $isOwn,
                                 title: $title, price: $price, remember: $remember)
@@ -386,7 +386,6 @@ struct MeasureSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            Hairline()
         }
     }
 

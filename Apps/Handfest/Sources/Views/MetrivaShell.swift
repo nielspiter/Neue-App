@@ -52,7 +52,7 @@ struct MetrivaShell<Invoices: View, Offers: View, Customers: View, More: View>: 
     private var bar: some View {
         HStack(alignment: .top, spacing: 0) {
             tab("invoices", T("tab.invoices"), "doc.text")
-            tab("offers", T("tab.offers"), "text.bubble")
+            tab("offers", T("tab.offers"), "checkmark.rectangle.portrait")
             newButton
             tab("customers", T("tab.customers"), "person.2")
             tab("more", T("tab.more"), "ellipsis")
@@ -135,6 +135,7 @@ struct PageHeader<Trailing: View>: View {
                 .foregroundStyle(Palette.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 8)
             trailing()
