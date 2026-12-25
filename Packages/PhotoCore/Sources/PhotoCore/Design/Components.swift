@@ -431,11 +431,12 @@ public struct KeyValueRow: View {
     }
 }
 
-/// Hinweis, dass gerade ein Beispiel-Ergebnis gezeigt wird (Demo-Modus).
+/// Hinweis, dass gerade ein Beispiel-Ergebnis gezeigt wird (Demo-Modus). Schrift in der normalen Textfarbe auf hellem
+/// Grau (Orange auf hellem Orange war zu schwach).
 public struct DemoPill: View {
     public init() {}
 
     public var body: some View {
-        InfoPill(L("demo.pill"), systemImage: "theatermasks.fill", tint: .orange)
+        InfoPill(L("demo.pill"), systemImage: "theatermasks.fill", tint: .primary)
     }
 }
