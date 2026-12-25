@@ -215,7 +215,9 @@ struct NightHomeView: View {
     /// „Leise ab 6:40, laut um 7:00“.
     @ViewBuilder private var times: some View {
         if let alarm = engine.currentAlarm {
-            Text(NightScreen.times(alarm: alarm, window: engine.currentWindow))
+            // Sehr große Schrift: leise und laut je in einer Zeile, sonst steht die Uhrzeit allein.
+            let line = NightScreen.times(alarm: alarm, window: engine.currentWindow)
+            Text(isBig ? line.replacingOccurrences(of: ", ", with: ",\n") : line)
                 .font(Typo.scaled(17, weight: .regular, limit: 34)).monospacedDigit().foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }

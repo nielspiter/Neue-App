@@ -137,10 +137,17 @@ final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
         drawRows()
     }
 
+    /// 1, wenn in dieser Reihe zwei Ziffern stehen, sonst 0.
+    private func digits(_ row: Int) -> CGFloat { text(scale.value(at: row)).count > 1 ? 1 : 0 }
+
     private func drawRows() {
         let middle = contentOffset.y + bounds.height / 2
         let nearest = row(at: contentOffset.y)
         let small = 36 / size
+        // Zweistellige Nachbarn ruhen mittig über und unter einer zweistelligen Zahl, einstellige über deren rechter Ziffer.
+        let place = middle / pitch - 0.5
+        let part = min(max(place - place.rounded(.down), 0), 1)
+        let pair = digits(Int(place.rounded(.down))) * (1 - part) + digits(Int(place.rounded(.down)) + 1) * part
         for (index, label) in labels.enumerated() {
             let own = nearest + index - labels.count / 2
             label.isHidden = own < 0 || own >= scale.total
@@ -156,7 +163,10 @@ final class WheelScrollView: UIScrollView, UIScrollViewDelegate {
             }
             label.transform = .identity
             label.bounds = CGRect(x: 0, y: 0, width: bounds.width, height: pitch)
-            label.center = CGPoint(x: bounds.width * 0.755, y: y)
+            let isPair = word.count > 1
+            let shift = 0.255 * pair
+            label.layer.anchorPoint.x = isPair ? 0.755 - shift : 0.755
+            label.center = CGPoint(x: bounds.width * (0.755 - shift * (isPair ? 1 : away)), y: y)
             let factor = 1 - away * (1 - small)
             label.transform = CGAffineTransform(scaleX: factor, y: factor)
             label.alpha = 1 - away * 0.4
