@@ -25,18 +25,14 @@ struct StartSeite: View {
     private var gross: Bool { schrift.isAccessibilitySize }
 
     var body: some View {
-        FotoSeite(bild: CGSize(width: 3, height: 4), obenHell: FotoMass.obenHell([gezeigt.first, gezeigt.last]), art: .start) { platz in
+        FotoSeite(bild: CGSize(width: 3, height: 4), oberRand: FotoMass.oberRand([gezeigt.first, gezeigt.last]), art: .start) { platz in
             FotoStreifen(bilder: gezeigt, ausschnitt: gross ? 0.78 : 0.5)
                 .overlay(alignment: .topLeading) { linie(platz.flaeche) }
                 .overlay { if !gross { marken(platz.flaeche) } }
                 .accessibilityElement()
                 .accessibilityLabel(T("start.bild", BefundText.satz(fehler)))
         } inhalt: {
-            VStack(alignment: .leading, spacing: 12) {
-                if gross { WortPaar(links: BefundText.archivTitel(fehler), rechts: T("marke.gerichtet")).padding(.top, -8) }
-                Satz(T("start.satz"))
-            }
-            .padding(.top, 4)
+            Satz(T("start.satz")).padding(.top, 4)
         } fuss: {
             VStack(spacing: 0) {
                 HauptKnopf(titel: T("scan.button"), aktion: pruefen)

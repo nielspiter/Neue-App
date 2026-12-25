@@ -16,8 +16,8 @@ struct FotoPlatz: Equatable {
 enum FotoMass {
     enum Seitenart { case normal, serie, gross, start, startGross }
 
-    /// Ein Hochformat 3:4 reicht randlos bis an den oberen Rand. Jedes andere Foto steht ganz und unbeschnitten auf ruhigem Grund unter dem
-    /// Zurück-Knopf, oder daneben, wenn es dort größer wird (schmale Fotos, sehr große Schrift). `uhr` = Höhe der Statusleiste.
+    /// Feste Bühne: Jedes Foto, das in voller Breite passt, beginnt oben am Bildschirmrand; der Befund folgt immer im selben Abstand.
+    /// Sehr hohe Fotos stehen neben dem Zurück-Knopf, sehr flache (Panorama) darunter. Nie beschnitten. `uhr` = Höhe der Statusleiste.
     static func platz(_ bild: CGSize, breite: CGFloat, ganz: CGFloat, uhr: CGFloat, art: Seitenart = .normal) -> FotoPlatz {
         let grenze: CGFloat
         switch art {
@@ -30,13 +30,14 @@ enum FotoMass {
         // Nur das Beispiel auf dem Start darf beschnitten werden.
         if art == .start || art == .startGross { return FotoPlatz(flaeche: CGSize(width: breite, height: min(breite * 4 / 3, grenze)), oben: 0) }
         let hoehe = breite * bild.height / bild.width
-        if art == .normal, (1.3...1.36).contains(bild.height / bild.width), hoehe <= ganz * 0.63 {
+        // Unter Uhr und Knopf muss genug Foto übrig bleiben. In der Serie steht oben die Zählung.
+        if art != .serie, hoehe >= uhr + 150, hoehe <= (art == .gross ? grenze : ganz * 0.63) {
             return FotoPlatz(flaeche: CGSize(width: breite, height: hoehe), oben: 0)
         }
         let darunter = eingepasst(bild, in: CGSize(width: breite, height: max(80, grenze - uhr - 60))).size
         let daneben = eingepasst(bild, in: CGSize(width: max(80, breite - 136), height: max(80, grenze - uhr - 2))).size
-        // In der Serie steht zwischen den Knöpfen die Zählung.
-        if art != .serie, daneben.width > darunter.width { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
+        // Daneben beginnt das Foto höher; dafür darf es ein wenig schmaler sein.
+        if art != .serie, daneben.width >= darunter.width * 0.9 { return FotoPlatz(flaeche: daneben, oben: uhr + 2) }
         return FotoPlatz(flaeche: darunter, oben: uhr + 60)
     }
 
@@ -63,17 +64,25 @@ enum FotoMass {
         return CGRect(x: (flaeche.width - w) / 2, y: (flaeche.height - h) / 2, width: w, height: h)
     }
 
-    /// Ab dieser mittleren Helligkeit (Bildwerte 0…1) braucht die helle Uhr einen Schatten. Darunter hat Weiß etwa 4 : 1 Kontrast.
+    /// Wie das Foto dort aussieht, wo links die Uhr und rechts die Symbole stehen.
+    enum OberRand { case dunkel, gemischt, hell }
+
+    /// Ab dieser mittleren Helligkeit (Bildwerte 0…1) ist dunkle Schrift besser zu lesen als weiße. Weiß hat darunter etwa 4 : 1 Kontrast.
     static let obenHellAb: CGFloat = 0.5
 
-    /// Ist eines der Bilder dort hell, wo links die Uhr und rechts die Symbole stehen? Das erste und das letzte Drittel zählen einzeln.
-    static func obenHell(_ bilder: [UIImage?]) -> Bool { bilder.contains { bild in bild.map { eckeHell($0) } ?? false } }
+    /// Überall dunkel: helle Uhr. Überall hell: dunkle Uhr, kein Schatten im Foto. Gemischt (vorher dunkel, nachher hell): helle Uhr mit leichtem Schatten.
+    static func oberRand(_ bilder: [UIImage?]) -> OberRand {
+        let ecken = bilder.compactMap { $0 }.flatMap { eckenHell($0) }
+        guard ecken.contains(true) else { return .dunkel }
+        return ecken.contains(false) ? .gemischt : .hell
+    }
 
-    private static func eckeHell(_ bild: UIImage) -> Bool {
-        guard let cg = bild.cgImage, cg.width >= 3, cg.height >= 10 else { return false }
-        let feld = cg.width / 3
-        return [0, cg.width - feld].contains { x in
-            guard let ecke = cg.cropping(to: CGRect(x: x, y: 0, width: feld, height: cg.height / 10)) else { return false }
+    /// Das erste und das letzte Drittel zählen einzeln, so tief, wie die Statusleiste ins Foto reicht.
+    private static func eckenHell(_ bild: UIImage) -> [Bool] {
+        guard let cg = bild.cgImage, cg.width >= 7, cg.height >= 1 else { return [] }
+        let feld = cg.width / 3, tief = min(cg.height, cg.width * 15 / 100)
+        return [0, cg.width - feld].map { x in
+            guard let ecke = cg.cropping(to: CGRect(x: x, y: 0, width: feld, height: tief)) else { return false }
             return helligkeit(ecke) >= obenHellAb
         }
     }
@@ -104,7 +113,7 @@ struct FotoGanz: View {
     }
 }
 
-/// Meldet, wo ein Bild auf dem Bildschirm endet (für die Farbe der Uhr beim Rollen).
+/// Meldet, wo ein Bild oder der Text auf dem Bildschirm endet (für die Farbe der Uhr und die Linie über dem Fuß).
 struct UnterkanteMesser: View {
     @Binding var unterkante: CGFloat
 
@@ -118,36 +127,24 @@ struct UnterkanteMesser: View {
     }
 }
 
-/// Meldet die Höhe des festen Fußes, damit der Text genau darüber abschließt.
-struct HoehenMesser: View {
-    @Binding var hoehe: CGFloat
-
-    var body: some View {
-        GeometryReader { g in
-            Color.clear
-                .onAppear { hoehe = g.size.height }
-                .onChange(of: g.size.height) { _, neu in hoehe = neu }
-        }
-    }
-}
-
-/// Schatten hinter der hellen Uhr, wenn das Foto dort hell ist.
+/// Leichter Schatten hinter der hellen Uhr, nur wenn das Foto dort teils dunkel, teils hell ist. Läuft ohne Kante aus, damit kein Balken entsteht.
 struct UhrVerlauf: View {
     var body: some View {
-        LinearGradient(stops: [.init(color: .black.opacity(0.58), location: 0), .init(color: .black.opacity(0.42), location: 0.5),
+        LinearGradient(stops: [.init(color: .black.opacity(0.34), location: 0), .init(color: .black.opacity(0.32), location: 0.3),
+                               .init(color: .black.opacity(0.2), location: 0.55), .init(color: .black.opacity(0.07), location: 0.8),
                                .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
-            .frame(height: 104)
+            .frame(height: 124)
             .allowsHitTesting(false)
     }
 }
 
-/// Aufbau jeder Foto-Seite: oben das Foto, Satz und Zeilen direkt über dem festen Hauptknopf. Freier Raum gehört dem Foto, nie dem Text.
+/// Aufbau jeder Foto-Seite: oben das Foto, in festem Abstand darunter Satz und Zeilen, fest unten der Hauptknopf. Was übrig bleibt, bleibt unten frei.
 /// Passt nicht alles, rollt die Seite; sobald das Foto die Uhr freigibt, bekommt die Uhr wieder festen Grund.
 struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     /// Seitenverhältnis des Fotos (Breite mal Höhe in beliebiger Einheit).
     let bild: CGSize
-    /// Oberes Zehntel des Fotos hell: Verlauf hinter der Uhr.
-    var obenHell = false
+    /// Helligkeit des Fotos hinter der Uhr.
+    var oberRand = FotoMass.OberRand.dunkel
     /// Symbol und Aufgabe des runden Knopfs oben; nil = keiner.
     var zurueck: (() -> Void)?
     var symbol = "chevron.left"
@@ -155,10 +152,12 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
     var markeOben: String?
     /// Titel oben in der Mitte (nur Serien).
     var titelOben: String?
+    /// Steht oben neben dem Zurück-Knopf (Umschalter der Streifen).
+    var kopfRechts: AnyView?
     var art = FotoMass.Seitenart.normal
     /// Bei sehr großer Schrift rückt das Foto zusammen, damit alle Zeilen Platz haben. Die Streifen zum Auswählen bleiben breit.
     var schrumpft = true
-    /// Steht direkt unter dem Foto und ist genauso breit; der übrige Text schließt dann oben an (Streifen zum Auswählen).
+    /// Steht direkt unter dem Foto und ist genauso breit (Werte der Streifen).
     var zeileUnterFoto: AnyView?
     @ViewBuilder let foto: (FotoPlatz) -> Foto
     @ViewBuilder let inhalt: () -> Inhalt
@@ -166,7 +165,7 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
 
     @Environment(\.dynamicTypeSize) private var schrift
     @State private var unterkante: CGFloat = 1000
-    @State private var fussHoehe: CGFloat = 54
+    @State private var ende: CGFloat = 0
 
     private var gross: Bool { schrift.isAccessibilitySize }
 
@@ -174,23 +173,17 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
         GeometryReader { geo in
             let uhr = geo.safeAreaInsets.top, ganz = geo.size.height + uhr + geo.safeAreaInsets.bottom
             let p = FotoMass.platz(bild, breite: geo.size.width, ganz: ganz, uhr: uhr, art: wirklicheArt)
-            // Bis zum Fuß; 1 Punkt weniger, damit Gerundetes nicht rollt.
-            let sichtbar = max(0, geo.size.height + uhr - fussHoehe - 17)
-            // Kurze Fotos stehen in der Mitte ihres Raums, beim Prüfen und danach an derselben Stelle.
-            let luft = p.randlos ? 0 : max(0, (ganz * 0.65 - p.unten) / 2)
             let uhrImFoto = p.randlos && unterkante > uhr + 8
             ZStack(alignment: .top) {
-                ScrollView {
-                    seite(p, luft: luft).frame(minHeight: sichtbar)
-                }
-                .scrollBounceBehavior(.basedOnSize)
-                .fuss { fuss().background { HoehenMesser(hoehe: $fussHoehe) } }
-                .ignoresSafeArea(edges: .top)
+                ScrollView { seite(p) }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .fuss(ende: ende) { fuss() }
+                    .ignoresSafeArea(edges: .top)
                 // Fester Grund hinter der Uhr, sobald dort kein Foto mehr liegt.
                 Farbe.grund.frame(height: uhr).offset(y: -uhr).opacity(uhrImFoto ? 0 : 1).allowsHitTesting(false)
                 kopfzeile(uhrImFoto)
             }
-            .uhr(hell: uhrImFoto)
+            .uhr(uhrImFoto ? (oberRand == .hell ? .dunkel : .hell) : .eigen)
         }
         .grund()
         .accessibilityAction(.escape) { zurueck?() }
@@ -201,26 +194,24 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
         return art == .start ? .startGross : .gross
     }
 
-    private func seite(_ p: FotoPlatz, luft: CGFloat) -> some View {
+    private func seite(_ p: FotoPlatz) -> some View {
         VStack(spacing: 0) {
-            Color.clear.frame(height: p.oben)
-            Spacer(minLength: 0).frame(maxHeight: luft)
             foto(p)
                 .frame(width: p.flaeche.width, height: p.flaeche.height)
-                .overlay(alignment: .top) { if obenHell && p.randlos { UhrVerlauf() } }
+                .overlay(alignment: .top) { if oberRand == .gemischt && p.randlos { UhrVerlauf() } }
                 .overlay(alignment: .topTrailing) {
                     // Randlos steht die Marke neben dem Zurück-Knopf, bei sehr großer Schrift unter dem Foto.
                     if let markeOben, !p.randlos, !gross { FotoMarke(text: markeOben).padding(12).allowsHitTesting(false) }
                 }
                 .background { UnterkanteMesser(unterkante: $unterkante) }
-            if let zeileUnterFoto { zeileUnterFoto.frame(width: p.flaeche.width) } else { Spacer(minLength: 0) }
+                .padding(.top, p.oben)
+            if let zeileUnterFoto { zeileUnterFoto.frame(width: p.flaeche.width) }
             inhalt()
-                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .background { UnterkanteMesser(unterkante: $ende) }
                 .padding(.horizontal, 20)
                 .padding(.top, zeileUnterFoto == nil ? 18 : 0)
                 .padding(.bottom, 20)
-            if zeileUnterFoto != nil { Spacer(minLength: 0) }
         }
         .frame(maxWidth: .infinity)
     }
@@ -234,8 +225,8 @@ struct FotoSeite<Foto: View, Inhalt: View, Fuss: View>: View {
                 if let zurueck {
                     RundKnopf(symbol: symbol, name: T(symbol == "xmark" ? "allgemein.schliessen" : "allgemein.zurueck"), aufFoto: aufFoto, aktion: zurueck)
                 }
-                Spacer(minLength: 0)
-                if let markeOben, aufFoto { FotoMarke(text: markeOben) }
+                if let kopfRechts { kopfRechts } else { Spacer(minLength: 0) }
+                if let markeOben, aufFoto, !gross { FotoMarke(text: markeOben) }
             }
         }
         .padding(.horizontal, 16)

@@ -69,6 +69,20 @@ enum BefundText {
     /// „½ Stufe“, „1 Stufe“, „1½ Stufen“.
     static func blenden(_ wert: Double) -> String { T(wert <= 1 ? "wert.stufe" : "wert.stufen", wert.stufe) }
 
+    /// Alles, was eine Korrektur ändert, mit seinem Maß: „+2 Stufen · 2,5°“; nil = nichts geändert.
+    static func mass(_ k: Korrektur) -> String? {
+        let teile = [BefundArt.dunkel, .gesichtImSchatten, .horizont, .zuBlau].compactMap { art -> String? in
+            let wert = k.wert(art)
+            guard wert != 0 else { return nil }
+            if art == .horizont || art.istFarbe { return zahl(wert, art) }
+            // Mit dem Schieber gibt es Zehntel, die kein Viertel sind.
+            let viertel = abs(wert * 4 - (wert * 4).rounded()) < 0.001
+            let text = viertel ? zahl(wert, art) : (wert < 0 ? "−" : "+") + abs(wert).oneDecimal
+            return T(abs(wert) <= 1 ? "wert.stufe" : "wert.stufen", text)
+        }
+        return teile.isEmpty ? nil : teile.joined(separator: "\u{00A0}· ")
+    }
+
     /// Hat die Korrektur diesen Punkt in die richtige Richtung verändert?
     static func gerichtet(_ b: Befund, _ k: Korrektur) -> Bool {
         switch b.art {

@@ -284,6 +284,18 @@ final class WirkungTests: XCTestCase {
         }
     }
 
+    /// Blauer Himmel bleibt auch auf dem fünften Streifen (+4) blau und kippt nicht ins Grünliche; bis zum Vorschlag (+2) ändert sich nichts.
+    func testHimmelBleibtBeimAufhellenBlau() {
+        let himmel = flaeche(37.0 / 255, 85.0 / 255, 123.0 / 255)
+        func farbe(_ stufen: Double) -> [Double] { labor.raster(labor.anwenden(Korrektur(belichtung: stufen), auf: himmel)).werte.prefix(3).map { Double($0) } }
+        let stark = farbe(4)
+        XCTAssertGreaterThan(stark[2], 0.98)
+        XCTAssertLessThan(stark[1], 0.88, "Grün holt Blau nicht ein: \(stark)")
+        XCTAssertGreaterThan(stark[1], farbe(2)[1], "aber heller als beim Vorschlag")
+        let linear = Double(Raster.linear(Float(85.0 / 255))) * 4
+        XCTAssertEqual(farbe(2)[1], Double(Raster.bildwert(Float(linear))), accuracy: 0.02)
+    }
+
     func testSchattenWerdenHellerHimmelBleibt() {
         let dunkel = flaeche(0.12, 0.12, 0.12).cropped(to: CGRect(x: 0, y: 0, width: 320, height: 480))
         let bild = dunkel.composited(over: flaeche(0.8, 0.8, 0.8))
@@ -621,10 +633,15 @@ final class WirkungTests: XCTestCase {
         func raster(_ bild: UIImage) throws -> Raster {
             labor.raster(CIImage(cgImage: try XCTUnwrap(bild.cgImage)), kante: 480).verkleinert(auf: 48)
         }
-        let fertig = try XCTUnwrap(Bildwerk.fertigesPaar("kueste")), gerechnet = try XCTUnwrap(Bildwerk.beispielPaar("kueste", licht: 0, kante: 1200))
-        XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "vorher")
-        XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "nachher")
-        // Start, Bezahlseite, Serie: Jedes Fünftel zeigt genau seine Fassung, vom Original bis gerichtet.
+        // Bezahlseite und leeres Archiv.
+        XCTAssertEqual(Bildwerk.fertigePaare.count, 5)
+        for b in Bildwerk.bezahlBeispiele {
+            let fertig = try XCTUnwrap(Bildwerk.fertigesPaar(b.name), b.name)
+            let gerechnet = try XCTUnwrap(Bildwerk.beispielPaar(b.name, licht: b.licht, kante: 1200), b.name)
+            XCTAssertLessThan(abstand(try raster(fertig.vorher), try raster(gerechnet.vorher)), 0.06, "\(b.name) vorher")
+            XCTAssertLessThan(abstand(try raster(fertig.nachher), try raster(gerechnet.nachher)), 0.06, "\(b.name) nachher")
+        }
+        // Start, Serie: Jedes Fünftel zeigt genau seine Fassung, vom Original bis gerichtet.
         let reihen: [(streifen: [UIImage], vorlage: CIImage)] = [
             (streifen: Bildwerk.startStreifen, vorlage: Bildwerk.beispiel(AppRecipe.beispielFoto)),
             (streifen: Bildwerk.vollStreifen, vorlage: Bildwerk.beispiel(Bildwerk.vollFoto, licht: Bildwerk.vollLicht, kante: 1200))

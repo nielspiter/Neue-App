@@ -113,7 +113,7 @@ struct RootView: View {
             let eintraege = await Task.detached(priority: .userInitiated) { BeispielArchiv.rechnen() }.value
             for e in eintraege {
                 let tag = Calendar.current.date(byAdding: .day, value: -e.tage, to: .now) ?? .now
-                context.insert(Abzug(datum: tag, vorher: e.vorher, nachher: e.nachher, punkte: e.punkte, korrektur: e.korrektur, stufe: e.stufe))
+                context.insert(Abzug(datum: tag, vorher: e.vorher, nachher: e.nachher, punkte: e.punkte, korrektur: e.korrektur))
             }
             try? await Task.sleep(for: .seconds(2))
             Bildwerk.fotoBereit()
@@ -131,7 +131,6 @@ enum BeispielArchiv {
         let nachher: Data
         let punkte: [String]
         let korrektur: Korrektur
-        let stufe: Int?
     }
 
     static let liste: [(name: String, licht: Double, tage: Int)] = [
@@ -145,7 +144,7 @@ enum BeispielArchiv {
             let befunde = BefundRegeln.befunde(aus: Bildwerk.labor.messen(bild)).filter { !$0.art.istFarbe }
             let k = Korrektur.vorschlag(fuer: befunde, mitFarbe: false)
             guard let vor = Bildwerk.jpeg(bild, qualitaet: 0.85), let nach = Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: bild), qualitaet: 0.85) else { return nil }
-            return Eintrag(tage: b.tage, vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k, stufe: k.stufe(fuer: befunde))
+            return Eintrag(tage: b.tage, vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k)
         }
     }
 }

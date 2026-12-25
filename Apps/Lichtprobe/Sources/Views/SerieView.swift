@@ -207,6 +207,7 @@ struct SerieView: View {
     @State private var auswahl: [PhotosPickerItem] = []
     @State private var zeigeAuswahl = false
     @State private var ansicht: SerienZiel?
+    @State private var ende: CGFloat = 0
 
     private var gross: Bool { schrift.isAccessibilitySize }
     private var voll: Bool { core.purchases.hasAccess }
@@ -264,7 +265,7 @@ struct SerieView: View {
             }
         }
         .deckendeUhr()
-        .fuss { fussKnopf }
+        .fuss(ende: ende) { fussKnopf }
         .grund()
     }
 
@@ -274,6 +275,7 @@ struct SerieView: View {
                 SeitenKopf(titel: T("serie.titel"), zeile: kopfZeile) { if !serie.arbeitet { menue } }
                 if serie.arbeitet { laeuft } else { gruppen }
             }
+            .background { UnterkanteMesser(unterkante: $ende) }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
         }
@@ -345,6 +347,7 @@ struct SerieView: View {
             }
             meldung
         }
+        .background { UnterkanteMesser(unterkante: $ende) }
         .padding(.horizontal, 20)
         .padding(.bottom, 20)
     }
@@ -398,31 +401,41 @@ struct SerieView: View {
     }
 
     /// Was einen Blick braucht: drei gleich große Bilder mit dem Grund. Sind es mehr, steht auf dem dritten, wie viele noch folgen.
+    /// Bei sehr großer Schrift steht der Grund neben dem Bild statt darin.
     private func grosse(_ fotos: [SerienBild]) -> some View {
         let anordnung = gross ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 3))
-        let mehr = fotos.count - 3
         return anordnung {
             ForEach(Array(fotos.prefix(3).enumerated()), id: \.element.id) { i, foto in
+                let mehr = i == 2 ? max(0, fotos.count - 3) : 0
                 Button { oeffnen(fotos, ab: foto) } label: {
-                    Farbe.flaeche
-                        .frame(maxWidth: .infinity)
-                        .frame(height: gross ? 200 : 150)
-                        .overlay { Image(uiImage: foto.vorher).resizable().scaledToFill() }
-                        .overlay {
-                            if i == 2 && mehr > 0 {
-                                Farbe.dunkelImFoto.opacity(0.55).overlay { Text("+\(mehr)").schrift(.abschnitt).foregroundStyle(.white) }
-                            }
+                    if gross {
+                        HStack(spacing: 14) {
+                            blickBild(foto, mehr: mehr).frame(width: 120, height: 96)
+                            Text(grund(foto)).schrift(.text).foregroundStyle(Farbe.tinte).multilineTextAlignment(.leading)
+                            Spacer(minLength: 0)
+                            Pfeil()
                         }
-                        .overlay(alignment: .bottomLeading) {
-                            if !(i == 2 && mehr > 0) { FotoMarke(text: grund(foto)).padding(8) }
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                         .contentShape(Rectangle())
+                    } else {
+                        blickBild(foto, mehr: mehr)
+                            .frame(height: 150)
+                            .overlay(alignment: .bottomLeading) { if mehr == 0 { FotoMarke(text: grund(foto)).padding(8) } }
+                            .contentShape(Rectangle())
+                    }
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(vorlesen(foto))
             }
         }
+    }
+
+    private func blickBild(_ foto: SerienBild, mehr: Int) -> some View {
+        Farbe.flaeche
+            .overlay { Image(uiImage: foto.vorher).resizable().scaledToFill() }
+            .overlay {
+                if mehr > 0 { Farbe.dunkelImFoto.opacity(0.55).overlay { Text("+\(mehr)").schrift(.abschnitt).foregroundStyle(.white) } }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 
     /// Kleine Kacheln, 68 × 88. Bei gerichteten Fotos zeigt das linke Stück das Original. Ab sechs Fotos rollt die Reihe zur Seite.

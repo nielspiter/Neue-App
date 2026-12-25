@@ -2,19 +2,22 @@ import SwiftUI
 import UIKit
 import ObjectiveC
 
-/// Uhr und Symbole oben hell, solange ein Foto bis an den oberen Rand reicht. SwiftUI kann das nur über eine sichtbare Navigationsleiste;
+/// Uhr und Symbole oben passend zum Foto (hell oder dunkel), solange es bis an den oberen Rand reicht. SwiftUI kann das nur über eine sichtbare Navigationsleiste;
 /// hier gibt es keine. Darum antwortet der oberste View-Controller auf die Frage von iOS nach der Uhrfarbe mit unserem Stand.
 /// Klappt das einmal nicht, bleibt es bei der normalen Uhr, mehr passiert nicht.
 @MainActor
 enum Uhr {
+    /// `eigen` = wie iOS sie sonst zeigt, je nach Hell oder Dunkel.
+    enum Ton: Sendable { case eigen, hell, dunkel }
+
     /// Wünsche der sichtbaren Seiten; der jüngste gilt.
-    private static var wuensche: [(id: UUID, hell: Bool)] = []
+    private static var wuensche: [(id: UUID, ton: Ton)] = []
     private static var vorbereitet = Set<ObjectIdentifier>()
 
-    static var hell: Bool { wuensche.last?.hell ?? false }
+    static var ton: Ton { wuensche.last?.ton ?? .eigen }
 
-    static func setze(_ id: UUID, _ hell: Bool) {
-        if let i = wuensche.firstIndex(where: { $0.id == id }) { wuensche[i].hell = hell } else { wuensche.append((id: id, hell: hell)) }
+    static func setze(_ id: UUID, _ ton: Ton) {
+        if let i = wuensche.firstIndex(where: { $0.id == id }) { wuensche[i].ton = ton } else { wuensche.append((id: id, ton: ton)) }
         anwenden()
     }
 
@@ -47,12 +50,15 @@ enum Uhr {
         let alterStil = unsafeBitCast(method_getImplementation(m1), to: Stil.self)
         let altesKind = unsafeBitCast(method_getImplementation(m2), to: Kind.self)
         let neuerStil: @convention(block) (UIViewController) -> UIStatusBarStyle = { c in
-            let hell = MainActor.assumeIsolated { Uhr.hell }
-            return hell ? .lightContent : alterStil(c, stil)
+            switch MainActor.assumeIsolated({ Uhr.ton }) {
+            case .hell: return .lightContent
+            case .dunkel: return .darkContent
+            case .eigen: return alterStil(c, stil)
+            }
         }
         let neuesKind: @convention(block) (UIViewController) -> UIViewController? = { c in
-            let hell = MainActor.assumeIsolated { Uhr.hell }
-            return hell ? nil : altesKind(c, kind)
+            let ton = MainActor.assumeIsolated { Uhr.ton }
+            return ton == .eigen ? altesKind(c, kind) : nil
         }
         class_replaceMethod(klasse, stil, imp_implementationWithBlock(neuerStil), method_getTypeEncoding(m1))
         class_replaceMethod(klasse, kind, imp_implementationWithBlock(neuesKind), method_getTypeEncoding(m2))
@@ -60,24 +66,24 @@ enum Uhr {
 }
 
 private struct UhrFarbe: ViewModifier {
-    let hell: Bool
+    let ton: Uhr.Ton
     @State private var id = UUID()
 
     func body(content: Content) -> some View {
         content
-            .onAppear { Uhr.setze(id, hell) }
-            .onChange(of: hell) { _, neu in Uhr.setze(id, neu) }
+            .onAppear { Uhr.setze(id, ton) }
+            .onChange(of: ton) { _, neu in Uhr.setze(id, neu) }
             .onDisappear { Uhr.entferne(id) }
             // Ein gerade erst geöffnetes Vollbild kennt iOS beim Erscheinen noch nicht: kurz danach noch einmal.
             .task {
                 try? await Task.sleep(for: .milliseconds(50))
                 guard !Task.isCancelled else { return }
-                Uhr.setze(id, hell)
+                Uhr.setze(id, ton)
             }
     }
 }
 
 extension View {
-    /// Helle Uhr, weil dahinter ein Foto liegt.
-    func uhr(hell: Bool) -> some View { modifier(UhrFarbe(hell: hell)) }
+    /// Farbe der Uhr, wenn dahinter ein Foto liegt.
+    func uhr(_ ton: Uhr.Ton) -> some View { modifier(UhrFarbe(ton: ton)) }
 }

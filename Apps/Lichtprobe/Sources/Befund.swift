@@ -133,18 +133,6 @@ struct Korrektur: Equatable, Codable, Sendable {
         return [0, 0.5, 1, 1.5, 2].map { begrenzt(art, $0 * v) }
     }
 
-    /// Welchem der fünf Streifen diese Korrektur am nächsten kommt, gemessen an der wichtigsten geänderten Sache; nil = nichts Gefundenes geändert.
-    func stufe(fuer befunde: [Befund]) -> Int? {
-        let reihe: [BefundArt] = [.dunkel, .hell, .gesichtImSchatten, .horizont, .zuBlau, .zuWarm]
-        for art in reihe {
-            let ist = wert(art)
-            guard ist != 0, let b = befunde.first(where: { $0.art == art }) else { continue }
-            let werte = Self.stufenWerte(art, vorschlag: Self.vorschlag(fuer: [b]).wert(art))
-            return werte.indices.min { abs(werte[$0] - ist) < abs(werte[$1] - ist) }
-        }
-        return nil
-    }
-
     /// Die fünf Fassungen dazu. Jede ändert nur diese eine Sache, darum ist Streifen 1 wirklich das Original.
     static func probestreifen(_ art: BefundArt, vorschlag v: Double) -> [Korrektur] {
         stufenWerte(art, vorschlag: v).map { Korrektur().mit(art, $0) }
@@ -305,7 +293,27 @@ struct Labor: @unchecked Sendable {
     private func belichtet(_ bild: CIImage, _ stufen: Double) -> CIImage {
         // Beim Abdunkeln zählen Rot und Blau mehr als fürs Auge: Ausgelaufenes Gelb gilt sonst als fast weiß und bliebe grell stehen.
         let anteile = stufen < 0 ? CIVector(x: 0.2, y: 0.62, z: 0.18, w: 0) : CIVector(x: 0.2126, y: 0.7152, z: 0.0722, w: 0)
-        return verstaerkt(bild, nach: helligkeitsBild(bild, anteile), hoechstens: max(0, stufen)) { Self.belichtungsFaktor($0, stufen) }
+        var hell = helligkeitsBild(bild, anteile)
+        if stufen > 0 { hell = mitStaerkstemKanal(hell, bild) }
+        return verstaerkt(bild, nach: hell, hoechstens: max(0, stufen)) { Self.belichtungsFaktor($0, stufen) }
+    }
+
+    /// Kräftige Farben zählen beim Aufhellen mindestens 70 % ihres stärksten Kanals. Sonst läuft im blauen Himmel erst Blau aus, Grün holt auf,
+    /// und der Himmel kippt ins Grünliche. Grau, Haut und Wolken ändern sich dadurch nicht.
+    private func mitStaerkstemKanal(_ hell: CIImage, _ bild: CIImage) -> CIImage {
+        let kanal = CIFilter.maximumComponent()
+        kanal.inputImage = bild
+        guard let staerkster = kanal.outputImage else { return hell }
+        let anteil = CIFilter.colorMatrix()
+        anteil.inputImage = staerkster
+        anteil.rVector = CIVector(x: 0.7, y: 0, z: 0, w: 0)
+        anteil.gVector = CIVector(x: 0, y: 0.7, z: 0, w: 0)
+        anteil.bVector = CIVector(x: 0, y: 0, z: 0.7, w: 0)
+        anteil.aVector = CIVector(x: 0, y: 0, z: 0, w: 1)
+        let groesserer = CIFilter.maximumCompositing()
+        groesserer.inputImage = anteil.outputImage
+        groesserer.backgroundImage = hell
+        return groesserer.outputImage?.cropped(to: bild.extent) ?? hell
     }
 
     /// Hellt nur dunkle Bereiche auf und hält Haut warm (`Schattenkarte`).

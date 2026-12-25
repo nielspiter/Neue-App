@@ -78,14 +78,14 @@ struct ProfileScreen: View {
         }
     }
 
-    /// Fünf Felder für fünf Gratis-Fotos der Woche, abgestuft wie die Streifen: offene gefüllt, verbrauchte leer.
+    /// Fünf Felder für fünf Gratis-Fotos der Woche, offene gefüllt, verbrauchte leer.
     private func felder(_ rest: Int) -> some View {
         HStack(spacing: 4) {
             ForEach(0..<AppRecipe.gratisProWoche, id: \.self) { i in
                 let form = RoundedRectangle(cornerRadius: 8, style: .continuous)
                 Group {
                     if i < rest {
-                        form.fill(Farbe.akzent.opacity(0.25 + 0.75 * FuenfBalken.deckkraft[i % 5]))
+                        form.fill(Farbe.akzent)
                     } else {
                         form.strokeBorder(Farbe.feld, lineWidth: 1.5)
                     }

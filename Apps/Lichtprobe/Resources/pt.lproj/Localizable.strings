@@ -38,6 +38,8 @@
 "befund.zuWarm" = "Parece quente";
 
 "beispiele.hinweis" = "Foto de exemplo, escurecida de propósito";
+"beispiele.mehrere" = "Fotos de exemplo, escurecidas de propósito";
+"beispiele.mitEigenem" = "Primeiro a tua foto, depois exemplos escurecidos";
 
 "ergebnis.aendern" = "Mudar o brilho";
 "ergebnis.aendern.beides" = "Mudar brilho ou horizonte";

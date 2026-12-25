@@ -20,7 +20,7 @@ struct BefundSeite: View {
     @State private var bereitetVor = false
     @State private var rechnet = false
     @State private var meldung: String?
-    @State private var obenHell = false
+    @State private var oberRand = FotoMass.OberRand.dunkel
 
     private var arten: [BefundArt] { pruefung.befunde.map(\.art) }
     private var fertig: Bool { pruefung.gerichtet != nil }
@@ -41,14 +41,14 @@ struct BefundSeite: View {
         }
         .sheet(item: $teilen) { TeilenBlatt(datei: $0.datei).presentationDetents([.medium, .large]) }
         .onAppear {
-            obenHell = FotoMass.obenHell([pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild])
+            oberRand = FotoMass.oberRand([pruefung.vorschauBild, pruefung.gerichtet ?? pruefung.vorschlagBild])
             if fertig { still = true; kante = 0 } else { kante = startKante }
         }
         .task { bildschirmfotoSchalter() }
     }
 
     private var seite: some View {
-        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), obenHell: obenHell,
+        FotoSeite(bild: pruefung.vorschauBild?.size ?? CGSize(width: 3, height: 4), oberRand: oberRand,
                   zurueck: zurueck, markeOben: markeOben) { platz in
             foto(unterUhr: platz.randlos)
         } inhalt: {

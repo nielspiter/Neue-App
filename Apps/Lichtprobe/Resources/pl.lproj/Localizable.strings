@@ -38,6 +38,8 @@
 "befund.zuWarm" = "Wygląda ciepło";
 
 "beispiele.hinweis" = "Przykładowe zdjęcie, celowo przyciemnione";
+"beispiele.mehrere" = "Przykładowe zdjęcia, celowo przyciemnione";
+"beispiele.mitEigenem" = "Najpierw twoje zdjęcie, potem przyciemnione przykłady";
 
 "ergebnis.aendern" = "Zmień jasność";
 "ergebnis.aendern.beides" = "Zmień jasność lub horyzont";

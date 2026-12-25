@@ -14,10 +14,10 @@ struct Wurzel: View {
     let serie: Serie
     @Binding var tab: String
 
-    /// Das gerade gerichtete eigene Foto steht auf der Bezahlseite in fünf Streifen.
-    private var eigenes: VollSeite.Eigenes? {
-        guard !pruefung.istBeispiel, let vorschau = pruefung.vorschau, pruefung.gerichtet != nil, pruefung.korrektur != Korrektur() else { return nil }
-        return VollSeite.Eigenes(vorschau: vorschau, korrektur: pruefung.korrektur)
+    /// Das gerade gerichtete eigene Foto steht auf der Bezahlseite an erster Stelle.
+    private var eigenes: Bildwerk.Paar? {
+        guard !pruefung.istBeispiel, let vorher = pruefung.vorschauBild, let nachher = pruefung.gerichtet, pruefung.korrektur != Korrektur() else { return nil }
+        return Bildwerk.Paar(vorher: vorher, nachher: nachher)
     }
 
     var body: some View {

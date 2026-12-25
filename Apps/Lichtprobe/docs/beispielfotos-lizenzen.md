@@ -31,9 +31,9 @@ Quelle „GB82“: https://github.com/gianni-rosato/gb82-image-set, CC0 1.0.
 | beispiel-strick.jpg | Stilfaden/demo-strickpullover-creme.jpg | CC0 | nein |
 
 In der App rechnet Gradino einige davon zum Zeigen dunkler (−2 oder −2,2 Blenden: garten, orangen, wiese, stadt, berge, strick) oder unscharf (katze, fruehstueck).
-Das geschieht nur für Bildschirmfotos und für die fünf Vorher/Nachher-Paare auf der Bezahlseite und der gesperrten Serie. Darunter steht dort, dass die Beispiele absichtlich abgedunkelt sind.
+Das geschieht nur für Bildschirmfotos, für die fünf Vorher/Nachher-Paare auf der Bezahlseite und für das Streifenfoto der Serie vor der Auswahl. Darunter steht dort, dass die Beispiele absichtlich abgedunkelt sind.
 
-`paar-kueste-vorher.jpg`, `paar-kueste-nachher.jpg`, `streifen-kueste-hoch.jpg` und `streifen-garten.jpg` (vorher 2 Blenden dunkler gemacht) sind aus den Fotos oben vorgerechnet (gleiche Lizenz), damit die Bilder sofort da sind.
+`paar-<Name>-vorher.jpg`, `paar-<Name>-nachher.jpg`, `streifen-kueste-hoch.jpg` und `streifen-garten.jpg` (vorher 2 Blenden dunkler gemacht) sind aus den Fotos oben vorgerechnet (gleiche Lizenz), damit die Bilder sofort da sind.
 `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit dem, was die App selbst rechnet. Wer die Formeln ändert, muss sie neu rechnen.
 
 ## Nur im Testpaket (`Tests/Pruefsatz`, nicht in der App)

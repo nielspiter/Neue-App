@@ -38,6 +38,8 @@
 "befund.zuWarm" = "Sembra calda";
 
 "beispiele.hinweis" = "Foto di esempio, scurita apposta";
+"beispiele.mehrere" = "Foto di esempio, scurite apposta";
+"beispiele.mitEigenem" = "Prima la tua foto, poi esempi scuriti";
 
 "ergebnis.aendern" = "Cambia la luminosità";
 "ergebnis.aendern.beides" = "Cambia luminosità o orizzonte";

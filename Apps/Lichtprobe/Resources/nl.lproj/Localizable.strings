@@ -38,6 +38,8 @@
 "befund.zuWarm" = "Oogt warm";
 
 "beispiele.hinweis" = "Voorbeeldfoto, met opzet donkerder gemaakt";
+"beispiele.mehrere" = "Voorbeeldfoto’s, met opzet donkerder gemaakt";
+"beispiele.mitEigenem" = "Eerst jouw foto, daarna donkerder gemaakte voorbeelden";
 
 "ergebnis.aendern" = "Helderheid aanpassen";
 "ergebnis.aendern.beides" = "Helderheid of horizon aanpassen";

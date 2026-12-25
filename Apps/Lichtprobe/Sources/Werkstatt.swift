@@ -20,16 +20,13 @@ final class Abzug {
     var punkte: [String]
     /// Was gerichtet wurde (`Korrektur` als JSON), damit der Start das Foto in fünf Streifen zeigen kann. Fehlt bei alten Einträgen.
     var korrekturDaten: Data?
-    /// Welcher der fünf Streifen gewählt wurde (0 = Original, 2 = Vorschlag). Fehlt bei alten Einträgen.
-    var stufe: Int?
 
-    init(datum: Date = .now, vorher: Data, nachher: Data, punkte: [String], korrektur: Korrektur? = nil, stufe: Int? = nil) {
+    init(datum: Date = .now, vorher: Data, nachher: Data, punkte: [String], korrektur: Korrektur? = nil) {
         self.datum = datum
         self.vorher = vorher
         self.nachher = nachher
         self.punkte = punkte
         self.korrekturDaten = korrektur.flatMap { try? JSONEncoder().encode($0) }
-        self.stufe = stufe
     }
 
     var korrektur: Korrektur? { korrekturDaten.flatMap { try? JSONDecoder().decode(Korrektur.self, from: $0) } }
@@ -379,13 +376,19 @@ enum Bildwerk {
     // Fertig gerechnete Beispiele im Paket: Start, Bezahlseite, Serie und leeres Archiv zeigen sofort Bilder statt grauer Felder.
     // Gerechnet mit denselben Formeln; `testFertigeBeispieleZeigenWasDieAppRechnet` vergleicht sie mit der App.
 
+    /// Die Beispiele der Bezahlseite: Name und künstliche Belichtung (die Küste ist schon als Datei 2 Blenden dunkler).
+    static let bezahlBeispiele: [(name: String, licht: Double)] = [
+        (name: "berge", licht: -2), (name: "stadt", licht: -2.2), (name: "wiese", licht: -2), (name: "garten", licht: -2), (name: "kueste", licht: 0)
+    ]
+    static let fertigePaare: [Paar] = bezahlBeispiele.compactMap { fertigesPaar($0.name) }
+
     static func fertigesPaar(_ name: String) -> Paar? {
         guard let vor = fertig("paar-\(name)-vorher"), let nach = fertig("paar-\(name)-nachher") else { return nil }
         return Paar(vorher: vor, nachher: nach)
     }
 
     static let startStreifen = fertigeStreifen(AppRecipe.beispielFoto)
-    /// Bezahlseite und Serie vor der Auswahl: ein Foto, künstlich 2 Blenden dunkler (`vollLicht`), vom Fehler zum Ergebnis.
+    /// Serie vor der Auswahl: ein Foto, künstlich 2 Blenden dunkler (`vollLicht`), vom Fehler zum Ergebnis.
     static let vollStreifen = fertigeStreifen(vollFoto)
     static let vollFoto = "garten"
     static let vollLicht = -2.0
@@ -581,6 +584,6 @@ final class Pruefung {
             return (Bildwerk.jpeg(klein, qualitaet: 0.8), Bildwerk.jpeg(Bildwerk.labor.anwenden(k, auf: klein), qualitaet: 0.8))
         }.value
         guard let vor, let nach else { return nil }
-        return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k, stufe: k.stufe(fuer: befunde))
+        return Abzug(vorher: vor, nachher: nach, punkte: befunde.map(\.art.rawValue), korrektur: k)
     }
 }

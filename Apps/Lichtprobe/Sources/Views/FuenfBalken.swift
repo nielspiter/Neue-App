@@ -32,25 +32,6 @@ struct FuenfBalken: View {
     }()
 }
 
-/// Im Archiv: welcher der fünf Streifen gewählt wurde (0 = Original, 2 = Vorschlag, 4 = doppelt so viel). Sieht aus wie der Griff im Vergleich.
-struct StufenMarke: View {
-    let stufe: Int
-
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<5, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                    .fill(i == stufe ? Farbe.stufeAufWeiss : Farbe.griffBalken[i].opacity(0.75))
-                    .frame(width: 4, height: i == stufe ? 17 : 8)
-            }
-        }
-        .frame(width: 50, height: 26)
-        .background(Color.white, in: Capsule())
-        .accessibilityElement()
-        .accessibilityLabel(T("streifen.name") + ", " + (stufe == 2 ? T("streifen.mitte") : T("serie.zaehler", stufe + 1, 5)))
-    }
-}
-
 /// Während geprüft wird, laufen die fünf Balken der Reihe nach ein.
 struct BalkenLauf: View {
     @Environment(\.accessibilityReduceMotion) private var ruhig

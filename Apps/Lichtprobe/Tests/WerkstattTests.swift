@@ -214,14 +214,18 @@ final class WerkstattTests: XCTestCase {
         }
     }
 
-    /// Nur 3:4 liegt unter der Uhr. Alles andere beginnt unter dem Zurück-Knopf, schmale Fotos daneben und ohne ihn zu berühren.
-    func testKurzesFotoStehtUnterDemKnopf() {
+    /// Feste Bühne: Hochformat, Quadrat und Querformat beginnen alle oben am Rand. Nur sehr hohe Fotos stehen neben dem Knopf, sehr flache darunter.
+    func testFotoBeginntObenAmRand() {
         XCTAssertEqual(platz(900, 1200), FotoPlatz(flaeche: CGSize(width: 393, height: 524), oben: 0))
-        XCTAssertEqual(platz(1200, 900).oben, 119)
-        XCTAssertEqual(platz(1200, 900).flaeche.height, 294.75, accuracy: 0.01)
-        XCTAssertEqual(platz(576, 576).flaeche.width, 393, accuracy: 0.01)
+        for (w, h) in [(1200, 900), (1200, 800), (1920, 1080), (576, 576), (499, 600)] as [(CGFloat, CGFloat)] {
+            XCTAssertTrue(platz(w, h).randlos, "\(w) × \(h)")
+            XCTAssertEqual(platz(w, h).flaeche.width, 393, accuracy: 0.01)
+        }
+        XCTAssertTrue(platz(1200, 900, .gross).randlos)
+        XCTAssertEqual(platz(3000, 1000).oben, 119, "Panorama: Uhr und Knopf würden es sonst verdecken")
         XCTAssertFalse(platz(900, 1200, .serie).randlos)
-        for p in [platz(600, 900), platz(600, 1300), platz(900, 1200, .gross), platz(499, 600)] where p.oben < 119 {
+        for p in [platz(600, 900), platz(600, 1300), platz(900, 1200, .gross)] {
+            XCTAssertEqual(p.oben, 61)
             XCTAssertGreaterThanOrEqual((393 - p.flaeche.width) / 2, 60, "neben dem Knopf (16 bis 60)")
         }
     }
@@ -232,17 +236,16 @@ final class WerkstattTests: XCTestCase {
         XCTAssertGreaterThan(platz(900, 1200, .gross).flaeche.width, 190)
     }
 
-    /// Das Archiv zeigt, welcher Streifen gewählt wurde; Licht zählt vor Horizont.
-    func testStufeImArchiv() {
-        let beides = [Befund(art: .horizont, wert: 2.4), Befund(art: .dunkel, wert: 2)]
-        XCTAssertEqual(Korrektur.vorschlag(fuer: beides).stufe(fuer: beides), 2)
-        XCTAssertEqual(Korrektur(drehungGrad: -2.4, belichtung: 3).stufe(fuer: beides), 3)
-        XCTAssertEqual(Korrektur(drehungGrad: -4.8).stufe(fuer: beides), 4, "Licht gelassen: Der Horizont zählt")
-        let gesicht = [Befund(art: .gesichtImSchatten, wert: 1.5)]
-        XCTAssertEqual(Korrektur(schatten: 2.25).stufe(fuer: gesicht), 3)
-        XCTAssertEqual(Korrektur(schatten: 2.5).stufe(fuer: gesicht), 4, "Schatten enden bei 2,5: Das ist genau der letzte Streifen")
-        XCTAssertNil(Korrektur().stufe(fuer: beides))
-        XCTAssertNil(Korrektur(belichtung: 1).stufe(fuer: []))
+    /// Das Archiv nennt das echte Maß jeder Änderung, nicht nur, dass etwas geändert wurde.
+    func testMassImArchiv() {
+        let beides = Korrektur.vorschlag(fuer: [Befund(art: .horizont, wert: 2.5), Befund(art: .dunkel, wert: 2)])
+        let grad = T("wert.grad", 2.5.oneDecimal), stufen = T("wert.stufen", "+2")
+        XCTAssertEqual(BefundText.mass(beides), stufen + "\u{00A0}· " + grad)
+        XCTAssertEqual(BefundText.mass(Korrektur(drehungGrad: -2.5)), grad, "nur schief: keine Helligkeit behaupten")
+        XCTAssertEqual(BefundText.mass(Korrektur(belichtung: -0.5)), T("wert.stufe", "−½"))
+        XCTAssertEqual(BefundText.mass(Korrektur(schatten: 1.5)), T("wert.stufen", "+1½"))
+        XCTAssertEqual(BefundText.mass(Korrektur(belichtung: 0.1)), T("wert.stufe", "+" + 0.1.oneDecimal), "nie „+0“")
+        XCTAssertNil(BefundText.mass(Korrektur()))
     }
 
     /// Der Hauptknopf nennt die Wirkung, Farbe zählt nie mit.
@@ -255,20 +258,24 @@ final class WerkstattTests: XCTestCase {
         for form in ["eins", "wenige", "viele"] { XCTAssertNotEqual(T("serie.sichern.\(form)"), "serie.sichern.\(form)") }
     }
 
-    /// Helle Ecke links oder rechts genügt, damit Uhr und Symbole einen Schatten bekommen.
-    func testHelleEckeBrauchtSchatten() {
-        func bild(_ rechts: UIColor) -> UIImage {
+    /// Dunkles Foto: helle Uhr. Helles Foto: dunkle Uhr ohne Schatten. Nur wenn beides vorkommt, liegt ein leichter Schatten dahinter.
+    func testUhrRichtetSichNachDemFoto() {
+        func bild(_ links: UIColor, _ rechts: UIColor) -> UIImage {
             let form = UIGraphicsImageRendererFormat()
             form.scale = 1
             return UIGraphicsImageRenderer(size: CGSize(width: 90, height: 100), format: form).image { c in
-                UIColor.black.setFill()
+                links.setFill()
                 c.fill(CGRect(x: 0, y: 0, width: 90, height: 100))
                 rechts.setFill()
                 c.fill(CGRect(x: 60, y: 0, width: 30, height: 100))
             }
         }
-        XCTAssertTrue(FotoMass.obenHell([bild(UIColor(red: 0.45, green: 0.8, blue: 0.85, alpha: 1))]), "helles Türkis")
-        XCTAssertFalse(FotoMass.obenHell([bild(.darkGray), nil]))
+        let tuerkis = UIColor(red: 0.45, green: 0.8, blue: 0.85, alpha: 1)
+        XCTAssertEqual(FotoMass.oberRand([bild(.black, tuerkis)]), .gemischt)
+        XCTAssertEqual(FotoMass.oberRand([bild(.black, .darkGray), bild(tuerkis, tuerkis)]), .gemischt, "vorher dunkel, nachher hell")
+        XCTAssertEqual(FotoMass.oberRand([bild(tuerkis, .white)]), .hell)
+        XCTAssertEqual(FotoMass.oberRand([bild(.black, .darkGray), nil]), .dunkel)
+        XCTAssertEqual(FotoMass.oberRand([nil]), .dunkel)
     }
 
     /// Bei einer Person teilt die Linie das Gesicht, nicht Hand gegen Gesicht.

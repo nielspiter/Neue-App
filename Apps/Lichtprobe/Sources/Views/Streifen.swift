@@ -146,15 +146,8 @@ struct StreifenWahl: View {
 
     /// Trennlinien und der Balken unter dem gewählten Feld.
     private func linien(_ g: CGSize) -> some View {
-        let feld = g.width / 5
-        return ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topLeading) {
             StreifenLinien(ab: linienAb).fill(Color.white).frame(height: g.height - Self.laenger)
-            // Der Vorschlag ist im Bild markiert; darunter steht sein Wert, derselbe wie im Befund.
-            if vorschlag != 0 {
-                FotoMarke(text: T("streifen.mitte"), schmal: true)
-                    .frame(width: max(0, feld - 6), height: max(0, g.height - Self.laenger - 8), alignment: .bottom)
-                    .offset(x: 2 * feld + 3)
-            }
             if let gewaehlt {
                 Rectangle().fill(Farbe.akzent)
                     .frame(width: g.width / 5, height: 6)
@@ -199,22 +192,24 @@ struct StreifenWahl: View {
     }
 }
 
-/// Unter den Streifen: Original und die echten Werte. Welcher davon der Vorschlag ist, steht als Marke im Bild.
+/// Unter den Streifen: Original und die echten Werte; unter dem mittleren steht, dass er der Vorschlag ist.
 struct StreifenWorte: View {
     let gewaehlt: Int?
     let art: BefundArt
     let vorschlag: Double
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(alignment: .top, spacing: 0) {
             ForEach(0..<5, id: \.self) { i in
-                Text(BefundText.streifen(i, art: art, vorschlag: vorschlag))
-                    .schrift(i == gewaehlt ? .nebenStark : .neben)
-                    .foregroundStyle(i == gewaehlt ? Farbe.akzent : Farbe.leise)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .padding(.horizontal, 2)
-                    .frame(maxWidth: .infinity)
+                VStack(spacing: 0) {
+                    Text(BefundText.streifen(i, art: art, vorschlag: vorschlag)).schrift(i == gewaehlt ? .nebenStark : .neben)
+                    if i == 2 && vorschlag != 0 { Text(T("streifen.mitte")).schrift(i == gewaehlt ? .feinStark : .fein) }
+                }
+                .foregroundStyle(i == gewaehlt ? Farbe.akzent : Farbe.leise)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 2)
+                .frame(maxWidth: .infinity)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge) // fünf Wörter nebeneinander, sonst werden sie unlesbar gequetscht

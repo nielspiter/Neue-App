@@ -32,7 +32,7 @@ struct LichtView: View {
 
     /// Das Foto steht schon an seinem Platz, während gemessen wird. Zurück bricht ab.
     private func prueft(_ foto: UIImage) -> some View {
-        FotoSeite(bild: foto.size, obenHell: FotoMass.obenHell([foto]), zurueck: { pruefung.schliessen() }) { platz in
+        FotoSeite(bild: foto.size, oberRand: FotoMass.oberRand([foto]), zurueck: { pruefung.schliessen() }) { platz in
             FotoGanz(bild: foto, groesse: platz.flaeche)
                 .overlay { StreifenLauf(linienAb: platz.randlos ? 58 : 0) }
                 .accessibilityHidden(true)

@@ -29,8 +29,6 @@ enum Farbe {
     /// Unter den Streifen, bis die Bilder da sind.
     static let rahmen = dynamisch(0x17232C, 0x17232C)
     static let griff = dynamisch(0x3F6675, 0x3F6675)
-    /// Gewählter Balken auf weißer Marke.
-    static let stufeAufWeiss = dynamisch(0x006F91, 0x006F91)
     /// Die fünf Balken im Griff, dunkel nach hell.
     static let griffBalken: [Color] = [0x17303D, 0x3F6675, 0x7398A5, 0xA9C6D0, 0xD3E6EC].map { dynamisch($0, $0) }
 }
@@ -117,17 +115,37 @@ extension View {
         overlay(alignment: .bottom) { Haarlinie().background(Farbe.grund, ignoresSafeAreaEdges: .bottom) }
     }
 
-    /// Fester Fuß mit dem Hauptknopf: deckend, mit feiner Oberkante. Kein Verlauf über dem Text.
-    func fuss<Inhalt: View>(unten: CGFloat = 8, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
-        let fest = inhalt()
-        return safeAreaInset(edge: .bottom, spacing: 0) {
-            fest
+    /// Fester Fuß mit dem Hauptknopf: deckend, kein Verlauf über dem Text. Die feine Oberkante steht nur da, solange Inhalt darunter durchrollt;
+    /// `ende` = Unterkante des Inhalts auf dem Bildschirm (`UnterkanteMesser`).
+    func fuss<Inhalt: View>(unten: CGFloat = 8, ende: CGFloat, @ViewBuilder _ inhalt: () -> Inhalt) -> some View {
+        modifier(FesterFuss(unten: unten, ende: ende, inhalt: inhalt()))
+    }
+}
+
+private struct FesterFuss<Inhalt: View>: ViewModifier {
+    let unten: CGFloat
+    let ende: CGFloat
+    let inhalt: Inhalt
+    /// Oberkante des Fußes auf dem Bildschirm.
+    @State private var oben: CGFloat = .infinity
+
+    func body(content: Content) -> some View {
+        content.safeAreaInset(edge: .bottom, spacing: 0) {
+            inhalt
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, unten)
                 .frame(maxWidth: .infinity)
+                .background {
+                    GeometryReader { g in
+                        let y = g.frame(in: .global).minY
+                        Color.clear
+                            .onAppear { oben = y }
+                            .onChange(of: y) { _, neu in oben = neu }
+                    }
+                }
                 .background(Farbe.grund)
-                .overlay(alignment: .top) { Haarlinie() }
+                .overlay(alignment: .top) { Haarlinie().opacity(ende > oben + 1 ? 1 : 0) }
         }
     }
 }

@@ -22,7 +22,7 @@ struct StreifenSeite: View {
     @State private var fein = false
     @State private var feinWert: Double
     @State private var eigene: UIImage?
-    @State private var obenHell = false
+    @State private var oberRand = FotoMass.OberRand.dunkel
     @Environment(\.dynamicTypeSize) private var schrift
 
     init(vorschau: CIImage, befunde: [Befund], punkte: [BefundArt], mitGesicht: Bool, korrektur: Korrektur, art: BefundArt,
@@ -50,17 +50,19 @@ struct StreifenSeite: View {
         Korrektur.stufenWerte(art, vorschlag: vorschlag).firstIndex { abs($0 - wert) < 0.001 }
     }
 
+    private var gross: Bool { schrift.isAccessibilitySize }
     private var vorschlag: Double { Self.vorschlag(art, befunde) }
     private var werte: [Double] { Korrektur.stufenWerte(art, vorschlag: vorschlag) }
 
     var body: some View {
-        FotoSeite(bild: vorschau.extent.size, obenHell: obenHell, zurueck: abbrechen, schrumpft: false,
+        FotoSeite(bild: vorschau.extent.size, oberRand: oberRand, zurueck: abbrechen,
+                  kopfRechts: punkte.count > 1 && !gross ? AnyView(umschalter) : nil, schrumpft: false,
                   zeileUnterFoto: AnyView(StreifenWorte(gewaehlt: gewaehlt, art: art, vorschlag: vorschlag).padding(.top, 9))) { platz in
             StreifenWahl(bilder: bilder, gewaehlt: $gewaehlt, gefuellt: $gefuellt, eigene: eigene, art: art, vorschlag: vorschlag,
                          linienAb: platz.randlos ? 58 : 0)
         } inhalt: {
             VStack(alignment: .leading, spacing: 0) {
-                if punkte.count > 1 { umschalter.padding(.top, 10) }
+                if punkte.count > 1 && gross { umschalter.padding(.top, 10) }
                 Satz(T("frage.\(art.rawValue)")).padding(.top, 16)
                 Beitext(hinweis).padding(.top, 4)
                 feinEinstellen.padding(.top, 8)
@@ -84,8 +86,9 @@ struct StreifenSeite: View {
 
     // MARK: Umschalter
 
+    /// Oben neben dem Zurück-Knopf und genauso hoch; bei sehr großer Schrift untereinander unter dem Foto.
     private var umschalter: some View {
-        let anordnung = schrift.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let anordnung = gross ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
         return anordnung {
             ForEach(punkte, id: \.self) { p in
                 let an = p == art
@@ -177,7 +180,7 @@ struct StreifenSeite: View {
         let gerechnet = await Task.detached(priority: .userInitiated) { Bildwerk.fassungen(stufen, von: bild, kante: 1200) }.value
         guard !Task.isCancelled else { return }
         bilder = gerechnet
-        obenHell = FotoMass.obenHell(gerechnet)
+        oberRand = FotoMass.oberRand(gerechnet)
         // Nur für Bildschirmfotos (`-shotStufe 4`): diese Fassung groß zeigen.
         if let nr = UserDefaults.standard.string(forKey: "shotStufe").flatMap(Int.init), (0..<5).contains(nr) {
             gewaehlt = nr
