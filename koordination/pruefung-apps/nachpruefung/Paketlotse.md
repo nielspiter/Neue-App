@@ -660,3 +660,163 @@ Abnahme: In 71 steht „Code eintragen", „Code fehlt" kommt nicht vor, „Spei
 Stört: Das Klebeband ist die beste Idee der App, aber der schönste Moment endet in einer schlichten Textzeile.
 Lösung: Beim Tippen auf „Ich hab's abgeholt" reißt das Band an der gezackten Kante von links nach rechts ab (0,45 s, ein kurzer Vibrationsstoß). In der Rückgängig-Zeile bleibt links ein Bandrest 28 x 12 pt in #FF6B4A mit Zacken an beiden Enden, danach 10 pt Abstand zum Text. Gleich bei „Ich hab's abgeschickt". Bei „Bewegung reduzieren" nur überblenden. Kein Konfetti, kein Haken.
 Abnahme: In 09 liegt der beidseitig gezackte Bandrest links vor „Kaffeebohnen abgeholt"; „Rückgängig" bleibt voll lesbar.
+
+
+# Paketlotse (Pakuno) – Funktionsprüfung Runde 11, 25.12.
+`10acc4890` gegen `a44c48ee7` · Pfade ab `Apps/Paketlotse/Sources/`, V = `Views/`. Quelltext, Tests, Protokoll und 16 Fotos gelesen, nichts bedient.
+
+**Urteil: BESTANDEN.** Kein schwerer und kein mittlerer Punkt offen. V1 bis V6 sind behoben, dazu fünf kleine Punkte (W1 bis W5). Keine bisherige Funktion verloren.
+
+## Alte Punkte
+| ID | Stand | Beleg |
+|---|---|---|
+| V1 | behoben, zwei kleine Reste (W3, W4) | `Anzeige.swift:565-582, 603-606`: „Geld erwartet bis etwa 6. Jan.“, „Schätzung: 14 Tage“; danach schwarz „Geld sollte da sein. Schau nach.“ Rot nur bei eigenem Tag (Fotos 19, 22, 34) |
+| V2 | behoben | `Anzeige.swift:291-303`: Code, Ort, Frist in der Ansage; abgelaufene Frist bei „Problem“ als Satz (V`PickupView.swift:45`); „Kopieren“ als Aktion. Nicht angehört |
+| V3 | behoben | V`PickupView.swift:277-287`: Aktion nur mit Code; leer, nur Leerzeichen und Nachbar geprüft |
+| V4 | behoben für die genannten Knöpfe | `PaketlotseApp.swift:104-114`. Ausnahme W1, Nebenwirkung W5 |
+| V5 | behoben | `Anzeige.swift:276-284`: „Erwartet …“ mit Pfeil (Foto 33). Rest W2 |
+| V6 | behoben | `PaketlotseApp.swift:408`, alle 8 Sprachen |
+
+**V1 in Randfällen:** Absendetag geändert: Der Geldtag rechnet mit und bleibt Schätzung. Alte Daten ohne Merkmal: Verglichen werden Absendetag und Geldtag, darum richtig erkannt; ohne Geldtag steht „Wartet auf das Geld“. Zeitzone: 20 Stunden Luft, ein eigener Nachbartag (23 bis 25 Stunden) bleibt eigener Tag. Mitteilung: am 15. Tag um 10 Uhr nur als Frage, keine falsche Behauptung. Summe: zählt weiter alles Abgeschickte, unverändert. VoiceOver: Zeile und Kopf nennen die Schätzung mit.
+
+## Offene Punkte (alle klein)
+| ID | Befund und Beleg | Lösung |
+|---|---|---|
+| W1 | **Doppeltipp auf „Heute wieder in Zustellung“ meldet das Paket als angekommen.** Nach dem ersten Tipp steht an derselben Stelle der große Knopf „Ist angekommen“ (V`ShipmentDetailView.swift:153-161`), und `setze` (Zeile 187) hat keine Sperre. Neu in dieser Runde: vorher stand dort der Weg zum Dienst. „Rückgängig“ nimmt es 5 s lang zurück | In den drei Knöpfen vor `setze` `nav.tippFrei()` prüfen; nicht in `setze`, sonst träfe es die Auswahl des Stands |
+| W2 | **„Kommt heute“ bei altem Stand.** Gestern „In Zustellung“, erwarteter Tag heute: Es steht „Kommt heute“ ohne Pfeil, daneben „Heute wieder in Zustellung“ (`Anzeige.swift:279`, `Models.swift:357-366`). Heute ist aber nur erwartet. Vorher genauso | Bedingung um `!canRepeatDelivery(now: now)` ergänzen, dann „Erwartet heute“. Test dazu |
+| W3 | **Eigener Tag gleich Schätztag.** Trägt der Nutzer selbst genau den 14. Tag ein (etwa laut Laden), heißt er weiter „Schätzung: 14 Tage“ und wird nie rot (`Anzeige.swift:603`). Betrag, Summe und Mitteilung stimmen. Ohne neues Datenfeld nicht zu unterscheiden, so in Runde 10 vorgeschlagen | Hinnehmen, oder optionales Feld „selbst eingetragen“ mit Vorgabe falsch |
+| W4 | **Alt: Neuer Absendetag überschreibt einen eigenen Geldtag** (V`ReturnsView.swift:357-361`). Sichtbar zwei Felder darunter, aber ohne Hinweis; seit V1 wird aus dem eigenen Tag dann eine Schätzung | Nur neu rechnen, wenn der bisherige Geldtag selbst die Schätzung war |
+| W5 | **Sperre schluckt bei zügigem Abhaken einen gewollten Tipp.** Sie beginnt nach der Bewegung neu: rund 1,05 s nach einem Zeilenknopf, 1,35 s nach dem großen (V`PickupView.swift:215-272`, V`ReturnsView.swift:209-236`). Das nächste Paket reagiert so lange nicht und zeigt es nicht; ein zweiter Tipp hilft | Nach der Bewegung auf etwa 0,35 s kürzen, die Knöpfe währenddessen blass zeigen |
+
+## Neues, geprüft
+- **Sperre:** „Rückgängig“, „Ändern“, Tauschen und Reiter sind nie gesperrt. Eine zurückgestellte Uhr sperrt nicht dauerhaft.
+- **„Ist angekommen“ im Kopf:** nur bei genau einem Paket heute; bei mehreren stehen alle in der Liste. Danach folgt die nächste Sache, ein zweiter Tipp kann kein weiteres Paket erledigen. „Rückgängig“ stellt Stand und Verlauf genau wieder her.
+- **Mitternacht:** Der Kopf rechnet neu; „In Zustellung“ von gestern wird „Überfällig“, der Kopfknopf verschwindet.
+- **Einzelansicht „kommt heute“:** Der Weg zum Dienst ist jetzt eine Zeile unten, weiter vorhanden (Foto 13).
+- **Kleines Band bis 14 Tage:** ein Feld je Tag, ab 10 Tagen gleich breit mit schmaleren Feldern; darüber und nach Ablauf keins, nie am Geldtag.
+- **Band reißt:** Gespeichert wird erst nach 0,45 bis 0,75 s; auch beim Verlassen der Seite läuft es zu Ende.
+- **Rückgängig-Zeile:** ganzer Name oder nur „Abgeholt“, VoiceOver hört immer den Namen. Foto 154 ist dreizeilig, nichts abgeschnitten.
+- **Code ein- oder zweizeilig:** zwei Zeilen nur, wenn der Knopf darüber passt; beim Kopieren gleich. Knopf auf den Fotos 103 und 150 ganz zu sehen.
+- **Polnisch:** 1, 2 bis 4, 5 bis 21, 22 bis 24 und 12 bis 14 richtig gebeugt, null auch. Kein Muttersprachler.
+- **Etikett lesen:** 0,3 s später; von Hand Eingetragenes gilt vor dem Gelesenen, ohne Nummer wie bisher ein Hinweis.
+- **Behauptungen:** Außer W2 und W3 nichts gefunden, was die App nicht wissen kann. Datenfelder unverändert, alte Daten lesbar.
+
+## Tests und Lauf
+- 123 vorher, 133 jetzt: 10 neue, einer umbenannt (`testSmallTapeEndsAfterSevenDays` zu `testSmallTapeCountsEveryDay`), sonst keiner fort.
+- Geänderte Erwartungen berechtigt: Band 7 zu 14 Tagen ist Vorgabe, die Grenze wird weiter geprüft (15. Tag: keins). Geldtag: jetzt Schätzung und eigener Tag getrennt, also strenger. Zerlegter Name: Die Teile gibt es nicht mehr, `testUndoNeverCutsAName` prüft mehr. Nicht geprüft: W1, W2, W4 und die echten Tastendrücke.
+- **Lauf 51748878400 selbst gelesen:** grün, 133 Tests, 0 Fehler (Auftrag 159977386253), Prüfstand `dd3f009f4`. `Packages` `c7631cc2e` gleich Programmstand. Der App-Ordner ist **nicht** gleich (`314ba2fdd` gegen `978518b8b`): Einziger Unterschied ist die gekürzte Fotoliste `screenshots.txt`; Quelltext, Texte und Tests sind gleich. Kern-Tests übersprungen (Kern unverändert).
+- `check_strings.py` selbst gestartet: „Übersetzungen OK“.
+
+**Nur am iPhone prüfbar:** VoiceOver, Bewegungen, Doppeltipp, Kamera, Kauf.
+
+## Design Runde 11 (Mittel 9/9/9/9/8)
+
+### Prüfer 1
+Grundlage: Blatt mit 8 Bildschirmen; 01, 06, 07, 30 zusätzlich in voller Größe. Retouren, Hinzufügen, Dunkel und große Schrift sind nicht auf dem Blatt und nicht benotet.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 9 | 8 |
+
+- leicht/modern 9: weißer Grund, keine Karten, ein schwarzer Hauptknopf, viel Luft.
+- menschlich 9: gezeichnete Pakete je Lage (lang, hochkant, Stapel, gestrichelt leer), knappe Sprache.
+- eigenständig 9: Riesencode und Paketband als Fristleiste hat keine andere App des Hauses.
+- Klarheit 9: Überschrift sagt sofort, was heute ist; der Code ist nicht zu übersehen.
+- Handwerk 8: Mini-Paketband in 01, 03, 07 ist nur rund 8 pt hoch, ohne Tage, und wirkt wie ein Ladebalken oder Bildfehler. Dazu springt der Hauptknopf: in 01 schmal rechts, in 04 und 05 volle Breite.
+
+#### Aufgaben nach Wirkung
+
+**Paketlotse-D1 · 01-start-paket-heute, 03-start-drei-heute, 07-abholen-zwei**
+Stört: Mini-Band mit 7–8 winzigen Stücken; nicht zählbar, ohne Beschriftung, Zacken verpixelt.
+Lösung: Mini-Band in Listenzeilen ganz streichen. Fristzeile stattdessen „bis Do. 31. Dez. · noch 6 Tage“, 15 pt, #5B6472; ab 2 Tagen Rest halbfett in #A3261E. Das große Band bleibt nur bei der Hauptabholung.
+Abnahme: Kein Band unter 16 pt Höhe mehr im Bild; Resttage stehen als Text in der Zeile.
+
+**Paketlotse-D2 (Markenzeichen) · 02-start-abholung, 06-abholen-eine, 07-abholen-zwei**
+Stört nichts, aber das beste Motiv bleibt reine Anzeige: Das Band könnte der Moment sein, an den man sich erinnert.
+Lösung: Beim Tippen auf „Ich hab's abgeholt“ reißt das Band (#FF6B4A, 18 pt hoch) von links nach rechts in 0,45 s ab, mit einem kurzen Tippgefühl; danach steht die Paketzeichnung oben rechts mit offenem Deckel, darunter „Abgeholt“ 17 pt halbfett und „Rückgängig“. Jeden Tag fehlt links ein Stück; die gerissene Zackenkante sitzt immer am heutigen Tag. Bei „Bewegung reduzieren“ nur Überblenden.
+Abnahme: Bildfolge aus drei Bildern: volles Band, halb abgerissen mit Zackenkante, offenes Paket ohne Band.
+
+**Paketlotse-D3 · 01-start-paket-heute**
+Stört: „Ist angekommen“ (190 pt breit) hängt rechts unter der Zeichnung, links daneben ist ein Loch; in 04 und 05 ist derselbe Knopf voll breit.
+Lösung: Auf „Sendungen“ den Hauptknopf immer volle Breite (Rand 25 pt), 52 pt hoch, #10141F, 20 pt unter der Unterzeile, 32 pt bis zur Liste.
+Abnahme: 01, 04 und 05 übereinandergelegt: linke und rechte Knopfkante deckungsgleich.
+
+**Paketlotse-D4 · 02-start-abholung**
+Stört: Der Code steht groß da, aber der Abschluss „abgeholt“ fehlt; dafür muss man erst auf „Abholen“ wechseln.
+Lösung: 20 pt unter den Tageszahlen denselben Knopf „Ich hab's abgeholt“ (Maße wie D3) setzen. Die Liste rückt nach unten; „Zugestellt (6)“ darf dabei unter den sichtbaren Rand rutschen.
+Abnahme: In 02 genau ein schwarzer Knopf zwischen Band und „Unterwegs“ (neben dem Plus).
+
+**Paketlotse-D5 · 07-abholen-zwei**
+Stört: Zwei Wortlaute für dasselbe: „Ich hab's abgeholt“ und „Hab's abgeholt“; der zweite Knopf steht mittig zu vier Zeilen und gehört optisch zu keiner.
+Lösung: Zweiter Knopf „Abgeholt“, 44 pt hoch, Umriss 1 pt #10141F, senkrecht mittig zur Codezeile „7 041 556“; über „Kaffeebohnen“ eine Trennlinie 1 pt #E6E9EE mit 24 pt Abstand oben und unten.
+Abnahme: Knopfmitte liegt auf der Codezeile; Linie trennt beide Abholungen sichtbar.
+
+### Prüfer 2
+Gesehen: das Blatt (8 Bildschirme), dazu groß 01, 02, 04, 07, 09, 30, 65. Dunkel, größte Schrift, kleine Geräte und Retouren nicht geprüft.
+
+| leicht/modern | menschlich statt KI | eigenständig | Klarheit | Handwerk |
+|---|---|---|---|---|
+| 9 | 9 | 9 | 8 | 8 |
+
+- Leicht 9: weißer Grund, keine Kästen, eine Akzentfarbe, viel Luft.
+- Menschlich 9: gezeichnete Pakete und das Klebeband kommen aus dem Thema, keine Symbolkreise.
+- Eigenständig 9: riesiger Code plus Klebeband mit einem Abschnitt je Tag hat keine andere App des Hauses.
+- Klarheit 8: 02-start-abholung zeigt den Code, aber keinen Knopf zum Abhaken; 04-start-problem sagt nur „Problem“, nicht welches.
+- Handwerk 8: Hauptknopf wechselt Breite und Platz (01 rechts schmal, 04 volle Breite); Mini-Klebeband in 01, 03, 07 ist zu klein zum Ablesen; zwei Wortlaute für denselben Knopf in 07.
+
+#### Aufgaben nach Wirkung
+
+**Paketlotse-D1 · 02-start-abholung.** Die wichtigste Handlung fehlt, man muss dafür in „Abholen“ wechseln. Lösung: 20 pt unter der Tageszeile Knopf „Ich hab’s abgeholt“, volle Breite (Seitenrand 24 pt), 56 pt hoch, Fläche #10141F, Schrift weiß 17 pt halbfett. Danach 28 pt bis „Unterwegs“; die Liste darf unten weiterscrollen. Abnahme: Code, Frist und genau ein schwarzer Hauptknopf stehen ohne Scrollen zusammen.
+
+**Paketlotse-D2 · 04-start-problem.** „Hermes · Problem“ lässt offen, was los ist und was zu tun ist. Lösung: zweite Zeile nennt den gespeicherten Grund, z. B. „Hermes · Adresse unklar“ oder „DPD · 2 Tage verspätet“, 15 pt, Grund in #B3261E halbfett. Ist kein Grund bekannt: „Bei Hermes nachsehen“ in #B3261E, Tippen öffnet die Sendung. Nichts erfinden. Abnahme: das bloße Wort „Problem“ kommt in der Liste nicht mehr vor.
+
+**Paketlotse-D3 · 01, 02, 03, 06, 07, 09 (Markenzeichen).** Das Klebeband ist das Markenzeichen, erscheint aber überall fertig und still. Lösung: Abhaken heißt Aufreißen. Beim Tippen auf „Ich hab’s abgeholt“ zieht sich das große Band (#FF6B4A, 18 pt hoch) in 0,45 s von links nach rechts ab, die gezackte Kante läuft mit, ein kurzer Vibrationsimpuls am Ende; danach klappt der Deckel der Paketzeichnung oben rechts auf (0,25 s) und der Abschluss-Streifen „… abgeholt / Rückgängig“ erscheint. Bei „Bewegung reduzieren“ nur Überblenden in 0,2 s. Kein Konfetti, kein Ton. Abnahme: Zwischenbild bei halber Zeit zeigt halbes Band mit Zackenkante, Endbild das offene Paket.
+
+**Paketlotse-D4 · 01, 03, 07.** Das Mini-Klebeband (rund 88 × 8 pt) wirkt wie ein Zierstreifen, Tage sind nicht zählbar. Lösung: in Listen weglassen; stattdessen die Frist als eine Zeile 15 pt: „noch 7 Tage, bis Do. 31. Dez.“, „noch 7 Tage“ halbfett #10141F, Rest #5B6472; ab 3 Tagen #B3261E. Großes Band nur beim obersten Paket. Abnahme: je Bildschirm höchstens ein Klebeband, und das mit Tagesbeschriftung.
+
+**Paketlotse-D5 · 01, 06, 07.** Der Hauptknopf springt: mal rechts und schmal, mal volle Breite. Lösung: der Hauptknopf des obersten Pakets immer volle Breite, 56 pt hoch, #10141F. „Ändern“ in 06/07 darunter als Textknopf, mittig, 17 pt, #5B6472, Tippfläche 44 pt. Zweites Paket in 07 behält den Umrissknopf, Wortlaut „Abgeholt“. Abnahme: linke und rechte Knopfkante sind in 01, 04, 05, 06, 07 deckungsgleich.
+
+**Paketlotse-D6 · 01, 02, 03, 04.** Dass man eine Sendung antippen kann, sieht man nicht, nur „Zugestellt“ hat einen Pfeil. Lösung: jede Sendungszeile bekommt rechts denselben Pfeil (13 pt, #8A93A0, 24 pt vom Rand), auf Höhe des Namens; ganze Zeile mindestens 52 pt Tippfläche; keine Linien, keine Karten. Abnahme: alle Pfeile stehen in einer senkrechten Flucht mit dem von „Zugestellt (6)“.
+
+### Prüfer 3
+Angesehen: das Blatt, start-1/start-2 und 20 Einzelbilder (01, 08, 09, 13, 14, 15, 18, 22, 26, 27, 30, 31, 45, 53, 60, 65, 66, 111, 131, 139). Die übrigen Einzelbilder sind nicht geprüft. Pixelmaße sind am Bild geschätzt.
+
+| Kriterium | Note | Begründung |
+|---|---|---|
+| leicht/modern | 9 | Weißer Grund, keine Kästen, ein dunkler Knopf, viel Luft. |
+| menschlich statt KI | 9 | Gezeichnete Kartons mit Klebeband, knappe Sprache, kein Baukasten. |
+| eigenständig | 9 | Riesiger Code und Klebeband als Frist; so sieht keine andere App des Hauses aus. |
+| Klarheit | 9 | Titel, Frist, Code, Knopf: in 2 Sekunden verstanden (06, 02, 04). |
+| Handwerk | 8 | Verlauf zeigt an drei Tagen dieselbe Uhrzeit (13, 14, 15); Bezahlseite klein gesetzt bei viel freier Fläche (30). |
+
+#### Aufgaben nach Wirkung
+
+**Paketlotse-D1 · Verlauf glaubwürdig machen** (13-sendung-kommt-heute, 14-sendung-problem-langer-name, 15-sendung-abholbereit)
+- Stört: Heute, Gestern und Mi. 23. Dez. tragen alle „02:34“ (in 15 „00:08“, in 14 „00:21“). Das wirkt wie ein Fehler. Ob es nur an den Beispieldaten liegt, ist am Bild nicht zu erkennen.
+- Lösung: Uhrzeit nur bei der obersten Zeile zeigen, und nur, wenn der Stand heute eingetragen wurde (15 pt, #5B6170). Ältere Zeilen zeigen nur den Tag. Beispieldaten auf feste, verschiedene Zeiten vor 9:41 setzen, z. B. heute 08:12.
+- Abnahme: In 13, 14 und 15 steht höchstens eine Uhrzeit, und sie liegt vor 9:41.
+
+**Paketlotse-D2 · Bezahlseite lesbar setzen** (30-bezahlseite)
+- Stört: Hinweise, Links und Abbuchungstext sind rund 13 pt grau, darunter bleiben etwa 130 pt leer. Gerade das Wichtige (Erinnerung, Abbuchung) liest man am schwersten.
+- Lösung: Beide Hinweise und der Abbuchungstext 15 pt; „Erste Abbuchung 1.1.2027: 9,99 € pro Jahr.“ in #10141F, halbfett, eigene Zeile; Rest #5B6170. Tabellenzeilen 52 pt hoch. Die drei Links 13 pt, direkt über die Trennlinie des Knopfbereichs.
+- Abnahme: Abbuchungsdatum und Preis stehen allein in einer dunklen Zeile unter dem Knopf; Lücke über der Trennlinie höchstens 40 pt; auf 142-klein-bezahlseite ist nichts abgeschnitten.
+
+**Paketlotse-D3 · Überfälliges Geld führt** (22-retouren-geld-ueberfaellig)
+- Stört: Zwei gleiche Umriss-Knöpfe „Geld ist da“ untereinander; der überfällige Fall hebt sich nicht ab, „Schau nach.“ steht als loser Satz daneben.
+- Lösung: Oben „89,95 € sollten da sein“ (20 pt halbfett, #10141F), darunter „Schuhhaus Bremer · geschätzt nach 14 Tagen“ (16 pt, #5B6170). „Schau nach.“ entfällt. Oberer Knopf gefüllt #10141F mit weißer Schrift, 50 pt hoch; unterer bleibt Umriss.
+- Abnahme: Genau ein gefüllter Aktionsknopf im Inhalt; der offene Betrag steht in der Hauptzeile.
+
+**Paketlotse-D4 · Nebeneinträge kürzen** (18-retouren-zwei-abzuschicken, 22)
+- Stört: „Stiefel“ hat fünf Textzeilen im Wechsel Schwarz/Grau, das ist die einzige zähe Stelle der App.
+- Lösung: Drei Zeilen: Name 17 pt #10141F; „Schuhhaus Bremer · 89,95 €“ 15 pt #5B6170; „Geld bis etwa 4. Jan.“ 15 pt #10141F. „Schätzung: 14 Tage“ nur in der Einzelansicht. Bei langem Shopnamen kürzt der Name, nie der Betrag.
+- Abnahme: Jeder Nebeneintrag hat höchstens drei Textzeilen (plus Klebeband); Betrag überall vollständig.
+
+**Paketlotse-D5 · Markenzeichen: Klebeband wird beim Abholen abgerissen** (06-abholen-eine, 09-abholen-gerade-abgeholt)
+- Stört: Das Fristband ist das starke eigene Zeichen, endet nach dem Abholen aber nur als kleiner Schnipsel in der Leiste. Der schönste Moment der App bleibt ungenutzt. (Ob es bereits eine Bewegung gibt, zeigen die Bilder nicht.)
+- Lösung: Nach „Ich hab’s abgeholt“ reißt das Band (#FF6B4A, 17 pt hoch) in 0,35 s von links nach rechts ab, mit kurzem Tastgefühl; dann klappt der Karton oben rechts auf (offener Karton aus 18). Dieser Zustand steht 1,2 s, danach rückt das nächste Paket nach. „Rückgängig“ ist sofort erreichbar. Bei „Bewegung reduzieren“ nur Bildwechsel. Kein Konfetti, kein Zusatztext.
+- Abnahme: Neues Bild „abholen-abgerissen“ zeigt offenen Karton, Bandrest mit gezackter Kante und „Rückgängig“ in der Leiste.
+
+**Paketlotse-D6 · Kleines Fristband lesbar machen** (01-start-paket-heute, 08-abholen-drei)
+- Stört: Das Mini-Band ist etwa 9 pt hoch, mit 7 bis 11 winzigen Stücken; Tage zählt daran niemand, es liest sich als Zierstreifen.
+- Lösung: 10 pt hoch, jedes Tagesstück 12 pt breit, 2 pt Lücke, höchstens 7 Stücke; bei mehr Tagen endet das Band rechts offen gezackt. Die Datumszeile darüber bleibt.
+- Abnahme: In 01 sind 7 Stücke ohne Vergrößern zählbar; in 08 enden beide unteren Bänder rechts gezackt.
