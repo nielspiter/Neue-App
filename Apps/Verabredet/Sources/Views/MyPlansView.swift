@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Meine Pläne (Verabredet-D4): je eigener Plan eine offene Zeile auf Weiß, darunter die Bewerbungen – Kreis, Name und Beruf,
+/// Meine Pläne (Verabredet-D4): je eigener Plan ein Ortsbild mit Titel und Stand, darunter die Bewerbungen – Kreis, Name und Beruf,
 /// der Satz groß, „Ablehnen“ und „Annehmen“ gleich breit. Annehmen macht daraus ein Treffen (SOLL.md P4). Unten die eigenen
 /// Bewerbungen mit Stand. Ohne echte Mitglieder kommen Bewerbungen nur auf ausdrücklichen Tipp „Beispiel … ansehen“.
 struct MyPlansView: View {
@@ -39,15 +39,16 @@ struct MyPlansView: View {
                 PausedBanner()
                 if myPlans.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
+                        MoodPicture(motif: .park, light: .day).padding(.bottom, 8)
                         Text(T("mine.empty.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
                         Text(T("mine.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
                             .fixedSize(horizontal: false, vertical: true)
                         Button(T("propose.create")) { nav.showPropose = true }.buttonStyle(.block)
                     }
-                    .padding(.top, 28)
+                    .padding(.top, 16)
                 } else {
                     ForEach(myPlans) { plan in
-                        planBlock(plan)
+                        planBlock(plan).padding(.top, plan.id == myPlans.first?.id ? 16 : 36)
                     }
                 }
                 if let error {
@@ -83,36 +84,39 @@ struct MyPlansView: View {
         let incoming = dating.incoming(for: plan.id)
         let pending = incoming.filter { $0.status == .pending }.count
         let past = plan.start <= nav.now
+        let state = dating.state(of: plan, now: nav.now)
+        let colors = dating.colors(for: plan)
         return VStack(alignment: .leading, spacing: 0) {
+            PlanPicture(what: plan.what, start: plan.start, state: state, colors: colors)
+                .opacity(past ? 0.55 : 1)
+            DateStateLine(date: plan.start.longDay, state: state, colors: colors, text: statusText(plan, pending: pending, past: past))
+                .padding(.top, 14)
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("\(plan.start.longDay), \(plan.start.timeText)")
-                        .font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.sub)
-                    Text(plan.what).font(Typo.head(22, .title2)).foregroundStyle(Palette.ink)
-                    Text("\(plan.district) · \(statusText(plan, pending: pending, past: past))")
+                    Text(plan.what).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text("\(plan.district) · \(Durations.text(plan.durationMinutes))")
                         .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                 }
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
-                StateDots(state: dating.state(of: plan, now: nav.now)).padding(.top, 2)
                 if past {
                     MoreMenu {
                         Button(T("mine.remove"), systemImage: "trash", role: .destructive) {
                             withAnimation { dating.removePastPlan(plan.id, now: nav.now) }
                         }
                     }
-                    .padding(.top, -10)
                     .padding(.trailing, -10)
                 } else if plan.status == .open {
                     MoreMenu {
                         Button(T("mine.withdraw"), systemImage: "trash", role: .destructive) { withdrawPlan = plan }
                     }
-                    .padding(.top, -10)
                     .padding(.trailing, -10)
                 }
             }
-            .padding(.vertical, 18)
+            .padding(.top, 5)
+            .padding(.bottom, 16)
             Hair()
             if plan.status == .open && !past {
                 if incoming.isEmpty {
@@ -145,12 +149,13 @@ struct MyPlansView: View {
     private func applicationBlock(_ application: PlanApplication, person: Person) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 12) {
-                InitialCircle(name: person.firstName, size: 56)
-                VStack(alignment: .leading, spacing: 5) {
-                    Text("\(person.nameAge) · \(person.job)").font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    PersonMark(person: person)
+                InitialCircle(person: person, size: 48)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(person.nameAge).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    Text(person.job).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+                    if let date = person.verifiedAt { VerifiedMark(date: date) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 MoreMenu {
                     Button(sentencesFor == application.id ? T("plan.sentences.hide") : T("plan.sentences.show"), systemImage: "text.quote") {
@@ -163,7 +168,7 @@ struct MyPlansView: View {
                 }
                 .padding(.trailing, -10)
             }
-            Text("„\(application.sentence)“").font(Typo.text(22, .regular, .title3)).foregroundStyle(Palette.ink)
+            Text("„\(application.sentence)“").font(Typo.text(20, .regular, .title3)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if sentencesFor == application.id { SentenceList(sentences: person.sentences) }
             switch application.status {
@@ -196,16 +201,21 @@ struct MyPlansView: View {
                         VStack(alignment: .leading, spacing: 5) {
                             Text(plan.what).font(Typo.text(17, .medium, .headline)).foregroundStyle(Palette.ink)
                                 .multilineTextAlignment(.leading)
-                            Text("\(plan.start.shortDayTime) · \(plan.district)")
+                            Text([dating.person(plan.ownerID)?.nameAge, plan.start.shortDayTime].compactMap { $0 }.joined(separator: " · "))
                                 .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
                                 .multilineTextAlignment(.leading)
-                            if let owner = dating.person(plan.ownerID) { PersonLine(person: owner) }
-                            Text(sentStatus(application, plan: plan)).font(Typo.text(15, .medium, .subheadline))
-                                .foregroundStyle(application.status == .accepted ? Palette.accent : Palette.sub)
+                            StateLabel(state: dating.state(of: plan, now: nav.now), colors: dating.colors(for: plan),
+                                       text: sentStatus(application, plan: plan))
+                                .padding(.top, 3)
                         }
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        StateDots(state: dating.state(of: plan, now: nav.now)).padding(.top, 2)
+                        if !typeSize.isAccessibilitySize {
+                            PlaceScene(motif: .of(plan.what), light: .of(plan.start), state: dating.state(of: plan, now: nav.now),
+                                       colors: dating.colors(for: plan))
+                                .frame(width: 76, height: 76)
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -236,7 +246,7 @@ struct MyPlansView: View {
     private func statusText(_ plan: DatePlan, pending: Int, past: Bool) -> String {
         if past { return T("mine.status.past") }
         if plan.status == .agreed { return T("mine.status.agreed") }
-        return T("mine.status.open", pending)
+        return pending > 0 ? T("mine.applications.count", pending) : T("state.free")
     }
 
     private func accept(_ application: PlanApplication) {

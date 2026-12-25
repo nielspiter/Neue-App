@@ -4,6 +4,7 @@ light
 1b-frage-wen -shotStage 0 -shotQuestion 3
 2-wochenblatt -shotStage 2 -seedDemo YES -startTab plans
 2b-plan-bewerben -shotStage 2 -seedDemo YES -openPlan free
+2g-vorschau-hinweis -shotStage 2 -seedDemo YES -shotPreviewInfo YES
 2c-plan-beworben -shotStage 2 -seedDemo YES -openPlan applied
 2d-filter -shotStage 2 -seedDemo YES -shotFilter YES
 2e-filter-leer -shotStage 2 -seedDemo YES -shotNoMatch YES
@@ -24,9 +25,17 @@ light
 8-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
 8b-bezahlseite-polnisch -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
 10-en-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -app.language en
+10b-pl-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -app.language pl
+10c-pl-plan-bewerben -shotStage 2 -seedDemo YES -openPlan free -app.language pl
+10d-fr-vorschlagen -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -app.language fr
+10e-fr-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -app.language fr
 11-gross-wochenblatt -shotStage 2 -seedDemo YES -startTab plans -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11b-gross-treffen -shotStage 2 -seedDemo YES -startTab meetings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 11c-gross-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11d-gross-plan-bewerben -shotStage 2 -seedDemo YES -openPlan free -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11e-gross-vorschlagen -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11f-gross-ich -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+11g-gross-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
 9-wochenblatt-dunkel -shotStage 2 -seedDemo YES -startTab plans
 9b-begruessung-dunkel -shotStage 0
@@ -36,3 +45,5 @@ dark
 9f-bezahlseite-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
 9g-echtheit-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
 9h-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
+9i-plan-bewerben-dunkel -shotStage 2 -seedDemo YES -openPlan free
+9j-meine-plaene-dunkel -shotStage 2 -seedDemo YES -startTab mine

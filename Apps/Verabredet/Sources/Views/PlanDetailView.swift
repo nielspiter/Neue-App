@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan ansehen + Bewerben (Platz 1 „Aushang mit einem Satz“): der Plan groß, die Person klein darunter, ein Satzfeld
-/// (höchstens 200 Zeichen) und ein Knopf mit Restkontingent (SOLL.md P3, V2).
+/// Plan ansehen + Bewerben (Platz 1 „Aushang mit einem Satz“): Ortsbild und Plan groß, darunter die Person mit ihren drei
+/// Sätzen. Satzfeld (höchstens 200 Zeichen) und Knopf stehen fest am unteren Rand, ohne Menüleiste (SOLL.md P3, V2).
 struct PlanDetailView: View {
     let planID: UUID
     @Environment(CoreServices.self) private var core
@@ -48,11 +48,7 @@ struct PlanDetailView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 header(plan)
-                if let owner, !mine {
-                    Hair().padding(.top, 20)
-                    personBlock(owner)
-                    Hair()
-                }
+                if let owner, !mine { personBlock(owner).padding(.top, 22) }
                 if mine {
                     Text(T("plan.mine")).font(Typo.body).foregroundStyle(Palette.sub).padding(.top, 16)
                     Button(T("plan.mine.open")) { nav.weekPath = []; nav.tab = .mine }
@@ -64,9 +60,9 @@ struct PlanDetailView: View {
                 } else if dating.paused {
                     PausedBanner()
                 } else if !rulesAccepted {
-                    HouseRulesCard().padding(.top, 20)
-                } else if let owner {
-                    applyField(owner).padding(.top, 18)
+                    HouseRulesCard().padding(.top, 28)
+                } else if let owner, typeSize.isAccessibilitySize {
+                    applyField(owner).padding(.top, 22)
                 }
             }
             .padding(.horizontal, 20)
@@ -91,52 +87,59 @@ struct PlanDetailView: View {
     }
 
     private func header(_ plan: DatePlan) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .center, spacing: 12) {
-                Text("\(plan.start.longDay), \(plan.start.timeText)")
-                    .font(Typo.text(16, .medium, .subheadline)).foregroundStyle(Palette.accent)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 8)
-                StateDots(state: dating.state(of: plan, now: nav.now))
-            }
-            Text(plan.what).font(Typo.head(32, .largeTitle)).foregroundStyle(Palette.ink)
+        let state = dating.state(of: plan, now: nav.now)
+        let colors = dating.colors(for: plan)
+        return VStack(alignment: .leading, spacing: 0) {
+            PlanPicture(what: plan.what, start: plan.start, state: state, colors: colors)
+            DateStateLine(date: plan.start.longDay, state: state, colors: colors).padding(.top, 14)
+            Text(plan.what).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
+                .padding(.top, 5)
             Text("\(plan.district), \(Cities.city(plan.cityID).name) · \(Durations.text(plan.durationMinutes))")
                 .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.sub)
                 .fixedSize(horizontal: false, vertical: true)
-            NoteLine(text: T("fact.place.value"))
+                .padding(.top, 7)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.top, 8)
+        .padding(.top, 4)
     }
 
     private func personBlock(_ owner: Person) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                InitialCircle(name: owner.firstName, size: 48)
-                VStack(alignment: .leading, spacing: 5) {
+                InitialCircle(person: owner, size: 48)
+                VStack(alignment: .leading, spacing: 3) {
                     Text(owner.nameAge).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-                        .fixedSize(horizontal: false, vertical: true)
                     Text("\(owner.job) · \(T(owner.intent.titleKey))").font(Typo.text(15, .regular, .subheadline))
                         .foregroundStyle(Palette.sub)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if typeSize.isAccessibilitySize { PersonMark(person: owner) }
+                    if let date = owner.verifiedAt { VerifiedMark(date: date) }
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if !typeSize.isAccessibilitySize { PersonMark(person: owner) }
             }
             SentenceList(sentences: owner.sentences)
             if owner.isSample { NoteLine(text: T("sample.person.note", owner.firstName)) }
         }
-        .padding(.vertical, 18)
     }
 
     private func applyField(_ owner: Person) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text(T("apply.label", owner.firstName)).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
-            TextField(T("apply.placeholder"), text: $text, axis: .vertical)
-                .lineLimit(3...6)
+        VStack(alignment: .leading, spacing: 8) {
+            if text.isEmpty, focused {
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(ApplicationText.starterKeys, id: \.self) { key in
+                            WordChip(title: T(key) + " …") {
+                                text = T(key) + " "
+                                focused = true
+                            }
+                        }
+                    }
+                    .padding(.vertical, 1)
+                }
+            }
+            TextField(T("apply.label", owner.firstName), text: $text, axis: .vertical)
+                .lineLimit(1...5)
                 .font(Typo.text(17, .regular, .body))
                 .foregroundStyle(Palette.ink)
                 .padding(14)
@@ -145,6 +148,7 @@ struct PlanDetailView: View {
                     .stroke(focused ? Palette.accent : Palette.hair, lineWidth: 1))
                 .focused($focused)
                 .submitLabel(.done)
+                .accessibilityHint(T("apply.placeholder"))
                 .onChange(of: text) { _, new in
                     // Zeilenumbruch auf der Tastatur heißt hier „fertig“.
                     if new.contains("\n") { focused = false }
@@ -152,17 +156,9 @@ struct PlanDetailView: View {
                     if limited != new { text = limited }
                     error = nil
                 }
-            Text(T("apply.count.a11y", text.count, ApplicationText.limit)).font(Typo.small)
-                .foregroundStyle(text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
-            if text.isEmpty {
-                FlowLayout(spacing: 8) {
-                    ForEach(ApplicationText.starterKeys, id: \.self) { key in
-                        WordChip(title: T(key) + " …") {
-                            text = T(key) + " "
-                            focused = true
-                        }
-                    }
-                }
+            if !text.isEmpty {
+                Text(T("apply.count.a11y", text.count, ApplicationText.limit)).font(Typo.small)
+                    .foregroundStyle(text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
             }
             if let error {
                 Text(error).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
@@ -213,7 +209,8 @@ struct PlanDetailView: View {
     private func sendBar(_ plan: DatePlan, owner: Person) -> some View {
         let left = dating.applicationsLeft(plus: plus, now: nav.now)
         let ready = ApplicationText.isValid(text)
-        return VStack(alignment: .leading, spacing: 8) {
+        return VStack(alignment: .leading, spacing: 10) {
+            if !typeSize.isAccessibilitySize, left > 0 { applyField(owner) }
             Group {
                 if left > 0 {
                     Button(T("apply.send")) { send(plan) }.disabled(!ready)
@@ -224,7 +221,7 @@ struct PlanDetailView: View {
                 }
             }
             .buttonStyle(.block)
-            NoteLine(text: T("stamp.a11y", left))
+            if !focused { NoteLine(text: T("stamp.a11y", left)) }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 10)

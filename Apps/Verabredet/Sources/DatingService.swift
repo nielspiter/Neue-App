@@ -83,6 +83,11 @@ extension DatingService {
         .sorted { $0.start < $1.start }
     }
 
+    /// Offene Pläne, die nur wegen des Filters fehlen.
+    func hiddenByFilter(now: Date, cityID: String) -> Int {
+        weekPlans(now: now, cityID: cityID, filtered: false).count - weekPlans(now: now, cityID: cityID).count
+    }
+
     func meeting(for planID: UUID) -> Meeting? { meetings.last { $0.planID == planID } }
 
     func state(of plan: DatePlan) -> PlanState { state(of: plan, now: .now) }

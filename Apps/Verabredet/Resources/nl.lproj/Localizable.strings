@@ -1,7 +1,4 @@
 "advice.because" = "Omdat: %@";
-"advice.box.action" = "Fotoadvies vragen";
-"advice.box.action.left" = "Fotoadvies (nog %d deze maand)";
-"advice.box.intro" = "De foto-AI zegt bij elke foto of licht en uitsnede kloppen en of je herkenbaar bent. Geen oordeel over je uiterlijk.";
 "advice.box.title" = "Advies voor foto %d:";
 "advice.footer" = "Het fotoadvies kijkt alleen naar licht, scherpte en herkenbaarheid, nooit naar je uiterlijk.";
 "advice.kind.blurry" = "onscherp";
@@ -94,14 +91,13 @@
 "edit.name.footer" = "Alleen je voornaam is zichtbaar, nooit een achternaam.";
 "edit.needed" = "Voor plannen en aanmeldingen zijn je voornaam en geboortedatum nodig. Daarna ga je verder, je tekst blijft staan.";
 "fact.duration" = "Duur";
-"fact.place.value" = "De exacte plek spreken jullie na een ja af in het gesprek.";
 "filter.active" = "Filter: %d";
 "filter.age" = "Leeftijd";
 "filter.age.from" = "van";
 "filter.age.to" = "tot";
 "filter.any" = "Alle";
 "filter.change" = "Filter wijzigen";
-"filter.empty.body" = "Zonder filter zijn het er nu %d.";
+"filter.empty.body" = "Plannen verborgen door je filter: %d";
 "filter.empty.title" = "Geen plan past bij je filter";
 "filter.reset" = "Filter wissen";
 "filter.show" = "Resultaten bekijken: %d";
@@ -126,7 +122,6 @@
 "me.photo.first" = "Als eerste foto";
 "me.photos" = "Mijn foto’s";
 "me.photos.count" = "%1$d van %2$d";
-"me.plus" = "PlanDuo Plus bekijken";
 "me.preview" = "Zo zien anderen je";
 "me.sentence.placeholder.1" = "Wat je graag doet";
 "me.sentence.placeholder.2" = "Waar je in het weekend te vinden bent";
@@ -134,7 +129,7 @@
 "me.sentences" = "Zo ben ik · 3 zinnen";
 "me.sentences.edit" = "Zinnen bewerken";
 "me.sentences.unsaved" = "Deze zin is nog niet bewaard.";
-"me.settings" = "Instellingen, abonnement, privacy";
+"me.settings" = "Instellingen";
 "me.verified.until" = "geldig tot %@";
 "me.verify.action" = "Echtheid checken";
 "me.verify.again" = "Opnieuw checken";
@@ -152,9 +147,6 @@
 "meeting.checkin.denied" = "Meldingen staan uit, dus er is geen herinnering gepland.";
 "meeting.checkin.late" = "Dat is te laat, het tijdstip is al voorbij.";
 "meeting.closed" = "voorbij";
-"meeting.kicker" = "Afspraak · toegezegd";
-"meeting.kicker.cancelled" = "Afspraak · afgezegd";
-"meeting.kicker.past" = "Afspraak · voorbij";
 "meeting.share" = "Iemand laten weten";
 "meeting.waiting" = "wacht";
 "meetings.empty.action" = "Naar deze week";
@@ -177,7 +169,6 @@
 "mine.sent.title" = "Mijn aanmeldingen";
 "mine.sent.withdrawn" = "ingetrokken";
 "mine.status.agreed" = "afspraak staat";
-"mine.status.open" = "open reacties: %d";
 "mine.status.past" = "voorbij";
 "mine.title" = "Mijn plannen";
 "mine.withdraw" = "Plan intrekken";
@@ -185,7 +176,6 @@
 "mine.withdraw.title" = "Plan intrekken?";
 "pause.banner" = "Gepauzeerd: voorstellen en aanmelden liggen stil.";
 "pause.detail" = "Niet voorstellen of aanmelden tot je hervat. Je gegevens blijven.";
-"pause.footer" = "Handig als je net iemand hebt leren kennen: voorstellen en aanmelden liggen stil, je gegevens blijven.";
 "pause.resume" = "Hervatten";
 "pause.toggle" = "Pauzeren";
 "paywall.b.advice" = "Fotoadvies zo vaak je wilt (gratis: 1× per maand)";
@@ -228,7 +218,6 @@
 "propose.s6" = "schaatsen";
 "propose.sentence" = "Mijn plan: %1$@ – op %2$@ om %3$@ in %4$@. Wie gaat er mee?";
 "propose.step.district" = "Wijk";
-"propose.title" = "Voorstellen";
 "propose.what.kicker" = "Wat wil je doen?";
 "propose.what.ownToggle" = "Eigen idee";
 "propose.what.placeholder" = "bijv. Bruegelzaal, een uur";
@@ -270,9 +259,7 @@
 "sample.acceptance" = "Voorbeeld-ja bekijken";
 "sample.applications" = "Voorbeeldaanmeldingen bekijken";
 "sample.applications.none" = "Alle passende voorbeeldpersonen zijn geblokkeerd. Je kunt dat opheffen in de instellingen, bij ‘Geblokkeerd’.";
-"sample.chat" = "Voorbeeldgesprek: je berichten blijven hier en bereiken niemand.";
-"sample.meeting" = "Voorbeeld, geen echte afspraak. Ga er niet heen.";
-"sample.note" = "Preview: alle personen en plannen zijn voorbeelden. Aanmeldingen en berichten bereiken nog niemand.";
+"sample.meeting" = "Voorbeeld, geen echte afspraak: ga er niet heen. Berichten bereiken niemand.";
 "sample.person.a11y" = "Voorbeeldpersoon, verzonnen";
 "sample.person.note" = "%@ is verzonnen. De voorbeeldteksten zijn er alleen in het Duits.";
 "sample.reply" = "Leuk! Ik wacht bij de ingang en draag een rode sjaal.";
@@ -351,6 +338,24 @@
 "week.empty.body" = "Stel zelf een afspraak voor: wat, wanneer, welke wijk.";
 "week.empty.title" = "Nu geen plannen in %@";
 "week.title" = "Deze week";
+"preview.strip" = "Preview: alle personen zijn voorbeelden";
+"preview.title" = "Dit is een preview";
+"me.verify.short" = "Selfie met je foto’s vergelijken";
+"advice.short" = "Tips over licht en uitsnede";
+"advice.left" = "nog %d";
+"filter.empty.other" = "Verder past geen plan bij je filter";
+"mine.applications.count" = "Aanmeldingen: %d";
+"plus.headline" = "Meer plannen met Plus";
+"plus.b.applications" = "aanmeldingen per week";
+"plus.b.plans" = "eigen plannen tegelijk";
+"plus.b.advice" = "fotoadvies zo vaak je wilt";
+"plus.free" = "gratis: %d";
+"plus.free.month" = "gratis: 1 per maand";
+"plus.year" = "Eén jaar";
+"plus.month" = "Eén maand";
+"plus.perMonth" = "omgerekend %@ per maand";
+"plus.active" = "Plus is actief";
+"settings.general" = "Algemeen";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "Zo beschermen we jonge mensen. Als je je vergist hebt, ga dan terug en kies je juiste geboortejaar.";

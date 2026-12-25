@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Vorschlagen auf einer Seite, alles vorausgewählt (Platz 1 „2B“): oben der Satz, den andere lesen, darunter Was · Wann ·
+/// Vorschlagen auf einer Seite, alles vorausgewählt (Platz 1 „2B“): oben Ortsbild und Satz, wie andere sie sehen, darunter Was · Wann ·
 /// Dauer · Stadtteil. Im besten Fall ein Tipp auf „Plan aushängen“. Eigener Text gilt sofort, ohne extra „OK“.
 struct ProposeView: View {
     @Environment(CoreServices.self) private var core
@@ -77,10 +77,10 @@ struct ProposeView: View {
     private var form: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(T("propose.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
+                // Ort und Himmel folgen der Auswahl: Man sieht den Plan, bevor man ihn aushängt.
+                PlanPicture(what: what, start: start, state: .free, colors: DuoColors(host: Palette.you), ratio: 2)
+                sentence.padding(.top, 16)
                     .accessibilityAddTraits(.isHeader)
-                sentence.padding(.top, 12)
-                Hair().padding(.top, 20)
                 VStack(alignment: .leading, spacing: 26) {
                     whatSection
                     whenSection
@@ -99,7 +99,7 @@ struct ProposeView: View {
                         Hair()
                     }
                 }
-                .padding(.top, 22)
+                .padding(.top, 24)
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 24)
@@ -219,7 +219,7 @@ struct ProposeView: View {
         return segments.reduce(Text("")) { acc, seg in
             acc + Text(seg.text).foregroundColor(seg.part == nil ? Palette.ink : Palette.accent)
         }
-        .font(Typo.head(21, .title3))
+        .font(Typo.head(22, .title3))
         .fixedSize(horizontal: false, vertical: true)
     }
 

@@ -73,17 +73,29 @@ struct Hair: View {
     }
 }
 
-/// Beispielpersonen haben keine Fotos: ein stiller Kreis mit dem Anfangsbuchstaben statt eines erfundenen Bildes.
+/// Kreis einer Person: ihre Farbe und der Anfangsbuchstabe statt eines erfundenen Fotos. Dieselbe Farbe trägt ihre Figur im
+/// Ortsbild und ihr Punkt im Stand.
 struct InitialCircle: View {
     let name: String
+    let color: Color
     var size: CGFloat = 24
+
+    init(person: Person, size: CGFloat = 24) {
+        self.init(name: person.firstName, color: PersonTint.color(person.id), size: size)
+    }
+
+    init(name: String, color: Color = Palette.you, size: CGFloat = 24) {
+        self.name = name
+        self.color = color
+        self.size = size
+    }
 
     var body: some View {
         Text(name.prefix(1).uppercased())
-            .font(.custom("Inter", fixedSize: size * 0.42).weight(.semibold))
-            .foregroundStyle(Palette.accent)
+            .font(.custom("Inter", fixedSize: size * 0.4).weight(.semibold))
+            .foregroundStyle(.white)
             .frame(width: size, height: size)
-            .background(Palette.soft, in: Circle())
+            .background(color, in: Circle())
             .accessibilityHidden(true)
     }
 }
@@ -140,7 +152,7 @@ struct PersonLine: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
-                InitialCircle(name: person.firstName, size: size)
+                InitialCircle(person: person, size: size)
                 name
                 PersonMark(person: person)
             }
@@ -296,17 +308,56 @@ extension View {
     }
 }
 
-/// Lokale Bezahlseite (aus Blättern heraus): Kern-Bezahlseite mit allen Pflichtangaben.
+/// Die Plus-Seite, von überall aus gleich geöffnet.
 struct PaywallCover: ViewModifier {
     @Environment(CoreServices.self) private var core
     @Binding var isPresented: Bool
 
     func body(content: Content) -> some View {
         content.fullScreenCover(isPresented: $isPresented) {
-            PaywallView(content: core.paywall) { isPresented = false }
+            PlusView { isPresented = false }
                 .environment(core)
                 .environment(\.theme, AppRecipe.theme)
         }
+    }
+}
+
+/// Offene Zeile in „Ich“ und in den Einstellungen: Titel, darunter leise eine Erklärung, rechts Wert und Zeichen.
+struct SettingRow: View {
+    let title: String
+    var detail: String?
+    var value: String?
+    /// Pfeil nach rechts, Pfeil nach außen (Internetseite) oder nichts.
+    var symbol: String? = "chevron.right"
+    var color: Color = Palette.ink
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 10) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(Typo.text(17, .regular, .body)).foregroundStyle(color)
+                    if let detail { Text(detail).font(Typo.small).foregroundStyle(Palette.sub) }
+                    if let value, typeSize.isAccessibilitySize { valueText(value) }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                if let value, !typeSize.isAccessibilitySize { valueText(value) }
+                if let symbol {
+                    Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Palette.sub)
+                        .accessibilityHidden(true)
+                }
+            }
+            .padding(.vertical, 8)
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
+            Hair()
+        }
+    }
+
+    private func valueText(_ value: String) -> some View {
+        Text(value).font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
     }
 }
 

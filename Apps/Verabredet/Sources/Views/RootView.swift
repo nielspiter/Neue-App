@@ -26,7 +26,10 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            if !keyboard { bar }
+            if !keyboard, !showsPlan {
+                if nav.tab == .plans || nav.tab == .mine { PreviewStrip { nav.showPreviewInfo = true } }
+                bar
+            }
         }
         .paperBackground()
         .preferredColorScheme(appearance == 1 ? .light : appearance == 2 ? .dark : nil)
@@ -38,6 +41,8 @@ struct RootView: View {
                 .environment(dating)
                 .environment(nav)
         }
+        .sheet(isPresented: $nav.showPreviewInfo) { PreviewInfoView() }
+        .paywallCover($nav.showPlus)
         .reviewPrompt(core: core, isBusy: nav.showPropose)
         .onAppear(perform: start)
         // „Begrüßung neu starten“ zeigt die heutigen Werte (`OnboardingSync`).
@@ -45,6 +50,9 @@ struct RootView: View {
             OnboardingSync.save(values)
         }
     }
+
+    /// Ein geöffneter Plan nimmt die ganze Seite ein: Sein Knopf steht ganz unten, nicht über einer zweiten Leiste.
+    private var showsPlan: Bool { nav.tab == .plans && !nav.weekPath.isEmpty }
 
     private var bar: some View {
         HStack(spacing: 0) {
@@ -147,9 +155,62 @@ struct RootView: View {
             }
         default: break
         }
+        if defaults.bool(forKey: "showPaywall") { nav.showPlus = true }
+        if defaults.bool(forKey: "shotPreviewInfo") { nav.showPreviewInfo = true }
         if defaults.bool(forKey: "showPropose") { nav.showPropose = true }
         if defaults.bool(forKey: "shotFilter") { nav.showFilter = true }
         if defaults.bool(forKey: "shotSettings") { nav.showSettings = true }
     }
     #endif
+}
+
+/// Fester Hinweis über der Menüleiste: alles hier ist Vorschau. Ein Tipp erklärt es einmal ausführlich, dafür steht es nicht
+/// an jeder Person und jeder Zeile.
+struct PreviewStrip: View {
+    let onMore: () -> Void
+
+    var body: some View {
+        Button(action: onMore) {
+            HStack(spacing: 10) {
+                Text(T("preview.strip")).font(Typo.text(13, .medium, .footnote)).foregroundStyle(Palette.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(T("mine.more")).font(Typo.text(13, .semibold, .footnote)).foregroundStyle(Palette.accent)
+                    .lineLimit(1).fixedSize()
+            }
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.horizontal, 20)
+            .frame(minHeight: 44)
+            .background(Palette.soft)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("previewStrip")
+    }
+}
+
+/// Was in dieser Fassung echt ist und was nicht.
+struct PreviewInfoView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    MoodPicture(motif: .water, light: .night).padding(.bottom, 6)
+                    Text(T("preview.title")).font(Typo.head(28, .title)).foregroundStyle(Palette.ink)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(T("sample.settings")).font(Typo.body).foregroundStyle(Palette.ink)
+                    Text(T("sheet.server.1")).font(Typo.body).foregroundStyle(Palette.sub)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(20)
+            }
+            Button(T("common.understood")) { dismiss() }.buttonStyle(.block)
+                .padding(.horizontal, 20)
+                .padding(.vertical, 12)
+        }
+        .paperBackground()
+    }
 }

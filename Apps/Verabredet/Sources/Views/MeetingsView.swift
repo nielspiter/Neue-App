@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Treffen (Verabredet-D5): das nächste Treffen groß, darunter „Jemandem Bescheid geben“, die Rückmelde-Erinnerung und die
+/// Treffen (Verabredet-D5): das nächste Treffen groß mit Ortsbild, das Eingabefeld fest über der Menüleiste, darunter „Jemandem Bescheid geben“, die Rückmelde-Erinnerung und die
 /// Absprache zu genau diesem Treffen. Selten Gebrauchtes (Absagen, Melden, Blockieren) steht im Drei-Punkte-Menü. Das
 /// Gespräch öffnet sich nur mit Zusage und schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
@@ -27,7 +27,7 @@ struct MeetingsView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             Text(T("meetings.title")).font(Typo.head(34, .largeTitle)).foregroundStyle(Palette.ink)
                                 .accessibilityAddTraits(.isHeader)
-                                .padding(.bottom, 16)
+                            MoodPicture(motif: .cafe, light: .night).padding(.top, 4).padding(.bottom, 8)
                             Text(T("meetings.empty.title")).font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
                             Text(T("meetings.empty.body")).font(Typo.body).foregroundStyle(Palette.sub)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -43,6 +43,7 @@ struct MeetingsView: View {
                                 withAnimation { proxy.scrollTo("top", anchor: .top) }
                             } label: {
                                 line(plan: dating.plan(m.planID), start: m.start, person: dating.person(m.partnerID),
+                                     colors: meetingColors(m),
                                      status: m.status == .cancelled ? T("meeting.cancelled")
                                         : (m.start > now ? T("meeting.agreed") : T("meeting.closed")),
                                      state: m.status == .agreed && m.start > now ? .agreed : .closed)
@@ -54,6 +55,7 @@ struct MeetingsView: View {
                             if let plan = dating.plan(a.planID) {
                                 Button { nav.open(planID: plan.id) } label: {
                                     line(plan: plan, start: plan.start, person: dating.person(plan.ownerID),
+                                         colors: dating.colors(for: plan),
                                          status: T("meeting.waiting"), state: .applied)
                                 }
                                 .buttonStyle(.plain)
@@ -66,23 +68,34 @@ struct MeetingsView: View {
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
+            .safeAreaInset(edge: .bottom, spacing: 0) {
+                if let current, ChatRule.isOpen(current, now: now) {
+                    ChatBar(meeting: current) {
+                        // Beim Schreiben und nach dem Senden steht die letzte Nachricht über dem Feld.
+                        withAnimation { proxy.scrollTo("chatEnd", anchor: .bottom) }
+                    }
+                    .id(current.id)
+                }
+            }
         }
         .clearStatusBar()
         .paperBackground()
     }
 
-    private func line(plan: DatePlan?, start: Date, person: Person?, status: String, state: PlanState) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text(plan?.what ?? T("meetings.title")).font(Typo.text(17, .medium, .headline)).foregroundStyle(Palette.ink)
-                Text("\(start.shortDayTime) · \(status)").font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
-                if let person { PersonLine(person: person) }
-            }
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            StateDots(state: state).padding(.top, 2)
+    private func meetingColors(_ meeting: Meeting) -> DuoColors {
+        dating.plan(meeting.planID).map { dating.colors(for: $0) } ?? DuoColors(host: PersonTint.color(meeting.partnerID))
+    }
+
+    private func line(plan: DatePlan?, start: Date, person: Person?, colors: DuoColors, status: String, state: PlanState) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(plan?.what ?? T("meetings.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+            Text([person?.nameAge, start.shortDayTime].compactMap { $0 }.joined(separator: " · "))
+                .font(Typo.text(15, .regular, .subheadline)).foregroundStyle(Palette.sub)
+            StateLabel(state: state, colors: colors, text: status).padding(.top, 3)
         }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 14)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
@@ -95,26 +108,24 @@ struct MeetingDetail: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.scenePhase) private var scenePhase
     let meeting: Meeting
-    @State private var draft = ""
     @State private var confirmCancel = false
     @State private var showSafety = false
     @State private var checkIn = false
     @State private var checkInBusy = false
     @State private var checkInNote: Companion.Outcome?
-    @State private var chatError: String?
-
-    private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
 
     var body: some View {
         let plan = dating.plan(meeting.planID)
         let partner = dating.person(meeting.partnerID)
         let now = nav.now
         let open = ChatRule.isOpen(meeting, now: now)
+        let state: PlanState = meeting.status == .agreed && meeting.start > now ? .agreed : .closed
+        let colors = plan.map { dating.colors(for: $0) } ?? DuoColors(host: PersonTint.color(meeting.partnerID))
+        let status = meeting.status == .cancelled ? T("meeting.cancelled") : (meeting.start > now ? T("meeting.agreed") : T("meeting.closed"))
         return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center) {
-                Text(meeting.status == .cancelled ? T("meeting.kicker.cancelled") : (meeting.start > now ? T("meeting.kicker") : T("meeting.kicker.past")))
-                    .font(Typo.text(15, .medium, .subheadline))
-                    .foregroundStyle(meeting.status == .cancelled ? Palette.warn : Palette.accent)
+                Text(T("meetings.title")).font(Typo.text(17, .semibold, .headline)).foregroundStyle(Palette.ink)
+                    .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 8)
                 if let partner {
                     MoreMenu {
@@ -127,27 +138,26 @@ struct MeetingDetail: View {
                 }
             }
             .padding(.top, 6)
-            Text(meeting.start.timeText).font(Typo.mono(52, .largeTitle)).foregroundStyle(Palette.ink)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .accessibilityLabel("\(meeting.start.longDay), \(meeting.start.timeText)")
-            Text(meeting.start.longDay).font(Typo.text(17, .regular, .body)).foregroundStyle(Palette.sub)
-                .accessibilityHidden(true)
-            Text(plan?.what ?? "").font(Typo.head(26, .title2)).foregroundStyle(Palette.ink)
+            // Auch nach dem Treffen bleibt das Bild, wie es war; nur eine Absage nimmt die zweite Figur weg.
+            PlanPicture(what: plan?.what ?? "", start: meeting.start, state: meeting.status == .agreed ? .agreed : .closed, colors: colors)
+                .padding(.top, 4)
+            DateStateLine(date: meeting.start.longDay, state: state, colors: colors, text: status).padding(.top, 14)
+            Text(plan?.what ?? "").font(Typo.head(24, .title2)).foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
-                .padding(.top, 14)
+                .padding(.top, 5)
             if let plan {
-                Text("\(plan.district) · \(Durations.text(plan.durationMinutes))")
+                Text(PlanText.line(plan, person: partner))
                     .font(Typo.text(16, .regular, .body)).foregroundStyle(Palette.sub)
+                    .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 6)
             }
-            if let partner { PersonLine(person: partner, size: 28).padding(.top, 12) }
-            if partner?.isSample == true { NoteLine(text: T("sample.meeting")).padding(.top, 10) }
+            if partner?.isSample == true { NoteLine(text: T("sample.meeting")).padding(.top, 8) }
 
             if meeting.status == .agreed {
-                companion(plan: plan, partner: partner).padding(.top, 20)
+                companion(plan: plan, partner: partner).padding(.top, 16)
             }
-            chat(partner: partner, open: open).padding(.top, 28)
+            chat(partner: partner, open: open).padding(.top, 24)
         }
         .confirmationDialog(T("meeting.cancel.title"), isPresented: $confirmCancel, titleVisibility: .visible) {
             Button(T("meeting.cancel.confirm"), role: .destructive) {
@@ -228,49 +238,19 @@ struct MeetingDetail: View {
         }
     }
 
-    /// Absprache: Nachrichten ohne Blasen (eigene in Grün, eingerückt), Eingabe, Hinweis.
+    /// Absprache: Nachrichten ohne Blasen (eigene in Grün, eingerückt), Hinweis. Das Eingabefeld ist `ChatBar`.
     private func chat(partner: Person?, open: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(T("chat.title")).font(Typo.head(20, .title3)).foregroundStyle(Palette.ink)
                 .accessibilityAddTraits(.isHeader)
-            if partner?.isSample == true { NoteLine(text: T("sample.chat")).padding(.top, 4) }
             if meeting.messages.isEmpty, open {
                 NoteLine(text: T("chat.empty")).padding(.top, 14)
             }
             ForEach(meeting.messages) { message in
                 messageView(message, partner: partner)
             }
+            Color.clear.frame(height: 1).id("chatEnd")
             if open {
-                HStack(alignment: .bottom, spacing: 10) {
-                    TextField(T("chat.placeholder", partner?.firstName ?? ""), text: $draft, axis: .vertical)
-                        .lineLimit(1...4)
-                        .font(Typo.text(16, .regular, .body))
-                        .foregroundStyle(Palette.ink)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 12)
-                        .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Palette.hair, lineWidth: 1))
-                        .onChange(of: draft) { _, new in
-                            if new.count > 1_000 { draft = String(new.prefix(1_000)) }
-                            chatError = nil
-                        }
-                    Button(action: send) {
-                        Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold))
-                            .foregroundStyle(Palette.onAccent)
-                            .frame(width: 44, height: 44)
-                            .background(Palette.accent, in: Circle())
-                            .opacity(canSend ? 1 : 0.35)
-                    }
-                    .buttonStyle(.plain)
-                    .disabled(!canSend)
-                    .accessibilityLabel(T("chat.send"))
-                }
-                .padding(.top, 18)
-                if let chatError {
-                    Text(chatError).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, 8)
-                }
                 if partner?.isSample == true, !meeting.messages.contains(where: { !$0.fromMe }) {
                     textButton(T("sample.replyButton")) { dating.addSampleReply(meetingID: meeting.id, now: .now) }
                 }
@@ -296,24 +276,10 @@ struct MeetingDetail: View {
         .padding(.top, 4)
     }
 
-    private func send() {
-        do {
-            try dating.send(draft, in: meeting.id, now: .now)
-            draft = ""
-            chatError = nil
-        } catch DatingError.textBlocked(let problem) {
-            chatError = T(problem.messageKey)
-        } catch {
-            // Der Text bleibt stehen, damit nichts verloren geht.
-            chatError = T("chat.error")
-        }
-    }
-
     private func messageView(_ message: ChatMessage, partner: Person?) -> some View {
         let who = message.fromMe ? T("chat.you") : (partner?.firstName ?? "")
-        let sample = !message.fromMe && partner?.isSample == true ? " (\(T("common.sample")))" : ""
         return VStack(alignment: .leading, spacing: 3) {
-            Text(who + sample + " · " + message.sentAt.timeText).font(Typo.small).foregroundStyle(Palette.sub)
+            Text(who + " · " + message.sentAt.timeText).font(Typo.small).foregroundStyle(Palette.sub)
             Text(message.text).font(Typo.text(17, .regular, .body))
                 .foregroundStyle(message.fromMe ? Palette.accent : Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
@@ -322,6 +288,77 @@ struct MeetingDetail: View {
         .padding(.leading, message.fromMe ? 36 : 0)
         .padding(.top, 16)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Eingabefeld fest über der Menüleiste, solange das Gespräch offen ist.
+struct ChatBar: View {
+    @Environment(ActiveDatingService.self) private var dating
+    let meeting: Meeting
+    let onActivity: () -> Void
+    @FocusState private var focused: Bool
+    @State private var draft = ""
+    @State private var chatError: String?
+
+    private var canSend: Bool { !draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let chatError {
+                Text(chatError).font(Typo.text(15, .medium, .subheadline)).foregroundStyle(Palette.warn)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            HStack(alignment: .bottom, spacing: 10) {
+                TextField(T("chat.placeholder", dating.person(meeting.partnerID)?.firstName ?? ""), text: $draft, axis: .vertical)
+                    .lineLimit(1...4)
+                    .font(Typo.text(16, .regular, .body))
+                    .foregroundStyle(Palette.ink)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 12)
+                    .background(Palette.card, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Palette.hair, lineWidth: 1))
+                    .focused($focused)
+                    .onChange(of: focused) { _, on in
+                        guard on else { return }
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 350_000_000)
+                            onActivity()
+                        }
+                    }
+                    .onChange(of: draft) { _, new in
+                        if new.count > 1_000 { draft = String(new.prefix(1_000)) }
+                        chatError = nil
+                    }
+                Button(action: send) {
+                    Image(systemName: "arrow.up").font(.system(size: 17, weight: .bold))
+                        .foregroundStyle(canSend ? Palette.onAccent : Palette.sub)
+                        .frame(width: 44, height: 44)
+                        .background(canSend ? Palette.accent : Palette.tint, in: Circle())
+                }
+                .buttonStyle(.plain)
+                .disabled(!canSend)
+                .accessibilityLabel(T("chat.send"))
+            }
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
+        .background(Palette.paper)
+        .overlay(alignment: .top) { Hair() }
+    }
+
+    private func send() {
+        do {
+            try dating.send(draft, in: meeting.id, now: .now)
+            draft = ""
+            chatError = nil
+            Task { @MainActor in onActivity() }
+        } catch DatingError.textBlocked(let problem) {
+            chatError = T(problem.messageKey)
+        } catch {
+            // Der Text bleibt stehen, damit nichts verloren geht.
+            chatError = T("chat.error")
+        }
     }
 }
 

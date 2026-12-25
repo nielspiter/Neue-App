@@ -93,11 +93,8 @@ enum AppRecipe {
         [
             OnboardingQuestion(
                 id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                kind: .showcase(imageName: "Willkommen", lines: [
-                    ShowcaseLine(T("q.welcome.l1"), detail: T("q.welcome.l1.d"), systemImage: "pencil"),
-                    ShowcaseLine(T("q.welcome.l2"), detail: T("q.welcome.l2.d"), systemImage: "envelope"),
-                    ShowcaseLine(T("q.welcome.l3"), detail: T("q.welcome.l3.d"), systemImage: "bubble.left")
-                ], footnote: T("q.welcome.foot"))
+                // Bild und Zeilen kommen aus `WelcomeHero` (über `onboardingHero`).
+                kind: .info(systemImage: "circle.grid.2x1.fill", bullets: [])
             ),
             OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
             OnboardingQuestion(
@@ -158,8 +155,20 @@ enum Palette {
     static let card = dynamic(0xFFFFFF, 0x18211E)
     static let tint = dynamic(0xF3F8F6, 0x18211E)
     static let warn = dynamic(0xC2362B, 0xFF8A80)
+    /// Kreise eines Plans, der nicht mehr offen ist.
+    static let faint = dynamic(0xA9B6B1, 0x55645F)
+    /// Man selbst, in Bild und Kreisen. Weiße Schrift darauf bleibt lesbar (mindestens 4,5:1).
+    static let you = dynamic(0x007A5E, 0x148566)
+    // Die Farben der anderen Personen (`PersonTint`); weiße Schrift darauf bleibt lesbar.
+    static let ochre = hex(0x966010)
+    static let blue = hex(0x3F6A9E)
+    static let plum = hex(0x94508A)
+    static let brick = hex(0xB0492F)
+    static let olive = hex(0x66702A)
     /// Ecken von Karten und Feldern.
     static let radius: CGFloat = 14
+    /// Ecken der Ortsbilder.
+    static let pictureRadius: CGFloat = 20
     /// Linie (Leiste, Trenner) und Haarlinie.
     static let rule: CGFloat = 1
     static let hairline: CGFloat = 1

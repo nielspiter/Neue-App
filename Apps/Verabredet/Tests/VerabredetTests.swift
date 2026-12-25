@@ -915,3 +915,64 @@ final class WordingTests: XCTestCase {
         XCTAssertNil(AppRecipe.config.subscriptions.weeklyID)
     }
 }
+
+/// Ortsbilder: Sie dürfen nie fehlen und müssen zum Text des Plans passen.
+@MainActor
+final class PlaceTests: XCTestCase {
+    func testEverySuggestionHasItsPictureInEveryLanguage() {
+        let expected: [PlaceMotif] = [.market, .museum, .park, .cafe, .reading, .ice]
+        for code in AppLang.codes {
+            let table = CoreWording.strings(in: .main, language: code)
+            for (key, motif) in zip(ProposeView.suggestionKeys, expected) {
+                XCTAssertEqual(PlaceMotif.of(table[key] ?? ""), motif, "\(code) \(key): \(table[key] ?? "")")
+            }
+        }
+    }
+
+    func testWhatStandsBeforeTheCommaDecides() {
+        XCTAssertEqual(PlaceMotif.of("Lesung im Literaturhaus, danach ein Glas"), .reading)
+        XCTAssertEqual(PlaceMotif.of("Eislaufen am Rathausplatz"), .ice)
+        XCTAssertEqual(PlaceMotif.of("Mauerpark-Flohmarkt, danach Currywurst"), .market)
+        XCTAssertEqual(PlaceMotif.of("Erst treffen, dann Kaffee"), .cafe)
+        XCTAssertEqual(PlaceMotif.of("Etwas ganz anderes"), .street)
+        XCTAssertEqual(PlaceMotif.of(""), .street)
+    }
+
+    func testEveryPictureExists() {
+        for motif in PlaceMotif.allCases {
+            for light in DayLight.allCases {
+                XCTAssertNotNil(UIImage(named: motif.imageName(light)), motif.imageName(light))
+            }
+        }
+    }
+
+    func testTheSkyFollowsTheClock() {
+        let cal = Fixed.calendar
+        XCTAssertEqual(DayLight.of(Fixed.date(2026, 12, 19, 11, 30), calendar: cal), .day)
+        XCTAssertEqual(DayLight.of(Fixed.date(2026, 12, 19, 16, 0), calendar: cal), .dusk)
+        XCTAssertEqual(DayLight.of(Fixed.date(2026, 12, 19, 19, 0), calendar: cal), .night)
+        XCTAssertEqual(DayLight.of(Fixed.date(2026, 12, 19, 5, 59), calendar: cal), .night)
+    }
+
+    func testAPersonKeepsTheirColour() {
+        for person in SampleDatingService(storeURL: nil).people {
+            XCTAssertTrue(PersonTint.all.indices.contains(PersonTint.index(person.id)))
+            XCTAssertEqual(PersonTint.index(person.id), Int(person.id.uuid.15) % PersonTint.all.count)
+        }
+    }
+
+    func testEmptyFilterPageCountsTheHiddenPlans() {
+        let now = Date()
+        let service = SampleDatingService(storeURL: nil, now: now)
+        XCTAssertEqual(service.hiddenByFilter(now: now, cityID: "wien"), 0)
+        let all = service.weekPlans(now: now, cityID: "wien").count
+        service.setFilter(PlanFilter(seeking: .everyone, minAge: 70, maxAge: 80))
+        XCTAssertEqual(service.hiddenByFilter(now: now, cityID: "wien"), all)
+    }
+
+    func testRestoreSaysWhatHappenedOnlyWhenNeeded() {
+        XCTAssertNil(RestoreText.of(.restored))
+        XCTAssertNil(RestoreText.of(.cancelled))
+        XCTAssertNotEqual(RestoreText.of(.notFound)?.title, RestoreText.of(.unreachable)?.title)
+    }
+}

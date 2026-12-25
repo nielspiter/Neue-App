@@ -1,7 +1,4 @@
 "advice.because" = "Porque: %@";
-"advice.box.action" = "Pedir conselho de fotos";
-"advice.box.action.left" = "Conselho de fotos (restam %d este mês)";
-"advice.box.intro" = "A IA de fotos diz em cada foto se a luz e o enquadramento funcionam e se é possível reconhecer a pessoa. Nenhum juízo sobre a sua aparência.";
 "advice.box.title" = "Conselho para a foto %d:";
 "advice.footer" = "O conselho de fotos só avalia luz, nitidez e reconhecimento, nunca a sua aparência.";
 "advice.kind.blurry" = "desfocada";
@@ -94,14 +91,13 @@
 "edit.name.footer" = "Só se vê o nome próprio, nunca o apelido.";
 "edit.needed" = "Para planos e candidaturas são precisos o nome próprio e a data de nascimento. Depois pode continuar, o seu texto mantém-se.";
 "fact.duration" = "Duração";
-"fact.place.value" = "O local exato combina-se na conversa, depois do sim.";
 "filter.active" = "Filtro: %d";
 "filter.age" = "Idade";
 "filter.age.from" = "de";
 "filter.age.to" = "até";
 "filter.any" = "Todos";
 "filter.change" = "Alterar filtro";
-"filter.empty.body" = "Sem filtro há agora %d.";
+"filter.empty.body" = "Planos ocultos pelo filtro: %d";
 "filter.empty.title" = "Nenhum plano corresponde ao filtro";
 "filter.reset" = "Repor filtro";
 "filter.show" = "Ver resultados: %d";
@@ -126,7 +122,6 @@
 "me.photo.first" = "Pôr em primeiro";
 "me.photos" = "As minhas fotos";
 "me.photos.count" = "%1$d de %2$d";
-"me.plus" = "Ver PlanDuo Plus";
 "me.preview" = "Como os outros veem o seu perfil";
 "me.sentence.placeholder.1" = "O que gosta de fazer";
 "me.sentence.placeholder.2" = "Onde passa o fim de semana";
@@ -134,7 +129,7 @@
 "me.sentences" = "Assim sou eu · 3 frases";
 "me.sentences.edit" = "Editar frases";
 "me.sentences.unsaved" = "Esta frase ainda não foi guardada.";
-"me.settings" = "Definições, assinatura, privacidade";
+"me.settings" = "Definições";
 "me.verified.until" = "válido até %@";
 "me.verify.action" = "Verificar autenticidade";
 "me.verify.again" = "Verificar outra vez";
@@ -152,9 +147,6 @@
 "meeting.checkin.denied" = "As notificações estão desligadas, por isso não há nenhum lembrete marcado.";
 "meeting.checkin.late" = "Já é tarde, a hora já passou.";
 "meeting.closed" = "passado";
-"meeting.kicker" = "Encontro · confirmado";
-"meeting.kicker.cancelled" = "Encontro · cancelado";
-"meeting.kicker.past" = "Encontro · passado";
 "meeting.share" = "Avisar alguém";
 "meeting.waiting" = "à espera";
 "meetings.empty.action" = "Ir para a semana";
@@ -177,7 +169,6 @@
 "mine.sent.title" = "Os meus pedidos";
 "mine.sent.withdrawn" = "retirada";
 "mine.status.agreed" = "encontro marcado";
-"mine.status.open" = "candidaturas abertas: %d";
 "mine.status.past" = "passado";
 "mine.title" = "Os meus planos";
 "mine.withdraw" = "Retirar plano";
@@ -185,7 +176,6 @@
 "mine.withdraw.title" = "Retirar o plano?";
 "pause.banner" = "Em pausa: propor e candidatar-se estão suspensos.";
 "pause.detail" = "Sem propor nem candidatar-se até retomar. Os seus dados ficam.";
-"pause.footer" = "Útil se acabou de conhecer alguém: propor e candidatar-se ficam suspensos, os seus dados ficam.";
 "pause.resume" = "Retomar";
 "pause.toggle" = "Pausar";
 "paywall.b.advice" = "Conselho de fotos sempre que quiser (grátis: 1× por mês)";
@@ -228,7 +218,6 @@
 "propose.s6" = "patinagem no gelo";
 "propose.sentence" = "O meu plano: %1$@ – %2$@ às %3$@, em %4$@. Quem vem?";
 "propose.step.district" = "Bairro";
-"propose.title" = "Propor";
 "propose.what.kicker" = "O que gostaria de fazer?";
 "propose.what.ownToggle" = "Outra ideia";
 "propose.what.placeholder" = "p. ex. sala Bruegel, uma hora";
@@ -270,9 +259,7 @@
 "sample.acceptance" = "Ver um sim de exemplo";
 "sample.applications" = "Ver candidaturas de exemplo";
 "sample.applications.none" = "Todas as pessoas de exemplo adequadas estão bloqueadas. Pode anular isso nas definições, em «Bloqueados».";
-"sample.chat" = "Conversa de exemplo: as suas mensagens ficam aqui e não chegam a ninguém.";
-"sample.meeting" = "Exemplo, não é um encontro real. Não vá lá.";
-"sample.note" = "Pré-visualização: todas as pessoas e planos são exemplos. Candidaturas e mensagens ainda não chegam a ninguém.";
+"sample.meeting" = "Exemplo, não é um encontro real: não vá lá. As mensagens não chegam a ninguém.";
 "sample.person.a11y" = "Pessoa de exemplo, inventada";
 "sample.person.note" = "%@ é uma pessoa inventada. Os textos de exemplo só existem em alemão.";
 "sample.reply" = "Ótimo! Espero à entrada, com um cachecol vermelho.";
@@ -351,6 +338,24 @@
 "week.empty.body" = "Proponha um encontro: o quê, quando, que bairro.";
 "week.empty.title" = "Agora não há planos em %@";
 "week.title" = "A semana";
+"preview.strip" = "Pré-visualização: todas as pessoas são exemplos";
+"preview.title" = "Isto é uma pré-visualização";
+"me.verify.short" = "Comparar uma selfie com as suas fotos";
+"advice.short" = "Dicas sobre luz e enquadramento";
+"advice.left" = "restam %d";
+"filter.empty.other" = "Nenhum outro plano corresponde ao filtro";
+"mine.applications.count" = "Candidaturas: %d";
+"plus.headline" = "Mais planos com Plus";
+"plus.b.applications" = "candidaturas por semana";
+"plus.b.plans" = "planos seus ao mesmo tempo";
+"plus.b.advice" = "conselho de fotos sempre que quiser";
+"plus.free" = "grátis: %d";
+"plus.free.month" = "grátis: 1 por mês";
+"plus.year" = "Um ano";
+"plus.month" = "Um mês";
+"plus.perMonth" = "equivale a %@ por mês";
+"plus.active" = "Plus está ativo";
+"settings.general" = "Geral";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "Isto serve para proteger os mais novos. Se se enganou ao escrever, volte atrás e escolha o ano de nascimento correto.";

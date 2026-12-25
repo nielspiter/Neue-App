@@ -1,4 +1,5 @@
 import Foundation
+import PhotoCore
 
 /// Sprache der App (Inhaber 14.12.2026: Auswahl im Profil, „Wie das iPhone“ + 8 Sprachen, sofort wirksam).
 /// Gespeichert nur lokal (UserDefaults). Leer = Sprache des iPhones.
@@ -49,6 +50,13 @@ func T(_ key: String) -> String {
 
 func T(_ key: String, _ args: CVarArg...) -> String {
     String(format: T(key), locale: AppLang.locale, arguments: args)
+}
+
+/// Text des Kerns im Wortlaut dieser App (z. B. „Käufe laden“), für eigene Seiten mit denselben Pflichtangaben.
+func C(_ key: String) -> String { CoreText.current(key) }
+
+func C(_ key: String, _ args: CVarArg...) -> String {
+    String(format: CoreText.current(key), locale: AppLang.locale, arguments: args)
 }
 
 /// Texte des Kerns (Bezahlseite, Zustimmung, Kamera, Fehler, Einstellungen) in der gewählten App-Sprache.

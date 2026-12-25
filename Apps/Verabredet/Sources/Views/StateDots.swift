@@ -33,34 +33,30 @@ enum PlanState: Equatable {
     }
 }
 
-/// Zwei Kreise (Markenzeichen). Bei einer Zusage gleiten sie in einer halben Sekunde zusammen.
+/// Zwei Kreise in den Farben der zwei Figuren. Bei einer Zusage gleiten sie zusammen.
 struct StateDots: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let state: PlanState
-    var size: CGFloat = 22
-
-    private var gap: CGFloat { state == .agreed ? 0 : size * 0.36 }
-    private var color: Color { state == .closed ? Palette.sub.opacity(0.45) : Palette.accent }
-    private var line: CGFloat { max(1.5, size * 0.08) }
+    var colors = DuoColors(host: Palette.you)
+    var size: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: gap) {
-            Circle().fill(color).frame(width: size, height: size)
+        HStack(spacing: state == .agreed ? -size * 0.25 : size * 0.25) {
+            Circle().fill(state == .closed ? Palette.faint : colors.host).frame(width: size, height: size)
             ZStack {
-                Circle().strokeBorder(color, lineWidth: line)
-                Circle().fill(color)
+                Circle().strokeBorder(guest, lineWidth: max(1.5, size * 0.14))
+                Circle().fill(guest)
                     .mask(alignment: .leading) {
                         Rectangle().frame(width: fill * size)
                     }
             }
             .frame(width: size, height: size)
         }
-        // Feste Gesamtbreite: Nur die Kreise bewegen sich, der Text daneben bleibt stehen.
-        .frame(width: size * 2.36, alignment: .center)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: state)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(T(state.a11yKey))
+        .accessibilityHidden(true)
     }
+
+    private var guest: Color { state == .closed ? Palette.faint : colors.guest }
 
     private var fill: CGFloat {
         switch state {
@@ -71,21 +67,47 @@ struct StateDots: View {
     }
 }
 
-/// Eine leise Zeile, die die drei Stände einmal erklärt.
-struct StateLegend: View {
+/// Stand mit Wort: Die Kreise stehen nie ohne Erklärung da.
+struct StateLabel: View {
+    let state: PlanState
+    var colors = DuoColors(host: Palette.you)
+    /// Eigener Wortlaut, z. B. „Bewerbungen: 2“ oder „vorbei“.
+    var text: String?
+
     var body: some View {
-        FlowLayout(spacing: 14) {
-            entry(.free)
-            entry(.applied)
-            entry(.agreed)
+        HStack(spacing: 7) {
+            StateDots(state: state, colors: colors)
+            Text(text ?? T(state.a11yKey)).font(Typo.text(14, .semibold, .footnote))
+                .foregroundStyle(state == .closed ? Palette.sub : Palette.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Datum links, Stand rechts; passt beides nicht nebeneinander, steht der Stand darunter.
+struct DateStateLine: View {
+    let date: String
+    let state: PlanState
+    let colors: DuoColors
+    var text: String?
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                day.fixedSize()
+                Spacer(minLength: 0)
+                StateLabel(state: state, colors: colors, text: text).fixedSize()
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                day.fixedSize(horizontal: false, vertical: true)
+                StateLabel(state: state, colors: colors, text: text)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
-    private func entry(_ state: PlanState) -> some View {
-        HStack(spacing: 6) {
-            StateDots(state: state, size: 10)
-            Text(T(state.a11yKey)).font(Typo.text(12, .regular, .caption)).foregroundStyle(Palette.sub)
-        }
+    private var day: some View {
+        Text(date).font(Typo.text(15, .semibold, .subheadline)).foregroundStyle(Palette.accent)
     }
 }

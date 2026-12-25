@@ -21,7 +21,7 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Proxy-ID | `verabredet` (`proxy/src/recipes/verabredet.ts`: `mode=verify`, `mode=photo_advice`, `answer_language`) |
 | Abos | `verabredet.plus.monthly` (9,99 €), `verabredet.plus.yearly` (59,99 €); kein Wochenabo, kein Boost, kein Gratis-Test |
 | Gratis | 1 eigener Plan gleichzeitig, 2 Bewerbungen pro Woche, Foto-Rat 1× im Monat, Echtheits-Prüfung immer |
-| Aufbau | quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · consent rows · profile list (eigene Menüleiste) |
+| Aufbau | quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · consent rows · profile list (eigene Menüleiste, eigene Plus-Seite `PlusView`, eigene Einstellungen `SettingsView`) |
 | Stil | „Doppelpunkt“: Weiß, Jade #007A5E, dunkel #0E1412/#3FD0A4; Inter (OFL); Ecken 14; Markenzeichen zwei Kreise = Stand eines Plans |
 | Alter | 18+ (Kern: Geburtsjahr im Fragebogen; App: Geburtsdatum im Steckbrief, Pflicht vor Plan und Bewerbung) |
 | Kern-Texte | `CoreWording`: alle Kern-Texte in der App-Sprache, eigene Fassung mit Vorsatz `core.` in `Localizable.strings` |

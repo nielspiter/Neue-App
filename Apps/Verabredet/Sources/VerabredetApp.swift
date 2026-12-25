@@ -21,7 +21,10 @@ struct VerabredetApp: App {
     /// Kern-Dienste in der gewählten App-Sprache (Texte, Bezahlseite, Beispiel-Ergebnis).
     @MainActor
     private static func makeCore() -> CoreServices {
-        CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoCheck.data())
+        let core = CoreServices(config: AppRecipe.config, paywall: AppRecipe.paywall, demoResult: DemoCheck.data())
+        // `-showPaywall YES` (Bildschirmfotos) öffnet die eigene Plus-Seite, siehe `RootView`.
+        core.isPaywallPresented = false
+        return core
     }
 
     var body: some Scene {
@@ -39,6 +42,7 @@ struct VerabredetApp: App {
             .environment(dating)
             .environment(nav)
             .environment(\.theme, AppRecipe.theme)
+            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.locale, AppLang.locale)
             .id(language)
             .onChange(of: language) { _, _ in
@@ -84,6 +88,8 @@ final class AppNav {
     var tab: Tab = .plans
     var showPropose = false
     var showFilter = false
+    var showPlus = false
+    var showPreviewInfo = false
     /// Offener Plan im Wochenblatt.
     var weekPath: [UUID] = []
     /// Einstellungen im Reiter „Ich“ offen.
@@ -109,6 +115,8 @@ final class AppNav {
         showSettings = false
         showFilter = false
         showPropose = false
+        showPlus = false
+        showPreviewInfo = false
     }
 
     /// Plan im Wochenblatt öffnen, von jedem Reiter aus.

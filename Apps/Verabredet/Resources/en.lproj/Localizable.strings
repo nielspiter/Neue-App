@@ -1,7 +1,4 @@
 "advice.because" = "Because: %@";
-"advice.box.action" = "Get photo advice";
-"advice.box.action.left" = "Get photo advice (%d left this month)";
-"advice.box.intro" = "The photo AI tells you for each photo whether light and framing work and whether you can be recognised. No judgement of your looks.";
 "advice.box.title" = "Advice for photo %d:";
 "advice.footer" = "Photo advice only looks at light, sharpness and whether you can be recognised, never at your looks.";
 "advice.kind.blurry" = "blurry";
@@ -94,14 +91,13 @@
 "edit.name.footer" = "Only your first name is shown, never a last name.";
 "edit.needed" = "Plans and applications need your first name and date of birth. Then you can carry on, your text stays.";
 "fact.duration" = "Duration";
-"fact.place.value" = "You agree on the exact meeting point in the chat after a yes.";
 "filter.active" = "Filter: %d";
 "filter.age" = "Age";
 "filter.age.from" = "from";
 "filter.age.to" = "to";
 "filter.any" = "All";
 "filter.change" = "Change filter";
-"filter.empty.body" = "Without the filter there are %d right now.";
+"filter.empty.body" = "Plans hidden by your filter: %d";
 "filter.empty.title" = "No plan matches your filter";
 "filter.reset" = "Reset filter";
 "filter.show" = "See matches: %d";
@@ -126,7 +122,6 @@
 "me.photo.first" = "Make first photo";
 "me.photos" = "My photos";
 "me.photos.count" = "%1$d of %2$d";
-"me.plus" = "See PlanDuo Plus";
 "me.preview" = "How others see you";
 "me.sentence.placeholder.1" = "What you like doing";
 "me.sentence.placeholder.2" = "Where to find you at the weekend";
@@ -134,7 +129,7 @@
 "me.sentences" = "About me · 3 sentences";
 "me.sentences.edit" = "Edit sentences";
 "me.sentences.unsaved" = "This sentence hasn't been saved yet.";
-"me.settings" = "Settings, subscription, privacy";
+"me.settings" = "Settings";
 "me.verified.until" = "valid until %@";
 "me.verify.action" = "Check authenticity";
 "me.verify.again" = "Check again";
@@ -152,9 +147,6 @@
 "meeting.checkin.denied" = "Notifications are off, so no check-in is scheduled.";
 "meeting.checkin.late" = "It's too late for this, the time has passed.";
 "meeting.closed" = "over";
-"meeting.kicker" = "Meeting · agreed";
-"meeting.kicker.cancelled" = "Meeting · cancelled";
-"meeting.kicker.past" = "Meeting · over";
 "meeting.share" = "Let someone know";
 "meeting.waiting" = "waiting";
 "meetings.empty.action" = "Go to this week";
@@ -177,7 +169,6 @@
 "mine.sent.title" = "My requests";
 "mine.sent.withdrawn" = "withdrawn";
 "mine.status.agreed" = "meeting set";
-"mine.status.open" = "open applications: %d";
 "mine.status.past" = "over";
 "mine.title" = "My plans";
 "mine.withdraw" = "Withdraw plan";
@@ -185,7 +176,6 @@
 "mine.withdraw.title" = "Withdraw this plan?";
 "pause.banner" = "Paused: proposing and applying are on hold.";
 "pause.detail" = "No proposing or applying until you resume. Your data stays.";
-"pause.footer" = "Handy if you've just met someone: proposing and applying are on hold, your data stays.";
 "pause.resume" = "Resume";
 "pause.toggle" = "Pause";
 "paywall.b.advice" = "Photo advice as often as you like (free: once a month)";
@@ -228,7 +218,6 @@
 "propose.s6" = "ice skating";
 "propose.sentence" = "My plan: %1$@ – on %2$@ at %3$@ in %4$@. Who's coming?";
 "propose.step.district" = "District";
-"propose.title" = "Suggest";
 "propose.what.kicker" = "What would you like to do?";
 "propose.what.ownToggle" = "My own idea";
 "propose.what.placeholder" = "e.g. Bruegel room, one hour";
@@ -270,9 +259,7 @@
 "sample.acceptance" = "See a sample yes";
 "sample.applications" = "See sample applications";
 "sample.applications.none" = "All matching sample people are blocked. You can undo this under “Me”, “Settings”, “Blocked”.";
-"sample.chat" = "Sample chat: your messages stay here and reach nobody.";
-"sample.meeting" = "Sample, not a real meeting. Please don't go there.";
-"sample.note" = "Preview: all people and plans here are samples. Applications and messages don't reach anyone yet.";
+"sample.meeting" = "Sample, not a real meeting: please don’t go there. Messages reach nobody.";
 "sample.person.a11y" = "Sample person, invented";
 "sample.person.note" = "%@ is invented. The sample texts are only available in German.";
 "sample.reply" = "Great! I'll wait at the entrance, wearing a red scarf.";
@@ -351,6 +338,24 @@
 "week.empty.body" = "Propose a meeting yourself: what, when, which district.";
 "week.empty.title" = "No plans in %@ right now";
 "week.title" = "This week";
+"preview.strip" = "Preview: all people are samples";
+"preview.title" = "This is a preview";
+"me.verify.short" = "Compare a selfie with your photos";
+"advice.short" = "Tips on light and framing";
+"advice.left" = "%d left";
+"filter.empty.other" = "No other plan matches your filter";
+"mine.applications.count" = "Applications: %d";
+"plus.headline" = "More plans with Plus";
+"plus.b.applications" = "applications per week";
+"plus.b.plans" = "plans of your own at once";
+"plus.b.advice" = "photo advice whenever you like";
+"plus.free" = "free: %d";
+"plus.free.month" = "free: 1 per month";
+"plus.year" = "One year";
+"plus.month" = "One month";
+"plus.perMonth" = "works out at %@ a month";
+"plus.active" = "Plus is active";
+"settings.general" = "General";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "This protects young people. If you made a typo, go back and choose your correct year of birth.";
