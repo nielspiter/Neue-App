@@ -415,7 +415,7 @@ struct BigNumber: View {
     var tint: Color = FangStyle.ink
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
+        HStack(alignment: .firstTextBaseline, spacing: 3) {
             Text(number)
                 .font(FangStyle.font(size, .light))
                 .tracking(-size * 0.034)
@@ -466,7 +466,7 @@ struct LengthEntry: View {
         HStack(spacing: 8) {
             stepButton("minus", up: false)
             Spacer(minLength: 0)
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
                 TextField("–", text: $text)
                     .keyboardType(.decimalPad)
                     .focused($focused)

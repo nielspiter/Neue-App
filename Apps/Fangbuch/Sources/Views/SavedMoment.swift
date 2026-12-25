@@ -46,7 +46,8 @@ struct SavedMoment: View {
             Button(T("result.done"), action: onDone).buttonStyle(FangPrimaryButtonStyle())
             if let shareCard {
                 ShareLink(item: shareCard, preview: SharePreview(name, image: shareCard)) { Text(T("detail.share")) }
-                    .buttonStyle(FangTextButtonStyle())
+                    .buttonStyle(FangOutlineButtonStyle())
+                    .padding(.top, 10)
             }
         } more: {
             EmptyView()
@@ -89,7 +90,11 @@ struct SavedMoment: View {
         let gain = CGFloat(length - beaten.longestCm) * scale
         return ZStack(alignment: .topLeading) {
             HangingScale(top: top, scale: scale, range: beaten.longestCm...length)
-            HungFish(picture: old, length: CGFloat(beaten.longestCm) * scale).offset(x: edge + 12, y: HangMath.zero)
+            // Der geschlagene Rekord tritt als Umriss zurück, der neue Fisch trägt das Bild.
+            FangStyle.fish
+                .frame(width: CGFloat(beaten.longestCm) * scale * old.ratio, height: CGFloat(beaten.longestCm) * scale)
+                .mask { HungFish(picture: old, length: CGFloat(beaten.longestCm) * scale) }
+                .offset(x: edge + 12, y: HangMath.zero)
             HungFish(picture: own, length: CGFloat(length) * scale, progress: progress).offset(x: HangMath.fish, y: HangMath.zero)
             line(FangStyle.tick, at: from)
             line(FangStyle.ink, at: HangMath.zero + CGFloat(length) * scale)

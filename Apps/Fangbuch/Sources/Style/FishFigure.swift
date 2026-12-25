@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Silhouette eines Fischs von der Seite, Maul links. Die linke Kante ist das Maul, die rechte das Schwanzende: Breite = Länge.
-/// So hängt er am Lineal genau wie beim echten Messen.
+/// Gezeichneter Fisch von der Seite, Maul links. Bild und Kontur sind so beschnitten, dass die linke Kante das Maul und die rechte das
+/// Schwanzende ist: Breite = Länge. So liegt er am Lineal genau wie beim echten Messen.
 /// Die Konturen und Seitenverhältnisse stehen in `FishOutlines.swift`.
 enum FishFigure: String, CaseIterable {
     case pike, perch, zander, trout, carp, bream, roach, eel, burbot, catfish, sturgeon
@@ -24,6 +24,23 @@ enum FishFigure: String, CaseIterable {
         }
     }
 
+    /// Bild im Asset-Katalog.
+    var assetName: String {
+        switch self {
+        case .pike: return "fisch-hecht"
+        case .perch: return "fisch-barsch"
+        case .zander: return "fisch-zander"
+        case .trout: return "fisch-forelle"
+        case .carp: return "fisch-karpfen"
+        case .bream: return "fisch-brachse"
+        case .roach: return "fisch-rotauge"
+        case .eel: return "fisch-aal"
+        case .burbot: return "fisch-rutte"
+        case .catfish: return "fisch-wels"
+        case .sturgeon: return "fisch-stoer"
+        }
+    }
+
     /// Konturpunkte (Breite 1000), einmal gelesen, dann gemerkt.
     private static let points: [FishFigure: [CGPoint]] = {
         var result: [FishFigure: [CGPoint]] = [:]
@@ -43,7 +60,7 @@ enum FishFigure: String, CaseIterable {
     }
 }
 
-/// Silhouette eines Fischs, füllt die Breite des Rahmens.
+/// Kontur eines Fischs, füllt die Breite des Rahmens.
 struct FishOutline: Shape {
     let figure: FishFigure
 

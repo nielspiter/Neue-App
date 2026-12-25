@@ -31,6 +31,8 @@ struct FangShell: View {
         .padding(.top, 6)
         .padding(.bottom, 2)
         .background(FangStyle.paper.ignoresSafeArea(edges: .bottom))
+        // Trennt auf Unterseiten ohne festen Knopf den rollenden Text von der Leiste.
+        .overlay(alignment: .top) { Rectangle().fill(FangStyle.hairline).frame(height: 1).accessibilityHidden(true) }
     }
 
     private func item(_ tab: ShellTab) -> some View {

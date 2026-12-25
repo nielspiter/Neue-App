@@ -229,12 +229,10 @@ struct BiteClock: View {
     }
 
     private func swimmer(_ item: BiteShoal.Fish, row: Int, width: CGFloat) -> some View {
-        let inBest = BiteShoal.spans(best).contains { $0.contains(item.hour) }
         let picture = FishPicture.of(cutout: item.cutout, species: item.species)
         // Hohe Fische etwas schmaler, damit jede Zeile gleich hoch bleibt.
         return FishView(picture: picture, width: min(Self.fishWidth, (Self.row - 4) / max(picture.ratio, 0.01)))
             .frame(width: Self.fishWidth, height: Self.row)
-            .opacity(inBest || best == nil ? 1 : 0.7)
             .offset(x: x(item.hour, width) - Self.fishWidth / 2, y: Self.scale + Self.air + CGFloat(row) * Self.row)
     }
 

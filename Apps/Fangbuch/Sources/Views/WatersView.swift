@@ -27,7 +27,7 @@ struct WatersView: View {
                         VStack(alignment: .leading, spacing: 0) {
                             ForEach(stats) { stat in
                                 NavigationLink { WaterCatchesView(stat: stat) } label: {
-                                    WaterRow(stat: stat, longest: longest[stat.id] ?? nil)
+                                    WaterRow(stat: stat)
                                 }
                                 .buttonStyle(.plain)
                             }
@@ -58,22 +58,15 @@ struct WatersView: View {
     }
 }
 
-/// Ein Gewässer als Zeile: Name, längster Fisch, Arten, Zahl der Fänge.
+/// Ein Gewässer als Zeile: Name, Arten, Köder, Zahl der Fänge. Der längste Fisch hängt schon oben am Lineal.
 private struct WaterRow: View {
     let stat: WaterStat
-    let longest: Catch?
 
     var body: some View {
-        FangRow(title: stat.name, detail: details) {
+        FangRow(title: stat.name, detail: WaterStat.detail(stat)) {
             FangValue(text: T("records.bait.count", stat.count))
         }
         .accessibilityElement(children: .combine)
-    }
-
-    /// „Längster: Hecht, 78 cm“, darunter „5 Arten, meist Gummifisch“.
-    private var details: String {
-        guard let longest else { return WaterStat.detail(stat) }
-        return T("waters.longest", CatchTable.list(longest.displaySpecies, longest.lengthLabel.text)) + "\n" + WaterStat.detail(stat)
     }
 }
 

@@ -99,12 +99,12 @@ struct WaterView: View {
         let large = typeSize.isAccessibilitySize
         if measured.count > 1, !large {
             CatchColumns(items: measured, records: Set(measured.filter { CatchInsights.isRecord($0, among: catches) }.map(\.persistentModelID)),
-                         now: now, height: min(402, max(room.height * 0.56, 240)), width: room.width) { opened = $0 }
+                         now: now, height: min(460, max(room.height * 0.665, 240)), width: room.width) { opened = $0 }
             more(shown.filter { $0.lengthCm <= 0 })
         } else if let first = measured.first ?? shown.first {
             Button { opened = first } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    CatchPicture(item: first, height: large ? 210 : min(402, max(room.height * 0.56, 240)), showsPhoto: false)
+                    CatchPicture(item: first, height: large ? 210 : min(460, max(room.height * 0.665, 240)), showsPhoto: false)
                     CatchHeadline(item: first, now: now, isRecord: CatchInsights.isRecord(first, among: catches))
                         .padding(.horizontal, FangStyle.gutter)
                         .padding(.top, HangMath.air - HangingScale.foot)
@@ -148,7 +148,8 @@ struct WaterView: View {
             if typeSize.isAccessibilitySize, !catches.isEmpty { logLink }
         }
         .padding(.horizontal, FangStyle.gutter)
-        .padding(.top, 4)
+        // Beginnt unter dem festen Knopf: Eine halb verdeckte Zeile sähe wie ein Fehler aus.
+        .padding(.top, typeSize.isAccessibilitySize || catches.isEmpty ? 4 : 44)
     }
 
     /// Gewässer und Köder für heute, sie stehen beim nächsten Fang schon da.
@@ -336,6 +337,7 @@ struct CatchHeadline: View {
                 .font(FangStyle.font(typeSize.isAccessibilitySize ? 20 : 17, .semibold))
                 .foregroundStyle(FangStyle.ink)
                 .wholeWords(item.displaySpecies)
+                .fixedSize(horizontal: false, vertical: true)
             Text(item.lengthCm > 0 ? whenText : CatchTable.list(T("length.none"), whenText))
                 .font(FangStyle.font(15))
                 .foregroundStyle(FangStyle.sub)

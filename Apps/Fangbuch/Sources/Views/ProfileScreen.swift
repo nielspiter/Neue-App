@@ -66,7 +66,7 @@ struct ProfileScreen: View {
                 Section {
                     summaryHeader
                         .padding(.top, 10)
-                        .padding(.bottom, 6)
+                        .padding(.bottom, 18)
                         .meRow()
                     mainRows
                 }

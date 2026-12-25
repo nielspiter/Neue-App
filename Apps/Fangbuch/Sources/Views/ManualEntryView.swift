@@ -96,7 +96,7 @@ struct ManualEntryView: View {
     private func page(_ current: RuleOutcome?, clear: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if species != nil {
-                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, height: typeSize.isAccessibilitySize ? 170 : 220)
+                MeasureStage(picture: picture, value: $length, minSize: current?.rule?.minSizeCm ?? 0, height: typeSize.isAccessibilitySize ? 170 : 188)
             } else {
                 HangingFish(picture: .drawing(.of(.other)), info: .unknown, top: 40, height: typeSize.isAccessibilitySize ? 120 : 180)
                 Text(T("manual.empty.title"))
@@ -109,7 +109,7 @@ struct ManualEntryView: View {
             }
             LengthEntry(value: $length)
                 .padding(.horizontal, FangStyle.gutter)
-                .padding(.top, 12)
+                .padding(.top, 4)
             if length <= 0 {
                 Text(T("manual.length.none"))
                     .font(FangStyle.font(15))
@@ -124,7 +124,7 @@ struct ManualEntryView: View {
                     VerdictBlock(text: VerdictText(outcome: current, species: species, region: region, length: lengthInfo, date: date)) {
                         showsRule = true
                     }
-                    .padding(.vertical, 14)
+                    .padding(.vertical, 10)
                 }
                 Rectangle().fill(FangStyle.hairline).frame(height: 1)
                 rows

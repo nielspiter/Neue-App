@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Womit ein Fang am Lineal hängt: der eigene freigestellte Fisch, die Silhouette der Art oder nur ihr Umriss.
+/// Womit ein Fang am Lineal hängt: der eigene freigestellte Fisch, die Zeichnung der Art oder nur ihr Umriss.
 enum FishPicture {
     case cutout(UIImage)
     case drawing(FishFigure)
@@ -16,7 +16,7 @@ enum FishPicture {
         }
     }
 
-    /// Das eigene Bild zuerst, sonst die Silhouette der Art. Gilt überall gleich, auch in Rekorden, Gewässern und im Schwarm.
+    /// Das eigene Bild zuerst, sonst die Zeichnung der Art. Gilt überall gleich, auch in Rekorden, Gewässern und im Schwarm.
     @MainActor
     static func of(_ item: Catch) -> FishPicture { of(cutout: item.cutout, species: item.fishSpecies) }
 
@@ -32,18 +32,15 @@ enum FishPicture {
     }
 }
 
-/// Der Fisch, füllt die Breite seines Rahmens. Ohne Freisteller immer dieselbe ruhige Silhouette in einem Ton: Sie gibt nicht vor, ein
-/// Foto zu sein. Nur Geschätztes ohne eigenes Bild ist ein Umriss.
+/// Der Fisch, füllt die Breite seines Rahmens. Ohne Freisteller die Zeichnung der Art. Nur Geschätztes ohne eigenes Bild ist ein Umriss.
 struct FishImage: View {
     let picture: FishPicture
-    /// Ton der Silhouette; klein in Zeilen etwas dunkler, sonst verschwände sie.
-    var tone: Color = FangStyle.fish
 
     var body: some View {
         Group {
             switch picture {
             case .cutout(let image): Image(uiImage: image).resizable().interpolation(.high)
-            case .drawing(let figure): FishOutline(figure: figure).fill(tone)
+            case .drawing(let figure): Image(figure.assetName).resizable().interpolation(.high)
             case .outline(let figure):
                 FishOutline(figure: figure).stroke(FangStyle.tick, style: StrokeStyle(lineWidth: 1.5, lineJoin: .round))
             }
@@ -58,8 +55,42 @@ struct FishView: View {
     let width: CGFloat
 
     var body: some View {
-        FishImage(picture: picture, tone: FangStyle.tick)
-            .frame(width: width, height: width * picture.ratio)
+        Group {
+            if case .drawing(let figure) = picture, let small = SmallFish.image(figure, width: width) {
+                Image(uiImage: small).resizable().interpolation(.high).accessibilityHidden(true)
+            } else {
+                FishImage(picture: picture)
+            }
+        }
+        .frame(width: width, height: width * picture.ratio)
+    }
+}
+
+/// Kleine Fassungen der Zeichnungen. Die Bilder sind 1200 Pixel breit; erst beim Zeichnen auf Daumennagelgröße verkleinert, bekämen
+/// sie gezackte Ränder.
+@MainActor
+enum SmallFish {
+    /// Bis zu dieser Breite in Punkten lohnt die kleine Fassung.
+    static let limit: CGFloat = 130
+    private static let cache = NSCache<NSString, UIImage>()
+
+    static func image(_ figure: FishFigure, width: CGFloat) -> UIImage? {
+        guard width > 0, width <= limit else { return nil }
+        // In Stufen von 10 Punkten, damit nicht jede Länge ein eigenes Bild braucht.
+        let step = (width / 10).rounded(.up) * 10
+        let key = "\(figure.rawValue)-\(Int(step))" as NSString
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let source = UIImage(named: figure.assetName) else { return nil }
+        let size = CGSize(width: step, height: step * figure.ratio)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 3
+        format.opaque = false
+        let small = UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.interpolationQuality = .high
+            source.draw(in: CGRect(origin: .zero, size: size))
+        }
+        cache.setObject(small, forKey: key)
+        return small
     }
 }
 
