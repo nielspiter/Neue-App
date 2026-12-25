@@ -52,7 +52,7 @@ struct SeatScreen: View {
                     // Sehr große Schrift: Karte und Blatt rollen zusammen, der Hauptknopf rollt mit.
                     ScrollView {
                         VStack(spacing: 0) {
-                            picture(SeatFrame(width: g.size.width, height: 540, mid: 374, ring: SeatFrame.maxRing), fade: top + 150)
+                            picture(SeatFrame(width: g.size.width, height: 632, mid: 374, ring: SeatFrame.maxRing), fade: top + 150)
                                 .overlay(alignment: .top) { head.padding(.top, top) }
                                 .overlay(alignment: .bottom) { credits.padding(.horizontal, 20).padding(.bottom, SeatFrame.overlap + 10) }
                             sheet.padding(.bottom, 40).jkSheet().padding(.top, -SeatFrame.overlap)

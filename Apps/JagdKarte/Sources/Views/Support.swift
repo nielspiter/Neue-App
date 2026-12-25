@@ -370,14 +370,24 @@ struct ScentPlumeView: View {
         let length = hypot(reach.dx, reach.dy)
         // Nur so groß wie die Fahne selbst, samt ihrer Breite.
         let side = length * 0.3
-        Canvas { ctx, size in
-            let seat = CGPoint(x: (size.width - reach.dx) / 2, y: (size.height - reach.dy) / 2)
-            let bearing = atan2(Double(reach.dy), Double(reach.dx)) * 180 / .pi + 90
-            let tip = CGPoint(x: seat.x + reach.dx, y: seat.y + reach.dy)
-            ctx.fill(WindArt.shape(at: seat, length: length, bearing: bearing), with: .linearGradient(WindArt.fade(color), startPoint: seat, endPoint: tip))
-            if length > 40 { WindArt.threads(ctx, at: seat, length: length, bearing: bearing, color: threadColor) }
+        let size = CGSize(width: abs(reach.dx) + 2 * side, height: abs(reach.dy) + 2 * side)
+        let seat = CGPoint(x: (size.width - reach.dx) / 2, y: (size.height - reach.dy) / 2)
+        let bearing = atan2(Double(reach.dy), Double(reach.dx)) * 180 / .pi + 90
+        // Formen statt `Canvas`: Dessen Bild behielt an der Karte manchmal die alte Größe, dann war die Fahne senkrecht abgeschnitten.
+        ZStack {
+            WindArt.shape(at: seat, length: length, bearing: bearing)
+                .fill(LinearGradient(gradient: WindArt.fade(color), startPoint: UnitPoint(x: seat.x / size.width, y: seat.y / size.height),
+                                     endPoint: UnitPoint(x: (seat.x + reach.dx) / size.width, y: (seat.y + reach.dy) / size.height)))
+            if length > 40 {
+                Path { path in
+                    for thread in ScentPlume.threads {
+                        path.addLines(thread.map { WindArt.place($0, from: seat, length: length, bearing: bearing) })
+                    }
+                }
+                .stroke(threadColor, style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+            }
         }
-        .frame(width: abs(reach.dx) + 2 * side, height: abs(reach.dy) + 2 * side)
+        .frame(width: size.width, height: size.height)
         .offset(x: reach.dx / 2, y: reach.dy / 2)
         .fixedSize()
         .allowsHitTesting(false)

@@ -161,7 +161,8 @@ struct PremiumView: View {
                 } else {
                     // Die Karte gibt nach, damit Preise und Bedingungen in jeder Sprache ganz zu sehen sind. Reicht auch das nicht, rollt alles.
                     ViewThatFits(in: .vertical) {
-                        page { content(276) }
+                        page { content(300) }
+                        page { content(268) }
                         page { content(236) }
                         page { content(200) }
                         page { content(164) }
@@ -254,6 +255,7 @@ struct PremiumView: View {
                             GridRow {
                                 Text(item.element.day).fontWeight(.semibold).lineLimit(1).fixedSize()
                                 Text(item.element.text).fixedSize(horizontal: false, vertical: true)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
                     }
@@ -503,8 +505,10 @@ private struct TwoGrounds: View {
                         draw(ctx, plan.fit, boundary, seats, wind)
                         draw(ctx, plan.fit, plan.neighbour.boundary, plan.neighbour.seats, wind ?? .sw)
                     }
-                    label(name, seats, wind, at: plan.ownX, size)
-                    label(T("demo.revier2"), plan.neighbour.seats, wind ?? .sw, at: plan.neighbourX, size)
+                    // Stehen die Reviere eng beieinander, rücken die Namen auseinander, statt sich zu überdecken.
+                    let push = max(size.width * 0.47 - (plan.neighbourX - plan.ownX), 0) / 2
+                    label(name, seats, wind, at: plan.ownX - push, size)
+                    label(T("demo.revier2"), plan.neighbour.seats, wind ?? .sw, at: plan.neighbourX + push, size)
                     HStack(spacing: 8) {
                         MapCredit()
                         Spacer(minLength: 0)
@@ -560,7 +564,7 @@ private struct TwoGrounds: View {
             let tall = max((north - south) * 111_320, 50), wide = max((east - west) * 111_320 * narrow, 50)
             let next = SampleGround.neighbourSize
             // Etwas kleiner als das eigene und nie breiter: Das eigene Revier bleibt die Hauptsache.
-            let scale = min(tall * 0.8 / Double(next.height), wide * 0.9 / Double(next.width))
+            let scale = min(tall * 0.74 / Double(next.height), wide * 0.9 / Double(next.width))
             let nextWide = Double(next.width) * scale, gap = wide * 0.1
             let whole = wide + gap + nextWide
             let top = TwoGrounds.above + 8, room = max(size.height - top - TwoGrounds.below, 40)
@@ -570,7 +574,10 @@ private struct TwoGrounds: View {
             ownX = CGFloat(x)
             neighbourX = CGFloat(left + (wide + gap + nextWide / 2) * perMeter)
             fit = RevierFit(around: middle, meters: 1000, radius: CGFloat(1000 * perMeter), mid: CGPoint(x: CGFloat(x), y: top + room / 2))
-            neighbour = SampleGround.neighbour(around: middle.offset(meters: wide / 2 + gap + nextWide / 2, bearing: 90), scale: scale)
+            // Etwas tiefer als das eigene: Oben rechts steht der Schließen-Knopf.
+            let low = max((tall - Double(next.height) * scale) / 2, 0)
+            neighbour = SampleGround.neighbour(around: middle.offset(meters: wide / 2 + gap + nextWide / 2, bearing: 90)
+                .offset(meters: low * 0.8, bearing: 180), scale: scale)
         }
     }
 }

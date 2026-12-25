@@ -447,7 +447,22 @@ struct WindRing: View {
                     let isGood = good.contains(d)
                     let p = WindArt.place(CGPoint(x: 1, y: 0), from: c, length: radius + width / 2 + labelSize * 0.95 + 2, bearing: d.degrees)
                     let text = Text(d.title).font(.system(size: labelSize, weight: isGood ? .bold : .regular))
-                    ctx.draw(text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted), at: p)
+                    let letter = text.foregroundColor(isGood ? AppRecipe.good : AppRecipe.muted)
+                    if let note = notes[d], d == .w || d == .e {
+                        // Links und rechts neben dem Kranz bündig nach außen: Mittig liefe die Uhrzeit in den Ring.
+                        let side: CGFloat = d == .w ? -1 : 1
+                        let anchor: UnitPoint = d == .w ? .trailing : .leading
+                        let x = c.x + side * (radius + width / 2 + 7)
+                        ctx.draw(letter, at: CGPoint(x: x, y: p.y), anchor: anchor)
+                        func time(_ size: CGFloat) -> GraphicsContext.ResolvedText {
+                            ctx.resolve(Text(note).font(.system(size: size, weight: d == wind ? .semibold : .medium)).foregroundColor(AppRecipe.ink))
+                        }
+                        // Reicht der Platz bis zum Bildrand nicht, wird die Uhrzeit kleiner, nie abgeschnitten („16 Uhr“ läse sich als „6 Uhr“).
+                        let room = max(d == .w ? x : size.width - x, 1), wide = time(labelSize - 1).measure(in: CGSize(width: 1000, height: 1000)).width
+                        ctx.draw(time((labelSize - 1) * min(1, room / max(wide, 1) * 0.98)), at: CGPoint(x: x, y: p.y + labelSize * 1.2), anchor: anchor)
+                        continue
+                    }
+                    ctx.draw(letter, at: p)
                     if let note = notes[d] {
                         // Oben über, sonst unter dem Buchstaben, damit nichts auf dem Kranz steht.
                         let up: CGFloat = [.n, .ne, .nw].contains(d) ? -1 : 1

@@ -51,10 +51,10 @@ struct SpeciesTiles: View {
         Button { Haptics.tick(); action() } label: {
             VStack(spacing: 8) {
                 TrackIcon(species: species, size: 42)
-                Text(title).jk(14, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).jk(13.5, isOn ? .semibold : .medium).lineLimit(1).minimumScaleFactor(0.7)
             }
             .foregroundStyle(AppRecipe.ink)
-            .padding(.horizontal, 5)
+            .padding(.horizontal, 7)
             .frame(maxWidth: .infinity, minHeight: 96)
             .jkChoice(isOn, radius: 18)
             .contentShape(Rectangle())
@@ -304,7 +304,9 @@ private struct PlaceCard: View {
             if let coord {
                 // Weht die Fahne nach Westen, steht der Punkt rechts, damit sie ins Bild passt.
                 let west = wind.map { [WindDir.ne, .e, .se].contains($0) } ?? false
-                let mid = CGPoint(x: g.size.width * (west ? 0.75 : 0.25), y: g.size.height * 0.4)
+                // Zieht sie nach oben, steht er tiefer, sonst höher: So ist die ganze Fahne zu sehen.
+                let up = cos((wind?.scentDegrees ?? 90) * .pi / 180)
+                let mid = CGPoint(x: g.size.width * (west ? 0.75 : 0.25), y: g.size.height * (0.44 + 0.2 * up))
                 let map = RevierFit(around: coord, meters: 500, radius: 100, mid: mid)
                 MapImage(fit: map, size: g.size)
                 Canvas { ctx, _ in
@@ -320,8 +322,9 @@ private struct PlaceCard: View {
                     }
                     .position(mid)
                 }
-                MapCredit().modifier(Halo()).padding(.leading, 14).padding(.bottom, 8)
-                    .frame(width: g.size.width, height: g.size.height, alignment: .bottomLeading)
+                // Auf der Seite, auf der die Marke nicht steht.
+                MapCredit().modifier(Halo()).padding(.horizontal, 14).padding(.bottom, 8)
+                    .frame(width: g.size.width, height: g.size.height, alignment: west ? .bottomLeading : .bottomTrailing)
             } else {
                 AppRecipe.soft
             }
@@ -483,6 +486,8 @@ struct HarvestForm: View {
             } middle: {
                 VStack(spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        // Gleich breit wie rechts: So stehen Zahl, Linie und „aufgebrochen“ auf einer Achse.
+                        Text("kg").jk(22).hidden().accessibilityHidden(true)
                         TextField("–", text: $weight)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.center)
@@ -504,8 +509,8 @@ struct HarvestForm: View {
             }
             if weightInvalid { Text(T("form.weight.invalid")).jk(13).foregroundStyle(AppRecipe.bad) }
         }
-        .padding(.top, 22)
-        .padding(.bottom, 14)
+        .padding(.top, 34)
+        .padding(.bottom, 22)
     }
 
     /// Foto und Notiz: zwei Textknöpfe, mit Inhalt zeigen sie ihn.

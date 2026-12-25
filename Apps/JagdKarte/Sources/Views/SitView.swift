@@ -519,6 +519,13 @@ struct SeatCount: Identifiable {
 extension TimeInterval {
     /// Restzeit „2 h 18 min“ in der gewählten App-Sprache.
     var hoursMinutes: String {
-        Duration.seconds(self).formatted(.units(allowed: [.hours, .minutes], width: .abbreviated).locale(LanguageChoice.locale))
+        // Stunden und Minuten einzeln, damit kein „Std., “ mit Komma entsteht.
+        let minutes = Int((max(self, 0) / 60).rounded())
+        func part(_ value: Duration, _ unit: Duration.UnitsFormatStyle.Unit) -> String {
+            value.formatted(.units(allowed: [unit], width: .abbreviated).locale(LanguageChoice.locale)).replacingOccurrences(of: " ", with: "\u{00A0}")
+        }
+        let hours = part(.seconds(minutes / 60 * 3600), .hours), rest = part(.seconds(minutes % 60 * 60), .minutes)
+        if minutes < 60 { return rest }
+        return minutes % 60 == 0 ? hours : hours + " " + rest
     }
 }
