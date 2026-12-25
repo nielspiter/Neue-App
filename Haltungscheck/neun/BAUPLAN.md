@@ -1,3 +1,10 @@
+# Runde 5 (geht allem darunter vor; umgesetzt)
+- 04/14: Scheibe mit ablaufendem Rand zurück (Stand 7cc7e75d), D 345, Zeit 128 statt 108.
+- 02/08/09: „Je Seite …“ und die Sätze in den Zeilen entfallen, „Andere Routine“ und „Leeres Training“ sind helle Kapseln.
+- 06: je Training nur die erste Übung mit Zahl (32) und Bild. 07/15: Preise als offene Zeilen, ein Satz statt zwei. 18: Titel, Preis, Knopf im ersten Bild.
+- 11/12: eine Silhouette, Gelenke mittig unter den Punkten, Scheibe hinter dem Körper, Arm mit Spalt abgesetzt.
+- 19/20 Fragen, 21/22 Ich: Zahl groß im Kreis, Geräte statt Haken, Bestwerte mit Weg zu allen Übungen, Wochenziel als Kreise.
+
 # Runde 4, Ursachen (geht allem darunter vor; umgesetzt)
 - 11/12: Rot #D92D20 / #FF6B5E nur für „daneben“: Glied 6 breit, fehlender Winkel 22 %, Punkt und Wert. Ziel gestrichelt in Tinte.
 - 07: Hantel mit drei vollen und drei umrandeten Scheiben, darunter „3 Routinen gratis“ und „Mit Abo beliebig viele“, ein Satz statt Liste und Beispiel.
