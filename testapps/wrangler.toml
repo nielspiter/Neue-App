@@ -1,8 +1,0 @@
-# Private Installationsseite (siehe src/index.ts). Die Nummer des Speichers setzt der Lauf ein.
-name = "test-apps"
-main = "src/index.ts"
-compatibility_date = "2026-11-01"
-
-[[kv_namespaces]]
-binding = "DATEN"
-id = "00000000000000000000000000000000"
