@@ -8,6 +8,9 @@ enum StatsPeriod: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var title: String { T("stats.span.\(rawValue)") }
 
+    /// „in 4 Wochen“, „seit dem ersten Training“.
+    var phrase: String { T("stats.in.\(rawValue)") }
+
     /// Zahl der Wochen (bei „Alles“ seit dem ersten Training, höchstens fünf Jahre).
     func weeks(first: Date?, now: Date = .now) -> Int {
         switch self {
@@ -26,14 +29,19 @@ enum StatsPeriod: String, CaseIterable, Identifiable {
 extension LogMath.WeeklyMetric {
     /// Name in der Zeile und auf der eigenen Seite.
     var title: String { T("stats.metric.\(rawValue)") }
-    /// Satz unter der großen Zahl: „diese Woche bewegt“.
+    /// Satz unter der Summe: „bewegt in 4 Wochen“.
+    func sum(_ period: StatsPeriod) -> String { T("stats.sum.\(rawValue)", period.phrase) }
+    /// Satz unter der Zahl auf „Ich“: „diese Woche bewegt“.
     var thisWeek: String { T("stats.now.\(rawValue)") }
+
+    /// Nur Gewicht wird in Scheiben gestapelt, alles andere steht als schlichter Balken da.
+    var isWeight: Bool { self == .volume }
 
     /// Große Zahl und ihre Einheit.
     func number(_ value: Double) -> (value: String, unit: String) {
         switch self {
         case .volume: return (value.whole, WeightUnit.current.symbol)
-        case .duration: return (value.rounded().whole, T("set.col.min"))
+        case .duration: return (LogMath.duration(value * 60), "")
         case .reps, .workouts: return (value.whole, "")
         }
     }
@@ -48,8 +56,8 @@ extension LogMath.WeeklyMetric {
     }
 }
 
-/// Statistik: eine große Zahl für diese Woche, die Wochen als Balken und darunter die übrigen Kennzahlen
-/// als Zeilen. Dieselbe Seite zeigt auch jede einzelne Kennzahl. Ganzer Zeitraum gratis.
+/// Statistik: eine große Zahl für den gewählten Zeitraum, darunter genau die Wochen, aus denen sie besteht, und die übrigen
+/// Kennzahlen für denselben Zeitraum. Dieselbe Seite zeigt auch jede einzelne Kennzahl. Ganzer Zeitraum gratis.
 struct StatsScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Query(sort: \Workout.start, order: .reverse) private var workouts: [Workout]
@@ -74,10 +82,10 @@ struct StatsScreen: View {
                 VStack(alignment: .leading, spacing: 0) {
                     PageTitle(metric == .volume ? T("me.stats") : metric.title)
                     PeriodPicker(selection: $period).padding(.top, 14)
-                    now(shown).padding(.top, 26)
+                    total(shown).padding(.top, 22)
                 }
                 .padding(.horizontal, 20)
-                WeekBars(weeks: shown, title: metric.title) { metric.text($0) }
+                WeekBars(weeks: shown, title: metric.title, isWeight: metric.isWeight) { metric.text($0) }
                     .padding(.top, 18)
                 VStack(alignment: .leading, spacing: 0) {
                     if comparable, let change = LogMath.fullWeeksChange(all, weeks: weeks, firstWorkout: workouts.last?.start) {
@@ -89,7 +97,6 @@ struct StatsScreen: View {
                     }
                     if metric == .volume {
                         rows(weeks: weeks).padding(.top, 16)
-                        Text(T("stats.free")).padding(.top, 20)
                     }
                 }
                 .font(Brand.font(.footnote))
@@ -102,23 +109,25 @@ struct StatsScreen: View {
         .subpage()
     }
 
-    // MARK: Diese Woche
+    // MARK: Summe
 
-    private func now(_ shown: [(week: Date, value: Double)]) -> some View {
+    /// Die Summe aller gezeigten Wochen; sie ändert sich mit jedem Tipp auf den Zeitraum. Orange ist nur, was diese Woche mehr ist als
+    /// letzte, genau wie oben auf dem letzten Stapel.
+    private func total(_ shown: [(week: Date, value: Double)]) -> some View {
         let value = shown.last?.value ?? 0
         let before = shown.count > 1 ? shown[shown.count - 2].value : 0
-        let number = metric.number(value)
+        let number = metric.number(shown.reduce(0.0) { $0 + $1.value })
         return VStack(alignment: .leading, spacing: 2) {
-            NumberUnit(value: number.value, unit: number.unit, size: 84)
-            Text(metric.thisWeek)
+            NumberUnit(value: number.value, unit: number.unit, size: metric == .duration ? 56 : 84)
+            Text(metric.sum(period))
                 .font(Brand.font(.body))
                 .foregroundStyle(Brand.ink)
             if value > before, before > 0 {
-                Text(T("stats.more", metric.text(value - before)))
+                Text(T("stats.week.more", metric.text(value - before)))
                     .font(Brand.font(.body, weight: .medium))
                     .foregroundStyle(Brand.accent)
-            } else if before > 0 {
-                Text(T("stats.before", metric.text(before)))
+            } else {
+                Text(T("stats.week", metric.text(value)))
                     .font(Brand.font(.body))
                     .foregroundStyle(Brand.muted)
             }
@@ -200,13 +209,11 @@ struct WeekBar: View {
     let gain: Double
     let tallest: CGFloat
     let corner: CGFloat
-    /// Diese Woche in Tinte, frühere heller.
-    var isNow = true
 
     var body: some View {
         let tall = share > 0 ? max(share * tallest, 8) : 0
         ZStack(alignment: .top) {
-            isNow ? Brand.ink : Brand.oldArc
+            Brand.ink
             // Mindestens 5 hoch, sonst ist ein kleines Plus nicht zu sehen; die Zahl steht darüber.
             Brand.accent.frame(height: gain > 0 ? max(tall * CGFloat(gain), 5) : 0)
         }
@@ -215,14 +222,92 @@ struct WeekBar: View {
     }
 }
 
-/// Wochen als schlichte Balken; Scheiben stehen nur für Gewicht auf der Stange. Orange ist nur, was diese Woche mehr ist als letzte.
-/// Bis fünf Wochen steht die Zahl über dem Balken, danach werden es schmale Balken ohne Zahl.
+/// Eine Woche als Stapel liegender Scheiben. Jede steht für dieselbe Menge (`step`), die oberste ist so dick wie der Rest; so bleibt die
+/// Höhe genau. Orange ist, was über der Vorwoche liegt.
+struct WeekStack: View {
+    @Environment(\.colorScheme) private var scheme
+    let value: Double
+    /// Die Woche davor; 0, wenn nichts verglichen wird.
+    var before: Double = 0
+    let step: Double
+    /// Größte Woche und ihre Höhe.
+    let top: Double
+    let tallest: CGFloat
+    let width: CGFloat
+
+    struct Slab: Equatable {
+        /// Bis zu welchem Wert die Scheibe reicht.
+        let upTo: Double
+        let isNew: Bool
+    }
+
+    /// Menge je Scheibe: 1, 2 oder 5 mit Nullen, so dass die größte Woche höchstens acht hat.
+    static func step(_ top: Double) -> Double {
+        guard top > 0 else { return 1 }
+        var unit = pow(10, (log10(top / 8)).rounded(.down))
+        for factor in [1.0, 2, 5] where unit * factor * 8 >= top - 0.0001 { return unit * factor }
+        unit *= 10
+        return unit
+    }
+
+    /// Scheiben von unten nach oben. Wo die Vorwoche endet, beginnt eine neue, orange.
+    static func slabs(_ value: Double, before: Double, step: Double) -> [Slab] {
+        guard value > 0, step > 0 else { return [] }
+        let grows = before > 0 && value > before
+        var ends = Array(stride(from: step, to: value - 0.0001, by: step))
+        if grows { ends.append(before) }
+        ends.append(value)
+        return ends.sorted().map { Slab(upTo: $0, isNew: grows && $0 > before + 0.0001) }
+    }
+
+    private var lip: CGFloat { width * 0.13 }
+    private var height: CGFloat { top > 0 ? CGFloat(value / top) * tallest : 0 }
+
+    var body: some View {
+        let colors = LoadColors.of(scheme)
+        Canvas { context, size in
+            guard value > 0, size.width > 4 else { return }
+            let bottom = size.height - lip
+            var lower = bottom
+            for slab in Self.slabs(value, before: before, step: step) {
+                let upper = bottom - CGFloat(slab.upTo / top) * tallest
+                // Dünner als ein halber Punkt wäre nur ein Strich.
+                if lower - upper >= 0.5 { draw(from: lower, to: upper, tone: slab.isNew ? colors.fresh : colors.plate, in: context, size: size) }
+                lower = upper
+            }
+            let hole = lid(lower, share: 0.24, in: size)
+            context.fill(hole, with: .color(Brand.page))
+        }
+        .frame(width: width, height: value > 0 ? height + 2 * lip : 0)
+        .accessibilityHidden(true)
+    }
+
+    private func lid(_ y: CGFloat, share: CGFloat = 1, in size: CGSize) -> Path {
+        let half = (size.width / 2 - 1) * share
+        let high = (lip - 1) * share
+        return Path(ellipseIn: CGRect(x: size.width / 2 - half, y: y - high, width: 2 * half, height: 2 * high))
+    }
+
+    private func draw(from lower: CGFloat, to upper: CGFloat, tone: LoadTone, in context: GraphicsContext, size: CGSize) {
+        let light = Gradient(stops: [.init(color: tone.side, location: 0), .init(color: tone.top, location: 0.25),
+                                     .init(color: tone.side, location: 0.6), .init(color: tone.bottom, location: 1)])
+        let side = GraphicsContext.Shading.linearGradient(light, startPoint: .zero, endPoint: CGPoint(x: size.width, y: 0))
+        context.fill(lid(lower, in: size), with: side)
+        context.fill(Path(CGRect(x: 1, y: upper, width: size.width - 2, height: lower - upper)), with: side)
+        context.fill(lid(upper, in: size), with: .color(tone.face))
+        context.stroke(lid(upper, in: size), with: .color(tone.edge.opacity(0.75)), lineWidth: width > 40 ? 1 : 0.7)
+    }
+}
+
+/// Die Wochen des Zeitraums, zusammen die große Zahl darüber. Gewicht liegt bis 13 Wochen als Scheiben gestapelt, darunter steht, was eine
+/// Scheibe wert ist; alles andere und lange Zeiträume sind schlichte Balken. Bis fünf Wochen steht die Zahl darüber.
 struct WeekBars: View {
     let weeks: [(week: Date, value: Double)]
     let title: String
+    var isWeight = false
     let text: (Double) -> String
 
-    private static let tallest: CGFloat = 150
+    private static let tallest: CGFloat = 140
 
     /// Anteil des aktuellen Balkens, der über der Vorwoche liegt (0 ohne Vorwoche oder wenn es weniger ist).
     static func gain(_ values: [Double]) -> Double {
@@ -235,28 +320,24 @@ struct WeekBars: View {
         let values = weeks.map(\.value)
         let top = max(values.max() ?? 0, 1)
         let hasNumbers = weeks.count <= 5
-        VStack(spacing: 14) {
-            HStack(alignment: .bottom, spacing: hasNumbers ? 14 : 1) {
-                ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                    VStack(spacing: 6) {
-                        if hasNumbers, value > 0 {
-                            Text(value.whole)
-                                .font(Brand.fixed(17, medium: index == values.count - 1))
-                                .foregroundStyle(index == values.count - 1 ? Brand.ink : Brand.muted)
-                                .lineLimit(1)
-                                .minimumScaleFactor(0.55)
-                        }
-                        WeekBar(share: CGFloat(value / top), gain: index == values.count - 1 ? Self.gain(values) : 0,
-                                tallest: Self.tallest, corner: hasNumbers ? 10 : 2,
-                                isNow: index == values.count - 1)
-                            .frame(maxWidth: 46)
-                    }
-                    .frame(maxWidth: .infinity)
+        let isStacked = isWeight && weeks.count <= 13
+        VStack(spacing: 10) {
+            HStack(alignment: .bottom, spacing: hasNumbers ? 10 : isStacked ? 3 : 1) {
+                ForEach(Array(values.enumerated()), id: \.offset) { index, _ in
+                    column(index, values: values, top: top, hasNumbers: hasNumbers, isStacked: isStacked)
+                        .frame(maxWidth: .infinity)
                 }
             }
             .padding(.horizontal, 20)
-            .frame(height: Self.tallest + (hasNumbers ? 30 : 0), alignment: .bottom)
+            // Über dem höchsten Stapel liegen noch sein Deckel und seine Zahl.
+            .frame(height: Self.tallest + (hasNumbers ? 30 : 0) + (isStacked ? 18 : 0), alignment: .bottom)
             labels(hasNumbers: hasNumbers)
+            if isStacked, values.contains(where: { $0 > 0 }) {
+                Text(T("stats.slab", text(WeekStack.step(top))))
+                    .font(Brand.font(.footnote))
+                    .foregroundStyle(Brand.muted)
+                    .padding(.horizontal, 20)
+            }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .accessibilityElement(children: .ignore)
@@ -264,8 +345,29 @@ struct WeekBars: View {
         .accessibilityValue(spoken)
     }
 
+    private func column(_ index: Int, values: [Double], top: Double, hasNumbers: Bool, isStacked: Bool) -> some View {
+        let value = values[index]
+        let isNow = index == values.count - 1
+        return VStack(spacing: 6) {
+            if hasNumbers, value > 0 {
+                Text(value.whole)
+                    .font(Brand.fixed(17, medium: isNow))
+                    .foregroundStyle(isNow ? Brand.ink : Brand.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.55)
+            }
+            if isStacked {
+                WeekStack(value: value, before: isNow && index > 0 ? values[index - 1] : 0, step: WeekStack.step(top), top: top,
+                          tallest: Self.tallest, width: hasNumbers ? 66 : 21)
+            } else {
+                WeekBar(share: CGFloat(value / top), gain: isNow ? Self.gain(values) : 0, tallest: Self.tallest, corner: hasNumbers ? 10 : 2)
+                    .frame(maxWidth: 46)
+            }
+        }
+    }
+
     private func labels(hasNumbers: Bool) -> some View {
-        HStack(spacing: hasNumbers ? 14 : 0) {
+        HStack(spacing: hasNumbers ? 10 : 0) {
             if hasNumbers {
                 ForEach(Array(weeks.enumerated()), id: \.offset) { index, item in
                     label(index == weeks.count - 1 ? T("stats.now") : item.week.dayMonthShort)

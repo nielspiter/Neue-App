@@ -13,6 +13,8 @@ enum Brand {
     // MARK: Farben
     /// Nur für „mehr“: Scheiben, die heute dazukommen, „+5“ und „5 kg mehr“.
     static let accent = adaptive(light: 0xBE450F, dark: 0xFF9562)
+    /// Nur im Technik-Check und nur für „daneben“: das Glied, das vom Ziel abweicht, und sein Wert. Nie neben Gewichten.
+    static let miss = adaptive(light: 0xD92D20, dark: 0xFF6B5E)
     /// Schrift, Linien, Stange und Hauptknopf.
     static let ink = adaptive(light: 0x19212D, dark: 0xF1F5FA)
     /// Schrift auf dem Hauptknopf (gleich wie der Seitengrund).

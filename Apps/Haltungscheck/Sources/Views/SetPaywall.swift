@@ -1,16 +1,14 @@
 import SwiftUI
 import StoreKit
-import SwiftData
 import PhotoCore
 
-/// Bezahlseite: die eigenen Routinen durchgezählt, drei davon gratis, darunter groß als Beispiel die nächste mit ihren Übungen.
+/// Bezahlseite: eine Hantel sagt, worum es geht. Drei volle Scheiben sind die Routinen, die gratis sind, die umrandeten kämen dazu.
 /// Zwei Preise, ein Knopf, ein Satz zu Abbuchung und Kündigung. Preise und Probetage kommen immer von Apple; ohne Antwort
 /// stehen keine da. Orange kommt hier nicht vor, denn es heißt überall „mehr als letztes Mal“.
 struct SetPaywall: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
     @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(sort: \Routine.created) private var routines: [Routine]
     let onClose: () -> Void
 
     /// Was in einer Preiszeile steht.
@@ -83,54 +81,19 @@ struct SetPaywall: View {
 
     private var selected: Offer? { offers.first { $0.id == selectedID } ?? offers.first }
 
-    /// Was über den Preisen steht: ein Beispiel für eine Routine mehr.
-    struct Shelf {
-        /// Erster Einsteiger-Plan, den es noch nicht gibt, möglichst einer mit der Langhantel.
-        let next: StarterPlan?
-        /// „Als vierte zum Beispiel“ stimmt nur, solange die gratis Plätze noch reichen.
-        let isFourth: Bool
-        /// Die Plätze davor, höchstens so viele, wie gratis sind; `name` fehlt, wo noch keine Routine ist.
-        let slots: [Slot]
-        /// Nummer der Routine im Beispiel.
-        var nextNumber: Int { (slots.last?.number ?? 0) + 1 }
-
-        struct Slot: Equatable {
-            let number: Int
-            let name: String?
-            let isFree: Bool
-        }
-
-        init(own: [Routine], free: Int = FreeLimits.routines) {
-            let names = Set(own.map(\.name))
-            let open = StarterPlan.all.filter { !names.contains($0.title) }
-            next = open.first { $0.hasBarbell } ?? open.first
-            isFourth = own.count <= free
-            let count = max(own.count, free)
-            slots = (max(count - free, 0)..<count).map { index in
-                Slot(number: index + 1, name: own.indices.contains(index) ? own[index].name : nil, isFree: index < free)
-            }
-        }
-
-        /// Übungen des Beispiels: bis vier alle, sonst die ersten drei und wie viele noch folgen.
-        static func lines(_ plan: StarterPlan) -> (names: [String], more: Int) {
-            let names = plan.items.map { LiftLibrary.lift($0.liftID).name }
-            guard names.count > 4 else { return (names: names, more: 0) }
-            return (names: Array(names.prefix(3)), more: names.count - 3)
-        }
-    }
-
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
                 ScrollView { largeColumn }
             } else {
-                // Alles auf einer Seite. Passt es nicht, rücken erst die Zeilen zusammen; reicht auch das nicht, rollt der obere Teil, und
+                // Alles auf einer Seite. Passt es nicht, wird erst die Hantel kleiner; reicht auch das nicht, rollt der obere Teil, und
                 // Preise und Knopf bleiben unten stehen.
                 ViewThatFits(in: .vertical) {
-                    column(row: 40)
-                    column(row: 32)
+                    column(image: 196)
+                    column(image: 150)
+                    column(image: 110)
                     ScrollView {
-                        intro(row: 40).padding(.bottom, 16)
+                        intro(image: 110).padding(.bottom, 16)
                     }
                     .safeAreaInset(edge: .bottom, spacing: 0) { offer.thumbPanel() }
                 }
@@ -153,21 +116,21 @@ struct SetPaywall: View {
         } message: { Text($0.message) }
     }
 
-    private func column(row: CGFloat) -> some View {
+    private func column(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            intro(row: row)
+            intro(image: image)
             Spacer(minLength: 12)
             offer.padding(.horizontal, 20)
         }
     }
 
-    private func intro(row: CGFloat) -> some View {
+    private func intro(image: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             title
-            example(row: row).padding(.top, row > 36 ? 20 : 12)
+            RoutineBar(height: image).padding(.top, image > 130 ? 22 : 12)
             explanation
                 .padding(.horizontal, 20)
-                .padding(.top, row > 36 ? 22 : 16)
+                .padding(.top, image > 130 ? 20 : 14)
         }
     }
 
@@ -178,12 +141,12 @@ struct SetPaywall: View {
         }
     }
 
-    /// Größte Schrift: Titel, Preis und Knopf, danach die Routinen und was gratis bleibt.
+    /// Größte Schrift: Titel, Preis und Knopf, danach die Hantel und was gratis bleibt.
     private var largeColumn: some View {
         VStack(alignment: .leading, spacing: 20) {
             title
             offer.padding(.horizontal, 20)
-            example(row: 40)
+            RoutineBar(height: 120)
             explanation.padding(.horizontal, 20)
         }
         .padding(.bottom, 20)
@@ -197,85 +160,14 @@ struct SetPaywall: View {
             .padding(.top, 6)
     }
 
-    // MARK: Beispiel
-
-    /// Eine Liste statt eines Bildes: was es gratis gibt, und die Nummer, um die es hier geht.
-    private func example(row: CGFloat) -> some View {
-        let shelf = Shelf(own: routines)
-        return VStack(alignment: .leading, spacing: 0) {
-            ForEach(shelf.slots, id: \.number) { slotRow($0, height: row) }
-            if let plan = shelf.next {
-                nextRow(plan, shelf: shelf).padding(.top, 12)
-            }
-        }
-        .padding(.horizontal, 20)
-        // Darüber blieben neben Nummer und „gratis“ nur Wortstücke.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-    }
-
-    private func slotRow(_ slot: Shelf.Slot, height: CGFloat) -> some View {
-        HStack(spacing: 10) {
-            slotNumber(slot.number, size: 26)
-            Text((slot.name ?? T("paywall.slot.open")).softHyphens)
-                .font(Brand.font(.body))
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
-            if slot.isFree { Text(T("paywall.slot.free")).font(Brand.font(.subheadline)) }
-        }
-        .foregroundStyle(Brand.muted)
-        .frame(minHeight: height)
-        .accessibilityElement(children: .combine)
-    }
-
-    private func nextRow(_ plan: StarterPlan, shelf: Shelf) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            slotNumber(shelf.nextNumber, size: 48)
-                .foregroundStyle(Brand.ink)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(shelf.isFourth ? T("paywall.next.fourth") : T("paywall.next.other"))
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(Brand.muted)
-                Text(plan.title.softHyphens)
-                    .font(Brand.heading(.title2))
-                    .foregroundStyle(Brand.ink)
-                Text(Self.liftLine(plan).softHyphens)
-                    .font(Brand.font(.subheadline))
-                    .foregroundStyle(Brand.muted)
-                    .padding(.top, 4)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    /// Alle Nummern stehen in einer Spalte, damit die Namen bündig beginnen.
-    private func slotNumber(_ number: Int, size: CGFloat) -> some View {
-        Text("\(number)")
-            .font(Brand.big(size))
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .frame(width: typeSize.isAccessibilitySize ? 56 : 34, alignment: .leading)
-    }
-
-    /// „Goblet-Kniebeuge, Rumänisches Kreuzheben, Beinpresse und 2 weitere“.
-    static func liftLine(_ plan: StarterPlan) -> String {
-        let list = Shelf.lines(plan)
-        let names = list.names.joined(separator: ", ")
-        return list.more > 0 ? names + " " + T("paywall.next.more", list.more) : names
-    }
-
     /// Was das Abo sonst noch bringt und was ohne bleibt.
     private var explanation: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            ForEach([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }, id: \.self) { line in
-                Text(line.softHyphens).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .font(Brand.font(.body))
-        .foregroundStyle(Brand.muted)
-        // Darüber passt „Gewichtsvorschläge“ in keine Zeile mehr und bräche mitten im Wort.
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        Text([core.paywall.subheadline, core.paywall.freeNote].compactMap { $0 }.joined(separator: " ").softHyphens)
+            .fixedSize(horizontal: false, vertical: true)
+            .font(Brand.font(.body))
+            .foregroundStyle(Brand.muted)
+            // Darüber passt „Gewichtsvorschläge“ in keine Zeile mehr und bräche mitten im Wort.
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 
     private var closeButton: some View {
@@ -478,6 +370,104 @@ struct SetPaywall: View {
                 notice = .failed(error.localizedDescription)
             }
         }
+    }
+}
+
+/// Eine Scheibe je Routine auf einer Stange, der Bund links. Voll: gratis. Umrandet: kämen mit dem Abo dazu; die Stange läuft rechts
+/// aus dem Bild, denn es werden beliebig viele. Hier steht eine Scheibe für eine Routine, darum ohne Aufdruck und ohne Orange.
+struct RoutineBar: View {
+    @Environment(\.colorScheme) private var scheme
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let height: CGFloat
+
+    static let extra = 3
+
+    /// Vordere Fläche jeder Scheibe von links nach rechts, gerechnet für die Breite des Entwurfs (393).
+    static func fronts(width: CGFloat, free: Int = FreeLimits.routines) -> [(x: CGFloat, isFree: Bool)] {
+        let scale = width / 393
+        return (0..<(free + extra)).map { index in
+            (x: (74 + 46 * CGFloat(index)) * scale, isFree: index < free)
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            bar
+            Group {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 8) {
+                        free
+                        more
+                    }
+                } else {
+                    HStack(alignment: .top, spacing: 0) {
+                        // „Mit Abo“ beginnt unter der ersten umrandeten Scheibe.
+                        free.padding(.trailing, 12).frame(width: 156, alignment: .leading)
+                        more
+                    }
+                }
+            }
+            .padding(.horizontal, 20)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var free: some View { caption(T("paywall.bar.free", FreeLimits.routines), isStrong: true) }
+    private var more: some View { caption(T("paywall.bar.more"), isStrong: false) }
+
+    private func caption(_ text: String, isStrong: Bool) -> some View {
+        Text(text.softHyphens)
+            .font(Brand.font(.title3, weight: isStrong ? .medium : .regular))
+            .foregroundStyle(Brand.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var bar: some View {
+        let colors = LoadColors.of(scheme)
+        return Canvas { context, size in
+            Self.draw(in: context, size: size, colors: colors)
+        }
+        .frame(height: height)
+        .frame(maxWidth: .infinity)
+        .accessibilityHidden(true)
+    }
+
+    /// Derselbe Baukasten wie überall, nur gespiegelt: So liest man von links erst, was gratis ist.
+    private static func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
+        let radius = min(size.height * 0.455, size.width * 0.23)
+        guard radius > 6 else { return }
+        var flipped = context
+        flipped.translateBy(x: size.width, y: 0)
+        flipped.scaleBy(x: -1, y: 1)
+        let unit = radius / 225
+        let painter = LoadPainter(context: flipped, colors: colors, lean: LoadEnd.lean, unit: unit)
+        let y = size.height / 2
+        let width = 52 * unit * painter.along
+        let sleeve = 25 * unit
+        let shaft = 14 * unit
+        // Ab hier von rechts nach links gerechnet, die Spiegelung dreht es um.
+        let spots = fronts(width: size.width).map { (x: size.width - $0.x, isFree: $0.isFree) }
+        guard let first = spots.first, let last = spots.last else { return }
+        let collar = first.x + width + 16 * unit
+        flipped.fill(Path(CGRect(x: collar, y: y - shaft, width: max(size.width - collar, 0) + 4, height: 2 * shaft)),
+                     with: LoadPainter.shading(LoadColors.steel, y: y, radius: shaft))
+        painter.cylinder(collar + 10 * unit, y, width: 22 * unit, radius: 42 * unit, LoadColors.steel)
+        painter.disc(collar - 12 * unit, y, 42 * unit, LoadColors.steelFace)
+        var end = collar - 12 * unit
+        for spot in spots {
+            let back = spot.x + width
+            painter.cylinder(end, y, width: max(end - back, 0) + 4, radius: sleeve, LoadColors.steel)
+            if spot.isFree {
+                painter.plate(back, y, width: width, radius: radius)
+                painter.shadow(spot.x, y, radius: radius, next: sleeve * 1.7)
+            } else {
+                painter.emptyPlate(back, y, width: width, radius: radius)
+            }
+            end = spot.x
+        }
+        painter.cylinder(last.x, y, width: last.x + 40, radius: sleeve, LoadColors.steel)
     }
 }
 

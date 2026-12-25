@@ -614,7 +614,6 @@
 "stats.span.months3" = "3 Monate";
 "stats.span.year" = "Jahr";
 "stats.span.all" = "Alles";
-"stats.free" = "Ganzer Zeitraum gratis, ohne Abo.";
 "workout.replace" = "Übung tauschen";
 "plates.title" = "Scheibenrechner";
 "warmup.add" = "Aufwärmsätze einfügen";
@@ -712,8 +711,8 @@
 "advice.why.kg" = "Letztes Mal %d × %d mit %@ geschafft";
 "advice.why.reps" = "Letztes Mal in jedem Satz mindestens %d Wdh. geschafft.";
 "advice.why.time" = "Letztes Mal in jedem Satz mindestens %d Sekunden gehalten.";
-"advice.hold.reps" = "Noch nicht steigern: Satz %d hatte letztes Mal %d von %d Wdh.";
-"advice.hold.time" = "Noch nicht steigern: Satz %d hatte letztes Mal %d von %d Sekunden.";
+"advice.hold.reps" = "Letztes Mal in Satz %d nur %d von %d Wdh., also noch nicht steigern.";
+"advice.hold.time" = "Letztes Mal in Satz %d nur %d von %d Sekunden, also noch nicht steigern.";
 "save.failed.title" = "Nicht gespeichert";
 "save.failed.msg" = "Dein Training ist noch da. Schaffe etwas Speicherplatz auf dem iPhone und tippe noch einmal auf „Beenden“.";
 "edit.failed.msg" = "Es wurde nichts geändert. Schaffe etwas Speicherplatz auf dem iPhone und versuche es noch einmal.";
@@ -750,7 +749,7 @@
 "kern.link.restore" = "Käufe wiederherstellen";
 "kern.link.terms" = "Bedingungen";
 "kern.link.privacy" = "Datenschutz";
-"paywall.free.diary" = "Drei Routinen, Verlauf und Gewichtsvorschläge bleiben gratis.";
+"paywall.free.diary" = "Verlauf und Gewichtsvorschläge bleiben gratis.";
 "q.equipment.both.sub" = "Mal hier, mal dort";
 "verdict.depth.yes" = "Tiefe passt";
 "verdict.depth.almost" = "Fast tief genug";
@@ -840,8 +839,6 @@
 "routine.sets.one" = "1 Satz";
 "set.reps" = "Wiederholungen";
 "set.weight" = "Gewicht";
-"stats.before" = "Letzte Woche %@";
-"stats.more" = "%@ mehr als letzte Woche";
 "stats.muscles.short" = "Muskelgruppen";
 "stats.muscles.most" = "meist %@";
 "stats.now" = "Jetzt";
@@ -885,11 +882,6 @@
 "common.today" = "Heute";
 "history.add" = "Nachtragen";
 "more.than.last" = "als letztes Mal";
-"paywall.next.fourth" = "Als vierte zum Beispiel";
-"paywall.next.other" = "Als nächste zum Beispiel";
-"paywall.next.more" = "und %d weitere";
-"paywall.slot.free" = "gratis";
-"paywall.slot.open" = "Noch keine Routine";
 "paywall.row.notrial" = "ohne Probezeit";
 "set.log" = "Satz eintragen";
 "set.log.short" = "Eintragen";
@@ -904,3 +896,16 @@
 "history.also.more" = "dazu %1$@ und %2$d weitere";
 "paywall.per.year" = "im Jahr";
 "paywall.per.month" = "im Monat";
+"paywall.bar.free" = "%d Routinen gratis";
+"paywall.bar.more" = "Mit Abo beliebig viele";
+"stats.week.more" = "Diese Woche %@ mehr als letzte";
+"stats.week" = "Diese Woche %@";
+"stats.slab" = "Eine Scheibe sind %@";
+"stats.sum.volume" = "bewegt %@";
+"stats.sum.duration" = "Trainingszeit %@";
+"stats.sum.reps" = "Wiederholungen %@";
+"stats.sum.workouts" = "Trainings %@";
+"stats.in.weeks4" = "in 4 Wochen";
+"stats.in.months3" = "in 3 Monaten";
+"stats.in.year" = "in einem Jahr";
+"stats.in.all" = "seit dem ersten Training";

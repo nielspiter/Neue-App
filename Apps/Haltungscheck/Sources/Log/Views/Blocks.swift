@@ -67,6 +67,11 @@ struct NumberUnit: View {
     var color: Color = Brand.ink
     /// Uhr: gleich breite Ziffern, damit nichts springt. Sonst risse die schmale 1 Lücken („110“).
     var isClock = false
+    /// Uhr allein in der Mitte: Vor einer schmalen 1 steht mehr leerer Platz als vor den anderen Ziffern; das gleicht sie aus.
+    var isCentered = false
+
+    /// Verschiebung im Verhältnis zur Schriftgröße, aus den Maßen von Outfit Light (die 1 beginnt bei 0,186 statt 0,056).
+    static func shift(_ clock: String) -> CGFloat { clock.first == "1" ? -0.06 : 0 }
 
     @ScaledMetric(relativeTo: .largeTitle) private var grown: CGFloat = 100
 
@@ -94,6 +99,7 @@ struct NumberUnit: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.45)
+        .offset(x: isCentered ? Self.shift(value) * points : 0)
         .accessibilityElement(children: .combine)
     }
 

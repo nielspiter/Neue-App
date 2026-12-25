@@ -35,17 +35,15 @@ struct LoadColors {
     let fresh: LoadTone
     /// Wie hell das Licht oben links auf einer Scheibe liegt.
     let glow: Double
-    /// Zeit und Ring auf der Scheibe der Pause.
-    let onPlate: Color
 
     static let light = LoadColors(
         plate: LoadTone(0x66738A, 0x29333F, 0x0C1118, 0x333E4D, 0x161D27, 0xAEB9C9, 0x8693A8),
         fresh: LoadTone(0xF58A52, 0xBE450F, 0x7C2806, 0xD45A20, 0xB03D0B, 0xFFE3D3, 0xFFB088),
-        glow: 0.2, onPlate: .white)
+        glow: 0.2)
     static let dark = LoadColors(
         plate: LoadTone(0xEEF2F7, 0xAEB8C6, 0x747F8E, 0xD3DBE5, 0xA9B4C2, 0x1B222C, 0xFFFFFF),
         fresh: LoadTone(0xFFC29E, 0xFF9562, 0xC95A26, 0xFFA578, 0xF07F48, 0x5A2006, 0xFFD9C2),
-        glow: 0.34, onPlate: Color(hex: 0x1B222C))
+        glow: 0.34)
 
     static let steel = Gradient(stops: [
         .init(color: Color(hex: 0x8E98A6), location: 0), .init(color: Color(hex: 0xF7F9FB), location: 0.2),
@@ -79,6 +77,11 @@ struct LoadPainter {
 
     /// Liegender Zylinder, dessen rechtes Ende bei `x` steht.
     func cylinder(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat, _ gradient: Gradient) {
+        context.fill(barrel(x, y, width: width, radius: radius), with: Self.shading(gradient, y: y, radius: radius))
+    }
+
+    /// Umriss dieses Zylinders.
+    func barrel(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat) -> Path {
         let wide = radius * lean
         let bx = wide * 0.5523
         let by = radius * 0.5523
@@ -93,7 +96,16 @@ struct LoadPainter {
         path.addCurve(to: CGPoint(x: far, y: y - radius), control1: CGPoint(x: far - wide, y: y - by),
                       control2: CGPoint(x: far - bx, y: y - radius))
         path.closeSubpath()
-        context.fill(path, with: Self.shading(gradient, y: y, radius: radius))
+        return path
+    }
+
+    /// Eine Scheibe, die es noch nicht gibt: nur ihr Umriss.
+    func emptyPlate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat) {
+        for path in [barrel(x, y, width: width, radius: radius), ellipse(x - width, y, radius)] {
+            context.fill(path, with: .color(Brand.page))
+            context.stroke(path, with: .color(Brand.steel), lineWidth: 1.8)
+        }
+        context.stroke(ellipse(x - width, y, 56 * unit), with: .color(Brand.steel), lineWidth: 1.8)
     }
 
     func disc(_ x: CGFloat, _ y: CGFloat, _ radius: CGFloat, _ gradient: Gradient, opacity: Double = 1) {
@@ -110,13 +122,22 @@ struct LoadPainter {
 
     /// Eine Scheibe: Mantel, Fläche, Kante, Vertiefung, Licht, Nabe, Zahl. `fresh` ist ihr oranger Anteil: außen auf der Fläche und
     /// vorn am Mantel. Langhantelscheiben sind immer ganz oder gar nicht orange; eine Scheibe, die für das ganze Gewicht steht
-    /// (Kurzhantel, sonstiges Gerät), zeigt den Anteil, der dazukam.
+    /// (Kurzhantel, sonstiges Gerät), zeigt den Anteil, der dazukam. `isFar`: hinterer Kopf der Kurzhantel; dort sitzt der orange
+    /// Ring am abgewandten Ende, so liegt er an beiden Köpfen außen.
     func plate(_ x: CGFloat, _ y: CGFloat, width: CGFloat, radius: CGFloat, fresh: Double = 0, number: String? = nil,
-               unitText: String? = nil, hasHub: Bool = true) {
+               unitText: String? = nil, hasHub: Bool = true, isFar: Bool = false) {
         let isNew = fresh > 0.999
         let isPart = fresh > 0 && !isNew
         let tone = isNew ? colors.fresh : colors.plate
         let front = x - width
+        if isPart, isFar {
+            let strip = width * CGFloat(max(fresh, 0.2))
+            cylinder(x, y, width: width, radius: radius, colors.fresh.sides)
+            cylinder(x - strip, y, width: width - strip, radius: radius, tone.sides)
+            disc(front, y, radius, tone.faces)
+            disc(front, y, radius * 0.86, tone.wells)
+            return
+        }
         cylinder(x, y, width: width, radius: radius, tone.sides)
         var inner = radius
         if isPart {
@@ -500,7 +521,7 @@ struct GearDrawing {
         let grip = radius * 1.6
         let total = 2 * width + grip
         let right = center.x + total / 2
-        painter.plate(right, center.y, width: width, radius: radius, fresh: share, hasHub: false)
+        painter.plate(right, center.y, width: width, radius: radius, fresh: share, hasHub: false, isFar: true)
         painter.cylinder(right - width, center.y, width: grip + 4, radius: radius * 0.2, LoadColors.steel)
         painter.plate(right - width - grip, center.y, width: width, radius: radius, fresh: share, hasHub: false)
         if radius > 30, let number {

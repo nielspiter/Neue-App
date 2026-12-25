@@ -143,6 +143,50 @@ struct RaisedImage: View, Animatable {
     }
 }
 
+/// Die Hantel der Pause: Sie liegt blass da und füllt sich von links nach rechts mit dem, was als Nächstes gehoben wird.
+/// Ohne nächsten Satz füllt sich die leere Stange.
+struct RestImage: View {
+    @Environment(\.colorScheme) private var scheme
+    let next: RestNext?
+    /// 0 am Anfang der Pause, 1 am Ende.
+    let progress: Double
+
+    var body: some View {
+        let colors = LoadColors.of(scheme)
+        Canvas { context, size in
+            var faint = context
+            faint.opacity = 0.2
+            faint.drawLayer { draw(in: $0, size: size, colors: colors) }
+            guard progress > 0 else { return }
+            var filled = context
+            filled.clip(to: Path(Self.filled(progress, in: size, isWide: isWide)))
+            draw(in: filled, size: size, colors: colors)
+        }
+        .accessibilityHidden(true)
+    }
+
+    private var drawing: LiftDrawing? {
+        next.map { LiftDrawing(lift: $0.lift, kg: $0.kg, previous: $0.previousKg) }
+    }
+
+    private var isWide: Bool { drawing?.isBarbell ?? true }
+
+    private func draw(in context: GraphicsContext, size: CGSize, colors: LoadColors) {
+        if let drawing {
+            drawing.drawRaised(in: context, size: size, bend: LoadBarMath.bend(kg: drawing.kg ?? 0), colors: colors)
+        } else {
+            LoadArc(plates: [], bend: 0).draw(in: context, size: size, colors: colors)
+        }
+    }
+
+    /// Der gefüllte Teil. Schmale Geräte stehen in der Mitte; dort zählt nur ihr eigenes Stück Breite, sonst stünde das Bild lange still.
+    static func filled(_ progress: Double, in size: CGSize, isWide: Bool) -> CGRect {
+        let width = isWide ? size.width : min(size.width, size.height * 1.3)
+        let left = (size.width - width) / 2
+        return CGRect(x: 0, y: 0, width: left + width * CGFloat(min(max(progress, 0), 1)), height: size.height)
+    }
+}
+
 /// Die leere Stange, solange noch nichts eingetragen ist.
 struct EmptyBar: View {
     @Environment(\.colorScheme) private var scheme
@@ -168,6 +212,8 @@ struct LiftDrawing {
     var unit: WeightUnit = .current
 
     private var gear: Gear { Gear.of(lift, kg: kg) }
+    /// Die Hantel reicht über die ganze Breite, alles andere steht in der Mitte.
+    var isBarbell: Bool { gear == .barbell }
 
     func end(place: LoadPlace) -> LoadEnd {
         let sign = unit.symbol.uppercased()

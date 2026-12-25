@@ -83,7 +83,8 @@ enum StageFrame {
 }
 
 /// Das Bild im Technik-Check: Standbild auf dem Ruhegrund, darüber die Haltung in Strichen so kräftig wie die Hantel und als
-/// zweite, gestrichelte Linie, wo das eine Glied hin soll. Alles in Tinte, denn Orange heißt nur „mehr als letztes Mal“. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
+/// zweite, gestrichelte Linie in Tinte, wo das eine Glied hin soll. Rot ist nur das Glied, das daneben liegt, samt dem Winkel, der
+/// fehlt. Im Bild steht nur „Ziel“; alle Zahlen stehen einmal darunter.
 struct TechniqueStage: View {
     let image: UIImage
     let pose: BodyPose
@@ -135,6 +136,13 @@ struct TechniqueStage: View {
         main.flatMap { TargetLimb.points(for: $0, pose: pose, aspect: aspect) }
     }
 
+    /// Was rot wird: das eine Glied, das sich drehen müsste, oder die ganze Körperlinie. Leer, wenn alles im Zielbereich liegt.
+    private var miss: [PosePoint] {
+        if let goal { return [goal.pivot, goal.now] }
+        guard let main, main.joint == .bodyLine, (main.status ?? .ok) != .ok else { return [] }
+        return [pose.shoulder, pose.hip, pose.knee, pose.ankle].compactMap { $0 }
+    }
+
     /// Nur die Glieder, deren Winkel geprüft werden: immer Bein und Rumpf, der Arm nur, wenn er zählt.
     private var bones: [[PosePoint]] {
         var result = [[pose.ankle, pose.knee, pose.hip, pose.shoulder].compactMap { $0 }]
@@ -148,7 +156,7 @@ struct TechniqueStage: View {
     private func lines(_ frame: CGRect) -> some View {
         ZStack {
             if let goal { goalLine(goal) }
-            Skeleton(lines: bones, joints: bones.flatMap { $0 }, weight: 4)
+            Skeleton(lines: bones, joints: bones.flatMap { $0 }, weight: 4, miss: miss)
         }
         .frame(width: frame.width, height: frame.height)
         .offset(x: frame.minX, y: frame.minY)
@@ -159,12 +167,12 @@ struct TechniqueStage: View {
             func spot(_ p: PosePoint) -> CGPoint { CGPoint(x: p.x * size.width, y: p.y * size.height) }
             let pivot = spot(goal.pivot)
             let end = spot(goal.end)
-            // Das Stück Winkel, das noch fehlt, blass zwischen beiden Linien.
+            // Das Stück Winkel, das noch fehlt, blassrot zwischen beiden Linien.
             let radius = hypot(end.x - pivot.x, end.y - pivot.y)
             var wedge = Path()
             wedge.addLines([pivot] + TargetLimb.arc(center: pivot, from: spot(goal.now), to: end, radius: radius))
             wedge.closeSubpath()
-            context.fill(wedge, with: .color(Brand.ink.opacity(0.22)))
+            context.fill(wedge, with: .color(Brand.miss.opacity(0.22)))
             var line = Path()
             line.move(to: pivot)
             line.addLine(to: spot(TargetLimb.beyond(goal.end, from: goal.pivot)))

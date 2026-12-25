@@ -40,7 +40,7 @@ struct PoseOverlayImage: View {
     private func label(_ result: AngleResult) -> some View {
         Text(T("angle.short", AngleText.shown(result)))
             .font(Brand.fixed(14, medium: true))
-            .foregroundStyle(Brand.ink)
+            .foregroundStyle((result.status ?? .ok) == .ok ? Brand.ink : Brand.miss)
             .padding(.horizontal, 8)
             .padding(.vertical, 3)
             .background(Brand.page.opacity(0.9), in: Capsule())
@@ -59,6 +59,8 @@ struct Skeleton: View {
     let lines: [[PosePoint]]
     let joints: [PosePoint]
     var weight: CGFloat = 3
+    /// Das Glied, das vom Ziel abweicht: rot und etwas kräftiger, unter den Gelenkpunkten.
+    var miss: [PosePoint] = []
 
     var body: some View {
         Canvas { context, size in
@@ -67,6 +69,11 @@ struct Skeleton: View {
             for line in lines where line.count > 1 { path.addLines(line.map(point)) }
             context.stroke(path, with: .color(Brand.page.opacity(0.85)), style: StrokeStyle(lineWidth: weight + 4, lineCap: .round, lineJoin: .round))
             context.stroke(path, with: .color(Brand.ink), style: StrokeStyle(lineWidth: weight, lineCap: .round, lineJoin: .round))
+            if miss.count > 1 {
+                var off = Path()
+                off.addLines(miss.map(point))
+                context.stroke(off, with: .color(Brand.miss), style: StrokeStyle(lineWidth: weight + 2, lineCap: .round, lineJoin: .round))
+            }
             for joint in joints {
                 let c = point(joint)
                 let dot = Path(ellipseIn: CGRect(x: c.x - 5, y: c.y - 5, width: 10, height: 10))

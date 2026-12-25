@@ -226,14 +226,15 @@ struct StatsPreview: View {
         .accessibilityValue(metric.text(values.last ?? 0) + " " + metric.thisWeek)
     }
 
-    /// Orange ist wieder nur, was diese Woche mehr ist als letzte.
+    /// Dieselben Stapel wie in der Statistik, frühere Wochen blass. Orange ist wieder nur, was diese Woche mehr ist als letzte.
     private func bars(_ values: [Double]) -> some View {
         let top = max(values.max() ?? 0, 1)
+        let step = WeekStack.step(top)
         return HStack(alignment: .bottom, spacing: 8) {
             ForEach(Array(values.enumerated()), id: \.offset) { index, value in
-                let gain = index == values.count - 1 ? WeekBars.gain(values) : 0
-                WeekBar(share: CGFloat(value / top), gain: gain, tallest: Self.tallest, corner: 5, isNow: index == values.count - 1)
-                    .frame(width: 22)
+                let isNow = index == values.count - 1
+                WeekStack(value: value, before: isNow && index > 0 ? values[index - 1] : 0, step: step, top: top, tallest: Self.tallest - 6, width: 22)
+                    .opacity(isNow ? 1 : 0.4)
             }
         }
         .frame(width: 124, height: Self.tallest)

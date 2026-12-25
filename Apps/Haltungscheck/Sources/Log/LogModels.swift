@@ -296,9 +296,6 @@ struct StarterPlan: Identifiable {
     var title: String { T("starter.\(id)") }
     var detail: String { T("starter.\(id).d") }
 
-    /// Eine Übung mit der Langhantel ist dabei.
-    var hasBarbell: Bool { items.contains { LiftLibrary.lift($0.liftID).equipment == .barbell } }
-
     private static func item(_ lift: String, _ sets: Int, _ reps: Int) -> RoutineItem {
         RoutineItem(liftID: lift, sets: sets, reps: reps)
     }

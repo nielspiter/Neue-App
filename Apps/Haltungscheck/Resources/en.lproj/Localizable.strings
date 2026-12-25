@@ -614,7 +614,6 @@
 "stats.span.months3" = "3 months";
 "stats.span.year" = "Year";
 "stats.span.all" = "All";
-"stats.free" = "Full history free, no subscription.";
 "workout.replace" = "Replace exercise";
 "plates.title" = "Plate calculator";
 "warmup.add" = "Add warm-up sets";
@@ -712,8 +711,8 @@
 "advice.why.kg" = "Last time you did %d × %d at %@";
 "advice.why.reps" = "Last time you did at least %d reps in every set.";
 "advice.why.time" = "Last time you held at least %d seconds in every set.";
-"advice.hold.reps" = "Stay here for now: set %d had %d of %d reps last time.";
-"advice.hold.time" = "Stay here for now: set %d had %d of %d seconds last time.";
+"advice.hold.reps" = "Last time set %d had %d of %d reps, so stay here for now.";
+"advice.hold.time" = "Last time set %d had %d of %d seconds, so stay here for now.";
 "save.failed.title" = "Not saved";
 "save.failed.msg" = "Your workout is still here. Free up some storage on your iPhone and tap “Finish” again.";
 "edit.failed.msg" = "Nothing was changed. Free up some storage on your iPhone and try again.";
@@ -750,7 +749,7 @@
 "kern.link.restore" = "Restore purchases";
 "kern.link.terms" = "Terms";
 "kern.link.privacy" = "Privacy";
-"paywall.free.diary" = "Three routines, your history and weight suggestions stay free.";
+"paywall.free.diary" = "Your history and weight suggestions stay free.";
 "q.equipment.both.sub" = "Sometimes here, sometimes there";
 "verdict.depth.yes" = "Depth is good";
 "verdict.depth.almost" = "Almost deep enough";
@@ -840,8 +839,6 @@
 "routine.sets.one" = "1 set";
 "set.reps" = "Reps";
 "set.weight" = "Weight";
-"stats.before" = "%@ last week";
-"stats.more" = "%@ more than last week";
 "stats.muscles.short" = "Muscle groups";
 "stats.muscles.most" = "mostly %@";
 "stats.now" = "Now";
@@ -885,11 +882,6 @@
 "common.today" = "Today";
 "history.add" = "Add";
 "more.than.last" = "than last time";
-"paywall.next.fourth" = "Your fourth, for example";
-"paywall.next.other" = "Your next one, for example";
-"paywall.next.more" = "and %d more";
-"paywall.slot.free" = "free";
-"paywall.slot.open" = "No routine yet";
 "paywall.row.notrial" = "no free trial";
 "set.log" = "Log set";
 "set.log.short" = "Log";
@@ -904,3 +896,16 @@
 "history.also.more" = "plus %1$@ and %2$d more";
 "paywall.per.year" = "a year";
 "paywall.per.month" = "a month";
+"paywall.bar.free" = "%d routines free";
+"paywall.bar.more" = "As many as you want with the subscription";
+"stats.week.more" = "%@ more this week than last";
+"stats.week" = "This week %@";
+"stats.slab" = "One plate is %@";
+"stats.sum.volume" = "moved %@";
+"stats.sum.duration" = "of training %@";
+"stats.sum.reps" = "reps %@";
+"stats.sum.workouts" = "workouts %@";
+"stats.in.weeks4" = "in 4 weeks";
+"stats.in.months3" = "in 3 months";
+"stats.in.year" = "in one year";
+"stats.in.all" = "since your first workout";

@@ -618,8 +618,9 @@ struct ActiveWorkoutView: View {
         let same = entry.id == session.lastEntryID
         let load = SetText.load(ready, measure: lift.measure)
         // Der Name der Übung steht genau einmal: bei einer neuen oben, sonst unten beim Gewicht.
-        guard same else { return RestNext(title: T("rest.next.lift", lift.name), detail: load) }
-        return RestNext(title: T("rest.next.set", spot.set + 1, entry.sets.count), detail: lift.name + ", " + load)
+        guard same else { return RestNext(title: T("rest.next.lift", lift.name), detail: load, lift: lift, kg: ready.kg, previousKg: before?.kg) }
+        return RestNext(title: T("rest.next.set", spot.set + 1, entry.sets.count), detail: lift.name + ", " + load,
+                        lift: lift, kg: ready.kg, previousKg: before?.kg)
     }
 
     /// Ehrlicher Hinweis, wenn Mitteilungen aus sind; wegtippbar, führt in die iPhone-Einstellungen.

@@ -614,7 +614,6 @@
 "stats.span.months3" = "3 mies.";
 "stats.span.year" = "Rok";
 "stats.span.all" = "Wszystko";
-"stats.free" = "Cała historia za darmo, bez subskrypcji.";
 "workout.replace" = "Zamień ćwiczenie";
 "plates.title" = "Kalkulator talerzy";
 "warmup.add" = "Dodaj serie rozgrzewkowe";
@@ -712,8 +711,8 @@
 "advice.why.kg" = "Ostatnio zrobione %d × %d przy %@";
 "advice.why.reps" = "Ostatnio w każdej serii co najmniej %d powt.";
 "advice.why.time" = "Ostatnio w każdej serii co najmniej %d sekund.";
-"advice.hold.reps" = "Jeszcze nie zwiększaj: seria %d miała ostatnio %d z %d powt.";
-"advice.hold.time" = "Jeszcze nie zwiększaj: seria %d miała ostatnio %d z %d sekund.";
+"advice.hold.reps" = "Ostatnio w serii %d tylko %d z %d powt., więc jeszcze nie zwiększaj.";
+"advice.hold.time" = "Ostatnio w serii %d tylko %d z %d sekund, więc jeszcze nie zwiększaj.";
 "save.failed.title" = "Nie zapisano";
 "save.failed.msg" = "Trening nadal tu jest. Zwolnij miejsce na iPhonie i zakończ jeszcze raz.";
 "edit.failed.msg" = "Nic nie zmieniono. Zwolnij miejsce na iPhonie i spróbuj ponownie.";
@@ -750,7 +749,7 @@
 "kern.link.restore" = "Przywróć zakupy";
 "kern.link.terms" = "Regulamin";
 "kern.link.privacy" = "Prywatność";
-"paywall.free.diary" = "Trzy rutyny, historia i propozycje ciężaru pozostają darmowe.";
+"paywall.free.diary" = "Historia i propozycje ciężaru pozostają darmowe.";
 "q.equipment.both.sub" = "Raz tu, raz tam";
 "verdict.depth.yes" = "Głębokość jest dobra";
 "verdict.depth.almost" = "Prawie dość nisko";
@@ -840,8 +839,6 @@
 "routine.sets.one" = "1 seria";
 "set.reps" = "Powtórzenia";
 "set.weight" = "Ciężar";
-"stats.before" = "W zeszłym tygodniu %@";
-"stats.more" = "O %@ więcej niż w zeszłym tygodniu";
 "stats.muscles.short" = "Grupy mięśni";
 "stats.muscles.most" = "głównie %@";
 "stats.now" = "Teraz";
@@ -885,11 +882,6 @@
 "common.today" = "Dzisiaj";
 "history.add" = "Dodaj";
 "more.than.last" = "niż ostatnio";
-"paywall.next.fourth" = "Jako czwarta na przykład";
-"paywall.next.other" = "Jako następna na przykład";
-"paywall.next.more" = "i jeszcze %d";
-"paywall.slot.free" = "gratis";
-"paywall.slot.open" = "Jeszcze bez rutyny";
 "paywall.row.notrial" = "bez okresu próbnego";
 "set.log" = "Zapisz serię";
 "set.log.short" = "Zapisz";
@@ -904,3 +896,16 @@
 "history.also.more" = "oraz %1$@ i jeszcze %2$d";
 "paywall.per.year" = "rocznie";
 "paywall.per.month" = "miesięcznie";
+"paywall.bar.free" = "%d rutyny gratis";
+"paywall.bar.more" = "Z subskrypcją tyle, ile chcesz";
+"stats.week.more" = "W tym tygodniu o %@ więcej niż w zeszłym";
+"stats.week" = "W tym tygodniu %@";
+"stats.slab" = "Jeden talerz to %@";
+"stats.sum.volume" = "łącznie %@";
+"stats.sum.duration" = "treningu %@";
+"stats.sum.reps" = "powtórzenia %@";
+"stats.sum.workouts" = "treningi %@";
+"stats.in.weeks4" = "w 4 tygodnie";
+"stats.in.months3" = "w 3 miesiące";
+"stats.in.year" = "w rok";
+"stats.in.all" = "od pierwszego treningu";

@@ -181,49 +181,53 @@ final class LoadBarTests: XCTestCase {
         }
     }
 
-    /// Bezahlseite: genau ein Beispiel, das es noch nicht gibt.
-    func testPaywallShowsOneMoreRoutine() {
-        func routine(_ plan: StarterPlan) -> Routine { Routine(name: plan.title, items: plan.items) }
-        XCTAssertEqual(FreeLimits.routines, 3, "der Text der Bezahlseite nennt drei")
-        XCTAssertEqual(SetPaywall.Shelf(own: []).next?.id, "full_a")
-
-        let three = SetPaywall.Shelf(own: StarterPlan.all.prefix(3).map(routine))
-        XCTAssertEqual(three.next?.id, "lower", "der nächste Plan mit der Langhantel")
-        XCTAssertTrue(three.isFourth)
-
-        let many = SetPaywall.Shelf(own: StarterPlan.all.map(routine))
-        XCTAssertFalse(many.isFourth)
-        XCTAssertNil(many.next, "kein Beispiel für etwas, das es schon gibt")
+    /// Bezahlseite: so viele volle Scheiben, wie Routinen gratis sind, danach drei umrandete, alle im Bild.
+    func testPaywallBarCountsTheFreeRoutines() throws {
+        XCTAssertEqual(FreeLimits.routines, 3)
+        XCTAssertTrue(T("paywall.bar.free", FreeLimits.routines).contains("3"))
+        for width in [375.0, 393, 440] {
+            let fronts = RoutineBar.fronts(width: CGFloat(width))
+            XCTAssertEqual(fronts.map(\.isFree), [true, true, true, false, false, false])
+            XCTAssertEqual(fronts.map(\.x), fronts.map(\.x).sorted())
+            // Die vorderste Scheibe ist so schräg gesehen höchstens halb so breit wie ihr Radius und bleibt im Bild.
+            let radius = CGFloat(width) * 0.23
+            XCTAssertLessThan(try XCTUnwrap(fronts.last).x + radius * LoadEnd.lean, CGFloat(width))
+        }
+        XCTAssertEqual(RoutineBar.fronts(width: 393, free: 5).filter(\.isFree).count, 5)
     }
 
-    /// Bis vier Übungen stehen alle da, sonst drei und die Zahl der übrigen.
-    func testPaywallExampleListsItsLifts() throws {
-        let lower = try XCTUnwrap(StarterPlan.all.first { $0.id == "lower" })
-        let four = SetPaywall.Shelf.lines(lower)
-        XCTAssertEqual(four.names, lower.items.map { LiftLibrary.lift($0.liftID).name })
-        XCTAssertEqual(four.more, 0)
-        XCTAssertEqual(SetPaywall.liftLine(lower), four.names.joined(separator: ", "))
-
-        let upper = try XCTUnwrap(StarterPlan.all.first { $0.id == "upper" })
-        let five = SetPaywall.Shelf.lines(upper)
-        XCTAssertEqual(five.names.count, 3)
-        XCTAssertEqual(five.more, 2)
-        XCTAssertTrue(SetPaywall.liftLine(upper).hasSuffix(T("paywall.next.more", 2)))
+    /// Statistik: Eine Scheibe steht immer für dieselbe runde Menge, höchstens acht je Woche; orange beginnt genau bei der Vorwoche.
+    func testWeekStackCountsPlates() {
+        XCTAssertEqual(WeekStack.step(7_780), 1_000, accuracy: 0.001)
+        XCTAssertEqual(WeekStack.step(8_000), 1_000, accuracy: 0.001)
+        XCTAssertEqual(WeekStack.step(8_001), 2_000, accuracy: 0.001)
+        XCTAssertEqual(WeekStack.step(300), 50, accuracy: 0.001)
+        XCTAssertEqual(WeekStack.step(0), 1)
+        let more = WeekStack.slabs(3_500, before: 2_400, step: 1_000)
+        XCTAssertEqual(more.map(\.upTo), [1_000, 2_000, 2_400, 3_000, 3_500])
+        XCTAssertEqual(more.map(\.isNew), [false, false, false, true, true])
+        XCTAssertTrue(WeekStack.slabs(2_000, before: 2_400, step: 1_000).allSatisfy { !$0.isNew })
+        XCTAssertEqual(WeekStack.slabs(2_000, before: 0, step: 1_000).count, 2)
+        XCTAssertTrue(WeekStack.slabs(0, before: 2_400, step: 1_000).isEmpty)
     }
 
-    /// Über dem Beispiel stehen die eigenen Routinen mit ihrer Nummer; leere Plätze sind als leer benannt, „gratis“ nur die ersten drei.
-    func testPaywallCountsTheRoutines() {
-        func names(_ count: Int) -> [Routine] { (0..<count).map { Routine(name: "R\($0 + 1)", items: []) } }
-        let one = SetPaywall.Shelf(own: names(1))
-        XCTAssertEqual(one.slots.map(\.name), ["R1", nil, nil])
-        XCTAssertEqual(one.nextNumber, 4)
-        let three = SetPaywall.Shelf(own: names(3))
-        XCTAssertEqual(three.slots.map(\.number), [1, 2, 3])
-        XCTAssertTrue(three.slots.allSatisfy(\.isFree))
-        let five = SetPaywall.Shelf(own: names(5))
-        XCTAssertEqual(five.slots.map(\.name), ["R3", "R4", "R5"])
-        XCTAssertEqual(five.slots.map(\.isFree), [true, false, false])
-        XCTAssertEqual(five.nextNumber, 6)
+    /// Der Satz unter der großen Zahl nennt den gewählten Zeitraum.
+    func testStatsNameTheirPeriod() {
+        for metric in LogMath.WeeklyMetric.allCases {
+            let texts = StatsPeriod.allCases.map { metric.sum($0) }
+            XCTAssertEqual(Set(texts).count, texts.count)
+            for (period, text) in zip(StatsPeriod.allCases, texts) { XCTAssertTrue(text.contains(period.phrase)) }
+        }
+    }
+
+    /// Pause: Die Hantel füllt sich über die ganze Breite, ein schmales Gerät nur über sein eigenes Stück in der Mitte.
+    func testRestImageFillsFromTheLeft() {
+        let size = CGSize(width: 393, height: 200)
+        XCTAssertEqual(RestImage.filled(0.5, in: size, isWide: true).width, 196.5, accuracy: 0.01)
+        XCTAssertEqual(RestImage.filled(0, in: size, isWide: false).width, 66.5, accuracy: 0.01)
+        XCTAssertEqual(RestImage.filled(1, in: size, isWide: false).width, 326.5, accuracy: 0.01)
+        XCTAssertEqual(NumberUnit.shift("1:12"), -0.06)
+        XCTAssertEqual(NumberUnit.shift("0:42"), 0)
     }
 
     /// Im Verlauf liegen alle großen Scheiben auf einer Achse, egal wie viele davor stecken.

@@ -1,7 +1,7 @@
 import SwiftUI
 import PhotoCore
 
-/// Rechnung hinter der Pause: wie weit der Rand der Scheibe schon abgelaufen ist.
+/// Rechnung hinter der Pause: wie weit sich die Hantel schon gefüllt hat.
 enum MotionArc {
     /// Wie weit die Pause ist: 0 beim Start, 1 am Ende.
     static func progress(end: Date, total: Int, now: Date) -> Double {
@@ -10,11 +10,10 @@ enum MotionArc {
     }
 }
 
-/// Die Pause hat eine eigene ruhige Seite: eine Scheibe von vorn, darin die Zeit, ihr Rand läuft ab. Darunter, was danach kommt.
+/// Die Pause hat eine eigene ruhige Seite: die Zeit groß in der Mitte, darunter füllt sich die Hantel für den nächsten Satz.
 struct RestPage<Extra: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var scheme
     @Environment(WorkoutSession.self) private var session
 
     let done: String
@@ -27,12 +26,12 @@ struct RestPage<Extra: View>: View {
             if typeSize.isAccessibilitySize {
                 ScrollView { large }
             } else {
-                // Auf kleinen iPhones wird erst die Scheibe kleiner, dann rollt die Seite.
+                // Auf kleinen iPhones werden erst Zeit und Hantel kleiner, dann rollt die Seite.
                 ViewThatFits(in: .vertical) {
-                    page(313)
-                    page(260)
-                    page(220)
-                    ScrollView { page(220) }
+                    page(time: 168, image: 206)
+                    page(time: 140, image: 160)
+                    page(time: 112, image: 116)
+                    ScrollView { page(time: 112, image: 116) }
                 }
             }
         }
@@ -40,14 +39,18 @@ struct RestPage<Extra: View>: View {
         .screenBackground()
     }
 
-    private func page(_ diameter: CGFloat) -> some View {
+    private func page(time: CGFloat, image: CGFloat) -> some View {
         VStack(spacing: 0) {
             doneText.padding(.top, 2)
             Spacer(minLength: 14)
-            plate(diameter)
-            keys
-                .frame(width: diameter)
-                .padding(.top, diameter > 300 ? 32 : 20)
+            RestTime(size: time, cap: time, isCentered: true)
+                // Über und unter den Ziffern lässt die Schrift viel Luft.
+                .padding(.vertical, -0.12 * time)
+                .padding(.horizontal, 16)
+            bar
+                .frame(height: image)
+                .padding(.top, 14)
+            keys.padding(.top, 10)
             Spacer(minLength: 14)
             upcoming
             Spacer(minLength: 14)
@@ -61,11 +64,11 @@ struct RestPage<Extra: View>: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// Größte Schrift: keine Scheibe, nur die Zeit so groß wie möglich.
+    /// Größte Schrift: kein Bild, nur die Zeit so groß wie möglich.
     private var large: some View {
         VStack(spacing: 20) {
             doneText
-            RestTime(size: 184, cap: 184).padding(.horizontal, 16)
+            RestTime(size: 184, cap: 184, isCentered: true).padding(.horizontal, 16)
             keys.padding(.horizontal, 20)
             upcoming
             VStack(spacing: 14) {
@@ -92,21 +95,13 @@ struct RestPage<Extra: View>: View {
             .buttonStyle(MainButtonStyle())
     }
 
-    private func plate(_ diameter: CGFloat) -> some View {
-        let colors = LoadColors.of(scheme)
-        // „10:00“ hat eine Ziffer mehr und braucht eine kleinere Schrift.
-        let points: CGFloat = session.restTotal >= 600 ? 80 : 108
-        let shown = points * diameter / 313
-        return ZStack {
-            if let end = session.restEnd {
-                TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.1)) { context in
-                    RestPlate(left: 1 - MotionArc.progress(end: end, total: session.restTotal, now: context.date), colors: colors)
-                }
+    @ViewBuilder
+    private var bar: some View {
+        if let end = session.restEnd {
+            TimelineView(.periodic(from: .now, by: reduceMotion ? 1 : 0.1)) { context in
+                RestImage(next: next, progress: MotionArc.progress(end: end, total: session.restTotal, now: context.date))
             }
-            RestTime(size: shown, cap: shown, color: colors.onPlate)
-                .frame(width: diameter * 0.74)
         }
-        .frame(width: diameter, height: diameter)
     }
 
     /// „Danach Satz 2 von 3“ mit Übung und Gewicht; Tippen zeigt den Satz schon jetzt, damit sich in der Pause umladen lässt.
@@ -134,11 +129,9 @@ struct RestPage<Extra: View>: View {
         }
     }
 
-    /// Bündig mit den Kanten der Scheibe.
     private var keys: some View {
         HStack(spacing: 10) {
             key("\u{2212}15\u{00A0}" + T("unit.seconds"), label: T("rest.minus")) { session.adjustRest(by: -15) }
-            Spacer(minLength: 0)
             key("+15\u{00A0}" + T("unit.seconds"), label: T("rest.plus")) { session.adjustRest(by: 15) }
         }
     }
@@ -164,46 +157,14 @@ struct RestPage<Extra: View>: View {
     }
 }
 
-/// Die Scheibe der Pause von vorn. Auf ihrem Rand liegt, was noch bleibt: ab zwölf Uhr im Uhrzeigersinn, es wird kürzer.
-struct RestPlate: View {
-    /// Rest der Pause: 1 am Anfang, 0 am Ende.
-    let left: Double
-    let colors: LoadColors
-
-    var body: some View {
-        Canvas { context, size in
-            let scale = min(size.width, size.height) / 313
-            let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            let tone = colors.plate
-
-            func circle(_ radius: CGFloat) -> Path {
-                let r = radius * scale
-                return Path(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: 2 * r, height: 2 * r))
-            }
-            func shading(_ gradient: Gradient, _ radius: CGFloat) -> GraphicsContext.Shading {
-                LoadPainter.shading(gradient, y: center.y, radius: radius * scale)
-            }
-
-            context.fill(circle(155.5), with: shading(tone.faces, 155.5))
-            context.stroke(circle(155.5), with: shading(tone.edges, 155.5), lineWidth: 1.6)
-            context.fill(circle(126.5), with: shading(tone.wells, 126.5))
-            context.stroke(circle(126.5), with: .color(tone.bottom.opacity(0.55)), lineWidth: 1.2)
-            // Im Dunkeln ist die Scheibe hell, dann ist die Spur dunkel.
-            context.stroke(circle(141.5), with: .color(colors.onPlate.opacity(0.12)), lineWidth: 8 * scale)
-            guard left > 0.001 else { return }
-            var rest = Path()
-            rest.addArc(center: center, radius: 141.5 * scale, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * min(left, 1)),
-                        clockwise: false)
-            context.stroke(rest, with: .color(colors.onPlate), style: StrokeStyle(lineWidth: 8 * scale, lineCap: .round))
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Was nach der Pause kommt.
 struct RestNext: Equatable {
     let title: String
     let detail: String
+    /// Was auf der Hantel liegt, die sich füllt.
+    let lift: Lift
+    let kg: Double?
+    let previousKg: Double?
 }
 
 /// Die laufende Zeit der Pause, Ziffern gleich breit.
@@ -211,12 +172,13 @@ struct RestTime: View {
     @Environment(WorkoutSession.self) private var session
     let size: CGFloat
     let cap: CGFloat
-    var color: Color = Brand.ink
+    /// Allein in der Mitte der Seite (`NumberUnit.isCentered`).
+    var isCentered = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 0.25)) { context in
             NumberUnit(value: LogMath.clock(TimeInterval(session.restRemaining(at: context.date) ?? 0)), size: size, cap: cap,
-                       color: color, isClock: true)
+                       isClock: true, isCentered: isCentered)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(T("rest.title"))
