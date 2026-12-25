@@ -4,7 +4,7 @@ import UIKit
 import PhotoCore
 
 /// Hauptbereich: fünf Reiter wie beim Leitbild (Heute · Bibel · Pläne · Entdecken · Ich).
-/// Eigene Leiste: über dem aktiven Platz hängt ein Lesebändchen, wie im aufgeschlagenen Buch der übrigen Seiten. Beim Lesen blendet sie sich aus.
+/// Der aktive Platz ist blau. Beim Lesen blendet sich die Leiste aus.
 /// Eigene Leiste, weil `TabShell` des Kerns immer einen Kamera-Knopf hat (Wunsch an den Kern in APP.md).
 struct RootView: View {
     @Environment(CoreServices.self) private var core
@@ -69,7 +69,7 @@ struct RootView: View {
         }
     }
 
-    /// Fünf Plätze; am aktiven hängt das Lesebändchen in Indigo, Zeichen und Beschriftung werden kräftig.
+    /// Fünf Plätze; der aktive ist blau, Zeichen und Beschriftung werden kräftig.
     private var bar: some View {
         HStack(spacing: 0) {
             ForEach(items) { item in
@@ -82,19 +82,16 @@ struct RootView: View {
                         Image(systemName: item.symbol)
                             .font(.system(size: 21, weight: on ? .semibold : .regular))
                             .frame(height: 24)
-                            .padding(.top, 14)
-                            .foregroundStyle(on ? Palette.ink : Palette.muted)
+                            .padding(.top, 9)
+                            .foregroundStyle(on ? Palette.accent : Palette.muted)
                         Text(T(item.titleKey))
-                            .font(.caption.weight(on ? .bold : .medium))
-                            .foregroundStyle(on ? Palette.ink : Palette.muted)
+                            .font(.caption.weight(on ? .semibold : .medium))
+                            .foregroundStyle(on ? Palette.accent : Palette.muted)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
                             .padding(.horizontal, 3)
                     }
-                    .frame(maxWidth: .infinity, minHeight: 58, alignment: .top)
-                    .overlay(alignment: .top) {
-                        if on { Ribbon().fill(Palette.accent).frame(width: 9, height: 13) }
-                    }
+                    .frame(maxWidth: .infinity, minHeight: 52, alignment: .top)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -122,6 +119,8 @@ struct RootView: View {
         nav.planContext = AppNav.PlanContext(planID: "psalmen30", day: 4)
         // `-startTab me -showPrayers YES`: die Gebete.
         if ShotArgs.once("showPrayers") { nav.openPrayers() }
+        // `-shotBacklog YES`: zwei Tage im Rückstand.
+        if ShotArgs.once("shotBacklog") { DemoData.addBacklog(in: context) }
         // `-shotMorePlans YES`: zwei weitere laufende Pläne (geht nur mit Plus).
         if ShotArgs.once("shotMorePlans") { DemoData.addPlans(into: context) }
         // `-shotReminderBlocked YES`: Zustand nach einem Nein zu Mitteilungen; sonst sauberer Anfang für jedes Bild.
@@ -189,6 +188,16 @@ enum DemoData {
         try? context.save()
     }
 
+    /// Der Plan hat zwei Tage früher begonnen: Tag 5 und 6 sind offen, heute ist Tag 7.
+    @MainActor
+    static func addBacklog(in context: ModelContext) {
+        let plans = (try? context.fetch(FetchDescriptor<PlanEnrollment>())) ?? []
+        guard let plan = plans.first(where: { $0.planID == "psalmen30" }) else { return }
+        plan.startDate = Calendar.current.date(byAdding: .day, value: -2, to: plan.startDate) ?? plan.startDate
+        plan.startKey = DayKey.string(plan.startDate)
+        try? context.save()
+    }
+
     static func offset(from now: Date, calendar: Calendar = .current) -> Int? {
         guard let day = calendar.date(from: DateComponents(year: 2026, month: 12, day: 27)) else { return nil }
         return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: day).day
@@ -202,8 +211,8 @@ enum DemoData {
         let today = cal.startOfDay(for: CoreClock.now)
         func daysAgo(_ n: Int) -> Date { cal.date(byAdding: .day, value: -n, to: today) ?? today }
 
-        // Tag 5 von 30 ist halb gelesen, die Tage 5 und 6 sind noch offen.
-        let psalms = PlanEnrollment(planID: "psalmen30", startDate: daysAgo(6))
+        // Heute ist Tag 5 von 30, zwei von fünf Kapiteln sind gelesen.
+        let psalms = PlanEnrollment(planID: "psalmen30", startDate: daysAgo(4))
         psalms.completedDays = dayDone ? [0, 1, 2, 3, 4] : [0, 1, 2, 3]
         if !dayDone { psalms.doneParts = [21, 22].map { PlanParts.key(day: 4, ChapterRef(book: "PSA", chapter: $0)) } }
         // Ein fertiger Plan, damit „Abgeschlossen“ auf den Bildern zu sehen ist.

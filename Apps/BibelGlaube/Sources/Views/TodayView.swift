@@ -2,9 +2,9 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Startseite „Heute“: Datum leise, der Tagesvers groß, darunter das aufgeschlagene Buch (Markenzeichen), dessen stehende
-/// Blätter die Kapitel des Tages sind (ohne Reiter und Bestand, siehe „Dein Buch“), und ein Hauptknopf für das nächste offene Kapitel. Ein Tipp auf ein Blatt liest es
-/// oder hakt es ab.
+/// Startseite „Heute“: der Tagesvers, darunter der laufende Plan mit Tag und Stand und das aufgeschlagene Buch (Markenzeichen), dessen
+/// stehende Blätter die Kapitel des Tages sind. Ein Hauptknopf für das nächste offene Kapitel. Ein Tipp auf ein Blatt liest es oder hakt es
+/// ab, ein Tipp auf das Buch öffnet „Ich“ mit allen 66 Büchern. Datum und Serie stehen unter „Ich“.
 struct TodayView: View {
     @Environment(AppNav.self) private var nav
     @Environment(CoreServices.self) private var core
@@ -15,7 +15,9 @@ struct TodayView: View {
     @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
     @State private var finished: ReaderView.FinishedDay?
-    @State private var showBook = false
+    @ScaledMetric(relativeTo: .title2) private var verseSize: CGFloat = 24
+    @ScaledMetric(relativeTo: .title3) private var planSize: CGFloat = 20
+    @ScaledMetric(relativeTo: .body) private var lineSize: CGFloat = 17
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
@@ -39,24 +41,17 @@ struct TodayView: View {
         let step = self.step
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                date
-                dailyVerse.padding(.top, 12)
-                if isLarge {
-                    // Größte Schrift: Plan und Knopf stehen vor dem Buch, damit beides ohne langes Rollen da ist.
-                    summary(step).padding(.top, 8)
-                    mainButton
-                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                        .padding(.vertical, 16)
-                    book(step)
-                } else {
-                    book(step).padding(.top, 4)
-                    summary(step).padding(.top, 8)
-                }
+                dailyVerse
+                summary(step).padding(.top, isLarge ? 14 : 18)
+                // Größte Schrift: Der Knopf steht vor dem Buch, damit Vers, Plan, Tag und Knopf ohne Rollen da sind.
+                if isLarge { mainButton.dynamicTypeSize(...DynamicTypeSize.accessibility1).padding(.top, 16) }
+                // Ragt über den Seitenrand: Das Buch darf fast bis an die Bildschirmkante.
+                book(step).padding(.horizontal, -40)
             }
             .scrollEdges()
             .padding(.horizontal, 24)
             .padding(.top, 12)
-            .padding(.bottom, 16)
+            .padding(.bottom, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
         .statusBarCover()
@@ -65,24 +60,13 @@ struct TodayView: View {
         .fullScreenCover(item: $finished) { done in
             DayDoneView(planID: done.planID, day: done.day) { finished = nil }
         }
-        .sheet(isPresented: $showBook) { BookSheet() }
         .onAppear {
-            // Bildschirmfotos: `-showDayDone YES` (Tag 5 des Psalmen-Plans aus den Beispieldaten), `-showBook YES`.
+            // Bildschirmfotos: `-showDayDone YES` (Tag 5 des Psalmen-Plans aus den Beispieldaten).
             if ShotArgs.once("showDayDone") { finished = ReaderView.FinishedDay(planID: "psalmen30", day: 4) }
-            if ShotArgs.once("showBook") { showBook = true }
         }
     }
 
-    // MARK: Datum und Tagesvers
-
-    private var date: some View {
-        Text(nav.today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
-            .font(.subheadline)
-            .foregroundStyle(Palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
-            .titleSize()
-            .accessibilityAddTraits(.isHeader)
-    }
+    // MARK: Tagesvers
 
     private var dailyVerse: some View {
         let ref = DailyVerse.ref(for: nav.today)
@@ -90,13 +74,13 @@ struct TodayView: View {
         // Lange Verse eine Stufe kleiner, damit Buch und Plan mit auf den ersten Blick passen.
         return VStack(alignment: .leading, spacing: 0) {
             Text(AppRecipe.keepLastWordsTogether(text))
-                .font(text.count > 130 ? .title2 : .title)
-                .lineSpacing(2)
+                .font(.system(size: min(text.count > 130 ? verseSize * 0.86 : verseSize, 33)))
+                .lineSpacing(3)
                 .foregroundStyle(Palette.ink)
                 .fixedSize(horizontal: false, vertical: true)
-                .titleSize()
+                .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel("\(T("today.verse")): \(text)")
-            AdaptiveStack(spacing: 12) {
+            HStack(spacing: 12) {
                 Button {
                     nav.open(ChapterRef(book: ref.book, chapter: ref.chapter), verse: ref.verse)
                 } label: {
@@ -104,37 +88,41 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityHint(T("action.read"))
-                if !isLarge { Spacer(minLength: 0) }
+                Spacer(minLength: 0)
                 ShareLink(item: "\(Bible.quoted(text)) — \(ref.label) (\(translation.title))") {
-                    LinkLabel(T("action.share")).frame(minWidth: 44, alignment: isLarge ? .leading : .trailing)
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: isLarge ? 28 : 20))
+                        .foregroundStyle(Palette.accent)
+                        .frame(width: 44, height: 44, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(T("action.share"))
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         }
         .accessibilityElement(children: .contain)
     }
 
     // MARK: Buch
 
-    @ViewBuilder
     private func book(_ step: Step?) -> some View {
-        if let step {
-            dayBook(step)
-        } else {
-            // Ohne Plan: ein Blatt an der letzten Stelle.
-            OpenBook(read: allRead, leaves: [BookLeaf(ref: nav.reader)], place: nav.reader, showsStock: false,
-                     height: 200, bodyHeight: 120, top: 10, onTap: { showBook = true })
-        }
+        let picture = step.map { dayBook($0) }
+            // Ohne Plan: ein blaues Blatt an der letzten Stelle.
+            ?? BookPicture(leaves: [BookLeaf(ref: nav.reader, label: "", state: .now)], showsLabels: false)
+        return picture
+            .contentShape(Rectangle())
+            .onTapGesture {
+                Haptics.tick()
+                nav.go("me")
+            }
     }
 
-    private func dayBook(_ step: Step) -> some View {
-        let next = step.day.chapters.first { !step.enrollment.isPartDone(day: step.day.index, $0) }
-        let place = next ?? step.day.chapters.last ?? nav.reader
-        let leaves = BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: step.day.index, $0) }
-        return OpenBook(read: allRead, leaves: leaves, place: place, showsStock: false,
-                        height: isLarge ? 216 : 282, bodyHeight: isLarge ? 80 : 106, top: isLarge ? 62 : 66,
-                        labelSize: isLarge ? 22 : 17, onTap: { showBook = true },
-                        menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
+    private func dayBook(_ step: Step) -> BookPicture {
+        let day = step.day.index
+        let next = step.day.chapters.first { !step.enrollment.isPartDone(day: day, $0) }
+        let leaves = BookLeaf.day(step.day.chapters, now: next) { step.enrollment.isPartDone(day: day, $0) }
+        return BookPicture(leaves: leaves, isLarge: isLarge, menu: { leaf in AnyView(leafMenu(leaf, step: step)) })
     }
 
     /// Auswahl am stehenden Blatt: lesen oder abhaken.
@@ -167,7 +155,7 @@ struct TodayView: View {
         finished = ReaderView.FinishedDay(planID: step.plan.id, day: day)
     }
 
-    // MARK: Plan unter dem Buch
+    // MARK: Plan über dem Buch
 
     @ViewBuilder
     private func summary(_ step: Step?) -> some View {
@@ -178,14 +166,13 @@ struct TodayView: View {
                 .accessibilityHint(T("plan.days"))
         } else {
             let read = allRead
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
                 Text(read.isEmpty ? T("empty.title")
                      : T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
-                    .font(.title2.weight(.semibold))
+                    .font(.system(size: min(planSize, 30), weight: .semibold))
                     .foregroundStyle(Palette.ink)
-                    .titleSize()
                 Text(T("today.noPlan"))
-                    .font(.body)
+                    .font(.system(size: min(lineSize, 27)))
                     .foregroundStyle(Palette.muted)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -193,24 +180,31 @@ struct TodayView: View {
     }
 
     private func planLines(_ step: Step) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 1) {
             Text(step.plan.title)
-                .font(.body.weight(.semibold))
+                .font(.system(size: min(planSize, 30), weight: .semibold))
                 .foregroundStyle(Palette.ink)
-                .multilineTextAlignment(.leading)
-            AdaptiveStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(step.day.label)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(step.isDue ? T("plan.dayOf", step.day.index + 1, step.plan.length) : T("plans.doneToday"))
-            }
-            .font(.subheadline)
-            .foregroundStyle(Palette.muted)
+            Text(state(step))
+                .font(.system(size: min(lineSize, 27)))
+                .foregroundStyle(Palette.muted)
         }
+        .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-        .titleSize()
         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         .contentShape(Rectangle())
+    }
+
+    /// Ein Satz zum Stand: Rückstand mit denselben Worten wie auf „Pläne“, sonst Tag und gelesene Kapitel.
+    private func state(_ step: Step) -> String {
+        guard step.isDue else { return T("plans.doneToday") }
+        let open = step.enrollment.progress.openDays(now: nav.today)
+        if !open.isEmpty { return OpenDays.text(open) }
+        let day = step.day.index + 1
+        let total = step.day.chapters.count
+        let done = step.day.chapters.filter { step.enrollment.isPartDone(day: step.day.index, $0) }.count
+        // Sehr große Schrift: nur Tag und Länge, den Stand zeigt das Buch.
+        guard total > 1, !isLarge else { return T("plan.dayOf", day, step.plan.length) }
+        return T("today.parts", day, step.plan.length, done, total)
     }
 
     // MARK: Hauptknopf
@@ -238,140 +232,8 @@ struct NextChapterButton: View {
             Text(next.map { T("today.readPart", $0.chapter.label) } ?? T("today.choosePlan"))
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, minHeight: 54)
+                .frame(maxWidth: .infinity, minHeight: 56)
         }
         .buttonStyle(.ink)
-    }
-}
-
-/// „Dein Buch“ (Blatt von unten): erklärt Gold, Bändchen und Reiter am eigenen Buch. Ein Tipp auf ein Blatt schlägt es auf.
-struct BookSheet: View {
-    @Environment(AppNav.self) private var nav
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Query(sort: \PlanEnrollment.startDate) private var enrollments: [PlanEnrollment]
-    @Query private var readChapters: [ReadChapter]
-    @Query private var marks: [VerseMark]
-
-    var body: some View {
-        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        let enrollment = PlanEnrollment.forToday(enrollments, now: nav.today)
-        let day = enrollment.flatMap { e in e.progress.dayInBook(now: nav.today).flatMap { e.plan?.days[safe: $0] } }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(T(day == nil ? "book.introNoPlan" : "book.intro"))
-                    .font(.body)
-                    .foregroundStyle(Palette.ink)
-                Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
-                    .font(.body)
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 4)
-                book(enrollment, day: day, read: read).padding(.top, 8)
-                ends
-                legend.padding(.top, 16)
-                Text(T("book.tap"))
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.muted)
-                    .padding(.top, 14)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 32)
-        }
-        .scrollBounceBehavior(.basedOnSize)
-        .safeAreaInset(edge: .top, spacing: 0) { header }
-        .paperBackground()
-        .presentationDragIndicator(.visible)
-    }
-
-    private var header: some View {
-        TabTitle(title: T("book.title")) {
-            RoundButton(symbol: "xmark", label: T("common.close")) { dismiss() }
-        }
-        .padding(.leading, 24)
-        .padding(.trailing, 16)
-        .padding(.top, 14)
-        .background(Palette.paper)
-    }
-
-    private func book(_ enrollment: PlanEnrollment?, day: PlanDay?, read: Set<ChapterRef>) -> some View {
-        let next = day.flatMap { day in day.chapters.first { !(enrollment?.isPartDone(day: day.index, $0) ?? false) } }
-        let place = next ?? day?.chapters.last ?? nav.reader
-        let leaves = day.map { day in
-            BookLeaf.day(day.chapters, now: next) { enrollment?.isPartDone(day: day.index, $0) ?? false }
-        } ?? [BookLeaf(ref: nav.reader)]
-        return OpenBook(read: read, leaves: leaves, place: place, tabs: BookTab.make(marks),
-                        height: 252, bodyHeight: 112, top: 62, labelSize: typeSize.isAccessibilitySize ? 22 : 17,
-                        onOpen: { ref in open(ref, enrollment: enrollment, day: day) })
-    }
-
-    private func open(_ ref: ChapterRef, enrollment: PlanEnrollment?, day: PlanDay?) {
-        var plan: AppNav.PlanContext?
-        if let enrollment, let day, day.chapters.contains(ref) { plan = .init(planID: enrollment.planID, day: day.index) }
-        nav.open(ref, plan: plan)
-        dismiss()
-    }
-
-    /// Links das erste, rechts das letzte Buch der Bibel.
-    private var ends: some View {
-        HStack {
-            Text(Bible.books.first?.name ?? "")
-            Spacer()
-            Text(Bible.books.last?.name ?? "")
-        }
-        .font(.footnote)
-        .foregroundStyle(Palette.muted)
-        .lineLimit(1)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.top, -18)
-        .accessibilityHidden(true)
-    }
-
-    private var legend: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            legendRow(T("book.gold"), T("book.goldText")) {
-                GoldArc().stroke(Palette.gold, style: StrokeStyle(lineWidth: 3, lineCap: .round)).frame(width: 40, height: 14)
-            }
-            legendRow(T("book.ribbon"), T("book.ribbonText")) {
-                Ribbon().fill(Palette.accent).frame(width: 10, height: 28)
-            }
-            legendRow(T("book.tabs"), T("book.tabsText")) { tabSample }
-        }
-    }
-
-    private var tabSample: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            ForEach([0, 1, 3], id: \.self) { color in
-                HStack(spacing: 0) {
-                    Rectangle().fill(Palette.leafLine).frame(width: 26, height: 1.5)
-                    ColorTab(index: color)
-                }
-            }
-        }
-    }
-
-    private func legendRow<Sign: View>(_ title: String, _ text: String, @ViewBuilder sign: () -> Sign) -> some View {
-        HStack(spacing: 16) {
-            sign().frame(width: 48).accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-                Text(text).font(.subheadline).foregroundStyle(Palette.muted)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.vertical, 9)
-        .frame(minHeight: 58)
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct GoldArc: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.addCurve(to: CGPoint(x: rect.maxX, y: rect.minY + rect.height * 0.3),
-                   control1: CGPoint(x: rect.minX + rect.width * 0.25, y: rect.minY),
-                   control2: CGPoint(x: rect.minX + rect.width * 0.6, y: rect.minY - rect.height * 0.15))
-        return p
     }
 }

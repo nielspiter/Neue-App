@@ -414,99 +414,81 @@ final class BibelGlaubeTests: XCTestCase {
         }
     }
 
-    /// Regal: 66 Bücher, so breit wie lang, genau passend in die Bildschirmbreite, zwischen 3 und 14 pt.
-    func testShelfWidths() {
-        XCTAssertEqual(Shelf.lengths.count, 66)
-        for total in [335.0, 353.0, 390.0] {
-            let w = Shelf.widths(total: total)
-            XCTAssertEqual(w.count, 66)
-            XCTAssertEqual(w.reduce(0, +) + 65 * Shelf.gap, total, accuracy: 0.1)
-            XCTAssertGreaterThanOrEqual(w.min() ?? 0, Shelf.minWidth)
-            XCTAssertLessThanOrEqual(w.max() ?? 99, Shelf.maxWidth)
-        }
-        let w = Shelf.widths(total: 353)
-        let psalms = Bible.order["PSA"] ?? 0
-        let jude = Bible.order["JUD"] ?? 0
-        XCTAssertGreaterThan(w[psalms], w[jude] * 1.8, "Psalmen deutlich dicker als Judas")
-        XCTAssertGreaterThan(Set(w.map { Int($0 * 10) }).count, 12, "nicht alle gleich dick")
-    }
-
-    /// Die Längen im Quelltext stammen wirklich aus dem Bibeltext.
-    func testShelfLengthsMatchText() throws {
-        let luther = try text(.luther1912)
-        for (i, book) in Bible.books.enumerated() {
-            let chars = (1...book.chapters).reduce(0) { $0 + luther.verses(book.code, $1).reduce(0) { $0 + $1.1.count } }
-            XCTAssertEqual(Shelf.lengths[i], Double(chars) / 1000, accuracy: 2.5, book.code)
-        }
-    }
-
-    /// Tipp ins Regal: ein begonnenes Buch in Fingernähe geht vor, sonst das Buch unter dem Finger.
-    func testShelfTap() {
-        let widths = Shelf.widths(total: 353)
-        func middle(_ code: String) -> Double {
-            let i = Bible.order[code] ?? 0
-            return widths.prefix(i).reduce(0) { $0 + $1 + Shelf.gap } + widths[i] / 2
-        }
+    /// Weiterlesen in einem Buch: das erste ungelesene Kapitel, am Ende wieder das erste.
+    func testShelfNextChapter() {
         let read: Set<ChapterRef> = [ChapterRef(book: "RUT", chapter: 1)]
-        XCTAssertEqual(Shelf.book(at: middle("RUT") + 5, total: 353, read: read), Bible.order["RUT"])
-        XCTAssertEqual(Shelf.book(at: middle("PSA"), total: 353, read: read), Bible.order["PSA"])
         XCTAssertEqual(Shelf.nextChapter(in: "RUT", read: read), ChapterRef(book: "RUT", chapter: 2))
         XCTAssertEqual(Shelf.nextChapter(in: "JUD", read: [ChapterRef(book: "JUD", chapter: 1)]), ChapterRef(book: "JUD", chapter: 1))
         XCTAssertEqual(Shelf.started(read: read), 1)
     }
 
-    /// Begrüßung: Das Regal füllt sich von links, am Ende ist jedes Buch voll.
-    func testShelfSweep() {
-        XCTAssertEqual((0..<66).map { Shelf.sweepShare(0, index: $0) }.max(), 0)
-        XCTAssertEqual((0..<66).map { Shelf.sweepShare(1, index: $0) }.min(), 1)
-        XCTAssertGreaterThan(Shelf.sweepShare(0.5, index: 10), Shelf.sweepShare(0.5, index: 60))
+    /// Alle Buchbilder liegen im App-Paket und lassen sich laden: je Anzahl der Kapitel Grund und Blätter, je Sprache die beiden großen.
+    func testBookImagesExist() throws {
+        var names = ["buch-plus"]
+        for total in 1...BookLeaf.most {
+            names.append(BookImage.ground(total))
+            for slot in 0..<total {
+                for state in [BookLeaf.State.read, .now, .open] { names.append(BookImage.leaf(slot, of: total, state)) }
+            }
+        }
+        for language in AppLang.codes {
+            names.append(BookImage.scene("einstieg", language: language))
+            names.append(BookImage.scene("geschafft", language: language))
+        }
+        XCTAssertEqual(Set(names).count, 1 + 7 + 28 * 3 + 16)
+        for name in names {
+            let image = try XCTUnwrap(BookImage.load(name), name)
+            XCTAssertEqual(image.size.width, 393, accuracy: 1, name)
+        }
+        let ground = try XCTUnwrap(BookImage.load(BookImage.ground(5)))
+        XCTAssertEqual(ground.size.height, BookTips.size.height, accuracy: 1)
     }
 
-    /// Aufgeschlagenes Buch: 66 Blätter, eines je Buch; links alles davor, rechts das aufgeschlagene und alles danach, nichts
-    /// ragt aus dem Bild. Auch das kleinste iPhone (320 pt) hat Platz.
-    func testBookFanLeaves() {
-        XCTAssertEqual(BookFan.count, Bible.books.count)
-        for width: CGFloat in [272, 345, 392] {
-            let shape = BookShape(size: CGSize(width: width, height: 282), bodyHeight: 106)
-            for current in [0, 3, 18, 42, 65] {
-                for i in 0..<BookFan.count {
-                    let leaf = BookFan.lying(i, current: current, shape: shape)
-                    XCTAssertEqual(leaf.end.x < width / 2, i < current, "Buch \(i) bei \(current)")
-                    XCTAssertTrue((0...width).contains(leaf.end.x))
-                    XCTAssertGreaterThan(leaf.end.y, shape.size.height - shape.bodyHeight)
-                }
-                for total in 1...BookLeaf.most {
-                    let tips = (0..<total).map { BookFan.standing($0, of: total, current: current, shape: shape).end }
-                    for tip in tips {
-                        XCTAssertTrue((18...(width - 18)).contains(tip.x))
-                        XCTAssertGreaterThanOrEqual(tip.y, shape.top - 0.01)
-                    }
-                    XCTAssertEqual(tips.map(\.x), tips.map(\.x).sorted(), "Reihenfolge der Kapitel")
+    /// Die Zahlen am Buch stehen von links nach rechts, im Bild und mit Abstand zueinander.
+    func testBookTips() {
+        XCTAssertEqual(BookTips.all.count, BookLeaf.most)
+        for total in 1...BookLeaf.most {
+            XCTAssertEqual(BookTips.all[total - 1].count, total)
+            let spots = (0..<total).map { BookTips.label($0, of: total) }
+            for (a, b) in zip(spots, spots.dropFirst()) {
+                XCTAssertLessThan(a.x, b.x, "\(total)")
+                XCTAssertGreaterThan(hypot(b.x - a.x, b.y - a.y), 20, "\(total)")
+            }
+            for (slot, spot) in spots.enumerated() {
+                XCTAssertGreaterThan(spot.x, 20)
+                XCTAssertLessThan(spot.x, BookTips.size.width - 20)
+                XCTAssertGreaterThan(spot.y, 10)
+                XCTAssertGreaterThanOrEqual(BookTips.labelWidth(slot, of: total), 24)
+            }
+        }
+        XCTAssertEqual(BookTips.label(3, of: 2), .zero)
+    }
+
+    /// Kürzel der 66 Bücher: in jeder Sprache vorhanden, kurz genug für das Raster und keines doppelt.
+    func testShortNames() {
+        for language in AppLang.codes {
+            withLanguage(language) {
+                let names = Bible.books.map(\.shortName)
+                XCTAssertEqual(Set(names).count, 66, language)
+                for name in names {
+                    XCTAssertFalse(name.hasPrefix("short."), "\(language) \(name)")
+                    XCTAssertLessThanOrEqual(name.count, 8, "\(language) \(name)")
                 }
             }
         }
     }
 
-    /// Fünf Kapitel nebeneinander: Die Zahlen über den Blättern haben je mindestens 44 pt, also Platz für den Finger.
-    func testStandingLeavesKeepDistance() {
-        let shape = BookShape(size: CGSize(width: 345, height: 282), bodyHeight: 106)
-        let tips = (0..<5).map { BookFan.standing($0, of: 5, current: 18, shape: shape).end.x }
-        for pair in zip(tips, tips.dropFirst()) { XCTAssertGreaterThanOrEqual(pair.1 - pair.0, 44) }
-        for slot in 0..<5 {
-            let tip = BookFan.standing(slot, of: 5, current: 18, shape: shape).end
-            XCTAssertEqual(BookFan.leaf(at: CGPoint(x: tip.x + 8, y: tip.y - 20), of: 5, current: 18, shape: shape), slot)
+    /// „noch Psalm 23 bis 25“: nur Offenes, und eine Lücke wird nie zu „bis“.
+    func testDayLeft() {
+        let day = PlanDay(index: 4, chapters: (21...25).map { ChapterRef(book: "PSA", chapter: $0) })
+        withLanguage("de") {
+            XCTAssertEqual(day.label, "Psalm 21 bis 25")
+            XCTAssertEqual(day.left { $0.chapter < 23 }.label, "Psalm 23 bis 25")
+            XCTAssertEqual(day.left { $0.chapter < 25 }.label, "Psalm 25")
+            XCTAssertEqual(day.left { $0.chapter == 22 || $0.chapter == 24 }.label, "Psalm 21 · 23 · 25")
         }
-        XCTAssertNil(BookFan.leaf(at: CGPoint(x: 172, y: 270), of: 5, current: 18, shape: shape))
-    }
-
-    /// „Tag geschafft“: Die Blätter gehen nacheinander auf, danach füllt sich der Fächer.
-    func testLeavesOpenOneByOne() {
-        XCTAssertEqual(BookFan.lift(0, slot: 0, of: 5), 0, accuracy: 0.001)
-        XCTAssertEqual(BookFan.lift(0.2, slot: 4, of: 5), 0, accuracy: 0.001)
-        XCTAssertGreaterThan(BookFan.lift(0.2, slot: 0, of: 5), 0)
-        for slot in 0..<5 { XCTAssertEqual(BookFan.lift(1, slot: slot, of: 5), 1, accuracy: 0.001) }
-        XCTAssertEqual(BookFan.glow(1, of: 5), 0, accuracy: 0.001)
-        XCTAssertEqual(BookFan.glow(BookFan.fullRise(5), of: 5), 1, accuracy: 0.001)
+        XCTAssertTrue(day.left { _ in true }.chapters.isEmpty)
+        XCTAssertEqual(day.left { _ in false }, day)
     }
 
     /// Blätter eines Plan-Tags: in einem Buch reicht die Zahl, sonst steht das Kürzel beim ersten Blatt jedes Buchs.
@@ -516,28 +498,12 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertEqual(day.map(\.label), ["21", "22", "23", "24", "25"])
         XCTAssertEqual(day.map(\.state), [.read, .read, .now, .open, .open])
         let mixed = [ChapterRef(book: "GEN", chapter: 50), ChapterRef(book: "EXO", chapter: 1), ChapterRef(book: "EXO", chapter: 2)]
-        let labels = BookLeaf.day(mixed, now: nil) { _ in false }.map { $0.label ?? "" }
-        XCTAssertTrue(labels[0].hasSuffix(" 50"))
-        XCTAssertTrue(labels[1].hasSuffix(" 1"))
+        let labels = BookLeaf.day(mixed, now: nil) { _ in false }.map(\.label)
+        XCTAssertTrue(labels[0].hasSuffix("\u{00A0}50"))
+        XCTAssertTrue(labels[1].hasSuffix("\u{00A0}1"))
         XCTAssertEqual(labels[2], "2")
         let many = Array(Bible.chapters(of: "PSA").prefix(12))
         XCTAssertEqual(BookLeaf.day(many, now: nil) { _ in false }.count, BookLeaf.most)
-    }
-
-    /// Tipp ins Buch: ein begonnenes Buch in Fingernähe geht vor; über den Stapeln gilt die aufgeschlagene Stelle.
-    func testBookFanTap() {
-        let shape = BookShape(size: CGSize(width: 345, height: 158), bodyHeight: 120, spread: 0.36, top: 8)
-        let current = Bible.order["JHN"] ?? 0
-        let psalms = Bible.order["PSA"] ?? 0
-        let point = BookFan.point(on: BookFan.lying(psalms, current: current, shape: shape), at: 0.7)
-        let near = CGPoint(x: point.x, y: point.y + 4)
-        XCTAssertEqual(BookFan.book(at: near, shape: shape, current: current, started: [psalms]), psalms)
-        XCTAssertEqual(BookFan.book(at: point, shape: shape, current: current, started: []), psalms)
-        XCTAssertEqual(BookFan.book(at: CGPoint(x: 150, y: 4), shape: shape, current: current, started: [psalms]), current)
-        XCTAssertGreaterThanOrEqual(BookFan.book(at: CGPoint(x: 300, y: 143), shape: shape, current: current, started: []), current)
-        // Am Anfang der Bibel liegt links kein Blatt, am Ende rechts nur die Offenbarung.
-        XCTAssertEqual(BookFan.book(at: CGPoint(x: 20, y: 148), shape: shape, current: 0, started: []), 0)
-        XCTAssertEqual(BookFan.book(at: CGPoint(x: 320, y: 148), shape: shape, current: 65, started: []), 65)
     }
 
     /// Thema des Tages: jeden Tag eines, reihum alle; jedes hat Verse aus mehreren Büchern und einen kurzen Vers zum Zeigen.
@@ -585,28 +551,31 @@ final class BibelGlaubeTests: XCTestCase {
         XCTAssertFalse(ReaderView.isBackSwipe(from: CGPoint(x: 6, y: 300), by: CGSize(width: 30, height: 0)))
     }
 
-    /// Je Buch steht höchstens ein Blatt, höchstens drei, in Bibel-Reihenfolge; Gelesenes wird zu Stücken zusammengefasst.
-    func testBookFanPlacesAndRuns() {
-        let places = [ChapterRef(book: "JHN", chapter: 13), ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "JHN", chapter: 2),
-                      ChapterRef(book: "GEN", chapter: 1), ChapterRef(book: "REV", chapter: 1)]
-        XCTAssertEqual(BookFan.oneForEachBook(places).map(\.book), ["GEN", "PSA", "JHN"])
-        XCTAssertEqual(BookFan.oneForEachBook(places).last?.chapter, 13)
-        XCTAssertEqual(BookFan.runs([0, 1, 2, 5, 7, 8, 99], count: 9), [0..<3, 5..<6, 7..<9])
-        XCTAssertTrue(BookFan.runs([], count: 5).isEmpty)
+    /// Gelesenes wird für lange Reihen zu zusammenhängenden Stücken.
+    func testLeafRuns() {
+        XCTAssertEqual(LeafStrip.runs([0, 1, 2, 5, 7, 8, 99], count: 9), [0..<3, 5..<6, 7..<9])
+        XCTAssertTrue(LeafStrip.runs([], count: 5).isEmpty)
     }
 
-    /// Bezahlseite: Beispiele heißen nur dann Beispiel, wenn nicht alle drei Pläne die eigenen sind.
-    func testPlusPlaces() {
-        let one = PlusText.places(own: [ChapterRef(book: "PSA", chapter: 21)])
-        XCTAssertEqual(one.places.count, 3)
+    /// Bezahlseite: Beispiele heißen nur dann Beispiel, wenn nicht alle drei Pläne die eigenen sind; keiner steht doppelt da.
+    func testPlusLines() throws {
+        func own(_ id: String, _ day: Int) throws -> PlusText.PlanLine {
+            PlusText.PlanLine(plan: try XCTUnwrap(PlanCatalog.plan(id)), day: day)
+        }
+        let none = PlusText.lines(own: [])
+        XCTAssertEqual(none.lines.map(\.plan.id), ["psalmen30", "johannes21", "trost7"])
+        XCTAssertTrue(none.isExample)
+        XCTAssertFalse(none.lines.contains { $0.passage.isEmpty })
+        let one = PlusText.lines(own: [try own("johannes21", 9)])
+        XCTAssertEqual(one.lines.map(\.plan.id), ["johannes21", "psalmen30", "trost7"])
+        XCTAssertEqual(one.lines.first?.day, 9)
         XCTAssertTrue(one.isExample)
-        XCTAssertTrue(one.places.contains(ChapterRef(book: "PSA", chapter: 21)))
-        let three = PlusText.places(own: [ChapterRef(book: "PSA", chapter: 21), ChapterRef(book: "NUM", chapter: 14), ChapterRef(book: "JHN", chapter: 13)])
-        XCTAssertFalse(three.isExample)
-        XCTAssertEqual(three.places.map(\.book), ["NUM", "PSA", "JHN"])
+        let four = PlusText.lines(own: [try own("nt90", 1), try own("gebet14", 2), try own("anfang5", 0), try own("trost7", 1)])
+        XCTAssertFalse(four.isExample)
+        XCTAssertEqual(four.lines.map(\.plan.id), ["nt90", "gebet14", "anfang5"])
     }
 
-    /// Reiter am Buch: je Buch und Farbe einer, leere Einträge zählen nicht.
+    /// Punkte je Buch: je Farbe einer, leere Einträge zählen nicht.
     func testBookTabs() {
         func mark(_ book: String, _ verse: Int, color: Int = -1, note: String = "") -> VerseMark {
             let m = VerseMark(ref: VerseRef(book: book, chapter: 1, verse: verse))
@@ -616,45 +585,6 @@ final class BibelGlaubeTests: XCTestCase {
         }
         let tabs = BookTab.make([mark("PSA", 1, color: 2), mark("PSA", 2, color: 2), mark("JHN", 1, note: "Merken"), mark("GEN", 1)])
         XCTAssertEqual(tabs, [BookTab(book: Bible.order["PSA"] ?? -1, color: 2), BookTab(book: Bible.order["JHN"] ?? -1, color: -1)])
-    }
-
-    /// Reiter berühren sich nie: benachbarte Bücher rücken auseinander, mehrere Farben eines Buchs stehen mit Abstand nebeneinander
-    /// und in derselben Reihenfolge wie übergeben. Alles bleibt im Bild, auch wenn jedes Buch einen Reiter hat.
-    func testBookTabsKeepApart() {
-        let shape = BookShape(size: CGSize(width: 345, height: 158), bodyHeight: 120, spread: 0.36, top: 8)
-        let john = Bible.order["JHN"] ?? 0
-        let isaiah = Bible.order["ISA"] ?? 0
-        let psalms = Bible.order["PSA"] ?? 0
-        let some = [BookTab(book: psalms, color: 1), BookTab(book: isaiah, color: 3), BookTab(book: john, color: -1), BookTab(book: john, color: 0)]
-        let all = (0..<BookFan.count).map { BookTab(book: $0, color: 0) }
-        for tabs in [some, all] {
-            for current in [0, psalms, 65] {
-                let rects = BookFan.tabRects(tabs, current: current, shape: shape)
-                XCTAssertEqual(rects.count, tabs.count)
-                for (i, a) in rects.enumerated() {
-                    XCTAssertGreaterThan(a.height, 0)
-                    XCTAssertGreaterThanOrEqual(a.minX, 0)
-                    XCTAssertLessThanOrEqual(a.maxX, shape.size.width)
-                    XCTAssertGreaterThan(a.minY, 0)
-                    XCTAssertLessThan(a.maxY, BookFan.base(shape) + 5)
-                    for b in rects.dropFirst(i + 1) { XCTAssertFalse(a.intersects(b), "\(a) \(b)") }
-                }
-            }
-        }
-        let rects = BookFan.tabRects(some, current: psalms, shape: shape)
-        XCTAssertEqual(rects[2].midY, rects[3].midY, accuracy: 0.01)
-        XCTAssertGreaterThan(rects[3].minX - rects[2].maxX, 2.9)
-        XCTAssertTrue(BookFan.tabRects([], current: 0, shape: shape).isEmpty)
-    }
-
-    /// Wochenreihe: sieben Tage um den nächsten offenen Tag, am Ende des Plans entsprechend weniger.
-    func testPlanWeek() {
-        XCTAssertEqual(PlanWeek.days(length: 365, current: 0), 0..<7)
-        XCTAssertEqual(PlanWeek.days(length: 365, current: 40), 35..<42)
-        XCTAssertEqual(PlanWeek.days(length: 30, current: 29), 28..<30)
-        XCTAssertEqual(PlanWeek.days(length: 5, current: 2), 0..<5)
-        XCTAssertEqual(PlanWeek.days(length: 21, current: nil), 14..<21)
-        XCTAssertEqual(PlanWeek.days(length: 0, current: nil), 0..<0)
     }
 
     /// Themenliste: höchstens zwei Bücher, ungekürzt, keines doppelt.
@@ -1003,6 +933,22 @@ final class StorageTests: XCTestCase {
         XCTAssertEqual(Shelf.finished(read: read), 3)
         XCTAssertEqual(d.string(forKey: Prefs.lastBookKey), "PSA")
         XCTAssertEqual(ReadingStats.streak(try c.fetch(FetchDescriptor<ReadingDay>())), 3)
+    }
+
+    /// Beispieldaten: normal ohne Rückstand (Tag 5), mit `-shotBacklog` sind Tag 5 und 6 offen und heute ist Tag 7.
+    func testDemoBacklog() throws {
+        let suite = "bibel.backlog.\(UUID().uuidString)"
+        let d = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { d.removePersistentDomain(forName: suite) }
+        let c = try open()
+        DemoData.seed(into: c, defaults: d)
+        let plan = try XCTUnwrap(try c.fetch(FetchDescriptor<PlanEnrollment>()).first { $0.planID == "psalmen30" })
+        XCTAssertEqual(plan.progress.scheduledDay(), 4)
+        XCTAssertTrue(plan.progress.openDays().isEmpty)
+        DemoData.addBacklog(in: c)
+        XCTAssertEqual(plan.progress.scheduledDay(), 6)
+        XCTAssertEqual(plan.progress.openDays(), [4, 5])
+        XCTAssertEqual(plan.progress.currentDay, 4)
     }
 
     /// Fotos stehen immer auf dem 27. Dezember 2026.
@@ -1383,7 +1329,7 @@ final class CoreTextTests: XCTestCase {
         let now = try XCTUnwrap(Calendar.current.date(from: DateComponents(year: 2026, month: 12, day: 22, hour: 12)))
         d.set("fr", forKey: AppLang.key)
         XCTAssertEqual(PlusText.charge(trialDays: 7, now: now), "7 jours gratuits. Premier prélèvement le 29 décembre.")
-        for key in ["plus.b1", "plus.b2", "plus.b3", "plus.b4", "plus.sub", "plans.freeNote", "prayer.freeNote", "plus.fine", "plus.remind", "plus.remindAsk", "plus.cancel", "plus.reminderBody", "paywall.free",
+        for key in ["plus.text", "plus.sub", "book.noMarks", "days.none", "plans.freeNote", "prayer.freeNote", "plus.fine", "plus.remind", "plus.remindAsk", "plus.cancel", "plus.reminderBody", "paywall.free",
                     "core.paywall.unavailable", "core.settings.cancel.help", "core.settings.cancel.helpFree"] {
             XCTAssertNil(T(key).range(of: #"\b(vous|votre|vos)\b"#, options: [.regularExpression, .caseInsensitive]), key)
         }

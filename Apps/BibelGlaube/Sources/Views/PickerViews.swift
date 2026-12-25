@@ -218,7 +218,7 @@ struct BookPickerView: View {
                         let done = read.contains(ref)
                         let on = current == ref
                         Button { pick(ref) } label: {
-                            LeafCell(text: "\(c)", isDone: done, isCurrent: on, height: 48, fill: Palette.card)
+                            LeafCell(text: "\(c)", isDone: done, isCurrent: on, height: 48)
                         }
                         .buttonStyle(.plain)
                         .accessibilityLabel(ref.label)

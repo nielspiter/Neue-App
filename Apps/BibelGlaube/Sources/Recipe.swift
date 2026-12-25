@@ -183,13 +183,13 @@ enum Palette {
     /// Grund (--bg).
     static let paper = dynamic(0xFFFFFF, 0x0B0B0F)
     /// Flächen wie Menüleiste und Kalenderblatt (--card).
-    static let card = dynamic(0xF6F7F9, 0x16171C)
+    static let card = dynamic(0xF4F5F8, 0x191A20)
     /// Schrift (--fg).
     static let ink = dynamic(0x111318, 0xF2F3F5)
     /// Nebentext (--mute).
     static let muted = dynamic(0x5B6170, 0xA1A6B3)
     /// Haarlinien (--line).
-    static let line = dynamic(0xECEDF0, 0x26272E)
+    static let line = dynamic(0xE6E8ED, 0x26272E)
     /// Leere Kreise und Ränder von Auswahlfeldern (3,1:1 auf Weiß, 6,3:1 auf Dunkel).
     static let ring = dynamic(0x8A93A3, 0x8A93A3)
     /// Platzhalter und Kleingedrucktes (4,8:1 auf Weiß, 8,1:1 auf Dunkel).
@@ -203,26 +203,18 @@ enum Palette {
     static let accent = dynamic(0x2D3A9E, 0x8E9BFF)
     /// Schrift auf Indigo (--onac).
     static let onAccent = dynamic(0xFFFFFF, 0x0B0B0F)
-    /// Feine Linie eines noch ungelesenen Blatts im aufgeschlagenen Buch.
+    /// Feine Linie der Bibel unter „Entdecken“.
     static let leafLine = dynamic(0xC9CFE0, 0x474C66)
-    /// Ungelesenes Blatt als Fläche (Kapitelleiste).
-    static let leaf = dynamic(0xE1E4EB, 0x2C2E37)
-    /// Einband des Buchs.
-    static let cover = dynamic(0x2D3A9E, 0x4C5AC4)
-    /// Goldschnitt: heißt überall „gelesen“, nie etwas anderes und nie für Text.
-    static let gold = dynamic(0xD39A2D, 0xE0AC4E)
-    /// Haken über einem gelesenen Blatt: dunkler als der Goldschnitt, damit er auf Weiß klar zu sehen ist (3,9:1).
-    static let goldTick = dynamic(0xA87412, 0xE0AC4E)
-    /// Füllung zwischen den Blättern, nur auf „Tag geschafft“.
-    static let glow = dynamic(0xFFC83D, 0xFFC83D)
-    /// Haken auf Gold (7,5:1).
+    /// Ungelesenes Blatt als Fläche.
+    static let leaf = dynamic(0xF1F2F6, 0x24262E)
+    /// Gold: heißt überall „gelesen“, nie etwas anderes und nie für Text.
+    static let gold = dynamic(0xE6B647, 0xE0AC4E)
+    /// Schrift und Haken auf Gold (10:1).
     static let onGold = dynamic(0x111318, 0x0B0B0F)
-    /// Gewählter Vers (Indigo 16 % auf Grund).
-    static let selection = dynamic(0xE4E7F6, 0x23264A)
+    /// Gewählter Vers: grau, damit er nie wie die blaue Markierung aussieht.
+    static let selection = dynamic(0xE5E7EC, 0x33353F)
     /// Zeile „Weiterlesen“ und Plan-Hinweis (Indigo 10 % auf Grund).
     static let tint = dynamic(0xEEF0FA, 0x1A1C33)
-    /// Gelesenes Blatt mit Zahl darauf (Plan-Woche, Kapitelwahl).
-    static let goldTint = dynamic(0xF8EBCF, 0x3A2F17)
 
     static func dynamic(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(UIColor { traits in
@@ -242,7 +234,7 @@ enum MarkColor {
         Palette.dynamic(0xF9D6E0, 0x552A3D),
         Palette.dynamic(0xE3D8F8, 0x41325F)
     ]
-    /// Dieselben Farben kräftiger, für die kleinen Reiter am Buch. Gelb ist grünlicher als der Goldschnitt.
+    /// Dieselben Farben kräftiger, für die Farbpunkte in Listen und im Raster der Bücher. Gelb ist grünlicher als das Gold für „gelesen“.
     private static let tabs: [Color] = [
         Palette.dynamic(0xD6B400, 0xF0DA4A),
         Palette.dynamic(0x3E9E6C, 0x6FBF93),

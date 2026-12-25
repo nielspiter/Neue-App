@@ -9,11 +9,18 @@ struct PlanDay: Hashable, Sendable {
     /// z. B. „Psalm 21 bis 25“ oder „Johannes 3“ oder „Psalm 23 · Johannes 14“.
     var label: String {
         guard let first = chapters.first else { return "" }
-        if chapters.count > 1, chapters.allSatisfy({ $0.book == first.book }), let last = chapters.last {
-            return ChapterRef.range(first.book, first.chapter, last.chapter)
+        guard chapters.count > 1, chapters.allSatisfy({ $0.book == first.book }), let last = chapters.last else {
+            return chapters.map(\.label).joined(separator: " · ")
         }
-        return chapters.map(\.label).joined(separator: " · ")
+        // Lücken nennt der Text: „Psalm 21, 23 und 25“ wird zu „Psalm 21 · 23 · 25“, nie zu „Psalm 21 bis 25“.
+        if last.chapter - first.chapter == chapters.count - 1 { return ChapterRef.range(first.book, first.chapter, last.chapter) }
+        return ([first.label] + chapters.dropFirst().map { "\($0.chapter)" }).joined(separator: " · ")
     }
+}
+
+extension PlanDay {
+    /// Derselbe Tag nur mit den Kapiteln, die noch offen sind („noch Psalm 23 bis 25“).
+    func left(isRead: (ChapterRef) -> Bool) -> PlanDay { PlanDay(index: index, chapters: chapters.filter { !isRead($0) }) }
 }
 
 /// Ein Leseplan (eigene, schlichte Pläne: nur Bibelstellen, keine fremden Andachten).
@@ -152,16 +159,6 @@ extension Array {
     subscript(safe index: Int) -> Element? { indices.contains(index) ? self[index] : nil }
 }
 
-/// Wochenreihe eines Plans: sieben Tage, in denen der nächste offene Tag liegt. Reine Rechnung, getestet.
-enum PlanWeek {
-    static func days(length: Int, current: Int?) -> Range<Int> {
-        guard length > 0 else { return 0..<0 }
-        let focus = min(max(current ?? (length - 1), 0), length - 1)
-        let start = (focus / 7) * 7
-        return start..<min(length, start + 7)
-    }
-}
-
 /// Offene Tage im Klartext statt nur ihrer Anzahl: „Tag 5 und 6 offen“. Reine Rechnung, getestet.
 enum OpenDays {
     static func text(_ days: [Int]) -> String {
@@ -174,65 +171,17 @@ enum OpenDays {
     }
 }
 
-/// Das Regal mit den 66 Büchern der Bibel (Markenzeichen „Heute“ und „Tag geschafft“). Reine Rechnung, getestet.
+/// Stand über alle 66 Bücher der Bibel (Übersicht „Ich“). Reine Rechnung, getestet.
 enum Shelf {
-    static let minWidth: Double = 3
-    static let maxWidth: Double = 14
-    static let gap: Double = 1
-
-    /// Länge jedes Buchs in tausend Zeichen (Lutherbibel 1912, gezählt aus der Textdatei ohne Psalm-Überschriften; Reihenfolge wie `Bible.books`).
-    static let lengths: [Double] = [
-        190, 152, 115, 155, 140, 92, 95, 13, 125, 102, 121, 115, 103, 131, 37, 53, 29, 95, 213, 77, 27, 14, 189, 218,
-        18, 194, 60, 27, 10, 22, 3, 6, 16, 7, 8, 8, 6, 32, 9,
-        126, 79, 135, 101, 131, 54, 52, 34, 17, 17, 12, 11, 10, 6, 13, 9, 5, 2, 38, 13, 14, 9, 13, 2, 2, 4, 61
-    ]
-
-    /// Breiten aller Rücken, die mit je 1 pt Abstand genau in `total` passen: 3 bis 14 pt, nach Länge des Buchs.
-    /// Lange Bücher wachsen etwas überproportional, sonst wären auf 350 pt fast alle Rücken gleich dünn.
-    static func widths(total: Double) -> [Double] {
-        let room = total - gap * Double(lengths.count - 1)
-        guard room > minWidth * Double(lengths.count) else {
-            return Array(repeating: max(1, room / Double(lengths.count)), count: lengths.count)
-        }
-        func widths(_ k: Double) -> [Double] { lengths.map { min(maxWidth, minWidth + pow($0, 1.5) * k) } }
-        var low = 0.0
-        var high = 1.0
-        for _ in 0..<60 {
-            let mid = (low + high) / 2
-            if widths(mid).reduce(0, +) > room { high = mid } else { low = mid }
-        }
-        return widths(low)
-    }
-
     /// Bücher, in denen mindestens ein Kapitel gelesen ist.
     static func started(read: Set<ChapterRef>) -> Int { Set(read.map(\.book)).count }
 
     /// Bücher, von denen jedes Kapitel gelesen ist.
     static func finished(read: Set<ChapterRef>) -> Int { fractions(read: read).filter { $0 >= 1 }.count }
 
-    /// Welches Buch liegt unter dem Finger? Schmale Rücken sind nur 3 pt breit: Ein begonnenes Buch im Umkreis von 12 pt
-    /// geht vor, sonst gilt das nächstliegende.
-    static func book(at x: Double, total: Double, read: Set<ChapterRef>) -> Int? {
-        let started = Set(read.map(\.book))
-        var left = 0.0
-        var spots: [(index: Int, distance: Double)] = []
-        for (i, width) in widths(total: total).enumerated() {
-            spots.append((i, max(0, max(left - x, x - left - width))))
-            left += width + gap
-        }
-        let near = spots.filter { $0.distance <= 12 && Bible.books.indices.contains($0.index) && started.contains(Bible.books[$0.index].code) }
-        return (near.min { $0.distance < $1.distance } ?? spots.min { $0.distance < $1.distance })?.index
-    }
-
     /// Kapitel, bei dem es im Buch weitergeht: das erste ungelesene, sonst das erste.
     static func nextChapter(in code: String, read: Set<ChapterRef>) -> ChapterRef {
         Bible.chapters(of: code).first { !read.contains($0) } ?? ChapterRef(book: code, chapter: 1)
-    }
-
-    /// Einmaliges Füllen von links nach rechts (Begrüßung): Anteil des Rückens `index` beim Fortschritt `sweep` (0 bis 1).
-    static func sweepShare(_ sweep: Double, index: Int) -> Double {
-        let soft = 8.0
-        return min(1, max(0, (sweep * (Double(lengths.count) + soft) - Double(index)) / soft))
     }
 
     /// Gelesener Anteil je Buch (0 bis 1), Reihenfolge wie `Bible.books`.

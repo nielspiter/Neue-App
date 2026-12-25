@@ -140,16 +140,6 @@
   "en": "Smaller text"
  },
  {
-  "key": "reader.planStep",
-  "de": "Tag %1$d · Kapitel %2$d von %3$d",
-  "en": "Day %1$d · chapter %2$d of %3$d"
- },
- {
-  "key": "reader.done",
-  "de": "Gelesen",
-  "en": "Done reading"
- },
- {
   "key": "reader.next",
   "de": "Weiter: %@",
   "en": "Next: %@"
@@ -846,13 +836,13 @@
  },
  {
   "key": "done.headline",
-  "de": "Tag %d geschafft.",
-  "en": "Day %d done."
+  "de": "Tag %d geschafft",
+  "en": "Day %d done"
  },
  {
   "key": "done.planHeadline",
-  "de": "Plan geschafft.",
-  "en": "Plan finished."
+  "de": "Plan geschafft",
+  "en": "Plan finished"
  },
  {
   "key": "done.isRead",
@@ -883,16 +873,6 @@
   "key": "plans.backlog1",
   "de": "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.",
   "en": "No pressure: moving the plan pushes it back by %d day, or you can read the open day."
- },
- {
-  "key": "shelf.label",
-  "de": "%1$d von %2$d Büchern der Bibel gelesen",
-  "en": "%1$d of %2$d books of the Bible read"
- },
- {
-  "key": "shelf.value",
-  "de": "%1$@: %2$d von %3$d Kapiteln",
-  "en": "%1$@: %2$d of %3$d chapters"
  },
  {
   "key": "reader.localRange",
@@ -1080,21 +1060,6 @@
   "en": "Lucevia Plus is active"
  },
  {
-  "key": "plus.b1",
-  "de": "Beliebig viele Lesepläne",
-  "en": "Unlimited reading plans"
- },
- {
-  "key": "plus.b2",
-  "de": "Beliebig viele Notizen",
-  "en": "Unlimited notes"
- },
- {
-  "key": "plus.b3",
-  "de": "Beliebig viele Gebetsanliegen",
-  "en": "Unlimited prayer requests"
- },
- {
   "key": "plus.charge",
   "de": "%1$d Tage gratis. Erste Abbuchung am %2$@.",
   "en": "Free for %1$d days. First charge on %2$@."
@@ -1143,11 +1108,6 @@
   "key": "plans.more",
   "de": "Weitere Pläne",
   "en": "More plans"
- },
- {
-  "key": "plans.catchUp",
-  "de": "Aufholen",
-  "en": "Catch up"
  },
  {
   "key": "plan.finishedOn",
@@ -1280,56 +1240,6 @@
   "en": "66 books are waiting for you"
  },
  {
-  "key": "book.title",
-  "de": "Dein Buch",
-  "en": "Your book"
- },
- {
-  "key": "book.intro",
-  "de": "Unten alle 66 Bücher, oben deine Kapitel für heute.",
-  "en": "Below, all 66 books; above, your chapters for today."
- },
- {
-  "key": "book.introNoPlan",
-  "de": "Jedes liegende Blatt ist eines der 66 Bücher der Bibel.",
-  "en": "Each page lying flat is one of the 66 books of the Bible."
- },
- {
-  "key": "book.tap",
-  "de": "Tippe auf ein Blatt, um es aufzuschlagen.",
-  "en": "Tap a page to open it."
- },
- {
-  "key": "book.gold",
-  "de": "Gold",
-  "en": "Gold"
- },
- {
-  "key": "book.goldText",
-  "de": "Das hast du gelesen.",
-  "en": "You have read this."
- },
- {
-  "key": "book.ribbon",
-  "de": "Bändchen",
-  "en": "Ribbon"
- },
- {
-  "key": "book.ribbonText",
-  "de": "Hier ist dein Buch aufgeschlagen.",
-  "en": "This is where your book is open."
- },
- {
-  "key": "book.tabs",
-  "de": "Reiter",
-  "en": "Tabs"
- },
- {
-  "key": "book.tabsText",
-  "de": "Hier hast du Verse markiert oder notiert.",
-  "en": "Verses you highlighted or wrote notes on."
- },
- {
   "key": "plans.open1",
   "de": "Tag %d offen",
   "en": "Day %d open"
@@ -1348,11 +1258,6 @@
   "key": "plans.openMany",
   "de": "%1$d Tage offen, ab Tag %2$d",
   "en": "%1$d days open, from day %2$d"
- },
- {
-  "key": "plans.pace",
-  "de": "In deinem Tempo",
-  "en": "At your own pace"
  },
  {
   "key": "plans.readCount",
@@ -1440,19 +1345,414 @@
   "en": "View Lucevia Plus"
  },
  {
-  "key": "plus.b4",
-  "de": "Notizen als Text teilen",
-  "en": "Share notes as text"
- },
- {
-  "key": "plus.instead",
-  "de": "statt %d",
-  "en": "instead of %d"
- },
- {
   "key": "plus.then",
   "de": "danach %1$@ pro %2$@",
   "en": "then %1$@ per %2$@"
+ },
+ {
+  "key": "reader.finishNext",
+  "de": "Gelesen, weiter mit %@",
+  "en": "Read, continue to %@"
+ },
+ {
+  "key": "reader.finishDay",
+  "de": "Gelesen, Tag %d abschließen",
+  "en": "Read, finish day %d"
+ },
+ {
+  "key": "today.parts",
+  "de": "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen",
+  "en": "Day %1$d of %2$d, %3$d of %4$d chapters read"
+ },
+ {
+  "key": "plans.left",
+  "de": "Tag %1$d: noch %2$@",
+  "en": "Day %1$d, left to read: %2$@"
+ },
+ {
+  "key": "plans.passage",
+  "de": "Tag %1$d: %2$@",
+  "en": "Day %1$d: %2$@"
+ },
+ {
+  "key": "plans.todayIs",
+  "de": "Heute ist Tag %d.",
+  "en": "Today is day %d."
+ },
+ {
+  "key": "plans.span",
+  "de": "Tag %1$d bis %2$d",
+  "en": "Days %1$d to %2$d"
+ },
+ {
+  "key": "me.days",
+  "de": "Lesetage und Abzeichen",
+  "en": "Reading days and badges"
+ },
+ {
+  "key": "days.total",
+  "de": "Lesetage insgesamt: %d",
+  "en": "Reading days in total: %d"
+ },
+ {
+  "key": "days.none",
+  "de": "Lies heute ein Kapitel, dann beginnt deine Serie.",
+  "en": "Read a chapter today to start your streak."
+ },
+ {
+  "key": "legend.marked",
+  "de": "markiert oder notiert",
+  "en": "highlighted or noted"
+ },
+ {
+  "key": "book.chapters",
+  "de": "%1$d von %2$d Kapiteln gelesen",
+  "en": "%1$d of %2$d chapters read"
+ },
+ {
+  "key": "book.noMarks",
+  "de": "In diesem Buch hast du noch nichts markiert oder notiert.",
+  "en": "You have not highlighted or noted anything in this book yet."
+ },
+ {
+  "key": "plus.text",
+  "de": "Dazu beliebig viele Notizen und Gebete, und deine Notizen teilst du als Text.",
+  "en": "Plus unlimited notes and prayers, and you can share your notes as text."
+ },
+ {
+  "key": "plus.today",
+  "de": "heute %@",
+  "en": "today %@"
+ },
+ {
+  "key": "short.GEN",
+  "de": "1. Mo",
+  "en": "Gen"
+ },
+ {
+  "key": "short.EXO",
+  "de": "2. Mo",
+  "en": "Exod"
+ },
+ {
+  "key": "short.LEV",
+  "de": "3. Mo",
+  "en": "Lev"
+ },
+ {
+  "key": "short.NUM",
+  "de": "4. Mo",
+  "en": "Num"
+ },
+ {
+  "key": "short.DEU",
+  "de": "5. Mo",
+  "en": "Deut"
+ },
+ {
+  "key": "short.JOS",
+  "de": "Jos",
+  "en": "Josh"
+ },
+ {
+  "key": "short.JDG",
+  "de": "Ri",
+  "en": "Judg"
+ },
+ {
+  "key": "short.RUT",
+  "de": "Rut",
+  "en": "Ruth"
+ },
+ {
+  "key": "short.1SA",
+  "de": "1. Sam",
+  "en": "1 Sam"
+ },
+ {
+  "key": "short.2SA",
+  "de": "2. Sam",
+  "en": "2 Sam"
+ },
+ {
+  "key": "short.1KI",
+  "de": "1. Kön",
+  "en": "1 Kgs"
+ },
+ {
+  "key": "short.2KI",
+  "de": "2. Kön",
+  "en": "2 Kgs"
+ },
+ {
+  "key": "short.1CH",
+  "de": "1. Chr",
+  "en": "1 Chr"
+ },
+ {
+  "key": "short.2CH",
+  "de": "2. Chr",
+  "en": "2 Chr"
+ },
+ {
+  "key": "short.EZR",
+  "de": "Esra",
+  "en": "Ezra"
+ },
+ {
+  "key": "short.NEH",
+  "de": "Neh",
+  "en": "Neh"
+ },
+ {
+  "key": "short.EST",
+  "de": "Est",
+  "en": "Esth"
+ },
+ {
+  "key": "short.JOB",
+  "de": "Hiob",
+  "en": "Job"
+ },
+ {
+  "key": "short.PSA",
+  "de": "Ps",
+  "en": "Ps"
+ },
+ {
+  "key": "short.PRO",
+  "de": "Spr",
+  "en": "Prov"
+ },
+ {
+  "key": "short.ECC",
+  "de": "Pred",
+  "en": "Eccl"
+ },
+ {
+  "key": "short.SNG",
+  "de": "Hld",
+  "en": "Song"
+ },
+ {
+  "key": "short.ISA",
+  "de": "Jes",
+  "en": "Isa"
+ },
+ {
+  "key": "short.JER",
+  "de": "Jer",
+  "en": "Jer"
+ },
+ {
+  "key": "short.LAM",
+  "de": "Klgl",
+  "en": "Lam"
+ },
+ {
+  "key": "short.EZK",
+  "de": "Hes",
+  "en": "Ezek"
+ },
+ {
+  "key": "short.DAN",
+  "de": "Dan",
+  "en": "Dan"
+ },
+ {
+  "key": "short.HOS",
+  "de": "Hos",
+  "en": "Hos"
+ },
+ {
+  "key": "short.JOL",
+  "de": "Joel",
+  "en": "Joel"
+ },
+ {
+  "key": "short.AMO",
+  "de": "Am",
+  "en": "Amos"
+ },
+ {
+  "key": "short.OBA",
+  "de": "Obd",
+  "en": "Obad"
+ },
+ {
+  "key": "short.JON",
+  "de": "Jona",
+  "en": "Jonah"
+ },
+ {
+  "key": "short.MIC",
+  "de": "Mi",
+  "en": "Mic"
+ },
+ {
+  "key": "short.NAM",
+  "de": "Nah",
+  "en": "Nah"
+ },
+ {
+  "key": "short.HAB",
+  "de": "Hab",
+  "en": "Hab"
+ },
+ {
+  "key": "short.ZEP",
+  "de": "Zef",
+  "en": "Zeph"
+ },
+ {
+  "key": "short.HAG",
+  "de": "Hag",
+  "en": "Hag"
+ },
+ {
+  "key": "short.ZEC",
+  "de": "Sach",
+  "en": "Zech"
+ },
+ {
+  "key": "short.MAL",
+  "de": "Mal",
+  "en": "Mal"
+ },
+ {
+  "key": "short.MAT",
+  "de": "Mt",
+  "en": "Matt"
+ },
+ {
+  "key": "short.MRK",
+  "de": "Mk",
+  "en": "Mark"
+ },
+ {
+  "key": "short.LUK",
+  "de": "Lk",
+  "en": "Luke"
+ },
+ {
+  "key": "short.JHN",
+  "de": "Joh",
+  "en": "John"
+ },
+ {
+  "key": "short.ACT",
+  "de": "Apg",
+  "en": "Acts"
+ },
+ {
+  "key": "short.ROM",
+  "de": "Röm",
+  "en": "Rom"
+ },
+ {
+  "key": "short.1CO",
+  "de": "1. Kor",
+  "en": "1 Cor"
+ },
+ {
+  "key": "short.2CO",
+  "de": "2. Kor",
+  "en": "2 Cor"
+ },
+ {
+  "key": "short.GAL",
+  "de": "Gal",
+  "en": "Gal"
+ },
+ {
+  "key": "short.EPH",
+  "de": "Eph",
+  "en": "Eph"
+ },
+ {
+  "key": "short.PHP",
+  "de": "Phil",
+  "en": "Phil"
+ },
+ {
+  "key": "short.COL",
+  "de": "Kol",
+  "en": "Col"
+ },
+ {
+  "key": "short.1TH",
+  "de": "1. Th",
+  "en": "1 Thes"
+ },
+ {
+  "key": "short.2TH",
+  "de": "2. Th",
+  "en": "2 Thes"
+ },
+ {
+  "key": "short.1TI",
+  "de": "1. Tim",
+  "en": "1 Tim"
+ },
+ {
+  "key": "short.2TI",
+  "de": "2. Tim",
+  "en": "2 Tim"
+ },
+ {
+  "key": "short.TIT",
+  "de": "Tit",
+  "en": "Titus"
+ },
+ {
+  "key": "short.PHM",
+  "de": "Phlm",
+  "en": "Phlm"
+ },
+ {
+  "key": "short.HEB",
+  "de": "Hebr",
+  "en": "Heb"
+ },
+ {
+  "key": "short.JAS",
+  "de": "Jak",
+  "en": "Jas"
+ },
+ {
+  "key": "short.1PE",
+  "de": "1. Petr",
+  "en": "1 Pet"
+ },
+ {
+  "key": "short.2PE",
+  "de": "2. Petr",
+  "en": "2 Pet"
+ },
+ {
+  "key": "short.1JN",
+  "de": "1. Joh",
+  "en": "1 John"
+ },
+ {
+  "key": "short.2JN",
+  "de": "2. Joh",
+  "en": "2 John"
+ },
+ {
+  "key": "short.3JN",
+  "de": "3. Joh",
+  "en": "3 John"
+ },
+ {
+  "key": "short.JUD",
+  "de": "Jud",
+  "en": "Jude"
+ },
+ {
+  "key": "short.REV",
+  "de": "Offb",
+  "en": "Rev"
  },
  {
   "key": "book.GEN",

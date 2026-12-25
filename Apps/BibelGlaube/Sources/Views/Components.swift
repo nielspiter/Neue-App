@@ -20,8 +20,10 @@ final class AppNav {
     var mePath: [MeRoute] = []
     /// Letzte Suche in der Bibel: Wer von einem Treffer zurückkommt, findet die Liste wieder.
     var searchQuery = ""
-    /// Geöffneter Plan in „Pläne“ (Kennung).
+    /// Geöffnete Seite in „Pläne“: Kennung eines Plans oder `newPlans`.
     var plansPath: [String] = []
+    /// Seite „Neuer Plan“.
+    static let newPlans = "new"
     /// Die Feier „Tag geschafft“ ist offen (danach darf die App nach einer Bewertung fragen).
     var isCelebrating = false
 
@@ -69,8 +71,8 @@ final class AppNav {
 
     /// „Plan wählen“ auf „Heute“: die Liste der Pläne, nicht ein zuletzt geöffneter.
     func choosePlan() {
-        plansPath = []
         go("plans")
+        plansPath = []
     }
 
     private func resetDiscover() {
@@ -102,7 +104,7 @@ enum DiscoverRoute: Hashable {
 
 /// Seiten unter „Ich“.
 enum MeRoute: Hashable {
-    case settings, prayers, bookmarks, highlights, notes, badges, about, privacy
+    case settings, prayers, marks, bookmarks, highlights, notes, days, about, privacy
     case book(String)
     case color(Int)
 }
@@ -534,13 +536,14 @@ struct InkButtonStyle: ButtonStyle {
 private struct InkButtonBody: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isEnabled) private var isEnabled
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 18
 
     var body: some View {
         let fill: Color = isEnabled ? Palette.accent.opacity(configuration.isPressed ? 0.8 : 1) : Palette.track
         configuration.label
-            .font(AppFont.head(17, relativeTo: .body).weight(.bold))
+            .font(.system(size: size, weight: .semibold))
             .foregroundStyle(isEnabled ? Palette.onAccent : Palette.muted)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 24)
             .frame(minHeight: 44)
             .background(fill, in: Capsule())
     }
@@ -552,7 +555,7 @@ struct OutlineButtonStyle: ButtonStyle {
         configuration.label
             .font(AppFont.head(17, relativeTo: .body).weight(.semibold))
             .foregroundStyle(Palette.accent)
-            .padding(.horizontal, 18)
+            .padding(.horizontal, 24)
             .frame(minHeight: 44)
             .background(configuration.isPressed ? Palette.selection : Color.clear, in: Capsule())
             .overlay(Capsule().strokeBorder(Palette.accent, lineWidth: 1))

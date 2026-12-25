@@ -58,33 +58,20 @@ struct DiscoverView: View {
     private func topicOfTheDay(_ topic: VerseTopic) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionLabel(T("discover.today"))
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(topic.title)
-                        .font(AppFont.pageTitle)
-                        .foregroundStyle(Palette.ink)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .titleSize()
-                        .accessibilityAddTraits(.isHeader)
-                    Text(T("discover.fromBooks", topic.refs.count, topic.books.count))
-                        .font(.subheadline)
-                        .foregroundStyle(Palette.muted)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if !isLarge { topicBook(topic) }
-            }
+            Text(topic.title)
+                .font(AppFont.pageTitle)
+                .foregroundStyle(Palette.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .titleSize()
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 2)
+            Text(T("discover.fromBooks", topic.refs.count, topic.books.count))
+                .font(.subheadline)
+                .foregroundStyle(Palette.muted)
+                .padding(.top, 4)
             dayVerse(topic)
         }
-    }
-
-    /// Je Buch, aus dem das Thema Verse hat, ein stehendes Blatt.
-    private func topicBook(_ topic: VerseTopic) -> some View {
-        let places = topic.books.map { ChapterRef(book: Bible.books[$0].code, chapter: 1) }
-        return OpenBook(read: [], leaves: places.map { BookLeaf(ref: $0, state: .plain) }, place: places[safe: places.count / 2] ?? nav.reader,
-                        height: 92, bodyHeight: 40, spread: 0.4, top: 6, drop: 0)
-            .frame(width: 158)
-            .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -270,11 +257,13 @@ struct PrayersPage: View {
         let answered = prayers.filter { $0.answeredAt != nil }
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                if needsPlus { plusEntry } else { entry }
+                // Das eigene Anliegen zuerst, danach das Feld für ein weiteres.
                 if !open.isEmpty {
-                    SectionLabel(T("prayer.open")).padding(.top, 32)
+                    SectionLabel(T("prayer.open"))
                     ForEach(open) { openRow($0) }
                 }
+                Group { if needsPlus { plusEntry } else { entry } }
+                    .padding(.top, open.isEmpty ? 0 : 24)
                 if !answered.isEmpty {
                     SectionLabel(T("prayer.answered")).padding(.top, 32)
                     ForEach(answered) { answeredRow($0) }

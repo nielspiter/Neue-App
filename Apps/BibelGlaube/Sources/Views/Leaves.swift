@@ -1,0 +1,159 @@
+import SwiftUI
+import PhotoCore
+
+/// Die Blätter eines Buchs (oder die Tage eines Plans) als schmale Reihe: golden = gelesen, das Bändchen steckt an der
+/// aktuellen Stelle, kleine Marken oben zeigen eigene Markierungen.
+struct LeafStrip: View {
+    let count: Int
+    /// Gelesene Blätter (0-basiert).
+    let filled: Set<Int>
+    let current: Int?
+    /// Blatt → Farbe der Markierung (-1 = ohne Farbe).
+    var tabs: [Int: Int] = [:]
+    var height: CGFloat = 16
+    /// Abstand der Blätter; ohne Angabe nach Anzahl.
+    var spacing: CGFloat?
+
+    var body: some View {
+        Canvas { context, size in draw(&context, width: size.width) }
+            .frame(height: height + 13)
+            .frame(maxWidth: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    private func draw(_ context: inout GraphicsContext, width: CGFloat) {
+        guard count > 0 else { return }
+        let usual: CGFloat = count <= 40 ? 1.5 : (count <= 90 ? 0.6 : 0)
+        let gap = count > 90 ? 0 : (count > 40 ? min(spacing ?? usual, 1.2) : spacing ?? usual)
+        let leaf = (width - gap * CGFloat(count - 1)) / CGFloat(count)
+        let top: CGFloat = 4
+        let pitch = leaf + gap
+        if gap == 0 {
+            // Sehr viele Blätter: eine Fläche, Gelesenes als zusammenhängende Stücke.
+            let whole = CGRect(x: 0, y: top, width: width, height: height)
+            context.fill(Path(roundedRect: whole, cornerRadius: 1.5), with: .color(Palette.track))
+            for run in LeafStrip.runs(filled, count: count) {
+                let x = CGFloat(run.lowerBound) * pitch
+                let part = CGRect(x: x, y: top, width: max(1.4, CGFloat(run.count) * pitch), height: height)
+                context.fill(Path(part), with: .color(Palette.gold))
+            }
+        } else {
+            for i in 0..<count {
+                let rect = CGRect(x: CGFloat(i) * pitch, y: top, width: leaf, height: height)
+                let color = filled.contains(i) ? Palette.gold : Palette.track
+                context.fill(Path(roundedRect: rect, cornerRadius: min(1.5, leaf / 3)), with: .color(color))
+            }
+        }
+        for (i, color) in tabs where i >= 0 && i < count && i != current {
+            let rect = CGRect(x: CGFloat(i) * pitch + leaf / 2 - 1.5, y: 0, width: 3, height: 8)
+            context.fill(Path(roundedRect: rect, cornerRadius: 1), with: .color(MarkColor.tab(color)))
+        }
+        if let current, current >= 0, current < count {
+            let middle = CGFloat(current) * pitch + leaf / 2
+            let wide = min(8, max(6, leaf))
+            let x = min(max(0, middle - wide / 2), width - wide)
+            let rect = CGRect(x: x, y: top - 2, width: wide, height: height + 11)
+            context.fill(Ribbon().path(in: rect.insetBy(dx: -1.2, dy: 0)), with: .color(Palette.paper))
+            context.fill(Ribbon().path(in: rect), with: .color(Palette.accent))
+        }
+    }
+
+    /// Gelesenes als zusammenhängende Stücke.
+    static func runs(_ filled: Set<Int>, count: Int) -> [Range<Int>] {
+        var result: [Range<Int>] = []
+        for i in filled.sorted() where i >= 0 && i < count {
+            if let last = result.last, last.upperBound == i {
+                result[result.count - 1] = last.lowerBound..<(i + 1)
+            } else {
+                result.append(i..<(i + 1))
+            }
+        }
+        return result
+    }
+}
+
+/// Die Tage eines Plans als kleine Blätter (Liste „Neuer Plan“): je Tag eines, höchstens so breit wie die Zeile.
+struct PlanLeaves: View {
+    let days: Int
+
+    var body: some View {
+        LeafStrip(count: days, filled: [], current: nil, height: 12, spacing: 2)
+            .frame(height: 17, alignment: .top)
+            .frame(maxWidth: CGFloat(days) * 8, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Ein Blatt zum Abhaken: offen nur umrandet, heute kräftig blau umrandet, gelesen golden mit Haken.
+struct LeafMark: View {
+    let done: Bool
+    var isToday = false
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    var body: some View {
+        let factor = min(scale, 1.6)
+        let shape = RoundedRectangle(cornerRadius: 2.5, style: .continuous)
+        ZStack {
+            shape.fill(done ? Palette.gold : Color.clear)
+            shape.strokeBorder(done ? Palette.gold : (isToday ? Palette.accent : Palette.ring), lineWidth: isToday && !done ? 2.5 : 1.5)
+            if done {
+                Image(systemName: "checkmark")
+                    .font(.system(size: 9 * factor, weight: .bold))
+                    .foregroundStyle(Palette.onGold)
+            }
+        }
+        .frame(width: 16 * factor, height: 22 * factor)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Farbpunkt einer Markierung (in Listen und in der Übersicht der 66 Bücher).
+struct ColorTab: View {
+    let index: Int
+    var size: CGFloat = 8
+
+    var body: some View {
+        Circle().fill(MarkColor.tab(index)).frame(width: size, height: size)
+    }
+}
+
+/// Ein Blatt mit Zahl (Tag eines Plans, Kapitel eines Tages oder Buchs). Überall dieselbe Sprache: Gold = gelesen, Blau = jetzt dran,
+/// hell = offen, blauer Rand = hätte schon gelesen sein sollen.
+struct LeafCell: View {
+    let text: String
+    let isDone: Bool
+    let isCurrent: Bool
+    var isOverdue = false
+    var height: CGFloat = 50
+    var size: CGFloat = 17
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
+
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: 5, style: .continuous) }
+
+    private var ground: Color {
+        if isCurrent { return Palette.accent }
+        return isDone ? Palette.gold : Palette.leaf
+    }
+
+    private var ink: Color {
+        if isCurrent { return Palette.onAccent }
+        if isDone { return Palette.onGold }
+        return isOverdue ? Palette.ink : Palette.muted
+    }
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: min(size * scale, size * 1.5), weight: isCurrent ? .bold : .medium))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.55)
+            .foregroundStyle(ink)
+            .padding(.horizontal, 2)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(ground, in: shape)
+            .overlay {
+                if isOverdue && !isCurrent && !isDone { shape.strokeBorder(Palette.accent, lineWidth: 2) }
+            }
+            .contentShape(Rectangle())
+    }
+}

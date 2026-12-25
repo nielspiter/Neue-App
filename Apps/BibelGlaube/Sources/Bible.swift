@@ -28,12 +28,8 @@ struct BookInfo: Identifiable, Hashable, Sendable {
         }
     }
 
-    /// Kürzel über einem stehenden Blatt, wenn ein Tag mehrere Bücher umfasst: „Mat“, „1. Kor“.
-    var shortName: String {
-        let words = placeName.split(separator: " ", maxSplits: 1)
-        guard words.count == 2, let first = words.first, first.first?.isNumber == true else { return String(placeName.prefix(3)) }
-        return "\(first) \(words[1].prefix(3))"
-    }
+    /// Übliches Kürzel in der Sprache der App: „Ps“, „1. Kor“ (Übersicht der 66 Bücher, Blätter eines Tages mit mehreren Büchern).
+    var shortName: String { T("short.\(code)") }
 }
 
 /// Eine Stelle: Buch, Kapitel, Vers. Gezählt wird in allen Übersetzungen gleich (englische Zählung), damit Markierungen,

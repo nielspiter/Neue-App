@@ -20,8 +20,8 @@ X = [
  # Lesen
  ("reader.choose", "Stelle wählen, jetzt %@", "Choose passage, now %@"),
  ("reader.font.bigger", "Schrift größer", "Larger text"), ("reader.font.smaller", "Schrift kleiner", "Smaller text"),
- ("reader.planStep", "Tag %1$d · Kapitel %2$d von %3$d", "Day %1$d · chapter %2$d of %3$d"),
- ("reader.done", "Gelesen", "Done reading"), ("reader.next", "Weiter: %@", "Next: %@"), ("reader.verses", "%d Verse", "%d verses"),
+
+ ("reader.next", "Weiter: %@", "Next: %@"), ("reader.verses", "%d Verse", "%d verses"),
  ("reader.verse.hint", "Antippen, um den Vers zu markieren, eine Notiz zu schreiben oder ihn zu teilen.", "Tap to highlight, add a note or share this verse."),
  ("note.field", "Deine Notiz", "Your note"),
  ("note.private", "Notizen sind privat und bleiben auf diesem iPhone.", "Notes are private and are kept on this iPhone."),
@@ -144,8 +144,8 @@ X = [
  # Design v2 (16.12.2026): Offenes Tagesblatt, Kalender je Plan, Die fünfte Pfeife
  ("today.readPart", "%@ lesen", "Read %@"),
  
- ("done.headline", "Tag %d geschafft.", "Day %d done."),
- ("done.planHeadline", "Plan geschafft.", "Plan finished."),
+ ("done.headline", "Tag %d geschafft", "Day %d done"),
+ ("done.planHeadline", "Plan geschafft", "Plan finished"),
  ("done.isRead", "%@ ist gelesen.", "You have read %@."),
  
  
@@ -156,8 +156,8 @@ X = [
  ("search.count1", "%d Treffer", "%d result"),
  ("plans.backlog1", "Kein Druck: Verschieben rückt den Plan um %d Tag nach hinten, oder du liest den offenen Tag nach.", "No pressure: moving the plan pushes it back by %d day, or you can read the open day."),
  # Umbau 22.12.2026: Regal, Vorlesen, Vergleichen, Erinnerung, eigene Wortlaute für Kern-Texte (core.*)
- ("shelf.label", "%1$d von %2$d Büchern der Bibel gelesen", "%1$d of %2$d books of the Bible read"),
- ("shelf.value", "%1$@: %2$d von %3$d Kapiteln", "%1$@: %2$d of %3$d chapters"),
+
+
  ("reader.localRange", "Zählung der Ausgabe „%1$@“: %2$@", "Numbering in “%1$@”: %2$@"),
  ("audio.start", "Kapitel vorlesen", "Read chapter aloud"),
  ("audio.stop", "Vorlesen beenden", "Stop reading aloud"),
@@ -197,9 +197,9 @@ X = [
  ("core.settings.getPremium.card", "Lucevia Plus ansehen", "See Lucevia Plus"),
  ("core.settings.premiumActive", "Lucevia Plus ist aktiv", "Lucevia Plus is active"),
  # 22.12.2026: Bezahlseite „Plus“, Aufholen, fertige Pläne, Regal auf „Ich“
- ("plus.b1", "Beliebig viele Lesepläne", "Unlimited reading plans"),
- ("plus.b2", "Beliebig viele Notizen", "Unlimited notes"),
- ("plus.b3", "Beliebig viele Gebetsanliegen", "Unlimited prayer requests"),
+
+
+
  ("plus.charge", "%1$d Tage gratis. Erste Abbuchung am %2$@.", "Free for %1$d days. First charge on %2$@."),
  ("plus.fine", "Verlängert sich automatisch. Jederzeit kündbar, spätestens 24 Stunden vor Ablauf.", "Renews automatically. Cancel anytime, at least 24 hours before the period ends."),
  ("plus.terms", "Bedingungen", "Terms"),
@@ -211,7 +211,7 @@ X = [
  ("plus.manage", "Abo verwalten", "Manage subscription"),
  ("plans.more", "Weitere Pläne", "More plans"),
  
- ("plans.catchUp", "Aufholen", "Catch up"),
+
  ("plan.finishedOn", "Abgeschlossen am %@", "Finished on %@"),
  ("plan.again", "Noch einmal beginnen", "Start again"),
  ("shelf.started", "%1$d von %2$d Büchern begonnen, %3$d ganz gelesen", "%1$d of %2$d books started, %3$d fully read"),
@@ -241,21 +241,21 @@ X = [
  ("part.tick", "Als gelesen abhaken", "Mark as read"),
  ("part.reopen", "Wieder öffnen", "Reopen"),
  ("empty.title", "66 Bücher warten auf dich", "66 books are waiting for you"),
- ("book.title", "Dein Buch", "Your book"),
- ("book.intro", "Unten alle 66 Bücher, oben deine Kapitel für heute.", "Below, all 66 books; above, your chapters for today."),
- ("book.introNoPlan", "Jedes liegende Blatt ist eines der 66 Bücher der Bibel.", "Each page lying flat is one of the 66 books of the Bible."),
- ("book.tap", "Tippe auf ein Blatt, um es aufzuschlagen.", "Tap a page to open it."),
- ("book.gold", "Gold", "Gold"),
- ("book.goldText", "Das hast du gelesen.", "You have read this."),
- ("book.ribbon", "Bändchen", "Ribbon"),
- ("book.ribbonText", "Hier ist dein Buch aufgeschlagen.", "This is where your book is open."),
- ("book.tabs", "Reiter", "Tabs"),
- ("book.tabsText", "Hier hast du Verse markiert oder notiert.", "Verses you highlighted or wrote notes on."),
+
+
+
+
+
+
+
+
+
+
  ("plans.open1", "Tag %d offen", "Day %d open"),
  ("plans.open2", "Tag %1$d und %2$d offen", "Days %1$d and %2$d open"),
  ("plans.openRange", "Tag %1$d bis %2$d offen", "Days %1$d to %2$d open"),
  ("plans.openMany", "%1$d Tage offen, ab Tag %2$d", "%1$d days open, from day %2$d"),
- ("plans.pace", "In deinem Tempo", "At your own pace"),
+
  ("plans.readCount", "%d gelesen", "%d read"),
  ("plans.freeNote", "Gratis läuft ein Plan auf einmal. Mit Plus liest du mehrere nebeneinander.", "Free includes one plan at a time. With Plus you can read several side by side."),
  ("plan.startPlus", "Mit Plus beginnen", "Start with Plus"),
@@ -273,9 +273,91 @@ X = [
  ("settings.reading", "Lesen", "Reading"),
  ("settings.size", "Schriftgröße", "Text size"),
  ("settings.plus", "Lucevia Plus ansehen", "View Lucevia Plus"),
- ("plus.b4", "Notizen als Text teilen", "Share notes as text"),
- ("plus.instead", "statt %d", "instead of %d"),
+
+
  ("plus.then", "danach %1$@ pro %2$@", "then %1$@ per %2$@"),
+ # Meisterbau
+ ("reader.finishNext", "Gelesen, weiter mit %@", "Read, continue to %@"),
+ ("reader.finishDay", "Gelesen, Tag %d abschließen", "Read, finish day %d"),
+ ("today.parts", "Tag %1$d von %2$d, %3$d von %4$d Kapiteln gelesen", "Day %1$d of %2$d, %3$d of %4$d chapters read"),
+ ("plans.left", "Tag %1$d: noch %2$@", "Day %1$d, left to read: %2$@"),
+ ("plans.passage", "Tag %1$d: %2$@", "Day %1$d: %2$@"),
+ ("plans.todayIs", "Heute ist Tag %d.", "Today is day %d."),
+ ("plans.span", "Tag %1$d bis %2$d", "Days %1$d to %2$d"),
+ ("me.days", "Lesetage und Abzeichen", "Reading days and badges"),
+ ("days.total", "Lesetage insgesamt: %d", "Reading days in total: %d"),
+ ("days.none", "Lies heute ein Kapitel, dann beginnt deine Serie.", "Read a chapter today to start your streak."),
+ ("legend.marked", "markiert oder notiert", "highlighted or noted"),
+ ("book.chapters", "%1$d von %2$d Kapiteln gelesen", "%1$d of %2$d chapters read"),
+ ("book.noMarks", "In diesem Buch hast du noch nichts markiert oder notiert.", "You have not highlighted or noted anything in this book yet."),
+ ("plus.text", "Dazu beliebig viele Notizen und Gebete, und deine Notizen teilst du als Text.", "Plus unlimited notes and prayers, and you can share your notes as text."),
+ ("plus.today", "heute %@", "today %@"),
+ ("short.GEN", "1. Mo", "Gen"),
+ ("short.EXO", "2. Mo", "Exod"),
+ ("short.LEV", "3. Mo", "Lev"),
+ ("short.NUM", "4. Mo", "Num"),
+ ("short.DEU", "5. Mo", "Deut"),
+ ("short.JOS", "Jos", "Josh"),
+ ("short.JDG", "Ri", "Judg"),
+ ("short.RUT", "Rut", "Ruth"),
+ ("short.1SA", "1. Sam", "1 Sam"),
+ ("short.2SA", "2. Sam", "2 Sam"),
+ ("short.1KI", "1. Kön", "1 Kgs"),
+ ("short.2KI", "2. Kön", "2 Kgs"),
+ ("short.1CH", "1. Chr", "1 Chr"),
+ ("short.2CH", "2. Chr", "2 Chr"),
+ ("short.EZR", "Esra", "Ezra"),
+ ("short.NEH", "Neh", "Neh"),
+ ("short.EST", "Est", "Esth"),
+ ("short.JOB", "Hiob", "Job"),
+ ("short.PSA", "Ps", "Ps"),
+ ("short.PRO", "Spr", "Prov"),
+ ("short.ECC", "Pred", "Eccl"),
+ ("short.SNG", "Hld", "Song"),
+ ("short.ISA", "Jes", "Isa"),
+ ("short.JER", "Jer", "Jer"),
+ ("short.LAM", "Klgl", "Lam"),
+ ("short.EZK", "Hes", "Ezek"),
+ ("short.DAN", "Dan", "Dan"),
+ ("short.HOS", "Hos", "Hos"),
+ ("short.JOL", "Joel", "Joel"),
+ ("short.AMO", "Am", "Amos"),
+ ("short.OBA", "Obd", "Obad"),
+ ("short.JON", "Jona", "Jonah"),
+ ("short.MIC", "Mi", "Mic"),
+ ("short.NAM", "Nah", "Nah"),
+ ("short.HAB", "Hab", "Hab"),
+ ("short.ZEP", "Zef", "Zeph"),
+ ("short.HAG", "Hag", "Hag"),
+ ("short.ZEC", "Sach", "Zech"),
+ ("short.MAL", "Mal", "Mal"),
+ ("short.MAT", "Mt", "Matt"),
+ ("short.MRK", "Mk", "Mark"),
+ ("short.LUK", "Lk", "Luke"),
+ ("short.JHN", "Joh", "John"),
+ ("short.ACT", "Apg", "Acts"),
+ ("short.ROM", "Röm", "Rom"),
+ ("short.1CO", "1. Kor", "1 Cor"),
+ ("short.2CO", "2. Kor", "2 Cor"),
+ ("short.GAL", "Gal", "Gal"),
+ ("short.EPH", "Eph", "Eph"),
+ ("short.PHP", "Phil", "Phil"),
+ ("short.COL", "Kol", "Col"),
+ ("short.1TH", "1. Th", "1 Thes"),
+ ("short.2TH", "2. Th", "2 Thes"),
+ ("short.1TI", "1. Tim", "1 Tim"),
+ ("short.2TI", "2. Tim", "2 Tim"),
+ ("short.TIT", "Tit", "Titus"),
+ ("short.PHM", "Phlm", "Phlm"),
+ ("short.HEB", "Hebr", "Heb"),
+ ("short.JAS", "Jak", "Jas"),
+ ("short.1PE", "1. Petr", "1 Pet"),
+ ("short.2PE", "2. Petr", "2 Pet"),
+ ("short.1JN", "1. Joh", "1 John"),
+ ("short.2JN", "2. Joh", "2 John"),
+ ("short.3JN", "3. Joh", "3 John"),
+ ("short.JUD", "Jud", "Jude"),
+ ("short.REV", "Offb", "Rev"),
 ]
 
 # Buchnamen (Deutsch/Englisch aus Sources/Bible.swift), Schlüssel book.<Kürzel>
@@ -288,7 +370,7 @@ NAMEN = {l: "Lucevia" for l in ("de", "en", "fr", "es", "it", "pt", "nl", "pl")}
 
 # Zahl und Einheit bleiben zusammen („7 Tage“, „45 Verse“): geschütztes Leerzeichen, nur in reinen Zahl-Texten.
 FEST = {"streak.days", "streak.days1", "me.entries", "me.entries1", "plan.day", "plan.dayOf", "search.count", "search.count1", "reader.verses",
-        "reader.chapterOf", "reader.planStep", "plans.readCount", "done.headline"}
+        "reader.chapterOf", "plans.readCount", "done.headline"}
 def fest(k, s): return re.sub(r"(%(?:\d\$)?d) (?=\w)|(?<=\w) (?=%(?:\d\$)?d)", lambda m: (m.group(1) or "") + "\u00a0", s) if k in FEST else s
 
 def esc(s): return s.replace("\\", "\\\\").replace('"', '\\"')

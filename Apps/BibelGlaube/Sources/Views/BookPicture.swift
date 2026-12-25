@@ -1,0 +1,271 @@
+import SwiftUI
+import UIKit
+import PhotoCore
+
+/// Farbpunkt an einem Buch der Übersicht „Ich“: In diesem Buch gibt es eine Markierung, Notiz oder ein Lesezeichen.
+struct BookTab: Hashable {
+    /// Platz in `Bible.books`.
+    let book: Int
+    /// Index in `MarkColor.all`, -1 = Notiz oder Lesezeichen ohne Farbe.
+    let color: Int
+
+    /// Je Buch und Farbe ein Punkt, in Bibel-Reihenfolge.
+    static func make(_ marks: [VerseMark]) -> [BookTab] {
+        var seen: Set<BookTab> = []
+        for mark in marks where !mark.isEmpty {
+            guard let index = Bible.order[mark.book] else { continue }
+            seen.insert(BookTab(book: index, color: mark.isHighlighted ? min(mark.colorIndex, MarkColor.all.count - 1) : -1))
+        }
+        return seen.sorted { ($0.book, $0.color) < ($1.book, $1.color) }
+    }
+}
+
+/// Ein stehendes Blatt im Buch: ein Kapitel des Tages.
+struct BookLeaf: Hashable {
+    enum State: String, Hashable {
+        /// Gelesen (golden), jetzt dran (blau), noch offen. Die Namen sind zugleich die Endungen der Bilddateien.
+        case read, now, open
+    }
+    let ref: ChapterRef
+    let label: String
+    var state: State = .open
+
+    /// Für so viele Kapitel gibt es Bilder.
+    static let most = 7
+
+    /// Die Kapitel eines Plan-Tags als Blätter. Liegt der Tag in einem Buch, reichen die Zahlen; sonst trägt das erste Blatt
+    /// jedes Buchs auch dessen Kürzel.
+    static func day(_ chapters: [ChapterRef], now: ChapterRef?, isRead: (ChapterRef) -> Bool) -> [BookLeaf] {
+        let shown = chapters.prefix(most)
+        let oneBook = Set(shown.map(\.book)).count <= 1
+        var last: String?
+        var result: [BookLeaf] = []
+        for ref in shown {
+            let isFirst = ref.book != last
+            last = ref.book
+            let short = Bible.book(ref.book)?.shortName ?? ref.book
+            let label = oneBook || !isFirst ? "\(ref.chapter)" : "\(short) \(ref.chapter)".unbroken
+            let state: State = isRead(ref) ? .read : (ref == now ? .now : .open)
+            result.append(BookLeaf(ref: ref, label: label, state: state))
+        }
+        return result
+    }
+}
+
+/// Lädt die Buchbilder aus dem App-Paket (WebP mit Transparenz, selbst gerechnet, siehe APP.md).
+enum BookImage {
+    private static let cache: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.countLimit = 14
+        return cache
+    }()
+
+    static func load(_ name: String) -> UIImage? {
+        let key = name as NSString
+        if let known = cache.object(forKey: key) { return known }
+        guard let url = Bundle.main.url(forResource: name, withExtension: "webp"), let data = try? Data(contentsOf: url),
+              let image = UIImage(data: data, scale: 3) else { return nil }
+        let ready = image.preparingForDisplay() ?? image
+        cache.setObject(ready, forKey: key)
+        return ready
+    }
+
+    /// Bild mit lesbarer Schrift auf den Seiten: je Sprache eine Fassung mit deren Bibeltext.
+    static func scene(_ name: String, language: String = AppLang.current) -> String { "buch-\(name)-\(language)" }
+    static func ground(_ total: Int) -> String { "buch-\(total)-grund" }
+    static func leaf(_ slot: Int, of total: Int, _ state: BookLeaf.State) -> String { "buch-\(total)-\(slot)-\(state.rawValue)" }
+}
+
+/// Wo die Spitzen der stehenden Blätter im Bild liegen (393 × 330 pt, aus derselben Rechnung wie die Bilder), und wo ihre Zahlen stehen.
+enum BookTips {
+    struct Tip {
+        let front: CGPoint
+        let back: CGPoint
+
+        init(_ frontX: Double, _ frontY: Double, _ backX: Double, _ backY: Double) {
+            front = CGPoint(x: frontX, y: frontY)
+            back = CGPoint(x: backX, y: backY)
+        }
+    }
+
+    static let size = CGSize(width: 393, height: 330)
+
+    /// Je Anzahl der Kapitel (1 bis 7) die Blätter von links nach rechts.
+    static let all: [[Tip]] = [
+        [Tip(254.3, 122.0, 151.6, 49.1)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(335.2, 141.8, 230.8, 72.9)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(254.3, 122.0, 151.6, 49.1), Tip(335.2, 141.8, 230.8, 72.9)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(219.7, 136.5, 119.1, 62.2), Tip(287.2, 118.6, 183.5, 47.0),
+         Tip(335.2, 141.8, 230.8, 72.9)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(203.0, 147.6, 104.0, 72.5), Tip(254.3, 122.0, 151.6, 49.1),
+         Tip(301.9, 120.9, 197.9, 50.1), Tip(335.2, 141.8, 230.8, 72.9)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(193.5, 155.3, 95.6, 79.8), Tip(233.5, 129.5, 131.9, 55.7),
+         Tip(274.5, 118.6, 171.1, 46.5), Tip(309.9, 123.5, 205.8, 53.2), Tip(335.2, 141.8, 230.8, 72.9)],
+        [Tip(161.2, 191.9, 69.0, 114.1), Tip(187.4, 160.8, 90.3, 84.9), Tip(219.7, 136.5, 119.1, 62.2),
+         Tip(254.3, 122.0, 151.6, 49.1), Tip(287.2, 118.6, 183.5, 47.0), Tip(314.9, 125.7, 210.8, 55.6),
+         Tip(335.2, 141.8, 230.8, 72.9)]
+    ]
+
+    /// Mitte der Zahl: über der hinteren Ecke, beim letzten Blatt über der vorderen, damit sie frei steht.
+    static func label(_ slot: Int, of total: Int, isNow: Bool = false) -> CGPoint {
+        guard all.indices.contains(total - 1), all[total - 1].indices.contains(slot) else { return .zero }
+        let tip = all[total - 1][slot]
+        let isLast = total > 1 && slot == total - 1
+        let place: CGFloat = total > 1 ? CGFloat(slot) / CGFloat(total - 1) * 2 - 1 : 0
+        let corner = isLast ? tip.front : tip.back
+        let lift: CGFloat = isLast || isNow ? 21 : 17
+        return CGPoint(x: corner.x + place * 5, y: corner.y - lift)
+    }
+
+    /// So breit darf eine Beschriftung sein, ohne die nächste auf gleicher Höhe zu berühren.
+    static func labelWidth(_ slot: Int, of total: Int) -> CGFloat {
+        let own = label(slot, of: total)
+        var room: CGFloat = 110
+        for other in 0..<total where other != slot {
+            let spot = label(other, of: total)
+            if abs(spot.y - own.y) < 20 { room = min(room, abs(spot.x - own.x) * 1.5) }
+        }
+        return max(24, room)
+    }
+}
+
+/// Das aufgeschlagene Buch (Markenzeichen): Die stehenden Blätter sind die Kapitel des Tages, golden = gelesen, blau = jetzt dran.
+/// Gebaut aus einem Grundbild und einem durchsichtigen Bild je Blatt, gezeichnet von rechts nach links.
+struct BookPicture: View {
+    let leaves: [BookLeaf]
+    var showsLabels = true
+    var isLarge = false
+    /// Auswahl beim Tippen auf ein Blatt (lesen, abhaken).
+    var menu: ((BookLeaf) -> AnyView)?
+
+    var body: some View {
+        Color.clear
+            .aspectRatio(BookTips.size.width / BookTips.size.height, contentMode: .fit)
+            .overlay {
+                GeometryReader { geo in
+                    let scale = geo.size.width / BookTips.size.width
+                    ZStack(alignment: .topLeading) {
+                        picture
+                        if showsLabels { labels(scale) }
+                        if let menu { menus(menu, scale: scale) }
+                    }
+                }
+            }
+    }
+
+    private var picture: some View {
+        ZStack {
+            if !leaves.isEmpty {
+                layer(BookImage.ground(leaves.count))
+                ForEach(Array(leaves.indices.reversed()), id: \.self) { slot in
+                    leafLayer(slot)
+                }
+            }
+        }
+        .animation(.easeInOut(duration: 0.5), value: leaves)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(spoken)
+        // Mit Auswahl spricht jedes Blatt für sich.
+        .accessibilityHidden(menu != nil)
+    }
+
+    private func leafLayer(_ slot: Int) -> some View {
+        let state = leaves[slot].state
+        return layer(BookImage.leaf(slot, of: leaves.count, state))
+            .id("\(slot)-\(state.rawValue)")
+            .transition(.opacity)
+    }
+
+    private var spoken: String {
+        let read = T("week.read")
+        return leaves.map { $0.state == .read ? "\($0.ref.label), \(read)" : $0.ref.label }.joined(separator: ", ")
+    }
+
+    @ViewBuilder
+    private func layer(_ name: String) -> some View {
+        if let image = BookImage.load(name) { Image(uiImage: image).resizable() }
+    }
+
+    private func labels(_ scale: CGFloat) -> some View {
+        ForEach(leaves.indices, id: \.self) { slot in
+            label(slot, scale: scale)
+        }
+        .accessibilityHidden(true)
+        .allowsHitTesting(false)
+    }
+
+    private func label(_ slot: Int, scale: CGFloat) -> some View {
+        let leaf = leaves[slot]
+        let isNow = leaf.state == .now
+        let spot = BookTips.label(slot, of: leaves.count, isNow: isNow)
+        let color: Color = isNow ? Palette.accent : (leaf.state == .read ? Palette.ink : Palette.muted)
+        return Text(leaf.label)
+            .font(.system(size: isNow || isLarge ? 24 : 18, weight: isNow ? .bold : .medium))
+            .foregroundStyle(color)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(width: BookTips.labelWidth(slot, of: leaves.count) * scale)
+            .position(x: spot.x * scale, y: spot.y * scale)
+    }
+
+    /// Unsichtbare Tippflächen über Zahl und Oberkante jedes Blatts.
+    private func menus(_ content: @escaping (BookLeaf) -> AnyView, scale: CGFloat) -> some View {
+        ForEach(leaves.indices, id: \.self) { slot in
+            let leaf = leaves[slot]
+            let spot = BookTips.label(slot, of: leaves.count)
+            Menu {
+                content(leaf)
+            } label: {
+                Color.clear.frame(width: 44, height: 76).contentShape(Rectangle())
+            }
+            .accessibilityLabel(leaf.ref.label)
+            .accessibilityValue(leaf.state == .read ? T("week.read") : "")
+            .position(x: spot.x * scale, y: spot.y * scale + 20)
+        }
+    }
+}
+
+/// Ein fertiges Buchbild über die volle Breite (Begrüßung, Tag geschafft, Plus). Reine Zierde, der Text daneben sagt dasselbe.
+struct BookScene: View {
+    let name: String
+
+    var body: some View {
+        if let image = BookImage.load(name) {
+            Image(uiImage: image)
+                .resizable()
+                .scaledToFit()
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Großes Buchbild am Seitenanfang: ragt über den sicheren Rand nach oben, erscheint ruhig, und ist auf kleinen iPhones oben beschnitten,
+/// damit der Text darunter ohne Rollen zu sehen ist.
+struct RisingScene: View {
+    let name: String
+    /// Maß des Bildes in Punkt.
+    let size: CGSize
+    let width: CGFloat
+    /// So hoch darf es unter dem sicheren Rand sein.
+    let room: CGFloat
+    /// So weit ragt es über den sicheren Rand.
+    let lift: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var isShown = false
+
+    var body: some View {
+        let full = size.width > 0 ? width * size.height / size.width : 0
+        let height = min(full, max(180, room + lift))
+        // Auf Bildschirmfotos (`-seedDemo YES`) sofort fertig.
+        let isStill = reduceMotion || UserDefaults.standard.bool(forKey: "seedDemo")
+        BookScene(name: name)
+            .frame(width: width, height: full)
+            .frame(height: height, alignment: .bottom)
+            .clipped()
+            .scaleEffect(isShown || isStill ? 1 : 0.96, anchor: .bottom)
+            .opacity(isShown || isStill ? 1 : 0)
+            .padding(.top, -lift)
+            .onAppear { withAnimation(.easeOut(duration: 0.7)) { isShown = true } }
+    }
+}

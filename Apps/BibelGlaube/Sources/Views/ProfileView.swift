@@ -2,26 +2,16 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Profil „Ich“: oben das eigene Buch mit allem Gelesenen und den Reitern der Markierungen (Tipp auf ein Blatt schlägt es auf), dann eine Suche über alle Notizen und Markierungen,
-/// darunter nach Bibelbuch geordnet (oder nach Datum, nach Farbe); jede Notiz in höchstens 2 Tipps.
-/// Darunter Lesezeichen und Gebete, dann Abzeichen und Herkunft der Texte. Die Einstellungen stehen oben rechts.
+/// Profil „Ich“: alle 66 Bücher der Bibel auf einen Blick (golden = gelesener Anteil, Punkte = eigene Markierungen; Tipp öffnet das Buch),
+/// darunter Markierungen und Notizen, Gebete, Lesetage und Abzeichen und die Herkunft der Texte. Die Einstellungen stehen oben rechts.
 struct ProfileView: View {
     @Environment(AppNav.self) private var nav
-    @Environment(BadgeStore.self) private var badges
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Query private var marks: [VerseMark]
     @Query private var prayers: [Prayer]
     @Query private var enrollments: [PlanEnrollment]
     @Query private var readChapters: [ReadChapter]
-    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
-    @State private var query = ""
-    @State private var grouping: Grouping = .book
-    @State private var showBook = false
-
-    enum Grouping: Hashable { case book, date, color }
-
-    private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
-    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
-    private var bookmarks: [VerseMark] { marks.filter(\.bookmarked) }
+    @Query private var readingDays: [ReadingDay]
 
     var body: some View {
         @Bindable var nav = nav
@@ -32,17 +22,8 @@ struct ProfileView: View {
                         RoundButton(symbol: "slider.horizontal.3", label: T("me.settings")) { nav.mePath = [.settings] }
                             .padding(.trailing, -8)
                     }
-                    book.padding(.top, 10)
-                    searchField.padding(.top, 18)
-                    Color.clear.frame(height: 6)
-                    if trimmedQuery.isEmpty {
-                        // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
-                        if marks.count >= 10 { groupingChips.padding(.vertical, 6) }
-                        collection
-                    } else {
-                        searchResults
-                    }
-                    links.padding(.top, 18)
+                    books
+                    links.padding(.top, 14)
                     Text(T("me.local"))
                         .font(.footnote)
                         .foregroundStyle(Palette.muted)
@@ -52,15 +33,19 @@ struct ProfileView: View {
                 .padding(.horizontal, 24)
                 .padding(.bottom, 28)
             }
-            .scrollDismissesKeyboard(.interactively)
             .statusBarCover()
             .paperBackground()
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: MeRoute.self) { page($0) }
         }
         .tint(Palette.accent)
-        .sheet(isPresented: $showBook) { BookSheet() }
-        .onAppear { if ShotArgs.once("showSettings") { nav.mePath = [.settings] } }
+        .onAppear {
+            // Bildschirmfotos: `-showSettings YES`, `-showDays YES`, `-showMarks YES`, `-showMyBook YES` (Johannes).
+            if ShotArgs.once("showSettings") { nav.mePath = [.settings] }
+            if ShotArgs.once("showDays") { nav.mePath = [.days] }
+            if ShotArgs.once("showMarks") { nav.mePath = [.marks] }
+            if ShotArgs.once("showMyBook") { nav.mePath = [.book("JHN")] }
+        }
     }
 
     @ViewBuilder
@@ -68,10 +53,11 @@ struct ProfileView: View {
         switch route {
         case .settings: SettingsPage()
         case .prayers: PrayersPage()
+        case .marks: MarksPage()
         case .bookmarks: MarkList(kind: .bookmarks)
         case .highlights: MarkList(kind: .highlights)
         case .notes: MarkList(kind: .notes)
-        case .badges: BadgesPage(store: badges)
+        case .days: DaysPage()
         case .about: AboutTextsView()
         case .privacy: PrivacyPage()
         case .book(let code): MarkEntries(filter: .book(code))
@@ -79,25 +65,171 @@ struct ProfileView: View {
         }
     }
 
-    // MARK: Mein Buch (Tipp öffnet „Dein Buch“)
+    // MARK: Die 66 Bücher
 
-    private var book: some View {
+    private var books: some View {
         let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
-        return VStack(alignment: .leading, spacing: 12) {
-            OpenBook(read: read, leaves: [BookLeaf(ref: nav.reader)], place: nav.reader, tabs: BookTab.make(marks),
-                     height: 158, bodyHeight: 120, spread: 0.36, top: 8, ribbonLabel: nav.reader.label, onTap: { showBook = true })
+        let shares = Shelf.fractions(read: read)
+        let tabs = Dictionary(grouping: BookTab.make(marks), by: \.book).mapValues { $0.map(\.color) }
+        return VStack(alignment: .leading, spacing: 0) {
             Text(T("shelf.started", Shelf.started(read: read), Bible.books.count, Shelf.finished(read: read)))
-                .font(.subheadline)
+                .font(.body)
                 .foregroundStyle(Palette.muted)
                 .fixedSize(horizontal: false, vertical: true)
+            legend(tabs).padding(.top, 8)
+            shelf(T("picker.ot"), Bible.oldTestament, shares: shares, tabs: tabs).padding(.top, 12)
+            shelf(T("picker.nt"), Bible.newTestament, shares: shares, tabs: tabs).padding(.top, 13)
         }
+    }
+
+    /// Was Gold und Punkte heißen. Die Punkte zeigen Farben, die es im Raster wirklich gibt.
+    private func legend(_ tabs: [Int: [Int]]) -> some View {
+        let used = Array(Set(tabs.values.flatMap { $0 })).sorted().suffix(2)
+        return AdaptiveStack(spacing: 14) {
+            HStack(spacing: 6) {
+                RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Palette.gold).frame(width: 12, height: 12)
+                Text(T("week.read"))
+            }
+            if !used.isEmpty {
+                HStack(spacing: 6) {
+                    ForEach(Array(used), id: \.self) { ColorTab(index: $0, size: 6) }
+                    Text(T("legend.marked"))
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .font(.footnote)
+        .foregroundStyle(Palette.muted)
+        .accessibilityHidden(true)
+    }
+
+    private func shelf(_ title: String, _ list: [BookInfo], shares: [Double], tabs: [Int: [Int]]) -> some View {
+        let isLarge = typeSize.isAccessibilitySize
+        let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: isLarge ? 4 : 7)
+        return VStack(alignment: .leading, spacing: 7) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(Palette.ink)
+                .accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(list, id: \.code) { info in
+                    let index = Bible.order[info.code] ?? 0
+                    let share = shares[safe: index] ?? 0
+                    let colors = tabs[index] ?? []
+                    NavigationLink(value: MeRoute.book(info.code)) {
+                        BookCell(name: info.shortName, share: share, colors: colors, height: isLarge ? 56 : 38)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(info.name)
+                    .accessibilityValue(value(share: share, isMarked: !colors.isEmpty))
+                }
+            }
+        }
+    }
+
+    private func value(share: Double, isMarked: Bool) -> String {
+        var parts: [String] = []
+        if share > 0 { parts.append("\(Int((share * 100).rounded())) % \(T("week.read"))") }
+        if isMarked { parts.append(T("legend.marked")) }
+        return parts.joined(separator: ", ")
+    }
+
+    // MARK: Weitere Bereiche
+
+    private var links: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            link(.marks, T("me.searchAll"), value: "\(marks.count)")
+            link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
+            link(.days, T("me.days"), value: "\(Set(readingDays.map(\.dayKey)).count)")
+            link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
+        }
+    }
+
+    private func link(_ route: MeRoute, _ title: String, value: String) -> some View {
+        NavigationLink(value: route) { LineRow(title: title, value: value) }
+            .buttonStyle(.plain)
+            .hairlineBelow()
+    }
+}
+
+/// Ein Buch im Raster: Kürzel, unten der gelesene Anteil in Gold, oben rechts Punkte für eigene Markierungen.
+private struct BookCell: View {
+    let name: String
+    let share: Double
+    let colors: [Int]
+    let height: CGFloat
+    @ScaledMetric(relativeTo: .footnote) private var size: CGFloat = 13
+
+    var body: some View {
+        // Ein einzelnes Kapitel von 150 wäre sonst unsichtbar.
+        let gold = share > 0 ? max(3, min(1, share) * height) : 0
+        Text(name)
+            .font(.system(size: min(size, 24), weight: share > 0 ? .semibold : .medium))
+            .lineLimit(1)
+            .minimumScaleFactor(0.65)
+            .foregroundStyle(share >= 1 ? Palette.onGold : (share > 0 ? Palette.ink : Palette.muted))
+            .padding(.horizontal, 3)
+            .offset(y: colors.isEmpty ? 0 : 2)
+            .frame(maxWidth: .infinity, minHeight: height, maxHeight: height)
+            .background(alignment: .bottom) { Palette.gold.frame(height: gold) }
+            .background(Palette.leaf)
+            .overlay(alignment: .topTrailing) {
+                HStack(spacing: 2) {
+                    ForEach(colors.suffix(4), id: \.self) { ColorTab(index: $0, size: 6) }
+                }
+                .padding(.top, 4)
+                .padding(.trailing, 5)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            .contentShape(Rectangle())
+    }
+}
+
+/// „Markierungen und Notizen“: Suche über alles, darunter nach Bibelbuch geordnet (oder nach Datum, nach Farbe), dann die Lesezeichen.
+private struct MarksPage: View {
+    @Environment(AppNav.self) private var nav
+    @Query private var marks: [VerseMark]
+    @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @State private var query = ""
+    @State private var grouping: Grouping = .book
+
+    private enum Grouping: Hashable { case book, date, color }
+
+    private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
+    private var trimmedQuery: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                searchField.padding(.top, 8)
+                Color.clear.frame(height: 6)
+                if trimmedQuery.isEmpty {
+                    // Ordnen lohnt sich erst bei einer größeren Sammlung (Design-Aufgabe D3).
+                    if marks.count >= 10 { groupingChips.padding(.vertical, 6) }
+                    collection
+                    NavigationLink(value: MeRoute.bookmarks) {
+                        LineRow(title: T("me.bookmarks"), value: "\(marks.filter(\.bookmarked).count)")
+                    }
+                    .buttonStyle(.plain)
+                    .hairlineBelow()
+                } else {
+                    searchResults
+                }
+            }
+            .scrollEdges()
+            .padding(.horizontal, 24)
+            .padding(.bottom, 28)
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .subPage(T("me.searchAll"))
+        .tint(Palette.accent)
     }
 
     // MARK: Suche
 
     private var searchField: some View {
         SearchCapsule {
-            TextField(T("me.searchAll"), text: $query, prompt: Text(T("me.searchAll")).foregroundStyle(Palette.hint))
+            TextField(T("me.search"), text: $query, prompt: Text(T("me.search")).foregroundStyle(Palette.hint))
                 .font(.body)
                 .foregroundStyle(Palette.ink)
                 .submitLabel(.search)
@@ -166,7 +298,7 @@ struct ProfileView: View {
         let codes = groups.keys.sorted { (Bible.order[$0] ?? 999) < (Bible.order[$1] ?? 999) }
         return ForEach(codes, id: \.self) { code in
             let items = groups[code] ?? []
-            // Dieselben Reiter wie am Buch darüber, auch der einer Notiz oder eines Lesezeichens ohne Farbe.
+            // Dieselben Punkte wie im Raster der Bücher, auch der einer Notiz oder eines Lesezeichens ohne Farbe.
             let colors = BookTab.make(items).map(\.color)
             NavigationLink(value: MeRoute.book(code)) {
                 HStack(spacing: 10) {
@@ -239,32 +371,41 @@ struct ProfileView: View {
         .buttonStyle(.plain)
         .hairlineBelow()
     }
-
-    // MARK: Weitere Bereiche
-
-    private var links: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            link(.bookmarks, T("me.bookmarks"), value: "\(bookmarks.count)")
-            link(.prayers, T("discover.prayers"), value: "\(prayers.count)")
-            link(.badges, T("me.badges"), value: "\(badges.all.filter { badges.isUnlocked($0.id) }.count)")
-            link(.about, T("me.aboutShort"), value: T("me.publicDomain"))
-        }
-    }
-
-    private func link(_ route: MeRoute, _ title: String, value: String) -> some View {
-        NavigationLink(value: route) { LineRow(title: title, value: value) }
-            .buttonStyle(.plain)
-            .hairlineBelow()
-    }
 }
 
-/// Abzeichen, oben beginnend und rollbar (auch bei großer Schrift ganz lesbar).
-struct BadgesPage: View {
-    let store: BadgeStore
+/// „Lesetage und Abzeichen“: das heutige Datum, die Serie, alle Lesetage und die Abzeichen.
+private struct DaysPage: View {
+    @Environment(AppNav.self) private var nav
+    @Environment(BadgeStore.self) private var badges
+    @Query private var readingDays: [ReadingDay]
 
     var body: some View {
-        ScrollView { BadgeGrid(store: store).scrollEdges().padding(24) }
-            .subPage(T("me.badges"))
+        let streak = ReadingStats.streak(readingDays, now: CoreClock.now)
+        let total = Set(readingDays.map(\.dayKey)).count
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(nav.today.formatted(.dateTime.weekday(.wide).day().month(.wide).locale(AppLang.locale)))
+                    .font(.body)
+                    .foregroundStyle(Palette.muted)
+                Text(streak == 0 ? T("days.none") : T(streak == 1 ? "streak.days1" : "streak.days", streak))
+                    .font(streak == 0 ? .title3 : AppFont.pageTitle)
+                    .foregroundStyle(Palette.ink)
+                    .titleSize()
+                    .padding(.top, 4)
+                if total > 0 {
+                    Text(T("days.total", total)).font(.body).foregroundStyle(Palette.muted).padding(.top, 4)
+                }
+                SectionTitle(T("me.badges")).padding(.top, 28)
+                BadgeGrid(store: badges).padding(.top, 14)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .scrollEdges()
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+        }
+        .subPage(T("me.days"))
     }
 }
 
@@ -307,7 +448,8 @@ struct MarkEntryRow: View {
     }
 }
 
-/// Alle Einträge eines Buchs oder einer Farbe, in Bibel-Reihenfolge; Wischen löscht einen Eintrag.
+/// Ein Buch mit gelesenen Kapiteln, dem nächsten Kapitel und allen Einträgen, oder alle Einträge einer Farbe. In Bibel-Reihenfolge;
+/// Wischen löscht einen Eintrag.
 struct MarkEntries: View {
     enum Filter: Hashable {
         case book(String)
@@ -317,6 +459,8 @@ struct MarkEntries: View {
     @Environment(AppNav.self) private var nav
     @Environment(\.modelContext) private var context
     @AppStorage(Prefs.translationKey) private var translationRaw = Translation.standard.rawValue
+    @Query private var enrollments: [PlanEnrollment]
+    @Query private var readChapters: [ReadChapter]
     @Query private var marks: [VerseMark]
 
     private var translation: Translation { Translation(rawValue: translationRaw) ?? .standard }
@@ -338,10 +482,44 @@ struct MarkEntries: View {
         }
     }
 
+    private var emptyKey: String {
+        if case .book = filter { return "book.noMarks" }
+        return "me.empty"
+    }
+
+    /// Stand im Buch und der Weg weiter.
+    private func progress(_ info: BookInfo) -> some View {
+        let read = ReadingLog.allRead(chapters: readChapters, enrollments: enrollments)
+        let done = Set(read.filter { $0.book == info.code }.map { $0.chapter - 1 })
+        let next = Shelf.nextChapter(in: info.code, read: read)
+        return VStack(alignment: .leading, spacing: 0) {
+            Text(T("book.chapters", done.count, info.chapters)).font(.body).foregroundStyle(Palette.muted)
+            LeafStrip(count: info.chapters, filled: done, current: nil, height: 40, spacing: 3).padding(.top, 10)
+            Button { nav.open(next) } label: {
+                Text(T("today.readPart", next.label))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, minHeight: 56)
+            }
+            .buttonStyle(.ink)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .padding(.top, 8)
+            .padding(.bottom, 12)
+        }
+    }
+
     var body: some View {
         List {
+            if case .book(let code) = filter, let info = Bible.book(code) {
+                progress(info)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Palette.paper)
+            }
             if items.isEmpty {
-                Text(T("me.empty")).foregroundStyle(Palette.muted)
+                Text(T(emptyKey)).foregroundStyle(Palette.muted)
+                    .listRowInsets(EdgeInsets(top: 8, leading: 24, bottom: 8, trailing: 24))
+                    .listRowSeparator(.hidden)
                     .listRowBackground(Palette.paper)
             }
             ForEach(items) { m in
