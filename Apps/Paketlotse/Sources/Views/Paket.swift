@@ -346,15 +346,18 @@ struct BandStueck: Shape {
     var ende = false
     /// Um so viele Felder nach rechts gerückt. Was dabei über die Zeile hinausginge, fällt weg.
     var versatz: CGFloat = 0
+    /// Von links so weit abgerissen: null = ganz, eins = nichts mehr da. Die gezackte Kante läuft mit.
+    var riss: CGFloat = 0
 
-    var animatableData: CGFloat {
-        get { versatz }
-        set { versatz = newValue }
+    var animatableData: AnimatablePair<CGFloat, CGFloat> {
+        get { AnimatablePair(versatz, riss) }
+        set { (versatz, riss) = (newValue.first, newValue.second) }
     }
 
     func path(in r: CGRect) -> Path {
         let feld = r.width / CGFloat(max(1, felder))
-        let x0 = min(r.maxX, r.minX + feld * (CGFloat(von) + versatz)), x1 = min(r.maxX, r.minX + feld * (CGFloat(bis) + versatz))
+        let x1 = min(r.maxX, r.minX + feld * (CGFloat(bis) + versatz))
+        let anfang = min(r.maxX, r.minX + feld * (CGFloat(von) + versatz)), x0 = anfang + (x1 - anfang) * riss
         var p = Path()
         // Schmaler als die Zacken tief sind: noch nichts zu sehen.
         let tiefe: CGFloat = 5, zacken = 6
@@ -371,6 +374,20 @@ struct BandStueck: Shape {
                 p.addLine(to: CGPoint(x: x0 + (i.isMultiple(of: 2) ? 0 : tiefe), y: r.maxY - r.height * CGFloat(i) / CGFloat(zacken)))
             }
         }
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Abgerissenes Stück Klebeband, an beiden Enden gezackt: Rest in der Zeile „Rückgängig“ und Klebestreifen am Etikettfeld.
+struct BandRest: Shape {
+    func path(in r: CGRect) -> Path {
+        let zacken = 6, tiefe = min(4, r.width / 3)
+        func y(_ i: Int) -> CGFloat { r.minY + r.height * CGFloat(i) / CGFloat(zacken) }
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY))
+        for i in 0...zacken { p.addLine(to: CGPoint(x: r.maxX - (i.isMultiple(of: 2) ? 0 : tiefe), y: y(i))) }
+        for i in (0...zacken).reversed() { p.addLine(to: CGPoint(x: r.minX + (i.isMultiple(of: 2) ? 0 : tiefe), y: y(i))) }
         p.closeSubpath()
         return p
     }
@@ -402,7 +419,7 @@ struct Klebeband: View {
     let felder: Int
     /// Belegte Felder von links. Danach ist das Band zu Ende, der Rest der Zeile bleibt leer.
     let belegt: Int
-    /// Reißt am ersten Strich ab: Der Rest kippt, fällt und verschwindet.
+    /// Reißt von links nach rechts ab.
     var gerissen = false
     /// Feld von gestern: `true` = hängt noch links am Band, `false` = reißt ab, das Band rückt nach. `nil` = keins.
     var gestern: Bool? = nil
@@ -412,14 +429,7 @@ struct Klebeband: View {
         let voll = min(felder, belegt)
         let versatz: CGFloat = gestern == true ? 1 : 0
         ZStack {
-            if voll > 0 {
-                BandStueck(felder: felder, von: 0, bis: 1, gezackt: true, ende: voll == 1, versatz: versatz).fill(Palette.band)
-                    .modifier(Abriss(ab: gerissen && voll == 1))
-            }
-            if voll > 1 {
-                BandStueck(felder: felder, von: 1, bis: voll, ende: true, versatz: versatz).fill(Palette.band)
-                    .modifier(Abriss(ab: gerissen))
-            }
+            BandStueck(felder: felder, von: 0, bis: voll, gezackt: true, ende: true, versatz: versatz, riss: gerissen ? 1 : 0).fill(Palette.band)
             BandTrennung(felder: felder, bis: voll, versatz: versatz).fill(Palette.grund)
             if let gestern {
                 BandStueck(felder: felder, von: 0, bis: 1, gezackt: true).fill(Palette.band)
@@ -430,6 +440,7 @@ struct Klebeband: View {
         .accessibilityHidden(true)
     }
 
+    /// Das Feld von gestern kippt, fällt und verschwindet.
     private struct Abriss: ViewModifier {
         let ab: Bool
 
@@ -439,15 +450,16 @@ struct Klebeband: View {
     }
 }
 
-/// Kleines Band unter einer Frist in einer Zeile: 12 je Tag, höchstens sieben Tage, ohne Beschriftung. Nur an Fristen des Nutzers.
+/// Kleines Band unter einer Frist in einer Zeile: ein Feld je Tag, ohne Beschriftung. Nur an Fristen des Nutzers, nie am Geldtag.
 struct KleinesBand: View {
     let bis: Date?
+    var gerissen = false
     @Environment(AppNav.self) private var nav
     @Environment(\.dynamicTypeSize) private var stufe
 
     var body: some View {
         if !stufe.isAccessibilitySize, let felder = FristBand.kleineFelder(bis: bis, now: nav.heute) {
-            Klebeband(felder: felder, belegt: felder, hoehe: 8).frame(width: FristBand.kleinesFeld * CGFloat(felder)).padding(.top, Mass.eng)
+            Klebeband(felder: felder, belegt: felder, gerissen: gerissen, hoehe: 8).frame(width: FristBand.kleineBreite(felder)).padding(.top, Mass.eng)
         }
     }
 }

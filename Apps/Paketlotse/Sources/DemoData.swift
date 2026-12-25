@@ -8,7 +8,7 @@ enum DemoData {
     /// lang = lange Liste · ohne = keine Termine · problem = nur Ausnahmen · problemname = Problem mit langem Namen · frist = Abholung ohne Code und Tag ·
     /// ohnefrist = Code ohne Tag · nachbar = beim Nachbarn · letzter = letzter Abholtag · langername = Abholung mit langem Namen ·
     /// tage3, tage14 = so viele Tage bleiben mit heute.
-    /// Retouren: "" = eine Woche Zeit · frist2 = zwei Tage · zwei = zwei abzuschicken · geld = zwei abgeschickt · weg = alles abgeschickt · verpasst · ueberfaellig · ohnefrist.
+    /// Retouren: "" = eine Woche Zeit · frist2 = zwei Tage · zwei = zwei abzuschicken · geld = zwei abgeschickt · weg = alles abgeschickt · verpasst · ueberfaellig (geschätzter Geldtag vorbei) · eigenertag (selbst eingetragener vorbei) · ohnefrist.
     static func seed(into context: ModelContext, art: String = "", retouren welche: String = "", code: String = "") {
         guard ((try? context.fetchCount(FetchDescriptor<Shipment>())) ?? 0) == 0 else { return }
         for s in offene(art) + zugestellte() { context.insert(s) }
@@ -142,7 +142,8 @@ enum DemoData {
             r.refundBy = Ledger.defaultRefundBy(sentAt: tag(-tage))
             return r
         }
-        let stiefel = geschickt("demo.boots", "Schuhhaus Bremer", 89.95, form: 4, vor: art == "ueberfaellig" ? 18 : 4)
+        let stiefel = geschickt("demo.boots", "Schuhhaus Bremer", 89.95, form: 4, vor: art == "ueberfaellig" || art == "eigenertag" ? 18 : 4)
+        if art == "eigenertag" { stiefel.refundBy = Ledger.noon(tag(-3)) }
         let hoerer = geschickt("demo.headphones", "Klangwerk", 79.90, form: 1, vor: 2)
         let jacke = ReturnCase(title: T("demo.raincoat"), shop: "Nordwind", amount: 64, returnBy: tag(12), createdAt: tag(-3))
         jacke.uuid = kennung(5)
@@ -151,7 +152,7 @@ enum DemoData {
         switch art {
         case "zwei": return [kleid, jacke, stiefel, hemd]
         case "geld": return [kleid, stiefel, hoerer, hemd]
-        case "weg", "ueberfaellig": return [stiefel, hoerer, hemd]
+        case "weg", "ueberfaellig", "eigenertag": return [stiefel, hoerer, hemd]
         default: return [kleid, stiefel, hemd]
         }
     }

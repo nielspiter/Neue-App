@@ -70,12 +70,14 @@ final class AppNav {
         let name: String
         /// Was geschehen ist, mit Platz für den Namen: „%@ abgeholt“, „Geld für %@ ist da“.
         let vorlage: String
+        /// Beim Erledigen ist ein Klebeband abgerissen: Ein Rest davon klebt links in der Zeile.
+        var band = false
         let zurueck: () -> Void
 
-        /// Vor und hinter dem Namen.
-        var teile: (vor: String, nach: String) {
-            guard let stelle = vorlage.range(of: "%@") else { return (vorlage, "") }
-            return (String(vorlage[..<stelle.lowerBound]), String(vorlage[stelle.upperBound...]))
+        /// Passt der Name nicht in die Zeile, steht nur da, was geschehen ist: „Abgeholt“, „Geld ist da“. Nie ein halber Name.
+        var kurz: String {
+            guard vorlage.hasPrefix("%@") else { return T("returns.done.money") }
+            return vorlage.dropFirst(2).trimmingCharacters(in: CharacterSet(charactersIn: " :\u{00A0}\u{202F}")).grossAmAnfang
         }
         /// „Kaffeebohnen abgeholt“.
         var ganz: String { vorlage.replacingOccurrences(of: "%@", with: name) }
@@ -97,6 +99,19 @@ final class AppNav {
         if !calendar.isDate(jetzt, inSameDayAs: heute) { pickupID = nil }
         heute = jetzt
     }
+
+    /// Ein zweiter schneller Tipp träfe schon den nächsten Schritt oder das nachgerückte Paket: Nach jedem Erledigen sind die Knöpfe kurz gesperrt.
+    static let tippPause: TimeInterval = 0.6
+    @ObservationIgnored private var letzterTipp = Date.distantPast
+
+    func tippFrei(_ jetzt: Date = .now) -> Bool {
+        guard !(0..<Self.tippPause).contains(jetzt.timeIntervalSince(letzterTipp)) else { return false }
+        letzterTipp = jetzt
+        return true
+    }
+
+    /// Nach einer Bewegung steht Neues unter dem Finger: Die Pause beginnt von vorn.
+    func tippPauseNeu(_ jetzt: Date = .now) { letzterTipp = jetzt }
 
     /// Reiter antippen. „Abholen“ zeigt dann wieder die Abholung mit der nächsten Frist oben.
     func waehle(_ neu: Tab) {
@@ -160,7 +175,7 @@ final class AppNav {
         let vorlage = s.needsPickup ? T("undo.pickedUp") : Self.vorlage(.delivered)
         s.record(.delivered)
         try? context.save()
-        anbieten(vorlage, name: s.displayTitle, zu: s.uuid) {
+        anbieten(vorlage, name: s.displayTitle, zu: s.uuid, band: true) {
             // Inzwischen gelöscht: nichts mehr zurückzuholen.
             guard s.modelContext != nil, !s.isDeleted else { return }
             s.restore(vorher)
@@ -176,7 +191,7 @@ final class AppNav {
         let vorher = r.snapshot
         r.sentAt = now
         r.refundBy = Ledger.defaultRefundBy(sentAt: now)
-        umkehrbar(r, vorher, T("undo.sent"), in: context)
+        umkehrbar(r, vorher, T("undo.sent"), band: true, in: context)
     }
 
     /// „Geld ist da“: heute angekommen.
@@ -186,9 +201,9 @@ final class AppNav {
         umkehrbar(r, vorher, T("undo.money"), in: context)
     }
 
-    private func umkehrbar(_ r: ReturnCase, _ vorher: ReturnCase.Snapshot, _ vorlage: String, in context: ModelContext) {
+    private func umkehrbar(_ r: ReturnCase, _ vorher: ReturnCase.Snapshot, _ vorlage: String, band: Bool = false, in context: ModelContext) {
         try? context.save()
-        anbieten(vorlage, name: r.title, zu: r.uuid) {
+        anbieten(vorlage, name: r.title, zu: r.uuid, band: band) {
             guard r.modelContext != nil, !r.isDeleted else { return }
             r.restore(vorher)
             try? context.save()
@@ -246,8 +261,8 @@ final class AppNav {
         try? context.save()
     }
 
-    func anbieten(_ vorlage: String, name: String, zu: UUID? = nil, zurueck: @escaping () -> Void) {
-        let neu = Undo(zu: zu, name: name, vorlage: vorlage, zurueck: zurueck)
+    func anbieten(_ vorlage: String, name: String, zu: UUID? = nil, band: Bool = false, zurueck: @escaping () -> Void) {
+        let neu = Undo(zu: zu, name: name, vorlage: vorlage, band: band, zurueck: zurueck)
         withAnimation(.easeInOut(duration: 0.2)) { undo = neu }
         UIAccessibility.post(notification: .announcement, argument: neu.ganz + ", " + T("action.undo"))
         // Mit VoiceOver dauert der Weg zum Knopf länger.
@@ -390,7 +405,7 @@ enum ReminderPlanner {
             case .waitingRefund:
                 if enabled.contains(.refund), let by = r.refundBy {
                     out.append(Plan(id: prefix + "ref." + key, date: at(by, 10, 1, calendar), title: r.title,
-                                    body: T("remind.refund", r.amount.money(r.currency))))
+                                    body: r.amountText.isEmpty ? T("remind.refund.none", r.title) : T("remind.refund", r.amountText)))
                 }
             case .done:
                 break

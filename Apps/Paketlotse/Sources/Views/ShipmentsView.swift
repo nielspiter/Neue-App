@@ -8,6 +8,8 @@ struct ShipmentsView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.dynamicTypeSize) private var stufe
     @Environment(\.openURL) private var openURL
+    @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var ruhig
     @Query(sort: \Shipment.createdAt, order: .reverse) private var shipments: [Shipment]
     @Query private var returns: [ReturnCase]
 
@@ -68,18 +70,40 @@ struct ShipmentsView: View {
         }
     }
 
-    /// Eins heute: „Heute: Laufschuhe“. Mehrere stehen als Stapel da und einzeln unter „Heute“ in der Liste.
+    /// Eins heute: „Heute: Laufschuhe“ und gleich der Knopf dazu. Mehrere stehen als Stapel da und einzeln unter „Heute“ in der Liste.
     @ViewBuilder
     private func heute(_ liste: [Shipment]) -> some View {
         if liste.count == 1, let s = liste.first {
-            kopfKnopf(s, titel: T("start.today.one", s.displayTitle).nachDoppelpunkt, unter: s.hasName ? s.carrier.displayName : "")
+            VStack(alignment: .leading, spacing: 16) {
+                kopfKnopf(s, titel: T("start.today.one", s.displayTitle).nachDoppelpunkt, unter: s.hasName ? s.carrier.displayName : "")
+                angekommen(s)
+            }
+            // Bis zur Liste 28.
+            .padding(.bottom, 4)
         } else {
-            let titel = T("start.today.many", liste.count)
-            Kopf(titel: titel.nachDoppelpunkt, motiv: KopfMotiv(liste))
+            let titel = Mehrzahl("start.today", liste.count)
+            Kopf(titel: titel.nachDoppelpunkt.zahlMitWort, motiv: KopfMotiv(liste))
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(titel)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityIdentifier("todayHeader")
+        }
+    }
+
+    /// Rechts wie „Ich hab’s abgeholt“, bei sehr großer Schrift über die ganze Breite.
+    @ViewBuilder
+    private func angekommen(_ s: Shipment) -> some View {
+        let knopf = Button(T("detail.arrived")) {
+            guard nav.tippFrei() else { return }
+            Haptics.success()
+            withAnimation(.easeInOut(duration: ruhig ? 0.2 : 0.3)) { nav.angekommen(s, in: context) }
+        }
+        .accessibilityLabel(T("action.named", s.displayTitle, T("detail.arrived")))
+        .accessibilityIdentifier("startArrived")
+        if gross {
+            knopf.buttonStyle(KnopfStil())
+        } else {
+            knopf.buttonStyle(KurzStil()).fixedSize().frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
@@ -125,10 +149,9 @@ struct ShipmentsView: View {
     }
 
     private func offen(_ n: Int) -> some View {
-        let titel = n == 1 ? T("start.open.one") : T("start.open.many", n)
+        let titel = Mehrzahl("start.open", n)
         // „4 Pakete“ bleibt zusammen, „offen“ steht darunter.
-        let zeilen = titel.contains(": ") ? titel : titel.replacingOccurrences(of: "^([0-9]+) ", with: "$1\u{00A0}", options: .regularExpression)
-        return Kopf(titel: zeilen.zweizeilig, motiv: KopfMotiv(shipments.filter(\.isOpen)))
+        return Kopf(titel: titel.zahlMitWort.zweizeilig, motiv: KopfMotiv(shipments.filter(\.isOpen)))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(titel)
             .accessibilityAddTraits(.isHeader)
@@ -199,7 +222,7 @@ struct ShipmentsView: View {
         .accessibilityIdentifier(kennung)
     }
 
-    /// Nur für Bildschirmfotos: `-shotDetail pickup|today|repeat|problem|delivered` öffnet eine Beispiel-Sendung.
+    /// Nur für Bildschirmfotos: `-shotDetail pickup|today|repeat|problem|delivered|way|day` öffnet eine Beispiel-Sendung.
     private func oeffneFuerFoto() {
         let werte = UserDefaults.standard
         guard nav.path.isEmpty, let wunsch = werte.string(forKey: "shotDetail") else { return }
@@ -209,6 +232,8 @@ struct ShipmentsView: View {
             case "repeat": return $0.canRepeatDelivery()
             case "problem": return $0.status.isException
             case "delivered": return true
+            case "way": return Ledger.group(of: $0) == .onTheWay && $0.expectedDate == nil && $0.status == .inTransit
+            case "day": return Ledger.group(of: $0) == .onTheWay && $0.expectedDate != nil
             default: return Ledger.group(of: $0) == .today
             }
         }

@@ -44,13 +44,12 @@ struct FristBand: Equatable {
     /// So lang ist ein Tag in einer Zeile dieser Breite.
     func feldBreite(in breite: CGFloat) -> CGFloat { min(breite, breiteste) / CGFloat(plaetze) }
 
-    /// Kleines Band in Zeilen: nur bis sieben Tage, jeder Tag gleich lang. Längere Fristen hätten keins, das Datum genügt.
-    static let kleinHoechstens = 7
+    /// Kleines Band in Zeilen: zwölf je Tag, zusammen höchstens so breit wie der Text einer Nebenzeile mindestens ist; dann werden die Tage schmaler.
     static let kleinesFeld: CGFloat = 12
+    static func kleineBreite(_ felder: Int) -> CGFloat { min(kleinesFeld * CGFloat(felder), NebenMass.mindestens) }
 
     static func kleineFelder(bis: Date?, now: Date = .now, calendar: Calendar = .current) -> Int? {
-        guard let band = make(bis: bis, now: now, calendar: calendar), band.tage.count <= kleinHoechstens else { return nil }
-        return band.tage.count
+        make(bis: bis, now: now, calendar: calendar)?.tage.count
     }
 
     /// „Mi“, „We“, „mer“: kurz genug für ein Feld auf dem schmalsten iPhone.
@@ -100,6 +99,8 @@ struct Lage: Equatable {
     var ton = Ton.normal
     /// Haken dahinter: nur bei wirklich Erledigtem.
     var haken = false
+    /// Pfeil dahinter: Tippen trägt den Tag ein oder ändert ihn.
+    var pfeil = false
 
     /// Zwei Zeilen, wenn eine nicht reicht: Das Datum bleibt mit seinem „bis“, „seit“ oder „am“ zusammen. Im Französischen ist das
     /// Wort davor schon lang („jusqu’au“), dort beginnt die zweite Zeile mit dem Datum.
@@ -151,6 +152,9 @@ extension String {
 
     /// Umbruch nur nach einem Doppelpunkt, sonst wie es passt.
     var nachDoppelpunkt: String { range(of: ": ").map { replacingCharacters(in: $0, with: ":\n") } ?? self }
+
+    /// Eine Zahl am Anfang einer Zeile bleibt bei ihrem Wort: „3 Pakete“ steht nie als „3“ allein.
+    var zahlMitWort: String { replacingOccurrences(of: "(^|\\n|: )([0-9]+) ", with: "$1$2\u{00A0}", options: .regularExpression) }
 
     /// Eine Zahl bleibt beim Wort davor: „Größe 38“, „Lindenstraße 4“.
     var zahlBleibt: String { replacingOccurrences(of: "(?<=[^\\s:]) (?=[0-9]{1,3}(?![0-9]))", with: "\u{00A0}", options: .regularExpression) }
@@ -270,12 +274,32 @@ extension Shipment {
             return Lage(text: T("detail.since", ausnahme, seit), datum: seit, ton: .warnt)
         }
         if needsPickup { return abholLage(now: now) }
+        // Nur im Wagen heißt es „kommt“. Ein eingetragener Tag ist eine Erwartung und heißt auch so; der Pfeil zeigt, dass er sich ändern lässt.
         switch wann(now: now) {
-        case .heute: return Lage(text: T("detail.comes", T("day.today")))
-        case .morgen: return Lage(text: T("detail.comes", T("day.tomorrow")))
-        case .tag(let tag): return Lage(text: T("detail.comes.on", tag.shortDay), datum: tag.shortDay)
-        default: return Lage(text: T(status.titleKey))
+        case .heute where status == .outForDelivery: return Lage(text: T("detail.comes", T("day.today")))
+        case .heute: return Lage(text: T("detail.expects", T("day.today")), pfeil: true)
+        case .morgen: return Lage(text: T("detail.expects", T("day.tomorrow")), pfeil: true)
+        case .tag(let tag): return Lage(text: T("detail.expects.on", tag.shortDay), datum: tag.shortDay, pfeil: true)
+        default: return Lage(text: T(status.titleKey), pfeil: true)
         }
+    }
+
+    /// Heute erwartet und nichts zu klären: „Ist angekommen“ ist der nächste Schritt.
+    func kommtHeute(now: Date = .now) -> Bool { isOpen && Ledger.group(of: self, now: now) == .today }
+
+    /// Kopf der Einzelansicht für VoiceOver. Eine Abholung nennt Code, Ort und Frist mit, auch wenn die Lagezeile gerade ein Problem nennt.
+    func vorlesenEinzeln(unter: String = "", now: Date = .now) -> String {
+        let lage = self.lage(now: now)
+        guard needsPickup else { return KopfWorte.satz(titel: displayTitle, lage: lage, unter: unter) }
+        let dienst = dienstSeite == nil && hasName ? carrier.displayName : ""
+        return ([displayTitle, status.isException ? lage.text : "", dienst, codeGesprochen, placeLine] + fristGesprochen(now: now))
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// Meldet die Lagezeile ein Problem, fehlt dort die Frist. Zeigt sie auch kein Band, steht sie als Satz darunter.
+    func fristNebenProblem(now: Date = .now) -> Lage? {
+        guard needsPickup, !codeNoetig, status.isException, FristBand.make(bis: pickupDeadline, now: now) == nil else { return nil }
+        return fristSatz(now: now)
     }
 
     /// Seite des Dienstes zu dieser Nummer. `nil` ohne Nummer: Dann gäbe es dort nichts zu sehen.
@@ -523,8 +547,10 @@ struct RetourenSchritt: Equatable {
     let lage: Lage
     /// In einer Zeile kürzer: „Zurück bis Di. 5. Jan.“.
     let zeile: Lage
-    /// „Frag beim Laden nach.“ steht nur im Kopf, nie in Rot.
-    var rat = false
+    /// Steht nur im Kopf, nie in Rot: „Frag beim Laden nach.“, bei einem geschätzten Tag „Schau nach. Schätzung: 14 Tage“.
+    var rat = ""
+    /// „Schätzung: 14 Tage“, wenn den Geldtag die App gerechnet hat.
+    var schaetzung = ""
 
     init(_ r: ReturnCase, now: Date = .now) {
         switch Ledger.nextStep(r, now: now) {
@@ -535,15 +561,25 @@ struct RetourenSchritt: Equatable {
         case .sendLate(let tag):
             lage = Lage(text: T("returns.lage.missed", tag.shortDay), datum: tag.shortDay, ton: .warnt)
             zeile = lage
-            rat = true
+            rat = T("returns.advice")
+        case .checkRefund(let tag) where r.geldtagGeschaetzt:
+            lage = Lage(text: T("returns.refund.about", tag.dayMonth), datum: tag.dayMonth)
+            zeile = lage
+            schaetzung = T("returns.estimate")
         case .checkRefund(let tag):
             lage = Lage(text: T("returns.refund.by", tag.shortDay), datum: tag.shortDay)
             zeile = lage
+        case .refundLate where r.geldtagGeschaetzt:
+            // Eine Schätzung ist kein Versäumnis des Ladens: kein Rot, nur die Bitte nachzusehen.
+            lage = Lage(text: T("returns.refund.due"))
+            zeile = Lage(text: T("returns.refund.due") + " " + T("returns.refund.look"))
+            schaetzung = T("returns.estimate")
+            rat = T("returns.refund.look") + " " + schaetzung
         case .refundLate:
             let tag = r.refundBy?.shortDay ?? ""
             lage = Lage(text: T("returns.lage.moneyLate", tag), datum: tag, ton: .warnt)
             zeile = lage
-            rat = true
+            rat = T("returns.advice")
         case .setDeadline:
             lage = Lage(text: T("returns.next.setDeadline"))
             zeile = lage
@@ -559,7 +595,14 @@ extension ReturnCase {
     var amountText: String { amount > 0 ? amount.money(currency) : "" }
 
     func vorlesen(now: Date = .now) -> String {
-        [title, shop, amountText, RetourenSchritt(self, now: now).zeile.text].filter { !$0.isEmpty }.joined(separator: ", ")
+        let schritt = RetourenSchritt(self, now: now)
+        return [title, shop, amountText, schritt.zeile.text, schritt.schaetzung].filter { !$0.isEmpty }.joined(separator: ", ")
+    }
+
+    /// Der Geldtag stammt von der App (14 Tage nach dem Abschicken), nicht vom Nutzer. Verglichen wird der Tag, mit Luft für eine Reise in eine andere Zeitzone.
+    var geldtagGeschaetzt: Bool {
+        guard let sentAt, let refundBy else { return false }
+        return abs(refundBy.timeIntervalSince(Ledger.defaultRefundBy(sentAt: sentAt))) < 20 * 3600
     }
 
     /// „Modehaus Lindner · 49,95 €“. Was fehlt, steht nicht da.

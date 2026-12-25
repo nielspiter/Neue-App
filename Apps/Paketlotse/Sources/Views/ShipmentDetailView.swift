@@ -20,6 +20,8 @@ struct ShipmentDetailView: View {
     @FocusState private var schreibtName: Bool
     @State private var notiz = false
     @State private var tagOffen = false
+    /// „Ich hab’s abgeholt“ getippt: Erst reißt das Band, dann gilt es.
+    @State private var gerissen = false
 
     private var gross: Bool { stufe.isAccessibilitySize }
     /// Ein erwarteter Tag gehört nur zu dem, was noch kommt.
@@ -69,13 +71,14 @@ struct ShipmentDetailView: View {
                  motiv: KopfMotiv(shipment))
                 .environment(\.kopfTippen, KopfTippen(titel: { nameOffen = true }, lage: lageTippen))
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(KopfWorte.satz(titel: shipment.displayTitle, lage: lage, unter: unter))
+                .accessibilityLabel(shipment.vorlesenEinzeln(unter: unter, now: nav.heute))
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHint(lageTippen == nil ? "" : kommtNoch ? T("detail.expected") : T("pickup.edit"))
                 .accessibilityAction { nameOffen = true }
                 .accessibilityActions {
                     if let lageTippen { Button(kommtNoch ? T("detail.expected") : T("pickup.edit"), action: lageTippen) }
                 }
+                .modifier(CodeKopieren(sendung: shipment))
                 .accessibilityIdentifier("shipmentName")
         }
     }
@@ -141,11 +144,11 @@ struct ShipmentDetailView: View {
 
     // MARK: Nächster Schritt
 
-    /// Genau ein gefüllter Knopf: Code eintragen, abgeholt, heute wieder in Zustellung oder der Weg zum Dienst.
+    /// Genau ein gefüllter Knopf: Code eintragen, abgeholt, heute wieder in Zustellung, heute angekommen oder der Weg zum Dienst.
     @ViewBuilder
     private var wege: some View {
         if shipment.needsPickup {
-            AbholTeil(sendung: shipment, codeTippen: { abholung = Bearbeitung(sendung: shipment) },
+            AbholTeil(sendung: shipment, gerissen: gerissen, codeTippen: { abholung = Bearbeitung(sendung: shipment) },
                       aendern: { abholung = Bearbeitung(sendung: shipment, code: $0) }, abholen: abgeholt)
         } else if shipment.canRepeatDelivery(now: nav.heute) {
             VStack(spacing: Mass.knopf) {
@@ -154,6 +157,8 @@ struct ShipmentDetailView: View {
                     .accessibilityIdentifier("againToday")
                 angekommen
             }
+        } else if shipment.kommtHeute(now: nav.heute) {
+            Button(T("detail.arrived")) { setze(.delivered) }.buttonStyle(KnopfStil()).accessibilityIdentifier("arrived")
         } else {
             if let url = dienstSeite {
                 VStack(alignment: .leading, spacing: Mass.eng) {
@@ -192,9 +197,16 @@ struct ShipmentDetailView: View {
     }
 
     private func abgeholt() {
-        withAnimation(.easeInOut(duration: 0.2)) {
-            Haptics.success()
-            nav.angekommen(shipment, in: context)
+        guard !gerissen, nav.tippFrei() else { return }
+        Haptics.tap()
+        Task { @MainActor in
+            if !ruhig {
+                withAnimation(.easeIn(duration: 0.45)) { gerissen = true }
+                try? await Task.sleep(for: .milliseconds(450))
+            }
+            withAnimation(.easeInOut(duration: 0.2)) { nav.angekommen(shipment, in: context) }
+            gerissen = false
+            nav.tippPauseNeu()
         }
     }
 
@@ -289,7 +301,9 @@ struct ShipmentDetailView: View {
     private var dienstTitel: String { T("detail.open", shipment.carrier.displayName) }
     private var dienstHinweis: String { T("detail.open.footer", shipment.carrier.displayName) }
     /// Ist der Weg zum Dienst nicht der Hauptknopf, steht er als Zeile unter der Nummer.
-    private var dienstAlsZeile: Bool { !shipment.isOpen || shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) }
+    private var dienstAlsZeile: Bool {
+        !shipment.isOpen || shipment.needsPickup || shipment.canRepeatDelivery(now: nav.heute) || shipment.kommtHeute(now: nav.heute)
+    }
 
     private func dienstZeile(_ url: URL) -> some View {
         Button { openURL(url) } label: {

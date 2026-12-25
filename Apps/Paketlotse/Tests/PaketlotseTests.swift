@@ -400,8 +400,11 @@ final class WirkungTests: XCTestCase {
         let sent = ReturnCase(title: "Stiefel", amount: 10, returnBy: by)
         sent.sentAt = day(-4)
         sent.refundBy = day(10)
-        XCTAssertEqual(RetourenSchritt(sent).lage.text, T("returns.refund.by", day(10).shortDay))
-        XCTAssertEqual(RetourenSchritt(sent).zeile.text, T("returns.refund.by", day(10).shortDay))
+        // Vierzehn Tage nach dem Abschicken hat die App gerechnet, ein anderer Tag stammt vom Nutzer.
+        XCTAssertEqual(RetourenSchritt(sent).zeile.text, T("returns.refund.about", day(10).dayMonth))
+        sent.refundBy = day(7)
+        XCTAssertEqual(RetourenSchritt(sent).lage.text, T("returns.refund.by", day(7).shortDay))
+        XCTAssertEqual(RetourenSchritt(sent).zeile.text, T("returns.refund.by", day(7).shortDay))
     }
 
     /// P6, D6: Was gratis ist, steht nicht als Vorteil von Plus in der Tabelle, sondern im Satz darunter. Jede Zeile zeigt einen echten Unterschied.
@@ -651,7 +654,7 @@ final class AnzeigeTests: XCTestCase {
         for schritt in [RetourenSchritt(weg), zuSpaet] {
             XCTAssertEqual(schritt.lage.ton, .warnt)
             XCTAssertEqual(schritt.zeile, schritt.lage)
-            XCTAssertTrue(schritt.rat)
+            XCTAssertEqual(schritt.rat, T("returns.advice"))
         }
     }
 
@@ -1140,7 +1143,7 @@ final class RundeSiebenTests: XCTestCase {
         let lage = Lage(text: "Kommt heute")
         XCTAssertEqual(KopfWorte.satz(titel: "Heute:\nLaufschuhe", unter: "DPD"), "Heute: Laufschuhe, DPD")
         XCTAssertEqual(KopfWorte.satz(titel: "Laufschuhe", lage: lage), "Laufschuhe, Kommt heute")
-        XCTAssertEqual(KopfWorte.satz(titel: "Kleid", lage: lage, unter: "Laden", rat: true), "Kleid, Kommt heute, Laden, " + T("returns.advice"))
+        XCTAssertEqual(KopfWorte.satz(titel: "Kleid", lage: lage, unter: "Laden", rat: T("returns.advice")), "Kleid, Kommt heute, Laden, " + T("returns.advice"))
     }
 
     // MARK: D4, R1
@@ -1651,10 +1654,14 @@ final class RundeNeunTests: XCTestCase {
 
     // MARK: D1
 
-    /// Das kleine Band in Zeilen: zwölf je Tag, höchstens sieben Tage. Bei längerer Frist keins, mehr Zeit ist so nie kürzer gezeichnet.
-    func testSmallTapeEndsAfterSevenDays() {
-        XCTAssertEqual((0...6).map { FristBand.kleineFelder(bis: day($0)) }, [1, 2, 3, 4, 5, 6, 7])
-        for frist in [7, 13, 14, 60, -1] { XCTAssertNil(FristBand.kleineFelder(bis: day(frist)), "\(frist)") }
+    /// Das kleine Band in Zeilen: ein Feld je Tag, zwölf breit, zusammen höchstens so breit wie der Text daneben. Mehr Zeit ist nie kürzer gezeichnet.
+    func testSmallTapeCountsEveryDay() {
+        XCTAssertEqual((0...13).map { FristBand.kleineFelder(bis: day($0)) }, Array(1...14))
+        XCTAssertEqual(FristBand.kleineBreite(7), 84)
+        let breiten = (1...14).map { FristBand.kleineBreite($0) }
+        XCTAssertEqual(breiten, breiten.sorted())
+        XCTAssertLessThanOrEqual(breiten[13], NebenMass.mindestens)
+        for frist in [14, 60, -1] { XCTAssertNil(FristBand.kleineFelder(bis: day(frist)), "\(frist)") }
         XCTAssertNil(FristBand.kleineFelder(bis: nil))
     }
 
@@ -1674,7 +1681,7 @@ final class RundeNeunTests: XCTestCase {
         XCTAssertEqual(RetourenKopf.summenZeile([weg, geld]), 12.0.money(), "überfälliges Geld zählt mit")
     }
 
-    /// Gemessen: das kleine Band 8 hoch, 8 unter seiner Zeile; bei langer Frist und sehr großer Schrift nichts.
+    /// Gemessen: das kleine Band 8 hoch, 8 unter seiner Zeile; bei mehr als vierzehn Tagen und sehr großer Schrift nichts.
     func testSmallTapeIsDrawn() {
         func groesse(_ frist: Int?, _ stufe: DynamicTypeSize = .large) -> CGSize {
             let ansicht = KleinesBand(bis: frist.map { day($0) }).environment(AppNav()).environment(\.dynamicTypeSize, stufe)
@@ -1684,7 +1691,9 @@ final class RundeNeunTests: XCTestCase {
             XCTAssertEqual(groesse(frist).height, 16, accuracy: 0.5)
             XCTAssertEqual(groesse(frist).width, 12 * CGFloat(frist + 1), accuracy: 0.5)
         }
-        XCTAssertLessThan(groesse(7).height, 1)
+        XCTAssertEqual(groesse(13).height, 16, accuracy: 0.5)
+        XCTAssertEqual(groesse(13).width, NebenMass.mindestens, accuracy: 0.5)
+        XCTAssertLessThan(groesse(14).height, 1)
         XCTAssertLessThan(groesse(3, .accessibility5).height, 1)
     }
 
@@ -1731,7 +1740,6 @@ final class RundeNeunTests: XCTestCase {
             for schluessel in ["undo.pickedUp", "undo.sent", "undo.money"] {
                 nav.anbieten(T(schluessel), name: "Kleid") {}
                 let u = nav.undo
-                XCTAssertEqual((u?.teile.vor ?? "") + "Kleid" + (u?.teile.nach ?? ""), u?.ganz, "\(code) \(schluessel)")
                 XCTAssertGreaterThan(u?.ganz.count ?? 0, "Kleid".count + 3, "\(code) \(schluessel)")
             }
         }
@@ -2140,5 +2148,229 @@ final class RundeZehnTests: XCTestCase {
         guard case .ausnahme(let s) = StartInhalt.make(open: offen).kopf else { return XCTFail("Problem im Kopf erwartet") }
         XCTAssertEqual(s.title, T("demo.gift"))
         withExtendedLifetime(container) {}
+    }
+}
+
+/// Runde 11: Punkte V1 bis V6 der Funktionsprüfung und der Feinschliff aus drei Design-Prüfungen.
+@MainActor
+final class RundeElfTests: XCTestCase {
+    private var sprache: String?
+
+    override func setUp() async throws { sprache = UserDefaults.standard.string(forKey: AppLang.key) }
+
+    override func tearDown() async throws { UserDefaults.standard.set(sprache, forKey: AppLang.key) }
+
+    private func inAllenSprachen(_ pruefe: (String) throws -> Void) rethrows {
+        for code in AppLang.codes {
+            UserDefaults.standard.set(code, forKey: AppLang.key)
+            try pruefe(code)
+        }
+    }
+
+    private func day(_ n: Int) -> Date { Calendar.current.date(byAdding: .day, value: n, to: .now) ?? .now }
+
+    private func abholung(_ code: String, frist: Int?) -> Shipment {
+        let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "Winterjacke", createdAt: day(-3))
+        s.record(.pickupReady, at: day(-1))
+        s.pickupCode = code
+        s.pickupDeadline = frist.map { day($0) }
+        s.pickupAddress = "Packstation 127, Lindenstraße 4"
+        return s
+    }
+
+    /// V1: Den Geldtag hat die App gerechnet. Das steht dabei, und danach wird nichts rot. Rot nur bei einem Tag, den der Nutzer selbst eingetragen hat.
+    func testEstimatedMoneyDayIsNeverRed() {
+        inAllenSprachen { code in
+            for vor in 0...40 {
+                let r = ReturnCase(title: "Stiefel", amount: 89.95, returnBy: day(3))
+                r.sentAt = day(-vor)
+                r.refundBy = Ledger.defaultRefundBy(sentAt: day(-vor))
+                XCTAssertTrue(r.geldtagGeschaetzt, "\(code) \(vor)")
+                let schritt = RetourenSchritt(r)
+                XCTAssertEqual(schritt.lage.ton, .normal, "\(code) \(vor)")
+                XCTAssertEqual(schritt.zeile.ton, .normal, "\(code) \(vor)")
+                XCTAssertEqual(schritt.schaetzung, T("returns.estimate"))
+                XCTAssertTrue(schritt.schaetzung.contains("14"), code)
+                XCTAssertTrue(r.vorlesen().hasSuffix(T("returns.estimate")), code)
+                if vor <= 14 {
+                    XCTAssertEqual(schritt.zeile.text, T("returns.refund.about", day(14 - vor).dayMonth), "\(code) \(vor)")
+                } else {
+                    XCTAssertEqual(schritt.lage.text, T("returns.refund.due"), "\(code) \(vor)")
+                    XCTAssertEqual(schritt.rat, T("returns.refund.look") + " " + T("returns.estimate"))
+                    XCTAssertFalse(schritt.rat.contains(T("returns.advice")))
+                }
+                // Ein eigener Tag: vorher als Erwartung, danach rot mit seinem Datum.
+                r.refundBy = Ledger.noon(day(13 - vor))
+                XCTAssertFalse(r.geldtagGeschaetzt, "\(code) \(vor)")
+                let eigener = RetourenSchritt(r)
+                XCTAssertEqual(eigener.schaetzung, "")
+                XCTAssertEqual(eigener.lage.ton, vor > 13 ? .warnt : .normal, "\(code) \(vor)")
+            }
+        }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        let r = ReturnCase(title: "Kleid")
+        r.sentAt = .now
+        r.refundBy = Ledger.defaultRefundBy(sentAt: .now)
+        let satz = RetourenSchritt(r).zeile.text.replacingOccurrences(of: "\u{00A0}", with: " ")
+        XCTAssertTrue(satz.hasPrefix("Geld erwartet bis etwa "), satz)
+        XCTAssertEqual(RetourenSchritt(r).schaetzung.replacingOccurrences(of: "\u{00A0}", with: " "), "Schätzung: 14 Tage")
+    }
+
+    /// Die Sätze zum Geldtag brechen neben dem Knopf nie mitten in einem Wort oder Datum um, auch nicht auf dem kleinen iPhone.
+    func testMoneyLinesFitNextToTheButton() {
+        inAllenSprachen { code in
+            for breite: CGFloat in [327, 345] {
+                for tag in stride(from: 0, to: 366, by: 5) {
+                    for satz in [T("returns.refund.about", day(tag).dayMonth), T("returns.refund.by", day(tag).shortDay), T("returns.estimate")] {
+                        let stueck = NebenMass.laengstesStueck(satz, .large)
+                        let platz = NebenMass(knopf: T("returns.done.money"), frist: stueck, breite: breite, stufe: .large).platz
+                        XCTAssertLessThanOrEqual(Stil.neben.breite(stueck, .large), platz, "\(code) \(breite) \(stueck)")
+                    }
+                }
+            }
+        }
+    }
+
+    /// V2: Die Einzelansicht liest Code, Ort und Frist mit, auch bei einem Problem; eine abgelaufene Frist steht dort als Satz.
+    func testDetailReadsCodeAndDeadline() {
+        inAllenSprachen { code in
+            let s = abholung("482913", frist: 5)
+            for teil in [s.codeGesprochen, s.placeLine] + s.fristGesprochen() { XCTAssertTrue(s.vorlesenEinzeln().contains(teil), "\(code) \(teil)") }
+            XCTAssertNil(s.fristNebenProblem())
+            s.record(.problem)
+            for teil in [s.lage().text, s.codeGesprochen] + s.fristGesprochen() { XCTAssertTrue(s.vorlesenEinzeln().contains(teil), "\(code) \(teil)") }
+            XCTAssertNil(s.fristNebenProblem(), "das Band zeigt sie")
+            s.pickupDeadline = day(-2)
+            XCTAssertEqual(s.fristNebenProblem()?.text, T("pickup.overdue", day(-2).shortDay), code)
+            XCTAssertTrue(s.vorlesenEinzeln().contains(T("pickup.overdue", day(-2).fullDay)), code)
+        }
+        XCTAssertNil(abholung("482913", frist: -2).fristNebenProblem(), "steht schon in der Lagezeile")
+    }
+
+    /// V3: Ohne Code gibt es nichts zu kopieren.
+    func testNothingToCopyWithoutACode() {
+        XCTAssertTrue(abholung("  ", frist: 3).codeZumKopieren.isEmpty)
+        XCTAssertFalse(abholung("482 913", frist: 3).codeZumKopieren.isEmpty)
+    }
+
+    /// V4: Ein zweiter Tipp innerhalb von 0,6 Sekunden zählt nicht, auch nicht direkt nach der Bewegung.
+    func testQuickSecondTapIsIgnored() {
+        let nav = AppNav(), jetzt = Date.now
+        XCTAssertTrue(nav.tippFrei(jetzt))
+        XCTAssertFalse(nav.tippFrei(jetzt.addingTimeInterval(0.2)))
+        XCTAssertFalse(nav.tippFrei(jetzt.addingTimeInterval(0.59)))
+        XCTAssertTrue(nav.tippFrei(jetzt.addingTimeInterval(0.7)))
+        nav.tippPauseNeu(jetzt.addingTimeInterval(1.5))
+        XCTAssertFalse(nav.tippFrei(jetzt.addingTimeInterval(1.9)))
+        XCTAssertTrue(nav.tippFrei(jetzt.addingTimeInterval(2.2)))
+        // Uhr zurückgestellt: nicht für immer gesperrt.
+        XCTAssertTrue(nav.tippFrei(jetzt.addingTimeInterval(-3600)))
+    }
+
+    /// V5: Ein eingetragener Tag heißt „erwartet“ und zeigt, dass er sich ändern lässt. „Kommt“ heißt es nur, wenn es im Wagen ist.
+    func testExpectedDayIsCalledExpected() {
+        inAllenSprachen { code in
+            let s = Shipment(number: "1Z999AA10123456784", carrierID: "ups", title: "Buch", createdAt: day(-3))
+            s.record(.inTransit, at: day(-1))
+            XCTAssertEqual(s.lage(), Lage(text: T("status.inTransit"), pfeil: true), code)
+            s.expectedDate = day(5)
+            XCTAssertEqual(s.lage(), Lage(text: T("detail.expects.on", day(5).shortDay), datum: day(5).shortDay, pfeil: true), code)
+            s.expectedDate = day(1)
+            XCTAssertEqual(s.lage(), Lage(text: T("detail.expects", T("day.tomorrow")), pfeil: true), code)
+            s.expectedDate = .now
+            XCTAssertEqual(s.lage(), Lage(text: T("detail.expects", T("day.today")), pfeil: true), code)
+            XCTAssertTrue(s.kommtHeute())
+            s.record(.outForDelivery)
+            XCTAssertEqual(s.lage(), Lage(text: T("detail.comes", T("day.today"))), code)
+            XCTAssertTrue(s.kommtHeute())
+            s.record(.problem)
+            XCTAssertFalse(s.kommtHeute(), "bei einem Problem führt der Hauptknopf zum Dienst")
+        }
+    }
+
+    /// V6: Ohne Betrag fragt die Erinnerung nach dem Geld, nie nach 0,00 €.
+    func testReminderWithoutAnAmountNamesTheItem() {
+        inAllenSprachen { code in
+            let r = ReturnCase(title: "Kleid")
+            r.sentAt = .now
+            r.refundBy = day(14)
+            func text() -> String { ReminderPlanner.plans(shipments: [], returns: [r]).first?.body ?? "" }
+            XCTAssertEqual(text(), T("remind.refund.none", "Kleid"), code)
+            XCTAssertFalse(text().contains("0"), code)
+            r.amount = 49.95
+            XCTAssertEqual(text(), T("remind.refund", 49.95.money()), code)
+        }
+    }
+
+    /// Im Titel steht nie eine Zahl allein: Doppelpunkt, Umbruch, dann Zahl und Wort zusammen. Polnisch gebeugt.
+    func testNumberStaysWithItsWord() {
+        inAllenSprachen { code in
+            for n in 2...30 {
+                let zeilen = Mehrzahl("start.today", n).nachDoppelpunkt.zahlMitWort.components(separatedBy: "\n")
+                XCTAssertEqual(zeilen.count, 2, code)
+                XCTAssertTrue(zeilen[1].hasPrefix("\(n)\u{00A0}"), "\(code) \(zeilen)")
+                XCTAssertGreaterThan(zeilen[1].count, 4, code)
+            }
+            for n in 1...30 {
+                for zeile in Mehrzahl("start.open", n).zahlMitWort.zweizeilig.components(separatedBy: "\n") { XCTAssertNil(Int(zeile), "\(code) \(zeile)") }
+            }
+        }
+        UserDefaults.standard.set("pl", forKey: AppLang.key)
+        XCTAssertEqual([2, 4, 5, 12, 14, 22, 25].map { Mehrzahl("start.today", $0) },
+                       ["Dziś: 2 przesyłki", "Dziś: 4 przesyłki", "Dziś: 5 przesyłek", "Dziś: 12 przesyłek", "Dziś: 14 przesyłek", "Dziś: 22 przesyłki", "Dziś: 25 przesyłek"])
+    }
+
+    /// Die Zeile „Rückgängig“ zeigt den ganzen Namen oder keinen, nie einen halben. Ein Bandrest klebt dort nur nach dem Abholen und Abschicken.
+    func testUndoNeverCutsAName() throws {
+        let container = try ModelContainer(for: Shipment.self, ReturnCase.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let nav = AppNav()
+        inAllenSprachen { code in
+            for schluessel in ["undo.pickedUp", "undo.sent", "undo.money"] {
+                for name in ["Tee", T("demo.sparepart"), T("demo.gift")] {
+                    nav.anbieten(T(schluessel), name: name, band: true) {}
+                    guard let u = nav.undo else { return XCTFail(code) }
+                    XCTAssertFalse(u.kurz.isEmpty, code)
+                    for breite: CGFloat in [327, 345] {
+                        for stufe: DynamicTypeSize in [.large, .accessibility5] {
+                            let text = UndoSatz.text(u, breite: breite, stufe: stufe)
+                            XCTAssertTrue([u.ganz, u.kurz].contains(text), code)
+                            let gilt = min(stufe, .accessibility1), platz = breite - 54 - Stil.stark.breite(T("action.undo"), gilt)
+                            XCTAssertLessThanOrEqual(Stil.text.zeilen(text, in: platz, gilt), gilt.isAccessibilitySize ? 2 : 1, "\(code) \(breite) \(text)")
+                        }
+                    }
+                }
+            }
+        }
+        UserDefaults.standard.set("de", forKey: AppLang.key)
+        nav.anbieten(T("undo.pickedUp"), name: "Ersatzteil Spülmaschine", band: true) {}
+        XCTAssertEqual(try UndoSatz.text(XCTUnwrap(nav.undo), breite: 345, stufe: .large), "Abgeholt")
+        nav.anbieten(T("undo.pickedUp"), name: "Kaffeebohnen", band: true) {}
+        XCTAssertEqual(try UndoSatz.text(XCTUnwrap(nav.undo), breite: 345, stufe: .large), "Kaffeebohnen abgeholt")
+
+        let r = ReturnCase(title: "Kleid", amount: 5, returnBy: day(3))
+        container.mainContext.insert(r)
+        nav.abgeschickt(r, in: container.mainContext)
+        XCTAssertEqual(nav.undo?.band, true)
+        nav.geldIstDa(r, in: container.mainContext)
+        XCTAssertEqual(nav.undo?.band, false)
+        withExtendedLifetime(container) {}
+    }
+
+    /// Das Band reißt von links nach rechts ab, am Ende ist nichts mehr da. Der Rest hat an beiden Enden Zacken.
+    func testTapeTearsFromLeftToRight() {
+        let zeile = CGRect(x: 0, y: 0, width: 345, height: 16)
+        var links: CGFloat = -1
+        for riss: CGFloat in [0, 0.25, 0.5, 0.75] {
+            let form = BandStueck(felder: 7, von: 0, bis: 7, gezackt: true, ende: true, riss: riss).path(in: zeile).boundingRect
+            XCTAssertEqual(form.maxX, 345, accuracy: 0.01)
+            XCTAssertEqual(form.minX, 345 * riss, accuracy: 0.01)
+            XCTAssertGreaterThan(form.minX, links)
+            links = form.minX
+        }
+        XCTAssertTrue(BandStueck(felder: 7, von: 0, bis: 7, gezackt: true, ende: true, riss: 1).path(in: zeile).isEmpty)
+        let rest = BandRest().path(in: CGRect(x: 0, y: 0, width: 28, height: 12))
+        XCTAssertEqual(rest.boundingRect, CGRect(x: 0, y: 0, width: 28, height: 12))
+        XCTAssertTrue(rest.contains(CGPoint(x: 14, y: 6)))
+        XCTAssertFalse(rest.contains(CGPoint(x: 0.5, y: 2)) || rest.contains(CGPoint(x: 27.5, y: 2)), "Zacken")
     }
 }

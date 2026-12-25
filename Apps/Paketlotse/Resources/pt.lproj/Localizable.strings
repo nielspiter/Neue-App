@@ -196,11 +196,13 @@
 "date.take" = "Usar %@";
 "start.today.one" = "Hoje: %@";
 "start.today.many" = "Hoje: %d encomendas";
+"start.today.few" = "Hoje: %d encomendas";
 "start.pickup" = "Levantar: %@";
 "start.pickup.more" = "Mais %d para levantar";
 "start.pickup.more.one" = "Mais 1 para levantar";
 "start.open.one" = "1 encomenda em aberto";
 "start.open.many" = "%d encomendas em aberto";
+"start.open.few" = "%d encomendas em aberto";
 "start.overdue" = "Atrasado";
 "start.archive" = "Entregues (%d)";
 "detail.status" = "Estado";
@@ -216,6 +218,7 @@
 "add.carrier.which" = "Que transportadora?";
 "returns.open.one" = "1 devolução em aberto";
 "returns.open.many" = "%d devoluções em aberto";
+"returns.open.few" = "%d devoluções em aberto";
 "pay.unlimited" = "ilimitado";
 "demo.floorlamp" = "Candeeiro de pé";
 "demo.headphones" = "Auscultadores";
@@ -257,7 +260,7 @@
 
 /* Oberfläche „Aushang“ */
 "start.when.check" = "Verificar";
-"returns.refund.by" = "Dinheiro até %@";
+"returns.refund.by" = "Dinheiro previsto até %@";
 "pickup.done.long" = "Já a levantei";
 "pickup.done.short" = "Já levantei";
 "returns.done.sent.short" = "Já enviei";
@@ -273,7 +276,7 @@
 "returns.sum.row" = "Ainda por receber";
 "start.when.new" = "Novo";
 "detail.comes" = "Chega %@";
-"detail.comes.on" = "Chega %@";
+"detail.expects.on" = "Prevista para %@";
 "detail.delivered.on" = "Entregue em %@";
 "add.scan.title" = "Coloque a etiqueta na moldura";
 "add.scan.auto" = "O número é lido automaticamente. Se não, toque nele na imagem.";
@@ -287,3 +290,9 @@
 "me.lage.shipments.one" = "%1$d de %2$d envios aberto";
 "me.lage.returns.one" = "%1$d de %2$d devoluções aberta.";
 "action.copy" = "Copiar";
+"returns.refund.about" = "Dinheiro previsto cerca de %@";
+"returns.estimate" = "Estimativa: 14 dias";
+"returns.refund.due" = "O dinheiro já deveria cá estar.";
+"returns.refund.look" = "Verifique.";
+"remind.refund.none" = "O dinheiro de “%@” já voltou? Verifique agora.";
+"detail.expects" = "Prevista para %@";
