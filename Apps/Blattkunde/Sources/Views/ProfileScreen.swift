@@ -152,7 +152,11 @@ struct ProfileScreen: View {
     /// Welche Gartenpflanzen für dieses Mitglied giftig oder unbekannt sind; nichts davon, dann keine Zeile.
     private func caution(_ id: String) -> String? {
         guard household.contains(id) else { return nil }
-        let names = HouseholdCheck(garden: specimens.filter(\.inGarden), members: [id]).plants.map(\.displayName)
+        let names = HouseholdCheck(garden: specimens.filter(\.inGarden), members: [id]).plants.map { plant in
+            // Die Überschrift zählt nur giftige Pflanzen; „unbekannt“ steht darum hier ausdrücklich dabei.
+            let isRisk = Household.isRisk(plant.analysis?.shownToxicity ?? .unknown, members: [id])
+            return isRisk ? plant.displayName : "\(plant.displayName) (\(ToxicLevel.unknown.label))"
+        }
         return names.isEmpty ? nil : T("profile.member.caution", PlantLanguage.list(names))
     }
 

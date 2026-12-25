@@ -367,9 +367,10 @@ struct ToxicBand: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if typeSize.isAccessibilitySize {
-                VStack(spacing: 2) { ForEach(groups) { cell($0) } }
+                VStack(spacing: 2) { ForEach(groups) { cell($0, leading: 20) } }
             } else {
-                HStack(spacing: 0) { ForEach(groups) { cell($0) } }
+                // Nur das erste Feld beginnt am Seitenrand: So behält „leicht giftig“ rechts Luft.
+                HStack(spacing: 0) { ForEach(groups) { cell($0, leading: $0.id == groups.first?.id ? 20 : 12) } }
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 6) {
@@ -391,7 +392,7 @@ struct ToxicBand: View {
         .id(householdRevision)
     }
 
-    private func cell(_ group: Group) -> some View {
+    private func cell(_ group: Group, leading: CGFloat) -> some View {
         let colors = palette(group.level)
         return VStack(alignment: .leading, spacing: 2) {
             HStack(spacing: 5) {
@@ -405,7 +406,7 @@ struct ToxicBand: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .foregroundStyle(colors.text)
-        .padding(.leading, 20)
+        .padding(.leading, leading)
         .padding(.trailing, 8)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, minHeight: 84, maxHeight: .infinity, alignment: .leading)

@@ -221,6 +221,8 @@ struct PlantCapturePage: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
             .background(isNext ? Herb.sheet : Herb.card)
             .overlay(alignment: .top) { if isNext { Rectangle().fill(Herb.jade).frame(height: 4) } }
+            // Trennt „Ganze Pflanze“ von „Rinde, Frucht“, sonst lesen sich beide als ein Feld.
+            .overlay(alignment: .leading) { if index > shots.count + 1 { Rectangle().fill(Herb.sheet).frame(width: 2) } }
             .accessibilityHidden(true)
     }
 
