@@ -192,7 +192,7 @@ struct ProfileView: View {
             }
             .tint(Palette.accent)
             .padding(.vertical, 8)
-            .overlay(alignment: .bottom) { hairline }
+            .overlay(alignment: .bottom) { Hairline() }
             .accessibilityIdentifier("remindersToggle")
             .onChange(of: reminders) { _, on in
                 Task {
