@@ -1,0 +1,28 @@
+# TensiNote, Entwurf „neun“, Runde 3
+**Seit Runde 2 geändert:** Heute zeigt ein Zahlenpaar mit einem Urteil und dieselbe Woche wie Bild 04 (Regel 1 gilt nur noch für 07). Die Legende heißt überall „Nicht im Ziel: ab 135 oder ab 85“. Bericht und PDF: je Tageszeit ein Band. PDF mit Zeile für Name und Geburtsdatum. Einzelheiten: `BAUPLAN.md`, erster Abschnitt.
+Bilder `bilder/01…11` (11 = PDF, Seite 1), Zustände `quelle/z1…z8`, Daten `daten.md`, Umbau `BAUPLAN.md`. Neu rechnen: `node quelle/shot.js`, prüfen: `node quelle/pruefen.js`. Runde 1 samt Prüferantworten: `arbeit/runde1/`, Runde 2: `arbeit/runde2/`.
+
+## Regeln
+1. **Jede große Zahl hängt an ihrer Grenze.** Gepunktete Linie = Ziel; darunter = im Ziel, darüber und in Himbeere = nicht.
+2. **Himbeere = genau dieser Wert ist nicht im Ziel.** Abgesetztes Ende am Strich, oben oder unten. Auf Heute und in der Messwoche stehen die zwei Zahlen darüber („140/88“). Die Legende nennt die Grenze: „Ab 135 oder ab 85“.
+3. **Dunkel = morgens, Blaugrau = abends**, Umriss = noch offen, kurzer Strich = keine Messung.
+4. **Ein Strich = das Mittel einer Tageszeit**, überall, auch im PDF. Gezählt werden Striche („20 von 28 Tagen im Ziel“).
+
+## Satz je Seite
+01 Aus den Zahlen auf dem Gerät wird ein Strich. 02 Heute Morgen 133 zu 84, beides unter dem Ziel. 03 Abtippen, speichern. 04 Sieben Tage geschafft, im Mittel 131/83. 05 So war jeder Tag. 06 Ein Monat, bereit für die Praxis. 07 Vorher und jetzt am Ziel gemessen. 09/10 wie 02, rollt. 11 Die Praxis sieht zuerst zwei Mittel und das Ziel, dann das Bild, dann jede Messung.
+
+## Was die Prüfer verlangten und wie es gelöst ist
+- **Einzelne Messung speichern (03):** Knopf heißt immer „Speichern“. Kein zweiter Knopf: Die App speichert schon heute genau eine Messung, und Heute bietet danach die zweite mit Pause an (z6). „1. von 2“ steht im Kopf.
+- **Zeitraum (06/07):** Die Bezahlseite übernimmt den angetippten Zeitraum. „90 Tage“ und „Alles“ tragen im Bericht ein Schloss; im Verlauf nicht, dort ist alles gratis.
+- **Rot erklären:** Regel 2.
+- **Tageszeit bei größter Schrift (09):** „Morgens“ steht über „Im Ziel“.
+- **PDF fehlte:** Bild 11, Schwarzweiß z8. Ohne Farbe trägt die Fuge das Zeichen.
+
+## Selbst entschieden
+- **Kranz (04) ersetzt durch die Woche als gerade Striche.** Ein Prüfer wollte ihn 15 % kleiner, der andere senkrechte Striche. Beide sagten: Schmuck, Höhen nicht vergleichbar. Damit gilt eine Zeichnung für die ganze App; der alte Kranz liegt in `arbeit/runde1/`.
+- **PDF-Bild zeigt Mittel je Tageszeit statt jede Messung** (heute im Code: jede Messung). Sonst sähe die Praxis ein anderes Bild als der Nutzer. Jede Messung steht weiter in der Tabelle, der Anteil einzelner Messungen im Ziel bleibt.
+- **„Zu hoch“ steht nirgends:** Es wäre eine Wertung. Die App vergleicht nur mit dem Ziel vom Arzt.
+- **„Filter“ bleibt:** Er filtert nach Tageszeit oder Stichwort und zeigt danach seinen Namen. Dafür zeigt jede Zeile im Verlauf mit einem Pfeil, dass sie sich öffnen und berichtigen lässt.
+- 03 zeigt kein Ziel: Beim Tippen wird nicht geurteilt.
+- Fachlich unverändert: Grenzwerte, Vergleich „unter“, Hinweis bei sehr hohem Wert (Wortlaut wie im Code, z7), „ersetzt keinen Arzt“, Zwei-Messungen-Regel.
+- Bewegung: 02 und 04 Striche wachsen von links nach rechts, danach das Urteil. „Bewegung reduzieren“: nur einblenden.

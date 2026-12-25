@@ -1,0 +1,20 @@
+# Lucevia: Entwurf „Bis 9“, Runde 2
+Quelle `quelle/`: `mappe.py` rechnet das Planbuch, `bibel.py` die geschlossene Bibel, `szenen.py satz` die Blätter von „Heute“, `packen.py` macht App-Dateien, `bau.sh` baut Seiten und Tafel. Fertige App-Bilder: `quelle/buch/`.
+Kern: Eine Farbe für Gelesenes. Heute und Pläne zeigen das aufgeschlagene Buch (Kapitel des Tages, Tage des Plans), „Ich“ die ganze geschlossene Bibel: Ihr Schnitt wird golden, wo du gelesen hast.
+| Bild | Satz |
+|---|---|
+| 01 | Jeden Tag ein Stück, Gelesenes wird golden. |
+| 02, 08, 09, 09b | Zwei Kapitel sind gelesen, Psalm 23 ist dran. |
+| 03 | Vier von dreißig Tagen sind gelesen, das kommt heute und morgen. |
+| 04, 04b | Du liest Psalm 23 und hakst ihn am Ende ab. |
+| 05 | Tag 5 ist geschafft. |
+| 06 | 67 Kapitel sind golden, der Rest ist noch weiß. |
+| 07 | Drei Pläne, drei Bändchen an drei Stellen, zwei Preise. |
+## Entscheidungen
+- **06:** Prüfer 1 wollte „Gold = darin gelesen“, Prüfer 2 Teilgold je Blatt. Beides braucht Erklärung. Jetzt steht jeder goldene Streifen für genau die gelesenen Kapitel an ihrer Stelle in der Bibel; „Gold ist gelesen“ stimmt immer, der Erklärsatz entfällt. Zugleich hat „Ich“ ein anderes Bild als „Pläne“.
+- **03:** Der Knopf „Psalm 23 lesen“ stand auf 02 und 03 gleich. Auf „Pläne“ sitzt „Lesen“ jetzt in der Zeile „Heute“. Das Buch hält die Seitenränder fast ein (18 statt 4). Keine weiteren Pläne darunter: Gratis läuft einer, die Liste wäre Werbung.
+- **02:** Plan führt (24), Vers kleiner (20) und als Tagesvers benannt. Keine gedruckten Kapitelzahlen mehr auf den liegenden Seiten; das gilt auch für 03.
+- **07:** Geschlossene Bibel statt offener Seite, damit das Bild keine falschen Kapitel zeigt. Stellen unter den Namen gestrichen. Preis und Zeitraum rechtsbündig untereinander.
+- **04:** Gold wie im Buch, Haken auf Gelesenem. 04b: 40 Abstand vor dem Knopf.
+- **09:** Fließtext 53. Aufgabe und Knopf stehen vor dem Tagesvers, sonst läge der Knopf unter dem Bildrand. 09b zeigt das gerollte Ende.
+- **Bleibt:** Die Menüleiste wächst nur bis 14; sie gehört zum gemeinsamen Kern und zeigt bei langem Drücken das große Wort. 01 und 05 sind unverändert, dort steht echter Bibeltext je Sprache.
