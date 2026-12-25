@@ -89,7 +89,7 @@
 "learn.next.soon" = "en esta ronda";
 "learn.next.today" = "hoy";
 "learn.next.tomorrow" = "mañana";
-"learn.pick" = "Toca tu respuesta. Desliza la que descartes.";
+"learn.pick" = "Toca tu respuesta. Desliza sobre otra para taparla.";
 "learn.progress" = "%d de %d";
 "learn.question" = "Caso clínico";
 "learn.reveal" = "Destapar";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Falladas la última vez";
 "practice.subject" = "Asignatura";
 "practice.subject.all" = "Todas";
-"practice.title" = "Sin reloj";
 "profile.day.done" = "todo destapado";
 "profile.day.none" = "nada";
 "profile.exam" = "Fecha";
@@ -306,13 +305,17 @@
 "tab.me" = "Yo";
 "tab.practice" = "Practicar";
 "today.goal" = "Una ronda dura como mucho %d min.";
-"today.minutes" = "Unos %d minutos.";
-"today.minutes.one" = "Aproximadamente %d minuto.";
+"today.minutes" = "Selección de hoy de tus apuntes: unos %d minutos.";
+"today.minutes.one" = "Selección de hoy de tus apuntes: alrededor de %d minuto.";
 "today.more" = "Seguir practicando";
 "today.next" = "La próxima parte se tapa %@.";
 "today.none" = "Hoy no hay nada tapado.";
-"today.questions" = "%d preguntas, unos %d min.";
+"today.questions" = "%d preguntas de tus apuntes, unos %d min.";
 "today.title" = "Hoy hay %d partes tapadas.";
 "today.title.one" = "Hoy hay %d parte tapada.";
 "welcome.body" = "Fotografía una página. Las respuestas se tapan y tú las destapas.";
 "welcome.title" = "Tus apuntes te preguntan.";
+"learn.struck" = "tapada";
+"practice.sub" = "Casos clínicos y tarjetas para el examen, a tu elección o contrarreloj.";
+"q.line.level" = "Estudios";
+"q.open" = "pendiente";

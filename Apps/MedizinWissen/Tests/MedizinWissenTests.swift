@@ -2,6 +2,7 @@ import CoreImage
 import XCTest
 import SwiftData
 import SwiftUI
+import PhotoCore
 @testable import MedizinWissen
 
 final class MedizinWissenTests: XCTestCase {
@@ -514,6 +515,20 @@ final class MedizinWissenTests: XCTestCase {
         }
         XCTAssertTrue(TN("decks.count", 1).contains("1"))
         XCTAssertTrue(TN("decks.count", 12).contains("12"))
+    }
+
+    func testUnitsStayTogether() {
+        XCTAssertEqual("Blutzucker: 412 mg/dl (22,9 mmol/l).".glued, "Blutzucker: 412\u{00A0}mg\u{2060}/\u{2060}dl (22,9\u{00A0}mmol\u{2060}/\u{2060}l).")
+        XCTAssertEqual("Ab 6,5 % (48 mmol/mol)".glued, "Ab 6,5\u{00A0}% (48\u{00A0}mmol\u{2060}/\u{2060}mol)")
+        XCTAssertEqual("Tag und/oder Nacht, 3 Wochen, 5 Liter".glued, "Tag und/oder Nacht, 3 Wochen, 5 Liter")
+    }
+
+    func testPlanQuestionsContinueAtTheFirstOpenOne() {
+        let questions = AppRecipe.questions
+        XCTAssertTrue(questions.allSatisfy { !PlanQuestions.options($0).isEmpty })
+        XCTAssertEqual(PlanQuestions.firstOpen(questions, OnboardingAnswers()), 0)
+        XCTAssertEqual(PlanQuestions.firstOpen(questions, OnboardingAnswers(values: ["level": "nursing"])), 1)
+        XCTAssertNil(PlanQuestions.firstOpen(questions, OnboardingAnswers(values: ["level": "nursing", "exam": "none", "minutes": "10"])))
     }
 
     @MainActor

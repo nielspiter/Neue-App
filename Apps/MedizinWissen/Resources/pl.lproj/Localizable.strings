@@ -89,7 +89,7 @@
 "learn.next.soon" = "w tej rundzie";
 "learn.next.today" = "dziś";
 "learn.next.tomorrow" = "jutro";
-"learn.pick" = "Dotknij odpowiedzi. Przesuń palcem tę, którą wykluczasz.";
+"learn.pick" = "Dotknij swojej odpowiedzi. Przesuń palcem po innej, aby ją zakryć.";
 "learn.progress" = "%d z %d";
 "learn.question" = "Przypadek kliniczny";
 "learn.reveal" = "Odkryj";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Ostatnio błędne";
 "practice.subject" = "Przedmiot";
 "practice.subject.all" = "Wszystkie";
-"practice.title" = "Bez zegara";
 "profile.day.done" = "wszystko odkryte";
 "profile.day.none" = "nic";
 "profile.exam" = "Data";
@@ -306,13 +305,17 @@
 "tab.me" = "Ja";
 "tab.practice" = "Ćwicz";
 "today.goal" = "Jedna runda trwa najwyżej %d min.";
-"today.minutes" = "Około %d min.";
-"today.minutes.one" = "Około %d min.";
+"today.minutes" = "Wybrane na dziś z Twoich skryptów, około %d min.";
+"today.minutes.one" = "Wybrane na dziś z Twoich skryptów, około %d min.";
 "today.more" = "Ćwicz dalej";
 "today.next" = "Następne zakrycie: %@.";
 "today.none" = "Dziś nic nie jest zakryte.";
-"today.questions" = "Pytania: %d, około %d min.";
+"today.questions" = "Pytania z Twoich skryptów: %d, około %d min.";
 "today.title" = "Zakryte dziś miejsca: %d";
 "today.title.one" = "Zakryte dziś miejsca: %d";
 "welcome.body" = "Sfotografuj stronę. Odpowiedzi zostaną zakryte, a Ty je odkryjesz.";
 "welcome.title" = "Twój skrypt Cię odpytuje.";
+"learn.struck" = "zakryta";
+"practice.sub" = "Przypadki kliniczne i fiszki do egzaminu, do wyboru lub na czas.";
+"q.line.level" = "Kierunek";
+"q.open" = "do uzupełnienia";

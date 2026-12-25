@@ -176,7 +176,7 @@ struct StripShape: View, Animatable {
         context.drawLayer { layer in
             layer.addFilter(.blur(radius: h * 0.09))
             layer.translateBy(x: -h * 0.05, y: h * 0.13)
-            layer.fill(shadow, with: .color(Color(hex: 0x06331A).opacity(0.34)))
+            layer.fill(shadow, with: .color(Color(hex: resting ? 0x141822 : 0x06331A).opacity(0.34)))
         }
         var fold = Path()
         fold.move(to: CGPoint(x: edge, y: 0))
@@ -185,12 +185,12 @@ struct StripShape: View, Animatable {
         fold.addLine(to: CGPoint(x: edge - flap, y: h + rise))
         fold.addLine(to: CGPoint(x: edge - flap + slant * 1.5, y: rise))
         fold.closeSubpath()
-        let stops: [Gradient.Stop] = [
-            Gradient.Stop(color: Color(hex: dark ? 0x11713B : 0x0A7A39), location: 0),
-            Gradient.Stop(color: Color(hex: dark ? 0x7FE0AC : 0x8ADBB0), location: min(0.3, h * 0.16 / flap)),
-            Gradient.Stop(color: Color(hex: dark ? 0xA9EDC8 : 0xC4F0D7), location: min(0.55, h * 0.42 / flap)),
-            Gradient.Stop(color: Color(hex: dark ? 0x8FE3B6 : 0xA9E6C4), location: 1)
-        ]
+        // Unterseite von der Kante bis zum Ende: am Streifen grün, am grauen Streifen grau.
+        let green: [UInt32] = dark ? [0x11713B, 0x7FE0AC, 0xA9EDC8, 0x8FE3B6] : [0x0A7A39, 0x8ADBB0, 0xC4F0D7, 0xA9E6C4]
+        let grey: [UInt32] = dark ? [0x2E333E, 0x7C8494, 0x8F97A7, 0x808898] : [0x9FA7B5, 0xE4E8EE, 0xF4F6F9, 0xE6EAF0]
+        let tones: [UInt32] = resting ? grey : green
+        let places: [CGFloat] = [0, min(0.3, h * 0.16 / flap), min(0.55, h * 0.42 / flap), 1]
+        let stops: [Gradient.Stop] = zip(tones, places).map { tone, place in Gradient.Stop(color: Color(hex: tone), location: place) }
         context.fill(fold, with: .linearGradient(Gradient(stops: stops), startPoint: CGPoint(x: edge + h * 0.1, y: 0),
                                                  endPoint: CGPoint(x: edge - flap, y: 0)))
     }
@@ -467,6 +467,27 @@ struct SourceLine: View {
                     withAnimation(.easeInOut(duration: 0.45)) { peeled = 1 }
                 }
         }
+    }
+}
+
+extension View {
+    /// Ausgeschlossene Antwort: Ein grauer Streifen legt sich über den Text und lässt sich wieder abziehen.
+    func covered(by isCovered: Bool) -> some View {
+        overlay {
+            GeometryReader { geo in
+                StripShape(size: CGSize(width: geo.size.width + 8, height: geo.size.height + 4), peeled: isCovered ? 0 : 1, lifted: isCovered, resting: true)
+                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+            }
+            .allowsHitTesting(false)
+        }
+    }
+
+    /// Wisch zur Seite über eine Antwort; Rollen nach oben oder unten zählt nicht.
+    func onSideSwipe(_ action: @escaping () -> Void) -> some View {
+        simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
+            guard abs(value.translation.width) > 50, abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
+            action()
+        })
     }
 }
 

@@ -10,16 +10,18 @@ light
 05-neue-seite -shotStage 2 -seedDemo YES -shotScan YES
 06-skripte -shotStage 2 -seedDemo YES -startTab decks
 07-bezahlseite -shotStage 2 -seedDemo YES -showPaywall YES
-10a-fallfrage-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES
+10a-fallfrage-offen -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotStrike YES
 10b-fallfrage-falsch -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice wrong
 10-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -shotChoice right
 11-geschafft -shotStage 2 -seedDemo YES -shotLearn YES -shotDone YES
 12-ich -shotStage 2 -seedDemo YES -startTab me
 13-ueben -shotStage 2 -seedDemo YES -startTab practice
 15-fragebogen -shotStage 0 -welcome.seen YES
+15c-fragebogen-pruefungstag -shotStage 0 -welcome.seen YES -shotAt 1
+15d-fragebogen-zeit -shotStage 0 -welcome.seen YES -shotAt 2
 15b-lernplan -shotStage 1 -seedDemo YES
 16-zustimmung -shotStage 2 -seedDemo YES -shotScan YES -shotConsent YES
-17-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run
+17-pruefung -shotStage 2 -seedDemo YES -startTab practice -shotExam run -shotStrike YES
 17b-pruefung-ergebnis -shotStage 2 -seedDemo YES -startTab practice -shotExam result
 18-skript -shotStage 2 -seedDemo YES -startTab decks -shotDeck YES
 18b-karte -shotStage 2 -seedDemo YES -startTab decks -shotCard YES
@@ -29,6 +31,7 @@ light
 19d-abo-hilfe -shotStage 2 -seedDemo YES -startTab me -shotPage settings
 08-heute-gross -shotStage 2 -seedDemo YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20-gross-einstieg -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+20i-gross-fragebogen -shotStage 0 -welcome.seen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20b-gross-karte -shotStage 2 -seedDemo YES -shotLearn YES -shotAt 2 -shotReveal YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20c-gross-fallfrage -shotStage 2 -seedDemo YES -shotLearn YES -shotQuestion YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 20d-gross-neue-seite -shotStage 2 -seedDemo YES -shotScan YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL

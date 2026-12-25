@@ -12,11 +12,12 @@ Palette.swift: kühles Papier, Tinte für alle Handlungen, Grün nur für Streif
 - Places.swift: sucht auf dem iPhone die Wörter der Antwort in der zitierten Zeile (`SourceFinder.place`). Kein gemeinsames Wort = ganze Zeile, Zeile nicht gefunden = keine
   Stelle, die Frage steht dann allein. Geraten wird nie. Karten und Fallfragen unter denselben Wörtern teilen einen Streifen; gezählt werden Stellen (`Spot.count`).
   Ältere Skripte holen die Suche beim ersten Öffnen nach.
-- Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach Fragebogen des Kerns und Lernplan.
+- Menü: Lernen · Üben · Foto · Skripte · Ich (Leiste `.quiet`). Eigene Begrüßung (WelcomePage), danach eigener Fragebogen (PlanQuestions: der Lernplan als Seite,
+  jede Frage eine verdeckte Stelle; grün = gefragt, grau = kommt noch, Marker = beantwortet, antippbar) und Lernplan. Der Kern übernimmt ab dem Lernplan.
 - Lernen (StartView): Seite mit der ältesten offenen Stelle. LearnView: Streifen ziehen oder „Aufdecken“, drei gleiche Knöpfe mit dem echten nächsten Termin;
-  Fallfrage mit zweitem Versuch, ausgeschlossene Antworten wegwischen.
+  Fallfrage mit zweitem Versuch, ausgeschlossene Antworten deckt ein grauer Streifen ab (`covered(by:)`, auch in der Prüfung auf Zeit).
 - Neue Seite (ResultView): Streifen antippen prüft, Zeile antippen macht eine neue Karte; darunter alle Fragen als Liste.
-- Üben: „Ohne Uhr“ (Fach, Skript, Lernstand, Art) und „Auf Zeit“ (90 s je Fallfrage, ab 5 Fragen). Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
+- Lernen = für heute ausgesucht, Üben = frei gewählt oder auf Zeit (steht als Zeile unter dem Titel). Üben: Knopf direkt unter dem Bild, darunter Fach, Skript, Lernstand, Art in einer Zeile, und „Auf Zeit“ (90 s je Fallfrage, ab 5 Fragen). Skripte: Vorschau der Seiten, Suche, Skript ohne Foto, Anki-Ausgabe.
 - Ich: Tage bis zur Prüfung, Streifen je Tag, Unterseiten für Tagesziel, Erinnerung, „Was dir schwerfällt“, Abo/Datenschutz/Hilfe.
 - Eigene Bezahlseite (TintaPaywall) über `\.paywallPage` im Kern. Gratis: 3 Auswertungen insgesamt und 1 Prüfung auf Zeit; Lernen und Üben immer gratis.
 Wiederholung: Repetition.swift, Abstände 0/1/3/7/14/30/60 Tage, vor der Prüfung verkürzt.

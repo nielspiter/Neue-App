@@ -9,7 +9,7 @@ struct MedizinWissenApp: App {
     @AppStorage(AppSprache.key) private var language = ""
     /// Eigene Begrüßung vor dem Fragebogen des Kerns.
     @AppStorage(WelcomePage.seenKey) private var welcomeSeen = false
-    /// Stand des Einstiegs im Kern (0 = Fragebogen). „Einführung noch einmal zeigen“ setzt ihn zurück.
+    /// Stand des Einstiegs im Kern (0 = Fragebogen, 1 = Lernplan). „Einführung noch einmal zeigen“ setzt ihn zurück.
     @AppStorage("core.stage") private var stage = 0
 
     init() {
@@ -27,6 +27,12 @@ struct MedizinWissenApp: App {
             Group {
                 if stage == 0, !welcomeSeen {
                     WelcomePage { withAnimation(.easeInOut) { welcomeSeen = true } }
+                } else if stage == 0 {
+                    // Eigener Fragebogen; danach übernimmt der Kern mit Lernplan und Hauptbereich.
+                    PlanQuestions { answers in
+                        AppRecipe.apply(answers)
+                        withAnimation(.easeInOut) { stage = 1 }
+                    }
                 } else {
                     CoreRoot(
                         questions: AppRecipe.questions,

@@ -60,6 +60,14 @@ func TN(_ key: String, _ count: Int, _ args: CVarArg...) -> String {
     return String(format: format, locale: AppSprache.locale, arguments: [count] + args)
 }
 
+extension String {
+    /// Zahl und Einheit bleiben am Zeilenende zusammen („412 mg/dl“). Nur für die Anzeige; gespeichert wird der Text unverändert.
+    var glued: String {
+        replacingOccurrences(of: "(?<=[A-Za-zµ])/(?=(?:dl|dL|ml|mL|l|L|mol|kg|min|h|d)(?![A-Za-zÀ-ž]))", with: "\u{2060}/\u{2060}", options: .regularExpression)
+            .replacingOccurrences(of: "(?<=[0-9]) (?=(?:%|mmHg|(?:[kmµn]?(?:g|l|L|m|mol|U)|dl|dL|cm|IE)(?![A-Za-zÀ-ž])))", with: "\u{00A0}", options: .regularExpression)
+    }
+}
+
 extension Double {
     /// Ganze Zahl mit Tausenderpunkt, z. B. "2.450".
     var whole: String { formatted(.number.precision(.fractionLength(0)).locale(AppSprache.locale)) }

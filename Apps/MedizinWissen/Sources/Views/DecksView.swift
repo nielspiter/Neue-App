@@ -139,7 +139,7 @@ struct DecksView: View {
             ForEach(hits) { card in
                 Button { selected = card } label: {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(card.front).foregroundStyle(Palette.ink)
+                        Text(card.front.glued).foregroundStyle(Palette.ink)
                         Text(card.deck?.title ?? "").font(.subheadline).foregroundStyle(Palette.muted)
                     }
                     .multilineTextAlignment(.leading)
@@ -200,6 +200,8 @@ enum DeckStatus {
 /// Ohne Foto steht ein Blatt mit den eigenen Fragen da.
 struct DeckPreview: View {
     let deck: Deck
+    /// Die Textspalte (83 % der Seite) füllt die Vorschau bis auf 6 % Rand je Seite: Auch die Seitenzahl rechts oben steht frei.
+    private static let zoom: CGFloat = 1.06
 
     var body: some View {
         GeometryReader { geo in
@@ -207,7 +209,7 @@ struct DeckPreview: View {
                 if let number = deck.pageNumbers.first {
                     let marks = deck.marks(page: number)
                     PageLoader(page: deck.page(number)) { image in
-                        let width = geo.size.width * 1.15
+                        let width = geo.size.width * Self.zoom
                         ScriptPage(image: image, marks: marks, width: width)
                             .offset(shift(marks, width, image.size))
                     }
@@ -234,7 +236,7 @@ struct DeckPreview: View {
         let height = width * page.height / max(page.width, 1)
         let first = marks.flatMap(\.rects).map(\.minY).min() ?? 0.12
         let left = marks.flatMap(\.rects).map(\.minX).min() ?? 0.1
-        return CGSize(width: -max(0, min(left, 0.12) * width - 14), height: -max(0, (first - 0.10) * height))
+        return CGSize(width: -max(0, min(left, 0.12) * width - width / Self.zoom * 0.06), height: -max(0, (first - 0.10) * height))
     }
 }
 
@@ -417,7 +419,7 @@ struct DeckDetailView: View {
         HStack(alignment: .top, spacing: 10) {
             MiniStrip(mark: mark(card)).padding(.top, 4)
             VStack(alignment: .leading, spacing: 2) {
-                Text(card.front).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
+                Text(card.front.glued).foregroundStyle(Palette.ink).multilineTextAlignment(.leading)
                 Text(card.isQuestion ? T("learn.question") : T("learn.card"))
                     .font(.caption).foregroundStyle(Palette.muted)
             }

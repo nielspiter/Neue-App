@@ -89,7 +89,7 @@
 "learn.next.soon" = "dans cette série";
 "learn.next.today" = "aujourd'hui";
 "learn.next.tomorrow" = "demain";
-"learn.pick" = "Touchez votre réponse. Balayez celle que vous excluez.";
+"learn.pick" = "Touchez votre réponse. Balayez-en une autre pour la masquer.";
 "learn.progress" = "%d sur %d";
 "learn.question" = "Cas clinique";
 "learn.reveal" = "Découvrir";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Ratées la dernière fois";
 "practice.subject" = "Matière";
 "practice.subject.all" = "Toutes les matières";
-"practice.title" = "Sans chrono";
 "profile.day.done" = "tout est découvert";
 "profile.day.none" = "rien";
 "profile.exam" = "Date";
@@ -306,13 +305,17 @@
 "tab.me" = "Moi";
 "tab.practice" = "S'entraîner";
 "today.goal" = "Une série dure au plus %d min.";
-"today.minutes" = "Environ %d minutes.";
-"today.minutes.one" = "Environ %d minute.";
+"today.minutes" = "Sélection du jour dans vos cours, environ %d minutes.";
+"today.minutes.one" = "Sélection du jour dans vos cours, environ %d minute.";
 "today.more" = "Continuer à s'entraîner";
 "today.next" = "Le prochain passage sera masqué %@.";
 "today.none" = "Rien n'est masqué aujourd'hui.";
-"today.questions" = "%d questions, environ %d min.";
+"today.questions" = "%d questions tirées de vos cours, environ %d min.";
 "today.title" = "%d passages sont masqués aujourd'hui.";
 "today.title.one" = "%d passage est masqué aujourd'hui.";
 "welcome.body" = "Photographiez une page. Les réponses sont masquées, à vous de les découvrir.";
 "welcome.title" = "Votre cours vous interroge.";
+"learn.struck" = "masquée";
+"practice.sub" = "Cas cliniques et fiches pour l'examen, au choix ou chronométrés.";
+"q.line.level" = "Formation";
+"q.open" = "à compléter";

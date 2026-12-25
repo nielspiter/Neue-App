@@ -89,7 +89,7 @@
 "learn.next.soon" = "in questo giro";
 "learn.next.today" = "oggi";
 "learn.next.tomorrow" = "domani";
-"learn.pick" = "Tocca la tua risposta. Scorri via quella che escludi.";
+"learn.pick" = "Tocca la tua risposta. Scorri su un'altra per coprirla.";
 "learn.progress" = "%d di %d";
 "learn.question" = "Caso clinico";
 "learn.reveal" = "Scopri";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Sbagliate l'ultima volta";
 "practice.subject" = "Materia";
 "practice.subject.all" = "Tutte";
-"practice.title" = "Senza cronometro";
 "profile.day.done" = "tutto scoperto";
 "profile.day.none" = "niente";
 "profile.exam" = "Data";
@@ -306,13 +305,17 @@
 "tab.me" = "Io";
 "tab.practice" = "Esercizi";
 "today.goal" = "Un giro dura al massimo %d min.";
-"today.minutes" = "Circa %d minuti.";
-"today.minutes.one" = "Circa %d minuto.";
+"today.minutes" = "Scelta di oggi dai tuoi appunti, circa %d minuti.";
+"today.minutes.one" = "Scelta di oggi dai tuoi appunti, circa %d minuto.";
 "today.more" = "Continua a esercitarti";
 "today.next" = "Prossimo punto coperto: %@.";
 "today.none" = "Oggi non è coperto nulla.";
-"today.questions" = "%d domande, circa %d min.";
+"today.questions" = "%d domande dai tuoi appunti, circa %d min.";
 "today.title" = "Oggi sono coperti %d punti.";
 "today.title.one" = "Oggi è coperto %d punto.";
 "welcome.body" = "Fotografa una pagina. Le risposte vengono coperte e tu le scopri.";
 "welcome.title" = "I tuoi appunti ti interrogano.";
+"learn.struck" = "coperta";
+"practice.sub" = "Casi clinici e flashcard per l'esame, a tua scelta o a tempo.";
+"q.line.level" = "Studi";
+"q.open" = "da completare";

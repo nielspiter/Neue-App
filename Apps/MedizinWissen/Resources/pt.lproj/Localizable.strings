@@ -89,7 +89,7 @@
 "learn.next.soon" = "nesta rodada";
 "learn.next.today" = "hoje";
 "learn.next.tomorrow" = "amanhã";
-"learn.pick" = "Toque na sua resposta. Deslize a que você descarta.";
+"learn.pick" = "Toque na sua resposta. Deslize sobre outra para cobri-la.";
 "learn.progress" = "%d de %d";
 "learn.question" = "Caso clínico";
 "learn.reveal" = "Descobrir";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Errados da última vez";
 "practice.subject" = "Matéria";
 "practice.subject.all" = "Todas";
-"practice.title" = "Sem relógio";
 "profile.day.done" = "tudo descoberto";
 "profile.day.none" = "nada";
 "profile.exam" = "Data";
@@ -306,13 +305,17 @@
 "tab.me" = "Eu";
 "tab.practice" = "Praticar";
 "today.goal" = "Uma rodada dura no máximo %d min.";
-"today.minutes" = "Cerca de %d minutos.";
-"today.minutes.one" = "Cerca de %d minuto.";
+"today.minutes" = "Seleção de hoje das suas apostilas: cerca de %d minutos.";
+"today.minutes.one" = "Seleção de hoje das suas apostilas: cerca de %d minuto.";
 "today.more" = "Continuar praticando";
 "today.next" = "Próximo trecho coberto: %@.";
 "today.none" = "Hoje não há nada coberto.";
-"today.questions" = "%d perguntas, cerca de %d min.";
+"today.questions" = "%d perguntas das suas apostilas, cerca de %d min.";
 "today.title" = "Hoje há %d trechos cobertos.";
 "today.title.one" = "Hoje há %d trecho coberto.";
 "welcome.body" = "Fotografe uma página. As respostas ficam cobertas e você descobre cada uma.";
 "welcome.title" = "Sua apostila faz as perguntas.";
+"learn.struck" = "coberta";
+"practice.sub" = "Casos clínicos e cartões para a prova, à sua escolha ou contra o relógio.";
+"q.line.level" = "Curso";
+"q.open" = "em aberto";

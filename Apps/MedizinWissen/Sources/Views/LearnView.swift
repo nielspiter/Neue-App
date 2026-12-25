@@ -118,7 +118,7 @@ struct LearnView: View {
                 if !isLarge { askedAgain(card) }
                 PageTitle(headline(card.back), size: card.back.count > 160 ? 22 : 30)
                 if let rest = remainder(card.back) {
-                    Text(rest).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(rest.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 // Größte Schrift: zuerst die Antwort, die eben gelesene Frage danach.
                 if isLarge { askedAgain(card) }
@@ -130,7 +130,7 @@ struct LearnView: View {
     }
 
     private func askedAgain(_ card: StudyCard) -> some View {
-        Text(card.front).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
+        Text(card.front.glued).font(.subheadline).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true)
     }
 
     /// Der erste Satz steht groß, der Rest darunter in Lesegröße.
@@ -172,9 +172,9 @@ struct LearnView: View {
         VStack(alignment: .leading, spacing: 12) {
             VStack(alignment: .leading, spacing: 12) {
                 if !card.vignette.isEmpty {
-                    Text(card.vignette).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(card.vignette.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(card.options.indices, id: \.self) { i in option(i, card) }
@@ -182,7 +182,7 @@ struct LearnView: View {
                 if revealed {
                     Text(verdict(card)).font(.title3.weight(.semibold)).foregroundStyle(solvedAtFirst(card) ? Palette.ink : Palette.redText)
                     SourceLine(card: card, peels: true) { showSource = true }
-                    Text(card.back).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(card.back.glued).foregroundStyle(Palette.ink).fixedSize(horizontal: false, vertical: true)
                     SourceNote(card: card, showsQuote: card.place == nil) { showSource = true }
                 }
             }
@@ -198,7 +198,7 @@ struct LearnView: View {
         return second == card.correctIndex ? T("learn.right.second") : T("learn.wrong")
     }
 
-    /// Eine Antwort: antippen wählt, zur Seite wischen schließt sie aus, noch einmal wischen holt sie zurück.
+    /// Eine Antwort: antippen wählt, zur Seite wischen klebt einen Streifen darüber; antippen oder noch einmal wischen zieht ihn ab.
     private func option(_ i: Int, _ card: StudyCard) -> some View {
         let isRight = revealed && i == card.correctIndex
         let isWrong = isWrongPick(i, card)
@@ -209,11 +209,11 @@ struct LearnView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(AttributedString.marked(card.options[i], isRight))
                     .fontWeight(isRight ? .semibold : .regular)
-                    .strikethrough(isStruck, color: Palette.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .foregroundStyle(isRight ? Palette.ink : (isWrong ? Palette.redText : (isQuiet ? Palette.muted : Palette.ink)))
+                    .covered(by: isStruck)
                 if isWrong, i < card.wrongExplanations.count, !card.wrongExplanations[i].isEmpty {
-                    Text(card.wrongExplanations[i]).font(.subheadline).foregroundStyle(Palette.redText).fixedSize(horizontal: false, vertical: true)
+                    Text(card.wrongExplanations[i].glued).font(.subheadline).foregroundStyle(Palette.redText).fixedSize(horizontal: false, vertical: true)
                 }
                 if isRight, choice == i || second == i {
                     Text(T("learn.yours")).font(.footnote).foregroundStyle(Palette.muted)
@@ -229,11 +229,7 @@ struct LearnView: View {
         .contentShape(Rectangle())
         // Kein Button: Ein Wisch innerhalb der Zeile würde sonst beim Loslassen als Antwort zählen.
         .onTapGesture { if isStruck { toggleStrike(i) } else { pick(i, card) } }
-        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { value in
-            guard !revealed, !isWrong, abs(value.translation.width) > 50,
-                  abs(value.translation.width) > abs(value.translation.height) * 1.5 else { return }
-            toggleStrike(i)
-        })
+        .onSideSwipe { if !revealed, !isWrong { toggleStrike(i) } }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(optionLabel(i, card, isRight: isRight, isWrong: isWrong))
         .accessibilityAddTraits(choice == i || second == i ? [.isButton, .isSelected] : .isButton)
@@ -245,6 +241,7 @@ struct LearnView: View {
 
     private func optionLabel(_ i: Int, _ card: StudyCard, isRight: Bool, isWrong: Bool) -> String {
         var parts = ["\(LetterDot.name(i)): \(card.options[i])"]
+        if struck.contains(i), !revealed { parts.append(T("learn.struck")) }
         if isRight { parts.append(T("exam.right")) }
         if isWrong {
             parts.append(T("learn.wrong"))
@@ -376,7 +373,7 @@ struct LearnView: View {
 
     private func toggleStrike(_ i: Int) {
         Haptics.tick()
-        withAnimation(.easeOut(duration: 0.15)) {
+        withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) {
             if struck.contains(i) { struck.remove(i) } else { struck.insert(i) }
         }
     }
@@ -397,7 +394,7 @@ struct LearnView: View {
         if index >= queue.count { Haptics.success() }
     }
 
-    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotDone YES` beendet.
+    /// Nur für Bildschirmfotos: `-shotAt 2` springt, `-shotReveal YES` deckt auf, `-shotChoice right|wrong` antwortet, `-shotStrike YES` deckt zwei Antworten ab, `-shotDone YES` beendet.
     private func prepareShot() {
         let defaults = UserDefaults.standard
         guard defaults.bool(forKey: "shotLearn"), index == 0 else { return }
@@ -408,6 +405,7 @@ struct LearnView: View {
         index = min(max(0, defaults.integer(forKey: "shotAt")), max(0, queue.count - 1))
         if defaults.bool(forKey: "shotReveal") { revealed = true; peeled = 1 }
         guard let card, card.isQuestion else { return }
+        if defaults.bool(forKey: "shotStrike") { struck = Set(card.options.indices.filter { $0 != card.correctIndex }.prefix(2)) }
         switch defaults.string(forKey: "shotChoice") {
         case "right": pick(card.correctIndex, card)
         case "wrong": pick(card.correctIndex == 0 ? 1 : 0, card)

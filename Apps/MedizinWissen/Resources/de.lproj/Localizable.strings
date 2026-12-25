@@ -89,7 +89,7 @@
 "learn.next.soon" = "kommt gleich";
 "learn.next.today" = "heute";
 "learn.next.tomorrow" = "morgen";
-"learn.pick" = "Tippe auf deine Antwort. Wische eine weg, die du ausschließt.";
+"learn.pick" = "Tippe auf deine Antwort. Wische über eine andere, um sie abzudecken.";
 "learn.progress" = "%d von %d";
 "learn.question" = "Fallfrage";
 "learn.reveal" = "Aufdecken";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Zuletzt falsch";
 "practice.subject" = "Fach";
 "practice.subject.all" = "Alle Fächer";
-"practice.title" = "Ohne Uhr";
 "profile.day.done" = "alles aufgedeckt";
 "profile.day.none" = "nichts";
 "profile.exam" = "Datum";
@@ -306,13 +305,17 @@
 "tab.me" = "Ich";
 "tab.practice" = "Üben";
 "today.goal" = "Eine Runde dauert höchstens %d Min.";
-"today.minutes" = "Etwa %d Minuten.";
-"today.minutes.one" = "Etwa %d Minute.";
+"today.minutes" = "Aus deinen Skripten für heute ausgesucht, etwa %d Minuten.";
+"today.minutes.one" = "Aus deinen Skripten für heute ausgesucht, etwa %d Minute.";
 "today.more" = "Weiter üben";
 "today.next" = "Die nächste Stelle wird %@ verdeckt.";
 "today.none" = "Heute ist nichts verdeckt.";
-"today.questions" = "%d Fragen, etwa %d Min.";
+"today.questions" = "%d Fragen aus deinen Skripten, etwa %d Min.";
 "today.title" = "%d Stellen sind heute verdeckt.";
 "today.title.one" = "%d Stelle ist heute verdeckt.";
 "welcome.body" = "Fotografiere eine Seite. Die Antworten werden verdeckt, du deckst sie wieder auf.";
 "welcome.title" = "Dein Skript fragt dich ab.";
+"learn.struck" = "abgedeckt";
+"practice.sub" = "Fallfragen und Karten für die Prüfung, frei gewählt oder auf Zeit.";
+"q.line.level" = "Ausbildung";
+"q.open" = "noch offen";

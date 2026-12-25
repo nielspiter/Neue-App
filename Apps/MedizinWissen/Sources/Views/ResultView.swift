@@ -396,9 +396,9 @@ private struct EntryText: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if !vignette.isEmpty { Text(vignette).font(.subheadline).foregroundStyle(Palette.muted) }
-            Text(front).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(answer).foregroundStyle(Palette.ink)
+            if !vignette.isEmpty { Text(vignette.glued).font(.subheadline).foregroundStyle(Palette.muted) }
+            Text(front.glued).font(.body.weight(.semibold)).foregroundStyle(Palette.ink)
+            Text(answer.glued).foregroundStyle(Palette.ink)
             Text(source).font(.footnote).foregroundStyle(Palette.muted)
             if check { Text(T("learn.check")).font(.subheadline).foregroundStyle(Palette.redText) }
         }

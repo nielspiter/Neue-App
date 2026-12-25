@@ -37,8 +37,9 @@ struct PracticeView: View {
                     }
                     .padding(.top, 10)
                 } else {
+                    Text(T("practice.sub")).foregroundStyle(Palette.muted).fixedSize(horizontal: false, vertical: true).padding(.top, 6)
                     preview
-                    builder
+                    builder.padding(.top, 18)
                     timed.padding(.top, 36)
                 }
                 if !exams.isEmpty { history.padding(.top, 36) }
@@ -77,7 +78,6 @@ struct PracticeView: View {
                 .pageEdges()
                 .padding(.horizontal, -Palette.margin)
                 .padding(.top, 14)
-                .padding(.bottom, 24)
                 .accessibilityHidden(true)
         }
     }
@@ -137,49 +137,72 @@ struct PracticeView: View {
 
     // MARK: Eigene Runde
 
+    /// Erst der Knopf, darunter die Auswahl in einer Zeile.
     private var builder: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(T("practice.title")).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
-            Text(T("practice.footer")).font(.subheadline).foregroundStyle(Palette.muted)
-            ValueRow(title: T("practice.subject")) {
-                Picker(T("practice.subject"), selection: Binding(
-                    get: { filter.subject },
-                    set: { filter.subject = $0; filter.deckID = nil }
-                )) { subjectOptions }
-                .tint(Palette.muted)
-            }
-            ValueRow(title: T("practice.deck")) {
-                Picker(T("practice.deck"), selection: $filter.deckID) {
-                    Text(T("practice.deck.all")).tag(UUID?.none)
-                    ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
-                        Text(deck.title).tag(UUID?.some(deck.id))
-                    }
-                }
-                .tint(Palette.muted)
-            }
-            ValueRow(title: T("practice.state")) {
-                Picker(T("practice.state"), selection: $filter.state) {
-                    ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
-                }
-                .tint(Palette.muted)
-            }
-            ValueRow(title: T("practice.kind")) {
-                Picker(T("practice.kind"), selection: $filter.kind) {
-                    ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
-                }
-                .tint(Palette.muted)
-            }
+        VStack(alignment: .leading, spacing: 12) {
             Button(picked.isEmpty ? T("practice.none") : TN("practice.start", sessionCards.count)) {
                 session = LearnSession(cards: sessionCards.shuffled())
             }
             .buttonStyle(.ink)
             .disabled(picked.isEmpty)
-            .padding(.top, 14)
-            if picked.count > sessionCards.count {
-                Text(T("practice.capped", picked.count, goal)).font(.footnote).foregroundStyle(Palette.muted).padding(.top, 6)
+            if typeSize.isAccessibilitySize { filterList } else { filterLine }
+            Text(picked.count > sessionCards.count ? T("practice.capped", picked.count, goal) : T("practice.footer"))
+                .font(.footnote)
+                .foregroundStyle(Palette.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// Rollt zur Seite, wenn eine lange Auswahl nicht in die Zeile passt.
+    private var filterLine: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                FilterChip(title: T("practice.subject"), value: filter.subject.isEmpty ? nil : Subjects.title(filter.subject)) { subjectPicker }
+                FilterChip(title: T("practice.deck"), value: decks.first { $0.id == filter.deckID }?.title) { deckPicker }
+                FilterChip(title: T("practice.state"), value: filter.state == .all ? nil : name(filter.state)) { statePicker }
+                FilterChip(title: T("practice.kind"), value: filter.kind == .all ? nil : name(filter.kind)) { kindPicker }
+            }
+            .padding(.horizontal, Palette.margin)
+        }
+        .padding(.horizontal, -Palette.margin)
+    }
+
+    /// Größte Schrift: untereinander, damit jede Auswahl ganz lesbar ist.
+    private var filterList: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ValueRow(title: T("practice.subject")) { subjectPicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.deck")) { deckPicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.state")) { statePicker.tint(Palette.muted) }
+            ValueRow(title: T("practice.kind")) { kindPicker.tint(Palette.muted) }
+        }
+    }
+
+    private var subjectPicker: some View {
+        Picker(T("practice.subject"), selection: Binding(
+            get: { filter.subject },
+            set: { filter.subject = $0; filter.deckID = nil }
+        )) { subjectOptions }
+    }
+
+    private var deckPicker: some View {
+        Picker(T("practice.deck"), selection: $filter.deckID) {
+            Text(T("practice.deck.all")).tag(UUID?.none)
+            ForEach(decks.filter { filter.subject.isEmpty || $0.subject == filter.subject }) { deck in
+                Text(deck.title).tag(UUID?.some(deck.id))
             }
         }
-        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var statePicker: some View {
+        Picker(T("practice.state"), selection: $filter.state) {
+            ForEach(PracticeFilter.State.allCases) { Text(name($0)).tag($0) }
+        }
+    }
+
+    private var kindPicker: some View {
+        Picker(T("practice.kind"), selection: $filter.kind) {
+            ForEach(PracticeFilter.Kind.allCases) { Text(name($0)).tag($0) }
+        }
     }
 
     /// Zuerst Fälliges, dann der Rest; nicht mehr, als ins Tagesziel passt.
@@ -227,5 +250,38 @@ struct PracticeView: View {
                 .accessibilityElement(children: .combine)
             }
         }
+    }
+}
+
+/// Eine Auswahl der Runde als kleiner Knopf: nennt den Filter, nach der Wahl den gewählten Wert mit kräftiger Linie.
+private struct FilterChip<Options: View>: View {
+    let title: String
+    let value: String?
+    @ViewBuilder let options: () -> Options
+
+    /// Lange Skriptnamen kürzen, damit die anderen Filter in Reichweite bleiben.
+    private var short: String {
+        let text = value ?? title
+        return text.count > 24 ? String(text.prefix(23)) + "…" : text
+    }
+
+    var body: some View {
+        Menu {
+            options().pickerStyle(.inline)
+        } label: {
+            HStack(spacing: 5) {
+                Text(short)
+                Image(systemName: "chevron.down").font(.caption2.weight(.semibold))
+            }
+            .font(.subheadline.weight(value == nil ? .regular : .semibold))
+            .foregroundStyle(Palette.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 44)
+            .background(Palette.card, in: Capsule())
+            .overlay(Capsule().stroke(value == nil ? Palette.line : Palette.ink, lineWidth: value == nil ? 1 : 1.5))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel(title)
+        .accessibilityValue(value ?? "")
     }
 }

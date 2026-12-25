@@ -12,6 +12,9 @@ struct ExamView: View {
     @Environment(\.modelContext) private var context
     @State private var index = 0
     @State private var answers: [Int: Int] = [:]
+    /// Ausgeschlossene Antworten je Frage; ohne Einfluss auf die Auswertung.
+    @State private var struck: [Int: Set<Int>] = [:]
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var startedAt = Date.now
     @State private var isFinished = false
     @State private var usedSeconds = 0
@@ -29,6 +32,9 @@ struct ExamView: View {
         .bogenHintergrund()
         .task {
             if UserDefaults.standard.string(forKey: "shotExam") == "result" { answerForShot() }
+            if UserDefaults.standard.bool(forKey: "shotStrike"), let card = cards.first {
+                struck[0] = Set(card.options.indices.filter { $0 != card.correctIndex }.prefix(2))
+            }
             while !Task.isCancelled, !isFinished {
                 if Date.now >= endsAt { submit() } else { try? await Task.sleep(for: .milliseconds(500)) }
             }
@@ -77,35 +83,66 @@ struct ExamView: View {
 
     private func question(_ card: StudyCard) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
-            Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+            if !card.vignette.isEmpty { Text(card.vignette.glued).foregroundStyle(Palette.ink) }
+            Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink).accessibilityAddTraits(.isHeader)
             VStack(spacing: 2) {
-                ForEach(card.options.indices, id: \.self) { i in
-                    let isChosen = answers[index] == i
-                    Button {
-                        Haptics.tick()
-                        answers[index] = isChosen ? nil : i
-                    } label: {
-                        HStack(alignment: .top, spacing: 12) {
-                            LetterDot(letter: LetterDot.name(i), isSelected: isChosen)
-                            Text(card.options[i])
-                                .fontWeight(isChosen ? .semibold : .regular)
-                                .foregroundStyle(Palette.ink)
-                                .multilineTextAlignment(.leading)
-                                .padding(.top, 3)
-                            Spacer(minLength: 0)
-                        }
-                        .padding(.vertical, 9)
-                        .frame(minHeight: 46)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(LetterDot.name(i)): \(card.options[i])")
-                    .accessibilityAddTraits(isChosen ? .isSelected : [])
-                }
+                ForEach(card.options.indices, id: \.self) { i in option(i, card) }
+            }
+            // Nur bei der ersten Frage und bis zur ersten Antwort: wie man eine Antwort abdeckt.
+            if index == 0, answers.isEmpty, struck.isEmpty {
+                Text(T("learn.pick")).font(.footnote).foregroundStyle(Palette.muted)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    /// Eine Antwort: antippen wählt, zur Seite wischen klebt einen Streifen darüber; antippen oder noch einmal wischen zieht ihn ab.
+    private func option(_ i: Int, _ card: StudyCard) -> some View {
+        let isChosen = answers[index] == i
+        let isStruck = struck[index]?.contains(i) ?? false
+        let name = LetterDot.name(i)
+        let spoken = "\(name): \(card.options[i])"
+        return HStack(alignment: .top, spacing: 12) {
+            LetterDot(letter: name, isSelected: isChosen)
+            Text(card.options[i].glued)
+                .fontWeight(isChosen ? .semibold : .regular)
+                .foregroundStyle(Palette.ink)
+                .multilineTextAlignment(.leading)
+                .covered(by: isStruck)
+                .padding(.top, 3)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 9)
+        .frame(minHeight: 46)
+        .contentShape(Rectangle())
+        // Kein Button: Ein Wisch innerhalb der Zeile würde sonst beim Loslassen als Antwort zählen.
+        .onTapGesture { if isStruck { toggleStrike(i) } else { choose(i) } }
+        .onSideSwipe { toggleStrike(i) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isStruck ? spoken + ". " + T("learn.struck") : spoken)
+        .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { if isStruck { toggleStrike(i) } else { choose(i) } }
+        .accessibilityAction(named: Text(isStruck ? T("learn.unstrike", name) : T("learn.strike", name))) { toggleStrike(i) }
+    }
+
+    private func choose(_ i: Int) {
+        Haptics.tick()
+        answers[index] = answers[index] == i ? nil : i
+    }
+
+    /// Eine abgedeckte Antwort ist nicht mehr gewählt.
+    private func toggleStrike(_ i: Int) {
+        Haptics.tick()
+        withAnimation(.easeInOut(duration: reduceMotion ? 0 : 0.3)) {
+            var set = struck[index] ?? []
+            if set.contains(i) {
+                set.remove(i)
+            } else {
+                set.insert(i)
+                if answers[index] == i { answers[index] = nil }
+            }
+            struck[index] = set
+        }
     }
 
     private var controls: some View {
@@ -193,12 +230,12 @@ struct ExamResultView: View {
 
     private func review(_ card: StudyCard, choice: Int?) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
-            Text(card.front).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+            if !card.vignette.isEmpty { Text(card.vignette.glued).foregroundStyle(Palette.ink) }
+            Text(card.front.glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
             if let choice, card.options.indices.contains(choice) {
                 line(card.options[choice], LetterDot.name(choice), .wrong)
                 if choice < card.wrongExplanations.count, !card.wrongExplanations[choice].isEmpty {
-                    Text(card.wrongExplanations[choice]).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 28)
+                    Text(card.wrongExplanations[choice].glued).font(.subheadline).foregroundStyle(Palette.redText).padding(.leading, 28)
                 }
             } else {
                 Text(T("exam.unanswered")).foregroundStyle(Palette.redText)
@@ -207,7 +244,7 @@ struct ExamResultView: View {
                 line(card.options[card.correctIndex], LetterDot.name(card.correctIndex), .known)
             }
             SourceLine(card: card) { source = card }
-            Text(card.back).foregroundStyle(Palette.ink)
+            Text(card.back.glued).foregroundStyle(Palette.ink)
             SourceNote(card: card, showsQuote: card.place == nil) { source = card }
         }
     }

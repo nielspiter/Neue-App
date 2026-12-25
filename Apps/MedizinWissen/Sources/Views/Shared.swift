@@ -58,7 +58,7 @@ struct SourceSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     if !card.sourceQuote.isEmpty {
-                        Text(T("quote", card.sourceQuote)).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
+                        Text(T("quote", card.sourceQuote).glued).font(.title3.weight(.semibold)).foregroundStyle(Palette.ink)
                     }
                     if let page = card.page {
                         if searched, card.place == nil {
@@ -251,8 +251,8 @@ struct CardDetailSheet: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if !card.vignette.isEmpty { Text(card.vignette).foregroundStyle(Palette.ink) }
-            Text(card.front).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
+            if !card.vignette.isEmpty { Text(card.vignette.glued).foregroundStyle(Palette.ink) }
+            Text(card.front.glued).font(.title2.weight(.semibold)).foregroundStyle(Palette.ink)
             if card.isQuestion {
                 ForEach(card.options.indices, id: \.self) { i in
                     AnswerLine(letter: LetterDot.name(i), text: card.options[i], mark: i == card.correctIndex ? .known : nil)
@@ -260,7 +260,7 @@ struct CardDetailSheet: View {
                         .accessibilityAddTraits(i == card.correctIndex ? .isSelected : [])
                 }
             }
-            Text(card.back).foregroundStyle(Palette.ink)
+            Text(card.back.glued).foregroundStyle(Palette.ink)
         }
     }
 }

@@ -89,7 +89,7 @@
 "learn.next.soon" = "komt zo terug";
 "learn.next.today" = "vandaag";
 "learn.next.tomorrow" = "morgen";
-"learn.pick" = "Tik op je antwoord. Veeg weg wat je uitsluit.";
+"learn.pick" = "Tik op je antwoord. Veeg over een ander antwoord om het af te plakken.";
 "learn.progress" = "%d van %d";
 "learn.question" = "Casusvraag";
 "learn.reveal" = "Onthullen";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Laatst fout";
 "practice.subject" = "Vak";
 "practice.subject.all" = "Alle vakken";
-"practice.title" = "Zonder klok";
 "profile.day.done" = "alles onthuld";
 "profile.day.none" = "niets";
 "profile.exam" = "Datum";
@@ -306,13 +305,17 @@
 "tab.me" = "Ik";
 "tab.practice" = "Oefenen";
 "today.goal" = "Een ronde duurt hooguit %d min.";
-"today.minutes" = "Ongeveer %d minuten.";
-"today.minutes.one" = "Ongeveer %d minuut.";
+"today.minutes" = "Voor vandaag gekozen uit je dictaten, ongeveer %d minuten.";
+"today.minutes.one" = "Voor vandaag gekozen uit je dictaten, ongeveer %d minuut.";
 "today.more" = "Verder oefenen";
 "today.next" = "De volgende plek wordt %@ afgeplakt.";
 "today.none" = "Vandaag is niets afgeplakt.";
-"today.questions" = "%d vragen, ongeveer %d min.";
+"today.questions" = "%d vragen uit je dictaten, ongeveer %d min.";
 "today.title" = "Vandaag zijn %d plekken afgeplakt.";
 "today.title.one" = "Vandaag is %d plek afgeplakt.";
 "welcome.body" = "Fotografeer een pagina. De antwoorden worden afgeplakt, jij maakt ze weer vrij.";
 "welcome.title" = "Je dictaat overhoort je.";
+"learn.struck" = "afgeplakt";
+"practice.sub" = "Casusvragen en flashcards voor het tentamen, naar keuze of op tijd.";
+"q.line.level" = "Opleiding";
+"q.open" = "nog open";

@@ -89,7 +89,7 @@
 "learn.next.soon" = "in this round";
 "learn.next.today" = "today";
 "learn.next.tomorrow" = "tomorrow";
-"learn.pick" = "Tap your answer. Swipe away one you rule out.";
+"learn.pick" = "Tap your answer. Swipe across another one to cover it.";
 "learn.progress" = "%d of %d";
 "learn.question" = "Case question";
 "learn.reveal" = "Uncover";
@@ -162,7 +162,6 @@
 "practice.state.wrong" = "Wrong last time";
 "practice.subject" = "Subject";
 "practice.subject.all" = "All subjects";
-"practice.title" = "No clock";
 "profile.day.done" = "all uncovered";
 "profile.day.none" = "nothing";
 "profile.exam" = "Date";
@@ -306,13 +305,17 @@
 "tab.me" = "Me";
 "tab.practice" = "Practise";
 "today.goal" = "One round takes up to %d min.";
-"today.minutes" = "About %d minutes.";
-"today.minutes.one" = "About %d minute.";
+"today.minutes" = "Picked for today from your notes, about %d minutes.";
+"today.minutes.one" = "Picked for today from your notes, about %d minute.";
 "today.more" = "Keep practising";
 "today.next" = "The next spot gets covered %@.";
 "today.none" = "Nothing is covered today.";
-"today.questions" = "%d questions, about %d min.";
+"today.questions" = "%d questions from your notes, about %d min.";
 "today.title" = "%d spots are covered today.";
 "today.title.one" = "%d spot is covered today.";
 "welcome.body" = "Photograph a page. The answers get covered, and you uncover them again.";
 "welcome.title" = "Your notes quiz you.";
+"learn.struck" = "covered";
+"practice.sub" = "Case questions and cards for the exam, picked by you or timed.";
+"q.line.level" = "Course";
+"q.open" = "still open";

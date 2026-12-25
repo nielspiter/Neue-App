@@ -147,7 +147,7 @@ struct PageTitle: View {
     }
 
     var body: some View {
-        Text(text)
+        Text(text.glued)
             .font(.system(size: size * min(scale, 1.45), weight: .semibold))
             .tracking(-0.4)
             .foregroundStyle(Palette.ink)
@@ -176,7 +176,7 @@ struct ValueRow<Value: View>: View {
 extension AttributedString {
     /// Text mit Textmarker: Er liegt Zeile für Zeile genau auf den Wörtern, wie im Skript.
     static func marked(_ text: String, _ isMarked: Bool = true) -> AttributedString {
-        var line = AttributedString(text)
+        var line = AttributedString(text.glued)
         if isMarked { line.swiftUI.backgroundColor = Palette.marker }
         return line
     }
