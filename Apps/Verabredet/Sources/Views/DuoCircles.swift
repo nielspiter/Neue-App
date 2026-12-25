@@ -2,15 +2,16 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Stand eines Plans in der Sprache der App: zwei Kreise. Links, wer etwas vorhat, rechts der Platz daneben.
+/// Stand eines Plans in der Sprache der App: zwei Kreise. Vorn die andere Person, dahinter der Platz neben ihr. Der Platz sieht nur auf
+/// drei Arten aus: gestrichelt, zum Teil gefüllt, voll.
 enum PlanState: Equatable {
     /// Platz frei: rechts gestrichelt.
     case free
-    /// Angefragt (oder eine Anfrage wartet auf mich): rechts halb gefüllt.
+    /// Angefragt (oder eine Anfrage wartet auf mich): rechts ein Ring, zum Teil gefüllt.
     case applied
     /// Zugesagt: rechts voll, die Kreise rücken zusammen.
     case agreed
-    /// Vergeben, zurückgezogen, abgesagt oder vorbei: rechts grau.
+    /// Vergeben, zurückgezogen, abgesagt oder vorbei: Es gibt keinen zweiten Platz mehr, nur die andere Person steht da.
     case closed
 
     var a11yKey: String {
@@ -43,10 +44,12 @@ enum Seat: Equatable {
 }
 
 extension DatingService {
-    /// Die zwei Plätze eines Plans. Beim eigenen Plan sitze ich links, rechts wartet der Platz auf die Person, der ich zusage.
+    /// Die zwei Plätze eines Plans. Vorn sitzt immer die andere Person, auch beim eigenen Plan, sobald ich zugesagt habe. Vorher sitze
+    /// ich vorn und der Platz neben mir wartet.
     func seats(for plan: DatePlan) -> (left: Seat, right: Seat) {
         guard isMine(plan) else { return (person(plan.ownerID).map(Seat.person) ?? .nobody, .me) }
-        return (.me, meeting(for: plan.id).flatMap { person($0.partnerID) }.map(Seat.person) ?? .nobody)
+        guard let partner = meeting(for: plan.id).flatMap({ person($0.partnerID) }) else { return (.me, .nobody) }
+        return (.person(partner), .me)
     }
 }
 
@@ -73,34 +76,110 @@ struct Portrait: View {
     }
 }
 
-/// Zwei Kreise: das Bild eines Plans, in jeder Größe gleich. Frei gestrichelt mit „Sie?“, angefragt bis zur Hälfte gefüllt mit „Sie“,
-/// zugesagt voll und näher zusammen.
+/// Der Platz neben der anderen Person, in jeder Größe gleich gezeichnet: frei gestrichelt, angefragt ein Ring mit etwas Füllung,
+/// zugesagt voll. Das sind alle Arten, die es in der App gibt.
+struct SeatCircle: View {
+    /// Fehlt der Dienst in der Umgebung (Einstieg), steht statt des eigenen Fotos „Sie“.
+    @Environment(ActiveDatingService.self) private var dating: ActiveDatingService?
+    /// Für wen der Platz ist: ich oder, beim eigenen Plan, noch niemand.
+    let seat: Seat
+    let state: PlanState
+    let size: CGFloat
+    /// Unter 60 Punkt wäre das Wort zu klein zum Lesen.
+    var wordy = true
+
+    /// So hoch ist der Platz gefüllt, wenn angefragt ist: gut zu sehen, und das „Sie“ steht frei darüber.
+    static let appliedFill: CGFloat = 0.35
+
+    var body: some View {
+        ZStack {
+            Circle().fill(Palette.paper)
+            // Ein Zweig für alle Stände: Nur so ist es für SwiftUI derselbe Kreis, der sich bei der Zusage von unten füllt.
+            Rectangle()
+                .fill(Palette.accent.opacity(state == .applied ? 0.26 : 1))
+                .frame(height: size * fill)
+                .frame(height: size, alignment: .bottom)
+                .clipShape(Circle())
+            Circle().strokeBorder(Palette.accent, style: stroke)
+            content
+        }
+        .frame(width: size, height: size)
+    }
+
+    private var fill: CGFloat {
+        switch state {
+        case .free, .closed: return 0
+        case .applied: return Self.appliedFill
+        case .agreed: return 1
+        }
+    }
+
+    private var line: CGFloat { size < 30 ? 1.6 : 2 }
+
+    private var stroke: StrokeStyle {
+        guard state == .free else { return StrokeStyle(lineWidth: line) }
+        return StrokeStyle(lineWidth: line, lineCap: .round, dash: size < 30 ? [2.6, 3] : size < 60 ? [4, 4.3] : [5.6, 5.2])
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if state == .agreed {
+            occupied
+        } else if wordy, state == .applied {
+            word(seat == .me ? T("circle.you") : "?", 0.2).offset(y: -size * 0.06)
+        } else if wordy {
+            // Der vordere Kreis verdeckt links ein Stück: Das Wort steht in der Mitte dessen, was frei ist.
+            word(seat == .me ? T("circle.you.ask") : "?", seat == .me ? 0.165 : 0.24).offset(x: size * 0.05)
+        }
+    }
+
+    @ViewBuilder
+    private var occupied: some View {
+        switch seat {
+        case .person(let person):
+            Portrait(person: person, size: size)
+        case .me:
+            if let photo = dating?.myPhoto.flatMap(PhotoStore.load) {
+                Image(uiImage: photo).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
+            } else if wordy {
+                word(T("circle.you"), 0.2, Palette.onAccent)
+            } else {
+                Image(systemName: "person.fill").font(.system(size: size * 0.46)).foregroundStyle(Palette.onAccent)
+            }
+        case .nobody:
+            EmptyView()
+        }
+    }
+
+    private func word(_ text: String, _ share: CGFloat, _ color: Color = Palette.accent) -> some View {
+        Text(text).font(Typo.inter(max(13, size * share), .semibold)).tracking(-0.2)
+            .foregroundStyle(color)
+            .lineLimit(1).minimumScaleFactor(0.5)
+            .frame(width: size * 0.76, height: size)
+    }
+}
+
+/// Zwei Kreise: das Bild eines Plans. Vorn immer die andere Person (beim eigenen Plan ohne Zusage ich), dahinter der Platz daneben.
 struct DuoCircles: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Fehlt der Dienst in der Umgebung (Begrüßung), steht statt des eigenen Fotos „Sie“.
-    @Environment(ActiveDatingService.self) private var dating: ActiveDatingService?
     let left: Seat
     let right: Seat
     let state: PlanState
-    var size: CGFloat = 88
-    /// Solange der Platz frei ist: wie weit der eigene Satz schon ist (0 bis 1). Der Kreis füllt sich dabei bis zur Hälfte, bleibt aber
-    /// gestrichelt, denn angefragt ist erst nach dem Senden.
-    var draft: CGFloat = 0
+    var size: CGFloat = 96
     /// Wird vorgelesen, wenn der Stand nicht daneben als Text steht.
     var spoken = true
 
     static func overlap(_ state: PlanState) -> CGFloat { state == .agreed ? 0.20 : 0.14 }
 
-    /// Breite beider Kreise zusammen.
-    static func width(_ size: CGFloat, state: PlanState) -> CGFloat { size * (2 - overlap(state)) }
+    /// Breite beider Kreise zusammen. Ist der Plan vergeben, steht nur noch einer da.
+    static func width(_ size: CGFloat, state: PlanState) -> CGFloat { state == .closed ? size : size * (2 - overlap(state)) }
 
     var body: some View {
         HStack(spacing: -size * Self.overlap(state)) {
-            ringed { filled(left) }.zIndex(state == .agreed ? 0 : 1)
-            ringed { place }.zIndex(state == .agreed ? 1 : 0)
+            ringed { front }.zIndex(1)
+            if state != .closed { ringed { SeatCircle(seat: right, state: state, size: size) } }
         }
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.5), value: state)
-        .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: draft)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label)
         .accessibilityHidden(!spoken)
@@ -117,118 +196,28 @@ struct DuoCircles: View {
 
     /// Ring in der Farbe des Grunds, damit sich die Kreise voneinander und vom Bild lösen.
     private func ringed<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        let ring = max(2, size * 0.045)
-        return content()
+        content()
             .frame(width: size, height: size)
-            .background { Circle().fill(Palette.paper).padding(-ring) }
+            .background { Circle().fill(Palette.paper).padding(-max(2, size * 0.045)) }
     }
 
-    /// Ein besetzter Platz.
     @ViewBuilder
-    private func filled(_ seat: Seat) -> some View {
-        switch seat {
-        case .person(let person):
-            Portrait(person: person, size: size)
-        case .me:
-            if let photo = myPhoto {
-                Image(uiImage: photo).resizable().scaledToFill().frame(width: size, height: size).clipShape(Circle())
-            } else {
-                ZStack {
-                    Circle().fill(Palette.accent)
-                    word(T("circle.you"), Palette.onAccent)
-                }
-            }
-        case .nobody:
-            ZStack {
-                Circle().fill(Palette.paper)
-                Circle().strokeBorder(Palette.accent, style: dashes)
-                word("?", Palette.accent)
-            }
+    private var front: some View {
+        switch left {
+        case .person(let person): Portrait(person: person, size: size)
+        case .me: SeatCircle(seat: .me, state: .agreed, size: size)
+        case .nobody: SeatCircle(seat: .nobody, state: .free, size: size)
         }
-    }
-
-    /// Der rechte Kreis: der Platz, um den es geht.
-    @ViewBuilder
-    private var place: some View {
-        switch state {
-        case .applied, .agreed:
-            // Ein Zweig für beide Stände: Nur so ist es für SwiftUI derselbe Kreis, der sich bei der Zusage von unten füllt.
-            pending(fill: state == .agreed ? 1 : 0.5)
-        case .free:
-            ZStack {
-                Circle().fill(Palette.paper)
-                if draft > 0 { level(0.5 * min(1, draft)) }
-                Circle().strokeBorder(Palette.accent, style: dashes)
-                word(right == .me ? T("circle.you.ask") : "?", Palette.accent)
-            }
-        case .closed:
-            ZStack {
-                Circle().fill(Palette.card)
-                Circle().strokeBorder(Palette.hair, lineWidth: 2)
-            }
-        }
-    }
-
-    private func pending(fill: CGFloat) -> some View {
-        ZStack {
-            Circle().fill(Palette.paper)
-            level(fill)
-            Circle().strokeBorder(Palette.accent, lineWidth: 2)
-            if fill < 1 {
-                word(right == .me ? T("circle.you") : "?", Palette.accent)
-            } else if right == .me, myPhoto == nil {
-                word(T("circle.you"), Palette.onAccent)
-            } else {
-                filled(right)
-            }
-        }
-    }
-
-    /// Füllung von unten, wie in der Tagesleiste.
-    private func level(_ fill: CGFloat) -> some View {
-        Rectangle()
-            .fill(Palette.accent.opacity(fill < 1 ? 0.26 : 1))
-            .frame(height: size * fill)
-            .frame(height: size, alignment: .bottom)
-            .clipShape(Circle())
-    }
-
-    private var dashes: StrokeStyle { StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5.6, 5.2]) }
-
-    private var myPhoto: UIImage? { dating?.myPhoto.flatMap(PhotoStore.load) }
-
-    private func word(_ text: String, _ color: Color) -> some View {
-        Text(text).font(Typo.inter(size * 0.2, .semibold)).tracking(-0.2)
-            .foregroundStyle(color)
-            .lineLimit(1).minimumScaleFactor(0.5)
-            .padding(.horizontal, size * 0.1)
-            .frame(width: size, height: size)
     }
 }
 
-/// Der Stand klein in der Tagesleiste: dunkel die andere Person, in Jade mein Platz. Füllt sich wie die großen Kreise von unten.
-struct StateDots: View {
+/// Der Stand klein in der Tagesleiste: ein Kreis je Plan, gezeichnet wie der Platz neben der anderen Person.
+struct StateMark: View {
     let state: PlanState
-    var height: CGFloat = 13
+    var size: CGFloat = 13
 
     var body: some View {
-        HStack(spacing: state == .agreed ? -height * 0.35 : height * 0.12) {
-            Circle().fill(Palette.ink2).frame(width: height, height: height)
-            ZStack {
-                if state == .agreed || state == .closed {
-                    Circle().fill(state == .closed ? Palette.sub.opacity(0.4) : Palette.accent)
-                } else {
-                    if state == .applied {
-                        Circle().fill(Palette.accent)
-                            .mask(alignment: .bottom) { Rectangle().frame(height: height / 2) }
-                    }
-                    Circle().strokeBorder(Palette.accent, lineWidth: 1.5)
-                }
-            }
-            .frame(width: height, height: height)
-        }
-        .frame(width: height * 2.12, height: height)
-        .accessibilityHidden(true)
+        SeatCircle(seat: .nobody, state: state, size: size, wordy: false).accessibilityHidden(true)
     }
 }
 

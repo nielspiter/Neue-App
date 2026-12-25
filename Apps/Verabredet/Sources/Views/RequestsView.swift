@@ -1,8 +1,8 @@
 import SwiftUI
 import PhotoCore
 
-/// Anfragen (SOLL.md P4): oben mein Plan und wer mitkommen möchte, darunter meine eigenen Anfragen. „Ja, mit Nina“ macht daraus ein
-/// Treffen und sagt allen anderen ab; das steht dabei. Zugesagtes steht nur unter „Treffen“. Ohne echte Mitglieder kommen
+/// Anfragen (SOLL.md P4): oben mein Plan und wer mitkommen möchte, zwei nebeneinander, darunter meine eigenen Anfragen. „Ja, mit Nina“
+/// macht daraus ein Treffen und sagt allen anderen ab; das steht dabei, und davor kommt eine Rückfrage (`ConfirmYes`). Zugesagtes steht nur unter „Treffen“. Ohne echte Mitglieder kommen
 /// Anfragen nur auf ausdrücklichen Tipp „Beispiel … ansehen“.
 struct RequestsView: View {
     @Environment(CoreServices.self) private var core
@@ -23,19 +23,18 @@ struct RequestsView: View {
                     if hasMenu(plans, sent) { menu(plans, sent) }
                 }
                 // Einmal für die ganze Seite, wie in der Woche.
-                if showsSamples(plans, sent) { Mark(text: T("week.samples")).padding(.top, 1) }
+                if showsSamples(plans, sent) { Txt(T("week.samples"), .foot, Palette.sub) }
                 PausedBanner()
                 if plans.isEmpty, sent.isEmpty {
                     NoRequests()
                 } else {
                     if !plans.isEmpty {
-                        Heading(P("mine.yours", plans.count)).padding(.top, 18)
                         ForEach(plans) { plan in
                             OwnPlanBlock(plan: plan) { shownPerson = $0 }
-                                .padding(.top, plan.id == plans.first?.id ? 10 : 30)
+                                .padding(.top, plan.id == plans.first?.id ? 16 : 34)
                         }
                     }
-                    if !sent.isEmpty { sentBlock(sent).padding(.top, plans.isEmpty ? 18 : 24) }
+                    if !sent.isEmpty { sentBlock(sent).padding(.top, plans.isEmpty ? 18 : 30) }
                     if plans.isEmpty {
                         Pill(T("meetings.empty.propose"), .second) { nav.showPropose = true }.padding(.top, 24)
                     }
@@ -122,7 +121,6 @@ struct RequestsView: View {
             Heading(P("mine.sent.title", sent.count))
             ForEach(sent) { application in
                 if let plan = dating.plan(application.planID) {
-                    if application.id != sent.first?.id { Hair() }
                     sentRow(application, plan: plan)
                 }
             }
@@ -131,11 +129,10 @@ struct RequestsView: View {
     }
 
     private func sentRow(_ application: PlanApplication, plan: DatePlan) -> some View {
-        let seats = dating.seats(for: plan)
-        return Button { nav.open(planID: plan.id) } label: {
-            DuoRow(left: seats.left, right: seats.right, state: dating.state(of: plan, now: nav.now),
-                   when: PlanText.day(plan.start, now: nav.now) + ", " + plan.start.timeText,
-                   title: PlanText.title(plan.what), line: status(application, plan: plan))
+        Button { nav.open(planID: plan.id) } label: {
+            DuoRow(plan: plan, front: dating.person(plan.ownerID).map(Seat.person) ?? .nobody,
+                   second: .seat(dating.state(of: plan, now: nav.now)), when: PlanText.when(plan.start, now: nav.now),
+                   line: status(application, plan: plan))
         }
         .buttonStyle(.plain)
         .accessibilityHint(T("plan.open.hint"))
@@ -162,34 +159,59 @@ private struct OwnPlanBlock: View {
     /// Für diesen Plan ist keine passende Beispiel-Person übrig (alle blockiert).
     @State private var noSamples = false
     @State private var error: String?
+    /// Ja getippt, während noch andere warten: erst die Rückfrage.
+    @State private var asking: ConfirmYes.Question?
 
     private var past: Bool { plan.start <= nav.now }
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
         let incoming = dating.incoming(for: plan.id)
         VStack(alignment: .leading, spacing: 0) {
             planRow
             if plan.status == .agreed {
-                Pill(T("apply.toMeeting"), .second) { nav.tab = .meetings }.padding(.top, 16)
+                Pill(T("apply.toMeeting"), .second) { nav.showMeeting(of: plan, in: dating) }.padding(.top, 16)
             } else if plan.status == .open, !past {
-                if incoming.isEmpty { waiting.padding(.top, 14) } else { requests(incoming).padding(.top, 22) }
+                if incoming.isEmpty { waiting.padding(.top, 14) } else { requests(incoming).padding(.top, 24) }
             }
             if let error { Txt(error, .note, Palette.warn, weight: .medium).padding(.top, 10) }
         }
+        .sheet(item: $asking) { question in
+            ConfirmYes(question: question) { accept(question.applicationID) }
+        }
+        #if DEBUG
+        // Bildschirmfoto der Rückfrage (`-shotConfirm YES`).
+        .onAppear {
+            guard UserDefaults.standard.bool(forKey: "shotConfirm"), let first = incoming.first(where: { $0.status == .pending }) else { return }
+            answerYes(first)
+        }
+        #endif
     }
 
     private var planRow: some View {
         HStack(alignment: .center, spacing: 14) {
-            if !typeSize.isAccessibilitySize {
-                PlaceScene(motif: .of(plan.what), light: .of(plan.start), focusX: 0.72)
-                    .frame(width: 121, height: 76)
+            if !big {
+                PlaceScene(motif: .of(plan.what), light: .of(plan.start), crop: .small, full: plan.status == .agreed)
+                    .frame(width: 104, height: 76)
                     .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
                     .opacity(past ? 0.55 : 1)
             }
             VStack(alignment: .leading, spacing: 1) {
-                Txt(PlanText.day(plan.start, now: nav.now) + ", " + plan.start.timeText, .note, Palette.sub)
-                Txt(PlanText.title(plan.what), .body, weight: .semibold, inset: typeSize.isAccessibilitySize ? 40 : 175)
-                Txt(past ? T("mine.sent.past") : plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub)
+                if big {
+                    Txt(T("mine.yours"), .note, Palette.sub)
+                    Txt(PlanText.when(plan.start, now: nav.now), .note, Palette.sub)
+                } else {
+                    Txt(T("mine.yours") + ", " + PlanText.when(plan.start, now: nav.now), .note, Palette.sub)
+                }
+                Txt(PlanText.title(plan.what), .body, weight: .semibold, inset: big ? 40 : 158)
+                if past {
+                    Txt(T("mine.sent.past"), .note, Palette.sub)
+                } else if big {
+                    Txt(plan.district, .note, Palette.sub)
+                    Txt(Durations.text(plan.durationMinutes), .note, Palette.sub)
+                } else {
+                    Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -208,34 +230,63 @@ private struct OwnPlanBlock: View {
     }
 
     private func requests(_ incoming: [PlanApplication]) -> some View {
-        let pending = incoming.filter { $0.status == .pending }
+        let pending = dating.waitingApplicants(for: plan.id)
+        let shown = incoming.filter { dating.person($0.applicantID) != nil }
         return VStack(alignment: .leading, spacing: 0) {
-            Heading(headline(pending))
-            if pending.count > 1 { Txt(T("mine.accept.note"), .note, Palette.sub).padding(.top, 4) }
-            ForEach(incoming) { application in
-                if let person = dating.person(application.applicantID) {
-                    if application.id != incoming.first?.id {
-                        Hair().padding(.leading, typeSize.isAccessibilitySize ? 0 : 86)
-                    }
-                    RequestBlock(application: application, person: person, onPerson: onPerson) { accept(application) }
-                }
+            Txt(pending.isEmpty ? T("mine.joining.none") : Joining.line(pending), .plan)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            if pending.count > 1 {
+                FootLine(text: T(pending.count == 2 ? "mine.accept.note.two" : "mine.accept.note")).padding(.top, 4)
             }
+            people(shown).padding(.top, 16)
         }
     }
 
-    /// „Zwei möchten mitkommen“, „Nina möchte mitkommen“
-    private func headline(_ pending: [PlanApplication]) -> String {
-        switch pending.count {
-        case 0: return T("mine.joining.none")
-        case 1: return T("mine.joining.single", dating.person(pending[0].applicantID)?.firstName ?? "")
-        case 2: return T("mine.joining.two")
-        default: return T("mine.joining.many", pending.count)
+    /// Zwei Personen stehen nebeneinander, gleich groß. Mehr wischt man seitlich; eine allein und bei sehr großer Schrift alle
+    /// untereinander.
+    @ViewBuilder
+    private func people(_ list: [PlanApplication]) -> some View {
+        if big || list.count == 1 {
+            VStack(alignment: .leading, spacing: 30) {
+                ForEach(list) { block($0, wide: true) }
+            }
+        } else if list.count == 2 {
+            HStack(alignment: .top, spacing: 16) {
+                ForEach(list) { block($0, wide: false).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top) }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+        } else {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(alignment: .top, spacing: 16) {
+                    ForEach(list) { block($0, wide: false).frame(width: 160).frame(maxHeight: .infinity, alignment: .top) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+            }
+            .contentMargins(.horizontal, Palette.margin, for: .scrollContent)
+            .padding(.horizontal, -Palette.margin)
         }
     }
 
-    private func accept(_ application: PlanApplication) {
+    @ViewBuilder
+    private func block(_ application: PlanApplication, wide: Bool) -> some View {
+        if let person = dating.person(application.applicantID) {
+            RequestBlock(application: application, person: person, wide: wide, onPerson: onPerson) { answerYes(application) }
+        }
+    }
+
+    /// Warten noch andere, bekommt mindestens eine Person eine Absage: Dann fragt die App nach. Sonst zählt der Tipp sofort.
+    private func answerYes(_ application: PlanApplication) {
+        let waiting = dating.waitingApplicants(for: plan.id)
+        let others = waiting.filter { $0.id != application.applicantID }
+        guard !others.isEmpty, let person = dating.person(application.applicantID) else { return accept(application.id) }
+        Haptics.tap()
+        asking = ConfirmYes.Question(applicationID: application.id, name: person.firstName, others: others.map(\.firstName))
+    }
+
+    private func accept(_ applicationID: UUID) {
         do {
-            let meeting = try dating.accept(applicationID: application.id, now: nav.now)
+            let meeting = try dating.accept(applicationID: applicationID, now: nav.now)
             nav.agreed = AppNav.Agreed(id: meeting.id)
         } catch {
             self.error = T("propose.error")
@@ -243,74 +294,128 @@ private struct OwnPlanBlock: View {
     }
 }
 
-/// Eine Anfrage an mich: Porträt (Tipp zeigt die drei Sätze), der Satz, Ja oder Nein.
+/// Rückfrage vor einer Zusage, die anderen absagt: Sie nennt, wer eine Absage bekommt, und dass es dabei bleibt.
+struct ConfirmYes: View {
+    struct Question: Identifiable, Equatable {
+        let applicationID: UUID
+        let name: String
+        let others: [String]
+        var id: UUID { applicationID }
+
+        /// „Lukas bekommt dann eine Absage. Das lässt sich nicht zurücknehmen.“
+        var text: String {
+            others.count == 1 ? T("confirm.yes.one", others[0]) : T("confirm.yes.many", others.count)
+        }
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let question: Question
+    let onYes: () -> Void
+    @State private var confirmed = false
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Txt(T("confirm.yes.title", question.name), .title).accessibilityAddTraits(.isHeader)
+                Txt(question.text).padding(.top, 7)
+                Pill(T("mine.accept", question.name)) {
+                    confirmed = true
+                    dismiss()
+                }
+                .accessibilityIdentifier("confirmYes")
+                .padding(.top, 26)
+                Pill(T("confirm.yes.back"), .second) { dismiss() }.padding(.top, 10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Palette.margin)
+            .padding(.top, 34)
+            .padding(.bottom, 16)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .paperBackground()
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(340)])
+        .presentationDragIndicator(.visible)
+        // Erst wenn das Blatt zu ist, öffnet sich die Seite der Zusage: Zwei Blätter zugleich zeigt iOS nicht.
+        .onDisappear { if confirmed { onYes() } }
+    }
+}
+
+/// Eine Anfrage an mich: Porträt (Tipp zeigt die drei Sätze), Name, Beruf, der Satz, Ja oder Nein.
 private struct RequestBlock: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(\.dynamicTypeSize) private var typeSize
     let application: PlanApplication
     let person: Person
+    /// Über die ganze Breite: Das Porträt steht neben dem Text. Sonst eine Spalte mit großem Porträt.
+    let wide: Bool
     let onPerson: (Person) -> Void
     let onAccept: () -> Void
 
+    private var big: Bool { typeSize.isAccessibilitySize }
+
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 14))
-        layout {
-            Button { onPerson(person) } label: {
-                Portrait(person: person, size: typeSize.isAccessibilitySize ? 96 : 72).contentShape(Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(T("person.open.a11y", person.firstName))
-            VStack(alignment: .leading, spacing: 2) {
-                VStack(alignment: .leading, spacing: 2) {
-                    name
-                    Txt(T("quote", application.sentence))
+        if wide, !big {
+            HStack(alignment: .top, spacing: 16) {
+                portrait(112)
+                VStack(alignment: .leading, spacing: 0) {
+                    about
+                    answer.padding(.top, 14)
                 }
-                .accessibilityElement(children: .combine)
-                answer.padding(.top, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                if big {
+                    portrait(128)
+                } else {
+                    // So groß wie die Spalte, höchstens 168.
+                    Color.clear.aspectRatio(1, contentMode: .fit)
+                        .overlay { GeometryReader { geo in portrait(geo.size.width) } }
+                        .frame(maxWidth: 168)
+                }
+                about.padding(.top, 14)
+                // In zwei Spalten stehen die Knöpfe auf einer Höhe, auch wenn ein Satz kürzer ist.
+                if !big { Spacer(minLength: 0) }
+                answer.padding(.top, 14)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 14)
     }
 
-    private var name: some View {
-        FlowLayout(spacing: 0) {
-            Txt(person.nameAge, .body, weight: .semibold)
-            Txt(" · " + person.job, .note, Palette.sub).padding(.top, 2)
+    private func portrait(_ size: CGFloat) -> some View {
+        Button { onPerson(person) } label: {
+            Portrait(person: person, size: size).contentShape(Circle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel(T("person.open.a11y", person.firstName))
+    }
+
+    /// Was neben oder außerhalb der Spalte liegt: So bricht auch bei größerer Schrift kein Wort mitten durch.
+    private var inset: CGFloat { big ? 40 : wide ? 168 : Typo.screenWidth - 160 }
+
+    private var about: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(person.nameAge, .heading, inset: inset)
+            Txt(person.job, .note, Palette.sub, inset: inset)
+            Txt(T("quote", application.sentence), inset: inset).padding(.top, 8)
+        }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder
     private var answer: some View {
         if application.status == .pending {
-            // Passt „Ja, mit Nina“ nicht in eine Zeile, stehen die Knöpfe untereinander.
-            if typeSize.isAccessibilitySize {
-                VStack(spacing: 10) { yes; no }
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) { oneLine(yes); oneLine(no) }
-                    VStack(spacing: 8) { yes; no }
+            VStack(spacing: big ? 10 : 2) {
+                Pill(T("mine.accept", person.firstName), height: 48, action: onAccept)
+                    .accessibilityIdentifier("acceptButton")
+                Pill(T("mine.decline"), big ? .second : .plain, height: 44) {
+                    withAnimation { dating.decline(applicationID: application.id) }
+                    Haptics.tick()
                 }
             }
         } else {
             Txt(T(application.status == .accepted ? "state.agreed" : "mine.declined"), .note, Palette.sub)
-        }
-    }
-
-    /// Meldet als Mindestbreite die ganze Zeile, damit `ViewThatFits` richtig wählt.
-    private func oneLine<Content: View>(_ button: Content) -> some View {
-        button.lineLimit(1).frame(minWidth: 112)
-    }
-
-    private var yes: some View {
-        Pill(T("mine.accept", person.firstName), small: true, action: onAccept)
-    }
-
-    private var no: some View {
-        Pill(T("mine.decline"), .second, small: true) {
-            withAnimation { dating.decline(applicationID: application.id) }
-            Haptics.tick()
         }
     }
 }
@@ -326,8 +431,8 @@ struct PersonSheet: View {
             SheetTop { dismiss() }.padding(.top, 8)
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    Portrait(person: person, size: 128)
-                    HStack(spacing: 8) {
+                    Portrait(person: person, size: 168)
+                    FlowLayout(spacing: 8) {
                         Txt(person.nameAge, .title).accessibilityAddTraits(.isHeader)
                         PersonMark(person: person)
                     }

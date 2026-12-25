@@ -23,7 +23,7 @@
 "apply.count.a11y" = "%1$d van %2$d tekens";
 "apply.error" = "Schrijf één hele zin van hoogstens 200 tekens.";
 "apply.first" = "Eerst een zin, dan het verzoek";
-"apply.label" = "Eén zin aan %@";
+"apply.label" = "Jouw zin aan %@";
 "apply.left.few" = "Deze week nog %d verzoeken vrij";
 "apply.left.one" = "Deze week nog %d verzoek vrij";
 "apply.left.other" = "Deze week nog %d verzoeken vrij";
@@ -44,7 +44,7 @@
 "apply.status.sample" = "%@ is een voorbeeldpersoon. Je verzoek staat alleen hier en bereikt niemand. Je kunt zien hoe een ja eruitziet.";
 "apply.status.sampleAccepted" = "Voorbeeld-ja: zo ziet het eruit als %@ ja zegt. Het gesprek staat bij “Afspraken”.";
 "apply.status.withdrawn" = "Je hebt dit verzoek ingetrokken. Het telt toch mee voor deze week.";
-"apply.toMeeting" = "Naar de afspraak";
+"apply.toMeeting" = "Afspraak bekijken";
 "apply.withdraw" = "Verzoek intrekken";
 "apply.withdraw.message" = "Het telt toch mee voor deze week. Voor hetzelfde plan kun je niet nog eens vragen.";
 "apply.withdraw.title" = "Verzoek intrekken?";
@@ -79,7 +79,7 @@
 "checkin.body" = "Alles goed bij je afspraak? Laat het je vertrouwenspersoon even weten.";
 "checkin.title" = "Even laten weten";
 "circle.you" = "Jij";
-"circle.you.ask" = "Jij?";
+"circle.you.ask" = "En jij?";
 "circles.agreed" = "Toegezegd";
 "circles.agreed.body" = "Nu kunnen jullie elkaar schrijven.";
 "circles.applied" = "Aangevraagd";
@@ -97,6 +97,10 @@
 "common.sample" = "Voorbeeld";
 "common.save" = "Bewaren";
 "common.understood" = "Begrepen";
+"confirm.yes.back" = "Nog even nadenken";
+"confirm.yes.many" = "%d anderen krijgen dan een nee. Dat kun je niet terugdraaien.";
+"confirm.yes.one" = "%@ krijgt dan een nee. Dat kun je niet terugdraaien.";
+"confirm.yes.title" = "Met %@ gaan?";
 "consent.agree.advice" = "Akkoord, geef advies";
 "consent.agree.verify" = "Akkoord en checken";
 "consent.everything" = "Alles wat wordt meegestuurd";
@@ -223,7 +227,8 @@
 "meetings.empty.title" = "Nog niets afgesproken";
 "meetings.more" = "Meer afspraken";
 "mine.accept" = "Ja, met %@";
-"mine.accept.note" = "Je kiest één persoon. De anderen krijgen een vriendelijk nee.";
+"mine.accept.note" = "Je zegt ja tegen één persoon, de anderen krijgen een nee.";
+"mine.accept.note.two" = "Je zegt ja tegen één persoon, de ander krijgt een nee.";
 "mine.decline" = "Nee, bedankt";
 "mine.declined" = "afgewezen";
 "mine.empty.body" = "Stel iets voor en je ziet hier wie mee wil. Of vraag of je mee mag met een plan van deze week.";
@@ -246,11 +251,9 @@
 "mine.withdraw" = "Plan intrekken";
 "mine.withdraw.message" = "Open verzoeken voor dit plan worden dan afgewezen.";
 "mine.withdraw.title" = "Plan intrekken?";
-"mine.yours.few" = "Jouw plannen";
-"mine.yours.one" = "Jouw plan";
-"mine.yours.other" = "Jouw plannen";
-"pause.banner" = "Pauze: voorstellen en meegaan liggen stil.";
-"pause.detail" = "Niet voorstellen of meegaan tot je hervat. Er wordt niets gewist.";
+"mine.yours" = "Jouw plan";
+"pause.banner" = "Pauze: voorstellen en aanvragen liggen stil.";
+"pause.detail" = "Niet voorstellen of aanvragen tot je hervat. Er wordt niets gewist.";
 "pause.resume" = "Hervatten";
 "pause.toggle" = "Pauze nemen";
 "paywall.b.advice" = "Fotoadvies zo vaak je wilt (gratis: 1× per maand)";
@@ -316,6 +319,8 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d plannen";
 "plus.active" = "Plus is actief";
+"plus.advice.free" = "kijkt naar licht en scherpte, één keer per maand gratis";
+"plus.advice.title" = "Fotoadvies zo vaak je wilt";
 "plus.b.applications" = "verzoeken per week";
 "plus.b.plans" = "eigen plannen tegelijk";
 "plus.buy.month" = "Plus voor %@ per maand";
@@ -324,12 +329,19 @@
 "plus.fine.year" = "Wordt jaarlijks verlengd, altijd opzegbaar bij Apple.";
 "plus.free" = "%d daarvan gratis";
 "plus.free.month" = "kijkt naar licht en scherpte, 1 gratis per maand";
+"plus.goOn" = "Gratis verdergaan";
 "plus.headline" = "Vaker eropuit met Plus";
 "plus.later" = "komt later";
-"plus.locked" = "Plus komt met de eerste leden";
+"plus.locked" = "Plus komt met de eerste echte leden. Geplande prijzen:";
+"plus.locked.title" = "Nog niet te koop";
 "plus.month" = "Eén maand";
 "plus.perMonth" = "%@ per maand";
-"plus.planned" = "Geplande prijzen";
+"plus.perYear" = "%@ per jaar";
+"plus.plans.free" = "één daarvan is gratis";
+"plus.plans.title" = "Drie eigen plannen tegelijk";
+"plus.preview.title" = "Vijf verzoeken per week in plaats van twee.";
+"plus.strip.free" = "%d gratis";
+"plus.strip.more" = "%d extra met Plus";
 "plus.year" = "Eén jaar";
 "preview.note" = "Zo zou je bij plannen en verzoeken verschijnen. Nog ziet niemand je: je profiel staat alleen op deze iPhone.";
 "profile.missing.adult" = "De app is pas vanaf 18 jaar.";
@@ -377,15 +389,6 @@
 "q.intent.title" = "Wat zoek je?";
 "q.seeking.sub" = "De week toont passende plannen. Je kunt dit in het filter wijzigen.";
 "q.seeking.title" = "Wie wil je ontmoeten?";
-"q.welcome.foot" = "Preview: alle personen en plannen zijn voorbeelden.";
-"q.welcome.l1" = "Stel een plan voor";
-"q.welcome.l1.d" = "Wat, wanneer, welke wijk.";
-"q.welcome.l2" = "Vraag mee met één zin";
-"q.welcome.l2.d" = "Een paar keer per week in plaats van eindeloos.";
-"q.welcome.l3" = "Schrijf na een ja";
-"q.welcome.l3.d" = "Een gesprek hoort altijd bij een afspraak.";
-"q.welcome.sub" = "Niet swipen, geen stapel. Een week vol plannen.";
-"q.welcome.title" = "Eerst het plan, dan de persoon.";
 "quote" = "“%@”";
 "report.fakeProfile" = "Melden: lijkt niet echt";
 "report.harassment" = "Melden: intimidatie";
@@ -400,6 +403,7 @@
 "rules.kicker" = "Voordat je begint";
 "rules.title" = "Vier huisregels";
 "safety.blockOnly" = "Alleen blokkeren";
+"safety.first" = "Voor een eerste afspraak: blijf onder de mensen en laat het iemand weten.";
 "safety.message" = "Melden of blokkeren verbergt deze persoon meteen: plannen, verzoeken en afspraken. In deze preview wordt een melding alleen op deze iPhone genoteerd en door niemand gelezen.";
 "safety.report.person" = "%@ melden of blokkeren";
 "safety.title" = "%@ melden of blokkeren";
@@ -492,11 +496,18 @@
 "verify.title" = "Echtheid checken";
 "week.empty.body" = "Stel zelf een afspraak voor: wat, wanneer, welke wijk.";
 "week.empty.title" = "Nu geen plannen in %@";
-"week.join" = "Meegaan";
+"week.join" = "Mag ik mee?";
+"week.mine.none" = "Nog geen verzoek";
 "week.samples" = "Voorbeelden, geen echte personen";
 "week.samples.hint" = "Legt de twee cirkels en de voorbeelden uit";
+"week.samples.short" = "Voorbeelden";
 "week.seeRequest" = "Verzoek bekijken";
 "week.title" = "Deze week in %@";
+"week.with" = "met %@";
+"welcome.foot" = "Preview: alle personen en plannen zijn voorbeelden.";
+"welcome.kicker" = "PlanDuo, daten begint hier met een plan";
+"welcome.lead" = "Mara gaat zaterdag naar een café. De tweede stoel is nog vrij.";
+"welcome.title" = "Eerst het plan,\ndan de persoon.";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "Zo beschermen we jonge mensen. Als je je vergist hebt, ga dan terug en kies je juiste geboortejaar.";

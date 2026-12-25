@@ -1,263 +1,264 @@
-import random, math, os
-W,H=1200,660
-P={
-'day':dict(sky='#BFDDDA',sky2='#F6F1E1',far='#C6D9D1',mid='#93B7AB',near='#5B8C7C',ground='#E9DFC9',ground2='#DBCDB0',wall='#F5EBDA',wall2='#E7D6BA',dark='#2C4841',light='#FFF7E2',warm='#D67A55',warm2='#E8B565',lit='#CFE3DE',glow=0.0,line='#C9B892',wood='#B98457',sun='#FFF9E6'),
-'dusk':dict(sky='#E9A07F',sky2='#FBE2BF',far='#DDAA8E',mid='#AE7A72',near='#6B5665',ground='#CC987F',ground2='#B98069',wall='#F0C9A6',wall2='#DDAA86',dark='#43314A',light='#FFE9B8',warm='#BF5440',warm2='#EDB25C',lit='#FFDF9C',glow=.35,line='#C28C70',wood='#8E5746',sun='#FFF0CF'),
-'night':dict(sky='#142338',sky2='#40546F',far='#304360',mid='#263750',near='#1B2A40',ground='#33425A',ground2='#29374D',wall='#40506B',wall2='#34435C',dark='#0F1A2A',light='#FFE3A6',warm='#B96C4F',warm2='#E2A851',lit='#FFD98E',glow=.75,line='#4C5E7B',wood='#7A5344',sun='#F4EBD0'),
-}
-R=lambda x,y,w,h,f,r=0,o=1:f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{r}" fill="{f}" opacity="{o}"/>'
-C=lambda x,y,r,f,o=1:f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{f}" opacity="{o}"/>'
-E=lambda x,y,a,b,f,o=1:f'<ellipse cx="{x}" cy="{y}" rx="{a}" ry="{b}" fill="{f}" opacity="{o}"/>'
-D=lambda d,f,o=1:f'<path d="{d}" fill="{f}" opacity="{o}"/>'
-S=lambda d,c,w=3,o=1:f'<path d="{d}" fill="none" stroke="{c}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" opacity="{o}"/>'
-def glow(x,y,r,p,k=1): return f'<circle cx="{x}" cy="{y}" r="{r}" fill="url(#gl)" opacity="{p["glow"]*k:.2f}"/>' if p['glow'] else ''
-def sky(p,t,disc=True):
-    s=R(0,0,W,H,'url(#sky)')
-    if disc and t=='day': s+=C(985,150,46,p['sun'],.9)
-    if disc and t=='dusk': s+=C(930,330,62,p['sun'],.85)
-    if t=='night':
-        s+=C(1010,120,34,p['sun'],.95) if disc else ''
-        rnd=random.Random(4)
-        for _ in range(34): s+=C(rnd.randint(20,1180),rnd.randint(16,300),rnd.choice([1.4,2,2.4]),'#FFFFFF',rnd.choice([.35,.5,.7]))
-    return s
-def house(x,w,h,base,f,p,t,roof='flat',rnd=None,win=True):
-    y=base-h; s=''
-    if roof=='gable': s+=D(f'M{x-6},{y} L{x+w/2},{y-w*.42} L{x+w+6},{y} Z',p['near'] if t!='night' else p['dark'])
-    if roof=='mans': s+=D(f'M{x},{y} L{x+12},{y-34} L{x+w-12},{y-34} L{x+w},{y} Z',p['near'] if t!='night' else p['dark'])
-    s+=R(x,y,w,h,f)
-    if win:
-        n=max(2,int(w//44)); gw=w/n
-        for r in range(int((h-30)//56)):
-            for c in range(n):
-                on=rnd.random()<(.0 if t=='day' else .5)
-                s+=R(x+gw*c+gw/2-9,y+22+r*56,18,30,p['lit'] if on else (p['mid'] if t!='day' else p['far']),2,1 if on else .75)
-    return s
-def row(p,t,base,seed=1,hmin=150,hmax=250,x0=-20,x1=1230):
-    rnd=random.Random(seed); s='';x=x0
-    while x<x1:
-        w=rnd.choice([110,130,150,170]); h=rnd.randint(hmin,hmax)
-        s+=house(x,w,h,base,rnd.choice([p['far'],p['wall2'],p['wall']]) if t!='night' else rnd.choice([p['far'],p['mid']]),p,t,rnd.choice(['flat','gable','mans']),rnd); x+=w+4
-    return s
-def tree(x,b,r,p,f=None,trunk=None,h=None):
-    h=h or r*2.1; f=f or p['near']; tr=trunk or p['dark']
-    return S(f'M{x},{b} L{x},{b-h} M{x},{b-h*.62} L{x+r*.4},{b-h*.92} M{x},{b-h*.5} L{x-r*.38},{b-h*.8}',tr,max(4,r*.09))+C(x,b-h-r*.25,r,f)+C(x-r*.62,b-h+r*.12,r*.66,f)+C(x+r*.62,b-h+r*.1,r*.7,f)+C(x-r*.25,b-h-r*.55,r*.52,'#FFFFFF',.07)
-def lamp(x,b,p,h=230):
-    return S(f'M{x},{b} L{x},{b-h}',p['dark'],7)+R(x-14,b-10,28,10,p['dark'],3)+glow(x,b-h-18,150,p)+D(f'M{x-20},{b-h-36} L{x+20},{b-h-36} L{x+13},{b-h} L{x-13},{b-h} Z',p['lit'] if p['glow'] else p['light'])+D(f'M{x-24},{b-h-36} L{x},{b-h-56} L{x+24},{b-h-36} Z',p['dark'])
-def lights(pts,p):
-    s='';
-    for (x0,y0,x1,y1,sag) in pts:
-        s+=S(f'M{x0},{y0} Q{(x0+x1)/2},{(y0+y1)/2+sag*2} {x1},{y1}',p['dark'],2.5,.7)
-        for i in range(1,8):
-            t=i/8; x=(1-t)**2*x0+2*t*(1-t)*(x0+x1)/2+t*t*x1; y=(1-t)**2*y0+2*t*(1-t)*((y0+y1)/2+sag*2)+t*t*y1
-            s+=glow(x,y+9,34,p,.9)+C(x,y+9,6.5,p['lit'] if p['glow'] else p['warm2'])
-    return s
-def awning(x,y,w,h,c1,c2,n):
-    s='';g=w/n
+"""Zehn Orte, drei Lichter, zwei Fassungen: „frei“ (das zweite Ding ist nur Linie) und „voll“ (zugesagt: auch das zweite hat Farbe).
+Zeichenfläche 1200 x 1020, oben 220 mehr als der Kern, damit hohe Ausschnitte nie leer sind. Aufruf: python3 szenen.py <Ordner>, dann node render.js <Ordner>,
+dann python3 ablegen.py <Ordner>."""
+import math, random
+def cr(p,closed=False,step=5):
+    """Catmull-Rom durch die Punkte; doppelter Punkt = Ecke."""
+    out=[];n=len(p);seg=n if closed else n-1
+    g=lambda i:p[i%n] if closed else p[max(0,min(n-1,i))]
+    for i in range(seg):
+        a,b,c,d=g(i-1),g(i),g(i+1),g(i+2)
+        L=math.dist(b,c)
+        if L<.01: continue
+        if a==b: a=(2*b[0]-c[0],2*b[1]-c[1]) if False else b
+        k=max(2,int(L/step))
+        for j in range(k):
+            t=j/k;t2=t*t;t3=t2*t
+            out.append(tuple(.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t2+(3*b[m]-a[m]-3*c[m]+d[m])*t3) for m in(0,1)))
+    if not closed: out.append(p[-1])
+    return out
+def noise(rnd,n,every=9):
+    k=[rnd.uniform(-1,1) for _ in range(n//every+3)];o=[]
     for i in range(n):
-        f=c1 if i%2==0 else c2
-        s+=D(f'M{x+14+(w-28)/n*i:.1f},{y} L{x+14+(w-28)/n*(i+1):.1f},{y} L{x+g*(i+1):.1f},{y+h} a{g/2:.1f},{g/2*.7:.1f} 0 0 1 {-g:.1f},0 Z',f)
+        q=i/every;j=int(q);t=q-j;t=t*t*(3-2*t);o.append(k[j]*(1-t)+k[j+1]*t)
+    return o
+def d(pts,z=True): return 'M'+'L'.join(f'{x:.1f},{y:.1f}' for x,y in pts)+('Z' if z else '')
+def seed(p): return random.Random(int(sum(x*7+y*13 for x,y in p)*10))
+def B(p,c,w=8,a=.35,e=.25,o=1,wob=.8,closed=False,step=5):
+    """Strich: w größte Breite, a/e Breite am Anfang/Ende (Anteil)."""
+    q=cr(p,closed,step);n=len(q);r=seed(p);nw=noise(r,n);nx=noise(r,n,14)
+    l=[];ri=[]
+    for i,(x,y) in enumerate(q):
+        x0,y0=q[max(0,i-1)];x1,y1=q[min(n-1,i+1)];dx,dy=x1-x0,y1-y0;L=math.hypot(dx,dy) or 1
+        t=i/max(1,n-1);k=1 if closed else min(1,a+(1-a)*min(1,t/.3),e+(1-e)*min(1,(1-t)/.35))
+        h=w/2*k*(1+.16*nw[i]);x+=nx[i]*wob*.6;y+=nx[i]*wob*.6
+        l.append((x-dy/L*h,y+dx/L*h));ri.append((x+dy/L*h,y-dx/L*h))
+    cap=lambda P,hh:f'<circle cx="{P[0]:.1f}" cy="{P[1]:.1f}" r="{hh:.1f}" fill="{c}"/>'
+    if closed: l.append(l[0]);ri.append(ri[0])
+    s=f'<path d="{d(l+ri[::-1])}" fill="{c}"/>'
+    if not closed: s+=cap(q[0],w/2*a)+cap(q[-1],w/2*e)
+    return s if o==1 else f'<g opacity="{o}">{s}</g>'
+def F(p,c,o=1,wob=1.2,x='',step=6):
+    q=cr(p,True,step);r=seed(p);n1=noise(r,len(q),12);n2=noise(r,len(q),12)
+    return f'<path d="{d([(a+wob*u,b+wob*v) for (a,b),u,v in zip(q,n1,n2)])}" fill="{c}"'+(f' opacity="{o}"' if o!=1 else '')+f' {x}/>'
+def blob(x,y,r,ry=None,n=9,k=.07,s=1):
+    R=random.Random(s*31+int(x*3+y));ry=ry or r
+    return [(x+r*(1+R.uniform(-k,k))*math.cos(i*2*math.pi/n),y+ry*(1+R.uniform(-k,k))*math.sin(i*2*math.pi/n)) for i in range(n)]
+def dot(x,y,r,c,s=1): return F(blob(x,y,r,s=s),c,wob=.4,step=3)
+
+PAL=dict(
+ day=dict(bg='#DCE8F6',b2='#C9EDE1',b3='#EEF4FA',ln='#13201D',ac='#007565',hot='#FF7D66',wh='#FFFFFF',lit='#FFFFFF',dk='#13201D',ye='#F7D479'),
+ dusk=dict(bg='#D3CDF4',b2='#B9B2EA',b3='#E6E2FA',ln='#13201D',ac='#007565',hot='#FF7D66',wh='#FFFFFF',lit='#FFE08A',dk='#13201D',ye='#F7D479'),
+ night=dict(bg='#12353A',b2='#1D4B50',b3='#0D272C',ln='#DDEFEA',ac='#2FA68C',hot='#FF7D66',wh='#EAF5F2',lit='#FFDC7D',dk='#081B1F',ye='#FFDC7D'))
+VOLL=False
+def V(p,c): return p[c] if VOLL else None
+O=lambda p,c,w=9:B(p,c,w,closed=True)
+def rc(x,y,w,h,k=0): return [(x,y),(x,y),(x+w,y+k),(x+w,y+k),(x+w-k,y+h),(x+w-k,y+h),(x+k,y+h),(x+k,y+h)]
+def pair(f,p,c,xs,w=9):
+    """f(farbe|None, x) zweimal: gefüllt und als Linie"""
+    return f(c,xs[0])+f(None,xs[1])
+def cone(p,q): return F(q,'#3E8C82' if p['bg']=='#12353A' else '#FFFFFF',o=.5)
+def armchair(p,c,x,y,m=1):
+    X=lambda a:x+a*m
+    body=[(X(-86),y+150),(X(-104),y+40),(X(-78),y+16),(X(-60),y+20),(X(-70),y-90),(X(-30),y-128),(X(50),y-122),(X(78),y-80),(X(66),y+20),(X(92),y+18),(X(108),y+46),(X(88),y+150)]
+    s=F(body,c) if c else F(body,p['bg'])+O(body,p['ln'],9)
+    k=p['ln'] if not c else p['dk']
+    return s+B([(X(-60),y+22),(X(-50),y+76),(X(52),y+76),(X(66),y+20)],k,7)+B([(X(-66),y+150),(X(-72),y+190)],p['ln'],10,.8,.7)+B([(X(66),y+150),(X(74),y+190)],p['ln'],10,.8,.7)
+def reading(p):
+    s=F([(-20,560),(300,540),(800,552),(1230,536),(1230,1100),(-20,1100)],p['b2'])
+    R=random.Random(7)
+    for j,y in enumerate((210,352)):
+        x=40
+        while x<430:
+            w=R.randint(20,40);h=R.randint(70,112);c=R.choice([p['ac'],p['hot'],p['wh'],p['dk'],p['ln'],None,p['ye']]);t=R.choice([0,0,0,5])
+            q=[(x+t,y-h),(x+t,y-h),(x+w+t,y-h+3),(x+w+t,y-h+3),(x+w,y),(x+w,y),(x,y),(x,y)]
+            s+=F(q,c) if c else O(q,p['ln'],5); x+=w+R.choice([5,7,8,24])
+        s+=B([(16,y+8),(220,y+5),(458,y+9)],p['ln'],10,.8,.8)
+    s+=cone(p,[(836,180),(836,180),(936,180),(936,180),(1100,560),(680,560)])
+    s+=B([(886,180),(888,360),(884,560)],p['ln'],9,.9,.9)+B([(840,566),(886,556),(936,566)],p['ln'],11)+F([(842,96),(842,96),(930,96),(930,96),(958,188),(958,188),(814,188),(814,188)],p['hot'])
+    s+=armchair(p,p['ac'],740,370)+armchair(p,V(p,'hot'),1040,370,-1)
+    s+=F([(696,412),(696,412),(740,400),(740,400),(786,416),(786,416),(780,444),(740,430),(700,440)],p['wh'])+B([(740,402),(740,430)],p['dk'],5)
     return s
-def ground(p,y=540): return R(0,y,W,H-y,p['ground'])+R(0,y,W,5,p['ground2'])
-def table(x,b,p,cup=True):
-    s=E(x,b+4,56,8,p['dark'],.18)+S(f'M{x},{b} L{x},{b-92}',p['dark'],7)+S(f'M{x-28},{b+2} L{x},{b-14} L{x+28},{b+2}',p['dark'],6)+R(x-60,b-100,120,10,p['dark'],5)
-    if cup:
-        for cx in (x-28,x+26): s+=D(f'M{cx-13},{b-122} h26 q0,22 -13,22 q-13,0 -13,-22 Z',p['light'])+S(f'M{cx+12},{b-118} q12,1 5,12',p['light'],4)+S(f'M{cx-3},{b-130} q-6,-9 0,-16 q5,-8 0,-15',p['light'],3,.6)
+def glass(p,x,y,c,k=1):
+    bowl=[(x-44*k,y-190*k),(x-44*k,y-190*k),(x+44*k,y-190*k),(x+44*k,y-190*k),(x+38*k,y-120*k),(x,y-86*k),(x-38*k,y-120*k)]
+    s=''
+    if c: s+=F([(x-43*k,y-158*k),(x,y-152*k),(x+43*k,y-160*k),(x+37*k,y-118*k),(x,y-88*k),(x-37*k,y-118*k)],c)
+    return s+O(bowl,p['ln'],8*max(k,.75))+B([(x,y-86*k),(x+1,y-6)],p['ln'],8*max(k,.75),.9,.9)+B([(x-34*k,y),(x,y-7*k),(x+34*k,y)],p['ln'],9*max(k,.75))
+def skate(p,c,x,y,m=1):
+    X=lambda a:x+a*m
+    b=[(X(-74),y-196),(X(-74),y-196),(X(10),y-200),(X(10),y-200),(X(16),y-110),(X(50),y-76),(X(106),y-56),(X(122),y-20),(X(116),y),(X(116),y),(X(-74),y),(X(-74),y),(X(-84),y-90)]
+    s=F(b,c) if c else F(b,p['bg'])+O(b,p['ln'],9)
+    k=p['ln'] if not c else p['wh']
+    for i,(a,bb) in enumerate(((-6,-170),(0,-136),(12,-104),(38,-80))): s+=B([(X(a-26),y+bb+6),(X(a+12),y+bb-4)],k,7,.7,.6)
+    s+=B([(X(-52),y+4),(X(-52),y+34)],p['ln'],10,.9,.9)+B([(X(76),y+4),(X(76),y+34)],p['ln'],10,.9,.9)
+    return s+B([(X(-104),y+34),(X(0),y+38),(X(120),y+36),(X(148),y+14)],p['ln'],11,.6,.5)
+def ice(p):
+    s=''
+    # Rathaus in einem Zug
+    t=[(6,460),(6,460),(6,300),(6,300),(60,298),(60,298),(60,260),(60,260),(150,258),(150,258),(152,190),(152,190),(176,120),(200,188),(200,188),(202,256),(202,256),(262,256),(262,256),(264,130),(264,130),(300,20),(336,128),(336,128),(338,254),(338,254),(398,256),(398,256),(400,186),(400,186),(424,118),(448,188),(448,188),(450,256),(450,256),(540,258),(540,258),(540,298),(540,298),(640,302),(640,302),(640,460),(640,460)]
+    s+=F(t,p['b2'])
+    for x in(32,92,126,222,372,480,512,568): s+=F([(x-9,370),(x-9,370),(x-9,308),(x,296),(x+9,308),(x+9,370),(x+9,370)],p['lit'])
+    s+=F([(-20,414),(300,404),(760,416),(1230,400),(1230,1100),(-20,1100)],p['b3'])
+    s+=dot(300,170,17,p['lit'])+B([(300,170),(300,160)],p['dk'],4)+B([(300,170),(307,173)],p['dk'],4)
+    s+=B([(520,120),(700,176),(900,150),(1210,70)],p['ln'],5)
+    for x,y in((590,146),(680,176),(780,176),(890,154),(1000,132),(1110,106)): s+=dot(x,y+12,11,p['ye'])
+    s+=B([(480,600),(700,520),(960,612),(1180,520)],p['ln'],5,o=.5)+B([(560,632),(760,560),(900,560),(1160,630)],p['ln'],5,o=.5)
+    return s+skate(p,p['hot'],700,470)+skate(p,V(p,'ac'),960,470)
+def camera(p,c,x,y,k=1):
+    q=[(x-90*k,y-100*k),(x-90*k,y-100*k),(x-40*k,y-102*k),(x-28*k,y-128*k),(x+28*k,y-128*k),(x+40*k,y-102*k),(x+90*k,y-100*k),(x+90*k,y-100*k),(x+90*k,y),(x+90*k,y),(x-90*k,y),(x-90*k,y)]
+    s=F(q,c) if c else F(q,p['bg'])+O(q,p['ln'],8)
+    l=blob(x,y-54*k,38*k,k=.02)
+    s+=F(l,p['wh'] if c else p['bg'])+(F(blob(x,y-54*k,29*k,k=.02),p['ac'])+dot(x-9*k,y-64*k,6*k,p['wh']) if c else O(l,p['ln'],7)+O(blob(x,y-54*k,18*k,k=.02),p['ln'],6))
     return s
-def chair(x,b,p,m=1): return S(f'M{x},{b} L{x+4*m},{b-54} L{x+46*m},{b-54} L{x+50*m},{b} M{x+4*m},{b-54} L{x-8*m},{b-118}',p['dark'],6)+D(f'M{x-14*m},{b-122} q{8*m},-8 {14*m},0 l{4*m},36 h{-10*m} Z',p['warm'])
-def cafe(p,t):
-    s=sky(p,t,False)+row(p,t,540,7,170,300,-30,470)+'<g transform="translate(150 0)">'
-    s+=R(290,90,930,450,p['wall'])+R(290,90,930,12,p['wall2'])
-    for i,x in enumerate((350,560,770,980)): s+=R(x,125,86,92,p['lit'] if t=='night' and i in(1,2) else p['mid'],4,.9)+R(x+40,125,6,92,p['wall'])+R(x-8,217,102,8,p['wall2'],2)
-    s+=R(330,300,560,240,p['dark'],6)
-    s+=R(346,316,176,196,p['lit'],3)+R(534,316,170,224,p['lit'],3,.92)+R(716,316,158,196,p['lit'],3)
-    # innen: Pendelleuchten, Regal
-    for x in (400,466,790): s+=S(f'M{x},316 L{x},352',p['dark'],3)+D(f'M{x-18},370 q18,-34 36,0 Z',p['warm'])+C(x,372,5,p['light'])
-    s+=R(728,420,134,5,p['wood'])+R(728,462,134,5,p['wood'])
-    for i,x in enumerate(range(738,850,17)): s+=R(x,401,10,19,[p['warm'],p['near'],p['warm2']][i%3],2)+R(x+2,444,10,18,[p['near'],p['warm2'],p['warm']][i%3],2)
-    s+=S('M619,320 L619,540',p['dark'],6)+C(604,436,5,p['dark'])+C(634,436,5,p['dark'])
-    s+=awning(312,262,596,62,p['warm'],p['light'],14)
-    s+=R(930,300,230,240,p['wall2'],4)+R(946,316,198,160,p['mid'],3,.9)+R(1040,316,8,160,p['wall2'])
-    s+=S('M930,236 L930,262',p['dark'],4)+C(930,246,30,p['dark'])+D('M915,238 h26 q0,22 -13,22 q-13,0 -13,-22 Z',p['light'])
-    s+=glow(620,420,330,p,.7)+'</g>'+ground(p)
-    s+=table(890,606,p)+chair(806,606,p)+chair(980,606,p,-1)
-    for x in (1120,): s+=R(x-34,488,68,60,p['wood'],6)+C(x,452,46,p['near'])+C(x-30,470,30,p['near'])+C(x+32,468,32,p['near'])
+def house(p,x,y,w,h):
+    s=F([(x,y),(x,y),(x,y-h),(x,y-h),(x+w/2,y-h-52),(x+w,y-h),(x+w,y-h),(x+w,y),(x+w,y)],p['b3'])
+    for i in range(2):
+        for j in range(2): s+=F(rc(x+w*(.2+.38*i),y-h+34+j*70,w*.2,40),p['lit'] if (i+j)%2==0 and p['lit']!='#FFFFFF' else p['b2'],wob=.6)
     return s
-def market(p,t):
-    s=sky(p,t)+row(p,t,540,3,200,320)
-    s+=lights([(-20,236,470,196,14),(470,196,860,120,30),(860,120,1230,150,30)],p)+ground(p,530)
-    for x,w,c in ((60,300,p['near']),(760,330,p['warm'])):
-        s+=S(f'M{x+12},290 L{x+12},550 M{x+w-12},290 L{x+w-12},550',p['dark'],7)
-        s+=R(x+14,310,w-28,140,p['dark'],0,.28)+awning(x-14,234,w+28,72,c,p['light'],9)
-        s+=glow(x+w/2,350,170,p,.8)+R(x,446,w,116,p['wood'],4)+R(x,446,w,12,p['light'],3)
-        for i in range(1,4): s+=R(x+w/4*i-1.5,460,3,100,p['dark'],0,.2)
-    # links: Bilderrahmen, Lampe, Vase
-    s+=R(92,372,66,74,p['warm2'],2)+R(102,382,46,54,p['light'])+C(125,404,12,p['warm'])
-    s+=S('M206,446 L206,404',p['dark'],5)+D('M180,406 L192,366 L220,366 L232,406 Z',p['light'])
-    s+=D('M268,446 q-22,-28 0,-50 q-4,-12 -2,-18 h22 q2,6 -2,18 q22,22 0,50 Z',p['warm'])
-    # rechts: Kamera, Bücher, Teekanne
-    s+=R(796,404,66,42,p['dark'],6)+R(812,394,26,12,p['dark'],3)+C(829,425,15,p['light'])+C(829,425,8,p['near'])
-    for i,(h,c) in enumerate(((58,'near'),(48,'warm2'),(64,'light'),(52,'mid'),(60,'warm2'))): s+=R(896+i*17,446-h,14,h,p[c],2)
-    s+=D('M1000,446 q-22,-44 24,-46 q46,2 24,46 Z',p['light'])+S('M1046,422 q22,-2 18,-20 M1002,424 q-20,-2 -14,16',p['light'],6)+C(1024,396,6,p['light'])
-    s+=R(1112,500,64,60,p['wood'],4)+C(1130,498,15,p['warm'])+C(1156,496,16,p['warm2'])+C(1143,482,14,p['warm'])
+def market(p):
+    s=F([(-20,520),(400,508),(1230,520),(1230,1100),(-20,1100)],p['b2'])
+    # Schirmdach, Streifen von Hand
+    for i in range(8):
+        x=430+i*91;a=x+20-i*5;q=[(a,40),(a,40),(a+86,40),(a+86,40),(x+91,150),(x+47,186),(x,152)]
+        s+=F(q,p['hot'] if i%2 else p['wh'])
+    s+=B([(436,40),(790,37),(1164,40)],p['ln'],10,.9,.9)+B([(470,160),(466,560)],p['ln'],9,.9,.9)+B([(1130,160),(1134,560)],p['ln'],9,.9,.9)
+    # Tisch
+    s+=F([(512,420),(512,420),(1100,414),(1100,414),(1112,456),(1112,456),(500,460),(500,460)],p['ac'])+F([(516,460),(516,460),(1098,456),(1098,456),(1080,570),(1080,570),(538,572),(538,572)],p['ac'],o=.55)
+    s+=camera(p,p['dk'] if p['ln']!=p['wh'] and p['bg']!='#12353A' else p['hot'],720,418)+camera(p,V(p,'ac'),950,416)
+    # Kanne und Buchstapel
+    s+=F([(566,418),(556,370),(576,340),(576,316),(604,316),(604,340),(624,372),(612,418)],p['ye'])+B([(1050,414),(1050,300),(1090,276)],p['ln'],8,.9,.8)+F([(1066,250),(1120,262),(1124,306),(1078,292)],p['ye'])
+    # links: Hängelampen über dem nächsten Stand
+    s+=B([(0,110),(180,150),(372,108)],p['ln'],5)
+    for x,y in((70,130),(180,150),(300,132)): s+=dot(x,y+16,13,p['ye'])
+    s+=house(p,30,508,130,250)+house(p,176,506,150,205)
     return s
-def museum(p,t):
-    s=R(0,0,W,H,p['wall'])+R(0,0,W,H,'url(#room)')
-    # Fenster links zeigt den Himmel
-    s+=R(0,528,W,10,p['wall2'])
-    def frame(x,y,w,h,inner,b=14): return R(x+8,y+12,w,h,p['dark'],3,.16)+R(x,y,w,h,p['warm2'],3)+R(x+b*.45,y+b*.45,w-b*.9,h-b*.9,p['wood'],2)+f'<svg x="{x+b}" y="{y+b}" width="{w-2*b}" height="{h-2*b}" viewBox="0 0 {w-2*b} {h-2*b}">{inner}</svg>'
-    # Winterlandschaft (eigene, nur Anklang an alte Meister)
-    w,h=392,212
-    land=R(0,0,w,h,'#BFD0C6')+D(f'M0,80 L70,40 L120,74 L190,30 L260,84 L330,52 L{w},86 V{h} H0 Z','#8FA79C')+D(f'M0,120 Q120,84 230,126 T{w},118 V{h} H0 Z','#EDEBDD')+E(268,166,96,24,'#A9C3BE')
-    for x,yy in((40,150),(74,130),(120,158),(170,118)): land+=S(f'M{x},{yy} V{yy-54} M{x},{yy-30} l12,-18 M{x},{yy-24} l-11,-16','#4A4038',4)
-    for x,yy in((238,168),(262,162),(290,172),(310,160)): land+=C(x,yy-14,4,'#7A3B2A')+R(x-3,yy-11,6,12,'#3A3330',2)
-    land+=D('M318,118 v-28 l20,-16 l20,16 v28 Z','#A65A3C')+D('M312,92 l26,-22 l26,22 Z','#F4F1E6')
-    s+=frame(450,104,420,240,land)
-    por=R(0,0,150,190,'#5B4A3A')+C(75,74,30,'#E2B892')+D('M20,190 q0,-80 55,-80 q55,0 55,80 Z','#8A3B2C')+D('M42,70 q4,-46 34,-44 q32,0 32,44 q-14,-22 -34,-22 q-20,0 -32,22 Z','#33261E')
-    s+=frame(940,124,176,214,por,13)
-    ab=R(0,0,170,130,'#E8D9B8')+C(56,60,30,'#C4553B')+C(108,72,34,'#2F6F73',.9)+R(0,104,170,26,'#3B3A48')
-    s+=frame(150,238,198,158,ab,14)
-    for x in(660,1028): s+=f'<path d="M{x-10},40 L{x+10},40 L{x+170},420 L{x-170},420 Z" fill="{p["light"]}" opacity="{.10+p["glow"]*.12:.2f}"/>'+R(x-14,30,28,12,p['dark'],4)
-    s+=R(0,538,W,122,p['wood'])
-    for i in range(-3,16): s+=S(f'M{600+(i-6)*70},538 L{600+(i-6)*150},660',p['dark'],2,.18)
-    s+=R(0,538,W,122,'url(#floor)')
-    s+=R(880,556,240,18,p['dark'],6)+R(900,574,12,40,p['dark'],3)+R(1088,574,12,40,p['dark'],3)
-    s+=S('M170,612 V520 M330,612 V520',p['warm2'],7)+S('M170,526 Q250,566 330,526',p['warm'],7)+C(170,516,8,p['warm2'])+C(330,516,8,p['warm2'])
+def museum(p):
+    s=F([(-20,560),(500,548),(1230,560),(1230,1100),(-20,1100)],p['b2'])
+    # Winterbild: Hügel, Bäume, Vögel, zwei Jäger
+    s+=F(rc(500,64,430,300,3),p['dk'])+F(rc(520,84,390,260,2),'#BFD8E6')
+    s+='<clipPath id="bild"><path d="M521,85H909V343H521Z"/></clipPath><g clip-path="url(#bild)">'+F([(520,230),(620,196),(760,212),(909,160),(909,342),(909,342),(521,342),(521,342)],p['wh'] if p['wh']=='#FFFFFF' else '#EAF5F2')
+    s+=F([(700,296),(770,276),(850,280),(906,270),(906,316),(800,326),(716,318)],'#8FDCC2')+'</g>'
+    for x,h in((560,150),(612,132),(668,112)):
+        y=286-(x-560)*.1;s+=B([(x,y),(x+3,y-h*.5),(x+1,y-h)],'#13201D',9,.9,.3)
+        for a in(-1,1): s+=B([(x+2,y-h*.45),(x+a*20,y-h*.8)],'#13201D',5,.8,.3)+B([(x+2,y-h*.65),(x+a*13,y-h*.98)],'#13201D',4,.8,.3)
+    s+=B([(780,130),(794,122),(804,130),(816,120),(828,128)],'#13201D',5)+B([(850,170),(860,164),(868,170),(878,164)],'#13201D',4)
+    for x,c in((590,'#FF7D66'),(640,'#007565')): s+=F([(x-9,322),(x-7,290),(x,280),(x+8,290),(x+10,322)],c)+dot(x,274,7,'#13201D')
+    s+=B([(560,336),(560,326),(576,326),(580,316)],'#13201D',5)
+    # der zweite Rahmen ist noch leer
+    q=rc(980,120,170,210,2)
+    if VOLL: s+=F(q,p['hot'])+F(rc(1000,140,130,170,2),p['b3'])+F([(1000,250),(1040,214),(1082,240),(1130,200),(1130,310),(1130,310),(1000,310),(1000,310)],p['ac'])+dot(1040,184,17,p['ye'])
+    else: s+=O(q,p['ln'],9)+O(rc(1000,140,130,170,2),p['ln'],5)
+    s+=F(rc(120,100,250,190,2),p['ac'])+F(rc(138,118,214,154,2),p['b3'])+dot(245,190,44,p['hot'])+B([(140,240),(245,226),(350,244)],p['ln'],8,.8,.8)
+    s+=F([(740,470),(740,470),(1130,466),(1130,466),(1134,496),(1134,496),(736,500),(736,500)],p['ac'])+B([(790,500),(784,592)],p['ln'],11,.9,.9)+B([(1080,498),(1086,590)],p['ln'],11,.9,.9)
     return s
-def park(p,t):
-    s=sky(p,t)+D('M0,430 Q200,370 420,410 T820,392 T1200,420 V560 H0 Z',p['far'])
-    if t!='day': s+=''
-    s+=D('M0,470 Q300,420 600,450 T1200,452 V600 H0 Z',p['mid'])
-    for x,r in((90,46),(210,38),(1010,40),(1120,48)): s+=tree(x,492,r,p,p['mid'] if t=='night' else p['far'],p['near'])
-    s+=R(0,490,W,170,p['near'])+D('M560,470 L640,470 Q760,560 1010,660 H190 Q440,560 560,470 Z',p['ground'])
-    for x,b,r in((465,512,50),(735,512,50),(355,546,74),(845,546,74),(170,610,116),(1050,610,116)):
-        s+=E(x,b+4,r*.7,8,p['dark'],.2)+tree(x,b,r,p,{'day':['#6E9E77','#86AD6C','#D9A24C'],'dusk':['#C9743F','#B4573A','#D99A45'],'night':['#24405A','#2B4A60','#23384F']}[t][(x//7)%3])
-    s+=lamp(930,560,p,190) if t!='day' else ''
-    rnd=random.Random(5)
-    for _ in range(24): s+=E(rnd.randint(240,960),rnd.randint(560,645),7,3,p['warm2'] if t!='night' else p['near'],.8)
-    # Bank
-    s+=S('M300,612 V570 M400,612 V570',p['dark'],6)+R(286,562,128,9,p['wood'],3)+R(286,530,128,9,p['wood'],3)+R(286,545,128,9,p['wood'],3)
+def boat(p,c,x,y):
+    h=[(x-110,y-34),(x-110,y-34),(x+120,y-40),(x+120,y-40),(x+84,y+10),(x-78,y+12)]
+    s=B([(x,y-36),(x+2,y-190)],p['ln'],8,.9,.7)
+    q=[(x+12,y-184),(x+12,y-184),(x+96,y-62),(x+96,y-62),(x+12,y-54),(x+12,y-54)]
+    return s+(F(h,c)+F(q,p['wh']) if c else F(h,p['bg'])+O(h,p['ln'],9)+O(q,p['ln'],8))
+def water(p):
+    s=''
+    R=random.Random(11);x=-10
+    for w,h,k in((120,150,1),(96,200,0),(140,170,2),(110,220,1),(150,160,0),(120,210,2),(160,180,1),(110,230,0),(150,160,2),(120,200,1)):
+        y=350;q=[(x,y),(x,y),(x,y-h),(x,y-h)]+([(x+w/2,y-h-46)] if k==1 else [(x+16,y-h-26),(x+w-16,y-h-26)] if k==2 else [])+[(x+w,y-h),(x+w,y-h),(x+w,y),(x+w,y)]
+        s+=F(q,p['b2'] if k!=0 else p['b3'])
+        for i in range(2):
+            for j in range(2+(h>190)):
+                if R.random()<.72: s+=F(rc(x+w*(.24+.36*i),y-h+26+j*52,17,26),p['lit'] if R.random()<.7 else p['ln'],wob=.6)
+        x+=w-4
+    s+=F([(-20,346),(600,352),(1230,344),(1230,1100),(-20,1100)],p['b3'] if p['bg']=='#12353A' else '#A9D9E8' if p['bg']=='#DCE8F6' else '#A7B4EE')
+    # Brücke, ein Schwung
+    s+=F([(-20,300),(150,250),(330,300),(470,372),(470,400),(430,400),(320,346),(150,306),(-20,356)],p['ac'])+B([(-10,262),(150,210),(330,262),(470,340)],p['ln'],7,.8,.6)
+    for X,y in((40,244),(150,212),(260,236),(370,284)): s+=B([(X,y),(X,y+50)],p['ln'],6,.9,.9)
+    s+=boat(p,p['hot'],680,440)+boat(p,V(p,'ac'),940,470)
+    for X,y,w in((560,480,150),(860,514,190),(620,560,120),(1060,420,130),(380,470,110),(200,540,160),(980,590,150)): s+=B([(X,y),(X+w*.3,y-9),(X+w*.6,y+3),(X+w,y-5)],p['wh'],7,o=.85)
     return s
-def reading(p,t):
-    s=R(0,0,W,H,p['wall'])+R(0,0,W,H,'url(#room)')
-    rnd=random.Random(11); cols=[p['warm'],p['warm2'],p['near'],p['mid'],p['light'],p['dark'],'#8A4A5E','#3E6E8A']
-    x0=486
-    s+=R(x0-16,40,W-x0+40,510,p['wood'])+R(x0-16,40,W,510,p['dark'],0,.25)
-    for c in range(4):
-        cx=x0+c*198
-        for r in range(5):
-            y=54+r*98; s+=R(cx,y,184,86,p['dark'],2,.55); x=cx+4
-            while x<cx+172:
-                w=rnd.choice([10,12,14,17,20]); h=rnd.randint(48,76)
-                if rnd.random()<.07: x+=22; continue
-                if x+w>cx+182: break
-                s+=R(x,y+86-h,w,h,rnd.choice(cols),1.5)+(R(x+2,y+86-h+10,w-4,3,p['light'],0,.55) if rnd.random()<.5 else ''); x+=w+1.5
-    s+=glow(620,300,360,p,.55)
-    # Fenster links
-    s+=R(70,250,190,240,p['wall2'],95)+R(84,264,162,226,'url(#sky)',81)+S('M165,268 V490 M84,390 H246',p['wall2'],7)+R(56,488,218,14,p['wall2'],3)
-    s+=R(0,546,W,114,p['ground2'])+E(560,612,360,34,p['warm'],.55)+E(560,612,320,27,p['ground'],.45)
-    # Stehlampe
-    s+=S('M352,604 V330',p['dark'],6)+E(352,606,34,7,p['dark'])+glow(352,330,230,p,1.2)+D('M306,338 L326,270 H378 L398,338 Z',p['lit'] if p['glow'] else p['warm2'])
-    # Lesepult mit Buch und Glas
-    s+=R(842,470,14,134,p['dark'],3)+R(810,600,78,10,p['dark'],4)+D('M786,452 L912,452 L900,476 L798,476 Z',p['wood'])+D('M800,450 q26,-20 49,-4 q24,-16 50,4 l-4,-22 q-22,-16 -46,0 q-24,-16 -45,0 Z',p['light'])
-    # Sessel
-    s+=D('M990,600 V498 q0,-52 58,-52 q60,0 60,52 V600 Z',p['near'])+D('M966,602 V530 q0,-22 22,-22 q22,0 22,22 v24 h78 v-24 q0,-22 22,-22 q22,0 22,22 V602 Z',p['mid'])+R(980,600,12,16,p['dark'])+R(1106,600,12,16,p['dark'])
+def park(p):
+    s=F([(-20,470),(300,440),(800,452),(1230,430),(1230,1100),(-20,1100)],p['b2'])
+    s+=F([(330,1100),(330,1100),(520,700),(640,560),(700,470),(716,446),(740,446),(790,500),(960,600),(1060,700),(1210,1100),(1210,1100)],p['b3'])
+    def tree(x,y,r,c,sd):
+        q=blob(x,y-190,r,r*1.12,n=10,k=.08,s=sd)
+        t=B([(x,y),(x+3,y-90),(x-2,y-210)],p['ln'],13,.9,.4)+B([(x+1,y-130),(x+36,y-190)],p['ln'],8,.8,.3)+B([(x,y-110),(x-34,y-176)],p['ln'],8,.8,.3)
+        return (F(q,c) if c else F(q,p['bg'])+O(q,p['ln'],9))+t
+    s+=tree(150,470,118,p['b3'],2)+tree(390,456,86,p['b3'],5)+tree(640,470,122,p['ac'],3)+tree(930,476,122,V(p,'ye'),4)+tree(1140,452,84,p['b3'],7)
+    # Bank mit zwei Plätzen
+    for y in(446,476): s+=B([(690,y),(790,y-3),(890,y)],p['hot'],15,.9,.9)
+    s+=B([(682,506),(790,502),(900,506)],p['hot'],18,.9,.9)+B([(706,440),(704,560)],p['ln'],9,.9,.9)+B([(874,440),(878,560)],p['ln'],9,.9,.9)
+    for x,y in((500,110),(545,90),(800,96)): s+=B([(x-18,y-6),(x-6,y-12),(x,y),(x+8,y-12),(x+20,y-7)],p['ln'],6)
     return s
-def ice(p,t):
-    s=sky(p,t)
-    f=p['mid'] if t!='night' else '#3A4F6E';b=470
-    # Rathaus-Anmutung: Mittelturm, zwei Seitentürme, Spitzbögen
-    s+=row(p,t,b,9,110,170)
-    s+='<g transform="translate(150 0)">'+R(320,270,560,200,f)
-    def tower(x,w,h,sp): return R(x,b-h,w,h,f)+D(f'M{x-6},{b-h} L{x+w/2},{b-h-sp} L{x+w+6},{b-h} Z',p['near'])+S(f'M{x+w/2},{b-h-sp} v-22',p['near'],4)
-    s+=tower(372,58,250,80)+tower(770,58,250,80)+tower(556,88,300,120)
-    s+=C(600,220,24,p['light'])+S('M600,220 V204 M600,220 L611,226',p['dark'],4)
-    for x in range(396,820,45):
-        if 540<x<660: continue
-        s+=D(f'M{x-11},{400} v-46 q0,-22 11,-30 q11,8 11,30 v46 Z',p['lit'] if t!='day' else p['far'])
-    s+=D('M572,470 v-96 q0,-34 28,-46 q28,12 28,46 v96 Z',p['lit'] if t!='day' else p['far'])
-    s+='</g>'+lights([(-20,250,330,300,30),(1030,300,1230,240,20)],p)
-    s+=R(0,b,W,190,{'day':'#F3F6F1','dusk':'#F3CDB4','night':'#4A5E7B'}[t])
-    ic={'day':'#CFE4E4','dusk':'#E9B7A4','night':'#6E86A6'}[t]
-    s+=E(600,585,640,92,{'day':'#DCE6DF','dusk':'#D99F8C','night':'#3C4E69'}[t])+E(600,582,618,82,ic)
-    for d in('M130,590 Q360,540 520,604 T900,560','M260,628 Q520,560 760,630 T1080,580','M420,540 q90,46 210,10'): s+=S(d,'#FFFFFF',3.5,.6)
-    for x in list(range(20,1200,76)): s+=S(f'M{x},500 V470',p['dark'],5)
-    s+=S('M-10,474 H1210',p['dark'],6)
-    rnd=random.Random(8)
-    for _ in range(46): s+=C(rnd.randint(10,1190),rnd.randint(150,560),rnd.choice([2.5,3.5,4.5]),'#FFFFFF',.8)
-    for x,b2,r in((90,560,60),(1110,560,64)):
-        g={'day':'#4E7F70','dusk':'#5E5063','night':'#1D3346'}[t]
-        for i in range(3): s+=D(f'M{x-r*(.55+.22*i)},{b2-r*(2-.72*i)+ r*.55:.0f} L{x},{b2-r*(3.1-.72*i):.0f} L{x+r*(.55+.22*i)},{b2-r*(2-.72*i)+r*.55:.0f} Z',g)
-        s+=D(f'M{x-20},{b2-r*2.55:.0f} L{x},{b2-r*3.1:.0f} L{x+20},{b2-r*2.55:.0f} Z','#FFFFFF',.8)+R(x-7,b2-10,14,18,p['dark'])
+def bent(p,c,x,y,m=1):
+    X=lambda a:x+a*m
+    s=B([(X(-50),y),(X(-58),y-120),(X(-72),y-250),(X(-40),y-292),(X(-4),y-250),(X(20),y-130),(X(44),y)],p['ln'],11,.9,.9)
+    s+=B([(X(-48),y-130),(X(-50),y-210),(X(-36),y-244),(X(-20),y-206),(X(-6),y-130)],p['ln'],8,.9,.9)
+    q=[(X(-66),y-126),(X(-10),y-138),(X(56),y-130),(X(72),y-118),(X(40),y-104),(X(-50),y-104)]
+    return s+(F(q,c) if c else F(q,p['bg'])+O(q,p['ln'],8))+B([(X(62),y-112),(X(74),y)],p['ln'],10,.9,.8)
+def cup(p,c,x,y,m=1):
+    q=[(x-40,y-50),(x-40,y-50),(x+40,y-52),(x+40,y-52),(x+32,y-14),(x+12,y-2),(x-14,y-2),(x-32,y-16)]
+    s=B([(x+38*m,y-44),(x+62*m,y-40),(x+56*m,y-18),(x+34*m,y-16)],p['ln'],7,.8,.8)+(F(q,c) if c else F(q,p['bg'])+O(q,p['ln'],8))+B([(x-56,y+3),(x,y+7),(x+56,y+2)],p['ln'],8)
+    return s+(B([(x-6,y-68),(x-14,y-88),(x-2,y-104),(x-8,y-124)],p['ln'],5,o=.7) if c else '')
+def cafe(p):
+    s=F([(-20,570),(500,558),(1230,570),(1230,1100),(-20,1100)],p['b2'])
+    s+=F([(60,420),(60,420),(60,130),(110,70),(240,54),(370,70),(420,130),(420,420),(420,420)],p['lit'] if p['lit']!='#FFFFFF' else p['b3'])
+    s+=B([(240,60),(240,420)],p['ln'],8,.9,.9)+B([(62,220),(240,216),(420,221)],p['ln'],8,.9,.9)+O([(60,420),(60,420),(60,130),(110,70),(240,54),(370,70),(420,130),(420,420),(420,420)],p['ln'],10)
+    s+='<g transform="translate(30 0)">'
+    s+=cone(p,[(720,150),(720,150),(880,150),(880,150),(1010,560),(590,560)])
+    s+=B([(800,-400),(800,80)],p['ln'],6,.9,.9)+F([(724,156),(740,96),(800,74),(860,96),(876,156),(876,156),(724,156)],p['hot'])
+    s+=bent(p,p['ac'],590,590)+bent(p,V(p,'hot'),1020,590,-1)
+    s+=B([(802,390),(800,580)],p['ln'],13,.9,.9)+B([(740,592),(800,574),(862,592)],p['ln'],12)
+    s+=F([(670,376),(800,364),(932,376),(930,396),(800,404),(672,396)],p['wh'])+B([(672,398),(800,408),(932,398)],p['ln'],7)
+    return s+cup(p,p['hot'],746,372,-1)+cup(p,V(p,'ac'),862,372)+'</g>'
+def dinner(p):
+    s=F([(-20,440),(500,428),(1230,440),(1230,1100),(-20,1100)],p['wh'],o=.95 if p['bg']!='#12353A' else 1)
+    if p['bg']=='#12353A': s=F([(-20,440),(500,428),(1230,440),(1230,1100),(-20,1100)],p['b2'])
+    s+=cone(p,blob(800,250,190,180,s=4))
+    s+=F([(786,440),(786,440),(786,300),(786,300),(816,298),(816,298),(816,440),(816,440)],p['ye'] if p['ye']!=p['lit'] else p['wh'])+F([(800,292),(784,262),(802,222),(818,262),(804,292)],p['hot'])+B([(760,444),(800,452),(844,444)],p['ln'],11)
+    s+=glass(p,660,470,p['hot'],1.25)+glass(p,930,470,V(p,'hot'),1.25)
+    for x,c in((520,'ac'),(1040,V(p,'ac') and 'ac')):
+        q=[(x-120,520),(x,500),(x+120,520),(x+60,548),(x-60,548)]
+        s+=(F(q,p[c]) if c else F(q,p['bg'] if p['bg']!='#12353A' else p['b2'])+O(q,p['ln'],8))
+    # Fenster mit Mond
+    q=rc(110,120,260,230,2);s+=F(q,p['b2'] if p['bg']!='#12353A' else p['b3'])+O(q,p['ln'],9)+B([(240,122),(240,348)],p['ln'],7,.9,.9)+dot(306,186,27,p['lit'] if p['lit']!='#FFFFFF' else p['ye'])
     return s
-def water(p,t):
-    s=sky(p,t)+row(p,t,430,21,130,240)
-    s+=R(0,430,W,14,p['wall2'])+R(0,444,W,130,p['mid'])
-    wa={'day':'#9CC4C2','dusk':'#D79A84','night':'#243A56'}[t]
-    s+=R(0,448,W,126,wa)
-    rnd=random.Random(3)
-    for _ in range(26):
-        x=rnd.randint(0,1150);w=rnd.randint(30,120); s+=R(x,rnd.randint(458,560),w,4,p['lit'] if t!='day' else '#FFFFFF',2,.5)
-    # Bogenbrücke
-    s+=D('M-20,470 V392 Q260,300 560,392 L560,410 Q520,470 520,520 H440 Q420,410 270,404 Q120,410 100,520 H-20 Z',p['wall'] if t!='night' else p['far'])
-    s+=S('M-20,372 Q260,280 560,372',p['dark'],5)
-    for i in range(0,14):
-        x=-10+i*43; y=392-92*(1-((x-270)/290)**2)*.5 if x<560 else 392
-        s+=S(f'M{x},{y+2:.0f} v-22',p['dark'],3.5)
-    # Boot
-    s+=D('M800,486 H1010 L980,522 H830 Z',p['warm'])+R(860,456,84,30,p['light'],4)+R(872,464,18,14,p['near'],2)+R(902,464,18,14,p['near'],2)+R(800,484,210,6,p['light'])
-    s+=R(0,560,W,100,p['ground'])+R(0,560,W,9,p['ground2'])
-    for x in range(30,1200,120): s+=S(f'M{x},600 h70',p['ground2'],4,.7)
-    s+=lamp(1080,600,p,250)+S('M190,604 V548 M190,560 q70,28 140,0 M330,604 V548',p['dark'],6)+C(190,544,9,p['dark'])+C(330,544,9,p['dark'])
-    return s
-def dinner(p,t):
-    s=R(0,0,W,H,p['wall'])+R(0,0,W,H,'url(#room)')
-    s+=R(0,430,W,130,p['warm'],0,.30)+R(0,424,W,8,p['wood'])
-    # großes Fenster rechts mit Stadt
-    s+=R(440,90,690,290,p['dark'],8)+f'<svg x="454" y="104" width="662" height="262" viewBox="250 180 662 262">{sky(p,t)}{row(p,t,470,31,90,190)}</svg>'
-    s+=R(668,90,10,290,p['dark'])+R(892,90,10,290,p['dark'])
-    for x in(560,785,1010):
-        s+=S(f'M{x},0 V{150}',p['dark'],4)+glow(x,196,200,p,.9)+D(f'M{x-52},196 q6,-52 52,-52 q46,0 52,52 Z',p['near'])+E(x,196,52,7,p['light'])
-    s+=R(0,560,W,100,p['wood'])+R(0,560,W,100,'url(#floor)')
-    # gedeckter Tisch
-    x,b=860,612
-    s+=E(x,b+4,110,10,p['dark'],.25)+R(x-8,b-90,16,92,p['dark'])+D(f'M{x-120},{b-112} H{x+120} L{x+104},{b-44} Q{x+52},{b-62} {x},{b-44} Q{x-52},{b-62} {x-104},{b-44} Z',p['light'])
-    for gx in(x-62,x+62): s+=S(f'M{gx},{b-114} v-26',p['mid'],4)+D(f'M{gx-15},{b-176} h30 q2,38 -15,38 q-17,0 -15,-38 Z',p['mid'],.55)+D(f'M{gx-15},{b-162} h30 q-2,24 -15,24 q-13,0 -15,-24 Z','#8E2F3C')
-    s+=R(x-7,b-152,14,40,p['warm2'],2)+glow(x,b-166,110,p,1)+D(f'M{x},{b-180} q11,16 0,24 q-11,-8 0,-24 Z','#FFB347')
-    s+=chair(x-180,b,p)+chair(x+180,b,p,-1)
-    s+=R(120,498,80,66,p['dark'],6)+D('M160,500 q-70,-60 -50,-130 q44,40 50,130 q6,-100 56,-140 q14,80 -56,140 q-10,-90 -4,-170 q34,70 4,170 Z',p['near'])
-    return s
-def stage(p,t):
-    s=sky(p,t,False)+row(p,t,540,13,190,300)
-    s+='<g transform="translate(130 0)">'+R(300,130,640,410,p['wall'])+R(280,112,680,24,p['wall2'])+D('M300,112 L620,30 L940,112 Z',p['wall'])+D('M372,102 L620,44 L868,102 Z',p['wall2'])+C(620,82,16,p['warm2'])
-    for x in(340,440,768,868): s+=R(x-4,150,44,14,p['wall2'],3)+R(x,164,36,356,p['light'],2)+R(x+24,164,12,356,p['wall2'],0,.8)+R(x-6,520,48,20,p['wall2'],3)
-    s+=R(496,250,250,290,p['dark'],4)
-    s+=D('M506,540 V262 H736 V540 Z',p['lit'])+D('M506,262 h70 q-6,150 -58,278 h-12 Z',p['warm'])+D('M736,262 h-70 q6,150 58,278 h12 Z',p['warm'])+R(506,262,230,22,p['warm'])
-    s+=S('M530,284 q-2,120 -14,250 M552,284 q-4,130 -26,240 M712,284 q2,120 14,250 M690,284 q4,130 26,240',p['dark'],3,.25)
-    s+=glow(620,420,320,p,1)
-    s+=R(470,176,300,54,p['dark'],8)
-    for i in range(12): s+=C(488+i*24,184,4.5,p['lit'])+C(488+i*24,222,4.5,p['lit'])
-    s+=R(492,196,256,14,p['warm2'],4)
-    s+='</g>'+ground(p,540)+D('M650,540 H850 L890,660 H530 Z',p['warm'],.85)
-    s+=lamp(1120,590,p,230)
-    for x,c in((150,p['warm']),(222,p['near'])): s+=R(x,400,58,150,p['dark'],4)+R(x+6,406,46,112,p['light'],2)+C(x+29,446,15,c)+R(x+13,478,32,5,c)+R(x+13,490,24,5,p['mid'])
-    return s
-def street(p,t):
-    s=sky(p,t)+row(p,t,530,41,190,330)+ground(p,530)
-    s+=R(0,612,W,48,p['ground2'])
-    s+=tree(210,580,84,p,{'day':'#6E9E77','dusk':'#C9743F','night':'#24405A'}[t])+lamp(910,590,p,270)
-    s+=S('M980,604 V560 M1110,604 V560',p['dark'],6)+R(962,552,166,9,p['wood'],3)+R(962,518,166,9,p['wood'],3)+R(962,534,166,9,p['wood'],3)
-    # Fahrrad
-    s+=S('M330,556 m-34,0 a34,34 0 1 0 68,0 a34,34 0 1 0 -68,0 M450,556 m-34,0 a34,34 0 1 0 68,0 a34,34 0 1 0 -68,0',p['dark'],5)+S('M330,556 L362,500 L430,500 L388,556 Z M362,500 L388,556 M352,492 h22 M430,500 L450,556 M430,500 l-4,-20 h18',p['warm'],6)
-    return s
-SC=dict(cafe=cafe,market=market,museum=museum,park=park,reading=reading,ice=ice,water=water,dinner=dinner,stage=stage,street=street)
-def svg(name,t):
-    p=P[t]
-    defs=f'''<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{p['sky']}"/><stop offset=".8" stop-color="{p['sky2']}"/></linearGradient>
-<radialGradient id="gl"><stop offset="0" stop-color="#FFD27A" stop-opacity=".95"/><stop offset=".35" stop-color="#FFC765" stop-opacity=".4"/><stop offset="1" stop-color="#FFC765" stop-opacity="0"/></radialGradient>
-<linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{p['dark']}" stop-opacity=".12"/><stop offset=".6" stop-color="{p['light']}" stop-opacity=".12"/></linearGradient>
-<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{p['light']}" stop-opacity=".22"/><stop offset="1" stop-color="{p['dark']}" stop-opacity=".22"/></linearGradient>
-<filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .55 0"/></filter></defs>'''
-    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">{defs}{SC[name](p,t)}<rect width="{W}" height="{H}" filter="url(#gr)" opacity=".16" style="mix-blend-mode:soft-light"/></svg>'
+def seat(p,c,x,y):
+    q=[(x-84,y+420),(x-82,y+30),(x-58,y-24),(x,y-38),(x+58,y-24),(x+82,y+30),(x+84,y+420)]
+    s=F(q,c) if c else F(q,p['bg'])+O(q,p['ln'],9)
+    return s+B([(x-46,y+8),(x,y-6),(x+46,y+8)],p['ln'] if not c else p['wh'],7)
+def stage(p):
+    s=cone(p,[(560,-20),(560,-20),(620,-20),(620,-20),(960,420),(620,430)])+cone(p,[(1060,-20),(1060,-20),(1120,-20),(1120,-20),(900,430),(600,420)])
+    s+=F([(-20,410),(600,398),(1230,410),(1230,470),(-20,474)],p['b2'])
+    for i in range(6):
+        x=-10+i*62;s+=F([(x,-300),(x,-300),(x+64,-300),(x+64,-300),(x+58-i*3,200),(x+66-i*10,404),(x+6-i*10,410),(x+4-i*2,200)],p['hot'] if i%2==0 else '#E8614B')
+    s+=B([(500,-62),(1230,-60)],p['ln'],9,.9,.9)
+    for x in(590,1090): s+=B([(x,-60),(x,-34)],p['ln'],7,.9,.9)+F(rc(x-34,-36,68,34,6),p['dk'] if p['bg']!='#12353A' else p['wh'])
+    s+=B([(780,410),(782,250),(784,196)],p['ln'],9,.9,.9)+B([(728,414),(780,402),(836,414)],p['ln'],11)+F([(762,196),(758,150),(784,130),(810,150),(806,196)],p['dk'] if p['bg']!='#12353A' else p['wh'])+B([(762,176),(784,182),(808,175)],p['ye'],6)
+    for x in(470,1140): s+=seat(p,p['b2'],x,500)
+    return s+seat(p,p['ac'],690,490)+seat(p,V(p,'hot'),890,490)
+def bike(p,c,x,y,k=1):
+    col=c or p['ln'];w=13 if c else 6;s=''
+    for a in(-96,96):
+        s+=O(blob(x+a*k,y-62*k,62*k,n=12,k=.012),p['ln'],8)
+        for i in range(6):
+            t=i*math.pi/3+.3;s+=B([(x+a*k,y-62*k),(x+a*k+56*k*math.cos(t),y-62*k+56*k*math.sin(t))],p['ln'],3,.8,.8,o=.6)
+    P=lambda a,b:(x+a*k,y+b*k)
+    for q in([P(-96,-62),P(-40,-148),P(70,-150),P(6,-62),P(-96,-62)],[P(-46,-168),P(6,-62)],[P(96,-62),P(66,-176)]): s+=B([v for v in q for _ in(0,1)],col,w,.95,.95,wob=.4)
+    return s+B([P(-74,-172),P(-44,-178),P(-18,-170)],p['ln'],14,.9,.7)+B([P(96,-196),P(66,-180),P(40,-192)],p['ln'],9,.8,.8)
+def street(p):
+    s=F([(-20,500),(500,490),(1230,500),(1230,1100),(-20,1100)],p['b2'])
+    R=random.Random(3);x=-10
+    for w,h,k in((180,300,0),(150,360,1),(190,320,0),(170,390,1),(210,330,0),(170,380,1),(200,300,0)):
+        y=500;s+=F([(x,y),(x,y),(x,y-h),(x,y-h),(x+w,y-h+R.randint(-6,6)),(x+w,y-h),(x+w,y),(x+w,y)],p['b3'] if k else p['b2'])
+        for i in range(2):
+            for j in range(3): s+=F(rc(x+w*(.22+.36*i),y-h+34+j*84,26,44),p['lit'] if R.random()<.55 else p['bg'],wob=.8)
+        x+=w-3
+    s+=cone(p,[(1080,170),(1080,170),(1130,170),(1220,520),(980,520)])+B([(1104,580),(1100,300),(1104,170)],p['ln'],12,.9,.7)+F([(1078,170),(1086,120),(1104,106),(1124,120),(1132,170),(1132,170)],p['hot'])
+    return s+bike(p,p['hot'],590,560,.95)+bike(p,V(p,'ac'),900,580,.95)
+SC=dict(reading=reading,ice=ice,market=market,museum=museum,water=water,park=park,cafe=cafe,dinner=dinner,stage=stage,street=street)
+def svg(n,l,voll=False):
+    global VOLL
+    VOLL=voll;p=PAL[l]
+    return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -220 1200 1020" width="1200" height="1020"><rect y="-220" width="1200" height="1020" fill="{p["bg"]}"/>{SC[n](p)}</svg>'
 if __name__=='__main__':
+    import sys
     for n in SC:
-        for t in P: open(f'szenen/{n}-{t}.svg','w').write(svg(n,t))
+        for l in PAL:
+            for v in(False,True): open(f'{sys.argv[1]}/ort-{n}-{l}{"-voll" if v else ""}.svg','w').write(svg(n,l,v))

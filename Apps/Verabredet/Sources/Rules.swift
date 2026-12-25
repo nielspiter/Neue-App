@@ -142,17 +142,11 @@ enum ApplicationText {
 
     /// Angebotene Satzanfänge. Ein Anfang allein ist noch kein Satz.
     static let starterKeys = ["apply.start1", "apply.start2", "apply.start3"]
+    /// Diese zwei stehen über dem leeren Feld; bei sehr großer Schrift alle, dort rollt die Seite.
+    static let shortStarterKeys = Array(starterKeys.suffix(2))
 
     static func isOnlyStarter(_ text: String) -> Bool {
         starterKeys.contains { clean(T($0)) == clean(text) }
-    }
-
-    /// Wie weit der Satz schon ist (0 bis 1), für den Kreis, der sich beim Schreiben füllt. Voll zählt er erst, wenn man ihn senden kann.
-    static func progress(_ text: String) -> CGFloat {
-        let count = clean(text).count
-        guard count > 0 else { return 0 }
-        let part = min(1, CGFloat(count) / 24)
-        return isValid(text) ? part : min(part, 0.8)
     }
 
     /// Beim Tippen: mehr als 200 Zeichen werden abgeschnitten, kein zweiter Absatz.
@@ -277,11 +271,6 @@ enum PlanText {
 
     static func title(_ what: String) -> String { parts(what).title }
 
-    /// „Jonas, 36 · Neubau · 2 Std.“
-    static func line(_ plan: DatePlan, person: Person?) -> String {
-        [person?.nameAge, plan.district, Durations.text(plan.durationMinutes)].compactMap { $0 }.joined(separator: " · ")
-    }
-
     /// Heute bis in sechs Tagen: Der Wochentag allein ist eindeutig.
     static func isThisWeek(_ date: Date, now: Date, calendar: Calendar = .current) -> Bool {
         let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: date)).day ?? 0
@@ -292,6 +281,11 @@ enum PlanText {
     static func day(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
         isThisWeek(date, now: now, calendar: calendar) ? date.weekdayStart : date.shortDay
     }
+}
+
+extension PlanText {
+    /// „Freitag, 18:00“
+    static func when(_ date: Date, now: Date) -> String { day(date, now: now) + ", " + date.timeText }
 }
 
 /// Eine Woche der Tagesleiste (Montag bis Sonntag).
@@ -309,21 +303,32 @@ enum DayStrip {
         return [this, days(containing: end, calendar: calendar)]
     }
 
-    /// Je Tag ein Kreispaar, dazu „+n“, wenn mehr ansteht.
-    static func shown(_ count: Int) -> (pairs: Int, more: Int) { count <= 1 ? (max(0, count), 0) : (1, count - 1) }
+    /// Je Plan ein Kreis im Stand des Plans, bis zu drei. Ab dem vierten stehen zwei da und „+n“ für den Rest.
+    static func shown(_ count: Int) -> (circles: Int, more: Int) { count <= 3 ? (max(0, count), 0) : (2, count - 2) }
+}
 
-    /// Welcher Stand für den ganzen Tag steht: zugesagt vor angefragt vor frei vor vergeben.
-    static func lead(_ states: [PlanState]) -> PlanState? {
-        let order: [PlanState] = [.agreed, .applied, .free, .closed]
-        return order.first { states.contains($0) }
+/// Einstieg vor den Fragen: eine Seite mit Name und Sinn der App. Einmal, danach nur nach „Begrüßung neu starten“ oder „Alle Daten löschen“.
+enum Welcome {
+    /// - Parameters:
+    ///   - stage: Stand des Einstiegs im Kern (0 = Fragen).
+    ///   - shotQuestion: Bildschirmfoto einer bestimmten Frage, dann ohne diese Seite.
+    static func shows(stage: Int, seen: Bool, shotQuestion: Int = 0) -> Bool { stage == 0 && !seen && shotQuestion == 0 }
+
+    /// Die Seite ist gelesen. Die Fragen beginnen immer bei der ersten, dem Geburtsjahr: Wer die App mitten im Fragebogen
+    /// aktualisiert, dessen gemerkte Stelle stammt aus einer Fassung mit einer Seite mehr und könnte es überspringen.
+    static func finish(_ defaults: UserDefaults = .standard) {
+        defaults.removeObject(forKey: "core.onboarding.index")
+        defaults.set(true, forKey: Prefs.welcomeKey)
     }
+
+    static func again(_ defaults: UserDefaults = .standard) { defaults.removeObject(forKey: Prefs.welcomeKey) }
 }
 
 /// Die Woche endet am unteren Rand mit einer ganzen Zeile: Das Bild des nächsten Plans wird dafür etwas höher oder flacher.
 enum PageFit {
     /// So viel darf das Bild flacher werden, damit eine fast ganz sichtbare Zeile noch passt.
     static let shrink: CGFloat = 24
-    /// So viel darf es höchstens wachsen (die Zeichnung ist rund 200 hoch, das Bild von sich aus 104).
+    /// So viel darf es höchstens wachsen (das Bild ist von sich aus 186 hoch).
     static let grow: CGFloat = 80
 
     /// - Parameters:

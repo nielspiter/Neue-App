@@ -272,7 +272,7 @@ struct ProposeView: View {
 
     private var quotaFull: some View {
         FootPage {
-            DuoCircles(left: .me, right: .nobody, state: .free, size: 104, spoken: false).padding(.top, 20)
+            DuoCircles(left: .me, right: .nobody, state: .free, size: 120, spoken: false).padding(.top, 20)
             Txt(T("propose.full.title"), .title).padding(.top, 26).accessibilityAddTraits(.isHeader)
             Txt(P("propose.full.body", Quota.maxPlans(plus: plus))).padding(.top, 8)
         } foot: {

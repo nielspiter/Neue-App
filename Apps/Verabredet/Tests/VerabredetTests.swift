@@ -190,24 +190,138 @@ final class DayStripTests: XCTestCase {
         XCTAssertEqual(two.last?.first, Fixed.date(2027, 2, 1, 0))
     }
 
+    /// Je Plan ein Kreis, bis zu drei; darüber zwei und eine Zahl. Nie fällt ein Plan unter den Tisch.
     func testNoPlanIsHiddenInTheStrip() {
         for count in 0...9 {
             let shown = DayStrip.shown(count)
-            XCTAssertEqual(shown.pairs + shown.more, count)
-            XCTAssertLessThanOrEqual(shown.pairs, 1, "Je Tag höchstens ein Kreispaar")
+            XCTAssertEqual(shown.circles + shown.more, count)
+            XCTAssertLessThanOrEqual(shown.circles, 3)
+            XCTAssertNotEqual(shown.more, 1, "Statt „+1“ passt der Kreis selbst hin")
         }
-        XCTAssertEqual(DayStrip.shown(1).more, 0)
-        XCTAssertEqual(DayStrip.shown(3).pairs, 1)
+        XCTAssertEqual(DayStrip.shown(3).circles, 3)
+        XCTAssertEqual(DayStrip.shown(4).more, 2)
+        XCTAssertEqual(DayStrip.shown(-1).circles, 0)
+    }
+}
+
+/// Einstieg: eine eigene Seite vor den Fragen, genau einmal.
+final class WelcomeTests: XCTestCase {
+    func testShowsOnlyBeforeTheFirstQuestion() {
+        XCTAssertTrue(Welcome.shows(stage: 0, seen: false))
+        XCTAssertFalse(Welcome.shows(stage: 0, seen: true))
+        XCTAssertFalse(Welcome.shows(stage: 1, seen: false))
+        XCTAssertFalse(Welcome.shows(stage: 2, seen: false), "Wer die App schon nutzt, sieht sie nicht")
+        XCTAssertFalse(Welcome.shows(stage: 0, seen: false, shotQuestion: 2))
     }
 
-    /// Das eine Kreispaar eines Tages zeigt, was am wichtigsten ist.
-    func testTheDayShowsItsMostImportantState() {
-        XCTAssertNil(DayStrip.lead([]))
-        XCTAssertEqual(DayStrip.lead([.free, .agreed, .applied]), .agreed)
-        XCTAssertEqual(DayStrip.lead([.free, .applied]), .applied)
-        XCTAssertEqual(DayStrip.lead([.closed, .free]), .free)
-        XCTAssertEqual(DayStrip.lead([.closed]), .closed)
+    /// Nach einem Update mitten im Fragebogen beginnt er vorn: Sonst könnte die gemerkte Stelle das Geburtsjahr überspringen.
+    func testAfterwardsTheQuestionsStartWithTheYearOfBirth() throws {
+        let name = "WelcomeTests." + UUID().uuidString
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(3, forKey: "core.onboarding.index")
+        Welcome.finish(defaults)
+        XCTAssertNil(defaults.object(forKey: "core.onboarding.index"))
+        XCTAssertTrue(defaults.bool(forKey: Prefs.welcomeKey))
+        Welcome.again(defaults)
+        XCTAssertFalse(defaults.bool(forKey: Prefs.welcomeKey))
+        XCTAssertEqual(AppRecipe.questions.map(\.id), ["birthYear", "city", "seeking", "intent"])
     }
+
+    /// Name, Partnersuche und „alles Beispiele“ stehen in jeder Sprache da.
+    func testThePageSaysWhatTheAppIs() {
+        for code in AppLang.codes {
+            let table = CoreWording.strings(in: .main, language: code)
+            XCTAssertTrue(table["welcome.kicker"]?.contains(table["app.name"] ?? "§") ?? false, code)
+            for key in ["welcome.title", "welcome.lead", "welcome.foot"] { XCTAssertFalse(table[key]?.isEmpty ?? true, "\(code) \(key)") }
+        }
+    }
+}
+
+/// Zwei Kreise: vorn die andere Person, daneben der Platz in genau drei Arten.
+@MainActor
+final class DuoTests: XCTestCase {
+    func testTheOtherPersonIsAlwaysInFront() throws {
+        let now = Date()
+        let service = readyService(now: now)
+        for plan in service.weekPlans(now: now, cityID: "wien") {
+            XCTAssertEqual(service.seats(for: plan).left, service.person(plan.ownerID).map(Seat.person))
+            XCTAssertEqual(service.seats(for: plan).right, .me)
+        }
+        let mine = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Neubau", plus: false, now: now)
+        XCTAssertEqual(service.seats(for: mine).left, .me)
+        XCTAssertEqual(service.seats(for: mine).right, .nobody)
+        service.addSampleApplications(planID: mine.id, now: now)
+        XCTAssertEqual(service.waitingApplicants(for: mine.id).count, 2)
+        let first = try XCTUnwrap(service.incoming(for: mine.id).first)
+        try service.accept(applicationID: first.id, now: now)
+        XCTAssertEqual(service.seats(for: mine).left, service.person(first.applicantID).map(Seat.person))
+        XCTAssertEqual(service.seats(for: mine).right, .me)
+        XCTAssertTrue(service.waitingApplicants(for: mine.id).isEmpty)
+    }
+
+    /// Vergeben oder abgesagt: kein vierter Zustand, der Platz ist einfach weg.
+    func testAClosedPlanHasNoSecondCircle() {
+        XCTAssertEqual(DuoCircles.width(100, state: .closed), 100)
+        XCTAssertGreaterThan(DuoCircles.width(100, state: .free), DuoCircles.width(100, state: .agreed))
+        XCTAssertLessThan(SeatCircle.appliedFill, 0.5, "Angefragt ist deutlich weniger als zugesagt")
+    }
+
+    /// Mein Plan steht in der Woche, auch wenn der Filter alles andere wegnimmt; vergangene und abgesagte nicht.
+    func testMyPlanIsPartOfTheWeek() throws {
+        let now = Date()
+        let service = readyService(now: now)
+        let mine = try service.propose(what: "Museum", start: now.addingTimeInterval(86_400), district: "Neubau", plus: false, now: now)
+        service.setFilter(PlanFilter(minAge: 79))
+        XCTAssertTrue(service.weekPlans(now: now, cityID: "wien").isEmpty)
+        XCTAssertEqual(service.ownWeekPlans(now: now, cityID: "wien").map(\.id), [mine.id])
+        XCTAssertTrue(service.ownWeekPlans(now: now, cityID: "berlin").isEmpty)
+        XCTAssertTrue(service.ownWeekPlans(now: now.addingTimeInterval(2 * 86_400), cityID: "wien").isEmpty)
+        service.withdraw(planID: mine.id)
+        XCTAssertTrue(service.ownWeekPlans(now: now, cityID: "wien").isEmpty)
+    }
+
+    func testTheConfirmationNamesWhoGetsANo() {
+        let one = ConfirmYes.Question(applicationID: UUID(), name: "Nina", others: ["Lukas"])
+        XCTAssertTrue(one.text.contains("Lukas"))
+        XCTAssertFalse(one.text.contains("Nina"))
+        let many = ConfirmYes.Question(applicationID: UUID(), name: "Nina", others: ["Lukas", "Jonas"])
+        XCTAssertTrue(many.text.contains("2"))
+        XCTAssertEqual(Joining.line([]), T("week.mine.none"))
+    }
+
+    func testShowingAMeetingLeavesEverythingElse() {
+        let nav = AppNav()
+        let id = UUID()
+        nav.agreed = AppNav.Agreed(id: id)
+        nav.weekPath = [UUID()]
+        nav.write(to: id)
+        XCTAssertNil(nav.agreed)
+        XCTAssertTrue(nav.weekPath.isEmpty)
+        XCTAssertEqual(nav.tab, .meetings)
+        XCTAssertEqual(nav.shownMeeting, id)
+        XCTAssertEqual(nav.meetPath, [id])
+    }
+
+    #if DEBUG
+    /// Bildschirmfotos: Am Sonntag steht nur mein Plan, und von zwei Anfragen dieser Woche ist noch eine frei.
+    func testTheScreenshotWeekHasMyPlanOnSunday() throws {
+        let now = SampleContent.screenshotNow
+        let service = SampleDatingService(storeURL: nil, now: now)
+        service.seedForScreenshots(now: now)
+        let calendar = Calendar.current
+        let others = service.weekPlans(now: now, cityID: "wien")
+        XCTAssertEqual(others.count, 5)
+        XCTAssertFalse(others.contains { calendar.component(.weekday, from: $0.start) == 1 })
+        let own = service.ownWeekPlans(now: now, cityID: "wien")
+        XCTAssertEqual(own.map { calendar.component(.weekday, from: $0.start) }, [1])
+        XCTAssertEqual(service.waitingApplicants(for: try XCTUnwrap(own.first).id).count, 2)
+        XCTAssertEqual(service.applicationsLeft(plus: false, now: now), 1)
+        XCTAssertTrue(service.sentRequests().isEmpty)
+        service.seedForScreenshots(now: now, withApplication: true)
+        XCTAssertEqual(service.sentRequests().count, 1)
+    }
+    #endif
 }
 
 final class LanguageTests: XCTestCase {
@@ -697,15 +811,6 @@ final class TextGuardTests: XCTestCase {
         XCTAssertEqual(TextGuard.problem(in: "Espèce d’enculé"), .offensive)
     }
 
-    /// Der Kreis füllt sich beim Schreiben, ganz erst mit einem Satz, den man senden kann.
-    func testTheCircleFillsWhileWriting() {
-        XCTAssertEqual(ApplicationText.progress("  "), 0)
-        let long = "Da wollte ich schon immer einmal hin."
-        XCTAssertEqual(ApplicationText.progress(long), 1)
-        XCTAssertGreaterThan(ApplicationText.progress(String(long.prefix(12))), ApplicationText.progress(String(long.prefix(4))))
-        for key in ApplicationText.starterKeys { XCTAssertLessThan(ApplicationText.progress(T(key) + " "), 1, key) }
-    }
-
     /// „Anfrage senden“ ist gesperrt, bis es einen Satz zum Senden gibt.
     func testTheButtonWaitsForTheSentence() {
         XCTAssertFalse(ApplicationText.isValid("  "))
@@ -1154,21 +1259,55 @@ final class PlaceTests: XCTestCase {
         XCTAssertEqual(PlaceMotif.of(""), .street)
     }
 
-    /// Auf der Plus-Seite sind Fenster und Mond (ab 18 %) und beide Teller (bis 87 % der Zeichnung) auch im niedrigeren Bild ganz zu sehen.
-    func testPlusPictureCutsNothingOff() {
-        for share in [0.76, 0.88] as [CGFloat] {
-            let top = (1 - share) * PlaceMotif.dinner.focusY
-            XCTAssertLessThan(top, 0.17)
-            XCTAssertGreaterThan(top + share, 0.88)
+    /// Jeder Ausschnitt füllt seinen Rahmen ohne Lücke und zeigt die Mitte seines Fensters, auf kleinen wie auf großen iPhones.
+    func testEveryCropFillsItsFrame() {
+        for width in [320, 393, 440] as [CGFloat] {
+            let frames: [PlaceCrop: [CGSize]] = [
+                .tall: [CGSize(width: width, height: 424), CGSize(width: width, height: 300)], .head: [CGSize(width: width, height: 252)],
+                .wide: [CGSize(width: width - 40, height: 162), CGSize(width: width - 40, height: 266)],
+                .small: [CGSize(width: 112, height: 72), CGSize(width: 104, height: 76)],
+                .strip: [CGSize(width: (width - 64) / 5, height: 120)]
+            ]
+            for crop in PlaceCrop.allCases {
+                for frame in frames[crop] ?? [] {
+                    for motif in PlaceMotif.allCases {
+                        let place = crop.placed(motif, in: frame)
+                        let name = "\(motif) \(crop) \(frame)"
+                        XCTAssertLessThanOrEqual(place.minX, 0.01, name)
+                        XCTAssertLessThanOrEqual(place.minY, 0.01, name)
+                        XCTAssertGreaterThanOrEqual(place.maxX, frame.width - 0.01, name)
+                        XCTAssertGreaterThanOrEqual(place.maxY, frame.height - 0.01, name)
+                        XCTAssertEqual(place.width / place.height, PlaceCrop.drawing.width / PlaceCrop.drawing.height, accuracy: 0.001, name)
+                    }
+                }
+            }
         }
     }
 
-    func testEveryPictureExists() {
+    func testEveryWindowLiesInTheDrawing() {
+        let drawing = CGRect(origin: .zero, size: PlaceCrop.drawing)
+        for crop in PlaceCrop.allCases {
+            for motif in PlaceMotif.allCases { XCTAssertTrue(drawing.contains(crop.window(motif)), "\(motif) \(crop)") }
+        }
+    }
+
+    func testEveryPictureExistsAndHasTheSizeOfTheDrawing() throws {
         for motif in PlaceMotif.allCases {
             for light in DayLight.allCases {
-                XCTAssertNotNil(UIImage(named: motif.imageName(light)), motif.imageName(light))
+                for full in [false, true] {
+                    let name = motif.imageName(light, full: full)
+                    let image = try XCTUnwrap(UIImage(named: name), name)
+                    XCTAssertEqual(image.size.width / image.size.height, PlaceCrop.drawing.width / PlaceCrop.drawing.height, accuracy: 0.01, name)
+                }
             }
         }
+    }
+
+    /// Die Plus-Seite schreibt die Zahlen als Wort. Ändert sich das Kontingent, müssen die Sätze mit.
+    func testPlusTextsMatchTheQuota() {
+        XCTAssertEqual([Quota.plusApplications, Quota.freeApplications], [5, 2])
+        XCTAssertEqual([Quota.plusPlans, Quota.freePlans], [3, 1])
+        XCTAssertEqual(Quota.freeAdvicePerMonth, 1)
     }
 
     #if DEBUG

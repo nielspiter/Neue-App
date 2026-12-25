@@ -12,8 +12,8 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Eigener Steckbrief, Pläne, Anfragen, Nachrichten, Meldungen | echt gespeichert, aber nur auf dem iPhone; erreichen niemanden |
 | Echtheits-Prüfung, Foto-Rat | echte Foto-KI nur mit eingerichtetem Vermittlungs-Dienst; sonst gekennzeichnetes Beispiel, das nichts vergibt, verbraucht oder speichert |
 | Konto, Server, Moderation, Mitteilung bei Zusage | fehlt (braucht das Ja des Inhabers). Vorher nicht einreichen |
-| Plus kaufen | gesperrt, solange es keine echten Mitglieder gibt: Schalter `AppRecipe.plusIsForSale` (Vorgabe `false`). Die Seite sagt das offen und zeigt „Geplante Preise“; „Käufe wiederherstellen“ geht immer |
-| Porträts und Ortsbilder | Zeichnungen (`Assets.xcassets/Menschen`, `Orte`); Porträts nur für erfundene Personen |
+| Plus kaufen | gesperrt, solange es keine echten Mitglieder gibt: Schalter `AppRecipe.plusIsForSale` (Vorgabe `false`). Bis dahin ist die Seite eine ehrliche Ankündigung ohne Kaufknopf und ohne „Käufe wiederherstellen“; beides erscheint erst mit dem Verkauf |
+| Porträts und Ortsbilder | Zeichnungen (`Assets.xcassets/Menschen`, `Orte`: zehn Orte in drei Lichtern, je leer und mit besetzten Plätzen `-voll`, erzeugt aus `entwuerfe/orte`: `szenen.py`, `render.js`, `ablegen.py`); Porträts nur für erfundene Personen |
 
 ## Steckbrief
 
@@ -24,14 +24,14 @@ Zweig: `claude/partnersuche-leitbild` (von `claude/project-thread-hebc7k`). Leit
 | Abos | `verabredet.plus.monthly` (9,99 €), `verabredet.plus.yearly` (59,99 €); kein Wochenabo, kein Boost, kein Gratis-Test |
 | Gratis | 1 eigener Plan gleichzeitig, 2 Anfragen pro Woche, Foto-Rat 1× im Monat, Echtheits-Prüfung immer |
 | Aufbau | quiet · counter · rows · links · planThenMain · calm · checklist · none · stepper · outlined · consent rows · profile list (eigene Menüleiste, eigener Kopf mit runden Knöpfen auf geschobenen Seiten `pushedPage`, eigener Schalter `DuoToggleStyle`, eigene Plus-Seite `PlusView`, eigene Einstellungen `SettingsView`) |
-| Stil | „Zwei Kreise“: Weiß und kühles Grau, Jade #007565, dunkel #0E1214/#65DEB2; Inter (OFL); Bilder und Karten Ecken 20; zwei Porträt-Kreise zeigen den Stand eines Plans (gestrichelt = frei, berühren = angefragt, überlappen = zugesagt); im Dunkeln Nachtfassung der Ortsbilder |
-| Seiten | Woche · Anfragen · [Vorschlagen] · Treffen · Ich; Plan, Gespräch und Einstellungen sind eigene Seiten (Pfade `weekPath`, `meetPath`, `mePath` in `AppNav`) |
+| Stil | „Zwei Kreise“: Weiß und kühles Grau, Jade #007565, dunkel #0E1214/#65DEB2; Inter (OFL); Bilder und Karten Ecken 20; zwei Porträt-Kreise zeigen den Stand eines Plans (genau drei: gestrichelt = frei, zu einem Drittel gefüllt = angefragt, voll und überlappend = zugesagt; einmal erklärt unter `-shotCircles`); vorn steht immer die andere Person; im Dunkeln Nachtfassung der Ortsbilder |
+| Seiten | Begrüßung (`WelcomePage`, einmal vor den Fragen) · Woche mit eigenem Plan · Anfragen · [Vorschlagen] · Treffen · Ich; Plan, Gespräch und Einstellungen sind eigene Seiten (Pfade `weekPath`, `meetPath`, `mePath` in `AppNav`) |
 | Alter | 18+ (Kern: Geburtsjahr im Fragebogen; App: Geburtsdatum im Steckbrief, Pflicht vor Plan und Anfrage) |
 | Kern-Texte | `CoreWording`: alle Kern-Texte in der App-Sprache, eigene Fassung mit Vorsatz `core.` in `Localizable.strings` |
 
 ## Startargumente für Bildschirmfotos (nur Entwickler-Fassung)
-`-seedDemo YES` voller Beispielstand (28.1.2027, 9:41) · `-shotEmpty YES` alles leer · `-shotNoMatch YES` Filter ohne Treffer · `-shotNoMeeting YES` · `-shotFreeSlot YES` · `-shotPhotos YES` zwei gezeichnete Profilfotos ·
-`-startTab plans|mine|meetings|me` · `-openPlan free|applied` · `-shotChat YES` · `-shotAgreed YES` (Moment der Zusage) · `-shotCircles YES` · `-shotRules YES` · `-showPropose YES` (mit `-shotSunday YES`) · `-shotFilter YES` ·
+`-seedDemo YES` voller Beispielstand (28.1.2027, 9:41) · `-shotApplied YES` dazu eine eigene offene Anfrage an Sophie · `-shotEmpty YES` alles leer · `-shotNoMatch YES` Filter ohne Treffer · `-shotNoMeeting YES` · `-shotFreeSlot YES` · `-shotPhotos YES` zwei gezeichnete Profilfotos ·
+`-startTab plans|mine|meetings|me` · `-openPlan free|night|applied` (`applied` nur mit `-shotApplied YES`) · `-shotChat YES` · `-shotAgreed YES` (Moment der Zusage) · `-shotConfirm YES` (mit `-startTab mine`: Rückfrage vor der Zusage) · `-shotStage 0` Begrüßung, mit `-shotQuestion <n>` eine Frage (2 = „Wen“) · `-shotCircles YES` · `-shotRules YES` · `-showPropose YES` (mit `-shotSunday YES`) · `-shotFilter YES` ·
 `-shotSettings YES` · `-shotEdit YES` · `-shotPreview YES` · `-shotVerifyIntro YES` · `-shotScan YES` (mit `-shotConsent YES`) · `-showPaywall YES` (mit `-shotPlusOpen YES`: Seite nach Verkaufsstart) ·
 `-shotScroll <Punkte>` · `-shotScrollEnd YES`
 

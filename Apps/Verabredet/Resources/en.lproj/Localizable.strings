@@ -23,7 +23,7 @@
 "apply.count.a11y" = "%1$d of %2$d characters";
 "apply.error" = "Please write one full sentence of up to 200 characters.";
 "apply.first" = "First a sentence, then the request";
-"apply.label" = "One sentence to %@";
+"apply.label" = "Your sentence to %@";
 "apply.left.few" = "%d requests left this week";
 "apply.left.one" = "%d request left this week";
 "apply.left.other" = "%d requests left this week";
@@ -44,7 +44,7 @@
 "apply.status.sample" = "%@ is a sample person. Your request is only stored here and reaches nobody. You can see what a yes looks like.";
 "apply.status.sampleAccepted" = "Sample yes: this is what it looks like when %@ says yes. The chat is under “Meetings”.";
 "apply.status.withdrawn" = "You withdrew this request. It still counts for this week.";
-"apply.toMeeting" = "Go to meeting";
+"apply.toMeeting" = "See meeting";
 "apply.withdraw" = "Withdraw request";
 "apply.withdraw.message" = "It still counts for this week. You can’t ask to join the same plan again.";
 "apply.withdraw.title" = "Withdraw request?";
@@ -79,7 +79,7 @@
 "checkin.body" = "All good at your meeting? Let your trusted person know.";
 "checkin.title" = "Quick check-in";
 "circle.you" = "You";
-"circle.you.ask" = "You?";
+"circle.you.ask" = "And you?";
 "circles.agreed" = "Agreed";
 "circles.agreed.body" = "Now you can write to each other.";
 "circles.applied" = "Requested";
@@ -97,6 +97,10 @@
 "common.sample" = "Sample";
 "common.save" = "Save";
 "common.understood" = "Got it";
+"confirm.yes.back" = "Think it over";
+"confirm.yes.many" = "%d others will then get a no. This can’t be undone.";
+"confirm.yes.one" = "%@ will then get a no. This can’t be undone.";
+"confirm.yes.title" = "Go with %@?";
 "consent.agree.advice" = "Agree and get advice";
 "consent.agree.verify" = "Agree and check";
 "consent.everything" = "Everything that is sent along";
@@ -223,7 +227,8 @@
 "meetings.empty.title" = "Nothing arranged yet";
 "meetings.more" = "More meetings";
 "mine.accept" = "Yes, with %@";
-"mine.accept.note" = "You choose one person. Everyone else gets a friendly no.";
+"mine.accept.note" = "You say yes to one person, everyone else gets a no.";
+"mine.accept.note.two" = "You say yes to one person, the other gets a no.";
 "mine.decline" = "No, thanks";
 "mine.declined" = "declined";
 "mine.empty.body" = "Propose something and you’ll see here who would like to join. Or ask to join one of this week’s plans.";
@@ -246,11 +251,9 @@
 "mine.withdraw" = "Withdraw plan";
 "mine.withdraw.message" = "Open requests for this plan are then declined.";
 "mine.withdraw.title" = "Withdraw this plan?";
-"mine.yours.few" = "Your plans";
-"mine.yours.one" = "Your plan";
-"mine.yours.other" = "Your plans";
-"pause.banner" = "On a break: proposing and joining are on hold.";
-"pause.detail" = "No proposing or joining until you resume. Nothing is deleted.";
+"mine.yours" = "Your plan";
+"pause.banner" = "On a break: proposing and requesting are on hold.";
+"pause.detail" = "No proposing or requesting until you resume. Nothing is deleted.";
 "pause.resume" = "Resume";
 "pause.toggle" = "Take a break";
 "paywall.b.advice" = "Photo advice as often as you like (free: once a month)";
@@ -316,6 +319,8 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d plans";
 "plus.active" = "Plus is active";
+"plus.advice.free" = "checks light and sharpness, free once a month";
+"plus.advice.title" = "Photo advice as often as you like";
 "plus.b.applications" = "requests per week";
 "plus.b.plans" = "plans of your own at once";
 "plus.buy.month" = "Plus for %@ a month";
@@ -324,12 +329,19 @@
 "plus.fine.year" = "Renews yearly, cancel any time with Apple.";
 "plus.free" = "%d of them free";
 "plus.free.month" = "checks light and sharpness, 1 a month free";
+"plus.goOn" = "Carry on for free";
 "plus.headline" = "Out more often with Plus";
 "plus.later" = "coming later";
-"plus.locked" = "Plus arrives with the first members";
+"plus.locked" = "Plus arrives with the first real members. Planned prices:";
+"plus.locked.title" = "Not on sale yet";
 "plus.month" = "One month";
 "plus.perMonth" = "%@ a month";
-"plus.planned" = "Planned prices";
+"plus.perYear" = "%@ a year";
+"plus.plans.free" = "one of them is free";
+"plus.plans.title" = "Three plans of your own at once";
+"plus.preview.title" = "Five requests a week instead of two.";
+"plus.strip.free" = "%d free";
+"plus.strip.more" = "%d more with Plus";
 "plus.year" = "One year";
 "preview.note" = "This is how you would appear on plans and requests. Nobody sees you yet: your profile is only on this iPhone.";
 "profile.missing.adult" = "The app is only for people 18 and over.";
@@ -377,15 +389,6 @@
 "q.intent.title" = "What are you looking for?";
 "q.seeking.sub" = "Your week shows matching plans. You can change this in the filter.";
 "q.seeking.title" = "Who would you like to meet?";
-"q.welcome.foot" = "Preview: all people and plans are samples.";
-"q.welcome.l1" = "Propose a plan";
-"q.welcome.l1.d" = "What, when, which district.";
-"q.welcome.l2" = "Ask to join with one sentence";
-"q.welcome.l2.d" = "A few times a week instead of endlessly.";
-"q.welcome.l3" = "Chat after a yes";
-"q.welcome.l3.d" = "A chat always belongs to a meeting.";
-"q.welcome.sub" = "No swiping, no stack. A week of plans.";
-"q.welcome.title" = "First the plan, then the person.";
 "quote" = "“%@”";
 "report.fakeProfile" = "Report: doesn't seem real";
 "report.harassment" = "Report: harassment";
@@ -400,6 +403,7 @@
 "rules.kicker" = "Before you start";
 "rules.title" = "Four house rules";
 "safety.blockOnly" = "Block only";
+"safety.first" = "For a first meeting: stay where other people are and tell someone about it.";
 "safety.message" = "Reporting or blocking hides this person for you right away: their plans, requests and meetings. In this preview a report is only noted on this iPhone and read by nobody.";
 "safety.report.person" = "Report or block %@";
 "safety.title" = "Report or block %@";
@@ -492,11 +496,18 @@
 "verify.title" = "Check authenticity";
 "week.empty.body" = "Propose a meeting yourself: what, when, which district.";
 "week.empty.title" = "No plans in %@ right now";
-"week.join" = "Join";
+"week.join" = "Ask to join";
+"week.mine.none" = "No request yet";
 "week.samples" = "Samples, not real people";
 "week.samples.hint" = "Explains the two circles and the samples";
+"week.samples.short" = "Samples only";
 "week.seeRequest" = "See request";
 "week.title" = "This week in %@";
+"week.with" = "with %@";
+"welcome.foot" = "Preview: all people and plans are samples.";
+"welcome.kicker" = "PlanDuo, dating that starts with a plan";
+"welcome.lead" = "Mara is going to a café on Saturday. The second chair is still free.";
+"welcome.title" = "First the plan,\nthen the person.";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "This protects young people. If you made a typo, go back and choose your correct year of birth.";

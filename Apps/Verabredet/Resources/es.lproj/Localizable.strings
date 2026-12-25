@@ -23,7 +23,7 @@
 "apply.count.a11y" = "%1$d de %2$d caracteres";
 "apply.error" = "Escribe una frase completa de 200 caracteres como máximo.";
 "apply.first" = "Primero una frase, luego la solicitud";
-"apply.label" = "Una frase para %@";
+"apply.label" = "Tu frase para %@";
 "apply.left.few" = "Esta semana te quedan %d solicitudes";
 "apply.left.one" = "Esta semana te queda %d solicitud";
 "apply.left.other" = "Esta semana te quedan %d solicitudes";
@@ -44,7 +44,7 @@
 "apply.status.sample" = "%@ es una persona de ejemplo. Tu solicitud solo se guarda aquí y no llega a nadie. Puedes ver cómo es un sí.";
 "apply.status.sampleAccepted" = "Sí de ejemplo: así se ve cuando %@ acepta. La conversación está en «Citas».";
 "apply.status.withdrawn" = "Has retirado esta solicitud. Cuenta igualmente para esta semana.";
-"apply.toMeeting" = "Ir a la cita";
+"apply.toMeeting" = "Ver la cita";
 "apply.withdraw" = "Retirar solicitud";
 "apply.withdraw.message" = "Cuenta igualmente para esta semana. No podrás volver a pedir ir al mismo plan.";
 "apply.withdraw.title" = "¿Retirar la solicitud?";
@@ -79,7 +79,7 @@
 "checkin.body" = "¿Todo bien en tu cita? Avisa a tu persona de confianza.";
 "checkin.title" = "Aviso rápido";
 "circle.you" = "Tú";
-"circle.you.ask" = "¿Tú?";
+"circle.you.ask" = "¿Y tú?";
 "circles.agreed" = "Confirmado";
 "circles.agreed.body" = "Ahora podéis escribiros.";
 "circles.applied" = "Solicitado";
@@ -97,6 +97,10 @@
 "common.sample" = "Ejemplo";
 "common.save" = "Guardar";
 "common.understood" = "Entendido";
+"confirm.yes.back" = "Pensarlo un poco más";
+"confirm.yes.many" = "Otras %d personas recibirán entonces un no. No se puede deshacer.";
+"confirm.yes.one" = "%@ recibirá entonces un no. No se puede deshacer.";
+"confirm.yes.title" = "¿Ir con %@?";
 "consent.agree.advice" = "Aceptar y ver consejo";
 "consent.agree.verify" = "Aceptar y verificar";
 "consent.everything" = "Todo lo que se envía";
@@ -223,7 +227,8 @@
 "meetings.empty.title" = "Aún no hay nada quedado";
 "meetings.more" = "Más citas";
 "mine.accept" = "Sí, con %@";
-"mine.accept.note" = "Eliges a una persona. A las demás se les dice que no con amabilidad.";
+"mine.accept.note" = "Dices que sí a una persona; las demás reciben un no.";
+"mine.accept.note.two" = "Dices que sí a una persona; la otra recibe un no.";
 "mine.decline" = "No, gracias";
 "mine.declined" = "rechazada";
 "mine.empty.body" = "Propón algo y aquí verás quién quiere ir. O pide ir a un plan de la semana.";
@@ -246,11 +251,9 @@
 "mine.withdraw" = "Retirar plan";
 "mine.withdraw.message" = "Las solicitudes abiertas para este plan quedarán rechazadas.";
 "mine.withdraw.title" = "¿Retirar el plan?";
-"mine.yours.few" = "Tus planes";
-"mine.yours.one" = "Tu plan";
-"mine.yours.other" = "Tus planes";
-"pause.banner" = "En pausa: no puedes proponer ni apuntarte.";
-"pause.detail" = "Sin proponer ni apuntarte hasta que continúes. No se borra nada.";
+"mine.yours" = "Tu plan";
+"pause.banner" = "En pausa: no puedes proponer ni solicitar.";
+"pause.detail" = "Sin propuestas ni solicitudes hasta que continúes. No se borra nada.";
 "pause.resume" = "Reanudar";
 "pause.toggle" = "Hacer una pausa";
 "paywall.b.advice" = "Consejo de fotos siempre que quieras (gratis: 1 vez al mes)";
@@ -316,6 +319,8 @@
 "plans.count.one" = "%d plan";
 "plans.count.other" = "%d planes";
 "plus.active" = "Plus está activo";
+"plus.advice.free" = "revisa luz y nitidez, gratis una vez al mes";
+"plus.advice.title" = "Consejo de fotos siempre que quieras";
 "plus.b.applications" = "solicitudes por semana";
 "plus.b.plans" = "planes propios a la vez";
 "plus.buy.month" = "Plus por %@ al mes";
@@ -324,12 +329,19 @@
 "plus.fine.year" = "Se renueva cada año, cancela cuando quieras con Apple.";
 "plus.free" = "%d gratis";
 "plus.free.month" = "revisa luz y nitidez, 1 gratis al mes";
+"plus.goOn" = "Seguir gratis";
 "plus.headline" = "Sal más a menudo con Plus";
 "plus.later" = "más adelante";
-"plus.locked" = "Plus llegará con los primeros miembros";
+"plus.locked" = "Plus llegará con los primeros miembros reales. Precios previstos:";
+"plus.locked.title" = "Aún no está a la venta";
 "plus.month" = "Un mes";
 "plus.perMonth" = "%@ al mes";
-"plus.planned" = "Precios previstos";
+"plus.perYear" = "%@ al año";
+"plus.plans.free" = "uno de ellos es gratis";
+"plus.plans.title" = "Tres planes propios a la vez";
+"plus.preview.title" = "Cinco solicitudes por semana en vez de dos.";
+"plus.strip.free" = "%d gratis";
+"plus.strip.more" = "%d más con Plus";
 "plus.year" = "Un año";
 "preview.note" = "Así aparecerías en planes y solicitudes. Aún no te ve nadie: tu perfil está solo en este iPhone.";
 "profile.missing.adult" = "La app es solo para mayores de 18.";
@@ -377,15 +389,6 @@
 "q.intent.title" = "¿Qué buscas?";
 "q.seeking.sub" = "La semana muestra planes que encajan. Puedes cambiarlo en el filtro.";
 "q.seeking.title" = "¿A quién te gustaría conocer?";
-"q.welcome.foot" = "Versión previa: todas las personas y planes son ejemplos.";
-"q.welcome.l1" = "Propón un plan";
-"q.welcome.l1.d" = "Qué, cuándo, qué barrio.";
-"q.welcome.l2" = "Pide ir con una frase";
-"q.welcome.l2.d" = "Unas pocas veces por semana, no sin fin.";
-"q.welcome.l3" = "Escribe después del sí";
-"q.welcome.l3.d" = "Una conversación siempre es para una cita.";
-"q.welcome.sub" = "Sin deslizar, sin montones. Una semana de planes.";
-"q.welcome.title" = "Primero el plan, luego la persona.";
 "quote" = "«%@»";
 "report.fakeProfile" = "Denunciar: no parece real";
 "report.harassment" = "Denunciar: acoso";
@@ -400,6 +403,7 @@
 "rules.kicker" = "Antes de empezar";
 "rules.title" = "Cuatro normas de la casa";
 "safety.blockOnly" = "Solo bloquear";
+"safety.first" = "Para la primera cita: quédate donde haya gente y avisa a alguien.";
 "safety.message" = "Denunciar o bloquear oculta a esta persona al momento: sus planes, solicitudes y citas. En esta versión previa la denuncia solo se anota en este iPhone y no la lee nadie.";
 "safety.report.person" = "Denunciar o bloquear a %@";
 "safety.title" = "Denunciar o bloquear a %@";
@@ -492,11 +496,18 @@
 "verify.title" = "Verificar autenticidad";
 "week.empty.body" = "Propón tú una cita: qué, cuándo, qué barrio.";
 "week.empty.title" = "Ahora no hay planes en %@";
-"week.join" = "Apuntarme";
+"week.join" = "Solicitar";
+"week.mine.none" = "Aún sin solicitudes";
 "week.samples" = "Ejemplos, no son personas reales";
 "week.samples.hint" = "Explica los dos círculos y los ejemplos";
+"week.samples.short" = "Solo ejemplos";
 "week.seeRequest" = "Ver solicitud";
 "week.title" = "Esta semana en %@";
+"week.with" = "con %@";
+"welcome.foot" = "Versión previa: todas las personas y planes son ejemplos.";
+"welcome.kicker" = "PlanDuo, citas que empiezan con un plan";
+"welcome.lead" = "Mara va a un café el sábado. La segunda silla sigue libre.";
+"welcome.title" = "Primero el plan,\nluego la persona.";
 
 /* Texte des Kerns (Bezahlseite, Zustimmung, Einstellungen) in der Fassung dieser App: `CoreWording` */
 "core.age.blocked.body" = "Así protegemos a los más jóvenes. Si te has equivocado al escribirlo, vuelve atrás y elige tu año de nacimiento correcto.";

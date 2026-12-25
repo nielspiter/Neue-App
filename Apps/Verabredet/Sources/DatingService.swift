@@ -83,6 +83,16 @@ extension DatingService {
         .sorted { $0.start < $1.start }
     }
 
+    /// Meine eigenen Pläne in dieser Stadt, die noch kommen: Sie stehen in der Woche zwischen den anderen. Der Filter gilt für sie nicht.
+    func ownWeekPlans(now: Date, cityID: String) -> [DatePlan] {
+        myPlans.filter { $0.start > now && $0.cityID == cityID && state(of: $0, now: now) != .closed }
+    }
+
+    /// Wer zu einem eigenen Plan noch auf Antwort wartet, in der Reihenfolge der Anfragen.
+    func waitingApplicants(for planID: UUID) -> [Person] {
+        incoming(for: planID).filter { $0.status == .pending }.compactMap { person($0.applicantID) }
+    }
+
     /// Offene Pläne, die nur wegen des Filters fehlen.
     func hiddenByFilter(now: Date, cityID: String) -> Int {
         weekPlans(now: now, cityID: cityID, filtered: false).count - weekPlans(now: now, cityID: cityID).count
@@ -549,9 +559,9 @@ extension SampleDatingService {
     #if DEBUG
     /// Nur für Bildschirmfotos (`-seedDemo YES`): Steckbrief, eigener Plan mit Anfragen, Treffen mit Gespräch.
     /// Ersetzt immer alles, was vorher da war.
-    func seedForScreenshots(now: Date, withMeeting: Bool = true) {
+    func seedForScreenshots(now: Date, withMeeting: Bool = true, withApplication: Bool = false) {
         deleteAll(now: now)
-        SampleContent.seedScreenshots(into: &snapshot, meID: meID, now: now, withMeeting: withMeeting)
+        SampleContent.seedScreenshots(into: &snapshot, meID: meID, now: now, withMeeting: withMeeting, withApplication: withApplication)
         save()
     }
     #endif

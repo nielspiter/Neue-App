@@ -1,8 +1,9 @@
 import SwiftUI
 import PhotoCore
 
-/// Plan ansehen und mitkommen (SOLL.md P3, V2): Ortsbild mit den zwei Kreisen, der Plan groß, darunter die Person mit ihren drei
-/// Sätzen. Satzfeld (höchstens 200 Zeichen) und Knopf stehen fest am unteren Rand, bei sehr großer Schrift am Ende der Seite.
+/// Plan ansehen und anfragen (SOLL.md P3, V2): Ortsbild bis an den oberen Rand mit den zwei Kreisen, der Plan groß, darunter die Person
+/// mit ihren drei Sätzen. Satzfeld (höchstens 200 Zeichen) und Knopf stehen fest am unteren Rand, bei sehr großer Schrift am Ende der
+/// Seite. Der freie Platz bleibt gestrichelt, bis die Anfrage wirklich weg ist.
 struct PlanDetailView: View {
     let planID: UUID
     @Environment(CoreServices.self) private var core
@@ -17,11 +18,16 @@ struct PlanDetailView: View {
     @State private var showSentences = false
     @State private var withdrawing: PlanApplication?
     @State private var error: String?
+    /// Das Bild ist nach oben weggerollt: Hinter den Knöpfen steht wieder der Seitengrund.
+    @State private var covered = false
     @AppStorage(Prefs.rulesKey) private var rulesAccepted = false
     @FocusState private var focused: Bool
 
     private var plus: Bool { core.purchases.hasAccess }
     private var isLarge: Bool { typeSize.isAccessibilitySize }
+
+    private static let space = "plan"
+    private static let picture: CGFloat = 252
 
     var body: some View {
         Group {
@@ -32,9 +38,9 @@ struct PlanDetailView: View {
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .pushedPage {
+        .pushedPage(overPicture: !isLarge && dating.plan(planID) != nil, covered: covered) {
             if let plan = dating.plan(planID), !dating.isMine(plan), let owner = dating.person(plan.ownerID) {
-                MoreMenu {
+                MoreMenu(onPicture: !isLarge && !covered) {
                     Button(T("safety.report.person", owner.firstName), systemImage: "flag", role: .destructive) { showSafety = true }
                 }
             }
@@ -63,19 +69,25 @@ struct PlanDetailView: View {
         return VStack(spacing: 0) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(plan, sample: !mine && owner?.isSample == true)
-                    if let owner, !mine { personBlock(owner).padding(.top, 24) }
-                    middle(plan, owner: owner, canApply: canApply)
-                    if writes, isLarge, let owner {
-                        Txt(T("apply.label", owner.firstName), .heading).padding(.top, 34)
-                        VStack(alignment: .leading, spacing: 14) { sendBlock(plan, owner: owner) }.padding(.top, 14)
+                    if !isLarge { picture(plan) }
+                    VStack(alignment: .leading, spacing: 0) {
+                        header(plan)
+                        if let owner, !mine { personBlock(owner).padding(.top, 20) }
+                        middle(plan, owner: owner, canApply: canApply)
+                        if writes, isLarge, let owner {
+                            VStack(alignment: .leading, spacing: 14) { sendBlock(plan, owner: owner) }.padding(.top, 34)
+                        }
                     }
+                    .padding(.horizontal, Palette.margin)
                 }
-                .padding(.horizontal, Palette.margin)
                 .padding(.bottom, 24)
             }
+            .coordinateSpace(name: Self.space)
             .scrollDismissesKeyboard(.interactively)
             .scrollForScreenshots()
+            // Das Bild reicht bis hinter Uhr und Batterie; bei sehr großer Schrift gibt es keins.
+            .ignoresSafeArea(.container, edges: isLarge ? [] : .top)
+            .modifier(ReadableStatusBar(light: isLarge ? .day : .of(plan.start)))
             if writes, !isLarge, let owner {
                 BottomArea { sendBlock(plan, owner: owner) }
             }
@@ -100,28 +112,42 @@ struct PlanDetailView: View {
         }
     }
 
-    private func header(_ plan: DatePlan, sample: Bool) -> some View {
+    /// Das Bild über die ganze Breite. Meldet, wann es unter den Knöpfen weggerollt ist.
+    private func picture(_ plan: DatePlan) -> some View {
         let state = dating.state(of: plan, now: nav.now)
+        let seats = dating.seats(for: plan)
+        return BleedPicture(motif: .of(plan.what), light: .of(plan.start), left: seats.left, right: seats.right, state: state, crop: .head,
+                            height: Self.picture, circle: 120, full: state == .agreed)
+            .background {
+                GeometryReader { geo in
+                    let gone = geo.frame(in: .named(Self.space)).minY < 124 - Self.picture
+                    Color.clear.onChange(of: gone, initial: true) { _, new in covered = new }
+                }
+            }
+    }
+
+    private func header(_ plan: DatePlan) -> some View {
         let parts = PlanText.parts(plan.what)
-        let place = plan.district + " · " + Durations.text(plan.durationMinutes)
+        let seats = dating.seats(for: plan)
         return VStack(alignment: .leading, spacing: 0) {
-            DuoPicture(plan: plan, seats: dating.seats(for: plan), state: state, height: 152, circle: 104,
-                       draft: state == .free ? ApplicationText.progress(text) : 0)
+            if isLarge {
+                DuoCircles(left: seats.left, right: seats.right, state: dating.state(of: plan, now: nav.now), size: 128).padding(.top, 6)
+            }
             Txt(parts.title, .title)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 16)
             if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
-            if sample {
-                // Ehrlich, bevor man schreibt: Hier liest niemand mit. Nach dem Senden sagt es auch der Stand der Anfrage.
-                SampleMark().padding(.top, 8).padding(.bottom, 4)
-            }
             if isLarge {
-                Txt(plan.start.weekdayStart + ", " + plan.start.timeText).padding(.top, 10)
-                Txt(plan.start.dayAndMonth, .note, Palette.sub).padding(.top, 4)
+                // Jede Angabe für sich: So steht nie ein „·“ allein am Ende einer Zeile.
+                Txt(plan.start.weekdayStart).padding(.top, 10)
+                Txt(plan.start.dayAndMonth)
+                Txt(plan.start.timeText)
+                Txt(plan.district, .note, Palette.sub).padding(.top, 8)
+                Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
             } else {
-                Txt(plan.start.longDay + ", " + plan.start.timeText).padding(.top, 5)
+                Txt(plan.start.longDay + ", " + plan.start.timeText).padding(.top, 4)
+                Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 1)
             }
-            Txt(place, .note, Palette.sub).padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -130,15 +156,16 @@ struct PlanDetailView: View {
         VStack(alignment: .leading, spacing: 0) {
             FlowLayout(spacing: 8) {
                 Txt(owner.nameAge, .heading).accessibilityAddTraits(.isHeader)
-                // Bei erfundenen Personen steht die Marke schon unter dem Titel.
                 if !owner.isSample { PersonMark(person: owner) }
             }
             if isLarge, !showSentences {
                 Pill(T("plan.sentences.show"), .second) { withAnimation { showSentences = true } }.padding(.top, 16)
             } else {
-                Txt(SentenceText.paragraph(owner.sentences), .lead).padding(.top, 6)
+                Txt(SentenceText.paragraph(owner.sentences)).padding(.top, 2)
             }
-            Txt(owner.about, .note, Palette.sub).padding(.top, 8)
+            Txt(owner.about, .note, Palette.sub).padding(.top, 6)
+            // Ehrlich, bevor man schreibt: Hier liest niemand mit. Nach dem Senden sagt es auch der Stand der Anfrage.
+            if owner.isSample { Txt(T("sample.person"), .foot, Palette.sub).padding(.top, 4) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -159,44 +186,45 @@ struct PlanDetailView: View {
         }
     }
 
-    /// Feld und Knopf in einem Rahmen: Der Knopf bleibt grau und gesperrt, bis ein Satz dasteht. Die kleine Zeile darüber sagt, was
-    /// zuerst kommt, und mit fertigem Satz, wie viele Anfragen noch frei sind.
+    /// Feld und Knopf, klar getrennt: Der Knopf bleibt grau und gesperrt, bis ein Satz dasteht. Solange das Feld leer ist, stehen
+    /// Satzanfänge darüber, danach, an wen der Satz geht. Die kleine Zeile unten sagt, was zuerst kommt, und mit fertigem Satz, wie viele
+    /// Anfragen noch frei sind.
     private func applyField(_ plan: DatePlan, owner: Person, left: Int) -> some View {
         let ready = ApplicationText.isValid(text)
-        let shape = RoundedRectangle(cornerRadius: 29, style: .continuous)
-        return VStack(alignment: .leading, spacing: 8) {
-            if text.isEmpty, focused { starters }
-            FootLine(text: ready ? P("apply.left", left) : T("apply.first"))
-            VStack(spacing: 4) {
+        return VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 8) {
+                if text.isEmpty { starters } else { Txt(T("apply.label", owner.firstName), .note, weight: .semibold) }
                 sentenceField(owner)
-                Pill(T("apply.send"), height: 48) { send(plan) }
-                    .disabled(!ready)
-                    .accessibilityHint(ready ? "" : T("apply.first"))
-                    .accessibilityIdentifier("applyButton")
+                if text.count > ApplicationText.limit / 2 {
+                    Txt(T("apply.count.a11y", text.count, ApplicationText.limit), .foot,
+                        text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
+                }
+                if let error { Txt(error, .note, Palette.warn, weight: .medium) }
             }
-            .padding(5)
-            .background(Palette.paper, in: shape)
-            .overlay { shape.strokeBorder(focused ? Palette.accent : Palette.ring, lineWidth: 1) }
-            .contentShape(shape)
-            // Ein Tipp irgendwo in den Rahmen setzt den Cursor ins Feld.
-            .onTapGesture { focused = true }
-            if text.count > ApplicationText.limit / 2 {
-                Txt(T("apply.count.a11y", text.count, ApplicationText.limit), .foot,
-                    text.count >= ApplicationText.limit ? Palette.warn : Palette.sub)
-            }
-            if let error { Txt(error, .note, Palette.warn, weight: .medium) }
+            Pill(T("apply.send")) { send(plan) }
+                .disabled(!ready)
+                .accessibilityHint(ready ? "" : T("apply.first"))
+                .accessibilityIdentifier("applyButton")
+                .padding(.top, 14)
+            FootLine(text: ready ? P("apply.left", left) : T("apply.first"), centered: !isLarge).padding(.top, 9)
         }
     }
 
     private func sentenceField(_ owner: Person) -> some View {
-        TextField(T("apply.label", owner.firstName), text: $text, prompt: fieldPrompt(T("apply.prompt", owner.firstName)), axis: .vertical)
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
+        return TextField(T("apply.label", owner.firstName), text: $text, prompt: fieldPrompt(T("apply.prompt", owner.firstName)), axis: .vertical)
             .lineLimit(1...5)
             .fieldFont()
             .foregroundStyle(Palette.ink)
             .tint(Palette.accent)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 10)
-            .frame(minHeight: 46)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .frame(minHeight: 60)
+            .background(Palette.paper, in: shape)
+            .overlay { shape.strokeBorder(focused || !text.isEmpty ? Palette.accent : Palette.ring, lineWidth: 1.5) }
+            .contentShape(shape)
+            // Ein Tipp irgendwo in den Rahmen setzt den Cursor ins Feld.
+            .onTapGesture { focused = true }
             .focused($focused)
             .submitLabel(.done)
             .accessibilityHint(T("apply.placeholder"))
@@ -210,22 +238,13 @@ struct PlanDetailView: View {
             }
     }
 
-    /// Drei Satzanfänge, sobald der Cursor im leeren Feld steht.
+    /// Satzanfänge, solange das Feld leer ist: Ein Tipp schreibt den Anfang und setzt den Cursor dahinter.
     private var starters: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
-                ForEach(ApplicationText.starterKeys, id: \.self) { key in
-                    Button {
-                        text = T(key) + " "
-                        focused = true
-                    } label: {
-                        Text(T(key) + " …").font(Typo.inter(15, .medium)).foregroundStyle(Palette.ink)
-                            .lineLimit(1)
-                            .padding(.horizontal, 16)
-                            .frame(minHeight: 44)
-                            .background(Palette.card, in: Capsule())
-                    }
-                    .buttonStyle(.plain)
+        ChipRow {
+            ForEach(isLarge ? ApplicationText.starterKeys : ApplicationText.shortStarterKeys, id: \.self) { key in
+                Chip(title: T(key) + " …") {
+                    text = T(key) + " "
+                    focused = true
                 }
             }
         }
@@ -242,7 +261,7 @@ struct PlanDetailView: View {
             Txt(T("apply.sent.kicker", application.sentAt.shortDayTime), .foot, Palette.sub).padding(.top, 4)
             VStack(spacing: 10) {
                 if application.status == .accepted {
-                    Pill(T("apply.toMeeting")) { nav.weekPath = []; nav.tab = .meetings }
+                    Pill(T("apply.toMeeting")) { nav.showMeeting(of: plan, in: dating) }
                 }
                 if waiting {
                     if owner?.isSample == true {
@@ -276,7 +295,7 @@ struct PlanDetailView: View {
 
     private func send(_ plan: DatePlan) {
         guard ApplicationText.isValid(text) else {
-            // Es fehlt noch der Satz: Cursor hinein, die Satzanfänge erscheinen darüber.
+            // Es fehlt noch der Satz: Cursor hinein.
             if !text.isEmpty { error = T("apply.error") }
             focused = true
             return

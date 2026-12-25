@@ -29,7 +29,7 @@ struct HouseRulesCard: View {
     }
 }
 
-/// Hinweis oben, solange pausiert ist: Vorschlagen und Mitkommen ruhen, bis man fortsetzt.
+/// Hinweis oben, solange pausiert ist: Vorschlagen und Anfragen ruhen, bis man fortsetzt.
 struct PausedBanner: View {
     @Environment(ActiveDatingService.self) private var dating
 

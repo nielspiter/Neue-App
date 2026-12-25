@@ -90,7 +90,8 @@ struct SettingsView: View {
             if purchases.developerUnlock, !purchases.isPremium {
                 row(C("settings.devOff"), value: C("settings.devActive"), symbol: nil) { purchases.setDeveloperUnlock(false) }
             }
-            row(C("paywall.restore"), symbol: nil, action: restore).disabled(isRestoring)
+            // Solange nichts verkauft wird, gibt es auch nichts wiederherzustellen.
+            if AppRecipe.sellsPlus { row(C("paywall.restore"), symbol: nil, action: restore).disabled(isRestoring) }
             row(T("settings.cancelShort"), value: purchases.isPremium ? T("plus.active") : T("settings.noPlan")) { nav.mePath.append(.cancel) }
         }
     }
@@ -152,6 +153,7 @@ struct SettingsView: View {
     /// Die Begrüßung beginnt vorn; die Antworten und alles Gespeicherte bleiben.
     private func restartIntro() {
         let answers = OnboardingStore.load()
+        Welcome.again()
         OnboardingStore.reset()
         OnboardingStore.save(answers)
     }
@@ -165,6 +167,7 @@ struct SettingsView: View {
         UserDefaults.standard.removeObject(forKey: Prefs.checkInLanguageKey)
         UserDefaults.standard.removeObject(forKey: Prefs.rulesKey)
         UserDefaults.standard.removeObject(forKey: Prefs.circlesKey)
+        Welcome.again()
         Task {
             let center = UNUserNotificationCenter.current()
             let ids = await center.pendingNotificationRequests().map(\.identifier).filter { $0.hasPrefix(CheckIn.prefix) }

@@ -10,7 +10,8 @@ enum AppRecipe {
     static let appID = "verabredet"
 
     /// DER Schalter für den Verkauf von Plus. Solange es keine echten Mitglieder gibt, bleibt er aus: Mehr Anfragen nützen
-    /// niemandem, wenn sie nur erfundene Personen erreichen. Die Plus-Seite sagt das offen, „Käufe wiederherstellen“ geht immer.
+    /// niemandem, wenn sie nur erfundene Personen erreichen. Die Plus-Seite sagt das offen. „Käufe wiederherstellen“ gibt es erst
+    /// mit dem Verkauf: Vorher kann niemand etwas gekauft haben.
     /// Erst auf `true` stellen, wenn der Server läuft (Hürde H2) und die Abos bei Apple angelegt sind.
     static let plusIsForSale = false
 
@@ -101,13 +102,9 @@ enum AppRecipe {
         )
     }
 
+    /// Die erste Seite („Erst der Plan, dann die Person.“) kommt davor, siehe `WelcomePage`.
     static var questions: [OnboardingQuestion] {
         [
-            OnboardingQuestion(
-                id: "welcome", title: T("q.welcome.title"), subtitle: T("q.welcome.sub"),
-                // Bild und Zeilen kommen aus `WelcomeHero` (über `onboardingHero`).
-                kind: .info(systemImage: "circle.grid.2x1.fill", bullets: [])
-            ),
             OnboardingQuestion(id: "birthYear", title: T("q.age.title"), subtitle: T("q.age.sub"), kind: .birthYear),
             OnboardingQuestion(
                 id: "city", title: T("q.city.title"), subtitle: T("q.city.sub"),

@@ -79,19 +79,83 @@ extension DayLight {
 }
 
 extension PlaceMotif {
-    /// Senkrechter Ausschnitt der Zeichnung (0 = oben, 1 = unten), damit das Wichtige im flachen Bild bleibt.
-    var focusY: CGFloat {
+    /// Name des Bildes in `Assets.xcassets/Orte`. `full`: Beide Plätze sind besetzt, auch das zweite Ding ist gefüllt.
+    func imageName(_ light: DayLight, full: Bool = false) -> String { "ort-\(rawValue)-\(light.rawValue)" + (full ? "-voll" : "") }
+}
+
+/// Ausschnitt eines Ortsbilds. Jede Zeichnung ist 1200 × 1020 groß; je Rahmen steht hier das Fenster, das immer zu sehen sein muss
+/// (das gefüllte und das leere Ding). Maße in Bildpunkten der Zeichnung ab ihrer linken oberen Ecke. Reine Rechnung, getestet.
+enum PlaceCrop: CaseIterable {
+    /// Hohes Bild über die ganze Breite (Einstieg, Zusage).
+    case tall
+    /// Kopf der Plan-Seite.
+    case head
+    /// Breites Bild in einer Seite (Woche, Treffen, leere Seiten).
+    case wide
+    /// Kleines Bild einer Zeile.
+    case small
+    /// Schmaler Streifen (Plus).
+    case strip
+
+    static let drawing = CGSize(width: 1_200, height: 1_020)
+
+    func window(_ motif: PlaceMotif) -> CGRect {
         switch self {
-        case .reading: return 0.42
-        case .museum: return 0.20
-        case .market: return 0.36
-        case .cafe: return 0.70
-        case .dinner: return 0.54
-        case .park: return 0.60
-        case .ice, .stage, .water, .street: return 0.50
+        case .tall: return Self.tallWindow(motif)
+        case .head: return CGRect(x: 0, y: 160, width: 1_200, height: 770)
+        case .wide: return CGRect(x: 0, y: motif == .market ? 200 : 230, width: 1_200, height: 640)
+        case .small: return CGRect(x: 300, y: Self.smallTop(motif), width: 900, height: 580)
+        case .strip: return Self.stripWindow(motif)
         }
     }
 
-    /// Name des Bildes in `Assets.xcassets/Orte`.
-    func imageName(_ light: DayLight) -> String { "ort-\(rawValue)-\(light.rawValue)" }
+    private static func tallWindow(_ motif: PlaceMotif) -> CGRect {
+        switch motif {
+        case .reading: return CGRect(x: 465, y: 190, width: 735, height: 735)
+        case .ice: return CGRect(x: 450, y: 130, width: 750, height: 770)
+        case .market: return CGRect(x: 390, y: 30, width: 810, height: 845)
+        case .museum: return CGRect(x: 410, y: 160, width: 790, height: 820)
+        case .water: return CGRect(x: 410, y: 110, width: 790, height: 820)
+        case .park: return CGRect(x: 390, y: 160, width: 790, height: 820)
+        case .cafe: return CGRect(x: 448, y: 170, width: 752, height: 842)
+        case .dinner: return CGRect(x: 410, y: 150, width: 790, height: 820)
+        case .stage: return CGRect(x: 390, y: 200, width: 790, height: 820)
+        case .street: return CGRect(x: 410, y: 190, width: 790, height: 820)
+        }
+    }
+
+    private static func smallTop(_ motif: PlaceMotif) -> CGFloat {
+        switch motif {
+        case .stage: return 300
+        case .dinner, .cafe: return 240
+        case .reading: return 230
+        case .ice, .market, .museum, .water, .park, .street: return 220
+        }
+    }
+
+    /// Nur für die fünf Orte der Plus-Seite von Hand gewählt; jeder andere nimmt die Mitte seines hohen Bilds.
+    private static func stripWindow(_ motif: PlaceMotif) -> CGRect {
+        func strip(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat) -> CGRect { CGRect(x: x, y: y, width: width, height: width * 1.82) }
+        switch motif {
+        case .reading: return strip(595, 260, 290)
+        case .ice: return strip(570, 220, 290)
+        case .market: return strip(575, 210, 290)
+        case .museum: return strip(478, 20, 474)
+        case .park: return strip(495, 260, 290)
+        case .stage, .water, .cafe, .dinner, .street:
+            let tall = tallWindow(motif)
+            return strip(tall.midX - 200, tall.midY - 364, 400)
+        }
+    }
+
+    /// Wo die ganze Zeichnung liegt, damit das Fenster den Rahmen füllt. Nie bleibt am Rand eine Lücke.
+    func placed(_ motif: PlaceMotif, in frame: CGSize) -> CGRect {
+        guard frame.width > 0, frame.height > 0 else { return CGRect(origin: .zero, size: frame) }
+        let target = window(motif), drawing = Self.drawing
+        let scale = max(frame.width / target.width, frame.height / target.height, frame.width / drawing.width, frame.height / drawing.height)
+        let size = CGSize(width: drawing.width * scale, height: drawing.height * scale)
+        let x = min(0, max(frame.width - size.width, frame.width / 2 - target.midX * scale))
+        let y = min(0, max(frame.height - size.height, frame.height / 2 - target.midY * scale))
+        return CGRect(origin: CGPoint(x: x, y: y), size: size)
+    }
 }

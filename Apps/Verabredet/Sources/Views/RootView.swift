@@ -91,7 +91,8 @@ struct RootView: View {
             if empty {
                 dating.deleteAll(now: now)
             } else {
-                dating.seedForScreenshots(now: now, withMeeting: !noMatch && !defaults.bool(forKey: "shotNoMeeting"))
+                dating.seedForScreenshots(now: now, withMeeting: !noMatch && !defaults.bool(forKey: "shotNoMeeting"),
+                                          withApplication: defaults.bool(forKey: "shotApplied"))
             }
             defaults.set(true, forKey: Prefs.rulesKey)
             circlesSeen = true
@@ -122,12 +123,15 @@ struct RootView: View {
         if defaults.bool(forKey: "shotSettings") { nav.showSettings = true }
     }
 
-    /// `free` öffnet den Plan von Lukas (wie im Entwurf), `applied` die eigene offene Anfrage.
+    /// `free` öffnet den Plan von Sophie (wie im Entwurf), `night` den von Jonas am Abend, `applied` die eigene offene Anfrage
+    /// (mit `-shotApplied YES`).
     private func openPlanForScreenshots(_ which: String?) {
         let plans = dating.weekPlans(now: nav.now, cityID: dating.me.cityID)
         switch which {
         case "free":
-            if let plan = plans.first(where: { $0.ownerID == SampleContent.lukas }) { nav.open(planID: plan.id) }
+            if let plan = plans.first(where: { $0.ownerID == SampleContent.sophie }) { nav.open(planID: plan.id) }
+        case "night":
+            if let plan = plans.first(where: { $0.ownerID == SampleContent.jonas }) { nav.open(planID: plan.id) }
         case "applied":
             if let plan = plans.first(where: { dating.state(of: $0, now: nav.now) == .applied }) { nav.open(planID: plan.id) }
         default: break
@@ -274,9 +278,9 @@ struct CirclesView: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
             : AnyLayout(HStackLayout(alignment: .center, spacing: 18))
         return layout {
-            DuoCircles(left: .person(person), right: .me, state: state, size: 88, spoken: false)
+            DuoCircles(left: .person(person), right: .me, state: state, size: 96, spoken: false)
                 // Feste Spalte: Auch wenn die Kreise bei einer Zusage näher rücken, beginnt der Text an derselben Kante.
-                .frame(width: DuoCircles.width(88, state: .free), alignment: .leading)
+                .frame(width: DuoCircles.width(96, state: .free), alignment: .leading)
             VStack(alignment: .leading, spacing: 3) {
                 Txt(title, .heading)
                 Txt(text, .note, Palette.sub)

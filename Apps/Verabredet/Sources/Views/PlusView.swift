@@ -35,7 +35,7 @@ struct PlusOffer: Identifiable {
         return out
     }
 
-    /// Preise aus dem Rezept. Solange Plus nicht verkauft wird, steht „Geplante Preise“ darüber.
+    /// Preise aus dem Rezept. Solange Plus nicht verkauft wird, steht „Geplant sind“ darüber.
     static func planned(_ config: SubscriptionConfig) -> [PlusOffer] {
         func money(_ amount: Double) -> String { amount.formatted(.currency(code: "EUR").locale(AppLang.locale)) }
         return [
@@ -57,9 +57,9 @@ struct PlusOffer: Identifiable {
     #endif
 }
 
-/// Plus: Bild, Titel, drei Vorteile (links die Zahl groß und leicht, daneben, was sie bedeutet und was davon gratis ist), Preise. Laufzeit,
+/// Plus. Solange es keine echten Mitglieder gibt (`AppRecipe.plusIsForSale`), ist nichts zu kaufen: Die Seite zeigt, was Plus bringen
+/// wird, nennt die geplanten Preise und führt gratis weiter (`PlusPreview`). Mit dem Verkauf: Bild, drei Vorteile, Preise; Laufzeit,
 /// Verlängerung und Kündigung stehen beim Knopf. Kein Vorrang gegen Geld, kein zweites Angebot beim Schließen.
-/// Solange es keine echten Mitglieder gibt (`AppRecipe.plusIsForSale`), ist der Kauf gesperrt und die Seite sagt das offen.
 struct PlusView: View {
     @Environment(CoreServices.self) private var core
     @Environment(\.openURL) private var openURL
@@ -85,7 +85,9 @@ struct PlusView: View {
         let selected = offers.first { $0.id == chosen } ?? offers.first
         VStack(spacing: 0) {
             SheetTop(title: T("paywall.headline", T("app.name")), onClose: onClose)
-            if big {
+            if !sells {
+                PlusPreview(offers: offers, links: { links }, onClose: onClose)
+            } else if big {
                 // Erst Preis und Knopf, dann der Rest: So steht der Preis ohne Blättern da.
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
@@ -103,8 +105,8 @@ struct PlusView: View {
                 // Vorteile, Preise, Bedingungen: ein Stück ohne festen Fuß, damit nie eine Zeile halb verdeckt ist. Wird es in einer
                 // Sprache zu lang, macht erst das Bild Platz; reicht auch das nicht, rollt alles gemeinsam.
                 ViewThatFits(in: .vertical) {
-                    page(offers, selected: selected, picture: MoodPicture.height(share: 0.88))
-                    page(offers, selected: selected, picture: MoodPicture.height(share: 0.76))
+                    page(offers, selected: selected, picture: 188)
+                    page(offers, selected: selected, picture: 150)
                     page(offers, selected: selected, picture: 0)
                     ScrollView { page(offers, selected: selected, picture: 0) }.scrollForScreenshots()
                 }
@@ -126,7 +128,11 @@ struct PlusView: View {
     private func page(_ offers: [PlusOffer], selected: PlusOffer?, picture: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if picture > 0 {
-                MoodPicture(motif: .dinner, light: .night, height: picture).padding(.top, 8).padding(.bottom, 18)
+                PlaceScene(motif: .dinner, light: .night)
+                    .frame(height: picture)
+                    .clipShape(RoundedRectangle(cornerRadius: Palette.pictureRadius, style: .continuous))
+                    .padding(.top, 8)
+                    .padding(.bottom, 18)
             }
             headline.padding(.top, picture > 0 ? 0 : 8)
             gains.padding(.top, 12)
@@ -143,8 +149,7 @@ struct PlusView: View {
     private var headline: some View {
         VStack(alignment: .leading, spacing: 4) {
             Txt(T("plus.headline"), .title).accessibilityAddTraits(.isHeader)
-            // Solange nichts verkauft wird, sagt das der Satz unter den Preisen.
-            if sells { Txt(T("paywall.preview"), .note, Palette.sub) }
+            Txt(T("paywall.preview"), .note, Palette.sub)
         }
     }
 
@@ -175,13 +180,7 @@ struct PlusView: View {
 
     @ViewBuilder
     private func purchase(_ offers: [PlusOffer], selected: PlusOffer?) -> some View {
-        if !sells {
-            // Nichts zu kaufen: eine schlichte Zeile statt eines Knopfs, der nichts tut.
-            VStack(alignment: .leading, spacing: 0) {
-                prices(offers)
-                Txt(T("plus.locked"), .body, weight: .semibold).padding(.top, 14)
-            }
-        } else if let selected {
+        if let selected {
             VStack(spacing: big ? 14 : 9) {
                 VStack(spacing: 8) {
                     ForEach(offers) { offer in choice(offer, isOn: offer.id == selected.id) }
@@ -212,18 +211,6 @@ struct PlusView: View {
                 }
             }
         }
-    }
-
-    /// Verkauf gesperrt: die geplanten Preise als Auskunft, nichts zum Auswählen.
-    private func prices(_ offers: [PlusOffer]) -> some View {
-        VStack(alignment: .leading, spacing: big ? 10 : 6) {
-            FootLine(text: T("plus.planned"))
-            ForEach(offers) { offer in priceLine(offer) }
-        }
-        .padding(.horizontal, 18)
-        .padding(.vertical, 12)
-        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
-        .accessibilityElement(children: .combine)
     }
 
     private func priceLine(_ offer: PlusOffer) -> some View {
@@ -277,23 +264,23 @@ struct PlusView: View {
         return offer.product == nil ? C("paywall.fine.sample") + " " + text : text
     }
 
-    /// Wiederherstellen, Bedingungen und Datenschutz gibt es immer, auch solange nichts zu kaufen ist.
+    /// Bedingungen und Datenschutz gibt es immer. „Käufe wiederherstellen“ erst, wenn Plus verkauft wird: Vorher hat niemand etwas gekauft.
     @ViewBuilder
     private var links: some View {
         if big {
             VStack(alignment: .leading, spacing: 0) { linkButtons }
         } else {
             ViewThatFits(in: .horizontal) {
-                HStack(spacing: 16) { linkButtons }.fixedSize()
+                HStack(spacing: sells ? 16 : 28) { linkButtons }.fixedSize()
                 VStack(alignment: .leading, spacing: 0) { linkButtons }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: sells ? .leading : .center)
         }
     }
 
     @ViewBuilder
     private var linkButtons: some View {
-        Button { restore() } label: { linkLabel(C("paywall.restore")) }.buttonStyle(.plain).disabled(isRestoring)
+        if sells { Button { restore() } label: { linkLabel(C("paywall.restore")) }.buttonStyle(.plain).disabled(isRestoring) }
         Button { openURL(core.config.legal.terms) } label: { linkLabel(C("paywall.terms")) }.buttonStyle(.plain)
         Button { openURL(core.config.legal.privacy) } label: { linkLabel(C("paywall.privacy")) }.buttonStyle(.plain)
     }
@@ -335,6 +322,118 @@ struct PlusView: View {
             if outcome == .restored { Haptics.success() }
             notice = RestoreText.of(outcome).map { Notice(title: $0.title, message: $0.message) }
         }
+    }
+}
+
+/// Plus, solange nichts verkauft wird: fünf Orte mit einem angefragten Platz zeigen, worum es geht. Zwei davon sind gratis, drei kämen
+/// dazu. Darunter die zwei anderen Vorteile, dann offen: noch nicht zu kaufen, und was geplant ist. Der eine Knopf führt zurück.
+struct PlusPreview<Links: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let offers: [PlusOffer]
+    @ViewBuilder let links: Links
+    let onClose: () -> Void
+
+    private static var gap: CGFloat { 6 }
+    /// Ein Ort je Anfrage, die Plus in der Woche erlaubt.
+    private static var places: [(motif: PlaceMotif, light: DayLight)] {
+        [(.reading, .night), (.ice, .dusk), (.market, .day), (.museum, .dusk), (.park, .day)]
+    }
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var shown: Int { min(Quota.plusApplications, Self.places.count) }
+
+    var body: some View {
+        FootPage {
+            Txt(T("plus.preview.title"), .first).accessibilityAddTraits(.isHeader).padding(.top, 2)
+            if big {
+                // Erst Preis und Knopf, dann der Rest: So steht der Preis ohne Blättern da.
+                planned.padding(.top, 14)
+                goOn.padding(.top, 14)
+                Txt(T("plus.strip.free", Quota.freeApplications), .body, weight: .semibold).padding(.top, 30)
+                Txt(T("plus.strip.more", Quota.plusApplications - Quota.freeApplications), .body, Palette.accent, weight: .semibold)
+                    .padding(.top, 4)
+            } else {
+                strips.padding(.top, 14)
+            }
+            gain(T("plus.plans.title"), T("plus.plans.free")).padding(.top, big ? 26 : 16)
+            gain(T("plus.advice.title"), T("plus.advice.free")).padding(.top, big ? 22 : 11)
+            if !big { planned.padding(.top, 16) }
+        } foot: {
+            if !big { goOn }
+            links
+        }
+    }
+
+    private var goOn: some View {
+        Pill(T("plus.goOn"), action: onClose).accessibilityIdentifier("plusGoOn")
+    }
+
+    private var strips: some View {
+        let free = min(Quota.freeApplications, shown)
+        let width = (Typo.screenWidth - 2 * Palette.margin - Self.gap * CGFloat(shown - 1)) / CGFloat(shown)
+        func across(_ count: Int) -> CGFloat { width * CGFloat(count) + Self.gap * CGFloat(max(0, count - 1)) }
+        return VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: Self.gap) {
+                ForEach(0..<shown, id: \.self) { strip(Self.places[$0], width: width) }
+            }
+            .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: Self.gap) {
+                bracket(T("plus.strip.free", free), Palette.ink, width: across(free))
+                bracket(T("plus.strip.more", shown - free), Palette.accent, width: across(shown - free))
+            }
+        }
+    }
+
+    private func strip(_ place: (motif: PlaceMotif, light: DayLight), width: CGFloat) -> some View {
+        PlaceScene(motif: place.motif, light: place.light, crop: .strip)
+            .frame(width: width, height: 120)
+            .clipShape(RoundedRectangle(cornerRadius: Palette.smallPictureRadius, style: .continuous))
+            .padding(.bottom, 22)
+            .overlay(alignment: .bottom) {
+                SeatCircle(seat: .me, state: .applied, size: 44, wordy: false)
+                    .background { Circle().fill(Palette.paper).padding(-3) }
+            }
+    }
+
+    private func bracket(_ text: String, _ color: Color, width: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Rectangle().fill(color).frame(height: 2).accessibilityHidden(true)
+            Txt(text, .body, color, weight: .semibold, inset: Typo.screenWidth - width)
+        }
+        .frame(width: width, alignment: .leading)
+    }
+
+    private func gain(_ title: String, _ free: String) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Txt(title, .body, weight: .semibold)
+            Txt(free, .note, Palette.sub)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Die geplanten Preise als Auskunft, nichts zum Auswählen.
+    private var planned: some View {
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return VStack(alignment: .leading, spacing: 0) {
+            Txt(T("plus.locked.title"), .heading, inset: 72)
+            Txt(T("plus.locked"), inset: 72).padding(.top, 4)
+            layout {
+                ForEach(offers) { offer in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Txt(T(offer.isYear ? "plus.perYear" : "plus.perMonth", offer.price), .body, weight: .semibold, inset: big ? 72 : 230)
+                        if let perMonth = offer.perMonth { Txt(perMonth, .note, Palette.sub, inset: big ? 72 : 230) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.top, 8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(Palette.card, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 

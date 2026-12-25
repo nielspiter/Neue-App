@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 import PhotoCore
 
-/// Treffen: das nächste Treffen groß, darunter die letzte Nachricht mit „Mara schreiben“ (der Verlauf hat eine eigene Seite), dann
-/// „Jemandem Bescheid geben“ und die Rückmelde-Erinnerung. Absagen und Melden stehen im Drei-Punkte-Menü. Ein Gespräch gibt es nur
+/// Treffen: das nächste Treffen groß, darunter die letzte Nachricht und „Mara schreiben“ (der Verlauf hat eine eigene Seite), dann
+/// „Jemandem Bescheid geben“, die Rückmelde-Erinnerung und ein Satz zur Sicherheit. Absagen und Melden stehen im Drei-Punkte-Menü. Ein Gespräch gibt es nur
 /// mit Zusage; es schließt 48 Std. nach dem Termin (SOLL.md P4, V3).
 struct MeetingsView: View {
     @Environment(ActiveDatingService.self) private var dating
@@ -49,7 +49,6 @@ struct MeetingsView: View {
             Heading(T("meetings.more")).padding(.top, 30)
             ForEach(list) { meeting in
                 Button { open(meeting.id) } label: { row(meeting) }.buttonStyle(.plain)
-                if meeting.id != list.last?.id { Hair() }
             }
         }
     }
@@ -58,10 +57,10 @@ struct MeetingsView: View {
         let plan = dating.plan(meeting.planID)
         let person = dating.person(meeting.partnerID)
         let status = MeetingText.status(meeting, now: nav.now)
-        return DuoRow(left: person.map(Seat.person) ?? .nobody, right: .me, state: meeting.status == .agreed ? .agreed : .closed,
-                      when: PlanText.day(meeting.start, now: nav.now) + ", " + meeting.start.timeText, status: status,
-                      title: plan.map { PlanText.title($0.what) } ?? T("tab.meetings"),
-                      line: [person?.nameAge, plan?.district].compactMap { $0 }.joined(separator: " · "))
+        return DuoRow(motif: .of(plan?.what ?? ""), light: .of(meeting.start), front: person.map(Seat.person) ?? .nobody,
+                      second: .seat(meeting.status == .agreed ? .agreed : .closed), when: PlanText.when(meeting.start, now: nav.now),
+                      status: status, title: plan.map { PlanText.title($0.what) } ?? T("tab.meetings"),
+                      line: person.map { T("week.with", $0.nameAge) } ?? "")
     }
 }
 
@@ -106,6 +105,7 @@ struct MeetingDetail: View {
     @Environment(ActiveDatingService.self) private var dating
     @Environment(AppNav.self) private var nav
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     let meeting: Meeting
     @State private var confirmCancel = false
     @State private var showSafety = false
@@ -124,7 +124,15 @@ struct MeetingDetail: View {
             }
             facts(partner)
             if ChatRule.isOpen(meeting, now: nav.now) {
-                writeRow(partner).padding(.top, 18).padding(.bottom, 6)
+                if let last = meeting.messages.last {
+                    lastMessage(last, partner).padding(.top, 16)
+                } else {
+                    Txt(T("chat.empty"), .note, Palette.sub).padding(.top, 14)
+                }
+                Pill(T("chat.write", partner?.firstName ?? "")) { nav.meetPath = [meeting.id] }
+                    .accessibilityIdentifier("openChat")
+                    .padding(.top, 16)
+                    .padding(.bottom, 10)
             } else {
                 Hair().padding(.top, 14)
                 chatRow(partner)
@@ -164,41 +172,42 @@ struct MeetingDetail: View {
         let parts = PlanText.parts(plan?.what ?? "")
         // Auch nach dem Treffen bleiben beide Kreise voll; nur eine Absage nimmt den zweiten weg.
         DuoPicture(motif: .of(plan?.what ?? ""), light: .of(meeting.start), left: partner.map(Seat.person) ?? .nobody, right: .me,
-                   state: meeting.status == .agreed ? .agreed : .closed, height: 172, circle: 88,
-                   when: (meeting.start.relativeDay(to: nav.now), meeting.start.timeText))
+                   state: meeting.status == .agreed ? .agreed : .closed, height: 196, time: meeting.start.timeText)
             .padding(.top, 6)
-        Txt(parts.title, .heading).padding(.top, 12).accessibilityAddTraits(.isHeader)
-        if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 2) }
-        if let plan { Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 1) }
+        Txt(parts.title, .plan).padding(.top, 14).accessibilityAddTraits(.isHeader)
+        if let rest = parts.rest { Txt(rest, .note, Palette.sub).padding(.top, 1) }
+        if let plan {
+            if typeSize.isAccessibilitySize {
+                Txt(plan.district, .note, Palette.sub).padding(.top, 6)
+                Txt(Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 2)
+            } else {
+                Txt(plan.district + " · " + Durations.text(plan.durationMinutes), .note, Palette.sub).padding(.top, 1)
+            }
+        }
         if meeting.status == .cancelled || meeting.start <= nav.now {
             Txt(MeetingText.status(meeting, now: nav.now), .note, weight: .semibold).padding(.top, 6)
         }
-        if partner?.isSample == true { Mark(text: T("sample.meeting")).padding(.top, 8) }
+        if partner?.isSample == true { Txt(T("sample.meeting"), .foot, Palette.sub).padding(.top, 4) }
     }
 
-    /// Die letzte Nachricht und „Mara schreiben“ in einem: Ein Tipp öffnet das ganze Gespräch.
-    private func writeRow(_ partner: Person?) -> some View {
-        let last = meeting.messages.last.map { ($0.fromMe ? T("chat.you") : partner?.firstName ?? "") + ": " + $0.text }
+    /// Die letzte Nachricht in Ruhe zum Lesen. Ein Tipp öffnet wie der Knopf darunter das ganze Gespräch.
+    private func lastMessage(_ message: ChatMessage, _ partner: Person?) -> some View {
+        let who = message.fromMe ? T("chat.you") : partner?.firstName ?? ""
         return Button { nav.meetPath = [meeting.id] } label: {
-            HStack(alignment: .center, spacing: 12) {
-                VStack(alignment: .leading, spacing: 3) {
-                    Txt(T("chat.write", partner?.firstName ?? ""), .body, weight: .semibold, inset: 110)
-                    Txt(last ?? T("chat.empty"), .note, inset: 110)
-                }
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Palette.sub)
-                    .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Txt(who + ", " + MeetingText.stamp(message.sentAt, now: nav.now), .note, Palette.sub, inset: 72)
+                Txt(message.text, .lead, inset: 72)
             }
-            .padding(.horizontal, 18)
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 16)
             .padding(.vertical, 14)
-            .background(Palette.soft, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
+            .background(message.fromMe ? Palette.soft : Palette.card, in: RoundedRectangle(cornerRadius: Palette.cardRadius, style: .continuous))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint(T("chat.title"))
-        .accessibilityIdentifier("openChat")
     }
 
     /// „Gespräch zum Treffen“ zum Nachlesen, wenn es geschlossen ist.
@@ -229,6 +238,7 @@ struct MeetingDetail: View {
         } else if checkInNote == .tooLate {
             Txt(T("meeting.checkin.late"), .note, Palette.sub).padding(.top, 10)
         }
+        if meeting.start > nav.now { Txt(T("safety.first"), .note, Palette.sub).padding(.top, 14) }
     }
 
     /// Schalter = was das iPhone wirklich geplant hat (Mitteilungen können jederzeit entzogen werden).
@@ -311,12 +321,12 @@ struct ChatView: View {
 
     private func head(_ meeting: Meeting, partner: Person?) -> some View {
         let plan = dating.plan(meeting.planID)
-        let when = PlanText.day(meeting.start, now: nav.now) + ", " + meeting.start.timeText
+        let when = PlanText.when(meeting.start, now: nav.now)
         return HStack(alignment: .center, spacing: 14) {
             DuoCircles(left: partner.map(Seat.person) ?? .nobody, right: .me, state: meeting.status == .agreed ? .agreed : .closed, size: 64)
             VStack(alignment: .leading, spacing: 1) {
                 Txt(partner?.firstName ?? "", .heading, inset: 170).accessibilityAddTraits(.isHeader)
-                Txt([when, plan.map { PlanText.title($0.what) }].compactMap { $0 }.joined(separator: " · "), .note, Palette.sub, inset: 170)
+                Txt([when, plan.map { PlanText.title($0.what) }].compactMap { $0 }.joined(separator: ", "), .note, Palette.sub, inset: 170)
                 if partner?.isSample == true { SampleMark().padding(.top, 5) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -29,20 +29,21 @@ struct VerabredetApp: App {
 
     var body: some Scene {
         WindowGroup {
-            CoreRoot(
-                questions: AppRecipe.questions,
-                finishTitle: T("q.finish"),
-                onAnswers: { answers in
-                    dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"], seeking: answers["seeking"])
-                },
-                plan: { _, next in Color.clear.onAppear(perform: next) },
-                main: { RootView() }
-            )
+            WelcomeGate {
+                CoreRoot(
+                    questions: AppRecipe.questions,
+                    finishTitle: T("q.finish"),
+                    onAnswers: { answers in
+                        dating.applyOnboarding(cityID: answers["city"], intent: answers["intent"], seeking: answers["seeking"])
+                    },
+                    plan: { _, next in Color.clear.onAppear(perform: next) },
+                    main: { RootView() }
+                )
+            }
             .environment(core)
             .environment(dating)
             .environment(nav)
             .environment(\.theme, AppRecipe.theme)
-            .environment(\.onboardingHero, AnyView(WelcomeHero()))
             .environment(\.locale, AppLang.locale)
             .id(language)
             .onChange(of: language) { _, _ in
@@ -79,6 +80,8 @@ enum Prefs {
     static let rulesKey = "verabredet.rulesAccepted"
     /// Die Erklärung der zwei Kreise war schon einmal offen.
     static let circlesKey = "verabredet.circlesSeen"
+    /// Die erste Seite vor den Fragen ist gelesen (`Welcome`).
+    static let welcomeKey = "verabredet.welcomeSeen"
     /// Sprache, in der die geplanten Erinnerungen geschrieben sind.
     static let checkInLanguageKey = "verabredet.checkins.language"
 }
@@ -96,7 +99,7 @@ final class AppNav {
     var showCircles = false
     /// Offener Plan der Woche.
     var weekPath: [UUID] = []
-    /// „Mitkommen“ in der Woche: Der Plan öffnet sich gleich mit dem Cursor im Satzfeld.
+    /// „Anfragen“ in der Woche: Der Plan öffnet sich gleich mit dem Cursor im Satzfeld.
     var focusSentence = false
     /// Gerade zugesagt: Die zwei Kreise rücken einmal groß zusammen (`AgreedView`).
     struct Agreed: Identifiable, Equatable { let id: UUID }
@@ -141,6 +144,25 @@ final class AppNav {
         showPropose = false
         showPlus = false
         showCircles = false
+    }
+
+    /// Das Treffen zu einem Plan im Reiter „Treffen“ zeigen.
+    func showMeeting(of plan: DatePlan, in dating: ActiveDatingService) {
+        showMeeting(dating.meeting(for: plan.id)?.id)
+    }
+
+    func showMeeting(_ id: UUID?) {
+        weekPath = []
+        meetPath = []
+        shownMeeting = id
+        tab = .meetings
+        agreed = nil
+    }
+
+    /// Gleich in das Gespräch zu einem Treffen.
+    func write(to meetingID: UUID) {
+        showMeeting(meetingID)
+        meetPath = [meetingID]
     }
 
     /// Plan der Woche öffnen, von jedem Reiter aus.

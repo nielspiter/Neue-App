@@ -5,20 +5,22 @@ import PhotoCore
 /// Schrift: Inter (variabel, SIL Open Font License, `Resources/Fonts`) in sechs Stufen. Jede Stufe wächst mit der Textgröße des
 /// iPhones, aber nur bis zu ihrer Grenze, damit auch bei der größten Schrift ganze Wörter in die Zeile passen.
 enum TextRole {
-    /// `lead`: was eine Person über sich schreibt, eine Spur größer als Fließtext.
-    case first, title, heading, lead, body, button, chip, note, foot, mark, time, number, day
+    /// `hero`: Einstieg und Zusage. `plan`: Titel eines Plans unter seinem Bild. `lead`: was eine Person über sich schreibt, eine Spur größer als Fließtext.
+    case hero, first, title, plan, heading, lead, body, button, chip, note, foot, mark, time, number, day
 
     var size: CGFloat {
         switch self {
+        case .hero: return 38
         case .first: return 34
         case .title: return 28
+        case .plan: return 22
         case .heading: return 20
         case .lead: return 19
         case .body, .button: return 17
         case .chip, .note: return 15
         case .foot: return 13
         case .mark: return 12
-        case .time: return 32
+        case .time: return 40
         case .number: return 40
         case .day: return 19
         }
@@ -27,8 +29,8 @@ enum TextRole {
     /// Größte Größe bei der größten Textgröße.
     var cap: CGFloat {
         switch self {
-        case .first, .title: return 50
-        case .heading, .lead, .body: return 44
+        case .hero, .first, .title: return 50
+        case .plan, .heading, .lead, .body: return 44
         case .button: return 38
         case .chip: return 40
         case .note: return 36
@@ -42,7 +44,7 @@ enum TextRole {
 
     var weight: Font.Weight {
         switch self {
-        case .first, .title, .heading, .button: return .semibold
+        case .hero, .first, .title, .plan, .heading, .button: return .semibold
         case .chip, .mark: return .medium
         case .time, .number: return .light
         case .lead, .body, .note, .foot, .day: return .regular
@@ -52,8 +54,8 @@ enum TextRole {
     /// Laufweite als Anteil der Schriftgröße.
     var tracking: CGFloat {
         switch self {
-        case .first, .title: return -0.028
-        case .heading: return -0.02
+        case .hero, .first, .title: return -0.028
+        case .plan, .heading: return -0.02
         case .lead, .body, .button, .chip, .day: return -0.012
         case .time, .number: return -0.035
         case .note: return -0.005
@@ -65,16 +67,16 @@ enum TextRole {
     var leading: CGFloat {
         switch self {
         case .lead, .body, .note, .foot: return 0.16
-        case .heading, .chip, .mark: return 0.04
+        case .plan, .heading, .chip, .mark: return 0.04
         default: return 0
         }
     }
 
     private var metrics: UIFontMetrics {
         switch self {
-        case .first, .number, .time: return UIFontMetrics(forTextStyle: .largeTitle)
+        case .hero, .first, .number, .time: return UIFontMetrics(forTextStyle: .largeTitle)
         case .title: return UIFontMetrics(forTextStyle: .title1)
-        case .heading, .lead, .day: return UIFontMetrics(forTextStyle: .title3)
+        case .plan, .heading, .lead, .day: return UIFontMetrics(forTextStyle: .title3)
         case .body, .button: return UIFontMetrics(forTextStyle: .body)
         case .chip, .note: return UIFontMetrics(forTextStyle: .subheadline)
         case .foot: return UIFontMetrics(forTextStyle: .footnote)
@@ -123,6 +125,7 @@ enum Typo {
     }
 
     @MainActor static var screenWidth: CGFloat { UIScreen.main.bounds.width }
+    @MainActor static var screenHeight: CGFloat { UIScreen.main.bounds.height }
 }
 
 /// Der eine Textbaustein der App: Rolle, Farbe, ganze Wörter bei jeder Schriftgröße.
@@ -243,12 +246,14 @@ struct RoundSymbol: View {
     var active = false
     /// Gerade nicht benutzbar (Senden ohne Text).
     var muted = false
+    /// Auf einem Bild: Seitengrund statt Grau, damit der Knopf sich abhebt.
+    var onPicture = false
 
     var body: some View {
         Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
             .foregroundStyle(active ? Palette.onAccent : muted ? Palette.sub : Palette.ink)
             .frame(width: 44, height: 44)
-            .background(active ? Palette.accent : Palette.card, in: Circle())
+            .background(active ? Palette.accent : onPicture ? Palette.paper : Palette.card, in: Circle())
             .contentShape(Circle())
     }
 }
@@ -259,11 +264,12 @@ struct RoundButton: View {
     let label: String
     /// Gefüllt, solange etwas eingeschaltet ist (Filter).
     var active = false
+    var onPicture = false
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
-            RoundSymbol(symbol: symbol, active: active)
+            RoundSymbol(symbol: symbol, active: active, onPicture: onPicture)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -342,20 +348,21 @@ struct FootLine: View {
 
 /// Drei-Punkte-Knopf für selten Gebrauchtes (Melden, Zurückziehen). Gebaut wie `RoundButton`.
 struct MoreMenu<Items: View>: View {
+    var onPicture = false
     @ViewBuilder var items: Items
 
     var body: some View {
         Menu { items } label: {
-            RoundSymbol(symbol: "ellipsis")
+            RoundSymbol(symbol: "ellipsis", onPicture: onPicture)
         }
         .accessibilityLabel(T("mine.more"))
         .accessibilityIdentifier("moreMenu")
     }
 }
 
-/// Jade-Knopf, zweiter Knopf (kühles Grau) und kleine Knöpfe. Volle Kapsel; bei mehreren Zeilen bleibt die Ecke 36.
+/// Jade-Knopf, zweiter Knopf (kühles Grau), leiser Knopf ohne Fläche und kleine Knöpfe. Volle Kapsel; bei mehreren Zeilen bleibt die Ecke 36.
 struct PillButtonStyle: ButtonStyle {
-    enum Look { case main, second }
+    enum Look { case main, second, plain }
     var look: Look = .main
     var height: CGFloat = 54
     @Environment(\.isEnabled) private var enabled
@@ -377,7 +384,7 @@ struct PillButtonStyle: ButtonStyle {
     private var textColor: Color {
         switch look {
         case .main: return Palette.onAccent
-        case .second: return Palette.ink
+        case .second, .plain: return Palette.ink
         }
     }
 
@@ -385,6 +392,7 @@ struct PillButtonStyle: ButtonStyle {
         switch look {
         case .main: return Palette.accent
         case .second: return Palette.second
+        case .plain: return .clear
         }
     }
 }
@@ -407,7 +415,7 @@ struct Pill: View {
 
     var body: some View {
         Button(action: action) {
-            Txt(title, small ? .chip : .button, nil, weight: .semibold, inset: 68)
+            Txt(title, small ? .chip : .button, nil, weight: look == .plain ? .medium : .semibold, inset: 68)
         }
         .buttonStyle(PillButtonStyle(look: look, height: height))
     }
@@ -647,7 +655,13 @@ extension View {
     func pushedPage() -> some View { pushedPage { EmptyView() } }
 
     func pushedPage<Trailing: View>(@ViewBuilder trailing: () -> Trailing) -> some View {
-        modifier(PushedPage(trailing: trailing()))
+        modifier(PushedPage(style: .bar, trailing: trailing()))
+    }
+
+    /// Geschobene Seite mit Bild bis an den oberen Rand: Die Knöpfe liegen auf dem Bild. Ist es weggerollt (`covered`), steht hinter
+    /// ihnen und hinter der Uhr wieder der Seitengrund.
+    func pushedPage<Trailing: View>(overPicture: Bool, covered: Bool, @ViewBuilder trailing: () -> Trailing) -> some View {
+        modifier(PushedPage(style: overPicture ? .picture(covered: covered) : .bar, trailing: trailing()))
     }
 
     func paywallCover(_ isPresented: Binding<Bool>) -> some View {
@@ -657,27 +671,49 @@ extension View {
 
 /// Kopf einer geschobenen Seite statt der Systemleiste: So sind alle runden Knöpfe der App gleich. Zurückwischen bleibt.
 private struct PushedPage<Trailing: View>: ViewModifier {
+    enum Style: Equatable {
+        case bar
+        case picture(covered: Bool)
+    }
+
     @Environment(\.dismiss) private var dismiss
+    let style: Style
     let trailing: Trailing
 
     func body(content: Content) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                RoundButton(symbol: "chevron.left", label: T("common.back")) { dismiss() }
-                    .accessibilityIdentifier("backButton")
-                Spacer(minLength: 0)
-                trailing
+        Group {
+            switch style {
+            case .bar:
+                VStack(spacing: 0) {
+                    buttons
+                    content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                }
+            case .picture(let covered):
+                content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .overlay(alignment: .top) {
+                        buttons.background {
+                            if covered { Palette.paper.ignoresSafeArea(edges: .top) }
+                        }
+                    }
             }
-            .frame(minHeight: 50)
-            .padding(.horizontal, Palette.margin)
-            .padding(.top, 6)
-            .padding(.bottom, 4)
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .paperBackground()
         .background { SwipeBack().accessibilityHidden(true) }
         .navigationTitle("")
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private var buttons: some View {
+        HStack(spacing: 12) {
+            RoundButton(symbol: "chevron.left", label: T("common.back"), onPicture: style == .picture(covered: false)) { dismiss() }
+                .accessibilityIdentifier("backButton")
+            Spacer(minLength: 0)
+            trailing
+        }
+        .frame(minHeight: 50)
+        .padding(.horizontal, Palette.margin)
+        .padding(.top, 6)
+        .padding(.bottom, 4)
     }
 }
 
@@ -711,6 +747,8 @@ private final class SwipeBackGate: NSObject, UIGestureRecognizerDelegate {
 /// läuft und nie halb ausgeblendet wirkt. Bei sehr großer Schrift gibt es ihn nicht: Dann steht derselbe Inhalt am
 /// Ende der Seite und rollt mit.
 struct BottomArea<Content: View>: View {
+    /// Ohne Linie, wenn darüber nichts wegrollt (Seite mit Bild, die ganz auf den Bildschirm passt).
+    var line = true
     @ViewBuilder var content: Content
 
     var body: some View {
@@ -720,7 +758,7 @@ struct BottomArea<Content: View>: View {
             .padding(.bottom, 8)
             .frame(maxWidth: .infinity)
             .background(Palette.paper)
-            .overlay(alignment: .top) { Hair() }
+            .overlay(alignment: .top) { if line { Hair() } }
     }
 }
 

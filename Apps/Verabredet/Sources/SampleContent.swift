@@ -48,7 +48,8 @@ enum SampleContent {
 
     private struct PlanSeed {
         let owner: UUID
-        /// Wochentag wie in `Calendar` (1 = Sonntag … 7 = Samstag), damit ein Sonntags-Flohmarkt auch sonntags ist.
+        /// Wochentag wie in `Calendar` (1 = Sonntag … 7 = Samstag), damit ein Sonntags-Flohmarkt auch sonntags ist. In Wien ist der Sonntag
+        /// frei: Dort steht auf den Bildschirmfotos der eigene Plan.
         let weekday: Int
         let hour: Int
         let minute: Int
@@ -62,7 +63,7 @@ enum SampleContent {
         PlanSeed(owner: sophie, weekday: 6, hour: 18, minute: 0, city: "wien", district: "Innere Stadt", minutes: 90),
         PlanSeed(owner: mara, weekday: 7, hour: 11, minute: 0, city: "wien", district: "Wieden", minutes: 120),
         PlanSeed(owner: lukas, weekday: 7, hour: 16, minute: 0, city: "wien", district: "Innere Stadt", minutes: 60),
-        PlanSeed(owner: nina, weekday: 1, hour: 11, minute: 0, city: "wien", district: "Leopoldstadt", minutes: 120),
+        PlanSeed(owner: nina, weekday: 7, hour: 14, minute: 0, city: "wien", district: "Leopoldstadt", minutes: 120),
         PlanSeed(owner: tarek, weekday: 5, hour: 18, minute: 30, city: "berlin", district: "Kreuzberg", minutes: 90),
         PlanSeed(owner: lena, weekday: 6, hour: 16, minute: 0, city: "berlin", district: "Mitte", minutes: 150),
         PlanSeed(owner: paula, weekday: 7, hour: 14, minute: 0, city: "berlin", district: "Neukölln", minutes: 120),
@@ -149,17 +150,18 @@ enum SampleContent {
         Calendar.current.date(from: DateComponents(year: 2027, month: 1, day: 28, hour: 9, minute: 41)) ?? .now
     }
 
-    /// Voller Beispiel-Stand für Bildschirmfotos: jeder Stand der zwei Kreise einmal, eigener Plan, Treffen mit Gespräch.
-    /// - Parameter withMeeting: `false` = niemand hat zugesagt, alle fünf Pläne in Wien sind offen.
-    static func seedScreenshots(into s: inout SampleDatingService.Snapshot, meID: UUID, now: Date, withMeeting: Bool) {
+    /// Voller Beispiel-Stand für Bildschirmfotos: eigener Plan am Sonntag mit zwei Anfragen, Treffen mit Gespräch.
+    /// - Parameters:
+    ///   - withMeeting: `false` = niemand hat zugesagt, alle fünf Pläne in Wien sind offen.
+    ///   - withApplication: `true` = dazu eine eigene Anfrage an Sophie, die noch wartet.
+    static func seedScreenshots(into s: inout SampleDatingService.Snapshot, meID: UUID, now: Date, withMeeting: Bool, withApplication: Bool) {
         s.me.firstName = "Daniel"
         // 37 Jahre alt, auch wenn das echte Datum des Geräts ein paar Wochen früher liegt.
         s.me.birthDate = Calendar.current.date(byAdding: .day, value: -100, to: Calendar.current.date(byAdding: .year, value: -37, to: now) ?? now)
         s.me.job = T("demo.job")
         s.me.sentences = (1...3).map { T("demo.\($0)") }
         if withMeeting { seedMeeting(into: &s, meID: meID, now: now) }
-        if let plan = s.plans.first(where: { $0.ownerID == sophie }) {
-            // Diese Woche verschickt: zählt, also ist noch eine von zweien frei.
+        if withApplication, let plan = s.plans.first(where: { $0.ownerID == sophie }) {
             s.applications.append(PlanApplication(id: UUID(), planID: plan.id, applicantID: meID, sentence: T("demo.ask.sophie"),
                                                   sentAt: now.addingTimeInterval(-14 * 3_600), status: .pending))
         }
@@ -173,12 +175,12 @@ enum SampleContent {
         }
     }
 
-    /// Zugesagtes Treffen mit Mara. Die Anfrage dazu ist neun Tage alt und zählt diese Woche nicht mehr.
+    /// Zugesagtes Treffen mit Mara. Die Anfrage dazu ging am Montag hinaus und zählt für diese Woche: Von zweien ist noch eine frei.
     private static func seedMeeting(into s: inout SampleDatingService.Snapshot, meID: UUID, now: Date) {
         guard let i = s.plans.firstIndex(where: { $0.ownerID == mara }) else { return }
         s.plans[i].status = .agreed
         s.applications.append(PlanApplication(id: UUID(), planID: s.plans[i].id, applicantID: meID, sentence: T("demo.ask.mara"),
-                                              sentAt: now.addingTimeInterval(-9 * 86_400), status: .accepted))
+                                              sentAt: now.addingTimeInterval(-3 * 86_400), status: .accepted))
         let yesterday = Calendar.current.startOfDay(for: now).addingTimeInterval(-5 * 3_600 - 36 * 60)
         s.meetings.append(Meeting(id: UUID(), planID: s.plans[i].id, partnerID: mara, start: s.plans[i].start, status: .agreed,
                                   cancelledAt: nil, extensionByMe: false, extensionByPartner: false, messages: [

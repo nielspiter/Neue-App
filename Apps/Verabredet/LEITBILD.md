@@ -74,8 +74,9 @@ Tinder misst Erfolg in Wischern und Matches; Nutzer klagen über Müdigkeit, Fak
 Unsere Lücke: **erst der Plan, dann die Person** – man schlägt ein konkretes Treffen vor (was, wann, Stadtteil), andere fragen mit einem Satz an,
 höchstens wenige Vorschläge pro Woche, Echtheit per Foto-Prüfung. Siehe `SOLL.md`.
 
-Stand 25.12.2026: Umgesetzt als „Zwei Kreise“: Jede Person ist ein Kreis, ein Plan sind zwei. Der zweite Kreis ist gestrichelt (frei),
-berührt den ersten (angefragt) oder überlappt ihn (zugesagt).
+Stand 25.12.2026: Umgesetzt als „Zwei Kreise“: Jede Person ist ein Kreis, ein Plan sind zwei. Vorn steht immer die andere Person. Der zweite
+Kreis ist gestrichelt (frei), zu einem Drittel gefüllt (angefragt) oder voll und überlappt den ersten (zugesagt); mit der Zusage füllt sich
+auch das Ortsbild.
 
 Quellen: ir.mtch.com (Match Group Q4/Gesamtjahr 2025); unstar.app/blog/best-dating-apps-ranked-by-negative-reviews-2026; trustpilot.com/review/tinder.com;
 consumeraffairs.com/dating_services/tinder.html; giga.de, netzwelt.de, trusted.de (Tinder-Preise); developer.apple.com/forums (4.3(b) Dating).

@@ -1,75 +1,97 @@
-# Name und Startargumente je Bildschirmfoto. "dark"/"light" steht als eigene Zeile und gilt ab da. Sprache über -app.language. 01 bis 22 heißen wie die Bilder des Entwurfs; leere Seiten zuerst.
+# Name und Startargumente je Bildschirmfoto. "dark"/"light" steht als eigene Zeile und gilt ab da. Sprache über -app.language. 01 bis 07 heißen wie die Bilder des Entwurfs vom 25.12.2026 (Meister), die übrigen Seiten ab 10; leere Seiten zuerst.
 light
-08-leer-treffen -shotStage 2 -shotEmpty YES -startTab meetings
-08b-leer-anfragen -shotStage 2 -shotEmpty YES -startTab mine
-08c-leer-ich -shotStage 2 -shotEmpty YES -startTab me
-07-leer-filter -shotStage 2 -seedDemo YES -shotNoMatch YES
-00-begruessung -shotStage 0
-00b-frage-wen -shotStage 0 -shotQuestion 3
-01-start -shotStage 2 -seedDemo YES -startTab plans
-02-erstes-mal -shotStage 2 -seedDemo YES -startTab plans -shotCircles YES
-03-plan -shotStage 2 -seedDemo YES -openPlan free
-03b-plan-angefragt -shotStage 2 -seedDemo YES -openPlan applied
+00-leer-treffen -shotStage 2 -shotEmpty YES -startTab meetings
+00b-leer-anfragen -shotStage 2 -shotEmpty YES -startTab mine
+00c-leer-ich -shotStage 2 -shotEmpty YES -startTab me
+00d-leer-filter -shotStage 2 -seedDemo YES -shotNoMatch YES
+01-einstieg -shotStage 0
+01b-frage-wen -shotStage 0 -shotQuestion 2
+02-woche -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES
+02b-woche-unten -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotScrollEnd YES
+02c-kreise-erklaert -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotCircles YES
+03-anfrage -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES
+03b-anfrage-gesendet -shotStage 2 -seedDemo YES -openPlan applied -shotApplied YES -shotPhotos YES
 03c-hausregeln -shotStage 2 -seedDemo YES -openPlan free -shotRules YES
-04-vorschlagen -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES
-04b-vorschlagen-voll -shotStage 2 -seedDemo YES -showPropose YES
-05-von-mir -shotStage 2 -seedDemo YES -startTab mine
-06-treffen -shotStage 2 -seedDemo YES -startTab meetings
-06c-zusage -shotStage 2 -seedDemo YES -shotAgreed YES
-06b-gespraech -shotStage 2 -seedDemo YES -shotChat YES
-07b-filter -shotStage 2 -seedDemo YES -shotFilter YES
-09-ich -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
-09b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotScrollEnd YES
-09c-steckbrief-bearbeiten -shotStage 2 -seedDemo YES -startTab me -shotEdit YES
-09d-steckbrief-vorschau -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotPreview YES
-10-echtheit-zustimmung -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
-10b-echtheit-vorher -shotStage 2 -seedDemo YES -startTab me -shotVerifyIntro YES
-10c-echtheit-beispiel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
-11-plus -shotStage 2 -seedDemo YES -showPaywall YES
-11b-plus-spaeter -shotStage 2 -seedDemo YES -showPaywall YES -shotPlusOpen YES
-12-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
-12b-einstellungen-unten -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -shotScrollEnd YES
-15-plan-groesste-schrift-1 -shotStage 2 -seedDemo YES -openPlan free -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-16-plan-groesste-schrift-2 -shotStage 2 -seedDemo YES -openPlan free -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-17-vorschlagen-groesste-schrift-1 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-18-vorschlagen-groesste-schrift-2 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-19-vorschlagen-groesste-schrift-3 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -shotScroll 1280 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-plus-groesste-schrift-1 -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-21-plus-groesste-schrift-2 -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-22-plus-groesste-schrift-3 -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll 1280 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-23-start-groesste-schrift -shotStage 2 -seedDemo YES -startTab plans -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-24-erstes-mal-groesste-schrift -shotStage 2 -seedDemo YES -startTab plans -shotCircles YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-25-von-mir-groesste-schrift -shotStage 2 -seedDemo YES -startTab mine -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-26-treffen-groesste-schrift -shotStage 2 -seedDemo YES -startTab meetings -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-27-gespraech-groesste-schrift -shotStage 2 -seedDemo YES -shotChat YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-32-zusage-groesste-schrift -shotStage 2 -seedDemo YES -shotAgreed YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-28-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-29-einstellungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-30-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-31-plus-spaeter-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -shotPlusOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-03-plan-fr -shotStage 2 -seedDemo YES -openPlan free -app.language fr
-04-vorschlagen-fr -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -app.language fr
-05-von-mir-fr -shotStage 2 -seedDemo YES -startTab mine -app.language fr
-11-plus-fr -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
-03-plan-pl -shotStage 2 -seedDemo YES -openPlan free -app.language pl
-04-vorschlagen-pl -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -app.language pl
-05-von-mir-pl -shotStage 2 -seedDemo YES -startTab mine -app.language pl
-11-plus-pl -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
-01-start-en -shotStage 2 -seedDemo YES -startTab plans -app.language en
-15-plan-groesste-schrift-pl -shotStage 2 -seedDemo YES -openPlan free -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
-20-plus-groesste-schrift-fr -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+03d-anfrage-nacht -shotStage 2 -seedDemo YES -openPlan night -shotPhotos YES
+04-zusage -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES
+05-anfragen -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES
+05b-rueckfrage -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES
+05c-anfragen-eigene -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotApplied YES
+05d-treffen -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES
+06-plus -shotStage 2 -seedDemo YES -showPaywall YES
+06b-plus-spaeter -shotStage 2 -seedDemo YES -showPaywall YES -shotPlusOpen YES
+07-woche-groesste-schrift -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+10-vorschlagen -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES
+10b-vorschlagen-voll -shotStage 2 -seedDemo YES -showPropose YES
+11-gespraech -shotStage 2 -seedDemo YES -shotChat YES -shotPhotos YES
+12-filter -shotStage 2 -seedDemo YES -shotFilter YES
+13-ich -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
+13b-ich-unten -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotScrollEnd YES
+13c-steckbrief-bearbeiten -shotStage 2 -seedDemo YES -startTab me -shotEdit YES
+13d-steckbrief-vorschau -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -shotPreview YES
+14-echtheit-zustimmung -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
+14b-echtheit-vorher -shotStage 2 -seedDemo YES -startTab me -shotVerifyIntro YES
+14c-echtheit-beispiel -shotStage 2 -seedDemo YES -startTab me -shotScan YES
+15-einstellungen -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
+15b-einstellungen-unten -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -shotScrollEnd YES
+20-einstieg-groesste-schrift -shotStage 0 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-anfrage-groesste-schrift-1 -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-anfrage-groesste-schrift-2 -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-anfrage-groesste-schrift-3 -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -shotScroll 1280 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-zusage-groesste-schrift-1 -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+22-zusage-groesste-schrift-2 -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-anfragen-groesste-schrift-1 -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23-anfragen-groesste-schrift-2 -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+23b-rueckfrage-groesste-schrift -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+24-treffen-groesste-schrift -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+25-vorschlagen-groesste-schrift-1 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+25-vorschlagen-groesste-schrift-2 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+25-vorschlagen-groesste-schrift-3 -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -shotScroll 1280 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-plus-groesste-schrift-1 -shotStage 2 -seedDemo YES -showPaywall YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-plus-groesste-schrift-2 -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll 640 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-plus-groesste-schrift-3 -shotStage 2 -seedDemo YES -showPaywall YES -shotScroll 1280 -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26b-plus-spaeter-groesste-schrift -shotStage 2 -seedDemo YES -showPaywall YES -shotPlusOpen YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+27-kreise-erklaert-groesste-schrift -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotCircles YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+28-gespraech-groesste-schrift -shotStage 2 -seedDemo YES -shotChat YES -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+29-ich-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+30-einstellungen-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotSettings YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+31-zustimmung-groesste-schrift -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+01-einstieg-fr -shotStage 0 -app.language fr
+02-woche-fr -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -app.language fr
+03-anfrage-fr -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -app.language fr
+04-zusage-fr -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES -app.language fr
+05-anfragen-fr -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -app.language fr
+05b-rueckfrage-fr -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES -app.language fr
+05d-treffen-fr -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -app.language fr
+06-plus-fr -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr
+10-vorschlagen-fr -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -app.language fr
+01-einstieg-pl -shotStage 0 -app.language pl
+02-woche-pl -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -app.language pl
+03-anfrage-pl -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -app.language pl
+04-zusage-pl -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES -app.language pl
+05-anfragen-pl -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -app.language pl
+05b-rueckfrage-pl -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES -app.language pl
+05d-treffen-pl -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES -app.language pl
+06-plus-pl -shotStage 2 -seedDemo YES -showPaywall YES -app.language pl
+10-vorschlagen-pl -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES -app.language pl
+02-woche-en -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -app.language en
+07-woche-groesste-schrift-pl -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+21-anfrage-groesste-schrift-pl -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES -app.language pl -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
+26-plus-groesste-schrift-fr -shotStage 2 -seedDemo YES -showPaywall YES -app.language fr -UIPreferredContentSizeCategoryName UICTContentSizeCategoryAccessibilityXXXL
 dark
-13-start-dunkel -shotStage 2 -seedDemo YES -startTab plans
-14-treffen-dunkel -shotStage 2 -seedDemo YES -startTab meetings
-00-begruessung-dunkel -shotStage 0
-02-erstes-mal-dunkel -shotStage 2 -seedDemo YES -startTab plans -shotCircles YES
-03-plan-dunkel -shotStage 2 -seedDemo YES -openPlan free
-04-vorschlagen-dunkel -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES
-05-von-mir-dunkel -shotStage 2 -seedDemo YES -startTab mine
-06c-zusage-dunkel -shotStage 2 -seedDemo YES -shotAgreed YES
-06b-gespraech-dunkel -shotStage 2 -seedDemo YES -shotChat YES
-07-leer-filter-dunkel -shotStage 2 -seedDemo YES -shotNoMatch YES
-09-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
-10-echtheit-zustimmung-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
-11-plus-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
-12-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
+01-einstieg-dunkel -shotStage 0
+02-woche-dunkel -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES
+02c-kreise-erklaert-dunkel -shotStage 2 -seedDemo YES -startTab plans -shotPhotos YES -shotCircles YES
+03-anfrage-dunkel -shotStage 2 -seedDemo YES -openPlan free -shotPhotos YES
+03d-anfrage-nacht-dunkel -shotStage 2 -seedDemo YES -openPlan night -shotPhotos YES
+04-zusage-dunkel -shotStage 2 -seedDemo YES -shotAgreed YES -shotPhotos YES
+05-anfragen-dunkel -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES
+05b-rueckfrage-dunkel -shotStage 2 -seedDemo YES -startTab mine -shotPhotos YES -shotConfirm YES
+05d-treffen-dunkel -shotStage 2 -seedDemo YES -startTab meetings -shotPhotos YES
+06-plus-dunkel -shotStage 2 -seedDemo YES -showPaywall YES
+00d-leer-filter-dunkel -shotStage 2 -seedDemo YES -shotNoMatch YES
+10-vorschlagen-dunkel -shotStage 2 -seedDemo YES -shotFreeSlot YES -showPropose YES -shotSunday YES
+11-gespraech-dunkel -shotStage 2 -seedDemo YES -shotChat YES -shotPhotos YES
+13-ich-dunkel -shotStage 2 -seedDemo YES -startTab me -shotPhotos YES
+14-echtheit-zustimmung-dunkel -shotStage 2 -seedDemo YES -startTab me -shotScan YES -shotConsent YES
+15-einstellungen-dunkel -shotStage 2 -seedDemo YES -startTab me -shotSettings YES
