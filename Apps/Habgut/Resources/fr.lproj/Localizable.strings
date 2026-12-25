@@ -158,7 +158,7 @@
 "list.empty" = "Votre liste est encore vide. Commencez par photographier une pièce.";
 "item.new" = "Nouvel objet";
 "item.unnamed" = "Sans nom";
-"item.check" = "à vérifier";
+"item.check" = "À vérifier";
 "item.hasreceipt" = "Facture jointe";
 "missing.photo" = "photo";
 "missing.date" = "date d’achat";
@@ -387,7 +387,7 @@
 "welcome.start" = "Choisir les pièces";
 "sum.about" = "%@, à neuf environ";
 "sum.exact" = "%@, à neuf";
-"item.receipt" = "Facture";
+"item.receipt" = "Facture jointe";
 "result.sub" = "Seuls les objets cochés vont dans la liste.";
 "result.all" = "Tout (%d)";
 "result.none" = "Aucun";

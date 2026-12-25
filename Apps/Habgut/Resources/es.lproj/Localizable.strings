@@ -158,7 +158,7 @@
 "list.empty" = "Tu lista aún está vacía. Empieza fotografiando una habitación.";
 "item.new" = "Cosa nueva";
 "item.unnamed" = "Aún sin nombre";
-"item.check" = "revisar";
+"item.check" = "Por revisar";
 "item.hasreceipt" = "Con recibo";
 "missing.photo" = "foto";
 "missing.date" = "fecha de compra";
@@ -387,7 +387,7 @@
 "welcome.start" = "Elegir habitaciones";
 "sum.about" = "%@, a nuevo unos";
 "sum.exact" = "%@, a nuevo";
-"item.receipt" = "Recibo";
+"item.receipt" = "Recibo guardado";
 "result.sub" = "Solo lo marcado entra en la lista.";
 "result.all" = "Todo (%d)";
 "result.none" = "Ninguno";

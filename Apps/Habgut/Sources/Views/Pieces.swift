@@ -110,6 +110,39 @@ extension View {
     }
 }
 
+/// Senkrechte Seite, deren erstes Bild mit einem ganzen Teil endet: Was die Unterkante (`fold`) anschneiden würde, beginnt erst
+/// darunter. Dabei entsteht nie mehr Luft als `maxGap`; sonst läuft der Inhalt einfach weiter.
+struct FoldStack: Layout {
+    /// Höhe des ersten Bildes ab der Oberkante dieser Seite; `nil` = einfach untereinander.
+    var fold: CGFloat?
+    var maxGap: CGFloat = 96
+
+    private func arrange(_ subviews: Subviews, width: CGFloat) -> (tops: [CGFloat], total: CGFloat) {
+        var tops: [CGFloat] = []
+        var y: CGFloat = 0
+        for subview in subviews {
+            let height = subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height
+            if let fold, height > 0, y < fold, y + height > fold, fold - y <= maxGap { y = fold }
+            tops.append(y)
+            y += height
+        }
+        return (tops, y)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions().width
+        return CGSize(width: width, height: arrange(subviews, width: width).total)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let tops = arrange(subviews, width: bounds.width).tops
+        for (index, subview) in subviews.enumerated() {
+            subview.place(at: CGPoint(x: bounds.minX, y: bounds.minY + tops[index]), anchor: .topLeading,
+                          proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}
+
 /// Über einem festen Knopf läuft der Inhalt weich aus, statt mitten in einer Zeile zu enden.
 struct SoftEdge: View {
     var body: some View {
@@ -261,7 +294,7 @@ struct ItemThumb: View {
     }
 }
 
-/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „prüfen“ oder „Beleg“.
+/// Zeile eines Eintrags: Foto, Name, darunter der Wert, rechts „Bitte prüfen“ oder „Beleg da“.
 struct ItemRow: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let item: Item

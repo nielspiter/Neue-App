@@ -158,7 +158,7 @@
 "list.empty" = "Lista jest jeszcze pusta. Zacznij od zdjęcia pokoju.";
 "item.new" = "Nowa rzecz";
 "item.unnamed" = "Jeszcze bez nazwy";
-"item.check" = "sprawdź";
+"item.check" = "Do sprawdzenia";
 "item.hasreceipt" = "Jest paragon";
 "missing.photo" = "zdjęcie";
 "missing.date" = "data zakupu";
@@ -387,7 +387,7 @@
 "welcome.start" = "Wybierz pokoje";
 "sum.about" = "%@, jako nowe około";
 "sum.exact" = "%@, jako nowe";
-"item.receipt" = "Paragon";
+"item.receipt" = "Paragon dodany";
 "result.sub" = "Na listę trafi tylko to, co zaznaczysz.";
 "result.all" = "Wszystkie (%d)";
 "result.none" = "Żadne";

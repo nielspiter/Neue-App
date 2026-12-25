@@ -114,10 +114,11 @@ struct ItemEditView: View {
 
     // MARK: Platz in der Wohnung
 
-    /// Wo das Stück steht: sein Raum im Modell, die übrigen Sachen blass.
+    /// Wo das Stück steht: sein Raum, ohne Foto dazu das Modell, die übrigen Sachen blass.
     private var placeSection: some View {
         Section {
-            if let room = item.room {
+            // Nur ohne Foto: Zwei gleich große Bilder untereinander nähmen dem Wert den Platz.
+            if item.photo == nil, let room = item.room {
                 let pieces = RoomPiece.list(around: item, among: room.items, in: room.kind)
                 RoomFrame(pieces: pieces, metres: 6.4, focus: Set(pieces.filter { $0.belongs(to: item) }.map(\.id)))
                     .listRowSeparator(.hidden)

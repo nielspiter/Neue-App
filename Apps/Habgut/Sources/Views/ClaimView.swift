@@ -54,29 +54,34 @@ struct ClaimView: View {
     }
 
     private var page: some View {
-        ScrollViewReader { reader in
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    head
-                    if draft.cause == nil { causeBlock.padding(.top, 18) }
-                    affected.padding(.top, 20)
-                    summary(reader)
-                    if big { createButton.padding(.top, 20) }
-                    steps.padding(.top, 30).id(Self.stepsMark)
-                    papers.padding(.top, 30)
-                    Button(T("claim.finish")) { confirmClose = true }
-                        .font(.body).foregroundStyle(Tone.line).frame(minHeight: 52).padding(.top, 16)
-                        .accessibilityIdentifier("claim.finish")
+        GeometryReader { geo in
+            ScrollViewReader { reader in
+                ScrollView {
+                    // „Der Reihe nach“ beginnt unter dem ersten Bild, statt vom Knopf angeschnitten zu werden.
+                    FoldStack(fold: big ? nil : geo.size.height - Self.top) { content(reader) }
+                        .padding(.horizontal, PageGrid.side)
+                        .padding(.top, Self.top)
+                        .padding(.bottom, 24)
                 }
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 24)
+                .scrollDismissesKeyboard(.interactively)
             }
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 
+    @ViewBuilder private func content(_ reader: ScrollViewProxy) -> some View {
+        head
+        if draft.cause == nil { causeBlock.padding(.top, 18) }
+        affected.padding(.top, 20)
+        summary(reader)
+        if big { createButton.padding(.top, 20) }
+        steps.padding(.top, 30).id(Self.stepsMark)
+        papers.padding(.top, 30)
+        Button(T("claim.finish")) { confirmClose = true }
+            .font(.body).foregroundStyle(Tone.line).frame(minHeight: 52).padding(.top, 16)
+            .accessibilityIdentifier("claim.finish")
+    }
+
+    private static let top: CGFloat = 16
     private static let stepsMark = "steps"
 
     private func load() {

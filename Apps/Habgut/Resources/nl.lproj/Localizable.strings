@@ -158,7 +158,7 @@
 "list.empty" = "Je lijst is nog leeg. Begin met een foto van een kamer.";
 "item.new" = "Nieuw ding";
 "item.unnamed" = "Nog geen naam";
-"item.check" = "nakijken";
+"item.check" = "Graag nakijken";
 "item.hasreceipt" = "Bon aanwezig";
 "missing.photo" = "foto";
 "missing.date" = "aankoopdatum";
@@ -387,7 +387,7 @@
 "welcome.start" = "Kamers kiezen";
 "sum.about" = "%@, nieuw ongeveer";
 "sum.exact" = "%@, nieuw";
-"item.receipt" = "Bon";
+"item.receipt" = "Bon aanwezig";
 "result.sub" = "Alleen wat je aanvinkt komt op de lijst.";
 "result.all" = "Alle %d";
 "result.none" = "Geen";

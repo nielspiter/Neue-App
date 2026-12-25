@@ -69,6 +69,8 @@ struct ProfileScreen: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // Die Zeilen des Systems beginnen auf schmalen iPhones bei 16, die übrigen Seiten bei 20.
+        .padding(.horizontal, UIScreen.main.bounds.width < 414 ? PageGrid.side - 16 : 0)
         .background(Tone.page.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) { Color.clear.frame(height: 0).background(Tone.page, ignoresSafeAreaEdges: .top) }

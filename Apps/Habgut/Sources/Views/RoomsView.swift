@@ -28,7 +28,7 @@ struct RoomsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 12) {
-                    PageTitle(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
+                    title(found.isEmpty ? T("tab.rooms") : T("n.things", found.count))
                     if !nothingYet {
                         RoundButton(symbol: showsSearch ? "xmark" : "magnifyingglass", label: showsSearch ? T("search.close") : T("search.open"), action: toggleSearch)
                             .accessibilityIdentifier("list.search.open")
@@ -62,6 +62,19 @@ struct RoomsView: View {
         .planPage()
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $editing) { item in ItemPager(items: results, start: item) }
+    }
+
+    /// In größter Schrift wächst der Titel hier ganz mit: Die Zahl der Sachen ist die Hauptsache der Liste.
+    @ViewBuilder private func title(_ text: String) -> some View {
+        if typeSize.isAccessibilitySize {
+            Text(text)
+                .font(.largeTitle.weight(.semibold)).foregroundStyle(Tone.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+        } else {
+            PageTitle(text)
+        }
     }
 
     private func toggleSearch() {

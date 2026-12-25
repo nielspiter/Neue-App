@@ -158,7 +158,7 @@
 "list.empty" = "Deine Liste ist noch leer. Fotografiere zu Hause den ersten Raum.";
 "item.new" = "Neue Sache";
 "item.unnamed" = "Noch ohne Namen";
-"item.check" = "prüfen";
+"item.check" = "Bitte prüfen";
 "item.hasreceipt" = "Beleg vorhanden";
 "missing.photo" = "Foto";
 "missing.date" = "Kaufdatum";
@@ -387,7 +387,7 @@
 "welcome.start" = "Räume auswählen";
 "sum.about" = "%@, neu etwa";
 "sum.exact" = "%@, neu";
-"item.receipt" = "Beleg";
+"item.receipt" = "Beleg da";
 "result.sub" = "Nur was du anhakst, kommt in die Liste.";
 "result.all" = "Alle %d";
 "result.none" = "Keine";

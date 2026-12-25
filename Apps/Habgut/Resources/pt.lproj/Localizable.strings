@@ -158,7 +158,7 @@
 "list.empty" = "A sua lista ainda está vazia. Comece por fotografar uma divisão.";
 "item.new" = "Novo objeto";
 "item.unnamed" = "Ainda sem nome";
-"item.check" = "verificar";
+"item.check" = "Por verificar";
 "item.hasreceipt" = "Com recibo";
 "missing.photo" = "foto";
 "missing.date" = "data de compra";
@@ -387,7 +387,7 @@
 "welcome.start" = "Escolher divisões";
 "sum.about" = "%@, em novo cerca de";
 "sum.exact" = "%@, em novo";
-"item.receipt" = "Recibo";
+"item.receipt" = "Recibo guardado";
 "result.sub" = "Só o que marcar entra na lista.";
 "result.all" = "Tudo (%d)";
 "result.none" = "Nenhum";

@@ -158,7 +158,7 @@
 "list.empty" = "Your list is still empty. Start by photographing a room.";
 "item.new" = "New item";
 "item.unnamed" = "No name yet";
-"item.check" = "check";
+"item.check" = "Please check";
 "item.hasreceipt" = "Receipt on file";
 "missing.photo" = "photo";
 "missing.date" = "purchase date";
@@ -387,7 +387,7 @@
 "welcome.start" = "Choose rooms";
 "sum.about" = "%@, about this new";
 "sum.exact" = "%@, new";
-"item.receipt" = "Receipt";
+"item.receipt" = "Receipt saved";
 "result.sub" = "Only ticked items go on the list.";
 "result.all" = "All %d";
 "result.none" = "None";
