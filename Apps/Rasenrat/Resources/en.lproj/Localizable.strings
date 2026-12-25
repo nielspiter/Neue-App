@@ -375,6 +375,6 @@
 "home.onArea" = "on %d m²";
 "paywall.example.title" = "Moss and bare soil by the fence";
 "calendar.legend.start" = "Pale stripes are the months before you started.";
-"advice.sun.if" = "Only with four or more hours of sun a day:";
+"advice.sun.if" = "Only with four or more hours of sun a day";
 "care.rake" = "Rake out the moss";
 "care.loosen" = "Loosen the compacted soil";

@@ -375,6 +375,6 @@
 "home.onArea" = "auf %d m²";
 "paywall.example.title" = "Moos und kahle Erde am Zaun";
 "calendar.legend.start" = "Hell sind die Monate vor deinem Start.";
-"advice.sun.if" = "Nur ab vier Sonnenstunden am Tag:";
+"advice.sun.if" = "Nur ab vier Sonnenstunden am Tag";
 "care.rake" = "Moos ausrechen";
 "care.loosen" = "Verdichteten Boden lockern";

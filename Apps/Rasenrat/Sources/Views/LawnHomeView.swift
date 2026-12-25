@@ -253,10 +253,17 @@ struct LawnHomeView: View {
                 HStack(alignment: .top, spacing: 6) {
                     VStack(alignment: .leading, spacing: 2) {
                         stepTitle(step)
+                        // Dieselbe Bedingung wie im Befund, sonst sät man umsonst nach. Bei größter Schrift steht sie nur im Befund,
+                        // damit „Fotografieren“ im ersten Bild bleibt.
+                        if step.titleKey == "advice.overseed.shade", !step.isDone, !typeSize.isAccessibilitySize {
+                            Text(T("advice.sun.if")).font(.subheadline).foregroundStyle(Rasen.mute)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let plan = book.plan(step.task, wholeLawn: seedsWholeLawn) { stepAmount(plan) }
                     }
                     Spacer(minLength: 0)
-                    Chevron().padding(.top, 7)
+                    Chevron().padding(.top, typeSize.isAccessibilitySize ? 24 : 7)
                 }
                 .contentShape(Rectangle())
             }
@@ -316,7 +323,7 @@ struct LawnHomeView: View {
     @ViewBuilder private func photoRow(_ book: LawnBook) -> some View {
         if let check = book.latest, let analysis = check.analysis {
             NavigationLink(value: check.spot.isEmpty ? Route.check(check.id) : Route.spot(check.spot)) {
-                HStack(spacing: 12) {
+                HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 12) {
                     LawnThumb(data: check.photo, size: typeSize.isAccessibilitySize ? 72 : 48)
                     VStack(alignment: .leading, spacing: 0) {
                         Text(check.spot.isEmpty ? T("spot.whole") : check.spot).font(.subheadline.weight(.semibold)).foregroundStyle(Rasen.ink)

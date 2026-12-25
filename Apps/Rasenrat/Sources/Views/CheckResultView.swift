@@ -219,7 +219,7 @@ struct HelpNow {
     struct Line {
         let text: String
         let amount: String
-        /// Was vorher stimmen muss; steht vor der Zeile, nicht als Notiz danach.
+        /// Was vorher stimmen muss; steht direkt unter dem Namen des Schritts.
         var condition: String?
     }
 
@@ -250,7 +250,7 @@ struct HelpNow {
             }
         }
         let target = now + step.monthsAway
-        // Die Sonnenstunden stehen schon als Bedingung vor dem Nachsäen.
+        // Die Sonnenstunden stehen schon als Bedingung beim Nachsäen.
         let note = advice.note == "advice.sun" ? nil : advice.note.map { T($0) }
         return HelpNow(step: step, lines: lines, note: note,
                        month: (target - 1) % 12 + 1, year: target > 12 ? Heute.year + 1 : Heute.year)
@@ -335,13 +335,8 @@ struct FindingBody: View {
                 SectionTitle(help.title)
                 ForEach(Array(help.lines.enumerated()), id: \.offset) { index, line in
                     if index > 0 { Hairline() }
-                    if let condition = line.condition {
-                        Text(condition).font(.body).foregroundStyle(Rasen.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.leading, 26)
-                            .padding(.top, 8)
-                    }
                     NumberedRow(number: index + 1, text: line.text, value: line.amount)
+                    if let condition = line.condition { mute(condition).padding(.leading, 26).padding(.top, -10).padding(.bottom, 8) }
                 }
                 if let note = help.note { mute(note).padding(.top, 8) }
             } else if analysis.traits.allGood {
