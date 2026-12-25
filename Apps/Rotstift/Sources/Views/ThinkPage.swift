@@ -84,7 +84,7 @@ struct ThinkPage: View {
                 EmptyView()
             } lined: {
                 if !headline.isEmpty { topRow }
-                sheet
+                sheet.padding(.top, headline.isEmpty ? Raster.sheetTop : 0)
                 if state.isFinished { solution } else { question }
             } foot: {
                 buttons

@@ -504,3 +504,5 @@
 "redact.example" = "Przykład: imię, nazwisko i klasa są zamazane.";
 "hold.points.row" = "Punkty oszacowane, sprawdź";
 "collection.sheet.row" = "Wybierz zadania i wydrukuj";
+"home.decide" = "Sprawdź zadanie %@";
+"example.sign" = "Przykład: oko znaczy „obejrzyj jeszcze raz”.";

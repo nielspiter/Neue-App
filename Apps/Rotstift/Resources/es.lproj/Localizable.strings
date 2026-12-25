@@ -504,3 +504,5 @@
 "redact.example" = "Ejemplo: el nombre y la clase están tachados.";
 "hold.points.row" = "Puntos estimados, revisar";
 "collection.sheet.row" = "Elegir los ejercicios e imprimir";
+"home.decide" = "Revisar el ejercicio %@";
+"example.sign" = "Ejemplo: el ojo significa «volver a mirar».";

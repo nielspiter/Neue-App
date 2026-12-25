@@ -504,3 +504,5 @@
 "redact.example" = "Voorbeeld: naam en klas zijn zwart gemaakt.";
 "hold.points.row" = "Punten geschat, nakijken";
 "collection.sheet.row" = "Zelf samenstellen en printen";
+"home.decide" = "Opdracht %@ controleren";
+"example.sign" = "Voorbeeld: het oog betekent ‘nog eens bekijken’.";

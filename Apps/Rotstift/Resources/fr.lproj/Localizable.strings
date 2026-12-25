@@ -504,3 +504,5 @@
 "redact.example" = "Exemple : le nom et la classe sont masqués.";
 "hold.points.row" = "Points estimés, à vérifier";
 "collection.sheet.row" = "Choisir les exercices et imprimer";
+"home.decide" = "Vérifier l’exercice %@";
+"example.sign" = "Exemple : l’œil veut dire « à regarder encore ».";

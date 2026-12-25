@@ -137,10 +137,17 @@ struct CorrectionDetailView: View {
         let source = self.source(analysis)
         let done = FollowUp.isComplete(correction)
         let solved: [Int: String] = done ? self.solved(analysis) : [:]
-        SheetPhotoStrip(source: source, signSize: done ? 28 : 22, air: done ? SheetCrop.solvedAir(solved) : 0.17, solved: solved,
-                        solveStep: solveStep, review: analysis.shownTextReview,
-                        onMarkTap: { jump($0, analysis: analysis) }) { showSheet = true }
-            .id("sheet")
+        Group {
+            if done, let marks = SolvedLines.marks(source, solved: solved) {
+                SolvedLines(source: source, marks: marks, solved: solved, solveStep: solveStep, tasks: analysis.tasks) { showSheet = true }
+            } else {
+                SheetPhotoStrip(source: source, signSize: done ? 28 : 22, air: done ? SheetCrop.solvedAir(solved) : 0.17, solved: solved,
+                                solveStep: solveStep, review: analysis.shownTextReview,
+                                onMarkTap: { jump($0, analysis: analysis) }) { showSheet = true }
+                    .padding(.top, Raster.sheetTop)
+            }
+        }
+        .id("sheet")
         if done { finished(analysis) } else { score(analysis) }
         if let open = analysis.tasksToCheck.first {
             OpenCheckCard(task: taskBinding(analysis, open), images: source.images, remaining: analysis.openCount,
@@ -322,14 +329,15 @@ struct CorrectionDetailView: View {
 
     // MARK: Nachbereitung
 
-    /// Der nächste Schritt groß, mit dem einzigen schwarzen Knopf der Seite; darunter klein, was noch kommt und was schon
-    /// erledigt ist.
+    /// In der Reihenfolge 1 bis 4: klein mit Haken, was erledigt ist, dann der nächste Schritt groß mit dem einzigen schwarzen
+    /// Knopf der Seite, darunter klein, was noch kommt.
     @ViewBuilder private func steps(_ analysis: CorrectionAnalysis, proxy: ScrollViewProxy) -> some View {
         let next = FollowUp.nextStep(correction)
+        ForEach(FollowUp.doneSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         if let next { currentStep(next, analysis: analysis, proxy: proxy) }
         if (next == .practice || next == .repeatLater) && !analysis.practice.isEmpty { practice(analysis) }
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(FollowUp.otherSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
+            ForEach(FollowUp.laterSteps(correction), id: \.self) { step in quietStep(step, analysis: analysis) }
         }
         .padding(.vertical, 4)
     }

@@ -30,6 +30,7 @@ enum AppRecipe {
             onboardingProgress: .segments,
             onboardingOptions: .rows,
             onboardingCentered: false,
+            onboardingAligned: true,
             entry: .straightToScan,
             // Die App zeigt ihre eigene Seite (`PremiumPage`, gesetzt als `paywallPage` in RotstiftApp).
             paywall: .calm,

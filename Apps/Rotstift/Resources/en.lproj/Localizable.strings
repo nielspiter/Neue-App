@@ -504,3 +504,5 @@
 "redact.example" = "Example: name and class are blacked out.";
 "hold.points.row" = "Points estimated, check them";
 "collection.sheet.row" = "Choose the tasks yourself and print";
+"home.decide" = "Check task %@";
+"example.sign" = "Example: the eye means “look at this again”.";

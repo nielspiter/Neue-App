@@ -206,7 +206,7 @@ struct CorrectionResultView: View {
             MarginPage {
                 EmptyView()
             } lined: {
-                adultTop
+                adultTop.padding(.top, Raster.sheetTop)
                 if let question, !analysis.answer.isEmpty {
                     AnswerCard(question: question, answer: analysis.answer).id("answer")
                 }
@@ -262,8 +262,10 @@ struct CorrectionResultView: View {
                           onChange: { syncSaved() }, source: source, index: checking, fitting: focusMarks)
                 .id("open")
         } else {
-            SheetPhotoStrip(source: source, animated: true, review: analysis.shownTextReview, onMarkTap: jump(toTask:)) { showSource = true }
-            MarginRow { ScoreHead(analysis: analysis) }
+            VStack(alignment: .leading, spacing: 0) {
+                SheetPhotoStrip(source: source, animated: true, review: analysis.shownTextReview, onMarkTap: jump(toTask:)) { showSource = true }
+                MarginRow { ScoreHead(analysis: analysis) }
+            }
         }
     }
 

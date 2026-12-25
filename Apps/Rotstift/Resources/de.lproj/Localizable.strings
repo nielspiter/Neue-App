@@ -504,3 +504,5 @@
 "redact.example" = "Beispiel: Name und Klasse sind geschwärzt.";
 "hold.points.row" = "Punkte geschätzt, prüfen";
 "collection.sheet.row" = "Selbst zusammenstellen und ausdrucken";
+"home.decide" = "Aufgabe %@ prüfen";
+"example.sign" = "Beispiel: Das Auge heißt „noch einmal ansehen“.";

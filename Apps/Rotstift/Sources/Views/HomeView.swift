@@ -2,11 +2,13 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Heute: das letzte eigene Blatt mit den Zeichen am Rand, der Stand, was jetzt dran ist, und ein Knopf fürs nächste Foto.
+/// Heute: das letzte eigene Blatt mit den Zeichen am Rand, der Stand und ein Hauptknopf. Ist an der letzten Arbeit noch etwas
+/// zu klären, führt er dorthin und das nächste Foto steht klein daneben; sonst ist das Foto der Hauptknopf.
 struct HomeView: View {
     @Environment(CoreServices.self) private var core
     @Environment(BadgeStore.self) private var badges
     @Environment(\.modelContext) private var context
+    @Environment(\.dynamicTypeSize) private var typeSize
     @AppStorage(GradingScale.storageKey) private var scaleRaw = ""
     @AppStorage(GradingScale.passMarkKey) private var passMark = 0.0
     @Query(sort: \Correction.createdAt, order: .reverse) private var corrections: [Correction]
@@ -26,7 +28,7 @@ struct HomeView: View {
             } lined: {
                 if let latest = corrections.first { latestWork(latest) } else { firstTime }
             } foot: {
-                ScanButton(action: onScan)
+                foot
             }
             .rootPage()
             .navigationDestination(for: Correction.self) { CorrectionDetailView(correction: $0) }
@@ -104,9 +106,44 @@ struct HomeView: View {
 
     // MARK: Zu tun
 
+    /// Was an der letzten Arbeit noch offen ist: zuerst der nächste Fehler, dann eine unsicher gelesene Stelle.
+    enum Job: Equatable { case clarify(Int), decide(Int) }
+
+    static func job(_ analysis: CorrectionAnalysis?, understood: Bool) -> Job? {
+        guard let analysis else { return nil }
+        if !understood, !analysis.isOpenWork, let mistake = ThinkFlow.order(analysis.tasks).first { return .clarify(mistake) }
+        return analysis.tasksToCheck.first.map { Job.decide($0) }
+    }
+
+    private var job: Job? { HomeView.job(corrections.first?.analysis, understood: corrections.first?.understoodAt != nil) }
+
+    @ViewBuilder private var foot: some View {
+        if let latest = corrections.first, let analysis = latest.analysis, let job {
+            let layout = typeSize.isLarge ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                switch job {
+                case .clarify(let index):
+                    Button(HomeView.clarifyTitle(analysis, index)) { Haptics.tick(); thinking = latest }
+                        .buttonStyle(InkButtonStyle())
+                case .decide(let index):
+                    Button(HomeView.decideTitle(analysis, index)) { Haptics.tick(); path = [latest] }
+                        .buttonStyle(InkButtonStyle())
+                }
+                ScanSideButton(action: onScan)
+            }
+        } else {
+            ScanButton(action: onScan)
+        }
+    }
+
     /// „Aufgabe a gemeinsam klären“; ohne lesbare Nummer die Stelle in der Reihenfolge des Blatts.
     static func clarifyTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
         T("home.clarify", number(analysis, index))
+    }
+
+    /// „Aufgabe e prüfen“
+    static func decideTitle(_ analysis: CorrectionAnalysis, _ index: Int) -> String {
+        T("home.decide", number(analysis, index))
     }
 
     /// „Aufgabe e: 124 oder 144?“
@@ -119,20 +156,10 @@ struct HomeView: View {
         return number.isEmpty ? String(index + 1) : number
     }
 
-    /// Höchstens zwei Zeilen: der nächste Fehler zum gemeinsamen Klären und eine offene Stelle; ohne beides der nächste
+    /// Höchstens eine Zeile, und nie dasselbe wie der Hauptknopf: eine offene Stelle; ist gar nichts offen, der nächste
     /// Schritt der Nachbereitung.
     @ViewBuilder private func todo(_ latest: Correction) -> some View {
-        let analysis = latest.analysis
-        let mistake = latest.understoodAt == nil && analysis?.isOpenWork == false ? ThinkFlow.order(analysis?.tasks ?? []).first : nil
-        let open = corrections.first { !$0.isSettled }
-        if let analysis, let mistake {
-            MarginRow(.again, vertical: 10, signOffset: 4) {
-                Button { Haptics.tick(); thinking = latest } label: {
-                    MarginLinkLabel(title: HomeView.clarifyTitle(analysis, mistake), detail: analysis.tasks[mistake].question.withoutEquals)
-                }
-                .buttonStyle(.plain)
-            }
-        }
+        let open = corrections.first { !$0.isSettled && !isOnButton($0) }
         if let open, let openAnalysis = open.analysis, let index = openAnalysis.tasksToCheck.first {
             MarginRow(.open, vertical: 10, signOffset: 4) {
                 NavigationLink(value: open) {
@@ -141,7 +168,7 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
         }
-        if mistake == nil && open == nil, let next = FollowUp.nextUp(corrections), let step = FollowUp.nextStep(next) {
+        if job == nil && open == nil, let next = FollowUp.nextUp(corrections), let step = FollowUp.nextStep(next) {
             MarginRow(.practise, vertical: 10, signOffset: 4) {
                 NavigationLink(value: next) {
                     MarginLinkLabel(title: T("next.\(step.key)"), detail: next.displayTitle)
@@ -149,6 +176,12 @@ struct HomeView: View {
                 .buttonStyle(.plain)
             }
         }
+    }
+
+    /// Steht die offene Stelle dieser Arbeit schon auf dem Hauptknopf?
+    private func isOnButton(_ correction: Correction) -> Bool {
+        guard correction.id == corrections.first?.id, case .decide? = job else { return false }
+        return true
     }
 
     /// Welche Stelle gemeint ist; gehört sie zu einer älteren Arbeit, deren Name.

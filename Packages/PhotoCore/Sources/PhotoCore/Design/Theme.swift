@@ -389,6 +389,9 @@ public struct LayoutVariants: Sendable {
     public var onboardingOptions: OnboardingOptions
     /// Überschriften im Fragebogen mittig statt linksbündig.
     public var onboardingCentered: Bool
+    /// Kopfleiste des Fragebogens bündig mit der Überschrift: gleicher Seitenrand, auf der ersten Seite keine Lücke für den
+    /// dort unsichtbaren Zurück-Knopf. Aus = bisheriger Aufbau.
+    public var onboardingAligned: Bool
     public var entry: Entry
     public var paywall: Paywall
     public var discovery: Discovery
@@ -405,6 +408,7 @@ public struct LayoutVariants: Sendable {
         onboardingProgress: OnboardingProgress = .bar,
         onboardingOptions: OnboardingOptions = .rows,
         onboardingCentered: Bool = false,
+        onboardingAligned: Bool = false,
         entry: Entry = .planThenPaywall,
         paywall: Paywall = .timeline,
         discovery: Discovery = .beam,
@@ -421,12 +425,16 @@ public struct LayoutVariants: Sendable {
         self.onboardingProgress = onboardingProgress
         self.onboardingOptions = onboardingOptions
         self.onboardingCentered = onboardingCentered
+        self.onboardingAligned = onboardingAligned
         self.entry = entry
         self.paywall = paywall
         self.discovery = discovery
         self.captureFrame = captureFrame
         self.roadmap = roadmap
     }
+
+    /// Ob die Kopfleiste des Fragebogens auf dieser Seite Platz für den Zurück-Knopf hält.
+    func keepsBackSpace(at index: Int) -> Bool { !onboardingAligned || index > 0 }
 
     /// Aufbau der Zustimmungs-Seite: ausdrücklich gewählt oder passend zur Bezahlseite.
     public var resolvedConsent: Consent {

@@ -332,13 +332,17 @@ final class RandTests: XCTestCase {
     }
 
     @MainActor
-    func testWorkPageHasOneNextStepAndPutsDoneOnesLast() throws {
+    func testWorkPageReadsFromDoneToNextToLater() throws {
         var analysis = try load("DemoRechnen")
         for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: false) }
         let work = Correction(analysis: analysis, photo: nil, learner: .hare)
         work.discussedAt = .now
         XCTAssertEqual(FollowUp.nextStep(work), .understand)
-        XCTAssertEqual(FollowUp.otherSteps(work), [.practice, .repeatLater, .discuss])
+        XCTAssertEqual(FollowUp.doneSteps(work), [.discuss])
+        XCTAssertEqual(FollowUp.laterSteps(work), [.practice, .repeatLater])
+        work.understoodAt = .now
+        XCTAssertEqual(FollowUp.doneSteps(work), [.discuss, .understand])
+        XCTAssertEqual(FollowUp.laterSteps(work), [.repeatLater])
     }
 
     func testPractisedComesOnlyAfterPractising() {
@@ -360,6 +364,13 @@ final class RandTests: XCTestCase {
     func testConsentSheetCoversNameAndClass() {
         XCTAssertNotNil(ExampleWork.named)
         for bar in RedactedHead.bars { XCTAssertTrue(RedactedHead.area.contains(bar)) }
+        // Gemessen an demo-name.jpg: oberste und unterste Tinte beider Zeilen; die Aufgabe darunter beginnt bei 0,2844.
+        let ink = [(0.1669, 0.2188), (0.2225, 0.2750)]
+        for (bar, line) in zip(RedactedHead.bars, ink) {
+            XCTAssertLessThan(Double(bar.minY), line.0 - 0.0015)
+            XCTAssertGreaterThan(Double(bar.maxY), line.1 + 0.0015)
+            XCTAssertLessThan(Double(bar.maxY), 0.2844)
+        }
         XCTAssertFalse(Date(timeIntervalSince1970: 1_794_182_400).longDay.contains(" "), "Datum bricht nicht um")
     }
 
@@ -370,6 +381,33 @@ final class RandTests: XCTestCase {
         XCTAssertFalse(example.hint.contains("56"), "der Tipp verrät die Lösung nicht")
         XCTAssertTrue(example.way.contains("56"))
         XCTAssertNil(PayExample(nil))
+        XCTAssertEqual(example.task, 0, "das Blatt zeigt genau diese Zeile")
+        XCTAssertNotNil(PayExample.shown(nil), "auch ohne eigene Arbeit steht zu jedem Schritt ein echtes Beispiel")
+    }
+
+    // MARK: Geräteprüfung 3
+
+    @MainActor
+    func testHomeButtonLeadsToWhatIsStillOpen() throws {
+        var analysis = try load("DemoRechnen")
+        XCTAssertEqual(HomeView.job(analysis, understood: false), .clarify(0), "zuerst der Fehler")
+        XCTAssertEqual(HomeView.job(analysis, understood: true), .decide(4), "dann die unsichere Stelle")
+        for index in analysis.tasksToCheck { analysis.tasks[index].decide(correct: true) }
+        XCTAssertNil(HomeView.job(analysis, understood: true), "nichts offen: Fotografieren ist der Hauptknopf")
+        XCTAssertNil(HomeView.job(nil, understood: false))
+        XCTAssertTrue(HomeView.clarifyTitle(analysis, 0).contains("a"))
+    }
+
+    @MainActor
+    func testFinishedWorkShowsOnlyTheImprovedLine() {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 30, height: 40)).image { _ in }
+        let source = SheetSource(images: [image], marks: [mark(0, y: 0.2), mark(1, y: 0.257, kind: .check), mark(2, y: 0.315)])
+        XCTAssertEqual(SolvedLines.marks(source, solved: [0: "623"])?.map(\.task), [0])
+        XCTAssertEqual(SolvedLines.marks(source, solved: [2: "9", 0: "623"])?.map(\.task), [0, 2])
+        XCTAssertNil(SolvedLines.marks(source, solved: [:]), "ohne Fehler das ganze Blatt")
+        XCTAssertNil(SolvedLines.marks(source, solved: [7: "1"]), "Stelle fehlt auf dem Foto: das ganze Blatt")
+        XCTAssertGreaterThan(SheetCrop.lineAir([0: "12345678"]), SheetCrop.lineAir([0: "623"]))
+        XCTAssertEqual(SheetCrop.lineAir([0: ""]), 0.06, accuracy: 0.0001)
     }
 
     @MainActor

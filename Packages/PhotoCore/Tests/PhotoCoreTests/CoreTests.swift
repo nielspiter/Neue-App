@@ -269,6 +269,10 @@ final class CoreTextTests: XCTestCase {
         XCTAssertEqual(CoreText.current("consent.agree"), standard)
         XCTAssertEqual(LayoutVariants(paywall: .comparison).resolvedConsent, .cards)
         XCTAssertEqual(LayoutVariants(paywall: .comparison, consent: .panel).resolvedConsent, .panel)
+        // Kopfleiste des Fragebogens: ohne Angabe wie bisher, bündig nur auf Wunsch und nur ohne Zurück-Knopf.
+        XCTAssertTrue(LayoutVariants().keepsBackSpace(at: 0))
+        XCTAssertFalse(LayoutVariants(onboardingAligned: true).keepsBackSpace(at: 0))
+        XCTAssertTrue(LayoutVariants(onboardingAligned: true).keepsBackSpace(at: 1))
     }
 }
 

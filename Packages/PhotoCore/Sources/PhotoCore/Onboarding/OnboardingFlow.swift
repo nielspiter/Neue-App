@@ -58,19 +58,21 @@ public struct OnboardingFlow: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Button {
-                Haptics.tap()
-                forward = false
-                if index > 0 { index -= 1 }
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.headline)
-                    .frame(width: 40, height: 40)
-                    .background(Color.cardBackground, in: Circle())
+            if theme.layout.keepsBackSpace(at: index) {
+                Button {
+                    Haptics.tap()
+                    forward = false
+                    if index > 0 { index -= 1 }
+                } label: {
+                    Image(systemName: "chevron.left")
+                        .font(.headline)
+                        .frame(width: 40, height: 40)
+                        .background(Color.cardBackground, in: Circle())
+                }
+                .opacity(index > 0 && !blockedByAge ? 1 : 0)
+                .disabled(index == 0 || blockedByAge)
+                .accessibilityLabel(L("common.back"))
             }
-            .opacity(index > 0 && !blockedByAge ? 1 : 0)
-            .disabled(index == 0 || blockedByAge)
-            .accessibilityLabel(L("common.back"))
 
             progressIndicator
                 .accessibilityElement(children: .ignore)
@@ -85,7 +87,8 @@ public struct OnboardingFlow: View {
                 Color.clear.frame(width: 40, height: 40)
             }
         }
-        .padding(.horizontal, 20)
+        .frame(minHeight: 40)
+        .padding(.horizontal, theme.layout.onboardingAligned ? 24 : 20)
         .padding(.top, 12)
         .padding(.bottom, 4)
         .tint(.primary)

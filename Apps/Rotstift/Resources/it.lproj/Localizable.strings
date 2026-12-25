@@ -504,3 +504,5 @@
 "redact.example" = "Esempio: nome e classe sono oscurati.";
 "hold.points.row" = "Punti stimati, da controllare";
 "collection.sheet.row" = "Scegli gli esercizi e stampa";
+"home.decide" = "Controllare l’esercizio %@";
+"example.sign" = "Esempio: l’occhio significa «da riguardare».";

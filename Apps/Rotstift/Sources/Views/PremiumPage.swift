@@ -2,8 +2,8 @@ import SwiftUI
 import SwiftData
 import PhotoCore
 
-/// Bezahlseite: zwei Zeilen der eigenen letzten Arbeit, ein Satz, die drei Schritte, zwei Preise, ein Knopf und ein Satz zur
-/// Abbuchung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter
+/// Bezahlseite: die eigene letzte Arbeit, ein Satz, die drei Schritte mit dem echten Beispiel dazu, zwei Preise, ein Knopf und
+/// ein Satz zur Abbuchung. Ohne Antwort von Apple gibt es keinen Preis und keinen Kauf. Bei großer Schrift stehen die Preise gleich unter
 /// der Überschrift, das Blatt entfällt.
 struct PremiumPage: View {
     let onClose: () -> Void
@@ -24,13 +24,12 @@ struct PremiumPage: View {
     private var purchases: Purchases { core.purchases }
     private var own: Correction? { PremiumPage.shownWork(corrections) }
 
-    /// Die letzte eigene Arbeit mit Aufgaben, Blatt und Fehler; ohne Fehler die letzte mit Blatt.
+    /// Die letzte eigene Arbeit, an der sich alle drei Schritte zeigen lassen; ohne eine solche gilt das Beispielblatt.
     static func shownWork(_ corrections: [Correction]) -> Correction? {
-        let usable = corrections.filter { work in
-            guard let analysis = work.analysis, !analysis.isOpenWork else { return false }
+        corrections.first { work in
+            guard let analysis = work.analysis, !analysis.isOpenWork, PayExample(analysis) != nil else { return false }
             return SheetImages.cover(of: work) != nil && !PhotoMark.from(analysis.tasks, pageCount: 1).isEmpty
         }
-        return usable.first { !($0.analysis?.mistakes.isEmpty ?? true) } ?? usable.first
     }
 
     var body: some View {
@@ -81,24 +80,25 @@ struct PremiumPage: View {
 
     // MARK: Aufbau
 
-    /// Mit dem echten Beispiel zu jedem Schritt, wenn dann noch alles bis zu den Links auf den Bildschirm passt; sonst ohne,
-    /// und auf kleinen Geräten rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
+    /// Das echte Beispiel steht immer zu jedem Schritt. Wird es eng, zeigt das Blatt statt zwei Zeilen nur die mit dem Fehler;
+    /// passt auch das nicht, rollt die ganze Seite. Preise und Bedingungen werden nie angeschnitten.
     private func normalLayout(_ plans: [PremiumPlan], _ selected: PremiumPlan?) -> some View {
-        ViewThatFits(in: .vertical) {
-            page(plans, selected, example: PayExample.shown(own?.analysis))
-            page(plans, selected, example: nil)
+        let example = PayExample.shown(own?.analysis)
+        return ViewThatFits(in: .vertical) {
+            page(plans, selected, example: example, oneRow: false)
+            page(plans, selected, example: example, oneRow: true)
             GeometryReader { geo in
-                ScrollView { page(plans, selected, example: nil).frame(minHeight: geo.size.height, alignment: .top) }
+                ScrollView { page(plans, selected, example: example, oneRow: true).frame(minHeight: geo.size.height, alignment: .top) }
                     .scrollBounceBehavior(.basedOnSize)
             }
         }
     }
 
-    private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?) -> some View {
+    private func page(_ plans: [PremiumPlan], _ selected: PremiumPlan?, example: PayExample?, oneRow: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
-                sheet
-                MarginRow(vertical: 16) {
+                sheet(only: oneRow ? example?.task : nil)
+                MarginRow(vertical: 12) {
                     VStack(alignment: .leading, spacing: 4) {
                         title
                         Text(T("paywall.sub")).sized(17).foregroundStyle(Color.subtleText).wraps()
@@ -143,11 +143,11 @@ struct PremiumPage: View {
 
     // MARK: Teile
 
-    @ViewBuilder private var sheet: some View {
+    @ViewBuilder private func sheet(only: Int?) -> some View {
         if let own, let analysis = own.analysis, let image = SheetImages.cover(of: own) {
-            SheetRows(image: image, marks: PhotoMark.from(analysis.tasks, pageCount: 1), count: 2)
+            SheetRows(image: image, marks: PhotoMark.from(analysis.tasks, pageCount: 1), count: 2, only: only)
         } else {
-            ExampleSheet(count: 2)
+            ExampleSheet(count: 2, only: only)
         }
     }
 
@@ -165,7 +165,7 @@ struct PremiumPage: View {
     }
 
     private func step(_ number: String, _ text: String, _ example: String?) -> some View {
-        MarginRow(.label(number, current: false), vertical: 8) {
+        MarginRow(.label(number, current: false), vertical: 6) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(text).sized(16, example == nil ? .regular : .semibold).foregroundStyle(Color.ink).wraps()
                 if let example { Text(example.keepingSums).sized(15).foregroundStyle(Color.subtleText).wraps() }
@@ -227,28 +227,37 @@ struct PremiumPage: View {
     }
 
     private var links: some View {
-        let layout = typeSize.isLarge ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(spacing: 8))
+        let large = typeSize.isLarge
+        // Alle drei immer gleich groß: die größte Schrift, bei der auch das längste Wort („Nutzungsbedingungen“) in eine Zeile
+        // passt. Reicht selbst die kleinste nicht, brechen sie um.
+        return ViewThatFits(in: .horizontal) {
+            linkGroup(large ? 15 : 13)
+            linkGroup(large ? 13 : 12)
+            linkGroup(11)
+            linkGroup(11, breaks: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func linkGroup(_ size: CGFloat, breaks: Bool = false) -> some View {
+        let large = typeSize.isLarge
+        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 8))
         return layout {
-            link(T("pay.restore")) { Task { await restore() } }
-            if !typeSize.isLarge { Spacer(minLength: 0) }
-            link(CoreText.current("paywall.terms")) { openURL(core.config.legal.terms) }
-            if !typeSize.isLarge { Spacer(minLength: 0) }
-            link(CoreText.current("paywall.privacy")) { openURL(core.config.legal.privacy) }
+            link(T("pay.restore"), size, breaks) { Task { await restore() } }
+            if !large { Spacer(minLength: 0) }
+            link(CoreText.current("paywall.terms"), size, breaks) { openURL(core.config.legal.terms) }
+            if !large { Spacer(minLength: 0) }
+            link(CoreText.current("paywall.privacy"), size, breaks) { openURL(core.config.legal.privacy) }
         }
     }
 
-    private func link(_ title: String, action: @escaping () -> Void) -> some View {
-        let large = typeSize.isLarge
-        // Bei großer Schrift wächst der Link mit. Ein einziges langes Wort („Nutzungsbedingungen“) bleibt in einer Zeile und
-        // wird nur so weit kleiner, dass es ganz hineinpasst; mehrere Wörter brechen dazwischen um.
-        let oneLine = !large || !title.contains(" ")
-        return Button(action: action) {
-            Text(title).sized(large ? 15 : 13).foregroundStyle(Color.subtleText)
-                .lineLimit(oneLine ? 1 : nil).minimumScaleFactor(oneLine ? 0.7 : 1)
+    private func link(_ title: String, _ size: CGFloat, _ breaks: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(breaks ? title.softHyphenated : title).sized(size).foregroundStyle(Color.subtleText)
+                .lineLimit(breaks ? nil : 1)
                 .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: !oneLine)
-                .frame(minHeight: large ? 56 : 44)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: typeSize.isLarge ? 56 : 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -289,17 +298,23 @@ struct PremiumPage: View {
 
 /// Frage, Tipp und Weg zu einem echten Fehler: aus der letzten eigenen Arbeit, sonst aus dem mitgelieferten Beispiel.
 struct PayExample: Equatable {
+    /// Stelle der Aufgabe in der Arbeit, damit das Blatt genau ihre Zeile zeigen kann.
+    let task: Int
     let think: String
     let hint: String
     let way: String
 
     /// Erster Fehler, zu dem es alle drei Stufen gibt und dessen Tipp die Lösung nicht verrät.
     init?(_ analysis: CorrectionAnalysis?) {
-        let found = analysis?.mistakes.first { task in
-            !task.thinkQuestion.isEmpty && !task.explanationChild.isEmpty
+        guard let tasks = analysis?.tasks else { return nil }
+        let found = ThinkFlow.order(tasks).first { index in
+            let task = tasks[index]
+            return !task.thinkQuestion.isEmpty && !task.explanationChild.isEmpty
                 && !PracticeSheet.safeHint(task.hintChild, answer: task.correctAnswer).isEmpty
         }
-        guard let usable = found else { return nil }
+        guard let found else { return nil }
+        let usable = tasks[found]
+        task = found
         think = usable.question.withoutEquals + ": " + usable.thinkQuestion
         hint = usable.hintChild
         way = usable.explanationChild

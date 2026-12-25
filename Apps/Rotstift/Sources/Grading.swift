@@ -366,10 +366,15 @@ enum FollowUp {
         FollowUpStep.allCases.first { !isDone($0, c) }
     }
 
-    /// Alle Schritte außer dem nächsten: zuerst, was noch kommt, dann, was erledigt ist.
-    static func otherSteps(_ c: Correction) -> [FollowUpStep] {
-        let rest = FollowUpStep.allCases.filter { $0 != nextStep(c) }
-        return rest.filter { !isDone($0, c) } + rest.filter { isDone($0, c) }
+    /// Erledigte Schritte; sie stehen über dem nächsten, so liest sich die Reihe 1, 2, 3, 4 von oben nach unten.
+    static func doneSteps(_ c: Correction) -> [FollowUpStep] {
+        FollowUpStep.allCases.filter { isDone($0, c) }
+    }
+
+    /// Was nach dem nächsten Schritt noch kommt.
+    static func laterSteps(_ c: Correction) -> [FollowUpStep] {
+        let next = nextStep(c)
+        return FollowUpStep.allCases.filter { $0 != next && !isDone($0, c) }
     }
 
     static func isComplete(_ c: Correction) -> Bool { nextStep(c) == nil }

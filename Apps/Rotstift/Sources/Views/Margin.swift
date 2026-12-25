@@ -90,6 +90,8 @@ enum Raster {
     /// Breite der Randspalte; das Foto beginnt genau hier.
     static let margin: CGFloat = 52
     static let lineX: CGFloat = 51
+    /// Luft zwischen Kopfleiste und Heftblatt, damit die Handschrift nicht an den Titel stößt.
+    static let sheetTop: CGFloat = 12
     /// Abstand vom Rand der Spalte zum Text (Text bei x = 68, bei großer Schrift 66).
     static func textInset(large: Bool) -> CGFloat { large ? 14 : 16 }
 }
@@ -466,6 +468,8 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
     private let foot: Foot
     private let hasFoot: Bool
     private let plain: Bool
+    /// Rollt gerade Inhalt unter dem festen Fuß durch? Nur dann steht dort eine Linie.
+    @State private var runsUnder = false
 
     /// `showsFoot`: aus, wenn die Seite gerade keinen Hauptknopf hat (sonst bliebe unten ein leerer Streifen).
     /// `plain`: ohne Randspalte und Randlinie, für Seiten ohne Zeichen.
@@ -493,7 +497,9 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                     }
                 }
                 .frame(minHeight: geo.size.height, alignment: .top)
+                .background { underFoot(visible: geo.size.height) }
             }
+            .coordinateSpace(.named("marginPage"))
             .scrollBounceBehavior(.basedOnSize)
             .defaultScrollAnchor(ScreenshotSupport.showsEnd ? .bottom : nil)
         }
@@ -504,12 +510,22 @@ struct MarginPage<Head: View, Lined: View, Foot: View>: View {
                     .padding(.vertical, 12)
                     .frame(maxWidth: .infinity)
                     .background(Color.ground)
-                    // Klare Oberkante: Was darunter weiterrollt, endet an einer Linie statt im Nichts.
-                    .overlay(alignment: .top) { HairLine() }
+                    // Klare Oberkante, solange darunter etwas weiterrollt; am Ende der Seite keine Linie.
+                    .overlay(alignment: .top) { HairLine().opacity(runsUnder ? 1 : 0) }
             }
         }
         .modifier(ShellBarClearance(fill: pinsFoot ? Color.ground : Color.clear))
         .background(Color.ground.ignoresSafeArea())
+    }
+
+    private func underFoot(visible: CGFloat) -> some View {
+        GeometryReader { inner in
+            let under = inner.frame(in: .named("marginPage")).maxY > visible + 1
+            Color.clear
+                .onAppear { runsUnder = under }
+                .onChange(of: under) { _, now in runsUnder = now }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -580,6 +596,31 @@ struct ScanButton: View {
         Button(typeSize.isLarge ? T("home.scan.short") : T("home.scan"), action: action)
             .buttonStyle(InkButtonStyle())
             .accessibilityLabel(T("home.scan"))
+    }
+}
+
+/// Fotografieren als zweiter Weg neben dem Hauptknopf: runder Knopf mit Kamera; bei großer Schrift ausgeschrieben darunter.
+struct ScanSideButton: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let action: () -> Void
+
+    var body: some View {
+        if typeSize.isLarge {
+            Button(T("home.scan.short"), action: action)
+                .buttonStyle(OutlineButtonStyle())
+                .accessibilityLabel(T("home.scan"))
+        } else {
+            Button(action: action) {
+                Image(systemName: "camera")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundStyle(Color.ink)
+                    .frame(width: 54, height: 54)
+                    .background(Color.surface, in: Circle())
+                    .contentShape(Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(T("home.scan"))
+        }
     }
 }
 
